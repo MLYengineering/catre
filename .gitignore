@@ -1,0 +1,13 @@
+work/
+logs/
+__pycache__/
+.venv/
+corpus/dev/
+corpus/heldout/
+corpus/revisions/
+corpus/github/
+
+oracle/holes/
+oracle/outbox/*.CATPart
+
+R21_Test/
