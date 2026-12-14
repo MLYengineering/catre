@@ -1,3 +1,17 @@
+# catre v5 • 14.12.2026
+
+**Gesamtziel** ist die Konstruktion neuer Bauteile direkt im nativen CATIA-V5-Format, ohne CATIA zur Erzeugung und ohne Eingabeteil. Ein Bauteil gilt als erfolgreich, wenn CATIA es ohne Reparatur öffnet, die Skizze samt Features editierbar ist und ein geändertes Maß nach Update, Speichern und Wiederöffnen die erwartete Geometrie ergibt. Bestehende Teile zu ändern ist ein Forschungswerkzeug auf diesem Weg.
+
+H-010 und H-011 liefern einen ersten experimentellen Generator für 38 R21-Objekte. Eingrenzung und negative Kontrolle in formats/block.md. Ein vollständiger Dokumentcontainer fehlt. 16 Tests bestanden, darunter 100 synthetische Parametersätze und drei STEP-Prüfungen. Der unveränderte Evaluator sah mit --limit 50 nur 20 Dev-Dateien, kein externes Orakel und keine STEP-Paare. G0 bleibt offen. Der Evaluator bewertet keine Neuerzeugung. Keine Hochrechnung aus den vorherigen Gates.
+
+## Nächste Etappen
+
+1. H-012 soll den Verweis SketchSupport → GenerElts bis zur erzeugten XY-Ebene schließen. Referenzebenen, PartBody und Zuordnung der Skizze untersuchen. Nicht dekodierte Objekte und implizite Verweise getrennt erfassen.
+2. H-013 soll die Verwaltung der IDs und Tabellen für einen einzigen Body mit einem Pad rekonstruieren. Unterschiede zwischen aktuellen und ausstehenden Ergebnissen getrennt testen.
+3. H-014 soll die Spezifikation in einen vollständigen neu erzeugten Container integrieren. Ergebnisdaten und Update-Verhalten bleiben offene Forschungsfragen. Erste externe Prüfung mit einem leeren Teil und einem einzelnen Quader. Erst danach weitere Features wie Bohrungen.
+
+H-008 und H-009 bleiben nachgeordnet. Kein Eingriff in die reguläre Schreib-API oder in eval/. Keine Audi-Ressourcen. Keine CAD-Originale im Repository.
+
 # catre v4 • Übergabe 14.12.2026
 
 Ziel ist eine maßgenaue, in CATIA neu berechnete und wieder speicherbare native Änderung. Kein eigener CATIA-Lauf. H-005 und H-007 liefern Indizien. Die Testkopien enthalten das bisherige geometrische Ergebnis. Nur öffentliche Dev-Dateien wurden untersucht. Keine Audi-Daten oder -Systeme.

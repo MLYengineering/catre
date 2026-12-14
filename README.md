@@ -1,3 +1,22 @@
+# catre v5 • Neue parametrische Bauteile im nativen CATIA-V5-Format
+
+Das Ziel ist ein ohne CATIA und ohne Vorlage erzeugtes CATPart, dessen Skizzen, Maße und Features nach dem Öffnen editierbar sind. Der erste Prototyp erzeugt einen Abschnitt einer R21-Spezifikation für einen Quader. Eine vollständige CATPart-Datei kann er noch nicht erzeugen.
+
+## Ohne Eingabedatei ausprobieren
+
+Python ab 3.11 genügt für den Generator. Das Ausgabeverzeichnis muss neu sein.
+
+```bash
+python3 -m catre.construct --width 140 --depth 80 --height 16 --out work/block
+python3 -m unittest discover -s tools -p 'test_*.py'
+```
+
+Der Aufruf schreibt specification.bin und design.json. Für eine zusätzliche STEP-Rekonstruktion mit installiertem CadQuery (getestet mit 2.7.0) beim ersten Aufruf --step ergänzen. Das STEP-Modell entsteht aus den zurückgelesenen Linien und der Extrusionslänge. Die Ausrichtung +Z ist vorgegeben.
+
+In zwei R21-Entwicklungsbeispielen ließen sich jeweils 38 aufeinanderfolgende Datensätze bytegenau reproduzieren. In einer verwandten Revision mit ausstehendem Update trafen 31 von 38 zu. [Messmethode und Grenzen](formats/block.md) · [Einzelmessungen](state/h010.csv) · [Stand und nächste Schritte](STATE.md)
+
+Die folgenden Abschnitte dokumentieren frühere Versuche an bestehenden Dateien. Die historische Beschreibung der Lieferarchive bezieht sich auf die damaligen ZIP-Versionen.
+
 # catre v4 • Benannte Maße in CATIA V5
 
 Der experimentelle Leser arbeitet lokal mit Python ab 3.11. Die Git-Historie enthält keine CAD-Dateien. Die normale Schreib-API bleibt unverändert. Testkopien sind ausschließlich für getrennte Versuche bestimmt. Die Versuche E–H sind noch nicht in CATIA geprüft.
