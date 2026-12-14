@@ -15,3 +15,6 @@
 | H-011 | Zwei R21-Abschnitte mit jeweils 38/38 Datensätzen, Gegenprobe 31/38 | candidate |
 | H-012 | Drei Referenzebenen, Verweis auf XY und PartBody im erzeugten Fragment | candidate |
 | H-013 | Zweite Verweistabelle, 3.363 von 3.368 Linien mit typgerechten Zielen | candidate |
+| H-014 | Grenzen und Deskriptoren der R21-Spezifikation | candidate |
+| H-015 | Drei bytegleiche Nullversuche im vorhandenen Container | candidate |
+| H-016 | Zwei Originale und drei Varianten für CATIA | open |

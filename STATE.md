@@ -1,3 +1,15 @@
+# catre • Stand 14.12.2026, Vorbereitung des externen Versuchs
+
+Ziel bleibt das vorlagenfreie Erzeugen eines nativen, in CATIA editierbaren Bauteils. H-014 erzeugt die inneren R21-Tabellen für einen Quader. H-015 schreibt gleich lange Bereiche in einen vorhandenen Container. v9 im Sinne eines vollständigen neuen Dokuments ist noch offen. H-016 prüft zuerst die Aktualisierbarkeit vorhandener Teile. Keine Audi-Daten, -Lizenzen oder -Rechner.
+
+29 Tests bestanden mit lokalem Upstream und den öffentlichen Beispielen. Das unveränderte Bewertungstool sah bei --limit 50 nur 20 Dev-Dateien. G0 bleibt offen. Kein Heldout-Lauf oder externes Leserorakel. Die fünf R21-Testdateien haben bisher ausschließlich lokale Prüfungen bestanden. Siehe formats/stream.md.
+
+## Nächste Schritte
+
+1. H-016 anhand des Prüfblatts auswerten. Zuerst 01_B, dann 02_H und 03_Q. 04_O und 05_P sind eine zweite, separate Vergleichsgruppe.
+2. Wenn freigegebene Referenzen verfügbar sind, das leere Part R0 und die Ein-Pad-Teile R1 bis R3 vergleichen. Dokumentidentität, Folgeobjekte, Verzeichnis, B-Rep und Aktualisierungsstatus getrennt betrachten. Bei einer anderen CATIA-Version zunächst das Layout prüfen.
+3. Den ersten vorlagenfreien Dokumentversuch nur bei belegten Längen, Verweisen und Ergebnisanforderungen erzeugen. Das Öffnen und der Editiertest dieses Dokuments bleiben das Ziel von v10.
+
 # catre v6 • 14.12.2026
 
 **Gesamtziel** bleibt ein neues parametrisches CATPart ohne Vorlage und ohne CATIA zur Erzeugung. Maßstab ist ein in CATIA editierbares, aktualisierbares und nach dem Speichern erneut öffnendes Bauteil. Der Quader ist der erste Testfall.

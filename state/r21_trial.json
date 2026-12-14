@@ -1,0 +1,422 @@
+{
+  "no_template_fragment": {
+    "bytes": 11151,
+    "sha256": "ad1bdd72deb6195e51367e67606d4ac9ff68e5434a4f77f76a4d174cde379042",
+    "dimensions": {
+      "width": 140.0,
+      "depth": 80.0,
+      "height": 16.0
+    },
+    "is_catpart": false
+  },
+  "01_B": {
+    "source_sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "source_mm": {
+      "width": 180.0,
+      "depth": 100.0,
+      "height": 27.0
+    },
+    "requested_mm": {
+      "width": 180,
+      "depth": 100,
+      "height": 27
+    },
+    "changed_records": [],
+    "changed_offsets": [],
+    "first_52_carried_or_partial": [
+      "part",
+      "body",
+      "defaults",
+      "properties",
+      "pad",
+      "FirstLimit",
+      "length",
+      "constraint_0",
+      "constraint_1",
+      "constraint_2",
+      "constraint_3"
+    ],
+    "first_52_matching_links": 49,
+    "types": 41,
+    "matching_display_rows": 216,
+    "objects": 273,
+    "stream_range": [
+      5279,
+      52784
+    ],
+    "template_required": true,
+    "geometry_regenerated": false,
+    "catia_tested": false,
+    "invariants_pass": true,
+    "upstream_roundtrip": true,
+    "containers": 11,
+    "stored_mesh_bbox_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "version": "V5R21SP0HF0",
+    "size": 141139
+  },
+  "02_H": {
+    "source_sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "sha256": "0f8852c4286a1adbc54ec649eed32a06a1a589dd3571e2b54e832a262927ff6b",
+    "source_mm": {
+      "width": 180.0,
+      "depth": 100.0,
+      "height": 27.0
+    },
+    "requested_mm": {
+      "width": 180,
+      "depth": 100,
+      "height": 29
+    },
+    "changed_records": [
+      "length"
+    ],
+    "changed_offsets": [
+      11378
+    ],
+    "first_52_carried_or_partial": [
+      "part",
+      "body",
+      "defaults",
+      "properties",
+      "pad",
+      "FirstLimit",
+      "length",
+      "constraint_0",
+      "constraint_1",
+      "constraint_2",
+      "constraint_3"
+    ],
+    "first_52_matching_links": 49,
+    "types": 41,
+    "matching_display_rows": 216,
+    "objects": 273,
+    "stream_range": [
+      5279,
+      52784
+    ],
+    "template_required": true,
+    "geometry_regenerated": false,
+    "catia_tested": false,
+    "invariants_pass": true,
+    "upstream_roundtrip": true,
+    "containers": 11,
+    "stored_mesh_bbox_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "version": "V5R21SP0HF0",
+    "size": 141139
+  },
+  "03_Q": {
+    "source_sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "sha256": "8bca73350ab3a83d41732b5dc9fac27dc08e94bf497c2dba96b86adaf8373024",
+    "source_mm": {
+      "width": 180.0,
+      "depth": 100.0,
+      "height": 27.0
+    },
+    "requested_mm": {
+      "width": 190,
+      "depth": 110,
+      "height": 29
+    },
+    "changed_records": [
+      "line_0",
+      "line_1",
+      "line_2",
+      "line_3",
+      "length",
+      "point_0",
+      "point_1",
+      "point_2",
+      "point_3",
+      "point_4",
+      "point_5",
+      "point_6",
+      "point_7"
+    ],
+    "changed_offsets": [
+      10189,
+      10190,
+      10200,
+      10201,
+      10209,
+      10210,
+      10334,
+      10335,
+      10346,
+      10347,
+      10355,
+      10356,
+      10481,
+      10482,
+      10492,
+      10493,
+      10501,
+      10502,
+      10626,
+      10627,
+      10638,
+      10639,
+      10647,
+      10648,
+      11378,
+      12042,
+      12043,
+      12051,
+      12052,
+      12129,
+      12130,
+      12138,
+      12139,
+      12216,
+      12217,
+      12225,
+      12226,
+      12303,
+      12304,
+      12312,
+      12313,
+      12390,
+      12391,
+      12399,
+      12400,
+      12477,
+      12478,
+      12486,
+      12487,
+      12564,
+      12565,
+      12573,
+      12574,
+      12651,
+      12652,
+      12660,
+      12661
+    ],
+    "first_52_carried_or_partial": [
+      "part",
+      "body",
+      "defaults",
+      "properties",
+      "pad",
+      "FirstLimit",
+      "length",
+      "constraint_0",
+      "constraint_1",
+      "constraint_2",
+      "constraint_3"
+    ],
+    "first_52_matching_links": 49,
+    "types": 41,
+    "matching_display_rows": 216,
+    "objects": 273,
+    "stream_range": [
+      5279,
+      52784
+    ],
+    "template_required": true,
+    "geometry_regenerated": false,
+    "catia_tested": false,
+    "invariants_pass": true,
+    "upstream_roundtrip": true,
+    "containers": 11,
+    "stored_mesh_bbox_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "version": "V5R21SP0HF0",
+    "size": 141139
+  },
+  "04_O": {
+    "source_sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "source_mm": {
+      "width": 120.0,
+      "depth": 70.0,
+      "height": 12.0
+    },
+    "requested_mm": {
+      "width": 120,
+      "depth": 70,
+      "height": 12
+    },
+    "changed_records": [],
+    "changed_offsets": [],
+    "first_52_carried_or_partial": [],
+    "first_52_matching_links": 52,
+    "types": 29,
+    "matching_display_rows": 155,
+    "objects": 155,
+    "stream_range": [
+      5279,
+      33067
+    ],
+    "template_required": true,
+    "geometry_regenerated": false,
+    "catia_tested": false,
+    "invariants_pass": true,
+    "upstream_roundtrip": true,
+    "containers": 11,
+    "stored_mesh_bbox_mm": [
+      120.0,
+      70.0,
+      34.0
+    ],
+    "version": "V5R21SP0HF0",
+    "size": 105065
+  },
+  "05_P": {
+    "source_sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "sha256": "e8c6ee6af90956560590a6629abb9f431bc90d6c4cc8077ea5efebfeaa92cab8",
+    "source_mm": {
+      "width": 120.0,
+      "depth": 70.0,
+      "height": 12.0
+    },
+    "requested_mm": {
+      "width": 130,
+      "depth": 80,
+      "height": 14
+    },
+    "changed_records": [
+      "line_0",
+      "line_1",
+      "line_2",
+      "line_3",
+      "length",
+      "point_0",
+      "point_1",
+      "point_2",
+      "point_3",
+      "point_4",
+      "point_5",
+      "point_6",
+      "point_7"
+    ],
+    "changed_offsets": [
+      9349,
+      9350,
+      9360,
+      9361,
+      9369,
+      9370,
+      9494,
+      9495,
+      9506,
+      9507,
+      9515,
+      9516,
+      9641,
+      9642,
+      9652,
+      9653,
+      9661,
+      9662,
+      9786,
+      9787,
+      9798,
+      9799,
+      9807,
+      9808,
+      10538,
+      11202,
+      11203,
+      11211,
+      11212,
+      11289,
+      11290,
+      11298,
+      11299,
+      11376,
+      11377,
+      11385,
+      11386,
+      11463,
+      11464,
+      11472,
+      11473,
+      11550,
+      11551,
+      11559,
+      11560,
+      11637,
+      11638,
+      11646,
+      11647,
+      11724,
+      11725,
+      11733,
+      11734,
+      11811,
+      11812,
+      11820,
+      11821
+    ],
+    "first_52_carried_or_partial": [],
+    "first_52_matching_links": 52,
+    "types": 29,
+    "matching_display_rows": 155,
+    "objects": 155,
+    "stream_range": [
+      5279,
+      33067
+    ],
+    "template_required": true,
+    "geometry_regenerated": false,
+    "catia_tested": false,
+    "invariants_pass": true,
+    "upstream_roundtrip": true,
+    "containers": 11,
+    "stored_mesh_bbox_mm": [
+      120.0,
+      70.0,
+      34.0
+    ],
+    "version": "V5R21SP0HF0",
+    "size": 105065
+  },
+  "null_99d71f79": {
+    "source_sha256": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+    "objects": 273,
+    "highest_serial": 276,
+    "types": 41,
+    "range": [
+      5279,
+      52784
+    ],
+    "matching_display_rows": 236,
+    "byte_equal": true
+  },
+  "null_51298718": {
+    "source_sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "objects": 273,
+    "highest_serial": 276,
+    "types": 41,
+    "range": [
+      5279,
+      52784
+    ],
+    "matching_display_rows": 216,
+    "byte_equal": true
+  },
+  "null_1ffad596": {
+    "source_sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "objects": 155,
+    "highest_serial": 155,
+    "types": 29,
+    "range": [
+      5279,
+      33067
+    ],
+    "matching_display_rows": 155,
+    "byte_equal": true
+  }
+}

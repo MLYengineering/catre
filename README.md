@@ -1,3 +1,11 @@
+# catre • R21-Testreihe vom 15.12.2026
+
+**Der vorlagenfreie Writer ist noch offen.** Für einen Quader erzeugt catre.spec_stream einen zusammenhängenden inneren Spezifikationsabschnitt. Der separate Versuchsschreiber catre.r21_trial übernimmt den äußeren Container und weitere Inhalte aus einer passenden Vorlage. Bisher sind zwei Originale und drei Varianten lokal geprüft. Das gespeicherte Ergebnis ist bei den Varianten unverändert.
+
+[Versuchsaufbau und Auswertung](formats/stream.md) · [Prüfwerte](state/r21_trial.json) · [Forschungsstand](STATE.md)
+
+Die folgenden Abschnitte dokumentieren die früheren Stufen.
+
 # catre v6 • PartBody, Ebenen und Verbindungen erzeugen
 
 Ziel bleibt das Erzeugen neuer, in CATIA editierbarer Bauteile ohne Vorlage und ohne CATIA beim Schreiben. v6 erzeugt für einen Quader 52 Objekte und 52 zugehörige Verweiszeilen. Das Ergebnis ist ein Forschungsfragment. Eine vollständige CATPart-Datei und die Prüfung in CATIA stehen aus.
