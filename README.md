@@ -1,3 +1,18 @@
+# catre v6 • PartBody, Ebenen und Verbindungen erzeugen
+
+Ziel bleibt das Erzeugen neuer, in CATIA editierbarer Bauteile ohne Vorlage und ohne CATIA beim Schreiben. v6 erzeugt für einen Quader 52 Objekte und 52 zugehörige Verweiszeilen. Das Ergebnis ist ein Forschungsfragment. Eine vollständige CATPart-Datei und die Prüfung in CATIA stehen aus.
+
+```bash
+python3 -m catre.assembly --width 140 --depth 80 --height 16 --out work/quader6
+python3 -m unittest discover -s tools -p 'test_*.py'
+```
+
+Der erste Aufruf erzeugt assembly.bin und design.json in einem neuen Verzeichnis. Optional erzeugt --step mit CadQuery eine neutrale Vergleichsgeometrie. Der Generator benötigt keine Eingabedatei. Für die Wiederholung der Entwicklungsmessungen setzt python3 tools/verify_links.py die bereits lokal vorhandenen 147 Dev-Dateien voraus.
+
+[Messungen und Grenzen](formats/assembly.md) · [R21-Vergleich](state/h012.csv) · [Prüfung der Linienenden](state/h013.csv) · [Forschungsplan](STATE.md)
+
+Die folgenden Abschnitte dokumentieren frühere Versionen.
+
 # catre v5 • Neue parametrische Bauteile im nativen CATIA-V5-Format
 
 Das Ziel ist ein ohne CATIA und ohne Vorlage erzeugtes CATPart, dessen Skizzen, Maße und Features nach dem Öffnen editierbar sind. Der erste Prototyp erzeugt einen Abschnitt einer R21-Spezifikation für einen Quader. Eine vollständige CATPart-Datei kann er noch nicht erzeugen.

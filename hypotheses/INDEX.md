@@ -13,3 +13,5 @@
 | H-009 | Direkte Zuordnung von Skizze und Punkt | open |
 | H-010 | Drei zentrierte R21-Rechtecke, 39/39 Datensätze | candidate |
 | H-011 | Zwei R21-Abschnitte mit jeweils 38/38 Datensätzen, Gegenprobe 31/38 | candidate |
+| H-012 | Drei Referenzebenen, Verweis auf XY und PartBody im erzeugten Fragment | candidate |
+| H-013 | Zweite Verweistabelle, 3.363 von 3.368 Linien mit typgerechten Zielen | candidate |

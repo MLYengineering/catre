@@ -1,3 +1,15 @@
+# catre v6 • 14.12.2026
+
+**Gesamtziel** bleibt ein neues parametrisches CATPart ohne Vorlage und ohne CATIA zur Erzeugung. Maßstab ist ein in CATIA editierbares, aktualisierbares und nach dem Speichern erneut öffnendes Bauteil. Der Quader ist der erste Testfall.
+
+H-012 und H-013 verbinden im experimentellen Fragment den PartBody mit Skizze und Pad sowie die Skizze mit der XY-Ebene. Objektabschnitt 7c04 und Referenzabschnitt 7c08 mit lokalem Wörterbuch. 24 Tests bestanden. Gegenproben und Geltungsbereich siehe formats/assembly.md. Kein vollständiger Container oder CATIA-Test. Die reguläre API und eval/ bleiben unverändert. Der Basistest mit --limit 50 erfasste 20 Dev-Dateien, 20 unveränderte Roundtrips, kein externes Orakel. G0 bleibt offen. Der Basistest bewertet den neuen Generator nicht.
+
+## Nächste Etappen
+
+1. **H-014** soll den Abschnitt 7c0c vor den Objekten und 7c0b nach den Verweisen erklären. Zuerst Anzahl und Reihenfolge mit Typen und Objekten vergleichen. Konstruktion der gesamten Spezifikationsfolge eines Ein-Pad-Teils prüfen.
+2. **H-015** soll dann Dokument-IDs, Abschnittsverzeichnis, Größen und Trailer verbinden. Zunächst einen Minimalcontainer gegen öffentliche Leer- und Ein-Pad-Beispiele prüfen. Die Längen erst bei nachgewiesenen Regeln verändern.
+3. **H-016** soll den Bedarf an gespeicherter Ergebnisgeometrie klären. Der aussagekräftigste externe Versuch ist ein neuer Quader mit genau einer Skizze und einem Pad. Öffnen, Höhe ändern, aktualisieren, messen, speichern und erneut öffnen. Keine Audi-Ressourcen.
+
 # catre v5 • 14.12.2026
 
 **Gesamtziel** ist die Konstruktion neuer Bauteile direkt im nativen CATIA-V5-Format, ohne CATIA zur Erzeugung und ohne Eingabeteil. Ein Bauteil gilt als erfolgreich, wenn CATIA es ohne Reparatur öffnet, die Skizze samt Features editierbar ist und ein geändertes Maß nach Update, Speichern und Wiederöffnen die erwartete Geometrie ergibt. Bestehende Teile zu ändern ist ein Forschungswerkzeug auf diesem Weg.
