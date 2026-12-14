@@ -1,3 +1,26 @@
+# catre v4 • Benannte Maße in CATIA V5
+
+Der experimentelle Leser arbeitet lokal mit Python ab 3.11. Die Git-Historie enthält keine CAD-Dateien. Die normale Schreib-API bleibt unverändert. Testkopien sind ausschließlich für getrennte Versuche bestimmt. Die Versuche E–H sind noch nicht in CATIA geprüft.
+
+## Offline mit bereits erzeugtem R21_Test
+
+```bash
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 -m catre.graph R21_Test/A.CATPart
+python3 tools/graph_r21.py R21_Test --out R21_Extra
+```
+
+Der letzte Befehl erzeugt E–H samt Versuche.csv in einem neuen Verzeichnis. Versuchsanleitung in hypotheses/H-007.md. A–D stehen in hypotheses/H-004.md. Wenn die beiden zugehörigen öffentlichen STEP-Dateien und Export-JSONs schon lokal vorliegen, mit --pair PFAD zusätzlich die Durchmesser an den jeweiligen Positionen prüfen. Die kontrollierten Hashes und Quellen stehen in state/r21.json. Rohbefunde in state/r21_graph.json. Die Dateien stammen aus dem Ordner feature_center/catia_r21_exported des dort genannten Stands.
+
+Mit den bereits vorbereiteten Dev-Daten und dem Python-Pfad aus dem Abschnitt v3 lassen sich die Ergebnisse über python tools/graph_benchmark.py und python tools/verify_existing.py reproduzieren. Die Berechnung überschreibt die entsprechenden Messberichte. Die alten Beschaffungsschritte unten gehören ausschließlich in G0. Die gesperrte Bewertung blieb unverändert. Kein übersprungenes Gate zählt als wissenschaftlicher Nachweis.
+
+Im Lieferarchiv liegt neben dem Quellordner ein Git-Bundle. Zum Wiederherstellen der Historie in einem neuen Ordner genügt folgender Aufruf.
+
+```bash
+git clone catre.bundle catre
+```
+
+---
 # catre v3 • CATIA-V5-Versuch
 
 **Erster Versuch auf dem Mac** im entpackten Projektordner mit Python 3.11 oder neuer

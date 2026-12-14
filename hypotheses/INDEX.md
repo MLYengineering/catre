@@ -6,3 +6,6 @@
 | H-002 | 24 passende Mesh-Durchmesser aus 36 Kandidaten | candidate |
 | H-003 | 41 aus 54 nach Erweiterung der Tabellengrammatik | candidate |
 | H-004 | R21-Paar, numerischer Wechsel lokalisiert | CATIA-Test offen |
+| H-005 | 5 Bohrungen und 1 Senkung auf der R21-Referenz, 132 Mesh-Treffer bei 165 Durchmessern | candidate |
+| H-006 | Pad-Test auf neuen Daten zurückgestellt, Vergleich auf vorhandenen Daten separat | open |
+| H-007 | 14 veränderte Headerbits im R21-Paar | candidate |

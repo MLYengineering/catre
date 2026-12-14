@@ -1,0 +1,509 @@
+{
+  "matched_records": 243,
+  "changed_headers": [
+    {
+      "kind": "Limit",
+      "name": "FirstLimit",
+      "id": 27026,
+      "offset": 11155,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Pad",
+      "name": "Pad_Base",
+      "id": 27030,
+      "offset": 10702,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "SimpleLimit",
+      "name": "",
+      "id": 27064,
+      "offset": 16007,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Hole",
+      "name": "Hole_Blind",
+      "id": 27092,
+      "offset": 15129,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "SimpleLimit",
+      "name": "",
+      "id": 27122,
+      "offset": 20164,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Hole",
+      "name": "Hole_Through",
+      "id": 27149,
+      "offset": 19279,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "SimpleLimit",
+      "name": "",
+      "id": 27187,
+      "offset": 24121,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Hole",
+      "name": "Hole_Counterbore",
+      "id": 27222,
+      "offset": 23228,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "SimpleLimit",
+      "name": "",
+      "id": 27273,
+      "offset": 29169,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Hole",
+      "name": "Hole_Threaded",
+      "id": 27303,
+      "offset": 28288,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "SimpleLimit",
+      "name": "",
+      "id": 27335,
+      "offset": 34946,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Hole",
+      "name": "CoolingPort_A",
+      "id": 27363,
+      "offset": 34065,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "Pocket",
+      "name": "Pocket_Control",
+      "id": 27397,
+      "offset": 38020,
+      "old": 8,
+      "new": 12
+    },
+    {
+      "kind": "MechanicalTool",
+      "name": "PartBody",
+      "id": 27399,
+      "offset": 7898,
+      "old": 8,
+      "new": 12
+    }
+  ],
+  "graph_reproduces_C": true,
+  "A": {
+    "features": [
+      {
+        "table": 49239,
+        "kind": "Pad",
+        "name": "Pad_Base",
+        "id": 27030,
+        "record": 10688,
+        "dimensions": {
+          "length": {
+            "value": 25.0,
+            "offset": 11372,
+            "id": 27023,
+            "via": 27026
+          }
+        },
+        "confidence": "candidate"
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Blind",
+        "id": 27092,
+        "record": 15115,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 16217,
+            "id": 27058,
+            "via": 27092
+          },
+          "depth": {
+            "value": 12.0,
+            "offset": 15920,
+            "id": 27063,
+            "via": 27071
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Blind",
+        "local_xy_candidate": [
+          -65.0,
+          -25.0
+        ],
+        "point_record": 14752
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Through",
+        "id": 27149,
+        "record": 19265,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 20374,
+            "id": 27116,
+            "via": 27149
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Through",
+        "local_xy_candidate": [
+          -30.0,
+          -25.0
+        ],
+        "point_record": 18902
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Counterbore",
+        "id": 27222,
+        "record": 23214,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 24331,
+            "id": 27174,
+            "via": 27222
+          },
+          "depth": {
+            "value": 15.0,
+            "offset": 24034,
+            "id": 27185,
+            "via": 27194
+          },
+          "counterbore_diameter": {
+            "value": 18.0,
+            "offset": 24755,
+            "id": 27186,
+            "via": 27195
+          },
+          "counterbore_depth": {
+            "value": 5.0,
+            "offset": 24818,
+            "id": 27183,
+            "via": 27195
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Counterbore",
+        "local_xy_candidate": [
+          5.0,
+          -25.0
+        ],
+        "point_record": 22851
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Threaded",
+        "id": 27303,
+        "record": 28274,
+        "dimensions": {
+          "diameter": {
+            "value": 8.376,
+            "offset": 29379,
+            "id": 27272,
+            "via": 27303
+          },
+          "depth": {
+            "value": 15.0,
+            "offset": 29082,
+            "id": 27242,
+            "via": 27280
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Threaded",
+        "local_xy_candidate": [
+          40.0,
+          -25.0
+        ],
+        "point_record": 27911
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "CoolingPort_A",
+        "id": 27363,
+        "record": 34051,
+        "dimensions": {
+          "diameter": {
+            "value": 9.0,
+            "offset": 35156,
+            "id": 27334,
+            "via": 27363
+          },
+          "depth": {
+            "value": 12.0,
+            "offset": 34859,
+            "id": 27333,
+            "via": 27342
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_CoolingPort_A",
+        "local_xy_candidate": [
+          70.0,
+          20.0
+        ],
+        "point_record": 33688
+      },
+      {
+        "table": 49239,
+        "kind": "Pocket",
+        "name": "Pocket_Control",
+        "id": 27397,
+        "record": 38006,
+        "dimensions": {
+          "depth": {
+            "value": 7.0,
+            "offset": 38705,
+            "id": 27390,
+            "via": 27393
+          }
+        },
+        "confidence": "candidate"
+      }
+    ],
+    "step_matches": {
+      "Hole_Blind.diameter": 1,
+      "Hole_Through.diameter": 1,
+      "Hole_Counterbore.diameter": 1,
+      "Hole_Counterbore.counterbore_diameter": 1,
+      "Hole_Threaded.diameter": 1,
+      "CoolingPort_A.diameter": 1
+    },
+    "export_status": {
+      "Pad_Base": "up_to_date",
+      "Hole_Blind": "up_to_date",
+      "Hole_Through": "up_to_date",
+      "Hole_Counterbore": "up_to_date",
+      "Hole_Threaded": "up_to_date",
+      "CoolingPort_A": "up_to_date",
+      "Pocket_Control": "up_to_date"
+    }
+  },
+  "B": {
+    "features": [
+      {
+        "table": 49239,
+        "kind": "Pad",
+        "name": "Pad_Base",
+        "id": 27030,
+        "record": 10688,
+        "dimensions": {},
+        "confidence": "candidate"
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Blind",
+        "id": 27092,
+        "record": 15115,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 16217,
+            "id": 27058,
+            "via": 27092
+          },
+          "depth": {
+            "value": 12.0,
+            "offset": 15920,
+            "id": 27063,
+            "via": 27071
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Blind",
+        "local_xy_candidate": [
+          -65.0,
+          -25.0
+        ],
+        "point_record": 14752
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Through",
+        "id": 27149,
+        "record": 19265,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 20374,
+            "id": 27116,
+            "via": 27149
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Through",
+        "local_xy_candidate": [
+          -30.0,
+          -25.0
+        ],
+        "point_record": 18902
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Counterbore",
+        "id": 27222,
+        "record": 23214,
+        "dimensions": {
+          "diameter": {
+            "value": 10.0,
+            "offset": 24331,
+            "id": 27174,
+            "via": 27222
+          },
+          "depth": {
+            "value": 15.0,
+            "offset": 24034,
+            "id": 27185,
+            "via": 27194
+          },
+          "counterbore_diameter": {
+            "value": 18.0,
+            "offset": 24755,
+            "id": 27186,
+            "via": 27195
+          },
+          "counterbore_depth": {
+            "value": 5.0,
+            "offset": 24818,
+            "id": 27183,
+            "via": 27195
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Counterbore",
+        "local_xy_candidate": [
+          5.0,
+          -25.0
+        ],
+        "point_record": 22851
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "Hole_Threaded",
+        "id": 27303,
+        "record": 28274,
+        "dimensions": {
+          "diameter": {
+            "value": 8.376,
+            "offset": 29379,
+            "id": 27272,
+            "via": 27303
+          },
+          "depth": {
+            "value": 15.0,
+            "offset": 29082,
+            "id": 27242,
+            "via": 27280
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_Hole_Threaded",
+        "local_xy_candidate": [
+          40.0,
+          -25.0
+        ],
+        "point_record": 27911
+      },
+      {
+        "table": 49239,
+        "kind": "Hole",
+        "name": "CoolingPort_A",
+        "id": 27363,
+        "record": 34051,
+        "dimensions": {
+          "diameter": {
+            "value": 9.0,
+            "offset": 35156,
+            "id": 27334,
+            "via": 27363
+          },
+          "depth": {
+            "value": 12.0,
+            "offset": 34859,
+            "id": 27333,
+            "via": 27342
+          }
+        },
+        "confidence": "candidate",
+        "sketch": "Position_CoolingPort_A",
+        "local_xy_candidate": [
+          70.0,
+          20.0
+        ],
+        "point_record": 33688
+      },
+      {
+        "table": 49239,
+        "kind": "Pocket",
+        "name": "Pocket_Control",
+        "id": 27397,
+        "record": 38006,
+        "dimensions": {
+          "depth": {
+            "value": 7.0,
+            "offset": 38705,
+            "id": 27390,
+            "via": 27393
+          }
+        },
+        "confidence": "candidate"
+      }
+    ],
+    "step_matches": {
+      "Hole_Blind.diameter": 1,
+      "Hole_Through.diameter": 1,
+      "Hole_Counterbore.diameter": 1,
+      "Hole_Counterbore.counterbore_diameter": 1,
+      "Hole_Threaded.diameter": 1,
+      "CoolingPort_A.diameter": 1
+    },
+    "export_status": {
+      "Pad_Base": "not_up_to_date",
+      "Hole_Blind": "not_up_to_date",
+      "Hole_Through": "not_up_to_date",
+      "Hole_Counterbore": "not_up_to_date",
+      "Hole_Threaded": "not_up_to_date",
+      "CoolingPort_A": "not_up_to_date",
+      "Pocket_Control": "not_up_to_date"
+    }
+  }
+}

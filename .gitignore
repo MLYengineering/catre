@@ -11,3 +11,10 @@ oracle/holes/
 oracle/outbox/*.CATPart
 
 R21_Test/
+oracle/outbox/*.csv
+R21_Extra/
+*.CATPart
+*.CATProduct
+*.stp
+*.step
+*.bundle

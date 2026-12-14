@@ -1,0 +1,16 @@
+{
+  "files": 87,
+  "recognized_holes": 186,
+  "diameters": 165,
+  "distinct_sites": 165,
+  "matches": 132,
+  "shifted": 0,
+  "cross_pairs": 26684,
+  "cross_hits": 4309,
+  "with_diameter": 81,
+  "with_match": 67,
+  "mesh_errors": 0,
+  "overlap": 51,
+  "shared_value": 50,
+  "lost_matches": 3
+}
