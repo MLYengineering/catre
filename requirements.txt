@@ -1,0 +1,5 @@
+# Baseline reader/patcher (Apache-2.0), pinned to the commit this harness was built against.
+catpart-parser @ git+https://github.com/MadManJohnSmith/catpart-parser@231d15444908726dcb8db1e288e9b5adbe409f4b
+# Optional independent oracle (Rust CLI, Apache-2.0), installed separately:
+#   cargo install --git https://github.com/cadmpeg/cadmpeg cadmpeg
+# Optional commercial oracle: CAD Exchanger SDK (Python), trial licence -> cadexchanger + cadex_license modules.

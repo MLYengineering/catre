@@ -1,0 +1,6 @@
+A field 25.0 stored mesh Z 25.0
+B field 27.0 stored mesh Z 25.0
+C field 27.0 stored mesh Z 25.0
+D field 26.0 stored mesh Z 25.0
+A C one byte changed [11378]
+B D one byte changed [11378]

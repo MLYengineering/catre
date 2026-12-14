@@ -1,0 +1,10 @@
+{
+  "G0_corpus": {"files": 200},
+  "G1_container": {"roundtrip_rate": 1.0, "coverage_mean": 0.98},
+  "G2_geometry": {"point_recall_mean": 0.95, "radius_recall_mean": 0.95},
+  "G3_features": {"feature_files_rate": 0.90, "param_files_rate": 0.90},
+  "G4_patch": {"patch_selftest_rate": 0.95},
+  "G4_5_reader_oracle": {"oracle_accept_rate": 0.95},
+  "G5_oracle": {"oracle_pass_rate": 0.90},
+  "final_gate": "G4_5_reader_oracle"
+}

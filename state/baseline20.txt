@@ -1,0 +1,21 @@
+CURRENT GATE: G0_corpus
+oracles: none
+  metric                       dev   heldout
+  files                         20         0
+  step_pairs                     0         0
+  errors                         0         0
+  roundtrip_rate            1.0000    0.0000
+  coverage_mean             0.9982    0.0000
+  point_recall_mean         0.0000    0.0000
+  radius_recall_mean        0.0000    0.0000
+  feature_files_rate        0.8500    0.0000
+  param_files_rate          0.5000    0.0000
+  patch_selftest_rate       1.0000    0.0000
+  oracle_samples                 0         0
+  oracle_accept_rate        0.0000    0.0000
+GATES: G0_corpus=fail, G1_container=PASS, G2_geometry=PASS, G3_features=fail, G4_patch=PASS, G4_5_reader_oracle=PASS, G5_oracle=fail
+  worst: dev/sample20/022523b419c2ad6e284642a8044ae18b8ddcb59486865721b18cc50a9b33845e.CATPart rt=True cov=0.98 err=None
+  worst: dev/sample20/e36d6fb9170572803ade14d54ed95ff0fbb275c2b49b526c3d2d305729f14591.CATPart rt=True cov=0.98 err=None
+  worst: dev/sample20/0018baa84f3bff6bdad1f29f00d1a4840ff3d4e9d45ace711aa8bd8725a6f505.CATPart rt=True cov=1.00 err=None
+  worst: dev/sample20/002e03ea032528d30a7d8d13340869b0fd115b22a13ae64c723bf4ff16fc4f7a.CATPart rt=True cov=1.00 err=None
+  worst: dev/sample20/0032f87d64e1bd789c12d8171ba9a7af508e7db9d8514ac0149b63c749403c3a.CATPart rt=True cov=1.00 err=None

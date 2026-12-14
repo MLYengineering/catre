@@ -1,0 +1,18 @@
+{
+  "files": 87,
+  "by_repo": {
+    "povdoigt/SP-02": 54,
+    "dolganin/SO_SPIDAR300": 25,
+    "SSadayuki/B31CAADoc": 6,
+    "huanhuan233/CAAclean": 2
+  },
+  "files_with_candidate": 36,
+  "slots": 36,
+  "distinct_values": 17,
+  "matches": 24,
+  "matched_files": 24,
+  "shifted_matches": 0,
+  "mesh_error_files": 0,
+  "cross_pairs": 1260,
+  "cross_matches": 184
+}
