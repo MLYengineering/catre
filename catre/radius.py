@@ -67,6 +67,9 @@ def parse_radius(p,rows,w,key):
     marker=list(re.finditer(rb'\xe8\xe4\x07[\x36\x37]\x88\x81',data))
     need(len(marker)==1,'circle marker')
     vals,_=numbers(data,marker[0].end(),7)
+    _,radius_pos=numbers(data,marker[0].end(),3)
+    _,radius_end=numbers(data,radius_pos,1)
+    attr_base=end_of(p,circle.offset+7,circle.end,6)+6
     a=end_of(p,length.offset+7,length.end,6)
     b=end_of(p,a,length.end,7)
     kind,start=word(p,b+3,w)
@@ -76,7 +79,8 @@ def parse_radius(p,rows,w,key):
     return dict(circle=circle.serial,dimension=dim.serial,axis=axis.serial,uid=f['uid'],length=length.serial,
         numeric_code=p[dim.end-3],constraint=key,radius=vals[3],stored=value[0],
         matches=isclose(vals[3],value[0],abs_tol=1e-7,rel_tol=1e-9),center=vals[:2],
-        link=[r.link,r.link_end],profile=[circle.offset,circle.end],value_span=[start,stop])
+        link=[r.link,r.link_end],profile=[circle.offset,circle.end],value_span=[start,stop],
+        circle_value_span=[attr_base+radius_pos,attr_base+radius_end])
 
 
 def verify_radius(data,s,n):

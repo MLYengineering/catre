@@ -1,0 +1,994 @@
+{
+  "depth_matrix": {
+    "order": [
+      "limit",
+      "cgm",
+      "scene",
+      "surfaces"
+    ],
+    "absolute_ranges": {
+      "limit": [
+        14757,
+        14765
+      ],
+      "cgm": [
+        21334,
+        31764
+      ],
+      "scene": [
+        39000,
+        41253
+      ],
+      "surfaces": [
+        41253,
+        42102
+      ]
+    },
+    "changed_bytes": {
+      "limit": 1,
+      "cgm": 24,
+      "scene": 50,
+      "surfaces": 18
+    },
+    "total_changed": 93,
+    "cgm_frames": [
+      {
+        "tag": 509,
+        "kind": 40,
+        "span": [
+          30629,
+          30716
+        ],
+        "changed": 3
+      },
+      {
+        "tag": 510,
+        "kind": 39,
+        "span": [
+          30716,
+          30762
+        ],
+        "changed": 1
+      },
+      {
+        "tag": 511,
+        "kind": 24,
+        "span": [
+          30762,
+          30794
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 512,
+        "kind": 24,
+        "span": [
+          30794,
+          30826
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 513,
+        "kind": 24,
+        "span": [
+          30826,
+          30858
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 514,
+        "kind": 36,
+        "span": [
+          30858,
+          30917
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 515,
+        "kind": 36,
+        "span": [
+          30917,
+          30941
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 516,
+        "kind": 24,
+        "span": [
+          30941,
+          30973
+        ],
+        "changed": 1
+      },
+      {
+        "tag": 517,
+        "kind": 24,
+        "span": [
+          30973,
+          31005
+        ],
+        "changed": 1
+      },
+      {
+        "tag": 524,
+        "kind": 6,
+        "span": [
+          31299,
+          31331
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 526,
+        "kind": 6,
+        "span": [
+          31363,
+          31395
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 529,
+        "kind": 6,
+        "span": [
+          31459,
+          31491
+        ],
+        "changed": 2
+      },
+      {
+        "tag": 531,
+        "kind": 6,
+        "span": [
+          31523,
+          31555
+        ],
+        "changed": 2
+      }
+    ],
+    "cases": [
+      {
+        "mask": "0000",
+        "measured_mm": [
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "consistent": true,
+        "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9"
+      },
+      {
+        "mask": "0001",
+        "measured_mm": [
+          10.0,
+          10.0,
+          10.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "d2df79d8cdb7869fea4ec15ab31315af09b3f3a437f62927bd0e06bddb8ab5b4"
+      },
+      {
+        "mask": "0010",
+        "measured_mm": [
+          10.0,
+          10.0,
+          12.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "6f633e0e9f5e7584debd8f4f57c5f71be84c54c22859730cace16dcce9af75c3"
+      },
+      {
+        "mask": "0011",
+        "measured_mm": [
+          10.0,
+          10.0,
+          12.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "227c1fed4dca2abc7f590d9b7815487f0bc442ad8c69980d80d0f48c1a515378"
+      },
+      {
+        "mask": "0100",
+        "measured_mm": [
+          10.0,
+          12.0,
+          10.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "9415040f69222f9ad6853cc9d140d14f148b6280df766f969d9e9f07861b2471"
+      },
+      {
+        "mask": "0101",
+        "measured_mm": [
+          10.0,
+          12.0,
+          10.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "7ed54132f191b6d1de3aced837edb8bd38f35b606a8efa1d90a2d965ff26c5c5"
+      },
+      {
+        "mask": "0110",
+        "measured_mm": [
+          10.0,
+          12.0,
+          12.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "0180b67ebb2eeb0a82fe3512f398dfcf4ff0ba6cc90018301a213e017446ea45"
+      },
+      {
+        "mask": "0111",
+        "measured_mm": [
+          10.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "925a233282f8ff3ba540459c9857b252990dce0e582e9bdf1d3ba2ea4d6f62b7"
+      },
+      {
+        "mask": "1000",
+        "measured_mm": [
+          12.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "74f722d06024a88ddbb643af7c377f8956eee2db8884772735d56e06fc9a3691"
+      },
+      {
+        "mask": "1001",
+        "measured_mm": [
+          12.0,
+          10.0,
+          10.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "eec872bc45feb23a4190110ead1c20612cfd5fa592a2b1ca27f135da6c74e742"
+      },
+      {
+        "mask": "1010",
+        "measured_mm": [
+          12.0,
+          10.0,
+          12.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "67f7e321671714384d86ea57dd25280252393c5539891d12ae185ae5eb635e9b"
+      },
+      {
+        "mask": "1011",
+        "measured_mm": [
+          12.0,
+          10.0,
+          12.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "f04f057b615727042f77acac031124f9e794f238283e395ce31a94c763cc165e"
+      },
+      {
+        "mask": "1100",
+        "measured_mm": [
+          12.0,
+          12.0,
+          10.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "dacc7e700130bd2a15f4a34e7fe7aeb601dc839dc2c27040f2be663781fd33df"
+      },
+      {
+        "mask": "1101",
+        "measured_mm": [
+          12.0,
+          12.0,
+          10.0,
+          12.0
+        ],
+        "consistent": false,
+        "sha256": "8ba14358c197083d646e8c0bf739a8bb3a371fa3ac33ec005ce381be3d1df77b"
+      },
+      {
+        "mask": "1110",
+        "measured_mm": [
+          12.0,
+          12.0,
+          12.0,
+          10.0
+        ],
+        "consistent": false,
+        "sha256": "1fe65391a8647337837311cf343fb05a4b7754e2c13a23c4cce5ba2fa25e71c1"
+      },
+      {
+        "mask": "1111",
+        "measured_mm": [
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ],
+        "consistent": true,
+        "sha256": "a046d8ee7b6c77fc36484b7eb94ae516000320eb3f3ce28992743b2f767b08ec"
+      }
+    ]
+  },
+  "depth_target_sha256": "a046d8ee7b6c77fc36484b7eb94ae516000320eb3f3ce28992743b2f767b08ec",
+  "combined_sha256": "db97b6444dfbf0ac2de99f8dcd302fe903bd1957898772fe6a63bc4f13376415",
+  "commutes": true,
+  "scope": "K5.9 synthetic R21 only",
+  "native_edit_verified": false,
+  "source_sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+  "target_sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+  "bytes_each": 60818,
+  "comparisons": [
+    {
+      "radius_mm": 18,
+      "depth_mm": 10,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0"
+    },
+    {
+      "radius_mm": 10,
+      "depth_mm": 10,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "76b4afc155adde839c20db3a04b32a9a1a855f893f4ecff554102a034aaa2711"
+    },
+    {
+      "radius_mm": 5,
+      "depth_mm": 0.5,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "7b4b893681f00f02c0d87c97d9a0180dd0a43b2ef4071acd6c42303abca7668c"
+    },
+    {
+      "radius_mm": 35,
+      "depth_mm": 6,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "2b27d6658c7e8f6e0f253a2b8324e6c6756d8b33bc65fcaeb7d4150fa0b1bf2e"
+    },
+    {
+      "radius_mm": 13.375,
+      "depth_mm": 12,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "a784ff2dbf6c6746285c8f0169f5ae0bfa6b581430f391ff72d83067c00a4198"
+    },
+    {
+      "radius_mm": 15.123456,
+      "depth_mm": 15.5,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "d7fc629456581a95f7082d15c46120d793cf264945e8ddb0fc054511b3ae2521"
+    },
+    {
+      "radius_mm": 16,
+      "depth_mm": 10,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "98266e4d45175fb7181bba6a29973e34e7ab44ab237799ef06a0a5c25ac76062"
+    },
+    {
+      "radius_mm": 22,
+      "depth_mm": 10,
+      "direct_match": true,
+      "reverse_match": true,
+      "sha256": "ee3aacf1a1bfb330123205e9d523f106bf3a725489660bf06b3b37cc3db6dab9"
+    }
+  ],
+  "order": [
+    "length",
+    "circle",
+    "cgm",
+    "scene",
+    "surfaces"
+  ],
+  "absolute_ranges": {
+    "length": [
+      15715,
+      15723
+    ],
+    "circle": [
+      14023,
+      14031
+    ],
+    "cgm": [
+      21334,
+      31764
+    ],
+    "scene": [
+      39000,
+      41253
+    ],
+    "surfaces": [
+      41253,
+      42102
+    ]
+  },
+  "changed_bytes": {
+    "length": 1,
+    "circle": 1,
+    "cgm": 211,
+    "scene": 212,
+    "surfaces": 29
+  },
+  "total_changed": 454,
+  "cgm_frames": [
+    {
+      "tag": 448,
+      "kind": 25,
+      "span": [
+        30059,
+        30114
+      ],
+      "changed": 8
+    },
+    {
+      "tag": 449,
+      "kind": 91,
+      "span": [
+        30114,
+        30152
+      ],
+      "changed": 12
+    },
+    {
+      "tag": 451,
+      "kind": 36,
+      "span": [
+        30173,
+        30197
+      ],
+      "changed": 7
+    },
+    {
+      "tag": 453,
+      "kind": 6,
+      "span": [
+        30229,
+        30261
+      ],
+      "changed": 14
+    },
+    {
+      "tag": 454,
+      "kind": 6,
+      "span": [
+        30261,
+        30293
+      ],
+      "changed": 14
+    },
+    {
+      "tag": 509,
+      "kind": 40,
+      "span": [
+        30629,
+        30716
+      ],
+      "changed": 8
+    },
+    {
+      "tag": 512,
+      "kind": 24,
+      "span": [
+        30794,
+        30826
+      ],
+      "changed": 7
+    },
+    {
+      "tag": 513,
+      "kind": 24,
+      "span": [
+        30826,
+        30858
+      ],
+      "changed": 7
+    },
+    {
+      "tag": 514,
+      "kind": 36,
+      "span": [
+        30858,
+        30917
+      ],
+      "changed": 16
+    },
+    {
+      "tag": 516,
+      "kind": 24,
+      "span": [
+        30941,
+        30973
+      ],
+      "changed": 7
+    },
+    {
+      "tag": 517,
+      "kind": 24,
+      "span": [
+        30973,
+        31005
+      ],
+      "changed": 7
+    },
+    {
+      "tag": 518,
+      "kind": 25,
+      "span": [
+        31005,
+        31062
+      ],
+      "changed": 8
+    },
+    {
+      "tag": 519,
+      "kind": 25,
+      "span": [
+        31062,
+        31117
+      ],
+      "changed": 8
+    },
+    {
+      "tag": 520,
+      "kind": 36,
+      "span": [
+        31117,
+        31176
+      ],
+      "changed": 16
+    },
+    {
+      "tag": 521,
+      "kind": 36,
+      "span": [
+        31176,
+        31235
+      ],
+      "changed": 16
+    },
+    {
+      "tag": 523,
+      "kind": 6,
+      "span": [
+        31267,
+        31299
+      ],
+      "changed": 14
+    },
+    {
+      "tag": 525,
+      "kind": 6,
+      "span": [
+        31331,
+        31363
+      ],
+      "changed": 14
+    },
+    {
+      "tag": 528,
+      "kind": 6,
+      "span": [
+        31427,
+        31459
+      ],
+      "changed": 14
+    },
+    {
+      "tag": 530,
+      "kind": 6,
+      "span": [
+        31491,
+        31523
+      ],
+      "changed": 14
+    }
+  ],
+  "cases": [
+    {
+      "mask": "00000",
+      "measured_mm": [
+        15.0,
+        15.0,
+        15.0,
+        15.0,
+        15.0
+      ],
+      "consistent": true,
+      "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9"
+    },
+    {
+      "mask": "00001",
+      "measured_mm": [
+        15.0,
+        15.0,
+        15.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "4299b7a498c20351e1933f06567dbb3513e858de7bcd14103690bb2744c81bab"
+    },
+    {
+      "mask": "00010",
+      "measured_mm": [
+        15.0,
+        15.0,
+        15.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "15e8aeaf7a061bf3c7f6017af4abe54208d0217657ada1b0d1e7f4a41ccfa591"
+    },
+    {
+      "mask": "00011",
+      "measured_mm": [
+        15.0,
+        15.0,
+        15.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "fe5a4060a19a7cc9ccf1079e0b5347913e2e39ebb0b625bcd3d6bcc4e824a863"
+    },
+    {
+      "mask": "00100",
+      "measured_mm": [
+        15.0,
+        15.0,
+        18.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "adfd410e6e43005f34ca8555184ba87a785b9479a92a39a91759539e7411ec61"
+    },
+    {
+      "mask": "00101",
+      "measured_mm": [
+        15.0,
+        15.0,
+        18.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "86bcd8da598ff632f888cbaa828d11308a56be6103d318464c574e66fc4f2923"
+    },
+    {
+      "mask": "00110",
+      "measured_mm": [
+        15.0,
+        15.0,
+        18.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "bfd77f629e14d16466df757e55b3c9d0505de74350a91e6d01be7fa2e0523d04"
+    },
+    {
+      "mask": "00111",
+      "measured_mm": [
+        15.0,
+        15.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "be8eb7f690e3da5cf99fc675391114723f24be632058e6669fabfdc14b08037e"
+    },
+    {
+      "mask": "01000",
+      "measured_mm": [
+        15.0,
+        18.0,
+        15.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "a3079f7af127bbfa8f73f8c237a732174f07894e262180c94c65850fbf0c5270"
+    },
+    {
+      "mask": "01001",
+      "measured_mm": [
+        15.0,
+        18.0,
+        15.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "6a5cad2aaef0109b239bae9ec1cb74aef7ea71ea158dcdc3685e1d523930ce71"
+    },
+    {
+      "mask": "01010",
+      "measured_mm": [
+        15.0,
+        18.0,
+        15.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "a287136831386911d784a876810afb41560b33d8deb8f2ee2fb6ee4582040adb"
+    },
+    {
+      "mask": "01011",
+      "measured_mm": [
+        15.0,
+        18.0,
+        15.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "f80bf62569e4cebe487956c334240a86debe0ca6bd50c1bb90285ce5e2cc65cd"
+    },
+    {
+      "mask": "01100",
+      "measured_mm": [
+        15.0,
+        18.0,
+        18.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "c112046ab8e34771281fe130becb19a82e0f5efac88b10581110acdd97557872"
+    },
+    {
+      "mask": "01101",
+      "measured_mm": [
+        15.0,
+        18.0,
+        18.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "ec2fbc17cbd689b91621f5d700e37c434417eddafe1d0ad83daeaf3f33af8048"
+    },
+    {
+      "mask": "01110",
+      "measured_mm": [
+        15.0,
+        18.0,
+        18.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "a954128bff46237adf8793974dccb8abe7b3276bae046a7cbe56a98f97159f41"
+    },
+    {
+      "mask": "01111",
+      "measured_mm": [
+        15.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "fd94492fe34d01768b960d53ddadad08c90fb57cb6af6df2da311758240a046e"
+    },
+    {
+      "mask": "10000",
+      "measured_mm": [
+        18.0,
+        15.0,
+        15.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "e3bdd1450e0e0fe54e40a4868a73658126b1133d73a8ba75f5915e491fa2e004"
+    },
+    {
+      "mask": "10001",
+      "measured_mm": [
+        18.0,
+        15.0,
+        15.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "c642d588c7ff5cc1ae241aa216895b47831addc272391f81597928f3f8ec6879"
+    },
+    {
+      "mask": "10010",
+      "measured_mm": [
+        18.0,
+        15.0,
+        15.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "d68a4d199c027bbcf30298d3fb3ca3f6a1144c78d635e53a91934d39b5a06d16"
+    },
+    {
+      "mask": "10011",
+      "measured_mm": [
+        18.0,
+        15.0,
+        15.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "5b00adcded7e695aac6193c98a522adcd0846108efff4cec7bcae519674d87f7"
+    },
+    {
+      "mask": "10100",
+      "measured_mm": [
+        18.0,
+        15.0,
+        18.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "f3852762e891a00a9aea261d4b8e8c83fcb8e839a341dd6301e15edddd28bc2f"
+    },
+    {
+      "mask": "10101",
+      "measured_mm": [
+        18.0,
+        15.0,
+        18.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "f00da9d8923f89bb9e78da3167762a1c87f201c5fe5da16acc18278c5197b27d"
+    },
+    {
+      "mask": "10110",
+      "measured_mm": [
+        18.0,
+        15.0,
+        18.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "eeeca7a49e68015e324c8da37251cf6a88562b179ea66685c7145a90995106a8"
+    },
+    {
+      "mask": "10111",
+      "measured_mm": [
+        18.0,
+        15.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "d27fb61dde1a7580fcfa0e6e14cdcaaa7d57ff14c0dd59676669b0ed873ec823"
+    },
+    {
+      "mask": "11000",
+      "measured_mm": [
+        18.0,
+        18.0,
+        15.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "ef1fa953dc64aafb2811ce6d7e6fb55d0f03636337f8076e225ab4eda8f246b9"
+    },
+    {
+      "mask": "11001",
+      "measured_mm": [
+        18.0,
+        18.0,
+        15.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "e8d57a046b00a2f4448fe2903e91141650dbb476fa7b4a6c14face2facb4911c"
+    },
+    {
+      "mask": "11010",
+      "measured_mm": [
+        18.0,
+        18.0,
+        15.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "e75a08a48a21989bbbcdbd20827affe49a5d4db1d915998c4cfa8058f607937a"
+    },
+    {
+      "mask": "11011",
+      "measured_mm": [
+        18.0,
+        18.0,
+        15.0,
+        18.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "7caf5610300110f4b189b84acfe391f67e7edcd7938ee6c371d1a36e6b2a0c64"
+    },
+    {
+      "mask": "11100",
+      "measured_mm": [
+        18.0,
+        18.0,
+        18.0,
+        15.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "0867d086b67d83573484265f6f9fa2dcc37a2f6019576575bbf070ec5d20e6fd"
+    },
+    {
+      "mask": "11101",
+      "measured_mm": [
+        18.0,
+        18.0,
+        18.0,
+        15.0,
+        18.0
+      ],
+      "consistent": false,
+      "sha256": "6d18f292af3c62f8561836ff7f1bc3f9df4b1aeab72fe5f506404ff12f790be6"
+    },
+    {
+      "mask": "11110",
+      "measured_mm": [
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        15.0
+      ],
+      "consistent": false,
+      "sha256": "e58c7c2f02142a4d3f17a4e48a3d63ce8e163bb2198835adb1bc8c8c38318c13"
+    },
+    {
+      "mask": "11111",
+      "measured_mm": [
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "consistent": true,
+      "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0"
+    }
+  ]
+}

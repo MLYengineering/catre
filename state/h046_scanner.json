@@ -1,0 +1,51 @@
+{
+  "scanner_sha256": "f354c93e32c69da3bc41ec1a0aaf18a653ee73798f845cb731cb9e53c531f787",
+  "control": {
+    "items": 1,
+    "parameters": 1
+  },
+  "samples": [
+    {
+      "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+      "whole": {
+        "items": 212,
+        "parameters": 0
+      },
+      "spec": {
+        "items": 162,
+        "parameters": 0
+      },
+      "known_sites": [
+        [
+          14022,
+          15.0
+        ],
+        [
+          15714,
+          15.0
+        ]
+      ]
+    },
+    {
+      "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+      "whole": {
+        "items": 211,
+        "parameters": 0
+      },
+      "spec": {
+        "items": 162,
+        "parameters": 0
+      },
+      "known_sites": [
+        [
+          14022,
+          18.0
+        ],
+        [
+          15714,
+          18.0
+        ]
+      ]
+    }
+  ]
+}

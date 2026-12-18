@@ -8,6 +8,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-045](docs/ORACLE.md) adds an attended Windows test and an offline comparison against a locally built control. Native results remain open. No corpus was available in the clean H-045 checkout. The locked evaluator reported G0 for both runs.
 
+[H-046](formats/h046.md) adds an experimental K5.9 radius and depth editor. The generated D36 comparison target is separate from the requested native edit. Five radius and four depth observations agree on complete states. The [offline experiment](state/h046.json) detected all 44 mixed states in two single-dimension matrices. Both evaluator runs still stop at G0 with no corpus. No public patch API change or native validation.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

@@ -15,7 +15,6 @@ from catre.fillet import Round
 from catre.k1 import create_k1
 from catre.display import with_display
 from solve_centering import system,eliminate
-from radial_trial import experiment,strict,inspect_edges
 from k57 import build as dual
 from k59 import build as radial
 
@@ -85,6 +84,7 @@ class RadiusTests(TestCase):
 
 class FilletTrialTests(TestCase):
     def test_both_changes_required_by_model(self):
+        from radial_trial import experiment,strict,inspect_edges
         part=Round(Block(140,80,16),'-X+Y',5)
         for a,b in [(False,False),(False,True),(True,False),(True,True)]:
             data=experiment(part,Identity(1797669600,39600),straight=a,arc=b)

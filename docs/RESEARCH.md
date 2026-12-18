@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-045
+# CATPart research register · H-001 through H-046
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -84,3 +84,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Native edit and control comparison
 
 [H-045](../hypotheses/H-045.md) adds an [attended pycatia test](ORACLE.md) and a local comparison of sketch references against a native R21 control. Simulated failures check the reporting path. [Offline observations](../state/h045.json) do not count as a CATIA run. The first real edit report remains open.
+
+## Editing a circular blind pocket offline
+
+[H-046](../formats/h046.md) traces the circle radius and the separate Pocket end limit, rebuilds CGM and the display, and tests both orders of a combined edit. All 30 inconsistent radius combinations and 14 inconsistent depth combinations were identified in memory. [Recorded comparisons](../state/h046.json) cover one synthetic R21 family. Native regeneration remains open.
