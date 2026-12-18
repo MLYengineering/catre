@@ -11,7 +11,7 @@ from .results import roster
 from .spec_stream import parse
 
 
-def verify_k1(buf,*,blind=False):
+def verify_k1(buf,*,blind=False,centered_base=False):
     regions=read_regions(buf)
     from .display import validate_cache
     cached=validate_cache(buf,regions)
@@ -22,7 +22,8 @@ def verify_k1(buf,*,blind=False):
         slots[i],_=named_stream(buf,uid)
         need(slots[i]==regions[i+1].payload and uid in regions[i+2].payload,'registration')
     data,cgm,g=slots[15],slots[19],slots[22]
-    part=read_plate(data,blind=blind)
+    part=read_plate(data,blind=blind,centered_base=centered_base)
+    sk=55 if centered_base else 53
     s=parse(data)
     ss,cc,_=read_graph(g)
     need(len(ss)==17 and len(cc)==57-int(blind),'scope count')
@@ -31,11 +32,11 @@ def verify_k1(buf,*,blind=False):
     w,d,h=pad['stored_mm']
     need((w,d,h)==(part.base.width,part.base.depth,part.base.height),'base size')
     visible=[s.body for s in ss.values() if s.flag]
-    need([s.feature for s in ss.values() if s.flag]==[9,11,13,61] and
+    need([s.feature for s in ss.values() if s.flag]==[9,11,13,sk+8] and
          slots[25]==roster(visible) and slots[29]==modes(data),'visible objects')
     original,*others=list(ss.values())[9:]
     sketch,pocket,final=others[-3:]
-    need([s.feature for s in others]==[55,56,57,58,53,60,61] and
+    need([s.feature for s in others]==[sk+2,sk+3,sk+4,sk+5,sk,sk+7,sk+8] and
          pocket.inputs==(original.serial,sketch.serial) and
          final.inputs==(pocket.serial,original.serial),'feature dependency')
     def tags(scope):

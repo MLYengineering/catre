@@ -154,7 +154,7 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False):
 
 def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False):
     need(not radial or (isinstance(part,Plate) and not part.x and not part.y),'central plate required')
-    need(not centered_base or centered,'centered base requires centered pocket')
+    need(not centered_base or centered or radial,'centered base requires centered pocket')
     need(not centered or dimensions,'centering requires both dimensions')
     need(not axis_constraints or shared,"axis constraints require shared points")
     need(not shared or isinstance(part,Window),'single rectangular cut required')
@@ -230,41 +230,74 @@ def read_profile(data,row):
     return r,*coords
 
 
-def read_plate(data,*,blind=False):
+def _check_radial_links(s, op):
+    """Check both limits and the auxiliary length references of the H-047 Pocket."""
+    from .lineage import serial_fields
+
+    def fields(i):
+        return serial_fields(s.rows[i-1],s.words)
+
+    expected = dict(Direction=op+9, EndLimit=op+2, StartLimit=op+5, ResultOUT=op+1,
+                    ResultIN=(25,'ResultOUT'), Profile=op+8, SymRel=op+10,
+                    ThickThin1=op+12, ThickThin2=op+13,
+                    _FtrList=[op+i for i in (1,9,2,5,10,8,12,13,14,15)])
+    need(fields(op)==expected, 'radial Pocket references')
+    need(fields(op+9)==dict(Direction=op+8), 'radial direction')
+    for j in (0,1):
+        limit=op+2+3*j
+        need(fields(limit)==dict(_FtrList=[limit+1,limit+2], Length=limit+2, Type=limit+1)
+             and fields(op+14+j)==dict(MAvalue=limit+2), 'radial limit references')
+
+
+def read_plate(data,*,blind=False,centered_base=False):
     s=parse(data)
-    radial=len(s.rows)==79
-    need(s.start==0 and s.end==len(data) and [r.serial for r in s.rows]==list(range(1,80 if radial else 76)),
+    sk=55 if centered_base else 53
+    op=sk+7
+    radial=centered_base or len(s.rows)==79
+    stop=op+(20 if radial else 16)
+    need(s.start==0 and s.end==len(data) and [r.serial for r in s.rows]==list(range(1,stop)),
          'K1 specification')
     need(len(s.kinds)==(32 if radial else 30) and [descriptor(k) for k in s.kinds]==s.types and
          s.attrs==[attributes(r.kind,s.words) for r in s.rows],'descriptor table')
     n={r.serial:decode(data,r.offset,r.end,s.words) for r in s.rows}
     ids=[v.ident for v in n.values() if v]
     need(len(ids)==len(set(ids)),'ID collision')
-    for src,key,dst,kind in [(3,'ResultOUT',61,'Solid'),(5,'ResultIN',61,'Solid'),
-        (25,'ResultOUT',26,'Solid'),(60,'ResultIN',26,'Solid'),(60,'ResultOUT',61,'Solid'),
+    for src,key,dst,kind in [(3,'ResultOUT',op+1,'Solid'),(5,'ResultIN',op+1,'Solid'),
+        (25,'ResultOUT',26,'Solid'),(op,'ResultIN',26,'Solid'),(op,'ResultOUT',op+1,'Solid'),
         (25,'Profile',33,'Profile'),(33,'ProfileList',15,'PRTSketch'),
         (25,'EndLimit',27,'Limit'),(27,'Length',29,'LENGTH'),
-        (60,'EndLimit',62,'Limit'),(62,'Length',64,'LENGTH'),(60,'Profile',68,'Profile'),
-        (68,'ProfileList',53,'PRTSketch'),(53,'SolveManager',54,'SolveManager'),
-        (54,'AbsoluteAxis',55,'SketchSupport'),(55,'GenerElts',9,'GSMPlane')]:
+        (op,'EndLimit',op+2,'Limit'),(op+2,'Length',op+4,'LENGTH'),(op,'Profile',op+8,'Profile'),
+        (op+8,'ProfileList',sk,'PRTSketch'),(sk,'SolveManager',sk+1,'SolveManager'),
+        (sk+1,'AbsoluteAxis',sk+2,'SketchSupport'),(sk+2,'GenerElts',9,'GSMPlane')]:
         need(n[src] and n[dst] and n[dst].kind==kind and n[src].refs.get(key)==n[dst].ident,
              f'bad {key} at {src}')
     members,tail=index_list(s.rows[2].data,s.words,'_FtrList')
-    need(members==[(i,n[i].ident) for i in (15,25,60,53)] and n[25].kind=='Pad'
-         and n[60].kind=='Pocket','body order')
+    need(members==[(i,n[i].ident) for i in (15,25,op,sk)] and n[25].kind=='Pad'
+         and n[op].kind=='Pocket','body order')
     result=byte(52+s.words.index('ResultOUT'))
-    need(tail==result+b'\xfd'+ref(60)+result and
-         byte(52+s.words.index('ResultIN'))+b'\xfd'+ref(25)+result in s.rows[59].data,'history')
+    need(tail==result+b'\xfd'+ref(op)+result and
+         byte(52+s.words.index('ResultIN'))+b'\xfd'+ref(25)+result in s.rows[op-1].data,'history')
+    if centered_base:
+        _check_radial_links(s,op)
+        current=byte(52+s.words.index('CurrentFeature'))+ref(op)
+        main=byte(52+s.words.index('MainTool'))+ref(3)
+        need(s.rows[1].data.endswith(current+main),'current operation')
     if radial:
         from .radius import verify_radius
-        verify_radius(data,s,n)
+        verify_radius(data,s,n,sk=sk)
     else:
         need(s.rows[52].data.startswith(byte(52+s.words.index('_FtrList'))+vector(54,55,59)),
              'circle membership')
-    base=dimensions(data,s)
-    need(n[64].role=='Depth' and n[64].value is not None and (n[64].value<base.height if blind else n[64].value==base.height),'pocket depth')
-    r,x,y=read_profile(data,s.rows[58])
-    return Plate(base,r,n[64].value if blind else None,x,y)
+    if centered_base:
+        from .k5 import read_centered_pad
+        base=read_centered_pad(data)
+    else:
+        base=dimensions(data,s)
+    depth=n[op+4]
+    need(depth.role=='Depth' and depth.value is not None and
+         (depth.value<base.height if blind else depth.value==base.height),'pocket depth')
+    r,x,y=read_profile(data,s.rows[sk+5])
+    return Plate(base,r,depth.value if blind else None,x,y)
 
 
 def modes(data):

@@ -83,27 +83,33 @@ def parse_radius(p,rows,w,key):
         circle_value_span=[attr_base+radius_pos,attr_base+radius_end])
 
 
-def verify_radius(data,s,n):
+def verify_radius(data,s,n,*,sk=53):
     from .pocket import read_profile
     rows={r.serial:r for r in s.rows}
     w=s.words
     for r in s.rows[1:]:
         header=end_of(data,r.offset+7,r.end,6)
         need(compact_at(data,header-1)[0]==s.kinds.index(r.kind)+1,'object type mismatch')
-    info=parse_radius(data,rows,w,77)
-    need((info['circle'],info['length'],info['dimension'],info['axis'])==(59,76,78,79),'radius links')
-    need(read_profile(data,rows[59])==(info['stored'],0.,0.) and info['matches'],'circle value')
-    need(direct(rows[59].data,w)=={'Center':56} and rows[56].kind=='2DAxis_Origin' and
-         direct(rows[56].data,w)=={'PlanarSupport':55},'origin')
-    need(serial_fields(rows[53],w)==dict(_FtrList=[54,55,59,77],SolveManager=54,
-         bloc_children=[59],AbsoluteAxis=55,Geometries=(54,'OutputGeoms')),'circle members')
-    cs,rest=indexed(rows[54].data,w,'Constraints')
+    from .foundation import compact
+    solver,support,origin,circle=sk+1,sk+2,sk+3,sk+6
+    length,key,dim,axis=sk+23,sk+24,sk+25,sk+26
+    info=parse_radius(data,rows,w,key)
+    need((info['circle'],info['length'],info['dimension'],info['axis'])==
+         (circle,length,dim,axis),'radius links')
+    need(read_profile(data,rows[circle])==(info['stored'],0.,0.) and info['matches'],'circle value')
+    need(direct(rows[circle].data,w)=={'Center':origin} and rows[origin].kind=='2DAxis_Origin' and
+         direct(rows[origin].data,w)=={'PlanarSupport':support},'origin')
+    need(serial_fields(rows[sk],w)==dict(_FtrList=[solver,support,circle,key],SolveManager=solver,
+         bloc_children=[circle],AbsoluteAxis=support,Geometries=(solver,'OutputGeoms')),'circle members')
+    cs,rest=indexed(rows[solver].data,w,'Constraints')
     outs,last=indexed(rest,w,'OutputGeoms')
-    need(cs==[(77,n[77].ident)] and n[54].refs.get('Constraints')==n[77].ident and
-         outs==[(i,n[i].ident) for i in [56,57,58]] and last==ref(w,'AbsoluteAxis')+b'\xb8','solver')
-    need(n[77].refs['values']==n[76].ident==info['uid'] and n[77].refs[DIM]==n[78].ident,'radius IDs')
-    for i,code,parents in [(59,84,[53,53]),(76,20,[77]),(77,84,[53,2]),
-                           (78,28,[0xffffffff,77]),(79,28,[0xffffffff,77])]:
+    need(cs==[(key,n[key].ident)] and n[solver].refs.get('Constraints')==n[key].ident and
+         outs==[(i,n[i].ident) for i in range(origin,origin+3)] and
+         last==ref(w,'AbsoluteAxis')+compact(support),'solver')
+    need(n[key].refs['values']==n[length].ident==info['uid'] and
+         n[key].refs[DIM]==n[dim].ident,'radius IDs')
+    for i,code,parents in [(circle,84,[sk,sk]),(length,20,[key]),(key,84,[sk,2]),
+                           (dim,28,[0xffffffff,key]),(axis,28,[0xffffffff,key])]:
         row=rows[i]
         pos=row.link+6
         need(data[pos:pos+2]==bytes((code,1)),'relationship format')
@@ -112,8 +118,8 @@ def verify_radius(data,s,n):
             value,pos=compact_at(data,pos)
             need(value==expected,'relationship owner')
         need(end_of(data,pos,row.link_end,10)==row.link_end,'relationship extent')
-        if i in (76,78,79):need(not row.data,'unexpected parameter links')
-    for i,typ,value in ((78,DIM,130),(79,AXIS,129)):
+        if i in (length,dim,axis):need(not row.data,'unexpected parameter links')
+    for i,typ,value in ((dim,DIM,130),(axis,AXIS,129)):
         row=rows[i]
         need(data[row.end-4:row.end-2]==ref(w,typ)+bytes([value]),'parameter mode')
     return info

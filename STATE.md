@@ -10,6 +10,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-046](formats/h046.md) adds an experimental K5.9 radius and depth editor. The generated D36 comparison target is separate from the requested native edit. Five radius and four depth observations agree on complete states. The [offline experiment](state/h046.json) detected all 44 mixed states in two single-dimension matrices. Both evaluator runs still stop at G0 with no corpus. No public patch API change or native validation.
 
+[H-047](formats/h047.md) combines the K5.7 base with the K5.9 pocket in K5.10 and adds a bounded backend for the existing graph language. Twelve synthetic shapes passed the [offline checks](state/h047.json). A fixed roof is resolved before writing. Native driving dimensions and persistence remain unverified.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

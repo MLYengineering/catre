@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 46 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 47 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-046 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-047 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -13,3 +13,4 @@ This directory contains the original working notes for H-001 through H-046 excep
 | H-040 to H-044 | [Sketch constraints and radii](../docs/RESEARCH.md#reconstructing-design-intent) |
 | H-045 | [Native test adapter and sketch graph comparison](H-045.md) |
 | H-046 | [Radius, depth and stale result detection](H-046.md) |
+| H-047 | [One dimensioned Pad for two pocket shapes](H-047.md) |

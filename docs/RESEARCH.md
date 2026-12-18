@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-046
+# CATPart research register · H-001 through H-047
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -88,3 +88,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Editing a circular blind pocket offline
 
 [H-046](../formats/h046.md) traces the circle radius and the separate Pocket end limit, rebuilds CGM and the display, and tests both orders of a combined edit. All 30 inconsistent radius combinations and 14 inconsistent depth combinations were identified in memory. [Recorded comparisons](../state/h046.json) cover one synthetic R21 family. Native regeneration remains open.
+
+## Composing dimensioned sketches
+
+[H-047](../formats/h047.md) builds a centered circle or rectangle on one dimensioned Pad. The 40 Pad rows and their links matched across 6/6 paired designs. The [offline audit](../state/h047.json) compares 12 decoded shapes against separate Open Cascade constructions. The JSON roof rule is evaluated by the writer. Native regeneration remains open.

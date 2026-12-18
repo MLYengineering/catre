@@ -1,0 +1,1426 @@
+{
+  "cadquery": "2.7.0",
+  "catia_tested": false,
+  "cases": [
+    {
+      "sha256": "6bc579a6122a0bb85ea6027e01f1ed75de356d6ee72941255f9b5aa4996a4958",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 172131.41652942298,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_0",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              140,
+              80
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              15
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 16
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "roof_mm": 6
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 172131.41652942,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "bf2fbdd01112abdbbba87058fb6ef87f1c26327c19c78dc8d6d6f0a66d73a467",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 161200.0,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_0",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              140,
+              80
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              60,
+              30
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 16
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 6
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 161200.0,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "fac782d4d0422e6df57bb65c7d210c9c15b2658e9b2be01f107d19bdd43ab5b5",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 169021.23980236906,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_1",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              140,
+              80
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              18
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 16
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 169021.23980237,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "edb85f5aef13e38393883bc5052b0aa7851156e1203424f8f8dd9add87ef10a4",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 158200.0,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_1",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              140,
+              80
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              70,
+              30
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 16
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 158200.0,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "94d4f438df58207f645fafb985fadf3bbcfe5e06c723fbc35c4c5fce6416ec24",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 18.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 402085.75475251797,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_2",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              23
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "roof_mm": 6
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 402085.75475252,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "893aec52c66390fec30042c4a557718727223170dfb4618dc7e30b6eb02a743e",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 18.0,
+      "roof_mm": 6.0,
+      "expected_volume_mm3": 371520.0,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_2",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 6
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 371520.0,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "84de2c59419921fd865376d18dc0b8a168a02fdc90efd26cdc5910237409c779",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 14.0,
+      "expected_volume_mm3": 415380.97486251,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_3",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              23
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 415380.97486251,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "f28b24ecd1209e42c5f7359e19e62277218d85d410c68b019214512224a63494",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 14.0,
+      "expected_volume_mm3": 398400.0,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_3",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 398400.0,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "633c4bfb6980da3e8a22c0d7f5e0d34283a36f3c1b9664972efdb64597337e3a",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 7.25,
+      "roof_mm": 8.25,
+      "expected_volume_mm3": 140486.03195504996,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_4",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              128.5,
+              72.25
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              12.25
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 15.5
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "length": 7.25
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 140486.03195505,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "80d3c6d64d83f4d1d2cc04c38a5ebcdb0203f76fec3dc3fe26877cb443d17f26",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 7.25,
+      "roof_mm": 8.25,
+      "expected_volume_mm3": 137664.40625,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_4",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              128.5,
+              72.25
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              42.5,
+              20.25
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 15.5
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "length": 7.25
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 137664.40625,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "27e170c054180e24f6598805d213f7e2d62f846170699db9afcce6f143dae50e",
+      "bytes": 61929,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          62,
+          70,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 63,
+        "body": 537
+      },
+      "spec_objects": 81,
+      "topology": {
+        "faces": 9,
+        "loops": 10,
+        "edges": 18,
+        "vertices": 12,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 10.0,
+      "expected_volume_mm3": 196858.4073464102,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "circle_5",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              100,
+              100
+            ]
+          },
+          {
+            "name": "bore",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 20
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "bore",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 196858.40734641,
+        "difference_mm3": 0.0
+      }
+    },
+    {
+      "sha256": "d76b86ef7ce04459b8553cb4a69d4cf9119eacdf300c89eeda16c13a54b3d1db",
+      "bytes": 66727,
+      "paths": {
+        "Pad": [
+          25,
+          33,
+          15
+        ],
+        "Pocket": [
+          65,
+          73,
+          55
+        ]
+      },
+      "scene": {
+        "feature": 66,
+        "body": 614
+      },
+      "spec_objects": 94,
+      "topology": {
+        "vertices": 16,
+        "edges": 24,
+        "loops": 12,
+        "faces": 11,
+        "euler": 2
+      },
+      "dimensioned_base": true,
+      "depth_mm": 10.0,
+      "roof_mm": 10.0,
+      "expected_volume_mm3": 191000.0,
+      "catia_tested": false,
+      "rectangles": [
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "rank": 8,
+          "removed_one": [
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7,
+            7
+          ]
+        }
+      ],
+      "recompile_identical": true,
+      "case": "rectangle_5",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              100,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              30,
+              30
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 20
+          },
+          {
+            "name": "cut",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "length": 10
+          }
+        ]
+      },
+      "occt": {
+        "volume_mm3": 191000.0,
+        "difference_mm3": 0.0
+      }
+    }
+  ],
+  "controls": {
+    "same_identity": {
+      "changed_payloads": [
+        16,
+        23,
+        30,
+        36,
+        39
+      ],
+      "original_ranges": {
+        "spec": [
+          5127,
+          20471
+        ],
+        "cgm": [
+          21334,
+          31764
+        ],
+        "display_result": [
+          39131,
+          39135
+        ]
+      },
+      "new_ranges": {
+        "spec": [
+          5127,
+          21582
+        ],
+        "cgm": [
+          22445,
+          32875
+        ],
+        "display_result": [
+          40242,
+          40246
+        ]
+      },
+      "cgm_sha256": "a9c64767ec86840f506ebc26eb625b2473d388075e839c860c443a3f068378c9",
+      "old_bytes": 60818,
+      "new_bytes": 61929,
+      "scene_change": [
+        61,
+        63
+      ]
+    },
+    "low_bit": [
+      {
+        "serial": 2,
+        "kind": "MechanicalPart",
+        "spec_span": [
+          11793,
+          11843
+        ],
+        "rejected": 50
+      },
+      {
+        "serial": 55,
+        "kind": "PRTSketch",
+        "spec_span": [
+          13676,
+          13700
+        ],
+        "rejected": 24
+      },
+      {
+        "serial": 62,
+        "kind": "Pocket",
+        "spec_span": [
+          13877,
+          13920
+        ],
+        "rejected": 43
+      },
+      {
+        "serial": 70,
+        "kind": "Profile",
+        "spec_span": [
+          14081,
+          14090
+        ],
+        "rejected": 9
+      },
+      {
+        "serial": 79,
+        "kind": "ConstraintDYS",
+        "spec_span": [
+          14272,
+          14363
+        ],
+        "rejected": 91
+      }
+    ],
+    "byte_identical": [
+      "K5.7",
+      "K5.9"
+    ],
+    "shift_025_mm_difference_mm3": 789.99826387
+  },
+  "shared_pad": [
+    {
+      "pair": 0,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    },
+    {
+      "pair": 1,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    },
+    {
+      "pair": 2,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    },
+    {
+      "pair": 3,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    },
+    {
+      "pair": 4,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    },
+    {
+      "pair": 5,
+      "matching_rows": 40,
+      "circle": {
+        "objects": [
+          3288,
+          8728
+        ],
+        "links": [
+          12104,
+          13659
+        ]
+      },
+      "rectangle": {
+        "objects": [
+          3126,
+          8566
+        ],
+        "links": [
+          14357,
+          15912
+        ]
+      }
+    }
+  ]
+}

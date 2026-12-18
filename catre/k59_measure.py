@@ -60,24 +60,24 @@ def depth_slot(spec):
     return pos
 
 
-def cgm_dimensions(raw):
+def cgm_dimensions(raw, height=16):
     book = objects(raw)
     walls = [cylinder(book, tag) for tag, (kind, _) in book.items() if kind == 40]
     rings = [circle(book, tag) for tag, (kind, _) in book.items() if kind == 25]
     need(len(walls) == 1 and len(rings) == 3, 'expected one cutter and three circles')
     x, y, z, r, low, high = walls[0]
     need((x, y) == (0, 0) and all(t[1:] == (x, y, r) for t in rings), 'CGM radius conflict')
-    need(z == -low == high and 0 < high-low < 16, 'cylinder depth')
+    need(z == -low == high and 0 < high-low < height, 'cylinder depth')
     return r, high-low
 
 
-def scene_dimensions(scene):
-    """Decode delta-prefix XYZ triples of the two circular rims, including all Zs."""
+def position_table(scene, counts):
+    """Read the fixed-size vertex count and the two-bit prefix stream."""
     magic = bytes.fromhex('ffff020001')
     need(scene.count(magic) == 1, 'point table')
     i = scene.index(magic)+len(magic)
     n, m = unpack_from('BB', scene, i)
-    need((n, m) == (104, 96) and scene[i+2:i+6] == bytes(4), 'K5.9 point counts')
+    need((n, m) == counts and scene[i+2:i+6] == bytes(4), 'point counts')
     i += 6
     table = scene[i:i+(n+3)//4]
     i += len(table)
@@ -94,6 +94,22 @@ def scene_dimensions(scene):
         i += (3-k)*4
         points.append(prev)
     need(i == end and all(isfinite(x) for pt in points for x in pt), 'position extent')
+    return points, m
+
+
+def single(value):
+    return unpack_from('<f', pack('<f', value))[0]
+
+
+def corners(stock):
+    x, y, z = stock
+    return {(a, b, h) for a in (-single(x/2), single(x/2))
+            for b in (-single(y/2), single(y/2)) for h in (0, single(z))}
+
+
+def scene_dimensions(scene, stock=(140, 80, 16)):
+    """Decode both rings and the stock corners."""
+    points, m = position_table(scene, (104, 96))
     levels = sorted({z for _, _, z in points[:m]})
     need(len(levels) == 2 and levels[0] == 0 and levels[1] > 0, 'rim planes')
     rims = [{(x, y) for x, y, z in points[:m] if z == h} for h in levels]
@@ -101,12 +117,11 @@ def scene_dimensions(scene):
     r = max(x for x, _ in rims[0])
     need(r > 0 and all(isclose(hypot(x, y), r, abs_tol=0, rel_tol=2e-7)
                        for x, y in rims[0]), 'scene radius conflict')
-    need(set(points[m:]) == {(x, y, z) for x in (-70, 70) for y in (-40, 40)
-                             for z in (0, 16)}, 'plate corners')
+    need(set(points[m:]) == corners(stock), 'plate corners')
     return r, levels[1]
 
 
-def rep_dimensions(raw):
+def rep_dimensions(raw, height=16):
     """Read both cylindrical faces and four arc descriptors in SurfacicReps."""
     need(raw[0] == 255 and unpack_from('<I', raw, 1)[0] == len(raw), 'rep size')
     i, walls, arcs = 14, [], []
@@ -125,29 +140,29 @@ def rep_dimensions(raw):
     need(len(walls) == 2 and len(arcs) == 4, 'surface counts')
     r = arcs[0][3]
     depth = max(a[2] for a in arcs)
-    need(isfinite(r) and r > 0 and 0 < depth < 16 and
+    need(isfinite(r) and r > 0 and 0 < depth < single(height) and
          walls == [(0, 0, depth/2, 0, 0, -r)]*2 and
          sorted(arcs) == [(0, 0, 0, r)]*2 + [(0, 0, depth, r)]*2, 'surface conflict')
     return r, depth
 
 
-def measure(raw):
+def measure(raw, *, stock=(140, 80, 16)):
     """Dimension agreement only. Never infers a successful native edit."""
     r = read_regions(raw)
     spec = r[16].payload
     values = {k: unpack_from('<d', spec, pos+1)[0] for k, pos in radius_slots(spec).items()}
     depths = {'limit': unpack_from('<d', spec, depth_slot(spec))[0]}
     cache = read_regions(r[36].payload)
-    values['cgm'], depths['cgm'] = cgm_dimensions(r[20].payload)
-    values['scene'], depths['scene'] = scene_dimensions(cache[12].payload)
-    values['surfaces'], depths['surfaces'] = rep_dimensions(cache[13].payload)
+    values['cgm'], depths['cgm'] = cgm_dimensions(r[20].payload, stock[2])
+    values['scene'], depths['scene'] = scene_dimensions(cache[12].payload, stock)
+    values['surfaces'], depths['surfaces'] = rep_dimensions(cache[13].payload, stock[2])
 
     def matches(samples, target):
-        display = unpack_from('<f', pack('<f', target))[0]
+        display = single(target)
         return samples['cgm'] == target and samples['scene'] == samples['surfaces'] == display
 
     radius, depth = values['length'], depths['limit']
-    need(0 < radius < 40 and 0 < depth < 16, 'invalid dimensions')
+    need(0 < radius < min(stock[:2])/2 and 0 < depth < stock[2], 'invalid dimensions')
     return dict(radius_mm=values, depth_mm=depths,
                 consistent_radii=values['circle'] == radius and matches(values, radius),
                 consistent_depths=matches(depths, depth), native_edit_verified=False)

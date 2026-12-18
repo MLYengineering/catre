@@ -8,6 +8,10 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Build a dimensioned plate from JSON
+
+The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad with a centered circular or rectangular blind pocket. Choose a fixed depth or set the remaining wall thickness in the [source graph](examples/centered/K5_10.json). The writer resolves that thickness before saving. K5.10 is a separate offline experiment. Please keep K5.9 as the original native control.
+
 ## Test one sketch in CATIA V5
 
 1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.

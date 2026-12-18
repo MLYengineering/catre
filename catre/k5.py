@@ -35,17 +35,29 @@ def has_dimensions(s):
 
 
 def read_window(data):
+    return _rectangle_layout(data, pad_only=False)
+
+
+def read_centered_pad(data):
+    """Check the same constrained Pad prefix when the next sketch is circular."""
+    return _rectangle_layout(data, pad_only=True)
+
+
+def _rectangle_layout(data, *, pad_only):
     s=parse(data)
-    base_center=has_centered_base(s)
+    if pad_only:
+        need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
+             s.rows[60].kind=='2DCircle','expected centered radial part')
+    base_center=pad_only or has_centered_base(s)
     cut=55 if base_center else 53
-    centered=has_centering(s)
-    measured=has_dimensions(s)
+    centered=pad_only or has_centering(s)
+    measured=pad_only or has_dimensions(s)
     shared=len(s.rows) in (82,86) or measured
     aligned=len(s.rows)==86 or measured
-    need(s.start==0 and s.end==len(data) and len(s.rows) in (82,86,90,92,94)
+    need(s.start==0 and s.end==len(data) and (pad_only or len(s.rows) in (82,86,90,92,94))
          and [r.serial for r in s.rows]==list(range(1,len(s.rows)+1)),
          'K5 spec extent')
-    need(len(s.kinds)==29 and [descriptor(k) for k in s.kinds]==s.types and
+    need(len(s.kinds)==(32 if pad_only else 29) and [descriptor(k) for k in s.kinds]==s.types and
          s.attrs==[attributes(r.kind,s.words) for r in s.rows],'descriptors')
     rows={r.serial:r for r in s.rows}
     nodes={i:decode(data,r.offset,r.end,s.words) for i,r in rows.items()}
@@ -140,6 +152,8 @@ def read_window(data):
                 i+=len(token)
             need(q.data[i:]==ref(s.words,'father')+compact(sk),'corner owner')
         return block
+    if pad_only:
+        return rectangle(15,'Pad','Length')
     edge(cut+10,'ResultIN',26,'Solid')
     edge(3,'ResultOUT',cut+11,'Solid')
     edge(5,'ResultIN',cut+11,'Solid')
