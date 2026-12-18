@@ -92,4 +92,6 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
+**K5.9 test file** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) is available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The [file-specific dedication and SHA-256](examples/native/K5_9.CATPart.license) identify the exact 60,818-byte sample. This dedication excludes K5.7 and the Python generators.
+
 Independent project, unaffiliated with Dassault Systèmes. Original catre code is licensed under the [Apache License 2.0](LICENSE). Third-party works and external CAD inputs are excluded. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.
