@@ -135,8 +135,10 @@ def shell(cgm,graph,*,half_steps=24):
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
     roster,bits=counted(root,payload(book,root,97))
-    need(bits[-2:]==b'\xff\xff' and len(roster)<=12,'unsupported shell')
+    need(bits[-2:]==b'\xff\xff' and len(roster)<=15 and
+         len(bits)==(len(roster)+11)//8+2, 'unsupported shell')
     mask=int.from_bytes(bits[:-2],'little')
+    need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
     flip={tag:(mask>>(4+i))&1 for i,tag in enumerate(roster)}
     nodes={f:face_cycles(book,f) for f in sorted(roster)}
     coords,edges,faces,radials,walls={},{},{},{},{}

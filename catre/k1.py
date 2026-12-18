@@ -4,7 +4,7 @@ from dataclasses import replace
 from .cgm_pad import Journal,axes,support,body,bounds,pad_journal
 from . import cgm_pad
 from .cgm_circle import profile,cylinder_shell
-from .pocket import Plate,Pair,Mixed,Window,make_spec,read_plate,modes
+from .pocket import Plate,Pair,Mixed,MountingPlate,Window,make_spec,read_plate,modes
 from .document import project
 from .scope import need,allocations,rect_links
 from .spec_stream import parse
@@ -18,7 +18,7 @@ def journal(part):
     # The first result is retained in history. Only the cut result is visible.
     j.ids['base_result']=j.ids.pop('solid')
     j.items[-1]=replace(j.items[-1],name='base_result')
-    cuts=part.cuts if isinstance(part,(Pair,Mixed)) else (part,)
+    cuts=part.cuts if isinstance(part,(Pair,Mixed,MountingPlate)) else (part,)
     holes={'b':[],'t':[]}
     caps={'b':'face4','t':'face5'}
     inherited=[]
@@ -88,9 +88,11 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
     faces.extend(inherited)
     inherited.extend(added)
     reverse=set(inherited)|{caps['b']}
-    need(len(faces)<=12 and len(set(faces))==len(faces),'unsupported shell')
+    need(6<=len(faces)<=15 and len(set(faces))==len(faces),'unsupported shell')
     signs=sum(1<<(i+4) for i,name in enumerate(faces) if name in reverse)
-    j.add(mark+'result_shell',97,faces,pack('<HH',signs|1,65535),counted=True)
+    width=(len(faces)+4+7)//8
+    control=(signs|1).to_bytes(width,'little')+b'\xff\xff'
+    j.add(mark+'result_shell',97,faces,control,counted=True)
     j.add(mark+'result_region',96,[mark+'result_shell'],counted=True)
     j.add(mark+'result_domain',101,[mark+'result_region'],pack('<IH',1,3),counted=True)
     b=part.base

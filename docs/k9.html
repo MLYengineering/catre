@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rotate four synthetic CATIA V5 R21 plates generated from JSON in Python. Inspect through cuts, a blind rectangular pocket and a STEP section."><link rel="canonical" href="https://mlyengineering.github.io/catre/k9.html"><title>catre · K9 mounting plate in CATIA V5 R21 · 3D section</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#122d3a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:26px auto}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+strong{font-size:21px;letter-spacing:-.7px}small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}small{color:#436775}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px;line-height:1.15;margin:25px 0 8px}p{margin:6px 0;color:#44616e;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 14px}button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #cddbe0;text-align:left;padding:12px;border-radius:10px}
+button b{display:block;font-size:15px}button span{font-size:13px;opacity:.85}
+nav [aria-pressed=true]{background:#07595c;border-color:#07595c;color:#fff}
+article{display:grid;grid-template-columns:minmax(0,1fr) 294px;background:white;border:1px solid #d6e0e5;border-radius:14px;overflow:hidden}
+#viewer{min-width:0;background:radial-gradient(ellipse at 42% 38%,#25475a,#102a39);color:white;padding:16px;position:relative}
+#viewer button{background:#2b4859;color:white;font-size:14px;border:1px solid #587888;padding:7px 12px}
+#viewer [aria-pressed=true]{background:#ffbf69;color:#122d3a;border-color:#ffbf69}
+canvas{display:block;width:100%;height:clamp(270px,37vw,435px);cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.hint{font-size:13px;text-align:center;color:#c0d8e6}aside{padding:22px}h2{font-size:22px;margin:6px 0 15px;letter-spacing:-.7px}aside .line{padding:11px 0;border-top:1px solid #e4ebee;font-size:14px}aside b{font-variant-numeric:tabular-nums}
+.note{padding:13px 15px;background:#edf7f4;color:#07595c;font-size:14px;border-radius:10px;margin-top:18px}
+details{margin:16px 0;padding:13px;background:white;border-radius:10px;font-size:14px}summary{cursor:pointer;font-weight:600}pre{overflow:auto}footer{font-size:13px;color:#516c78}
+@media(max-width:770px){article{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr;gap:6px}aside{padding:16px}aside .line{padding:7px 0}main{margin:14px auto}nav button{padding:9px}button span{font-size:12px}#viewer{padding:10px}}
+</style>
+<main><header><strong>catre <small>/ H-048</small></strong><small>CATIA V5 R21 · OFFLINE</small></header>
+<h1>Two round openings and a blind pocket</h1>
+<p>Choose a plate, then cut through both hole axes. Compare what changes when one opening moves, its neighbour grows or the stock gets thicker.</p>
+<nav id="choices" aria-label="Plate variant"></nav>
+<article><div id="viewer"><div class="line"><div class="tag" id="code"></div><div><button id="cut" aria-pressed="false">Section</button> <button id="reset">Reset view</button></div></div><canvas aria-label="Rotatable plate, initially viewed from below" tabindex="0"></canvas><div class="hint">Drag to rotate · Arrow keys also work</div></div>
+<aside aria-live="polite"><small>DIMENSIONS · MM</small><h2 id="shape"></h2><div id="facts"></div><div class="note" id="info"></div></aside></article>
+<details><summary>View the design input in JSON</summary><pre id="doc"></pre></details>
+<footer>The full view uses triangles decoded from each CATPart by catpart-parser. The amber section uses a STEP model reconstructed from the stored tools and aligned with both axes. Volumes refer to the full analytical model. Native CATIA editing remains untested.<br>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h048.md">Read the experiment</a> · <a href="https://github.com/MLYengineering/catre/blob/main/examples/mounting/K9.json">Get the source</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Help test the K5.9 control</a></footer></main>
+<script src="k9-data.js"></script>
+<script>
+const data=plates, $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const labels=['01 · Original','02 · Move A','03 · Enlarge B','04 · Thicker plate'];
+const captions=['24 mm stock','Y −12 → +12 mm','Ø20 → Ø24 mm','24 → 30 mm'];
+const notes=[
+ 'The blind pocket opens on the underside. Both circular pockets cut all the way through.',
+ 'A moves 24 mm. The volume stays constant. Comparing both shapes reveals 4,825.49 mm³ removed in one location and restored in another.',
+ 'Only the radius of B increases, from 10 to 12 mm. Its centre and the rectangular pocket stay fixed.',
+ 'The generator deepens the recess from 14 to 20 mm to retain the 10 mm roof. The two round cuts also grow 6 mm deeper.'
+];
+let active=0,section=0,az=.43,al=.82,down=null;
+function reset(){az=section?.16:.43;al=section?.31:.82;draw()}
+function show(n){
+ active=n;const m=data[n],h=m.stock[2], [base,pocket,a,b]=m.doc.sketches;
+ document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active));
+ $('code').textContent=m.name;$('shape').textContent='Mounting plate';
+ const hole=s=>'Ø'+s.dimensions[0]*2+' at ('+s.x+', '+s.y+')';
+ $('facts').innerHTML=[['Stock',m.stock.join(' × ')],['Pocket',pocket.dimensions.join(' × ')+' × '+m.d],['Roof',(h-m.d)+' mm'],['A',hole(a)],['B',hole(b)],['Volume',m.volume.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' mm³']].map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+ $('doc').textContent=JSON.stringify(m.doc,null,2);$('info').textContent=notes[n];draw()
+}
+data.forEach((m,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+labels[i]+'</b><span>'+captions[i]+'</span>';b.onclick=()=>show(i);$('choices').append(b)});
+function draw(){
+ const m=data[active],[X,Y,Z]=m.stock,[v,t]=m.geometry[section],ratio=Math.min(2,window.devicePixelRatio||1);
+ const w=canvas.width=Math.floor(canvas.clientWidth*ratio),h=canvas.height=Math.floor(canvas.clientHeight*ratio);if(!w||!h)return;
+ const C=Math.cos(az),S=Math.sin(az),c=Math.cos(al),s=Math.sin(al),scale=Math.min(.91*w/Math.hypot(X,Y),.9*h/(Math.abs(s)*Math.hypot(X,Y)+Math.abs(c)*Z));
+ const p=v.map(([x,y,z])=>{y+=section*Y/4;z-=Z/2;let d=C*y-S*x;return [w/2+scale*(C*x+S*y),h/2+scale*(s*d+c*z),scale*(c*d-s*z)]});
+ const img=ctx.createImageData(w,h),pix=img.data,zb=new Float32Array(w*h).fill(-Infinity);
+ for(const [i,j,k] of t){
+  const [a,b,e]=p[i], [u,vv,f]=p[j], [r,q,g]=p[k],D=(u-a)*(q-b)-(vv-b)*(r-a); if(Math.abs(D)<1e-7)continue;
+  const cut=section&&[i,j,k].every(l=>Math.abs(v[l][1])<.00001);
+  let nx=((vv-b)*(g-e)-(f-e)*(q-b))/D,ny=((f-e)*(r-a)-(u-a)*(g-e))/D;
+  let lit=.71+.28*(-.45*nx-.67*ny+.61)/Math.hypot(nx,ny,1);
+  let rgb=(cut?[255,185,91]:[146,210,217]).map(x=>x*lit);
+  let x0=Math.max(0,Math.floor(Math.min(a,u,r))),x1=Math.min(w-1,Math.ceil(Math.max(a,u,r))),y0=Math.max(0,Math.floor(Math.min(b,vv,q))),y1=Math.min(h-1,Math.ceil(Math.max(b,vv,q)));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   let l=((x-a)*(q-b)-(y-b)*(r-a))/D, n=((u-a)*(y-b)-(vv-b)*(x-a))/D;
+   if(l< -1e-6||n< -1e-6||l+n>1.000001)continue;
+   let id=y*w+x,z=e+l*(f-e)+n*(g-e); if(z<=zb[id])continue;zb[id]=z;
+   pix[id*4]=rgb[0];pix[id*4+1]=rgb[1];pix[id*4+2]=rgb[2];pix[id*4+3]=255;
+  }
+ }
+ for(let i=w;i<zb.length-w;i++)if(zb[i]>-Infinity&&(zb[i]-zb[i+1]>4||zb[i]-zb[i+w]>4||zb[i]-zb[i-w]>4||zb[i]-zb[i-1]>4))for(let j=0;j<3;j++)pix[4*i+j]*=.53;
+ ctx.putImageData(img,0,0)
+}
+$('cut').onclick=()=>{section=1-section;$('cut').setAttribute('aria-pressed',!!section);reset()};
+$('reset').onclick=reset;canvas.onpointerdown=e=>{down=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!down)return;az+=(e.clientX-down[0])*.009;al+=(e.clientY-down[1])*.009;down=[e.clientX,e.clientY];draw()};
+canvas.onlostpointercapture=()=>down=null;canvas.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=.13*((e.key=='ArrowRight')-(e.key=='ArrowLeft'));al+=.13*((e.key=='ArrowDown')-(e.key=='ArrowUp'));draw()};
+window.onresize=draw;show(0)
+</script></html>

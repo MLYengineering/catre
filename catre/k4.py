@@ -102,8 +102,9 @@ def shell_check(book,body,base,expected,through,count,*,sides=2):
             need(tail[5:29]==pack('<6f',-x-.1,x+.1,-y-.1,y+.1,-.1,base.height+.1),'body extent')
     faces,control=counted(root,payload(book,root,97))
     need(len(faces)==len(expected) and set(faces)==set(expected),'shell set')
-    need(len(control)==4 and control[2:]==b'\xff\xff','shell trailer')
-    mask=int.from_bytes(control[:2],'little')
+    width=(len(faces)+11)//8
+    need(len(control)==width+2 and control[width:]==b'\xff\xff','shell trailer')
+    mask=int.from_bytes(control[:width],'little')
     need(mask&15==1 and not mask>>(4+len(faces)),'member bits')
     dirs=Counter()
     vertices=set()
@@ -122,8 +123,11 @@ def shell_check(book,body,base,expected,through,count,*,sides=2):
     chi=len(vertices)-len(edges)+2*len(faces)-loops
     # Each straight or circular segment contributes a pair of vertices,
     # three edges and one side. A blind cut also contributes an end face.
+    segments=(sides,)*count if isinstance(sides,int) else tuple(sides)
+    need(len(segments)==count and all(x in (2,4) for x in segments),'cutter profiles')
+    total=sum(segments)
     need((len(vertices),len(edges),loops,len(faces),chi)==
-         (8+2*sides*count,12+3*sides*count,6+(sides+2)*count,6+(sides+1)*count-through,2-2*through),'Euler or cardinality')
+         (8+2*total,12+3*total,6+total+2*count,6+total+count-through,2-2*through),'Euler or cardinality')
     return dict(vertices=len(vertices),edges=len(edges),loops=loops,faces=len(faces),euler=chi)
 
 

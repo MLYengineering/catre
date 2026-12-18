@@ -88,6 +88,27 @@ class Mixed:
 
 
 @dataclass(frozen=True)
+class MountingPlate:
+    """One centered blind window, then two disjoint through circle pockets."""
+    cuts: tuple
+
+    def __post_init__(self):
+        need(len(self.cuts)==3 and type(self.cuts[0]) is Window, 'one window and two circles')
+        window,a,b=self.cuts
+        Pair((a,b))
+        need(not window.through and a.through and b.through and window.base==a.base,
+             'expected blind rectangle and two through circles on one pad')
+        for circle in (a,b):
+            dx=max(0.,abs(circle.x)-window.cutter.width/2)
+            dy=max(0.,abs(circle.y)-window.cutter.depth/2)
+            need(hypot(dx,dy)>circle.radius+.002,'circle intersects window')
+
+    @property
+    def base(self):
+        return self.cuts[0].base
+
+
+@dataclass(frozen=True)
 class Boss:
     base:Block
     cutter:Block
@@ -153,18 +174,24 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False):
 
 
 def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False):
+    multi=isinstance(part,MountingPlate)
+    if multi:
+        need(not radial, 'offset circles must not bind to sketch origin')
+        shared=axis_constraints=dimensions=centered=centered_base=True
     need(not radial or (isinstance(part,Plate) and not part.x and not part.y),'central plate required')
     need(not centered_base or centered or radial,'centered base requires centered pocket')
     need(not centered or dimensions,'centering requires both dimensions')
     need(not axis_constraints or shared,"axis constraints require shared points")
-    need(not shared or isinstance(part,Window),'single rectangular cut required')
-    cuts=part.cuts if isinstance(part,(Pair,Mixed)) else (part,)
+    need(not shared or isinstance(part,(Window,MountingPlate)),'single rectangular cut required')
+    cuts=part.cuts if isinstance(part,(Pair,Mixed,MountingPlate)) else (part,)
     rectangular=isinstance(part,Window)
     extra=(('Sketch_Rect','Pocket','Pocket_Rect','Depth') if rectangular else
            ('Sketch_Circle','2DCircle','Circle','Pocket','Pocket_Circle','Depth'))
     if radial:extra+=('Center','Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
     words=tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+extra))
-    if isinstance(part,Mixed):
+    if multi:
+        words+=('Sketch_Rect','Pocket_Rect','Sketch_Circle_2','Pocket_Circle_2')
+    elif isinstance(part,Mixed):
         words+=('Sketch_Rect','Pocket_Rect')
     elif len(cuts)>1:
         words+=('Sketch_Circle_2','Pocket_Circle_2')
@@ -180,18 +207,20 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
     # Circular fragment uses ID deltas 23..49. Keep its interval disjoint.
     for i,cut in enumerate(cuts,1):
         rectangular=isinstance(cut,Window)
-        mixed=isinstance(part,Mixed)
+        mixed=isinstance(part,(Mixed,MountingPlate))
         rect_first=mixed and isinstance(cuts[0],Window)
         offset=(50 if rectangular else 34)+sum(50 if isinstance(c,Window) else 27 for c in cuts[:i-1])
         if mixed and rectangular and i==2:offset=84
         ctx=replace(base,serial=14+len(blocks)+7,ident=base.ident+offset,stamp=base.stamp+90*i)
         suffix='' if i==1 or mixed else '_'+str(i)
+        if multi and i==3:suffix='_2'
         name='Rect' if rectangular else 'Circle'+suffix
         tool=cut.cutter if rectangular else cut.tool()
         rows=specification(tool,ctx,'Sketch_'+name,'Pocket_'+name,
                            ctx.stamp-13,ctx.group,previous=previous,center=(0.,0.) if rectangular else (cut.x,cut.y),
                            plane_id=root.plane_base,ordinal=i,swap=rect_first,rect_second=mixed and not rect_first,
-                           shared=shared,axis_constraints=axis_constraints,dimensions=dimensions,centered=centered,radial=radial)
+                           shared=shared and rectangular,axis_constraints=axis_constraints and rectangular,
+                           dimensions=dimensions and rectangular,centered=centered and rectangular,radial=radial)
         blocks.extend(rows.values())
         make_links=profile_links if rectangular else pocket_rows
         options={'op_type':30 if mixed and not rect_first else 29,'shared':shared,'axis_constraints':axis_constraints,'dimensions':dimensions,'centered':centered} if rectangular else {'swap':rect_first,'radial':radial}

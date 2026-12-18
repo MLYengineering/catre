@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-047
+# CATPart research register · H-001 through H-048
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -92,3 +92,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Composing dimensioned sketches
 
 [H-047](../formats/h047.md) builds a centered circle or rectangle on one dimensioned Pad. The 40 Pad rows and their links matched across 6/6 paired designs. The [offline audit](../state/h047.json) compares 12 decoded shapes against separate Open Cascade constructions. The JSON roof rule is evaluated by the writer. Native regeneration remains open.
+
+## Multiple cuts and placement
+
+[H-048](../formats/h048.md) follows one Pad and three Pockets in K9. A 13th face grows the orientation field. The [R21 roster survey](../state/h048_rosters.json) supports the size rule in two distinct positive CGM streams. All [16 synthetic variants](../state/h048.json) passed comparison after each operation. Moving A defeats a volume-only test. Swapping the two through cuts preserves the final solid while changing history. [Explore the section](k9.html). Native editing remains open.

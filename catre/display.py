@@ -248,8 +248,14 @@ def validate_cache(raw,regions):
     if len(regions)==37:return False
     original=uncached(regions)
     if with_display(original)==raw:return True
-    for variant in ('fans','compact'):
-        if with_display(original,variant=variant)==raw:return True
+    variants = ['fans','compact']
     if shell(regions[20].payload,regions[23].payload)[-1]:
-        if with_display(original,variant='curved')==raw:return True
+        variants.insert(0,'curved')
+    for variant in variants:
+        try:
+            candidate = with_display(original,variant=variant)
+        except ValueError:
+            # Some meshes cannot be encoded with every legacy batching strategy.
+            continue
+        if candidate==raw:return True
     raise ValueError('stale or invalid display cache')

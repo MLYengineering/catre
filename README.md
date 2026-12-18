@@ -1,12 +1,28 @@
 # catre · Read and write CATIA V5 CATPart files with Python
 
-catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates two complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
+catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
 **Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** The first independent K5.9 report is still missing. A read-only dimension or a failed update is a useful result.
 
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
+
+## K9 · Two round openings and a rectangular pocket
+
+[**Rotate the plate and cut through both openings**](https://mlyengineering.github.io/catre/k9.html) · [Change the JSON](examples/mounting/K9.json) · [Inspect all 16 cases](formats/h048.md)
+
+Move one opening by 24 mm and the volume stays identical. A shape comparison catches the change. The new R21 experiment follows a Pad and three Pockets through four stages. All 64 offline shape comparisons passed. The two circles have independent positions and radii in the input. CATIA editability is still open.
+
+From the project root using Python 3.12 in a virtual environment, run
+
+```sh
+python -m pip install scipy==1.17.0
+python -m tools.mount48 build examples/mounting/K9.json local.CATPart
+python -m tools.mount48 inspect local.CATPart
+```
+
+The example requires a new output file. Use the [native test precautions](docs/CATIA-TESTING.md#before-opening-a-file) before opening any generated part.
 
 ## Build a dimensioned plate from JSON
 
@@ -52,6 +68,7 @@ K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coi
 | Generate from numbers | [R21 specification writer](catre/spec_stream.py) and [object references](catre/assembly.py) | The example below produces an internal object stream. It has no outer CATPart container. |
 | Modify a document | [Fixed-layout experiment](catre/r21_trial.py) and [recorded controls](state/r21_trial.json) | Requires specific external source files. A byte-identical control does not prove regeneration. |
 | Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Two reproducible R21 examples. Their design history still needs a native editing test. |
+| Combine multiple cuts | [K9 source](examples/mounting/K9.json), [writer](catre/mounting.py) and [audit](state/h048.json) | A centered recess and two disjoint round through cuts. The generator resolves limits before writing. |
 | Edit in CATIA | K5.1 reportedly opened at the expected size, but changing the pocket produced a self-intersection error. | No confirmed edit, save and reopen cycle for K5.7 or K5.9. |
 
 Independent research focused on **CATIA V5 R21**. Treat generated documents as experimental. Keep them outside production and PLM. Never open the K8 family for this test. A viewer crash was reported.

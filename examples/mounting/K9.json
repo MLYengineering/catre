@@ -1,0 +1,16 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {"name":"outline", "shape":"rectangle", "dimensions":[180,100]},
+    {"name":"window", "shape":"rectangle", "dimensions":[80,42]},
+    {"name":"left", "shape":"circle", "dimensions":[8], "x":-62, "y":-12},
+    {"name":"right", "shape":"circle", "dimensions":[10], "x":62, "y":12}
+  ],
+  "operations": [
+    {"name":"base", "kind":"Pad", "sketch":"outline", "previous":null, "length":24},
+    {"name":"recess", "kind":"Pocket", "sketch":"window", "previous":"base.ResultOUT", "roof_mm":10},
+    {"name":"cutA", "kind":"Pocket", "sketch":"left", "previous":"recess.ResultOUT", "through":true},
+    {"name":"cutB", "kind":"Pocket", "sketch":"right", "previous":"cutA.ResultOUT", "through":true}
+  ]
+}

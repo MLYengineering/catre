@@ -1,0 +1,173 @@
+[
+  {
+    "sha256": "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859",
+    "release": "V5R21SP2HF0",
+    "url": "https://raw.githubusercontent.com/SSadayuki/B31CAADoc/main/online/CAAScdSddUseCases/samples/CAASddCreatePlate.CATPart",
+    "stream": {
+      "name": "Cont_5029a9e3_5b0_4e9313d6_d0",
+      "bytes": 186084,
+      "sha256": "e8579a00633ba707f6a6b7a36e25266fd6106c9bcfc2982a306245b58cffb10a",
+      "unresolved_counts": 0,
+      "records": []
+    }
+  },
+  {
+    "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+    "release": "V5R21SP0HF0",
+    "url": "https://raw.githubusercontent.com/SSadayuki/B31CAADoc/main/sample/CAACommonLayoutItf.edu/CNext/resources/graphic/CAACloPspEduIn/FLANGE-WN-RFBW-150-4in.CATPart",
+    "stream": {
+      "name": "Cont_6b52067b_1c44_419bd4e1_22345",
+      "bytes": 7033,
+      "sha256": "3721b2ff68928dd91a4386c8447493a3a8310bf79855e0bfdff63d0bb7046320",
+      "unresolved_counts": 0,
+      "records": []
+    }
+  },
+  {
+    "sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "release": "V5R21SP0HF0",
+    "url": "https://raw.githubusercontent.com/huanhuan233/CAAclean/main/3DjiexiCAA/tests/caa_completion/fixtures_manual/pd_pad_primitives.CATPart",
+    "stream": {
+      "name": "Cont_56c00008_8518_6a72ae03_53",
+      "bytes": 29915,
+      "sha256": "2c686fbb1936c2f79bb98ef7587cf8bf771a418b9375de2fc31ffc16a5db5fdf",
+      "unresolved_counts": 0,
+      "records": [
+        {
+          "span": [
+            22620,
+            22647
+          ],
+          "count": 13,
+          "control": "110000ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            22654,
+            22683
+          ],
+          "count": 13,
+          "control": "01fc01ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            22704,
+            22745
+          ],
+          "count": 16,
+          "control": "010008ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            29710,
+            29773
+          ],
+          "count": 21,
+          "control": "01000001ffff",
+          "matches": true
+        }
+      ]
+    }
+  },
+  {
+    "sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "release": "V5R21SP0HF0",
+    "url": "https://raw.githubusercontent.com/huanhuan233/CAAclean/main/3DjiexiCAA/tests/fixtures/catia_r21/partdesign_holes_stale.CATPart",
+    "stream": {
+      "name": "Cont_56c00008_5cf0_6a709ff9_53",
+      "bytes": 35321,
+      "sha256": "f556d9ea055900078633093dd67cb1a81af3aacd975a4f20d0ca86f95093e5aa",
+      "unresolved_counts": 0,
+      "records": [
+        {
+          "span": [
+            23026,
+            23080
+          ],
+          "count": 17,
+          "control": "f10b1fffff",
+          "matches": true
+        },
+        {
+          "span": [
+            27604,
+            27668
+          ],
+          "count": 20,
+          "control": "f1efe1ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            32195,
+            32269
+          ],
+          "count": 23,
+          "control": "f17f0f07ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            34924,
+            35004
+          ],
+          "count": 26,
+          "control": "f17f0f3fffff",
+          "matches": true
+        }
+      ]
+    }
+  },
+  {
+    "sha256": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+    "release": "V5R21SP0HF0",
+    "url": "https://raw.githubusercontent.com/huanhuan233/CAAclean/main/3DjiexiCAA/tests/fixtures/catia_r21/partdesign_holes_updated.CATPart",
+    "stream": {
+      "name": "Cont_56c00008_5cf0_6a709ff9_53",
+      "bytes": 35321,
+      "sha256": "f556d9ea055900078633093dd67cb1a81af3aacd975a4f20d0ca86f95093e5aa",
+      "unresolved_counts": 0,
+      "records": [
+        {
+          "span": [
+            23026,
+            23080
+          ],
+          "count": 17,
+          "control": "f10b1fffff",
+          "matches": true
+        },
+        {
+          "span": [
+            27604,
+            27668
+          ],
+          "count": 20,
+          "control": "f1efe1ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            32195,
+            32269
+          ],
+          "count": 23,
+          "control": "f17f0f07ffff",
+          "matches": true
+        },
+        {
+          "span": [
+            34924,
+            35004
+          ],
+          "count": 26,
+          "control": "f17f0f3fffff",
+          "matches": true
+        }
+      ]
+    }
+  }
+]

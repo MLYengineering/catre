@@ -1,0 +1,3641 @@
+{
+  "cadquery": "2.7.0",
+  "reader_pin": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "catia_tested": false,
+  "cases": [
+    {
+      "bytes": 85688,
+      "sha256": "264fe7cd96cffb35653cd7754f507dc852345c5a990280c9ab611d904f01461a",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 380134.5136840861,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 372594.6913154706,
+          "removed_mm3": 7539.822368615503,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K9",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": -12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 372629.9737,
+        "polygon_target_mm3": 372629.97378,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 380134.51368409,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 372594.69131547,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85697,
+      "sha256": "7def4e34de4b79fc84bdd93b647319a35b245c0cf9eef2c461b0b5123f47da39",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 380134.5136840861,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 372594.6913154706,
+          "removed_mm3": 7539.822368615503,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K9_MoveA",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": 12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 372629.9737,
+        "polygon_target_mm3": 372629.97378,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69958
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 380134.51368409,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 372594.69131547,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85688,
+      "sha256": "b4b37bc341769c6cc17c59d03161d9b4f54d9155612fbcf7c669f569b7b3a47f",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 380134.5136840861,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 369277.1694732798,
+          "removed_mm3": 10857.344210806325,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K9_SizeB",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": -12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              12
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 369321.91759,
+        "polygon_target_mm3": 369321.91796,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 380134.51368409,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 369277.16947328,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85688,
+      "sha256": "9ab5175bd8401f598529adf81ca0ee17a4105b93506094ef9059375fd7fe96ca",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 30.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 472800.0,
+          "removed_mm3": 67200.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 466768.1421051076,
+          "removed_mm3": 6031.857894892402,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 457343.36414433824,
+          "removed_mm3": 9424.77796076938,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K9_Thick",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": -12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 30
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 457387.46713,
+        "polygon_target_mm3": 457387.46722,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 540000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 472800.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 466768.14210511,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 457343.36414434,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85688,
+      "sha256": "895331ed31078e33da9f382db820afcd34bf46d989bbfe849d2e1c4f71a66e11",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 377420.1776313845,
+          "removed_mm3": 7539.822368615503,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 372594.6913154706,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "swap_order",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": -12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 372629.9737,
+        "polygon_target_mm3": 372629.97378,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 377420.17763138,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 372594.69131547,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85678,
+      "sha256": "10febd597ff8bd74cbcaf5fabe86e87ffbef96bcee847019fde65025a0e8fbe9",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 380134.5136840861,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 372594.6913154706,
+          "removed_mm3": 7539.822368615503,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "on_axis",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": 0
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10
+            ],
+            "x": 62,
+            "y": 0
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 372629.97368,
+        "polygon_target_mm3": 372629.97378,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31391
+          ],
+          "20": [
+            32254,
+            51074
+          ],
+          "23": [
+            51456,
+            57304
+          ],
+          "36": [
+            60857,
+            69939
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15039
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17479,
+              17607
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 380134.51368409,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 372594.69131547,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85688,
+      "sha256": "ba7268bf8d958b6086c890e13e508b43bae79bdc5ef05ed3386171c33c8b04c5",
+      "stock": {
+        "width": 180.0,
+        "depth": 100.0,
+        "height": 24.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 384960.0,
+          "removed_mm3": 47040.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 380134.5136840861,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 375309.0273681722,
+          "removed_mm3": 4825.486315913922,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "same_radius",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              180,
+              100
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              80,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": -62,
+            "y": -12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              8
+            ],
+            "x": 62,
+            "y": 12
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 24
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 375336.56504,
+        "polygon_target_mm3": 375336.5649,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 432000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 384960.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 380134.51368409,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 375309.02736817,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85694,
+      "sha256": "36eb7f4426ca3b7dce16f78e9af6d1dc8916cbeb166c2684f7981121f46861d1",
+      "stock": {
+        "width": 222.0,
+        "depth": 119.0,
+        "height": 30.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 751868.0,
+          "removed_mm3": 40672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 745453.2605004513,
+          "removed_mm3": 6414.739499548659,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 737389.184857768,
+          "removed_mm3": 8064.0756426833,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_0",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              222,
+              119
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              62,
+              41
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8.25
+            ],
+            "x": -56,
+            "y": 8
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              9.25
+            ],
+            "x": 66,
+            "y": -25
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 30
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 14
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 737430.49776,
+        "polygon_target_mm3": 737430.49788,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69955
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 792540.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 751868.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 745453.26050045,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 737389.18485777,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85694,
+      "sha256": "83c44360a36bebf4a7cde9c05d93b7acfdcf31a5719dddc61cfcc81ef11381a3",
+      "stock": {
+        "width": 219.0,
+        "depth": 109.0,
+        "height": 31.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 701571.0,
+          "removed_mm3": 38430.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 694942.4358504664,
+          "removed_mm3": 6628.564149533614,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 692258.1412775147,
+          "removed_mm3": 2684.2945729516287,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_1",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              219,
+              109
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              61,
+              35
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8.25
+            ],
+            "x": -68,
+            "y": 12
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              5.25
+            ],
+            "x": 58,
+            "y": -21
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 31
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 13
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 692284.71417,
+        "polygon_target_mm3": 692284.71405,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69955
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 740001.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 701571.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 694942.43585047,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 692258.14127751,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85688,
+      "sha256": "10429bb9c11b464336993645f8aa274878d1cc68bffff2cab1651efe5feca0c5",
+      "stock": {
+        "width": 195.0,
+        "depth": 125.0,
+        "height": 30.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 694290.0,
+          "removed_mm3": 36960.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 687875.2605004513,
+          "removed_mm3": 6414.739499548659,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 677973.353155418,
+          "removed_mm3": 9901.907345033329,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_2",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              195,
+              125
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              55,
+              42
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              8.25
+            ],
+            "x": -60,
+            "y": -11
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10.25
+            ],
+            "x": 73,
+            "y": -29
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 30
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 14
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 678019.90946,
+        "polygon_target_mm3": 678019.91014,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69949
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 731250.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 694290.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 687875.26050045,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 677973.35315542,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85700,
+      "sha256": "a2bdae306af8d95837be4e298b37300632035f7a78ca2ec91dcdf0ea720513c2",
+      "stock": {
+        "width": 214.0,
+        "depth": 135.0,
+        "height": 36.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 938856.0,
+          "removed_mm3": 101184.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 924542.1184720815,
+          "removed_mm3": 14313.881527918495,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 921424.873161557,
+          "removed_mm3": 3117.245310524472,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_3",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              214,
+              135
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              68,
+              48
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              11.25
+            ],
+            "x": -56,
+            "y": -24
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              5.25
+            ],
+            "x": 59,
+            "y": -21
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 36
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 5
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 921474.60925,
+        "polygon_target_mm3": 921474.61014,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69961
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 1040040.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 938856.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 924542.11847208,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 921424.87316156,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85692,
+      "sha256": "cdd4b8762ed5e1624d5a2c8fa3699cf8db74a35e43bea7c757d3796f30e10b11",
+      "stock": {
+        "width": 239.0,
+        "depth": 105.0,
+        "height": 26.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 599107.0,
+          "removed_mm3": 53363.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 597631.6295500579,
+          "removed_mm3": 1475.3704499421065,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 594440.9495112558,
+          "removed_mm3": 3190.680038802134,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_4",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              239,
+              105
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              73,
+              43
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              4.25
+            ],
+            "x": -63,
+            "y": 0
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              6.25
+            ],
+            "x": 67,
+            "y": -14
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 26
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 9
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 594454.26352,
+        "polygon_target_mm3": 594454.26335,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31399
+          ],
+          "20": [
+            32262,
+            51082
+          ],
+          "23": [
+            51464,
+            57312
+          ],
+          "36": [
+            60865,
+            69953
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15039
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17479,
+              17615
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 652470.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 599107.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 597631.62955006,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 594440.94951126,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85694,
+      "sha256": "cb9f5e97ce03ca7be9870a47c04abb3a69e6af8b8a6b406cf4ca75b0597593a0",
+      "stock": {
+        "width": 206.0,
+        "depth": 124.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 483360.0,
+          "removed_mm3": 27520.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 473931.2950484136,
+          "removed_mm3": 9428.704951586367,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 464502.59009682725,
+          "removed_mm3": 9428.704951586367,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_5",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              206,
+              124
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              64,
+              43
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              12.25
+            ],
+            "x": -56,
+            "y": -19
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              12.25
+            ],
+            "x": 57,
+            "y": 19
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 20
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 10
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 464556.39604,
+        "polygon_target_mm3": 464556.39675,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69955
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 510880.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 483360.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 473931.29504841,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 464502.59009683,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85694,
+      "sha256": "4a3ceb5984e1ea422e85d02a00c64877b8711e962136cf518bb62391209ae323",
+      "stock": {
+        "width": 190.0,
+        "depth": 109.0,
+        "height": 29.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 550542.0,
+          "removed_mm3": 50048.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 548896.3944981415,
+          "removed_mm3": 1645.6055018585034,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 547250.788996283,
+          "removed_mm3": 1645.6055018585034,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_6",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              190,
+              109
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              68,
+              46
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              4.25
+            ],
+            "x": -65,
+            "y": 13
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              4.25
+            ],
+            "x": 57,
+            "y": 20
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 29
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 13
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 547260.18008,
+        "polygon_target_mm3": 547260.17995,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69955
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 600590.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 550542.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 548896.39449814,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 547250.78899628,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85691,
+      "sha256": "2eef935fe8e14d5291ee47e3f86ab28139cc136722023cf0547da5409e9edd6a",
+      "stock": {
+        "width": 204.0,
+        "depth": 124.0,
+        "height": 28.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 668688.0,
+          "removed_mm3": 39600.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 655487.8130677791,
+          "removed_mm3": 13200.186932220913,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 646246.0328790813,
+          "removed_mm3": 9241.780188697774,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_7",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              204,
+              124
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              55,
+              48
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              12.25
+            ],
+            "x": -67,
+            "y": 23
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              10.25
+            ],
+            "x": 70,
+            "y": -20
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 28
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 13
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 646310.06694,
+        "polygon_target_mm3": 646310.0675,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69952
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 708288.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 668688.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 655487.81306778,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 646246.03287908,
+          "delta_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "bytes": 85691,
+      "sha256": "fae70ce89b81a2a993cb4b01dbb68f2165cd05eb0999257d22bed696aa7bec83",
+      "stock": {
+        "width": 234.0,
+        "depth": 131.0,
+        "height": 26.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 754164.0,
+          "removed_mm3": 42840.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 741906.6835629378,
+          "removed_mm3": 12257.316437062276,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 738716.0035241357,
+          "removed_mm3": 3190.680038802134,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "trial_8",
+      "source": {
+        "unit": "mm",
+        "plane": "XY",
+        "sketches": [
+          {
+            "name": "outline",
+            "shape": "rectangle",
+            "dimensions": [
+              234,
+              131
+            ]
+          },
+          {
+            "name": "window",
+            "shape": "rectangle",
+            "dimensions": [
+              60,
+              34
+            ]
+          },
+          {
+            "name": "left",
+            "shape": "circle",
+            "dimensions": [
+              12.25
+            ],
+            "x": -73,
+            "y": -6
+          },
+          {
+            "name": "right",
+            "shape": "circle",
+            "dimensions": [
+              6.25
+            ],
+            "x": 66,
+            "y": 27
+          }
+        ],
+        "operations": [
+          {
+            "name": "base",
+            "kind": "Pad",
+            "sketch": "outline",
+            "previous": null,
+            "length": 26
+          },
+          {
+            "name": "recess",
+            "kind": "Pocket",
+            "sketch": "window",
+            "previous": "base.ResultOUT",
+            "roof_mm": 5
+          },
+          {
+            "name": "cutA",
+            "kind": "Pocket",
+            "sketch": "left",
+            "previous": "recess.ResultOUT",
+            "through": true
+          },
+          {
+            "name": "cutB",
+            "kind": "Pocket",
+            "sketch": "right",
+            "previous": "cutA.ResultOUT",
+            "through": true
+          }
+        ]
+      },
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "warnings": [],
+        "display_mm3": 738760.08182,
+        "polygon_target_mm3": 738760.08195,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69952
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "ranks": [
+        8,
+        8
+      ],
+      "occt": [
+        {
+          "volume_mm3": 797004.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 754164.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 741906.68356294,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 738716.00352414,
+          "delta_mm3": 0.0
+        }
+      ]
+    }
+  ],
+  "moved_difference_mm3": 9650.97263183,
+  "swapped_order_same_shape": true
+}

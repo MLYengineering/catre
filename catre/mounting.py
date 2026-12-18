@@ -1,0 +1,241 @@
+"""H-048. Bounded synthetic R21 Pad, rectangular recess and two XY circle pockets."""
+from dataclasses import asdict
+from hashlib import sha256
+import json
+from math import pi
+from struct import unpack
+
+from .assembly import indexed
+from .centered import _root_refs, scene_links
+from .cgm_check import check_solid, face_cycles, objects
+from .check_document import read_regions
+from .circle_check import read_cylinder
+from .construct import Block
+from .design import Design, Operation, Sketch
+from .display import uncached, with_display
+from .document import project
+from .foundation import compact
+from .graph import decode
+from .k1 import graph, journal
+from .k4 import shell_check
+from .k5 import read_mounting_prefix
+from .lineage import confirmed, serial_fields
+from .pocket import MountingPlate, Plate, Window, make_spec, modes, read_profile
+from .product import Identity
+from .q2 import pack_result
+from .results import roster
+from .scope import need, read_graph
+from .sketch_plane import require_local, separate_profile
+from .spec_stream import parse, ref
+
+
+def model(design):
+    ops = design.operations
+    need(len(design.sketches) == 4 and [o.kind for o in ops] == ['Pad']+['Pocket']*3,
+         'expected one Pad and three Pockets')
+    profiles = [design.sketches[o.sketch] for o in ops]
+    need([s.shape for s in profiles] == ['rectangle','rectangle','circle','circle']
+         and all(s.support == 'XY' for s in profiles), 'expected two rectangles then two XY circles')
+    stock, recess, *holes = profiles
+    need(stock.x == stock.y == recess.x == recess.y == 0, 'centered rectangles required')
+    base = Block(*stock.dimensions, ops[0].length)
+    window = Window(base, Block(*recess.dimensions, ops[1].length))
+    circles = tuple(Plate(base, sk.dimensions[0], op.length, sk.x, sk.y)
+                    for sk,op in zip(holes,ops[2:],strict=True))
+    return MountingPlate((window, *circles))
+
+
+def parse_design(text):
+    """Resolve source-only rules. No native formula or Hole feature is claimed."""
+    def unique(pairs):
+        obj = dict(pairs)
+        need(len(obj) == len(pairs), 'duplicate JSON key')
+        return obj
+
+    doc = json.loads(text, object_pairs_hook=unique)
+    need(type(doc) is dict and type(doc.get('operations')) is list and
+         type(doc.get('sketches')) is list and len(doc['operations']) == len(doc['sketches']) == 4,
+         'four operations and four sketches required')
+    ops = doc['operations']
+    need(all(type(o) is dict and o.get('kind') in ('Pad','Pocket') for o in ops), 'operation')
+    pads = [o for o in ops if o['kind'] == 'Pad']
+    need(len(pads)==1, 'one Pad required')
+    height = pads[0].get('length')
+    need(type(height) in (float,int) and .01 <= height <= 100000, 'invalid Pad length')
+    for o in ops:
+        need(sum(k in o for k in ('length','roof_mm','through')) == 1, 'choose one limit')
+        if 'roof_mm' in o:
+            roof = o.pop('roof_mm')
+            need(type(roof) in (float,int) and .01 <= roof < height, 'invalid roof')
+            o['length'] = height-roof
+        if 'through' in o:
+            need(o.pop('through') is True, 'expected through=true')
+            o['length'] = height
+    for sk in doc['sketches']:
+        need(type(sk) is dict and type(sk.get('dimensions')) is list, 'dimensions')
+    try:
+        design = Design.from_dict(doc)
+        model(design)
+        return design
+    except (TypeError, KeyError, OverflowError) as exc:
+        raise ValueError('invalid construction graph') from exc
+
+
+def resolved(part):
+    window, a, b = part.cuts
+    base, cut = part.base, window.cutter
+    profiles = [Sketch('outline','rectangle',(base.width,base.depth)),
+                Sketch('window','rectangle',(cut.width,cut.depth)),
+                Sketch('boreA','circle',(a.radius,),a.x,a.y),
+                Sketch('boreB','circle',(b.radius,),b.x,b.y)]
+    ops = []
+    for sk,name,d in zip(profiles,('base','recess','cutA','cutB'),
+                         (base.height,cut.height,a.depth,b.depth),strict=True):
+        ops.append(Operation(name, 'Pocket' if ops else 'Pad', sk.name,
+                             ops[-1].output if ops else None, d))
+    return Design(profiles, ops)
+
+
+def read_spec(spec):
+    window = read_mounting_prefix(spec)
+    stream = parse(spec)
+    rows = {r.serial:r for r in stream.rows}
+    nodes = {i:decode(spec,r.offset,r.end,stream.words) for i,r in rows.items()}
+    w = stream.words
+    _root_refs(spec,125)
+    body,tail = indexed(rows[3].data,w,'_FtrList')
+    key = ref(w,'ResultOUT')
+    need(body == [(i,nodes[i].ident) for i in (15,25,65,102,125,118,95,55)] and
+         tail == key+b'\xfd'+compact(125)+key, 'result and body order')
+
+    def check(i, label, dest):
+        need(nodes[i].refs[label] == nodes[dest].ident, 'object link ' + label)
+
+    check(3,'ResultOUT',126)
+    check(5,'ResultIN',126)
+    cuts = [window]
+    previous = 65
+    for sk,op in ((95,102),(118,125)):
+        fields = serial_fields(rows[op],w)
+        need(rows[op].kind == 'Pocket' and fields['ResultIN'] == (previous,'ResultOUT')
+             and fields['Profile'] == op+8 and fields['EndLimit'] == op+2
+             and fields['ResultOUT'] == op+1, 'circle history')
+        for src,k,dst in [(op,'ResultIN',previous+1),(op,'ResultOUT',op+1),
+                          (op,'Profile',op+8),(op+8,'ProfileList',sk),(op,'EndLimit',op+2),
+                          (op+2,'Length',op+4),(sk,'SolveManager',sk+1),
+                          (sk+1,'AbsoluteAxis',sk+2),(sk+2,'GenerElts',9)]:
+            check(src,k,dst)
+        profile,tail = indexed(rows[op+8].data,w,'ProfileList')
+        need(profile == [(sk,nodes[sk].ident)] and not tail and
+             serial_fields(rows[sk],w)['_FtrList'] == [sk+1,sk+2,sk+6], 'sketch ownership')
+        radius,x,y = read_profile(spec, rows[sk+6])
+        limit = nodes[op+4]
+        need(limit.role == 'Depth' and limit.value == window.base.height, 'through depth')
+        cuts.append(Plate(window.base, radius, limit.value, x, y))
+        previous = op
+    return MountingPlate(tuple(cuts))
+
+
+def _box(cgm, scope, block):
+    points = {p for poly in check_solid(cgm,scope.body) for p in poly}
+    need(points == {(x,y,z) for x in (-block.width/2,block.width/2)
+                    for y in (-block.depth/2,block.depth/2) for z in (0.,block.height)},
+         'stored prism differs from sketch')
+
+
+def stages(part, spec, cgm, history):
+    chain = confirmed(spec,history)
+    need([(s.operation,s.sketch,s.result) for s in chain] ==
+         [(25,15,26),(65,55,66),(102,95,103),(125,118,126)], 'scope history')
+    scopes,cells,_ = read_graph(history)
+    by = {v.feature:v for v in scopes.values()}
+    need(len(by)==len(scopes)==31 and len(cells)==100, 'scope counts')
+    book = objects(cgm)
+
+    def tag(i):
+        return int.from_bytes(cells[i].details[-5:-1],'little')
+
+    prev = by[26]
+    _box(cgm,prev,part.base)
+    for sk in (15,55):
+        require_local(book,by[sk+2].body,by[sk].body)
+    top,bottom = prev.nodes[:2]
+    faces = {tag(i):int(i==bottom) for i in prev.nodes}
+    volume = part.base.width*part.base.depth*part.base.height
+    reports = []
+    sides = []
+    for index,(cut,step) in enumerate(zip(part.cuts,chain[1:],strict=True)):
+        sk,tool,result = (by[i] for i in (step.sketch,step.operation,step.result))
+        need(tool.inputs==(prev.serial,sk.serial) and result.inputs==(tool.serial,prev.serial),
+             'scope ancestry')
+        need([cells[i].parents for i in tool.nodes] ==
+             [(),*((v,) for v in reversed(sk.nodes)),()], 'cutter ancestry')
+        tags = list(map(tag,tool.nodes))
+        if index==0:
+            b = cut.cutter
+            _box(cgm,tool,b)
+            removed = b.width*b.depth*b.height
+            sides.append(4)
+        else:
+            c = read_cylinder(cgm,sk.body,tool.body,None,list(map(tag,sk.nodes)),
+                              [tags[i] for i in (3,0,1,2)])
+            need((c['radius'],c['height'],*c['center']) == (cut.radius,cut.depth,cut.x,cut.y),
+                 'CGM circle placement')
+            removed = pi*cut.radius**2*cut.depth
+            sides.append(2)
+        changed = [bottom,top] if cut.through else [bottom]
+        for j,old in enumerate(changed):
+            new = result.nodes[j]
+            need(cells[new].parents==(old,) and cells[new].owner==result.serial,'trim lineage')
+            contours = face_cycles(book,tag(new))
+            (surface,loop), = face_cycles(book,tags[-1 if j else 0])
+            rim = reversed(loop) if index==0 else loop
+            need(contours[:-1]==face_cycles(book,tag(old)) and
+                 contours[-1]==(surface,[(e,v,u,c,2) for e,u,v,c,_ in rim]),'rim inheritance')
+            faces[tag(new)] = faces.pop(tag(old))
+        bottom = result.nodes[0]
+        if cut.through:
+            top = result.nodes[1]
+        new_faces = tool.nodes[1:-1] if cut.through else tool.nodes[1:]
+        faces.update({tag(n):1 for n in new_faces})
+        inherited = (set(prev.nodes)-set(changed)) | set(new_faces)
+        need(set(result.nodes[len(changed):])==inherited and len(result.nodes)==len(faces)
+             and set(map(tag,result.nodes))==set(faces),'inherited cells')
+        topology = shell_check(book,result.body,part.base,faces,index,index+1,sides=sides)
+        volume -= removed
+        reports.append(dict(operation=step.operation, sketch=step.sketch, solid=step.result,
+                            expected_mm3=volume, removed_mm3=removed, topology=topology))
+        prev = result
+    return reports
+
+
+def inspect(raw):
+    """Strict generated-layout reader, not a general CATPart importer."""
+    r = read_regions(raw)
+    need(len(r)==40 and r[2].name.startswith('.'), 'cached R21 document required')
+    spec,cgm,history = (r[i].payload for i in (16,20,23))
+    part = read_spec(spec)
+    host,nonce,epoch,slot = unpack('<4I',bytes.fromhex(r[2].name[1:]))
+    need((host,slot)==(0x56c00008,0x3b), 'unsupported document family')
+    uid = Identity(epoch,nonce)
+    need(make_spec(part,identity=uid.sketch)==spec, 'noncanonical generated specification')
+    checks = stages(part,spec,cgm,history)
+    visible = [s for s in read_graph(history)[0].values() if s.flag]
+    need([s.feature for s in visible]==[9,11,13,126] and r[30].payload==modes(spec) and
+         r[26].payload==roster([s.body for s in visible]), 'visible solids')
+    links = scene_links(read_regions(r[36].payload)[12].payload,history,126)
+    need(with_display(uncached(r), variant='curved') == raw, 'stale curved display')
+    return resolved(part), dict(bytes=len(raw), sha256=sha256(raw).hexdigest(),
+        stock=asdict(part.base), scene=links, stages=checks, catia_tested=False)
+
+
+def compile_design(design, uid):
+    part = model(design)
+    entries = project(uid,'K9.CATPart',part,check=read_spec,make=make_spec,
+                      product_id=uid.line_id+164)
+    j = separate_profile(journal(part),part.cuts[0].cutter)
+    plain = pack_result(uid,entries,j,graph_builder=lambda c,s,a:graph(c,s,a,j),mode_builder=modes)
+    raw = with_display(plain,variant='curved')
+    other,report = inspect(raw)
+    need(model(other)==part, 'readback differs from requested design')
+    return raw,report

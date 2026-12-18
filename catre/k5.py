@@ -43,21 +43,29 @@ def read_centered_pad(data):
     return _rectangle_layout(data, pad_only=True)
 
 
-def _rectangle_layout(data, *, pad_only):
+def read_mounting_prefix(data):
+    """Check both dimensioned rectangles before the two round cuts."""
+    return _rectangle_layout(data, pad_only=False, mounting=True)
+
+
+def _rectangle_layout(data, *, pad_only, mounting=False):
     s=parse(data)
     if pad_only:
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
-    base_center=pad_only or has_centered_base(s)
+    if mounting:
+        need(len(s.rows)==140 and s.rows[94].kind==s.rows[117].kind=='PRTSketch',
+             'expected mounting plate layout')
+    base_center=mounting or pad_only or has_centered_base(s)
     cut=55 if base_center else 53
-    centered=pad_only or has_centering(s)
-    measured=pad_only or has_dimensions(s)
+    centered=mounting or pad_only or has_centering(s)
+    measured=mounting or pad_only or has_dimensions(s)
     shared=len(s.rows) in (82,86) or measured
     aligned=len(s.rows)==86 or measured
-    need(s.start==0 and s.end==len(data) and (pad_only or len(s.rows) in (82,86,90,92,94))
+    need(s.start==0 and s.end==len(data) and (mounting or pad_only or len(s.rows) in (82,86,90,92,94))
          and [r.serial for r in s.rows]==list(range(1,len(s.rows)+1)),
          'K5 spec extent')
-    need(len(s.kinds)==(32 if pad_only else 29) and [descriptor(k) for k in s.kinds]==s.types and
+    need(len(s.kinds)==(32 if pad_only else 30 if mounting else 29) and [descriptor(k) for k in s.kinds]==s.types and
          s.attrs==[attributes(r.kind,s.words) for r in s.rows],'descriptors')
     rows={r.serial:r for r in s.rows}
     nodes={i:decode(data,r.offset,r.end,s.words) for i,r in rows.items()}
@@ -116,7 +124,7 @@ def _rectangle_layout(data, *, pad_only):
             outputs,rest=indexed(solver,s.words,'OutputGeoms')
             need(outputs==[(i,nodes[i].ident) for i in range(sk+3,sk+6)] and
                  rest==ref(s.words,'AbsoluteAxis')+compact(sk+2),'shared solver links')
-            need([r.kind for r in s.rows[sk+21:cut-1 if sk==15 else None]]==['2DPoint']*4+['ConstraintDYS']*n+['LENGTH','ConstraintDYS']*(2 if measured else 0)+
+            need([r.kind for r in s.rows[sk+21:cut-1 if sk==15 else 94 if mounting else None]]==['2DPoint']*4+['ConstraintDYS']*n+['LENGTH','ConstraintDYS']*(2 if measured else 0)+
                  ['LENGTH']*2+['MFparameter']*2,'unexpected point or constraint count')
             tail_base=op+16+n+4*int(measured)
             need(fields['_FtrList']==[op+j for j in (1,9,2,5,10,8)]+list(range(tail_base,tail_base+4))
@@ -155,6 +163,8 @@ def _rectangle_layout(data, *, pad_only):
     if pad_only:
         return rectangle(15,'Pad','Length')
     edge(cut+10,'ResultIN',26,'Solid')
+    if mounting:
+        return Window(rectangle(15,'Pad','Length'),rectangle(cut,'Pocket','Depth'))
     edge(3,'ResultOUT',cut+11,'Solid')
     edge(5,'ResultIN',cut+11,'Solid')
     body,tail=indexed(rows[3].data,s.words,'_FtrList')

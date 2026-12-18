@@ -4,6 +4,11 @@
 
 This is a source map for the experiments. A linked project is not an endorsement or evidence that CATIA will accept a file. References to a commit pin the material used. Links to project homepages and issue discussions can change.
 
+## K9 shell controls and public development inputs
+
+* [cadmpeg, CATIA V5 format specification, counted 03 61 roster](https://github.com/cadmpeg/cadmpeg/blob/685e11ec2e7d2be3f00c48c0735a3c7bd826aa79/docs/formats/catia.md#L1275) describes the member bit positions. The [H-048 survey](../formats/h048.md#byte-evidence) separately tests the trailing ff ff bytes observed in a different family.
+* [catpart-parser dev manifest](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv) supplies provenance for [five local observations](../state/h048_rosters.json). A shared CGM digest identifies two dependent revisions. The [reader](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) also provides the triangle decoder for [the full plate view](k9.html).
+
 ## Technical discussions
 
 These are open questions we raised with other projects. A link records a question, without implying an endorsement or a successful test. Please report measurements in [catre #1](https://github.com/MLYengineering/catre/issues/1) to keep the results together.
