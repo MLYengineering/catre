@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATPart to STEP · Why a valid solid can hide a sketch problem</title>
+<meta name="description" content="Three controlled CATIA V5 R21 tests show how a converter can produce a valid STEP solid while the CATPart sketch, cutter and display data disagree.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/catpart-to-step.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/catpart-to-step.html">
+<meta property="og:title" content="CATPart to STEP · Why a valid solid can hide a sketch problem">
+<meta property="og:description" content="Three controlled CATIA V5 R21 tests show how a converter can produce a valid STEP solid while the CATPart sketch, cutter and display data disagree.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/preview.png">
+<meta property="og:image:alt" content="A generated CATPart plate with a centered circular pocket. Can you edit it from 30 to 36 mm?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">H-039 &nbsp; / &nbsp; CATPART TO STEP &nbsp; / &nbsp; DEC 2026</div>
+<h1>Why a valid STEP solid can hide a sketch problem</h1>
+<p class="lead">A designer opened our generated K5.1 plate in CATIA V5 and reported the exact volume we expected, 161,200 mm³. Changing the pocket depth then triggered a sketch self-intersection error.</p>
+<p>That single report left the cause open. We could, however, test what a converter would see if three representations of the same pocket disagreed. Would the STEP file reflect the feature definition, the cutting solid or the display data?</p>
+<h2>Three changes to one plate</h2>
+<p>Start with a 140 × 80 × 16 mm plate and a centered 60 × 30 mm pocket. Increasing the pocket depth from 10 to 12 mm removes 3,600 mm³. We made three disposable copies of K5.2. In each, we replaced one equal-sized byte range with data from the deeper variant.</p>
+<table><thead><tr><th>Changed layer</th><th>Byte range</th><th>STEP depth</th></tr></thead><tbody>
+<tr><td>Specification</td><td>[5127, 22450)</td><td>10 mm</td></tr>
+<tr><td>CGM cutter</td><td>[23313, 36356)</td><td>10 mm</td></tr>
+<tr><td>Display</td><td>[43467, 48774)</td><td><strong>12 mm</strong></td></tr>
+</tbody></table>
+<p>Offsets start at the beginning of the file and exclude the upper bound. Each changed layer encoded 12 mm. The other two still encoded 10 mm.</p>
+<h2>What did the converter see?</h2>
+<p>All three files yielded a valid solid through cadmpeg 0.7.8. <strong>Only changing the display data changed the STEP depth.</strong> The converter flagged unresolved history records. An independent comparison of the three representations inside our project caught all three inconsistencies and flagged none of three consistent controls.</p>
+<p>This experiment covers one R21 rectangular family and one translation path. It cannot explain the earlier self-intersection, or predict how another decoder will behave. Keep malformed cases offline. The original fixtures are outside the public checkout.</p>
+<p>See the <a href="https://github.com/MLYengineering/catre/blob/main/state/h039.json">recorded results</a>, <a href="https://github.com/MLYengineering/catre/blob/main/formats/h039.md">original German lab notes</a> and <a href="https://github.com/MLYengineering/catre/blob/main/docs/H044.md">later display experiment</a>.</p>
+<h2>Where CATIA users can help</h2>
+<p>Our current test changes one <a href="circle-radius.html">circle dimension</a> inside CATIA. After a restart, we ask testers to measure the margins and roof as well as volume. A pocket on the wrong side can remove exactly the right amount of material.</p>
+<a class="primary" href="./#test">See the K5.9 test →</a>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>

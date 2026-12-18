@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATIA V5 circle radius and sketch constraints in a CATPart · catre</title>
+<meta name="description" content="Follow a CATPart pocket to its radius constraint in Python. See how the linked length compares with 215 circle records in a CATIA V5 R21 study.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/circle-radius.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/circle-radius.html">
+<meta property="og:title" content="CATIA V5 circle radius and sketch constraints in a CATPart · catre">
+<meta property="og:description" content="Follow a CATPart pocket to its radius constraint in Python. See how the linked length compares with 215 circle records in a CATIA V5 R21 study.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/preview.png">
+<meta property="og:image:alt" content="A generated CATPart plate with a centered circular pocket. Can you edit it from 30 to 36 mm?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">H-044 &nbsp; / &nbsp; CATIA V5 R21 &nbsp; / &nbsp; DEC 2026</div>
+<h1>Where does CATIA V5 store a circle’s radius?</h1>
+<p class="lead">In the K5.9 example, a 15 mm radius appears in the circle data and in a length linked to the sketch constraint. The two values agree here. In three pairs in our R21 study they differ.</p>
+<img src="k59.svg" alt="The planned pocket grows from 30 to 36 mm in diameter. A section shows 10 mm depth and 6 mm of material left above.">
+<h2>Follow the constraint</h2>
+<p>Using Python 3.11 or later from a <a href="./#python">clone of catre</a>, try the following in a Python shell. This reads the bundled synthetic file without invoking CATIA or installing any packages.</p>
+<pre><code>from tools.diff_k59 import REFERENCE, inspect
+
+pocket = inspect(REFERENCE.read_bytes())["Pocket"]
+facts = pocket["observed"]
+key, = facts["solver"]
+print(facts[key])
+print(pocket["objects"][key]["value_span"])</code></pre>
+<p>Look for type 44, the link to <code>2DCircle.1</code> and the two 15 mm values. The linked dimension occupies bytes <strong>[10587, 10596)</strong> relative to the specification payload, which starts at file offset 5127. The upper bound is exclusive. This offset belongs to this exact example.</p>
+<h2>How often do the values agree?</h2>
+<p>Of 37 documents, 32 had readable specification streams. We found 215 type-44 relations in 25 documents. In 212 of those pairs the circle’s fourth scalar agreed with the linked length within 10⁻⁷ mm absolute or 10⁻⁹ relative tolerance. All three exceptions came from one document.</p>
+<table><thead><tr><th>Circle scalar (mm)</th><th>Linked length (mm)</th></tr></thead><tbody><tr><td>10</td><td>6.4</td></tr><tr><td>6</td><td>3.2</td></tr><tr><td>87.8</td><td>61.8</td></tr></tbody></table>
+<p>We do not know why they differ. See the <a href="https://github.com/MLYengineering/catre/blob/main/docs/H044.md">study and limitations</a>, <a href="https://github.com/MLYengineering/catre/blob/main/state/h044.json">measurements</a> and <a href="https://github.com/MLYengineering/catre/blob/main/catre/radius.py">Python detector</a>.</p>
+<h2>Which value drives an edit?</h2>
+<p>Matching numbers alone cannot tell us whether the constraint drives the sketch. Even a <a href="catpart-to-step.html">valid STEP solid</a> leaves that open. We need an independent CATIA user to change the existing dimension, update, save a copy and measure again after a restart.</p>
+<a class="primary" href="./#test">Test the circle in CATIA →</a>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>

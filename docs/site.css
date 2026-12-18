@@ -1,0 +1,113 @@
+:root{--ink:#121e32;--muted:#41546c;--blue:#214be0;--line:#cfd9e4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 "Helvetica Neue",Arial,sans-serif;background:#fcfcfa}
+a{color:var(--blue);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:.25em}
+:focus-visible{outline:3px solid #ef7c08;outline-offset:4px}
+.wrap{max-width:1340px;width:89%;margin:auto}
+.skip{position:absolute;left:1em;top:-8em;background:white;padding:10px;z-index:5}
+.skip:focus{top:0}
+header,section,.note,details{border-bottom:1px solid var(--line)}
+nav,.brand,.links,.actions,figcaption,.switches,.switches div,.readout,.terminal>div,footer .wrap{display:flex;align-items:center}
+nav{height:82px;gap:36px;font-size:15px}
+nav a,.actions a{color:var(--ink)}
+.brand{margin-right:auto;gap:9px;letter-spacing:-1.6px;font-size:32px;font-weight:750}
+.brand:hover{text-decoration:none}
+.git{border:1px solid #b2bfce;border-radius:6px;padding:7px 16px}
+.hero,.pair{display:grid;grid-template-columns:46fr 54fr;align-items:center;gap:4%}
+.hero{padding-block:clamp(54px,6.8vw,105px)}
+.label,small,.terminal>div{font:600 13px/1.5 var(--mono);letter-spacing:1px;color:var(--blue)}
+.label i{display:inline-block;width:9px;height:9px;background:var(--blue);margin-right:5px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.058em;line-height:1.04}
+h1{font-size:clamp(46px,5.25vw,80px);margin:28px 0 23px}
+em{font-style:normal;color:var(--blue)}
+p,li{color:var(--muted)}
+.intro p,.lead{font-size:clamp(18px,1.42vw,22px);line-height:1.53}
+.intro p{max-width:470px}
+.actions,.links{flex-wrap:wrap;gap:26px;margin-top:32px}
+.actions a{font-size:16px}
+.primary{padding:14px 21px;color:white!important;background:var(--blue);border-radius:6px;display:inline-block}
+.primary:hover{background:#173ab5;text-decoration:none}
+.actions span{margin-left:7px}
+figure{background:#f0f5fa;border:1px solid #c8d5e5;border-radius:12px;overflow:hidden}
+figcaption,.readout,.switches{padding:15px 21px;gap:12px}
+figcaption{font-size:16px;border-bottom:1px solid #d5dfeb}
+figcaption strong{font:600 14px var(--mono);color:#2548b1}
+figcaption small{margin-left:auto;color:var(--muted)}
+.drawing{background-image:linear-gradient(#cfdbea65 1px,transparent 1px),linear-gradient(90deg,#cfdbea65 1px,transparent 1px);background-size:27px 27px;background-position:center}
+.drawing svg,noscript img{width:100%;display:block}
+#view{font:600 23px var(--mono);fill:#102558}
+#view>text:last-child{font-size:16px;letter-spacing:2px;fill:var(--muted)}
+.dim{stroke:#172f63;stroke-width:1.6;fill:none}
+.switches,.readout,.terminal>div{justify-content:space-between}
+.switches div{padding:3px;border:1px solid #c6d3e2;border-radius:7px;background:#fcfdff}
+button{border:none;background:none;cursor:pointer;padding:7px 12px;border-radius:4px;font:600 14px Arial,sans-serif;color:var(--muted)}
+button:hover{background:#e5eefe}
+button[aria-pressed=true]{color:white;background:#193991}
+.readout{background:white;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.readout strong{font:600 18px var(--mono);color:var(--ink)}
+section{padding:76px 0}
+#test{border-top:1px solid var(--line);background:#f2f5f8}
+h2{font-size:clamp(38px,3.8vw,60px);margin:16px 0 23px}
+.lead{max-width:780px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:42px 0}
+.steps div{border-top:2px solid #213758;padding-top:18px}
+h3{font-size:21px;letter-spacing:-.035em}
+.steps p,.pair p,details p{margin:13px 0 18px}
+details{border-top:1px solid var(--line);padding-block:18px}
+summary{cursor:pointer;font-weight:bold}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:11px 6px}
+code,pre{font: .92em/1.7 var(--mono)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.terminal{background:#102039;color:white;padding:28px;border-radius:10px;min-width:0}
+.terminal p{font-size:14px;color:#c5d3e3}
+.terminal a,.terminal>div,.terminal button{color:#97ceff}
+.terminal button{border:1px solid #506888}
+.terminal button:hover{background:#304768}
+.note{display:grid;grid-template-columns:88px 1fr auto;align-items:center;padding:25px 0;font-size:clamp(20px,2vw,29px);line-height:1.25;color:var(--ink);letter-spacing:-.025em;gap:14px}
+.note b{color:var(--blue)}
+footer .wrap{padding:29px 0;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+footer span{margin-right:auto}
+article{max-width:780px;width:89%;margin:76px auto}
+article h1{font-size:clamp(41px,5.1vw,69px)}
+article h2{font-size:clamp(28px,3.2vw,39px);margin-top:42px}
+article p{margin:20px 0;font-size:19px}
+article strong{color:var(--ink)}
+article pre{padding:24px;color:white;background:#102039;border-radius:8px}
+article .primary{margin-top:18px}
+article img{width:100%;display:block}
+@media(max-width:980px){
+.hero,.pair{grid-template-columns:1fr;gap:38px}
+.hero,.pair{max-width:700px}
+h1{font-size:clamp(44px,9vw,67px)}
+.intro p{max-width:640px}
+.steps{grid-template-columns:1fr;gap:28px}
+section{padding-block:54px}
+}
+@media(max-width:570px){
+body{font-size:16px}
+nav{gap:14px;font-size:13px;height:65px}
+.brand{font-size:25px;gap:4px}
+.brand img{width:24px}
+.git{border:0;padding:0}
+.hero{padding-block:38px}
+.actions,.links{gap:17px;margin-top:23px}
+.actions a{font-size:15px}
+.primary{padding:13px 15px}
+.label{font-size:11px}
+h1{font-size:clamp(34px,10.5vw,55px);margin:18px 0}
+h2{font-size:34px}
+.switches,.readout,figcaption{padding:11px;gap:6px}
+button{padding:9px 7px;font-size:13px}
+.readout,.readout strong{font-size:13px}
+.note{grid-template-columns:1fr auto;gap:7px}
+.note small{grid-column:1/-1}
+.terminal,article pre{padding:15px}
+article{margin-block:42px}
+article p{font-size:17px}
+td,th{font-size:13px;padding:9px 3px}
+footer .wrap{gap:8px 18px}
+}
+@media(max-width:365px){nav{gap:9px;font-size:12px}.brand img{display:none}.switches button{padding-inline:5px}.actions{gap:10px}.readout{flex-wrap:wrap}}
