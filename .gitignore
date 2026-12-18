@@ -33,3 +33,6 @@ state/last_eval.txt
 *.zip
 *.pem
 *.key
+# Keep local CATIA oracle results and control comparisons private by default.
+catia-runs/
+*.catre-report.json

@@ -1,0 +1,213 @@
+{
+  "scope": "R21 generated documents only",
+  "catia_executed": false,
+  "native_control_compared": false,
+  "source_sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+  "radius18_sha256": "a39bde420b8168ef26012fa48821a54e40bf0a80f6b9e00e3718ada19214edfe",
+  "control_command": "python -m tools.k59 radius18.CATPart --circle 18 10",
+  "identity_note": "Custom dimensions generate a fresh document identity. Compare links, not file hashes.",
+  "self_diff": {
+    "Pad": {},
+    "Pocket": {}
+  },
+  "radius_change": {
+    "Pad": {},
+    "Pocket": {
+      "ConstraintDYS.1": [
+        {
+          "type": 44,
+          "elements": [
+            "2DCircle.1"
+          ],
+          "center": [
+            0,
+            0
+          ],
+          "radius": 15.0,
+          "stored": 15.0,
+          "matches": true,
+          "numeric_code": 130
+        },
+        {
+          "type": 44,
+          "elements": [
+            "2DCircle.1"
+          ],
+          "center": [
+            0,
+            0
+          ],
+          "radius": 18.0,
+          "stored": 18.0,
+          "matches": true,
+          "numeric_code": 130
+        }
+      ]
+    }
+  },
+  "pocket_objects": {
+    "feature": {
+      "serial": 60,
+      "object_span": [
+        8943,
+        9310
+      ],
+      "link_span": [
+        12727,
+        12788
+      ],
+      "kind": "Pocket"
+    },
+    "profile": {
+      "serial": 68,
+      "object_span": [
+        9861,
+        9932
+      ],
+      "link_span": [
+        12931,
+        12958
+      ],
+      "kind": "Profile"
+    },
+    "sketch": {
+      "serial": 53,
+      "object_span": [
+        7955,
+        8119
+      ],
+      "link_span": [
+        12526,
+        12568
+      ],
+      "kind": "PRTSketch"
+    },
+    "SolveManager.1": {
+      "serial": 54,
+      "object_span": [
+        8119,
+        8351
+      ],
+      "link_span": [
+        12568,
+        12618
+      ],
+      "kind": "SolveManager"
+    },
+    "SketchSupport.1": {
+      "serial": 55,
+      "object_span": [
+        8351,
+        8563
+      ],
+      "link_span": [
+        12618,
+        12647
+      ],
+      "kind": "SketchSupport"
+    },
+    "2DCircle.1": {
+      "serial": 59,
+      "object_span": [
+        8814,
+        8943
+      ],
+      "link_span": [
+        12707,
+        12727
+      ],
+      "kind": "2DCircle"
+    },
+    "ConstraintDYS.1": {
+      "serial": 77,
+      "object_span": [
+        10598,
+        10881
+      ],
+      "link_span": [
+        13122,
+        13227
+      ],
+      "kind": "ConstraintDYS",
+      "value_span": [
+        10587,
+        10596
+      ]
+    },
+    "2DAxis_Origin.1": {
+      "serial": 56,
+      "object_span": [
+        8563,
+        8644
+      ],
+      "link_span": [
+        12647,
+        12667
+      ],
+      "kind": "2DAxis_Origin"
+    },
+    "2DAxis_HDirection.1": {
+      "serial": 57,
+      "object_span": [
+        8644,
+        8733
+      ],
+      "link_span": [
+        12667,
+        12687
+      ],
+      "kind": "2DAxis_HDirection"
+    },
+    "2DAxis_VDirection.1": {
+      "serial": 58,
+      "object_span": [
+        8733,
+        8814
+      ],
+      "link_span": [
+        12687,
+        12707
+      ],
+      "kind": "2DAxis_VDirection"
+    },
+    "ConstraintDYS.1.length": {
+      "serial": 76,
+      "object_span": [
+        10535,
+        10598
+      ],
+      "link_span": [
+        13105,
+        13122
+      ],
+      "kind": "LENGTH"
+    },
+    "ConstraintDYS.1.dimension": {
+      "serial": 78,
+      "object_span": [
+        10881,
+        10936
+      ],
+      "link_span": [
+        13227,
+        13249
+      ],
+      "kind": "CstAttr_Dimension"
+    },
+    "ConstraintDYS.1.axis": {
+      "serial": 79,
+      "object_span": [
+        10936,
+        10983
+      ],
+      "link_span": [
+        13249,
+        13271
+      ],
+      "kind": "CstAttr_DimensionAxis"
+    }
+  },
+  "unresolved": false,
+  "offline_tests": 14,
+  "gate": "G0 no corpus"
+}

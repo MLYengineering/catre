@@ -4,6 +4,8 @@
 
 **A text report is enough.** If you do not have a generated file, you can still build the native control below. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
 
+Windows testers can use the [attended pycatia procedure](ORACLE.md) instead of manually editing K5.9. Report any observed dialogs separately.
+
 ## Before opening a file
 
 Use only your own authorized, licensed, isolated test setup, outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.

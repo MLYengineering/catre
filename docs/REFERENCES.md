@@ -25,3 +25,11 @@ This is a source map for the experiments. A linked project is not an endorsement
 ## How to cite a result
 
 Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. The [H-044 study](H044.md) links to the [measurement data](../state/h044.json) and audit code.
+
+## Native test adapter
+
+The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) provides the Windows COM wrappers. The [oracle](ORACLE.md) was designed against the following source snapshot. It remains unverified on a live installation.
+
+* [Constraint enums](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/enumeration/enums.py) and [constraint properties](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/mec_mod_interfaces/constraint.py) distinguish the automation radius enum 14 from our binary type descriptor 44.
+* [Circle2D](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/sketcher_interfaces/circle_2D.py) supplies local center and radius. [SPA Measurable](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/space_analyses_interfaces/measurable.py) provides volume in cubic metres and the centroid. Some wrapper calls use CATIA's system service for array access.
+* [catpart-parser issue 86](https://github.com/MadManJohnSmith/catpart-parser/issues/86) asks about stale geometry after a parameter patch. Editing a dimension inside CATIA tests a separate path.

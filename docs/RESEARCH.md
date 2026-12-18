@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-044
+# CATPart research register · H-001 through H-045
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -80,3 +80,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 | [H-044](H044.md) | K5.7 constrains both rectangles. K5.8 revisits the display stream. K5.9 isolates a radius constraint. | 10 + 10 generated shapes matched. The viewer, independent reader and CATIA solver answer different questions. |
 
 **Next discriminating experiment** — edit only the circle dimension, update, save, close, reopen and measure. A measured change of volume with stable center and depth would support a driving dimension. A display-only change would contradict that prediction. [Submit a result](CATIA-TESTING.md).
+
+## Native edit and control comparison
+
+[H-045](../hypotheses/H-045.md) adds an [attended pycatia test](ORACLE.md) and a local comparison of sketch references against a native R21 control. Simulated failures check the reporting path. [Offline observations](../state/h045.json) do not count as a CATIA run. The first real edit report remains open.

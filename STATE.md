@@ -6,8 +6,10 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-044](docs/H044.md) describes the observations and exceptions. Geometry checks passed on separately generated variants. Native CATIA editing, regeneration and persistence remain open.
 
+[H-045](docs/ORACLE.md) adds an attended Windows test and an offline comparison against a locally built control. Native results remain open. No corpus was available in the clean H-045 checkout. The locked evaluator reported G0 for both runs.
+
 ## Next work
 
-1. Verify both generated hashes with `python3 -m tools.verify_examples` using the [setup instructions](README.md#write-a-catpart-from-dimensions). Check that failures on a fresh checkout are distinguished from missing research fixtures.
-2. Obtain independent, anonymized CATIA reports for native controls and the generated K5.9 and K5.7 cases. Record the first failing step before trying a change.
-3. Compare a locally created R5/R10 pair on a single edge against the [edge hypotheses](docs/H044.md). No interactive tests on K8. Keep G0, G3 and G5 open until properly measured.
+1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
+2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.
+3. Reproduce the result on a second independent installation before broadening scope. Defer fillets and K8. G0, G3 and G5 remain open.

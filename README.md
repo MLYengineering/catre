@@ -2,11 +2,13 @@
 
 catre writes experimental native **.CATPart** files from dimensions in Python, without running CATIA or copying a template. Can a CATIA V5 user change the sketch, rebuild the solid and reopen it with the intended shape? Help us test that last step.
 
-[Comment on the CATIA test](https://github.com/MLYengineering/catre/issues/1) · [Try the Python experiment](#run-the-r21-experiment) · [Test in CATIA](docs/CATIA-TESTING.md) · [44 experiments](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
+[Comment on the CATIA test](https://github.com/MLYengineering/catre/issues/1) · [Try the Python experiment](#run-the-r21-experiment) · [Test in CATIA](docs/CATIA-TESTING.md) · [45 investigations](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
 
 ![Engineering drawing of the K5.9 reference plate showing the centered circular pocket from below and a section through its axis](docs/k59.svg)
 
 **Test a generated part** · [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_7.CATPart) · [SHA-256](examples/native/SHA256SUMS)
+
+**Have CATIA V5 on Windows?** Try the [experimental pycatia test and local control comparison](docs/ORACLE.md). It checks the existing circle dimension, volume and centroid after a save and reopen. A live CATIA result is still needed.
 
 Read the [isolated test procedure](docs/CATIA-TESTING.md) first. Use a fresh copy outside production and PLM. Stop at warnings. [Share a text report in issue #1](https://github.com/MLYengineering/catre/issues/1).
 
@@ -64,4 +66,4 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
-Independent project, unaffiliated with Dassault Systèmes. No project-wide software license has been selected. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.
+Independent project, unaffiliated with Dassault Systèmes. Original catre code is licensed under the [Apache License 2.0](LICENSE). Third-party works and external CAD inputs are excluded. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.

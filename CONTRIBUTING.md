@@ -20,7 +20,7 @@ Check for an existing case first. Add a comment for another release of the same 
 
 ## Propose a change
 
-1. Fork the repository, create a topic branch and keep the change to one prediction. For significant work, discuss the scope and licensing with the maintainer first. No project-wide license has been selected.
+1. Fork the repository, create a topic branch and keep the change to one prediction. Original code is licensed under [Apache-2.0](LICENSE). Please contribute only material you are authorized to submit under those terms.
 2. From the repository root run `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Add a focused regression test for your change. Explain optional dependencies. Do not download a corpus simply to fix a documentation issue.
 3. For format work follow [the evidence method](docs/METHOD.md). Report counts before and after, an example that should be refused and any untested releases. Keep original data, solver logs and generated artifacts out of Git.
 4. Review the staged diff. Leave the locked evaluation code, held-out inputs and automation untouched. Submit a pull request describing what changed, how to reproduce it and what remains unknown.
