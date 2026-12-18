@@ -36,7 +36,7 @@ Der Versuch akzeptiert ausschließlich Änderungen innerhalb der identifizierten
 
 Bei 05_P werden alle ersten 52 Objekte und 52 zugehörigen Verweiszeilen seriell erzeugt. Die weiteren 103 Objekte bleiben aus dem Original erhalten. 03_Q übernimmt elf abweichende Objekte der ersten 52 vollständig oder teilweise. Beide Varianten ändern im Endergebnis genau 13 Rahmen. Die ursprünglichen Container haben 141.139 und 105.065 Byte. Die Dateihashes, abweichenden Bytes und Mesh-Ausdehnungen stehen in state/r21_trial.json. Das Mesh der ersten Gruppe ist vor CATIA weiterhin 25 mm hoch. In der zweiten Gruppe umfasst die Gesamthöhe von 34 mm auch die Aufbauten. Dort das erste Pad gesondert messen.
 
-Ein korrekt angezeigtes Maß bei alter Geometrie ist ein negatives Ergebnis. Warnungen, angezeigter Parameter, körperlich gemessene Form, reguläres Update und Wiederöffnen einer separat gespeicherten Kopie getrennt festhalten. Nur mit freigegebenen unabhängigen Testressourcen. Keine Audi-Daten, -Systeme oder -Lizenzen. Keine Testdatei wurde durch den Agenten an Dritte geschickt.
+Ein korrekt angezeigtes Maß bei alter Geometrie ist ein negatives Ergebnis. Warnungen, angezeigter Parameter, körperlich gemessene Form, reguläres Update und Wiederöffnen einer separat gespeicherten Kopie getrennt festhalten. Nur mit freigegebenen unabhängigen Testressourcen. Keine Unternehmensdaten, Firmensysteme oder Unternehmenslizenzen. Keine Testdatei wurde durch den Agenten an Dritte geschickt.
 
 ## Wiederholung
 

@@ -18,3 +18,18 @@ R21_Extra/
 *.stp
 *.step
 *.bundle
+
+# Keep local evidence, personal configuration and generated CAD out of Git.
+.env
+.env.*
+!.env.example
+eval/results/
+state/scoreboard.csv
+state/last_eval.txt
+*.[Cc][Aa][Tt][Pp][Aa][Rr][Tt]
+*.[Cc][Aa][Tt][Pp][Rr][Oo][Dd][Uu][Cc][Tt]
+*.STEP
+*.STP
+*.zip
+*.pem
+*.key

@@ -1,0 +1,63 @@
+name: CATIA V5 test report
+description: Report a native reference, generated CATPart or independent reader result.
+title: "[CATIA test] Case and release"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Test protocol](https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md)
+        Use text only. No CAD uploads, personal details, screenshots or private data. Stop at the first warning. Keep K8 out of interactive viewers.
+  - type: dropdown
+    id: origin
+    attributes:
+      label: What did you test?
+      options:
+        - Native control built in CATIA
+        - Generated K5.9 circle
+        - Generated K5.7 rectangle
+        - Independent reader only
+        - Other authorized synthetic example
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Application, release, service pack and update mode
+      placeholder: "CATIA V5 release, service pack, manual or automatic"
+    validations:
+      required: true
+  - type: input
+    id: identity
+    attributes:
+      label: Case ID and original hash match
+      placeholder: "K5.9, matches published hash / different / native control"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Last observation
+      options:
+        - Could not open or stopped at warning
+        - Opened but update failed
+        - Dimension missing or read-only
+        - Edit or rebuild failed
+        - Rebuilt but geometry was wrong
+        - Save or reopen failed
+        - Reopened and measurements matched
+        - Partial test or reader observation
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Steps, observations and first unexpected result
+      description: Include only steps you actually performed. Write untested for the rest.
+      value: |
+        Open and initial update
+        Sketch status, dimension mode and single change
+        Volume, depth and margins before and after
+        Save, close, reopen and update
+        First unexpected observation or redacted message
+    validations:
+      required: true

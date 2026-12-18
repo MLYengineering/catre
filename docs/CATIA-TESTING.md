@@ -1,0 +1,72 @@
+# Test a CATPart in CATIA V5
+
+[Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
+
+**A text report is enough.** If you do not have a generated file, you can still build the native control below. Mark it as a native control. This checkout does not ship K5.7 or K5.9. Do not rename the Python example's `assembly.bin` to `.CATPart`.
+
+## Before opening a file
+
+Use only your own authorized, licensed, isolated test setup, outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
+
+Do not upload employer or customer files, third-party designs, personal names, license identifiers, machine paths, internal URLs, screenshots of company applications or crash dumps. Redact identifiers in messages. You can describe what you observed without sharing CAD data.
+
+## Native control
+
+1. Create a new part in CATIA. On XY, center a 140 × 80 mm rectangle on the origin. Pad it 16 mm along positive Z.
+2. On XY draw a circle centered at the origin. Set a driving radius of 15 mm or diameter of 30 mm. Pocket it **from below into the plate**, extending from Z = 0 to Z = 10. There should be 6 mm left above it.
+3. Update and save locally. Perform the [circle test](#circle-test). This checks the measurement procedure and your release's native behavior. It cannot validate catre's output.
+
+## Circle test
+
+If testing the generated file, use `K5_9.CATPart`. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
+
+1. Inspect `Pocket_Circle` and `Sketch_Circle` or the corresponding native names. Is the existing dimension driving, reference-only or missing? Is the center attached to the origin? If absent or read-only, report that outcome and stop. Do not add constraints.
+2. Change **one** dimension, R15 → R18 or Ø30 → Ø36. Leave the depth at 10. Exit the sketch, update the entire part and measure again.
+3. Save as a new name. Close CATIA, reopen the saved copy in a new session, update and repeat the measurements. Check that the editable feature still exists.
+4. Optionally start from a fresh original copy. Keep Ø30 and change the depth to 12 mm, then 16 mm. The last case is a fixed-depth through cut at this plate thickness.
+
+| Case | Diameter × depth (mm) | Opposite X margins | Opposite Y margins | Roof | Volume (mm³) |
+|---|---|---|---|---:|---:|
+| Original | 30 × 10 | 55 / 55 | 25 / 25 | 6 | 172,131.42 |
+| Circle edit | 36 × 10 | 52 / 52 | 22 / 22 | 6 | 169,021.24 |
+| Depth edit | 30 × 12 | 55 / 55 | 25 / 25 | 4 | 170,717.70 |
+| Through | 30 × 16 | 55 / 55 | 25 / 25 | 0 | 167,890.27 |
+
+Targets use `V = 140 × 80 × 16 − π × (diameter / 2)² × depth`. Volumes are rounded to two decimals. Report measured precision and units. The margins are from the circumference to the outer sides of the plate.
+
+## Rectangle test
+
+For `K5_7.CATPart` the starting pocket is 60 × 30 × 10 mm and the plate is 140 × 80 × 16 mm. Inspect both sketches. On separate fresh copies change only the named dimension. Update, save and reopen as above.
+
+| Change | X margins (mm) | Y margins (mm) | Volume (mm³) |
+|---|---|---|---:|
+| Original | 40 / 40 | 25 / 25 | 161,200 |
+| Sketch_Block width 140 → 160 | 50 / 50 | 25 / 25 | 186,800 |
+| Sketch_Rect width 60 → 70 | 35 / 35 | 25 / 25 | 158,200 |
+
+A separate depth-only trial of 10 → 12 mm in Pocket_Rect tests for the earlier self-intersection warning. Do not repair the sketch before reporting.
+
+## Identify a generated control
+
+Compare only the **unmodified original** against the hashes below. A different hash is a different case. For example, in PowerShell use `Get-FileHash .\K5_9.CATPart -Algorithm SHA256`.
+
+| File | SHA-256 |
+|---|---|
+| K5_9.CATPart | `f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9` |
+| K5_7.CATPart | `fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4` |
+
+## What to send back
+
+[Open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into an existing issue. An early failure with the exact operation is useful.
+
+```text
+Case and origin (native control / generated file / other reader)
+Release, service pack, update mode
+Original hash match (yes / no / native)
+Open and first update
+Sketch status and driving dimension
+Only field changed, old and new values
+Volume, depth, opposite margins before and after update
+Save, close, reopen, update and remeasure
+First unexpected observation or redacted message
+```

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 346" role="img" aria-labelledby="title desc">
+<title id="title">K5.9 · Circular pocket test in millimetres</title>
+<desc id="desc">Underside of a plate 140 by 80. A concentric 30 mm circle is enlarged to 36. Section through the center shows a 10 mm cut from below leaving a 6 mm roof.</desc>
+<rect width="1000" height="346" rx="12" fill="#102539"/>
+<g fill="#eef8ff" font-family="Arial,sans-serif">
+<g font-size="16" font-weight="bold" letter-spacing="1.4"><text x="40" y="36">K5.9   /   UNDERSIDE</text><text x="535" y="36">AXIAL SECTION   /   mm</text></g>
+<g stroke="#b8d6ed" fill="#244766" stroke-width="2">
+<rect x="60" y="82" width="350" height="200"/>
+<path d="M535 134h350v40h-137.5v-25h-75v25H535Z"/>
+</g>
+<g stroke="#75ded0" stroke-width="2.6" fill="#102539"><circle cx="235" cy="182" r="37.5"/></g>
+<g stroke="#ffbb6b" stroke-width="2" stroke-dasharray="6 4" fill="none"><circle cx="235" cy="182" r="45"/><path d="M665 174v-25h90v25"/></g>
+<g stroke="#a3bdd0" stroke-dasharray="11 5 2 5"><path d="M43 182h390M235 72v220M710 109v88"/></g>
+<g stroke="#a3bdd0" fill="none"><path d="M60 295v16m350 0v-16M60 303h350M425 82h15m0 200h-15m7-200v200M895 134h18m-18 40h18m-9-40v40M710 149l60-51h46M663 174l-31 43h-51"/></g>
+<g font-size="17"><text x="235" y="326" text-anchor="middle">140</text><text x="446" y="188">80</text><text x="916" y="160">16</text><text x="823" y="103">6 left</text><text x="536" y="239">10 deep</text></g>
+<g font-size="17" font-weight="bold"><path d="M535 285h30" stroke="#75ded0" stroke-width="3"/><text x="575" y="291" fill="#75ded0">Ø30 original</text><path d="M727 285h30" stroke="#ffbb6b" stroke-width="3" stroke-dasharray="6 4"/><text x="767" y="291" fill="#ffbb6b">Ø36 after edit</text></g>
+<text x="535" y="324" fill="#b8d6ed" font-size="14">Analytical target · no CATIA measurement implied</text>
+</g></svg>

@@ -1,0 +1,27 @@
+# Annotated sources and provenance
+
+[Research register](RESEARCH.md) · [Method](METHOD.md) · [How to contribute](../CONTRIBUTING.md)
+
+This is a source map for the experiments. A linked project is not an endorsement or evidence that CATIA will accept a file. References to a commit pin the material used. Links to project homepages and issue discussions can change.
+
+## Source material for reading and writing
+
+| Source | What we used it for | Where to check our work |
+|---|---|---|
+| [MadManJohnSmith / catpart-parser at 231d154](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) | Python baseline for recognized parameter slots, feature scans and lossless container work. See the [exact dependency](../requirements.txt). | [API adapter](../catre/api.py) and [container adapter](../catre/container.py) |
+| [Container format index](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/docs/format/README.md), [header](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/docs/format/header.md), [trailer](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/docs/format/trailer.md) | Starting assumptions for boundaries and consistency checks. | [Probe](../tools/container_probe.py), [R21 controls](../state/r21_trial.json) |
+| [Parametric records](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/docs/format/parametric-records.md) and [dyn-811 stale edits](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/docs/evidence/2026-12-14-dyn-811-stale-parameter-edit.md) | Why a successful read-back must be separated from a rebuilt feature. | [H-001](../hypotheses/H-001.md), [H-016](../hypotheses/H-016.md) |
+| [Public input manifests](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests) | Provenance and hashes for source documents. Availability does not imply redistribution permission. | [Acquisition code](../tools/fetch_manifest.py), [sample file IDs](../state/h005_files.csv) |
+| [cadmpeg project, CATIA V5 format specification](https://github.com/cadmpeg/cadmpeg/blob/8990143fc3ebbd44343fde4b3e34f1cc4818b9c2/docs/formats/catia.md) and [layout tables](https://github.com/cadmpeg/cadmpeg/blob/8990143fc3ebbd44343fde4b3e34f1cc4818b9c2/docs/layouts/catia.md) | Geometry records, widths, byte order and stream interpretation. The specification credits the cadmpeg project under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The experiment summaries here are our own. | [H-020 to H-025](RESEARCH.md#document-and-solid-construction), [H-044 edge observations](H044.md) |
+
+## Cross-checks and alternative approaches
+
+* [cadmpeg 0.7.8](https://github.com/cadmpeg/cadmpeg/releases/tag/v0.7.8) was the independent translation path used in the later geometry trials. [H-039 and H-044](RESEARCH.md#display-and-the-limits-of-independent-readers) include failures that a command exit code missed.
+* [CadQuery](https://github.com/CadQuery/cadquery) and [Open Cascade Technology](https://github.com/Open-Cascade-SAS/OCCT) provided STEP solid checks and boolean comparisons. They assess translated geometry. They cannot execute a CATIA sketch.
+* [0ut5ider / Catia_writer, findings](https://github.com/0ut5ider/Catia_writer/blob/main/FINDINGS.md) presents a skeptical view of direct writing. Compare its feasibility arguments with our narrower R21 examples and the unresolved native editing test.
+* [BinaryInferno, NDSS 2023](https://www.ndss-symposium.org/wp-content/uploads/2023-131-paper.pdf) is methodological background for inferring fields from multiple observations. It was not used as a CATPart decoder.
+* [pycatia](https://github.com/evereux/pycatia) is a possible route to future native automation on an authorized CATIA installation. The present test protocol is manual.
+
+## How to cite a result
+
+Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. Later results in [H-044](H044.md) remain summaries until the corresponding development checkpoint is imported.

@@ -1,0 +1,82 @@
+# CATPart research register · H-001 through H-044
+
+[Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
+
+Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
+
+## Reading parameters and associating geometry
+
+| ID | Test and observation | Remaining question |
+|---|---|---|
+| [H-001](../hypotheses/H-001.md) | Follow short indices into a local name table. Thirteen edits across nine files changed only eight bytes each. | Does CATIA recalculate the solid? |
+| [H-002](../hypotheses/H-002.md) | Match proposed diameters to projected cylinders in a stored mesh. 24/36 matched. | How many are chance coincidences? |
+| [H-003](../hypotheses/H-003.md) | Extend the name table grammar. 41/54 matched in the expanded set. | Repeat on a fixed cohort before comparing rates. |
+| [H-004](../hypotheses/H-004.md) | Locate a numeric difference in a pair of R21 revisions. | Can an isolated change reproduce the native edit? |
+| [H-005](../hypotheses/H-005.md) | Trace typed hole references. Five holes and a countersink in the reference, 132 mesh matches for 165 diameters in the wider sample. | Distinguish feature identity from matching size. |
+| [H-006](../hypotheses/H-006.md) | Separate existing Pad examples from the proposed unseen-data check. | Fresh sample still needed. |
+| [H-007](../hypotheses/H-007.md) | Compare R21 headers. Fourteen bits changed. | Which changes follow update state rather than save metadata? |
+| [H-008](../hypotheses/H-008.md) | Classify 21 unresolved hole links. No additional diameter accepted. | Resolve short, missing and ambiguous targets. |
+| H-009 | Proposed direct sketch-to-point mapping. Only an index entry survives. | Open. No standalone experiment or positive result claimed. |
+
+[Diameter measurements](../state/h005_dimensions.csv) · [File-level counts](../state/h005_files.csv) · [Indexed reader](../catre/indexed.py)
+
+## Sketches and object tables
+
+| ID | Test and observation | Boundary |
+|---|---|---|
+| [H-010](../hypotheses/H-010.md) | Reproduce 39/39 records in three centered rectangles. | Centered examples only. |
+| [H-011](../hypotheses/H-011.md) | Two R21 sections match 38/38 records each. A counterexample matches 31/38. | Investigate the seven mismatches. |
+| [H-012](../hypotheses/H-012.md) | Generate three planes, an XY reference and a PartBody. | Fragment, no file-level claim. |
+| [H-013](../hypotheses/H-013.md) | Follow a second table. 3,363/3,368 lines reach targets of the expected type. | Five exceptions remain. |
+| [H-014](../hypotheses/H-014.md) | 34/106 documents had the selected marker. 32/34 fit the proposed type stride. | A serial bound equals object count in only 1/34. |
+| [H-015](../hypotheses/H-015.md) | Rebuild three controls with no dimension change. All three stayed byte identical. | Unknown content was retained. |
+| [H-016](../hypotheses/H-016.md) | Prepare two original controls and three fixed-layout variants with stored results unchanged. | Native regeneration remains open. |
+
+[Object structure](../formats/assembly.md) · [Measured offsets](../state/h014.csv) · [Trial manifest](../state/r21_trial.json) · [Stream experiment](../formats/stream.md)
+
+## Document and solid construction
+
+The following entries summarize the later development checkpoint **H-044, 18 December 2026**. Its writer sources and raw measurements are outside this checkout. These are reported results, not fresh-clone reproduction claims. The identifiers describe experiments and do not indicate product releases.
+
+| ID | Experiment | Finding or unresolved issue |
+|---|---|---|
+| H-017 | Q1 document | Built an R21 archive without an input template. Opening remained unverified. |
+| H-018 | Symbol counters | Accounted for 190/192 evaluable fields. Two exceptions remain. |
+| H-019 | Empty-part control | The reference without a solid contained points and a line. A truly empty control is missing. |
+| H-020 | First block | Matched specification objects, scope records and geometry cells across OSMX, CATMFBRP and CGMGeom. |
+| H-021 | Boundary loops | Examined 295 geometry records and compared loop closure across feature types. |
+| H-022 | Q2 rectangular Pad | Generated stored solid geometry. A geometric result leaves editability open. |
+| H-023 | Z1 circular Pad | Represented a cylindrical wall using two semicircles and a shared support. |
+| H-024 | K1 circular cut | Combined a Pad and cylindrical through pocket with separate sketches. |
+| H-025 | Feature history | Traced result links using object ID, serial number and scope. |
+| H-026 | K2 blind pocket | A 12 mm cut changes which faces and loops survive compared with a through cut. |
+| H-027 | K3 placement | Varied circle position in XY and checked the earlier plans against output geometry. |
+| H-028 | K4 successive cuts | Tracked inherited boundaries and references for two disjoint pockets. |
+| H-029 | K5 rectangular pocket | Reused a rectangle for Pad and cutting tool. Blind and through cuts require different boundaries. |
+
+## Display and the limits of independent readers
+
+| ID | Experiment | Finding or unresolved issue |
+|---|---|---|
+| H-030 | Display from the final shell | Checked generated display meshes with a separate reader. |
+| H-031 | K6 mixed cuts | Swapped the order of rectangular and circular through cuts. |
+| H-032 | K7 second Pad | Bound the next sketch to a face via FeatureFSUR. |
+| H-033 | K8 single vertical fillet | Referred to the edge via adjacent faces and wrote the radius. Later crash report, no user trials. |
+| H-034 | K6.1 display | Changed the partition of both cap meshes. Did not establish a reliable viewer fix. |
+| H-035 | Display sampling | Separated topology vertices from mesh samples and checked 13 curved variants offline. |
+| H-036 | Four rebuilt files | Compared graphics, CAD and STEP paths. Independent paths can disagree. |
+| H-037 | Viewer feedback | Three through-cut models reportedly loaded. K8 crashed. Exact revision and cause remain unknown. |
+| H-038 | K5.1 edit failure | CATIA reported a self-intersecting pocket sketch. K5.2 changed the sketch support. Causation remains open. |
+| H-039 | Negative controls | A converter wrote 14 STEP files but only eight contained a valid solid. Three deliberate inconsistencies escaped the external check. |
+
+## Reconstructing design intent
+
+| ID | Controlled change | What the check establishes |
+|---|---|---|
+| H-040 | K5.3 shares four corner points. | 3/3 target shapes matched. Point count alone cannot diagnose a self-intersection. |
+| H-041 | K5.4 adds two horizontal and two vertical conditions. | Directional constraints are encoded. Native solver result pending. |
+| H-042 | K5.5 adds two lengths. | 159/159 resolved references matched, 12 unresolved. Six target shapes matched. |
+| H-043 | K5.6 ties the pocket to the origin. | Local equation rank 8. Fourteen separately generated shapes matched. |
+| [H-044](H044.md) | K5.7 constrains both rectangles. K5.8 revisits the display stream. K5.9 isolates a radius constraint. | 10 + 10 generated shapes matched. The viewer, independent reader and CATIA solver answer different questions. |
+
+**Next discriminating experiment** — edit only the circle dimension, update, save, close, reopen and measure. A measured change of volume with stable center and depth would support a driving dimension. A display-only change would contradict that prediction. [Submit a result](CATIA-TESTING.md).

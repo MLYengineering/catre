@@ -1,20 +1,13 @@
-# Versuche
+# Hypothesis index
 
-| ID | Befund | Status |
-|---|---|---|
-| H-001 | Indizierte Namen | candidate |
-| H-002 | 24 passende Mesh-Durchmesser aus 36 Kandidaten | candidate |
-| H-003 | 41 aus 54 nach Erweiterung der Tabellengrammatik | candidate |
-| H-004 | R21-Paar, numerischer Wechsel lokalisiert | CATIA-Test offen |
-| H-005 | 5 Bohrungen und 1 Senkung auf der R21-Referenz, 132 Mesh-Treffer bei 165 Durchmessern | candidate |
-| H-006 | Pad-Test auf neuen Daten zurückgestellt, Vergleich auf vorhandenen Daten separat | open |
-| H-007 | 14 veränderte Headerbits im R21-Paar | candidate |
-| H-008 | Ursachen für 21 fehlende Durchmesser gruppiert | open |
-| H-009 | Direkte Zuordnung von Skizze und Punkt | open |
-| H-010 | Drei zentrierte R21-Rechtecke, 39/39 Datensätze | candidate |
-| H-011 | Zwei R21-Abschnitte mit jeweils 38/38 Datensätzen, Gegenprobe 31/38 | candidate |
-| H-012 | Drei Referenzebenen, Verweis auf XY und PartBody im erzeugten Fragment | candidate |
-| H-013 | Zweite Verweistabelle, 3.363 von 3.368 Linien mit typgerechten Zielen | candidate |
-| H-014 | Grenzen und Deskriptoren der R21-Spezifikation | candidate |
-| H-015 | Drei bytegleiche Nullversuche im vorhandenen Container | candidate |
-| H-016 | Zwei Originale und drei Varianten für CATIA | open |
+[English register of all 44 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+
+This directory contains the original working notes for H-001 through H-016 except H-009, which is an open index entry. The register also describes the later development checkpoint. Historical notes are in German.
+
+| Investigations | Starting point |
+|---|---|
+| H-001 to H-009 | [Parameters, holes and geometry](../docs/RESEARCH.md#reading-parameters-and-associating-geometry) |
+| H-010 to H-016 | [Profiles, typed references, object tables and edits](../docs/RESEARCH.md#sketches-and-object-tables) |
+| H-017 to H-029 | [Native documents and solids](../docs/RESEARCH.md#document-and-solid-construction) |
+| H-030 to H-039 | [Display, topology and independent readers](../docs/RESEARCH.md#display-and-the-limits-of-independent-readers) |
+| H-040 to H-044 | [Sketch constraints and radii](../docs/RESEARCH.md#reconstructing-design-intent) |

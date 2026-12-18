@@ -1,0 +1,33 @@
+name: Research finding or reproducible bug
+description: Propose a format rule, disprove one or report a reader or writer problem.
+title: "[Research] Short description"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Evidence guide](https://github.com/MLYengineering/catre/blob/main/docs/METHOD.md)
+        Describe synthetic inputs in text. Do not attach original CAD files, secrets or company data.
+  - type: input
+    id: scope
+    attributes:
+      label: Experiment ID or module, commit and relevant release
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction and prediction
+      description: Give dimensions, command, environment and expected observation.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Actual result, counterexamples and limitations
+      description: For format claims include stream, offset base, half-open byte ranges, units and sample counts.
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: Which independent test could distinguish alternative explanations?
