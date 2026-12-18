@@ -24,4 +24,4 @@ This is a source map for the experiments. A linked project is not an endorsement
 
 ## How to cite a result
 
-Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. Later results in [H-044](H044.md) remain summaries until the corresponding development checkpoint is imported.
+Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. The [H-044 study](H044.md) links to the [measurement data](../state/h044.json) and audit code.

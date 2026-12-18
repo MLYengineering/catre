@@ -4,7 +4,7 @@ The goal is to read, edit and construct native CATIA V5 parts without a CATIA ru
 
 ## Start here
 
-1. Read [README](README.md), [current checkout status](STATE.md), [research register](docs/RESEARCH.md) and [evidence rules](docs/METHOD.md). Check which modules actually exist. H-017 through H-044 are research summaries in this checkout.
+1. Read [README](README.md), [current checkout status](STATE.md), [research register](docs/RESEARCH.md) and [evidence rules](docs/METHOD.md). Check which modules actually exist. H-044 includes both generators. Run `python3 -m tools.verify_examples` in the environment described in the README. Keep the two synthetic reference files byte-stable.
 2. Check the current branch and local changes. Keep unrelated work intact. Check `state/last_eval.txt` if present. A missing file is normal after cloning.
 3. For a first offline check run `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Count skipped tests separately. See [the self-contained example](docs/METHOD.md#reproduce-one-result).
 4. For a research iteration select one falsifiable question at the lowest unmet gate. Start with [the index](hypotheses/INDEX.md). Preserve H-001 through H-044 as historical IDs. Use a fresh ID and a short English hypothesis note. Documentation-only changes need no new hypothesis.

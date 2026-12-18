@@ -1,0 +1,351 @@
+{
+  "01_B": {
+    "sha": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [],
+    "spec_mm": [
+      180.0,
+      100.0,
+      27.0
+    ],
+    "stored_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "scope_range": [
+      11,
+      651
+    ],
+    "node_range": [
+      4755,
+      6142
+    ],
+    "planes_range": [
+      4660,
+      5018
+    ],
+    "bbox_range": [
+      7439,
+      7463
+    ],
+    "pairs": [
+      [
+        48,
+        []
+      ],
+      [
+        49,
+        []
+      ],
+      [
+        50,
+        [
+          46
+        ]
+      ],
+      [
+        51,
+        [
+          45
+        ]
+      ],
+      [
+        52,
+        [
+          44
+        ]
+      ],
+      [
+        53,
+        [
+          43
+        ]
+      ]
+    ],
+    "same_dimensions": false
+  },
+  "02_H": {
+    "sha": "0f8852c4286a1adbc54ec649eed32a06a1a589dd3571e2b54e832a262927ff6b",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [],
+    "spec_mm": [
+      180.0,
+      100.0,
+      29.0
+    ],
+    "stored_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "scope_range": [
+      11,
+      651
+    ],
+    "node_range": [
+      4755,
+      6142
+    ],
+    "planes_range": [
+      4660,
+      5018
+    ],
+    "bbox_range": [
+      7439,
+      7463
+    ],
+    "pairs": [
+      [
+        48,
+        []
+      ],
+      [
+        49,
+        []
+      ],
+      [
+        50,
+        [
+          46
+        ]
+      ],
+      [
+        51,
+        [
+          45
+        ]
+      ],
+      [
+        52,
+        [
+          44
+        ]
+      ],
+      [
+        53,
+        [
+          43
+        ]
+      ]
+    ],
+    "same_dimensions": false
+  },
+  "03_Q": {
+    "sha": "8bca73350ab3a83d41732b5dc9fac27dc08e94bf497c2dba96b86adaf8373024",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [],
+    "spec_mm": [
+      190.0,
+      110.0,
+      29.0
+    ],
+    "stored_mm": [
+      180.0,
+      100.0,
+      25.0
+    ],
+    "scope_range": [
+      11,
+      651
+    ],
+    "node_range": [
+      4755,
+      6142
+    ],
+    "planes_range": [
+      4660,
+      5018
+    ],
+    "bbox_range": [
+      7439,
+      7463
+    ],
+    "pairs": [
+      [
+        48,
+        []
+      ],
+      [
+        49,
+        []
+      ],
+      [
+        50,
+        [
+          46
+        ]
+      ],
+      [
+        51,
+        [
+          45
+        ]
+      ],
+      [
+        52,
+        [
+          44
+        ]
+      ],
+      [
+        53,
+        [
+          43
+        ]
+      ]
+    ],
+    "same_dimensions": false
+  },
+  "04_O": {
+    "sha": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [],
+    "spec_mm": [
+      120.0,
+      70.0,
+      12.0
+    ],
+    "stored_mm": [
+      120.0,
+      70.0,
+      12.0
+    ],
+    "scope_range": [
+      11,
+      651
+    ],
+    "node_range": [
+      2189,
+      3576
+    ],
+    "planes_range": [
+      4660,
+      5018
+    ],
+    "bbox_range": [
+      7439,
+      7463
+    ],
+    "pairs": [
+      [
+        48,
+        []
+      ],
+      [
+        49,
+        []
+      ],
+      [
+        50,
+        [
+          46
+        ]
+      ],
+      [
+        51,
+        [
+          45
+        ]
+      ],
+      [
+        52,
+        [
+          44
+        ]
+      ],
+      [
+        53,
+        [
+          43
+        ]
+      ]
+    ],
+    "same_dimensions": true
+  },
+  "05_P": {
+    "sha": "e8c6ee6af90956560590a6629abb9f431bc90d6c4cc8077ea5efebfeaa92cab8",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [],
+    "spec_mm": [
+      130.0,
+      80.0,
+      14.0
+    ],
+    "stored_mm": [
+      120.0,
+      70.0,
+      12.0
+    ],
+    "scope_range": [
+      11,
+      651
+    ],
+    "node_range": [
+      2189,
+      3576
+    ],
+    "planes_range": [
+      4660,
+      5018
+    ],
+    "bbox_range": [
+      7439,
+      7463
+    ],
+    "pairs": [
+      [
+        48,
+        []
+      ],
+      [
+        49,
+        []
+      ],
+      [
+        50,
+        [
+          46
+        ]
+      ],
+      [
+        51,
+        [
+          45
+        ]
+      ],
+      [
+        52,
+        [
+          44
+        ]
+      ],
+      [
+        53,
+        [
+          43
+        ]
+      ]
+    ],
+    "same_dimensions": false
+  },
+  "Q1": {
+    "sha": "29eeb198bc1b2be45dd804ad14cd42aaa0bbf4aa5004e5dc4d674529bff1610d",
+    "version": "V5R21SP0HF0",
+    "catia_tested": false,
+    "missing": [
+      "CATMFBRP",
+      "CGMGeom"
+    ],
+    "spec_mm": [
+      140.0,
+      80.0,
+      16.0
+    ]
+  }
+}

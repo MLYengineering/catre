@@ -1,0 +1,2210 @@
+{
+  "references": {
+    "counts": {
+      "documents": 37,
+      "located": 19,
+      "simple_reps": 11,
+      "pair_match": 11,
+      "with_arcs": 10,
+      "decoded": 10,
+      "ordered_groups": 10,
+      "pool_contained": 10,
+      "normal_matches": 122,
+      "normal_samples": 122,
+      "normal_files": 2
+    },
+    "files": {
+      "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859": {
+        "stop": "unsupported stream layout"
+      },
+      "01d289f459924d13a53e4b01cfa739ea03a6316e56987114d75005f682d7c8a3": {
+        "cgr": [
+          [
+            20591,
+            25115
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1051
+          ],
+          "representations": [
+            1051,
+            1547
+          ]
+        },
+        "point_count": 8,
+        "vertex_count": 8,
+        "vertex_codes": [
+          440,
+          496
+        ],
+        "pool_span": [
+          515,
+          646
+        ],
+        "samples": 8,
+        "normal_count": 0,
+        "face_count": 6,
+        "edge_count": 12,
+        "edges_with_arc": 0,
+        "vertex_count_ok": true,
+        "positions": [
+          201,
+          257
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "09184fd7e95e2f095235e15b76a211b9f1f90e4f1c861448a4abe7353b8d7b69": {
+        "cgr": [
+          [
+            2345808,
+            2380091
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            22411
+          ],
+          "representations": [
+            22692,
+            31308
+          ]
+        },
+        "point_count": 130,
+        "vertex_count": 130,
+        "vertex_codes": [
+          7706,
+          8616
+        ],
+        "pool_span": [
+          20277,
+          22238
+        ],
+        "samples": 891,
+        "normal_count": 863,
+        "face_count": 74,
+        "edge_count": 198,
+        "edges_with_arc": 70,
+        "vertex_count_ok": true,
+        "positions": [
+          434,
+          7002
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "12dc542ec3f8b4147aa3130bdfb0b72c52ead164588d724dcfd09c9b548204be": {
+        "stop": "sequence"
+      },
+      "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391": {
+        "cgr": [
+          [
+            45108,
+            55356
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            6526
+          ],
+          "representations": [
+            6526,
+            7271
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "17dca565dc361627812e4bbb2530d130b6eee4654a9bf4b39d067374020044f1": {
+        "cgr": [
+          [
+            437306,
+            534749
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            88168
+          ],
+          "representations": [
+            88449,
+            94466
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "1b0eef98e01e25cf5c98c7bbb897b0a740e1d59648310fc94b1cc54e99a74f57": {
+        "cgr": [
+          [
+            210039,
+            280646
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            62097
+          ],
+          "representations": [
+            62378,
+            67630
+          ]
+        },
+        "point_count": 82,
+        "vertex_count": 82,
+        "vertex_codes": [
+          4678,
+          5252
+        ],
+        "pool_span": [
+          60636,
+          61877
+        ],
+        "stop": "undecoded-variant"
+      },
+      "1d256d123c7cf6eba8e3a3f765fa4d20eea13c586c585c9d07810c7a1795ca9a": {
+        "cgr": [
+          [
+            730824,
+            1025818
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            289190
+          ],
+          "representations": [
+            289471,
+            292017
+          ]
+        },
+        "stop": "reps extent"
+      },
+      "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+        "cgr": [
+          [
+            75048,
+            82925
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2950
+          ],
+          "representations": [
+            2950,
+            4904
+          ]
+        },
+        "point_count": 34,
+        "vertex_count": 34,
+        "vertex_codes": [
+          1716,
+          1954
+        ],
+        "pool_span": [
+          2071,
+          2592
+        ],
+        "samples": 46,
+        "normal_count": 18,
+        "face_count": 21,
+        "edge_count": 51,
+        "edges_with_arc": 4,
+        "vertex_count_ok": true,
+        "positions": [
+          661,
+          1017
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 18,
+        "normal_samples": 18,
+        "normal_span": [
+          1017,
+          1099
+        ]
+      },
+      "2127fcd4ca2dfe7303f832a06277c1028e76fff773b210b29432762bddb2430d": {
+        "cgr": [
+          [
+            64778,
+            71846
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2987
+          ],
+          "representations": [
+            2987,
+            4091
+          ]
+        },
+        "point_count": 16,
+        "vertex_count": 16,
+        "vertex_codes": [
+          992,
+          1104
+        ],
+        "pool_span": [
+          2331,
+          2582
+        ],
+        "samples": 112,
+        "normal_count": 104,
+        "face_count": 10,
+        "edge_count": 24,
+        "edges_with_arc": 8,
+        "vertex_count_ok": true,
+        "positions": [
+          227,
+          1115
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 104,
+        "normal_samples": 104,
+        "normal_span": [
+          1115,
+          1584
+        ]
+      },
+      "3aa1c5cf3821ceddb66c382a3ad1820386bab59869da664731322900ccfc83f2": {
+        "cgr": [
+          [
+            3823779,
+            3839040
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            6429
+          ],
+          "representations": [
+            6429,
+            12284
+          ]
+        },
+        "point_count": 118,
+        "vertex_count": 118,
+        "vertex_codes": [
+          5029,
+          5855
+        ],
+        "pool_span": [
+          4242,
+          6023
+        ],
+        "samples": 138,
+        "normal_count": 28,
+        "face_count": 61,
+        "edge_count": 174,
+        "edges_with_arc": 4,
+        "vertex_count_ok": true,
+        "positions": [
+          234,
+          1206
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "3c8e8dd92ead98edfc1641b6d7cf0179234e398433fa4427fdeef4b02f1ee35d": {
+        "cgr": [
+          [
+            567723,
+            594883
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            18068
+          ],
+          "representations": [
+            18349,
+            24183
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+        "cgr": [
+          [
+            106069,
+            119146
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            7186
+          ],
+          "representations": [
+            7186,
+            10104
+          ]
+        },
+        "point_count": 36,
+        "vertex_count": 36,
+        "vertex_codes": [
+          2666,
+          2918
+        ],
+        "pool_span": [
+          6277,
+          6828
+        ],
+        "samples": 192,
+        "normal_count": 184,
+        "face_count": 26,
+        "edge_count": 54,
+        "edges_with_arc": 28,
+        "vertex_count_ok": true,
+        "positions": [
+          2416,
+          3920
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": {
+        "stop": "unsupported stream layout"
+      },
+      "58ed8b2875b2734a14030286a58b9f4e3926768b858b923b4ce98553fe1332b3": {
+        "stop": "sequence"
+      },
+      "65329ee154d099f98a450e74eaa262f97e40b1e4be266eeed699097029615d94": {
+        "cgr": [
+          [
+            163526,
+            182523
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            11837
+          ],
+          "representations": [
+            12118,
+            16022
+          ]
+        },
+        "point_count": 55,
+        "vertex_count": 55,
+        "vertex_codes": [
+          3519,
+          3904
+        ],
+        "pool_span": [
+          10876,
+          11712
+        ],
+        "samples": 514,
+        "normal_count": 490,
+        "face_count": 36,
+        "edge_count": 87,
+        "edges_with_arc": 28,
+        "vertex_count_ok": true,
+        "positions": [
+          340,
+          3896
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "67b37d06c40d6eed5800b9b44b78d42f11555bc15639edd1e383008d6c7785a6": {
+        "stop": "unsupported stream layout"
+      },
+      "6c6a2e9f3d5f53032fc1a6903f8136d1c15ef38599141ace0a09728830900c56": {
+        "stop": "sequence"
+      },
+      "852f2516b6af4b95d5f542a7b74626d744ed773e55e0416320f83a620c284288": {
+        "stop": "sequence"
+      },
+      "8e8500b1c0627bcb9caaa38e7a89de89b085b20adeb2c41257a734a08e228ad2": {
+        "stop": "sequence"
+      },
+      "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+        "cgr": [
+          [
+            106069,
+            119182
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            7220
+          ],
+          "representations": [
+            7220,
+            10138
+          ]
+        },
+        "point_count": 36,
+        "vertex_count": 36,
+        "vertex_codes": [
+          2666,
+          2918
+        ],
+        "pool_span": [
+          6311,
+          6862
+        ],
+        "samples": 194,
+        "normal_count": 186,
+        "face_count": 26,
+        "edge_count": 54,
+        "edges_with_arc": 28,
+        "vertex_count_ok": true,
+        "positions": [
+          2417,
+          3921
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "a2914f8ba5df3e01a706460a15f7da0554cc5c1c3c83111669facc1c14e7ecf2": {
+        "stop": "sequence"
+      },
+      "af75eacb99082b61462e4254026a82fec5050017d9da168780c53d3df48daa44": {
+        "stop": "sequence"
+      },
+      "b694e9134b27718068a528ad2e7d9e36c93e02e18d7beb518a7281da0e9d1e34": {
+        "stop": "sequence"
+      },
+      "c0315f35c8a1a0c18be9c9c8fc876050de6fe45ca3b05c458f7a4e63333e34da": {
+        "stop": "sequence"
+      },
+      "c2ac26a1cbcf4e2a7592a6c3e4610355a4c510a265d73cead555a652871bd922": {
+        "cgr": [
+          [
+            174971,
+            197753
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            10970
+          ],
+          "representations": [
+            11251,
+            19805
+          ]
+        },
+        "point_count": 112,
+        "vertex_count": 112,
+        "vertex_codes": [
+          7770,
+          8554
+        ],
+        "pool_span": [
+          9154,
+          10845
+        ],
+        "samples": 380,
+        "normal_count": 380,
+        "face_count": 58,
+        "edge_count": 166,
+        "edges_with_arc": 112,
+        "vertex_count_ok": true,
+        "positions": [
+          306,
+          2802
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "c502ce3c1384982c24feb3100780378f682ab66321f75f27a2a369f25c986bcb": {
+        "stop": "sequence"
+      },
+      "c6cd95b34c9bc54acad2ffd0291b264f476bae4ed7c76e2ce0f5d4adcfcc06f4": {
+        "cgr": [
+          [
+            116296,
+            123218
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            3225
+          ],
+          "representations": [
+            3225,
+            3945
+          ]
+        },
+        "point_count": 8,
+        "vertex_count": 8,
+        "vertex_codes": [
+          664,
+          720
+        ],
+        "pool_span": [
+          2640,
+          2771
+        ],
+        "samples": 138,
+        "normal_count": 138,
+        "face_count": 6,
+        "edge_count": 12,
+        "edges_with_arc": 8,
+        "vertex_count_ok": true,
+        "positions": [
+          383,
+          1327
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 0,
+        "normal_samples": 0
+      },
+      "c6ea532ed7fe82b026a0ec4c510ba638953b35a3ccaf50852dca985f6a7ae65d": {
+        "cgr": [
+          [
+            1048548,
+            1118860
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            59596
+          ],
+          "representations": [
+            59877,
+            67335
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "d92ec3d2355cd39bc9f5f6e97184d0903a8215360376163ec21a55bd76c7d75f": {
+        "cgr": [
+          [
+            953124,
+            988806
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            26057
+          ],
+          "representations": [
+            26338,
+            32707
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "dcf614b9433472e42bb1bd73ff24227ec59d85d9711524891461a91eeb840f12": {
+        "stop": "sequence"
+      },
+      "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98": {
+        "cgr": [
+          [
+            1275121,
+            1338709
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            52256
+          ],
+          "representations": [
+            52537,
+            60611
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344": {
+        "stop": "sequence"
+      },
+      "e64d07139808c7e933fe64e92f6e27248d8cc9b05b61ff1a2934b1075843e1df": {
+        "stop": "sequence"
+      },
+      "e9e06a925d7994be5005cf4467a86f984b3d5b013d2ff5d15af266e632cf4589": {
+        "stop": "sequence"
+      },
+      "f2e8855f7a95a0e595ed4e87700a53be869b63bcfce8c004f50c83ee79758ff4": {
+        "cgr": [
+          [
+            106376,
+            136823
+          ]
+        ],
+        "streams": {
+          "scene": [
+            64,
+            23093
+          ],
+          "representations": [
+            23374,
+            27470
+          ]
+        },
+        "stop": "unsupported representation type"
+      },
+      "f9009fbd08a5ac9513c3b61dbcf750d9e73e477ea072132964b3bb34415fd4eb": {
+        "stop": "sequence"
+      }
+    }
+  },
+  "trials": {
+    "Z1_1": {
+      "source_sha256": "8421d4577c424984ea293400d37c4c16f11bb99d91d23382a0df19c602d522cf",
+      "source": {
+        "samples": 96,
+        "normal_count": 96,
+        "face_count": 4,
+        "edge_count": 6,
+        "edges_with_arc": 0,
+        "vertex_count": 4,
+        "point_count": 96,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          324,
+          352
+        ],
+        "positions": [
+          223,
+          903
+        ],
+        "pool_span": [
+          1752,
+          3203
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          903,
+          1336
+        ],
+        "cgr": [
+          [
+            24556,
+            31446
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            3561
+          ],
+          "representations": [
+            3561,
+            3913
+          ]
+        }
+      },
+      "offline": {
+        "samples": 96,
+        "normal_count": 96,
+        "face_count": 4,
+        "edge_count": 6,
+        "edges_with_arc": 4,
+        "vertex_count": 4,
+        "point_count": 4,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          388,
+          416
+        ],
+        "positions": [
+          223,
+          903
+        ],
+        "pool_span": [
+          1763,
+          1834
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          903,
+          1336
+        ],
+        "cgr": [
+          [
+            24556,
+            30141
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2192
+          ],
+          "representations": [
+            2192,
+            2608
+          ]
+        },
+        "sha256": "6ee325051c6dc6efbe3d192075152015bc5c8222e640e02a4cba4004023a0f2b",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 188,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K1_1": {
+      "source_sha256": "3b0c15989982b2201afa0817efd51556f55242d3ce8d50955aab17e1a228b004",
+      "source": {
+        "samples": 104,
+        "normal_count": 104,
+        "face_count": 8,
+        "edge_count": 18,
+        "edges_with_arc": 0,
+        "vertex_count": 12,
+        "point_count": 104,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          652,
+          736
+        ],
+        "positions": [
+          225,
+          961
+        ],
+        "pool_span": [
+          2056,
+          3627
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          961,
+          1430
+        ],
+        "cgr": [
+          [
+            37855,
+            45553
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            3985
+          ],
+          "representations": [
+            3985,
+            4721
+          ]
+        }
+      },
+      "offline": {
+        "samples": 104,
+        "normal_count": 96,
+        "face_count": 8,
+        "edge_count": 18,
+        "edges_with_arc": 4,
+        "vertex_count": 12,
+        "point_count": 12,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          716,
+          800
+        ],
+        "positions": [
+          225,
+          961
+        ],
+        "pool_span": [
+          2031,
+          2222
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          961,
+          1394
+        ],
+        "cgr": [
+          [
+            37855,
+            44212
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2580
+          ],
+          "representations": [
+            2580,
+            3380
+          ]
+        },
+        "sha256": "2abc004de1a4aa6268bbcb53dc6ea8666593f00a398b72a8f194a871b649448f",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 208,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K2_1": {
+      "source_sha256": "d4e813ed37ad7f8e39eb8fa2d41f77ed00483594d4ccc499b042eba96835dddc",
+      "source": {
+        "samples": 104,
+        "normal_count": 104,
+        "face_count": 9,
+        "edge_count": 18,
+        "edges_with_arc": 0,
+        "vertex_count": 12,
+        "point_count": 104,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          701,
+          785
+        ],
+        "positions": [
+          225,
+          961
+        ],
+        "pool_span": [
+          2074,
+          3645
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          961,
+          1430
+        ],
+        "cgr": [
+          [
+            37837,
+            45602
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4003
+          ],
+          "representations": [
+            4003,
+            4788
+          ]
+        }
+      },
+      "offline": {
+        "samples": 104,
+        "normal_count": 96,
+        "face_count": 9,
+        "edge_count": 18,
+        "edges_with_arc": 4,
+        "vertex_count": 12,
+        "point_count": 12,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          765,
+          849
+        ],
+        "positions": [
+          225,
+          961
+        ],
+        "pool_span": [
+          2049,
+          2240
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          961,
+          1394
+        ],
+        "cgr": [
+          [
+            37837,
+            44261
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2598
+          ],
+          "representations": [
+            2598,
+            3447
+          ]
+        },
+        "sha256": "ae87b11e019a8b8448abfc9d3d375d034fd86e3624571d3fd81ce1cc63da5bd7",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 204,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K3_1": {
+      "source_sha256": "5de7a5a1efde0da3e2404224864d035da51522983ad34158b006222ffbd01d5b",
+      "source": {
+        "samples": 104,
+        "normal_count": 104,
+        "face_count": 9,
+        "edge_count": 18,
+        "edges_with_arc": 0,
+        "vertex_count": 12,
+        "point_count": 104,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          701,
+          785
+        ],
+        "positions": [
+          225,
+          957
+        ],
+        "pool_span": [
+          2070,
+          3641
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          957,
+          1426
+        ],
+        "cgr": [
+          [
+            37853,
+            45614
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            3999
+          ],
+          "representations": [
+            3999,
+            4784
+          ]
+        }
+      },
+      "offline": {
+        "samples": 104,
+        "normal_count": 96,
+        "face_count": 9,
+        "edge_count": 18,
+        "edges_with_arc": 4,
+        "vertex_count": 12,
+        "point_count": 12,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          765,
+          849
+        ],
+        "positions": [
+          225,
+          957
+        ],
+        "pool_span": [
+          2045,
+          2236
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          957,
+          1390
+        ],
+        "cgr": [
+          [
+            37853,
+            44273
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2594
+          ],
+          "representations": [
+            2594,
+            3443
+          ]
+        },
+        "sha256": "eb69d90b568829fc954d5dd98ab046e755e7146dbdc6ae97103b6229045a4bd8",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 204,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K4_1": {
+      "source_sha256": "6f36d53a5f700e3d66164b3f4e1d5e9e5b662c9cd18921f0483da5432e932866",
+      "source": {
+        "samples": 200,
+        "normal_count": 200,
+        "face_count": 11,
+        "edge_count": 24,
+        "edges_with_arc": 0,
+        "vertex_count": 16,
+        "point_count": 200,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          913,
+          1025
+        ],
+        "positions": [
+          253,
+          1661
+        ],
+        "pool_span": [
+          4069,
+          7080
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 192,
+        "normal_span": [
+          1661,
+          2566
+        ],
+        "cgr": [
+          [
+            45366,
+            56806
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            7438
+          ],
+          "representations": [
+            7438,
+            8463
+          ]
+        }
+      },
+      "offline": {
+        "samples": 200,
+        "normal_count": 192,
+        "face_count": 11,
+        "edge_count": 24,
+        "edges_with_arc": 8,
+        "vertex_count": 16,
+        "point_count": 16,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1041,
+          1153
+        ],
+        "positions": [
+          253,
+          1661
+        ],
+        "pool_span": [
+          3589,
+          3840
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 192,
+        "normal_samples": 192,
+        "normal_span": [
+          1661,
+          2530
+        ],
+        "cgr": [
+          [
+            45366,
+            53694
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4198
+          ],
+          "representations": [
+            4198,
+            5351
+          ]
+        },
+        "sha256": "66fdd1bb14aba8f39c37cddf07800d1e62b7ff085cf8b245e6279248c9dc95a3",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 400,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K5_1": {
+      "source_sha256": "c231e7fbbfb2c8675e80521475a76e6f21dc31b92b4c53ec732cf5bbfe4303a1",
+      "source": {
+        "samples": 16,
+        "normal_count": 0,
+        "face_count": 11,
+        "edge_count": 24,
+        "edges_with_arc": 0,
+        "vertex_count": 16,
+        "point_count": 16,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          817,
+          929
+        ],
+        "positions": [
+          203,
+          315
+        ],
+        "pool_span": [
+          792,
+          1043
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 0,
+        "cgr": [
+          [
+            43295,
+            48602
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1401
+          ],
+          "representations": [
+            1401,
+            2330
+          ]
+        }
+      }
+    },
+    "K6A": {
+      "source_sha256": "62e1761855ba2b0e5de786fb79423cddb61c30eecea26de60ff8f6ca4df875a5",
+      "source": {
+        "samples": 112,
+        "normal_count": 112,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 0,
+        "vertex_count": 20,
+        "point_count": 112,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          980,
+          1120
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2448,
+          4139
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1520
+        ],
+        "cgr": [
+          [
+            50937,
+            59531
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4497
+          ],
+          "representations": [
+            4497,
+            5617
+          ]
+        }
+      },
+      "offline": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ],
+        "cgr": [
+          [
+            50937,
+            58050
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2952
+          ],
+          "representations": [
+            2952,
+            4136
+          ]
+        },
+        "sha256": "647c7dc423843aea96303fba550d8370d790f73b1f8dd068fec9f6814848b6a2",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 228,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K6B": {
+      "source_sha256": "fb97c420a919097129b1d6a6246048f7a715e7e7a8ec1142da0b807649a206e9",
+      "source": {
+        "samples": 112,
+        "normal_count": 112,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 0,
+        "vertex_count": 20,
+        "point_count": 112,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          980,
+          1120
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2448,
+          4139
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1520
+        ],
+        "cgr": [
+          [
+            50917,
+            59511
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4497
+          ],
+          "representations": [
+            4497,
+            5617
+          ]
+        }
+      },
+      "offline": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ],
+        "cgr": [
+          [
+            50917,
+            58030
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2952
+          ],
+          "representations": [
+            2952,
+            4136
+          ]
+        },
+        "sha256": "fc82805436c58d64655ca2fbe7ab11b6b5bfe9635a7c7efbfac9cbb8d2ee0233",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 228,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K7": {
+      "source_sha256": "2880a832b485747dcce91aad00ea170a354b86274e2c2e13bf2c5e4f85bab2fc",
+      "source": {
+        "samples": 16,
+        "normal_count": 0,
+        "face_count": 11,
+        "edge_count": 24,
+        "edges_with_arc": 0,
+        "vertex_count": 16,
+        "point_count": 16,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          817,
+          929
+        ],
+        "positions": [
+          203,
+          315
+        ],
+        "pool_span": [
+          792,
+          1043
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 0,
+        "cgr": [
+          [
+            44281,
+            49588
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1401
+          ],
+          "representations": [
+            1401,
+            2330
+          ]
+        }
+      }
+    },
+    "K7_22": {
+      "source_sha256": "72e0a360a236f683db2b8d9802db8038ec1def9b8a28172949ba3bd09d5c51be",
+      "source": {
+        "samples": 16,
+        "normal_count": 0,
+        "face_count": 11,
+        "edge_count": 24,
+        "edges_with_arc": 0,
+        "vertex_count": 16,
+        "point_count": 16,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          817,
+          929
+        ],
+        "positions": [
+          203,
+          315
+        ],
+        "pool_span": [
+          792,
+          1043
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 0,
+        "cgr": [
+          [
+            44281,
+            49588
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1401
+          ],
+          "representations": [
+            1401,
+            2330
+          ]
+        }
+      }
+    },
+    "K6A_1": {
+      "source_sha256": "dfe21b6e80b61e5acc3cb1b640789d91f963235e2b592b04a1ebca53e8d4433a",
+      "source": {
+        "samples": 112,
+        "normal_count": 112,
+        "face_count": 14,
+        "edge_count": 30,
+        "edges_with_arc": 0,
+        "vertex_count": 20,
+        "point_count": 112,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          1078,
+          1218
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2400,
+          4091
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1520
+        ],
+        "cgr": [
+          [
+            50937,
+            59581
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4449
+          ],
+          "representations": [
+            4449,
+            5667
+          ]
+        }
+      },
+      "offline": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ],
+        "cgr": [
+          [
+            50937,
+            58050
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2952
+          ],
+          "representations": [
+            2952,
+            4136
+          ]
+        },
+        "sha256": "647c7dc423843aea96303fba550d8370d790f73b1f8dd068fec9f6814848b6a2",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 228,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K6B_1": {
+      "source_sha256": "c86c2b5ca07a95c621c9514df3b990d1990267cb21dd4759847b2aaf870166ca",
+      "source": {
+        "samples": 112,
+        "normal_count": 112,
+        "face_count": 14,
+        "edge_count": 30,
+        "edges_with_arc": 0,
+        "vertex_count": 20,
+        "point_count": 112,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          1078,
+          1218
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2400,
+          4091
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1520
+        ],
+        "cgr": [
+          [
+            50917,
+            59561
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            4449
+          ],
+          "representations": [
+            4449,
+            5667
+          ]
+        }
+      },
+      "offline": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ],
+        "cgr": [
+          [
+            50917,
+            58030
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2952
+          ],
+          "representations": [
+            2952,
+            4136
+          ]
+        },
+        "sha256": "fc82805436c58d64655ca2fbe7ab11b6b5bfe9635a7c7efbfac9cbb8d2ee0233",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 228,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K6A_32": {
+      "source_sha256": "87764ccca7bdb12e35ede66b3d59cf56720317265eb40b20ea806e58c639be0d",
+      "source": {
+        "samples": 80,
+        "normal_count": 80,
+        "face_count": 14,
+        "edge_count": 30,
+        "edges_with_arc": 0,
+        "vertex_count": 20,
+        "point_count": 80,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          1078,
+          1218
+        ],
+        "positions": [
+          219,
+          783
+        ],
+        "pool_span": [
+          1928,
+          3139
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 0,
+        "normal_samples": 64,
+        "normal_span": [
+          783,
+          1144
+        ],
+        "cgr": [
+          [
+            50937,
+            58629
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            3497
+          ],
+          "representations": [
+            3497,
+            4715
+          ]
+        }
+      },
+      "offline": {
+        "samples": 80,
+        "normal_count": 64,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          219,
+          783
+        ],
+        "pool_span": [
+          1811,
+          2122
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 64,
+        "normal_samples": 64,
+        "normal_span": [
+          783,
+          1072
+        ],
+        "cgr": [
+          [
+            50937,
+            57578
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2480
+          ],
+          "representations": [
+            2480,
+            3664
+          ]
+        },
+        "sha256": "1d3fda08f4b66cde5fb45f36c5870f079a9d64756b187db42027a9cfa47b95f0",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 164,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K8": {
+      "source_sha256": "937f916a7755de924576bb41f1c24358410da0553d356406a3ffc19dd8880df0",
+      "source": {
+        "samples": 56,
+        "normal_count": 56,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 0,
+        "vertex_count": 10,
+        "point_count": 56,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          546,
+          616
+        ],
+        "positions": [
+          213,
+          653
+        ],
+        "pool_span": [
+          1337,
+          2188
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          653,
+          906
+        ],
+        "cgr": [
+          [
+            38625,
+            44764
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2546
+          ],
+          "representations": [
+            2546,
+            3162
+          ]
+        }
+      },
+      "offline": {
+        "samples": 56,
+        "normal_count": 50,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 2,
+        "vertex_count": 10,
+        "point_count": 10,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          578,
+          648
+        ],
+        "positions": [
+          213,
+          657
+        ],
+        "pool_span": [
+          1325,
+          1486
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          657,
+          883
+        ],
+        "cgr": [
+          [
+            38625,
+            44094
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1844
+          ],
+          "representations": [
+            1844,
+            2492
+          ]
+        },
+        "sha256": "d4eab1a5366d3b9390875395dd4d98bab878c6570adc5dde2d59d155d81fb10a",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 108,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K8_R10": {
+      "source_sha256": "9fd3901c1b3794776cff49ce75253f9efc4356a4e61558b524d0144bd754b355",
+      "source": {
+        "samples": 56,
+        "normal_count": 56,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 0,
+        "vertex_count": 10,
+        "point_count": 56,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          546,
+          616
+        ],
+        "positions": [
+          213,
+          653
+        ],
+        "pool_span": [
+          1337,
+          2188
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          653,
+          906
+        ],
+        "cgr": [
+          [
+            38625,
+            44764
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2546
+          ],
+          "representations": [
+            2546,
+            3162
+          ]
+        }
+      },
+      "offline": {
+        "samples": 56,
+        "normal_count": 50,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 2,
+        "vertex_count": 10,
+        "point_count": 10,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          578,
+          648
+        ],
+        "positions": [
+          213,
+          657
+        ],
+        "pool_span": [
+          1325,
+          1486
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          657,
+          883
+        ],
+        "cgr": [
+          [
+            38625,
+            44094
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1844
+          ],
+          "representations": [
+            1844,
+            2492
+          ]
+        },
+        "sha256": "8e6588ab45c84660091284dac80f7d2564746f25570bd2638e0e3c24b1b3b258",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 108,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    },
+    "K8_L": {
+      "source_sha256": "f2befedb511844748e52e9c68289a025bfd3be3d8c971fc6687da0952f485e7d",
+      "source": {
+        "samples": 56,
+        "normal_count": 56,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 0,
+        "vertex_count": 10,
+        "point_count": 56,
+        "vertex_count_ok": false,
+        "vertex_codes": [
+          546,
+          616
+        ],
+        "positions": [
+          213,
+          653
+        ],
+        "pool_span": [
+          1337,
+          2188
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": false,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          653,
+          906
+        ],
+        "cgr": [
+          [
+            38625,
+            44764
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            2546
+          ],
+          "representations": [
+            2546,
+            3162
+          ]
+        }
+      },
+      "offline": {
+        "samples": 56,
+        "normal_count": 50,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 2,
+        "vertex_count": 10,
+        "point_count": 10,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          578,
+          648
+        ],
+        "positions": [
+          213,
+          657
+        ],
+        "pool_span": [
+          1325,
+          1486
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          657,
+          883
+        ],
+        "cgr": [
+          [
+            38625,
+            44094
+          ]
+        ],
+        "streams": {
+          "scene": [
+            345,
+            1844
+          ],
+          "representations": [
+            1844,
+            2492
+          ]
+        },
+        "sha256": "4d9411d553721644d863188bc84787fc71a9803e404a8a11d0a98f321c07ec90",
+        "changed_payloads": [
+          36
+        ],
+        "topology_ids_checked": true,
+        "triangles": 108,
+        "same_oriented_triangles": true,
+        "viewer_tested": false,
+        "catia_tested": false
+      }
+    }
+  }
+}

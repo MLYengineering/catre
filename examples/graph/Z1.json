@@ -1,0 +1,24 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "circle",
+      "dimensions": [
+        30
+      ],
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 40
+    }
+  ]
+}

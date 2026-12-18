@@ -1,0 +1,94 @@
+"""Read back the narrow two-feature case. Check topology before reconstructing."""
+from collections import Counter
+from hashlib import sha256
+from struct import pack
+from .pocket import read_plate,modes
+from .scope import read_graph,need,named_stream,allocations,first_pad
+from .cgm_check import objects,payload,counted,face_cycles,check_solid
+from .circle_check import read_cylinder
+from .check_document import read_regions
+from .results import roster
+from .spec_stream import parse
+
+
+def verify_k1(buf,*,blind=False):
+    regions=read_regions(buf)
+    from .display import validate_cache
+    cached=validate_cache(buf,regions)
+    slots={}
+    for i in (11,15,19,22,25,29,32):
+        uid=b''.join(int(el,16).to_bytes(4,'big') for el in regions[i].name.split('_'))
+        need(len(uid)==16 and regions[7].payload.count(uid)==1,'directory UID')
+        slots[i],_=named_stream(buf,uid)
+        need(slots[i]==regions[i+1].payload and uid in regions[i+2].payload,'registration')
+    data,cgm,g=slots[15],slots[19],slots[22]
+    part=read_plate(data,blind=blind)
+    s=parse(data)
+    ss,cc,_=read_graph(g)
+    need(len(ss)==17 and len(cc)==57-int(blind),'scope count')
+    features={r.serial:r.kind for r in s.rows}
+    pad=first_pad(cgm,g,features)
+    w,d,h=pad['stored_mm']
+    need((w,d,h)==(part.base.width,part.base.depth,part.base.height),'base size')
+    visible=[s.body for s in ss.values() if s.flag]
+    need([s.feature for s in ss.values() if s.flag]==[9,11,13,61] and
+         slots[25]==roster(visible) and slots[29]==modes(data),'visible objects')
+    original,*others=list(ss.values())[9:]
+    sketch,pocket,final=others[-3:]
+    need([s.feature for s in others]==[55,56,57,58,53,60,61] and
+         pocket.inputs==(original.serial,sketch.serial) and
+         final.inputs==(pocket.serial,original.serial),'feature dependency')
+    def tags(scope):
+        return [int.from_bytes(cc[n].details[-5:-1],'little') for n in scope.nodes]
+    remaining=(pocket.nodes[1:]+original.nodes[:1] if blind else pocket.nodes[1:3])+original.nodes[2:]
+    trimmed=original.nodes[1::-1][:1 if blind else 2]
+    need([cc[i].parents for i in pocket.nodes]==[(),(sketch.nodes[1],),(sketch.nodes[0],),()] and
+         final.nodes[len(trimmed):]==remaining and
+         [cc[i].parents for i in final.nodes[:len(trimmed)]]==[(i,) for i in trimmed],'ancestry')
+    polys=check_solid(cgm,original.body)
+    expected={(a,b,c) for a in (-w/2,w/2) for b in (-d/2,d/2) for c in (0.,h)}
+    need({p for poly in polys for p in poly}==expected,'base corners')
+    tool=tags(pocket)
+    cyl=read_cylinder(cgm,sketch.body,pocket.body,None,tags(sketch),[tool[i] for i in (3,0,1,2)])
+    need(cyl['radius']==part.radius and cyl['height']==part.tool().height,'tool dimensions')
+    need(cyl['center']==(part.x,part.y),'sketch and tool center mismatch')
+    book=objects(cgm)
+    root=final.body
+    for typ in (91,101,96):
+        (root,),extra=counted(root,payload(book,root,typ))
+        if typ==91:
+            need(extra[5:29]==pack('<6f',-w/2-.1,w/2+.1,-d/2-.1,d/2+.1,-.1,h+.1),'bounds')
+    faces,sense=counted(root,payload(book,root,97))
+    selected=tags(final)
+    order=(2,4,1,8,7,6,5,0,3) if blind else (3,1,2,7,6,5,4,0)
+    need(faces==[selected[i] for i in order] and len(set(faces))==len(order) and
+         sense==(b'\x51\x18\xff\xff' if blind else b'\x51\x08\xff\xff'),'shell or orientation')
+    # Both caps reuse the rectangular outer perimeter. The circle must be
+    # precisely the cutter rim, traversed in the opposite direction.
+    for fresh,old,cap in zip(selected[:len(trimmed)],tags(original)[1::-1],tool[::3]):
+        outer,inner=face_cycles(book,fresh)
+        rim,=face_cycles(book,cap)
+        need([outer]==face_cycles(book,old) and inner[0]==rim[0] and
+             inner[1]==[(e,v,u,c,2) for e,u,v,c,_ in rim[1]],'trimmed face')
+    dirs=Counter()
+    vertices=set()
+    loops=0
+    for i,face in enumerate(faces):
+        reverse=(int.from_bytes(sense[:-2],'little')>>(4+i))&1
+        for _,loop in face_cycles(book,face):
+            loops+=1
+            for edge,a,b,_,_ in loop:
+                vertices.update((a,b))
+                dirs[(edge,b,a) if reverse else (edge,a,b)]+=1
+    edges={e for e,a,b in dirs}
+    need((len(vertices),len(edges),loops)==(12,18,10) and len(dirs)==36
+         and all(dirs[(e,b,a)]==count==1 for (e,a,b),count in dirs.items()),'nonmanifold shell')
+    chi=len(vertices)-len(edges)+2*len(faces)-loops
+    need(chi==2*int(blind),'Euler characteristic')
+    return dict(sha256=sha256(buf).hexdigest(),bytes=len(buf),spec_objects=len(s.rows),
+                cgm_records=len(book),scopes=len(ss),cells=len(cc),regions=len(regions),
+                ranges={i:[s.offset,s.offset+len(s.payload)] for i,s in regions.items()
+                        if i in (12,16,20,23,26,30,33)},
+                topology=dict(faces=len(faces),loops=loops,edges=len(edges),vertices=len(vertices),euler=chi),
+                dimensions_mm=[w,d,h,2*cyl['radius']],center_mm=list(cyl["center"]),depth_mm=cyl['height'],polygons=polys,
+                rings=cyl['rings_top_bottom'],catia_tested=False,display_cache=cached)

@@ -1,0 +1,1403 @@
+{
+  "files": 37,
+  "counts": {
+    "readable": 29,
+    "with_pair": 5,
+    "cgm_readable": 29,
+    "pairs": 8,
+    "confirmed_successor": 6,
+    "confirmed_both": 5,
+    "shell_10": 30,
+    "shell_10_match": 30,
+    "face_3loops": 90,
+    "face_3loops_match": 77,
+    "shell_12": 11,
+    "shell_12_match": 11,
+    "shell_11": 10,
+    "shell_11_match": 10
+  },
+  "details": {
+    "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859": {
+      "skip": "no bounded solid section"
+    },
+    "01d289f459924d13a53e4b01cfa739ea03a6316e56987114d75005f682d7c8a3": {
+      "pairs": [],
+      "cgm": []
+    },
+    "09184fd7e95e2f095235e15b76a211b9f1f90e4f1c861448a4abe7353b8d7b69": {
+      "skip": "body link"
+    },
+    "12dc542ec3f8b4147aa3130bdfb0b72c52ead164588d724dcfd09c9b548204be": {
+      "pairs": [
+        [
+          {
+            "operation": 2808,
+            "kind": "Pocket",
+            "prior": 2464,
+            "result": 2809,
+            "sketch": 2686,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              89919,
+              90298
+            ],
+            "links": [
+              271008,
+              271088
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 2843,
+            "kind": "Pocket",
+            "prior": 2809,
+            "result": 2844,
+            "sketch": 2856,
+            "serial_ok": false,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              93416,
+              93683
+            ],
+            "links": [
+              271844,
+              271926
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ],
+        [
+          {
+            "operation": 9310,
+            "kind": "Pocket",
+            "prior": 5685,
+            "result": 9311,
+            "sketch": 9009,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              180860,
+              181239
+            ],
+            "links": [
+              299787,
+              299931
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 7954,
+            "kind": "Pocket",
+            "prior": 9311,
+            "result": 7955,
+            "sketch": 7734,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              161340,
+              161719
+            ],
+            "links": [
+              293387,
+              293525
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ],
+        [
+          {
+            "operation": 5684,
+            "kind": "Pocket",
+            "prior": 2317,
+            "result": 5685,
+            "sketch": 5374,
+            "serial_ok": false,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              126818,
+              127197
+            ],
+            "links": [
+              281240,
+              281375
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 9310,
+            "kind": "Pocket",
+            "prior": 5685,
+            "result": 9311,
+            "sketch": 9009,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              180860,
+              181239
+            ],
+            "links": [
+              299787,
+              299931
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ]
+      ],
+      "cgm": [
+        [
+          "shell_10",
+          42191,
+          42223,
+          "d127ffff"
+        ],
+        [
+          "shell_10",
+          45206,
+          45234,
+          "512dffff"
+        ],
+        [
+          "face_3loops",
+          50640,
+          50655,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          50875,
+          50890,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          54052,
+          54069,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          58776,
+          58791,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          70822,
+          70841,
+          "0100"
+        ],
+        [
+          "shell_10",
+          71108,
+          71133,
+          "b11effff"
+        ],
+        [
+          "face_3loops",
+          80939,
+          80958,
+          "0100"
+        ],
+        [
+          "shell_10",
+          81490,
+          81513,
+          "f12fffff"
+        ],
+        [
+          "face_3loops",
+          91621,
+          91640,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          92106,
+          92125,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          108304,
+          108320,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          122310,
+          122324,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          139569,
+          139585,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          153661,
+          153675,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          170800,
+          170816,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          184892,
+          184906,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          202007,
+          202023,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          216099,
+          216113,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          233238,
+          233254,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          247330,
+          247344,
+          "0100"
+        ],
+        [
+          "shell_10",
+          258593,
+          258617,
+          "c12effff"
+        ],
+        [
+          "shell_10",
+          260162,
+          260189,
+          "a10affff"
+        ],
+        [
+          "shell_10",
+          264296,
+          264320,
+          "c116ffff"
+        ],
+        [
+          "face_3loops",
+          286942,
+          286957,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          287205,
+          287219,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          300263,
+          300277,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          300579,
+          300594,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          317244,
+          317263,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          319712,
+          319731,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          348765,
+          348783,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          351953,
+          351971,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          356658,
+          356677,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          359796,
+          359815,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          395731,
+          395745,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          404414,
+          404429,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          419687,
+          419705,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          427990,
+          428009,
+          "ffff"
+        ]
+      ]
+    },
+    "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391": {
+      "pairs": [],
+      "cgm": []
+    },
+    "17dca565dc361627812e4bbb2530d130b6eee4654a9bf4b39d067374020044f1": {
+      "pairs": [
+        [
+          {
+            "operation": 2281,
+            "kind": "Pocket",
+            "prior": 2020,
+            "result": 2282,
+            "sketch": 2125,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              77059,
+              77450
+            ],
+            "links": [
+              199299,
+              199379
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 2597,
+            "kind": "Pocket",
+            "prior": 2282,
+            "result": 2598,
+            "sketch": null,
+            "serial_ok": true,
+            "scope_ok": false,
+            "layout": "unresolved",
+            "record": [
+              95845,
+              96236
+            ],
+            "links": [
+              204560,
+              204643
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ]
+      ],
+      "cgm": [
+        [
+          "shell_12",
+          48228,
+          48267,
+          "51eaffff"
+        ],
+        [
+          "face_3loops",
+          74980,
+          75001,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          78521,
+          78541,
+          "0100"
+        ]
+      ]
+    },
+    "1b0eef98e01e25cf5c98c7bbb897b0a740e1d59648310fc94b1cc54e99a74f57": {
+      "pairs": [],
+      "cgm": [
+        [
+          "face_3loops",
+          45191,
+          45209,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          58463,
+          58482,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          65541,
+          65555,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          65793,
+          65808,
+          "ffff"
+        ]
+      ]
+    },
+    "1d256d123c7cf6eba8e3a3f765fa4d20eea13c586c585c9d07810c7a1795ca9a": {
+      "skip": "no bounded solid section"
+    },
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "pairs": [],
+      "cgm": []
+    },
+    "2127fcd4ca2dfe7303f832a06277c1028e76fff773b210b29432762bddb2430d": {
+      "pairs": [],
+      "cgm": [
+        [
+          "face_3loops",
+          17249,
+          17267,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          17323,
+          17341,
+          "0100"
+        ],
+        [
+          "shell_10",
+          17412,
+          17444,
+          "d121ffff"
+        ]
+      ]
+    },
+    "3aa1c5cf3821ceddb66c382a3ad1820386bab59869da664731322900ccfc83f2": {
+      "skip": "body link"
+    },
+    "3c8e8dd92ead98edfc1641b6d7cf0179234e398433fa4427fdeef4b02f1ee35d": {
+      "pairs": [],
+      "cgm": []
+    },
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "pairs": [],
+      "cgm": [
+        [
+          "face_3loops",
+          16597,
+          16615,
+          "0100"
+        ],
+        [
+          "shell_11",
+          16757,
+          16792,
+          "3178ffff"
+        ]
+      ]
+    },
+    "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": {
+      "skip": "no bounded solid section"
+    },
+    "58ed8b2875b2734a14030286a58b9f4e3926768b858b923b4ce98553fe1332b3": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          975238,
+          975274,
+          "c1feffff"
+        ]
+      ]
+    },
+    "65329ee154d099f98a450e74eaa262f97e40b1e4be266eeed699097029615d94": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_10",
+          23423,
+          23451,
+          "513cffff"
+        ],
+        [
+          "face_3loops",
+          23464,
+          23478,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          23651,
+          23665,
+          "0100"
+        ],
+        [
+          "shell_10",
+          25129,
+          25157,
+          "d13effff"
+        ],
+        [
+          "face_3loops",
+          26830,
+          26844,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          29832,
+          29846,
+          "0100"
+        ]
+      ]
+    },
+    "67b37d06c40d6eed5800b9b44b78d42f11555bc15639edd1e383008d6c7785a6": {
+      "skip": "no bounded solid section"
+    },
+    "6c6a2e9f3d5f53032fc1a6903f8136d1c15ef38599141ace0a09728830900c56": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          1443260,
+          1443296,
+          "c1feffff"
+        ]
+      ]
+    },
+    "852f2516b6af4b95d5f542a7b74626d744ed773e55e0416320f83a620c284288": {
+      "skip": "body link"
+    },
+    "8e8500b1c0627bcb9caaa38e7a89de89b085b20adeb2c41257a734a08e228ad2": {
+      "skip": "duplicate container"
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "pairs": [],
+      "cgm": [
+        [
+          "face_3loops",
+          16597,
+          16615,
+          "0100"
+        ],
+        [
+          "shell_11",
+          16757,
+          16792,
+          "3178ffff"
+        ]
+      ]
+    },
+    "a2914f8ba5df3e01a706460a15f7da0554cc5c1c3c83111669facc1c14e7ecf2": {
+      "pairs": [
+        [
+          {
+            "operation": 328,
+            "kind": "Pocket",
+            "prior": 123,
+            "result": 329,
+            "sketch": 296,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              27693,
+              28092
+            ],
+            "links": [
+              138480,
+              138572
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 426,
+            "kind": "Pocket",
+            "prior": 329,
+            "result": 427,
+            "sketch": 396,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              34284,
+              34683
+            ],
+            "links": [
+              140449,
+              140541
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ]
+      ],
+      "cgm": [
+        [
+          "shell_10",
+          505201,
+          505229,
+          "9116ffff"
+        ],
+        [
+          "shell_12",
+          508898,
+          508936,
+          "d1c9ffff"
+        ],
+        [
+          "shell_10",
+          534270,
+          534292,
+          "d13fffff"
+        ]
+      ]
+    },
+    "af75eacb99082b61462e4254026a82fec5050017d9da168780c53d3df48daa44": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          984877,
+          984903,
+          "417bffff"
+        ],
+        [
+          "face_3loops",
+          1003844,
+          1003863,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1003919,
+          1003937,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1048664,
+          1048676,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1062516,
+          1062531,
+          "ffff"
+        ]
+      ]
+    },
+    "b694e9134b27718068a528ad2e7d9e36c93e02e18d7beb518a7281da0e9d1e34": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_11",
+          9670,
+          9694,
+          "0137ffff"
+        ],
+        [
+          "face_3loops",
+          59501,
+          59516,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          59686,
+          59701,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          322255,
+          322276,
+          "0100"
+        ],
+        [
+          "shell_10",
+          323499,
+          323538,
+          "012fffff"
+        ],
+        [
+          "shell_10",
+          495023,
+          495061,
+          "1104ffff"
+        ],
+        [
+          "shell_10",
+          495061,
+          495099,
+          "1102ffff"
+        ],
+        [
+          "shell_10",
+          495099,
+          495137,
+          "5111ffff"
+        ],
+        [
+          "shell_10",
+          495137,
+          495166,
+          "b108ffff"
+        ]
+      ]
+    },
+    "c0315f35c8a1a0c18be9c9c8fc876050de6fe45ca3b05c458f7a4e63333e34da": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_11",
+          22615,
+          22645,
+          "0110ffff"
+        ]
+      ]
+    },
+    "c2ac26a1cbcf4e2a7592a6c3e4610355a4c510a265d73cead555a652871bd922": {
+      "pairs": [],
+      "cgm": [
+        [
+          "face_3loops",
+          12995,
+          13009,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          13100,
+          13112,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          27211,
+          27229,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          27337,
+          27355,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          32551,
+          32569,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          32817,
+          32835,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          35363,
+          35379,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          47219,
+          47233,
+          "0100"
+        ]
+      ]
+    },
+    "c502ce3c1384982c24feb3100780378f682ab66321f75f27a2a369f25c986bcb": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_10",
+          816428,
+          816450,
+          "2114ffff"
+        ],
+        [
+          "face_3loops",
+          873867,
+          873885,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          873931,
+          873949,
+          "ffff"
+        ],
+        [
+          "face_3loops",
+          894158,
+          894177,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          896845,
+          896864,
+          "ffff"
+        ]
+      ]
+    },
+    "c6cd95b34c9bc54acad2ffd0291b264f476bae4ed7c76e2ce0f5d4adcfcc06f4": {
+      "pairs": [],
+      "cgm": []
+    },
+    "c6ea532ed7fe82b026a0ec4c510ba638953b35a3ccaf50852dca985f6a7ae65d": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          716189,
+          716215,
+          "8174ffff"
+        ]
+      ]
+    },
+    "d92ec3d2355cd39bc9f5f6e97184d0903a8215360376163ec21a55bd76c7d75f": {
+      "pairs": [],
+      "cgm": []
+    },
+    "dcf614b9433472e42bb1bd73ff24227ec59d85d9711524891461a91eeb840f12": {
+      "pairs": [
+        [
+          {
+            "operation": 9619,
+            "kind": "Pocket",
+            "prior": 304,
+            "result": 9620,
+            "sketch": 9549,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              264819,
+              265270
+            ],
+            "links": [
+              397772,
+              397942
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 9214,
+            "kind": "Pocket",
+            "prior": 9620,
+            "result": 9215,
+            "sketch": 9071,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              242934,
+              243385
+            ],
+            "links": [
+              390658,
+              390831
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ],
+        [
+          {
+            "operation": 9214,
+            "kind": "Pocket",
+            "prior": 9620,
+            "result": 9215,
+            "sketch": 9071,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              242934,
+              243385
+            ],
+            "links": [
+              390658,
+              390831
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 9453,
+            "kind": "Pocket",
+            "prior": 9215,
+            "result": 9454,
+            "sketch": 9302,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              255474,
+              255925
+            ],
+            "links": [
+              394566,
+              394739
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ]
+      ],
+      "cgm": [
+        [
+          "shell_12",
+          85193,
+          85235,
+          "b133ffff"
+        ],
+        [
+          "face_3loops",
+          103005,
+          103020,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          103468,
+          103483,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          107671,
+          107688,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          115703,
+          115718,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          145073,
+          145092,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          159883,
+          159902,
+          "0100"
+        ],
+        [
+          "shell_11",
+          216742,
+          216769,
+          "4173ffff"
+        ],
+        [
+          "shell_10",
+          242348,
+          242379,
+          "c139ffff"
+        ],
+        [
+          "shell_11",
+          258485,
+          258522,
+          "f107ffff"
+        ],
+        [
+          "shell_12",
+          258652,
+          258696,
+          "31dfffff"
+        ]
+      ]
+    },
+    "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          874017,
+          874056,
+          "31d9ffff"
+        ],
+        [
+          "shell_12",
+          961156,
+          961181,
+          "a19cffff"
+        ]
+      ]
+    },
+    "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_11",
+          11349,
+          11373,
+          "0137ffff"
+        ],
+        [
+          "face_3loops",
+          56803,
+          56817,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          283246,
+          283264,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          283376,
+          283394,
+          "0100"
+        ],
+        [
+          "shell_10",
+          445258,
+          445296,
+          "4134ffff"
+        ],
+        [
+          "shell_10",
+          445296,
+          445334,
+          "a128ffff"
+        ],
+        [
+          "shell_10",
+          445334,
+          445372,
+          "0122ffff"
+        ],
+        [
+          "shell_10",
+          445372,
+          445401,
+          "0121ffff"
+        ],
+        [
+          "face_3loops",
+          605687,
+          605703,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          609340,
+          609356,
+          "0100"
+        ],
+        [
+          "shell_10",
+          650845,
+          650866,
+          "8120ffff"
+        ],
+        [
+          "face_3loops",
+          683781,
+          683795,
+          "0100"
+        ]
+      ]
+    },
+    "e64d07139808c7e933fe64e92f6e27248d8cc9b05b61ff1a2934b1075843e1df": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_11",
+          11349,
+          11373,
+          "0137ffff"
+        ],
+        [
+          "face_3loops",
+          56803,
+          56817,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          298136,
+          298156,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          298208,
+          298228,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          298279,
+          298299,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          298352,
+          298372,
+          "0100"
+        ],
+        [
+          "shell_10",
+          460888,
+          460926,
+          "4134ffff"
+        ],
+        [
+          "shell_10",
+          460926,
+          460964,
+          "a128ffff"
+        ],
+        [
+          "shell_10",
+          460964,
+          461002,
+          "0122ffff"
+        ],
+        [
+          "shell_10",
+          461002,
+          461031,
+          "0121ffff"
+        ],
+        [
+          "shell_10",
+          511653,
+          511674,
+          "8120ffff"
+        ],
+        [
+          "face_3loops",
+          544709,
+          544724,
+          "0100"
+        ]
+      ]
+    },
+    "e9e06a925d7994be5005cf4467a86f984b3d5b013d2ff5d15af266e632cf4589": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_12",
+          984877,
+          984903,
+          "417bffff"
+        ],
+        [
+          "face_3loops",
+          1003844,
+          1003863,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1003919,
+          1003937,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1048664,
+          1048676,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          1062516,
+          1062531,
+          "ffff"
+        ]
+      ]
+    },
+    "f2e8855f7a95a0e595ed4e87700a53be869b63bcfce8c004f50c83ee79758ff4": {
+      "pairs": [],
+      "cgm": [
+        [
+          "shell_10",
+          13720,
+          13752,
+          "3102ffff"
+        ]
+      ]
+    },
+    "f9009fbd08a5ac9513c3b61dbcf750d9e73e477ea072132964b3bb34415fd4eb": {
+      "pairs": [
+        [
+          {
+            "operation": 2337,
+            "kind": "Pocket",
+            "prior": 2277,
+            "result": 2338,
+            "sketch": 2292,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              105813,
+              106256
+            ],
+            "links": [
+              134598,
+              134717
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          },
+          {
+            "operation": 1903,
+            "kind": "Pocket",
+            "prior": 2338,
+            "result": 1904,
+            "sketch": 1869,
+            "serial_ok": true,
+            "scope_ok": true,
+            "layout": "operation",
+            "record": [
+              86535,
+              86990
+            ],
+            "links": [
+              129685,
+              129801
+            ],
+            "markers": [
+              "d4",
+              "d8"
+            ]
+          }
+        ]
+      ],
+      "cgm": [
+        [
+          "shell_11",
+          32767,
+          32795,
+          "0108ffff"
+        ],
+        [
+          "face_3loops",
+          44218,
+          44237,
+          "0100"
+        ],
+        [
+          "shell_11",
+          45185,
+          45213,
+          "0104ffff"
+        ],
+        [
+          "face_3loops",
+          69556,
+          69575,
+          "0100"
+        ],
+        [
+          "face_3loops",
+          86528,
+          86543,
+          "0100"
+        ]
+      ]
+    }
+  }
+}

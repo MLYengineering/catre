@@ -1,0 +1,54 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        140,
+        80
+      ]
+    },
+    {
+      "name": "inner",
+      "shape": "rectangle",
+      "dimensions": [
+        60,
+        30
+      ]
+    },
+    {
+      "name": "round",
+      "shape": "circle",
+      "dimensions": [
+        10
+      ],
+      "x": 50,
+      "y": 0
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 16
+    },
+    {
+      "name": "cut_round",
+      "kind": "Pocket",
+      "sketch": "round",
+      "previous": "base.ResultOUT",
+      "length": 16
+    },
+    {
+      "name": "cut_inner",
+      "kind": "Pocket",
+      "sketch": "inner",
+      "previous": "cut_round.ResultOUT",
+      "length": 16
+    }
+  ]
+}

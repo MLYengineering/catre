@@ -1,0 +1,30 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        140,
+        80
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 16
+    },
+    {
+      "name": "round_edge",
+      "kind": "EdgeFillet",
+      "previous": "base.ResultOUT",
+      "corner": "-X+Y",
+      "radius": 5
+    }
+  ]
+}

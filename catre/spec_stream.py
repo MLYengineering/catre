@@ -12,7 +12,14 @@ FAMILIES = {
     4:'09dc64110000011e35dc47a100000001', 6:'8086f01c00006ef135daebc0000b71b7',
     8:'809be8250000584b36fa40d80008119e', 13:'09dc64110000010335dc485300000001',
     14:'09dc6411000000eb35dc480000000001', 15:'09dc6411000000e935dc497800000001'}
+FAMILIES[16]='808998c700004e46364c066900098f57'
 TYPES = {
+    'CstAttr_Dimension':(4,59,'00000000'), 'CstAttr_DimensionAxis':(4,60,'00000000'),
+    'EdgeFillet':(15,22,'3651544b'), 'CstEdgeRibbon':(15,18,'3651544b'),
+    'FeatureIntersectionEdge':(4,120,'772c2c48'), 'FeatureREDGE':(4,21,'a147dc35'),
+    'BrpIRedge':(16,4,'69064c36'), 'Real':(6,3,'00000000'),
+    'FeatureFSUR':(4,18,'a147dc35'), 'BrpRsur':(16,5,'69064c36'),
+    'ShortBrpLocation':(16,8,'25d0b83f'),
     'MechanicalPart':(4,4,'f9d23248'), 'MechanicalTool':(4,62,'66e0364d'),
     'DefaultValuesBag':(4,68,'a947dc35'), 'MechanicalPartProperties':(4,69,'a947dc35'),
     'VOLUME':(6,79,'00000000'), 'AREA':(6,89,'00000000'), 'MASS':(6,72,'00000000'),
@@ -76,8 +83,11 @@ def wrap(types,objects,visuals,words):
     return head+types+objects+visuals+dictionary(words)
 
 
-def generate(block):
-    fragment = build(block)
+def generate(block, *, identity=None):
+    return assemble(build(block, identity=identity))
+
+
+def assemble(fragment):
     (_,stop,words), = tables(fragment)
     rows,_ = section(fragment,0,stop,words)
     words += ['FromArtToShape','VPGlobal']
@@ -104,7 +114,7 @@ def parse(data):
     """Recognize only R21 examples with the observed header and fixed-width type records."""
     found = []
     for lo,stop,words in tables(data):
-        if not {'Pad','PRTSketch','2DLine'}.issubset(words):
+        if not {'Pad','PRTSketch'}.issubset(words) or not {'2DLine','2DCircle'}.intersection(words):
             continue
         start = data.rfind(HEADER,lo,stop)
         if start<0:

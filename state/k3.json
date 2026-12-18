@@ -1,0 +1,184 @@
+{
+  "generation.json": {
+    "sha256": "1ea4074511916d9f72fa16e638f3d717d14e553f0717c9ea77e8a091b71d83cd",
+    "identity": {
+      "epoch": 1797308262,
+      "nonce": 9846,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "code_only_open_policy": true,
+    "isolated": true,
+    "no_site": true,
+    "file_open_names": [
+      "__future__.cpython-312.pyc",
+      "__init__.cpython-312.pyc",
+      "_weakrefset.cpython-312.pyc",
+      "abc.cpython-312.pyc",
+      "api.cpython-312.pyc",
+      "archive.cpython-312.pyc",
+      "argparse.cpython-312.pyc",
+      "assembly.cpython-312.pyc",
+      "ast.cpython-312.pyc",
+      "block_check.cpython-312.pyc",
+      "cgm_check.cpython-312.pyc",
+      "cgm_circle.cpython-312.pyc",
+      "cgm_circle.py",
+      "cgm_pad.cpython-312.pyc",
+      "check_document.cpython-312.pyc",
+      "check_k1.cpython-312.pyc",
+      "check_k1.py",
+      "circle_check.cpython-312.pyc",
+      "circle_check.py",
+      "construct.cpython-312.pyc",
+      "construct.py",
+      "container.cpython-312.pyc",
+      "contextlib.cpython-312.pyc",
+      "copy.cpython-312.pyc",
+      "dataclasses.cpython-312.pyc",
+      "design.cpython-312.pyc",
+      "design.py",
+      "dis.cpython-312.pyc",
+      "document.cpython-312.pyc",
+      "foundation.cpython-312.pyc",
+      "gettext.cpython-312.pyc",
+      "graph.cpython-312.pyc",
+      "indexed.cpython-312.pyc",
+      "inspect.cpython-312.pyc",
+      "k1.cpython-312.pyc",
+      "k1.py",
+      "lineage.cpython-312.pyc",
+      "linecache.cpython-312.pyc",
+      "links.cpython-312.pyc",
+      "model.cpython-312.pyc",
+      "opcode.cpython-312.pyc",
+      "pocket.cpython-312.pyc",
+      "pocket.py",
+      "product.cpython-312.pyc",
+      "properties.cpython-312.pyc",
+      "q2.cpython-312.pyc",
+      "r21_trial.cpython-312.pyc",
+      "results.cpython-312.pyc",
+      "scope.cpython-312.pyc",
+      "sections.cpython-312.pyc",
+      "spec_stream.cpython-312.pyc",
+      "token.cpython-312.pyc",
+      "tokenize.cpython-312.pyc",
+      "typing.cpython-312.pyc",
+      "utf_16_be.cpython-312.pyc",
+      "utf_16_be.py",
+      "utf_16_le.cpython-312.pyc",
+      "weakref.cpython-312.pyc",
+      "z1.cpython-312.pyc"
+    ]
+  },
+  "checks.json": {
+    "bytes": 52298,
+    "catia_tested": false,
+    "cells": 56,
+    "center_mm": [
+      30.0,
+      -10.0
+    ],
+    "cgm_records": 423,
+    "depth_mm": 12.0,
+    "detected_version": "V5R21SP0HF0",
+    "dimensions_mm": [
+      140.0,
+      80.0,
+      16.0,
+      30.0
+    ],
+    "display_cache": false,
+    "occt": {
+      "area_mm2": 30570.973355292324,
+      "box_mm": [
+        140.0,
+        80.0,
+        16.0000001
+      ],
+      "edges": 18,
+      "faces": [
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "CYLINDER",
+        "CYLINDER",
+        "PLANE"
+      ],
+      "material_checks": 28,
+      "vertices": 12,
+      "volume_mm3": 170717.69983530755
+    },
+    "ranges": {
+      "12": [
+        3272,
+        4491
+      ],
+      "16": [
+        4999,
+        19541
+      ],
+      "20": [
+        20404,
+        30834
+      ],
+      "23": [
+        31216,
+        34456
+      ],
+      "26": [
+        34838,
+        34874
+      ],
+      "30": [
+        35418,
+        35858
+      ],
+      "33": [
+        36266,
+        37337
+      ]
+    },
+    "regions": 37,
+    "roundtrip": true,
+    "scopes": 17,
+    "sha256": "1ea4074511916d9f72fa16e638f3d717d14e553f0717c9ea77e8a091b71d83cd",
+    "spec_objects": 75,
+    "step_readback": {
+      "area_mm2": 30570.9733552924,
+      "box_mm": [
+        140.0,
+        80.0,
+        16.0000001
+      ],
+      "edges": 18,
+      "faces": [
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "PLANE",
+        "CYLINDER",
+        "CYLINDER",
+        "PLANE"
+      ],
+      "material_checks": 28,
+      "vertices": 12,
+      "volume_mm3": 170717.6998353072
+    },
+    "topology": {
+      "edges": 18,
+      "euler": 2,
+      "faces": 9,
+      "loops": 10,
+      "vertices": 12
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "classes": {
+    "AxisSystem": {
+      "closed": 75,
+      "located": 75,
+      "occurrences": 300
+    },
+    "CircPattern": {
+      "closed": 40,
+      "located": 64,
+      "occurrences": 168,
+      "reject: unknown traversal": 24
+    },
+    "FeatureFSUR": {
+      "closed": 59,
+      "located": 69,
+      "occurrences": 236,
+      "reject: compact count": 3,
+      "reject: unknown traversal": 7
+    },
+    "FeatureRSUR": {
+      "closed": 44,
+      "located": 83,
+      "occurrences": 174,
+      "reject: unknown traversal": 39
+    },
+    "GSMBiDim": {
+      "closed": 9091,
+      "located": 9476,
+      "occurrences": 27273,
+      "reject: edge trailer": 5,
+      "reject: unknown traversal": 380
+    },
+    "GSMGridFace": {
+      "located": 498,
+      "reject: edge trailer": 498
+    },
+    "GSMPlane": {
+      "closed": 105,
+      "located": 111,
+      "occurrences": 420,
+      "reject: edge trailer": 6
+    },
+    "GSMRotate": {
+      "closed": 288,
+      "located": 839,
+      "occurrences": 1346,
+      "reject: compact count": 6,
+      "reject: unknown traversal": 545
+    },
+    "GSMSymmetry": {
+      "located": 44,
+      "reject: unknown traversal": 44
+    },
+    "GSMTranslate": {
+      "closed": 239,
+      "located": 400,
+      "occurrences": 1150,
+      "reject: compact count": 6,
+      "reject: unknown traversal": 155
+    },
+    "Groove": {
+      "closed": 12,
+      "located": 24,
+      "occurrences": 48,
+      "reject: unknown traversal": 12
+    },
+    "Hole": {
+      "closed": 330,
+      "located": 369,
+      "occurrences": 1126,
+      "reject: unknown traversal": 39
+    },
+    "Mirror": {
+      "located": 682,
+      "reject: compact count": 4,
+      "reject: open loop": 3,
+      "reject: unknown traversal": 675
+    },
+    "Pad": {
+      "closed": 645,
+      "located": 1284,
+      "occurrences": 2579,
+      "reject: unknown traversal": 639
+    },
+    "Pocket": {
+      "closed": 340,
+      "located": 869,
+      "occurrences": 1385,
+      "reject: unknown traversal": 529
+    },
+    "RectPattern": {
+      "closed": 23,
+      "located": 26,
+      "occurrences": 86,
+      "reject: unknown traversal": 3
+    },
+    "Rib": {
+      "closed": 6,
+      "located": 16,
+      "occurrences": 24,
+      "reject: unknown traversal": 10
+    },
+    "SfdBeamFRTC": {
+      "located": 18,
+      "reject: edge trailer": 18
+    },
+    "SfdCanonicalMoldedSurface": {
+      "located": 6,
+      "reject: edge trailer": 6
+    },
+    "SfdIntDisconnect": {
+      "located": 3,
+      "reject: edge trailer": 3
+    },
+    "SfdMoldedSurface": {
+      "located": 3,
+      "reject: edge trailer": 3
+    },
+    "SfmFunctionalLimitPlate": {
+      "located": 9,
+      "reject: edge trailer": 9
+    },
+    "SfmFunctionalLimitProfile": {
+      "located": 5,
+      "reject: edge trailer": 5
+    },
+    "Shaft": {
+      "closed": 10,
+      "located": 23,
+      "occurrences": 36,
+      "reject: unknown traversal": 13
+    },
+    "SketchSupport": {
+      "closed": 313,
+      "located": 313,
+      "occurrences": 1252
+    },
+    "Slot": {
+      "closed": 145,
+      "located": 502,
+      "occurrences": 564,
+      "reject: unknown traversal": 357
+    },
+    "Solid": {
+      "closed": 1166,
+      "located": 4097,
+      "occurrences": 5625,
+      "reject: compact count": 22,
+      "reject: open loop": 53,
+      "reject: unknown traversal": 2855,
+      "reject: wrong target class": 1
+    }
+  },
+  "first_pad": {
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "cgm_range": [
+        74,
+        7465
+      ],
+      "different": [],
+      "faces": 6,
+      "geometry_mm": [
+        120,
+        70,
+        12
+      ]
+    },
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "cgm_range": [
+        74,
+        7465
+      ],
+      "different": [
+        7463,
+        7464
+      ],
+      "faces": 6,
+      "geometry_mm": [
+        180,
+        100,
+        25
+      ]
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "cgm_range": [
+        74,
+        7465
+      ],
+      "different": [
+        7463,
+        7464
+      ],
+      "faces": 6,
+      "geometry_mm": [
+        180,
+        100,
+        25
+      ]
+    }
+  },
+  "skipped": {
+    "09184fd7e95e2f095235e15b76a211b9f1f90e4f1c861448a4abe7353b8d7b69": "body link",
+    "3aa1c5cf3821ceddb66c382a3ad1820386bab59869da664731322900ccfc83f2": "body link",
+    "852f2516b6af4b95d5f542a7b74626d744ed773e55e0416320f83a620c284288": "body link",
+    "8e8500b1c0627bcb9caaa38e7a89de89b085b20adeb2c41257a734a08e228ad2": "duplicate container"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        140,
+        80
+      ],
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "name": "bore",
+      "shape": "circle",
+      "dimensions": [
+        15
+      ],
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 16
+    },
+    {
+      "name": "recess",
+      "kind": "Pocket",
+      "sketch": "bore",
+      "previous": "base.ResultOUT",
+      "length": 16
+    }
+  ]
+}

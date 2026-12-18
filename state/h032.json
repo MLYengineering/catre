@@ -1,0 +1,988 @@
+{
+  "counts": {
+    "documents": 37,
+    "readable": 29,
+    "continuing_pockets": 63,
+    "confirmed_pockets": 54,
+    "supports": 320,
+    "fsur": 61,
+    "pad": 45,
+    "cap": 27,
+    "resolved": 22,
+    "scope_matches": 22,
+    "cell_matches": 22,
+    "cap_2": 19,
+    "cap_1": 3
+  },
+  "source_files": 13,
+  "hits": [
+    {
+      "sha": "12dc542ec3f8b4147aa3130bdfb0b72c52ead164588d724dcfd09c9b548204be",
+      "serial": 29,
+      "cap": "2",
+      "scope": 20420,
+      "resolve": 20420,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          21760,
+          22008
+        ],
+        "FeatureFSUR": [
+          22256,
+          22519
+        ],
+        "BrpRsur": [
+          22519,
+          22638
+        ],
+        "ShortBrpLocation": [
+          22638,
+          22737
+        ],
+        "Pad": [
+          6752,
+          7114
+        ]
+      },
+      "graph_ranges": [
+        [
+          1295,
+          1361
+        ],
+        [
+          7189,
+          7263
+        ],
+        [
+          30510,
+          30552
+        ]
+      ]
+    },
+    {
+      "sha": "12dc542ec3f8b4147aa3130bdfb0b72c52ead164588d724dcfd09c9b548204be",
+      "serial": 2175,
+      "cap": "2",
+      "scope": 20566,
+      "resolve": 20566,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          48928,
+          49184
+        ],
+        "FeatureFSUR": [
+          49432,
+          49695
+        ],
+        "BrpRsur": [
+          49695,
+          49814
+        ],
+        "ShortBrpLocation": [
+          49814,
+          49913
+        ],
+        "Pad": [
+          32958,
+          33308
+        ]
+      },
+      "graph_ranges": [
+        [
+          4797,
+          4863
+        ],
+        [
+          4637,
+          4711
+        ],
+        [
+          39093,
+          39135
+        ]
+      ]
+    },
+    {
+      "sha": "65329ee154d099f98a450e74eaa262f97e40b1e4be266eeed699097029615d94",
+      "serial": 73,
+      "cap": "2",
+      "scope": 114,
+      "resolve": 114,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          14834,
+          15087
+        ],
+        "FeatureFSUR": [
+          13347,
+          13574
+        ],
+        "BrpRsur": [
+          13574,
+          13665
+        ],
+        "ShortBrpLocation": [
+          13665,
+          13748
+        ],
+        "Pad": [
+          11442,
+          11882
+        ]
+      },
+      "graph_ranges": [
+        [
+          1213,
+          1279
+        ],
+        [
+          999,
+          1073
+        ],
+        [
+          8119,
+          8161
+        ]
+      ]
+    },
+    {
+      "sha": "af75eacb99082b61462e4254026a82fec5050017d9da168780c53d3df48daa44",
+      "serial": 191,
+      "cap": "2",
+      "scope": 22555,
+      "resolve": 22555,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          20526,
+          20779
+        ],
+        "FeatureFSUR": [
+          19032,
+          19270
+        ],
+        "BrpRsur": [
+          19270,
+          19361
+        ],
+        "ShortBrpLocation": [
+          19361,
+          19444
+        ],
+        "Pad": [
+          17143,
+          17579
+        ]
+      },
+      "graph_ranges": [
+        [
+          7113,
+          7203
+        ],
+        [
+          12465,
+          12563
+        ],
+        [
+          85633,
+          85671
+        ]
+      ]
+    },
+    {
+      "sha": "af75eacb99082b61462e4254026a82fec5050017d9da168780c53d3df48daa44",
+      "serial": 191,
+      "cap": "1",
+      "scope": 22555,
+      "resolve": 22555,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          27602,
+          27847
+        ],
+        "FeatureFSUR": [
+          26108,
+          26346
+        ],
+        "BrpRsur": [
+          26346,
+          26437
+        ],
+        "ShortBrpLocation": [
+          26437,
+          26520
+        ],
+        "Pad": [
+          17143,
+          17579
+        ]
+      },
+      "graph_ranges": [
+        [
+          7203,
+          7293
+        ],
+        [
+          12465,
+          12563
+        ],
+        [
+          86081,
+          86123
+        ]
+      ]
+    },
+    {
+      "sha": "b694e9134b27718068a528ad2e7d9e36c93e02e18d7beb518a7281da0e9d1e34",
+      "serial": 246,
+      "cap": "2",
+      "scope": 130798,
+      "resolve": 130798,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          18812,
+          19057
+        ],
+        "FeatureFSUR": [
+          17290,
+          17528
+        ],
+        "BrpRsur": [
+          17528,
+          17619
+        ],
+        "ShortBrpLocation": [
+          17619,
+          17702
+        ],
+        "Pad": [
+          15052,
+          15489
+        ]
+      },
+      "graph_ranges": [
+        [
+          7483,
+          7569
+        ],
+        [
+          18821,
+          18915
+        ],
+        [
+          44711,
+          44753
+        ]
+      ]
+    },
+    {
+      "sha": "c0315f35c8a1a0c18be9c9c8fc876050de6fe45ca3b05c458f7a4e63333e34da",
+      "serial": 208,
+      "cap": "2",
+      "scope": 5183,
+      "resolve": 5183,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          29233,
+          29486
+        ],
+        "FeatureFSUR": [
+          27759,
+          27997
+        ],
+        "BrpRsur": [
+          27997,
+          28088
+        ],
+        "ShortBrpLocation": [
+          28088,
+          28171
+        ],
+        "Pad": [
+          18900,
+          19269
+        ]
+      },
+      "graph_ranges": [
+        [
+          4113,
+          4171
+        ],
+        [
+          4321,
+          4391
+        ],
+        [
+          18007,
+          18045
+        ]
+      ]
+    },
+    {
+      "sha": "c2ac26a1cbcf4e2a7592a6c3e4610355a4c510a265d73cead555a652871bd922",
+      "serial": 191,
+      "cap": "2",
+      "scope": 193,
+      "resolve": 193,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          27567,
+          27812
+        ],
+        "FeatureFSUR": [
+          26089,
+          26324
+        ],
+        "BrpRsur": [
+          26324,
+          26415
+        ],
+        "ShortBrpLocation": [
+          26415,
+          26498
+        ],
+        "Pad": [
+          24201,
+          24624
+        ]
+      },
+      "graph_ranges": [
+        [
+          1977,
+          2071
+        ],
+        [
+          1707,
+          1809
+        ],
+        [
+          8676,
+          8718
+        ]
+      ]
+    },
+    {
+      "sha": "c6ea532ed7fe82b026a0ec4c510ba638953b35a3ccaf50852dca985f6a7ae65d",
+      "serial": 648,
+      "cap": "2",
+      "scope": 8874,
+      "resolve": 8874,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          46646,
+          46899
+        ],
+        "FeatureFSUR": [
+          45152,
+          45390
+        ],
+        "BrpRsur": [
+          45390,
+          45481
+        ],
+        "ShortBrpLocation": [
+          45481,
+          45564
+        ],
+        "Pad": [
+          27503,
+          27926
+        ]
+      },
+      "graph_ranges": [
+        [
+          9609,
+          9679
+        ],
+        [
+          8717,
+          8823
+        ],
+        [
+          69069,
+          69107
+        ]
+      ]
+    },
+    {
+      "sha": "c6ea532ed7fe82b026a0ec4c510ba638953b35a3ccaf50852dca985f6a7ae65d",
+      "serial": 128,
+      "cap": "2",
+      "scope": 5356,
+      "resolve": 5356,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          52248,
+          52501
+        ],
+        "FeatureFSUR": [
+          50754,
+          50992
+        ],
+        "BrpRsur": [
+          50992,
+          51083
+        ],
+        "ShortBrpLocation": [
+          51083,
+          51166
+        ],
+        "Pad": [
+          17838,
+          18258
+        ]
+      },
+      "graph_ranges": [
+        [
+          11031,
+          11121
+        ],
+        [
+          10537,
+          10635
+        ],
+        [
+          62153,
+          62195
+        ]
+      ]
+    },
+    {
+      "sha": "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98",
+      "serial": 464,
+      "cap": "2",
+      "scope": 15169,
+      "resolve": 15169,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          26032,
+          26285
+        ],
+        "FeatureFSUR": [
+          24550,
+          24788
+        ],
+        "BrpRsur": [
+          24788,
+          24879
+        ],
+        "ShortBrpLocation": [
+          24879,
+          24962
+        ],
+        "Pad": [
+          14719,
+          15115
+        ]
+      },
+      "graph_ranges": [
+        [
+          8531,
+          8605
+        ],
+        [
+          12063,
+          12145
+        ],
+        [
+          82796,
+          82834
+        ]
+      ]
+    },
+    {
+      "sha": "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98",
+      "serial": 1536,
+      "cap": "1",
+      "scope": 18188,
+      "resolve": 18188,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          75676,
+          75929
+        ],
+        "FeatureFSUR": [
+          74194,
+          74432
+        ],
+        "BrpRsur": [
+          74432,
+          74523
+        ],
+        "ShortBrpLocation": [
+          74523,
+          74606
+        ],
+        "Pad": [
+          56621,
+          57024
+        ]
+      },
+      "graph_ranges": [
+        [
+          15125,
+          15195
+        ],
+        [
+          14399,
+          14489
+        ],
+        [
+          97365,
+          97403
+        ]
+      ]
+    },
+    {
+      "sha": "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98",
+      "serial": 464,
+      "cap": "2",
+      "scope": 15169,
+      "resolve": 15169,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          88943,
+          89196
+        ],
+        "FeatureFSUR": [
+          87461,
+          87699
+        ],
+        "BrpRsur": [
+          87699,
+          87790
+        ],
+        "ShortBrpLocation": [
+          87790,
+          87873
+        ],
+        "Pad": [
+          14719,
+          15115
+        ]
+      },
+      "graph_ranges": [
+        [
+          17295,
+          17369
+        ],
+        [
+          12063,
+          12145
+        ],
+        [
+          82796,
+          82834
+        ]
+      ]
+    },
+    {
+      "sha": "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344",
+      "serial": 2552,
+      "cap": "2",
+      "scope": 67454,
+      "resolve": 67454,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          31742,
+          32007
+        ],
+        "FeatureFSUR": [
+          30136,
+          30386
+        ],
+        "BrpRsur": [
+          30386,
+          30501
+        ],
+        "ShortBrpLocation": [
+          30501,
+          30608
+        ],
+        "Pad": [
+          27984,
+          28439
+        ]
+      },
+      "graph_ranges": [
+        [
+          4671,
+          4741
+        ],
+        [
+          13375,
+          13461
+        ],
+        [
+          46832,
+          46870
+        ]
+      ]
+    },
+    {
+      "sha": "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344",
+      "serial": 2552,
+      "cap": "2",
+      "scope": 67454,
+      "resolve": 67454,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          37970,
+          38235
+        ],
+        "FeatureFSUR": [
+          36364,
+          36614
+        ],
+        "BrpRsur": [
+          36614,
+          36729
+        ],
+        "ShortBrpLocation": [
+          36729,
+          36836
+        ],
+        "Pad": [
+          27984,
+          28439
+        ]
+      },
+      "graph_ranges": [
+        [
+          1097,
+          1167
+        ],
+        [
+          13375,
+          13461
+        ],
+        [
+          46832,
+          46870
+        ]
+      ]
+    },
+    {
+      "sha": "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344",
+      "serial": 246,
+      "cap": "2",
+      "scope": 66849,
+      "resolve": 66849,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          85060,
+          85305
+        ],
+        "FeatureFSUR": [
+          83562,
+          83800
+        ],
+        "BrpRsur": [
+          83800,
+          83891
+        ],
+        "ShortBrpLocation": [
+          83891,
+          83974
+        ],
+        "Pad": [
+          15166,
+          15603
+        ]
+      },
+      "graph_ranges": [
+        [
+          8299,
+          8385
+        ],
+        [
+          36323,
+          36417
+        ],
+        [
+          47595,
+          47637
+        ]
+      ]
+    },
+    {
+      "sha": "e64d07139808c7e933fe64e92f6e27248d8cc9b05b61ff1a2934b1075843e1df",
+      "serial": 246,
+      "cap": "2",
+      "scope": 66849,
+      "resolve": 66849,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          72708,
+          72953
+        ],
+        "FeatureFSUR": [
+          71210,
+          71448
+        ],
+        "BrpRsur": [
+          71448,
+          71539
+        ],
+        "ShortBrpLocation": [
+          71539,
+          71622
+        ],
+        "Pad": [
+          15178,
+          15615
+        ]
+      },
+      "graph_ranges": [
+        [
+          10447,
+          10533
+        ],
+        [
+          29601,
+          29695
+        ],
+        [
+          40129,
+          40171
+        ]
+      ]
+    },
+    {
+      "sha": "e9e06a925d7994be5005cf4467a86f984b3d5b013d2ff5d15af266e632cf4589",
+      "serial": 191,
+      "cap": "2",
+      "scope": 22555,
+      "resolve": 22555,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          20523,
+          20776
+        ],
+        "FeatureFSUR": [
+          19029,
+          19267
+        ],
+        "BrpRsur": [
+          19267,
+          19358
+        ],
+        "ShortBrpLocation": [
+          19358,
+          19441
+        ],
+        "Pad": [
+          17140,
+          17576
+        ]
+      },
+      "graph_ranges": [
+        [
+          7113,
+          7203
+        ],
+        [
+          12465,
+          12563
+        ],
+        [
+          85865,
+          85903
+        ]
+      ]
+    },
+    {
+      "sha": "e9e06a925d7994be5005cf4467a86f984b3d5b013d2ff5d15af266e632cf4589",
+      "serial": 191,
+      "cap": "1",
+      "scope": 22555,
+      "resolve": 22555,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          27599,
+          27844
+        ],
+        "FeatureFSUR": [
+          26105,
+          26343
+        ],
+        "BrpRsur": [
+          26343,
+          26434
+        ],
+        "ShortBrpLocation": [
+          26434,
+          26517
+        ],
+        "Pad": [
+          17140,
+          17576
+        ]
+      },
+      "graph_ranges": [
+        [
+          7203,
+          7293
+        ],
+        [
+          12465,
+          12563
+        ],
+        [
+          86313,
+          86355
+        ]
+      ]
+    },
+    {
+      "sha": "f2e8855f7a95a0e595ed4e87700a53be869b63bcfce8c004f50c83ee79758ff4",
+      "serial": 43,
+      "cap": "2",
+      "scope": 353,
+      "resolve": 353,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          10911,
+          11148
+        ],
+        "FeatureFSUR": [
+          9448,
+          9683
+        ],
+        "BrpRsur": [
+          9683,
+          9774
+        ],
+        "ShortBrpLocation": [
+          9774,
+          9857
+        ],
+        "Pad": [
+          7731,
+          8095
+        ]
+      },
+      "graph_ranges": [
+        [
+          1173,
+          1231
+        ],
+        [
+          1451,
+          1517
+        ],
+        [
+          5113,
+          5151
+        ]
+      ]
+    },
+    {
+      "sha": "f9009fbd08a5ac9513c3b61dbcf750d9e73e477ea072132964b3bb34415fd4eb",
+      "serial": 98,
+      "cap": "2",
+      "scope": 42354,
+      "resolve": 42354,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          15062,
+          15315
+        ],
+        "FeatureFSUR": [
+          13556,
+          13794
+        ],
+        "BrpRsur": [
+          13794,
+          13885
+        ],
+        "ShortBrpLocation": [
+          13885,
+          13968
+        ],
+        "Pad": [
+          11611,
+          12051
+        ]
+      },
+      "graph_ranges": [
+        [
+          10375,
+          10441
+        ],
+        [
+          8639,
+          8713
+        ],
+        [
+          34616,
+          34658
+        ]
+      ]
+    },
+    {
+      "sha": "f9009fbd08a5ac9513c3b61dbcf750d9e73e477ea072132964b3bb34415fd4eb",
+      "serial": 98,
+      "cap": "2",
+      "scope": 42354,
+      "resolve": 42354,
+      "shared": true,
+      "spec_ranges": {
+        "SketchSupport": [
+          22743,
+          22988
+        ],
+        "FeatureFSUR": [
+          21237,
+          21475
+        ],
+        "BrpRsur": [
+          21475,
+          21566
+        ],
+        "ShortBrpLocation": [
+          21566,
+          21649
+        ],
+        "Pad": [
+          11611,
+          12051
+        ]
+      },
+      "graph_ranges": [
+        [
+          9305,
+          9371
+        ],
+        [
+          8639,
+          8713
+        ],
+        [
+          34616,
+          34658
+        ]
+      ]
+    }
+  ]
+}

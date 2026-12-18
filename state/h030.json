@@ -1,0 +1,507 @@
+{
+  "counts": {
+    "empty -> empty": 1,
+    "mesh -> missing-geometry-store": 8,
+    "mesh -> empty": 19,
+    "mesh -> mesh": 7,
+    "empty-geometry-store -> missing-geometry-store": 2
+  },
+  "repacked": 22,
+  "files": {
+    "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859": {
+      "ranges": [
+        [
+          363780,
+          366999
+        ]
+      ],
+      "base": "empty",
+      "masked": "empty",
+      "scene": [
+        345,
+        494
+      ],
+      "repacked": true
+    },
+    "01d289f459924d13a53e4b01cfa739ea03a6316e56987114d75005f682d7c8a3": {
+      "ranges": [
+        [
+          20591,
+          25115
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        1051
+      ],
+      "repacked": true
+    },
+    "09184fd7e95e2f095235e15b76a211b9f1f90e4f1c861448a4abe7353b8d7b69": {
+      "ranges": [
+        [
+          2345808,
+          2380091
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        22411
+      ],
+      "repacked": true
+    },
+    "12dc542ec3f8b4147aa3130bdfb0b72c52ead164588d724dcfd09c9b548204be": {
+      "ranges": [
+        [
+          881051,
+          993984
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391": {
+      "ranges": [
+        [
+          45108,
+          55356
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        6526
+      ],
+      "repacked": true
+    },
+    "17dca565dc361627812e4bbb2530d130b6eee4654a9bf4b39d067374020044f1": {
+      "ranges": [
+        [
+          437306,
+          534749
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        88168
+      ],
+      "repacked": true
+    },
+    "1b0eef98e01e25cf5c98c7bbb897b0a740e1d59648310fc94b1cc54e99a74f57": {
+      "ranges": [
+        [
+          210039,
+          280646
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        64,
+        62097
+      ],
+      "repacked": true
+    },
+    "1d256d123c7cf6eba8e3a3f765fa4d20eea13c586c585c9d07810c7a1795ca9a": {
+      "ranges": [
+        [
+          730824,
+          1025818
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "scene": [
+        64,
+        289190
+      ],
+      "repacked": true
+    },
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "ranges": [
+        [
+          75048,
+          82925
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        2950
+      ],
+      "repacked": true
+    },
+    "2127fcd4ca2dfe7303f832a06277c1028e76fff773b210b29432762bddb2430d": {
+      "ranges": [
+        [
+          64778,
+          71846
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        2987
+      ],
+      "repacked": true
+    },
+    "3aa1c5cf3821ceddb66c382a3ad1820386bab59869da664731322900ccfc83f2": {
+      "ranges": [
+        [
+          3823779,
+          3839040
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        345,
+        6429
+      ],
+      "repacked": true
+    },
+    "3c8e8dd92ead98edfc1641b6d7cf0179234e398433fa4427fdeef4b02f1ee35d": {
+      "ranges": [
+        [
+          567723,
+          594883
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        18068
+      ],
+      "repacked": true
+    },
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "ranges": [
+        [
+          106069,
+          119146
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        7186
+      ],
+      "repacked": true
+    },
+    "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": {
+      "ranges": [
+        [
+          24981,
+          29668
+        ]
+      ],
+      "base": "empty-geometry-store",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        1964
+      ],
+      "repacked": true
+    },
+    "58ed8b2875b2734a14030286a58b9f4e3926768b858b923b4ce98553fe1332b3": {
+      "ranges": [
+        [
+          1576603,
+          2041279
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "65329ee154d099f98a450e74eaa262f97e40b1e4be266eeed699097029615d94": {
+      "ranges": [
+        [
+          163526,
+          182523
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        11837
+      ],
+      "repacked": true
+    },
+    "67b37d06c40d6eed5800b9b44b78d42f11555bc15639edd1e383008d6c7785a6": {
+      "ranges": [
+        [
+          18877,
+          22991
+        ]
+      ],
+      "base": "empty-geometry-store",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        1391
+      ],
+      "repacked": true
+    },
+    "6c6a2e9f3d5f53032fc1a6903f8136d1c15ef38599141ace0a09728830900c56": {
+      "ranges": [
+        [
+          2234550,
+          2787994
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "852f2516b6af4b95d5f542a7b74626d744ed773e55e0416320f83a620c284288": {
+      "ranges": [
+        [
+          3891718,
+          3939832
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "8e8500b1c0627bcb9caaa38e7a89de89b085b20adeb2c41257a734a08e228ad2": {
+      "ranges": [
+        [
+          1596600,
+          1818498
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "ranges": [
+        [
+          106069,
+          119182
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        7220
+      ],
+      "repacked": true
+    },
+    "a2914f8ba5df3e01a706460a15f7da0554cc5c1c3c83111669facc1c14e7ecf2": {
+      "ranges": [
+        [
+          1065452,
+          1156900
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "af75eacb99082b61462e4254026a82fec5050017d9da168780c53d3df48daa44": {
+      "ranges": [
+        [
+          1909047,
+          2100477
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "b694e9134b27718068a528ad2e7d9e36c93e02e18d7beb518a7281da0e9d1e34": {
+      "ranges": [
+        [
+          2015372,
+          2346093
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "c0315f35c8a1a0c18be9c9c8fc876050de6fe45ca3b05c458f7a4e63333e34da": {
+      "ranges": [
+        [
+          407471,
+          458403
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "c2ac26a1cbcf4e2a7592a6c3e4610355a4c510a265d73cead555a652871bd922": {
+      "ranges": [
+        [
+          174971,
+          197753
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        10970
+      ],
+      "repacked": true
+    },
+    "c502ce3c1384982c24feb3100780378f682ab66321f75f27a2a369f25c986bcb": {
+      "ranges": [
+        [
+          1444324,
+          1523871
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "c6cd95b34c9bc54acad2ffd0291b264f476bae4ed7c76e2ce0f5d4adcfcc06f4": {
+      "ranges": [
+        [
+          116296,
+          123218
+        ]
+      ],
+      "base": "mesh",
+      "masked": "missing-geometry-store",
+      "scene": [
+        345,
+        3225
+      ],
+      "repacked": true
+    },
+    "c6ea532ed7fe82b026a0ec4c510ba638953b35a3ccaf50852dca985f6a7ae65d": {
+      "ranges": [
+        [
+          1048548,
+          1118860
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        59596
+      ],
+      "repacked": true
+    },
+    "d92ec3d2355cd39bc9f5f6e97184d0903a8215360376163ec21a55bd76c7d75f": {
+      "ranges": [
+        [
+          953124,
+          988806
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        26057
+      ],
+      "repacked": true
+    },
+    "dcf614b9433472e42bb1bd73ff24227ec59d85d9711524891461a91eeb840f12": {
+      "ranges": [
+        [
+          1176379,
+          1403702
+        ]
+      ],
+      "base": "mesh",
+      "masked": "mesh",
+      "skipped": "sequence"
+    },
+    "e2378a63b87b34f75287231755552c7c7e4debfe399945a1b47f4b2167044b98": {
+      "ranges": [
+        [
+          1275121,
+          1338709
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        52256
+      ],
+      "repacked": true
+    },
+    "e3e2c140c9f0db166e3d3cf9f131f722e1620dce05ba97155ee7a186d17d2344": {
+      "ranges": [
+        [
+          1553461,
+          2010430
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "e64d07139808c7e933fe64e92f6e27248d8cc9b05b61ff1a2934b1075843e1df": {
+      "ranges": [
+        [
+          1278667,
+          1533842
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "e9e06a925d7994be5005cf4467a86f984b3d5b013d2ff5d15af266e632cf4589": {
+      "ranges": [
+        [
+          1919817,
+          2114963
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    },
+    "f2e8855f7a95a0e595ed4e87700a53be869b63bcfce8c004f50c83ee79758ff4": {
+      "ranges": [
+        [
+          106376,
+          136823
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "scene": [
+        64,
+        23093
+      ],
+      "repacked": true
+    },
+    "f9009fbd08a5ac9513c3b61dbcf750d9e73e477ea072132964b3bb34415fd4eb": {
+      "ranges": [
+        [
+          406772,
+          714265
+        ]
+      ],
+      "base": "mesh",
+      "masked": "empty",
+      "skipped": "sequence"
+    }
+  }
+}

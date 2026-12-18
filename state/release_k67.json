@@ -1,0 +1,618 @@
+{
+  "K6A": {
+    "backend": "K6A",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4623,
+            4987
+          ],
+          "links": [
+            15780,
+            15837
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "cut_inner",
+        "sketch_name": "inner",
+        "previous": "base.ResultOUT",
+        "output": "cut_inner.ResultOUT",
+        "decoded": {
+          "operation": 63,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 64,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            9291,
+            9658
+          ],
+          "links": [
+            16992,
+            17059
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "cut_round",
+        "sketch_name": "round",
+        "previous": "cut_inner.ResultOUT",
+        "output": "cut_round.ResultOUT",
+        "decoded": {
+          "operation": 98,
+          "kind": "Pocket",
+          "prior": 64,
+          "result": 99,
+          "sketch": 91,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            13495,
+            13862
+          ],
+          "links": [
+            18085,
+            18164
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "62e1761855ba2b0e5de786fb79423cddb61c30eecea26de60ff8f6ca4df875a5",
+    "catia_tested": false,
+    "identity": {
+      "epoch": 1797330900,
+      "nonce": 31016,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "novoviewer_tested": false,
+    "byte_roundtrip": true,
+    "bytes": 75273,
+    "solids_mm3": [
+      179200.0,
+      150400.0,
+      145373.45175425633
+    ],
+    "model_delta_mm3": 0.0,
+    "mesh": {
+      "volume_mm3": 145387.79387148033,
+      "area_mm2": 29098.06633371184,
+      "vertices": 112,
+      "triangles": 228,
+      "faces": 12,
+      "edge_count": 342,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [
+        {
+          "class": "degenerate-triangles-skipped",
+          "detail": "128 degenerate strip triangles skipped (G3 F7 export convention)"
+        }
+      ],
+      "cgr": [
+        [
+          50937,
+          59531
+        ]
+      ],
+      "scene_relative": [
+        345,
+        4497
+      ]
+    },
+    "mesh_delta_mm3": 14.342168403230588,
+    "mesh_boolean_tol_mm": 1e-05,
+    "step_delta_mm3": 0.0,
+    "ranges": {
+      "CATPrtCont": [
+        5127,
+        25847
+      ],
+      "CGMGeom": [
+        26710,
+        42465
+      ],
+      "CATMFBRP": [
+        42847,
+        47508
+      ],
+      "CATCGRCont": [
+        50937,
+        59531
+      ]
+    }
+  },
+  "K6B": {
+    "backend": "K6B",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4623,
+            4987
+          ],
+          "links": [
+            15779,
+            15836
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "cut_round",
+        "sketch_name": "round",
+        "previous": "base.ResultOUT",
+        "output": "cut_round.ResultOUT",
+        "decoded": {
+          "operation": 60,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 61,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            8824,
+            9191
+          ],
+          "links": [
+            16828,
+            16889
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "cut_inner",
+        "sketch_name": "inner",
+        "previous": "cut_round.ResultOUT",
+        "output": "cut_inner.ResultOUT",
+        "decoded": {
+          "operation": 86,
+          "kind": "Pocket",
+          "prior": 61,
+          "result": 87,
+          "sketch": 76,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            11859,
+            12226
+          ],
+          "links": [
+            17575,
+            17654
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "fb97c420a919097129b1d6a6246048f7a715e7e7a8ec1142da0b807649a206e9",
+    "catia_tested": false,
+    "identity": {
+      "epoch": 1797330901,
+      "nonce": 31017,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "novoviewer_tested": false,
+    "byte_roundtrip": true,
+    "bytes": 75253,
+    "solids_mm3": [
+      179200.0,
+      174173.4517542563,
+      145373.45175425633
+    ],
+    "model_delta_mm3": 0.0,
+    "mesh": {
+      "volume_mm3": 145387.79387148033,
+      "area_mm2": 29098.066333711846,
+      "vertices": 112,
+      "triangles": 228,
+      "faces": 12,
+      "edge_count": 342,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [
+        {
+          "class": "degenerate-triangles-skipped",
+          "detail": "128 degenerate strip triangles skipped (G3 F7 export convention)"
+        }
+      ],
+      "cgr": [
+        [
+          50917,
+          59511
+        ]
+      ],
+      "scene_relative": [
+        345,
+        4497
+      ]
+    },
+    "mesh_delta_mm3": 14.342168403230588,
+    "mesh_boolean_tol_mm": 1e-05,
+    "step_delta_mm3": 0.0,
+    "ranges": {
+      "CATPrtCont": [
+        5127,
+        25844
+      ],
+      "CGMGeom": [
+        26707,
+        42453
+      ],
+      "CATMFBRP": [
+        42835,
+        47488
+      ],
+      "CATCGRCont": [
+        50917,
+        59511
+      ]
+    }
+  },
+  "K7": {
+    "backend": "K7",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4677,
+            5041
+          ],
+          "links": [
+            13658,
+            13715
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "boss",
+        "sketch_name": "inner",
+        "previous": "base.ResultOUT",
+        "output": "boss.ResultOUT",
+        "decoded": {
+          "operation": 63,
+          "kind": "Pad",
+          "prior": 26,
+          "result": 64,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            9353,
+            9720
+          ],
+          "links": [
+            14874,
+            14941
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "2880a832b485747dcce91aad00ea170a354b86274e2c2e13bf2c5e4f85bab2fc",
+    "catia_tested": false,
+    "identity": {
+      "epoch": 1797330902,
+      "nonce": 31018,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "novoviewer_tested": false,
+    "byte_roundtrip": true,
+    "bytes": 65327,
+    "solids_mm3": [
+      179200.0,
+      197199.99999999997
+    ],
+    "model_delta_mm3": 0.0,
+    "mesh": {
+      "volume_mm3": 197200.00000000003,
+      "area_mm2": 31240.0,
+      "vertices": 16,
+      "triangles": 28,
+      "faces": 11,
+      "edge_count": 42,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          26.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          44281,
+          49588
+        ]
+      ],
+      "scene_relative": [
+        345,
+        1401
+      ]
+    },
+    "mesh_delta_mm3": 0.0,
+    "mesh_boolean_tol_mm": 1e-05,
+    "step_delta_mm3": 0.0,
+    "ranges": {
+      "CATPrtCont": [
+        5127,
+        23219
+      ],
+      "CGMGeom": [
+        24082,
+        36972
+      ],
+      "CATMFBRP": [
+        37354,
+        40976
+      ],
+      "CATCGRCont": [
+        44281,
+        49588
+      ]
+    }
+  },
+  "K7_22": {
+    "backend": "K7",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4677,
+            5041
+          ],
+          "links": [
+            13658,
+            13715
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "boss",
+        "sketch_name": "inner",
+        "previous": "base.ResultOUT",
+        "output": "boss.ResultOUT",
+        "decoded": {
+          "operation": 63,
+          "kind": "Pad",
+          "prior": 26,
+          "result": 64,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            9353,
+            9720
+          ],
+          "links": [
+            14874,
+            14941
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "72e0a360a236f683db2b8d9802db8038ec1def9b8a28172949ba3bd09d5c51be",
+    "catia_tested": false,
+    "identity": {
+      "epoch": 1797330903,
+      "nonce": 31019,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "novoviewer_tested": false,
+    "byte_roundtrip": true,
+    "bytes": 65327,
+    "solids_mm3": [
+      246400.0,
+      264399.99999999994
+    ],
+    "model_delta_mm3": 0.0,
+    "mesh": {
+      "volume_mm3": 264400.0,
+      "area_mm2": 33880.0,
+      "vertices": 16,
+      "triangles": 28,
+      "faces": 11,
+      "edge_count": 42,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          32.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          44281,
+          49588
+        ]
+      ],
+      "scene_relative": [
+        345,
+        1401
+      ]
+    },
+    "mesh_delta_mm3": 0.0,
+    "mesh_boolean_tol_mm": 1e-05,
+    "step_delta_mm3": 0.0,
+    "ranges": {
+      "CATPrtCont": [
+        5127,
+        23219
+      ],
+      "CGMGeom": [
+        24082,
+        36972
+      ],
+      "CATMFBRP": [
+        37354,
+        40976
+      ],
+      "CATCGRCont": [
+        44281,
+        49588
+      ]
+    }
+  },
+  "comparison": {
+    "K6_delta_mm3": 0.0,
+    "same_oriented_triangles": true,
+    "K7_height_mm": [
+      26.0,
+      32.0
+    ]
+  }
+}

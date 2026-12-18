@@ -2,7 +2,7 @@
 
 [English register of all 44 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-016 except H-009, which is an open index entry. The register also describes the later development checkpoint. Historical notes are in German.
+This directory contains the original working notes for H-001 through H-044 except H-009, which is an open index entry. The notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|

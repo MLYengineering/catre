@@ -2,13 +2,19 @@
 
 [Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
 
-**A text report is enough.** If you do not have a generated file, you can still build the native control below. Mark it as a native control. This checkout does not ship K5.7 or K5.9. Do not rename the Python example's `assembly.bin` to `.CATPart`.
+**A text report is enough.** If you do not have a generated file, you can still build the native control below. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
 
 ## Before opening a file
 
 Use only your own authorized, licensed, isolated test setup, outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
 
 Do not upload employer or customer files, third-party designs, personal names, license identifiers, machine paths, internal URLs, screenshots of company applications or crash dumps. Redact identifiers in messages. You can describe what you observed without sharing CAD data.
+
+## Generated test files
+
+[K5_9.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
+
+Start with K5.9 for a circle edit, then try K5.7 separately. Use the same hash when comparing behavior across releases. Record a native control separately.
 
 ## Native control
 

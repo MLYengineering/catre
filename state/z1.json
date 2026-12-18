@@ -1,0 +1,227 @@
+{
+  "generation": {
+    "sha256": "5a6453ca74f3f28a0bbb2c890aee5fe8345ec6bdade2c41567686bfc0f6f42e8",
+    "identity": {
+      "epoch": 1797284919,
+      "nonce": 6006,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "code_only_open_policy": true,
+    "isolated": true,
+    "no_site": true,
+    "file_open_names": [
+      "__future__.cpython-312.pyc",
+      "__init__.cpython-312.pyc",
+      "_weakrefset.cpython-312.pyc",
+      "abc.cpython-312.pyc",
+      "api.cpython-312.pyc",
+      "archive.cpython-312.pyc",
+      "argparse.cpython-312.pyc",
+      "assembly.cpython-312.pyc",
+      "assembly.py",
+      "ast.cpython-312.pyc",
+      "block_check.cpython-312.pyc",
+      "cgm_check.cpython-312.pyc",
+      "cgm_circle.cpython-312.pyc",
+      "cgm_pad.cpython-312.pyc",
+      "check_document.cpython-312.pyc",
+      "circle_check.cpython-312.pyc",
+      "construct.cpython-312.pyc",
+      "construct.py",
+      "container.cpython-312.pyc",
+      "contextlib.cpython-312.pyc",
+      "copy.cpython-312.pyc",
+      "dataclasses.cpython-312.pyc",
+      "dis.cpython-312.pyc",
+      "document.cpython-312.pyc",
+      "foundation.cpython-312.pyc",
+      "gettext.cpython-312.pyc",
+      "graph.cpython-312.pyc",
+      "indexed.cpython-312.pyc",
+      "inspect.cpython-312.pyc",
+      "linecache.cpython-312.pyc",
+      "links.cpython-312.pyc",
+      "links.py",
+      "model.cpython-312.pyc",
+      "opcode.cpython-312.pyc",
+      "product.cpython-312.pyc",
+      "properties.cpython-312.pyc",
+      "q2.cpython-312.pyc",
+      "r21_trial.cpython-312.pyc",
+      "results.cpython-312.pyc",
+      "scope.cpython-312.pyc",
+      "sections.cpython-312.pyc",
+      "spec_stream.cpython-312.pyc",
+      "token.cpython-312.pyc",
+      "tokenize.cpython-312.pyc",
+      "typing.cpython-312.pyc",
+      "utf_16_be.cpython-312.pyc",
+      "utf_16_be.py",
+      "utf_16_le.cpython-312.pyc",
+      "weakref.cpython-312.pyc",
+      "z1.cpython-312.pyc",
+      "z1.py"
+    ]
+  },
+  "checks": {
+    "bytes": 39001,
+    "catia_tested": false,
+    "cells": 33,
+    "detected_version": "V5R21SP0HF0",
+    "display_cache": false,
+    "occt": {
+      "area_mm2": 13194.689145077127,
+      "box_mm": [
+        60.0000002,
+        60.0000002,
+        40.0000002
+      ],
+      "edges": 6,
+      "faces": [
+        "CYLINDER",
+        "CYLINDER",
+        "PLANE",
+        "PLANE"
+      ],
+      "vertices": 4,
+      "volume_mm3": 113097.33552923251
+    },
+    "physical_mm": {
+      "edges": 6,
+      "faces": 4,
+      "height": 40.0,
+      "radius": 30.0,
+      "rings_top_bottom": [
+        [
+          [
+            [
+              30.0,
+              0.0,
+              40.0
+            ],
+            [
+              8.49830834647197e-15,
+              30.0,
+              40.0
+            ],
+            [
+              -30.0,
+              1.699661669294394e-14,
+              40.0
+            ]
+          ],
+          [
+            [
+              -30.0,
+              1.699661669294394e-14,
+              40.0
+            ],
+            [
+              -5.510910596163089e-15,
+              -30.0,
+              40.0
+            ],
+            [
+              30.0,
+              -3.399323338588788e-14,
+              40.0
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              30.0,
+              0.0,
+              0.0
+            ],
+            [
+              8.49830834647197e-15,
+              30.0,
+              0.0
+            ],
+            [
+              -30.0,
+              1.699661669294394e-14,
+              0.0
+            ]
+          ],
+          [
+            [
+              -30.0,
+              1.699661669294394e-14,
+              0.0
+            ],
+            [
+              -5.510910596163089e-15,
+              -30.0,
+              0.0
+            ],
+            [
+              30.0,
+              -3.399323338588788e-14,
+              0.0
+            ]
+          ]
+        ]
+      ],
+      "vertices": 4
+    },
+    "ranges": {
+      "12": [
+        3272,
+        4491
+      ],
+      "16": [
+        4999,
+        13031
+      ],
+      "20": [
+        13894,
+        19036
+      ],
+      "23": [
+        19418,
+        21319
+      ],
+      "26": [
+        21701,
+        21737
+      ],
+      "30": [
+        22281,
+        22561
+      ],
+      "33": [
+        22969,
+        24040
+      ]
+    },
+    "records": 222,
+    "regions": 37,
+    "roundtrip": true,
+    "scopes": 10,
+    "sha256": "5a6453ca74f3f28a0bbb2c890aee5fe8345ec6bdade2c41567686bfc0f6f42e8",
+    "spec_objects": 37,
+    "step_readback": {
+      "area_mm2": 13194.689145077627,
+      "box_mm": [
+        60.0000002,
+        60.0000002,
+        40.0000002
+      ],
+      "edges": 6,
+      "faces": [
+        "CYLINDER",
+        "CYLINDER",
+        "PLANE",
+        "PLANE"
+      ],
+      "vertices": 4,
+      "volume_mm3": 113097.33552923749
+    }
+  }
+}

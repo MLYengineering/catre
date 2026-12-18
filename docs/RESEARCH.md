@@ -36,47 +36,47 @@ Each ID records a question. A positive count applies only to the cited sample. S
 
 ## Document and solid construction
 
-The following entries summarize the later development checkpoint **H-044, 18 December 2026**. Its writer sources and raw measurements are outside this checkout. These are reported results, not fresh-clone reproduction claims. The identifiers describe experiments and do not indicate product releases.
+The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../tools/) and [measurement tables](../state/). Original German research notes are linked by ID. Corpus-dependent analyses require separate inputs.
 
 | ID | Experiment | Finding or unresolved issue |
 |---|---|---|
-| H-017 | Q1 document | Built an R21 archive without an input template. Opening remained unverified. |
-| H-018 | Symbol counters | Accounted for 190/192 evaluable fields. Two exceptions remain. |
-| H-019 | Empty-part control | The reference without a solid contained points and a line. A truly empty control is missing. |
-| H-020 | First block | Matched specification objects, scope records and geometry cells across OSMX, CATMFBRP and CGMGeom. |
-| H-021 | Boundary loops | Examined 295 geometry records and compared loop closure across feature types. |
-| H-022 | Q2 rectangular Pad | Generated stored solid geometry. A geometric result leaves editability open. |
-| H-023 | Z1 circular Pad | Represented a cylindrical wall using two semicircles and a shared support. |
-| H-024 | K1 circular cut | Combined a Pad and cylindrical through pocket with separate sketches. |
-| H-025 | Feature history | Traced result links using object ID, serial number and scope. |
-| H-026 | K2 blind pocket | A 12 mm cut changes which faces and loops survive compared with a through cut. |
-| H-027 | K3 placement | Varied circle position in XY and checked the earlier plans against output geometry. |
-| H-028 | K4 successive cuts | Tracked inherited boundaries and references for two disjoint pockets. |
-| H-029 | K5 rectangular pocket | Reused a rectangle for Pad and cutting tool. Blind and through cuts require different boundaries. |
+| [H-017](../hypotheses/H-017.md) | Q1 document | Built an R21 archive without an input template. Opening remained unverified. |
+| [H-018](../hypotheses/H-018.md) | Symbol counters | Accounted for 190/192 evaluable fields. Two exceptions remain. |
+| [H-019](../hypotheses/H-019.md) | Empty-part control | The reference without a solid contained points and a line. A truly empty control is missing. |
+| [H-020](../hypotheses/H-020.md) | First block | Matched specification objects, scope records and geometry cells across OSMX, CATMFBRP and CGMGeom. |
+| [H-021](../hypotheses/H-021.md) | Boundary loops | Examined 295 geometry records and compared loop closure across feature types. |
+| [H-022](../hypotheses/H-022.md) | Q2 rectangular Pad | Generated stored solid geometry. A geometric result leaves editability open. |
+| [H-023](../hypotheses/H-023.md) | Z1 circular Pad | Represented a cylindrical wall using two semicircles and a shared support. |
+| [H-024](../hypotheses/H-024.md) | K1 circular cut | Combined a Pad and cylindrical through pocket with separate sketches. |
+| [H-025](../hypotheses/H-025.md) | Feature history | Traced result links using object ID, serial number and scope. |
+| [H-026](../hypotheses/H-026.md) | K2 blind pocket | A 12 mm cut changes which faces and loops survive compared with a through cut. |
+| [H-027](../hypotheses/H-027.md) | K3 placement | Varied circle position in XY and checked the earlier plans against output geometry. |
+| [H-028](../hypotheses/H-028.md) | K4 successive cuts | Tracked inherited boundaries and references for two disjoint pockets. |
+| [H-029](../hypotheses/H-029.md) | K5 rectangular pocket | Reused a rectangle for Pad and cutting tool. Blind and through cuts require different boundaries. |
 
 ## Display and the limits of independent readers
 
 | ID | Experiment | Finding or unresolved issue |
 |---|---|---|
-| H-030 | Display from the final shell | Checked generated display meshes with a separate reader. |
-| H-031 | K6 mixed cuts | Swapped the order of rectangular and circular through cuts. |
-| H-032 | K7 second Pad | Bound the next sketch to a face via FeatureFSUR. |
-| H-033 | K8 single vertical fillet | Referred to the edge via adjacent faces and wrote the radius. Later crash report, no user trials. |
-| H-034 | K6.1 display | Changed the partition of both cap meshes. Did not establish a reliable viewer fix. |
-| H-035 | Display sampling | Separated topology vertices from mesh samples and checked 13 curved variants offline. |
-| H-036 | Four rebuilt files | Compared graphics, CAD and STEP paths. Independent paths can disagree. |
-| H-037 | Viewer feedback | Three through-cut models reportedly loaded. K8 crashed. Exact revision and cause remain unknown. |
-| H-038 | K5.1 edit failure | CATIA reported a self-intersecting pocket sketch. K5.2 changed the sketch support. Causation remains open. |
-| H-039 | Negative controls | A converter wrote 14 STEP files but only eight contained a valid solid. Three deliberate inconsistencies escaped the external check. |
+| [H-030](../hypotheses/H-030.md) | Display from the final shell | Checked generated display meshes with a separate reader. |
+| [H-031](../hypotheses/H-031.md) | K6 mixed cuts | Swapped the order of rectangular and circular through cuts. |
+| [H-032](../hypotheses/H-032.md) | K7 second Pad | Bound the next sketch to a face via FeatureFSUR. |
+| [H-033](../hypotheses/H-033.md) | K8 single vertical fillet | Referred to the edge via adjacent faces and wrote the radius. Later crash report, no user trials. |
+| [H-034](../hypotheses/H-034.md) | K6.1 display | Changed the partition of both cap meshes. Did not establish a reliable viewer fix. |
+| [H-035](../hypotheses/H-035.md) | Display sampling | Separated topology vertices from mesh samples and checked 13 curved variants offline. |
+| [H-036](../hypotheses/H-036.md) | Four rebuilt files | Compared graphics, CAD and STEP paths. Independent paths can disagree. |
+| [H-037](../hypotheses/H-037.md) | Viewer feedback | Three through-cut models reportedly loaded. K8 crashed. Exact revision and cause remain unknown. |
+| [H-038](../hypotheses/H-038.md) | K5.1 edit failure | CATIA reported a self-intersecting pocket sketch. K5.2 changed the sketch support. Causation remains open. |
+| [H-039](../hypotheses/H-039.md) | Negative controls | A converter wrote 14 STEP files but only eight contained a valid solid. Three deliberate inconsistencies escaped the external check. |
 
 ## Reconstructing design intent
 
 | ID | Controlled change | What the check establishes |
 |---|---|---|
-| H-040 | K5.3 shares four corner points. | 3/3 target shapes matched. Point count alone cannot diagnose a self-intersection. |
-| H-041 | K5.4 adds two horizontal and two vertical conditions. | Directional constraints are encoded. Native solver result pending. |
-| H-042 | K5.5 adds two lengths. | 159/159 resolved references matched, 12 unresolved. Six target shapes matched. |
-| H-043 | K5.6 ties the pocket to the origin. | Local equation rank 8. Fourteen separately generated shapes matched. |
+| [H-040](../hypotheses/H-040.md) | K5.3 shares four corner points. | 3/3 target shapes matched. Point count alone cannot diagnose a self-intersection. |
+| [H-041](../hypotheses/H-041.md) | K5.4 adds two horizontal and two vertical conditions. | Directional constraints are encoded. Native solver result pending. |
+| [H-042](../hypotheses/H-042.md) | K5.5 adds two lengths. | 159/159 resolved references matched, 12 unresolved. Six target shapes matched. |
+| [H-043](../hypotheses/H-043.md) | K5.6 ties the pocket to the origin. | Local equation rank 8. Fourteen separately generated shapes matched. |
 | [H-044](H044.md) | K5.7 constrains both rectangles. K5.8 revisits the display stream. K5.9 isolates a radius constraint. | 10 + 10 generated shapes matched. The viewer, independent reader and CATIA solver answer different questions. |
 
 **Next discriminating experiment** — edit only the circle dimension, update, save, close, reopen and measure. A measured change of volume with stable center and depth would support a driving dimension. A display-only change would contradict that prediction. [Submit a result](CATIA-TESTING.md).

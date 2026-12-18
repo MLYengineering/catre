@@ -1,0 +1,200 @@
+{
+  "K6A_1": {
+    "source": "K6A",
+    "sha256": "dfe21b6e80b61e5acc3cb1b640789d91f963235e2b592b04a1ebca53e8d4433a",
+    "source_sha256": "62e1761855ba2b0e5de786fb79423cddb61c30eecea26de60ff8f6ca4df875a5",
+    "changed_payloads": [
+      36
+    ],
+    "mesh": {
+      "volume_mm3": 145387.79387148033,
+      "area_mm2": 29098.06633371184,
+      "vertices": 112,
+      "triangles": 228,
+      "faces": 14,
+      "edge_count": 342,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          50937,
+          59581
+        ]
+      ],
+      "scene_relative": [
+        345,
+        4449
+      ]
+    },
+    "same_oriented_triangles": true,
+    "roundtrip": true,
+    "restores_original": true,
+    "novoviewer_tested": false,
+    "catia_tested": false,
+    "model_stream_sha256": {
+      "16": "4eed905e7f278f8405201b097b09bedb11f594c93d1de358fcd0a258a46265e9",
+      "20": "eb9dffaf96bc3de01e1f75ea32a9480ecbb9bc7d5e79aa97827943b91fbfa4af",
+      "23": "d05e2b883fb73f6990a444f89d2edf4e6c43586047abbb5331263f655fca5666"
+    }
+  },
+  "K6A_32": {
+    "source": "K6A",
+    "sha256": "87764ccca7bdb12e35ede66b3d59cf56720317265eb40b20ea806e58c639be0d",
+    "source_sha256": "62e1761855ba2b0e5de786fb79423cddb61c30eecea26de60ff8f6ca4df875a5",
+    "changed_payloads": [
+      36
+    ],
+    "mesh": {
+      "volume_mm3": 145405.68732651044,
+      "area_mm2": 29099.40647598421,
+      "vertices": 80,
+      "triangles": 164,
+      "faces": 14,
+      "edge_count": 246,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          50937,
+          58629
+        ]
+      ],
+      "scene_relative": [
+        345,
+        3497
+      ]
+    },
+    "same_oriented_triangles": false,
+    "roundtrip": true,
+    "restores_original": true,
+    "novoviewer_tested": false,
+    "catia_tested": false,
+    "model_stream_sha256": {
+      "16": "4eed905e7f278f8405201b097b09bedb11f594c93d1de358fcd0a258a46265e9",
+      "20": "eb9dffaf96bc3de01e1f75ea32a9480ecbb9bc7d5e79aa97827943b91fbfa4af",
+      "23": "d05e2b883fb73f6990a444f89d2edf4e6c43586047abbb5331263f655fca5666"
+    }
+  },
+  "K6B_1": {
+    "source": "K6B",
+    "sha256": "c86c2b5ca07a95c621c9514df3b990d1990267cb21dd4759847b2aaf870166ca",
+    "source_sha256": "fb97c420a919097129b1d6a6246048f7a715e7e7a8ec1142da0b807649a206e9",
+    "changed_payloads": [
+      36
+    ],
+    "mesh": {
+      "volume_mm3": 145387.79387148033,
+      "area_mm2": 29098.066333711846,
+      "vertices": 112,
+      "triangles": 228,
+      "faces": 14,
+      "edge_count": 342,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          50917,
+          59561
+        ]
+      ],
+      "scene_relative": [
+        345,
+        4449
+      ]
+    },
+    "same_oriented_triangles": true,
+    "roundtrip": true,
+    "restores_original": true,
+    "novoviewer_tested": false,
+    "catia_tested": false,
+    "model_stream_sha256": {
+      "16": "3f82e8ccaa4ba94eee16f316c4b3f056b3e98975834e55ac256575c2cd17b3bd",
+      "20": "bfc3c50a442266045ac52eed87557d4bac37580eb0230e1a3afbc3b854ebfe9b",
+      "23": "ba091884ccf890fd33b6d06599c7ce99ba891f5ac21055abe3c3489e9753a516"
+    }
+  },
+  "K1_1": {
+    "sha256": "3b0c15989982b2201afa0817efd51556f55242d3ce8d50955aab17e1a228b004",
+    "mesh": {
+      "volume_mm3": 167922.5369028842,
+      "area_mm2": 29537.20521628936,
+      "vertices": 104,
+      "triangles": 208,
+      "faces": 8,
+      "edge_count": 312,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          37855,
+          45553
+        ]
+      ],
+      "scene_relative": [
+        345,
+        3985
+      ]
+    },
+    "source": "K5.1"
+  }
+}

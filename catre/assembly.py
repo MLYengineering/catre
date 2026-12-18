@@ -5,23 +5,27 @@ import hashlib
 import json
 from pathlib import Path
 from .block_check import read_block, step_check
-from .construct import Block, Context, WORDS, LINK_WORDS, frame, byte, specification
+from .construct import Block, Cylinder, Context, vocabulary, frame, byte, specification
 from .foundation import PREFIX, Root, prefix
 from .links import references
 from .graph import tables, word, uint, decode
 from .sections import section, direct, compact_at
 
 
-def build(block):
+def build(block, *, identity=None):
     # Local synthetic scope for one sketch. Deliberately deterministic, no document UUID.
-    names = tuple(dict.fromkeys(PREFIX + WORDS + LINK_WORDS + ('Sketch_Block','Pad_Block')))
+    circle = isinstance(block,Cylinder)
+    extra = ('Sketch_Circle','Pad_Cylinder') if circle else ('Sketch_Block','Pad_Block')
+    names = tuple(dict.fromkeys(PREFIX + vocabulary(circle) + extra))
     ctx = Context(21, 100, 32, 1, {s:i+52 for i,s in enumerate(names)})
     root = Root(namespace=1, nonce=1, part_group=1, part_stamp=32, property_stamp=53,
                 body_tail=180, plane_group=1, plane_origin=1, plane_base=ctx.ident-16,
                 plane_stamp=68, plane_tail=80, result=ctx.ident+49, feature_count=1)
+    if identity is not None:
+        ctx,root = identity(ctx.words)
     objects = prefix(ctx,root)
-    objects.update(specification(block,ctx,*names[-2:],87,1))
-    rows = references(ctx,root)
+    objects.update(specification(block,ctx,*names[-2:],ctx.stamp-13,ctx.group))
+    rows = references(ctx,root,circle=circle)
     directory = frame(2,bytes((209,len(names))) +
                       b''.join(byte(len(s)+1)+s.encode('ascii') for s in names))
     return (frame(4,b''.join(objects.values())+b'\xde') +

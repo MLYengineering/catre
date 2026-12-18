@@ -1,0 +1,39 @@
+"""Reproduce the two public H-044 documents locally without opening a CAD viewer."""
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = ROOT / "examples" / "native"
+
+
+def verify(path, expected):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != expected:
+        raise ValueError(f"{path.name} hash mismatch in {path.parent.name}, got {digest}")
+    return digest
+
+
+def main():
+    cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59"}
+    rows = (REFERENCE / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    hashes = {name: digest for digest, name in (line.split() for line in rows)}
+    if hashes.keys() != cases.keys() or len(rows) != len(cases):
+        raise ValueError("Unexpected example manifest")
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, module in cases.items():
+            digest = verify(REFERENCE / name, hashes[name])
+            trial = Path(tmp) / name
+            subprocess.run([sys.executable, "-m", module, str(trial)], cwd=ROOT,
+                           check=True, stdout=subprocess.DEVNULL, timeout=90)
+            verify(trial, digest)
+            if (ROOT / name).exists():
+                verify(ROOT / name, digest)
+            print(f"OK  {name}  {digest}")
+    print("Both examples reproduced. Native CATIA behavior remains untested.")
+
+
+if __name__ == "__main__":
+    main()

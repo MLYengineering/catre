@@ -1,0 +1,50 @@
+{
+  "generation": {
+    "sha256": "29eeb198bc1b2be45dd804ad14cd42aaa0bbf4aa5004e5dc4d674529bff1610d",
+    "identity": {
+      "epoch": 1797278826,
+      "nonce": 49645,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "code_only_open_policy": true,
+    "isolated": true,
+    "no_site": true
+  },
+  "verification": {
+    "sha256": "29eeb198bc1b2be45dd804ad14cd42aaa0bbf4aa5004e5dc4d674529bff1610d",
+    "bytes": 26788,
+    "regions": 21,
+    "object_streams": 2,
+    "part_objects": 52,
+    "part_types": 28,
+    "pad": "Pad_Block",
+    "sketch": "Sketch_Block",
+    "dimensions_mm": {
+      "width": 140.0,
+      "depth": 80.0,
+      "height": 16.0
+    },
+    "unsupported_objects": [
+      "catalogManager",
+      "DefaultValuesBag",
+      "Volume",
+      "WetArea",
+      "Mass",
+      "PrismLimitType",
+      "PrismLimitType",
+      "Length",
+      "SymRel",
+      "ThickThin2"
+    ],
+    "geometry_cache": false,
+    "catia_tested": false,
+    "reader": "catpart-parser 231d154",
+    "kind": "part",
+    "detected_version": "V5R21SP0HF0",
+    "catalog_walk": true,
+    "roundtrip": true
+  }
+}

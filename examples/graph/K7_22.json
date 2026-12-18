@@ -1,0 +1,39 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        140,
+        80
+      ]
+    },
+    {
+      "name": "inner",
+      "shape": "rectangle",
+      "dimensions": [
+        60,
+        30
+      ],
+      "support": "base.top"
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 22
+    },
+    {
+      "name": "boss",
+      "kind": "Pad",
+      "sketch": "inner",
+      "previous": "base.ResultOUT",
+      "length": 10
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "generation.json": {
+    "sha256": "eb9247b001e66aad7e24d4c4246b227bd13da14bc8f0d600a54af962b2ef5824",
+    "identity": {
+      "epoch": 1797308875,
+      "nonce": 5915,
+      "clock": 100000000,
+      "line_id": 4096,
+      "elapsed": 1,
+      "end_clock": 101000400
+    },
+    "code_only_open_policy": true,
+    "isolated": true,
+    "no_site": true,
+    "file_open_names": [
+      "__future__.cpython-312.pyc",
+      "__init__.cpython-312.pyc",
+      "_weakrefset.cpython-312.pyc",
+      "abc.cpython-312.pyc",
+      "api.cpython-312.pyc",
+      "archive.cpython-312.pyc",
+      "argparse.cpython-312.pyc",
+      "assembly.cpython-312.pyc",
+      "ast.cpython-312.pyc",
+      "block_check.cpython-312.pyc",
+      "cgm_check.cpython-312.pyc",
+      "cgm_circle.cpython-312.pyc",
+      "cgm_pad.cpython-312.pyc",
+      "check_document.cpython-312.pyc",
+      "check_k1.cpython-312.pyc",
+      "circle_check.cpython-312.pyc",
+      "construct.cpython-312.pyc",
+      "container.cpython-312.pyc",
+      "contextlib.cpython-312.pyc",
+      "copy.cpython-312.pyc",
+      "dataclasses.cpython-312.pyc",
+      "design.cpython-312.pyc",
+      "design.py",
+      "dis.cpython-312.pyc",
+      "document.cpython-312.pyc",
+      "foundation.cpython-312.pyc",
+      "gettext.cpython-312.pyc",
+      "graph.cpython-312.pyc",
+      "indexed.cpython-312.pyc",
+      "inspect.cpython-312.pyc",
+      "k1.cpython-312.pyc",
+      "k4.cpython-312.pyc",
+      "lineage.cpython-312.pyc",
+      "linecache.cpython-312.pyc",
+      "links.cpython-312.pyc",
+      "model.cpython-312.pyc",
+      "opcode.cpython-312.pyc",
+      "pocket.cpython-312.pyc",
+      "product.cpython-312.pyc",
+      "properties.cpython-312.pyc",
+      "q2.cpython-312.pyc",
+      "r21_trial.cpython-312.pyc",
+      "results.cpython-312.pyc",
+      "scope.cpython-312.pyc",
+      "sections.cpython-312.pyc",
+      "spec_stream.cpython-312.pyc",
+      "token.cpython-312.pyc",
+      "tokenize.cpython-312.pyc",
+      "typing.cpython-312.pyc",
+      "utf_16_be.cpython-312.pyc",
+      "utf_16_be.py",
+      "utf_16_le.cpython-312.pyc",
+      "weakref.cpython-312.pyc",
+      "z1.cpython-312.pyc"
+    ]
+  },
+  "checks.json": {
+    "sha256": "eb9247b001e66aad7e24d4c4246b227bd13da14bc8f0d600a54af962b2ef5824",
+    "bytes": 59811,
+    "spec_objects": 98,
+    "cgm_records": 552,
+    "scopes": 24,
+    "cells": 76,
+    "regions": 37,
+    "ranges": {
+      "12": [
+        3272,
+        4491
+      ],
+      "16": [
+        4999,
+        22856
+      ],
+      "20": [
+        23719,
+        37023
+      ],
+      "23": [
+        37405,
+        41845
+      ],
+      "26": [
+        42227,
+        42263
+      ],
+      "30": [
+        42807,
+        43371
+      ],
+      "33": [
+        43779,
+        44850
+      ]
+    },
+    "dimensions_mm": [
+      140.0,
+      80.0,
+      16.0
+    ],
+    "stages": [
+      {
+        "operation": 60,
+        "solid": 61,
+        "center_mm": [
+          30.0,
+          -10.0
+        ],
+        "diameter_mm": 30.0,
+        "depth_mm": 12.0,
+        "through": false,
+        "topology": {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        "occt": {
+          "vertices": 12,
+          "edges": 18,
+          "faces": 9,
+          "volume_mm3": 170717.69983530755,
+          "area_mm2": 30570.973355292324,
+          "box_mm": [
+            140.0,
+            80.0,
+            16.0000001
+          ],
+          "material_checks": 38
+        }
+      },
+      {
+        "operation": 83,
+        "solid": 84,
+        "center_mm": [
+          -30.0,
+          10.0
+        ],
+        "diameter_mm": 20.0,
+        "depth_mm": 16.0,
+        "through": true,
+        "topology": {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        },
+        "occt": {
+          "vertices": 16,
+          "edges": 24,
+          "faces": 11,
+          "volume_mm3": 165691.1515895639,
+          "area_mm2": 30947.9644737231,
+          "box_mm": [
+            140.0,
+            80.0,
+            16.000000200000002
+          ],
+          "material_checks": 73
+        }
+      }
+    ],
+    "catia_tested": false,
+    "display_cache": false,
+    "detected_version": "V5R21SP0HF0",
+    "roundtrip": true,
+    "step_readback": {
+      "vertices": 16,
+      "edges": 24,
+      "faces": 11,
+      "volume_mm3": 165691.1515895633,
+      "area_mm2": 30947.964473723245,
+      "box_mm": [
+        140.0,
+        80.0,
+        16.000000200000002
+      ],
+      "material_checks": 73
+    }
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "reference_check": {
+    "considered": 37,
+    "supported": 2,
+    "matched": {
+      "01d289f459924d13a53e4b01cfa739ea03a6316e56987114d75005f682d7c8a3": {
+        "cgr": [
+          20591,
+          25115
+        ],
+        "point_to_facet_span": [
+          21123,
+          21352
+        ],
+        "faces": 6,
+        "mesh_volume_mm3": 206.49203484617806,
+        "points": 8,
+        "triangles": 12
+      },
+      "2127fcd4ca2dfe7303f832a06277c1028e76fff773b210b29432762bddb2430d": {
+        "cgr": [
+          64778,
+          71846
+        ],
+        "point_to_facet_span": [
+          65310,
+          67168
+        ],
+        "faces": 10,
+        "mesh_volume_mm3": 7600.444596379134,
+        "points": 112,
+        "triangles": 228
+      }
+    }
+  },
+  "external_CAD_reader": null,
+  "CATIA": null,
+  "NovoViewer": null,
+  "files": {
+    "K1_2": {
+      "bytes": 59951,
+      "sha256": "e86649c9a8525fc2f32d65402450b60ee5c921e50bfcf58ea64a5984e17a42d2",
+      "uid": ".0800c056d9940000343a216b3b000000",
+      "history": [
+        "Pad",
+        "Pocket"
+      ],
+      "step_sha256": "542c3a06b60380aa488f8091c0855e1f3430e33d517d6218b5f8d169ae4ee8a8",
+      "volume_mm3": 167890.2664470767,
+      "mesh_minus_solid_mm3": 32.27045580759295,
+      "graphics": {
+        "samples": 104,
+        "normal_count": 96,
+        "face_count": 8,
+        "edge_count": 18,
+        "edges_with_arc": 4,
+        "vertex_count": 12,
+        "point_count": 12,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          716,
+          800
+        ],
+        "positions": [
+          225,
+          961
+        ],
+        "pool_span": [
+          2031,
+          2222
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          961,
+          1394
+        ]
+      },
+      "probe": {
+        "cgr": [
+          37855,
+          44212
+        ],
+        "point_to_facet_span": [
+          38387,
+          39989
+        ],
+        "faces": 8,
+        "mesh_volume_mm3": 167922.53690288443,
+        "points": 104,
+        "triangles": 208
+      },
+      "byte_roundtrip": true,
+      "same_oriented_triangles": true,
+      "step_reimport_valid": true,
+      "ply_check": {
+        "vtk": "9.3.1",
+        "volume_mm3": 167922.53690288408,
+        "boundary_and_nonmanifold_edges": 0
+      }
+    },
+    "K6A_2": {
+      "bytes": 73792,
+      "sha256": "ad8c6f1399e98751462436896a969df4a0ec207477b5331fdd8861ab6df49779",
+      "uid": ".0800c056da940000353a216b3b000000",
+      "history": [
+        "Pad",
+        "Pocket",
+        "Pocket"
+      ],
+      "step_sha256": "a5d5467a4223b15ad5b6a9c7480d4b257b64e08a7638de85465cf9a2063a3a71",
+      "volume_mm3": 145373.45175425633,
+      "mesh_minus_solid_mm3": 14.342117224325193,
+      "graphics": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ]
+      },
+      "probe": {
+        "cgr": [
+          50937,
+          58050
+        ],
+        "point_to_facet_span": [
+          51469,
+          53243
+        ],
+        "faces": 12,
+        "mesh_volume_mm3": 145387.79387148048,
+        "points": 112,
+        "triangles": 228
+      },
+      "byte_roundtrip": true,
+      "same_oriented_triangles": true,
+      "step_reimport_valid": true,
+      "ply_check": {
+        "vtk": "9.3.1",
+        "volume_mm3": 145387.7938714804,
+        "boundary_and_nonmanifold_edges": 0
+      }
+    },
+    "K6B_2": {
+      "bytes": 73772,
+      "sha256": "27e6e9ee9cf5d80ea86394e93351777a9603c732fc4c9aeabe23d3faf5830f51",
+      "uid": ".0800c056db940000363a216b3b000000",
+      "history": [
+        "Pad",
+        "Pocket",
+        "Pocket"
+      ],
+      "step_sha256": "8fa6c8d7ba166aae2090a8234c504fa834e2081c23f28bfc5b9b19b388d5cec9",
+      "volume_mm3": 145373.45175425633,
+      "mesh_minus_solid_mm3": 14.342117224325193,
+      "graphics": {
+        "samples": 112,
+        "normal_count": 96,
+        "face_count": 12,
+        "edge_count": 30,
+        "edges_with_arc": 4,
+        "vertex_count": 20,
+        "point_count": 20,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          1044,
+          1184
+        ],
+        "positions": [
+          227,
+          1015
+        ],
+        "pool_span": [
+          2283,
+          2594
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 96,
+        "normal_samples": 96,
+        "normal_span": [
+          1015,
+          1448
+        ]
+      },
+      "probe": {
+        "cgr": [
+          50917,
+          58030
+        ],
+        "point_to_facet_span": [
+          51449,
+          53223
+        ],
+        "faces": 12,
+        "mesh_volume_mm3": 145387.79387148048,
+        "points": 112,
+        "triangles": 228
+      },
+      "byte_roundtrip": true,
+      "same_oriented_triangles": true,
+      "step_reimport_valid": true,
+      "ply_check": {
+        "vtk": "9.3.1",
+        "volume_mm3": 145387.7938714804,
+        "boundary_and_nonmanifold_edges": 0
+      }
+    },
+    "K8_1": {
+      "bytes": 59833,
+      "sha256": "fb7ec4437f8a929c9546da36065c0c5fc43240d9aa1946eba26a143fcefcb3d7",
+      "uid": ".0800c056dc940000373a216b3b000000",
+      "history": [
+        "Pad",
+        "EdgeFillet"
+      ],
+      "step_sha256": "fda87dbaca3ef5b8041547df1b815913002a2639450eaa65174b77743af8958a",
+      "volume_mm3": 179114.15926535896,
+      "mesh_minus_solid_mm3": -0.2242228841932956,
+      "graphics": {
+        "samples": 56,
+        "normal_count": 50,
+        "face_count": 7,
+        "edge_count": 15,
+        "edges_with_arc": 2,
+        "vertex_count": 10,
+        "point_count": 10,
+        "vertex_count_ok": true,
+        "vertex_codes": [
+          578,
+          648
+        ],
+        "positions": [
+          213,
+          657
+        ],
+        "pool_span": [
+          1325,
+          1486
+        ],
+        "ordered_groups": true,
+        "pool_contained": true,
+        "smooth_group": true,
+        "normal_matches": 50,
+        "normal_samples": 50,
+        "normal_span": [
+          657,
+          883
+        ]
+      },
+      "probe": {
+        "cgr": [
+          38625,
+          44094
+        ],
+        "point_to_facet_span": [
+          39157,
+          40119
+        ],
+        "faces": 7,
+        "mesh_volume_mm3": 179113.93504247465,
+        "points": 56,
+        "triangles": 108
+      },
+      "byte_roundtrip": true,
+      "same_oriented_triangles": true,
+      "step_reimport_valid": true,
+      "ply_check": {
+        "vtk": "9.3.1",
+        "volume_mm3": 179113.93504247468,
+        "boundary_and_nonmanifold_edges": 0
+      }
+    }
+  }
+}

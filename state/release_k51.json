@@ -1,0 +1,338 @@
+{
+  "K5": {
+    "original": "missing-geometry-store",
+    "source_sha256": "932021b62477327229510f525d7ee8ef91a7945e992edd296e7469267f196773",
+    "sha256": "c231e7fbbfb2c8675e80521475a76e6f21dc31b92b4c53ec732cf5bbfe4303a1",
+    "bytes": 64341,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 161199.99999999997,
+      "area_mm2": 31240.0,
+      "vertices": 16,
+      "triangles": 28,
+      "faces": 11,
+      "edge_count": 42,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          43295,
+          48602
+        ]
+      ],
+      "scene_relative": [
+        345,
+        1401
+      ],
+      "symmetric_difference_mm3": 0.0
+    },
+    "reference_mm3": 161199.99999999997,
+    "relative_error": 0.0,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "Q2": {
+    "original": "missing-geometry-store",
+    "source_sha256": "9bdddd8b6289a148cdb24f52af538d35395e1bd66401f72463b46669dfcacd64",
+    "sha256": "34f1b6d33c1e1905a6140eb5962b2baf68aca047d79bf9bee8797d7adaeec870",
+    "bytes": 50525,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 179199.99999999997,
+      "area_mm2": 29440.0,
+      "vertices": 8,
+      "triangles": 12,
+      "faces": 6,
+      "edge_count": 18,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          30309,
+          34786
+        ]
+      ],
+      "scene_relative": [
+        345,
+        1004
+      ],
+      "symmetric_difference_mm3": 0.0
+    },
+    "reference_mm3": 179200.0,
+    "relative_error": 1.1102230246251565e-16,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "Z1": {
+    "original": "missing-geometry-store",
+    "source_sha256": "5a6453ca74f3f28a0bbb2c890aee5fe8345ec6bdade2c41567686bfc0f6f42e8",
+    "sha256": "8421d4577c424984ea293400d37c4c16f11bb99d91d23382a0df19c602d522cf",
+    "bytes": 47185,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 112774.63097115574,
+      "area_mm2": 13173.172065701972,
+      "vertices": 96,
+      "triangles": 188,
+      "faces": 4,
+      "edge_count": 282,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -30.0,
+          -30.0,
+          0.0
+        ],
+        "max": [
+          30.0,
+          30.0,
+          40.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          24556,
+          31446
+        ]
+      ],
+      "scene_relative": [
+        345,
+        3561
+      ]
+    },
+    "reference_mm3": 113097.33552923257,
+    "relative_error": 0.0028533347542341048,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "K1": {
+    "original": "missing-geometry-store",
+    "source_sha256": "9fde27db9782702b81a7db8734ab2446cd0bf616f92683f27be18e9a0b8a2db3",
+    "sha256": "3b0c15989982b2201afa0817efd51556f55242d3ce8d50955aab17e1a228b004",
+    "bytes": 61292,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 167922.5369028842,
+      "area_mm2": 29537.20521628936,
+      "vertices": 104,
+      "triangles": 208,
+      "faces": 8,
+      "edge_count": 312,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          37855,
+          45553
+        ]
+      ],
+      "scene_relative": [
+        345,
+        3985
+      ]
+    },
+    "reference_mm3": 167890.26644707672,
+    "relative_error": 0.00019221159445614866,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "K2": {
+    "original": "missing-geometry-store",
+    "source_sha256": "9cf64f4e2840e62f592b7284cf3e546b0d84390e881587fe914e92dbdcc7aca5",
+    "sha256": "d4e813ed37ad7f8e39eb8fa2d41f77ed00483594d4ccc499b042eba96835dddc",
+    "bytes": 61341,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 170741.9026771636,
+      "area_mm2": 30570.16607757161,
+      "vertices": 104,
+      "triangles": 204,
+      "faces": 9,
+      "edge_count": 306,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          37837,
+          45602
+        ]
+      ],
+      "scene_relative": [
+        345,
+        4003
+      ]
+    },
+    "reference_mm3": 170717.69983530755,
+    "relative_error": 0.00014177113374524986,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "K3": {
+    "original": "missing-geometry-store",
+    "source_sha256": "1ea4074511916d9f72fa16e638f3d717d14e553f0717c9ea77e8a091b71d83cd",
+    "sha256": "5de7a5a1efde0da3e2404224864d035da51522983ad34158b006222ffbd01d5b",
+    "bytes": 61353,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 170741.90275935183,
+      "area_mm2": 30570.166072080658,
+      "vertices": 104,
+      "triangles": 204,
+      "faces": 9,
+      "edge_count": 306,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [],
+      "cgr": [
+        [
+          37853,
+          45614
+        ]
+      ],
+      "scene_relative": [
+        345,
+        3999
+      ]
+    },
+    "reference_mm3": 170717.69983530755,
+    "relative_error": 0.00014177161517303638,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  },
+  "K4": {
+    "original": "missing-geometry-store",
+    "source_sha256": "eb9247b001e66aad7e24d4c4246b227bd13da14bc8f0d600a54af962b2ef5824",
+    "sha256": "6f36d53a5f700e3d66164b3f4e1d5e9e5b662c9cd18921f0483da5432e932866",
+    "bytes": 72545,
+    "model_unchanged": true,
+    "catalog_roundtrip": true,
+    "mesh": {
+      "volume_mm3": 165729.69694982332,
+      "area_mm2": 30948.23241369881,
+      "vertices": 200,
+      "triangles": 400,
+      "faces": 11,
+      "edge_count": 600,
+      "manifold": true,
+      "closed": true,
+      "oriented": true,
+      "boundary_edges": 0,
+      "bounds": {
+        "min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "max": [
+          70.0,
+          40.0,
+          16.0
+        ]
+      },
+      "warnings": [
+        {
+          "class": "degenerate-triangles-skipped",
+          "detail": "505 degenerate strip triangles skipped (G3 F7 export convention)"
+        }
+      ],
+      "cgr": [
+        [
+          45366,
+          56806
+        ]
+      ],
+      "scene_relative": [
+        345,
+        7438
+      ]
+    },
+    "reference_mm3": 165691.1515895639,
+    "relative_error": 0.0002326337881632945,
+    "catia_tested": false,
+    "novoviewer_tested": false
+  }
+}

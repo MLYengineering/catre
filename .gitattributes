@@ -1,0 +1,3 @@
+
+# Reference files are byte-exact generator outputs.
+examples/native/*.CATPart binary

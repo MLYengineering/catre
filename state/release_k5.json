@@ -1,0 +1,486 @@
+{
+  "Q1": {
+    "sha256": "29eeb198bc1b2be45dd804ad14cd42aaa0bbf4aa5004e5dc4d674529bff1610d",
+    "bytes": 26788,
+    "regions": 21,
+    "object_streams": 2,
+    "part_objects": 52,
+    "part_types": 28,
+    "pad": "Pad_Block",
+    "sketch": "Sketch_Block",
+    "dimensions_mm": {
+      "width": 140.0,
+      "depth": 80.0,
+      "height": 16.0
+    },
+    "unsupported_objects": [
+      "catalogManager",
+      "DefaultValuesBag",
+      "Volume",
+      "WetArea",
+      "Mass",
+      "PrismLimitType",
+      "PrismLimitType",
+      "Length",
+      "SymRel",
+      "ThickThin2"
+    ],
+    "geometry_cache": false,
+    "catia_tested": false
+  },
+  "Q2": {
+    "backend": "Q2",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4514,
+            4878
+          ],
+          "links": [
+            8404,
+            8461
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "9bdddd8b6289a148cdb24f52af538d35395e1bd66401f72463b46669dfcacd64",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 44754,
+    "volume_mm3": 179200.0,
+    "control_difference_mm3": null,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "Z1": {
+    "backend": "Z1",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 22,
+          "kind": "Pad",
+          "prior": null,
+          "result": 23,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            3931,
+            4295
+          ],
+          "links": [
+            6039,
+            6096
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "5a6453ca74f3f28a0bbb2c890aee5fe8345ec6bdade2c41567686bfc0f6f42e8",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 39001,
+    "volume_mm3": 113097.33552923257,
+    "control_difference_mm3": null,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "K1": {
+    "backend": "K1",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4622,
+            4986
+          ],
+          "links": [
+            11084,
+            11141
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "recess",
+        "sketch_name": "bore",
+        "previous": "base.ResultOUT",
+        "output": "recess.ResultOUT",
+        "decoded": {
+          "operation": 60,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 61,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            8815,
+            9182
+          ],
+          "links": [
+            12133,
+            12194
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "9fde27db9782702b81a7db8734ab2446cd0bf616f92683f27be18e9a0b8a2db3",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 52300,
+    "volume_mm3": 167890.26644707672,
+    "control_difference_mm3": 0.0,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "K2": {
+    "backend": "K2",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4622,
+            4986
+          ],
+          "links": [
+            11084,
+            11141
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "recess",
+        "sketch_name": "bore",
+        "previous": "base.ResultOUT",
+        "output": "recess.ResultOUT",
+        "decoded": {
+          "operation": 60,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 61,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            8815,
+            9182
+          ],
+          "links": [
+            12133,
+            12194
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "9cf64f4e2840e62f592b7284cf3e546b0d84390e881587fe914e92dbdcc7aca5",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 52282,
+    "volume_mm3": 170717.69983530755,
+    "control_difference_mm3": 0.0,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "K3": {
+    "backend": "K3",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4622,
+            4986
+          ],
+          "links": [
+            11100,
+            11157
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "recess",
+        "sketch_name": "bore",
+        "previous": "base.ResultOUT",
+        "output": "recess.ResultOUT",
+        "decoded": {
+          "operation": 60,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 61,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            8831,
+            9198
+          ],
+          "links": [
+            12149,
+            12210
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "1ea4074511916d9f72fa16e638f3d717d14e553f0717c9ea77e8a091b71d83cd",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 52298,
+    "volume_mm3": 170717.69983530755,
+    "control_difference_mm3": 0.0,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "K4": {
+    "backend": "K4",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4623,
+            4987
+          ],
+          "links": [
+            13692,
+            13749
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "recess",
+        "sketch_name": "bore",
+        "previous": "base.ResultOUT",
+        "output": "recess.ResultOUT",
+        "decoded": {
+          "operation": 60,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 61,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            8832,
+            9199
+          ],
+          "links": [
+            14741,
+            14802
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "second",
+        "sketch_name": "offset",
+        "previous": "recess.ResultOUT",
+        "output": "second.ResultOUT",
+        "decoded": {
+          "operation": 83,
+          "kind": "Pocket",
+          "prior": 61,
+          "result": 84,
+          "sketch": 76,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            11408,
+            11775
+          ],
+          "links": [
+            15307,
+            15386
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "eb9247b001e66aad7e24d4c4246b227bd13da14bc8f0d600a54af962b2ef5824",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 59811,
+    "volume_mm3": 165691.1515895639,
+    "control_difference_mm3": 0.0,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  },
+  "K5": {
+    "backend": "K5",
+    "history": [
+      {
+        "name": "base",
+        "sketch_name": "outline",
+        "previous": null,
+        "output": "base.ResultOUT",
+        "decoded": {
+          "operation": 25,
+          "kind": "Pad",
+          "prior": null,
+          "result": 26,
+          "sketch": 15,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            4569,
+            4933
+          ],
+          "links": [
+            13142,
+            13199
+          ],
+          "markers": [
+            null,
+            "d8"
+          ]
+        }
+      },
+      {
+        "name": "cut",
+        "sketch_name": "window",
+        "previous": "base.ResultOUT",
+        "output": "cut.ResultOUT",
+        "decoded": {
+          "operation": 63,
+          "kind": "Pocket",
+          "prior": 26,
+          "result": 64,
+          "sketch": 53,
+          "serial_ok": true,
+          "scope_ok": true,
+          "layout": "operation",
+          "record": [
+            9237,
+            9604
+          ],
+          "links": [
+            14354,
+            14421
+          ],
+          "markers": [
+            "d4",
+            "d8"
+          ]
+        }
+      }
+    ],
+    "sha256": "932021b62477327229510f525d7ee8ef91a7945e992edd296e7469267f196773",
+    "catia_tested": false,
+    "byte_equal": true,
+    "bytes": 57740,
+    "volume_mm3": 161199.99999999997,
+    "control_difference_mm3": 0.0,
+    "reconstruction_difference_mm3": 0.0,
+    "parser_roundtrip": true
+  }
+}
