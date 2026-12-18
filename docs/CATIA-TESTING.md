@@ -57,7 +57,7 @@ Compare only the **unmodified original** against the hashes below. A different h
 
 ## What to send back
 
-[Open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into an existing issue. An early failure with the exact operation is useful.
+[Open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into [the shared test thread](https://github.com/MLYengineering/catre/issues/1). An early failure with the exact operation is useful.
 
 ```text
 Case and origin (native control / generated file / other reader)

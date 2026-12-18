@@ -2,9 +2,11 @@
 
 Can you create a native **.CATPart** without running CATIA, change a sketch dimension in CATIA V5 and reopen the rebuilt solid? That last step is the test we care about.
 
-[Try the Python experiment](#run-the-r21-experiment) · [Test in CATIA](docs/CATIA-TESTING.md) · [44 experiments](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
+[Comment on the CATIA test](https://github.com/MLYengineering/catre/issues/1) · [Try the Python experiment](#run-the-r21-experiment) · [Test in CATIA](docs/CATIA-TESTING.md) · [44 experiments](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
 
 ![Engineering drawing of the K5.9 reference plate showing the centered circular pocket from below and a section through its axis](docs/k59.svg)
+
+**New here?** [Join the circle test in issue #1](https://github.com/MLYengineering/catre/issues/1). You can build a native control in CATIA today. The downloadable code currently covers H-016. Later results are documented separately.
 
 **Current question** · Does the existing circle dimension drive the pocket after a save and restart? On a 140 × 80 × 16 mm plate, changing the diameter from 30 to 36 mm should remove another 3,110.18 mm³. The center and 10 mm depth should stay fixed. [How to measure it](docs/CATIA-TESTING.md#circle-test).
 
