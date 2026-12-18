@@ -4,7 +4,7 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 **Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** The first independent K5.9 report is still missing. A read-only dimension or a failed update is a useful result.
 
-[**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
+[**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
@@ -85,6 +85,8 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 * **CAD and geometry engineers** — [Compare sketch links](docs/ORACLE.md) against a native R21 plate. Report the first difference and keep the original file local.
 * **Python developers** — [Start with a bounded task](CONTRIBUTING.md#first-contributions). No CATIA license is needed for the offline work.
 * **Researchers and coding agents** — [Review the methods](docs/METHOD.md), [follow a claim to its evidence](docs/RESEARCH.md) or [propose a counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml).
+
+[Compare notes with related projects](docs/REFERENCES.md#technical-discussions) on sketch ownership, CAD automation and native regeneration.
 
 ## Credits and scope
 

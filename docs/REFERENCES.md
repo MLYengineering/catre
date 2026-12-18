@@ -4,6 +4,17 @@
 
 This is a source map for the experiments. A linked project is not an endorsement or evidence that CATIA will accept a file. References to a commit pin the material used. Links to project homepages and issue discussions can change.
 
+## Technical discussions
+
+These are open questions we raised with other projects. A link records a question, without implying an endorsement or a successful test. Please report measurements in [catre #1](https://github.com/MLYengineering/catre/issues/1) to keep the results together.
+
+| Project | Question | Reproduce or inspect |
+|---|---|---|
+| [catpart-parser #86](https://github.com/MadManJohnSmith/catpart-parser/issues/86#issuecomment-7839936284) | Which measurements can we share across native regeneration tests? | [Edit, update, save and reopen](CATIA-TESTING.md#circle-test) |
+| [pycatia #316](https://github.com/evereux/pycatia/issues/316) | Which SPA reference is reliable for volume and centroid after a restart? | [Attended script](ORACLE.md) |
+| [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938) | Can a feature-to-profile link help distinguish sketch ownership in DI-17? | [Inspect the two examples](../README.md#inspect-two-catpart-files-without-catia) |
+| [Catia_writer #2](https://github.com/0ut5ider/Catia_writer/issues/2) | What would distinguish a natively replayed sketch from one written directly? | [Native control](CATIA-TESTING.md#native-control) |
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |
@@ -20,7 +31,7 @@ This is a source map for the experiments. A linked project is not an endorsement
 * [CadQuery](https://github.com/CadQuery/cadquery) and [Open Cascade Technology](https://github.com/Open-Cascade-SAS/OCCT) provided STEP solid checks and boolean comparisons. They assess translated geometry. They cannot execute a CATIA sketch.
 * [0ut5ider / Catia_writer, findings](https://github.com/0ut5ider/Catia_writer/blob/main/FINDINGS.md) presents a skeptical view of direct writing. Compare its feasibility arguments with our narrower R21 examples and the unresolved native editing test.
 * [BinaryInferno, NDSS 2023](https://www.ndss-symposium.org/wp-content/uploads/2023-131-paper.pdf) is methodological background for inferring fields from multiple observations. It was not used as a CATPart decoder.
-* [pycatia](https://github.com/evereux/pycatia) is a possible route to future native automation on an authorized CATIA installation. The present test protocol is manual.
+* [pycatia](https://github.com/evereux/pycatia) is used by the experimental [attended Windows test](ORACLE.md). Live COM behavior is unverified. A [manual protocol](CATIA-TESTING.md) is also available.
 
 ## How to cite a result
 
