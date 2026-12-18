@@ -1,18 +1,44 @@
-# catre · CATIA V5 CATPart file format research in Python
+# catre · Read and write CATIA V5 CATPart files with Python
 
-catre writes experimental native **.CATPart** files from dimensions in Python, without running CATIA or copying a template. Can a CATIA V5 user change the sketch, rebuild the solid and reopen it with the intended shape? Help us test that last step.
+catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates two complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
-[Comment on the CATIA test](https://github.com/MLYengineering/catre/issues/1) · [Try the Python experiment](#run-the-r21-experiment) · [Test in CATIA](docs/CATIA-TESTING.md) · [45 investigations](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Contribute](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
+**Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** The first independent K5.9 report is still missing. A read-only dimension or a failed update is a useful result.
 
-![Engineering drawing of the K5.9 reference plate showing the centered circular pocket from below and a section through its axis](docs/k59.svg)
+[**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
-**Test a generated part** · [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_7.CATPart) · [SHA-256](examples/native/SHA256SUMS)
+![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
-**Have CATIA V5 on Windows?** Try the [experimental pycatia test and local control comparison](docs/ORACLE.md). It checks the existing circle dimension, volume and centroid after a save and reopen. A live CATIA result is still needed.
+## Test one sketch in CATIA V5
 
-Read the [isolated test procedure](docs/CATIA-TESTING.md) first. Use a fresh copy outside production and PLM. Stop at warnings. [Share a text report in issue #1](https://github.com/MLYengineering/catre/issues/1).
+1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.
+2. Download [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
+3. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
 
-**Current question** · Does the existing circle dimension drive the pocket after a save and restart? On a 140 × 80 × 16 mm plate, changing the diameter from 30 to 36 mm should remove another 3,110.18 mm³. The center and 10 mm depth should stay fixed. [How to measure it](docs/CATIA-TESTING.md#circle-test).
+Prefer to build your own [native control](docs/CATIA-TESTING.md#native-control)? Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
+
+## Inspect two CATPart files without CATIA
+
+Use Python 3.11+ with its standard library. On Windows substitute `py -3` for `python3`.
+
+```sh
+git clone https://github.com/MLYengineering/catre.git
+cd catre
+python3 -S -m tools.tour
+```
+
+The [read-only tour](tools/tour.py) follows references inside the [two bundled parts](examples/native/). Look at how each Pad describes the same rectangular base.
+
+```text
+K5.7 Pad | 4 lines, 4 distinct endpoint IDs, 8 solver entries
+K5.9 Pad | 4 lines, 8 distinct endpoint IDs, 4 solver entries
+K5.9 Pocket | 2DCircle.1 -> type 44, radius 15 mm, linked length 15 mm
+```
+
+K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coincidence constraints. Both encodings can describe a rectangle. Can you spot a broken loop just by counting points? [Try the first Python task](https://github.com/MLYengineering/catre/issues/2).
+
+**Why test in CATIA?** In one experiment, three deliberately inconsistent parts each produced a valid STEP solid. [See which bytes changed and what the converter actually measured](docs/CATPart-to-STEP.md).
+
+[Write a complete part](#write-a-catpart-from-dimensions) · [Run the R21 experiment](#run-the-r21-experiment) · [Research register](docs/RESEARCH.md) · [Sources](docs/REFERENCES.md) · [Agent guide](AGENTS.md)
 
 ## What you can reproduce
 
@@ -28,11 +54,9 @@ Independent research focused on **CATIA V5 R21**. Treat generated documents as e
 
 ## Write a CATPart from dimensions
 
-From a fresh clone, use Python 3.12 and a virtual environment. The default cases have fixed document identities so their bytes can be checked against the supplied examples. Writers refuse to overwrite files. Use fresh output names on repeat runs.
+From the repository root, use Python 3.12 and a virtual environment. The default cases have fixed document identities so their bytes can be checked against the supplied examples. Writers refuse to overwrite files. Use fresh output names on repeat runs.
 
 ```sh
-git clone https://github.com/MLYengineering/catre.git
-cd catre
 python3 -m venv .venv
 .venv/bin/python -S -m tools.k57 K5_7.CATPart
 .venv/bin/python -m pip install scipy==1.17.0
@@ -58,7 +82,7 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 ## Help answer one question
 
 * **CATIA users** — [Test a known case or create your own reference plate](docs/CATIA-TESTING.md). A text report is enough. [Submit a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml).
-* **CAD and geometry engineers** — [Explain a curve or topology discrepancy](docs/H044.md). A reader accepted all 48 fillet controls, including the suspect ones.
+* **CAD and geometry engineers** — [Compare sketch links](docs/ORACLE.md) against a native R21 plate. Report the first difference and keep the original file local.
 * **Python developers** — [Start with a bounded task](CONTRIBUTING.md#first-contributions). No CATIA license is needed for the offline work.
 * **Researchers and coding agents** — [Review the methods](docs/METHOD.md), [follow a claim to its evidence](docs/RESEARCH.md) or [propose a counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml).
 

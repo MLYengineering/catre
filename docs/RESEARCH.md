@@ -67,7 +67,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 | [H-036](../hypotheses/H-036.md) | Four rebuilt files | Compared graphics, CAD and STEP paths. Independent paths can disagree. |
 | [H-037](../hypotheses/H-037.md) | Viewer feedback | Three through-cut models reportedly loaded. K8 crashed. Exact revision and cause remain unknown. |
 | [H-038](../hypotheses/H-038.md) | K5.1 edit failure | CATIA reported a self-intersecting pocket sketch. K5.2 changed the sketch support. Causation remains open. |
-| [H-039](../hypotheses/H-039.md) | Negative controls | A converter wrote 14 STEP files but only eight contained a valid solid. Three deliberate inconsistencies escaped the external check. |
+| [H-039](../hypotheses/H-039.md) | [Why STEP can hide a CATPart problem](CATPart-to-STEP.md) | A converter wrote 14 STEP files but only eight contained a valid solid. Three deliberate inconsistencies escaped the external check. |
 
 ## Reconstructing design intent
 

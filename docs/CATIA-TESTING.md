@@ -1,22 +1,24 @@
 # Test a CATPart in CATIA V5
 
-[Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
+[Shared test thread](https://github.com/MLYengineering/catre/issues/1) · [Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
 
-**A text report is enough.** If you do not have a generated file, you can still build the native control below. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
+**A text report is enough.** No Python or repository checkout is required for the manual test. If you do not have a generated file, you can still build the native control below. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
 
 Windows testers can use the [attended pycatia procedure](ORACLE.md) instead of manually editing K5.9. Report any observed dialogs separately.
 
 ## Before opening a file
 
-Use only your own authorized, licensed, isolated test setup, outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
+Use only your own authorized, licensed, isolated test setup. Keep employer systems, employer licenses and company data out of this experiment. Stay outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
 
 Do not upload employer or customer files, third-party designs, personal names, license identifiers, machine paths, internal URLs, screenshots of company applications or crash dumps. Redact identifiers in messages. You can describe what you observed without sharing CAD data.
 
 ## Generated test files
 
-[K5_9.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/refs/heads/main/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
+[K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
 
 Start with K5.9 for a circle edit, then try K5.7 separately. Use the same hash when comparing behavior across releases. Record a native control separately.
+
+![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 
 ## Native control
 
@@ -65,7 +67,13 @@ Compare only the **unmodified original** against the hashes below. A different h
 
 ## What to send back
 
-[Open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into [the shared test thread](https://github.com/MLYengineering/catre/issues/1). An early failure with the exact operation is useful.
+For a partial test, paste this line into [issue #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new). Replace brackets with observations. Write “untested” where needed.
+
+```text
+K5.9 generated | hash [match?] | CATIA [release / SP / mode] | dimension [mode] | stopped at [step] | observed [redacted result]
+```
+
+For a complete test, [open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into [the shared test thread](https://github.com/MLYengineering/catre/issues/1). An early failure with the exact operation is useful.
 
 ```text
 Case and origin (native control / generated file / other reader)

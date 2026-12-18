@@ -4,6 +4,12 @@ The most useful contribution is a result another person can repeat. English is p
 
 ## First contributions
 
+* **I have CATIA V5.** Follow [one circle edit](docs/CATIA-TESTING.md#circle-test) and leave a [text comment on #1](https://github.com/MLYengineering/catre/issues/1). A failure at the first step is welcome.
+* **I have Python.** Try [the offline tour](README.md#inspect-two-catpart-files-without-catia), then [test a four-corner loop in #2](https://github.com/MLYengineering/catre/issues/2). See [open starter issues](https://github.com/MLYengineering/catre/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for availability.
+* **I work on CAD translation.** [Review the three STEP controls](docs/CATPart-to-STEP.md). Can you suggest an independent check for a stale representation? Explain which result would disprove your idea.
+
+### More research tasks
+
 | Task | Start here | A useful result |
 |---|---|---|
 | Repeat the R21 fragment check | [Walkthrough](docs/METHOD.md#reproduce-one-result) | Python version, commit, byte count, hash and skipped tests |
@@ -21,7 +27,7 @@ Check for an existing case first. Add a comment for another release of the same 
 ## Propose a change
 
 1. Fork the repository, create a topic branch and keep the change to one prediction. Original code is licensed under [Apache-2.0](LICENSE). Please contribute only material you are authorized to submit under those terms.
-2. From the repository root run `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Add a focused regression test for your change. Explain optional dependencies. Do not download a corpus simply to fix a documentation issue.
+2. From the repository root run `python3 -S -m unittest tools.test_tour tools.test_oracle45` and `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Add a focused regression test for your change. Explain optional dependencies. Do not download a corpus simply to fix a documentation issue.
 3. For format work follow [the evidence method](docs/METHOD.md). Report counts before and after, an example that should be refused and any untested releases. Keep original data, solver logs and generated artifacts out of Git.
 4. Review the staged diff. Leave the locked evaluation code, held-out inputs and automation untouched. Submit a pull request describing what changed, how to reproduce it and what remains unknown.
 
