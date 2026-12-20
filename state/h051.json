@@ -1,0 +1,595 @@
+{
+  "cadquery": "2.7.0",
+  "reader_pin": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "release": "generated R21",
+  "catia_tested": false,
+  "xy_constraints": false,
+  "displaced_H044": [
+    {
+      "direct_center": "2DPoint",
+      "code": 130,
+      "agree": false,
+      "count": 1
+    },
+    {
+      "direct_center": "2DPoint",
+      "code": 130,
+      "agree": true,
+      "count": 65
+    },
+    {
+      "direct_center": "2DPoint",
+      "code": 131,
+      "agree": true,
+      "count": 11
+    },
+    {
+      "direct_center": "absent",
+      "code": 130,
+      "agree": false,
+      "count": 2
+    },
+    {
+      "direct_center": "absent",
+      "code": 130,
+      "agree": true,
+      "count": 13
+    },
+    {
+      "direct_center": "absent",
+      "code": 131,
+      "agree": true,
+      "count": 102
+    }
+  ],
+  "spans": "file-relative [start,end), scalar tag included",
+  "cases": [
+    {
+      "name": "K11",
+      "sha256": "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7",
+      "bytes": 122661,
+      "change": {},
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_A_radius",
+      "sha256": "7c232479239d1fe050d34ef3424274f9666cd5dcc9e0e7bf6737f27713d596b3",
+      "bytes": 122696,
+      "change": {
+        "radius": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410221.275449,
+      "display_mm3": 410440.31599,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_A_x",
+      "sha256": "d3ded122480b1a25b69c84e04f4b610e5961bca9f9df17ee2a8f7fd1aa1566f7",
+      "bytes": 122693,
+      "change": {
+        "x": -63
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25204,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_A_y",
+      "sha256": "2263e0f32ae5cc37254ace5a2f69a49d0c76f874405523d16fa84acc31979618",
+      "bytes": 122670,
+      "change": {
+        "y": -36
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25154,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_B_radius",
+      "sha256": "913464f7939de32db5c750745658d848772e08cab534e7966a12858fb79268bb",
+      "bytes": 122696,
+      "change": {
+        "radius": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410221.275449,
+      "display_mm3": 410440.31599,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_B_x",
+      "sha256": "1968a542a50b5e7a157f3b467b9ec9eeabf8ed5d1ec32f3cab3e14f5dd42e2f0",
+      "bytes": 122703,
+      "change": {
+        "x": 81
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_B_y",
+      "sha256": "11a3daf95380f60574d798abaa34a612c9ae01d9f350fe48d46b05bbf1001342",
+      "bytes": 122667,
+      "change": {
+        "y": -36
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25154,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_C_radius",
+      "sha256": "4e05d1628e8a9432afe025adc2947ae9409a2c9649ad68ff259875374b411cc2",
+      "bytes": 122699,
+      "change": {
+        "radius": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410221.275449,
+      "display_mm3": 410440.31599,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_C_x",
+      "sha256": "626cbba62a29418014851953728aada29c4a2620103b9d178286b1c7a32e6566",
+      "bytes": 122700,
+      "change": {
+        "x": 81
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_C_y",
+      "sha256": "24f8a43bfa1eeabc31f5a1ce46e7b2fbad099f93b9e0eb6e5e1527fd22a5355b",
+      "bytes": 122664,
+      "change": {
+        "y": 44
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_D_radius",
+      "sha256": "20d69916059609c797daab4622ddfc6411996669df17b9630f8ee7003342d7a2",
+      "bytes": 122699,
+      "change": {
+        "radius": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410221.275449,
+      "display_mm3": 410440.31599,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_D_x",
+      "sha256": "324457931bc186e260377279d8008bfd7da11a169c0185dc7c7f80cee1a064ac",
+      "bytes": 122693,
+      "change": {
+        "x": -75
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_D_y",
+      "sha256": "08f708927f35c0c4ee1b2b709f33d3e98a73ee54050ecf42df3b8dac00f52030",
+      "bytes": 122664,
+      "change": {
+        "y": 44
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_E_radius",
+      "sha256": "1754bc81108b54f58748f36800ac3dcb4d1fbd0ff48b9c1d449a68118af52106",
+      "bytes": 122543,
+      "change": {
+        "radius": 11
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410233.84182,
+      "display_mm3": 410471.62743,
+      "triangles": 492,
+      "normals": 224
+    },
+    {
+      "name": "K11_E_x",
+      "sha256": "6e85e2c932f84778dc2e8b5f8aa31c00fd9104545d80b7a46dc6dc3185e1aa43",
+      "bytes": 122661,
+      "change": {
+        "x": -65
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_E_y",
+      "sha256": "3d641d740b0b1c1f520f97d8e3e9e5bdde45a6f069125dd996895693b50faa0e",
+      "bytes": 122672,
+      "change": {
+        "y": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25171,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_F_radius",
+      "sha256": "f77d24804eff7414bbc56579c2f7aa584e5b05ad20a64435044e764fd8459534",
+      "bytes": 122669,
+      "change": {
+        "radius": 9
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 410372.071897,
+      "display_mm3": 410597.381,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_F_x",
+      "sha256": "9b64f14deda2882e586ec696aa3e77afa8c8a985b1accca8446fab84317bf9b5",
+      "bytes": 122669,
+      "change": {
+        "x": 71
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "K11_F_y",
+      "sha256": "4cf42cdfea841d58eb9f4d76e3cc9d46e683c090d815949381a5ff4a3c8b925f",
+      "bytes": 122672,
+      "change": {
+        "y": 4
+      },
+      "dimensions": 6,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772,
+      "display_mm3": 409889.25167,
+      "triangles": 508,
+      "normals": 232
+    },
+    {
+      "name": "prefix_1",
+      "sha256": "ed99f225db0d5917a6eda8781fa36f12f231689ec3785a94c2da1df95eaa7f04",
+      "bytes": 77052,
+      "change": {},
+      "dimensions": 1,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673,
+      "display_mm3": 421761.68577,
+      "triangles": 224,
+      "normals": 96
+    },
+    {
+      "name": "prefix_2",
+      "sha256": "e26a9914ff156f05c07eaeb27a0dbab6035bfaadbc438be956ada66b423a1519",
+      "bytes": 87174,
+      "change": {},
+      "dimensions": 2,
+      "stages": 4,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 420186.407346,
+      "display_mm3": 420195.37154,
+      "triangles": 420,
+      "normals": 192
+    },
+    {
+      "name": "prefix_3",
+      "sha256": "2d3e2f23527bb04f0602b8420adbeada2f53b2032a130dfd4fbbe261e1153079",
+      "bytes": 94390,
+      "change": {},
+      "dimensions": 3,
+      "stages": 5,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 418615.61102,
+      "display_mm3": 418735.79763,
+      "triangles": 232,
+      "normals": 96
+    },
+    {
+      "name": "prefix_4",
+      "sha256": "c8111e94fcda2c5ed4320ef967fa82c6df8c08698e267161310e0de6328cf6a7",
+      "bytes": 103559,
+      "change": {},
+      "dimensions": 4,
+      "stages": 6,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 417044.814693,
+      "display_mm3": 417205.0635,
+      "triangles": 300,
+      "normals": 128
+    },
+    {
+      "name": "prefix_5",
+      "sha256": "919d2461fe729da8c26757370ad744f970aa54dd1a95048f93db4f7d8e874187",
+      "bytes": 113163,
+      "change": {},
+      "dimensions": 5,
+      "stages": 7,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 413425.699956,
+      "display_mm3": 413616.24596,
+      "triangles": 412,
+      "normals": 184
+    }
+  ],
+  "unchanged": [
+    "CGMGeom payload",
+    "mesh vertices and triangles"
+  ],
+  "stale_rejections": 12,
+  "dimensions": [
+    {
+      "circle": 101,
+      "dimension": 120,
+      "axis": 121,
+      "uid": 4204,
+      "length": 118,
+      "numeric_code": 130,
+      "constraint": 119,
+      "radius": 5.0,
+      "stored": 5.0,
+      "matches": true,
+      "center": [
+        -78.0,
+        -40.0
+      ],
+      "link": [
+        41746,
+        41861
+      ],
+      "profile": [
+        20157,
+        20293
+      ],
+      "value_span": [
+        21937,
+        21946
+      ],
+      "circle_value_span": [
+        20245,
+        20254
+      ]
+    },
+    {
+      "circle": 128,
+      "dimension": 147,
+      "axis": 148,
+      "uid": 4231,
+      "length": 145,
+      "numeric_code": 130,
+      "constraint": 146,
+      "radius": 5.0,
+      "stored": 5.0,
+      "matches": true,
+      "center": [
+        78.0,
+        -40.0
+      ],
+      "link": [
+        42583,
+        42698
+      ],
+      "profile": [
+        23192,
+        23328
+      ],
+      "value_span": [
+        24972,
+        24981
+      ],
+      "circle_value_span": [
+        23280,
+        23289
+      ]
+    },
+    {
+      "circle": 155,
+      "dimension": 174,
+      "axis": 175,
+      "uid": 4258,
+      "length": 172,
+      "numeric_code": 130,
+      "constraint": 173,
+      "radius": 5.0,
+      "stored": 5.0,
+      "matches": true,
+      "center": [
+        78.0,
+        40.0
+      ],
+      "link": [
+        43420,
+        43535
+      ],
+      "profile": [
+        26227,
+        26363
+      ],
+      "value_span": [
+        28007,
+        28016
+      ],
+      "circle_value_span": [
+        26315,
+        26324
+      ]
+    },
+    {
+      "circle": 182,
+      "dimension": 201,
+      "axis": 202,
+      "uid": 4285,
+      "length": 199,
+      "numeric_code": 130,
+      "constraint": 200,
+      "radius": 5.0,
+      "stored": 5.0,
+      "matches": true,
+      "center": [
+        -78.0,
+        40.0
+      ],
+      "link": [
+        44257,
+        44372
+      ],
+      "profile": [
+        29262,
+        29398
+      ],
+      "value_span": [
+        31042,
+        31051
+      ],
+      "circle_value_span": [
+        29350,
+        29359
+      ]
+    },
+    {
+      "circle": 209,
+      "dimension": 228,
+      "axis": 229,
+      "uid": 4312,
+      "length": 226,
+      "numeric_code": 130,
+      "constraint": 227,
+      "radius": 12.0,
+      "stored": 12.0,
+      "matches": true,
+      "center": [
+        -68.0,
+        0
+      ],
+      "link": [
+        45094,
+        45209
+      ],
+      "profile": [
+        32297,
+        32425
+      ],
+      "value_span": [
+        34069,
+        34078
+      ],
+      "circle_value_span": [
+        32377,
+        32386
+      ]
+    },
+    {
+      "circle": 236,
+      "dimension": 255,
+      "axis": 256,
+      "uid": 4339,
+      "length": 253,
+      "numeric_code": 130,
+      "constraint": 254,
+      "radius": 10.0,
+      "stored": 10.0,
+      "matches": true,
+      "center": [
+        68.0,
+        0
+      ],
+      "link": [
+        45931,
+        46046
+      ],
+      "profile": [
+        35324,
+        35452
+      ],
+      "value_span": [
+        37096,
+        37105
+      ],
+      "circle_value_span": [
+        35404,
+        35413
+      ]
+    }
+  ]
+}

@@ -1,0 +1,628 @@
+{
+  "schema": "catre-observations-v1",
+  "spans": "file [start,end), e6 tag included",
+  "by_sha256": {
+    "fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4": {
+      "case": "K57",
+      "sha256": "fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ]
+      ],
+      "radii": []
+    },
+    "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9": {
+      "case": "K59",
+      "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          60,
+          68,
+          53
+        ]
+      ],
+      "radii": [
+        {
+          "constraint": 77,
+          "length": 76,
+          "circle": 59,
+          "length_mm": 15.0,
+          "circle_mm": 15.0,
+          "agree": true,
+          "xy_mm": [
+            0,
+            0
+          ],
+          "length_span": [
+            15714,
+            15723
+          ],
+          "circle_span": [
+            14022,
+            14031
+          ]
+        }
+      ]
+    },
+    "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0": {
+      "case": "K59_R18mm",
+      "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          60,
+          68,
+          53
+        ]
+      ],
+      "radii": [
+        {
+          "constraint": 77,
+          "length": 76,
+          "circle": 59,
+          "length_mm": 18.0,
+          "circle_mm": 18.0,
+          "agree": true,
+          "xy_mm": [
+            0,
+            0
+          ],
+          "length_span": [
+            15714,
+            15723
+          ],
+          "circle_span": [
+            14022,
+            14031
+          ]
+        }
+      ]
+    },
+    "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7": {
+      "case": "K11",
+      "sha256": "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          129,
+          137,
+          122
+        ],
+        [
+          156,
+          164,
+          149
+        ],
+        [
+          183,
+          191,
+          176
+        ],
+        [
+          210,
+          218,
+          203
+        ],
+        [
+          237,
+          245,
+          230
+        ]
+      ],
+      "radii": [
+        {
+          "constraint": 119,
+          "length": 118,
+          "circle": 101,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            -78.0,
+            -40.0
+          ],
+          "length_span": [
+            21937,
+            21946
+          ],
+          "circle_span": [
+            20245,
+            20254
+          ]
+        },
+        {
+          "constraint": 146,
+          "length": 145,
+          "circle": 128,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            -40.0
+          ],
+          "length_span": [
+            24972,
+            24981
+          ],
+          "circle_span": [
+            23280,
+            23289
+          ]
+        },
+        {
+          "constraint": 173,
+          "length": 172,
+          "circle": 155,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            40.0
+          ],
+          "length_span": [
+            28007,
+            28016
+          ],
+          "circle_span": [
+            26315,
+            26324
+          ]
+        },
+        {
+          "constraint": 200,
+          "length": 199,
+          "circle": 182,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            -78.0,
+            40.0
+          ],
+          "length_span": [
+            31042,
+            31051
+          ],
+          "circle_span": [
+            29350,
+            29359
+          ]
+        },
+        {
+          "constraint": 227,
+          "length": 226,
+          "circle": 209,
+          "length_mm": 12.0,
+          "circle_mm": 12.0,
+          "agree": true,
+          "xy_mm": [
+            -68.0,
+            0
+          ],
+          "length_span": [
+            34069,
+            34078
+          ],
+          "circle_span": [
+            32377,
+            32386
+          ]
+        },
+        {
+          "constraint": 254,
+          "length": 253,
+          "circle": 236,
+          "length_mm": 10.0,
+          "circle_mm": 10.0,
+          "agree": true,
+          "xy_mm": [
+            68.0,
+            0
+          ],
+          "length_span": [
+            37096,
+            37105
+          ],
+          "circle_span": [
+            35404,
+            35413
+          ]
+        }
+      ]
+    },
+    "7c232479239d1fe050d34ef3424274f9666cd5dcc9e0e7bf6737f27713d596b3": {
+      "case": "K11_A_radius",
+      "sha256": "7c232479239d1fe050d34ef3424274f9666cd5dcc9e0e7bf6737f27713d596b3",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          129,
+          137,
+          122
+        ],
+        [
+          156,
+          164,
+          149
+        ],
+        [
+          183,
+          191,
+          176
+        ],
+        [
+          210,
+          218,
+          203
+        ],
+        [
+          237,
+          245,
+          230
+        ]
+      ],
+      "radii": [
+        {
+          "constraint": 119,
+          "length": 118,
+          "circle": 101,
+          "length_mm": 4.0,
+          "circle_mm": 4.0,
+          "agree": true,
+          "xy_mm": [
+            -78.0,
+            -40.0
+          ],
+          "length_span": [
+            21937,
+            21946
+          ],
+          "circle_span": [
+            20245,
+            20254
+          ]
+        },
+        {
+          "constraint": 146,
+          "length": 145,
+          "circle": 128,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            -40.0
+          ],
+          "length_span": [
+            24972,
+            24981
+          ],
+          "circle_span": [
+            23280,
+            23289
+          ]
+        },
+        {
+          "constraint": 173,
+          "length": 172,
+          "circle": 155,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            40.0
+          ],
+          "length_span": [
+            28007,
+            28016
+          ],
+          "circle_span": [
+            26315,
+            26324
+          ]
+        },
+        {
+          "constraint": 200,
+          "length": 199,
+          "circle": 182,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            -78.0,
+            40.0
+          ],
+          "length_span": [
+            31042,
+            31051
+          ],
+          "circle_span": [
+            29350,
+            29359
+          ]
+        },
+        {
+          "constraint": 227,
+          "length": 226,
+          "circle": 209,
+          "length_mm": 12.0,
+          "circle_mm": 12.0,
+          "agree": true,
+          "xy_mm": [
+            -68.0,
+            0
+          ],
+          "length_span": [
+            34069,
+            34078
+          ],
+          "circle_span": [
+            32377,
+            32386
+          ]
+        },
+        {
+          "constraint": 254,
+          "length": 253,
+          "circle": 236,
+          "length_mm": 10.0,
+          "circle_mm": 10.0,
+          "agree": true,
+          "xy_mm": [
+            68.0,
+            0
+          ],
+          "length_span": [
+            37096,
+            37105
+          ],
+          "circle_span": [
+            35404,
+            35413
+          ]
+        }
+      ]
+    },
+    "d3ded122480b1a25b69c84e04f4b610e5961bca9f9df17ee2a8f7fd1aa1566f7": {
+      "case": "K11_A_x",
+      "sha256": "d3ded122480b1a25b69c84e04f4b610e5961bca9f9df17ee2a8f7fd1aa1566f7",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          129,
+          137,
+          122
+        ],
+        [
+          156,
+          164,
+          149
+        ],
+        [
+          183,
+          191,
+          176
+        ],
+        [
+          210,
+          218,
+          203
+        ],
+        [
+          237,
+          245,
+          230
+        ]
+      ],
+      "radii": [
+        {
+          "constraint": 119,
+          "length": 118,
+          "circle": 101,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            -63.0,
+            -40.0
+          ],
+          "length_span": [
+            21937,
+            21946
+          ],
+          "circle_span": [
+            20245,
+            20254
+          ]
+        },
+        {
+          "constraint": 146,
+          "length": 145,
+          "circle": 128,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            -40.0
+          ],
+          "length_span": [
+            24972,
+            24981
+          ],
+          "circle_span": [
+            23280,
+            23289
+          ]
+        },
+        {
+          "constraint": 173,
+          "length": 172,
+          "circle": 155,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            78.0,
+            40.0
+          ],
+          "length_span": [
+            28007,
+            28016
+          ],
+          "circle_span": [
+            26315,
+            26324
+          ]
+        },
+        {
+          "constraint": 200,
+          "length": 199,
+          "circle": 182,
+          "length_mm": 5.0,
+          "circle_mm": 5.0,
+          "agree": true,
+          "xy_mm": [
+            -78.0,
+            40.0
+          ],
+          "length_span": [
+            31042,
+            31051
+          ],
+          "circle_span": [
+            29350,
+            29359
+          ]
+        },
+        {
+          "constraint": 227,
+          "length": 226,
+          "circle": 209,
+          "length_mm": 12.0,
+          "circle_mm": 12.0,
+          "agree": true,
+          "xy_mm": [
+            -68.0,
+            0
+          ],
+          "length_span": [
+            34069,
+            34078
+          ],
+          "circle_span": [
+            32377,
+            32386
+          ]
+        },
+        {
+          "constraint": 254,
+          "length": 253,
+          "circle": 236,
+          "length_mm": 10.0,
+          "circle_mm": 10.0,
+          "agree": true,
+          "xy_mm": [
+            68.0,
+            0
+          ],
+          "length_span": [
+            37096,
+            37105
+          ],
+          "circle_span": [
+            35404,
+            35413
+          ]
+        }
+      ]
+    },
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "case": "R21_four_pads",
+      "profiles": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          60,
+          68,
+          53
+        ],
+        [
+          87,
+          95,
+          76
+        ],
+        [
+          128,
+          136,
+          118
+        ]
+      ]
+    }
+  }
+}

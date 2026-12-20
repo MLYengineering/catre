@@ -1,4 +1,4 @@
-# Research status · 18 December 2026
+# Research status · 20 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -17,6 +17,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 [H-049](formats/h049.md) cross-checks sketch paths using the specification and history. One of five public dev inputs yielded four confirmed Pads. The upstream K5.9 comparison found a geometry change without a parameter delta. Native evidence remains open.
 
 [H-050](formats/h050.md) generates one to six round Pockets after a recess. The [interactive lab](https://mlyengineering.github.io/catre/reader-lab.html) compares a radius change and a translated opening. Twelve histories passed 77 stage comparisons. The centroid check detected a shift missed by area and normal comparisons. Arbitrary Pad chains and native editing remain open. The locked evaluator stopped at G0 in both runs.
+
+[H-051](formats/h051.md) adds six independent type-44 radius bindings to the K10 design. Across 24 synthetic builds, 129 dimension readings and 177 solid stages agreed. Twelve stale scalars were detected. The [comparison kit](examples/interop/) supplies profile triples and paired radius fields. XY constraints and native solving remain open. The clean checkout still stops at G0 for both evaluator commands.
 
 ## Next work
 

@@ -43,19 +43,20 @@ def read_centered_pad(data):
     return _rectangle_layout(data, pad_only=True)
 
 
-def read_mounting_prefix(data):
-    """Check both dimensioned rectangles before the two round cuts."""
-    return _rectangle_layout(data, pad_only=False, mounting=True)
+def read_mounting_prefix(data, *, radial_chain=False):
+    """Check both dimensioned rectangles before the round cuts."""
+    return _rectangle_layout(data, pad_only=False, mounting=True, radial_chain=radial_chain)
 
 
-def _rectangle_layout(data, *, pad_only, mounting=False):
+def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False):
     s=parse(data)
     if pad_only:
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
     if mounting:
-        need(117<=len(s.rows)<=232 and (len(s.rows)-94)%23==0
-             and all(r.kind=='PRTSketch' for r in s.rows[94::23]),
+        stride=27 if radial_chain else 23
+        need(len(s.rows)-94 in range(stride,7*stride,stride)
+             and all(r.kind=='PRTSketch' for r in s.rows[94::stride]),
              'expected mounting plate layout')
     base_center=mounting or pad_only or has_centered_base(s)
     cut=55 if base_center else 53
@@ -66,7 +67,7 @@ def _rectangle_layout(data, *, pad_only, mounting=False):
     need(s.start==0 and s.end==len(data) and (mounting or pad_only or len(s.rows) in (82,86,90,92,94))
          and [r.serial for r in s.rows]==list(range(1,len(s.rows)+1)),
          'K5 spec extent')
-    need(len(s.kinds)==(32 if pad_only else 30 if mounting else 29) and [descriptor(k) for k in s.kinds]==s.types and
+    need(len(s.kinds)==(32 if pad_only or radial_chain else 30 if mounting else 29) and [descriptor(k) for k in s.kinds]==s.types and
          s.attrs==[attributes(r.kind,s.words) for r in s.rows],'descriptors')
     rows={r.serial:r for r in s.rows}
     nodes={i:decode(data,r.offset,r.end,s.words) for i,r in rows.items()}

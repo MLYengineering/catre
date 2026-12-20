@@ -83,7 +83,7 @@ def parse_radius(p,rows,w,key):
         circle_value_span=[attr_base+radius_pos,attr_base+radius_end])
 
 
-def verify_radius(data,s,n,*,sk=53):
+def verify_radius(data,s,n,*,sk=53,free_center=False):
     from .pocket import read_profile
     rows={r.serial:r for r in s.rows}
     w=s.words
@@ -96,8 +96,10 @@ def verify_radius(data,s,n,*,sk=53):
     info=parse_radius(data,rows,w,key)
     need((info['circle'],info['length'],info['dimension'],info['axis'])==
          (circle,length,dim,axis),'radius links')
-    need(read_profile(data,rows[circle])==(info['stored'],0.,0.) and info['matches'],'circle value')
-    need(direct(rows[circle].data,w)=={'Center':origin} and rows[origin].kind=='2DAxis_Origin' and
+    center=info['center'] if free_center else (0.,0.)
+    need(read_profile(data,rows[circle])==(info['stored'],*center) and info['matches'],'circle value')
+    expected={} if free_center else {'Center':origin}
+    need(direct(rows[circle].data,w)==expected and rows[origin].kind=='2DAxis_Origin' and
          direct(rows[origin].data,w)=={'PlanarSupport':support},'origin')
     need(serial_fields(rows[sk],w)==dict(_FtrList=[solver,support,circle,key],SolveManager=solver,
          bloc_children=[circle],AbsoluteAxis=support,Geometries=(solver,'OutputGeoms')),'circle members')
@@ -123,3 +125,32 @@ def verify_radius(data,s,n,*,sk=53):
         row=rows[i]
         need(data[row.end-4:row.end-2]==ref(w,typ)+bytes([value]),'parameter mode')
     return info
+
+
+def observations(spec, base=0):
+    """Read both tagged scalars independently, even on a disagreement. No write permission."""
+    from .graph import decode
+    from .spec_stream import parse
+    s = parse(spec)
+    rows = {r.serial:r for r in s.rows}
+    need(s.start==0 and s.end==len(spec) and len(rows)==len(s.rows),'ambiguous specification')
+    result = []
+    used = set()
+    for row in s.rows:
+        if row.kind!='ConstraintDYS' or TYPE44 not in row.data:
+            continue
+        data = parse_radius(spec,rows,s.words,row.serial)
+        length = rows[data['length']]
+        dim = rows[data['dimension']]
+        owner = decode(spec,row.offset,row.end,s.words)
+        target = decode(spec,length.offset,length.end,s.words)
+        mode = decode(spec,dim.offset,dim.end,s.words)
+        need(owner and target and mode and owner.refs.get('values')==target.ident==data['uid']
+             and owner.refs.get(DIM)==mode.ident,'radius IDs')
+        references = {data[k] for k in ('circle','length','dimension','axis')}
+        need(not used.intersection(references),'reused radius binding')
+        used.update(references)
+        for key in ('link','profile','value_span','circle_value_span'):
+            data[key] = [base+offset for offset in data[key]]
+        result.append(data)
+    return result

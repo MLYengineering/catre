@@ -164,7 +164,7 @@ def pad_offset(delta,circle):
     raise ValueError('reference to absent rectangular entity')
 
 
-def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False):
+def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False,free_center=False):
     """Build the R21 feature records for a rectangular or circular pad or pocket."""
     W=ctx.ref
     X=bytes.fromhex
@@ -175,7 +175,9 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
     circle=isinstance(block,Cylinder)
     boss=boss_z is not None
     pocket=previous is not None and not boss
-    if radial and (not circle or not pocket or any(center) or swap):
+    if free_center and not (radial and swap and pocket and circle):
+        raise ValueError('free radial center requires a mounting circle')
+    if radial and not free_center and (not circle or not pocket or any(center) or swap):
         raise ValueError('only one central circle supported')
     if centered and not dimensions:
         raise ValueError('centering requires both dimensions')
@@ -213,7 +215,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
         attrs=b'\xfe'.join(W(key)+(X(arg) if isinstance(arg,str) else arg) for key,arg in fields)+b'\xfe\xfe'
         body=b'\x00'+frame(6,h)+frame(7,attrs)+b'\x80'+(ctx.stamp+tail).to_bytes(5,'little')
         return frame(5,body)
-    out=records(block,ctx,pocket=pocket,center=center,swap=swap,shared=shared,radial=radial)
+    out=records(block,ctx,pocket=pocket,center=center,swap=swap,shared=shared,radial=radial and not free_center)
     members=4 if radial else 3 if circle else (16+added if dimensions else 14 if axis_constraints else 10) if shared else 18
     children=1 if radial else 6+int(centered) if axis_constraints else 0 if circle or shared else 8
     sketch_attrs=[('_FtrList',byte(129+members)+X('e8e01a37fe')),('SolveManager',target(35))]

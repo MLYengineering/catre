@@ -1,0 +1,128 @@
+{
+  "K59_R18mm": {
+    "a": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+    "b": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+    "parser_parameters": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "parser_groups_changed": 4,
+    "parser_mesh_delta_mm3": -3101.302483,
+    "centroid_groups_moved": 2,
+    "typed": [
+      {
+        "constraint": 77,
+        "changed": {
+          "length_mm": [
+            15.0,
+            18.0
+          ],
+          "circle_mm": [
+            15.0,
+            18.0
+          ]
+        },
+        "agree": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "K11_A_radius": {
+    "a": "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7",
+    "b": "7c232479239d1fe050d34ef3424274f9666cd5dcc9e0e7bf6737f27713d596b3",
+    "parser_parameters": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "parser_groups_changed": 4,
+    "parser_mesh_delta_mm3": 551.064315,
+    "centroid_groups_moved": 4,
+    "typed": [
+      {
+        "constraint": 119,
+        "changed": {
+          "length_mm": [
+            5.0,
+            4.0
+          ],
+          "circle_mm": [
+            5.0,
+            4.0
+          ]
+        },
+        "agree": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "K11_A_x": {
+    "a": "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7",
+    "b": "d3ded122480b1a25b69c84e04f4b610e5961bca9f9df17ee2a8f7fd1aa1566f7",
+    "parser_parameters": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "parser_groups_changed": 0,
+    "parser_mesh_delta_mm3": 0.000364,
+    "centroid_groups_moved": 4,
+    "typed": [
+      {
+        "constraint": 119,
+        "changed": {
+          "xy_mm": [
+            [
+              -78.0,
+              -40.0
+            ],
+            [
+              -63.0,
+              -40.0
+            ]
+          ]
+        },
+        "agree": [
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "memory_only": {
+    "a": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+    "b": "e3bdd1450e0e0fe54e40a4868a73658126b1133d73a8ba75f5915e491fa2e004",
+    "parser_parameters": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "parser_groups_changed": 0,
+    "parser_mesh_delta_mm3": 0.0,
+    "centroid_groups_moved": 0,
+    "typed": [
+      {
+        "constraint": 77,
+        "changed": {
+          "length_mm": [
+            15.0,
+            18.0
+          ]
+        },
+        "agree": [
+          true,
+          false
+        ]
+      }
+    ]
+  }
+}

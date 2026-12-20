@@ -15,6 +15,8 @@ These are open questions we raised with other projects. A link records a questio
 
 | Project | Question | Reproduce or inspect |
 |---|---|---|
+| [catpart-parser radius comparison](https://github.com/MadManJohnSmith/catpart-parser/issues/86#issuecomment-7893557753) | Can a read-only decoder distinguish a stale LENGTH from an updated circle? | [Paired fields and spans](../examples/interop/) |
+| [cadmpeg four-Pad comparison](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7893561209) | Can a second reader recover four profile uses in order? | [Expected serial triples](../examples/interop/expected.json) |
 | [catpart-parser #86](https://github.com/MadManJohnSmith/catpart-parser/issues/86#issuecomment-7839936284) | Which measurements can we share across native regeneration tests? | [Edit, update, save and reopen](CATIA-TESTING.md#circle-test) |
 | [pycatia #316](https://github.com/evereux/pycatia/issues/316) | Which SPA reference is reliable for volume and centroid after a restart? | [Attended script](ORACLE.md) |
 | [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938) | Can a feature-to-profile link help distinguish sketch ownership in DI-17? | [Inspect the two examples](../README.md#inspect-two-catpart-files-without-catia) |

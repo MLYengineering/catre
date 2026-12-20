@@ -91,8 +91,10 @@ class Mixed:
 class MountingPlate:
     """One blind window and one to six separate circular cuts within the H-048 bound."""
     cuts: tuple
+    radial_chain: bool = False
 
     def __post_init__(self):
+        need(type(self.radial_chain) is bool, 'invalid constraint mode')
         need(2<=len(self.cuts)<=7 and type(self.cuts[0]) is Window, 'one window and 1..6 circles')
         window,*circles=self.cuts
         need(not window.through and all(type(c) is Plate and c.base==window.base for c in circles),
@@ -127,7 +129,7 @@ class Boss:
              'boss must be inside top face')
 
 
-def pocket_rows(ctx,previous=25,*,swap=False,radial=False):
+def pocket_rows(ctx,previous=25,*,swap=False,radial=False,free_center=False):
     """Allocate local serials relative to the circle, keeping plane 9 global."""
     W=ctx.ref
     rows=[]
@@ -148,7 +150,7 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False):
     add(12,(sketch,sketch),('_FtrList',vector(support+1,support+2,support+3)),('GenerElts',9))
     for k in (13,14,15):
         add(k,(support,support),('PlanarSupport',support))
-    add(30 if swap else 29,(sketch,sketch),*([('Center',support+1)] if radial else []))
+    add(30 if swap else 29,(sketch,sketch),*([('Center',support+1)] if radial and not free_center else []))
     add(29 if swap else 30,(3,2),('Direction',op+9),('_FtrList',vector(*(op+i for i in (1,9,2,5,10,8,12,13,14,15)))),
         ('EndLimit',op+2),('ResultOUT',op+1),('ResultIN',b'\xfd'+ref(previous)+W('ResultOUT')),
         ('Profile',op+8),('StartLimit',op+5),('SymRel',op+10),('ThickThin1',op+12),('ThickThin2',op+13))
@@ -184,6 +186,7 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False):
 
 def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False):
     multi=isinstance(part,MountingPlate)
+    radial_chain=multi and part.radial_chain
     if multi:
         need(not radial, 'offset circles must not bind to sketch origin')
         shared=axis_constraints=dimensions=centered=centered_base=True
@@ -197,6 +200,7 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
     extra=(('Sketch_Rect','Pocket','Pocket_Rect','Depth') if rectangular else
            ('Sketch_Circle','2DCircle','Circle','Pocket','Pocket_Circle','Depth'))
     if radial:extra+=('Center','Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
+    if radial_chain:extra+=('Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
     words=tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+extra))
     if multi:
         words+=('Sketch_Rect','Pocket_Rect')
@@ -227,14 +231,16 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
         if multi and i>2:suffix='_'+str(i-1)
         name='Rect' if rectangular else 'Circle'+suffix
         tool=cut.cutter if rectangular else cut.tool()
+        free=radial_chain and not rectangular
         rows=specification(tool,ctx,'Sketch_'+name,'Pocket_'+name,
                            ctx.stamp-13,ctx.group,previous=previous,center=(0.,0.) if rectangular else (cut.x,cut.y),
                            plane_id=root.plane_base,ordinal=i,swap=rect_first,rect_second=mixed and not rect_first,
                            shared=shared and rectangular,axis_constraints=axis_constraints and rectangular,
-                           dimensions=dimensions and rectangular,centered=centered and rectangular,radial=radial)
+                           dimensions=dimensions and rectangular,centered=centered and rectangular,
+                           radial=radial or free,free_center=free)
         blocks.extend(rows.values())
         make_links=profile_links if rectangular else pocket_rows
-        options={'op_type':30 if mixed and not rect_first else 29,'shared':shared,'axis_constraints':axis_constraints,'dimensions':dimensions,'centered':centered} if rectangular else {'swap':rect_first,'radial':radial}
+        options={'op_type':30 if mixed and not rect_first else 29,'shared':shared,'axis_constraints':axis_constraints,'dimensions':dimensions,'centered':centered} if rectangular else {'swap':rect_first,'radial':radial or free,'free_center':free}
         links.extend(make_links(ctx,previous=operations[-1][0],**options))
         operations.append((ctx.serial+(4 if rectangular else 1),ctx.ident+48))
         sketches.append((ctx.serial-6,ctx.ident+39))
