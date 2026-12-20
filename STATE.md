@@ -14,6 +14,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-048](formats/h048.md) adds K9, its [interactive section](https://mlyengineering.github.io/catre/k9.html) and an offline comparison at each operation. All 64 stage checks across 16 related designs matched. The independent reader checked only the embedded display. [Five dev probes](state/h048_rosters.json) include two distinct positive CGM streams for the extended roster framing. No native K9 result. Both locked evaluations stopped at G0 with no corpus in the clean checkout.
 
+[H-049](formats/h049.md) cross-checks sketch paths using the specification and history. One of five public dev inputs yielded four confirmed Pads. The upstream K5.9 comparison found a geometry change without a parameter delta. Native evidence remains open.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

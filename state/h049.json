@@ -1,0 +1,390 @@
+{
+  "schema": "catre-reader-controls-v1",
+  "catia_observations": [],
+  "spans": "zero-based half-open. record and link relative to spec. Other spans file-relative.",
+  "K57": {
+    "sha256": "fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4",
+    "bytes": 66727,
+    "spec_file_span": [
+      5127,
+      24664
+    ],
+    "paths": [
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 25,
+          "oid": 4144,
+          "record": [
+            4569,
+            4933
+          ],
+          "link": [
+            14708,
+            14765
+          ]
+        },
+        "profile": {
+          "serial": 33,
+          "oid": 4138,
+          "record": [
+            5484,
+            5555
+          ],
+          "link": [
+            14908,
+            14935
+          ]
+        },
+        "sketch": {
+          "serial": 15,
+          "oid": 4135,
+          "record": [
+            3126,
+            3290
+          ],
+          "link": [
+            14357,
+            14439
+          ]
+        },
+        "solid": 26
+      },
+      {
+        "kind": "Pocket",
+        "feature": {
+          "serial": 65,
+          "oid": 4194,
+          "record": [
+            10009,
+            10376
+          ],
+          "link": [
+            16282,
+            16349
+          ]
+        },
+        "profile": {
+          "serial": 73,
+          "oid": 4188,
+          "record": [
+            10927,
+            10998
+          ],
+          "link": [
+            16492,
+            16519
+          ]
+        },
+        "sketch": {
+          "serial": 55,
+          "oid": 4185,
+          "record": [
+            8566,
+            8730
+          ],
+          "link": [
+            15912,
+            16003
+          ]
+        },
+        "solid": 66
+      }
+    ]
+  },
+  "K59": {
+    "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+    "bytes": 60818,
+    "spec_file_span": [
+      5127,
+      20471
+    ],
+    "paths": [
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 25,
+          "oid": 4144,
+          "record": [
+            4730,
+            5094
+          ],
+          "link": [
+            11660,
+            11717
+          ]
+        },
+        "profile": {
+          "serial": 33,
+          "oid": 4138,
+          "record": [
+            5645,
+            5716
+          ],
+          "link": [
+            11860,
+            11887
+          ]
+        },
+        "sketch": {
+          "serial": 15,
+          "oid": 4135,
+          "record": [
+            3287,
+            3451
+          ],
+          "link": [
+            11331,
+            11415
+          ]
+        },
+        "solid": 26
+      },
+      {
+        "kind": "Pocket",
+        "feature": {
+          "serial": 60,
+          "oid": 4178,
+          "record": [
+            8943,
+            9310
+          ],
+          "link": [
+            12727,
+            12788
+          ]
+        },
+        "profile": {
+          "serial": 68,
+          "oid": 4172,
+          "record": [
+            9861,
+            9932
+          ],
+          "link": [
+            12931,
+            12958
+          ]
+        },
+        "sketch": {
+          "serial": 53,
+          "oid": 4169,
+          "record": [
+            7955,
+            8119
+          ],
+          "link": [
+            12526,
+            12568
+          ]
+        },
+        "solid": 61
+      }
+    ],
+    "radius_file_spans": {
+      "length": [
+        15715,
+        15723
+      ],
+      "circle": [
+        14023,
+        14031
+      ]
+    },
+    "observed": {
+      "radius_mm": {
+        "length": 15.0,
+        "circle": 15.0,
+        "cgm": 15.0,
+        "scene": 15.0,
+        "surfaces": 15.0
+      },
+      "depth_mm": {
+        "limit": 10.0,
+        "cgm": 10.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "consistent_radii": true,
+      "consistent_depths": true,
+      "native_edit_verified": false
+    },
+    "analytic_prediction": {
+      "bbox_mm": [
+        [
+          -70,
+          -40,
+          0
+        ],
+        [
+          70,
+          40,
+          16
+        ]
+      ],
+      "volume_mm3": 172131.416529,
+      "centroid_mm": [
+        0,
+        0,
+        8.12319512
+      ]
+    }
+  },
+  "generated_R18mm": {
+    "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+    "bytes": 60818,
+    "spec_file_span": [
+      5127,
+      20471
+    ],
+    "paths": [
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 25,
+          "oid": 4144,
+          "record": [
+            4730,
+            5094
+          ],
+          "link": [
+            11660,
+            11717
+          ]
+        },
+        "profile": {
+          "serial": 33,
+          "oid": 4138,
+          "record": [
+            5645,
+            5716
+          ],
+          "link": [
+            11860,
+            11887
+          ]
+        },
+        "sketch": {
+          "serial": 15,
+          "oid": 4135,
+          "record": [
+            3287,
+            3451
+          ],
+          "link": [
+            11331,
+            11415
+          ]
+        },
+        "solid": 26
+      },
+      {
+        "kind": "Pocket",
+        "feature": {
+          "serial": 60,
+          "oid": 4178,
+          "record": [
+            8943,
+            9310
+          ],
+          "link": [
+            12727,
+            12788
+          ]
+        },
+        "profile": {
+          "serial": 68,
+          "oid": 4172,
+          "record": [
+            9861,
+            9932
+          ],
+          "link": [
+            12931,
+            12958
+          ]
+        },
+        "sketch": {
+          "serial": 53,
+          "oid": 4169,
+          "record": [
+            7955,
+            8119
+          ],
+          "link": [
+            12526,
+            12568
+          ]
+        },
+        "solid": 61
+      }
+    ],
+    "radius_file_spans": {
+      "length": [
+        15715,
+        15723
+      ],
+      "circle": [
+        14023,
+        14031
+      ]
+    },
+    "observed": {
+      "radius_mm": {
+        "length": 18.0,
+        "circle": 18.0,
+        "cgm": 18.0,
+        "scene": 18.0,
+        "surfaces": 18.0
+      },
+      "depth_mm": {
+        "limit": 10.0,
+        "cgm": 10.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "consistent_radii": true,
+      "consistent_depths": true,
+      "native_edit_verified": false
+    },
+    "analytic_prediction": {
+      "bbox_mm": [
+        [
+          -70,
+          -40,
+          0
+        ],
+        [
+          70,
+          40,
+          16
+        ]
+      ],
+      "volume_mm3": 169021.239802,
+      "centroid_mm": [
+        0,
+        0,
+        8.18066534
+      ]
+    }
+  },
+  "changed_bytes": 454,
+  "in_memory_length_only": {
+    "radius_mm": {
+      "length": 18.0,
+      "circle": 15.0,
+      "cgm": 15.0,
+      "scene": 15.0,
+      "surfaces": 15.0
+    },
+    "depth_mm": {
+      "limit": 10.0,
+      "cgm": 10.0,
+      "scene": 10.0,
+      "surfaces": 10.0
+    },
+    "consistent_radii": false,
+    "consistent_depths": true,
+    "native_edit_verified": false
+  }
+}

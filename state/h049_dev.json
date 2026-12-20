@@ -1,0 +1,193 @@
+[
+  {
+    "release": "V5R21SP2HF0",
+    "sha256": "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859",
+    "abstained": "one matching specification stream required"
+  },
+  {
+    "release": "V5R21SP0HF0",
+    "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+    "abstained": "gap or overlap"
+  },
+  {
+    "release": "V5R21SP0HF0",
+    "sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+    "bytes": 105065,
+    "spec_file_span": [
+      5279,
+      33067
+    ],
+    "paths": [
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 25,
+          "oid": 27030,
+          "record": [
+            4569,
+            4933
+          ],
+          "link": [
+            21077,
+            21134
+          ]
+        },
+        "profile": {
+          "serial": 33,
+          "oid": 27024,
+          "record": [
+            5484,
+            5555
+          ],
+          "link": [
+            21277,
+            21304
+          ]
+        },
+        "sketch": {
+          "serial": 15,
+          "oid": 27021,
+          "record": [
+            3126,
+            3290
+          ],
+          "link": [
+            20748,
+            20832
+          ]
+        },
+        "solid": 26
+      },
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 60,
+          "oid": 27063,
+          "record": [
+            8762,
+            9129
+          ],
+          "link": [
+            22126,
+            22187
+          ]
+        },
+        "profile": {
+          "serial": 68,
+          "oid": 27057,
+          "record": [
+            9680,
+            9751
+          ],
+          "link": [
+            22330,
+            22357
+          ]
+        },
+        "sketch": {
+          "serial": 53,
+          "oid": 27055,
+          "record": [
+            7794,
+            7950
+          ],
+          "link": [
+            21943,
+            21978
+          ]
+        },
+        "solid": 61
+      },
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 87,
+          "oid": 27126,
+          "record": [
+            12063,
+            12430
+          ],
+          "link": [
+            22922,
+            23001
+          ]
+        },
+        "profile": {
+          "serial": 95,
+          "oid": 27120,
+          "record": [
+            12981,
+            13052
+          ],
+          "link": [
+            23159,
+            23187
+          ]
+        },
+        "sketch": {
+          "serial": 76,
+          "oid": 27117,
+          "record": [
+            10354,
+            10518
+          ],
+          "link": [
+            22504,
+            22630
+          ]
+        },
+        "solid": 88
+      },
+      {
+        "kind": "Pad",
+        "feature": {
+          "serial": 128,
+          "oid": 27183,
+          "record": [
+            17143,
+            17510
+          ],
+          "link": [
+            24381,
+            24461
+          ]
+        },
+        "profile": {
+          "serial": 136,
+          "oid": 27177,
+          "record": [
+            18061,
+            18132
+          ],
+          "link": [
+            24619,
+            24648
+          ]
+        },
+        "sketch": {
+          "serial": 118,
+          "oid": 27174,
+          "record": [
+            15700,
+            15864
+          ],
+          "link": [
+            23983,
+            24096
+          ]
+        },
+        "solid": 129
+      }
+    ]
+  },
+  {
+    "release": "V5R21SP0HF0",
+    "sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+    "abstained": "unsupported operation family"
+  },
+  {
+    "release": "V5R21SP0HF0",
+    "sha256": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+    "abstained": "unsupported operation family"
+  }
+]

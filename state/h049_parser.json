@@ -1,0 +1,302 @@
+{
+  "version_diff": {
+    "schema_version": 1,
+    "inputs": {
+      "a": {
+        "size": 60818,
+        "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+        "kind": "part",
+        "detected_version": "V5R21SP0HF0"
+      },
+      "b": {
+        "size": 60818,
+        "sha256": "6ab1a8a8533077e5015a7397ffb8eccbc1ffe8f3b5c32943fda72f427bc2f1e0",
+        "kind": "part",
+        "detected_version": "V5R21SP0HF0"
+      }
+    },
+    "file": {
+      "identical": false,
+      "changed_bytes": 2432,
+      "explained_bytes": 0,
+      "explained_fraction": 0.0,
+      "unexplained_bytes": 2432
+    },
+    "features": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "renamed": []
+    },
+    "parameters": {
+      "status": "ok",
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "constraints": {
+      "status": "negative",
+      "added": [],
+      "removed": []
+    },
+    "product_instances": {
+      "status": "unavailable",
+      "reason": null,
+      "added": [],
+      "removed": [],
+      "moved": [],
+      "placement_changed": []
+    },
+    "geometry": {
+      "status": "ok",
+      "reason": null,
+      "mesh_a": {
+        "vertex_count": 104,
+        "triangle_count": 204,
+        "face_group_count": 9,
+        "bbox_min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "bbox_max": [
+          70.0,
+          40.0,
+          16.0
+        ],
+        "volume": 172151.585564303
+      },
+      "mesh_b": {
+        "vertex_count": 104,
+        "triangle_count": 204,
+        "face_group_count": 9,
+        "bbox_min": [
+          -70.0,
+          -40.0,
+          0.0
+        ],
+        "bbox_max": [
+          70.0,
+          40.0,
+          16.0
+        ],
+        "volume": 169050.28308133013
+      },
+      "bbox_delta": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "extent": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "volume_delta": -3101.302482972882,
+      "triangle_count_delta": 0,
+      "face_group_count_delta": 0,
+      "face_groups_changed": 4,
+      "face_groups_added": 0,
+      "face_groups_removed": 0,
+      "face_groups_changed_sample": [
+        {
+          "face_id": 5,
+          "component_id": 0,
+          "area_delta": 94.18051011839373,
+          "normal_dot": 1.0
+        },
+        {
+          "face_id": 6,
+          "component_id": 0,
+          "area_delta": 94.18051011839361,
+          "normal_dot": 1.0
+        },
+        {
+          "face_id": 7,
+          "component_id": 0,
+          "area_delta": 310.1302482972278,
+          "normal_dot": 1.0
+        },
+        {
+          "face_id": 8,
+          "component_id": 0,
+          "area_delta": -310.1302482972351,
+          "normal_dot": 1.0
+        }
+      ],
+      "confidence": "inference"
+    },
+    "unexplained_bytes": {
+      "total": 2432,
+      "fraction": 1.0,
+      "regions_listed": 10,
+      "truncated": false,
+      "regions": [
+        {
+          "structure": "payload",
+          "offset_a": 14016,
+          "offset_b": 14016,
+          "length": 64,
+          "explained": 0
+        },
+        {
+          "structure": "payload",
+          "offset_a": 15680,
+          "offset_b": 15680,
+          "length": 64,
+          "explained": 0
+        },
+        {
+          "structure": "payload",
+          "offset_a": 30080,
+          "offset_b": 30080,
+          "length": 256,
+          "explained": 0
+        },
+        {
+          "structure": "payload",
+          "offset_a": 30656,
+          "offset_b": 30656,
+          "length": 64,
+          "explained": 0
+        },
+        {
+          "structure": "payload",
+          "offset_a": 30784,
+          "offset_b": 30784,
+          "length": 576,
+          "explained": 0
+        },
+        {
+          "structure": "payload",
+          "offset_a": 31424,
+          "offset_b": 31424,
+          "length": 128,
+          "explained": 0
+        },
+        {
+          "structure": "geometry-store",
+          "offset_a": 39168,
+          "offset_b": 39168,
+          "length": 768,
+          "explained": 0
+        },
+        {
+          "structure": "geometry-store",
+          "offset_a": 41152,
+          "offset_b": 41152,
+          "length": 128,
+          "explained": 0
+        },
+        {
+          "structure": "geometry-store",
+          "offset_a": 41536,
+          "offset_b": 41536,
+          "length": 192,
+          "explained": 0
+        },
+        {
+          "structure": "geometry-store",
+          "offset_a": 41856,
+          "offset_b": 41856,
+          "length": 192,
+          "explained": 0
+        }
+      ]
+    },
+    "limits": [
+      "parameters: the value slot is confirmed, the parameter record layout is candidate",
+      "units: no unit is stored; degree/millimetre are name-suffix readings, not decoded fields",
+      "constraints on parts: dictionary entry 'constraints' is a documented negative",
+      "geometry: the mesh is the stored tessellation, not the B-Rep; volume is the signed tetra sum (open shells included)",
+      "unexplained bytes: chunk-granular alignment; only spans carried by a semantic entry count as explained",
+      "product instances/constraints: decoded only when both sides are CATProducts"
+    ]
+  },
+  "sections": {
+    "schema": "diff-sections-v0",
+    "document_name": {
+      "status": "ok",
+      "a": null,
+      "b": null,
+      "changed": false
+    },
+    "containers": {
+      "status": "ok",
+      "count_a": 10,
+      "count_b": 10,
+      "added": [],
+      "removed": [],
+      "changed": {}
+    },
+    "mesh": {
+      "status": "ok",
+      "a": {
+        "status": "ok",
+        "vertex_count": 104,
+        "triangle_count": 204,
+        "area": 30381.805065,
+        "mesh_closed": true,
+        "boundary_edges": 0
+      },
+      "b": {
+        "status": "ok",
+        "vertex_count": 104,
+        "triangle_count": 204,
+        "area": 30570.166085,
+        "mesh_closed": true,
+        "boundary_edges": 0
+      },
+      "diff": {
+        "vertex_count": {
+          "a": 104,
+          "b": 104,
+          "changed": false
+        },
+        "triangle_count": {
+          "a": 204,
+          "b": 204,
+          "changed": false
+        },
+        "area": {
+          "a": 30381.805065,
+          "b": 30570.166085,
+          "changed": true
+        },
+        "mesh_closed": {
+          "a": true,
+          "b": true,
+          "changed": false
+        }
+      },
+      "distance_method": "exact nearest vertex on a stride sample",
+      "distance_sample": {
+        "cap": 2000,
+        "a": 104,
+        "b": 104
+      },
+      "distance": {
+        "a_to_b": {
+          "max": 3.000001,
+          "mean": 2.769231
+        },
+        "b_to_a": {
+          "max": 3.000001,
+          "mean": 2.769231
+        }
+      }
+    },
+    "limits": [
+      "mesh: the stored tessellation, not the B-Rep; area is the triangle sum",
+      "distance: nearest vertex on at most 2000 stride-sampled vertices per side, not point-to-face",
+      "containers: a changed guid alone means the document was saved again"
+    ]
+  }
+}

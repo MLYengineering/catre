@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Reproduce the same experiment in two readers
+
+[Reader collaboration guide](formats/h049.md) · [Reference paths and dimensions](state/h049.json) · [catpart-diff output](state/h049_parser.json)
+
+A 15 → 18 mm radius change appears in four display groups. The parameter diff is empty. Follow the feature links, inspect the byte spans or try to disprove the single-profile assumption. The guide separates generated controls from measurements that still require CATIA.
+
 ## K9 · Two round openings and a rectangular pocket
 
 [**Rotate the plate and cut through both openings**](https://mlyengineering.github.io/catre/k9.html) · [Change the JSON](examples/mounting/K9.json) · [Inspect all 16 cases](formats/h048.md)

@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-048
+# CATPart research register · H-001 through H-049
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -96,3 +96,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Multiple cuts and placement
 
 [H-048](../formats/h048.md) follows one Pad and three Pockets in K9. A 13th face grows the orientation field. The [R21 roster survey](../state/h048_rosters.json) supports the size rule in two distinct positive CGM streams. All [16 synthetic variants](../state/h048.json) passed comparison after each operation. Moving A defeats a volume-only test. Swapping the two through cuts preserves the final solid while changing history. [Explore the section](k9.html). Native editing remains open.
+
+## Cross-reader controls
+
+[H-049](../formats/h049.md) follows serials, object IDs, body membership and tool inputs across multiple operations. A public four-Pad control passed. Four other dev inputs were unsupported. The R15 to R18 mm comparison [changed four display groups](../state/h049_parser.json) with an empty parameter diff. No native observation is inferred.
