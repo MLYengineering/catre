@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 51 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 52 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-051 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-052 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -18,3 +18,4 @@ This directory contains the original working notes for H-001 through H-051 excep
 | H-049 | [Sketch incidence and cross-reader controls](H-049.md) |
 | H-050 | [Variable-length K10 histories and moved wall centroids](H-050.md) |
 | H-051 | [Independent displaced circle dimensions and reader fixtures](H-051.md) |
+| H-052 | [Offset dimensions, sign and axis coincidence](H-052.md) |

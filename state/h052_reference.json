@@ -1,0 +1,57 @@
+{
+  "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+  "release": "V5R21SP0HF0",
+  "scope": "logical CATPrtCont [start,end)",
+  "measurements": [
+    {
+      "constraint": 41,
+      "kind": 34,
+      "descriptor_tail": 135,
+      "sketch": 21,
+      "reference": 25,
+      "reference_kind": "2DAxis_HDirection",
+      "point": 40,
+      "xy_mm": [
+        76.2000000003048,
+        0
+      ],
+      "distance_mm": 0.0,
+      "link": [
+        13312,
+        13399
+      ],
+      "stored_mm": 0.0,
+      "matches": true,
+      "direct_circle_candidates": []
+    },
+    {
+      "constraint": 56,
+      "kind": 33,
+      "descriptor_tail": 135,
+      "sketch": 21,
+      "reference": 43,
+      "reference_kind": "2DLine",
+      "point": 36,
+      "xy_mm": [
+        23.87600000009551,
+        76.2000000003048
+      ],
+      "distance_mm": 76.2000000003048,
+      "link": [
+        14067,
+        14164
+      ],
+      "length": 55,
+      "uid": 1049164345,
+      "list_id": 0,
+      "value_span": [
+        9439,
+        9448
+      ],
+      "stored_mm": 76.2000000003048,
+      "matches": true,
+      "direct_circle_candidates": []
+    }
+  ],
+  "unresolved": []
+}

@@ -83,7 +83,7 @@ def parse_radius(p,rows,w,key):
         circle_value_span=[attr_base+radius_pos,attr_base+radius_end])
 
 
-def verify_radius(data,s,n,*,sk=53,free_center=False):
+def verify_radius(data,s,n,*,sk=53,free_center=False,position=None):
     from .pocket import read_profile
     rows={r.serial:r for r in s.rows}
     w=s.words
@@ -99,13 +99,22 @@ def verify_radius(data,s,n,*,sk=53,free_center=False):
     center=info['center'] if free_center else (0.,0.)
     need(read_profile(data,rows[circle])==(info['stored'],*center) and info['matches'],'circle value')
     expected={} if free_center else {'Center':origin}
+    members,children,keys=[solver,support,circle,key],[circle],[key]
+    if position:
+        point=position['point']
+        expected={'Center':point}
+        members.append(point)
+        children.extend([sk+5,point,sk+4])
+        for item in position['axes']:
+            members.append(item['constraint'])
+            keys.append(item['constraint'])
     need(direct(rows[circle].data,w)==expected and rows[origin].kind=='2DAxis_Origin' and
          direct(rows[origin].data,w)=={'PlanarSupport':support},'origin')
-    need(serial_fields(rows[sk],w)==dict(_FtrList=[solver,support,circle,key],SolveManager=solver,
-         bloc_children=[circle],AbsoluteAxis=support,Geometries=(solver,'OutputGeoms')),'circle members')
+    need(serial_fields(rows[sk],w)==dict(_FtrList=members,SolveManager=solver,
+         bloc_children=children,AbsoluteAxis=support,Geometries=(solver,'OutputGeoms')),'circle members')
     cs,rest=indexed(rows[solver].data,w,'Constraints')
     outs,last=indexed(rest,w,'OutputGeoms')
-    need(cs==[(key,n[key].ident)] and n[solver].refs.get('Constraints')==n[key].ident and
+    need(cs==[(i,n[i].ident) for i in keys] and n[solver].refs.get('Constraints')==n[keys[-1]].ident and
          outs==[(i,n[i].ident) for i in range(origin,origin+3)] and
          last==ref(w,'AbsoluteAxis')+compact(support),'solver')
     need(n[key].refs['values']==n[length].ident==info['uid'] and

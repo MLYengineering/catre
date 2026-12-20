@@ -20,6 +20,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-051](formats/h051.md) adds six independent type-44 radius bindings to the K10 design. Across 24 synthetic builds, 129 dimension readings and 177 solid stages agreed. Twelve stale scalars were detected. The [comparison kit](examples/interop/) supplies profile triples and paired radius fields. XY constraints and native solving remain open. The clean checkout still stops at G0 for both evaluator commands.
 
+[H-052](formats/h052.md) adds two experimental position bindings to displaced circles. All 165 synthetic solid stages agreed. The native reference contains a line-to-point offset and a separate point-on-axis coincidence. Native center-to-axis dimensions remain open.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

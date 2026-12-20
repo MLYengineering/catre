@@ -8,6 +8,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K12 · Can an offset dimension move a circular pocket?
+
+[**See the position test**](formats/h052.md) · [Build from JSON](examples/mounting/K12.json) · [Inspect a native control](tools/observe52.py)
+
+Change one distance to move an opening 15 mm along X or Y. The volume stays constant. The Python writer now uses a separate center point, two positional relationships and a radius constraint. A CATIA-saved control would tell us whether the same bindings drive the native sketch solver.
+
+![The independent X and Y edits as seen in sketch coordinates](docs/k12.svg)
+
 ## K11 · Which of four equal radii changed?
 
 [**Compare your reader**](examples/interop/) · [Generate and edit K11](formats/h051.md) · [Results and byte spans](state/h051.json)

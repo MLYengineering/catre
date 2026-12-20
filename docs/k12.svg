@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="552" viewBox="0 0 1160 552" role="img" aria-labelledby="title description">
+<title id="title">K12 circle position controls in sketch coordinates</title>
+<desc id="description">On a 200 by 120 millimeter plate, a diameter 10 opening moves from minus 78, minus 40 by 15 millimeters to the right or up in two separate variants. The central recess and the plate stay fixed.</desc>
+<rect width="1160" height="552" rx="18" fill="#102536"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f3f8f9">
+<text x="50" y="52" font-weight="bold" font-size="29">K12   /   One opening, two independent moves</text>
+<text x="50" y="87" font-size="18" fill="#b9d1db">Sketch XY   ·   dimensions in mm   ·   each revision starts from the same plate</text>
+<g transform="translate(360 313)">
+<rect x="-300" y="-180" width="600" height="360" fill="#26465b" stroke="#90aebd" stroke-width="2"/>
+<rect x="-132" y="-69" width="264" height="138" fill="#183245" stroke="#90aebd" stroke-width="2"/>
+<path d="M-300 0H300M0 -180V180" stroke="#9abac9" stroke-dasharray="6 6" fill="none"/>
+<circle r="4" fill="white"/>
+<g text-anchor="middle" font-size="16"><text y="-26">88 × 46</text><text y="41">14 deep</text></g>
+<g font-size="16" fill="#cae0e6"><text x="264" y="-12">+X</text><text x="10" y="-157">+Y</text></g>
+<path d="M-234 120V0 M-234 120H0" stroke="#b3c5ca" stroke-dasharray="3 5" fill="none"/>
+<g stroke-width="3" fill="#102536">
+<circle cx="-234" cy="120" r="15" stroke="#f6fafc"/>
+<circle cx="-189" cy="120" r="15" stroke="#48e4c4"/>
+<circle cx="-234" cy="75" r="15" stroke="#ffba6e"/>
+</g>
+<g font-size="18" font-weight="bold" text-anchor="middle"><text x="-234" y="126">A</text><text x="-189" y="126" fill="#48e4c4">X</text><text x="-234" y="81" fill="#ffba6e">Y</text></g>
+</g>
+<text x="60" y="525" font-size="17" fill="#b9d1db">200 × 120 × 20 stock   ·   Ø10 through   ·   6 mm roof</text>
+<g transform="translate(714 155)">
+<g font-size="17" letter-spacing="2"><text>CASE</text><text x="214">X</text><text x="332">Y</text></g>
+<path d="M0 19H387M0 87H387M0 155H387M0 223H387" fill="none" stroke="#466579"/>
+<g font-size="23">
+<text y="63">A   K12</text><text x="192" y="63">−78</text><text x="310" y="63">−40</text>
+<g fill="#48e4c4"><text y="131">X   K12_X</text><text x="192" y="131" font-weight="bold">−63</text></g><text x="310" y="131">−40</text>
+<g fill="#ffba6e"><text y="199">Y   K12_Y</text><text x="310" y="199" font-weight="bold">−25</text></g><text x="192" y="199">−78</text>
+</g>
+<g font-size="18" fill="#c6dce4"><text y="266">Each move is 15 mm.</text><text y="298">Volume stays at 421,757.204 mm³.</text><text y="346">Native editing awaits a CATIA test.</text></g>
+</g>
+</g>
+</svg>

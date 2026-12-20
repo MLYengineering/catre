@@ -30,7 +30,7 @@ from .sketch_plane import require_local, separate_profile
 from .spec_stream import parse, ref
 
 
-def model(design, *, radial_chain=False):
+def model(design, *, radial_chain=False, positioned=False):
     ops = design.operations
     need(3 <= len(design.sketches) == len(ops) <= 8 and
          [o.kind for o in ops] == ['Pad']+['Pocket']*(len(ops)-1),
@@ -44,7 +44,7 @@ def model(design, *, radial_chain=False):
     window = Window(base, Block(*recess.dimensions, ops[1].length))
     circles = tuple(Plate(base, sk.dimensions[0], op.length, sk.x, sk.y)
                     for sk,op in zip(holes,ops[2:],strict=True))
-    return MountingPlate((window, *circles), radial_chain)
+    return MountingPlate((window, *circles), radial_chain, positioned)
 
 
 def parse_design(text):
@@ -104,7 +104,8 @@ def read_spec(spec):
     from .radius import DIM, verify_radius
     stream = parse(spec)
     radial_chain = DIM in stream.kinds
-    window = read_mounting_prefix(spec, radial_chain=radial_chain)
+    positioned = 'Offset' in stream.words
+    window = read_mounting_prefix(spec, radial_chain=radial_chain, positioned=positioned)
     rows = {r.serial:r for r in stream.rows}
     nodes = {i:decode(spec,r.offset,r.end,stream.words) for i,r in rows.items()}
     w = stream.words
@@ -139,7 +140,12 @@ def read_spec(spec):
         members = [sk+1,sk+2,sk+6]
         if radial_chain:
             members.append(sk+24)
-            verify_radius(spec,stream,nodes,sk=sk,free_center=True)
+            position = None
+            if positioned:
+                from .position import verify_position
+                position = verify_position(spec,stream,nodes,sk)
+                members.extend([position['point'],*(item['constraint'] for item in position['axes'])])
+            verify_radius(spec,stream,nodes,sk=sk,free_center=True,position=position)
         need(profile == [(sk,nodes[sk].ident)] and not tail and
              serial_fields(rows[sk],w)['_FtrList'] == members, 'sketch ownership')
         radius,x,y = read_profile(spec, rows[sk+6])
@@ -147,7 +153,7 @@ def read_spec(spec):
         need(limit.role == 'Depth' and 0 < limit.value <= window.base.height, 'circle depth')
         cuts.append(Plate(window.base, radius, limit.value, x, y))
         previous = op
-    return MountingPlate(tuple(cuts),radial_chain)
+    return MountingPlate(tuple(cuts),radial_chain,positioned)
 
 
 def _box(cgm, scope, block):
@@ -252,14 +258,20 @@ def inspect(raw):
         from .radius import observations
         report['radius_dimensions'] = observations(spec,r[16].offset)
         need(len(report['radius_dimensions'])==len(part.cuts)-1,'missing radius observations')
+    if part.positioned:
+        from .position import offsets
+        report['positions'] = offsets(spec,r[16].offset)
     return resolved(part), report
 
 
-def compile_design(design, uid, *, radial_chain=False):
-    part = model(design,radial_chain=radial_chain)
+def compile_design(design, uid, *, radial_chain=False, positioned=False):
+    mode = dict(radial_chain=radial_chain or positioned,positioned=positioned)
+    part = model(design,**mode)
     n = len(part.cuts)-1
     name = 'K9.CATPart' if n==2 and all(c.through for c in part.cuts[1:]) else 'K10.CATPart'
-    if radial_chain:
+    if positioned:
+        name = "K12.CATPart"
+    elif radial_chain:
         name = "K11.CATPart"
     entries = project(uid,name,part,check=read_spec,make=make_spec,
                       product_id=uid.line_id+110+27*n)
@@ -267,5 +279,5 @@ def compile_design(design, uid, *, radial_chain=False):
     plain = pack_result(uid,entries,j,graph_builder=lambda c,s,a:graph(c,s,a,j),mode_builder=modes)
     raw = with_display(plain,variant='curved')
     other,report = inspect(raw)
-    need(model(other,radial_chain=radial_chain)==part, 'readback differs from requested design')
+    need(model(other,**mode)==part, 'readback differs from requested design')
     return raw,report

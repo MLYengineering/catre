@@ -27,8 +27,9 @@ def change(design, letter, *, radius=None, x=None, y=None):
 
 
 def rebuild(raw, uid, letter, **changes):
-    design, _ = inspect(raw)
-    return compile_design(change(design, letter, **changes), uid, radial_chain=True)
+    design, info = inspect(raw)
+    return compile_design(change(design, letter, **changes), uid, radial_chain=True,
+                          positioned='positions' in info)
 
 
 def main():

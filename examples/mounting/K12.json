@@ -1,0 +1,54 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        200,
+        120
+      ]
+    },
+    {
+      "name": "window",
+      "shape": "rectangle",
+      "dimensions": [
+        88,
+        46
+      ]
+    },
+    {
+      "name": "circleA",
+      "shape": "circle",
+      "dimensions": [
+        5
+      ],
+      "x": -78,
+      "y": -40
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 20
+    },
+    {
+      "name": "recess",
+      "kind": "Pocket",
+      "sketch": "window",
+      "previous": "base.ResultOUT",
+      "roof_mm": 6
+    },
+    {
+      "name": "cutA",
+      "kind": "Pocket",
+      "sketch": "circleA",
+      "previous": "recess.ResultOUT",
+      "through": true
+    }
+  ]
+}

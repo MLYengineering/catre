@@ -1,0 +1,1132 @@
+{
+  "release": "synthetic R21",
+  "cadquery": "2.7.0",
+  "catia_tested": false,
+  "reader_pin": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "spans": "file [start,end), scalar tag included",
+  "positions": {
+    "K12": [
+      {
+        "sketch": 95,
+        "circle": 101,
+        "point": 122,
+        "point_span": [
+          22342,
+          22429
+        ],
+        "center_mm": [
+          -78.0,
+          -40.0
+        ],
+        "axes": [
+          {
+            "constraint": 124,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 95,
+            "reference": 100,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 122,
+            "xy_mm": [
+              -78.0,
+              -40.0
+            ],
+            "distance_mm": 78.0,
+            "link": [
+              27497,
+              27606
+            ],
+            "length": 123,
+            "uid": 4208,
+            "list_id": 4208,
+            "value_span": [
+              22481,
+              22490
+            ],
+            "stored_mm": 78.0,
+            "matches": true
+          },
+          {
+            "constraint": 126,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 95,
+            "reference": 99,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 122,
+            "xy_mm": [
+              -78.0,
+              -40.0
+            ],
+            "distance_mm": 40.0,
+            "link": [
+              27624,
+              27733
+            ],
+            "length": 125,
+            "uid": 4210,
+            "list_id": 4210,
+            "value_span": [
+              22806,
+              22815
+            ],
+            "stored_mm": 40.0,
+            "matches": true
+          }
+        ]
+      }
+    ],
+    "K12_Six": [
+      {
+        "sketch": 95,
+        "circle": 101,
+        "point": 122,
+        "point_span": [
+          22342,
+          22429
+        ],
+        "center_mm": [
+          -78.0,
+          -40.0
+        ],
+        "axes": [
+          {
+            "constraint": 124,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 95,
+            "reference": 100,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 122,
+            "xy_mm": [
+              -78.0,
+              -40.0
+            ],
+            "distance_mm": 78.0,
+            "link": [
+              46260,
+              46369
+            ],
+            "length": 123,
+            "uid": 4208,
+            "list_id": 4208,
+            "value_span": [
+              22481,
+              22490
+            ],
+            "stored_mm": 78.0,
+            "matches": true
+          },
+          {
+            "constraint": 126,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 95,
+            "reference": 99,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 122,
+            "xy_mm": [
+              -78.0,
+              -40.0
+            ],
+            "distance_mm": 40.0,
+            "link": [
+              46387,
+              46496
+            ],
+            "length": 125,
+            "uid": 4210,
+            "list_id": 4210,
+            "value_span": [
+              22806,
+              22815
+            ],
+            "stored_mm": 40.0,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "sketch": 127,
+        "circle": 133,
+        "point": 154,
+        "point_span": [
+          26123,
+          26210
+        ],
+        "center_mm": [
+          78.0,
+          -40.0
+        ],
+        "axes": [
+          {
+            "constraint": 156,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 127,
+            "reference": 132,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 154,
+            "xy_mm": [
+              78.0,
+              -40.0
+            ],
+            "distance_mm": 78.0,
+            "link": [
+              47406,
+              47515
+            ],
+            "length": 155,
+            "uid": 4235,
+            "list_id": 4235,
+            "value_span": [
+              26262,
+              26271
+            ],
+            "stored_mm": 78.0,
+            "matches": true
+          },
+          {
+            "constraint": 158,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 127,
+            "reference": 131,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 154,
+            "xy_mm": [
+              78.0,
+              -40.0
+            ],
+            "distance_mm": 40.0,
+            "link": [
+              47533,
+              47642
+            ],
+            "length": 157,
+            "uid": 4237,
+            "list_id": 4237,
+            "value_span": [
+              26587,
+              26596
+            ],
+            "stored_mm": 40.0,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "sketch": 159,
+        "circle": 165,
+        "point": 186,
+        "point_span": [
+          29904,
+          29991
+        ],
+        "center_mm": [
+          78.0,
+          40.0
+        ],
+        "axes": [
+          {
+            "constraint": 188,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 159,
+            "reference": 164,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 186,
+            "xy_mm": [
+              78.0,
+              40.0
+            ],
+            "distance_mm": 78.0,
+            "link": [
+              48552,
+              48661
+            ],
+            "length": 187,
+            "uid": 4262,
+            "list_id": 4262,
+            "value_span": [
+              30043,
+              30052
+            ],
+            "stored_mm": 78.0,
+            "matches": true
+          },
+          {
+            "constraint": 190,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 159,
+            "reference": 163,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 186,
+            "xy_mm": [
+              78.0,
+              40.0
+            ],
+            "distance_mm": 40.0,
+            "link": [
+              48679,
+              48788
+            ],
+            "length": 189,
+            "uid": 4264,
+            "list_id": 4264,
+            "value_span": [
+              30368,
+              30377
+            ],
+            "stored_mm": 40.0,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "sketch": 191,
+        "circle": 197,
+        "point": 218,
+        "point_span": [
+          33685,
+          33772
+        ],
+        "center_mm": [
+          -78.0,
+          40.0
+        ],
+        "axes": [
+          {
+            "constraint": 220,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 191,
+            "reference": 196,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 218,
+            "xy_mm": [
+              -78.0,
+              40.0
+            ],
+            "distance_mm": 78.0,
+            "link": [
+              49698,
+              49807
+            ],
+            "length": 219,
+            "uid": 4289,
+            "list_id": 4289,
+            "value_span": [
+              33824,
+              33833
+            ],
+            "stored_mm": 78.0,
+            "matches": true
+          },
+          {
+            "constraint": 222,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 191,
+            "reference": 195,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 218,
+            "xy_mm": [
+              -78.0,
+              40.0
+            ],
+            "distance_mm": 40.0,
+            "link": [
+              49825,
+              49934
+            ],
+            "length": 221,
+            "uid": 4291,
+            "list_id": 4291,
+            "value_span": [
+              34149,
+              34158
+            ],
+            "stored_mm": 40.0,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "sketch": 223,
+        "circle": 229,
+        "point": 250,
+        "point_span": [
+          37458,
+          37537
+        ],
+        "center_mm": [
+          -68.0,
+          0
+        ],
+        "axes": [
+          {
+            "constraint": 252,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 223,
+            "reference": 228,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 250,
+            "xy_mm": [
+              -68.0,
+              0
+            ],
+            "distance_mm": 68.0,
+            "link": [
+              50844,
+              50953
+            ],
+            "length": 251,
+            "uid": 4316,
+            "list_id": 4316,
+            "value_span": [
+              37589,
+              37598
+            ],
+            "stored_mm": 68.0,
+            "matches": true
+          },
+          {
+            "constraint": 253,
+            "kind": 34,
+            "descriptor_tail": 133,
+            "sketch": 223,
+            "reference": 227,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 250,
+            "xy_mm": [
+              -68.0,
+              0
+            ],
+            "distance_mm": 0.0,
+            "link": [
+              50953,
+              51046
+            ],
+            "stored_mm": 0.0,
+            "matches": true
+          }
+        ]
+      },
+      {
+        "sketch": 254,
+        "circle": 260,
+        "point": 281,
+        "point_span": [
+          41133,
+          41212
+        ],
+        "center_mm": [
+          68.0,
+          0
+        ],
+        "axes": [
+          {
+            "constraint": 283,
+            "kind": 33,
+            "descriptor_tail": 133,
+            "sketch": 254,
+            "reference": 259,
+            "reference_kind": "2DAxis_VDirection",
+            "point": 281,
+            "xy_mm": [
+              68.0,
+              0
+            ],
+            "distance_mm": 68.0,
+            "link": [
+              51956,
+              52065
+            ],
+            "length": 282,
+            "uid": 4343,
+            "list_id": 4343,
+            "value_span": [
+              41264,
+              41273
+            ],
+            "stored_mm": 68.0,
+            "matches": true
+          },
+          {
+            "constraint": 284,
+            "kind": 34,
+            "descriptor_tail": 133,
+            "sketch": 254,
+            "reference": 258,
+            "reference_kind": "2DAxis_HDirection",
+            "point": 281,
+            "xy_mm": [
+              68.0,
+              0
+            ],
+            "distance_mm": 0.0,
+            "link": [
+              52065,
+              52158
+            ],
+            "stored_mm": 0.0,
+            "matches": true
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "K12",
+      "sha256": "53151587bf584e34bffc69d5f7a6d50c20d71f2e517d30068dd4920237750597",
+      "bytes": 78133,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68577,
+      "stale_rejections": 2,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673
+    },
+    {
+      "name": "K12_X",
+      "sha256": "571dc623888ed0367e48dfd071d67a495b427446d63a7e0017d351e2f1cf9229",
+      "bytes": 78130,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68576,
+      "edit": "distance",
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673,
+      "centroid_changes": [
+        {
+          "group": [
+            0,
+            9
+          ],
+          "from_mm": [
+            -78.0,
+            -36.821447,
+            10.0
+          ],
+          "delta_mm": [
+            15.0,
+            -0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            10
+          ],
+          "from_mm": [
+            -78.0,
+            -43.178553,
+            10.0
+          ],
+          "delta_mm": [
+            15.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            11
+          ],
+          "from_mm": [
+            0.307373,
+            0.157627,
+            0.0
+          ],
+          "delta_mm": [
+            -0.05911,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            12
+          ],
+          "from_mm": [
+            0.255359,
+            0.130954,
+            20.0
+          ],
+          "delta_mm": [
+            -0.049108,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "symmetric_difference_mm3": 3141.592654
+    },
+    {
+      "name": "K12_Y",
+      "sha256": "1debab926855e2bb79822dbe3fa3a3cb00214f0546f90cc5e9b585fca4a3b04b",
+      "bytes": 78130,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68564,
+      "edit": "distance",
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673,
+      "centroid_changes": [
+        {
+          "group": [
+            0,
+            9
+          ],
+          "from_mm": [
+            -78.0,
+            -36.821447,
+            10.0
+          ],
+          "delta_mm": [
+            0.0,
+            15.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            10
+          ],
+          "from_mm": [
+            -78.0,
+            -43.178553,
+            10.0
+          ],
+          "delta_mm": [
+            0.0,
+            15.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            11
+          ],
+          "from_mm": [
+            0.307373,
+            0.157627,
+            0.0
+          ],
+          "delta_mm": [
+            0.0,
+            -0.05911,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            12
+          ],
+          "from_mm": [
+            0.255359,
+            0.130954,
+            20.0
+          ],
+          "delta_mm": [
+            0.0,
+            -0.049108,
+            0.0
+          ]
+        }
+      ],
+      "symmetric_difference_mm3": 3141.592654
+    },
+    {
+      "name": "K12_mirrorX",
+      "sha256": "71fa658321a38480d4f2f481ad40b46c361a19599e3a13658822e81cd4294ab7",
+      "bytes": 78130,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68577,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673,
+      "centroid_changes": [
+        {
+          "group": [
+            0,
+            9
+          ],
+          "from_mm": [
+            -78.0,
+            -36.821447,
+            10.0
+          ],
+          "delta_mm": [
+            156.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            10
+          ],
+          "from_mm": [
+            -78.0,
+            -43.178553,
+            10.0
+          ],
+          "delta_mm": [
+            156.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            11
+          ],
+          "from_mm": [
+            0.307373,
+            0.157627,
+            0.0
+          ],
+          "delta_mm": [
+            -0.614745,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            12
+          ],
+          "from_mm": [
+            0.255359,
+            0.130954,
+            20.0
+          ],
+          "delta_mm": [
+            -0.510719,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "symmetric_difference_mm3": 3141.592654
+    },
+    {
+      "name": "K12_mirrorY",
+      "sha256": "be70917628789f3f414a8748d6e953766481e35f6e3a276d006144d611385e6f",
+      "bytes": 78133,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68577,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673,
+      "centroid_changes": [
+        {
+          "group": [
+            0,
+            9
+          ],
+          "from_mm": [
+            -78.0,
+            -36.821447,
+            10.0
+          ],
+          "delta_mm": [
+            0.0,
+            80.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            10
+          ],
+          "from_mm": [
+            -78.0,
+            -43.178553,
+            10.0
+          ],
+          "delta_mm": [
+            0.0,
+            80.0,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            11
+          ],
+          "from_mm": [
+            0.307373,
+            0.157627,
+            0.0
+          ],
+          "delta_mm": [
+            0.0,
+            -0.315254,
+            0.0
+          ]
+        },
+        {
+          "group": [
+            0,
+            12
+          ],
+          "from_mm": [
+            0.255359,
+            0.130954,
+            20.0
+          ],
+          "delta_mm": [
+            0.0,
+            -0.261907,
+            0.0
+          ]
+        }
+      ],
+      "symmetric_difference_mm3": 3141.592654
+    },
+    {
+      "name": "K12_Yzero",
+      "sha256": "a9c2bd5548e2615e29eba0867a01f5cb63f57bd17b8e7d24bf0b5085dab586a6",
+      "bytes": 77989,
+      "centers": 1,
+      "offsets": 1,
+      "on_axis": 1,
+      "triangles": 224,
+      "display_mm3": 421761.68576,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673
+    },
+    {
+      "name": "K12_Xzero",
+      "sha256": "1c4a73852a8f6f06706725a038f6431f8de39554214e0bf04bf9399f9e7f7c52",
+      "bytes": 77990,
+      "centers": 1,
+      "offsets": 1,
+      "on_axis": 1,
+      "triangles": 224,
+      "display_mm3": 421761.68571,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673
+    },
+    {
+      "name": "K12_equal",
+      "sha256": "45afb0f3efa3f353543414ca171f0805f425599548b4c0af1292f4002deb259e",
+      "bytes": 78127,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68573,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673
+    },
+    {
+      "name": "K12_fraction",
+      "sha256": "599edcdfab4d6c4c83ec79f6e1689c3e0d95c3d6eda568c4656f24d4bb5edc30",
+      "bytes": 78130,
+      "centers": 1,
+      "offsets": 2,
+      "on_axis": 0,
+      "triangles": 224,
+      "display_mm3": 421761.68569,
+      "stages": 3,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 421757.203673
+    },
+    {
+      "name": "K12_Six",
+      "sha256": "1486704524c4b064d552c40e60eb91b798be31f43eba6fe85bd47e8a4aec055f",
+      "bytes": 128811,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "stale_rejections": 10,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_A_x",
+      "sha256": "31a9e7ba765202d7b429e61fb5f5d0dd255dd371f946ae38759294aaef5f4152",
+      "bytes": 128840,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_A_y",
+      "sha256": "41363e95c859ccac1facbd870177013f59a38c81cb428855c78b53720942a00e",
+      "bytes": 128814,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_B_x",
+      "sha256": "7b8a75b904138bf3e9e0aa6c41c906c31eb26161a8edecc08d9aa5f54c614e65",
+      "bytes": 128853,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_B_y",
+      "sha256": "2fc7f9a447676c887c1658840c3dc7b65c225ec40f1a67bac329f91bfce73727",
+      "bytes": 128820,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_C_x",
+      "sha256": "a4f5d724c1f0920ea1dd0c1c81a7b0b7dddae7c65d9bfa88c118d3515e9e47cb",
+      "bytes": 128850,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_C_y",
+      "sha256": "24834745626db68f4cd66054d3280d70bd9a956a7ea848e380154f1a550d30b1",
+      "bytes": 128811,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_D_x",
+      "sha256": "436f4f5df934b45ad17e6b7f146046f3041bd4bf75b3b118c7287b428483efb6",
+      "bytes": 128843,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_D_y",
+      "sha256": "7b7a29e31d0098a1876062e73311a679150ca5971dc29ca46a8843d9a8216a70",
+      "bytes": 128814,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_E_x",
+      "sha256": "0e62573bd9a73f4eaa9ff38e28be95ae2c7199cb41252518d38904877af697b0",
+      "bytes": 128811,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_E_y",
+      "sha256": "43ba59139629a571c27bba764015a33b12f04cccd742323aac69e0239f02073e",
+      "bytes": 128955,
+      "centers": 6,
+      "offsets": 11,
+      "on_axis": 1,
+      "triangles": 508,
+      "display_mm3": 409889.2517,
+      "edit": "coordinate from coincidence",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_F_x",
+      "sha256": "afe7d037e773da77e4c26345d5519775a26d28e3437578fece3c0d43c7e0cef1",
+      "bytes": 128819,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "distance",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "move_F_y",
+      "sha256": "5b44f50b805e7d082c8f5e5d3428334667ef01c03ec8211aa9866e332b939ae2",
+      "bytes": 128955,
+      "centers": 6,
+      "offsets": 11,
+      "on_axis": 1,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "edit": "coordinate from coincidence",
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "prefix_2",
+      "sha256": "1969ef16c5d2b8919a160a3e14d896d94e3b6b23104b028dd8bfd2099f69ec84",
+      "bytes": 89322,
+      "centers": 2,
+      "offsets": 4,
+      "on_axis": 0,
+      "triangles": 420,
+      "display_mm3": 420195.37154,
+      "stages": 4,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 420186.407346
+    },
+    {
+      "name": "prefix_3",
+      "sha256": "6602946ec5fb0dcdb8f33698546ab97db2208f46aabc22c8ed3c6935643e88fe",
+      "bytes": 97605,
+      "centers": 3,
+      "offsets": 6,
+      "on_axis": 0,
+      "triangles": 232,
+      "display_mm3": 418735.79763,
+      "stages": 5,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 418615.61102
+    },
+    {
+      "name": "prefix_4",
+      "sha256": "924c3b0a023582cb3b7d4cbd062491bba69894a4cdccbb917c08ed430c4d528c",
+      "bytes": 107841,
+      "centers": 4,
+      "offsets": 8,
+      "on_axis": 0,
+      "triangles": 300,
+      "display_mm3": 417205.0635,
+      "stages": 6,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 417044.814693
+    },
+    {
+      "name": "prefix_5",
+      "sha256": "017260807492fd02fc4a35fd519504eac6df5c9d72901a886e02d1ed8ee87374",
+      "bytes": 118379,
+      "centers": 5,
+      "offsets": 9,
+      "on_axis": 1,
+      "triangles": 412,
+      "display_mm3": 413616.24596,
+      "stages": 7,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 413425.699956
+    },
+    {
+      "name": "reverse",
+      "sha256": "04b6efe2d135756a0fffd258399a3f42a39e29a15d56596ffd0935f2215efd80",
+      "bytes": 128871,
+      "centers": 6,
+      "offsets": 10,
+      "on_axis": 2,
+      "triangles": 508,
+      "display_mm3": 409889.25167,
+      "stages": 8,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 409655.788772
+    },
+    {
+      "name": "blind_first",
+      "sha256": "8489ede8bee95362bef8b4923e7ff62bcc6fb782d264df61d9dca2d484f3e177",
+      "bytes": 89108,
+      "centers": 2,
+      "offsets": 2,
+      "on_axis": 2,
+      "triangles": 412,
+      "display_mm3": 415960.05737,
+      "stages": 4,
+      "max_delta_mm3": 0.0,
+      "volume_mm3": 415938.974079
+    }
+  ]
+}

@@ -164,7 +164,7 @@ def pad_offset(delta,circle):
     raise ValueError('reference to absent rectangular entity')
 
 
-def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False,free_center=False):
+def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False,free_center=False,positioned=False):
     """Build the R21 feature records for a rectangular or circular pad or pocket."""
     W=ctx.ref
     X=bytes.fromhex
@@ -175,6 +175,8 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
     circle=isinstance(block,Cylinder)
     boss=boss_z is not None
     pocket=previous is not None and not boss
+    if positioned and not free_center:
+        raise ValueError("position dimensions require a displaced radial sketch")
     if free_center and not (radial and swap and pocket and circle):
         raise ValueError('free radial center requires a mounting circle')
     if radial and not free_center and (not circle or not pocket or any(center) or swap):
@@ -215,9 +217,9 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
         attrs=b'\xfe'.join(W(key)+(X(arg) if isinstance(arg,str) else arg) for key,arg in fields)+b'\xfe\xfe'
         body=b'\x00'+frame(6,h)+frame(7,attrs)+b'\x80'+(ctx.stamp+tail).to_bytes(5,'little')
         return frame(5,body)
-    out=records(block,ctx,pocket=pocket,center=center,swap=swap,shared=shared,radial=radial and not free_center)
-    members=4 if radial else 3 if circle else (16+added if dimensions else 14 if axis_constraints else 10) if shared else 18
-    children=1 if radial else 6+int(centered) if axis_constraints else 0 if circle or shared else 8
+    out=records(block,ctx,pocket=pocket,center=center,swap=swap,shared=shared,radial=radial and (positioned or not free_center))
+    members=7 if positioned else 4 if radial else 3 if circle else (16+added if dimensions else 14 if axis_constraints else 10) if shared else 18
+    children=4 if positioned else 1 if radial else 6+int(centered) if axis_constraints else 0 if circle or shared else 8
     sketch_attrs=[('_FtrList',byte(129+members)+X('e8e01a37fe')),('SolveManager',target(35))]
     if children:
         sketch_attrs.append(('bloc_children',byte(129+children)+X('e8e01737fe')))
@@ -249,7 +251,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
     solver_config=CONFIG[:-20]+X('8872885c4bef024d8f9d8d130155d5850c000000')
     version=('Version','d764e8c01c37d934')
     out['solver']=obj('SolveManager',-5,0,35,0x8c,60,[
-        ('_AlgorithmConfiguration',solver_config),('Constraints',target(25,'f4') if radial else '81e9f4170437fe' if circle or (shared and not axis_constraints) else target(29 if dimensions else 33,'f4')),
+        ('_AlgorithmConfiguration',solver_config),('Constraints',target(31 if positioned else 25,'f4') if radial else '81e9f4170437fe' if circle or (shared and not axis_constraints) else target(29 if dimensions else 33,'f4')),
         ('OutputGeoms',target(38,'f8')),('ImportedGeometries','81e9f4170437fe'),version,
         ('AbsoluteAxis',target(34)),('OperBReps','d574e9f4170437fe'),
         ('SolveUnits','81e8f41a37fe'),('SolveUnitBase','81e9d41a0437fe')])
@@ -304,6 +306,26 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
         for j,k in enumerate(('CstAttr_Dimension','CstAttr_DimensionAxis')):
             out[k]=parameter(k,k,34+j,39+j,owner(26) if not j else X('818181'),
                              0xa0+j,'819281' if j else '819282','81' if j else '82')
+    if positioned:
+        # Keep the circle in the contour. Its point is a separate construction element.
+        xy=b''.join(scalar(v) if v else b'\xe8' for v in center)
+        out['point']=obj('2DPoint',36,44,27,0x9b,43,
+                         [('DataBloc',X('d53de8e407378381')+xy)],role='Point',flags=12)
+        serial=37
+        for j,value in enumerate(center):
+            oid=28+2*j
+            if value:
+                out[f'offset_{j}']=parameter('LENGTH','Offset',serial,48+6*j,owner(oid),
+                                               0x96,'849682',scalar(abs(value)).hex())
+                serial+=1
+                fields=[('_FtrList','83e8e01a37fe'),common[1],('elts','85e8e01737fe'),
+                        common[3],('blocs','83e8e01737fe'),('values',target(oid,'f4')),
+                        (mode,X('d7d4e9c008013781888181818180feffffff37')+W(mode)+X('82e881')),
+                        common[6],('Activity','d4a2e8d41737fe'),*common[8:]]
+            else:
+                fields=common
+            out[f'position_{j}']=obj('ConstraintDYS',serial,50+6*j,oid+1,0x9c,49+6*j,fields,5+j)
+            serial+=1
     if centered:
         triple=common.copy()
         triple[2]=('elts','86e8e01737fe')

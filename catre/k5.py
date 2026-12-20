@@ -43,17 +43,22 @@ def read_centered_pad(data):
     return _rectangle_layout(data, pad_only=True)
 
 
-def read_mounting_prefix(data, *, radial_chain=False):
+def read_mounting_prefix(data, *, radial_chain=False, positioned=False):
     """Check both dimensioned rectangles before the round cuts."""
-    return _rectangle_layout(data, pad_only=False, mounting=True, radial_chain=radial_chain)
+    return _rectangle_layout(data, pad_only=False, mounting=True, radial_chain=radial_chain, positioned=positioned)
 
 
-def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False):
+def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False, positioned=False):
     s=parse(data)
     if pad_only:
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
-    if mounting:
+    if positioned:
+        starts=[i for i,r in enumerate(s.rows[94:],94) if r.kind=='PRTSketch']
+        need(mounting and radial_chain and 1<=len(starts)<=6 and starts[0]==94 and
+             all(b-a in (30,31,32) for a,b in zip(starts,starts[1:]+[len(s.rows)])),
+             'expected positioned circle fragments')
+    elif mounting:
         stride=27 if radial_chain else 23
         need(len(s.rows)-94 in range(stride,7*stride,stride)
              and all(r.kind=='PRTSketch' for r in s.rows[94::stride]),
