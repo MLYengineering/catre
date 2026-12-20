@@ -1,0 +1,3434 @@
+{
+  "cadquery": "2.7.0",
+  "reader_pin": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "catia_tested": false,
+  "cases": [
+    {
+      "bytes": 118540,
+      "sha256": "8e6fb10fce977a889fa9b9574ffbcc0921c05bc541e5dc6db7b9429b50e2dc19",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1720
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 418615.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 417044.8146928204,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 413425.699955885,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 22,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 409655.78877157724,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 25,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K10",
+      "reader": {
+        "vertices": 248,
+        "triangles": 508,
+        "groups": 25,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          }
+        ],
+        "display_mm3": 409889.25167,
+        "polygon_target_mm3": 409889.25321,
+        "normals_checked": 232,
+        "edge_count": 762,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76116
+          ],
+          "23": [
+            76498,
+            87228
+          ],
+          "36": [
+            91277,
+            102798
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27783,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          },
+          {
+            "count": 22,
+            "control": "51f8ff03ffff",
+            "span": [
+              27354,
+              27421
+            ]
+          },
+          {
+            "count": 25,
+            "control": "51f8ff1fffff",
+            "span": [
+              30285,
+              30361
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418615.61101962,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 417044.81469282,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 413425.69995588,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 409655.78877158,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 76236,
+      "sha256": "a22c424c3402fefb10e2f810fa1515cd69881d7a58212ac969c3d8a618d7f288",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 103,
+        "body": 799
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "prefix_1",
+      "reader": {
+        "vertices": 112,
+        "triangles": 224,
+        "groups": 13,
+        "rims": [
+          {
+            "samples": 48,
+            "sag_mm": 0.0107073
+          }
+        ],
+        "display_mm3": 421761.68577,
+        "polygon_target_mm3": 421761.68569,
+        "normals_checked": 96,
+        "edge_count": 336,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            28069
+          ],
+          "20": [
+            28932,
+            44859
+          ],
+          "23": [
+            45241,
+            49873
+          ],
+          "36": [
+            53302,
+            60494
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ]
+      ]
+    },
+    {
+      "bytes": 85694,
+      "sha256": "01885844d45b09dfef618c8a4ee7929274f4f04f35444b90c469376ff06e53ec",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 984
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "prefix_2",
+      "reader": {
+        "vertices": 208,
+        "triangles": 420,
+        "groups": 15,
+        "rims": [
+          {
+            "samples": 48,
+            "sag_mm": 0.0107073
+          },
+          {
+            "samples": 48,
+            "sag_mm": 0.0107073
+          }
+        ],
+        "display_mm3": 420195.37154,
+        "polygon_target_mm3": 420195.37139,
+        "normals_checked": 192,
+        "edge_count": 630,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31407
+          ],
+          "20": [
+            32270,
+            51090
+          ],
+          "23": [
+            51472,
+            57320
+          ],
+          "36": [
+            60873,
+            69955
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ]
+      ]
+    },
+    {
+      "bytes": 92252,
+      "sha256": "38b6b4b4f1f9f36c57a5a1299b7e64f202354de07985f5b404e1fa0eae9a4fd9",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 149,
+        "body": 1169
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 418615.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "prefix_3",
+      "reader": {
+        "vertices": 112,
+        "triangles": 232,
+        "groups": 17,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          }
+        ],
+        "display_mm3": 418735.79763,
+        "polygon_target_mm3": 418735.79881,
+        "normals_checked": 96,
+        "edge_count": 348,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            34745
+          ],
+          "20": [
+            35608,
+            57333
+          ],
+          "23": [
+            57715,
+            64787
+          ],
+          "36": [
+            68464,
+            76510
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418615.61101962,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ]
+      ]
+    },
+    {
+      "bytes": 100760,
+      "sha256": "1da0cc5e23d0f6dc9cc092e986dfcd114c73aef02554919d849488123eb23c2a",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 172,
+        "body": 1354
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 418615.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 417044.8146928204,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "prefix_4",
+      "reader": {
+        "vertices": 144,
+        "triangles": 300,
+        "groups": 19,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          }
+        ],
+        "display_mm3": 417205.0635,
+        "polygon_target_mm3": 417205.06508,
+        "normals_checked": 128,
+        "edge_count": 450,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            38083
+          ],
+          "20": [
+            38946,
+            63588
+          ],
+          "23": [
+            63970,
+            72274
+          ],
+          "36": [
+            76075,
+            85018
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418615.61101962,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 417044.81469282,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ]
+      ]
+    },
+    {
+      "bytes": 109703,
+      "sha256": "506c4be603c72a6004d4c0b016abbe503bfee3ca6601d066a45f10ab168c4f18",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 195,
+        "body": 1537
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 418615.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 417044.8146928204,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 413425.699955885,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 22,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "prefix_5",
+      "reader": {
+        "vertices": 200,
+        "triangles": 412,
+        "groups": 22,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          }
+        ],
+        "display_mm3": 413616.24596,
+        "polygon_target_mm3": 413616.24746,
+        "normals_checked": 184,
+        "edge_count": 618,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            41413
+          ],
+          "20": [
+            42276,
+            69846
+          ],
+          "23": [
+            70228,
+            79739
+          ],
+          "36": [
+            83664,
+            93961
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          },
+          {
+            "count": 22,
+            "control": "51f8ff03ffff",
+            "span": [
+              27354,
+              27421
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418615.61101962,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 417044.81469282,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 413425.69995588,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ]
+      ]
+    },
+    {
+      "bytes": 118572,
+      "sha256": "7f5cc7cda1e43abcd4da1acf755e370903d4663161f58c3e8d351d84ee672bf1",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1720
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 421757.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 420186.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 418615.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 417044.8146928204,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 413425.699955885,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 22,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 409655.78877157724,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 25,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K10_shift",
+      "reader": {
+        "vertices": 248,
+        "triangles": 508,
+        "groups": 25,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          }
+        ],
+        "display_mm3": 409889.25204,
+        "polygon_target_mm3": 409889.25321,
+        "normals_checked": 232,
+        "edge_count": 762,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76116
+          ],
+          "23": [
+            76498,
+            87228
+          ],
+          "36": [
+            91277,
+            102830
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27783,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          },
+          {
+            "count": 22,
+            "control": "51f8ff03ffff",
+            "span": [
+              27354,
+              27421
+            ]
+          },
+          {
+            "count": 25,
+            "control": "51f8ff1fffff",
+            "span": [
+              30285,
+              30361
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421757.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 420186.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418615.61101962,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 417044.81469282,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 413425.69995588,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 409655.78877158,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 118540,
+      "sha256": "7dc8699546311bb47dec5375448b4aa1e1ce61bc2a2a5621b87f1b2354c4f2f3",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1720
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 435472.0,
+          "removed_mm3": 44528.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 433901.2036732051,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 432330.4073464102,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 430759.6110196153,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 429188.8146928204,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 425569.699955885,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 22,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 421799.78877157724,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 25,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K10_roof",
+      "reader": {
+        "vertices": 248,
+        "triangles": 508,
+        "groups": 25,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          }
+        ],
+        "display_mm3": 422033.25167,
+        "polygon_target_mm3": 422033.25321,
+        "normals_checked": 232,
+        "edge_count": 762,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76116
+          ],
+          "23": [
+            76498,
+            87228
+          ],
+          "36": [
+            91277,
+            102798
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27783,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          },
+          {
+            "count": 22,
+            "control": "51f8ff03ffff",
+            "span": [
+              27354,
+              27421
+            ]
+          },
+          {
+            "count": 25,
+            "control": "51f8ff1fffff",
+            "span": [
+              30285,
+              30361
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 435472.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 433901.20367321,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 432330.40734641,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 430759.61101962,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 429188.81469282,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 425569.69995588,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421799.78877158,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 118540,
+      "sha256": "bcbe57931a0ef67599e6cdcf0dc33631d3b8443a103b8c7096ebc65aabe1414b",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 26.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1720
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 543040.0,
+          "removed_mm3": 80960.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 540997.9647751666,
+          "removed_mm3": 2042.0352248333656,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 13,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 538955.9295503332,
+          "removed_mm3": 2042.0352248333656,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 15,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 536913.8943254998,
+          "removed_mm3": 2042.0352248333656,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 17,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 534871.8591006664,
+          "removed_mm3": 2042.0352248333656,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 19,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 531252.7443637309,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 22,
+            "euler": -6
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 527482.8331794231,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 25,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "K10_thick",
+      "reader": {
+        "vertices": 248,
+        "triangles": 508,
+        "groups": 25,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          }
+        ],
+        "display_mm3": 527764.37072,
+        "polygon_target_mm3": 527764.37273,
+        "normals_checked": 232,
+        "edge_count": 762,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76116
+          ],
+          "23": [
+            76498,
+            87228
+          ],
+          "36": [
+            91277,
+            102798
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27783,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 13,
+            "control": "51f801ffff",
+            "span": [
+              15736,
+              15778
+            ]
+          },
+          {
+            "count": 15,
+            "control": "51f807ffff",
+            "span": [
+              18625,
+              18671
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              21524,
+              21576
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              24435,
+              24493
+            ]
+          },
+          {
+            "count": 22,
+            "control": "51f8ff03ffff",
+            "span": [
+              27354,
+              27421
+            ]
+          },
+          {
+            "count": 25,
+            "control": "51f8ff1fffff",
+            "span": [
+              30285,
+              30361
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 624000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 543040.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 540997.96477517,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 538955.92955033,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 536913.8943255,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 534871.85910067,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 531252.74436373,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 527482.83317942,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 118600,
+      "sha256": "c6fe675ac46d5e97fff81c1448a25a0e3402f89ea69c4cb19204835a0d48ef8c",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1720
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 419558.08881569223,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 14,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 415938.9740787568,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 17,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 414368.1777519619,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 19,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 412797.381425167,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 21,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 411226.58509837213,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 23,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 409655.78877157724,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 25,
+            "euler": -6
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "reverse",
+      "reader": {
+        "vertices": 248,
+        "triangles": 508,
+        "groups": 25,
+        "rims": [
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          }
+        ],
+        "display_mm3": 409889.25167,
+        "polygon_target_mm3": 409889.25321,
+        "normals_checked": 232,
+        "edge_count": 762,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76141
+          ],
+          "23": [
+            76523,
+            87285
+          ],
+          "36": [
+            91334,
+            102858
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15039
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17479,
+              17607
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20047,
+              20183
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22623,
+              22759
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25199,
+              25335
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27775,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 14,
+            "control": "51f803ffff",
+            "span": [
+              15743,
+              15788
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              18640,
+              18691
+            ]
+          },
+          {
+            "count": 19,
+            "control": "51f87fffff",
+            "span": [
+              21539,
+              21596
+            ]
+          },
+          {
+            "count": 21,
+            "control": "51f8ff01ffff",
+            "span": [
+              24449,
+              24514
+            ]
+          },
+          {
+            "count": 23,
+            "control": "51f8ff07ffff",
+            "span": [
+              27373,
+              27444
+            ]
+          },
+          {
+            "count": 25,
+            "control": "51f8ff1fffff",
+            "span": [
+              30309,
+              30386
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 419558.08881569,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 415938.97407876,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 414368.17775196,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 412797.38142517,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 411226.58509837,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 409655.78877158,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 118604,
+      "sha256": "06c399e3d9f7e03c8ebf8f63215f1f6deeddab24aeec546c83ce342845f36ac6",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 218,
+        "body": 1718
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 422778.2212856218,
+          "removed_mm3": 549.7787143782139,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 14,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 421207.4249588269,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 16,
+            "euler": 0
+          }
+        },
+        {
+          "operation": 148,
+          "sketch": 141,
+          "solid": 149,
+          "expected_mm3": 419636.628632032,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 28,
+            "edges": 42,
+            "loops": 24,
+            "faces": 18,
+            "euler": -2
+          }
+        },
+        {
+          "operation": 171,
+          "sketch": 164,
+          "solid": 172,
+          "expected_mm3": 418065.8323052371,
+          "removed_mm3": 1570.7963267948967,
+          "topology": {
+            "vertices": 32,
+            "edges": 48,
+            "loops": 28,
+            "faces": 20,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 194,
+          "sketch": 187,
+          "solid": 195,
+          "expected_mm3": 414446.7175683017,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 36,
+            "edges": 54,
+            "loops": 32,
+            "faces": 23,
+            "euler": -4
+          }
+        },
+        {
+          "operation": 217,
+          "sketch": 210,
+          "solid": 218,
+          "expected_mm3": 410676.80638399394,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 40,
+            "edges": 60,
+            "loops": 36,
+            "faces": 26,
+            "euler": -4
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "three_blind",
+      "reader": {
+        "vertices": 248,
+        "triangles": 504,
+        "groups": 26,
+        "rims": [
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 16,
+            "sag_mm": 0.0960746
+          },
+          {
+            "samples": 28,
+            "sag_mm": 0.0754553
+          },
+          {
+            "samples": 24,
+            "sag_mm": 0.0855525
+          }
+        ],
+        "display_mm3": 410884.22885,
+        "polygon_target_mm3": 410884.23013,
+        "normals_checked": 232,
+        "edge_count": 756,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            44743
+          ],
+          "20": [
+            45606,
+            76132
+          ],
+          "23": [
+            76514,
+            87231
+          ],
+          "36": [
+            91280,
+            102862
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15047
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17487,
+              17623
+            ]
+          },
+          {
+            "serial": 147,
+            "span": [
+              20063,
+              20199
+            ]
+          },
+          {
+            "serial": 170,
+            "span": [
+              22639,
+              22775
+            ]
+          },
+          {
+            "serial": 193,
+            "span": [
+              25215,
+              25343
+            ]
+          },
+          {
+            "serial": 216,
+            "span": [
+              27783,
+              27911
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 14,
+            "control": "51f803ffff",
+            "span": [
+              15743,
+              15788
+            ]
+          },
+          {
+            "count": 16,
+            "control": "51f80fffff",
+            "span": [
+              18633,
+              18681
+            ]
+          },
+          {
+            "count": 18,
+            "control": "51f83fffff",
+            "span": [
+              21531,
+              21586
+            ]
+          },
+          {
+            "count": 20,
+            "control": "51f8ffffff",
+            "span": [
+              24442,
+              24503
+            ]
+          },
+          {
+            "count": 23,
+            "control": "51f8ff07ffff",
+            "span": [
+              27364,
+              27434
+            ]
+          },
+          {
+            "count": 26,
+            "control": "51f8ff3fffff",
+            "span": [
+              30298,
+              30377
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 422778.22128562,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 421207.42495883,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 419636.62863203,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 418065.83230524,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 414446.7175683,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 410676.80638399,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ],
+        [
+          148,
+          156,
+          141
+        ],
+        [
+          171,
+          179,
+          164
+        ],
+        [
+          194,
+          202,
+          187
+        ],
+        [
+          217,
+          225,
+          210
+        ]
+      ]
+    },
+    {
+      "bytes": 85749,
+      "sha256": "2d34976ed3795e8d75b44f1ea12b103a3e77bbdd20fde7fb3d3a5395fec03b40",
+      "stock": {
+        "width": 200.0,
+        "depth": 120.0,
+        "height": 20.0
+      },
+      "scene": {
+        "feature": 126,
+        "body": 980
+      },
+      "stages": [
+        {
+          "operation": 65,
+          "sketch": 55,
+          "solid": 66,
+          "expected_mm3": 423328.0,
+          "removed_mm3": 56672.0,
+          "topology": {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 12,
+            "faces": 11,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 102,
+          "sketch": 95,
+          "solid": 103,
+          "expected_mm3": 419708.8852630646,
+          "removed_mm3": 3619.1147369354417,
+          "topology": {
+            "vertices": 20,
+            "edges": 30,
+            "loops": 16,
+            "faces": 14,
+            "euler": 2
+          }
+        },
+        {
+          "operation": 125,
+          "sketch": 118,
+          "solid": 126,
+          "expected_mm3": 415938.9740787568,
+          "removed_mm3": 3769.9111843077517,
+          "topology": {
+            "vertices": 24,
+            "edges": 36,
+            "loops": 20,
+            "faces": 17,
+            "euler": 2
+          }
+        }
+      ],
+      "catia_tested": false,
+      "case": "blind_first",
+      "reader": {
+        "vertices": 208,
+        "triangles": 412,
+        "groups": 17,
+        "rims": [
+          {
+            "samples": 48,
+            "sag_mm": 0.0256932
+          },
+          {
+            "samples": 48,
+            "sag_mm": 0.0214132
+          }
+        ],
+        "display_mm3": 415960.05737,
+        "polygon_target_mm3": 415960.0575,
+        "normals_checked": 192,
+        "edge_count": 618,
+        "manifold": true,
+        "closed": true,
+        "oriented": true,
+        "boundary_edge_count": 0
+      },
+      "ranges": {
+        "regions": {
+          "16": [
+            5127,
+            31391
+          ],
+          "20": [
+            32254,
+            51094
+          ],
+          "23": [
+            51476,
+            57262
+          ],
+          "36": [
+            60815,
+            70007
+          ]
+        },
+        "profiles": [
+          {
+            "serial": 101,
+            "span": [
+              14911,
+              15039
+            ]
+          },
+          {
+            "serial": 124,
+            "span": [
+              17479,
+              17607
+            ]
+          }
+        ],
+        "shells": [
+          {
+            "count": 11,
+            "control": "5178ffff",
+            "span": [
+              12858,
+              12894
+            ]
+          },
+          {
+            "count": 14,
+            "control": "51f803ffff",
+            "span": [
+              15743,
+              15788
+            ]
+          },
+          {
+            "count": 17,
+            "control": "51f81fffff",
+            "span": [
+              18640,
+              18691
+            ]
+          }
+        ]
+      },
+      "occt": [
+        {
+          "volume_mm3": 480000.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 423328.0,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 419708.88526306,
+          "delta_mm3": 0.0
+        },
+        {
+          "volume_mm3": 415938.97407876,
+          "delta_mm3": 0.0
+        }
+      ],
+      "serials": [
+        [
+          25,
+          33,
+          15
+        ],
+        [
+          65,
+          73,
+          55
+        ],
+        [
+          102,
+          110,
+          95
+        ],
+        [
+          125,
+          133,
+          118
+        ]
+      ]
+    }
+  ],
+  "shift_difference_mm3": 3141.59265359
+}

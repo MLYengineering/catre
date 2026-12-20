@@ -16,6 +16,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-049](formats/h049.md) cross-checks sketch paths using the specification and history. One of five public dev inputs yielded four confirmed Pads. The upstream K5.9 comparison found a geometry change without a parameter delta. Native evidence remains open.
 
+[H-050](formats/h050.md) generates one to six round Pockets after a recess. The [interactive lab](https://mlyengineering.github.io/catre/reader-lab.html) compares a radius change and a translated opening. Twelve histories passed 77 stage comparisons. The centroid check detected a shift missed by area and normal comparisons. Arbitrary Pad chains and native editing remain open. The locked evaluator stopped at G0 in both runs.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

@@ -1,7 +1,7 @@
 """K1: two R21 sketch-based operations, common XY plane and fixed depths."""
 from dataclasses import dataclass,replace
 from struct import pack,unpack_from
-from math import tau,isfinite,hypot
+from math import cos,pi,tau,isfinite,hypot
 from .construct import Block,Cylinder,frame,byte,specification,vocabulary
 from .foundation import compact as ref,prefix,PREFIX
 from .links import references,indexed,vector,profile_links
@@ -89,16 +89,25 @@ class Mixed:
 
 @dataclass(frozen=True)
 class MountingPlate:
-    """One centered blind window, then two disjoint through circle pockets."""
+    """One blind window and one to six separate circular cuts within the H-048 bound."""
     cuts: tuple
 
     def __post_init__(self):
-        need(len(self.cuts)==3 and type(self.cuts[0]) is Window, 'one window and two circles')
-        window,a,b=self.cuts
-        Pair((a,b))
-        need(not window.through and a.through and b.through and window.base==a.base,
-             'expected blind rectangle and two through circles on one pad')
-        for circle in (a,b):
+        need(2<=len(self.cuts)<=7 and type(self.cuts[0]) is Window, 'one window and 1..6 circles')
+        window,*circles=self.cuts
+        need(not window.through and all(type(c) is Plate and c.base==window.base for c in circles),
+             'one common pad and blind rectangle required')
+        need(11+sum(2 if c.through else 3 for c in circles)<=26,'shell exceeds surveyed width')
+        from .display_mesh import steps_for_sag
+        # The curved display stores one-byte ranks. Budget both rims, both walls,
+        # and sixteen vertices for the plate and recess before generating a document.
+        steps = [steps_for_sag(c.radius,.1) if len(circles)>2 else 24 for c in circles]
+        need(16+4*sum(steps)<255,'too many rim samples for one display')
+        need(all(c.radius*(1-cos(pi/(2*n))) <= .1 for c,n in zip(circles,steps)),
+             'circle exceeds the display tolerance')
+        for i,circle in enumerate(circles):
+            for other in circles[:i]:
+                Pair((circle,other))
             dx=max(0.,abs(circle.x)-window.cutter.width/2)
             dy=max(0.,abs(circle.y)-window.cutter.depth/2)
             need(hypot(dx,dy)>circle.radius+.002,'circle intersects window')
@@ -190,7 +199,9 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
     if radial:extra+=('Center','Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
     words=tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+extra))
     if multi:
-        words+=('Sketch_Rect','Pocket_Rect','Sketch_Circle_2','Pocket_Circle_2')
+        words+=('Sketch_Rect','Pocket_Rect')
+        for n in range(2,len(cuts)):
+            words+=(f'Sketch_Circle_{n}',f'Pocket_Circle_{n}')
     elif isinstance(part,Mixed):
         words+=('Sketch_Rect','Pocket_Rect')
     elif len(cuts)>1:
@@ -213,7 +224,7 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
         if mixed and rectangular and i==2:offset=84
         ctx=replace(base,serial=14+len(blocks)+7,ident=base.ident+offset,stamp=base.stamp+90*i)
         suffix='' if i==1 or mixed else '_'+str(i)
-        if multi and i==3:suffix='_2'
+        if multi and i>2:suffix='_'+str(i-1)
         name='Rect' if rectangular else 'Circle'+suffix
         tool=cut.cutter if rectangular else cut.tool()
         rows=specification(tool,ctx,'Sketch_'+name,'Pocket_'+name,

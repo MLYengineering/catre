@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#122d3a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:26px auto}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+strong{font-size:21px;letter-spacing:-.7px}small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}small{color:#436775}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px;line-height:1.15;margin:25px 0 8px}p{margin:6px 0;color:#44616e;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 14px}button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #cddbe0;text-align:left;padding:12px;border-radius:10px}
+button b{display:block;font-size:15px}button span{font-size:13px;opacity:.85}
+nav [aria-pressed=true]{background:#07595c;border-color:#07595c;color:#fff}
+article{display:grid;grid-template-columns:minmax(0,1fr) 294px;background:white;border:1px solid #d6e0e5;border-radius:14px;overflow:hidden}
+#viewer{min-width:0;background:radial-gradient(ellipse at 42% 38%,#25475a,#102a39);color:white;padding:16px;position:relative}
+#viewer button{background:#2b4859;color:white;font-size:14px;border:1px solid #587888;padding:7px 12px}
+#viewer [aria-pressed=true]{background:#ffbf69;color:#122d3a;border-color:#ffbf69}
+canvas{display:block;width:100%;height:clamp(270px,37vw,435px);cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.hint{font-size:13px;text-align:center;color:#c0d8e6}aside{padding:22px}h2{font-size:22px;margin:6px 0 15px;letter-spacing:-.7px}aside .line{padding:11px 0;border-top:1px solid #e4ebee;font-size:14px}aside b{font-variant-numeric:tabular-nums}
+.note{padding:13px 15px;background:#edf7f4;color:#07595c;font-size:14px;border-radius:10px;margin-top:18px}
+details{margin:16px 0;padding:13px;background:white;border-radius:10px;font-size:14px}summary{cursor:pointer;font-weight:600}pre{overflow:auto}footer{font-size:13px;color:#516c78}
+@media(max-width:770px){article{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr;gap:6px}aside{padding:16px}aside .line{padding:7px 0}main{margin:14px auto}nav button{padding:9px}button span{font-size:12px}#viewer{padding:10px}}

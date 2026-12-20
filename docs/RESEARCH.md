@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-049
+# CATPart research register · H-001 through H-050
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -100,3 +100,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Cross-reader controls
 
 [H-049](../formats/h049.md) follows serials, object IDs, body membership and tool inputs across multiple operations. A public four-Pad control passed. Four other dev inputs were unsupported. The R15 to R18 mm comparison [changed four display groups](../state/h049_parser.json) with an empty parameter diff. No native observation is inferred.
+
+[H-050](../formats/h050.md) checks twelve histories and 77 intermediate shapes. K10 moves one opening 15 mm. Area and normal checks report no changed groups. A separate [centroid comparison](../state/h050_position.json) detects four. [Inspect both pairs](reader-lab.html).

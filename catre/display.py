@@ -201,7 +201,13 @@ def with_display(raw,*,variant="original"):
     ct=[Container(n,p,a.uid(k)) for n,p,k in defs]
     need(records(ct)==(r[6].payload,r[7].payload),'unknown container table')
     need(variant in ('original','fans','compact','curved'),'unknown graphics encoding')
-    mesh=shell(r[20].payload,r[23].payload,half_steps=16 if variant=='compact' else 24)
+    resolution = 16 if variant=='compact' else 24
+    sag = None
+    if variant=='curved':
+        from .spec_stream import parse
+        n = sum(row.kind=='2DCircle' for row in parse(r[16].payload).rows)
+        if n>2: sag = SAG
+    mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag)
     if variant=='curved':
         from .curved_display import components
         data=pack_components(components(mesh),a,ticks)
@@ -247,10 +253,7 @@ def uncached(regions):
 def validate_cache(raw,regions):
     if len(regions)==37:return False
     original=uncached(regions)
-    if with_display(original)==raw:return True
-    variants = ['fans','compact']
-    if shell(regions[20].payload,regions[23].payload)[-1]:
-        variants.insert(0,'curved')
+    variants = ['original','curved','fans','compact']
     for variant in variants:
         try:
             candidate = with_display(original,variant=variant)

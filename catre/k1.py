@@ -88,7 +88,7 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
     faces.extend(inherited)
     inherited.extend(added)
     reverse=set(inherited)|{caps['b']}
-    need(6<=len(faces)<=15 and len(set(faces))==len(faces),'unsupported shell')
+    need(6<=len(faces)<=26 and len(set(faces))==len(faces),'unsupported shell')
     signs=sum(1<<(i+4) for i,name in enumerate(faces) if name in reverse)
     width=(len(faces)+4+7)//8
     control=(signs|1).to_bytes(width,'little')+b'\xff\xff'

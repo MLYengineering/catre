@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATPart reader lab · Can a geometry diff detect a moved hole?</title>
+<meta name="description" content="Inspect two reproducible CATIA V5 R21 comparisons in 3D. Move a hole without changing volume, or enlarge a circular pocket without a detected parameter delta.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/reader-lab.html">
+<link href="plates.css" rel="stylesheet">
+<style>
+a{color:#086461}aside{padding:18px}.note{margin-top:9px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:17px 0;font-size:14px}
+#viewer button{min-width:78px;text-align:center}button:focus-visible,canvas:focus-visible{outline:3px solid #e29b43}
+</style>
+<main><header><strong>catre <small>/ READER LAB</small></strong><small>CATIA V5 R21 · H-049 / H-050</small></header>
+<h1>What can a CATPart comparison miss?</h1>
+<p>Choose a pair. Switch between the two files to see the change. The amber walls belong to the circular pocket under test.</p>
+<nav id="choices" aria-label="Two matched pairs of reader inputs"></nav>
+<article><div id="viewer">
+<div class="line"><div class="tag" id="code"></div><div><button id="switch">Compare</button> <button id="reset">Reset view</button></div></div>
+<canvas aria-label="Rotatable view of the selected plate from below" tabindex="0"></canvas>
+<div class="hint">Drag to rotate · Arrow keys also work</div></div>
+<aside aria-live="polite"><small>STORED DISPLAY · MM</small><h2 id="shape"></h2><div id="facts"></div><div class="note" id="info"></div></aside></article>
+<div class="links"><a href="https://github.com/MLYengineering/catre/blob/main/formats/h050.md">Reproduce the 15 mm move</a>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h049.md">Trace the radius and sketch</a>
+<a href="https://github.com/MLYengineering/catre/issues/1">Contribute a native result</a></div>
+<footer>These four meshes come from synthetic CATPart files read by catpart-parser. The group count compares surface area and average direction in the pinned version of catpart-diff. The displayed volumes use triangles. The exact K10 shape difference is 3,141.59 mm³ across both locations. A native CATIA edit, save and reopen is still unverified.</footer>
+</main>
+<script src="reader-data.js"></script>
+<script>
+const data=plates, $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const labels=['K10 · Original','K10 · Moved','K5.9 · Original','K5.9 · Enlarged'];
+const captions=['A at X = −78 mm','A at X = −63 mm','Radius 15 mm','Radius 18 mm'];
+let active=0,section=0,az=.29,al=1.03,down=null;
+function reset(){az=.29;al=1.03;draw()}
+function show(n){
+ active=n;
+ const m=data[n],move=n<2;
+ document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',i===active));
+ $('code').textContent=labels[n];$('shape').textContent=captions[n];
+ $('switch').textContent=n%2?'Show original':move?'Move A':'Enlarge';
+ const rows=[['Plate',m.stock.join(' × ')],['Mesh volume',m.volume.toLocaleString('en-US',{minimumFractionDigits:3})+' mm³'],['Changed groups',(move?0:4)+' / '+m.groups],['Parameter edits found','0']];
+ $('facts').innerHTML=rows.map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+ $('info').textContent=move?'The volume barely changes. The centroids of the two amber wall halves both move 15 mm. The top and bottom faces also shift their centroids.':'The regenerated pocket is 10 mm deep in both files. The radius changes at two specification fields. The reader reports four changed groups and an empty parameter diff.';
+ draw();
+}
+data.forEach((m,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+labels[i]+'</b><span>'+captions[i]+'</span>';b.onclick=()=>show(i);$('choices').append(b)});
+$('switch').onclick=()=>show(active^1);
+</script><script src="plates.js"></script></html>

@@ -54,7 +54,8 @@ def _rectangle_layout(data, *, pad_only, mounting=False):
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
     if mounting:
-        need(len(s.rows)==140 and s.rows[94].kind==s.rows[117].kind=='PRTSketch',
+        need(117<=len(s.rows)<=232 and (len(s.rows)-94)%23==0
+             and all(r.kind=='PRTSketch' for r in s.rows[94::23]),
              'expected mounting plate layout')
     base_center=mounting or pad_only or has_centered_base(s)
     cut=55 if base_center else 53

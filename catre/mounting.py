@@ -1,4 +1,4 @@
-"""H-048. Bounded synthetic R21 Pad, rectangular recess and two XY circle pockets."""
+"""H-048. Bounded synthetic R21 Pad, rectangular recess and disjoint XY circle pockets."""
 from dataclasses import asdict
 from hashlib import sha256
 import json
@@ -19,6 +19,7 @@ from .graph import decode
 from .k1 import graph, journal
 from .k4 import shell_check
 from .k5 import read_mounting_prefix
+from .incidence import join
 from .lineage import confirmed, serial_fields
 from .pocket import MountingPlate, Plate, Window, make_spec, modes, read_profile
 from .product import Identity
@@ -31,11 +32,12 @@ from .spec_stream import parse, ref
 
 def model(design):
     ops = design.operations
-    need(len(design.sketches) == 4 and [o.kind for o in ops] == ['Pad']+['Pocket']*3,
-         'expected one Pad and three Pockets')
+    need(3 <= len(design.sketches) == len(ops) <= 8 and
+         [o.kind for o in ops] == ['Pad']+['Pocket']*(len(ops)-1),
+         'expected a Pad, a recess and one to six circle Pockets')
     profiles = [design.sketches[o.sketch] for o in ops]
-    need([s.shape for s in profiles] == ['rectangle','rectangle','circle','circle']
-         and all(s.support == 'XY' for s in profiles), 'expected two rectangles then two XY circles')
+    need([s.shape for s in profiles] == ['rectangle']*2+['circle']*(len(ops)-2)
+         and all(s.support == 'XY' for s in profiles), 'expected two rectangles then XY circles')
     stock, recess, *holes = profiles
     need(stock.x == stock.y == recess.x == recess.y == 0, 'centered rectangles required')
     base = Block(*stock.dimensions, ops[0].length)
@@ -54,8 +56,8 @@ def parse_design(text):
 
     doc = json.loads(text, object_pairs_hook=unique)
     need(type(doc) is dict and type(doc.get('operations')) is list and
-         type(doc.get('sketches')) is list and len(doc['operations']) == len(doc['sketches']) == 4,
-         'four operations and four sketches required')
+         type(doc.get('sketches')) is list and 3 <= len(doc['operations']) == len(doc['sketches']) <= 8,
+         'one sketch per operation, three to eight operations')
     ops = doc['operations']
     need(all(type(o) is dict and o.get('kind') in ('Pad','Pocket') for o in ops), 'operation')
     pads = [o for o in ops if o['kind'] == 'Pad']
@@ -82,15 +84,17 @@ def parse_design(text):
 
 
 def resolved(part):
-    window, a, b = part.cuts
+    window, *circles = part.cuts
     base, cut = part.base, window.cutter
     profiles = [Sketch('outline','rectangle',(base.width,base.depth)),
-                Sketch('window','rectangle',(cut.width,cut.depth)),
-                Sketch('boreA','circle',(a.radius,),a.x,a.y),
-                Sketch('boreB','circle',(b.radius,),b.x,b.y)]
+                Sketch('window','rectangle',(cut.width,cut.depth))]
+    names = ['base','recess']
+    for letter,c in zip('ABCDEF',circles):
+        profiles.append(Sketch('bore'+letter,'circle',(c.radius,),c.x,c.y))
+        names.append('cut'+letter)
     ops = []
-    for sk,name,d in zip(profiles,('base','recess','cutA','cutB'),
-                         (base.height,cut.height,a.depth,b.depth),strict=True):
+    lengths = [base.height,cut.height]+[c.depth for c in circles]
+    for sk,name,d in zip(profiles,names,lengths,strict=True):
         ops.append(Operation(name, 'Pocket' if ops else 'Pad', sk.name,
                              ops[-1].output if ops else None, d))
     return Design(profiles, ops)
@@ -102,20 +106,24 @@ def read_spec(spec):
     rows = {r.serial:r for r in stream.rows}
     nodes = {i:decode(spec,r.offset,r.end,stream.words) for i,r in rows.items()}
     w = stream.words
-    _root_refs(spec,125)
+    sketches = [r.serial for r in stream.rows if r.kind=='PRTSketch']
+    operations = [r.serial for r in stream.rows if r.kind in ('Pad','Pocket')]
+    need(len(sketches)==len(operations) and operations[:2]==[25,65], 'feature counts')
+    last = operations[-1]
+    _root_refs(spec,last)
     body,tail = indexed(rows[3].data,w,'_FtrList')
     key = ref(w,'ResultOUT')
-    need(body == [(i,nodes[i].ident) for i in (15,25,65,102,125,118,95,55)] and
-         tail == key+b'\xfd'+compact(125)+key, 'result and body order')
+    need(body == [(i,nodes[i].ident) for i in [15,*operations,*reversed(sketches[1:])]] and
+         tail == key+b'\xfd'+compact(last)+key, 'result and body order')
 
     def check(i, label, dest):
         need(nodes[i].refs[label] == nodes[dest].ident, 'object link ' + label)
 
-    check(3,'ResultOUT',126)
-    check(5,'ResultIN',126)
+    check(3,'ResultOUT',last+1)
+    check(5,'ResultIN',last+1)
     cuts = [window]
     previous = 65
-    for sk,op in ((95,102),(118,125)):
+    for sk,op in zip(sketches[2:],operations[2:],strict=True):
         fields = serial_fields(rows[op],w)
         need(rows[op].kind == 'Pocket' and fields['ResultIN'] == (previous,'ResultOUT')
              and fields['Profile'] == op+8 and fields['EndLimit'] == op+2
@@ -130,7 +138,7 @@ def read_spec(spec):
              serial_fields(rows[sk],w)['_FtrList'] == [sk+1,sk+2,sk+6], 'sketch ownership')
         radius,x,y = read_profile(spec, rows[sk+6])
         limit = nodes[op+4]
-        need(limit.role == 'Depth' and limit.value == window.base.height, 'through depth')
+        need(limit.role == 'Depth' and 0 < limit.value <= window.base.height, 'circle depth')
         cuts.append(Plate(window.base, radius, limit.value, x, y))
         previous = op
     return MountingPlate(tuple(cuts))
@@ -145,11 +153,15 @@ def _box(cgm, scope, block):
 
 def stages(part, spec, cgm, history):
     chain = confirmed(spec,history)
-    need([(s.operation,s.sketch,s.result) for s in chain] ==
-         [(25,15,26),(65,55,66),(102,95,103),(125,118,126)], 'scope history')
+    paths = join(spec,history)
+    need(len(chain)==len(paths)==1+len(part.cuts) and
+         [(s.operation,s.sketch,s.result) for s in chain] ==
+         [(p['feature']['serial'],p['sketch']['serial'],p['solid']) for p in paths], 'scope history')
     scopes,cells,_ = read_graph(history)
     by = {v.feature:v for v in scopes.values()}
-    need(len(by)==len(scopes)==31 and len(cells)==100, 'scope counts')
+    n = len(part.cuts)-1
+    need(len(by)==len(scopes)==17+7*n and len(cells)==60+19*n+sum(c.through for c in part.cuts),
+         'scope counts')
     book = objects(cgm)
 
     def tag(i):
@@ -164,6 +176,7 @@ def stages(part, spec, cgm, history):
     volume = part.base.width*part.base.depth*part.base.height
     reports = []
     sides = []
+    through = 0
     for index,(cut,step) in enumerate(zip(part.cuts,chain[1:],strict=True)):
         sk,tool,result = (by[i] for i in (step.sketch,step.operation,step.result))
         need(tool.inputs==(prev.serial,sk.serial) and result.inputs==(tool.serial,prev.serial),
@@ -201,7 +214,8 @@ def stages(part, spec, cgm, history):
         inherited = (set(prev.nodes)-set(changed)) | set(new_faces)
         need(set(result.nodes[len(changed):])==inherited and len(result.nodes)==len(faces)
              and set(map(tag,result.nodes))==set(faces),'inherited cells')
-        topology = shell_check(book,result.body,part.base,faces,index,index+1,sides=sides)
+        through += int(cut.through)
+        topology = shell_check(book,result.body,part.base,faces,through,index+1,sides=sides)
         volume -= removed
         reports.append(dict(operation=step.operation, sketch=step.sketch, solid=step.result,
                             expected_mm3=volume, removed_mm3=removed, topology=topology))
@@ -220,10 +234,11 @@ def inspect(raw):
     uid = Identity(epoch,nonce)
     need(make_spec(part,identity=uid.sketch)==spec, 'noncanonical generated specification')
     checks = stages(part,spec,cgm,history)
+    final = checks[-1]['solid']
     visible = [s for s in read_graph(history)[0].values() if s.flag]
-    need([s.feature for s in visible]==[9,11,13,126] and r[30].payload==modes(spec) and
+    need([s.feature for s in visible]==[9,11,13,final] and r[30].payload==modes(spec) and
          r[26].payload==roster([s.body for s in visible]), 'visible solids')
-    links = scene_links(read_regions(r[36].payload)[12].payload,history,126)
+    links = scene_links(read_regions(r[36].payload)[12].payload,history,final)
     need(with_display(uncached(r), variant='curved') == raw, 'stale curved display')
     return resolved(part), dict(bytes=len(raw), sha256=sha256(raw).hexdigest(),
         stock=asdict(part.base), scene=links, stages=checks, catia_tested=False)
@@ -231,8 +246,10 @@ def inspect(raw):
 
 def compile_design(design, uid):
     part = model(design)
-    entries = project(uid,'K9.CATPart',part,check=read_spec,make=make_spec,
-                      product_id=uid.line_id+164)
+    n = len(part.cuts)-1
+    name = 'K9.CATPart' if n==2 and all(c.through for c in part.cuts[1:]) else 'K10.CATPart'
+    entries = project(uid,name,part,check=read_spec,make=make_spec,
+                      product_id=uid.line_id+110+27*n)
     j = separate_profile(journal(part),part.cuts[0].cutter)
     plain = pack_result(uid,entries,j,graph_builder=lambda c,s,a:graph(c,s,a,j),mode_builder=modes)
     raw = with_display(plain,variant='curved')

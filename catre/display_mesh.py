@@ -126,7 +126,15 @@ def triangles(strip):
         if len({a,b,c})==3:
             yield (b,a,c) if i%2 else (a,b,c)
 
-def shell(cgm,graph,*,half_steps=24):
+def steps_for_sag(radius, sag):
+    # Even segment counts per half circle preserve all four extrema.
+    for n in range(8,61,2):
+        if radius*(1-cos(tau/(4*n))) <= sag-1e-5:
+            return n
+    raise ValueError('radius exceeds the bounded display resolution')
+
+
+def shell(cgm,graph,*,half_steps=24,sag=None):
     book=objects(cgm)
     ss,_,_=read_graph(graph)
     visible=[s for s in ss.values() if s.flag]
@@ -135,7 +143,7 @@ def shell(cgm,graph,*,half_steps=24):
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
     roster,bits=counted(root,payload(book,root,97))
-    need(bits[-2:]==b'\xff\xff' and len(roster)<=15 and
+    need(bits[-2:]==b'\xff\xff' and len(roster)<=26 and
          len(bits)==(len(roster)+11)//8+2, 'unsupported shell')
     mask=int.from_bytes(bits[:-2],'little')
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
@@ -173,7 +181,7 @@ def shell(cgm,graph,*,half_steps=24):
             half=round(u/(tau*r/2))
         need(mode==1 and su==surface and (blend or half in (0,1)),'wall seam')
         need(half_steps in (16,24),'display resolution')
-        n=half_steps
+        n=steps_for_sag(r,sag) if sag is not None else half_steps
         def row(h):
             out=[]
             for j in range(n+1):

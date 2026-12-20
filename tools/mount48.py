@@ -1,4 +1,4 @@
-"""Generate or inspect a synthetic R21 K9 mounting plate. Source circle sizes are radii."""
+"""Generate or inspect a synthetic R21 K9 or K10 mounting plate. Source circle sizes are radii."""
 import argparse
 import json
 from pathlib import Path

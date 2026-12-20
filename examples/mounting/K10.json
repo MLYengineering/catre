@@ -1,0 +1,134 @@
+{
+  "unit": "mm",
+  "plane": "XY",
+  "sketches": [
+    {
+      "name": "outline",
+      "shape": "rectangle",
+      "dimensions": [
+        200,
+        120
+      ]
+    },
+    {
+      "name": "window",
+      "shape": "rectangle",
+      "dimensions": [
+        88,
+        46
+      ]
+    },
+    {
+      "name": "circleA",
+      "shape": "circle",
+      "dimensions": [
+        5
+      ],
+      "x": -78,
+      "y": -40
+    },
+    {
+      "name": "circleB",
+      "shape": "circle",
+      "dimensions": [
+        5
+      ],
+      "x": 78,
+      "y": -40
+    },
+    {
+      "name": "circleC",
+      "shape": "circle",
+      "dimensions": [
+        5
+      ],
+      "x": 78,
+      "y": 40
+    },
+    {
+      "name": "circleD",
+      "shape": "circle",
+      "dimensions": [
+        5
+      ],
+      "x": -78,
+      "y": 40
+    },
+    {
+      "name": "circleE",
+      "shape": "circle",
+      "dimensions": [
+        12
+      ],
+      "x": -68,
+      "y": 0
+    },
+    {
+      "name": "circleF",
+      "shape": "circle",
+      "dimensions": [
+        10
+      ],
+      "x": 68,
+      "y": 0
+    }
+  ],
+  "operations": [
+    {
+      "name": "base",
+      "kind": "Pad",
+      "sketch": "outline",
+      "previous": null,
+      "length": 20
+    },
+    {
+      "name": "recess",
+      "kind": "Pocket",
+      "sketch": "window",
+      "previous": "base.ResultOUT",
+      "roof_mm": 6
+    },
+    {
+      "name": "cutA",
+      "kind": "Pocket",
+      "sketch": "circleA",
+      "previous": "recess.ResultOUT",
+      "through": true
+    },
+    {
+      "name": "cutB",
+      "kind": "Pocket",
+      "sketch": "circleB",
+      "previous": "cutA.ResultOUT",
+      "through": true
+    },
+    {
+      "name": "cutC",
+      "kind": "Pocket",
+      "sketch": "circleC",
+      "previous": "cutB.ResultOUT",
+      "through": true
+    },
+    {
+      "name": "cutD",
+      "kind": "Pocket",
+      "sketch": "circleD",
+      "previous": "cutC.ResultOUT",
+      "through": true
+    },
+    {
+      "name": "cutE",
+      "kind": "Pocket",
+      "sketch": "circleE",
+      "previous": "cutD.ResultOUT",
+      "length": 8
+    },
+    {
+      "name": "cutF",
+      "kind": "Pocket",
+      "sketch": "circleF",
+      "previous": "cutE.ResultOUT",
+      "length": 12
+    }
+  ]
+}
