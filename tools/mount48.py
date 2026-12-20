@@ -8,15 +8,15 @@ import time
 
 from catre.mounting import parse_design, compile_design, inspect
 from catre.product import Identity
+from catre.mounting_io import load, publish
 from catre.scope import need
 
 
 def write(source, output):
     need(output.suffix.lower()=='.catpart', 'expected a .CATPart filename')
-    design = parse_design(source.read_text(encoding='utf-8'))
+    design = parse_design(load(source).decode('utf-8'))
     raw, report = compile_design(design,Identity(int(time.time()),4096+secrets.randbelow(61440)))
-    with output.open('xb') as f:
-        f.write(raw)
+    publish(output,raw)
     return report
 
 
@@ -33,7 +33,7 @@ if __name__ == '__main__':
         if args.operation=='build':
             report = write(args.source,args.output)
         else:
-            design,report = inspect(args.part.read_bytes())
+            design,report = inspect(load(args.part))
             report['resolved_graph'] = design.as_dict()
         print(json.dumps(report,indent=2,allow_nan=False))
     except (ValueError,TypeError,KeyError,IndexError,error,OSError,OverflowError) as exc:

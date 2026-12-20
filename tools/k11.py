@@ -10,6 +10,7 @@ import time
 from catre.design import Design
 from catre.mounting import parse_design, compile_design, inspect
 from catre.product import Identity
+from catre.mounting_io import load, publish, number
 from catre.scope import need
 
 
@@ -41,7 +42,7 @@ def main():
     edit.add_argument('source',type=Path)
     edit.add_argument('circle',choices=list('ABCDEF'))
     for arg in ('radius','x','y'):
-        edit.add_argument('--'+arg,type=float)
+        edit.add_argument('--'+arg,type=number)
     for parser in (build,edit):
         parser.add_argument('output',type=Path)
     args = cli.parse_args()
@@ -49,13 +50,12 @@ def main():
         need(args.output.suffix.lower()=='.catpart','expected .CATPart')
         uid = Identity(int(time.time()),4096+secrets.randbelow(61440))
         if args.operation=='build':
-            design = parse_design(args.source.read_text(encoding='utf-8'))
+            design = parse_design(load(args.source).decode('utf-8'))
             raw, report = compile_design(design,uid,radial_chain=True)
         else:
-            raw, report = rebuild(args.source.read_bytes(),uid,args.circle,
+            raw, report = rebuild(load(args.source),uid,args.circle,
                                   radius=args.radius,x=args.x,y=args.y)
-        with args.output.open('xb') as f:
-            f.write(raw)
+        publish(args.output,raw)
         print(json.dumps(report,indent=2,allow_nan=False))
     except (ValueError,TypeError,KeyError,IndexError,error,OSError,OverflowError) as exc:
         cli.error(str(exc))

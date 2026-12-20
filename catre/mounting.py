@@ -3,7 +3,7 @@ from dataclasses import asdict
 from hashlib import sha256
 import json
 from math import pi
-from struct import unpack
+from struct import unpack, error as StructError
 
 from .assembly import indexed
 from .centered import _root_refs, scene_links
@@ -12,7 +12,8 @@ from .check_document import read_regions
 from .circle_check import read_cylinder
 from .construct import Block
 from .design import Design, Operation, Sketch
-from .display import uncached, with_display
+from .display import with_display
+from .mounting_io import MAX_BYTES, number
 from .document import project
 from .foundation import compact
 from .graph import decode
@@ -54,7 +55,11 @@ def parse_design(text):
         need(len(obj) == len(pairs), 'duplicate JSON key')
         return obj
 
-    doc = json.loads(text, object_pairs_hook=unique)
+    need(isinstance(text,str) and len(text)<=MAX_BYTES,'bounded JSON text required')
+    try:
+        doc = json.loads(text,object_pairs_hook=unique,parse_float=number,parse_constant=number)
+    except RecursionError as exc:
+        raise ValueError('excessive JSON nesting') from exc
     need(type(doc) is dict and type(doc.get('operations')) is list and
          type(doc.get('sketches')) is list and 3 <= len(doc['operations']) == len(doc['sketches']) <= 8,
          'one sketch per operation, three to eight operations')
@@ -237,6 +242,14 @@ def stages(part, spec, cgm, history):
 
 def inspect(raw):
     """Strict generated-layout reader, not a general CATPart importer."""
+    need(isinstance(raw,(bytes,bytearray)) and 0<len(raw)<=MAX_BYTES,'bounded mounting bytes required')
+    try:
+        return _inspect(bytes(raw))
+    except (StructError,KeyError,IndexError,TypeError,AttributeError,ArithmeticError,RecursionError) as exc:
+        raise ValueError('unsupported mounting encoding') from exc
+
+
+def _inspect(raw):
     r = read_regions(raw)
     need(len(r)==40 and r[2].name.startswith('.'), 'cached R21 document required')
     spec,cgm,history = (r[i].payload for i in (16,20,23))
@@ -245,13 +258,21 @@ def inspect(raw):
     need((host,slot)==(0x56c00008,0x3b), 'unsupported document family')
     uid = Identity(epoch,nonce)
     need(make_spec(part,identity=uid.sketch)==spec, 'noncanonical generated specification')
+    # Rebuild from the specification and identity only. Reusing raw payloads here
+    # allowed incidental modifications in the stored history and auxiliary streams.
+    expected = _render(part,uid)
+    if raw!=expected:
+        clean = read_regions(expected)
+        need(cgm==clean[20].payload,'CGM circle placement or geometry mismatch')
+        need(history==clean[23].payload,'noncanonical history')
+        need(r[36].payload==clean[36].payload,'stale curved display')
+        raise ValueError('noncanonical mounting document')
     checks = stages(part,spec,cgm,history)
     final = checks[-1]['solid']
     visible = [s for s in read_graph(history)[0].values() if s.flag]
     need([s.feature for s in visible]==[9,11,13,final] and r[30].payload==modes(spec) and
          r[26].payload==roster([s.body for s in visible]), 'visible solids')
     links = scene_links(read_regions(r[36].payload)[12].payload,history,final)
-    need(with_display(uncached(r), variant='curved') == raw, 'stale curved display')
     report = dict(bytes=len(raw), sha256=sha256(raw).hexdigest(),
         stock=asdict(part.base), scene=links, stages=checks, catia_tested=False)
     if part.radial_chain:
@@ -264,20 +285,24 @@ def inspect(raw):
     return resolved(part), report
 
 
-def compile_design(design, uid, *, radial_chain=False, positioned=False):
-    mode = dict(radial_chain=radial_chain or positioned,positioned=positioned)
-    part = model(design,**mode)
+def _render(part,uid):
     n = len(part.cuts)-1
     name = 'K9.CATPart' if n==2 and all(c.through for c in part.cuts[1:]) else 'K10.CATPart'
-    if positioned:
+    if part.positioned:
         name = "K12.CATPart"
-    elif radial_chain:
+    elif part.radial_chain:
         name = "K11.CATPart"
     entries = project(uid,name,part,check=read_spec,make=make_spec,
                       product_id=uid.line_id+110+27*n)
     j = separate_profile(journal(part),part.cuts[0].cutter)
     plain = pack_result(uid,entries,j,graph_builder=lambda c,s,a:graph(c,s,a,j),mode_builder=modes)
-    raw = with_display(plain,variant='curved')
+    return with_display(plain,variant='curved')
+
+
+def compile_design(design, uid, *, radial_chain=False, positioned=False):
+    mode = dict(radial_chain=radial_chain or positioned,positioned=positioned)
+    part = model(design,**mode)
+    raw = _render(part,uid)
     other,report = inspect(raw)
     need(model(other,**mode)==part, 'readback differs from requested design')
     return raw,report

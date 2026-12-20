@@ -1,0 +1,54 @@
+{
+  "K12": {
+    "sha256": "53151587bf584e34bffc69d5f7a6d50c20d71f2e517d30068dd4920237750597",
+    "bytes": 78133,
+    "prefixes_rejected": 78133,
+    "flips": {
+      "directory_midpoint": 10,
+      "payload_midpoint": 30,
+      "boundary": 8,
+      "envelope": 8,
+      "seeded": 24
+    },
+    "accepted": []
+  },
+  "K12_Six": {
+    "sha256": "1486704524c4b064d552c40e60eb91b798be31f43eba6fe85bd47e8a4aec055f",
+    "bytes": 128811,
+    "prefixes_rejected": 128811,
+    "flips": {
+      "directory_midpoint": 10,
+      "payload_midpoint": 30,
+      "boundary": 8,
+      "envelope": 8,
+      "seeded": 24
+    },
+    "accepted": []
+  },
+  "K11": {
+    "sha256": "d66201bedabd84eab79c8cabf034711c879c0ea0c2b6314d97b36144e907e0f7",
+    "bytes": 122661,
+    "prefixes_rejected": 122661,
+    "flips": {
+      "directory_midpoint": 10,
+      "payload_midpoint": 30,
+      "boundary": 8,
+      "envelope": 8,
+      "seeded": 24
+    },
+    "accepted": []
+  },
+  "K10": {
+    "sha256": "8e6fb10fce977a889fa9b9574ffbcc0921c05bc541e5dc6db7b9429b50e2dc19",
+    "bytes": 118540,
+    "prefixes_rejected": 118540,
+    "flips": {
+      "directory_midpoint": 10,
+      "payload_midpoint": 30,
+      "boundary": 8,
+      "envelope": 8,
+      "seeded": 24
+    },
+    "accepted": []
+  }
+}

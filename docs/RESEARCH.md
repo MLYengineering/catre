@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-052
+# CATPart research register · H-001 through H-053
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -106,3 +106,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-051](../formats/h051.md) tests independent radius constraints on six displaced circles. All 18 single edits preserved the five siblings in writer readback. A [comparison kit](../examples/interop/) covers six generated documents and one public four-Pad observation. The [parser comparison](../state/h051_parser.json) separates dimension, circle and centroid changes. XY constraints remain open.
 
 [H-052](../formats/h052.md) reports 187 positive distances and 31 axis coincidences. Two 15 mm moves and two reflections preserve volume. The display centroid shifts agree with the intended translations. The [R21 reference](../state/h052_reference.json) contains two separate relationships. Testing their joint use with a circle center in CATIA is open.
+
+[H-053](../formats/h053.md) records an earlier gap in strict readback, its fix and a reproducible [four-file rejection matrix](../state/h053.json). It also covers clearance rounding, revision checks and concurrent output creation.

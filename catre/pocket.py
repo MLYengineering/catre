@@ -1,7 +1,8 @@
 """K1: two R21 sketch-based operations, common XY plane and fixed depths."""
 from dataclasses import dataclass,replace
 from struct import pack,unpack_from
-from math import cos,pi,tau,isfinite,hypot
+from math import cos,pi,tau,isfinite
+from fractions import Fraction
 from .construct import Block,Cylinder,frame,byte,specification,vocabulary
 from .foundation import compact as ref,prefix,PREFIX
 from .links import references,indexed,vector,profile_links
@@ -10,6 +11,22 @@ from .graph import decode
 from .assembly import indexed as index_list
 from .scope import need
 from .r21_trial import dimensions
+
+
+def _mm(value):
+    """Treat the round-trippable decimal representation as the nominal dimension."""
+    return Fraction(str(value))
+
+
+_WEB = Fraction(2,1000)
+_EDGE = Fraction(1,1000)
+_ROOF = Fraction(1,100)
+
+
+def _clear_of_window(circle,window):
+    dx=max(0,abs(_mm(circle.x))-_mm(window.cutter.width)/2)
+    dy=max(0,abs(_mm(circle.y))-_mm(window.cutter.depth)/2)
+    return dx*dx+dy*dy > (_mm(circle.radius)+_WEB)**2
 
 
 @dataclass(frozen=True)
@@ -31,9 +48,9 @@ class Plate:
 
     def __post_init__(self):
         tool=self.tool()
-        need(self.through or self.base.height-tool.height>=.01,'unsupported depth')
+        need(self.through or _mm(self.base.height)-_mm(tool.height)>=_ROOF,'unsupported depth')
         for v,size in ((self.x,self.base.width),(self.y,self.base.depth)):
-            need(type(v) in (float,int) and isfinite(v) and abs(v)+self.radius+.001<size/2,
+            need(type(v) in (float,int) and isfinite(v) and abs(_mm(v))+_mm(self.radius)+_EDGE<_mm(size)/2,
                  'pocket breaks perimeter')
 
     def tool(self):
@@ -48,8 +65,8 @@ class Window:
     def __post_init__(self):
         a,b=self.base,self.cutter
         need(isinstance(a,Block) and isinstance(b,Block),'two rectangles required')
-        need(b.width+.002<a.width and b.depth+.002<a.depth,'opening reaches outer profile')
-        need(self.through or a.height-b.height>=.01,'unsupported depth')
+        need(_mm(b.width)+_WEB<_mm(a.width) and _mm(b.depth)+_WEB<_mm(a.depth),'opening reaches outer profile')
+        need(self.through or _mm(a.height)-_mm(b.height)>=_ROOF,'unsupported depth')
 
     @property
     def through(self):
@@ -63,7 +80,8 @@ class Pair:
     def __post_init__(self):
         need(len(self.cuts)==2 and all(isinstance(c,Plate) for c in self.cuts),'two pockets required')
         a,b=self.cuts
-        need(a.base==b.base and hypot(a.x-b.x,a.y-b.y)>a.radius+b.radius+.002,
+        dx,dy=_mm(a.x)-_mm(b.x),_mm(a.y)-_mm(b.y)
+        need(a.base==b.base and dx*dx+dy*dy>(_mm(a.radius)+_mm(b.radius)+_WEB)**2,
              'intersecting or tangent tools, or different plates')
 
     @property
@@ -78,9 +96,7 @@ class Mixed:
     def __post_init__(self):
         need(len(self.cuts)==2 and {type(c) for c in self.cuts}=={Window,Plate},'mixed shapes')
         w,c=sorted(self.cuts,key=lambda c:isinstance(c,Plate))
-        dx=max(0.,abs(c.x)-w.cutter.width/2)
-        dy=max(0.,abs(c.y)-w.cutter.depth/2)
-        need(c.base==w.base and c.through and w.through and hypot(dx,dy)>c.radius+.002,
+        need(c.base==w.base and c.through and w.through and _clear_of_window(c,w),
              'only disjoint mixed through cuts')
 
     @property
@@ -110,12 +126,13 @@ class MountingPlate:
         need(16+4*sum(steps)<255,'too many rim samples for one display')
         need(all(c.radius*(1-cos(pi/(2*n))) <= .1 for c,n in zip(circles,steps)),
              'circle exceeds the display tolerance')
+        if self.positioned:
+            need(all(v==0 or abs(v)>=.01 for c in circles for v in (c.x,c.y)),
+                 'nonzero offsets use the 0.01 mm length floor')
         for i,circle in enumerate(circles):
             for other in circles[:i]:
                 Pair((circle,other))
-            dx=max(0.,abs(circle.x)-window.cutter.width/2)
-            dy=max(0.,abs(circle.y)-window.cutter.depth/2)
-            need(hypot(dx,dy)>circle.radius+.002,'circle intersects window')
+            need(_clear_of_window(circle,window),'circle intersects window')
 
     @property
     def base(self):

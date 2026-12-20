@@ -22,6 +22,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-052](formats/h052.md) adds two experimental position bindings to displaced circles. All 165 synthetic solid stages agreed. The native reference contains a line-to-point offset and a separate point-on-axis coincidence. Native center-to-axis dimensions remain open.
 
+[H-053](formats/h053.md) closes an integrity gap in mounting readback. The strict reader rejected 320/320 single-bit changes and 448,145/448,145 shorter prefixes across four generated files. A clean selected suite ran 134 tests, with 129 passes and five skips for optional older reader modules and local fixtures. Both locked evaluations still stop at G0 with no corpus.
+
 ## Next work
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.

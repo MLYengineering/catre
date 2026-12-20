@@ -9,13 +9,14 @@ import time
 
 from catre.mounting import parse_design, compile_design, inspect
 from catre.product import Identity
+from catre.mounting_io import load, publish, number
 from catre.scope import need
 from tools.k11 import change
 
 
 def solve(item, constraint, value):
     """Distances alone are unsigned. Retain the accepted local solution branch."""
-    need(type(value) in (float,int) and isfinite(value) and value>0,'positive distance required')
+    need(type(value) in (float,int) and .01<=value<=100000 and isfinite(value),'distance out of range')
     d = item['axes']
     need(len(d)==2 and all(r['matches'] for r in d),'unresolved offsets')
     xy = []
@@ -31,9 +32,10 @@ def solve(item, constraint, value):
     return xy
 
 
-def drive(raw, uid, constraint, value):
+def drive(raw, uid, constraint, value, *, expected_sha256=None):
     """Reconstruct from measured distances after validating the entire synthetic part."""
     design,info = inspect(raw)
+    need(expected_sha256 is None or expected_sha256==info['sha256'],'source revision changed')
     need(type(constraint) is int and 'positions' in info,'verified K12 input required')
     matches = [(letter,item) for letter,item in zip('ABCDEF',info['positions'])
                if any(d['constraint']==constraint for d in item['axes'])]
@@ -51,19 +53,20 @@ def main():
     for p in (build,edit):
         p.add_argument('source',type=Path)
         p.add_argument('output',type=Path)
+    edit.add_argument('--expect-sha256',help='reject serial numbers from another revision')
     edit.add_argument('--constraint',required=True,type=int)
-    edit.add_argument('--mm',required=True,type=float)
+    edit.add_argument('--mm',required=True,type=number)
     args = cli.parse_args()
     try:
         need(args.output.suffix.lower()=='.catpart','expected .CATPart')
         uid = Identity(int(time.time()),4096+secrets.randbelow(61440))
         if args.operation=='build':
-            design = parse_design(args.source.read_text(encoding='utf-8'))
+            design = parse_design(load(args.source).decode('utf-8'))
             raw,info = compile_design(design,uid,positioned=True)
         else:
-            raw,info = drive(args.source.read_bytes(),uid,args.constraint,args.mm)
-        with args.output.open('xb') as f:
-            f.write(raw)
+            raw,info = drive(load(args.source),uid,args.constraint,args.mm,
+                             expected_sha256=args.expect_sha256)
+        publish(args.output,raw)
         print(json.dumps(info,indent=2,allow_nan=False))
     except (ValueError,TypeError,KeyError,IndexError,error,OSError,OverflowError) as exc:
         cli.error(str(exc))

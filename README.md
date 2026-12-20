@@ -16,6 +16,8 @@ Change one distance to move an opening 15 mm along X or Y. The volume stays cons
 
 ![The independent X and Y edits as seen in sketch coordinates](docs/k12.svg)
 
+[**Writer integrity tests**](formats/h053.md) now cover full document reconstruction, conflicting edits, exact clearance boundaries and incomplete writes. The mounting editor accepts only matching synthetic files. Use the read-only probe for a CATIA-saved comparison.
+
 ## K11 · Which of four equal radii changed?
 
 [**Compare your reader**](examples/interop/) · [Generate and edit K11](formats/h051.md) · [Results and byte spans](state/h051.json)
