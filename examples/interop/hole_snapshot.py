@@ -1,10 +1,10 @@
-"""Attended K13/K14/K15 observation only. No document opening, update, save or upload."""
+"""Attended K13–K16 observation only. No document opening, update, save or upload."""
 import argparse
 import json
 from math import isfinite
 
-ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through','K15':'Bore_Counterbored'}
-STAGES = ('opened','after_first_update','after_edit','after_reopen')
+ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through','K15':'Bore_Counterbored','K16':'Bore_Metric'}
+STAGES = ('opened','after_first_update','before_update','after_edit','after_reopen')
 
 
 def number(v):
@@ -35,6 +35,13 @@ def sample(part,pad,hole,solid,case,stage):
         result.update(head_diameter_mm=number(hole.head_diameter.value),
                       head_depth_mm=number(hole.head_depth.value),
                       origin_mm=list(map(number,hole.get_origin())))
+    if case=='K16' and threading==0:
+        label = hole.hole_thread_description.value
+        result.update(description=label if label in ('M8','M10','M12') else 'unexpected',
+                      thread_mm=number(hole.thread_depth.value),
+                      nominal_mm=number(hole.thread_diameter.value),
+                      pitch_mm=number(hole.thread_pitch.value),
+                      side_raw=int(hole.thread_side))
     return result
 
 

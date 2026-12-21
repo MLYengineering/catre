@@ -1,4 +1,4 @@
-"""Experimental fixed R21 Pad + blind, counterbored or through Hole."""
+"""Experimental fixed R21 Pad + blind, tapped, counterbored or through Hole."""
 from dataclasses import replace
 from struct import pack
 
@@ -31,14 +31,19 @@ def literal(i, kind, oid, group, W, bore):
 
 def make_spec(part, *, identity, through=False):
     from .counterbore import Counterbore, counter_programs
+    from .thread65 import Tapped, TABLE_WORDS, defaults, thread_programs, thread_literal
     block, bore = part
+    tapped = isinstance(bore, Tapped)
     stepped = isinstance(bore, Counterbore)
-    need(not (through and stepped), 'blind counterbore only')
+    need(not (through and (stepped or tapped)), 'blind counterbore only')
     words = tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+WORDS))
     if stepped:
         words += ('HoleCounterBoredType', 'NewDepth')
     alias = 'Bore_Counterbored' if stepped else 'Bore_Through' if through else 'Bore_Blind'
-    if through or stepped:
+    if tapped:
+        words = tuple(dict.fromkeys(words+TABLE_WORDS))
+        alias = 'Bore_Metric'
+    if through or stepped or tapped:
         words = tuple(alias if w=="Bore_Blind" else w for w in words)
     base, root = identity({w: 52+i for i,w in enumerate(words)})
     base = replace(base, stamp=base.stamp-100)
@@ -60,13 +65,18 @@ def make_spec(part, *, identity, through=False):
     if through:
         from .through63 import through_programs,active_literal
         rows,fields,edges = through_programs(W,oid,packets)
+    elif tapped:
+        objects[3],links[3] = defaults(base,root,W)
+        rows,fields,edges = thread_programs(W,oid,packets)
     elif stepped:
         rows,fields,edges = counter_programs(W,oid,packets)
     else:
         rows = ROWS
         fields,edges = programs(W,oid,packets)
     classes = ['HoleLimit','HoleLimitType','ANGLE','Hole','SimpleLimit','SweepLimitType','String','HoleCounterBoredType']
-    known = {'PRTSketch':10,'SolveManager':11,'SketchSupport':12,'2DAxis_Origin':13,
+    if tapped:
+        classes[-1:] = ['DesignTable','Integer','DTTextSheet']
+    known = {'Boolean':25,'PRTSketch':10,'SolveManager':11,'SketchSupport':12,'2DAxis_Origin':13,
              '2DAxis_HDirection':14,'2DAxis_VDirection':15,'2DLine':16,'Solid':18,
              'LENGTH':21,'2DPoint':26,'MFparameter':28}
     known.update({name:29+n for n,name in enumerate(classes)})
@@ -75,8 +85,10 @@ def make_spec(part, *, identity, through=False):
         tick = base.stamp+80+2*(i-53)
         h = bytes((0, flags))+W(kind)+W(role)+b'\xea'+u32(i)+stamp(tick)
         if flags:
-            ids = C(ordinal)+I(oid(i))+I(base.group)*2
+            ids = (C(ordinal) if ordinal is not None else b'')+I(oid(i))+I(base.group)*2
             tail = stamp(tick+1)
+        elif tapped and i in (73,74,75,76,93,94):
+            ids,tail = thread_literal(i,oid,base.group,W,bore)
         elif stepped and i==67:
             ids,tail = I(oid(i))+I(base.group)+X('803651544b'),X('819282')+W(kind)+X('828149')
         elif stepped and i in (78,79):
@@ -88,12 +100,12 @@ def make_spec(part, *, identity, through=False):
             dims = replace(bore,depth=block.height) if through and i==62 else bore
             ids,tail = literal(i,kind,oid,base.group,W,dims)
         h += ids+b'\x03'+cls
-        data = b'\xfe'.join(fields.get(i,()))+b'\xfe'*(2 if flags else 1)
+        data = b'\xfe'.join(fields.get(i,()))+b'\xfe'*(2 if flags or (tapped and i in (76,93)) else 1)
         objects.append(frame(5,byte(0 if flags else 2)+frame(6,h)+frame(7,data)+tail))
         parents = [n for n in (owner,storage) if n is not None]
         head = bytes(((4,20,84)[len(parents)],1))+cls+b''.join(map(C,parents))
         links.append(frame(9,head+frame(10,b''.join(edges.get(i,()))+b'\xfe')))
-    need(len(objects)==len(links)==(98 if stepped else 87 if through else 89),'Hole layout')
+    need(len(objects)==len(links)==(95 if tapped else 98 if stepped else 87 if through else 89),'Hole layout')
     payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
     # Internal sketches are hidden like the native control.
     stream = parse(payload)

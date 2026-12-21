@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K16 · Can a thread change while the pilot stays fixed?
+
+[Generate a tapped Hole](formats/h065.md) · [Test 10 → 12 mm in CATIA](docs/K16-TEST.md) · [Rebuild from named dimensions](formats/h066.md) · [Roadmap](docs/ROADMAP.md)
+
+The experimental M10 Hole has an Ø8.376 mm pilot, a 1.5 mm pitch and a flat floor at 15 mm. Changing only the thread depth leaves the stored geometry unchanged. The two CAAclean saves show why dimensions alone cannot identify a thread. Native editing is open. The [precision test](examples/interop/k16_radius.py) records a small radius change during STEP conversion.
+
 ## K15 · Can one Hole keep both diameters when its shoulder moves?
 
 [**Generate K15**](formats/h064.md) · [Test 5 → 7 mm in CATIA](docs/K15-TEST.md) · [Compare six faces with CAAclean](examples/interop/README.md#k15-counterbore)

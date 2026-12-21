@@ -112,3 +112,11 @@ Look at the complete, missing_shoulder and one_sided rows for the base case. Doe
 | [CadQuery](https://github.com/CadQuery/cadquery) and [VTK](https://github.com/Kitware/VTK) | [K15](k15_step.py) and [K14 STEP solids](k14_step.py) and [VTK volumes](../../tools/centroid62.py) | Compare analytic and tessellated values separately. |
 
 These are integration points. No endorsement or upstream adoption is implied.
+
+## K16 tapped Hole
+
+[Measurements](../../state/h065.json) · [Reproduction and dependencies](../../formats/h065.md) · [Attended observations](../../docs/K16-TEST.md)
+
+* [CAAclean replay](k16_caa.py) compares a split pilot and floor in four cases. Expect identical geometry for smooth and tapped metadata. Substituting nominal diameter or threading depth for the pilot dimensions should require review.
+* [Radius probe](k16_radius.py) reads one cylinder allocation and the two STEP cylinder radii using the Python standard library. The H-065 audit includes a STEP-to-STEP control.
+* [Read-only pycatia adapter](hole_snapshot.py) records pitch, nominal, threading depth and designation for the K16 dialog comparison. No live result yet.

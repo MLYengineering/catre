@@ -13,6 +13,7 @@ body:
       label: What did you test?
       options:
         - Native control built in CATIA
+        - Generated K16 tapped Hole
         - Generated K15 counterbore
         - Generated K5.9 circle
         - Generated K5.7 rectangle

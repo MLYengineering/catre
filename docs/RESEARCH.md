@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-064
+# CATPart research register · H-001 through H-066
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -132,3 +132,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-063](../formats/h063.md) builds a through Hole with a one-line section and verifies both rims at three stock heights. The [native edit test](K14-TEST.md) checks whether the end condition follows a thickness change.
 
 [H-064](../formats/h064.md) generates K15 with one Hole, a four-segment section and a shared shoulder. Six cadmpeg translations matched independent STEP targets. The [CAAclean comparison](../examples/interop/k15_caa.py) distinguishes a complete transition from a missing plane or one-sided adjacency. The [5 → 7 mm native edit](K15-TEST.md) is open.
+
+[H-065](../formats/h065.md) joins the thread designation to the standard table, pitch, nominal and pilot. A 10 → 12 mm threading edit leaves the cylinder unchanged. All six STEP translations missed the exact volume threshold and matched the binary32 prediction. [Native test](K16-TEST.md).
+
+[H-066](../formats/h066.md) rebuilds a Pad and five cut variants from named dimensions. Twelve offline builds agreed with their plans. Native constraints and mixed Pocket → Hole histories remain on the [roadmap](ROADMAP.md).

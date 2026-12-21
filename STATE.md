@@ -40,7 +40,13 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 Full discovery ran 292 tests with the H-048 inputs, FTC-07, catpart-parser d975746 and cadmpeg 0.7.8. There were 287 passes, three skips for additional development inputs and two missing-archive errors in test_centering and test_radial (K5.5 and K5.6). All seven K15 tests passed. Both H-044 controls reproduced byte-for-byte. Both locked evaluations stopped at G0 with no provisioned corpus.
 
+[H-065](formats/h065.md) joins one M10 per CAAclean save to the metric sheet. A change to threading depth alone left the geometry intact. The six STEP solids were valid. All six missed the exact volume criterion and matched the separate binary32 prediction. [H-066](formats/h066.md) regenerated six height pairs from named dimensions. The native table and edit remain unverified.
+
+The H-066 checkout ran 303 tests with 298 passes, three skips and the same two missing K5.5 and K5.6 archive errors. All 31 focused tests for K13 through K16 and regeneration passed with the dev inputs. Both original examples reproduced byte for byte. Both evaluator runs returned G0 without a provisioned corpus.
+
 ## Next work
+
+Start with the [K16 edit](docs/K16-TEST.md) and a native smooth-after-tapped comparison if authorized controls are available. Record the first divergence. Offline, locate the first precision change with the [radius probe](examples/interop/k16_radius.py) and a second reader build. Test H-066 with independent XY equations and rank loss before adding the mixed history. Keep [K17 through K25](docs/ROADMAP.md) tied to measurable edits.
 
 Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. Compare offsets again when the reader change is available.
 

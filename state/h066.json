@@ -1,0 +1,408 @@
+{
+  "Pad": {
+    "before": {
+      "backend": "Q2",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "a831e06eea209b41f60377a0bc4c10d65c16b4e4b22e36dbcb60ae8c104980ea"
+    },
+    "after": {
+      "backend": "Q2",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        }
+      ],
+      "changed": [
+        "height"
+      ],
+      "affected": [
+        "Pad"
+      ],
+      "native": "untested",
+      "sha256": "0c44bbf1a5f3d9b8d1be7ae5f3af9328ccf4659dd868ca3c953d80995105febd"
+    }
+  },
+  "Pocket": {
+    "before": {
+      "backend": "K5.10",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25,
+        "pilot": 8.376,
+        "roof": 10,
+        "cut": 15
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        },
+        {
+          "kind": "Pocket",
+          "diameter": 8.376,
+          "depth": 15
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "5cd037068a00d3618b47263c639d6291fe09c5f106e298f14e8914c1d3887614"
+    },
+    "after": {
+      "backend": "K5.10",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27,
+        "pilot": 8.376,
+        "roof": 10,
+        "cut": 17
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        },
+        {
+          "kind": "Pocket",
+          "diameter": 8.376,
+          "depth": 17
+        }
+      ],
+      "changed": [
+        "height",
+        "cut"
+      ],
+      "affected": [
+        "Pad",
+        "Pocket"
+      ],
+      "native": "untested",
+      "sha256": "0bbe0643adaa32f6eacd30b359e685cecfb58a17edd56dae5b37db5df9538afc"
+    }
+  },
+  "Blind": {
+    "before": {
+      "backend": "Blind",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "cut": 15
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        },
+        {
+          "kind": "Blind",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 15
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "6c0c5e393ef9cb135d3e596a94366642cb936c756a64418477879c6a0053c2ee"
+    },
+    "after": {
+      "backend": "Blind",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "cut": 17
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        },
+        {
+          "kind": "Blind",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 17
+        }
+      ],
+      "changed": [
+        "height",
+        "cut"
+      ],
+      "affected": [
+        "Pad",
+        "Blind"
+      ],
+      "native": "untested",
+      "sha256": "f473b40982e1390feb0c0bcbabd9072f6485287adbca3396eb533385b130be99"
+    }
+  },
+  "Through": {
+    "before": {
+      "backend": "Through",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        },
+        {
+          "kind": "Through",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "d4e64745e213bd6d686d0ddfcd2afb02ddcd3b04e3f3f13560c9dad21e8cbf09"
+    },
+    "after": {
+      "backend": "Through",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        },
+        {
+          "kind": "Through",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376
+        }
+      ],
+      "changed": [
+        "height"
+      ],
+      "affected": [
+        "Pad",
+        "Through"
+      ],
+      "native": "untested",
+      "sha256": "40386ffa676ebea2d1ed2349aba884d6889dffa4a14ed9bc79aa9052500ec522"
+    }
+  },
+  "Counterbore": {
+    "before": {
+      "backend": "Counterbore",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "head": 18,
+        "shoulder": 5,
+        "cut": 15
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        },
+        {
+          "kind": "Counterbore",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 15,
+          "head_diameter": 18,
+          "head_depth": 5
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "e02b39fb3aceff90097ec2eaab051fb6b7e181b44797e89a2e1ff38740d26c4a"
+    },
+    "after": {
+      "backend": "Counterbore",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "head": 18,
+        "shoulder": 5,
+        "cut": 17
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        },
+        {
+          "kind": "Counterbore",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 17,
+          "head_diameter": 18,
+          "head_depth": 5
+        }
+      ],
+      "changed": [
+        "height",
+        "cut"
+      ],
+      "affected": [
+        "Pad",
+        "Counterbore"
+      ],
+      "native": "untested",
+      "sha256": "e4d01a59c77a614b5f96d69ebde1f0ea93c2a4ff207fc4deb6c5f003e5031420"
+    }
+  },
+  "Tapped": {
+    "before": {
+      "backend": "Tapped",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 25,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "clearance": 5,
+        "cut": 15,
+        "thread": 10
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 25
+        },
+        {
+          "kind": "Tapped",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 15,
+          "thread_depth": 10
+        }
+      ],
+      "changed": [],
+      "affected": [],
+      "native": "untested",
+      "sha256": "b1476b92c1b5a69396c4029b70242084d29646886a54e3e7ebdd2a9bfc6afe93"
+    },
+    "after": {
+      "backend": "Tapped",
+      "values_mm": {
+        "width": 180,
+        "length": 100,
+        "height": 27,
+        "x": 40,
+        "y": -25,
+        "pilot": 8.376,
+        "roof": 10,
+        "clearance": 5,
+        "cut": 17,
+        "thread": 12
+      },
+      "features": [
+        {
+          "kind": "Pad",
+          "width": 180,
+          "depth": 100,
+          "height": 27
+        },
+        {
+          "kind": "Tapped",
+          "x": 40,
+          "y": -25,
+          "diameter": 8.376,
+          "depth": 17,
+          "thread_depth": 12
+        }
+      ],
+      "changed": [
+        "height",
+        "cut",
+        "thread"
+      ],
+      "affected": [
+        "Pad",
+        "Tapped"
+      ],
+      "native": "untested",
+      "sha256": "868a8fffc8c6752af19ea80cc2d41efb51f89fa64c986482f7d4449aa51c8f9b"
+    }
+  }
+}
