@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 53 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 54 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-053 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-054 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -20,3 +20,4 @@ This directory contains the original working notes for H-001 through H-053 excep
 | H-051 | [Independent displaced circle dimensions and reader fixtures](H-051.md) |
 | H-052 | [Offset dimensions, sign and axis coincidence](H-052.md) |
 | H-053 | [Canonical reconstruction and safe publication](H-053.md) |
+| H-054 | [DI-17 field offsets and NIST FTC-07 boundary control](H-054.md) |

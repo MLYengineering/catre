@@ -1,0 +1,171 @@
+{
+  "schema": "catre-di17-v1",
+  "sha256": "ee49a27b5f3ad414eb088d94375b1f324ec91124a31ffc361af6f50cbc2492a4",
+  "bytes": 1524108,
+  "h049": {
+    "abstain": "sequence"
+  },
+  "spec": [
+    129570,
+    460926
+  ],
+  "comparison": {
+    "section": [
+      133033,
+      440111
+    ],
+    "graph": 376162,
+    "pairs": 1491,
+    "separator_fields": 1063,
+    "counts": {
+      "Pad": 0,
+      "Pocket": 0,
+      "Profile": 0,
+      "PRTSketch": 2,
+      "Solid": 1,
+      "GSMFill": 1
+    },
+    "triples": [],
+    "candidates": [
+      {
+        "kind": "Solid",
+        "ea": 19,
+        "oid": 27117,
+        "entity": 135179,
+        "field": 376579,
+        "field_owner": 3,
+        "first_field": null,
+        "roster_parent": 3,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "AxisSystem",
+        "ea": 1189,
+        "oid": 2181403119,
+        "entity": 197256,
+        "field": 395961,
+        "field_owner": 3377,
+        "first_field": 395745,
+        "roster_parent": 3377,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "GSMPlane",
+        "ea": 1260,
+        "oid": 2181403176,
+        "entity": 200359,
+        "field": 396606,
+        "field_owner": 1176,
+        "first_field": 396634,
+        "roster_parent": 1176,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "GSMIntersect",
+        "ea": 1276,
+        "oid": 2181403191,
+        "entity": 202255,
+        "field": 396941,
+        "field_owner": 1176,
+        "first_field": 396791,
+        "roster_parent": 1176,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "AxisSystem",
+        "ea": 1289,
+        "oid": 2181403224,
+        "entity": 203474,
+        "field": 397196,
+        "field_owner": 1176,
+        "first_field": 396980,
+        "roster_parent": 1176,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "GSMFill",
+        "ea": 2167,
+        "oid": 2181404840,
+        "entity": 231679,
+        "field": 405364,
+        "field_owner": 1680,
+        "first_field": 405346,
+        "roster_parent": 1680,
+        "abstain": "outside Pad/Pocket",
+        "boundary": {
+          "relation": "Boundary",
+          "target_ea": 2110,
+          "target_oid": 2181404823,
+          "value_packet": [
+            231739,
+            231755
+          ],
+          "indexed_prefix": [
+            405382,
+            405396
+          ],
+          "unread_tail_bytes": 13
+        }
+      },
+      {
+        "kind": "AxisSystem",
+        "ea": 3097,
+        "oid": 2181407358,
+        "entity": 290908,
+        "field": 420574,
+        "field_owner": 1680,
+        "first_field": 420358,
+        "roster_parent": 1680,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "GSMPlane",
+        "ea": 3107,
+        "oid": 2181407313,
+        "entity": 292492,
+        "field": 420955,
+        "field_owner": 1680,
+        "first_field": 420983,
+        "roster_parent": 1680,
+        "abstain": "outside Pad/Pocket"
+      },
+      {
+        "kind": "GSMIntersect",
+        "ea": 3137,
+        "oid": 2181407350,
+        "entity": 294375,
+        "field": 421290,
+        "field_owner": 1680,
+        "first_field": 421140,
+        "roster_parent": 1680,
+        "abstain": "outside Pad/Pocket"
+      }
+    ],
+    "sketches": [
+      {
+        "kind": "PRTSketch",
+        "ea": 1730,
+        "oid": 2181404891,
+        "entity": 219022,
+        "field": 401907,
+        "field_owner": 1680,
+        "first_field": 402023,
+        "roster_parent": 1680,
+        "members": 14,
+        "ordered_group_match": true
+      },
+      {
+        "kind": "PRTSketch",
+        "ea": 2110,
+        "oid": 2181404823,
+        "entity": 223057,
+        "field": 402908,
+        "field_owner": 1680,
+        "first_field": 403114,
+        "roster_parent": 1680,
+        "members": 35,
+        "ordered_group_match": true
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# Research status · 20 December 2026
+# Research status · 21 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -24,7 +24,11 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-053](formats/h053.md) closes an integrity gap in mounting readback. The strict reader rejected 320/320 single-bit changes and 448,145/448,145 shorter prefixes across four generated files. A clean selected suite ran 134 tests, with 129 passes and five skips for optional older reader modules and local fixtures. Both locked evaluations still stop at G0 with no corpus.
 
+[H-054](formats/h054.md) reports a CATIA-saved R29 negative control for profile assignment. There are zero eligible Pad/Pocket operations in the observed NIST graph. One GSMFill boundary matches sketch 2110 by EA and OID. Comparison with cadmpeg is pending. The selected clean run had 134 passes across 139 tests and five skips for optional integrations and local fixtures. Both generated reference files reproduced byte-for-byte. The locked evaluator stopped at G0 twice without a corpus. No native session ran.
+
 ## Next work
+
+Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Before changing the unused-sketch guard, separate an unrelated construction sketch from a possible predecessor using matched controls. In parallel, prioritize the native edit test.
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
 2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.

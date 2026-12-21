@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Comparing sketch references with cadmpeg
+
+[**NIST FTC-07 findings**](formats/h054.md) · [Per-record offsets and IDs](state/h054.json) · [Join the comparison on GitHub](https://github.com/cadmpeg/cadmpeg/issues/3938)
+
+Two sketches share a parent. Which one bounds the fill? The R29 file identifies one sketch twice and contains no eligible Pad or Pocket in the inspected graph. Help check the field offsets with a second reader or contribute a synthetic graph with a separate construction sketch.
+
 ## K12 · Can an offset dimension move a circular pocket?
 
 [**See the position test**](formats/h052.md) · [Build from JSON](examples/mounting/K12.json) · [Inspect a native control](tools/observe52.py)

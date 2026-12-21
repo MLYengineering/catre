@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-053
+# CATPart research register · H-001 through H-054
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -108,3 +108,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-052](../formats/h052.md) reports 187 positive distances and 31 axis coincidences. Two 15 mm moves and two reflections preserve volume. The display centroid shifts agree with the intended translations. The [R21 reference](../state/h052_reference.json) contains two separate relationships. Testing their joint use with a circle center in CATIA is open.
 
 [H-053](../formats/h053.md) records an earlier gap in strict readback, its fix and a reproducible [four-file rejection matrix](../state/h053.json). It also covers clearance rounding, revision checks and concurrent output creation.
+
+[H-054](../formats/h054.md) answers [cadmpeg DI-17](https://github.com/cadmpeg/cadmpeg/issues/3938) on NIST FTC-07. Two sketch rosters match their owner groups. One fill boundary points to the second sketch. The R29 graph offers no guarded profile triple. [All 11 roster members](../state/h054.json) have file offsets and IDs for comparison.
