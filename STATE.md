@@ -30,9 +30,11 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-056](formats/h056.md) reproduces the scalar programs of three simple bore sections on one R21 plate. One of seven NIST lines has an imported endpoint. [H-057](formats/h057.md) separates limit, CGM and display changes with a synthetic depth matrix. All six mixed cases failed agreement. Native update behavior and a complete Hole writer remain open. The selected clean run passed 150 tests with five skips for optional integrations and local fixtures. Both generated reference files reproduced byte-for-byte. Both locked evaluations stopped at G0 with no corpus.
 
+[H-058](formats/h058.md) identifies four distinct ownership layouts in two saves of one design. [K13 / H-059](formats/h059.md) generates one blind Hole with its own position and section. Five offline cases passed and ten negative controls failed as intended. No native K13 observation. Selected regressions passed 157 tests with five skips. K5.7 and K5.9 reproduced byte-for-byte. Both locked evaluations stopped at G0 with no corpus in the clean checkout.
+
 ## Next work
 
-Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Compare the [two-sketch graph](examples/interop/README.md#two-sketches-on-one-operation) and obtain separate native controls for construction, reuse and contour selection. Obtain a native pair changing one blind depth only. Compare the reconstructed section packets, links and trimmed faces before attempting a Hole writer. In parallel, prioritize the native edit test.
+Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Compare the [two-sketch graph](examples/interop/README.md#two-sketches-on-one-operation) and obtain separate native controls for construction, reuse and contour selection. Obtain a native pair changing one blind depth only. Run the [K13 test](docs/K13-TEST.md) and compare the first divergent dependency on native save. Check the StandardTable encoding on an independent design. In parallel, prioritize the native edit test.
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
 2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.

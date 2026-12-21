@@ -1,0 +1,1120 @@
+{
+  "schema": "catre-k13-v1",
+  "release": "V5R21",
+  "reader": "catpart-parser@d975746e790d25feed9e0442ff8ce6439ab4584a",
+  "cases": {
+    "base": {
+      "sha256": "51b1825adb63d76e24a9c34b9ecfb77fdaf0e181f3148a97b351b7ded043f61d",
+      "bytes": 64602,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 14.0,
+        "depth": 9.0
+      },
+      "analytic_mm3": 177814.5576397669,
+      "signature": "2c8e7c56e8709784d444dd5b60b2fa3a62f4c67b79f3cd8ed4dadb8a69e17ae2",
+      "active_depth": {
+        "mm": 9.0,
+        "offset": 15252
+      },
+      "diameter": {
+        "mm": 14.0,
+        "offset": 15537
+      },
+      "wire": {
+        "edges": [
+          514,
+          520
+        ],
+        "vertices": [
+          512,
+          518,
+          518,
+          524
+        ],
+        "section_plane": 448,
+        "result_faces": [
+          566,
+          283,
+          568,
+          249,
+          260,
+          268,
+          276,
+          598,
+          572
+        ]
+      },
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16240,
+          16272
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "foot": [
+          85,
+          16909,
+          16926
+        ],
+        "corner": [
+          84,
+          16822,
+          16847
+        ],
+        "entry": [
+          87,
+          17128,
+          17145
+        ],
+        "bottom": [
+          83,
+          16710,
+          16740
+        ],
+        "wall": [
+          86,
+          17016,
+          17046
+        ]
+      },
+      "wall": {
+        "tag": 574,
+        "allocation": 33733,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 4.5,
+        "domain_z": [
+          0.0,
+          9.0
+        ],
+        "faces": [
+          {
+            "tag": 566,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          },
+          {
+            "tag": 568,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          9.0
+        ]
+      },
+      "relationships": [
+        {
+          "ea": 25,
+          "kind": "Pad",
+          "result": {
+            "tag": "d8",
+            "offset": 10230,
+            "oid": 4145
+          },
+          "limit": {
+            "tag": "d4",
+            "offset": 10218,
+            "oid": 4140
+          },
+          "length": {
+            "tag": "d4",
+            "offset": 10549,
+            "oid": 4137
+          },
+          "target": {
+            "ea": 29,
+            "oid": 4137,
+            "mm": 16.0,
+            "offset": 10704
+          },
+          "ids_agree": true
+        },
+        {
+          "ea": 64,
+          "kind": "Hole",
+          "result": {
+            "tag": "d8",
+            "offset": 14649,
+            "oid": 4197
+          },
+          "input": {
+            "tag": "d4",
+            "offset": 14669,
+            "oid": 4145
+          }
+        }
+      ],
+      "native": "untested",
+      "comparison": {
+        "from_case": "deeper",
+        "mesh": {
+          "vertex_count": 104,
+          "triangle_count": 204,
+          "face_group_count": 9,
+          "bbox_min": [
+            -70.0,
+            -40.0,
+            0.0
+          ],
+          "bbox_max": [
+            70.0,
+            40.0,
+            16.0
+          ],
+          "volume": 177818.51083737798
+        },
+        "polygon_mm3": 177818.51078154298,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "delta_mm3": 306.99759169420577,
+        "changed_groups": 2
+      }
+    },
+    "deeper": {
+      "sha256": "53a162700ed182d11f05afccdffb3143e481a82adcd8b5878ae9f06999e87ce7",
+      "bytes": 64602,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 14.0,
+        "depth": 11.0
+      },
+      "analytic_mm3": 177506.6815597151,
+      "signature": "2c8e7c56e8709784d444dd5b60b2fa3a62f4c67b79f3cd8ed4dadb8a69e17ae2",
+      "active_depth": {
+        "mm": 11.0,
+        "offset": 15252
+      },
+      "diameter": {
+        "mm": 14.0,
+        "offset": 15537
+      },
+      "wire": {
+        "edges": [
+          514,
+          520
+        ],
+        "vertices": [
+          512,
+          518,
+          518,
+          524
+        ],
+        "section_plane": 448,
+        "result_faces": [
+          566,
+          283,
+          568,
+          249,
+          260,
+          268,
+          276,
+          598,
+          572
+        ]
+      },
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16240,
+          16272
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "foot": [
+          85,
+          16909,
+          16926
+        ],
+        "corner": [
+          84,
+          16822,
+          16847
+        ],
+        "entry": [
+          87,
+          17128,
+          17145
+        ],
+        "bottom": [
+          83,
+          16710,
+          16740
+        ],
+        "wall": [
+          86,
+          17016,
+          17046
+        ]
+      },
+      "wall": {
+        "tag": 574,
+        "allocation": 33733,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 5.5,
+        "domain_z": [
+          0.0,
+          11.0
+        ],
+        "faces": [
+          {
+            "tag": 566,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              11.0
+            ]
+          },
+          {
+            "tag": 568,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              11.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          11.0
+        ]
+      },
+      "relationships": [
+        {
+          "ea": 25,
+          "kind": "Pad",
+          "result": {
+            "tag": "d8",
+            "offset": 10230,
+            "oid": 4145
+          },
+          "limit": {
+            "tag": "d4",
+            "offset": 10218,
+            "oid": 4140
+          },
+          "length": {
+            "tag": "d4",
+            "offset": 10549,
+            "oid": 4137
+          },
+          "target": {
+            "ea": 29,
+            "oid": 4137,
+            "mm": 16.0,
+            "offset": 10704
+          },
+          "ids_agree": true
+        },
+        {
+          "ea": 64,
+          "kind": "Hole",
+          "result": {
+            "tag": "d8",
+            "offset": 14649,
+            "oid": 4197
+          },
+          "input": {
+            "tag": "d4",
+            "offset": 14669,
+            "oid": 4145
+          }
+        }
+      ],
+      "native": "untested",
+      "comparison": {
+        "from_case": "base",
+        "mesh": {
+          "vertex_count": 104,
+          "triangle_count": 204,
+          "face_group_count": 9,
+          "bbox_min": [
+            -70.0,
+            -40.0,
+            0.0
+          ],
+          "bbox_max": [
+            70.0,
+            40.0,
+            16.0
+          ],
+          "volume": 177511.51324568377
+        },
+        "polygon_mm3": 177511.5131774414,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "delta_mm3": -306.99759169420577,
+        "changed_groups": 2
+      }
+    },
+    "wider": {
+      "sha256": "e009835d9e2b745de1fe2c76fecaf8376c87d380bfc8980ef136c0a2ca19e668",
+      "bytes": 64602,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 16.0,
+        "depth": 9.0
+      },
+      "analytic_mm3": 177390.4426315323,
+      "signature": "2c8e7c56e8709784d444dd5b60b2fa3a62f4c67b79f3cd8ed4dadb8a69e17ae2",
+      "active_depth": {
+        "mm": 9.0,
+        "offset": 15252
+      },
+      "diameter": {
+        "mm": 16.0,
+        "offset": 15537
+      },
+      "wire": {
+        "edges": [
+          514,
+          520
+        ],
+        "vertices": [
+          512,
+          518,
+          518,
+          524
+        ],
+        "section_plane": 448,
+        "result_faces": [
+          566,
+          283,
+          568,
+          249,
+          260,
+          268,
+          276,
+          598,
+          572
+        ]
+      },
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16240,
+          16272
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "foot": [
+          85,
+          16909,
+          16926
+        ],
+        "corner": [
+          84,
+          16822,
+          16847
+        ],
+        "entry": [
+          87,
+          17128,
+          17145
+        ],
+        "bottom": [
+          83,
+          16710,
+          16740
+        ],
+        "wall": [
+          86,
+          17016,
+          17046
+        ]
+      },
+      "wall": {
+        "tag": 574,
+        "allocation": 33733,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 8.0,
+        "z": 4.5,
+        "domain_z": [
+          0.0,
+          9.0
+        ],
+        "faces": [
+          {
+            "tag": 566,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          },
+          {
+            "tag": 568,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          9.0
+        ]
+      },
+      "relationships": [
+        {
+          "ea": 25,
+          "kind": "Pad",
+          "result": {
+            "tag": "d8",
+            "offset": 10230,
+            "oid": 4145
+          },
+          "limit": {
+            "tag": "d4",
+            "offset": 10218,
+            "oid": 4140
+          },
+          "length": {
+            "tag": "d4",
+            "offset": 10549,
+            "oid": 4137
+          },
+          "target": {
+            "ea": 29,
+            "oid": 4137,
+            "mm": 16.0,
+            "offset": 10704
+          },
+          "ids_agree": true
+        },
+        {
+          "ea": 64,
+          "kind": "Hole",
+          "result": {
+            "tag": "d8",
+            "offset": 14649,
+            "oid": 4197
+          },
+          "input": {
+            "tag": "d4",
+            "offset": 14669,
+            "oid": 4145
+          }
+        }
+      ],
+      "native": "untested",
+      "comparison": {
+        "from_case": "base",
+        "mesh": {
+          "vertex_count": 104,
+          "triangle_count": 204,
+          "face_group_count": 9,
+          "bbox_min": [
+            -70.0,
+            -40.0,
+            0.0
+          ],
+          "bbox_max": [
+            70.0,
+            40.0,
+            16.0
+          ],
+          "volume": 177395.60587476936
+        },
+        "polygon_mm3": 177395.60591875002,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "delta_mm3": -422.9049626086198,
+        "changed_groups": 4
+      }
+    },
+    "shifted": {
+      "sha256": "be35f2cc66d63fa42432afb48745fe6cf37e9460816a0be2e1dfa43c037ac3d7",
+      "bytes": 64602,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -18.0,
+        "y": 13.0,
+        "diameter": 14.0,
+        "depth": 9.0
+      },
+      "analytic_mm3": 177814.5576397669,
+      "signature": "2c8e7c56e8709784d444dd5b60b2fa3a62f4c67b79f3cd8ed4dadb8a69e17ae2",
+      "active_depth": {
+        "mm": 9.0,
+        "offset": 15252
+      },
+      "diameter": {
+        "mm": 14.0,
+        "offset": 15537
+      },
+      "wire": {
+        "edges": [
+          514,
+          520
+        ],
+        "vertices": [
+          512,
+          518,
+          518,
+          524
+        ],
+        "section_plane": 448,
+        "result_faces": [
+          566,
+          283,
+          568,
+          249,
+          260,
+          268,
+          276,
+          598,
+          572
+        ]
+      },
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16240,
+          16272
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "foot": [
+          85,
+          16909,
+          16926
+        ],
+        "corner": [
+          84,
+          16822,
+          16847
+        ],
+        "entry": [
+          87,
+          17128,
+          17145
+        ],
+        "bottom": [
+          83,
+          16710,
+          16740
+        ],
+        "wall": [
+          86,
+          17016,
+          17046
+        ]
+      },
+      "wall": {
+        "tag": 574,
+        "allocation": 33733,
+        "xy": [
+          -18.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 4.5,
+        "domain_z": [
+          0.0,
+          9.0
+        ],
+        "faces": [
+          {
+            "tag": 566,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          },
+          {
+            "tag": 568,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          9.0
+        ]
+      },
+      "relationships": [
+        {
+          "ea": 25,
+          "kind": "Pad",
+          "result": {
+            "tag": "d8",
+            "offset": 10230,
+            "oid": 4145
+          },
+          "limit": {
+            "tag": "d4",
+            "offset": 10218,
+            "oid": 4140
+          },
+          "length": {
+            "tag": "d4",
+            "offset": 10549,
+            "oid": 4137
+          },
+          "target": {
+            "ea": 29,
+            "oid": 4137,
+            "mm": 16.0,
+            "offset": 10704
+          },
+          "ids_agree": true
+        },
+        {
+          "ea": 64,
+          "kind": "Hole",
+          "result": {
+            "tag": "d8",
+            "offset": 14649,
+            "oid": 4197
+          },
+          "input": {
+            "tag": "d4",
+            "offset": 14669,
+            "oid": 4145
+          }
+        }
+      ],
+      "native": "untested",
+      "comparison": {
+        "from_case": "base",
+        "mesh": {
+          "vertex_count": 104,
+          "triangle_count": 204,
+          "face_group_count": 9,
+          "bbox_min": [
+            -70.0,
+            -40.0,
+            0.0
+          ],
+          "bbox_max": [
+            70.0,
+            40.0,
+            16.0
+          ],
+          "volume": 177818.5108189324
+        },
+        "polygon_mm3": 177818.51078154298,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "delta_mm3": -1.844557118602097e-05,
+        "changed_groups": 0
+      }
+    },
+    "moved": {
+      "sha256": "c846d723df98a368af673dc40e1908e182fa6eaf14ada5d06b6126a3b92c9ad1",
+      "bytes": 64602,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 16.0,
+        "diameter": 14.0,
+        "depth": 9.0
+      },
+      "analytic_mm3": 177814.5576397669,
+      "signature": "2c8e7c56e8709784d444dd5b60b2fa3a62f4c67b79f3cd8ed4dadb8a69e17ae2",
+      "active_depth": {
+        "mm": 9.0,
+        "offset": 15252
+      },
+      "diameter": {
+        "mm": 14.0,
+        "offset": 15537
+      },
+      "wire": {
+        "edges": [
+          514,
+          520
+        ],
+        "vertices": [
+          512,
+          518,
+          518,
+          524
+        ],
+        "section_plane": 448,
+        "result_faces": [
+          566,
+          283,
+          568,
+          249,
+          260,
+          268,
+          276,
+          598,
+          572
+        ]
+      },
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16240,
+          16272
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "foot": [
+          85,
+          16909,
+          16926
+        ],
+        "corner": [
+          84,
+          16822,
+          16847
+        ],
+        "entry": [
+          87,
+          17128,
+          17145
+        ],
+        "bottom": [
+          83,
+          16710,
+          16740
+        ],
+        "wall": [
+          86,
+          17016,
+          17046
+        ]
+      },
+      "wall": {
+        "tag": 574,
+        "allocation": 33733,
+        "xy": [
+          -22.0,
+          16.0
+        ],
+        "radius": 7.0,
+        "z": 4.5,
+        "domain_z": [
+          0.0,
+          9.0
+        ],
+        "faces": [
+          {
+            "tag": 566,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          },
+          {
+            "tag": 568,
+            "curves": [
+              581,
+              582
+            ],
+            "z": [
+              0.0,
+              9.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          9.0
+        ]
+      },
+      "relationships": [
+        {
+          "ea": 25,
+          "kind": "Pad",
+          "result": {
+            "tag": "d8",
+            "offset": 10230,
+            "oid": 4145
+          },
+          "limit": {
+            "tag": "d4",
+            "offset": 10218,
+            "oid": 4140
+          },
+          "length": {
+            "tag": "d4",
+            "offset": 10549,
+            "oid": 4137
+          },
+          "target": {
+            "ea": 29,
+            "oid": 4137,
+            "mm": 16.0,
+            "offset": 10704
+          },
+          "ids_agree": true
+        },
+        {
+          "ea": 64,
+          "kind": "Hole",
+          "result": {
+            "tag": "d8",
+            "offset": 14649,
+            "oid": 4197
+          },
+          "input": {
+            "tag": "d4",
+            "offset": 14669,
+            "oid": 4145
+          }
+        }
+      ],
+      "native": "untested",
+      "comparison": {
+        "from_case": "base",
+        "mesh": {
+          "vertex_count": 104,
+          "triangle_count": 204,
+          "face_group_count": 9,
+          "bbox_min": [
+            -70.0,
+            -40.0,
+            0.0
+          ],
+          "bbox_max": [
+            70.0,
+            40.0,
+            16.0
+          ],
+          "volume": 177818.51085820058
+        },
+        "polygon_mm3": 177818.51078154298,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "delta_mm3": 2.082259743474424e-05,
+        "changed_groups": 0
+      }
+    }
+  },
+  "controls": {
+    "active_depth": {
+      "start": 15252,
+      "changed": 1,
+      "span": [
+        15258,
+        15259
+      ],
+      "reason": "section depth disagreement"
+    },
+    "diameter": {
+      "start": 15537,
+      "changed": 1,
+      "span": [
+        15543,
+        15544
+      ],
+      "reason": "radial section disagreement"
+    },
+    "dimension_target": {
+      "start": 19790,
+      "changed": 1,
+      "span": [
+        19790,
+        19791
+      ],
+      "reason": "parameter binding mismatch"
+    },
+    "solver_id": {
+      "start": 18957,
+      "changed": 1,
+      "span": [
+        18957,
+        18958
+      ],
+      "reason": "solver axis mismatch"
+    },
+    "section_ownership": {
+      "start": 19477,
+      "changed": 1,
+      "span": [
+        19477,
+        19478
+      ],
+      "reason": "operation roster disagreement"
+    },
+    "wall_ancestor": {
+      "start": 39057,
+      "changed": 1,
+      "span": [
+        39057,
+        39058
+      ],
+      "reason": "section ancestry"
+    },
+    "result_marker": {
+      "start": 14649,
+      "changed": 1,
+      "span": [
+        14649,
+        14650
+      ],
+      "reason": "relationship evidence"
+    },
+    "stale_result": {
+      "start": 5127,
+      "changed": 6,
+      "span": [
+        14380,
+        17042
+      ],
+      "reason": "stored bore depth"
+    },
+    "stale_spec": {
+      "start": 23075,
+      "changed": 35,
+      "span": [
+        33074,
+        34654
+      ],
+      "reason": "stored bore depth"
+    },
+    "stale_display": {
+      "start": 42440,
+      "changed": 68,
+      "span": [
+        43024,
+        45769
+      ],
+      "reason": "stale or invalid display cache"
+    }
+  },
+  "native_observations": []
+}

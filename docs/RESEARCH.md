@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-057
+# CATPart research register · H-001 through H-059
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -116,3 +116,9 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-056](../formats/h056.md) reconstructs eight scalar packets per simple bore, checks six cylindrical walls by face limits in two related R21 saves and compares seven NIST lines against their referenced endpoints. [Programs and wall evidence](../state/h056.json) · [NIST evidence](../state/h056_nist.json).
 
 [H-057](../formats/h057.md) separates a changed limit from stored CGM and display changes on the CC0 plate. The [nine comparisons](../state/h057.json) include the independent parser output. Native freshness remains open.
+
+## Constructing a blind Hole
+
+[H-058](../formats/h058.md) follows all owned records of each R21 Hole on the same pair of saves. Each simple blind operation owns 33 records including itself. The adjacent four-record limit group is separate.
+
+[H-059](../formats/h059.md) uses that distinction to generate K13. The first updated bore matches 37/37 value bodies and 37/37 link bodies after operand remapping. The second differs on StandardTable. The independent [rim checker](../examples/interop/k13_check.py) measures five generated variants. The outstanding test is a [native change from 9 to 11 mm](K13-TEST.md).

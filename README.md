@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K13 · Can CATIA regenerate a blind Hole?
+
+[**Generate the experimental part**](formats/h059.md) · [Test 9 → 11 mm in CATIA](docs/K13-TEST.md) · [Trace the 33 objects](formats/h058.md)
+
+K13 builds a plate with one off-center Hole, its positioning sketch and an open radial section. Five variants passed offline inspection. An independent display reader recovered both position changes even when its face summary reported no changed groups. **Native editing is still unverified.**
+
 ## Can the reader tell when a depth change reaches the solid?
 
 [**Try the one-byte experiment**](examples/interop/depth57.py) · [Compare nine cases](formats/h057.md) · [Inspect bore geometry](formats/h056.md)

@@ -80,3 +80,7 @@ Try each counterexample separately. Swap 21 and 22 while retaining history. Reus
 With catpart-parser d975746 on the Python path, run `python examples/interop/depth57.py` from the repository root. This small standalone reproducer uses the CC0 K5.9 plate and keeps its altered bytes in memory. Report parameter observability and stored mesh change separately.
 
 For cadmpeg, [the seven FTC-07 lines](../../state/h056_nist.json) include one projected endpoint in the shared NIST corpus. [The test](../../formats/h056.md) separates incident records from a proposed point interpretation.
+
+## Detect a translated blind bore
+
+Run the [K13 experiment](../../formats/h059.md) with the pinned catpart-parser version. The [standalone checker](k13_check.py) reads only the displayed mesh. A 4 mm X translation leaves the stock dimensions, analytic volume and number of changed face groups unchanged. Recover the position by pairing the two 48-point rims. The [native edit test](../../docs/K13-TEST.md) is separate.
