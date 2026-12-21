@@ -32,6 +32,9 @@ def section(j, bore, *, through=False):
             data = origin+doubles(*direction,1,-LIMIT,LIMIT)
         j.add('sec_'+row.name,row.kind,['sec_'+n for n in row.refs],data,
               counted=row.counted,flags=row.flags)
+    from .counterbore import Counterbore, wire
+    if isinstance(bore, Counterbore):
+        return wire(j,bore)
     if through:
         from .through63 import wall_wire
         return wall_wire(j,x,y,r,d)
@@ -106,7 +109,8 @@ def history(cgm,spec,identity,j):
         cells += wrap(3,key,raw)
         count += 1
 
-    for key,ea,p in [(61,55,'cut_'),(84,79,'sec_')]:
+    stepped = 'shoulder' in ids
+    for key,ea,p in [(61,55,'cut_'),(84,82 if stepped else 79,'sec_')]:
         scope(key,ea,p+'supportbody',range(key+1,key+6))
         cell(key+1,key,p+'supportface')
         for n in range(4):
@@ -119,7 +123,10 @@ def history(cgm,spec,identity,j):
             cell(a+1,a,p+axis+'edge')
             cell(a+2,a,p+axis+'vertexa',2)
             cell(a+3,a,p+axis+'vertexb',3)
-    if 'ttrim' in ids:
+    if stepped:
+        from .counterbore import history as counter_history
+        counter_history(scope,cell)
+    elif 'ttrim' in ids:
         from .through63 import cap_history
         cap_history(scope,cell)
     else:
@@ -135,7 +142,7 @@ def history(cgm,spec,identity,j):
         cell(111,110,'btrim',parents=[49],modified=True)
     group = SHORT(1)+SHORT(4)+LE(14)+LE(1)+SHORT(1)+b'0'
     suffix = LE(0)+LE(1)+SHORT(5)+LE(1)+blob(group)+SHORT(1)+LE(1)+LE(0)
-    return SHORT(13)+b'\1'+LE(111)+LE(len(stamps))+scopes+LE(count)+cells+suffix
+    return SHORT(13)+b'\1'+LE(116 if stepped else 111)+LE(len(stamps))+scopes+LE(count)+cells+suffix
 
 
 def create(block,bore,identity):

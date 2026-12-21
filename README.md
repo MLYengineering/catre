@@ -8,6 +8,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K15 · Can one Hole keep both diameters when its shoulder moves?
+
+[**Generate K15**](formats/h064.md) · [Test 5 → 7 mm in CATIA](docs/K15-TEST.md) · [Compare six faces with CAAclean](examples/interop/README.md#k15-counterbore)
+
+K15 puts a Ø18 counterbore and a Ø10 pilot in a single Hole. Moving only the shoulder should remove another 112π mm³ while leaving total depth at 15 mm. All six translated solids matched separate CadQuery targets. The native edit and restart test is open.
+
+![K15 section with shoulder at 5 and 7 mm. The pilot ends at 15 mm in both cases.](docs/k15.svg)
+
 ## K14 · Will a through Hole follow a thicker plate?
 
 [**Generate K14**](formats/h063.md) · [Test 16 → 20 mm in CATIA](docs/K14-TEST.md) · [Compare readers](examples/interop/README.md#contributions-by-project)

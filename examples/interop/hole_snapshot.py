@@ -1,9 +1,9 @@
-"""Attended K13/K14 observation only. No document opening, update, save or upload."""
+"""Attended K13/K14/K15 observation only. No document opening, update, save or upload."""
 import argparse
 import json
 from math import isfinite
 
-ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through'}
+ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through','K15':'Bore_Counterbored'}
 STAGES = ('opened','after_first_update','after_edit','after_reopen')
 
 
@@ -20,7 +20,7 @@ def sample(part,pad,hole,solid,case,stage):
     limit = hole.bottom_limit
     mode = int(limit.limit_mode)
     threading = int(hole.threading_mode)
-    return dict(case=case,stage=stage,hole_type_raw=int(hole.type),
+    result = dict(case=case,stage=stage,hole_type_raw=int(hole.type),
                 limit_raw=mode,limit={0:'Offset',2:'Up To Last'}.get(mode),
                 depth_mm=number(limit.dimension.value) if mode==0 else None,
                 diameter_mm=number(hole.diameter.value),threading_raw=threading,
@@ -28,6 +28,14 @@ def sample(part,pad,hole,solid,case,stage):
                 pad_mm=number(pad.first_limit.dimension.value),
                 up_to_date=bool(part.is_up_to_date(hole)),
                 volume_mm3=number(solid.volume)*1e9,centroid_mm=list(map(number,solid.get_cog())))
+
+    if case=='K15':
+        if result['hole_type_raw']!=2:
+            raise ValueError('expected counterbored Hole')
+        result.update(head_diameter_mm=number(hole.head_diameter.value),
+                      head_depth_mm=number(hole.head_depth.value),
+                      origin_mm=list(map(number,hole.get_origin())))
+    return result
 
 
 def observe(case,stage):

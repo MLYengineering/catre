@@ -2,12 +2,18 @@
 
 The goal is to read, edit and construct native CATIA V5 parts without a CATIA runtime in the writer. The acceptance test is a successful native edit, update, save and reopen with the intended geometry.
 
+## Keep the native edit test in focus
+
+Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15` with SciPy and use [K15](docs/K15-TEST.md) as the edit protocol. Keep the original K5.9 control available.
+
+Record the changed dimension, the measurements expected to stay fixed, and the first missing or failing observation. Separate reader, mesh, STEP, native update and fresh-session results. Carry the next measurable step forward in STATE.md. If native access is unavailable, publish only authorized offline evidence and keep the native gate open.
+
 ## Start here
 
 1. Read [README](README.md), [current checkout status](STATE.md), [research register](docs/RESEARCH.md) and [evidence rules](docs/METHOD.md). Check which modules actually exist. H-044 includes both generators. H-045 adds the attended test adapter and bounded control comparison. Run its offline tests with `python3 -m unittest tools.test_oracle45`. Never launch the native worker as part of CI. Run `python3 -m tools.verify_examples` in the environment described in the README. Keep the two synthetic reference files byte-stable.
 2. Check the current branch and local changes. Keep unrelated work intact. Check `state/last_eval.txt` if present. A missing file is normal after cloning.
 3. For a first offline check run `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Count skipped tests separately. See [the self-contained example](docs/METHOD.md#reproduce-one-result).
-4. For a research iteration select one falsifiable question at the lowest unmet gate. Start with [the index](hypotheses/INDEX.md). Preserve H-001 through H-045 as historical IDs. Use a fresh ID and a short English hypothesis note. Documentation-only changes need no new hypothesis.
+4. For a research iteration select one falsifiable question at the lowest unmet gate. Start with [the index](hypotheses/INDEX.md). Preserve all existing IDs in the index. Use a fresh ID and a short English hypothesis note. Documentation-only changes need no new hypothesis.
 
 ## Constraints
 

@@ -1,0 +1,2807 @@
+{
+  "cases": {
+    "base": {
+      "sha256": "500229bae967d6c947358e36a1096ec1a5b17457a53f6f54d3ee55c1696d0d06",
+      "bytes": 69605,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 5.0,
+        "y": -25.0,
+        "diameter": 10.0,
+        "depth": 15.0,
+        "head_diameter": 18.0,
+        "head_depth": 5.0
+      },
+      "analytic_mm3": 447942.25681189867,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          5.0,
+          -25.0,
+          5.0
+        ],
+        "bottom_center": [
+          5.0,
+          -25.0,
+          15.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 9.0,
+          "z": 2.5,
+          "domain_z": [
+            0.0,
+            5.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            5.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 5.0,
+          "z": 10.0,
+          "domain_z": [
+            5.0,
+            15.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            }
+          ],
+          "trim_z": [
+            5.0,
+            15.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447942.25681189855,
+        "centroid_mm": [
+          -0.02296884427411137,
+          0.11484422137056709,
+          12.532787586864574
+        ],
+        "shoulder_mm2": 175.92918860102844,
+        "cylinders": [
+          [
+            0.0,
+            5.0,
+            282.7433388231001
+          ],
+          [
+            5.0,
+            15.0,
+            314.159265359
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447942.256812,
+            "area_mm2": 50596.902604,
+            "centroid_mm": [
+              -0.022969,
+              0.114844,
+              12.532788
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447948.1282169893,
+        "centroid_mm": [
+          -0.022903006561038275,
+          0.11451503175155864,
+          12.532693604264479
+        ]
+      },
+      "vtk_mm3": 447948.12821698934,
+      "polygon_mm3": 447948.12825830077,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12
+    },
+    "deeper_head": {
+      "sha256": "73a17e7f5b5b1c75a162bda40ea9cac6ccd3de0dc74a6277481752cc42f4c68d",
+      "bytes": 69605,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 5.0,
+        "y": -25.0,
+        "diameter": 10.0,
+        "depth": 15.0,
+        "head_diameter": 18.0,
+        "head_depth": 7.0
+      },
+      "analytic_mm3": 447590.3984346966,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          5.0,
+          -25.0,
+          7.0
+        ],
+        "bottom_center": [
+          5.0,
+          -25.0,
+          15.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 9.0,
+          "z": 3.5,
+          "domain_z": [
+            0.0,
+            7.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                7.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                7.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            7.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 5.0,
+          "z": 11.0,
+          "domain_z": [
+            7.0,
+            15.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                7.0,
+                15.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                7.0,
+                15.0
+              ]
+            }
+          ],
+          "trim_z": [
+            7.0,
+            15.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447590.3984346965,
+        "centroid_mm": [
+          -0.02691748497879078,
+          0.134587424893963,
+          12.537923121601153
+        ],
+        "shoulder_mm2": 175.92918860102844,
+        "cylinders": [
+          [
+            0.0,
+            7.0,
+            395.84067435234016
+          ],
+          [
+            7.0,
+            15.0,
+            251.32741228720002
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447590.398435,
+            "area_mm2": 50647.168087,
+            "centroid_mm": [
+              -0.026917,
+              0.134587,
+              12.537923
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447597.2738233984,
+        "centroid_mm": [
+          -0.026840268287396274,
+          0.13420133968356396,
+          12.537814333069324
+        ]
+      },
+      "vtk_mm3": 447597.27382339817,
+      "polygon_mm3": 447597.2738536133,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12,
+      "from_base": {
+        "mesh_a": {
+          "volume_mm3": 447948.1282169893,
+          "centroid_mm": [
+            -0.022903006561038275,
+            0.11451503175155864,
+            12.532693604264479
+          ]
+        },
+        "mesh_b": {
+          "volume_mm3": 447597.2738233984,
+          "centroid_mm": [
+            -0.026840268287396274,
+            0.13420133968356396,
+            12.537814333069324
+          ]
+        },
+        "centroid_delta_mm": [
+          -0.003937261726357999,
+          0.01968630793200532,
+          0.005120728804845598
+        ],
+        "face_groups_changed": 4,
+        "volume_delta_mm3": -350.85439359006705,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    "wider_head": {
+      "sha256": "49c308a499b638416772d4bf53e2114831bb4bda0a9a874a8e2735b54d99d11f",
+      "bytes": 69605,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 5.0,
+        "y": -25.0,
+        "diameter": 10.0,
+        "depth": 15.0,
+        "head_diameter": 20.0,
+        "head_depth": 5.0
+      },
+      "analytic_mm3": 447643.80550980766,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          5.0,
+          -25.0,
+          5.0
+        ],
+        "bottom_center": [
+          5.0,
+          -25.0,
+          15.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 10.0,
+          "z": 2.5,
+          "domain_z": [
+            0.0,
+            5.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            5.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 5.0,
+          "z": 10.0,
+          "domain_z": [
+            5.0,
+            15.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            }
+          ],
+          "trim_z": [
+            5.0,
+            15.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447643.8055098075,
+        "centroid_mm": [
+          -0.026317738134556356,
+          0.13158869067277335,
+          12.53947660720183
+        ],
+        "shoulder_mm2": 235.61944901923454,
+        "cylinders": [
+          [
+            0.0,
+            5.0,
+            314.159265359
+          ],
+          [
+            5.0,
+            15.0,
+            314.159265359
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447643.80551,
+            "area_mm2": 50628.318531,
+            "centroid_mm": [
+              -0.026318,
+              0.131589,
+              12.539477
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447650.5284884826,
+        "centroid_mm": [
+          -0.026242250981201032,
+          0.1312112562187231,
+          12.539363376112847
+        ]
+      },
+      "vtk_mm3": 447650.52848848276,
+      "polygon_mm3": 447650.5285400391,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12,
+      "from_base": {
+        "mesh_a": {
+          "volume_mm3": 447948.1282169893,
+          "centroid_mm": [
+            -0.022903006561038275,
+            0.11451503175155864,
+            12.532693604264479
+          ]
+        },
+        "mesh_b": {
+          "volume_mm3": 447650.5284884826,
+          "centroid_mm": [
+            -0.026242250981201032,
+            0.1312112562187231,
+            12.539363376112847
+          ]
+        },
+        "centroid_delta_mm": [
+          -0.003339244420162757,
+          0.016696224467164456,
+          0.006669771848368811
+        ],
+        "face_groups_changed": 4,
+        "volume_delta_mm3": -297.59972850681515,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    "deeper": {
+      "sha256": "5d4c76ddeb04de36505d0097e7769a080899f7e815cdbb22f16ef1ed50795e41",
+      "bytes": 69605,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 5.0,
+        "y": -25.0,
+        "diameter": 10.0,
+        "depth": 17.0,
+        "head_diameter": 18.0,
+        "head_depth": 5.0
+      },
+      "analytic_mm3": 447785.1771792192,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          5.0,
+          -25.0,
+          5.0
+        ],
+        "bottom_center": [
+          5.0,
+          -25.0,
+          17.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 9.0,
+          "z": 2.5,
+          "domain_z": [
+            0.0,
+            5.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            5.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 5.0,
+          "z": 11.0,
+          "domain_z": [
+            5.0,
+            17.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                17.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                17.0
+              ]
+            }
+          ],
+          "trim_z": [
+            5.0,
+            17.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447785.1771792191,
+        "centroid_mm": [
+          -0.02473086352180033,
+          0.1236543176090069,
+          12.531571315134215
+        ],
+        "shoulder_mm2": 175.92918860102844,
+        "cylinders": [
+          [
+            0.0,
+            5.0,
+            282.7433388231001
+          ],
+          [
+            5.0,
+            17.0,
+            376.99111843080004
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447785.177179,
+            "area_mm2": 50659.734457,
+            "centroid_mm": [
+              -0.024731,
+              0.123654,
+              12.531571
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447791.4967771181,
+        "centroid_mm": [
+          -0.02465995042362179,
+          0.12329975115646263,
+          12.531480787145021
+        ]
+      },
+      "vtk_mm3": 447791.4967771183,
+      "polygon_mm3": 447791.4968276367,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12,
+      "from_base": {
+        "mesh_a": {
+          "volume_mm3": 447948.1282169893,
+          "centroid_mm": [
+            -0.022903006561038275,
+            0.11451503175155864,
+            12.532693604264479
+          ]
+        },
+        "mesh_b": {
+          "volume_mm3": 447791.4967771181,
+          "centroid_mm": [
+            -0.02465995042362179,
+            0.12329975115646263,
+            12.531480787145021
+          ]
+        },
+        "centroid_delta_mm": [
+          -0.0017569438625835154,
+          0.008784719404903996,
+          -0.001212817119457199
+        ],
+        "face_groups_changed": 2,
+        "volume_delta_mm3": -156.63143987226067,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    "wider": {
+      "sha256": "69f783e0fb3106daa7280dbc5096a3fd91d58657743bb7c6afb71f77ed8ef671",
+      "bytes": 69608,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 5.0,
+        "y": -25.0,
+        "diameter": 12.0,
+        "depth": 15.0,
+        "head_diameter": 18.0,
+        "head_depth": 5.0
+      },
+      "analytic_mm3": 447596.68162000383,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          5.0,
+          -25.0,
+          5.0
+        ],
+        "bottom_center": [
+          5.0,
+          -25.0,
+          15.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 9.0,
+          "z": 2.5,
+          "domain_z": [
+            0.0,
+            5.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            5.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            5.0,
+            -25.0
+          ],
+          "radius": 6.0,
+          "z": 10.0,
+          "domain_z": [
+            5.0,
+            15.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            }
+          ],
+          "trim_z": [
+            5.0,
+            15.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447596.6816200038,
+        "centroid_mm": [
+          -0.02684691909799428,
+          0.13423459548995972,
+          12.534743071773867
+        ],
+        "shoulder_mm2": 141.37166941154072,
+        "cylinders": [
+          [
+            0.0,
+            5.0,
+            282.7433388231001
+          ],
+          [
+            5.0,
+            15.0,
+            376.9911184308
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447596.68162,
+            "area_mm2": 50659.734457,
+            "centroid_mm": [
+              -0.026847,
+              0.134235,
+              12.534743
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447603.53906924237,
+        "centroid_mm": [
+          -0.026769906167975144,
+          0.1338495288577768,
+          12.534643407280809
+        ]
+      },
+      "vtk_mm3": 447603.53906924254,
+      "polygon_mm3": 447603.53911083983,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12,
+      "from_base": {
+        "mesh_a": {
+          "volume_mm3": 447948.1282169893,
+          "centroid_mm": [
+            -0.022903006561038275,
+            0.11451503175155864,
+            12.532693604264479
+          ]
+        },
+        "mesh_b": {
+          "volume_mm3": 447603.53906924237,
+          "centroid_mm": [
+            -0.026769906167975144,
+            0.1338495288577768,
+            12.534643407280809
+          ]
+        },
+        "centroid_delta_mm": [
+          -0.003866899606936869,
+          0.01933449710621815,
+          0.0019498030163305202
+        ],
+        "face_groups_changed": 4,
+        "volume_delta_mm3": -344.58914774731966,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    "shifted": {
+      "sha256": "54f754ebe4e4e3dfe25419ebcee90b40b1b582a5ff677450ca6f4ad75dd9d60c",
+      "bytes": 69604,
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "bore_mm": {
+        "x": 9.0,
+        "y": -25.0,
+        "diameter": 10.0,
+        "depth": 15.0,
+        "head_diameter": 18.0,
+        "head_depth": 5.0
+      },
+      "analytic_mm3": 447942.25681189867,
+      "signature": "5d31fb391fa7a828dda20cfc5efd676f6e1a59f607da0275ce07510e9095188b",
+      "dimension_spans": {
+        "diameter": [
+          15602,
+          15610
+        ],
+        "length": [
+          15317,
+          15325
+        ],
+        "counterbore_depth": [
+          16065,
+          16073
+        ],
+        "counterbore_diameter": [
+          16002,
+          16010
+        ]
+      },
+      "section": {
+        "hole": 64,
+        "section": 80,
+        "wall_tags": [
+          603,
+          561
+        ],
+        "lines": 4,
+        "reproduced": null,
+        "spans": {
+          "xy_frame": [
+            55,
+            13750,
+            13766
+          ],
+          "section_frame": [
+            82,
+            16540,
+            16572
+          ],
+          "position": [
+            59,
+            14193,
+            14218
+          ],
+          "p0": [
+            88,
+            17209,
+            17226
+          ],
+          "p1": [
+            87,
+            17122,
+            17147
+          ],
+          "p2": [
+            90,
+            17436,
+            17461
+          ],
+          "p3": [
+            92,
+            17660,
+            17685
+          ],
+          "p4": [
+            94,
+            17876,
+            17893
+          ],
+          "line0": [
+            86,
+            17010,
+            17040
+          ],
+          "line1": [
+            89,
+            17316,
+            17354
+          ],
+          "line2": [
+            91,
+            17540,
+            17578
+          ],
+          "line3": [
+            93,
+            17764,
+            17794
+          ]
+        }
+      },
+      "topology": {
+        "result_faces": [
+          556,
+          554,
+          628,
+          629,
+          600,
+          598,
+          630,
+          283,
+          249,
+          260,
+          268,
+          276
+        ],
+        "section_edges": [
+          516,
+          522,
+          528,
+          534
+        ],
+        "head_faces": [
+          554,
+          556
+        ],
+        "body_faces": [
+          598,
+          600
+        ],
+        "shoulder": 628,
+        "bottom": 629,
+        "adjacency": [
+          [
+            554,
+            628
+          ],
+          [
+            556,
+            628
+          ],
+          [
+            598,
+            628
+          ],
+          [
+            600,
+            628
+          ],
+          [
+            598,
+            629
+          ],
+          [
+            600,
+            629
+          ]
+        ],
+        "shoulder_center": [
+          9.0,
+          -25.0,
+          5.0
+        ],
+        "bottom_center": [
+          9.0,
+          -25.0,
+          15.0
+        ]
+      },
+      "walls": [
+        {
+          "tag": 561,
+          "allocation": 35270,
+          "xy": [
+            9.0,
+            -25.0
+          ],
+          "radius": 9.0,
+          "z": 2.5,
+          "domain_z": [
+            0.0,
+            5.0
+          ],
+          "faces": [
+            {
+              "tag": 554,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            },
+            {
+              "tag": 556,
+              "curves": [
+                568,
+                569
+              ],
+              "z": [
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "trim_z": [
+            0.0,
+            5.0
+          ]
+        },
+        {
+          "tag": 603,
+          "allocation": 36396,
+          "xy": [
+            9.0,
+            -25.0
+          ],
+          "radius": 5.0,
+          "z": 10.0,
+          "domain_z": [
+            5.0,
+            15.0
+          ],
+          "faces": [
+            {
+              "tag": 598,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            },
+            {
+              "tag": 600,
+              "curves": [
+                610,
+                611
+              ],
+              "z": [
+                5.0,
+                15.0
+              ]
+            }
+          ],
+          "trim_z": [
+            5.0,
+            15.0
+          ]
+        }
+      ],
+      "native": "untested",
+      "caa": {
+        "complete": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": true
+        },
+        "missing_shoulder": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "one_sided": {
+          "upstream": "verified",
+          "body": [
+            "598",
+            "600"
+          ],
+          "head": [
+            "554",
+            "556"
+          ],
+          "transition": [
+            "628"
+          ],
+          "bottom": [
+            "629"
+          ],
+          "all_six_connected": false
+        },
+        "wrong_depth": {
+          "upstream": "needs_review",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        },
+        "pocket": {
+          "upstream": "rejected",
+          "body": [],
+          "head": [],
+          "transition": [],
+          "bottom": [],
+          "all_six_connected": false
+        }
+      },
+      "step": {
+        "volume_mm3": 447942.25681189855,
+        "centroid_mm": [
+          -0.04134391969340376,
+          0.11484422137056885,
+          12.532787586864574
+        ],
+        "shoulder_mm2": 175.92918860102844,
+        "cylinders": [
+          [
+            0.0,
+            5.0,
+            282.7433388231001
+          ],
+          [
+            5.0,
+            15.0,
+            314.159265359
+          ]
+        ],
+        "translation": {
+          "cadmpeg": {
+            "generator": "cadmpeg 0.7.8+gd31e9692123e",
+            "dialect": "catia:fbb-only",
+            "check_exit": 0,
+            "status": "ok",
+            "transferred": true,
+            "findings": 0,
+            "counts": {
+              "bodies": 1,
+              "faces": 12,
+              "edges": 24,
+              "vertices": 16,
+              "surfaces_unknown_geometry": 0,
+              "design.features": 7,
+              "design.sketches": 0,
+              "design.sketch_entities": 0,
+              "design.sketch_constraints": 0,
+              "design.parameters": 0
+            },
+            "losses": [
+              [
+                "info",
+                "geometry.carrier-summary"
+              ],
+              [
+                "warning",
+                "attributes.materials-metadata-not-transferred"
+              ],
+              [
+                "blocking",
+                "history.object-records-unresolved"
+              ],
+              [
+                "warning",
+                "attributes.visualization-unbound"
+              ],
+              [
+                "warning",
+                "history.features-unread"
+              ]
+            ]
+          },
+          "solid": {
+            "cadquery": "2.7.0",
+            "solids": 1,
+            "valid": true,
+            "volume_mm3": 447942.256812,
+            "area_mm2": 50596.902604,
+            "centroid_mm": [
+              -0.041344,
+              0.114844,
+              12.532788
+            ],
+            "faces": 12
+          },
+          "symmetric_difference_mm3": 0
+        }
+      },
+      "mesh": {
+        "volume_mm3": 447948.1281886583,
+        "centroid_mm": [
+          -0.04122541285043206,
+          0.11451503333995561,
+          12.532693604915687
+        ]
+      },
+      "vtk_mm3": 447948.1281886583,
+      "polygon_mm3": 447948.12825830077,
+      "vertices": 200,
+      "triangles": 396,
+      "face_groups": 12,
+      "from_base": {
+        "mesh_a": {
+          "volume_mm3": 447948.1282169893,
+          "centroid_mm": [
+            -0.022903006561038275,
+            0.11451503175155864,
+            12.532693604264479
+          ]
+        },
+        "mesh_b": {
+          "volume_mm3": 447948.1281886583,
+          "centroid_mm": [
+            -0.04122541285043206,
+            0.11451503333995561,
+            12.532693604915687
+          ]
+        },
+        "centroid_delta_mm": [
+          -0.018322406289393786,
+          1.5883969695096312e-09,
+          6.51208864610453e-10
+        ],
+        "face_groups_changed": 0,
+        "volume_delta_mm3": -2.8331531211733818e-05,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    }
+  },
+  "controls": {
+    "head_depth": {
+      "replaced": [
+        16065,
+        16073
+      ],
+      "reason": "radial section disagreement"
+    },
+    "head_diameter": {
+      "replaced": [
+        16002,
+        16010
+      ],
+      "reason": "radial section disagreement"
+    },
+    "depth": {
+      "replaced": [
+        15317,
+        15325
+      ],
+      "reason": "section depth disagreement"
+    },
+    "diameter": {
+      "replaced": [
+        15602,
+        15610
+      ],
+      "reason": "radial section disagreement"
+    },
+    "ancestor": {
+      "replaced": [
+        42011,
+        42015
+      ],
+      "reason": "face ancestry"
+    },
+    "binding": {
+      "replaced": [
+        20966,
+        20967
+      ],
+      "reason": "parameter binding mismatch"
+    },
+    "type": {
+      "replaced": [
+        15261,
+        15262
+      ],
+      "reason": "not a canonical K15 document"
+    },
+    "solid": {
+      "replaced": [
+        24345,
+        37632
+      ],
+      "reason": "stored bore depth"
+    },
+    "display": {
+      "replaced": [
+        45436,
+        53863
+      ],
+      "reason": "not a canonical K15 document"
+    }
+  },
+  "wrong_step_mm3": 351.8583772,
+  "native_observations": []
+}

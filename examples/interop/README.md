@@ -89,14 +89,26 @@ Run the [K13 experiment](../../formats/h059.md) with the pinned catpart-parser v
 
 [Run the independent Python script](../../formats/h060.md) to compare the two solver heads and the Fill boundary on cadmpeg’s FTC-07 input.
 
+## K15 counterbore
+
+[Six cases](../../state/h064.json) · [Comparison script](k15_caa.py) · [Full experiment](../../formats/h064.md) · [Attended edit](../../docs/K15-TEST.md)
+
+With [CAAclean 1df402e](https://github.com/huanhuan233/CAAclean/tree/1df402e3dcf057fb11d3d3be1602a12e19f9b88b) checked out next to catre, run from the catre root. Only Python and the CAAclean backend source are needed.
+
+```sh
+PYTHONPATH=../CAAclean/backend python examples/interop/k15_caa.py state/h064.json
+```
+
+Look at the complete, missing_shoulder and one_sided rows for the base case. Does a verified counterbore require a transition plane adjacent to **both** wall families? Include your revision, role lists and the first discrepancy. Inputs are synthetic test doubles. An upstream status describes the graph comparison only.
+
 ## Contributions by project
 
 | Project | Reproducer or input | Useful return observation |
 |---|---|---|
 | [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7923931388) | [Two ambiguous heads on FTC-07](ftc60.py) | Compare roster order and the three Boundary OID occurrences. |
 | [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser/issues/86) | [Centroid side measurement](mesh_centroid.py) | Run on two translated K13 displays and verify displacement with the same reader revision. |
-| [CAAclean](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/docs/CAA_NATIVE_HOLE_DECODER.md) | [Smooth vs threaded controls](../../formats/h061.md) | A new smooth bore after a threaded bore could resolve the unbound table state. |
-| [pycatia](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/part_interfaces/hole.py) | [Optional attended observation](hole_snapshot.py) | Record public limit mode and an offset only where applicable. |
-| [CadQuery](https://github.com/CadQuery/cadquery) and [VTK](https://github.com/Kitware/VTK) | [Independent STEP solids](k14_step.py) and [VTK volumes](../../tools/centroid62.py) | Compare analytic and tessellated values separately. |
+| [CAAclean](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/docs/CAA_NATIVE_HOLE_DECODER.md) | [K15 six-face comparison](#k15-counterbore) and [thread controls](../../formats/h061.md) | Check shared shoulder adjacency and smooth-after-threaded table state. |
+| [pycatia](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/part_interfaces/hole.py) | [Optional attended observation](hole_snapshot.py) | Record limit mode and the K15 head diameter and depth across restart. |
+| [CadQuery](https://github.com/CadQuery/cadquery) and [VTK](https://github.com/Kitware/VTK) | [K15](k15_step.py) and [K14 STEP solids](k14_step.py) and [VTK volumes](../../tools/centroid62.py) | Compare analytic and tessellated values separately. |
 
 These are integration points. No endorsement or upstream adoption is implied.

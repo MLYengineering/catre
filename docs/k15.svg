@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" role="img" aria-labelledby="title description">
+  <title id="title">K15 counterbore section before and after a 2 mm shoulder move</title>
+  <desc id="description">Section with the entry at the top. Only the annular shoulder moves. Pilot diameter 10 mm, head diameter 18 mm and total depth 15 mm stay fixed.</desc>
+  <defs>
+    <pattern id="metal" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="9" height="9" fill="#e1ecf2"/><path d="M0 0v9" stroke="#b3c9d5" stroke-width="2"/>
+    </pattern>
+    <g id="fixed" stroke="#243e51" stroke-width="2" fill="none">
+      <path d="M-145 0H-90V50 M90 50V0h55 M-50 70v80H50V70"/>
+      <path d="M0 -12V183" stroke-width="1" stroke-dasharray="14 4 2 4"/>
+      <path d="M-90 -6v-22M90 -6v-22M-90 -20H90M-50 150v21M50 150v21M-50 166H50" stroke-width="1"/>
+      <path d="M-90 -20l7 -3v6z M90 -20l-7 -3v6z M-50 166l7 -3v6z M50 166l-7 -3v6z" fill="#243e51"/>
+    </g>
+    <g id="labels" text-anchor="middle" fill="#18374a" font-size="16" font-weight="600">
+      <rect x="-27" y="-33" width="54" height="25" fill="white"/><text y="-14">Ø18</text>
+      <rect x="-26" y="154" width="52" height="24" fill="#f3f8fa"/><text y="172">Ø10</text>
+      <path d="M-157 0v150m-6 0h13m-13 -150h13" stroke="#243e51"/>
+      <text x="-174" y="81">15</text>
+    </g>
+  </defs>
+  <rect width="900" height="336" rx="14" fill="#fff"/>
+  <g font-family="system-ui, sans-serif">
+    <g transform="translate(222 102)">
+      <text y="-61" text-anchor="middle" font-weight="700" font-size="21" fill="#173e54">Original · 5 mm</text>
+      <path d="M-145 0H-90V50H-50V150H50V50H90V0H145V185H-145Z" fill="url(#metal)"/>
+      <use href="#fixed"/><use href="#labels"/>
+      <path d="M-50 50v20M50 50v20" stroke="#243e51" stroke-width="2"/>
+      <path d="M-90 50H-50M50 50H90" stroke="#007870" stroke-width="5"/>
+      <path d="M92 50H163M151 0h12M157 0v50" fill="none" stroke="#007870"/>
+      <text x="169" y="31" font-size="18" font-weight="700" fill="#007870">5</text>
+    </g>
+    <g transform="translate(673 102)">
+      <text y="-61" text-anchor="middle" font-weight="700" font-size="21" fill="#173e54">Target · 7 mm</text>
+      <path d="M-145 0H-90V70H-50V150H50V70H90V0H145V185H-145Z" fill="url(#metal)"/>
+      <use href="#fixed"/><use href="#labels"/>
+      <path d="M-90 60H-50M50 60H90" stroke="#ffdaad" stroke-width="20"/>
+      <path d="M-90 50H-50M50 50H90" stroke="#007870" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M-90 50v20M90 50v20" stroke="#243e51" stroke-width="2"/>
+      <path d="M-90 70H-50M50 70H90" stroke="#b34b09" stroke-width="5"/>
+      <path d="M92 70H163M151 0h12M157 0v70" fill="none" stroke="#b34b09"/>
+      <text x="169" y="41" font-size="18" font-weight="700" fill="#b34b09">7</text>
+    </g>
+    <text x="450" y="317" text-anchor="middle" font-size="15" fill="#344f60">Axial section · Entry at Z = 0 · Orange shows the additional 112π mm³ removed</text>
+  </g>
+</svg>

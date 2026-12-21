@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-063
+# CATPart research register · H-001 through H-064
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -130,3 +130,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-062](../formats/h062.md) measures signed display centroids with catpart-parser and checks mesh volume with VTK. Two translations move the centroid despite unchanged face group summaries.
 
 [H-063](../formats/h063.md) builds a through Hole with a one-line section and verifies both rims at three stock heights. The [native edit test](K14-TEST.md) checks whether the end condition follows a thickness change.
+
+[H-064](../formats/h064.md) generates K15 with one Hole, a four-segment section and a shared shoulder. Six cadmpeg translations matched independent STEP targets. The [CAAclean comparison](../examples/interop/k15_caa.py) distinguishes a complete transition from a missing plane or one-sided adjacency. The [5 → 7 mm native edit](K15-TEST.md) is open.

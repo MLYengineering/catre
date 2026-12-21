@@ -36,9 +36,15 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-061](formats/h061.md) separates smooth and threaded table states. [H-062](formats/h062.md) measures two translations missed by a face summary. [H-063](formats/h063.md) adds K14. Five generated through cases passed offline. Six inconsistent states failed. The selected clean run passed 166 tests with five skips. Three additional simulated adapter tests passed. Both locked evaluations stopped at G0 with no provisioned corpus. The public K5.7 and K5.9 examples and the K13 evidence reproduced unchanged.
 
+[H-064](formats/h064.md) builds a single counterbored Hole in K15. The updated CAAclean window matches 46/46 value and 46/46 link bodies after remapping. All six cadmpeg STEP translations matched independent solids. Nine inconsistent files failed. CAAclean's Python verifier reported verified even for incomplete shoulder adjacency. [Measurements](state/h064.json) separate each check. No live CATIA session ran.
+
+Full discovery ran 292 tests with the H-048 inputs, FTC-07, catpart-parser d975746 and cadmpeg 0.7.8. There were 287 passes, three skips for additional development inputs and two missing-archive errors in test_centering and test_radial (K5.5 and K5.6). All seven K15 tests passed. Both H-044 controls reproduced byte-for-byte. Both locked evaluations stopped at G0 with no provisioned corpus.
+
 ## Next work
 
-Start with the [K14 thickness edit](docs/K14-TEST.md) or the [K13 blind-depth edit](docs/K13-TEST.md) on an authorized isolated installation. Compare the first differing dependency on a native save. Seek a separate smooth-after-threaded control for StandardTable. Follow up on [the FTC-07 comparison](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7923931388) and the [centroid comparison](formats/h062.md).
+Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. Compare offsets again when the reader change is available.
+
+The [K14 thickness edit](docs/K14-TEST.md) or the [K13 blind-depth edit](docs/K13-TEST.md) can isolate simpler limit behavior. Compare the first differing dependency on a native save. Seek a separate smooth-after-threaded control for StandardTable. Track the [centroid comparison](formats/h062.md).
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
 2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.

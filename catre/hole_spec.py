@@ -1,4 +1,4 @@
-"""Experimental fixed R21 Pad + flat-bottom or through Hole."""
+"""Experimental fixed R21 Pad + blind, counterbored or through Hole."""
 from dataclasses import replace
 from struct import pack
 
@@ -30,15 +30,21 @@ def literal(i, kind, oid, group, W, bore):
 
 
 def make_spec(part, *, identity, through=False):
+    from .counterbore import Counterbore, counter_programs
     block, bore = part
+    stepped = isinstance(bore, Counterbore)
+    need(not (through and stepped), 'blind counterbore only')
     words = tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+WORDS))
-    if through:
-        words = tuple("Bore_Through" if w=="Bore_Blind" else w for w in words)
+    if stepped:
+        words += ('HoleCounterBoredType', 'NewDepth')
+    alias = 'Bore_Counterbored' if stepped else 'Bore_Through' if through else 'Bore_Blind'
+    if through or stepped:
+        words = tuple(alias if w=="Bore_Blind" else w for w in words)
     base, root = identity({w: 52+i for i,w in enumerate(words)})
     base = replace(base, stamp=base.stamp-100)
 
     def W(name):
-        return ref(words, "Bore_Through" if through and name=="Bore_Blind" else name)
+        return ref(words, alias if name=="Bore_Blind" else name)
 
     def oid(i):
         if i == 9:
@@ -54,10 +60,12 @@ def make_spec(part, *, identity, through=False):
     if through:
         from .through63 import through_programs,active_literal
         rows,fields,edges = through_programs(W,oid,packets)
+    elif stepped:
+        rows,fields,edges = counter_programs(W,oid,packets)
     else:
         rows = ROWS
         fields,edges = programs(W,oid,packets)
-    classes = ['HoleLimit','HoleLimitType','ANGLE','Hole','SimpleLimit','SweepLimitType','String']
+    classes = ['HoleLimit','HoleLimitType','ANGLE','Hole','SimpleLimit','SweepLimitType','String','HoleCounterBoredType']
     known = {'PRTSketch':10,'SolveManager':11,'SketchSupport':12,'2DAxis_Origin':13,
              '2DAxis_HDirection':14,'2DAxis_VDirection':15,'2DLine':16,'Solid':18,
              'LENGTH':21,'2DPoint':26,'MFparameter':28}
@@ -69,6 +77,11 @@ def make_spec(part, *, identity, through=False):
         if flags:
             ids = C(ordinal)+I(oid(i))+I(base.group)*2
             tail = stamp(tick+1)
+        elif stepped and i==67:
+            ids,tail = I(oid(i))+I(base.group)+X('803651544b'),X('819282')+W(kind)+X('828149')
+        elif stepped and i in (78,79):
+            value = bore.head_diameter if i==78 else bore.head_depth
+            ids,tail = I(oid(i))+I(base.group)+b'\x81',X('849682')+W(kind)+scalar(value)+X('8149')
         elif through and i in (67,68):
             ids,tail = active_literal(i,oid,base.group,W,block.height)
         else:
@@ -80,13 +93,13 @@ def make_spec(part, *, identity, through=False):
         parents = [n for n in (owner,storage) if n is not None]
         head = bytes(((4,20,84)[len(parents)],1))+cls+b''.join(map(C,parents))
         links.append(frame(9,head+frame(10,b''.join(edges.get(i,()))+b'\xfe')))
-    need(len(objects)==len(links)==(87 if through else 89),'Hole layout')
+    need(len(objects)==len(links)==(98 if stepped else 87 if through else 89),'Hole layout')
     payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
     # Internal sketches are hidden like the native control.
     stream = parse(payload)
     start = stream.last+6
     attrs = list(stream.attrs)
-    for i in (53,77):
+    for i in (53,80 if stepped else 77):
         attrs[i-1] = C(1)+ref(stream.words,'VPGlobal')+X('8eea84c4ff00')
     return payload[:start]+b''.join(attrs)+payload[start+sum(map(len,stream.attrs)):]
 
