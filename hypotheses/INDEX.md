@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 57 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 60 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-059 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-060 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -26,3 +26,4 @@ This directory contains the original working notes for H-001 through H-059 excep
 | H-057 | [Stored results and update evidence](H-057.md) |
 | H-058 | [Hole ownership, detached limits and solver axes](H-058.md) |
 | H-059 | [K13 generation, replay and negative controls](H-059.md) |
+| H-060 | [FTC-07 type, owner and catalog namespaces](H-060.md) |

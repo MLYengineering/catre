@@ -32,6 +32,8 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-058](formats/h058.md) identifies four distinct ownership layouts in two saves of one design. [K13 / H-059](formats/h059.md) generates one blind Hole with its own position and section. Five offline cases passed and ten negative controls failed as intended. No native K13 observation. Selected regressions passed 157 tests with five skips. K5.7 and K5.9 reproduced byte-for-byte. Both locked evaluations stopped at G0 with no corpus in the clean checkout.
 
+[H-060](formats/h060.md) compares 1,063 separator heads on one R29 file and distinguishes a Boundary key from a coincident EA. Nine negative controls rejected. No profile attribution.
+
 ## Next work
 
 Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Compare the [two-sketch graph](examples/interop/README.md#two-sketches-on-one-operation) and obtain separate native controls for construction, reuse and contour selection. Obtain a native pair changing one blind depth only. Run the [K13 test](docs/K13-TEST.md) and compare the first divergent dependency on native save. Check the StandardTable encoding on an independent design. In parallel, prioritize the native edit test.

@@ -1,0 +1,133 @@
+{
+  "sha256": "ee49a27b5f3ad414eb088d94375b1f324ec91124a31ffc361af6f50cbc2492a4",
+  "observation": {
+    "pairs": 1491,
+    "by_lead": {
+      "84": 60,
+      "20": 1003
+    },
+    "types": 46,
+    "kinds": 46,
+    "catalog_size": 894,
+    "catalog": {
+      "610": [
+        "Boundary",
+        455146,
+        455155
+      ],
+      "565": [
+        "Deviation",
+        454691,
+        454701
+      ],
+      "273": [
+        "StartPoint",
+        449605,
+        449616
+      ],
+      "274": [
+        "EndPoint",
+        449616,
+        449625
+      ]
+    },
+    "sketches": {
+      "1730": {
+        "count": 14,
+        "first": {
+          "kind": "SolveManager",
+          "entity": 219338,
+          "field": 402023,
+          "header_end": 219392,
+          "tokens": [
+            [
+              32,
+              402031,
+              402032
+            ],
+            [
+              1730,
+              402032,
+              402034
+            ],
+            [
+              1730,
+              402034,
+              402036
+            ]
+          ],
+          "payload": 402042,
+          "end": 402154
+        }
+      },
+      "2110": {
+        "count": 35,
+        "first": {
+          "kind": "SolveManager",
+          "entity": 223366,
+          "field": 403114,
+          "header_end": 223420,
+          "tokens": [
+            [
+              32,
+              403122,
+              403123
+            ],
+            [
+              2110,
+              403123,
+              403125
+            ]
+          ],
+          "payload": 403131,
+          "end": 403299
+        }
+      }
+    },
+    "collision": {
+      "kind": "BrpRsur",
+      "entity": 157140,
+      "field": 385152,
+      "header_end": 157186,
+      "tokens": [
+        [
+          14,
+          385160,
+          385161
+        ],
+        [
+          609,
+          385161,
+          385163
+        ]
+      ],
+      "payload": 385169,
+      "end": 385172
+    },
+    "boundary": [
+      2110,
+      2181404823,
+      223095
+    ],
+    "deviation": [
+      2166,
+      2181404592,
+      231644
+    ],
+    "line": {
+      "StartPoint": 2128,
+      "EndPoint": 2187
+    }
+  },
+  "rejections": {
+    "402031": "type mismatch",
+    "402033": "sketch roster",
+    "403124": "sketch roster",
+    "455147": "Boundary key or count",
+    "405383": "Boundary key or count",
+    "405390": "sketch target",
+    "405392": "sketch OID",
+    "231745": "Boundary value",
+    "406177": "2129"
+  }
+}

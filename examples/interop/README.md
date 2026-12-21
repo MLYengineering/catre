@@ -84,3 +84,7 @@ For cadmpeg, [the seven FTC-07 lines](../../state/h056_nist.json) include one pr
 ## Detect a translated blind bore
 
 Run the [K13 experiment](../../formats/h059.md) with the pinned catpart-parser version. The [standalone checker](k13_check.py) reads only the displayed mesh. A 4 mm X translation leaves the stock dimensions, analytic volume and number of changed face groups unchanged. Recover the position by pairing the two 48-point rims. The [native edit test](../../docs/K13-TEST.md) is separate.
+
+## NIST FTC-07 namespace comparison
+
+[Run the independent Python script](../../formats/h060.md) to compare the two solver heads and the Fill boundary on cadmpeg’s FTC-07 input.
