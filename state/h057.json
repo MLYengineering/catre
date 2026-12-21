@@ -1,0 +1,364 @@
+{
+  "schema": "catre-update-v1",
+  "upstream": "d975746e790d25feed9e0442ff8ce6439ab4584a",
+  "mask": [
+    "specification",
+    "CGM",
+    "display"
+  ],
+  "baseline_fields": [
+    {
+      "ea": 25,
+      "kind": "Pad",
+      "result": {
+        "tag": "d8",
+        "offset": 10067,
+        "oid": 4145
+      },
+      "limit": {
+        "tag": "d4",
+        "offset": 10055,
+        "oid": 4140
+      },
+      "length": {
+        "tag": "d4",
+        "offset": 10386,
+        "oid": 4137
+      },
+      "target": {
+        "ea": 29,
+        "oid": 4137,
+        "mm": 16.0,
+        "offset": 10541
+      },
+      "ids_agree": true
+    },
+    {
+      "ea": 60,
+      "kind": "Pocket",
+      "result": {
+        "tag": "d8",
+        "offset": 14280,
+        "oid": 4179
+      },
+      "input": {
+        "tag": "d4",
+        "offset": 14292,
+        "oid": 4145
+      },
+      "limit": {
+        "tag": "d4",
+        "offset": 14268,
+        "oid": 4174
+      },
+      "length": {
+        "tag": "d4",
+        "offset": 14602,
+        "oid": 4171
+      },
+      "target": {
+        "ea": 64,
+        "oid": 4171,
+        "mm": 10.0,
+        "offset": 14757
+      },
+      "ids_agree": true
+    }
+  ],
+  "results": {
+    "000": {
+      "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+      "changed_bytes": 0,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 10.0,
+        "cgm": 10.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "agree": true,
+      "catpart_diff": {
+        "mesh_status": "skipped",
+        "changed_bytes": 0,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": null,
+        "bbox_delta_mm": null
+      }
+    },
+    "001": {
+      "sha256": "227c1fed4dca2abc7f590d9b7815487f0bc442ad8c69980d80d0f48c1a515378",
+      "changed_bytes": 68,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 10.0,
+        "cgm": 10.0,
+        "scene": 12.0,
+        "surfaces": 12.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 1152,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": -1409.6828871396428,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "010": {
+      "sha256": "9415040f69222f9ad6853cc9d140d14f148b6280df766f969d9e9f07861b2471",
+      "changed_bytes": 24,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 10.0,
+        "cgm": 12.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 640,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": 0.0,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "011": {
+      "sha256": "925a233282f8ff3ba540459c9857b252990dce0e582e9bdf1d3ba2ea4d6f62b7",
+      "changed_bytes": 92,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 10.0,
+        "cgm": 12.0,
+        "scene": 12.0,
+        "surfaces": 12.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 1792,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": -1409.6828871396428,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "100": {
+      "sha256": "74f722d06024a88ddbb643af7c377f8956eee2db8884772735d56e06fc9a3691",
+      "changed_bytes": 1,
+      "only_byte": 14763,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 12.0,
+        "cgm": 10.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 64,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": 0.0,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "101": {
+      "sha256": "f04f057b615727042f77acac031124f9e794f238283e395ce31a94c763cc165e",
+      "changed_bytes": 69,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 12.0,
+        "cgm": 10.0,
+        "scene": 12.0,
+        "surfaces": 12.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 1216,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": -1409.6828871396428,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "110": {
+      "sha256": "dacc7e700130bd2a15f4a34e7fe7aeb601dc839dc2c27040f2be663781fd33df",
+      "changed_bytes": 25,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 12.0,
+        "cgm": 12.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "agree": false,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 704,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": 0.0,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "111": {
+      "sha256": "a046d8ee7b6c77fc36484b7eb94ae516000320eb3f3ce28992743b2f767b08ec",
+      "changed_bytes": 93,
+      "only_byte": null,
+      "result_tags": [
+        "d8",
+        "d8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 12.0,
+        "cgm": 12.0,
+        "scene": 12.0,
+        "surfaces": 12.0
+      },
+      "agree": true,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 1856,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": -1409.6828871396428,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "marker_only": {
+      "sha256": "3d7cf0c908727550379198c6ca2309319e3b10a1236c1275ded5f96afd1bc353",
+      "changed_bytes": 1,
+      "only_byte": 14280,
+      "result_tags": [
+        "d8",
+        "c8"
+      ],
+      "ids_agree": true,
+      "depths": {
+        "limit": 10.0,
+        "cgm": 10.0,
+        "scene": 10.0,
+        "surfaces": 10.0
+      },
+      "agree": true,
+      "catpart_diff": {
+        "mesh_status": "ok",
+        "changed_bytes": 64,
+        "parameters": {
+          "status": "ok",
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "volume_delta_mm3": 0.0,
+        "bbox_delta_mm": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "native_observations": []
+}

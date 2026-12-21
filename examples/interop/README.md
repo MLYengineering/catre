@@ -72,3 +72,11 @@ A reader can test this synthetic graph without importing any external fixture. I
 Take one ordered history (10, 20, 30) with one unique result per step. The body roster is {10, 12, 20, 30, 32}. Hole 20 lists both 21 and 22 as children. A reader should retain the two incidence triples (10, 11, 12) and (30, 31, 32). It should report separate structural edges for 20 and abstain on a three-record path there. Neither 21 nor 22 is a spare body sketch.
 
 Try each counterexample separately. Swap 21 and 22 while retaining history. Reuse 12 as the target of 31. Add a sketch without a known owner. Remove 32 from the body roster. Give 31 a contour selector. In each case catre withholds the complete set of guarded paths. Report your reader's field mapping and first disagreement. The [partition tests](../../tools/test_mixed55.py) exercise the underlying rule.
+
+## Depth and stored geometry
+
+[One-byte check](depth57.py) · [Expected output](../../state/h057_single.json) · [Full comparison](../../formats/h057.md)
+
+With catpart-parser d975746 on the Python path, run `python examples/interop/depth57.py` from the repository root. This small standalone reproducer uses the CC0 K5.9 plate and keeps its altered bytes in memory. Report parameter observability and stored mesh change separately.
+
+For cadmpeg, [the seven FTC-07 lines](../../state/h056_nist.json) include one projected endpoint in the shared NIST corpus. [The test](../../formats/h056.md) separates incident records from a proposed point interpretation.

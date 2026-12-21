@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Can the reader tell when a depth change reaches the solid?
+
+[**Try the one-byte experiment**](examples/interop/depth57.py) · [Compare nine cases](formats/h057.md) · [Inspect bore geometry](formats/h056.md)
+
+Changing one byte moves a synthetic pocket limit from 10 to 12 mm while the saved solid and display stay at 10 mm. The probe checks the specification, cylinder and two display readings separately. On a native R21 plate, the reader also follows face boundaries to distinguish the bore depth from the longer cylinder underneath it.
+
 ## One hole, two sketches
 
 [**Follow a native R21 hole by byte offset**](formats/h055.md) · [Try a small graph without CATIA](examples/interop/README.md#two-sketches-on-one-operation)

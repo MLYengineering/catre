@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-055
+# CATPart research register · H-001 through H-057
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -112,3 +112,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-054](../formats/h054.md) answers [cadmpeg DI-17](https://github.com/cadmpeg/cadmpeg/issues/3938) on NIST FTC-07. Two sketch rosters match their owner groups. One fill boundary points to the second sketch. The R29 graph offers no guarded profile triple. [All 11 roster members](../state/h054.json) have file offsets and IDs for comparison.
 
 [H-055](../formats/h055.md) separates position from axial section on a five-hole R21 plate. Two revisions retain Pad and Pocket incidence. The stale version has a conflicting height ID. [Per-feature observations](../state/h055.json) include field offsets, lengths, point slots, negative results and a conditional volume check.
+
+[H-056](../formats/h056.md) reconstructs eight scalar packets per simple bore, checks six cylindrical walls by face limits in two related R21 saves and compares seven NIST lines against their referenced endpoints. [Programs and wall evidence](../state/h056.json) · [NIST evidence](../state/h056_nist.json).
+
+[H-057](../formats/h057.md) separates a changed limit from stored CGM and display changes on the CC0 plate. The [nine comparisons](../state/h057.json) include the independent parser output. Native freshness remains open.
