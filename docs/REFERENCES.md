@@ -9,6 +9,12 @@ This is a source map for the experiments. A linked project is not an endorsement
 * [cadmpeg, CATIA V5 format specification, counted 03 61 roster](https://github.com/cadmpeg/cadmpeg/blob/685e11ec2e7d2be3f00c48c0735a3c7bd826aa79/docs/formats/catia.md#L1275) describes the member bit positions. The [H-048 survey](../formats/h048.md#byte-evidence) separately tests the trailing ff ff bytes observed in a different family.
 * [catpart-parser dev manifest](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv) supplies provenance for [five local observations](../state/h048_rosters.json). A shared CGM digest identifies two dependent revisions. The [reader](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) also provides the triangle decoder for [the full plate view](k9.html).
 
+## Native R21 hole controls
+
+* [CAAclean fixture description](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/docs/CATIA_R21_NATIVE_HOLE_FIXTURES.md) documents the creation procedure, XY plane, hole origins, diameter, counterbore, Up To Last setting and circular Pocket. We compared [H-055](../formats/h055.md) against these published observations.
+* [CAAclean native fixture manifest](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/tests/fixtures/catia_r21/fixtures_manifest.json) identifies both SHA-256 digests and reports the updated volume. The stale fixture has no verified volume entry. The producer's CATIA session is external evidence.
+* [cadmpeg DI-17](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7895316996) motivated the distinction between an unrelated sketch and a possible predecessor. [H-054](../formats/h054.md) defines the offset conventions used again here.
+
 ## Technical discussions
 
 These are open questions we raised with other projects. A link records a question, without implying an endorsement or a successful test. Please report measurements in [catre #1](https://github.com/MLYengineering/catre/issues/1) to keep the results together.

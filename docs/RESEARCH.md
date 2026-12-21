@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-054
+# CATPart research register · H-001 through H-055
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -110,3 +110,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-053](../formats/h053.md) records an earlier gap in strict readback, its fix and a reproducible [four-file rejection matrix](../state/h053.json). It also covers clearance rounding, revision checks and concurrent output creation.
 
 [H-054](../formats/h054.md) answers [cadmpeg DI-17](https://github.com/cadmpeg/cadmpeg/issues/3938) on NIST FTC-07. Two sketch rosters match their owner groups. One fill boundary points to the second sketch. The R29 graph offers no guarded profile triple. [All 11 roster members](../state/h054.json) have file offsets and IDs for comparison.
+
+[H-055](../formats/h055.md) separates position from axial section on a five-hole R21 plate. Two revisions retain Pad and Pocket incidence. The stale version has a conflicting height ID. [Per-feature observations](../state/h055.json) include field offsets, lengths, point slots, negative results and a conditional volume check.

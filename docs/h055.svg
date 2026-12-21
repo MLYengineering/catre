@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="552" viewBox="0 0 1120 552" role="img" aria-labelledby="title description">
+  <title id="title">One hole, two sketches in a CATIA V5 R21 plate</title>
+  <desc id="description">A plan view with five holes and a circular pocket. Hole 136 links to the position point (5, -25) via sketch 125, and to a stepped section with bore radius 5 and counterbore radius 9 via sketch 152.</desc>
+  <style>
+    text {font-family:DejaVu Sans,sans-serif;fill:#17304a;font-size:17px}
+    .label {font-weight:bold;font-size:16px;letter-spacing:1.4px}
+    .sub {fill:#486179;font-size:16px}
+    .head {font-size:30px;font-weight:bold}
+    .teal {fill:#006b62;font-weight:bold}
+    .blue {fill:#1853aa;font-weight:bold}
+    .grid {stroke:#acc2d0;stroke-width:1;stroke-dasharray:6 5}
+  </style>
+  <rect width="1120" height="552" rx="14" fill="#f7fafc"/>
+  <text x="34" y="46" class="head">One hole, two sketches</text>
+  <text x="1086" y="44" text-anchor="end" class="label">CATRE   /   H-055   /   V5 R21</text>
+  <text x="35" y="79" class="sub">Hole 136   ·   Independent position and section references   ·   All dimensions in mm</text>
+  <path d="M34 101H1086" stroke="#bfd0dc"/>
+  <text x="35" y="139" class="teal">Sketch 125   /   Position in the XY plane</text>
+  <text x="640" y="139" class="blue">Sketch 152   /   Axial section</text>
+  <g transform="translate(308 310) scale(2.9 -2.9)">
+    <rect x="-90" y="-50" width="180" height="100" rx=".7" fill="#e1ebf1" stroke="#355671" stroke-width=".8"/>
+    <path d="M-90 0H90M0 -50V50" stroke="#9bb6c7" stroke-width=".45" stroke-dasharray="2 2"/>
+    <g fill="#fff" stroke="#355671" stroke-width=".73">
+      <circle cx="-65" cy="-25" r="5"/><circle cx="-30" cy="-25" r="5"/>
+      <circle cx="40" cy="-25" r="4.188"/><circle cx="70" cy="20" r="4.5"/>
+      <circle cx="0" cy="25" r="10"/>
+      <circle cx="5" cy="-25" r="9" stroke="#006b62" fill="#b3e8de"/><circle cx="5" cy="-25" r="5" stroke="#006b62"/>
+    </g>
+    <path d="M-7 -25H17M5 -37V-13" stroke="#006b62" stroke-width=".65"/>
+  </g>
+  <text x="119" y="351" text-anchor="middle" class="sub">Blind</text>
+  <text x="221" y="351" text-anchor="middle" class="sub">Through</text>
+  <text x="446" y="351" text-anchor="middle" class="sub">Threaded</text>
+  <text x="323" y="437" text-anchor="middle" class="teal">(5, −25)</text>
+  <text x="511" y="221" text-anchor="middle" class="sub">Port</text>
+  <text x="308" y="192" text-anchor="middle" class="sub">Pocket</text>
+  <text x="308" y="490" text-anchor="middle">180 × 100 plate   ·   25 thick</text>
+  <path d="M605 129V490" stroke="#bfd0dc"/>
+  <g transform="translate(706 404) scale(20 -20)">
+    <path d="M0 0V11H17V0Z" fill="#e1ebf1"/>
+    <path d="M0 0H15V5H5V9H0Z" fill="#fff"/>
+  </g>
+  <path class="grid" d="M706 224H1046M706 304H1046M806 184V404M1006 184V404"/>
+  <path d="M706 174V404H1062" stroke="#355671" stroke-width="2" fill="none"/>
+  <path d="M706 224H806V304H1006V404" fill="none" stroke="#1853aa" stroke-width="5"/>
+  <g fill="#1853aa">
+    <circle cx="706" cy="224" r="6"/><circle cx="806" cy="224" r="6"/><circle cx="806" cy="304" r="6"/>
+    <circle cx="1006" cy="304" r="6"/><circle cx="1006" cy="404" r="6"/>
+  </g>
+  <text x="690" y="230" text-anchor="end">9</text><text x="690" y="310" text-anchor="end">5</text>
+  <text x="706" y="429" text-anchor="middle">0</text><text x="806" y="429" text-anchor="middle">5</text><text x="1006" y="429" text-anchor="middle">15</text>
+  <text x="690" y="178" text-anchor="end" class="sub">Radius</text>
+  <text x="840" y="248" class="blue">Ø18 × 5</text>
+  <text x="840" y="353" class="blue">Ø10 × 15</text>
+  <text x="876" y="466" text-anchor="middle" class="sub">Axial depth from the entry face</text>
+  <text x="34" y="529" class="sub">Reconstructed from the updated CAAclean fixture. The section follows four linked line segments.</text>
+</svg>

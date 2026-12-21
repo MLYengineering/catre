@@ -1,0 +1,1250 @@
+{
+  "schema": "catre-mixed-r21-v1",
+  "examples": {
+    "K5_7": {
+      "h049": 2,
+      "h055": 2
+    },
+    "K5_9": {
+      "h049": 2,
+      "h055": 2
+    }
+  },
+  "dev": [
+    {
+      "release": "V5R21SP2HF0",
+      "h049": "one matching specification stream required",
+      "sha256": "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859",
+      "abstain": "one matching specification stream required"
+    },
+    {
+      "release": "V5R21SP0HF0",
+      "h049": "gap or overlap",
+      "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+      "abstain": "gap or overlap"
+    },
+    {
+      "release": "V5R21SP0HF0",
+      "h049": 4,
+      "sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+      "paths": 4,
+      "hole_pairs": 0,
+      "records": [
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 25,
+            "oid": 27030,
+            "entity": 9848,
+            "field": 26356,
+            "owner": 3,
+            "first_field": 26413
+          },
+          "scope": 64730,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 33,
+            "oid": 27024,
+            "entity": 10763,
+            "field": 26556,
+            "owner": 25,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 15,
+            "oid": 27021,
+            "entity": 8405,
+            "field": 26027,
+            "owner": 3,
+            "first_field": 26111
+          }
+        },
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 60,
+            "oid": 27063,
+            "entity": 14041,
+            "field": 27405,
+            "owner": 3,
+            "first_field": 27466
+          },
+          "scope": 65164,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 68,
+            "oid": 27057,
+            "entity": 14959,
+            "field": 27609,
+            "owner": 60,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 53,
+            "oid": 27055,
+            "entity": 13073,
+            "field": 27222,
+            "owner": 3,
+            "first_field": 27257
+          }
+        },
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 87,
+            "oid": 27126,
+            "entity": 17342,
+            "field": 28201,
+            "owner": 3,
+            "first_field": 28280
+          },
+          "scope": 65634,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 95,
+            "oid": 27120,
+            "entity": 18260,
+            "field": 28438,
+            "owner": 87,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 76,
+            "oid": 27117,
+            "entity": 15633,
+            "field": 27783,
+            "owner": 3,
+            "first_field": 27909
+          }
+        },
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 128,
+            "oid": 27183,
+            "entity": 22422,
+            "field": 29660,
+            "owner": 3,
+            "first_field": 29740
+          },
+          "scope": 66176,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 136,
+            "oid": 27177,
+            "entity": 23340,
+            "field": 29898,
+            "owner": 128,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 118,
+            "oid": 27174,
+            "entity": 20979,
+            "field": 29262,
+            "owner": 3,
+            "first_field": 29375
+          }
+        }
+      ]
+    },
+    {
+      "release": "V5R21SP0HF0",
+      "h049": "unsupported operation family",
+      "sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+      "paths": 2,
+      "hole_pairs": 5,
+      "records": [
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 25,
+            "oid": 27030,
+            "entity": 10688,
+            "field": 40337,
+            "owner": 3,
+            "first_field": 40394
+          },
+          "scope": 89853,
+          "result_tag": "c8",
+          "profile": {
+            "ea": 33,
+            "oid": 27024,
+            "entity": 11603,
+            "field": 40537,
+            "owner": 25,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 15,
+            "oid": 27021,
+            "entity": 9245,
+            "field": 40008,
+            "owner": 3,
+            "first_field": 40092
+          }
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 64,
+            "oid": 27092,
+            "entity": 15115,
+            "field": 41468,
+            "owner": 3,
+            "first_field": 41203
+          },
+          "scope": 90527,
+          "result_tag": "c8",
+          "position": {
+            "ea": 53,
+            "oid": 27070,
+            "entity": 13913,
+            "field": 41203,
+            "owner": 64,
+            "first_field": 41238
+          },
+          "point": {
+            "ea": 59,
+            "xy": [
+              -65.0,
+              -25.0
+            ],
+            "span": [
+              14813,
+              14831
+            ]
+          },
+          "section": {
+            "ea": 77,
+            "oid": 27089,
+            "entity": 16467,
+            "field": 41771,
+            "owner": 64,
+            "first_field": 41819
+          },
+          "section_points": [
+            {
+              "ea": 85,
+              "xy": [
+                12.0,
+                0.0
+              ],
+              "span": [
+                17611,
+                17621
+              ]
+            },
+            {
+              "ea": 84,
+              "xy": [
+                12.0,
+                5.0
+              ],
+              "span": [
+                17524,
+                17542
+              ]
+            },
+            {
+              "ea": 87,
+              "xy": [
+                0.0,
+                5.0
+              ],
+              "span": [
+                17830,
+                17840
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 16217
+          },
+          "length": {
+            "mm": 12.0,
+            "offset": 15920
+          },
+          "axial_matches_length": true,
+          "profile_packet": 15408,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 101,
+            "oid": 27149,
+            "entity": 19265,
+            "field": 42398,
+            "owner": 3,
+            "first_field": 42095
+          },
+          "scope": 91209,
+          "result_tag": "c8",
+          "position": {
+            "ea": 90,
+            "oid": 27128,
+            "entity": 18059,
+            "field": 42095,
+            "owner": 101,
+            "first_field": 42137
+          },
+          "point": {
+            "ea": 96,
+            "xy": [
+              -30.0,
+              -25.0
+            ],
+            "span": [
+              18963,
+              18981
+            ]
+          },
+          "section": {
+            "ea": 114,
+            "oid": 27145,
+            "entity": 20624,
+            "field": 42742,
+            "owner": 101,
+            "first_field": 42790
+          },
+          "section_points": [
+            {
+              "ea": 121,
+              "xy": [
+                12.0,
+                5.0
+              ],
+              "span": [
+                21681,
+                21699
+              ]
+            },
+            {
+              "ea": 122,
+              "xy": [
+                0.0,
+                5.0
+              ],
+              "span": [
+                21779,
+                21789
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 20374
+          },
+          "length": {
+            "mm": 25.0,
+            "offset": 20077,
+            "evidence": "roster only"
+          },
+          "axial_matches_length": false,
+          "profile_packet": 19562,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 136,
+            "oid": 27222,
+            "entity": 23214,
+            "field": 43351,
+            "owner": 3,
+            "first_field": 43048
+          },
+          "scope": 91911,
+          "result_tag": "c8",
+          "position": {
+            "ea": 125,
+            "oid": 27193,
+            "entity": 22008,
+            "field": 43048,
+            "owner": 136,
+            "first_field": 43090
+          },
+          "point": {
+            "ea": 131,
+            "xy": [
+              5.0,
+              -25.0
+            ],
+            "span": [
+              22912,
+              22930
+            ]
+          },
+          "section": {
+            "ea": 152,
+            "oid": 27217,
+            "entity": 24828,
+            "field": 43778,
+            "owner": 136,
+            "first_field": 43844
+          },
+          "section_points": [
+            {
+              "ea": 160,
+              "xy": [
+                15.0,
+                0.0
+              ],
+              "span": [
+                25972,
+                25982
+              ]
+            },
+            {
+              "ea": 159,
+              "xy": [
+                15.0,
+                5.0
+              ],
+              "span": [
+                25885,
+                25903
+              ]
+            },
+            {
+              "ea": 162,
+              "xy": [
+                5.0,
+                5.0
+              ],
+              "span": [
+                26199,
+                26217
+              ]
+            },
+            {
+              "ea": 164,
+              "xy": [
+                5.0,
+                9.0
+              ],
+              "span": [
+                26423,
+                26441
+              ]
+            },
+            {
+              "ea": 166,
+              "xy": [
+                0.0,
+                9.0
+              ],
+              "span": [
+                26639,
+                26649
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 24331
+          },
+          "length": {
+            "mm": 15.0,
+            "offset": 24034
+          },
+          "axial_matches_length": true,
+          "profile_packet": 23511,
+          "abstain": "direct sketch with no independent Profile OID",
+          "counterbore_diameter": {
+            "mm": 18.0,
+            "offset": 24755
+          },
+          "counterbore_depth": {
+            "mm": 5.0,
+            "offset": 24818
+          }
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 182,
+            "oid": 27303,
+            "entity": 28274,
+            "field": 44587,
+            "owner": 3,
+            "first_field": 44284
+          },
+          "scope": 92641,
+          "result_tag": "c8",
+          "position": {
+            "ea": 171,
+            "oid": 27279,
+            "entity": 27068,
+            "field": 44284,
+            "owner": 182,
+            "first_field": 44326
+          },
+          "point": {
+            "ea": 177,
+            "xy": [
+              40.0,
+              -25.0
+            ],
+            "span": [
+              27972,
+              27990
+            ]
+          },
+          "section": {
+            "ea": 202,
+            "oid": 27298,
+            "entity": 31053,
+            "field": 45038,
+            "owner": 182,
+            "first_field": 45092
+          },
+          "section_points": [
+            {
+              "ea": 210,
+              "xy": [
+                15.0,
+                0.0
+              ],
+              "span": [
+                32197,
+                32207
+              ]
+            },
+            {
+              "ea": 209,
+              "xy": [
+                15.0,
+                4.188
+              ],
+              "span": [
+                32110,
+                32128
+              ]
+            },
+            {
+              "ea": 212,
+              "xy": [
+                0.0,
+                4.188
+              ],
+              "span": [
+                32416,
+                32426
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 8.376,
+            "offset": 29379
+          },
+          "length": {
+            "mm": 15.0,
+            "offset": 29082
+          },
+          "axial_matches_length": true,
+          "profile_packet": 28571,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 228,
+            "oid": 27363,
+            "entity": 34051,
+            "field": 45743,
+            "owner": 3,
+            "first_field": 45440
+          },
+          "scope": 93371,
+          "result_tag": "c8",
+          "position": {
+            "ea": 217,
+            "oid": 27341,
+            "entity": 32845,
+            "field": 45440,
+            "owner": 228,
+            "first_field": 45482
+          },
+          "point": {
+            "ea": 223,
+            "xy": [
+              70.0,
+              20.0
+            ],
+            "span": [
+              33749,
+              33767
+            ]
+          },
+          "section": {
+            "ea": 241,
+            "oid": 27360,
+            "entity": 35426,
+            "field": 46088,
+            "owner": 228,
+            "first_field": 46142
+          },
+          "section_points": [
+            {
+              "ea": 249,
+              "xy": [
+                12.0,
+                0.0
+              ],
+              "span": [
+                36570,
+                36580
+              ]
+            },
+            {
+              "ea": 248,
+              "xy": [
+                12.0,
+                4.5
+              ],
+              "span": [
+                36483,
+                36501
+              ]
+            },
+            {
+              "ea": 251,
+              "xy": [
+                0.0,
+                4.5
+              ],
+              "span": [
+                36789,
+                36799
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 9.0,
+            "offset": 35156
+          },
+          "length": {
+            "mm": 12.0,
+            "offset": 34859
+          },
+          "axial_matches_length": true,
+          "profile_packet": 34348,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Pocket",
+          "operation": {
+            "ea": 261,
+            "oid": 27397,
+            "entity": 38006,
+            "field": 46657,
+            "owner": 3,
+            "first_field": 46737
+          },
+          "scope": 93873,
+          "result_tag": "c8",
+          "profile": {
+            "ea": 269,
+            "oid": 27391,
+            "entity": 38936,
+            "field": 46895,
+            "owner": 261,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 254,
+            "oid": 27388,
+            "entity": 37018,
+            "field": 46446,
+            "owner": 3,
+            "first_field": 46487
+          }
+        }
+      ],
+      "fixture_check": {
+        "plate_candidate_mm": [
+          180.0,
+          100.0,
+          27.0
+        ],
+        "height_offset": 11372,
+        "height_binding": {
+          "ea": 29,
+          "stored_oid": 27023,
+          "target_oid": 27403,
+          "tag": "c4",
+          "agreement": false
+        },
+        "pocket": {
+          "center_mm": [
+            0.0,
+            25.0
+          ],
+          "radius_mm": 10.0,
+          "depth": {
+            "mm": 7.0,
+            "offset": 38705
+          },
+          "circle_slots": [
+            37947,
+            37977
+          ]
+        },
+        "documented_through_length_matches_stock": false,
+        "conditional_volume_mm3": null
+      }
+    },
+    {
+      "release": "V5R21SP0HF0",
+      "h049": "unsupported operation family",
+      "sha256": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+      "paths": 2,
+      "hole_pairs": 5,
+      "records": [
+        {
+          "kind": "Pad",
+          "operation": {
+            "ea": 25,
+            "oid": 27030,
+            "entity": 10688,
+            "field": 40337,
+            "owner": 3,
+            "first_field": 40394
+          },
+          "scope": 89853,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 33,
+            "oid": 27024,
+            "entity": 11603,
+            "field": 40537,
+            "owner": 25,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 15,
+            "oid": 27021,
+            "entity": 9245,
+            "field": 40008,
+            "owner": 3,
+            "first_field": 40092
+          }
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 64,
+            "oid": 27092,
+            "entity": 15115,
+            "field": 41468,
+            "owner": 3,
+            "first_field": 41203
+          },
+          "scope": 90527,
+          "result_tag": "d8",
+          "position": {
+            "ea": 53,
+            "oid": 27070,
+            "entity": 13913,
+            "field": 41203,
+            "owner": 64,
+            "first_field": 41238
+          },
+          "point": {
+            "ea": 59,
+            "xy": [
+              -65.0,
+              -25.0
+            ],
+            "span": [
+              14813,
+              14831
+            ]
+          },
+          "section": {
+            "ea": 77,
+            "oid": 27089,
+            "entity": 16467,
+            "field": 41771,
+            "owner": 64,
+            "first_field": 41819
+          },
+          "section_points": [
+            {
+              "ea": 85,
+              "xy": [
+                12.0,
+                0.0
+              ],
+              "span": [
+                17611,
+                17621
+              ]
+            },
+            {
+              "ea": 84,
+              "xy": [
+                12.0,
+                5.0
+              ],
+              "span": [
+                17524,
+                17542
+              ]
+            },
+            {
+              "ea": 87,
+              "xy": [
+                0.0,
+                5.0
+              ],
+              "span": [
+                17830,
+                17840
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 16217
+          },
+          "length": {
+            "mm": 12.0,
+            "offset": 15920
+          },
+          "axial_matches_length": true,
+          "profile_packet": 15440,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 101,
+            "oid": 27149,
+            "entity": 19265,
+            "field": 42398,
+            "owner": 3,
+            "first_field": 42095
+          },
+          "scope": 91209,
+          "result_tag": "d8",
+          "position": {
+            "ea": 90,
+            "oid": 27128,
+            "entity": 18059,
+            "field": 42095,
+            "owner": 101,
+            "first_field": 42137
+          },
+          "point": {
+            "ea": 96,
+            "xy": [
+              -30.0,
+              -25.0
+            ],
+            "span": [
+              18963,
+              18981
+            ]
+          },
+          "section": {
+            "ea": 114,
+            "oid": 27145,
+            "entity": 20624,
+            "field": 42742,
+            "owner": 101,
+            "first_field": 42790
+          },
+          "section_points": [
+            {
+              "ea": 121,
+              "xy": [
+                12.0,
+                5.0
+              ],
+              "span": [
+                21681,
+                21699
+              ]
+            },
+            {
+              "ea": 122,
+              "xy": [
+                0.0,
+                5.0
+              ],
+              "span": [
+                21779,
+                21789
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 20374
+          },
+          "length": {
+            "mm": 25.0,
+            "offset": 20077,
+            "evidence": "roster only"
+          },
+          "axial_matches_length": false,
+          "profile_packet": 19594,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 136,
+            "oid": 27222,
+            "entity": 23214,
+            "field": 43351,
+            "owner": 3,
+            "first_field": 43048
+          },
+          "scope": 91911,
+          "result_tag": "d8",
+          "position": {
+            "ea": 125,
+            "oid": 27193,
+            "entity": 22008,
+            "field": 43048,
+            "owner": 136,
+            "first_field": 43090
+          },
+          "point": {
+            "ea": 131,
+            "xy": [
+              5.0,
+              -25.0
+            ],
+            "span": [
+              22912,
+              22930
+            ]
+          },
+          "section": {
+            "ea": 152,
+            "oid": 27217,
+            "entity": 24828,
+            "field": 43778,
+            "owner": 136,
+            "first_field": 43844
+          },
+          "section_points": [
+            {
+              "ea": 160,
+              "xy": [
+                15.0,
+                0.0
+              ],
+              "span": [
+                25972,
+                25982
+              ]
+            },
+            {
+              "ea": 159,
+              "xy": [
+                15.0,
+                5.0
+              ],
+              "span": [
+                25885,
+                25903
+              ]
+            },
+            {
+              "ea": 162,
+              "xy": [
+                5.0,
+                5.0
+              ],
+              "span": [
+                26199,
+                26217
+              ]
+            },
+            {
+              "ea": 164,
+              "xy": [
+                5.0,
+                9.0
+              ],
+              "span": [
+                26423,
+                26441
+              ]
+            },
+            {
+              "ea": 166,
+              "xy": [
+                0.0,
+                9.0
+              ],
+              "span": [
+                26639,
+                26649
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 10.0,
+            "offset": 24331
+          },
+          "length": {
+            "mm": 15.0,
+            "offset": 24034
+          },
+          "axial_matches_length": true,
+          "profile_packet": 23543,
+          "abstain": "direct sketch with no independent Profile OID",
+          "counterbore_diameter": {
+            "mm": 18.0,
+            "offset": 24755
+          },
+          "counterbore_depth": {
+            "mm": 5.0,
+            "offset": 24818
+          }
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 182,
+            "oid": 27303,
+            "entity": 28274,
+            "field": 44587,
+            "owner": 3,
+            "first_field": 44284
+          },
+          "scope": 92641,
+          "result_tag": "d8",
+          "position": {
+            "ea": 171,
+            "oid": 27279,
+            "entity": 27068,
+            "field": 44284,
+            "owner": 182,
+            "first_field": 44326
+          },
+          "point": {
+            "ea": 177,
+            "xy": [
+              40.0,
+              -25.0
+            ],
+            "span": [
+              27972,
+              27990
+            ]
+          },
+          "section": {
+            "ea": 202,
+            "oid": 27298,
+            "entity": 31053,
+            "field": 45038,
+            "owner": 182,
+            "first_field": 45092
+          },
+          "section_points": [
+            {
+              "ea": 210,
+              "xy": [
+                15.0,
+                0.0
+              ],
+              "span": [
+                32197,
+                32207
+              ]
+            },
+            {
+              "ea": 209,
+              "xy": [
+                15.0,
+                4.188
+              ],
+              "span": [
+                32110,
+                32128
+              ]
+            },
+            {
+              "ea": 212,
+              "xy": [
+                0.0,
+                4.188
+              ],
+              "span": [
+                32416,
+                32426
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 8.376,
+            "offset": 29379
+          },
+          "length": {
+            "mm": 15.0,
+            "offset": 29082
+          },
+          "axial_matches_length": true,
+          "profile_packet": 28603,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Hole",
+          "operation": {
+            "ea": 228,
+            "oid": 27363,
+            "entity": 34051,
+            "field": 45743,
+            "owner": 3,
+            "first_field": 45440
+          },
+          "scope": 93371,
+          "result_tag": "d8",
+          "position": {
+            "ea": 217,
+            "oid": 27341,
+            "entity": 32845,
+            "field": 45440,
+            "owner": 228,
+            "first_field": 45482
+          },
+          "point": {
+            "ea": 223,
+            "xy": [
+              70.0,
+              20.0
+            ],
+            "span": [
+              33749,
+              33767
+            ]
+          },
+          "section": {
+            "ea": 241,
+            "oid": 27360,
+            "entity": 35426,
+            "field": 46088,
+            "owner": 228,
+            "first_field": 46142
+          },
+          "section_points": [
+            {
+              "ea": 249,
+              "xy": [
+                12.0,
+                0.0
+              ],
+              "span": [
+                36570,
+                36580
+              ]
+            },
+            {
+              "ea": 248,
+              "xy": [
+                12.0,
+                4.5
+              ],
+              "span": [
+                36483,
+                36501
+              ]
+            },
+            {
+              "ea": 251,
+              "xy": [
+                0.0,
+                4.5
+              ],
+              "span": [
+                36789,
+                36799
+              ]
+            }
+          ],
+          "diameter": {
+            "mm": 9.0,
+            "offset": 35156
+          },
+          "length": {
+            "mm": 12.0,
+            "offset": 34859
+          },
+          "axial_matches_length": true,
+          "profile_packet": 34380,
+          "abstain": "direct sketch with no independent Profile OID"
+        },
+        {
+          "kind": "Pocket",
+          "operation": {
+            "ea": 261,
+            "oid": 27397,
+            "entity": 38006,
+            "field": 46657,
+            "owner": 3,
+            "first_field": 46737
+          },
+          "scope": 93873,
+          "result_tag": "d8",
+          "profile": {
+            "ea": 269,
+            "oid": 27391,
+            "entity": 38936,
+            "field": 46895,
+            "owner": 261,
+            "first_field": null
+          },
+          "sketch": {
+            "ea": 254,
+            "oid": 27388,
+            "entity": 37018,
+            "field": 46446,
+            "owner": 3,
+            "first_field": 46487
+          }
+        }
+      ],
+      "fixture_check": {
+        "plate_candidate_mm": [
+          180.0,
+          100.0,
+          25.0
+        ],
+        "height_offset": 11372,
+        "height_binding": {
+          "ea": 29,
+          "stored_oid": 27023,
+          "target_oid": 27023,
+          "tag": "d4",
+          "agreement": true
+        },
+        "pocket": {
+          "center_mm": [
+            0.0,
+            25.0
+          ],
+          "radius_mm": 10.0,
+          "depth": {
+            "mm": 7.0,
+            "offset": 38705
+          },
+          "circle_slots": [
+            37947,
+            37977
+          ]
+        },
+        "documented_through_length_matches_stock": true,
+        "conditional_volume_mm3": 441247.239621105
+      }
+    }
+  ]
+}

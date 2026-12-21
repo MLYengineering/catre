@@ -8,6 +8,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## One hole, two sketches
+
+[**Follow a native R21 hole by byte offset**](formats/h055.md) · [Try a small graph without CATIA](examples/interop/README.md#two-sketches-on-one-operation)
+
+A position point and an axial section belong to the same hole. The reader now distinguishes their roles on a public five-hole plate and retains the surrounding Pad and Pocket paths. A through hole shows why measuring a sketch alone can give the wrong depth.
+
+[![Position and section of an R21 counterbore](docs/h055.svg)](formats/h055.md)
+
 ## Comparing sketch references with cadmpeg
 
 [**NIST FTC-07 findings**](formats/h054.md) · [Per-record offsets and IDs](state/h054.json) · [Join the comparison on GitHub](https://github.com/cadmpeg/cadmpeg/issues/3938)

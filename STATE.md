@@ -26,9 +26,11 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-054](formats/h054.md) reports a CATIA-saved R29 negative control for profile assignment. There are zero eligible Pad/Pocket operations in the observed NIST graph. One GSMFill boundary matches sketch 2110 by EA and OID. Comparison with cadmpeg is pending. The selected clean run had 134 passes across 139 tests and five skips for optional integrations and local fixtures. Both generated reference files reproduced byte-for-byte. The locked evaluator stopped at G0 twice without a corpus. No native session ran.
 
+[H-055](formats/h055.md) separates two hole-owned sketches per operation on one public R21 plate in two states. Pad/Pocket coverage on the H-048 inputs rose from 1/5 to 3/5 files. The [measurements](state/h055.json) include a height ID disagreement on the stale revision. The selected clean run passed 142 tests with five skips for optional integrations and local fixtures. Both generated reference files and the H-052, H-053 and H-055 reports reproduced. The H-054 tests used the pinned NIST file. Both locked evaluations stopped at G0 with no corpus. No CATIA session ran.
+
 ## Next work
 
-Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Before changing the unused-sketch guard, separate an unrelated construction sketch from a possible predecessor using matched controls. In parallel, prioritize the native edit test.
+Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Compare the [two-sketch graph](examples/interop/README.md#two-sketches-on-one-operation) and obtain separate native controls for construction, reuse and contour selection. Next test an isolated change to one blind cut, checking the position, radial section, dimensions and stored result independently. In parallel, prioritize the native edit test.
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
 2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.

@@ -52,3 +52,23 @@ python -m tools.reader51 --compare work/controls/K11.CATPart work/controls/K11_A
 ```
 
 [Report one result](https://github.com/MLYengineering/catre/issues/new) with reader revision, file digest, command, observed fields and first discrepancy. Identify whether the result came from your own reader, a known-offset replay or a native CATIA session. Use public synthetic measurements only. Omit local paths, private files and personal information. No CATIA license is available to the project maintainer.
+
+## Two sketches on one operation
+
+A reader can test this synthetic graph without importing any external fixture. IDs here are arbitrary. [The R21 observations](../../formats/h055.md) provide the corresponding OIDs and absolute fields for readers that also want a file comparison.
+
+| Node | Owner | Reference or contents |
+|---|---|---|
+| 10 Pad | body | Profile → 11, history sketch → 12 |
+| 11 Profile | 10 | ProfileList → 12 with matching object ID, no selector in the fields read |
+| 12 PRTSketch | body | Closed base |
+| 20 Hole | body | Sketch → 21 with matching object ID, Profile → 22 directly, history sketch → 22 |
+| 21 PRTSketch | 20 | One positioning point |
+| 22 PRTSketch | 20 | Two connected section lines |
+| 30 Pocket | body | Profile → 31, history sketch → 32 |
+| 31 Profile | 30 | ProfileList → 32 with matching object ID, no selector in the fields read |
+| 32 PRTSketch | body | Circle |
+
+Take one ordered history (10, 20, 30) with one unique result per step. The body roster is {10, 12, 20, 30, 32}. Hole 20 lists both 21 and 22 as children. A reader should retain the two incidence triples (10, 11, 12) and (30, 31, 32). It should report separate structural edges for 20 and abstain on a three-record path there. Neither 21 nor 22 is a spare body sketch.
+
+Try each counterexample separately. Swap 21 and 22 while retaining history. Reuse 12 as the target of 31. Add a sketch without a known owner. Remove 32 from the body roster. Give 31 a contour selector. In each case catre withholds the complete set of guarded paths. Report your reader's field mapping and first disagreement. The [partition tests](../../tools/test_mixed55.py) exercise the underlying rule.
