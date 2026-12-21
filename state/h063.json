@@ -1,0 +1,791 @@
+{
+  "cases": {
+    "base": {
+      "sha256": "fb496f960b6c7994879ea379aad436e72c1acf0b4162e9985c3adbfa98283392",
+      "bytes": 64094,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 14.0
+      },
+      "analytic_mm3": 176736.9913595856,
+      "signature": "1d85a0f939d9b544bcdc3b264c9634226190c32c94f6a42ee0a304ac7301d370",
+      "tags": {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            14821,
+            14830
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            14889,
+            14897
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819282d1848149",
+          "span": [
+            15195,
+            15202
+          ]
+        }
+      },
+      "wire": {
+        "section_edge": 518,
+        "plane": 448,
+        "result_faces": [
+          559,
+          593,
+          561,
+          249,
+          260,
+          268,
+          276,
+          591
+        ],
+        "perforated_caps": [
+          593,
+          591
+        ]
+      },
+      "section_mm": 12.0,
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16243,
+          16275
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "p0": [
+          84,
+          16825,
+          16850
+        ],
+        "p1": [
+          85,
+          16923,
+          16940
+        ],
+        "line0": [
+          83,
+          16713,
+          16743
+        ]
+      },
+      "stored_length": {
+        "mm": 16.0,
+        "offset": 15255,
+        "evidence": "roster only"
+      },
+      "wall": {
+        "tag": 567,
+        "allocation": 33320,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 8.0,
+        "domain_z": [
+          0.0,
+          16.0
+        ],
+        "faces": [
+          {
+            "tag": 559,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          },
+          {
+            "tag": 561,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          16.0
+        ]
+      },
+      "native": "untested",
+      "mesh": {
+        "volume_mm3": 176744.0192664495,
+        "centroid_mm": [
+          0.305705260748784,
+          -0.1806440168644592,
+          8.0
+        ]
+      },
+      "vtk_mm3": 176744.019266,
+      "polygon_mm3": 176744.0191671875
+    },
+    "thicker": {
+      "sha256": "522af0a7d3ab1f016b80087adc640b25728c2cae8503b6538e359d8303db13ca",
+      "bytes": 64094,
+      "stock_mm": [
+        140.0,
+        80.0,
+        20.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 14.0
+      },
+      "analytic_mm3": 220921.23919948202,
+      "signature": "1d85a0f939d9b544bcdc3b264c9634226190c32c94f6a42ee0a304ac7301d370",
+      "tags": {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            14821,
+            14830
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            14889,
+            14897
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819282d1848149",
+          "span": [
+            15195,
+            15202
+          ]
+        }
+      },
+      "wire": {
+        "section_edge": 518,
+        "plane": 448,
+        "result_faces": [
+          559,
+          593,
+          561,
+          249,
+          260,
+          268,
+          276,
+          591
+        ],
+        "perforated_caps": [
+          593,
+          591
+        ]
+      },
+      "section_mm": 12.0,
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16243,
+          16275
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "p0": [
+          84,
+          16825,
+          16850
+        ],
+        "p1": [
+          85,
+          16923,
+          16940
+        ],
+        "line0": [
+          83,
+          16713,
+          16743
+        ]
+      },
+      "stored_length": {
+        "mm": 20.0,
+        "offset": 15255,
+        "evidence": "roster only"
+      },
+      "wall": {
+        "tag": 567,
+        "allocation": 33320,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 10.0,
+        "domain_z": [
+          0.0,
+          20.0
+        ],
+        "faces": [
+          {
+            "tag": 559,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              20.0
+            ]
+          },
+          {
+            "tag": 561,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              20.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          20.0
+        ]
+      },
+      "native": "untested",
+      "mesh": {
+        "volume_mm3": 220930.02408306184,
+        "centroid_mm": [
+          0.30570526074878757,
+          -0.1806440168644592,
+          10.0
+        ]
+      },
+      "vtk_mm3": 220930.024083,
+      "polygon_mm3": 220930.02395898438
+    },
+    "wider": {
+      "sha256": "64d5c1afc612d47c737f0e372312603aae0bd43eced687d0588375261859946e",
+      "bytes": 64094,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 16.0
+      },
+      "analytic_mm3": 175983.00912272406,
+      "signature": "1d85a0f939d9b544bcdc3b264c9634226190c32c94f6a42ee0a304ac7301d370",
+      "tags": {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            14821,
+            14830
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            14889,
+            14897
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819282d1848149",
+          "span": [
+            15195,
+            15202
+          ]
+        }
+      },
+      "wire": {
+        "section_edge": 518,
+        "plane": 448,
+        "result_faces": [
+          559,
+          593,
+          561,
+          249,
+          260,
+          268,
+          276,
+          591
+        ],
+        "perforated_caps": [
+          593,
+          591
+        ]
+      },
+      "section_mm": 12.0,
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16243,
+          16275
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "p0": [
+          84,
+          16825,
+          16850
+        ],
+        "p1": [
+          85,
+          16923,
+          16940
+        ],
+        "line0": [
+          83,
+          16713,
+          16743
+        ]
+      },
+      "stored_length": {
+        "mm": 16.0,
+        "offset": 15255,
+        "evidence": "roster only"
+      },
+      "wall": {
+        "tag": 567,
+        "allocation": 33320,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 8.0,
+        "z": 8.0,
+        "domain_z": [
+          0.0,
+          16.0
+        ],
+        "faces": [
+          {
+            "tag": 559,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          },
+          {
+            "tag": 561,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          16.0
+        ]
+      },
+      "native": "untested",
+      "mesh": {
+        "volume_mm3": 175992.18822181248,
+        "centroid_mm": [
+          0.40099427302700974,
+          -0.23695116226172175,
+          8.0
+        ]
+      },
+      "vtk_mm3": 175992.188222,
+      "polygon_mm3": 175992.1883
+    },
+    "shifted": {
+      "sha256": "54dff911aab90321050cbd9069445da186e17e8b93c1e23d57175e85688361d6",
+      "bytes": 64094,
+      "stock_mm": [
+        140.0,
+        80.0,
+        16.0
+      ],
+      "bore_mm": {
+        "x": -18.0,
+        "y": 13.0,
+        "diameter": 14.0
+      },
+      "analytic_mm3": 176736.9913595856,
+      "signature": "1d85a0f939d9b544bcdc3b264c9634226190c32c94f6a42ee0a304ac7301d370",
+      "tags": {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            14821,
+            14830
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            14889,
+            14897
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819282d1848149",
+          "span": [
+            15195,
+            15202
+          ]
+        }
+      },
+      "wire": {
+        "section_edge": 518,
+        "plane": 448,
+        "result_faces": [
+          559,
+          593,
+          561,
+          249,
+          260,
+          268,
+          276,
+          591
+        ],
+        "perforated_caps": [
+          593,
+          591
+        ]
+      },
+      "section_mm": 12.0,
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16243,
+          16275
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "p0": [
+          84,
+          16825,
+          16850
+        ],
+        "p1": [
+          85,
+          16923,
+          16940
+        ],
+        "line0": [
+          83,
+          16713,
+          16743
+        ]
+      },
+      "stored_length": {
+        "mm": 16.0,
+        "offset": 15255,
+        "evidence": "roster only"
+      },
+      "wall": {
+        "tag": 567,
+        "allocation": 33320,
+        "xy": [
+          -18.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 8.0,
+        "domain_z": [
+          0.0,
+          16.0
+        ],
+        "faces": [
+          {
+            "tag": 559,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          },
+          {
+            "tag": 561,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              16.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          16.0
+        ]
+      },
+      "native": "untested",
+      "mesh": {
+        "volume_mm3": 176744.0192336576,
+        "centroid_mm": [
+          0.25012248896277,
+          -0.18064401930990748,
+          8.0
+        ]
+      },
+      "vtk_mm3": 176744.019234,
+      "polygon_mm3": 176744.0191671875
+    },
+    "thin": {
+      "sha256": "71e1b43ba5acabc9f5eeb350dfac3e9a4bf05ae664d7af76a97c599903e05411",
+      "bytes": 64094,
+      "stock_mm": [
+        140.0,
+        80.0,
+        10.0
+      ],
+      "bore_mm": {
+        "x": -22.0,
+        "y": 13.0,
+        "diameter": 14.0
+      },
+      "analytic_mm3": 110460.61959974101,
+      "signature": "1d85a0f939d9b544bcdc3b264c9634226190c32c94f6a42ee0a304ac7301d370",
+      "tags": {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            14821,
+            14830
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            14889,
+            14897
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819282d1848149",
+          "span": [
+            15195,
+            15202
+          ]
+        }
+      },
+      "wire": {
+        "section_edge": 518,
+        "plane": 448,
+        "result_faces": [
+          559,
+          593,
+          561,
+          249,
+          260,
+          268,
+          276,
+          591
+        ],
+        "perforated_caps": [
+          593,
+          591
+        ]
+      },
+      "section_mm": 12.0,
+      "programs": {
+        "xy_frame": [
+          55,
+          13696,
+          13712
+        ],
+        "section_frame": [
+          79,
+          16243,
+          16275
+        ],
+        "position": [
+          59,
+          14139,
+          14164
+        ],
+        "p0": [
+          84,
+          16825,
+          16850
+        ],
+        "p1": [
+          85,
+          16923,
+          16940
+        ],
+        "line0": [
+          83,
+          16713,
+          16743
+        ]
+      },
+      "stored_length": {
+        "mm": 10.0,
+        "offset": 15255,
+        "evidence": "roster only"
+      },
+      "wall": {
+        "tag": 567,
+        "allocation": 33320,
+        "xy": [
+          -22.0,
+          13.0
+        ],
+        "radius": 7.0,
+        "z": 5.0,
+        "domain_z": [
+          0.0,
+          10.0
+        ],
+        "faces": [
+          {
+            "tag": 559,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              10.0
+            ]
+          },
+          {
+            "tag": 561,
+            "curves": [
+              574,
+              575
+            ],
+            "z": [
+              0.0,
+              10.0
+            ]
+          }
+        ],
+        "trim_z": [
+          0.0,
+          10.0
+        ]
+      },
+      "native": "untested",
+      "mesh": {
+        "volume_mm3": 110465.01204153092,
+        "centroid_mm": [
+          0.30570526074878757,
+          -0.1806440168644592,
+          5.0
+        ]
+      },
+      "vtk_mm3": 110465.012042,
+      "polygon_mm3": 110465.01197949219
+    }
+  },
+  "controls": {
+    "type_enum": {
+      "offset": 15199,
+      "reason": "Up To Last signature"
+    },
+    "length_status": {
+      "offset": 15250,
+      "reason": "length flags"
+    },
+    "active_height": {
+      "offset": 15261,
+      "reason": "extent disagreement"
+    },
+    "top_parent": {
+      "offset": 38705,
+      "reason": "through ancestry"
+    },
+    "wall_parent": {
+      "offset": 38663,
+      "reason": "unresolved ancestor"
+    },
+    "solver_id": {
+      "offset": 19328,
+      "reason": "solver axis mismatch"
+    }
+  },
+  "native_observations": []
+}

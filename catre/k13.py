@@ -16,7 +16,7 @@ from .scope import allocations, rect_links, need
 from .spec_stream import parse
 
 
-def section(j, bore):
+def section(j, bore, *, through=False):
     """Second support in the ZX plane, open wire foot → corner → entry."""
     x,y,r,d = bore.x,bore.y,bore.diameter/2,bore.depth
     plane = Journal()
@@ -32,6 +32,9 @@ def section(j, bore):
             data = origin+doubles(*direction,1,-LIMIT,LIMIT)
         j.add('sec_'+row.name,row.kind,['sec_'+n for n in row.refs],data,
               counted=row.counted,flags=row.flags)
+    if through:
+        from .through63 import wall_wire
+        return wall_wire(j,x,y,r,d)
     j.add('bottom',24,['sec_supportplane'],pack('<H3d',1,d,0,r))
     j.add('wall',24,['sec_supportplane'],pack('<H6d',0,d/2,r,-1,0,-d/2,d/2))
     t = .001
@@ -50,9 +53,9 @@ def section(j, bore):
             incidence(j,label+str(k),f'map{k}',curve,value)
 
 
-def journal(block,bore):
-    tool = Plate(block,bore.diameter/2,bore.depth,bore.x,bore.y)
-    need(not tool.through,'K13 requires positive roof thickness')
+def journal(block,bore,*,through=False):
+    tool = Plate(block,bore.diameter/2,None if through else bore.depth,bore.x,bore.y)
+    need(through==tool.through,'K13 requires positive roof thickness')
     # Reuse the analytic cylinder and trimmed stock. Replace the entire circular
     # sketch subgraph before assigning distances. No circle sketch survives.
     j = Journal()
@@ -60,7 +63,7 @@ def journal(block,bore):
     prev = 0
     for row in k1.journal(tool).items:
         if row.name=='cut_circle':
-            section(j,bore)
+            section(j,bore,through=through)
             skip = True
         if row.name=='cut_pad':
             skip = False
@@ -116,16 +119,20 @@ def history(cgm,spec,identity,j):
             cell(a+1,a,p+axis+'edge')
             cell(a+2,a,p+axis+'vertexa',2)
             cell(a+3,a,p+axis+'vertexb',3)
-    scope(100,77,'section',range(101,105))
-    for k,name in enumerate(('edge0','vtx0','edge1','vtx2')):
-        cell(101+k,100,name,1+k)
-    scope(105,64,'cut_pad',range(106,110),[54,100])
-    cell(106,105,'cut_bface',parents=[49])
-    cell(107,105,'cut_face1',0,[103],used=True)
-    cell(108,105,'cut_face0',0,[103],used=True)
-    cell(109,105,'cut_tface',0,[101],used=True)
-    scope(110,65,'solid',[111,107,108,109,48,50,51,52,53],[105,54])
-    cell(111,110,'btrim',parents=[49],modified=True)
+    if 'ttrim' in ids:
+        from .through63 import cap_history
+        cap_history(scope,cell)
+    else:
+        scope(100,77,'section',range(101,105))
+        for k,name in enumerate(('edge0','vtx0','edge1','vtx2')):
+            cell(101+k,100,name,1+k)
+        scope(105,64,'cut_pad',range(106,110),[54,100])
+        cell(106,105,'cut_bface',parents=[49])
+        cell(107,105,'cut_face1',0,[103],used=True)
+        cell(108,105,'cut_face0',0,[103],used=True)
+        cell(109,105,'cut_tface',0,[101],used=True)
+        scope(110,65,'solid',[111,107,108,109,48,50,51,52,53],[105,54])
+        cell(111,110,'btrim',parents=[49],modified=True)
     group = SHORT(1)+SHORT(4)+LE(14)+LE(1)+SHORT(1)+b'0'
     suffix = LE(0)+LE(1)+SHORT(5)+LE(1)+blob(group)+SHORT(1)+LE(1)+LE(0)
     return SHORT(13)+b'\1'+LE(111)+LE(len(stamps))+scopes+LE(count)+cells+suffix

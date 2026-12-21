@@ -1,0 +1,346 @@
+{
+  "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+    "holes": [
+      {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            15457,
+            15466
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            15525,
+            15533
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819281e5818149",
+          "span": [
+            15860,
+            15867
+          ]
+        }
+      },
+      {
+        "ea": 101,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            19611,
+            19620
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            19679,
+            19687
+          ]
+        },
+        "limit": {
+          "ea": 104,
+          "tail": "819282e5848149",
+          "span": [
+            20017,
+            20024
+          ]
+        }
+      },
+      {
+        "ea": 136,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            23560,
+            23569
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            23628,
+            23636
+          ]
+        },
+        "limit": {
+          "ea": 139,
+          "tail": "819282e5828149",
+          "span": [
+            23974,
+            23981
+          ]
+        }
+      },
+      {
+        "ea": 182,
+        "standard": {
+          "code": "82e8c01737fefe",
+          "state": "linked",
+          "span": [
+            28620,
+            28628
+          ],
+          "ea": 198,
+          "link": [
+            44622,
+            44625
+          ],
+          "owner": 4,
+          "role": "Metric_Thick_Pitch",
+          "roster": [
+            39800,
+            39812
+          ]
+        },
+        "thread": {
+          "code": "83e8d41c3782fe",
+          "state": "threaded",
+          "span": [
+            28687,
+            28695
+          ]
+        },
+        "limit": {
+          "ea": 185,
+          "tail": "819281e5818149",
+          "span": [
+            29022,
+            29029
+          ]
+        }
+      },
+      {
+        "ea": 228,
+        "standard": {
+          "code": "84e8c01737fefe",
+          "state": "unbound",
+          "span": [
+            34397,
+            34405
+          ]
+        },
+        "thread": {
+          "code": "83e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            34464,
+            34472
+          ]
+        },
+        "limit": {
+          "ea": 231,
+          "tail": "819281e5818149",
+          "span": [
+            34799,
+            34806
+          ]
+        }
+      }
+    ],
+    "controls": {
+      "thread": [
+        28693,
+        "thread and table conflict"
+      ],
+      "table": [
+        28621,
+        "ambiguous or unsupported StandardTable"
+      ],
+      "target": [
+        44624,
+        "wrong table kind"
+      ],
+      "roster": [
+        39810,
+        "default table roster mismatch"
+      ],
+      "unbound": [
+        34470,
+        "thread and table conflict"
+      ]
+    }
+  },
+  "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+    "holes": [
+      {
+        "ea": 64,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            15489,
+            15498
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            15557,
+            15565
+          ]
+        },
+        "limit": {
+          "ea": 67,
+          "tail": "819281e5818149",
+          "span": [
+            15860,
+            15867
+          ]
+        }
+      },
+      {
+        "ea": 101,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            19643,
+            19652
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            19711,
+            19719
+          ]
+        },
+        "limit": {
+          "ea": 104,
+          "tail": "819282e5848149",
+          "span": [
+            20017,
+            20024
+          ]
+        }
+      },
+      {
+        "ea": 136,
+        "standard": {
+          "code": "81e9c0170437fefe",
+          "state": "default",
+          "span": [
+            23592,
+            23601
+          ]
+        },
+        "thread": {
+          "code": "82e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            23660,
+            23668
+          ]
+        },
+        "limit": {
+          "ea": 139,
+          "tail": "819282e5828149",
+          "span": [
+            23974,
+            23981
+          ]
+        }
+      },
+      {
+        "ea": 182,
+        "standard": {
+          "code": "82e8c01737fefe",
+          "state": "linked",
+          "span": [
+            28652,
+            28660
+          ],
+          "ea": 198,
+          "link": [
+            44675,
+            44678
+          ],
+          "owner": 4,
+          "role": "Metric_Thick_Pitch",
+          "roster": [
+            39800,
+            39812
+          ]
+        },
+        "thread": {
+          "code": "83e8d41c3782fe",
+          "state": "threaded",
+          "span": [
+            28719,
+            28727
+          ]
+        },
+        "limit": {
+          "ea": 185,
+          "tail": "819281e5818149",
+          "span": [
+            29022,
+            29029
+          ]
+        }
+      },
+      {
+        "ea": 228,
+        "standard": {
+          "code": "84e8c01737fefe",
+          "state": "unbound",
+          "span": [
+            34429,
+            34437
+          ]
+        },
+        "thread": {
+          "code": "83e8d41c3781fe",
+          "state": "smooth",
+          "span": [
+            34496,
+            34504
+          ]
+        },
+        "limit": {
+          "ea": 231,
+          "tail": "819281e5818149",
+          "span": [
+            34799,
+            34806
+          ]
+        }
+      }
+    ],
+    "controls": {
+      "thread": [
+        28725,
+        "thread and table conflict"
+      ],
+      "table": [
+        28653,
+        "ambiguous or unsupported StandardTable"
+      ],
+      "target": [
+        44677,
+        "wrong table kind"
+      ],
+      "roster": [
+        39810,
+        "default table roster mismatch"
+      ],
+      "unbound": [
+        34502,
+        "thread and table conflict"
+      ]
+    }
+  }
+}

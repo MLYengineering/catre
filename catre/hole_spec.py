@@ -1,4 +1,4 @@
-"""Experimental fixed R21 Pad + flat-bottom Hole, K13 only."""
+"""Experimental fixed R21 Pad + flat-bottom or through Hole."""
 from dataclasses import replace
 from struct import pack
 
@@ -29,14 +29,16 @@ def literal(i, kind, oid, group, W, bore):
     return I(oid(i))+I(group)+b'\x81', tail
 
 
-def make_spec(part, *, identity):
+def make_spec(part, *, identity, through=False):
     block, bore = part
     words = tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+WORDS))
+    if through:
+        words = tuple("Bore_Through" if w=="Bore_Blind" else w for w in words)
     base, root = identity({w: 52+i for i,w in enumerate(words)})
     base = replace(base, stamp=base.stamp-100)
 
     def W(name):
-        return ref(words, name)
+        return ref(words, "Bore_Through" if through and name=="Bore_Blind" else name)
 
     def oid(i):
         if i == 9:
@@ -48,28 +50,37 @@ def make_spec(part, *, identity):
     objects.extend(specification(block, base, 'Sketch_Block', 'Pad_Block',
                                  base.stamp-13, base.group).values())
     links = references(base,root,[(15,base.ident+39),(25,base.ident+48),(64,oid(64))])
-    fields, edges = programs(W,oid,{k:v[:-1] for k,v in bore.packets().items()})
+    packets = {k:v[:-1] for k,v in bore.packets().items()}
+    if through:
+        from .through63 import through_programs,active_literal
+        rows,fields,edges = through_programs(W,oid,packets)
+    else:
+        rows = ROWS
+        fields,edges = programs(W,oid,packets)
     classes = ['HoleLimit','HoleLimitType','ANGLE','Hole','SimpleLimit','SweepLimitType','String']
     known = {'PRTSketch':10,'SolveManager':11,'SketchSupport':12,'2DAxis_Origin':13,
              '2DAxis_HDirection':14,'2DAxis_VDirection':15,'2DLine':16,'Solid':18,
              'LENGTH':21,'2DPoint':26,'MFparameter':28}
     known.update({name:29+n for n,name in enumerate(classes)})
-    for i,(kind,role,flags,ordinal,owner,storage) in ROWS.items():
+    for i,(kind,role,flags,ordinal,owner,storage) in rows.items():
         cls = C(known[kind])
         tick = base.stamp+80+2*(i-53)
         h = bytes((0, flags))+W(kind)+W(role)+b'\xea'+u32(i)+stamp(tick)
         if flags:
             ids = C(ordinal)+I(oid(i))+I(base.group)*2
             tail = stamp(tick+1)
+        elif through and i in (67,68):
+            ids,tail = active_literal(i,oid,base.group,W,block.height)
         else:
-            ids,tail = literal(i,kind,oid,base.group,W,bore)
+            dims = replace(bore,depth=block.height) if through and i==62 else bore
+            ids,tail = literal(i,kind,oid,base.group,W,dims)
         h += ids+b'\x03'+cls
         data = b'\xfe'.join(fields.get(i,()))+b'\xfe'*(2 if flags else 1)
         objects.append(frame(5,byte(0 if flags else 2)+frame(6,h)+frame(7,data)+tail))
         parents = [n for n in (owner,storage) if n is not None]
         head = bytes(((4,20,84)[len(parents)],1))+cls+b''.join(map(C,parents))
         links.append(frame(9,head+frame(10,b''.join(edges.get(i,()))+b'\xfe')))
-    need(len(objects)==len(links)==89,'K13 layout')
+    need(len(objects)==len(links)==(87 if through else 89),'Hole layout')
     payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
     # Internal sketches are hidden like the native control.
     stream = parse(payload)

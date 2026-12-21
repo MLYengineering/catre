@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-060
+# CATPart research register · H-001 through H-063
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -124,3 +124,9 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-059](../formats/h059.md) uses that distinction to generate K13. The first updated bore matches 37/37 value bodies and 37/37 link bodies after operand remapping. The second differs on StandardTable. The independent [rim checker](../examples/interop/k13_check.py) measures five generated variants. The outstanding test is a [native change from 9 to 11 mm](K13-TEST.md).
 
 [H-060](../formats/h060.md) answers two cadmpeg byte questions on NIST FTC-07. The same integer can be an entity and a dictionary index. A three-way OID check resolves the Fill boundary.
+
+[H-061](../formats/h061.md) identifies a smooth Hole with retained thread dimensions and separates the StandardTable value from a named link.
+
+[H-062](../formats/h062.md) measures signed display centroids with catpart-parser and checks mesh volume with VTK. Two translations move the centroid despite unchanged face group summaries.
+
+[H-063](../formats/h063.md) builds a through Hole with a one-line section and verifies both rims at three stock heights. The [native edit test](K14-TEST.md) checks whether the end condition follows a thickness change.

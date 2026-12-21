@@ -88,3 +88,15 @@ Run the [K13 experiment](../../formats/h059.md) with the pinned catpart-parser v
 ## NIST FTC-07 namespace comparison
 
 [Run the independent Python script](../../formats/h060.md) to compare the two solver heads and the Fill boundary on cadmpeg’s FTC-07 input.
+
+## Contributions by project
+
+| Project | Reproducer or input | Useful return observation |
+|---|---|---|
+| [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7923931388) | [Two ambiguous heads on FTC-07](ftc60.py) | Compare roster order and the three Boundary OID occurrences. |
+| [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser/issues/86) | [Centroid side measurement](mesh_centroid.py) | Run on two translated K13 displays and verify displacement with the same reader revision. |
+| [CAAclean](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/docs/CAA_NATIVE_HOLE_DECODER.md) | [Smooth vs threaded controls](../../formats/h061.md) | A new smooth bore after a threaded bore could resolve the unbound table state. |
+| [pycatia](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/part_interfaces/hole.py) | [Optional attended observation](hole_snapshot.py) | Record public limit mode and an offset only where applicable. |
+| [CadQuery](https://github.com/CadQuery/cadquery) and [VTK](https://github.com/Kitware/VTK) | [Independent STEP solids](k14_step.py) and [VTK volumes](../../tools/centroid62.py) | Compare analytic and tessellated values separately. |
+
+These are integration points. No endorsement or upstream adoption is implied.

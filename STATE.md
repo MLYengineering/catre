@@ -34,9 +34,11 @@ The H-044 checkpoint includes template-free R21 document generators for [K5.7](t
 
 [H-060](formats/h060.md) compares 1,063 separator heads on one R29 file and distinguishes a Boundary key from a coincident EA. Nine negative controls rejected. No profile attribution.
 
+[H-061](formats/h061.md) separates smooth and threaded table states. [H-062](formats/h062.md) measures two translations missed by a face summary. [H-063](formats/h063.md) adds K14. Five generated through cases passed offline. Six inconsistent states failed. The selected clean run passed 166 tests with five skips. Three additional simulated adapter tests passed. Both locked evaluations stopped at G0 with no provisioned corpus. The public K5.7 and K5.9 examples and the K13 evidence reproduced unchanged.
+
 ## Next work
 
-Compare the two sketch groups and the fill boundary with [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938). Compare the [two-sketch graph](examples/interop/README.md#two-sketches-on-one-operation) and obtain separate native controls for construction, reuse and contour selection. Obtain a native pair changing one blind depth only. Run the [K13 test](docs/K13-TEST.md) and compare the first divergent dependency on native save. Check the StandardTable encoding on an independent design. In parallel, prioritize the native edit test.
+Start with the [K14 thickness edit](docs/K14-TEST.md) or the [K13 blind-depth edit](docs/K13-TEST.md) on an authorized isolated installation. Compare the first differing dependency on a native save. Seek a separate smooth-after-threaded control for StandardTable. Follow up on [the FTC-07 comparison](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7923931388) and the [centroid comparison](formats/h062.md).
 
 1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
 2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.
