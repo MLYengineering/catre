@@ -64,7 +64,7 @@ The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) 
 * [Constraint enums](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/enumeration/enums.py) and [constraint properties](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/mec_mod_interfaces/constraint.py) distinguish the automation radius enum 14 from our binary type descriptor 44.
 * [Circle2D](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/sketcher_interfaces/circle_2D.py) supplies local center and radius. [SPA Measurable](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/space_analyses_interfaces/measurable.py) provides volume in cubic metres and the centroid. Some wrapper calls use CATIA's system service for array access.
 * [catpart-parser issue 86](https://github.com/MadManJohnSmith/catpart-parser/issues/86) asks about stale geometry after a parameter patch. Editing a dimension inside CATIA tests a separate path.
-* The [twin macro](TWIN.md) uses 61 automation members. Each was looked up in the pycatia 0.11.1 wrapper that documents it. The lookup checks names and four enumeration values. It is no substitute for a live run. See [H-093](../formats/h093.md).
+* The [twin macro](TWIN.md) uses 53 automation members. Each was looked up in the pycatia 0.11.1 wrapper that documents it. The lookup checks names and three enumeration values. It is no substitute for a live run. See [H-096](../formats/h096.md).
 
 ## Joint reader experiments
 

@@ -10,7 +10,7 @@ Drafts for a forum or community post. The project owner posts them. Adapt the le
 
 catre is an open-source Python project that writes native CATIA V5 parts without CATIA. An early generated plate reportedly opened with the right feature tree and volume, and failed at the first edit. For the current files we have no CATIA result yet. Whether a designer can keep editing them is a question only CATIA can answer, and we need independent runs.
 
-**The small ask.** Run one readable macro in an empty CATIA V5 session. It builds a 140 × 80 × 16 mm plate with an R15 pocket, saves it in six states into an empty folder you choose, and writes a text report with volumes and update flags. It opens no file from us, changes no setting and deletes nothing. Paste the report into our test thread. R21 is ideal. Any V5 release helps.
+**The small ask.** Run one readable macro in an empty CATIA V5 session. It builds a 140 × 80 × 16 mm plate with an R15 pocket, saves nine small parts into an empty folder you choose, and writes a text report with volumes and update flags. It opens no file from us, changes no setting and deletes nothing. Paste the report into our test thread. R21 is ideal. Any V5 release helps.
 
 **The bigger ask.** Open our generated part, change the pocket radius from 15 to 18, update, save, restart and measure. A failure at the first step is as useful as a success.
 
@@ -26,7 +26,7 @@ Results: https://github.com/MLYengineering/catre/issues/1
 
 catre ist ein quelloffenes Python-Projekt, das native CATIA-V5-Teile ohne CATIA erzeugt. Eine frühe erzeugte Platte öffnete laut Rückmeldung mit richtigem Strukturbaum und Volumen und scheiterte bei der ersten Änderung. Für die aktuellen Dateien liegt noch kein CATIA-Ergebnis vor. Ob ein Konstrukteur sie weiterbearbeiten kann, lässt sich nur in CATIA klären, und dafür brauchen wir unabhängige Läufe.
 
-**Die kleine Bitte.** Ein lesbares Makro in einer leeren CATIA-V5-Sitzung ausführen. Es baut eine Platte 140 × 80 × 16 mm mit einer Tasche R15, speichert sie in sechs Zuständen in einen leeren Ordner eurer Wahl und schreibt einen Textbericht mit Volumen und Aktualisierungsstatus. Es öffnet keine Datei von uns, ändert keine Einstellung und löscht nichts. Den Bericht bitte in unseren Test-Thread kopieren. R21 ist ideal, jedes V5-Release hilft.
+**Die kleine Bitte.** Ein lesbares Makro in einer leeren CATIA-V5-Sitzung ausführen. Es baut eine Platte 140 × 80 × 16 mm mit einer Tasche R15, speichert neun kleine Teile in einen leeren Ordner eurer Wahl und schreibt einen Textbericht mit Volumen und Aktualisierungsstatus. Es öffnet keine Datei von uns, ändert keine Einstellung und löscht nichts. Den Bericht bitte in unseren Test-Thread kopieren. R21 ist ideal, jedes V5-Release hilft.
 
 **Die größere Bitte.** Unser erzeugtes Teil öffnen, den Taschenradius von 15 auf 18 ändern, aktualisieren, speichern, CATIA neu starten und nachmessen. Ein Abbruch beim ersten Schritt ist genauso wertvoll wie ein Erfolg.
 

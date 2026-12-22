@@ -382,11 +382,21 @@ class ReportTests(TestCase):
             self.assertEqual(result['files']['twin_first.CATPart']['sha256'],
                              sha256(REFERENCE.read_bytes()).hexdigest())
             self.assertEqual(set(result['files']), {'twin_first.CATPart', 'twin_resave.CATPart'})
+            self.assertEqual(twin96.check(folder), result)
             for name in ('K5_9.CATPart', 'K5_11.CATPart'):
                 self.assertEqual(result['sketch_links'][name],
                                  dict(differences={'Pad': {}, 'Pocket': {}}, incomplete=False))
+            same = dict(same_ordered_geometry=True, dependency_delta={})
+            self.assertEqual(result['dependencies'], {'first': {'Sketch_Block': same, 'Sketch_Circle': same}})
+            # K5.7 has shared corners and a rectangular pocket. It must not pass as the twin.
+            shutil.copyfile(REFERENCE.with_name('K5_7.CATPart'), folder/'twin_stage_free.CATPart')
+            other = twin96.check(folder)['dependencies']
+            self.assertEqual(other['first'], result['dependencies']['first'])
+            self.assertNotEqual(other['stage_free'], {'Sketch_Block': same, 'Sketch_Circle': same})
             (folder/'twin_first.CATPart').write_bytes(b'key=value\n')
-            self.assertEqual(set(twin96.check(folder)['sketch_links'].values()), {'unsupported_or_unreadable'})
+            broken = twin96.check(folder)
+            self.assertEqual(set(broken['sketch_links'].values()), {'unsupported_or_unreadable'})
+            self.assertEqual(broken['dependencies']['first'], 'unsupported_or_unreadable')
 
 
 def engine():
@@ -459,6 +469,7 @@ class EngineTests(TestCase):
         self.assertEqual(result['catia'], dict(version='5', release='21', service_pack='0'))
         self.assertEqual(result['sketch_links'], {'K5_9.CATPart': 'unsupported_or_unreadable',
                                                   'K5_11.CATPart': 'unsupported_or_unreadable'})
+        self.assertEqual(result['dependencies'], dict.fromkeys(('first', *twin96.STAGES), 'unsupported_or_unreadable'))
         report = (folder/twin96.REPORT).read_text(encoding='ascii')
         self.assertNotRegex(report.replace('schema=catre.twin/1', ''), r'[\\/:]|secret-folder|tmp')
         # The mock stores specification and solid apart. The pending save disagrees by design.

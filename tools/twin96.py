@@ -686,12 +686,33 @@ def sketch_differences(control):
     return out
 
 
+def dependencies(control):
+    """Ordered geometry and solver dependencies of both sketches against K5.11, as in H-095."""
+    import struct
+    from tools import sketch_links94 as links
+    from tools.sketch95 import compare
+    try:
+        mine = (NATIVE/'K5_11.CATPart').read_bytes()
+        ours = {s['alias']: s['ea'] for s in links.scan(mine)['sketches']}
+        theirs = {s['alias']: s['ea'] for s in links.scan(control)['sketches']}
+        out = {}
+        for alias in ('Sketch_Block', 'Sketch_Circle'):
+            result = compare(links.extract_one(mine, ours[alias]), links.extract_one(control, theirs[alias]))
+            out[alias] = dict(same_ordered_geometry=result['same_ordered_geometry'],
+                              dependency_delta=result['dependency_delta'])
+        return out
+    except (OSError, KeyError, ValueError, IndexError, TypeError, struct.error, OverflowError,
+            *links.UNSUPPORTED):
+        return 'unsupported_or_unreadable'
+
+
 def check(folder):
     """Read a returned twin folder. The answer names no path, user or machine."""
     path = folder/REPORT
     need(path.is_file() and path.stat().st_size <= 65536, 'report_missing')
     out = judge(parse_report(path.read_text(encoding='ascii', errors='replace')))
     files = {}
+    out['dependencies'] = {}
     for state in STATES:
         part = folder/f'twin_{state}.CATPart'
         if part.is_file() and part.stat().st_size <= LIMIT:
@@ -699,6 +720,8 @@ def check(folder):
             files[part.name] = dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
             if state == 'first':
                 out['sketch_links'] = sketch_differences(raw)
+            if state == 'first' or state in STAGES:
+                out['dependencies'][state] = dependencies(raw)
     out['files'] = files
     return out
 

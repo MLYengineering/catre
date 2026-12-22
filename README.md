@@ -4,11 +4,19 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 **Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** K5.11 and its K5.9 control still need an independent edit, update and restart test. A read-only dimension or a failed update is a useful result.
 
-**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves six states and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
+**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
 
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
+
+## Can the radius drive a sketch edit?
+
+The [offline sketch checker](formats/h095.md) reads point references, constraint targets and solver membership. In [55 native CAAclean circles](formats/h094.md) it found no radius binding. K5.11 adds one. Its R18 edit predicts 22 mm minimum clearance if the center stays fixed. The [CATIA test](docs/CATIA-TESTING.md#circle-test) must establish whether the dimension drives the cut.
+
+```sh
+python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 --radius 18 --hold-center
+```
 
 ## K23 · Can a complete 31 mm revision be built from the earlier save?
 

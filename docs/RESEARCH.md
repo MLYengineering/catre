@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-093
+# CATPart research register · H-001 through H-096
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -193,6 +193,14 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-092](../formats/h092.md) · One complete file built from v1 alone passes both [STEP Boolean comparisons](../formats/h092_solid.md). The reader reports orientation and history problems on both originals and the rebuild. The separate byte-exact packaging control needs measured save context and the native preview.
 
+## Sketch comparisons before the first native edit
+
+[H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
+
+[H-094](../formats/h094.md) · 102/105 named profiles agree with ordered script geometry. The 112 decoded sketches contain 181 point coincidences, zero linked sketch lengths and 55 full circles. The native pressure fixture matches a generated free circle. The explicit radius and origin links in K5.11 need another native control.
+
+[H-095](../formats/h095.md) · All 89 closed profiles pass the planar checks and 291 edges share their local sketch support. The archived K5.1 pocket passes the planar check and fails the support check. For K5.11 the R18 prediction leaves 22 mm clearance if the center stays fixed. The native edit, update and fresh-session measurements remain open.
+
 ## Native twin
 
-[H-093](../formats/h093.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA and saves six states, including an edit without Update and two inactive states. Its sketch agrees with the shipped K5.9 in lines, points and pairing. A VBScript engine ran it against a stand-in and detected six broken variants. All 61 member names occur in pycatia 0.11.1. No CATIA session ran. Fourteen predictions are frozen for the first native run.
+[H-096](../formats/h096.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA with the same four bare lines and closed circle as the scripted fixtures of H-093. It saves six states of the twin, including an edit without Update and two inactive states, and three stages of a second part with a free circle, a driving radius and an origin attachment. A VBScript engine ran it against a stand-in and detected seven broken variants. All 53 member names occur in pycatia 0.11.1. No CATIA session ran. Nineteen predictions are frozen for the first native run.

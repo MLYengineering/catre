@@ -1,0 +1,2870 @@
+{
+ "commit": "1df402e3dcf057fb11d3d3be1602a12e19f9b88b",
+ "inputs": {
+  "core": {
+   "path": "3DjiexiCAA/tests/caa_completion/generators/generate_core_fixtures.vbs",
+   "sha256": "7606777a501b2725378826371af4e7d80a1419202957a8bc22a539bb1d5d8386"
+  },
+  "probe": {
+   "path": "3DjiexiCAA/tests/caa_completion/generators/generate_advanced_fixtures.vbs",
+   "sha256": "5399a10f79c3ae3d0cdf65c431bbe84f8ad26195cf76c86f8cb49768ac1c8c02"
+  },
+  "repair": {
+   "path": "3DjiexiCAA/tests/caa_completion/CAA_R21_Standalone_Advanced_Repair/generate_one_advanced_fixture.vbs",
+   "sha256": "11e89b440b9954acdac1fe907cb1babb1501900aba707604c6363d383386ca17"
+  },
+  "fta": {
+   "path": "3DjiexiCAA/tests/caa_completion/generators/prepare_fta_scaffolds.vbs",
+   "sha256": "f07240357ffcab184bd60b599f10702b4f1d4dec22f80bb25838334e731ce189"
+  },
+  "hole": {
+   "path": "3DjiexiCAA/tools/generate_partdesign_hole_fixtures.vbs",
+   "sha256": "e82250c9cbb01fba53612f5af9ed33b97c4f8a1813a5c8e5aa1e5c7ba62031e7"
+  },
+  "ledger": {
+   "path": "3DjiexiCAA/tests/caa_completion/fixtures_manual/generation_ledger.tsv",
+   "sha256": "c46dc6d89c14df6cd4c90129ff1e51e551795427753a8fe637226b7065b4f1eb"
+  },
+  "reopen": {
+   "path": "3DjiexiCAA/tests/caa_completion/fixtures_manual/fixture_reopen_evidence.jsonl",
+   "sha256": "7b79d9aba6b3561267eeb6cc287d2f72a86aea6d0bd1facf872bf4ef90bfb298"
+  }
+ },
+ "plans": {
+  "pd_pad_primitives.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Pad_Rect",
+      "line": 104,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        -35.0,
+        60.0,
+        -35.0
+       ],
+       [
+        "Line",
+        60.0,
+        -35.0,
+        60.0,
+        35.0
+       ],
+       [
+        "Line",
+        60.0,
+        35.0,
+        -60.0,
+        35.0
+       ],
+       [
+        "Line",
+        -60.0,
+        35.0,
+        -60.0,
+        -35.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pad_Circle",
+      "line": 110,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        28.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pad_Irregular",
+      "line": 116,
+      "geometry": [
+       [
+        "Line",
+        -42.0,
+        -24.0,
+        34.0,
+        -30.0
+       ],
+       [
+        "Line",
+        34.0,
+        -30.0,
+        48.0,
+        4.0
+       ],
+       [
+        "Line",
+        48.0,
+        4.0,
+        18.0,
+        27.0
+       ],
+       [
+        "Line",
+        18.0,
+        27.0,
+        -38.0,
+        20.0
+       ],
+       [
+        "Line",
+        -38.0,
+        20.0,
+        -42.0,
+        -24.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pad_Level4",
+      "line": 122,
+      "geometry": [
+       [
+        "Line",
+        -18.0,
+        -12.0,
+        18.0,
+        -12.0
+       ],
+       [
+        "Line",
+        18.0,
+        -12.0,
+        18.0,
+        12.0
+       ],
+       [
+        "Line",
+        18.0,
+        12.0,
+        -18.0,
+        12.0
+       ],
+       [
+        "Line",
+        -18.0,
+        12.0,
+        -18.0,
+        -12.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_pocket_depths.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Base",
+      "line": 137,
+      "geometry": [
+       [
+        "Line",
+        -75.0,
+        -50.0,
+        75.0,
+        -50.0
+       ],
+       [
+        "Line",
+        75.0,
+        -50.0,
+        75.0,
+        50.0
+       ],
+       [
+        "Line",
+        75.0,
+        50.0,
+        -75.0,
+        50.0
+       ],
+       [
+        "Line",
+        -75.0,
+        50.0,
+        -75.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Blind",
+      "line": 142,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        12.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Through",
+      "line": 149,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        -20.0,
+        10.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Island",
+      "line": 157,
+      "geometry": [
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        22.0
+       ],
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        8.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_MultiContour",
+      "line": 164,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -35.0,
+        25.0,
+        8.0
+       ],
+       [
+        "ClosedCircle",
+        -5.0,
+        25.0,
+        8.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "geo_cavities.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Cavity_Block",
+      "line": 179,
+      "geometry": [
+       [
+        "Line",
+        -90.0,
+        -65.0,
+        90.0,
+        -65.0
+       ],
+       [
+        "Line",
+        90.0,
+        -65.0,
+        90.0,
+        65.0
+       ],
+       [
+        "Line",
+        90.0,
+        65.0,
+        -90.0,
+        65.0
+       ],
+       [
+        "Line",
+        -90.0,
+        65.0,
+        -90.0,
+        -65.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Cavity_Simple",
+      "line": 182,
+      "geometry": [
+       [
+        "Line",
+        -75.0,
+        -50.0,
+        -25.0,
+        -50.0
+       ],
+       [
+        "Line",
+        -25.0,
+        -50.0,
+        -25.0,
+        -5.0
+       ],
+       [
+        "Line",
+        -25.0,
+        -5.0,
+        -75.0,
+        -5.0
+       ],
+       [
+        "Line",
+        -75.0,
+        -5.0,
+        -75.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Cavity_Level2",
+      "line": 185,
+      "geometry": [
+       [
+        "Line",
+        -65.0,
+        -40.0,
+        -35.0,
+        -40.0
+       ],
+       [
+        "Line",
+        -35.0,
+        -40.0,
+        -35.0,
+        -15.0
+       ],
+       [
+        "Line",
+        -35.0,
+        -15.0,
+        -65.0,
+        -15.0
+       ],
+       [
+        "Line",
+        -65.0,
+        -15.0,
+        -65.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Cavity_Island",
+      "line": 188,
+      "geometry": [
+       [
+        "ClosedCircle",
+        35.0,
+        -20.0,
+        22.0
+       ],
+       [
+        "ClosedCircle",
+        35.0,
+        -20.0,
+        8.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Cavity_NestedIsland",
+      "line": 191,
+      "geometry": [
+       [
+        "ClosedCircle",
+        35.0,
+        35.0,
+        24.0
+       ],
+       [
+        "ClosedCircle",
+        35.0,
+        35.0,
+        14.0
+       ],
+       [
+        "ClosedCircle",
+        35.0,
+        35.0,
+        5.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "geo_slots_steps.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Slot_Base",
+      "line": 203,
+      "geometry": [
+       [
+        "Line",
+        -100.0,
+        -70.0,
+        100.0,
+        -70.0
+       ],
+       [
+        "Line",
+        100.0,
+        -70.0,
+        100.0,
+        70.0
+       ],
+       [
+        "Line",
+        100.0,
+        70.0,
+        -100.0,
+        70.0
+       ],
+       [
+        "Line",
+        -100.0,
+        70.0,
+        -100.0,
+        -70.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_OpenSlot",
+      "line": 206,
+      "geometry": [
+       [
+        "Line",
+        -100.0,
+        -50.0,
+        -65.0,
+        -50.0
+       ],
+       [
+        "Line",
+        -65.0,
+        -50.0,
+        -65.0,
+        -25.0
+       ],
+       [
+        "Line",
+        -65.0,
+        -25.0,
+        -100.0,
+        -25.0
+       ],
+       [
+        "Line",
+        -100.0,
+        -25.0,
+        -100.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_ClosedSlot",
+      "line": 208,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -50.0,
+        -10.0,
+        -50.0
+       ],
+       [
+        "Line",
+        -10.0,
+        -50.0,
+        -10.0,
+        -25.0
+       ],
+       [
+        "Line",
+        -10.0,
+        -25.0,
+        -45.0,
+        -25.0
+       ],
+       [
+        "Line",
+        -45.0,
+        -25.0,
+        -45.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_RoundEndSlot",
+      "line": 210,
+      "geometry": [
+       [
+        "Line",
+        7.0,
+        -45.0,
+        43.0,
+        -45.0
+       ],
+       [
+        "Line",
+        43.0,
+        -29.0,
+        7.0,
+        -29.0
+       ],
+       [
+        "Circle",
+        7.0,
+        -37.0,
+        8.0,
+        1.5707963267949,
+        4.71238898038469
+       ],
+       [
+        "Circle",
+        43.0,
+        -37.0,
+        8.0,
+        -1.5707963267949,
+        1.5707963267949
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Dovetail",
+      "line": 212,
+      "geometry": [
+       [
+        "Line",
+        49.0,
+        -50.0,
+        81.0,
+        -50.0
+       ],
+       [
+        "Line",
+        81.0,
+        -50.0,
+        75.0,
+        -30.0
+       ],
+       [
+        "Line",
+        75.0,
+        -30.0,
+        55.0,
+        -30.0
+       ],
+       [
+        "Line",
+        55.0,
+        -30.0,
+        49.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Step_1",
+      "line": 215,
+      "geometry": [
+       [
+        "Line",
+        -80.0,
+        15.0,
+        -20.0,
+        15.0
+       ],
+       [
+        "Line",
+        -20.0,
+        15.0,
+        -20.0,
+        60.0
+       ],
+       [
+        "Line",
+        -20.0,
+        60.0,
+        -80.0,
+        60.0
+       ],
+       [
+        "Line",
+        -80.0,
+        60.0,
+        -80.0,
+        15.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Step_2",
+      "line": 217,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        25.0,
+        -35.0,
+        25.0
+       ],
+       [
+        "Line",
+        -35.0,
+        25.0,
+        -35.0,
+        50.0
+       ],
+       [
+        "Line",
+        -35.0,
+        50.0,
+        -60.0,
+        50.0
+       ],
+       [
+        "Line",
+        -60.0,
+        50.0,
+        -60.0,
+        25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Shoulder",
+      "line": 219,
+      "geometry": [
+       [
+        "ClosedCircle",
+        50.0,
+        35.0,
+        25.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "measure_analytic_mass.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Measure",
+      "line": 231,
+      "geometry": [
+       [
+        "Line",
+        -40.0,
+        -30.0,
+        40.0,
+        -30.0
+       ],
+       [
+        "Line",
+        40.0,
+        -30.0,
+        40.0,
+        30.0
+       ],
+       [
+        "Line",
+        40.0,
+        30.0,
+        -40.0,
+        30.0
+       ],
+       [
+        "Line",
+        -40.0,
+        30.0,
+        -40.0,
+        -30.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_MeasureCylinder",
+      "line": 233,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        15.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "parameters_units_properties.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Parameters",
+      "line": 249,
+      "geometry": [
+       [
+        "Line",
+        -30.0,
+        -20.0,
+        30.0,
+        -20.0
+       ],
+       [
+        "Line",
+        30.0,
+        -20.0,
+        30.0,
+        20.0
+       ],
+       [
+        "Line",
+        30.0,
+        20.0,
+        -30.0,
+        20.0
+       ],
+       [
+        "Line",
+        -30.0,
+        20.0,
+        -30.0,
+        -20.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "business_fasteners.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Carrier",
+      "line": 366,
+      "geometry": [
+       [
+        "Line",
+        -50.0,
+        -35.0,
+        50.0,
+        -35.0
+       ],
+       [
+        "Line",
+        50.0,
+        -35.0,
+        50.0,
+        35.0
+       ],
+       [
+        "Line",
+        50.0,
+        35.0,
+        -50.0,
+        35.0
+       ],
+       [
+        "Line",
+        -50.0,
+        35.0,
+        -50.0,
+        -35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "business_seal_bond.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Carrier",
+      "line": 366,
+      "geometry": [
+       [
+        "Line",
+        -50.0,
+        -35.0,
+        50.0,
+        -35.0
+       ],
+       [
+        "Line",
+        50.0,
+        -35.0,
+        50.0,
+        35.0
+       ],
+       [
+        "Line",
+        50.0,
+        35.0,
+        -50.0,
+        35.0
+       ],
+       [
+        "Line",
+        -50.0,
+        35.0,
+        -50.0,
+        -35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "registry_real_types.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Base",
+      "line": 137,
+      "geometry": [
+       [
+        "Line",
+        -75.0,
+        -50.0,
+        75.0,
+        -50.0
+       ],
+       [
+        "Line",
+        75.0,
+        -50.0,
+        75.0,
+        50.0
+       ],
+       [
+        "Line",
+        75.0,
+        50.0,
+        -75.0,
+        50.0
+       ],
+       [
+        "Line",
+        -75.0,
+        50.0,
+        -75.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Blind",
+      "line": 142,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        12.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Through",
+      "line": 149,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        -20.0,
+        10.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Island",
+      "line": 157,
+      "geometry": [
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        22.0
+       ],
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        8.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_MultiContour",
+      "line": 164,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -35.0,
+        25.0,
+        8.0
+       ],
+       [
+        "ClosedCircle",
+        -5.0,
+        25.0,
+        8.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "registry_statuses.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Carrier",
+      "line": 366,
+      "geometry": [
+       [
+        "Line",
+        -50.0,
+        -35.0,
+        50.0,
+        -35.0
+       ],
+       [
+        "Line",
+        50.0,
+        -35.0,
+        50.0,
+        35.0
+       ],
+       [
+        "Line",
+        50.0,
+        35.0,
+        -50.0,
+        35.0
+       ],
+       [
+        "Line",
+        -50.0,
+        35.0,
+        -50.0,
+        -35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "version_part_v1.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Base",
+      "line": 137,
+      "geometry": [
+       [
+        "Line",
+        -75.0,
+        -50.0,
+        75.0,
+        -50.0
+       ],
+       [
+        "Line",
+        75.0,
+        -50.0,
+        75.0,
+        50.0
+       ],
+       [
+        "Line",
+        75.0,
+        50.0,
+        -75.0,
+        50.0
+       ],
+       [
+        "Line",
+        -75.0,
+        50.0,
+        -75.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Blind",
+      "line": 142,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        12.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Through",
+      "line": 149,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        -20.0,
+        10.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Island",
+      "line": 157,
+      "geometry": [
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        22.0
+       ],
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        8.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_MultiContour",
+      "line": 164,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -35.0,
+        25.0,
+        8.0
+       ],
+       [
+        "ClosedCircle",
+        -5.0,
+        25.0,
+        8.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "version_part_v2.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Base",
+      "line": 137,
+      "geometry": [
+       [
+        "Line",
+        -75.0,
+        -50.0,
+        75.0,
+        -50.0
+       ],
+       [
+        "Line",
+        75.0,
+        -50.0,
+        75.0,
+        50.0
+       ],
+       [
+        "Line",
+        75.0,
+        50.0,
+        -75.0,
+        50.0
+       ],
+       [
+        "Line",
+        -75.0,
+        50.0,
+        -75.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Blind",
+      "line": 142,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        12.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Through",
+      "line": 149,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        -20.0,
+        10.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_Island",
+      "line": 157,
+      "geometry": [
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        22.0
+       ],
+       [
+        "ClosedCircle",
+        38.0,
+        15.0,
+        8.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket_MultiContour",
+      "line": 164,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -35.0,
+        25.0,
+        8.0
+       ],
+       [
+        "ClosedCircle",
+        -5.0,
+        25.0,
+        8.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "version_business_v1.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Carrier",
+      "line": 366,
+      "geometry": [
+       [
+        "Line",
+        -50.0,
+        -35.0,
+        50.0,
+        -35.0
+       ],
+       [
+        "Line",
+        50.0,
+        -35.0,
+        50.0,
+        35.0
+       ],
+       [
+        "Line",
+        50.0,
+        35.0,
+        -50.0,
+        35.0
+       ],
+       [
+        "Line",
+        -50.0,
+        35.0,
+        -50.0,
+        -35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "version_business_v2.CATPart": {
+   "ledger": {
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "core": [
+     {
+      "alias": "Sketch_Carrier",
+      "line": 366,
+      "geometry": [
+       [
+        "Line",
+        -50.0,
+        -35.0,
+        50.0,
+        -35.0
+       ],
+       [
+        "Line",
+        50.0,
+        -35.0,
+        50.0,
+        35.0
+       ],
+       [
+        "Line",
+        50.0,
+        35.0,
+        -50.0,
+        35.0
+       ],
+       [
+        "Line",
+        -50.0,
+        35.0,
+        -50.0,
+        -35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_fillet_constant.CATPart": {
+   "ledger": {
+    "blocked": 11,
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Fillet_Base",
+      "line": 98,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Fillet_Base",
+      "line": 199,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_chamfer_variants.CATPart": {
+   "ledger": {
+    "blocked": 4,
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Chamfer_Base",
+      "line": 111,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Chamfer_Base",
+      "line": 269,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_shaft_groove.CATPart": {
+   "ledger": {
+    "blocked": 10,
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Shaft_Profile",
+      "line": 124,
+      "geometry": [
+       [
+        "Line",
+        10.0,
+        0.0,
+        35.0,
+        0.0
+       ],
+       [
+        "Line",
+        35.0,
+        0.0,
+        35.0,
+        25.0
+       ],
+       [
+        "Line",
+        35.0,
+        25.0,
+        10.0,
+        25.0
+       ],
+       [
+        "Line",
+        10.0,
+        25.0,
+        10.0,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Shaft_Profile",
+      "line": 345,
+      "geometry": [
+       [
+        "Line",
+        10.0,
+        0.0,
+        35.0,
+        0.0
+       ],
+       [
+        "Line",
+        35.0,
+        0.0,
+        35.0,
+        25.0
+       ],
+       [
+        "Line",
+        35.0,
+        25.0,
+        10.0,
+        25.0
+       ],
+       [
+        "Line",
+        10.0,
+        25.0,
+        10.0,
+        0.0
+       ],
+       [
+        "Line",
+        0.0,
+        -10.0,
+        0.0,
+        35.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Groove_Profile",
+      "line": 416,
+      "geometry": [
+       [
+        "Line",
+        30.0,
+        8.0,
+        38.0,
+        8.0
+       ],
+       [
+        "Line",
+        38.0,
+        8.0,
+        38.0,
+        15.0
+       ],
+       [
+        "Line",
+        38.0,
+        15.0,
+        30.0,
+        15.0
+       ],
+       [
+        "Line",
+        30.0,
+        15.0,
+        30.0,
+        8.0
+       ],
+       [
+        "Line",
+        0.0,
+        -10.0,
+        0.0,
+        35.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_rib_slot.CATPart": {
+   "ledger": {
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Rib_Profile",
+      "line": 139,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        5.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Rib_Center",
+      "line": 141,
+      "geometry": [
+       [
+        "Line",
+        0.0,
+        0.0,
+        60.0,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Rib_Profile",
+      "line": 494,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        5.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Rib_Center",
+      "line": 497,
+      "geometry": [
+       [
+        "Line",
+        0.0,
+        0.0,
+        60.0,
+        0.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Slot_Profile",
+      "line": 506,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        2.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Slot_Center",
+      "line": 509,
+      "geometry": [
+       [
+        "Line",
+        0.0,
+        0.0,
+        60.0,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_shell_thickness.CATPart": {
+   "ledger": {
+    "blocked": 4,
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Shell_Base",
+      "line": 151,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -35.0,
+        45.0,
+        -35.0
+       ],
+       [
+        "Line",
+        45.0,
+        -35.0,
+        45.0,
+        35.0
+       ],
+       [
+        "Line",
+        45.0,
+        35.0,
+        -45.0,
+        35.0
+       ],
+       [
+        "Line",
+        -45.0,
+        35.0,
+        -45.0,
+        -35.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Shell_Base",
+      "line": 526,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -35.0,
+        45.0,
+        -35.0
+       ],
+       [
+        "Line",
+        45.0,
+        -35.0,
+        45.0,
+        35.0
+       ],
+       [
+        "Line",
+        45.0,
+        35.0,
+        -45.0,
+        35.0
+       ],
+       [
+        "Line",
+        -45.0,
+        35.0,
+        -45.0,
+        -35.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Thickness_Base",
+      "line": 576,
+      "geometry": [
+       [
+        "Line",
+        70.0,
+        -25.0,
+        120.0,
+        -25.0
+       ],
+       [
+        "Line",
+        120.0,
+        -25.0,
+        120.0,
+        25.0
+       ],
+       [
+        "Line",
+        120.0,
+        25.0,
+        70.0,
+        25.0
+       ],
+       [
+        "Line",
+        70.0,
+        25.0,
+        70.0,
+        -25.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_patterns.CATPart": {
+   "ledger": {
+    "blocked": 4,
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Pattern_Base",
+      "line": 163,
+      "geometry": [
+       [
+        "Line",
+        -70.0,
+        -45.0,
+        70.0,
+        -45.0
+       ],
+       [
+        "Line",
+        70.0,
+        -45.0,
+        70.0,
+        45.0
+       ],
+       [
+        "Line",
+        70.0,
+        45.0,
+        -70.0,
+        45.0
+       ],
+       [
+        "Line",
+        -70.0,
+        45.0,
+        -70.0,
+        -45.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pattern_Seed",
+      "line": 165,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        6.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Pattern_Base",
+      "line": 624,
+      "geometry": [
+       [
+        "Line",
+        -70.0,
+        -45.0,
+        70.0,
+        -45.0
+       ],
+       [
+        "Line",
+        70.0,
+        -45.0,
+        70.0,
+        45.0
+       ],
+       [
+        "Line",
+        70.0,
+        45.0,
+        -70.0,
+        45.0
+       ],
+       [
+        "Line",
+        -70.0,
+        45.0,
+        -70.0,
+        -45.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pattern_RectSeed",
+      "line": 632,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -45.0,
+        -20.0,
+        6.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pattern_CircSeed",
+      "line": 649,
+      "geometry": [
+       [
+        "ClosedCircle",
+        25.0,
+        0.0,
+        5.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pattern_UserSeed",
+      "line": 676,
+      "geometry": [
+       [
+        "ClosedCircle",
+        45.0,
+        -20.0,
+        4.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_multibody_booleans.CATPart": {
+   "ledger": {
+    "generated": 2,
+    "blocked": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Boolean_Main",
+      "line": 178,
+      "geometry": [
+       [
+        "Line",
+        -55.0,
+        -35.0,
+        55.0,
+        -35.0
+       ],
+       [
+        "Line",
+        55.0,
+        -35.0,
+        55.0,
+        35.0
+       ],
+       [
+        "Line",
+        55.0,
+        35.0,
+        -55.0,
+        35.0
+       ],
+       [
+        "Line",
+        -55.0,
+        35.0,
+        -55.0,
+        -35.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Boolean_Tool",
+      "line": 181,
+      "geometry": [
+       [
+        "ClosedCircle",
+        25.0,
+        0.0,
+        18.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Boolean_Add_Target",
+      "line": 780,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Tool_Add",
+      "line": 781,
+      "geometry": [
+       [
+        "ClosedCircle",
+        25.0,
+        0.0,
+        18.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Boolean_Remove_Target",
+      "line": 789,
+      "geometry": [
+       [
+        "Line",
+        75.0,
+        -30.0,
+        165.0,
+        -30.0
+       ],
+       [
+        "Line",
+        165.0,
+        -30.0,
+        165.0,
+        30.0
+       ],
+       [
+        "Line",
+        165.0,
+        30.0,
+        75.0,
+        30.0
+       ],
+       [
+        "Line",
+        75.0,
+        30.0,
+        75.0,
+        -30.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Tool_Remove",
+      "line": 790,
+      "geometry": [
+       [
+        "ClosedCircle",
+        120.0,
+        0.0,
+        12.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Boolean_Assemble_Target",
+      "line": 798,
+      "geometry": [
+       [
+        "Line",
+        -165.0,
+        -30.0,
+        -75.0,
+        -30.0
+       ],
+       [
+        "Line",
+        -75.0,
+        -30.0,
+        -75.0,
+        30.0
+       ],
+       [
+        "Line",
+        -75.0,
+        30.0,
+        -165.0,
+        30.0
+       ],
+       [
+        "Line",
+        -165.0,
+        30.0,
+        -165.0,
+        -30.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Tool_Assemble",
+      "line": 799,
+      "geometry": [
+       [
+        "ClosedCircle",
+        -90.0,
+        0.0,
+        14.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Boolean_Intersect_Target",
+      "line": 807,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        70.0,
+        45.0,
+        70.0
+       ],
+       [
+        "Line",
+        45.0,
+        70.0,
+        45.0,
+        130.0
+       ],
+       [
+        "Line",
+        45.0,
+        130.0,
+        -45.0,
+        130.0
+       ],
+       [
+        "Line",
+        -45.0,
+        130.0,
+        -45.0,
+        70.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Tool_Intersect",
+      "line": 808,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        100.0,
+        22.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pressure_pad_pocket_fillet_chamfer.CATPart": {
+   "ledger": {
+    "blocked": 5,
+    "generated": 1
+   },
+   "reopen": "verified",
+   "recipes": {
+    "probe": [
+     {
+      "alias": "Sketch_Fillet_Base",
+      "line": 98,
+      "geometry": [
+       [
+        "Line",
+        -45.0,
+        -30.0,
+        45.0,
+        -30.0
+       ],
+       [
+        "Line",
+        45.0,
+        -30.0,
+        45.0,
+        30.0
+       ],
+       [
+        "Line",
+        45.0,
+        30.0,
+        -45.0,
+        30.0
+       ],
+       [
+        "Line",
+        -45.0,
+        30.0,
+        -45.0,
+        -30.0
+       ]
+      ]
+     }
+    ],
+    "repair": [
+     {
+      "alias": "Sketch_Pressure_Base",
+      "line": 872,
+      "geometry": [
+       [
+        "Line",
+        -55.0,
+        -40.0,
+        55.0,
+        -40.0
+       ],
+       [
+        "Line",
+        55.0,
+        -40.0,
+        55.0,
+        40.0
+       ],
+       [
+        "Line",
+        55.0,
+        40.0,
+        -55.0,
+        40.0
+       ],
+       [
+        "Line",
+        -55.0,
+        40.0,
+        -55.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pressure_Pocket",
+      "line": 875,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        15.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_draft_variants.CATPart": {
+   "ledger": {},
+   "reopen": null,
+   "recipes": {
+    "repair": [
+     {
+      "alias": "Sketch_Draft_Base",
+      "line": 704,
+      "geometry": [
+       [
+        "Line",
+        -35.0,
+        -25.0,
+        35.0,
+        -25.0
+       ],
+       [
+        "Line",
+        35.0,
+        -25.0,
+        35.0,
+        25.0
+       ],
+       [
+        "Line",
+        35.0,
+        25.0,
+        -35.0,
+        25.0
+       ],
+       [
+        "Line",
+        -35.0,
+        25.0,
+        -35.0,
+        -25.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "pd_fillet_advanced.CATPart": {
+   "ledger": {},
+   "reopen": null,
+   "recipes": {
+    "repair": [
+     {
+      "alias": "Sketch_VariableFillet_Base",
+      "line": 727,
+      "geometry": [
+       [
+        "Line",
+        -110.0,
+        -25.0,
+        -55.0,
+        -25.0
+       ],
+       [
+        "Line",
+        -55.0,
+        -25.0,
+        -55.0,
+        25.0
+       ],
+       [
+        "Line",
+        -55.0,
+        25.0,
+        -110.0,
+        25.0
+       ],
+       [
+        "Line",
+        -110.0,
+        25.0,
+        -110.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_FaceFillet_Base",
+      "line": 739,
+      "geometry": [
+       [
+        "Line",
+        -25.0,
+        -25.0,
+        30.0,
+        -25.0
+       ],
+       [
+        "Line",
+        30.0,
+        -25.0,
+        30.0,
+        25.0
+       ],
+       [
+        "Line",
+        30.0,
+        25.0,
+        -25.0,
+        25.0
+       ],
+       [
+        "Line",
+        -25.0,
+        25.0,
+        -25.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_TritangentFillet_Base",
+      "line": 753,
+      "geometry": [
+       [
+        "Line",
+        55.0,
+        -25.0,
+        110.0,
+        -25.0
+       ],
+       [
+        "Line",
+        110.0,
+        -25.0,
+        110.0,
+        25.0
+       ],
+       [
+        "Line",
+        110.0,
+        25.0,
+        55.0,
+        25.0
+       ],
+       [
+        "Line",
+        55.0,
+        25.0,
+        55.0,
+        -25.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "partdesign_holes_updated.CATPart": {
+   "ledger": {},
+   "reopen": null,
+   "recipes": {
+    "hole": [
+     {
+      "alias": "Sketch_Base",
+      "line": 164,
+      "geometry": [
+       [
+        "Line",
+        -90.0,
+        -50.0,
+        90.0,
+        -50.0
+       ],
+       [
+        "Line",
+        90.0,
+        -50.0,
+        90.0,
+        50.0
+       ],
+       [
+        "Line",
+        90.0,
+        50.0,
+        -90.0,
+        50.0
+       ],
+       [
+        "Line",
+        -90.0,
+        50.0,
+        -90.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Blind",
+      "line": 180,
+      "geometry": [
+       [
+        "Point",
+        -65.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Through",
+      "line": 194,
+      "geometry": [
+       [
+        "Point",
+        -30.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Counterbore",
+      "line": 207,
+      "geometry": [
+       [
+        "Point",
+        5.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Threaded",
+      "line": 223,
+      "geometry": [
+       [
+        "Point",
+        40.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_CoolingPort_A",
+      "line": 241,
+      "geometry": [
+       [
+        "Point",
+        70.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket",
+      "line": 258,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        25.0,
+        10.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "partdesign_holes_stale.CATPart": {
+   "ledger": {},
+   "reopen": null,
+   "recipes": {
+    "hole": [
+     {
+      "alias": "Sketch_Base",
+      "line": 164,
+      "geometry": [
+       [
+        "Line",
+        -90.0,
+        -50.0,
+        90.0,
+        -50.0
+       ],
+       [
+        "Line",
+        90.0,
+        -50.0,
+        90.0,
+        50.0
+       ],
+       [
+        "Line",
+        90.0,
+        50.0,
+        -90.0,
+        50.0
+       ],
+       [
+        "Line",
+        -90.0,
+        50.0,
+        -90.0,
+        -50.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Blind",
+      "line": 180,
+      "geometry": [
+       [
+        "Point",
+        -65.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Through",
+      "line": 194,
+      "geometry": [
+       [
+        "Point",
+        -30.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Counterbore",
+      "line": 207,
+      "geometry": [
+       [
+        "Point",
+        5.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_Hole_Threaded",
+      "line": 223,
+      "geometry": [
+       [
+        "Point",
+        40.0,
+        -25.0
+       ]
+      ]
+     },
+     {
+      "alias": "Position_CoolingPort_A",
+      "line": 241,
+      "geometry": [
+       [
+        "Point",
+        70.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_Pocket",
+      "line": 258,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        25.0,
+        10.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "fta_all_semantic_types_scaffold.CATPart": {
+   "ledger": {
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "fta": [
+     {
+      "alias": "Sketch_FTA_Block_Profile",
+      "line": 67,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        -40.0,
+        60.0,
+        -40.0
+       ],
+       [
+        "Line",
+        60.0,
+        -40.0,
+        60.0,
+        40.0
+       ],
+       [
+        "Line",
+        60.0,
+        40.0,
+        -60.0,
+        40.0
+       ],
+       [
+        "Line",
+        -60.0,
+        40.0,
+        -60.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_FTA_Hole_Profile",
+      "line": 79,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        12.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "fta_geometry_references_scaffold.CATPart": {
+   "ledger": {
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "fta": [
+     {
+      "alias": "Sketch_FTA_Block_Profile",
+      "line": 67,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        -40.0,
+        60.0,
+        -40.0
+       ],
+       [
+        "Line",
+        60.0,
+        -40.0,
+        60.0,
+        40.0
+       ],
+       [
+        "Line",
+        60.0,
+        40.0,
+        -60.0,
+        40.0
+       ],
+       [
+        "Line",
+        -60.0,
+        40.0,
+        -60.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_FTA_Hole_Profile",
+      "line": 79,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        12.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "fta_orphan_invalid_scaffold.CATPart": {
+   "ledger": {
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "fta": [
+     {
+      "alias": "Sketch_FTA_Block_Profile",
+      "line": 67,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        -40.0,
+        60.0,
+        -40.0
+       ],
+       [
+        "Line",
+        60.0,
+        -40.0,
+        60.0,
+        40.0
+       ],
+       [
+        "Line",
+        60.0,
+        40.0,
+        -60.0,
+        40.0
+       ],
+       [
+        "Line",
+        -60.0,
+        40.0,
+        -60.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_FTA_Hole_Profile",
+      "line": 79,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        12.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "version_fta_v1_scaffold.CATPart": {
+   "ledger": {
+    "generated": 2
+   },
+   "reopen": "verified",
+   "recipes": {
+    "fta": [
+     {
+      "alias": "Sketch_FTA_Block_Profile",
+      "line": 67,
+      "geometry": [
+       [
+        "Line",
+        -60.0,
+        -40.0,
+        60.0,
+        -40.0
+       ],
+       [
+        "Line",
+        60.0,
+        -40.0,
+        60.0,
+        40.0
+       ],
+       [
+        "Line",
+        60.0,
+        40.0,
+        -60.0,
+        40.0
+       ],
+       [
+        "Line",
+        -60.0,
+        40.0,
+        -60.0,
+        -40.0
+       ]
+      ]
+     },
+     {
+      "alias": "Sketch_FTA_Hole_Profile",
+      "line": 79,
+      "geometry": [
+       [
+        "ClosedCircle",
+        0.0,
+        0.0,
+        12.0
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

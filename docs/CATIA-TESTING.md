@@ -30,6 +30,8 @@ Do not upload employer or customer files, third-party designs, personal names, l
 2. On XY draw a circle centered at the origin. Set a driving radius of 15 mm or diameter of 30 mm. Pocket it **from below into the plate**, extending from Z = 0 to Z = 10. There should be 6 mm left above it.
 3. Update and save locally. Perform the [circle test](#circle-test). This checks the measurement procedure and your release's native behavior. It cannot validate catre's output.
 
+[The twin macro](TWIN.md) saves the following three stages for you. For a separate optional comparison by hand, save three stages of a native control while keeping the same coordinates. Start with a free R15 circle. Add only a driving radius. Then attach its center to the origin. Record automatic constraints at each stage. If CATIA adds a relationship automatically, report the actual state. The [offline sketch comparison](../formats/h095.md) can distinguish identical coordinates from different bindings. Keep the files local. Do not add constraints to the generated test files.
+
 ## Circle test
 
 If testing a generated file, use `K5_11.CATPart`, then `K5_9.CATPart` in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
