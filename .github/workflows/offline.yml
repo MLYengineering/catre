@@ -1,0 +1,33 @@
+name: Offline R21 controls
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read synthetic controls with the standard library
+        run: >-
+          python -S -m unittest -v tools.test_graph tools.test_assembly
+          tools.test_short83 tools.test_audits83.AuditTests
+          tools.test_revisions85.MarkerTests tools.test_transfer86.TransferTests
+          tools.test_tour tools.test_oracle45
+      - name: Install the display triangulator
+        run: python -m pip install --only-binary=:all: scipy==1.17.0
+      - name: Generate and verify all three digests
+        run: python -m tools.verify_examples
+      - name: Check paired Pocket variants, height and position controls
+        run: python -m unittest -v tools.test_k511 tools.test_k19 tools.test_k20 tools.test_guard76
