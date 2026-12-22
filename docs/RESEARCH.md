@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-092
+# CATPart research register · H-001 through H-095
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -192,3 +192,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-091](../formats/h091.md) · Two save coordinates complete the 24,342-byte specification after a Pad edit and String insertion. The part tick second matches its header in 37/37 readable documents.
 
 [H-092](../formats/h092.md) · One complete file built from v1 alone passes both [STEP Boolean comparisons](../formats/h092_solid.md). The reader reports orientation and history problems on both originals and the rebuild. The separate byte-exact packaging control needs measured save context and the native preview.
+
+## Synchronization state and K24
+
+[H-093](../formats/h093.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
+
+[H-094](../formats/h094.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
+
+[H-095](../formats/h095.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.

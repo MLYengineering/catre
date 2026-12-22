@@ -4,6 +4,10 @@
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
+## K24 first
+
+[K24](../formats/h094.md) changes one length in a native part, marks the dependent features and leaves the geometry to CATIA. Its record content matches a file that CATIA saved itself. Test it before another generated candidate. If CATIA rebuilds the part, extend the same method to further dimensions. If it does not, compare with the native control of the [protocol](K24-TEST.md).
+
 ## K23 and K24 priorities
 
 Keep the native test open in parallel with offline work. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
@@ -45,7 +49,7 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |
-| K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) | Compare an unchanged resave with the same edit saved both before and after Update. Require an independent Hole design for the Hole-specific rule. |
+| K24 | [Change a length and let CATIA rebuild](../formats/h094.md) | Offline content equals a native save without Update. Open it, run Update and measure. [Issue #12](https://github.com/MLYengineering/catre/issues/12) covers the unchanged resave. |
 | K25 | Demonstrate a native edit | On two independent installations, verify the existing radius drives the cut after Update, save and a fresh session. |
 
 ## Next independent comparisons

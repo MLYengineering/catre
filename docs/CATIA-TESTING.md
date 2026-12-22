@@ -12,6 +12,10 @@ Use only your own authorized, licensed, isolated test setup. Keep employer syste
 
 Do not upload employer or customer files, third-party designs, personal names, license identifiers, machine paths, internal URLs, screenshots of company applications or crash dumps. Redact identifiers in messages. You can describe what you observed without sharing CAD data.
 
+## Edit your own part
+
+The [K24 test](K24-TEST.md) changes a length in a part that you built in CATIA. It needs Python 3.11+ and no packages. Prefer it if you can run a script. Otherwise use the generated files below.
+
 ## Generated test files
 
 [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)

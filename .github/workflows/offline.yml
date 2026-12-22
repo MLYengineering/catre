@@ -27,11 +27,11 @@ jobs:
           tools.test_renewal87.SyntheticTests
           tools.test_shape88.SyntheticTests tools.test_history89.SyntheticTests
           tools.test_display90.SyntheticTests tools.test_spec91.ClockTests
-          tools.test_rebuild92.SyntheticTests
+          tools.test_rebuild92.SyntheticTests tools.test_k24.SyntheticTests
           tools.test_tour tools.test_oracle45
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Generate and verify all three digests
         run: python -m tools.verify_examples
       - name: Check paired Pocket variants, height and position controls
-        run: python -m unittest -v tools.test_k511 tools.test_k19 tools.test_k20 tools.test_guard76
+        run: python -m unittest -v tools.test_k511 tools.test_k19 tools.test_k20 tools.test_guard76 tools.test_k24.SyntheticTests
