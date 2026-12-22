@@ -15,7 +15,7 @@ from catre.pocket import modes as legacy
 from catre.product import Identity
 from catre.spec_stream import parse, ref
 from examples.interop.k19_modes import observe
-from tools import k511, matrix84
+from tools import k511, key80, matrix84
 from tools.audit84 import members, swap, vectors
 from tools.mixed55 import Experiment
 
@@ -41,6 +41,12 @@ class CandidateTests(TestCase):
         self.assertEqual(observe(self.raw)['members'],roster)
         self.assertEqual(members(vectors(self.regions[30].payload)),roster)
         self.assertEqual(self.regions[30].payload,modes(self.regions[16].payload))
+
+    def test_parameter_dictionary_across_id_and_mode_changes(self):
+        for raw in ((NATIVE/'K5_9.CATPart').read_bytes(), self.raw):
+            result = key80.summarize(key80.inspect(raw))
+            self.assertEqual((result['matches'],result['measured']),(17,17))
+            self.assertEqual(result['parameter_keys'],{'cd':4})
 
     def test_native_identifier_layout(self):
         stream = parse(self.regions[16].payload)

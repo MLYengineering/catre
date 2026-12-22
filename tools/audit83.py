@@ -42,7 +42,9 @@ def inputs(folder,manifest=None):
                      path.parts[:2]==('3DjiexiCAA','tests') and '..' not in path.parts and
                      path.name==cohort[digest]['name'] and digest not in paths,
                      'unexpected development manifest entry')
-                paths[digest] = path
+                # Also support the narrower directory used in the original branch.
+                paths[digest] = (path.relative_to('3DjiexiCAA/tests')
+                                 if folder.parts[-2:]==('3DjiexiCAA','tests') else path)
         need(paths.keys()==cohort.keys(),'incomplete development manifest')
     for digest,entry in cohort.items():
         path = folder / (paths[digest] if manifest is not None else digest)

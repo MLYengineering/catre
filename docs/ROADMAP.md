@@ -35,7 +35,7 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a native height change](../formats/h085.md) | Common specification bodies and [display predictions](../formats/h086.md) match. A complete new file and a blind replication remain open. |
-| K24 | Separate save, edit and Update | Compare an unchanged resave with the same edit saved both before and after Update. Require an independent Hole design for the Hole-specific rule. |
+| K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) | Compare an unchanged resave with the same edit saved both before and after Update. Require an independent Hole design for the Hole-specific rule. |
 | K25 | Demonstrate a native edit | On two independent installations, verify the existing radius drives the cut after Update, save and a fresh session. |
 
 ## Next independent comparisons
