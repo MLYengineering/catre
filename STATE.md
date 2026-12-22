@@ -44,9 +44,13 @@ Full discovery ran 292 tests with the H-048 inputs, FTC-07, catpart-parser d9757
 
 The H-066 checkout ran 303 tests with 298 passes, three skips and the same two missing K5.5 and K5.6 archive errors. All 31 focused tests for K13 through K16 and regeneration passed with the dev inputs. Both original examples reproduced byte for byte. Both evaluator runs returned G0 without a provisioned corpus.
 
+[H-067](formats/h067.md) isolates the independent binary32 cylinder and arc display fields on two cadmpeg builds. All 12 uncached trials yielded zero transferred bodies. [H-068](formats/h068.md) solves two XY dimensions offline and detects free, redundant and conflicting equations. Six positions matched direct builds and independent rim measurements. [H-069](formats/h069.md) compares four conical STEP controls. Both R21 plate saves include a default 120 degree value even on a flat Hole.
+
+The focused suite passed 43/43 with local development inputs. Full discovery ran 315 tests with 310 passes, three skips and the two missing archive errors for K5.5 and K5.6. Both original examples reproduced. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
+
 ## Next work
 
-Start with the [K16 edit](docs/K16-TEST.md) and a native smooth-after-tapped comparison if authorized controls are available. Record the first divergence. Offline, locate the first precision change with the [radius probe](examples/interop/k16_radius.py) and a second reader build. Test H-066 with independent XY equations and rank loss before adding the mixed history. Keep [K17 through K25](docs/ROADMAP.md) tied to measurable edits.
+Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available. Offline, compare the section and positioning references of the first two independent Holes on the CAAclean plate. Trace each input and result edge before attempting K18. Keep the [roadmap](docs/ROADMAP.md) tied to measurable edits.
 
 Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. Compare offsets again when the reader change is available.
 

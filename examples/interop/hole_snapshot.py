@@ -1,9 +1,10 @@
-"""Attended K13–K16 observation only. No document opening, update, save or upload."""
+"""Attended K13–K17 observation only. No document opening, update, save or upload."""
 import argparse
 import json
 from math import isfinite
 
-ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through','K15':'Bore_Counterbored','K16':'Bore_Metric'}
+ALIASES = {'K13':'Bore_Blind','K14':'Bore_Through','K15':'Bore_Counterbored','K16':'Bore_Metric',
+           'K17':'Bore_VBottom'}
 STAGES = ('opened','after_first_update','before_update','after_edit','after_reopen')
 
 
@@ -42,6 +43,12 @@ def sample(part,pad,hole,solid,case,stage):
                       nominal_mm=number(hole.thread_diameter.value),
                       pitch_mm=number(hole.thread_pitch.value),
                       side_raw=int(hole.thread_side))
+    if case=='K17':
+        bottom = int(hole.bottom_type)
+        result.update(bottom_type_raw=bottom,origin_mm=list(map(number,hole.get_origin())))
+        # The automation API only defines BottomAngle on a V bottom.
+        if bottom==1:
+            result['bottom_angle_raw'] = number(hole.bottom_angle.value)
     return result
 
 

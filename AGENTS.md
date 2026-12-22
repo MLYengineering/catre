@@ -4,7 +4,7 @@ The goal is to read, edit and construct native CATIA V5 parts without a CATIA ru
 
 ## Keep the native edit test in focus
 
-Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15 tools.test_k16 tools.test_regen66` with SciPy. Use the [K16 thread](docs/K16-TEST.md) and [K15 shoulder](docs/K15-TEST.md) protocols. Check the [roadmap](docs/ROADMAP.md) for dependency tests. Keep the original K5.9 control available.
+Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15 tools.test_k16 tools.test_regen66 tools.test_precision67 tools.test_position68 tools.test_k17` with SciPy. CadQuery enables the K17 STEP test. The [K17 measurement](docs/K17-TEST.md) uses a native control. Use the [K16 thread](docs/K16-TEST.md) and [K15 shoulder](docs/K15-TEST.md) protocols. Check the [roadmap](docs/ROADMAP.md) for dependency tests. Keep the original K5.9 control available.
 
 Record the changed dimension, the measurements expected to stay fixed, and the first missing or failing observation. Separate reader, mesh, STEP, native update and fresh-session results. Carry the next measurable step forward in STATE.md. If native access is unavailable, publish only authorized offline evidence and keep the native gate open.
 

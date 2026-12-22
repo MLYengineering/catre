@@ -8,6 +8,7 @@ from .construct import Block
 from .design import Design, Operation, Sketch
 from .display import with_display
 from .scope import need
+from .position68 import solve
 
 HOLES = {'Blind': (k13.Blind,k13.create), 'Through': (through63.Through,through63.create),
          'Counterbore': (counterbore.Counterbore,counterbore.create),
@@ -50,16 +51,21 @@ def dimensions(source, change=None):
     for feature in features:
         kind = feature['kind']
         refs = {k:v for k,v in feature.items() if k!='kind'}
+        center = {}
+        if kind in HOLES and 'position' in refs:
+            need('x' not in refs and 'y' not in refs,'ambiguous XY drivers')
+            center,drivers = solve(refs.pop('position'),values,resolved[0])
+            used.update(drivers)
         if kind=='Pocket':
             required = {'diameter','depth'}
         else:
             need((kind=='Pad' and not resolved) or (kind in HOLES and len(resolved)==1),
                  'invalid sequence')
             required = {f.name for f in fields(Block if kind=='Pad' else HOLES[kind][0])}
-        need(set(refs)==required and all(type(n) is str and n in values for n in refs.values()),
+        need((set(refs)|set(center))==required and all(type(n) is str and n in values for n in refs.values()),
              'feature dimensions')
         used.update(refs.values())
-        resolved.append(dict(kind=kind,**{k:values[v] for k,v in refs.items()}))
+        resolved.append(dict(kind=kind,**center,**{k:values[v] for k,v in refs.items()}))
     for key in reversed(values):
         if key in used:
             used.update(deps[key])

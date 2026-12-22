@@ -120,3 +120,9 @@ These are integration points. No endorsement or upstream adoption is implied.
 * [CAAclean replay](k16_caa.py) compares a split pilot and floor in four cases. Expect identical geometry for smooth and tapped metadata. Substituting nominal diameter or threading depth for the pilot dimensions should require review.
 * [Radius probe](k16_radius.py) reads one cylinder allocation and the two STEP cylinder radii using the Python standard library. The H-065 audit includes a STEP-to-STEP control.
 * [Read-only pycatia adapter](hole_snapshot.py) records pitch, nominal, threading depth and designation for the K16 dialog comparison. No live result yet.
+
+## K17 and follow-up checks
+
+[Native conical control](../../docs/K17-TEST.md) · [Two cadmpeg versions](../../formats/h067.md) · [Independent XY rim measurements](../../formats/h068.md)
+
+For K17, use the existing observation adapter with the two documented feature names. BottomAngle is read only when BottomType denotes a V bottom. Record junction and tip distances manually. The adapter has only been exercised with stand-ins.

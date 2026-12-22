@@ -1,0 +1,18 @@
+{
+  "unit": "mm",
+  "parameters": {
+    "width": 180, "length": 100, "height": 25,
+    "right_gap": 50, "bottom_gap": 25,
+    "pilot": 8.376, "roof": 10, "clearance": 5,
+    "cut": ["height", "-", "roof"],
+    "thread": ["cut", "-", "clearance"]
+  },
+  "features": [
+    {"kind": "Pad", "width": "width", "depth": "length", "height": "height"},
+    {"kind": "Tapped", "diameter": "pilot", "depth": "cut", "thread_depth": "thread",
+     "position": [
+       {"from": "right", "distance": "right_gap"},
+       {"from": "bottom", "distance": "bottom_gap"}
+     ]}
+  ]
+}
