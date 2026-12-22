@@ -1,4 +1,4 @@
-"""H-093 twin macro. No CATIA session ran. The engine tests need cscript or Wine."""
+"""H-096 twin macro. No CATIA session ran. The engine tests need cscript or Wine."""
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
 from importlib.util import find_spec
@@ -14,13 +14,13 @@ from tempfile import TemporaryDirectory
 from unittest import SkipTest, TestCase, main
 
 from catre.centering import local_point
-from tools import twin93
+from tools import twin96
 from tools.catia_k59 import REFERENCE, expected
 from tools.diff_k59 import inspect, payload, rows_of
-from tools.twin93 import Design, Refused, emit, judge, parse_report, sketch_plan, targets
+from tools.twin96 import Design, Refused, emit, judge, parse_report, sketch_plan, targets
 
 ROOT = Path(__file__).resolve().parents[1]
-MOCK = ROOT/'tools/twin93_mock.vbs'
+MOCK = ROOT/'tools/twin96_mock.vbs'
 BIND = 'Set CATIA = GetObject(, "CATIA.Application")'
 # Every CATIA member the macro touches, and the pycatia 0.11.1 wrapper that documents it.
 MEMBERS = {
@@ -41,16 +41,13 @@ MEMBERS = {
     'CreateReferenceFromObject': 'mec_mod_interfaces/part.py',
     'PlaneXY': 'mec_mod_interfaces/origin_elements.py',
     'Sketches': 'mec_mod_interfaces/body.py', 'Shapes': 'mec_mod_interfaces/body.py',
-    'SetAbsoluteAxisData': 'sketcher_interfaces/sketch.py', 'OpenEdition': 'sketcher_interfaces/sketch.py',
+    'OpenEdition': 'sketcher_interfaces/sketch.py',
     'CloseEdition': 'sketcher_interfaces/sketch.py', 'AbsoluteAxis': 'sketcher_interfaces/sketch.py',
     'Constraints': 'sketcher_interfaces/sketch.py', 'GeometricElements': 'sketcher_interfaces/sketch.py',
-    'HorizontalReference': 'sketcher_interfaces/axis_2D.py', 'VerticalReference': 'sketcher_interfaces/axis_2D.py',
-    'Origin': 'sketcher_interfaces/axis_2D.py', 'ReportName': 'sketcher_interfaces/geometry_2D.py',
-    'CreateLine': 'sketcher_interfaces/factory_2D.py', 'CreatePoint': 'sketcher_interfaces/factory_2D.py',
-    'CreateClosedCircle': 'sketcher_interfaces/factory_2D.py',
-    'StartPoint': 'sketcher_interfaces/curve_2D.py', 'EndPoint': 'sketcher_interfaces/curve_2D.py',
+    'Origin': 'sketcher_interfaces/axis_2D.py',
+    'CreateLine': 'sketcher_interfaces/factory_2D.py', 'CreateClosedCircle': 'sketcher_interfaces/factory_2D.py',
     'CenterPoint': 'sketcher_interfaces/circle_2D.py', 'Radius': 'sketcher_interfaces/circle_2D.py',
-    'AddBiEltCst': 'mec_mod_interfaces/constraints.py', 'AddMonoEltCst': 'mec_mod_interfaces/constraints.py',
+    'AddMonoEltCst': 'mec_mod_interfaces/constraints.py',
     'Type': 'mec_mod_interfaces/constraint.py', 'Mode': 'mec_mod_interfaces/constraint.py',
     'Status': 'mec_mod_interfaces/constraint.py', 'Dimension': 'mec_mod_interfaces/constraint.py',
     'Value': 'knowledge_interfaces/real_param.py',
@@ -107,15 +104,18 @@ def k59_plan():
 
 def report_text(design=Design(), scale=1, unit=1e-9, **changes):
     """A report as the macro would write it if every prediction held."""
-    rows = [('schema', twin93.SCHEMA), ('host', 'catia'),
+    rows = [('schema', twin96.SCHEMA), ('host', 'catia'),
             ('design', ' '.join(repr(float(v)) for v in (design.width, design.depth, design.height,
                                                           design.radius, design.cut, design.edit))),
             ('catia.version', 5), ('catia.release', 21), ('catia.service_pack', 0),
             ('probe.default', 0), ('probe.direction', 1), ('first.dimension_scale', scale)]
     for state, want in targets(design).items():
-        values = dict(constraints=1, constraint_type=14, constraint_mode=0, constraint_status=0,
+        values = dict(constraints=want['constraints'], constraint_type=14, constraint_mode=0, constraint_status=0,
                       dimension=want['radius']*scale, circle_radius=want['circle_radius'],
                       pad_height=design.height, pocket_depth=design.cut)
+        if not want['constraints']:
+            values.update(dict.fromkeys(('constraint_type', 'constraint_mode', 'constraint_status', 'dimension'),
+                                        'unreadable'))
         values.update({k: str(want[k]).lower() for k in want if k.endswith(('_date', '_inactive'))})
         if want['volume'] is None:
             values['volume'] = 'unmeasurable'
@@ -131,11 +131,11 @@ def report_text(design=Design(), scale=1, unit=1e-9, **changes):
 class EmitTests(TestCase):
     def test_shipped_macros_reproduce(self):
         sums = dict(reversed(line.split()) for line in
-                    (twin93.SHIPPED/'SHA256SUMS').read_text(encoding='ascii').splitlines())
-        self.assertEqual(set(sums), set(twin93.HOSTS.values()))
-        for host, name in twin93.HOSTS.items():
+                    (twin96.SHIPPED/'SHA256SUMS').read_text(encoding='ascii').splitlines())
+        self.assertEqual(set(sums), set(twin96.HOSTS.values()))
+        for host, name in twin96.HOSTS.items():
             raw = emit(host=host)
-            self.assertEqual((twin93.SHIPPED/name).read_bytes(), raw)
+            self.assertEqual((twin96.SHIPPED/name).read_bytes(), raw)
             self.assertEqual(sums[name], sha256(raw).hexdigest())
             self.assertNotIn(b'\n', raw.replace(b'\r\n', b''))
             self.assertTrue(raw.startswith(b'Language="VBSCRIPT"\r\n'))
@@ -145,50 +145,76 @@ class EmitTests(TestCase):
         self.assertEqual(native['kinds'], ['SolveManager', 'SketchSupport']+['2DLine']*4+['2DPoint']*8
                          + ['ConstraintDYS']*4)
         self.assertEqual(native['lines'], plan['lines'])
-        self.assertEqual(native['points'], plan['points'])
+        # What K5.9 stores beside its lines is what H-094 found CATIA to add to bare lines.
+        self.assertEqual(native['points'], plan['stored_points'])
         self.assertEqual(native['owned'], list(range(1, 9)))
-        self.assertEqual(native['coincident'], plan['coincident'])
+        self.assertEqual(native['coincident'], plan['stored_coincident'])
         self.assertEqual(native['types'], {34})
-        # A loop that pairs the wrong ends has the same points and must not compare equal.
-        crossed = dict(plan, coincident=[(1, 2), (3, 8), (4, 5), (6, 7)])
-        self.assertNotEqual(native['coincident'], crossed['coincident'])
         body = procedures(text())['BuildPlate']['body']
-        made = [re.match(r'    Set ([lp]\d) = factory\.Create(Line|Point)\((.*)\)', b) for b in body]
-        made = [(m.group(1), tuple(float(v) for v in m.group(3).split(','))) for m in made if m]
-        self.assertEqual([name for name, _ in made], [f'l{i}' for i in range(1, 5)]+[f'p{i}' for i in range(1, 9)])
-        self.assertEqual([v for _, v in made[:4]], [a+b for a, b in plan['lines']])
-        self.assertEqual([v for _, v in made[4:]], plan['points'])
-        ends = [b.strip() for b in body if re.search(r'\.(Start|End)Point = ', b)]
-        self.assertEqual(ends, [f'l{i}.{side}Point = p{2*i-(side == "Start")}'
-                                for i in range(1, 5) for side in ('Start', 'End')])
-        joined = re.findall(r'cs\.AddBiEltCst 2, part\.CreateReferenceFromObject\(p(\d)\), '
-                            r'part\.CreateReferenceFromObject\(p(\d)\)', '\n'.join(body))
-        self.assertEqual([(int(a), int(b)) for a, b in joined], plan['coincident'])
+        drawn = [tuple(float(v) for v in b.split('CreateLine ')[1].split(',')) for b in body if 'CreateLine' in b]
+        self.assertEqual(drawn, [a+b for a, b in plan['lines']])
+        # A loop drawn in another order has the same four segments and must not compare equal.
+        self.assertNotEqual(drawn, [drawn[0], drawn[2], drawn[1], drawn[3]])
+        self.assertEqual(sorted(drawn), sorted([drawn[0], drawn[2], drawn[1], drawn[3]]))
+        for explicit in ('CreatePoint', 'StartPoint', 'EndPoint', 'AddBiEltCst', 'ReportName'):
+            self.assertNotIn(explicit, text())
+
+    def test_same_calls_as_the_scripted_native_fixture(self):
+        """H-093 lists the draw calls of the CAAclean producer behind the pressure fixture."""
+        path = ROOT/'state/h093.json'
+        if not path.is_file():
+            raise SkipTest('the H-093 script plans are not in this checkout')
+        plans = json.loads(path.read_text(encoding='utf8'))['plans']
+        base, pocket = plans['pressure_pad_pocket_fillet_chamfer.CATPart']['recipes']['repair']
+        self.assertEqual([g[0] for g in base['geometry']], ['Line']*4)
+        scripted = [tuple(g[1:]) for g in base['geometry']]
+        body = procedures(text())['BuildPlate']['body']
+        drawn = [tuple(float(v) for v in b.split('CreateLine ')[1].split(',')) for b in body if 'CreateLine' in b]
+        # Same corners in the same order and direction. Only the plate is wider.
+        self.assertEqual([tuple(v > 0 for v in line) for line in drawn],
+                         [tuple(v > 0 for v in line) for line in scripted])
+        self.assertEqual({abs(v) for line in scripted for v in line}, {55., 40.})
+        self.assertEqual({abs(v) for line in drawn for v in line}, {70., 40.})
+        self.assertEqual(pocket['geometry'], [['ClosedCircle', 0., 0., 15.]])
+        self.assertIn('factory.CreateClosedCircle(0.0, 0.0, 15.0)', '\n'.join(body))
 
     def test_circle_and_order_of_operations(self):
         native = inspect(REFERENCE.read_bytes())['Pocket']['observed']
         self.assertEqual(native['2DCircle.1'], {'center': '2DAxis_Origin.1'})
         self.assertEqual((native['ConstraintDYS.1']['type'], native['ConstraintDYS.1']['radius']), (44, 15.))
-        body = '\n'.join(procedures(text())['BuildPlate']['body'])
+        source = text()
+        body = '\n'.join(procedures(source)['BuildPlate']['body'])
         order = ['sketch.Name = "Sketch_Block"', 'AddNewPad(sketch, 16.0)', 'pad.Name = "Pad_Block"',
-                 'sketch.Name = "Sketch_Circle"', 'CreateClosedCircle(0.0, 0.0, 15.0)',
-                 'circle.CenterPoint = axis.Origin', 'AddMonoEltCst(14, ', 'radius.Mode = 0',
-                 'AddNewPocket(sketch, 10.0)', 'pocket.Name = "Pocket_Circle"',
+                 'sketch.Name = "Sketch_Circle"', 'CreateClosedCircle(0.0, 0.0, 15.0)', 'If bound Then',
+                 'circle.CenterPoint = sketch.AbsoluteAxis.Origin', 'AddMonoEltCst(14, ', 'radius.Mode = 0',
+                 'End If', 'AddNewPocket(sketch, 10.0)', 'pocket.Name = "Pocket_Circle"',
                  'pocket.DirectionOrientation = direction', 'part.Update\n    BuildPlate = ']
         places = [body.index(item) for item in order]
         self.assertEqual(places, sorted(places))
         # The saved twin is built once. Only scratch parts try other directions.
-        source = text()
-        self.assertEqual(source.count('BuildPlate(doc, direction, "first")'), 1)
+        self.assertEqual(re.findall(r'BuildPlate\(doc, direction, "(\w+)", (\w+)\)', source),
+                         [('probe', 'True'), ('first', 'True'), ('stage_free', 'False')])
         self.assertEqual(source.count('DirectionOrientation'), 1)
         trial = '\n'.join(procedures(source)['Trial']['body'])
-        self.assertLess(trial.index('Snapshot label, doc'), trial.index('doc.SaveAs'))
         pending = trial[trial.index('Case "pending"'):trial.index('Case "updated"')]
         self.assertNotIn('Update', pending)
         self.assertIn('part.Update', trial[trial.index('Case "updated"'):trial.index('Case "pocket_off"')])
+        self.assertLess(trial.index('End Select'), trial.index('Keep label, doc'))
+        keep = '\n'.join(procedures(source)['Keep']['body'])
+        self.assertLess(keep.index('Snapshot label, doc'), keep.index('doc.SaveAs'))
+        # The staged control changes one thing between two saves.
+        stages = '\n'.join(procedures(source)['Stages']['body'])
+        steps = ['Keep "stage_free", doc', 'AddMonoEltCst(14, ', 'radius.Mode = 0', 'part.Update',
+                 'Keep "stage_radius", doc', 'circle.CenterPoint = sketch.AbsoluteAxis.Origin',
+                 'Keep "stage_centre", doc', 'doc.Close']
+        places = [stages.index(step) for step in steps]
+        self.assertEqual(places, sorted(places))
+        first, second = stages.split('Keep "stage_radius", doc')
+        self.assertNotIn('CenterPoint', first)
+        self.assertNotIn('AddMonoEltCst', second)
 
     def test_writes_only_new_files_in_the_named_folder(self):
-        for host in twin93.HOSTS:
+        for host in twin96.HOSTS:
             source = text(host)
             for token in FORBIDDEN:
                 self.assertNotIn(token, source, token)
@@ -197,8 +223,9 @@ class EmitTests(TestCase):
             self.assertEqual(re.findall(r'CreateTextFile\((.*)\)\r', source),
                              ['Fso.BuildPath(Folder, "twin_report.txt"), False'])
             saves = re.findall(r'doc\.SaveAs (.*)\r', source)
-            self.assertEqual(saves, ['Fso.BuildPath(Folder, "twin_first.CATPart")',
-                                     'Fso.BuildPath(Folder, "twin_" & label & ".CATPart")'])
+            self.assertEqual(saves, ['Fso.BuildPath(Folder, "twin_" & label & ".CATPart")'])
+            kept = re.findall(r'    Keep (\S+), doc\r', source)
+            self.assertEqual(kept, ['"first"', 'label', '"stage_free"', '"stage_radius"', '"stage_centre"'])
             opens = re.findall(r'Documents\.Open\((.*)\)\r', source)
             self.assertEqual(opens, ['Fso.BuildPath(Folder, "twin_first.CATPart")',
                                      'Fso.BuildPath(Folder, "twin_pending.CATPart")'])
@@ -207,10 +234,10 @@ class EmitTests(TestCase):
                       'SubFolders.Count <> 0', 'CATIA.Documents.Count <> 0', 'CreateTextFile']
             places = [main_body.index(g) for g in guards]
             self.assertEqual(places, sorted(places))
-            self.assertEqual(re.findall(r'Trial "(\w+)"', source), list(twin93.STATES[1:]))
+            self.assertEqual(re.findall(r'Trial "(\w+)"', source), list(twin96.TRIALS))
 
     def test_blocks_and_names(self):
-        for host in twin93.HOSTS:
+        for host in twin96.HOSTS:
             source = text(host)
             lines = source.splitlines()
             self.assertTrue(all(len(line) <= 110 and line == line.rstrip() and '\t' not in line for line in lines))
@@ -241,7 +268,7 @@ class EmitTests(TestCase):
                                      known, name)
 
     def test_only_reviewed_members(self):
-        for host in twin93.HOSTS:
+        for host in twin96.HOSTS:
             source = '\n'.join(l for l in text(host).splitlines() if not l.startswith("'"))
             source = re.sub(r'"[^"]*"', '""', source)
             used = set(re.findall(r'(?<=[\w)])\.([A-Z]\w*)', source))
@@ -254,8 +281,8 @@ class EmitTests(TestCase):
             code = (base/module).read_text(encoding='utf8')
             self.assertRegex(code, r'\.'+member+r'\b', (member, module))
         enums = (base/'enumeration/enums.py').read_text(encoding='utf8')
-        for name, value in (('catCstTypeOn', twin93.ON), ('catCstTypeRadius', twin93.RADIUS),
-                            ('catCstModeDrivingDimension', twin93.DRIVING), ('catCstStatusOK', 0)):
+        for name, value in (('catCstTypeRadius', twin96.RADIUS), ('catCstModeDrivingDimension', twin96.DRIVING),
+                            ('catCstStatusOK', 0)):
             self.assertRegex(enums, rf'\b{name} = {value}\n')
 
     def test_targets_and_refusals(self):
@@ -264,7 +291,7 @@ class EmitTests(TestCase):
         for radius in (15, 18):
             self.assertEqual(design.solid(radius), expected(radius))
         want = targets(design)
-        self.assertEqual(set(want), set(twin93.OBSERVED))
+        self.assertEqual(set(want), set(twin96.OBSERVED))
         self.assertEqual(want['pending']['volume'], want['first']['volume'])
         self.assertEqual((want['pending']['radius'], want['pending']['circle_radius']), (18, 15))
         self.assertEqual((want['pocket_off']['volume'], want['pocket_off']['cog_z']), (179200, 8))
@@ -281,18 +308,18 @@ class EmitTests(TestCase):
         with TemporaryDirectory() as tmp:
             target = Path(tmp)/'twin.CATScript'
             with redirect_stdout(StringIO()) as said, redirect_stderr(StringIO()):
-                self.assertEqual(twin93.main(['emit', str(target)]), 0)
+                self.assertEqual(twin96.main(['emit', str(target)]), 0)
                 self.assertEqual(target.read_bytes(), emit())
                 with self.assertRaises(SystemExit):
-                    twin93.main(['emit', str(target)])
+                    twin96.main(['emit', str(target)])
             self.assertFalse(json.loads(said.getvalue())['catia_tested'])
             self.assertEqual(target.read_bytes(), emit())
 
 
 class ReportTests(TestCase):
     def test_recorded_summary(self):
-        recorded = json.loads((ROOT/'state/h093.json').read_text(encoding='utf8'))
-        self.assertEqual(recorded, json.loads(json.dumps(twin93.summary())))
+        recorded = json.loads((ROOT/'state/h096.json').read_text(encoding='utf8'))
+        self.assertEqual(recorded, json.loads(json.dumps(twin96.summary())))
         self.assertFalse(recorded['catia_tested'])
 
     def test_predictions_hold(self):
@@ -330,7 +357,7 @@ class ReportTests(TestCase):
                           or line.startswith(('design', 'host')))
         result = judge(parse_report(stopped+'result=stopped\nstage=resave.open\nreason=operation_failed\n'))
         self.assertEqual((result['result'], result['stage'], result['twin_built']), ('stopped', 'resave.open', True))
-        self.assertEqual(result['missing_states'], list(twin93.OBSERVED[1:]))
+        self.assertEqual(result['missing_states'], list(twin96.OBSERVED[1:]))
 
     def test_malformed_reports_are_refused(self):
         good = report_text()
@@ -345,12 +372,12 @@ class ReportTests(TestCase):
             folder = Path(tmp)/'private-name'
             folder.mkdir()
             with self.assertRaises(Refused):
-                twin93.check(folder)
-            (folder/twin93.REPORT).write_text(report_text(), encoding='ascii')
+                twin96.check(folder)
+            (folder/twin96.REPORT).write_text(report_text(), encoding='ascii')
             (folder/'twin_resave.CATPart').write_bytes(b'not a part')
             # Plumbing only. The generated K5.9 stands in for a file that CATIA would save.
             shutil.copyfile(REFERENCE, folder/'twin_first.CATPart')
-            result = twin93.check(folder)
+            result = twin96.check(folder)
             self.assertNotIn('private-name', json.dumps(result))
             self.assertEqual(result['files']['twin_first.CATPart']['sha256'],
                              sha256(REFERENCE.read_bytes()).hexdigest())
@@ -359,7 +386,7 @@ class ReportTests(TestCase):
                 self.assertEqual(result['sketch_links'][name],
                                  dict(differences={'Pad': {}, 'Pocket': {}}, incomplete=False))
             (folder/'twin_first.CATPart').write_bytes(b'key=value\n')
-            self.assertEqual(set(twin93.check(folder)['sketch_links'].values()), {'unsupported_or_unreadable'})
+            self.assertEqual(set(twin96.check(folder)['sketch_links'].values()), {'unsupported_or_unreadable'})
 
 
 def engine():
@@ -373,7 +400,7 @@ def engine():
 
 
 class EngineTests(TestCase):
-    """Runs the wsh macro against tools/twin93_mock.vbs. This is not a CATIA run."""
+    """Runs the wsh macro against tools/twin96_mock.vbs. This is not a CATIA run."""
     @classmethod
     def setUpClass(cls):
         cls.command, native = engine()
@@ -408,6 +435,11 @@ class EngineTests(TestCase):
                               text=True, timeout=180, env=env, cwd=cls.work)
         return done.stdout
 
+    @staticmethod
+    def saved(folder, state):
+        lines = (folder/f'twin_{state}.CATPart').read_text(encoding='ascii').splitlines()
+        return dict(line.split('=') for line in lines)
+
     def run_macro(self, scenario='', prepare=None, name=None):
         folder = self.work/(name or scenario or 'default')
         folder.mkdir()
@@ -420,25 +452,34 @@ class EngineTests(TestCase):
         folder, said = self.run_macro(name='secret-folder')
         self.assertIn('Done.', said)
         self.assertEqual(sorted(p.name for p in folder.iterdir()),
-                         sorted([twin93.REPORT]+[f'twin_{s}.CATPart' for s in twin93.STATES]))
-        result = twin93.check(folder)
+                         sorted([twin96.REPORT]+[f'twin_{s}.CATPart' for s in twin96.STATES]))
+        result = twin96.check(folder)
         self.assertEqual((result['result'], result['twin_built'], result['host']), ('complete', True, 'wsh'))
         self.assertEqual((result['disagreements'], result['unreadable'], result['missing_states']), ([], [], []))
         self.assertEqual(result['catia'], dict(version='5', release='21', service_pack='0'))
         self.assertEqual(result['sketch_links'], {'K5_9.CATPart': 'unsupported_or_unreadable',
                                                   'K5_11.CATPart': 'unsupported_or_unreadable'})
-        report = (folder/twin93.REPORT).read_text(encoding='ascii')
+        report = (folder/twin96.REPORT).read_text(encoding='ascii')
         self.assertNotRegex(report.replace('schema=catre.twin/1', ''), r'[\\/:]|secret-folder|tmp')
         # The mock stores specification and solid apart. The pending save disagrees by design.
-        saved = dict(line.split('=') for line in (folder/'twin_pending.CATPart').read_text().splitlines())
+        saved = self.saved(folder, 'pending')
         self.assertEqual((saved['radius_spec'], saved['solid_radius'], saved['pocket_dirty']),
                          ('Double:18', 'Double:15', 'Boolean:True'))
+        # Radius binding and centre link per save. The stages add one at a time.
+        bound = {state: (self.saved(folder, state)['circle_constraints'][-1],
+                         self.saved(folder, state)['centre_on_origin']) for state in twin96.STATES}
+        want = dict.fromkeys(twin96.STATES, ('1', 'Boolean:True'))
+        want.update(stage_free=('0', 'Boolean:False'), stage_radius=('1', 'Boolean:False'))
+        self.assertEqual(bound, want)
+        first = self.saved(folder, 'first')
+        self.assertEqual((first['block_points'][-1], first['block_coincidences'][-1], first['part_number']),
+                         ('8', '4', 'String:Part1'))
 
     def test_direction_is_observed_not_assumed(self):
         for scenario, direction, tried in (('regular', '1', 3), ('default_cuts', '-1', 1), ('raise_on_miss', '0', 2)):
             with self.subTest(scenario):
                 folder, _ = self.run_macro(scenario)
-                result = twin93.check(folder)
+                result = twin96.check(folder)
                 self.assertEqual((result['result'], result['twin_built']), ('complete', True))
                 self.assertEqual(result['probe']['direction'], direction)
                 self.assertEqual(len(result['probe']), tried+1)
@@ -446,30 +487,30 @@ class EngineTests(TestCase):
 
     def test_stops_at_the_first_failure(self):
         folder, said = self.run_macro('never_cuts')
-        result = twin93.check(folder)
+        result = twin96.check(folder)
         self.assertEqual((result['result'], result['stage'], result['reason'], result['twin_built']),
                          ('stopped', 'probe', 'pocket_direction', False))
-        self.assertEqual([p.name for p in folder.iterdir()], [twin93.REPORT])
+        self.assertEqual([p.name for p in folder.iterdir()], [twin96.REPORT])
         self.assertIn('Stopped at probe', said)
         folder, _ = self.run_macro('fail_update_of_edit')
-        result = twin93.check(folder)
+        result = twin96.check(folder)
         self.assertEqual((result['result'], result['stage'], result['reason'], result['twin_built']),
                          ('stopped', 'updated.edit', 'operation_failed', True))
         self.assertEqual(sorted(result['files']), ['twin_first.CATPart', 'twin_pending.CATPart', 'twin_resave.CATPart'])
-        self.assertEqual(result['missing_states'], ['updated', 'pocket_off', 'all_off'])
+        self.assertEqual(result['missing_states'], ['updated', 'pocket_off', 'all_off', *twin96.STAGES])
         folder, _ = self.run_macro('no_part_number')
-        self.assertIn('first.part_number_set=false', (folder/twin93.REPORT).read_text())
-        self.assertEqual(twin93.check(folder)['result'], 'complete')
+        self.assertIn('first.part_number_set=false', (folder/twin96.REPORT).read_text())
+        self.assertEqual(twin96.check(folder)['result'], 'complete')
 
     def test_measures_without_space_analysis(self):
         folder, _ = self.run_macro('no_spa')
-        result = twin93.check(folder)
+        result = twin96.check(folder)
         self.assertEqual((result['result'], result['twin_built'], result['volume_source']),
                          ('complete', True, 'analyze'))
         self.assertEqual({s['volume_unit'] for s in result['states'].values()}, {'mm3', None})
         self.assertEqual({d['key'] for d in result['disagreements']}, {'cog_z_mm'})
-        self.assertEqual(len(result['disagreements']), 6)
-        self.assertEqual(twin93.check(self.run_macro(name='with_spa')[0])['volume_source'], 'spa')
+        self.assertEqual(len(result['disagreements']), 9)
+        self.assertEqual(twin96.check(self.run_macro(name='with_spa')[0])['volume_source'], 'spa')
 
     def test_refuses_before_touching_anything(self):
         folder, said = self.run_macro('busy')
@@ -485,25 +526,44 @@ class EngineTests(TestCase):
         self.assertIn('No folder given', self.execute(self.harness))
 
     def test_the_mock_run_detects_defects(self):
-        """Six broken macros. Each must fail to produce a twin that matches every prediction."""
+        """Seven broken macros. None may pass as a twin that meets every prediction."""
         edit = '            radius.Dimension.Value = 18.0 * DimScale\r\n'
+        centre = '        circle.CenterPoint = sketch.AbsoluteAxis.Origin\r\n'
+        staged = '    circle.CenterPoint = sketch.AbsoluteAxis.Origin\r\n'
+
+        def stopped(stage):
+            def verdict(folder):
+                result = twin96.check(folder)
+                self.assertEqual((result['result'], result['stage'], result['twin_built']),
+                                 ('stopped', stage, False))
+            return verdict
+
+        def stale_edit(folder):
+            result = twin96.check(folder)
+            self.assertEqual((result['result'], result['twin_built']), ('complete', True))
+            self.assertEqual({d['state'] for d in result['disagreements']}, {'updated'})
+
+        def free_centre(state):
+            def verdict(folder):
+                self.assertEqual(twin96.check(folder)['result'], 'complete')
+                self.assertEqual(self.saved(folder, state)['centre_on_origin'], 'Boolean:False')
+            return verdict
+
         cases = dict(
-            no_update_after_edit=(lambda m: m.replace(edit+'            part.Update\r\n', edit),
-                                  ('complete', None, True)),
-            crossed_coincidence=(lambda m: m.replace('(p1), part.CreateReferenceFromObject(p8)',
-                                                     '(p1), part.CreateReferenceFromObject(p2)'),
-                                 ('stopped', 'probe.pad', False)),
+            no_update_after_edit=(lambda m: m.replace(edit+'            part.Update\r\n', edit), stale_edit),
+            open_loop=(lambda m: m.replace('CreateLine 70.0, 40.0, -70.0, 40.0', 'CreateLine 70.0, 40.0, -60.0, 40.0'),
+                       stopped('probe.pad')),
             misspelt_member=(lambda m: m.replace('sketch.CloseEdition', 'sketch.CloseEditon', 1),
-                             ('stopped', 'probe.sketch_block', False)),
-            centre_not_attached=(lambda m: m.replace('    circle.CenterPoint = axis.Origin\r\n', ''),
-                                 ('stopped', 'probe', False)),
+                             stopped('probe.sketch_block')),
+            centre_not_attached=(lambda m: m.replace(centre, ''), free_centre('first')),
+            stage_without_centre=(lambda m: m.replace('\r\n'+staged, '\r\n'), free_centre('stage_centre')),
             wrong_radius=(lambda m: m.replace('CreateClosedCircle(0.0, 0.0, 15.0)',
-                                              'CreateClosedCircle(0.0, 0.0, 14.0)'),
-                          ('stopped', 'probe', False)),
-            syntax_error=(lambda m: m.replace('    End Select\r\n', '', 1), None))
+                                              'CreateClosedCircle(0.0, 0.0, 14.0)'), stopped('probe')),
+            syntax_error=(lambda m: m.replace('    End Select\r\n', '', 1),
+                          lambda folder: self.assertEqual(list(folder.iterdir()), [])))
         mock = self.harness.read_bytes().decode('ascii')
         good = text('wsh').replace(BIND, 'Set CATIA = NewMockApplication()')
-        for name, (mutate, outcome) in cases.items():
+        for name, (mutate, verdict) in cases.items():
             with self.subTest(name):
                 broken = mutate(good)
                 self.assertNotEqual(broken, good)
@@ -512,12 +572,7 @@ class EngineTests(TestCase):
                 folder = self.work/('folder_'+name)
                 folder.mkdir()
                 self.execute(script, self.native(folder))
-                if outcome is None:
-                    self.assertEqual(list(folder.iterdir()), [])
-                    continue
-                result = twin93.check(folder)
-                self.assertEqual((result['result'], result['stage'], result['twin_built']), outcome)
-                self.assertTrue(result['disagreements'] or result['result'] == 'stopped')
+                verdict(folder)
 
     def test_both_hosts_share_everything_but_the_host_section(self):
         inside, outside = text('catia').splitlines(), text('wsh').splitlines()

@@ -1,14 +1,15 @@
 ' Stand-in for the CATIA object model. It lets a VBScript engine execute the
-' macro from tools/twin93.py without CATIA. It proves syntax, control flow and
+' macro from tools/twin96.py without CATIA. It proves syntax, control flow and
 ' report format only. It was written from the same reading of the automation
 ' interface as the macro, so it cannot prove that CATIA has these members.
 '
 ' One part is open at a time. Its specification and its stored solid are kept
 ' apart, as in a CATPart: an edit changes the specification, Update rebuilds
-' the solid. Saved "parts" are small text files.
+' the solid. Saved "parts" are small text files. Four bare lines that close
+' are stored with eight points and four coincidences, as H-094 found for CATIA.
 
 Dim MockState, MockRegistry, MockNext, MockDocs, MockFso, MockScenario
-Dim MockLines, MockPoints, MockLinks, MockOrigin
+Dim MockLines, MockOrigin
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -43,8 +44,6 @@ End Function
 Sub ResetPart()
     Set MockState = CreateObject("Scripting.Dictionary")
     Set MockLines = CreateObject("Scripting.Dictionary")
-    Set MockPoints = CreateObject("Scripting.Dictionary")
-    Set MockLinks = CreateObject("Scripting.Dictionary")
     PutS "sketches", 0
     PutS "edit", ""
     PutS "pad_exists", False
@@ -61,6 +60,8 @@ Sub ResetPart()
     PutS "pocket_off", False
     PutS "block_area", 0
     PutS "block_closed", False
+    PutS "block_points", 0
+    PutS "block_coincidences", 0
     PutS "solid_pad", False
     PutS "solid_area", 0
     PutS "solid_height", 0
@@ -80,47 +81,30 @@ Function DirectionCuts(direction)
     If MockScenario = "never_cuts" Then DirectionCuts = False
 End Function
 
-Function SamePlace(a, b)
-    SamePlace = (MockPoints.Item(a).X = MockPoints.Item(b).X) And (MockPoints.Item(a).Y = MockPoints.Item(b).Y)
-End Function
-
-' Four lines, eight own points, four coincidences that chain end to start.
+' Each line ends where the next one starts.
 Sub CloseBlock()
-    Dim keys, i, line, nextLine, area, ok, j, pair, linked
-    ok = (MockLines.Count = 4) And (MockPoints.Count = 8) And (MockLinks.Count = 4)
+    Dim keys, i, line, nextLine, area, ok
+    ok = (MockLines.Count = 4)
     area = 0
     If ok Then
         keys = MockLines.Keys
         For i = 0 To 3
             Set line = MockLines.Item(keys(i))
             Set nextLine = MockLines.Item(keys((i + 1) Mod 4))
-            If line.StartId = 0 Or line.EndId = 0 Then ok = False
-            If ok Then
-                If MockPoints.Item(line.StartId).X <> line.X1 Or MockPoints.Item(line.StartId).Y <> line.Y1 Then ok = False
-                If MockPoints.Item(line.EndId).X <> line.X2 Or MockPoints.Item(line.EndId).Y <> line.Y2 Then ok = False
-            End If
-            If ok Then
-                linked = False
-                For j = 1 To 4
-                    pair = MockLinks.Item(j)
-                    If (pair(0) = line.EndId And pair(1) = nextLine.StartId) Or (pair(1) = line.EndId And pair(0) = nextLine.StartId) Then
-                        If SamePlace(pair(0), pair(1)) Then linked = True
-                    End If
-                Next
-                If Not linked Then ok = False
-                area = area + (line.X1 * line.Y2 - line.X2 * line.Y1) / 2
-            End If
+            If line.X2 <> nextLine.X1 Or line.Y2 <> nextLine.Y1 Then ok = False
+            area = area + (line.X1 * line.Y2 - line.X2 * line.Y1) / 2
         Next
     End If
     PutS "block_closed", ok
     PutS "block_area", Abs(area)
+    PutS "block_points", 2 * MockLines.Count
+    If ok Then PutS "block_coincidences", 4
 End Sub
 
 Class MockPoint
     Public Id
     Public X
     Public Y
-    Public ReportName
     Public Default Property Get Handle
         Handle = Id
     End Property
@@ -132,23 +116,10 @@ Class MockLine
     Public Y1
     Public X2
     Public Y2
-    Public StartId
-    Public EndId
-    Public ReportName
-    Public Default Property Get Handle
-        Handle = Id
-    End Property
-    Public Property Let StartPoint(v)
-        StartId = HandleOf(v)
-    End Property
-    Public Property Let EndPoint(v)
-        EndId = HandleOf(v)
-    End Property
 End Class
 
 Class MockCircle
     Public Id
-    Public ReportName
     Public Default Property Get Handle
         Handle = Id
     End Property
@@ -157,31 +128,21 @@ Class MockCircle
     End Property
     Public Property Let CenterPoint(v)
         PutS "centre_on_origin", (HandleOf(v) = MockOrigin)
+        PutS "sketch_dirty", GetS("pocket_exists")
+        PutS "pocket_dirty", GetS("pocket_exists")
     End Property
 End Class
 
 Class MockDirection
     Public Id
-    Public ReportName
 End Class
 
 Class MockAxis
     Public Id
     Public Origin
-    Public HorizontalReference
-    Public VerticalReference
 End Class
 
 Class MockFactory
-    Public Function CreatePoint(x, y)
-        Dim p
-        Set p = New MockPoint
-        Register p
-        p.X = x
-        p.Y = y
-        MockPoints.Add p.Id, p
-        Set CreatePoint = p
-    End Function
     Public Function CreateLine(x1, y1, x2, y2)
         Dim l
         Set l = New MockLine
@@ -190,8 +151,6 @@ Class MockFactory
         l.Y1 = y1
         l.X2 = x2
         l.Y2 = y2
-        l.StartId = 0
-        l.EndId = 0
         MockLines.Add l.Id, l
         Set CreateLine = l
     End Function
@@ -256,19 +215,14 @@ Class MockConstraints
         If Circle Then
             Count = GetS("circle_constraints")
         Else
-            Count = MockLinks.Count
+            Count = GetS("block_coincidences")
         End If
     End Property
-    Public Function AddBiEltCst(kind, a, b)
-        Dim c
-        If kind <> 2 Then Err.Raise 1011
-        MockLinks.Add MockLinks.Count + 1, Array(a.Target.Id, b.Target.Id)
-        Set c = New MockConstraint
-        c.Kind = kind
-        Set AddBiEltCst = c
-    End Function
     Public Function AddMonoEltCst(kind, a)
-        If kind <> 14 Then Err.Raise 1012
+        If kind <> 14 Or Not Circle Then Err.Raise 1012
+        If GetS("circle_constraints") <> 0 Then Err.Raise 1012
+        PutS "sketch_dirty", GetS("pocket_exists")
+        PutS "pocket_dirty", GetS("pocket_exists")
         PutS "circle_constraints", GetS("circle_constraints") + 1
         Set AddMonoEltCst = Item(1)
     End Function
@@ -310,10 +264,6 @@ Class MockSketch
         mName = v
         Circle = (v = "Sketch_Circle")
     End Property
-    Public Sub SetAbsoluteAxisData(frame)
-        If UBound(frame) <> 8 Then Err.Raise 1014
-        If frame(3) <> 1 Or frame(7) <> 1 Or frame(0) <> 0 Or frame(4) <> 0 Then Err.Raise 1014
-    End Sub
     Public Function OpenEdition()
         Set OpenEdition = New MockFactory
     End Function
@@ -328,8 +278,6 @@ Class MockSketch
             Register origin
             MockOrigin = origin.Id
             Set mAxis.Origin = origin
-            Set mAxis.HorizontalReference = New MockDirection
-            Set mAxis.VerticalReference = New MockDirection
         End If
         Set AbsoluteAxis = mAxis
     End Property
@@ -475,7 +423,6 @@ Class MockPart
         End If
         If GetS("pocket_exists") And Not GetS("pocket_off") Then
             If Not GetS("solid_pad") Then Err.Raise 1022
-            If GetS("circle_constraints") <> 1 Or Not GetS("centre_on_origin") Then Err.Raise 1023
             cuts = DirectionCuts(GetS("direction"))
             If Not cuts And MockScenario = "raise_on_miss" Then Err.Raise 1024
             PutS "solid_pocket", cuts

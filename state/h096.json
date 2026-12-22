@@ -1,6 +1,6 @@
 {
   "schema": "catre.twin/1",
-  "hypothesis": "H-093",
+  "hypothesis": "H-096",
   "status": "open",
   "catia_tested": false,
   "design": {
@@ -16,25 +16,28 @@
   "hosts": {
     "catia": {
       "file": "K5_9_twin.CATScript",
-      "bytes": 15131,
-      "lines": 453,
-      "sha256": "06cdee2e9d0a352d24c57d7b3cb6db126760a10c62b2486f8eabd8ed2f7bfc51"
+      "bytes": 15104,
+      "lines": 452,
+      "sha256": "cb36a1407d519623c6d9a632cccfe0f00c2c6fc65dfd7247add0463591481e2a"
     },
     "wsh": {
       "file": "K5_9_twin.vbs",
-      "bytes": 15173,
-      "lines": 459,
-      "sha256": "21cb30986096edbe38a4b0344eef6e1d406e8002940101981355328ee6bdda3b"
+      "bytes": 15146,
+      "lines": 458,
+      "sha256": "b8fa0b43d0442b1dbe2bb02d37b1e2ff263b8c4940182fa9d668835a4373d65e"
     }
   },
-  "build_lines": 97,
+  "build_lines": 49,
   "saved_states": [
     "first",
     "resave",
     "pending",
     "updated",
     "pocket_off",
-    "all_off"
+    "all_off",
+    "stage_free",
+    "stage_radius",
+    "stage_centre"
   ],
   "observed_states": [
     "first",
@@ -43,13 +46,16 @@
     "pending_reopened",
     "updated",
     "pocket_off",
-    "all_off"
+    "all_off",
+    "stage_free",
+    "stage_radius",
+    "stage_centre"
   ],
   "observations_per_state": 15,
   "sketch_block": {
-    "lines": 4,
-    "points": 8,
-    "coincidences": [
+    "drawn_lines": 4,
+    "expected_stored_points": 8,
+    "expected_stored_coincidences": [
       [
         1,
         8
@@ -70,6 +76,7 @@
   },
   "predictions": {
     "first": {
+      "constraints": 1,
       "sketch_up_to_date": true,
       "pad_up_to_date": true,
       "pocket_up_to_date": true,
@@ -81,6 +88,7 @@
       "cog_z": 8.123195
     },
     "resave": {
+      "constraints": 1,
       "sketch_up_to_date": true,
       "pad_up_to_date": true,
       "pocket_up_to_date": true,
@@ -92,6 +100,7 @@
       "cog_z": 8.123195
     },
     "pending": {
+      "constraints": 1,
       "sketch_up_to_date": false,
       "pad_up_to_date": true,
       "pocket_up_to_date": false,
@@ -103,6 +112,7 @@
       "cog_z": 8.123195
     },
     "pending_reopened": {
+      "constraints": 1,
       "sketch_up_to_date": false,
       "pad_up_to_date": true,
       "pocket_up_to_date": false,
@@ -114,6 +124,7 @@
       "cog_z": 8.123195
     },
     "updated": {
+      "constraints": 1,
       "sketch_up_to_date": true,
       "pad_up_to_date": true,
       "pocket_up_to_date": true,
@@ -125,6 +136,7 @@
       "cog_z": 8.180665
     },
     "pocket_off": {
+      "constraints": 1,
       "sketch_up_to_date": true,
       "pad_up_to_date": true,
       "pocket_up_to_date": true,
@@ -136,6 +148,7 @@
       "cog_z": 8.0
     },
     "all_off": {
+      "constraints": 1,
       "sketch_up_to_date": true,
       "pad_up_to_date": true,
       "pocket_up_to_date": true,
@@ -145,6 +158,42 @@
       "circle_radius": 15.0,
       "volume": null,
       "cog_z": null
+    },
+    "stage_free": {
+      "constraints": 0,
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "stage_radius": {
+      "constraints": 1,
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "stage_centre": {
+      "constraints": 1,
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
     }
   }
 }

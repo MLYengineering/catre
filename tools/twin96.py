@@ -1,7 +1,7 @@
 """Emit a CATIA macro that builds the native twin of K5.9 and check what it reports.
 
 This module writes text and reads text. It never contacts CATIA. The macro
-has not run on a live installation. See formats/h093.md and docs/TWIN.md.
+has not run on a live installation. See formats/h096.md and docs/TWIN.md.
 """
 import argparse
 from dataclasses import dataclass
@@ -14,14 +14,18 @@ import sys
 
 SCHEMA = 'catre.twin/1'
 REPORT = 'twin_report.txt'
-STATES = ('first', 'resave', 'pending', 'updated', 'pocket_off', 'all_off')
-OBSERVED = STATES[:3] + ('pending_reopened',) + STATES[3:]
+TRIALS = ('resave', 'pending', 'updated', 'pocket_off', 'all_off')
+STAGES = ('stage_free', 'stage_radius', 'stage_centre')
+STATES = ('first',)+TRIALS+STAGES
+OBSERVED = STATES[:3]+('pending_reopened',)+STATES[3:]
 HOSTS = {'catia': 'K5_9_twin.CATScript', 'wsh': 'K5_9_twin.vbs'}
 SHIPPED = Path(__file__).resolve().parents[1]/'examples/twin'
 NATIVE = SHIPPED.parent/'native'
 # CATIA automation enumerations, written as numbers so that no type library is needed.
-ON, RADIUS, DRIVING = 2, 14, 0
-# The corners follow the K5.9 loop. Each line owns two points.
+RADIUS, DRIVING = 14, 0
+# The corners follow the K5.9 loop. The macro draws four bare lines, as the CAAclean
+# producers of H-093 do. H-094 found that CATIA then stores two own points per line
+# and one coincidence per join. K5.9 holds exactly that.
 CORNERS = ((-1, -1), (1, -1), (1, 1), (-1, 1))
 COINCIDENT = ((1, 8), (2, 3), (4, 5), (6, 7))
 LIMIT = 16*1024*1024
@@ -68,19 +72,19 @@ class Design:
 
 
 def sketch_plan(design):
-    """Lines, points and coincidences of Sketch_Block in the order K5.9 stores them."""
+    """The four lines the macro draws, and the points and joins CATIA is expected to store."""
     x, y = design.width/2, design.depth/2
     corners = [(sx*x, sy*y) for sx, sy in CORNERS]
     lines = [(corners[i], corners[(i+1) % 4]) for i in range(4)]
     points = [p for line in lines for p in line]
-    return dict(lines=lines, points=points, coincident=list(COINCIDENT))
+    return dict(lines=lines, stored_points=points, stored_coincident=list(COINCIDENT))
 
 
 def targets(design):
     """Frozen predictions for each saved state. Observations may disagree."""
     v0, z0 = design.solid(design.radius)
     v1, z1 = design.solid(design.edit)
-    fresh = dict(sketch_up_to_date=True, pad_up_to_date=True, pocket_up_to_date=True,
+    fresh = dict(constraints=1, sketch_up_to_date=True, pad_up_to_date=True, pocket_up_to_date=True,
                  pad_inactive=False, pocket_inactive=False)
     base = dict(fresh, radius=design.radius, circle_radius=design.radius, volume=v0, cog_z=z0)
     stale = dict(base, radius=design.edit, sketch_up_to_date=False, pocket_up_to_date=False)
@@ -88,7 +92,8 @@ def targets(design):
         first=base, resave=base, pending=stale, pending_reopened=stale,
         updated=dict(fresh, radius=design.edit, circle_radius=design.edit, volume=v1, cog_z=z1),
         pocket_off=dict(base, pocket_inactive=True, volume=design.block, cog_z=design.height/2),
-        all_off=dict(base, pad_inactive=True, pocket_inactive=True, volume=None, cog_z=None))
+        all_off=dict(base, pad_inactive=True, pocket_inactive=True, volume=None, cog_z=None),
+        stage_free=dict(base, constraints=0), stage_radius=base, stage_centre=base)
 
 
 def lit(value):
@@ -136,38 +141,20 @@ def host_lines(host):
 
 def build_lines(design):
     plan = sketch_plan(design)
-    out = ['Function BuildPlate(doc, direction, label)',
-           '    Dim part, body, sketch, factory, axis, cs, radius, circle, pad, pocket, block, frame(8)',
-           '    Dim l1, l2, l3, l4, p1, p2, p3, p4, p5, p6, p7, p8',
+    out = ["' bound is True for the twin: the centre sits on the sketch origin and a driving",
+           "' radius is added. It is False for the free circle of the staged control.",
+           'Function BuildPlate(doc, direction, label, bound)',
+           '    Dim part, body, sketch, factory, circle, radius, pad, pocket, block',
            '    Set part = doc.Part',
-           '    Set body = part.MainBody']
-    for i, v in enumerate((0, 0, 0, 1, 0, 0, 0, 1, 0)):
-        out.append(f'    frame({i}) = {lit(v)}')
-    out += ['',
-            '    Stage = label & ".sketch_block"',
-            '    Set sketch = body.Sketches.Add(part.OriginElements.PlaneXY)',
-            '    sketch.Name = "Sketch_Block"',
-            '    sketch.SetAbsoluteAxisData frame',
-            '    part.InWorkObject = sketch',
-            '    Set factory = sketch.OpenEdition()',
-            '    Set axis = sketch.AbsoluteAxis',
-            '    axis.HorizontalReference.ReportName = 1',
-            '    axis.VerticalReference.ReportName = 2']
-    name = 3
-    for i, ((x1, y1), (x2, y2)) in enumerate(plan['lines'], 1):
-        out += [f'    Set l{i} = factory.CreateLine({lit(x1)}, {lit(y1)}, {lit(x2)}, {lit(y2)})',
-                f'    l{i}.ReportName = {name}']
-        name += 1
-    for i, (x, y) in enumerate(plan['points'], 1):
-        out += [f'    Set p{i} = factory.CreatePoint({lit(x)}, {lit(y)})',
-                f'    p{i}.ReportName = {name}']
-        name += 1
-    for i in range(1, 5):
-        out += [f'    l{i}.StartPoint = p{2*i-1}', f'    l{i}.EndPoint = p{2*i}']
-    out.append('    Set cs = sketch.Constraints')
-    for a, b in plan['coincident']:
-        out.append(f'    cs.AddBiEltCst {ON}, part.CreateReferenceFromObject(p{a}), '
-                   f'part.CreateReferenceFromObject(p{b})')
+           '    Set body = part.MainBody',
+           '',
+           '    Stage = label & ".sketch_block"',
+           '    Set sketch = body.Sketches.Add(part.OriginElements.PlaneXY)',
+           '    sketch.Name = "Sketch_Block"',
+           '    part.InWorkObject = sketch',
+           '    Set factory = sketch.OpenEdition()']
+    for (x1, y1), (x2, y2) in plan['lines']:
+        out.append(f'    factory.CreateLine {lit(x1)}, {lit(y1)}, {lit(x2)}, {lit(y2)}')
     out += ['    sketch.CloseEdition',
             '    part.InWorkObject = body',
             '    part.Update',
@@ -181,17 +168,14 @@ def build_lines(design):
             '    Stage = label & ".sketch_circle"',
             '    Set sketch = body.Sketches.Add(part.OriginElements.PlaneXY)',
             '    sketch.Name = "Sketch_Circle"',
-            '    sketch.SetAbsoluteAxisData frame',
             '    part.InWorkObject = sketch',
             '    Set factory = sketch.OpenEdition()',
-            '    Set axis = sketch.AbsoluteAxis',
-            '    axis.HorizontalReference.ReportName = 1',
-            '    axis.VerticalReference.ReportName = 2',
             f'    Set circle = factory.CreateClosedCircle({lit(0)}, {lit(0)}, {lit(design.radius)})',
-            '    circle.CenterPoint = axis.Origin',
-            '    circle.ReportName = 3',
-            f'    Set radius = sketch.Constraints.AddMonoEltCst({RADIUS}, part.CreateReferenceFromObject(circle))',
-            f'    radius.Mode = {DRIVING}',
+            '    If bound Then',
+            '        circle.CenterPoint = sketch.AbsoluteAxis.Origin',
+            f'        Set radius = sketch.Constraints.AddMonoEltCst({RADIUS}, part.CreateReferenceFromObject(circle))',
+            f'        radius.Mode = {DRIVING}',
+            '    End If',
             '    sketch.CloseEdition',
             '    part.InWorkObject = body',
             '    part.Update',
@@ -215,13 +199,14 @@ def script_lines(design, host):
     r, d = lit(design.radius), lit(2*design.radius)
     head = ['Language="VBSCRIPT"',
             f"' catre native twin of K5.9, schema {SCHEMA}, host {host}.",
-            "' Written by tools/twin93.py. Read docs/TWIN.md before you run it.",
+            "' Written by tools/twin96.py. Read docs/TWIN.md before you run it.",
             "'",
             "' In an empty CATIA V5 session this macro",
             f"'   1. builds a {design.width:g} x {design.depth:g} x {design.height:g} mm plate with a centred "
             f"R{design.radius:g} pocket, {design.cut:g} mm deep,",
             "'   2. saves it, reopens it and saves five more states of the same part,",
-            f"'   3. writes {REPORT} with measurements of each state.",
+            "'   3. builds the plate once more with a free circle and saves three stages,",
+            f"'   4. writes {REPORT} with measurements of each state.",
             "' It writes only into the empty folder that you name. It changes no setting,",
             "' deletes nothing, overwrites nothing and opens no document of yours.",
             "' It first builds up to three scratch parts and closes them unsaved.",
@@ -273,7 +258,7 @@ def script_lines(design, host):
             '    End If',
             '    Report.Close',
             '    If Finished Then',
-            f'        Tell "Done. Six parts and {REPORT} are in the folder."',
+            f'        Tell "Done. Nine parts and {REPORT} are in the folder."',
             '    Else',
             '        Tell "Stopped at " & Stage & ". Close any open part without saving. Do not retry."',
             '    End If',
@@ -294,6 +279,7 @@ def script_lines(design, host):
             '    Trial "updated"',
             '    Trial "pocket_off"',
             '    Trial "all_off"',
+            '    Stages direction',
             '    Finished = True',
             'End Sub',
             '',
@@ -325,7 +311,7 @@ def script_lines(design, host):
             '    On Error Resume Next',
             '    Err.Clear',
             '    TryBuild = -1',
-            '    TryBuild = BuildPlate(doc, direction, "probe")',
+            '    TryBuild = BuildPlate(doc, direction, "probe", True)',
             '    If Err.Number <> 0 Then TryBuild = -1',
             '    Err.Clear',
             'End Function',
@@ -336,7 +322,7 @@ def script_lines(design, host):
              '    Stage = "first.create"',
              '    Set doc = CATIA.Documents.Add("Part")',
              '    Note "first.part_number_set", Flag(SetPartNumber(doc))',
-             '    removed = BuildPlate(doc, direction, "first")',
+             '    removed = BuildPlate(doc, direction, "first", True)',
              '    Stage = "first.check"',
              '    Note "first.removed", Num(removed)',
              f'    If Abs(removed - {expected}) >= 0.0001 Then Halt "volume_mismatch"',
@@ -347,12 +333,16 @@ def script_lines(design, host):
              '    If DimScale = 0 Then Halt "dimension_mismatch"',
              '    Note "first.dimension_scale", Num(DimScale)',
              '    Note "volume_source", VolumeSource',
-             '    Stage = "first.measure"',
-             '    Snapshot "first", doc',
-             '    Stage = "first.save"',
-             '    doc.SaveAs Fso.BuildPath(Folder, "twin_first.CATPart")',
+             '    Keep "first", doc',
              '    Stage = "first.close"',
              '    doc.Close',
+             'End Sub',
+             '',
+             'Sub Keep(label, doc)',
+             '    Stage = label & ".measure"',
+             '    Snapshot label, doc',
+             '    Stage = label & ".save"',
+             '    doc.SaveAs Fso.BuildPath(Folder, "twin_" & label & ".CATPart")',
              'End Sub',
              '',
              "' Every trial starts from the first save and ends in a file of its own.",
@@ -379,11 +369,44 @@ def script_lines(design, host):
              '            part.Inactivate pad',
              '            part.Update',
              '    End Select',
-             '    Stage = label & ".measure"',
-             '    Snapshot label, doc',
-             '    Stage = label & ".save"',
-             '    doc.SaveAs Fso.BuildPath(Folder, "twin_" & label & ".CATPart")',
+             '    Keep label, doc',
              '    Stage = label & ".close"',
+             '    doc.Close',
+             'End Sub',
+             '',
+             "' A second part in three saves. A free circle, then a driving radius, then",
+             "' the centre on the sketch origin. Each step is the only change.",
+             'Sub Stages(direction)',
+             '    Dim doc, part, sketch, circle, radius, removed',
+             '    Stage = "stage_free.create"',
+             '    Set doc = CATIA.Documents.Add("Part")',
+             '    Note "stage_free.part_number_set", Flag(SetPartNumber(doc))',
+             '    removed = BuildPlate(doc, direction, "stage_free", False)',
+             '    Stage = "stage_free.check"',
+             f'    If Abs(removed - {expected}) >= 0.0001 Then Halt "volume_mismatch"',
+             '    Keep "stage_free", doc',
+             '    Set part = doc.Part',
+             '    Set sketch = part.MainBody.Shapes.Item("Pocket_Circle").Sketch',
+             '    Stage = "stage_radius.edit"',
+             '    Set circle = CircleOf(sketch)',
+             '    If circle Is Nothing Then Halt "circle_missing"',
+             '    part.InWorkObject = sketch',
+             '    sketch.OpenEdition',
+             f'    Set radius = sketch.Constraints.AddMonoEltCst({RADIUS}, part.CreateReferenceFromObject(circle))',
+             f'    radius.Mode = {DRIVING}',
+             '    sketch.CloseEdition',
+             '    part.InWorkObject = part.MainBody',
+             '    part.Update',
+             '    Keep "stage_radius", doc',
+             '    Stage = "stage_centre.edit"',
+             '    part.InWorkObject = sketch',
+             '    sketch.OpenEdition',
+             '    circle.CenterPoint = sketch.AbsoluteAxis.Origin',
+             '    sketch.CloseEdition',
+             '    part.InWorkObject = part.MainBody',
+             '    part.Update',
+             '    Keep "stage_centre", doc',
+             '    Stage = "stage_centre.close"',
              '    doc.Close',
              'End Sub',
              '',
@@ -493,17 +516,25 @@ def script_lines(design, host):
               'End Sub',
               '',
               "' The circle is found by its Radius property. Element names depend on the language.",
-              'Function CircleRadius(sketch)',
-              '    Dim i, found',
+              'Function CircleOf(sketch)',
+              '    Dim i, found, element',
+              '    Set CircleOf = Nothing',
               '    On Error Resume Next',
               '    Err.Clear',
-              '    CircleRadius = -1',
               '    For i = 1 To sketch.GeometricElements.Count',
               '        found = -1',
-              '        found = sketch.GeometricElements.Item(i).Radius',
-              '        If found > 0 Then CircleRadius = found',
+              '        Set element = sketch.GeometricElements.Item(i)',
+              '        found = element.Radius',
+              '        If found > 0 Then Set CircleOf = element',
               '    Next',
               '    Err.Clear',
+              'End Function',
+              '',
+              'Function CircleRadius(sketch)',
+              '    Dim circle',
+              '    CircleRadius = -1',
+              '    Set circle = CircleOf(sketch)',
+              '    If Not circle Is Nothing Then CircleRadius = circle.Radius',
               'End Function',
               '',
               'Sub Note(key, value)',
@@ -607,20 +638,22 @@ def judge(obs):
         if state+'.dimension' not in obs:
             continue
         seen = {}
+        expect = want[state]
+        absent = ('constraint_type', 'constraint_mode', 'constraint_status', 'dimension')
         for key, _ in observations():
             raw = obs.get(f'{state}.{key}')
             seen[key] = flag(raw) if key in flags else number(raw)
-            if seen[key] is None:
+            if seen[key] is None and not (key in absent and expect['constraints'] == 0):
                 out['unreadable'].append(f'{state}.{key}')
         volume, unit = volume_mm3(obs.get(state+'.volume'), design)
         seen.update(volume_mm3=volume, volume_unit=unit, cog_z_mm=cog_z_mm(obs.get(state+'.cog'), design))
         out['states'][state] = seen
-        expect = want[state]
-        pairs = [('circle_radius', expect['circle_radius'], seen['circle_radius'], .001),
+        pairs = [('constraints', expect['constraints'], seen['constraints'], 0),
+                 ('circle_radius', expect['circle_radius'], seen['circle_radius'], .001),
                  ('volume_mm3', expect['volume'], volume, .1),
                  ('cog_z_mm', expect['cog_z'], seen['cog_z_mm'], .01)]
-        if scale in (1, 2):
-            pairs.insert(0, ('dimension', expect['radius']*scale, seen['dimension'], .001))
+        if scale in (1, 2) and expect['constraints']:
+            pairs.insert(1, ('dimension', expect['radius']*scale, seen['dimension'], .001))
         for key, predicted, observed, tol in pairs:
             if not near(observed, predicted, tol):
                 out['disagreements'].append(dict(state=state, key=key, predicted=predicted, observed=observed))
@@ -678,12 +711,13 @@ def summary():
         raw = emit(design, host)
         hosts[host] = dict(file=name, bytes=len(raw), lines=raw.count(b'\r\n'), sha256=sha256(raw).hexdigest())
     build = build_lines(design)
-    return dict(schema=SCHEMA, hypothesis='H-093', status='open', catia_tested=False,
+    return dict(schema=SCHEMA, hypothesis='H-096', status='open', catia_tested=False,
                 design=dict(plate_mm=[design.width, design.depth, design.height], radius_mm=design.radius,
                             pocket_depth_mm=design.cut, edited_radius_mm=design.edit),
                 hosts=hosts, build_lines=len(build), saved_states=list(STATES), observed_states=list(OBSERVED),
                 observations_per_state=len(observations())+2,
-                sketch_block=dict(lines=4, points=8, coincidences=[list(p) for p in COINCIDENT]),
+                sketch_block=dict(drawn_lines=4, expected_stored_points=8,
+                                  expected_stored_coincidences=[list(p) for p in COINCIDENT]),
                 predictions={state: {k: (round(v, 6) if isinstance(v, float) else v) for k, v in want.items()}
                              for state, want in targets(design).items()})
 
@@ -704,7 +738,7 @@ def main(argv=None):
     e.add_argument('--edit', type=float, metavar='RADIUS')
     c = sub.add_parser('check', help='read a folder that the macro filled')
     c.add_argument('folder', type=Path)
-    sub.add_parser('summary', help='print the measurements kept in state/h093.json')
+    sub.add_parser('summary', help='print the measurements kept in state/h096.json')
     args = cli.parse_args(argv)
     try:
         if args.command == 'emit':

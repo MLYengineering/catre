@@ -1,11 +1,12 @@
 Language="VBSCRIPT"
 ' catre native twin of K5.9, schema catre.twin/1, host catia.
-' Written by tools/twin93.py. Read docs/TWIN.md before you run it.
+' Written by tools/twin96.py. Read docs/TWIN.md before you run it.
 '
 ' In an empty CATIA V5 session this macro
 '   1. builds a 140 x 80 x 16 mm plate with a centred R15 pocket, 10 mm deep,
 '   2. saves it, reopens it and saves five more states of the same part,
-'   3. writes twin_report.txt with measurements of each state.
+'   3. builds the plate once more with a free circle and saves three stages,
+'   4. writes twin_report.txt with measurements of each state.
 ' It writes only into the empty folder that you name. It changes no setting,
 ' deletes nothing, overwrites nothing and opens no document of yours.
 ' It first builds up to three scratch parts and closes them unsaved.
@@ -65,7 +66,7 @@ Sub CATMain()
     End If
     Report.Close
     If Finished Then
-        Tell "Done. Six parts and twin_report.txt are in the folder."
+        Tell "Done. Nine parts and twin_report.txt are in the folder."
     Else
         Tell "Stopped at " & Stage & ". Close any open part without saving. Do not retry."
     End If
@@ -86,6 +87,7 @@ Sub RunAll()
     Trial "updated"
     Trial "pocket_off"
     Trial "all_off"
+    Stages direction
     Finished = True
 End Sub
 
@@ -117,72 +119,27 @@ Function TryBuild(doc, direction)
     On Error Resume Next
     Err.Clear
     TryBuild = -1
-    TryBuild = BuildPlate(doc, direction, "probe")
+    TryBuild = BuildPlate(doc, direction, "probe", True)
     If Err.Number <> 0 Then TryBuild = -1
     Err.Clear
 End Function
 
-Function BuildPlate(doc, direction, label)
-    Dim part, body, sketch, factory, axis, cs, radius, circle, pad, pocket, block, frame(8)
-    Dim l1, l2, l3, l4, p1, p2, p3, p4, p5, p6, p7, p8
+' bound is True for the twin: the centre sits on the sketch origin and a driving
+' radius is added. It is False for the free circle of the staged control.
+Function BuildPlate(doc, direction, label, bound)
+    Dim part, body, sketch, factory, circle, radius, pad, pocket, block
     Set part = doc.Part
     Set body = part.MainBody
-    frame(0) = 0.0
-    frame(1) = 0.0
-    frame(2) = 0.0
-    frame(3) = 1.0
-    frame(4) = 0.0
-    frame(5) = 0.0
-    frame(6) = 0.0
-    frame(7) = 1.0
-    frame(8) = 0.0
 
     Stage = label & ".sketch_block"
     Set sketch = body.Sketches.Add(part.OriginElements.PlaneXY)
     sketch.Name = "Sketch_Block"
-    sketch.SetAbsoluteAxisData frame
     part.InWorkObject = sketch
     Set factory = sketch.OpenEdition()
-    Set axis = sketch.AbsoluteAxis
-    axis.HorizontalReference.ReportName = 1
-    axis.VerticalReference.ReportName = 2
-    Set l1 = factory.CreateLine(-70.0, -40.0, 70.0, -40.0)
-    l1.ReportName = 3
-    Set l2 = factory.CreateLine(70.0, -40.0, 70.0, 40.0)
-    l2.ReportName = 4
-    Set l3 = factory.CreateLine(70.0, 40.0, -70.0, 40.0)
-    l3.ReportName = 5
-    Set l4 = factory.CreateLine(-70.0, 40.0, -70.0, -40.0)
-    l4.ReportName = 6
-    Set p1 = factory.CreatePoint(-70.0, -40.0)
-    p1.ReportName = 7
-    Set p2 = factory.CreatePoint(70.0, -40.0)
-    p2.ReportName = 8
-    Set p3 = factory.CreatePoint(70.0, -40.0)
-    p3.ReportName = 9
-    Set p4 = factory.CreatePoint(70.0, 40.0)
-    p4.ReportName = 10
-    Set p5 = factory.CreatePoint(70.0, 40.0)
-    p5.ReportName = 11
-    Set p6 = factory.CreatePoint(-70.0, 40.0)
-    p6.ReportName = 12
-    Set p7 = factory.CreatePoint(-70.0, 40.0)
-    p7.ReportName = 13
-    Set p8 = factory.CreatePoint(-70.0, -40.0)
-    p8.ReportName = 14
-    l1.StartPoint = p1
-    l1.EndPoint = p2
-    l2.StartPoint = p3
-    l2.EndPoint = p4
-    l3.StartPoint = p5
-    l3.EndPoint = p6
-    l4.StartPoint = p7
-    l4.EndPoint = p8
-    Set cs = sketch.Constraints
-    cs.AddBiEltCst 2, part.CreateReferenceFromObject(p1), part.CreateReferenceFromObject(p8)
-    cs.AddBiEltCst 2, part.CreateReferenceFromObject(p2), part.CreateReferenceFromObject(p3)
-    cs.AddBiEltCst 2, part.CreateReferenceFromObject(p4), part.CreateReferenceFromObject(p5)
-    cs.AddBiEltCst 2, part.CreateReferenceFromObject(p6), part.CreateReferenceFromObject(p7)
+    factory.CreateLine -70.0, -40.0, 70.0, -40.0
+    factory.CreateLine 70.0, -40.0, 70.0, 40.0
+    factory.CreateLine 70.0, 40.0, -70.0, 40.0
+    factory.CreateLine -70.0, 40.0, -70.0, -40.0
     sketch.CloseEdition
     part.InWorkObject = body
     part.Update
@@ -196,17 +153,14 @@ Function BuildPlate(doc, direction, label)
     Stage = label & ".sketch_circle"
     Set sketch = body.Sketches.Add(part.OriginElements.PlaneXY)
     sketch.Name = "Sketch_Circle"
-    sketch.SetAbsoluteAxisData frame
     part.InWorkObject = sketch
     Set factory = sketch.OpenEdition()
-    Set axis = sketch.AbsoluteAxis
-    axis.HorizontalReference.ReportName = 1
-    axis.VerticalReference.ReportName = 2
     Set circle = factory.CreateClosedCircle(0.0, 0.0, 15.0)
-    circle.CenterPoint = axis.Origin
-    circle.ReportName = 3
-    Set radius = sketch.Constraints.AddMonoEltCst(14, part.CreateReferenceFromObject(circle))
-    radius.Mode = 0
+    If bound Then
+        circle.CenterPoint = sketch.AbsoluteAxis.Origin
+        Set radius = sketch.Constraints.AddMonoEltCst(14, part.CreateReferenceFromObject(circle))
+        radius.Mode = 0
+    End If
     sketch.CloseEdition
     part.InWorkObject = body
     part.Update
@@ -225,7 +179,7 @@ Sub BuildFirst(direction)
     Stage = "first.create"
     Set doc = CATIA.Documents.Add("Part")
     Note "first.part_number_set", Flag(SetPartNumber(doc))
-    removed = BuildPlate(doc, direction, "first")
+    removed = BuildPlate(doc, direction, "first", True)
     Stage = "first.check"
     Note "first.removed", Num(removed)
     If Abs(removed - 0.03944522025991649) >= 0.0001 Then Halt "volume_mismatch"
@@ -236,12 +190,16 @@ Sub BuildFirst(direction)
     If DimScale = 0 Then Halt "dimension_mismatch"
     Note "first.dimension_scale", Num(DimScale)
     Note "volume_source", VolumeSource
-    Stage = "first.measure"
-    Snapshot "first", doc
-    Stage = "first.save"
-    doc.SaveAs Fso.BuildPath(Folder, "twin_first.CATPart")
+    Keep "first", doc
     Stage = "first.close"
     doc.Close
+End Sub
+
+Sub Keep(label, doc)
+    Stage = label & ".measure"
+    Snapshot label, doc
+    Stage = label & ".save"
+    doc.SaveAs Fso.BuildPath(Folder, "twin_" & label & ".CATPart")
 End Sub
 
 ' Every trial starts from the first save and ends in a file of its own.
@@ -268,11 +226,44 @@ Sub Trial(label)
             part.Inactivate pad
             part.Update
     End Select
-    Stage = label & ".measure"
-    Snapshot label, doc
-    Stage = label & ".save"
-    doc.SaveAs Fso.BuildPath(Folder, "twin_" & label & ".CATPart")
+    Keep label, doc
     Stage = label & ".close"
+    doc.Close
+End Sub
+
+' A second part in three saves. A free circle, then a driving radius, then
+' the centre on the sketch origin. Each step is the only change.
+Sub Stages(direction)
+    Dim doc, part, sketch, circle, radius, removed
+    Stage = "stage_free.create"
+    Set doc = CATIA.Documents.Add("Part")
+    Note "stage_free.part_number_set", Flag(SetPartNumber(doc))
+    removed = BuildPlate(doc, direction, "stage_free", False)
+    Stage = "stage_free.check"
+    If Abs(removed - 0.03944522025991649) >= 0.0001 Then Halt "volume_mismatch"
+    Keep "stage_free", doc
+    Set part = doc.Part
+    Set sketch = part.MainBody.Shapes.Item("Pocket_Circle").Sketch
+    Stage = "stage_radius.edit"
+    Set circle = CircleOf(sketch)
+    If circle Is Nothing Then Halt "circle_missing"
+    part.InWorkObject = sketch
+    sketch.OpenEdition
+    Set radius = sketch.Constraints.AddMonoEltCst(14, part.CreateReferenceFromObject(circle))
+    radius.Mode = 0
+    sketch.CloseEdition
+    part.InWorkObject = part.MainBody
+    part.Update
+    Keep "stage_radius", doc
+    Stage = "stage_centre.edit"
+    part.InWorkObject = sketch
+    sketch.OpenEdition
+    circle.CenterPoint = sketch.AbsoluteAxis.Origin
+    sketch.CloseEdition
+    part.InWorkObject = part.MainBody
+    part.Update
+    Keep "stage_centre", doc
+    Stage = "stage_centre.close"
     doc.Close
 End Sub
 
@@ -417,17 +408,25 @@ Sub Measure(label, doc)
 End Sub
 
 ' The circle is found by its Radius property. Element names depend on the language.
-Function CircleRadius(sketch)
-    Dim i, found
+Function CircleOf(sketch)
+    Dim i, found, element
+    Set CircleOf = Nothing
     On Error Resume Next
     Err.Clear
-    CircleRadius = -1
     For i = 1 To sketch.GeometricElements.Count
         found = -1
-        found = sketch.GeometricElements.Item(i).Radius
-        If found > 0 Then CircleRadius = found
+        Set element = sketch.GeometricElements.Item(i)
+        found = element.Radius
+        If found > 0 Then Set CircleOf = element
     Next
     Err.Clear
+End Function
+
+Function CircleRadius(sketch)
+    Dim circle
+    CircleRadius = -1
+    Set circle = CircleOf(sketch)
+    If Not circle Is Nothing Then CircleRadius = circle.Radius
 End Function
 
 Sub Note(key, value)
