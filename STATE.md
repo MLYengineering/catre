@@ -74,12 +74,22 @@ K5.11 is [included in the repository](examples/native/K5_11.CATPart) under its o
 
 A fresh clone ran 406 tests with the 40 CAAclean files of H-083. There were 388 passes, 14 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. The last complete run without H-087 is the 401/401 above. Both locked evaluations stopped at G0. No CATIA session ran.
 
+## K23 · Complete offline version revision
+
+[H-092](formats/h092.md) builds a whole file from the earlier CAAclean version save and the declared 25 → 31 mm edit with one String. The 96,379-byte output agrees with 37/45 native region payloads. [CGM](formats/h088.md) differs in one timestamp byte. [History](formats/h089.md) has the predicted 38 scopes and 125 cells with different clocks and physical order. Both [display geometry streams](formats/h090.md) match. The [full specification](formats/h091.md) matches with two root clock coordinates.
+
+With the measured save context, 44/45 payloads match. Only a separate packaging check using the native JPEG reproduces the complete 96,861-byte v2 digest. The known pair informed the rules. No blind replication or CATIA session ran.
+
+cadmpeg 0.7.12 agrees on geometry and 15 features with v2. It compares no parameters and leaves all five profile selections unread. Its 24 orientation findings and blocking history loss also occur in both original files. The [STEP solid](formats/h092_solid.md) passes both Boolean differences against a separately constructed plate. The same test detects stale height and a 1 mm displaced through bore.
+
+On the current checkout all five H-048 inputs passed SHA verification. The requested mixed55, key80 and solver77 suites passed 17/17 before the rebuild. Full discovery passed 445/445 without skips. All seven H-088 through H-092 reports reproduced with the pinned reader. The three shipped examples retain their hashes. Both locked evaluations stop at G0 because the required corpus is absent.
+
 ## Next work
 
 1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
 2. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. Record the H-087 channels in each trial. The unchanged resave is still missing. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
-3. Offline, rebuild version_part_v2 from version_part_v1 as a complete file. H-085 covers the common value and link bodies. Missing are the headers, the two added records, the frames, CGM, history, mode vectors and display. By H-087 the identifiers and body tags of the whole chain must be renewed, including the Pockets with a fixed depth. Compare each stream separately and record the first difference.
-4. Isolate the changed trim fields without a global byte replacement. Find the rule for the ordinals 1, 3, 4, 2 of a slot profile. Keep new feature families deferred. See the [roadmap](docs/ROADMAP.md).
+3. Test the [reconstruction](formats/h092.md) on a separately authored pair. Freeze the predicted operation → profile → sketch paths, descending distinct face tags, cell serials and moving trim set before inspecting the result. Test a Pad-only edit separately from adding a ParameterSet. Compare the first discrepancy in each stream and retain the failing controls. Check the initial CGM allocation gap and support-center correction first.
+4. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. Find the slot-profile ordinal rule for 1, 3, 4, 2. Keep new feature families deferred.
 
 ### Follow-up controls
 

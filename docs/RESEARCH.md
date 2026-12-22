@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-087
+# CATPart research register · H-001 through H-092
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -182,3 +182,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-086](../formats/h086.md) predicts the 20 moving vertices of the 25 → 31 mm edit. Both cylinder rims agree with the native height. The supporting surface extends 1.32 mm farther in this pair.
 
 [H-087](../formats/h087.md) adds a third native pair. Update after an unrelated addition kept the identifiers and body tags of the Pad. After an upstream edit and Update, all five operations received new ones in both channels.
+
+[H-088](../formats/h088.md) · All 928 CGM allocation payloads match on a known pair. One time byte differs without the save clock. The initial gap and support correction need separate controls.
+
+[H-089](../formats/h089.md) · All 177 comparable native scope lists follow descending distinct face tags. A node-only change breaks cell numbering in the synthetic Pocket controls. The physical storage permutation remains open.
+
+[H-090](../formats/h090.md) · The regenerated SceneGraph and SurfacicReps match in full. An extra empty group tracks the ParameterSet count on 37 readable files. Edge ordering varies between saves.
+
+[H-091](../formats/h091.md) · Two save coordinates complete the 24,342-byte specification after a Pad edit and String insertion. The part tick second matches its header in 37/37 readable documents.
+
+[H-092](../formats/h092.md) · One complete file built from v1 alone passes both [STEP Boolean comparisons](../formats/h092_solid.md). The reader reports orientation and history problems on both originals and the rebuild. The separate byte-exact packaging control needs measured save context and the native preview.

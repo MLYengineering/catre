@@ -4,7 +4,7 @@
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
-## K21 priorities
+## K23 and K24 priorities
 
 Keep the native test open in parallel with offline work. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
 
@@ -14,7 +14,7 @@ Keep the native test open in parallel with offline work. Pause new feature famil
 |---|---|
 | The radius drives the cut after Update, save and restart | Repeat on a second installation. Then test one K19 edit before adding a feature family. |
 | It opens, but the dimension is missing or does not drive | Study the sketch constraint and its solver links. Compare them with a native radius constraint. |
-| Update reports an error | Record the first message and feature. Compare that feature with the native twin of step 3 in [Next work](../STATE.md#next-work). |
+| Update reports an error | Record the first message and feature. Compare the first failing dependency with the corresponding feature of a separately authored control. |
 | It does not open, or only K5.9 fails | Bisect with the [four controlled variants](../formats/h084.md#controlled-comparison). Then test the missing camera container. |
 | Direct writing stays blocked | Patch a native template or replay the design through pycatia in a licensed CATIA session. |
 
@@ -44,11 +44,14 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K20 | [Move one axis at a time](../formats/h078.md) | The equal-distance substitution fails offline. Check driving mode, update and restart in [CATIA](K20-TEST.md). |
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
-| K23 | [Reconstruct a native height change](../formats/h085.md) | Common specification bodies and [display predictions](../formats/h086.md) match. A complete new file and a blind replication remain open. |
+| K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |
 | K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) | Compare an unchanged resave with the same edit saved both before and after Update. Require an independent Hole design for the Hole-specific rule. |
 | K25 | Demonstrate a native edit | On two independent installations, verify the existing radius drives the cut after Update, save and a fresh session. |
 
 ## Next independent comparisons
+
+* [The version edit](../formats/h092.md) gives a five-operation test for sketch ownership. Check stable ProfileList serials against renewed scopes. Keep the 24 orientation readings, zero compared parameters and unread CADIR profile selections visible when interpreting geometry agreement.
+* Compare [the logical face order](../formats/h089.md) against another producer before changing K5.11. The same observation fits 177/177 native lists from one development cohort.
 
 * Run the [CAAclean comparison](../examples/interop/#k20-hole-positioning) on a native free-point and dimensioned pair. Keep the two original saves together. Compare [dictionary bindings](../formats/h080.md) against an independent vocabulary before expanding the [legacy comparison generator](../formats/h081.md).
 

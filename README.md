@@ -8,14 +8,24 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
-## K21 · Can a native Pad edit be predicted offline?
+## K23 · Can a complete 31 mm revision be built from the earlier save?
+
+[The offline reconstruction](formats/h092.md) produces a full file from a 25 mm Pad, four Pockets and a declared edit. Its translated STEP solid matches a [separately built reference](formats/h092_solid.md) in both Boolean directions. This is one known R21 design. A second design and the native edit test remain open.
+
+| Comparison | Result |
+|---|---|
+| Source file and edit alone | 37/45 region payloads match v2 exactly, including six of the 14 changed payloads. |
+| With measured save times, counters and history order | 44/45 payloads match. The freshly rendered JPEG differs. |
+| [Independent reader](state/h092_interop.json) | Geometry and 15 features agree with v2. Zero parameters were compared. Both originals and the reconstruction have orientation warnings. |
+
+## K21 and K22 · Reader and circle controls
 
 | Check | Result | Open question |
 |---|---|---|
 | [Short object IDs](formats/h083.md) | 3,566 of 4,332 records decoded, up from 1,552. Confirmed histories rose from 10 to 31 across 37 readable R21 files. | Can the remaining layouts be read safely? |
 | [K5.11 circle](formats/h084.md) | Both serials and IDs follow the same body order in 35/35 native comparisons. Four synthetic controls isolate the order and ID changes. | Does the existing radius drive a native update? |
 | [25 → 31 mm edit](formats/h085.md) | Predicted all 145 common value bodies and 145 common link bodies on a known revision pair. | Can a new, independently authored pair reproduce the same rule? |
-| [Separate geometry check](formats/h086.md) | One of six cylindrical walls grows. All 220 display vertices and 440 triangles match the prediction. | A complete regenerated native document still needs verification. |
+| [Separate geometry check](formats/h086.md) | One of six cylindrical walls grows. All 220 display vertices and 440 triangles match the prediction. | Can a separately authored part reproduce the same movement? |
 
 [Build K5.11](#write-a-catpart-from-dimensions) · [Test the circle](#test-one-sketch-in-catia-v5) · [Research priorities](docs/ROADMAP.md) · [Dependency versions and data rights](docs/REFERENCES.md#dependency-versions-and-data-rights)
 

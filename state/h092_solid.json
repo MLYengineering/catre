@@ -1,0 +1,206 @@
+{
+  "cases": {
+    "v1": {
+      "sha256": "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+      "cadmpeg": {
+        "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+        "dialect": "catia:fbb-only",
+        "check_exit": 0,
+        "status": "ok",
+        "transferred": true,
+        "findings": 24,
+        "counts": {
+          "bodies": 1,
+          "faces": 23,
+          "edges": 48,
+          "vertices": 32,
+          "surfaces_unknown_geometry": 0,
+          "design.features": 14,
+          "design.sketches": 0,
+          "design.sketch_entities": 0,
+          "design.sketch_constraints": 0,
+          "design.parameters": 0
+        },
+        "losses": [
+          [
+            "info",
+            "geometry.carrier-summary"
+          ],
+          [
+            "warning",
+            "attributes.materials-metadata-not-transferred"
+          ],
+          [
+            "blocking",
+            "history.object-records-unresolved"
+          ],
+          [
+            "warning",
+            "attributes.visualization-unbound"
+          ],
+          [
+            "warning",
+            "history.features-unread"
+          ]
+        ]
+      },
+      "eligible": false,
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 342189.206326,
+        "area_mm2": 47363.185428,
+        "centroid_mm": [
+          -1.374926,
+          -0.289014,
+          12.95908
+        ],
+        "faces": 23
+      },
+      "delta": {
+        "extra_mm3": 0,
+        "missing_mm3": 88115.04440785,
+        "symmetric_difference_mm3": 88115.04440785,
+        "match": false
+      }
+    },
+    "candidate": {
+      "sha256": "462f0f896bdc170c76e5c516aa0e4d1e0a770b9ef5224938b95356a2fcf17f18",
+      "cadmpeg": {
+        "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+        "dialect": "catia:fbb-only",
+        "check_exit": 0,
+        "status": "ok",
+        "transferred": true,
+        "findings": 24,
+        "counts": {
+          "bodies": 1,
+          "faces": 23,
+          "edges": 48,
+          "vertices": 32,
+          "surfaces_unknown_geometry": 0,
+          "design.features": 15,
+          "design.sketches": 0,
+          "design.sketch_entities": 0,
+          "design.sketch_constraints": 0,
+          "design.parameters": 0
+        },
+        "losses": [
+          [
+            "info",
+            "geometry.carrier-summary"
+          ],
+          [
+            "warning",
+            "attributes.materials-metadata-not-transferred"
+          ],
+          [
+            "blocking",
+            "history.object-records-unresolved"
+          ],
+          [
+            "warning",
+            "attributes.visualization-unbound"
+          ],
+          [
+            "warning",
+            "history.features-unread"
+          ]
+        ]
+      },
+      "eligible": false,
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 430304.250734,
+        "area_mm2": 50740.176546,
+        "centroid_mm": [
+          -1.093377,
+          -0.142221,
+          16.039067
+        ],
+        "faces": 23
+      },
+      "delta": {
+        "extra_mm3": 0,
+        "missing_mm3": 0,
+        "symmetric_difference_mm3": 0,
+        "match": true
+      }
+    },
+    "v2": {
+      "sha256": "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad",
+      "cadmpeg": {
+        "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+        "dialect": "catia:fbb-only",
+        "check_exit": 0,
+        "status": "ok",
+        "transferred": true,
+        "findings": 24,
+        "counts": {
+          "bodies": 1,
+          "faces": 23,
+          "edges": 48,
+          "vertices": 32,
+          "surfaces_unknown_geometry": 0,
+          "design.features": 15,
+          "design.sketches": 0,
+          "design.sketch_entities": 0,
+          "design.sketch_constraints": 0,
+          "design.parameters": 0
+        },
+        "losses": [
+          [
+            "info",
+            "geometry.carrier-summary"
+          ],
+          [
+            "warning",
+            "attributes.materials-metadata-not-transferred"
+          ],
+          [
+            "blocking",
+            "history.object-records-unresolved"
+          ],
+          [
+            "warning",
+            "attributes.visualization-unbound"
+          ],
+          [
+            "warning",
+            "history.features-unread"
+          ]
+        ]
+      },
+      "eligible": false,
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 430304.250734,
+        "area_mm2": 50740.176546,
+        "centroid_mm": [
+          -1.093377,
+          -0.142221,
+          16.039067
+        ],
+        "faces": 23
+      },
+      "delta": {
+        "extra_mm3": 0,
+        "missing_mm3": 0,
+        "symmetric_difference_mm3": 0,
+        "match": true
+      }
+    }
+  },
+  "shifted_bore_1mm": {
+    "extra_mm3": 619.74156971,
+    "missing_mm3": 619.74156971,
+    "symmetric_difference_mm3": 1239.48313941,
+    "match": false
+  },
+  "native_edit_tested": false
+}

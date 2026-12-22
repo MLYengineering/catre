@@ -1,0 +1,320 @@
+{
+  "expected_area_delta_mm2": 3376.991118,
+  "expected_volume_delta_mm3": 88115.044408,
+  "measurements": {
+    "v1": {
+      "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+      "faces": 23,
+      "edges": 48,
+      "vertices": 32,
+      "closed": [
+        true
+      ],
+      "bounds_mm": [
+        [
+          -75.0,
+          -50.0,
+          0.0
+        ],
+        [
+          75.0,
+          50.0,
+          25.0
+        ]
+      ],
+      "area_mm2": 47363.185428,
+      "volume_status": "unavailable",
+      "volume_reason": "volume.orientation-conflict",
+      "findings": {
+        "measure/findings.body-volume-readings-conflict": 1,
+        "measure/findings.face-readings-conflict": 23
+      },
+      "volume_candidates_mm3": {
+        "face_sense": 342189.206326,
+        "loop_winding": -342189.206326
+      }
+    },
+    "candidate": {
+      "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+      "faces": 23,
+      "edges": 48,
+      "vertices": 32,
+      "closed": [
+        true
+      ],
+      "bounds_mm": [
+        [
+          -75.0,
+          -50.0,
+          0.0
+        ],
+        [
+          75.0,
+          50.0,
+          31.0
+        ]
+      ],
+      "area_mm2": 50740.176546,
+      "volume_status": "unavailable",
+      "volume_reason": "volume.orientation-conflict",
+      "findings": {
+        "measure/findings.body-volume-readings-conflict": 1,
+        "measure/findings.face-readings-conflict": 23
+      },
+      "volume_candidates_mm3": {
+        "face_sense": 430304.250734,
+        "loop_winding": -430304.250734
+      }
+    },
+    "v2": {
+      "generator": "cadmpeg 0.7.12+ge7b7093d5433",
+      "faces": 23,
+      "edges": 48,
+      "vertices": 32,
+      "closed": [
+        true
+      ],
+      "bounds_mm": [
+        [
+          -75.0,
+          -50.0,
+          0.0
+        ],
+        [
+          75.0,
+          50.0,
+          31.0
+        ]
+      ],
+      "area_mm2": 50740.176546,
+      "volume_status": "unavailable",
+      "volume_reason": "volume.orientation-conflict",
+      "findings": {
+        "measure/findings.body-volume-readings-conflict": 1,
+        "measure/findings.face-readings-conflict": 23
+      },
+      "volume_candidates_mm3": {
+        "face_sense": 430304.250734,
+        "loop_winding": -430304.250734
+      }
+    }
+  },
+  "against_candidate": {
+    "v1": {
+      "geometry": "disagree",
+      "design": "inconclusive",
+      "reasons": [
+        "design.ambiguous-feature"
+      ],
+      "features": 0,
+      "parameters": 0
+    },
+    "v2": {
+      "geometry": "agree",
+      "design": "agree",
+      "reasons": [],
+      "features": 15,
+      "parameters": 0
+    }
+  },
+  "profiles": {
+    "v1": [
+      {
+        "operation": 25,
+        "profile": 33,
+        "sketch": 15,
+        "sketch_id": 1355,
+        "inputs": [
+          15
+        ],
+        "scope": 47,
+        "body": 232,
+        "picks": "unread"
+      },
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "sketch_id": 1389,
+        "inputs": [
+          26,
+          53
+        ],
+        "scope": 80,
+        "body": 563,
+        "picks": "unread"
+      },
+      {
+        "operation": 83,
+        "profile": 91,
+        "sketch": 76,
+        "sketch_id": 1423,
+        "inputs": [
+          61,
+          76
+        ],
+        "scope": 112,
+        "body": 819,
+        "picks": "unread"
+      },
+      {
+        "operation": 106,
+        "profile": 114,
+        "sketch": 98,
+        "sketch_id": 1458,
+        "inputs": [
+          84,
+          98
+        ],
+        "scope": 147,
+        "body": 1114,
+        "picks": "unread"
+      },
+      {
+        "operation": 130,
+        "profile": 138,
+        "sketch": 122,
+        "sketch_id": 1493,
+        "inputs": [
+          107,
+          122
+        ],
+        "scope": 184,
+        "body": 1422,
+        "picks": "unread"
+      }
+    ],
+    "candidate": [
+      {
+        "operation": 25,
+        "profile": 33,
+        "sketch": 15,
+        "sketch_id": 1355,
+        "inputs": [
+          15
+        ],
+        "scope": 320,
+        "body": 1436,
+        "picks": "unread"
+      },
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "sketch_id": 1389,
+        "inputs": [
+          26,
+          53
+        ],
+        "scope": 328,
+        "body": 1661,
+        "picks": "unread"
+      },
+      {
+        "operation": 83,
+        "profile": 91,
+        "sketch": 76,
+        "sketch_id": 1423,
+        "inputs": [
+          61,
+          76
+        ],
+        "scope": 335,
+        "body": 1811,
+        "picks": "unread"
+      },
+      {
+        "operation": 106,
+        "profile": 114,
+        "sketch": 98,
+        "sketch_id": 1458,
+        "inputs": [
+          84,
+          98
+        ],
+        "scope": 343,
+        "body": 1987,
+        "picks": "unread"
+      },
+      {
+        "operation": 130,
+        "profile": 138,
+        "sketch": 122,
+        "sketch_id": 1493,
+        "inputs": [
+          107,
+          122
+        ],
+        "scope": 353,
+        "body": 2176,
+        "picks": "unread"
+      }
+    ],
+    "v2": [
+      {
+        "operation": 25,
+        "profile": 33,
+        "sketch": 15,
+        "sketch_id": 1355,
+        "inputs": [
+          15
+        ],
+        "scope": 320,
+        "body": 1436,
+        "picks": "unread"
+      },
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "sketch_id": 1389,
+        "inputs": [
+          26,
+          53
+        ],
+        "scope": 328,
+        "body": 1661,
+        "picks": "unread"
+      },
+      {
+        "operation": 83,
+        "profile": 91,
+        "sketch": 76,
+        "sketch_id": 1423,
+        "inputs": [
+          61,
+          76
+        ],
+        "scope": 335,
+        "body": 1811,
+        "picks": "unread"
+      },
+      {
+        "operation": 106,
+        "profile": 114,
+        "sketch": 98,
+        "sketch_id": 1458,
+        "inputs": [
+          84,
+          98
+        ],
+        "scope": 343,
+        "body": 1987,
+        "picks": "unread"
+      },
+      {
+        "operation": 130,
+        "profile": 138,
+        "sketch": 122,
+        "sketch_id": 1493,
+        "inputs": [
+          107,
+          122
+        ],
+        "scope": 353,
+        "body": 2176,
+        "picks": "unread"
+      }
+    ]
+  }
+}
