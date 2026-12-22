@@ -1,7 +1,7 @@
 """K5.11 research case. The K5.9 shape without its two known deviations from native R21 files.
 
 The mode vectors follow the stored body roster. The identifiers follow the
-layout of a native first document. See formats/h078.md. CATIA has not opened it.
+layout of a native first document. See formats/h084.md. CATIA has not opened it.
 """
 import argparse
 import json

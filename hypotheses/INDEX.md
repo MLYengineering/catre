@@ -2,7 +2,7 @@
 
 [English register of all 76 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-078 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-084 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -43,5 +43,5 @@ This directory contains the original working notes for H-001 through H-078 excep
 | H-074 | [K19 generation and independent CGM face reconstruction](H-074.md) |
 | H-075 | [Reversible thickness edit and mode vectors](H-075.md) |
 | H-076 | [Reader and regeneration hardening](H-076.md) |
-| H-077 | [Short object identifiers in native R21 records](H-077.md) |
-| H-078 | [K5.11 with roster order and native identifiers](H-078.md) |
+| H-083 | [Short object identifiers in native R21 records](H-083.md) |
+| H-084 | [K5.11 with roster order and native identifiers](H-084.md) |

@@ -6,7 +6,7 @@ Can your reader identify the sketch that drives a Pad, or tell when a radius dis
 
 ## K19 · Does the mode order follow the body roster?
 
-**Answered for the R21 development files.** The order agrees in [35 of 35](../../formats/h078.md). K5.11 follows it. A counterexample from another file is still useful.
+**Answered for the R21 development files.** The order agrees in [35 of 35](../../formats/h084.md). K5.11 follows it. A counterexample from another file is still useful.
 
 Run `python -S examples/interop/k19_modes.py examples/native/K5_9.CATPart` from the repository root. This standalone script requires Python 3.11+ and its standard library. It reads a single contiguous candidate, prints serials and a zero-based half-open file range, and rejects ambiguous layouts. It reads up to 16 MiB. No CAD application is needed.
 

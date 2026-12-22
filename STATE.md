@@ -52,7 +52,7 @@ The H-066 checkout ran 303 tests with 298 passes, three skips and the same two m
 
 The focused suite passed 83/83 with local development inputs. Full discovery ran 341 tests with 339 passes, no skips and two missing archive errors for K5.5 and K5.6. Both original examples and all 29 prior named Hole variants reproduced. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
-[H-077](formats/h077.md) reads short object identifiers. On 37 readable CAAclean development files the decoded records rose from 1,552 to 3,566 of 4,332, confirmed histories from 10 to 31 and complete strict readings from 3 to 16. No operand conflicts with its serial link. [H-078](formats/h078.md) answers the mode order question on 35 of 35 comparable native files and adds [K5.11](tools/k511.py), the K5.9 shape with roster order and a native identifier layout. CATIA has not opened it.
+[H-083](formats/h083.md) reads short object identifiers. On 37 readable CAAclean development files the decoded records rose from 1,552 to 3,566 of 4,332, confirmed histories from 10 to 31 and complete strict readings from 3 to 16. No operand conflicts with its serial link. [H-084](formats/h084.md) answers the mode order question on 35 of 35 comparable native files and adds [K5.11](tools/k511.py), the K5.9 shape with roster order and a native identifier layout. CATIA has not opened it.
 
 Full discovery ran 354 tests with three of the five H-048 inputs. There were 338 passes, 12 skips for optional tools or inputs, and four errors for missing local files. Those are the K5.5 and K5.6 archives and one H-048 input used by two tests. K5.7, K5.9 and all 37 named K13 through K19 variants reproduced byte for byte. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
@@ -60,7 +60,7 @@ Full discovery ran 354 tests with three of the five H-048 inputs. There were 338
 
 First obtain one native [circle test](docs/CATIA-TESTING.md#circle-test) of K5.11, then of K5.9 in a new session. Record the first step at which they differ.
 
-Offline, build the native twin. The CAAclean generator for version_part_v1 states every dimension, and version_part_v2 is a CATIA save of the same part after a 25 → 31 mm Pad edit and Update. Predict the records of the first file, then compare the edit with the second. H-077 makes both files readable. The identifier pattern of H-078 is still missing in K5.7, K5.10 and K13 through K19.
+Offline, build the native twin. The CAAclean generator for version_part_v1 states every dimension, and version_part_v2 is a CATIA save of the same part after a 25 → 31 mm Pad edit and Update. Predict the records of the first file, then compare the edit with the second. H-083 makes both files readable. The identifier pattern of H-084 is still missing in K5.7, K5.10 and K13 through K19.
 
 For K20 offline, trace the sketch solver's indexed Constraints, axis references and typed LENGTH ownership on the dimensioned Pad and Pocket. Compare the private Hole positioning sketch. Predict which records are missing for two driving offsets, then require rejection of exchanged axis targets that preserve XY. Keep native driving mode open until measured. See the [roadmap](docs/ROADMAP.md).
 

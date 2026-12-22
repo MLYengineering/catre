@@ -8,7 +8,7 @@
 
 Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md) and [K18 Hole pair](../formats/h071.md) have offline results.
 
-[K19](../formats/h074.md) now supports a [file-only thickness edit](../formats/h075.md) and comparison to independently sewn CGM solids. The [hardening review](../formats/h076.md) checks both the single-feature reader and the graph path. [K5.11](../formats/h078.md) settles the Pocket ordering offline. Test it before the K20 constraint test. Require input, solver and geometry checks for each new driving dimension.
+[K19](../formats/h074.md) now supports a [file-only thickness edit](../formats/h075.md) and comparison to independently sewn CGM solids. The [hardening review](../formats/h076.md) checks both the single-feature reader and the graph path. [K5.11](../formats/h084.md) settles the Pocket ordering offline. Test it before the K20 constraint test. Require input, solver and geometry checks for each new driving dimension.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|

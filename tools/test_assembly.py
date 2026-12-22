@@ -19,7 +19,7 @@ class Assembly(unittest.TestCase):
     def test_graph(self):
         report = inspect(self.b)
         self.assertEqual((report['frames'],report['relationship_rows']),(52,52))
-        # 42 long identifiers and the short one of DefaultValuesBag, unread before H-077.
+        # 42 long identifiers and the short one of DefaultValuesBag, unread before H-083.
         self.assertEqual(report['decoded_nodes'],43)
         bag, = [i for i in self.rows if i.kind=='DefaultValuesBag']
         self.assertEqual(solid_id(self.b,bag,self.words),2416)

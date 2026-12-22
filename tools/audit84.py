@@ -14,7 +14,7 @@ from catre.pocket import modes as legacy_modes
 from catre.product import Identity
 from catre.scope import need
 from tools import k511, k59
-from tools.audit77 import attempt, inputs, own_id
+from tools.audit83 import attempt, inputs, own_id
 from tools.di54 import graph
 from tools.mixed55 import UNSUPPORTED
 
