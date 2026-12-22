@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-099
+# CATPart research register · H-001 through H-100
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -210,3 +210,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-098](../formats/h098.md) · Candidate. A tolerant catalog walker reads 1,248 of 1,256 fetched public parts. The strict reader accepts 73 of 197 in R21. Rules without exception were mined from 196 R21 parts of four producers. Universal rules carry to a left-out producer with one violation in 196 files. Conditional rules break more often and serve as leads. K5.11 passes 598 of 620 checks. All 196 natives have a preview stream and the generated files have none. Eight natives with a Pad have no camera container. `python -m tools.profile98 check FILE` tests any part without the corpus.
 
 [H-099](../formats/h099.md) · Candidate. K5.12 adds a preview stream and three Pad defaults to the bag of K5.11, in the forms that 197 of 197 and 103 of 104 public R21 parts show. Each addition changes its own stream alone. K5.12 leaves 20 of 636 population checks and no universal rule. The named scalars that H-001 read as dimensions are entries of the default values bag in every public R21 file that has them. No CATIA session ran.
+
+## Keys of the value block
+
+[H-100](../formats/h100.md) · Candidate. A key of the `7C0B` value block is one byte below dictionary index 202 and `32` with a 32-bit ordinal from there on. In 522 of 522 public parts with a short dictionary the block names `VPGlobal` by its one byte key. In 391 of 391 parts with a long one the stored ordinal is the index plus one. No block of 913 holds the ordinal 202 or an ordinal above its population, and the highest ordinal equals the population in 454 of 454 blocks with a long key. The NIST FTC-07 part shows the same with the ordinals 876 through 894 for a population of 894. The value programs stay undecoded. No CATIA session ran.

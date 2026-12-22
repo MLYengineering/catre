@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 98 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 99 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-099 except H-009, which is an open index entry, and H-097, which is reserved for the rounded slot study of pull request 16. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-100 except H-009, which is an open index entry, and H-097, which is reserved for the rounded slot study of pull request 16. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -65,3 +65,4 @@ This directory contains the original working notes for H-001 through H-099 excep
 | H-096 | [A macro for the native twin of K5.9 and its save states](H-096.md) |
 | H-098 | [Rules across public native parts and where generated files leave them](H-098.md) |
 | H-099 | [K5.12 with a preview stream and the Pad defaults of a native bag](H-099.md) |
+| H-100 | [The ordinal base of fixed-width keys in the value block](H-100.md) |

@@ -1,0 +1,168 @@
+{
+ "schema": "catre.h100/1",
+ "status": "candidate",
+ "question": "Which ordinal base do fixed-width keys of the value block use?",
+ "inputs": "Public development parts of H-098 that have a readable value block and the word VPGlobal. No file names.",
+ "population": {
+  "schema": "catre.h100.selector/1",
+  "attribute": "VPGlobal",
+  "parts": 913,
+  "releases": {
+   "R16": 49,
+   "R17": 12,
+   "R18": 6,
+   "R19": 527,
+   "R20": 89,
+   "R21": 197,
+   "R23": 14,
+   "R24": 14,
+   "R25": 1,
+   "R26": 2,
+   "R28": 1,
+   "R32": 1
+  },
+  "compact_form": {
+   "parts": 522,
+   "parts_with_the_compact_key": 522,
+   "tokens": 8650
+  },
+  "fixed_form": {
+   "parts": 391,
+   "parts_where_index_plus_one_leads": 391,
+   "parts_where_index_leads": 0,
+   "undecided": 0,
+   "tokens_index_plus_one": 180433,
+   "tokens_index": 3,
+   "parts_with_the_key_in_object_rows": 0,
+   "word_after_the_attribute": {
+    "FromArtToShape": 303,
+    "VPMesh": 25,
+    "VPPoint": 19,
+    "VPLine": 17,
+    "VPEdge": 8,
+    "ContextualPart": 5,
+    "APPL1": 4,
+    "APPL3": 3,
+    "vertical_callout_offset": 3,
+    "VPAsm": 2,
+    "vertical_offset": 1,
+    "CDS": 1
+   }
+  },
+  "fixed_values_in_blocks": {
+   "parts": 454,
+   "lowest_value": 203,
+   "tokens_with_value_202": 0,
+   "parts_with_a_value_beyond_the_population": 0,
+   "parts_whose_highest_value_is_the_population": 454,
+   "parts_without_a_gap": 450,
+   "parts_in_first_use_order": 450,
+   "parts_whose_lowest_value_is_in_object_rows": 4,
+   "last_word_where_the_population_is_a_key": {
+    "vertical_offset": 88,
+    "VPMesh": 83,
+    "VPPoint": 61,
+    "vertical_callout_offset": 52,
+    "CATCkeRelationVersion": 51,
+    "OwnerName": 26,
+    "VPEdge": 17,
+    "APPL3": 16,
+    "APPL1": 13,
+    "Identifier": 12,
+    "VPLine": 11,
+    "PointVisuAttr": 10,
+    "FeatureForColor": 4,
+    "matter_x": 4,
+    "Chirality2": 2,
+    "anchor_z": 2,
+    "since:2302": 2
+   }
+  },
+  "boundary": [
+   {
+    "digest": "3ddf27f7",
+    "release": "R19",
+    "index": 201,
+    "population": 207,
+    "compact": 11,
+    "plus_one": 0,
+    "same": 0
+   },
+   {
+    "digest": "97a0a420",
+    "release": "R21",
+    "index": 201,
+    "population": 206,
+    "compact": 5,
+    "plus_one": 0,
+    "same": 0
+   },
+   {
+    "digest": "948aa851",
+    "release": "R16",
+    "index": 202,
+    "population": 205,
+    "compact": 0,
+    "plus_one": 60,
+    "same": 0
+   },
+   {
+    "digest": "3abd8c5b",
+    "release": "R21",
+    "index": 203,
+    "population": 206,
+    "compact": 0,
+    "plus_one": 26,
+    "same": 0
+   },
+   {
+    "digest": "96b6513d",
+    "release": "R19",
+    "index": 203,
+    "population": 207,
+    "compact": 0,
+    "plus_one": 20,
+    "same": 0
+   },
+   {
+    "digest": "f0479c16",
+    "release": "R21",
+    "index": 203,
+    "population": 210,
+    "compact": 0,
+    "plus_one": 16,
+    "same": 0
+   }
+  ]
+ },
+ "shared_part": {
+  "name": "NIST FTC-07, CATIA V5 part of the public MBE PMI test set",
+  "sha256": "ee49a27b5f3ad414eb088d94375b1f324ec91124a31ffc361af6f50cbc2492a4",
+  "record": {
+   "population": 894,
+   "index": 875,
+   "form": "fixed",
+   "compact": 0,
+   "plus_one": 77,
+   "same": 0,
+   "fixed_values": 19,
+   "lowest": 876,
+   "highest": 894,
+   "value_202": 0,
+   "beyond": 0,
+   "at_population": 2,
+   "gapless": true,
+   "first_use_order": true,
+   "in_rows": 0,
+   "lowest_in_rows": 0,
+   "after": "FromArtToShape",
+   "last": "Chirality2",
+   "reading": "one-based"
+  }
+ },
+ "limits": [
+  "No CATIA session ran.",
+  "Fixed-width values are found by a byte scan of the block, not by a complete grammar of its value programs.",
+  "The value programs themselves stay undecoded."
+ ]
+}
