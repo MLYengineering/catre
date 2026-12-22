@@ -52,17 +52,25 @@ The H-066 checkout ran 303 tests with 298 passes, three skips and the same two m
 
 The focused suite passed 83/83 with local development inputs. Full discovery ran 341 tests with 339 passes, no skips and two missing archive errors for K5.5 and K5.6. Both original examples and all 29 prior named Hole variants reproduced. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
+[H-077](formats/h077.md) traces 29 native R21 solvers on three designs. The two CAAclean plate saves have ten Hole positions without indexed distances. [K20](formats/h078.md) adds two explicit offsets experimentally. All five inverse sequences restored the original bytes. Twelve malformed states failed on both validation paths. [H-079](formats/h079.md) found that X and Y movements had the same volume and the same difference from the base. Comparing the edited solids to each other distinguished the axes.
+
+[H-080](formats/h080.md) found 112 misplaced parameter display keys across 37 earlier builds. The [separate comparison generator](formats/h081.md) corrected them without changing any other bytes. The historical inspectors still enforce their old encoding. K20 uses the local key directly. The K12 zero-X child order, K19 repeated constraint ordinal and earlier Pocket mode order remain research questions.
+
+The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
+
 [H-083](formats/h083.md) reads short object identifiers. On 37 readable CAAclean development files the decoded records rose from 1,552 to 3,566 of 4,332, confirmed histories from 10 to 31 and complete strict readings from 3 to 16. No operand conflicts with its serial link. [H-084](formats/h084.md) answers the mode order question on 35 of 35 comparable native files and adds [K5.11](tools/k511.py), the K5.9 shape with roster order and a native identifier layout. CATIA has not opened it.
 
-Full discovery ran 354 tests with three of the five H-048 inputs. There were 338 passes, 12 skips for optional tools or inputs, and four errors for missing local files. Those are the K5.5 and K5.6 archives and one H-048 input used by two tests. K5.7, K5.9 and all 37 named K13 through K19 variants reproduced byte for byte. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
+After merging K20, full discovery ran 382 tests with three of the five H-048 inputs. There were 365 passes, 13 skips and four errors. All four need one of the two H-048 inputs that were absent here, and they fail the same way without H-083. Run them with all five inputs before relying on the reader change for those files. K5.7, K5.9 and all 42 named K13 through K20 variants reproduced byte for byte. K5.11 passes the [H-080](formats/h080.md) dictionary check on 17/17 keys. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
 ## Next work
 
 First obtain one native [circle test](docs/CATIA-TESTING.md#circle-test) of K5.11, then of K5.9 in a new session. Record the first step at which they differ.
 
-Offline, build the native twin. The CAAclean generator for version_part_v1 states every dimension, and version_part_v2 is a CATIA save of the same part after a 25 → 31 mm Pad edit and Update. Predict the records of the first file, then compare the edit with the second. H-083 makes both files readable. The identifier pattern of H-084 is still missing in K5.7, K5.10 and K13 through K19.
+Offline, build the native twin. The CAAclean generator for version_part_v1 states every dimension, and version_part_v2 is a CATIA save of the same part after a 25 → 31 mm Pad edit and Update. Predict the records of the first file, then compare the edit with the second. H-083 makes both files readable. The identifier pattern of H-084 is still missing in K5.7, K5.10 and K13 through K20.
 
-For K20 offline, trace the sketch solver's indexed Constraints, axis references and typed LENGTH ownership on the dimensioned Pad and Pocket. Compare the private Hole positioning sketch. Predict which records are missing for two driving offsets, then require rejection of exchanged axis targets that preserve XY. Keep native driving mode open until measured. See the [roadmap](docs/ROADMAP.md).
+Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
+
+For K21 offline, test a coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 

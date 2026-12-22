@@ -1,6 +1,6 @@
 # Hypothesis index
 
-[English register of all 76 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 84 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
 This directory contains the original working notes for H-001 through H-084 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
@@ -43,5 +43,11 @@ This directory contains the original working notes for H-001 through H-084 excep
 | H-074 | [K19 generation and independent CGM face reconstruction](H-074.md) |
 | H-075 | [Reversible thickness edit and mode vectors](H-075.md) |
 | H-076 | [Reader and regeneration hardening](H-076.md) |
+| H-077 | [Solver membership, axis references and formula inputs](H-077.md) |
+| H-078 | [K20 independent Hole position edits](H-078.md) |
+| H-079 | [Disambiguating equal-volume X and Y edits](H-079.md) |
+| H-080 | [Repeated dictionary keys on native parameters](H-080.md) |
+| H-081 | [Corrected comparison builds for earlier Hole examples](H-081.md) |
+| H-082 | [Exact recovery of two sketch regression inputs](H-082.md) |
 | H-083 | [Short object identifiers in native R21 records](H-083.md) |
 | H-084 | [K5.11 with roster order and native identifiers](H-084.md) |

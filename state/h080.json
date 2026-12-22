@@ -1,0 +1,943 @@
+{
+  "offsets": "logical CATPrtCont [start,end)",
+  "development": {
+    "01bd888df54c2790ae436816a0e96b9982945d9df6da7742e3a9b109b1940859": {
+      "release": "V5R21SP2HF0",
+      "abstain": "no bounded solid section"
+    },
+    "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391": {
+      "release": "V5R21SP0HF0",
+      "measured": 35,
+      "matches": 35,
+      "parameters": 2,
+      "parameter_keys": {
+        "9e": 2
+      },
+      "other_keys": {
+        "display_parameter_mode": 11,
+        "mode": 11,
+        "Activity": 11
+      },
+      "mismatches": [],
+      "example": {
+        "ea": 84,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "9e",
+        "span": [
+          12056,
+          12057
+        ],
+        "target": 83
+      },
+      "last_parameter": {
+        "ea": 85,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "9e",
+        "span": [
+          12159,
+          12160
+        ],
+        "target": 82
+      }
+    },
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "release": "V5R21SP0HF0",
+      "measured": 38,
+      "matches": 38,
+      "parameters": 8,
+      "parameter_keys": {
+        "cf": 8
+      },
+      "other_keys": {
+        "comment": 4,
+        "mode": 13,
+        "Activity": 13
+      },
+      "mismatches": [],
+      "example": {
+        "ea": 51,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "cf",
+        "span": [
+          7682,
+          7683
+        ],
+        "target": 29
+      },
+      "last_parameter": {
+        "ea": 155,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "cf",
+        "span": [
+          20359,
+          20360
+        ],
+        "target": 135
+      }
+    },
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "release": "V5R21SP0HF0",
+      "measured": 28,
+      "matches": 28,
+      "parameters": 18,
+      "parameter_keys": {
+        "e1": 18
+      },
+      "other_keys": {
+        "comment": 2,
+        "mode": 4,
+        "Activity": 4
+      },
+      "mismatches": [],
+      "example": {
+        "ea": 51,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "e1",
+        "span": [
+          8522,
+          8523
+        ],
+        "target": 29
+      },
+      "last_parameter": {
+        "ea": 276,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "e1",
+        "span": [
+          34319,
+          34320
+        ],
+        "target": 268
+      }
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "release": "V5R21SP0HF0",
+      "measured": 28,
+      "matches": 28,
+      "parameters": 18,
+      "parameter_keys": {
+        "e1": 18
+      },
+      "other_keys": {
+        "comment": 2,
+        "mode": 4,
+        "Activity": 4
+      },
+      "mismatches": [],
+      "example": {
+        "ea": 51,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "e1",
+        "span": [
+          8522,
+          8523
+        ],
+        "target": 29
+      },
+      "last_parameter": {
+        "ea": 276,
+        "kind": "MFparameter",
+        "expected": "display_parameter_mode",
+        "actual": "display_parameter_mode",
+        "key": "e1",
+        "span": [
+          34319,
+          34320
+        ],
+        "target": 268
+      }
+    }
+  },
+  "columns": [
+    "MFparameters",
+    "all_matches",
+    "all_checked"
+  ],
+  "generated": {
+    "k13": {
+      "base": {
+        "measured": 13,
+        "matches": 11,
+        "parameters": 4,
+        "parameter_keys": {
+          "cd": 2,
+          "e1": 2
+        },
+        "other_keys": {
+          "comment": 1,
+          "mode": 4,
+          "Activity": 4
+        },
+        "mismatches": [
+          {
+            "ea": 88,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12124,
+              12125
+            ],
+            "target": 72
+          },
+          {
+            "ea": 89,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12224,
+              12225
+            ],
+            "target": 68
+          }
+        ],
+        "example": {
+          "ea": 51,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8006,
+            8007
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 89,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "Context",
+          "key": "e1",
+          "span": [
+            12224,
+            12225
+          ],
+          "target": 68
+        }
+      },
+      "cases": {
+        "base": [
+          4,
+          11,
+          13
+        ],
+        "deeper": [
+          4,
+          11,
+          13
+        ],
+        "wider": [
+          4,
+          11,
+          13
+        ],
+        "shifted": [
+          4,
+          11,
+          13
+        ],
+        "moved": [
+          4,
+          11,
+          13
+        ]
+      }
+    },
+    "k14": {
+      "base": {
+        "measured": 13,
+        "matches": 11,
+        "parameters": 4,
+        "parameter_keys": {
+          "cd": 2,
+          "e1": 2
+        },
+        "other_keys": {
+          "comment": 1,
+          "mode": 4,
+          "Activity": 4
+        },
+        "mismatches": [
+          {
+            "ea": 86,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              11919,
+              11920
+            ],
+            "target": 72
+          },
+          {
+            "ea": 87,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12019,
+              12020
+            ],
+            "target": 68
+          }
+        ],
+        "example": {
+          "ea": 51,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8006,
+            8007
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 87,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "Context",
+          "key": "e1",
+          "span": [
+            12019,
+            12020
+          ],
+          "target": 68
+        }
+      },
+      "cases": {
+        "base": [
+          4,
+          11,
+          13
+        ],
+        "thicker": [
+          4,
+          11,
+          13
+        ],
+        "wider": [
+          4,
+          11,
+          13
+        ],
+        "shifted": [
+          4,
+          11,
+          13
+        ],
+        "thin": [
+          4,
+          11,
+          13
+        ]
+      }
+    },
+    "k15": {
+      "base": {
+        "measured": 15,
+        "matches": 11,
+        "parameters": 6,
+        "parameter_keys": {
+          "cd": 2,
+          "e1": 4
+        },
+        "other_keys": {
+          "comment": 1,
+          "mode": 4,
+          "Activity": 4
+        },
+        "mismatches": [
+          {
+            "ea": 95,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12872,
+              12873
+            ],
+            "target": 72
+          },
+          {
+            "ea": 96,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12972,
+              12973
+            ],
+            "target": 68
+          },
+          {
+            "ea": 97,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              13072,
+              13073
+            ],
+            "target": 79
+          },
+          {
+            "ea": 98,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              13172,
+              13173
+            ],
+            "target": 78
+          }
+        ],
+        "example": {
+          "ea": 51,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8060,
+            8061
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 98,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "Context",
+          "key": "e1",
+          "span": [
+            13172,
+            13173
+          ],
+          "target": 78
+        }
+      },
+      "cases": {
+        "base": [
+          6,
+          11,
+          15
+        ],
+        "deeper_head": [
+          6,
+          11,
+          15
+        ],
+        "wider_head": [
+          6,
+          11,
+          15
+        ],
+        "deeper": [
+          6,
+          11,
+          15
+        ],
+        "wider": [
+          6,
+          11,
+          15
+        ],
+        "shifted": [
+          6,
+          11,
+          15
+        ]
+      }
+    },
+    "k16": {
+      "base": {
+        "measured": 15,
+        "matches": 11,
+        "parameters": 6,
+        "parameter_keys": {
+          "cd": 2,
+          "e1": 4
+        },
+        "other_keys": {
+          "comment": 1,
+          "mode": 4,
+          "Activity": 4
+        },
+        "mismatches": [
+          {
+            "ea": 88,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12349,
+              12350
+            ],
+            "target": 72
+          },
+          {
+            "ea": 89,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12449,
+              12450
+            ],
+            "target": 68
+          },
+          {
+            "ea": 90,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12549,
+              12550
+            ],
+            "target": 73
+          },
+          {
+            "ea": 91,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12649,
+              12650
+            ],
+            "target": 74
+          }
+        ],
+        "example": {
+          "ea": 51,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8184,
+            8185
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 91,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "Context",
+          "key": "e1",
+          "span": [
+            12649,
+            12650
+          ],
+          "target": 74
+        }
+      },
+      "cases": {
+        "base": [
+          6,
+          11,
+          15
+        ],
+        "longer_thread": [
+          6,
+          11,
+          15
+        ],
+        "deeper": [
+          6,
+          11,
+          15
+        ],
+        "shifted": [
+          6,
+          11,
+          15
+        ],
+        "m8": [
+          6,
+          11,
+          15
+        ],
+        "m12": [
+          6,
+          11,
+          15
+        ]
+      }
+    },
+    "k18": {
+      "base": {
+        "measured": 15,
+        "matches": 11,
+        "parameters": 6,
+        "parameter_keys": {
+          "cd": 2,
+          "e1": 4
+        },
+        "other_keys": {
+          "comment": 1,
+          "mode": 4,
+          "Activity": 4
+        },
+        "mismatches": [
+          {
+            "ea": 88,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12124,
+              12125
+            ],
+            "target": 72
+          },
+          {
+            "ea": 89,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              12224,
+              12225
+            ],
+            "target": 68
+          },
+          {
+            "ea": 123,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              16037,
+              16038
+            ],
+            "target": 109
+          },
+          {
+            "ea": 124,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "Context",
+            "key": "e1",
+            "span": [
+              16137,
+              16138
+            ],
+            "target": 105
+          }
+        ],
+        "example": {
+          "ea": 51,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8006,
+            8007
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 124,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "Context",
+          "key": "e1",
+          "span": [
+            16137,
+            16138
+          ],
+          "target": 105
+        }
+      },
+      "cases": {
+        "base": [
+          6,
+          11,
+          15
+        ],
+        "move_first": [
+          6,
+          11,
+          15
+        ],
+        "move_second": [
+          6,
+          11,
+          15
+        ],
+        "deeper": [
+          6,
+          11,
+          15
+        ],
+        "thicker": [
+          6,
+          11,
+          15
+        ],
+        "wider": [
+          6,
+          11,
+          15
+        ],
+        "wider_second": [
+          6,
+          11,
+          15
+        ]
+      }
+    },
+    "k19": {
+      "base": {
+        "measured": 29,
+        "matches": 27,
+        "parameters": 6,
+        "parameter_keys": {
+          "cd": 4,
+          "e1": 2
+        },
+        "other_keys": {
+          "comment": 2,
+          "mode": 9,
+          "Activity": 9,
+          "display_parameter_mode": 3
+        },
+        "mismatches": [
+          {
+            "ea": 115,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "ThreadingDepth",
+            "key": "e1",
+            "span": [
+              15935,
+              15936
+            ],
+            "target": 101
+          },
+          {
+            "ea": 116,
+            "kind": "MFparameter",
+            "expected": "display_parameter_mode",
+            "actual": "ThreadingDepth",
+            "key": "e1",
+            "span": [
+              16035,
+              16036
+            ],
+            "target": 97
+          }
+        ],
+        "example": {
+          "ea": 53,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8994,
+            8995
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 116,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "ThreadingDepth",
+          "key": "e1",
+          "span": [
+            16035,
+            16036
+          ],
+          "target": 97
+        }
+      },
+      "cases": {
+        "base": [
+          6,
+          27,
+          29
+        ],
+        "thicker": [
+          6,
+          27,
+          29
+        ],
+        "deeper": [
+          6,
+          27,
+          29
+        ],
+        "wider": [
+          6,
+          27,
+          29
+        ],
+        "move": [
+          6,
+          27,
+          29
+        ],
+        "larger_hole": [
+          6,
+          27,
+          29
+        ],
+        "same_diameter": [
+          6,
+          27,
+          29
+        ],
+        "short_stock": [
+          6,
+          27,
+          29
+        ]
+      }
+    },
+    "k20": {
+      "base": {
+        "measured": 35,
+        "matches": 35,
+        "parameters": 6,
+        "parameter_keys": {
+          "cd": 6
+        },
+        "other_keys": {
+          "comment": 2,
+          "mode": 11,
+          "Activity": 11,
+          "display_parameter_mode": 5
+        },
+        "mismatches": [],
+        "example": {
+          "ea": 53,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            8994,
+            8995
+          ],
+          "target": 29
+        },
+        "last_parameter": {
+          "ea": 116,
+          "kind": "MFparameter",
+          "expected": "display_parameter_mode",
+          "actual": "display_parameter_mode",
+          "key": "cd",
+          "span": [
+            16046,
+            16047
+          ],
+          "target": 97
+        }
+      },
+      "cases": {
+        "base": [
+          6,
+          35,
+          35
+        ],
+        "move": [
+          6,
+          35,
+          35
+        ],
+        "move_y": [
+          6,
+          35,
+          35
+        ],
+        "equal": [
+          6,
+          35,
+          35
+        ],
+        "mirror": [
+          6,
+          35,
+          35
+        ]
+      }
+    }
+  },
+  "rejected_k20_e1_offsets": [
+    6332,
+    6884,
+    6908,
+    7119,
+    7143,
+    7354,
+    7378,
+    7589,
+    7613,
+    7824,
+    7848,
+    8059,
+    8083,
+    8342,
+    8384,
+    8408,
+    8667,
+    8709,
+    8733,
+    8994,
+    9094,
+    11320,
+    11574,
+    11674,
+    11874,
+    11937,
+    11961,
+    15946,
+    16046,
+    16246,
+    16288,
+    16312,
+    16571,
+    16613,
+    16637
+  ]
+}

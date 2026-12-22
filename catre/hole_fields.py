@@ -52,7 +52,12 @@ ROWS = {
     89: ('MFparameter', 'MFparameter', 12, 4, 64, 2),
 }
 
-def programs(W, oid, packets):
+def programs(W, oid, packets, *, bind_mode=False):
+    mode = W('display_parameter_mode')
+    # H-080. Preserve earlier experiments separately from K20's relocated key.
+    nested = mode if bind_mode else b'\xe1'
+    display = mode + X('d845e9c008013781888181818180feffffff37') + nested + X('82e881')
+
     def axes(support):
         return indexed([(n, oid(n)) for n in range(support+1, support+4)])
     fields = {
@@ -255,12 +260,12 @@ def programs(W, oid, packets):
         88: (
             W('_FtrList') + X('81e8e01a37fe'),
             W('MAvalue') + X('82e8c01737fe'),
-            W('display_parameter_mode') + X('d845e9c008013781888181818180feffffff37e182e881'),
+            display,
         ),
         89: (
             W('_FtrList') + X('81e8e01a37fe'),
             W('MAvalue') + X('82e8c01737fe'),
-            W('display_parameter_mode') + X('d845e9c008013781888181818180feffffff37e182e881'),
+            display,
         ),
     }
     links = {

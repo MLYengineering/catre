@@ -27,8 +27,8 @@ def build(case):
     return create(pocket,Through(x,y,b),Identity(1797811200,19001+list(CASES).index(case)))
 
 
-def read(raw):
-    """Recover a canonical K19 design and verify its three stored solids."""
+def read(raw,*,positioned=False):
+    """Recover a canonical K19 or K20 design and verify its three stored solids."""
     from catre.centered import scene_links, _root_refs
     from catre.cgm_check import objects, check_solid
     from catre.display import validate_cache
@@ -44,8 +44,14 @@ def read(raw):
     regions = read_regions(raw)
     cgm,history = regions[20].payload,regions[23].payload
     e = Experiment(raw)
-    need(len(e.rows)==116 and [(v.kind,v.operation,v.result,v.sketch) for v in e.chain]==
-         [('Pad',25,26,15),('Pocket',62,63,55),('Hole',93,94,106)],'expected K19')
+    label = 'K20' if positioned else 'K19'
+    need(len(e.rows)==(120 if positioned else 116) and [(v.kind,v.operation,v.result,v.sketch) for v in e.chain]==
+         [('Pad',25,26,15),('Pocket',62,63,55),('Hole',93,94,106)],'expected '+label)
+    if positioned:
+        from tools.key80 import bindings
+        from tools.solver77 import ordinals
+        bindings(e.s)
+        need([v for _,v,_,_ in ordinals(e)]==list(range(1,12)),'K20 constraint ordinals')
     rec = e.run()['records'][-1]
     _root_refs(e.s,93)
     need(e.fields(3)['_FtrList']==[15,25,55,62,93] and modes(e.s)==regions[30].payload,
@@ -56,8 +62,8 @@ def read(raw):
          and init['tag']=='d4','end limit predecessor')
     tags = table61.evidence(e,93)
     need(tags['thread']['state']=='smooth' and tags['limit']['ea']==96,'through signature')
-    program = replay63.replay(e,rec)
-    need(program['program_matches']==program['link_matches']==35 and
+    program = replay63.replay(e,rec,positioned=positioned)
+    need(program['program_matches']==program['link_matches']==(39 if positioned else 35) and
          all(r[-1] for r in program['tails']),'through program')
 
     width,length = verify_dimensions(e.s,e.rows,e.w,15,centered=True)
@@ -73,7 +79,8 @@ def read(raw):
     pocket = Plate(stock,radius['stored'],profile['depth_mm'])
     hole = Through(*rec['point']['xy'],rec['diameter']['mm'])
     walls = bore56.trims(raw)
-    need(len(walls)==2 and bore56.inspect_hole(e,rec,walls)['lines']==1,'through trim')
+    need(len(walls)==2 and sum(w['xy']==rec['point']['xy'] for w in walls)==1,'through center')
+    need(bore56.inspect_hole(e,rec,walls)['lines']==1,'through trim')
     stage, = lineage70.trace(raw,after_pocket=True)['stages']
     kept = {profile['floor'],*(wall for _,wall in profile['walls'])}
     need(kept<=set(stage['carried']) and [r['old'] for r in stage['replacements']]==
@@ -94,11 +101,15 @@ def read(raw):
     scene_links(read_regions(regions[36].payload)[12].payload,history,94)
     _,nonce,epoch,_ = unpack('<4I',bytes.fromhex(regions[2].name[1:]))
     ident = Identity(epoch,nonce,line_id=e.node(21,'2DLine').ident)
-    need(create(pocket,hole,ident)==raw,'not a canonical K19 document')
+    need(create(pocket,hole,ident,positioned=positioned)==raw,'noncanonical '+label+' document')
     report = dict(sha256=sha256(raw).hexdigest(),stock_mm=dims,
                   features=[dict(kind='Pocket',diameter=2*pocket.radius,depth=pocket.depth),
                             dict(kind='Through',**vars(hole))],
                   pocket=profile,hole=stage,topology=shells,native='untested')
+    if positioned:
+        report['features'][1]['kind'] = 'PositionedThrough'
+        report['position'] = rec['offsets']
+        report['point'] = rec['point']
     return pocket,hole,ident,report
 
 
@@ -124,12 +135,12 @@ def height_fields(raw):
     return spans
 
 
-def edit_height(raw,height):
+def edit_height(raw,height,*,positioned=False):
     """Change three spec doubles and the reachable CGM fields, then rebuild only the display."""
     from dataclasses import replace
     from catre.display import uncached,with_display
     from catre.height75 import encode
-    pocket,hole,identity,_ = read(raw)
+    pocket,hole,identity,_ = read(raw,positioned=positioned)
     new = replace(pocket,base=replace(pocket.base,height=height))
     need(not new.through,'Pocket floor must remain inside stock')
     before = read_regions(raw)
@@ -148,7 +159,7 @@ def edit_height(raw,height):
          'variable display layout')
     patched[cache.offset:cache.offset+len(cache.payload)] = cache.payload
     need(edited==patched,'changed an unrelated byte')
-    need(edited==create(new,hole,identity),'height patch differs from cold build')
+    need(edited==create(new,hole,identity,positioned=positioned),'height patch differs from cold build')
     return edited
 
 

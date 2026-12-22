@@ -8,6 +8,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K20 · Move a through Hole using its two stored sketch distances
+
+[Edit a file](formats/h078.md) · [Check the solver](formats/h077.md) · [Compare STEP and mesh](formats/h079.md) · [Try the native test](docs/K20-TEST.md)
+
+Change the distance to the vertical axis from 55 to 50 mm. The through Hole moves from (−55, −25) to (−50, −25) mm while the centered Pocket stays fixed. The same change on the horizontal axis moves Y. The file editor preserves the quadrant and can reverse either change byte for byte. CATIA driving mode and persistence are unverified.
+
+The [dictionary audit](formats/h080.md) found a repeated key written with the wrong index in 37 earlier generated examples. [Generate corrected comparison files](formats/h081.md) separately from the historical controls. The historical readers reject the revised encodings.
+
 ## K19 · Edit a mixed feature chain from a CATPart file
 
 [Reproduce the thickness change](formats/h074.md) · [Inspect all 58 model fields](formats/h075.md) · [Read the hardening review](formats/h076.md)

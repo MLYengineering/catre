@@ -1,0 +1,398 @@
+{
+  "release": "V5R21SP0HF0",
+  "offsets": "file, half-open",
+  "native": "untested",
+  "position": {
+    "sketch": 82,
+    "solver": 83,
+    "support": 84,
+    "axes": [
+      85,
+      86,
+      87
+    ],
+    "indexed": true,
+    "constraints": [
+      118,
+      120
+    ],
+    "types": [
+      33,
+      33
+    ],
+    "children": [
+      87,
+      88,
+      86
+    ],
+    "dimensions": [
+      {
+        "constraint": 118,
+        "type": 33,
+        "targets": [
+          87,
+          88
+        ],
+        "length": 117,
+        "mm": 55.0,
+        "span": [
+          21238,
+          21246
+        ],
+        "link": [
+          25520,
+          25610
+        ]
+      },
+      {
+        "constraint": 120,
+        "type": 33,
+        "targets": [
+          86,
+          88
+        ],
+        "length": 119,
+        "mm": 25.0,
+        "span": [
+          21563,
+          21571
+        ],
+        "link": [
+          25647,
+          25737
+        ]
+      }
+    ],
+    "terminal": [
+      17559,
+      17571
+    ],
+    "link": [
+      24575,
+      24619
+    ]
+  },
+  "ordinals": [
+    [
+      41,
+      1,
+      11899,
+      11900
+    ],
+    [
+      42,
+      2,
+      12134,
+      12135
+    ],
+    [
+      43,
+      3,
+      12369,
+      12370
+    ],
+    [
+      44,
+      4,
+      12604,
+      12605
+    ],
+    [
+      45,
+      5,
+      12839,
+      12840
+    ],
+    [
+      46,
+      6,
+      13074,
+      13075
+    ],
+    [
+      48,
+      7,
+      13372,
+      13373
+    ],
+    [
+      50,
+      8,
+      13697,
+      13698
+    ],
+    [
+      79,
+      9,
+      16904,
+      16905
+    ],
+    [
+      118,
+      10,
+      21276,
+      21277
+    ],
+    [
+      120,
+      11,
+      21601,
+      21602
+    ]
+  ],
+  "replay": {
+    "program_matches": 39,
+    "link_matches": 39
+  },
+  "cases": {
+    "base": {
+      "sha256": "f045f7eca712ba9536aae4bdbe2bce41cb8b43f21bdd7a51b43ef7a40610b657",
+      "xy": [
+        -55,
+        -25
+      ],
+      "inverse": true,
+      "cold": true
+    },
+    "move": {
+      "sha256": "c9c17fc28a8d6e4f316686af8b282b85509314f68ab38f2c5d477ac56ff3fa27",
+      "xy": [
+        -50,
+        -25
+      ],
+      "inverse": true,
+      "cold": true
+    },
+    "move_y": {
+      "sha256": "7bad4fe13be8f337e12ee92dfda2cce24f62b1022ac88fa3de8aeee8e77162b4",
+      "xy": [
+        -55,
+        -20
+      ],
+      "inverse": true,
+      "cold": true
+    },
+    "equal": {
+      "sha256": "babeb669495e92bb352a7fb914f0867fa9a20eb40a4ef1569611933c26f813cd",
+      "xy": [
+        -35,
+        -35
+      ],
+      "inverse": true,
+      "cold": true
+    },
+    "mirror": {
+      "sha256": "d6b59d20b3dd2cfe70c49798809ad8e0940139703bda4ff5decc22c4b06da8e1",
+      "xy": [
+        55,
+        -25
+      ],
+      "inverse": true,
+      "cold": true
+    }
+  },
+  "changes": {
+    "move": {
+      "constraint": 118,
+      "mm": 50,
+      "regions": [
+        16,
+        20,
+        36
+      ],
+      "point_frame_length": [
+        [
+          18173,
+          18181
+        ],
+        [
+          20283,
+          20291
+        ],
+        [
+          21238,
+          21246
+        ]
+      ]
+    },
+    "move_y": {
+      "constraint": 120,
+      "mm": 20,
+      "regions": [
+        16,
+        20,
+        36
+      ],
+      "point_frame_length": [
+        [
+          18182,
+          18190
+        ],
+        [
+          20292,
+          20300
+        ],
+        [
+          21563,
+          21571
+        ]
+      ]
+    }
+  },
+  "controls": {
+    "axes_and_children": {
+      "source": "equal",
+      "spans": [
+        [
+          25580,
+          25588
+        ],
+        [
+          25589,
+          25597
+        ],
+        [
+          25707,
+          25715
+        ],
+        [
+          25716,
+          25724
+        ],
+        [
+          24536,
+          24547
+        ]
+      ],
+      "magnitudes_match": true,
+      "reader": "ordered position axes",
+      "graph": "ordered position axes"
+    },
+    "duplicate_axis": {
+      "source": "equal",
+      "spans": [
+        [
+          25580,
+          25588
+        ],
+        [
+          25589,
+          25597
+        ]
+      ],
+      "magnitudes_match": true,
+      "reader": "ordered position axes",
+      "graph": "ordered position axes"
+    },
+    "crossed_elements": {
+      "source": "equal",
+      "spans": [
+        [
+          25580,
+          25588
+        ]
+      ],
+      "reader": "constraint targets",
+      "graph": "constraint targets"
+    },
+    "wrong_father": {
+      "source": "equal",
+      "spans": [
+        [
+          25608,
+          25610
+        ]
+      ],
+      "reader": "offset disagreement",
+      "graph": "offset disagreement"
+    },
+    "other_length_id": {
+      "source": "equal",
+      "spans": [
+        [
+          25602,
+          25607
+        ]
+      ],
+      "reader": "length references",
+      "graph": "length references"
+    },
+    "duplicate_solver_id": {
+      "source": "equal",
+      "spans": [
+        [
+          24587,
+          24592
+        ]
+      ],
+      "reader": "solver object ID",
+      "graph": "solver object ID"
+    },
+    "wrong_terminal": {
+      "source": "equal",
+      "spans": [
+        [
+          17560,
+          17565
+        ]
+      ],
+      "reader": "Constraints value",
+      "graph": "Constraints value"
+    },
+    "stale_length": {
+      "source": "equal",
+      "spans": [
+        [
+          21563,
+          21571
+        ]
+      ],
+      "reader": "offset disagreement",
+      "graph": "offset disagreement"
+    },
+    "stale_frame": {
+      "source": "equal",
+      "spans": [
+        [
+          20283,
+          20291
+        ]
+      ],
+      "reader": "through program",
+      "graph": "through program"
+    },
+    "repeated_ordinal": {
+      "source": "equal",
+      "spans": [
+        [
+          16904,
+          16905
+        ]
+      ],
+      "reader": "K20 constraint ordinals",
+      "graph": "K20 constraint ordinals"
+    },
+    "other_solid": {
+      "source": "equal",
+      "spans": [
+        [
+          29178,
+          43698
+        ]
+      ],
+      "reader": "through center",
+      "graph": "stale or invalid display cache"
+    },
+    "other_display": {
+      "source": "move",
+      "spans": [
+        [
+          52545,
+          60868
+        ]
+      ],
+      "reader": "stale or invalid display cache",
+      "graph": "stale or invalid display cache"
+    }
+  }
+}

@@ -8,12 +8,21 @@ CORNER_TYPE = bytes.fromhex(
     '0c0000000000000000000004a947dc3585')
 
 
+OFFSET_TYPE = CORNER_TYPE[:30]+(33).to_bytes(4,'little')+CORNER_TYPE[34:]
+
+
 def vector(*serials):
     return ref(len(serials))+b'\x81'+b''.join(ref(i)+b'\x81' for i in serials)
 
 
 def indexed(items):
     return ref(len(items))+b'\x81'+b''.join(ref(i)+integer(uid) for i,uid in items)
+
+
+def offset_links(sketch,axis,point,length,oid):
+    pair=vector(axis,point)
+    return [('_FtrList',vector(length)),('ftype',OFFSET_TYPE),('elts',pair),('blocs',pair),
+            ('values',indexed([(length,oid)])),('father',sketch)]
 
 
 def references(ctx, root, members=None, *, circle=False, centered_base=False):

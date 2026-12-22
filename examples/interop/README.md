@@ -134,3 +134,17 @@ These are integration points. No endorsement or upstream adoption is implied.
 [Native conical control](../../docs/K17-TEST.md) · [Two cadmpeg versions](../../formats/h067.md) · [Independent XY rim measurements](../../formats/h068.md)
 
 For K17, use the existing observation adapter with the two documented feature names. BottomAngle is read only when BottomType denotes a V bottom. Record junction and tip distances manually. The adapter has only been exercised with stand-ins.
+
+## K20 Hole positioning
+
+Use the [CAAclean fixture directory](https://github.com/huanhuan233/CAAclean/tree/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/tests/fixtures/catia_r21) in a checkout next to catre. From the catre root, Python 3.11+ can read the original pair without a CAD runtime or third-party packages.
+
+```sh
+fixtures=../CAAclean/3DjiexiCAA/tests/fixtures/catia_r21
+python3 -ES -m examples.interop.k20_caa "$fixtures/partdesign_holes_updated.CATPart"
+python3 -ES -m examples.interop.k20_caa "$fixtures/partdesign_holes_stale.CATPart"
+```
+
+The [reader](k20_caa.py) reports local serials and measurements. Both saves have five position points and five sections. The two lists of constraints on each Hole are empty. Compare with a [K20 base](../../formats/h078.md), which has two point-to-axis distances on the positioning sketch. The script handles only the measured R21 layouts up to 1 MiB. Check the [protocol](../../docs/K20-TEST.md) before reporting results. A failed parse gives no evidence about the presence of dimensions. Do not share source parts or identifying information.
+
+[Compare cadmpeg, catpart-parser, VTK and OCCT](../../formats/h079.md) on the same edits. Check signed location as well as volume. Both single-axis changes remove the same amount of material.

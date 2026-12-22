@@ -24,7 +24,8 @@ def sequence(features):
     if len(kinds)==1:
         need(kinds[0]=='Pocket' or kinds[0] in HOLES,'unsupported cut')
     if len(kinds)==2:
-        need(kinds in (['Blind','Through'],['Pocket','Through']),'unsupported two-cut chain')
+        need(kinds in (['Blind','Through'],['Pocket','Through'],
+                       ['Pocket','PositionedThrough']),'unsupported two-cut chain')
 
 
 def dimensions(source, change=None):
@@ -63,16 +64,19 @@ def dimensions(source, change=None):
         kind = feature['kind']
         refs = {k:v for k,v in feature.items() if k!='kind'}
         center = {}
-        if kind in HOLES and 'position' in refs:
+        if kind=='PositionedThrough':
+            need('position' in refs,'position equations required')
+        shape = 'Through' if kind=='PositionedThrough' else kind
+        if shape in HOLES and 'position' in refs:
             need('x' not in refs and 'y' not in refs,'ambiguous XY drivers')
             center,drivers = solve(refs.pop('position'),values,resolved[0])
             used.update(drivers)
         if kind=='Pocket':
             required = {'diameter','depth'}
         else:
-            need((kind=='Pad' and not resolved) or (kind in HOLES and (len(resolved)==1 or paired)),
+            need((kind=='Pad' and not resolved) or (shape in HOLES and (len(resolved)==1 or paired)),
                  'invalid sequence')
-            required = {f.name for f in fields(Block if kind=='Pad' else HOLES[kind][0])}
+            required = {f.name for f in fields(Block if kind=='Pad' else HOLES[shape][0])}
         need((set(refs)|set(center))==required and all(type(n) is str and n in values for n in refs.values()),
              'feature dimensions')
         used.update(refs.values())
@@ -100,7 +104,8 @@ def synthesize(plan,identity):
         from .pocket import Plate
         plate = Plate(stock,cut['diameter']/2,cut['depth'])
         last = through63.Through(**{k:v for k,v in plan[2].items() if k!='kind'})
-        return create(plate,last,identity),'K19'
+        positioned = plan[2]['kind']=='PositionedThrough'
+        return create(plate,last,identity,positioned=positioned),'K20' if positioned else 'K19'
     if kind=='Pocket':
         circle = Sketch('Circle','circle',(cut['diameter']/2,))
         second = Operation('Recess','Pocket',circle.name,first.output,cut['depth'])

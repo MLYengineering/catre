@@ -157,6 +157,22 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-076](../formats/h076.md) compares 31 damaged documents on two paths. The old checks missed 32 of 62 trials. Hardened readers rejected all 62. The [standalone scanner](../examples/interop/k19_modes.py) reads mode order without importing catre.
 
+## Positioning and dictionary references
+
+[H-077](../formats/h077.md) traces 29 solvers in four native R21 documents. The shaft has two equal distances with different formula inputs. Both saves of the five-Hole plate have empty position constraint lists.
+
+[H-078](../formats/h078.md) adds two point-to-axis distances to the private K20 sketch. Reversing both edits restored five starting files. Exchanging axes at equal distances passes two magnitude checks and fails the reference check.
+
+[H-079](../formats/h079.md) tests axis identity with two equal-volume displacements. All 15 stage solids and five STEP transfers agreed with separate targets. Neither external report established dimensional control.
+
+[H-080](../formats/h080.md) follows 46 native parameter bindings across three dictionaries. A fixed E1 key from one dictionary misbound 112 of 202 parameter records across 37 generated examples.
+
+[H-081](../formats/h081.md) corrects the 112 operands in separate builds and verifies the entire changed byte set. Every historical reader rejects the revised encoding. Native behavior remains open.
+
+[H-082](../formats/h082.md) reproduces the complete K5.5 and K5.6 files against their historical SHA-256 digests. Both regression checks can run without local archives. A supplied archive must still match.
+
+## Native records and the K5.11 control
+
 [H-083](../formats/h083.md) reads short object identifiers. On 37 native development files the decoded records rose from 1,552 to 3,566 of 4,332. No operand conflicts with its serial link. A small operand can also refer to an object without an identifier.
 
 [H-084](../formats/h084.md) builds K5.11 from K5.9 with roster-ordered mode vectors and a native identifier layout. The order agrees in 35 of 35 comparable native files. CATIA has not opened the file.

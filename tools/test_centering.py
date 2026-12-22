@@ -1,7 +1,6 @@
 """K5.6. Verify controls, degenerate inputs, exact equations and coordinated failures."""
-from pathlib import Path
 from unittest import TestCase
-from zipfile import ZipFile
+from tools.reference82 import reference
 from catre.k5 import parse,read_window,verify_k5,compact,ref,create_k5
 from catre.check_document import read_regions
 from catre.pocket import Window
@@ -21,8 +20,7 @@ class CenterTests(TestCase):
         cls.s=parse(cls.p)
 
     def test_comparison(self):
-        with ZipFile(Path(__file__).resolve().parents[2]/'CATIA-K5.5-Skizzentest.zip') as archive:
-            old=archive.read('K5_5.CATPart')
+        old,_=reference('K5_5')
         with self.assertRaisesRegex(ValueError,'centering required'):
             verify_k5(old,require_centering=True)
         a,b=map(read_regions,(old,self.raw))
