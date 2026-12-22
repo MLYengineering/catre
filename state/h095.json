@@ -1,0 +1,430 @@
+{
+ "catia_tested": false,
+ "cohort": {
+  "counts": {
+   "lines": 45,
+   "support_matched": 89,
+   "edges": 291,
+   "valid": 89,
+   "unreadable_files": 3,
+   "circle": 34,
+   "circles": 10,
+   "unsupported_sketches": 3,
+   "other_sketches": 23
+  },
+  "failures": []
+ },
+ "examples": {
+  "K5_1": {
+   "sha256": "c231e7fbbfb2c8675e80521475a76e6f21dc31b92b4c53ec732cf5bbfe4303a1",
+   "externally_tested_digest": null,
+   "changed_payloads": [
+    20
+   ],
+   "original": {
+    "support": 388,
+    "curves": [
+     448,
+     449,
+     450,
+     451
+    ],
+    "curve_planes": [
+     133,
+     133,
+     133,
+     133
+    ],
+    "matched": false
+   },
+   "local_plane_control": {
+    "support": 388,
+    "curves": [
+     448,
+     449,
+     450,
+     451
+    ],
+    "curve_planes": [
+     388,
+     388,
+     388,
+     388
+    ],
+    "matched": true
+   },
+   "identical_sketches": true,
+   "base": {
+    "kind": "lines",
+    "valid": true,
+    "errors": [],
+    "center_link": null,
+    "closed": true,
+    "area_mm2": 11200.0,
+    "bounds_mm": [
+     -70.0,
+     -40.0,
+     70.0,
+     40.0
+    ],
+    "clearance_mm": null,
+    "variables": 16,
+    "equations": 8,
+    "rank": 8,
+    "dof": 8,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "edit": null
+   },
+   "pocket": {
+    "kind": "lines",
+    "valid": true,
+    "errors": [],
+    "center_link": null,
+    "closed": true,
+    "area_mm2": 1800.0,
+    "bounds_mm": [
+     -30.0,
+     -15.0,
+     30.0,
+     15.0
+    ],
+    "clearance_mm": 25.0,
+    "variables": 16,
+    "equations": 8,
+    "rank": 8,
+    "dof": 8,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "edit": null
+   }
+  },
+  "K5_7": {
+   "wire_matches": [
+    true,
+    true
+   ],
+   "base_160": {
+    "edit": {
+     "kind": "lines",
+     "valid": true,
+     "errors": [],
+     "center_link": null,
+     "closed": true,
+     "area_mm2": 12800.0,
+     "bounds_mm": [
+      -80.0,
+      -40.0,
+      80.0,
+      40.0
+     ],
+     "clearance_mm": null,
+     "variables": 8,
+     "equations": 8,
+     "rank": 8,
+     "dof": 0,
+     "max_residual_mm": 0.0,
+     "linearized_residual_mm": 0.0,
+     "edit": null,
+     "points": [
+      {
+       "ea": 37,
+       "xy": [
+        -80.0,
+        -40.0
+       ]
+      },
+      {
+       "ea": 38,
+       "xy": [
+        80.0,
+        -40.0
+       ]
+      },
+      {
+       "ea": 39,
+       "xy": [
+        80.0,
+        40.0
+       ]
+      },
+      {
+       "ea": 40,
+       "xy": [
+        -80.0,
+        40.0
+       ]
+      }
+     ],
+     "initial_residual_mm": 20.0,
+     "winding": "ccw"
+    },
+    "margins_xyxy_mm": [
+     50.0,
+     25.0,
+     50.0,
+     25.0
+    ],
+    "clearance_mm": 25.0,
+    "comparisons": [
+     {
+      "sketches": [
+       15,
+       15
+      ],
+      "same_ordered_geometry": true,
+      "geometry_delta": null,
+      "dependency_delta": {}
+     },
+     {
+      "sketches": [
+       55,
+       55
+      ],
+      "same_ordered_geometry": true,
+      "geometry_delta": null,
+      "dependency_delta": {}
+     }
+    ]
+   },
+   "pocket_70": {
+    "edit": {
+     "kind": "lines",
+     "valid": true,
+     "errors": [],
+     "center_link": null,
+     "closed": true,
+     "area_mm2": 2100.0,
+     "bounds_mm": [
+      -35.0,
+      -15.0,
+      35.0,
+      15.0
+     ],
+     "clearance_mm": 25.0,
+     "variables": 8,
+     "equations": 8,
+     "rank": 8,
+     "dof": 0,
+     "max_residual_mm": 0.0,
+     "linearized_residual_mm": 0.0,
+     "edit": null,
+     "points": [
+      {
+       "ea": 77,
+       "xy": [
+        -35.0,
+        -15.0
+       ]
+      },
+      {
+       "ea": 78,
+       "xy": [
+        35.0,
+        -15.0
+       ]
+      },
+      {
+       "ea": 79,
+       "xy": [
+        35.0,
+        15.0
+       ]
+      },
+      {
+       "ea": 80,
+       "xy": [
+        -35.0,
+        15.0
+       ]
+      }
+     ],
+     "initial_residual_mm": 10.0,
+     "winding": "ccw"
+    },
+    "margins_xyxy_mm": [
+     35.0,
+     25.0,
+     35.0,
+     25.0
+    ],
+    "clearance_mm": 25.0,
+    "comparisons": [
+     {
+      "sketches": [
+       15,
+       15
+      ],
+      "same_ordered_geometry": true,
+      "geometry_delta": null,
+      "dependency_delta": {}
+     },
+     {
+      "sketches": [
+       55,
+       55
+      ],
+      "same_ordered_geometry": true,
+      "geometry_delta": null,
+      "dependency_delta": {}
+     }
+    ]
+   },
+   "contact_errors": [
+    "outline_contact"
+   ]
+  },
+  "K5_9": {
+   "stored_and_unheld": {
+    "kind": "circle",
+    "valid": true,
+    "errors": [],
+    "center_link": "origin",
+    "closed": true,
+    "area_mm2": 706.8583470577034,
+    "bounds_mm": [
+     -15.0,
+     -15.0,
+     15.0,
+     15.0
+    ],
+    "clearance_mm": 25.0,
+    "variables": 3,
+    "equations": 1,
+    "rank": 1,
+    "dof": 2,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "edit": {
+     "variables": 3,
+     "equations": 1,
+     "rank": 1,
+     "dof": 2,
+     "max_residual_mm": 0.0,
+     "linearized_residual_mm": 0.0,
+     "initial_residual_mm": 3.0,
+     "conditional": false,
+     "center_mm": null,
+     "radius_mm": 18.0,
+     "diameter_mm": 36.0,
+     "area_mm2": 1017.8760197630929,
+     "clearance_mm": null,
+     "valid": null,
+     "errors": []
+    }
+   },
+   "held": {
+    "variables": 3,
+    "equations": 3,
+    "rank": 3,
+    "dof": 0,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "initial_residual_mm": 3.0,
+    "conditional": true,
+    "center_mm": [
+     0.0,
+     0.0
+    ],
+    "radius_mm": 18.0,
+    "diameter_mm": 36.0,
+    "area_mm2": 1017.8760197630929,
+    "clearance_mm": 22.0,
+    "valid": true,
+    "errors": []
+   },
+   "tangent_errors": [
+    "outline_contact"
+   ],
+   "wire_matches": [
+    true,
+    true
+   ],
+   "prediction_vs_build": {
+    "sketches": [
+     53,
+     53
+    ],
+    "same_ordered_geometry": true,
+    "geometry_delta": null,
+    "dependency_delta": {}
+   }
+  },
+  "K5_11": {
+   "stored_and_unheld": {
+    "kind": "circle",
+    "valid": true,
+    "errors": [],
+    "center_link": "origin",
+    "closed": true,
+    "area_mm2": 706.8583470577034,
+    "bounds_mm": [
+     -15.0,
+     -15.0,
+     15.0,
+     15.0
+    ],
+    "clearance_mm": 25.0,
+    "variables": 3,
+    "equations": 1,
+    "rank": 1,
+    "dof": 2,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "edit": {
+     "variables": 3,
+     "equations": 1,
+     "rank": 1,
+     "dof": 2,
+     "max_residual_mm": 0.0,
+     "linearized_residual_mm": 0.0,
+     "initial_residual_mm": 3.0,
+     "conditional": false,
+     "center_mm": null,
+     "radius_mm": 18.0,
+     "diameter_mm": 36.0,
+     "area_mm2": 1017.8760197630929,
+     "clearance_mm": null,
+     "valid": null,
+     "errors": []
+    }
+   },
+   "held": {
+    "variables": 3,
+    "equations": 3,
+    "rank": 3,
+    "dof": 0,
+    "max_residual_mm": 0.0,
+    "linearized_residual_mm": 0.0,
+    "initial_residual_mm": 3.0,
+    "conditional": true,
+    "center_mm": [
+     0.0,
+     0.0
+    ],
+    "radius_mm": 18.0,
+    "diameter_mm": 36.0,
+    "area_mm2": 1017.8760197630929,
+    "clearance_mm": 22.0,
+    "valid": true,
+    "errors": []
+   },
+   "tangent_errors": [
+    "outline_contact"
+   ],
+   "wire_matches": [
+    true,
+    true
+   ],
+   "prediction_vs_build": {
+    "sketches": [
+     53,
+     53
+    ],
+    "same_ordered_geometry": true,
+    "geometry_delta": null,
+    "dependency_delta": {}
+   }
+  }
+ }
+}

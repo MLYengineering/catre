@@ -8,6 +8,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Can the radius drive a sketch edit?
+
+The [offline sketch checker](formats/h095.md) reads point references, constraint targets and solver membership. In [55 native CAAclean circles](formats/h094.md) it found no radius binding. K5.11 adds one. Its R18 edit predicts 22 mm minimum clearance if the center stays fixed. The [CATIA test](docs/CATIA-TESTING.md#circle-test) must establish whether the dimension drives the cut.
+
+```sh
+python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 --radius 18 --hold-center
+```
+
 ## K23 · Can a complete 31 mm revision be built from the earlier save?
 
 [The offline reconstruction](formats/h092.md) produces a full file from a 25 mm Pad, four Pockets and a declared edit. Its translated STEP solid matches a [separately built reference](formats/h092_solid.md) in both Boolean directions. This is one known R21 design. A second design and the native edit test remain open.

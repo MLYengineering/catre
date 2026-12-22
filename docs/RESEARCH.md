@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-092
+# CATPart research register · H-001 through H-095
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -192,3 +192,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-091](../formats/h091.md) · Two save coordinates complete the 24,342-byte specification after a Pad edit and String insertion. The part tick second matches its header in 37/37 readable documents.
 
 [H-092](../formats/h092.md) · One complete file built from v1 alone passes both [STEP Boolean comparisons](../formats/h092_solid.md). The reader reports orientation and history problems on both originals and the rebuild. The separate byte-exact packaging control needs measured save context and the native preview.
+
+## Sketch comparisons before the first native edit
+
+[H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
+
+[H-094](../formats/h094.md) · 102/105 named profiles agree with ordered script geometry. The 112 decoded sketches contain 181 point coincidences, zero linked sketch lengths and 55 full circles. The native pressure fixture matches a generated free circle. The explicit radius and origin links in K5.11 need another native control.
+
+[H-095](../formats/h095.md) · All 89 closed profiles pass the planar checks and 291 edges share their local sketch support. The archived K5.1 pocket passes the planar check and fails the support check. For K5.11 the R18 prediction leaves 22 mm clearance if the center stays fixed. The native edit, update and fresh-session measurements remain open.

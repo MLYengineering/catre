@@ -11,6 +11,54 @@ from .circle_check import read_cylinder
 from .check_document import read_regions
 from .results import roster
 from .spec_stream import parse
+from .assembly import indexed
+from .axis_constraints import axis_link
+from .block_check import line_points
+from .centering import local_point
+from .lineage import serial_fields,solid_id
+from .position import owner
+from .sections import direct
+
+
+def _pad_endpoints(data,stream,*,shared):
+    """Verify the serial incidence of the generated first Pad, including coincident points."""
+    rows={r.serial:r for r in stream.rows}
+    words=stream.words
+    need({15,16,*range(21,25),*range(37,41 if shared else 49)}<=rows.keys(),
+         'missing Pad members')
+    owner(data,stream,rows[15],(3,2))
+    owner(data,stream,rows[16],(15,15))
+    for j in range(4):
+        line=rows[21+j]
+        start=37+(j if shared else 2*j)
+        end=37+(j+1)%4 if shared else start+1
+        need(line.kind=='2DLine' and direct(line.data,words)==
+             {'StartPoint':start,'EndPoint':end},'Pad endpoint links')
+        owner(data,stream,line,(15,15))
+        ends=line_points(data[line.offset:line.end])
+        for i,xy in zip((start,end),ends,strict=True):
+            point=rows[i]
+            need(point.kind=='2DPoint' and not point.data and
+                 local_point(data,point)==xy,'Pad endpoint coordinates')
+            owner(data,stream,point,(15,15))
+    if shared:
+        # read_centered_pad already checks the four-point sketch and dimensions.
+        return
+    # Eight distinct point records become four corners by these specific joins.
+    # The point table alone can remain correct after a crossed serial link.
+    pairs=[(37,44),(38,39),(40,41),(42,43)]
+    sketch=serial_fields(rows[15],words)
+    need(sketch.get('_FtrList')==[16,17,21,22,23,24,*range(37,49)] and
+         sketch.get('bloc_children')==[i for pair in pairs for i in pair] and
+         sketch.get('SolveManager')==16,'Pad sketch membership')
+    expected=[]
+    for i,pair in enumerate(pairs,45):
+        corner=rows[i]
+        owner(data,stream,corner,(15,2))
+        need(axis_link(corner,words)==(34,pair,15),'Pad corner incidence')
+        expected.append((i,solid_id(data,corner,words)))
+    need(rows[16].kind=='SolveManager' and
+         indexed(rows[16].data,words,'Constraints')[0]==expected,'Pad corner solver')
 
 
 def _short_operands(data,stream,sk):
@@ -46,6 +94,7 @@ def verify_k1(buf,*,blind=False,centered_base=False,mode_builder=modes):
     sk=55 if centered_base else 53
     s=parse(data)
     need(mode_builder is modes or len(s.rows)==79,'roster rule requires the K5.9 family')
+    _pad_endpoints(data,s,shared=centered_base)
     _short_operands(data,s,sk)
     ss,cc,_=read_graph(g)
     need(len(ss)==17 and len(cc)==57-int(blind),'scope count')

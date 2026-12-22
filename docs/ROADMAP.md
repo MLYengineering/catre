@@ -8,6 +8,8 @@
 
 Keep the native test open in parallel with offline work. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
 
+Use the [read-only sketch comparison](../formats/h095.md) on any native circle control before interpreting a changed solid. [The scripted CAAclean cases](../formats/h094.md) show that equal circles can have different solver memberships. Record the initial radius mode, center attachment and both opposing margins after the edit. The K24 save and Update comparison remains open.
+
 ## After the first native result
 
 | Observation on K5.11 | Next step |

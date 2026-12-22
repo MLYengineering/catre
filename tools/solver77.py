@@ -92,6 +92,29 @@ class Sketches:
         start = self.base + end_of(self.data, r.offset+7, r.end, 6) + 6 + pos
         return [start, start+len(term)]
 
+    def terminal(self, solver, label, oid, suffix):
+        """Require one verified terminal, whether the ID is compact or five bytes."""
+        data = attrs(self.data, self.rows[solver])
+        forms = {compact(oid), integer(oid)}
+        matches = [form for form in forms if ref(self.w, label)+form+suffix in data]
+        need(len(matches) == 1, label + ' value')
+        return self.packet(solver, label, matches[0]+suffix)
+
+    def line_endpoints(self, sketch, origin, i):
+        """Resolve local point serials independently of the line's parametric interval."""
+        links = serial_fields(self.rows[i], self.w)
+        need(set(links) == {'StartPoint', 'EndPoint'}, 'line endpoint links')
+        a, b = links['StartPoint'], links['EndPoint']
+        need(a != b, 'identical endpoints')
+        x, y, u, v, lo, hi = line_operands(self.data, self.rows[i], 6)
+        need(lo < hi and isclose(hypot(u, v), 1, abs_tol=1e-10), 'line direction or interval')
+        for key, t in ((a, lo), (b, hi)):
+            need(key == origin or (self.owners.get(key) == sketch and self.rows[key].kind == '2DPoint'),
+                 'line endpoint ownership')
+            point = local_point(self.data, self.rows[key])
+            need(dist(point, (x+u*t, y+v*t)) < 1e-8, 'line endpoint disagreement')
+        return a, b
+
     def formula(self, i):
         """One observed RelationExpFct layout. Accept only three known arithmetic templates."""
         nodes, rows, w = self.nodes, self.rows, self.w
@@ -168,29 +191,35 @@ class Sketches:
             out['formula'] = self.formula(i)
         return out
 
+    def support_axes(self, sketch, axis):
+        """The ordinary layout owns exactly the full axis roster."""
+        axes = self.groups[axis]
+        need(serial_fields(self.rows[axis], self.w)['_FtrList'] == axes, 'axis support')
+        return axes
+
     def inspect(self, sketch):
         rows, n, w = self.rows, self.nodes, self.w
         f = serial_fields(rows[sketch], w)
         solver, axis = f['SolveManager'], f['AbsoluteAxis']
-        axes = self.groups[axis]
+        axes = self.support_axes(sketch, axis)
         need(f['_FtrList'] == self.groups[sketch] and solver in f['_FtrList'] and axis in f['_FtrList']
              and n[sketch].refs.get('SolveManager') == self.oid(solver, 'SolveManager')
              and n[solver].refs.get('AbsoluteAxis') == self.oid(axis, 'SketchSupport')
              and f['Geometries'] == (solver, 'OutputGeoms'), 'sketch ownership')
-        need(serial_fields(rows[axis], w)['_FtrList'] == axes and [rows[k].kind for k in axes] == AXES
+        need([rows[k].kind for k in axes] == AXES
              and all(serial_fields(rows[k], w) == {'PlanarSupport': axis}
                      and n[k].refs.get('PlanarSupport') == n[axis].ident for k in axes), 'axis support')
         keys = [k for k in f['_FtrList'] if rows[k].kind == 'ConstraintDYS']
         data = rows[solver].data
         pos = 0
         lists = [('OutputGeoms', axes)]
-        terminal = X('81e9f4170437fefe')
         if keys:
             lists.insert(0, ('Constraints', keys))
-            terminal = b'\x80' + pack('<I', n[keys[-1]].ident) + X('e8f41737fefe')
-        summary = self.packet(solver, 'Constraints', terminal)
+            summary = self.terminal(solver, 'Constraints', n[keys[-1]].ident, X('e8f41737fefe'))
+        else:
+            summary = self.packet(solver, 'Constraints', X('81e9f4170437fefe'))
         last = n[axes[-1]].ident
-        self.packet(solver, 'OutputGeoms', b'\x80' + pack('<I', last) + X('e8f81737fefe'))
+        self.terminal(solver, 'OutputGeoms', last, X('e8f81737fefe'))
         need(n[sketch].refs.get('Geometries') == last, 'sketch endpoint')
         modes = set()
         for label, serials in lists:
@@ -235,6 +264,9 @@ class Sketches:
         if len(offsets) == 2:
             need([a for a, _ in offsets] == axes[:0:-1] and offsets[0][1] == offsets[1][1],
                  'ordered position axes')
+        for i in f['_FtrList']:
+            if rows[i].kind == '2DLine':
+                self.line_endpoints(sketch, axes[0], i)
         children = list(dict.fromkeys(members))
         need(f.get('bloc_children', []) == children, 'constraint target order')
         return dict(sketch=sketch, solver=solver, support=axis, axes=axes, indexed=indexed,
@@ -313,17 +345,33 @@ def controls(g, sketch, name):
         else:
             raise ValueError('accepted ' + label)
 
+    def changed_id(start, old, new):
+        pos = start-g.base
+        value, end = compact_at(g.data, pos)
+        wide = g.data[pos] == 128
+        data = (integer if wide else compact)(g.nodes[new].ident)
+        need(value == g.nodes[old].ident and len(data) == end-pos, 'control ID width')
+        return start+int(wide), data[int(wide):]
+
     if sketch['indexed']:
         a, b = sketch['link']
         h, v = sketch['axes'][1:]
-        old, new = (pack('<I', g.nodes[i].ident) for i in (h, v))
         body = g.data[a-g.base:b-g.base]
-        need(body.count(old) == 1, 'ambiguous axis ID')
-        reject('wrong_axis_id', [(a+body.index(old), new)], 'solver object ID')
+        label, pos = word(body, 0, g.w)
+        if label == 'Constraints':
+            _, pos = vector(body, pos)
+            label, pos = word(body, pos, g.w)
+        need(label == 'OutputGeoms', 'axis control')
+        _, pos = compact_at(body, pos)
+        _, pos = compact_at(body, pos+1)  # separator then origin serial
+        _, pos = compact_at(body, pos)    # origin ID
+        key, pos = compact_at(body, pos)  # horizontal serial
+        need(key == h, 'horizontal axis control')
+        reject('wrong_axis_id', [changed_id(a+pos, h, v)], 'solver object ID')
     if len(sketch['constraints']) >= 2:
-        first = sketch['constraints'][0]
-        a = sketch['terminal'][0] + len(ref(g.w, 'Constraints')) + 1
-        reject('first_instead_of_last', [(a, pack('<I', g.nodes[first].ident))], 'Constraints value')
+        first, last = sketch['constraints'][0], sketch['constraints'][-1]
+        a = sketch['terminal'][0] + len(ref(g.w, 'Constraints'))
+        reject('first_instead_of_last', [changed_id(a, last, first)], 'Constraints value')
     if name == 'K12_equal':
         first, second = [d for d in sketch['dimensions'] if d['type'] == 33]
         need(first['mm'] == second['mm'], 'equal distances required')
