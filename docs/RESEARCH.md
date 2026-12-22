@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-096
+# CATPart research register · H-001 through H-097
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -204,3 +204,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Native twin
 
 [H-096](../formats/h096.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA with the same four bare lines and closed circle as the scripted fixtures of H-093. It saves six states of the twin, including an edit without Update and two inactive states, and three stages of a second part with a free circle, a driving radius and an origin attachment. A VBScript engine ran it against a stand-in and detected seven broken variants. All 53 member names occur in pycatia 0.11.1. No CATIA session ran. Nineteen predictions are frozen for the first native run.
+
+## Rules from the public population
+
+[H-097](../formats/h097.md) · Candidate. A tolerant catalog walker reads 1,248 of 1,256 fetched public parts. The strict reader accepts 73 of 197 in R21. Rules without exception were mined from 196 R21 parts of four producers. Universal rules carry to a left-out producer with one violation in 196 files. Conditional rules break more often and serve as leads. K5.11 passes 598 of 620 checks. All 196 natives have a preview stream and the generated files have none. Eight natives with a Pad have no camera container. `python -m tools.profile97 check FILE` tests any part without the corpus.

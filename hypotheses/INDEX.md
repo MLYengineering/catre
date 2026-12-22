@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 96 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 97 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-096 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-097 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -63,3 +63,4 @@ This directory contains the original working notes for H-001 through H-096 excep
 | H-094 | [Compare directed points, constraints and solver membership](H-094.md) |
 | H-095 | [Check profile closure and simulate dimension edits](H-095.md) |
 | H-096 | [A macro for the native twin of K5.9 and its save states](H-096.md) |
+| H-097 | [Rules across public native parts and where generated files leave them](H-097.md) |
