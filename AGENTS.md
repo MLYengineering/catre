@@ -4,9 +4,11 @@ The goal is to read, edit and construct native CATIA V5 parts without a CATIA ru
 
 ## Keep the native edit test in focus
 
-Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15 tools.test_k16 tools.test_regen66 tools.test_precision67 tools.test_position68 tools.test_k17 tools.test_k18` with SciPy. CadQuery enables the K17 STEP test. The [K17 measurement](docs/K17-TEST.md) uses a native control. Use the [K16 thread](docs/K16-TEST.md) and [K15 shoulder](docs/K15-TEST.md) protocols. Check the [roadmap](docs/ROADMAP.md) for dependency tests. Keep the original K5.9 control available.
+Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15 tools.test_k16 tools.test_regen66 tools.test_precision67 tools.test_position68 tools.test_k17 tools.test_k18 tools.test_pocket73 tools.test_k19 tools.test_guard76` with SciPy. CadQuery enables the K17 STEP test. The [K17 measurement](docs/K17-TEST.md) uses a native control. Use the [K16 thread](docs/K16-TEST.md) and [K15 shoulder](docs/K15-TEST.md) protocols. Check the [roadmap](docs/ROADMAP.md) for dependency tests. Keep the original K5.9 control available.
 
 Record the changed dimension, the measurements expected to stay fixed, and the first missing or failing observation. Separate reader, mesh, STEP, native update and fresh-session results. Carry the next measurable step forward in STATE.md. If native access is unavailable, publish only authorized offline evidence and keep the native gate open.
+
+For changes to history, mode encoding or regeneration, run the [paired reader controls](formats/h076.md) and check a known-good document and a malformed state on both paths. Preserve the K5.7 and K5.9 examples while [body order](formats/h075.md#a-separate-test-of-body-order) is unresolved.
 
 Before repeating a result, identify what new evidence could change the conclusion. Regression tests protect prior work. Count progress when a new dependency predicts bytes or geometry, a counterexample rules out a model, or an independent observation tests a prior prediction. When CATIA is unavailable, take the next offline question in STATE.md. Avoid reposting unchanged requests.
 

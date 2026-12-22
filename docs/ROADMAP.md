@@ -8,14 +8,14 @@
 
 Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md) and [K18 Hole pair](../formats/h071.md) have offline results.
 
-The next offline question is how a Pocket changes the input of a subsequent Hole. Trace the existing reverse order first. Compare the Pocket profile wrapper and the Hole's direct section link. Require the previous Solid in the specification, history and inherited face cells. Reject a skipped result before generating K19.
+[K19](../formats/h074.md) now supports a [file-only thickness edit](../formats/h075.md) and comparison to independently sewn CGM solids. The [hardening review](../formats/h076.md) checks both the single-feature reader and the graph path. Keep the legacy Pocket ordering question separate from the K20 constraint test. Require input, solver and geometry checks for each new driving dimension.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|
 | K16 | Change the M10 threading depth from 10 to 12 mm | Thread designation and pitch persist with the same Ø8.376 pilot and 15 mm floor. |
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
 | K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
-| K19 | One Pad → Pocket → Hole chain | Change the stock thickness. Check the surviving faces, limits and result at every stage against separate Boolean operations. |
+| K19 | [Pad → Pocket → Hole](../formats/h074.md) | The 25 → 30 → 25 mm edit restores the input bytes offline. Test the same edit in CATIA. |
 | K20 | Drive the sketch from dimensions and constraints | The [offline rank checks](../formats/h068.md) pass. Compare two native Hole position dimensions with the stored point and confirm driving mode in CATIA. |
 | K21 | Regenerate all dependent stages | Extend H-066 to K19. Compare a cold build to a rebuild after one edit. Reject stale references, topology and display independently. |
 | K22 | Chamfer, then a separately researched fillet | Track adjacent faces across a size change. Keep K8 and its derivatives offline and out of viewers. |

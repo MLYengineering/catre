@@ -1,0 +1,437 @@
+{
+  "samples": {
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "operation": 261,
+      "profile": 269,
+      "sketch": 254,
+      "circle": 260,
+      "prior": 229,
+      "result": 262,
+      "previous_op": 228,
+      "input_oid": 27364,
+      "output_oid": 27398,
+      "center_mm": [
+        0.0,
+        25.0
+      ],
+      "radius_mm": 10.0,
+      "depth_mm": 7.0,
+      "entry": [
+        344,
+        376
+      ],
+      "cap": 371,
+      "floor": 374,
+      "walls": [
+        [
+          368,
+          373
+        ],
+        [
+          369,
+          372
+        ]
+      ],
+      "arc_intervals_mm": [
+        [
+          0.0,
+          31.41592653589793
+        ],
+        [
+          31.41592653589793,
+          62.83185307179586
+        ]
+      ],
+      "carried": [
+        50,
+        51,
+        52,
+        53,
+        107,
+        108,
+        109,
+        164,
+        165,
+        167,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        283,
+        284,
+        285,
+        340,
+        341,
+        342
+      ],
+      "scopes": [
+        343,
+        367,
+        370,
+        375
+      ],
+      "opening": 3528,
+      "markers": [
+        "c4",
+        "c8"
+      ],
+      "spans": {
+        "input_oid": [
+          38240,
+          38244
+        ],
+        "output_oid": [
+          38219,
+          38223
+        ],
+        "profile_oid": [
+          38301,
+          38305
+        ],
+        "previous_op": [
+          46718,
+          46720
+        ],
+        "indexed_sketch": [
+          46916,
+          46918
+        ],
+        "depth": [
+          38705,
+          38713
+        ],
+        "parent_376": [
+          102496,
+          102500
+        ],
+        "parent_372": [
+          102374,
+          102378
+        ],
+        "parent_373": [
+          102416,
+          102420
+        ]
+      },
+      "hole_faces": 17,
+      "controls": {
+        "skipped_solid": {
+          "fields": [
+            "input_oid"
+          ],
+          "reason": "unconfirmed history"
+        },
+        "skipped_operation": {
+          "fields": [
+            "previous_op"
+          ],
+          "reason": "unconfirmed history"
+        },
+        "other_sketch": {
+          "fields": [
+            "indexed_sketch"
+          ],
+          "reason": "sketch ID disagreement"
+        },
+        "skipped_trim": {
+          "fields": [
+            "parent_376"
+          ],
+          "reason": "skipped entry trim"
+        },
+        "crossed_halves": {
+          "fields": [
+            "parent_373",
+            "parent_372"
+          ],
+          "reason": "crossed arc intervals"
+        },
+        "wrong_depth": {
+          "fields": [
+            "depth"
+          ],
+          "reason": "Pocket dimensions"
+        }
+      },
+      "display": {
+        "points_per_rim": 16,
+        "faces": [
+          18,
+          19,
+          24
+        ]
+      }
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "operation": 261,
+      "profile": 269,
+      "sketch": 254,
+      "circle": 260,
+      "prior": 229,
+      "result": 262,
+      "previous_op": 228,
+      "input_oid": 27364,
+      "output_oid": 27398,
+      "center_mm": [
+        0.0,
+        25.0
+      ],
+      "radius_mm": 10.0,
+      "depth_mm": 7.0,
+      "entry": [
+        344,
+        376
+      ],
+      "cap": 371,
+      "floor": 374,
+      "walls": [
+        [
+          368,
+          373
+        ],
+        [
+          369,
+          372
+        ]
+      ],
+      "arc_intervals_mm": [
+        [
+          0.0,
+          31.41592653589793
+        ],
+        [
+          31.41592653589793,
+          62.83185307179586
+        ]
+      ],
+      "carried": [
+        50,
+        51,
+        52,
+        53,
+        107,
+        108,
+        109,
+        164,
+        165,
+        167,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        283,
+        284,
+        285,
+        340,
+        341,
+        342
+      ],
+      "scopes": [
+        343,
+        367,
+        370,
+        375
+      ],
+      "opening": 3528,
+      "markers": [
+        "d4",
+        "d8"
+      ],
+      "spans": {
+        "input_oid": [
+          38240,
+          38244
+        ],
+        "output_oid": [
+          38219,
+          38223
+        ],
+        "profile_oid": [
+          38301,
+          38305
+        ],
+        "previous_op": [
+          46718,
+          46720
+        ],
+        "indexed_sketch": [
+          46916,
+          46918
+        ],
+        "depth": [
+          38705,
+          38713
+        ],
+        "parent_376": [
+          102496,
+          102500
+        ],
+        "parent_372": [
+          102374,
+          102378
+        ],
+        "parent_373": [
+          102416,
+          102420
+        ]
+      },
+      "hole_faces": 17,
+      "controls": {
+        "skipped_solid": {
+          "fields": [
+            "input_oid"
+          ],
+          "reason": "unconfirmed history"
+        },
+        "skipped_operation": {
+          "fields": [
+            "previous_op"
+          ],
+          "reason": "unconfirmed history"
+        },
+        "other_sketch": {
+          "fields": [
+            "indexed_sketch"
+          ],
+          "reason": "sketch ID disagreement"
+        },
+        "skipped_trim": {
+          "fields": [
+            "parent_376"
+          ],
+          "reason": "skipped entry trim"
+        },
+        "crossed_halves": {
+          "fields": [
+            "parent_373",
+            "parent_372"
+          ],
+          "reason": "crossed arc intervals"
+        },
+        "wrong_depth": {
+          "fields": [
+            "depth"
+          ],
+          "reason": "Pocket dimensions"
+        }
+      },
+      "display": {
+        "points_per_rim": 16,
+        "faces": [
+          18,
+          19,
+          24
+        ]
+      }
+    }
+  },
+  "changes": {
+    "records": 23,
+    "same_cgm": true,
+    "same_history": true,
+    "values": [
+      [
+        254,
+        37070,
+        59,
+        60
+      ],
+      [
+        256,
+        37459,
+        59,
+        60
+      ],
+      [
+        258,
+        37752,
+        59,
+        60
+      ],
+      [
+        260,
+        37930,
+        59,
+        60
+      ],
+      [
+        261,
+        38169,
+        59,
+        60
+      ],
+      [
+        261,
+        38224,
+        200,
+        216
+      ],
+      [
+        261,
+        38245,
+        196,
+        212
+      ],
+      [
+        263,
+        38526,
+        59,
+        60
+      ],
+      [
+        266,
+        38767,
+        59,
+        60
+      ],
+      [
+        275,
+        39462,
+        59,
+        60
+      ],
+      [
+        276,
+        39562,
+        59,
+        60
+      ]
+    ],
+    "links": [
+      [
+        254,
+        46463,
+        59,
+        60
+      ],
+      [
+        256,
+        46553,
+        59,
+        60
+      ],
+      [
+        261,
+        46677,
+        59,
+        60
+      ],
+      [
+        263,
+        46773,
+        59,
+        60
+      ],
+      [
+        266,
+        46843,
+        59,
+        60
+      ]
+    ]
+  }
+}

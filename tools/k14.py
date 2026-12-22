@@ -15,6 +15,7 @@ from catre.scope import need, read_graph, first_pad
 from catre.spec_stream import ref
 from catre.through63 import Through, create
 from tools import hole58, bore56, update57, table61
+from tools import guard76
 from tools.mixed55 import Experiment
 
 CASES = dict(base=(16,-22,13,14), thicker=(20,-22,13,14), wider=(16,-22,13,16),
@@ -110,6 +111,7 @@ def check(raw):
         need(raw[a:b]==expected[name],'section program')
     wire = history_check(cgm,history,bore)
     need(validate_cache(raw,regions),'display missing')
+    guard76.single(raw,regions,e,stock,dict(kind="Through",**vars(bore)))
     return dict(sha256=sha256(raw).hexdigest(),bytes=len(raw),stock_mm=stock,bore_mm=vars(bore),
                 analytic_mm3=(140*80-pi*(bore.diameter/2)**2)*h,signature=topology['signature'],
                 tags=tags,wire=wire,section_mm=rec['section_points'][0]['xy'][0],

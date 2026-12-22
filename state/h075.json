@@ -1,0 +1,789 @@
+{
+  "reference_modes": {
+    "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+      "roster": [
+        15,
+        25,
+        60,
+        87,
+        128,
+        118,
+        76,
+        53
+      ],
+      "mode_members": [
+        15,
+        25,
+        60,
+        87,
+        128,
+        118,
+        76,
+        53
+      ],
+      "current": 128,
+      "by_member": 7,
+      "by_count": 7,
+      "current_span": [
+        7194,
+        7195
+      ],
+      "mode_span": [
+        72409,
+        73181
+      ],
+      "mode_equal": true,
+      "first_difference": null
+    },
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "roster": [
+        15,
+        25,
+        64,
+        101,
+        136,
+        182,
+        228,
+        254,
+        261
+      ],
+      "mode_members": [
+        15,
+        25,
+        64,
+        101,
+        136,
+        182,
+        228,
+        254,
+        261
+      ],
+      "current": 261,
+      "by_member": 11,
+      "by_count": 10,
+      "current_span": [
+        7830,
+        7831
+      ],
+      "mode_span": [
+        103522,
+        104202
+      ],
+      "mode_equal": true,
+      "first_difference": null
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "roster": [
+        15,
+        25,
+        64,
+        101,
+        136,
+        182,
+        228,
+        254,
+        261
+      ],
+      "mode_members": [
+        15,
+        25,
+        64,
+        101,
+        136,
+        182,
+        228,
+        254,
+        261
+      ],
+      "current": 261,
+      "by_member": 11,
+      "by_count": 10,
+      "current_span": [
+        7842,
+        7843
+      ],
+      "mode_span": [
+        103522,
+        104202
+      ],
+      "mode_equal": true,
+      "first_difference": null
+    }
+  },
+  "legacy": {
+    "K5_7": {
+      "roster": [
+        15,
+        25,
+        65,
+        55
+      ],
+      "mode_members": [
+        15,
+        25,
+        55,
+        65
+      ],
+      "current": 65,
+      "by_member": 5,
+      "by_count": 5,
+      "current_span": [
+        7042,
+        7043
+      ],
+      "mode_span": [
+        43338,
+        43814
+      ],
+      "mode_equal": false,
+      "first_difference": 124
+    },
+    "K5_9": {
+      "roster": [
+        15,
+        25,
+        60,
+        53
+      ],
+      "mode_members": [
+        15,
+        25,
+        53,
+        60
+      ],
+      "current": 60,
+      "by_member": 5,
+      "by_count": 5,
+      "current_span": [
+        7203,
+        7204
+      ],
+      "mode_span": [
+        36348,
+        36788
+      ],
+      "mode_equal": false,
+      "first_difference": 124
+    },
+    "K5_10": {
+      "roster": [
+        15,
+        25,
+        62,
+        55
+      ],
+      "mode_members": [
+        15,
+        25,
+        55,
+        62
+      ],
+      "current": 62,
+      "by_member": 5,
+      "by_count": 5,
+      "current_span": [
+        7204,
+        7205
+      ],
+      "mode_span": [
+        37459,
+        37899
+      ],
+      "mode_equal": false,
+      "first_difference": 124
+    }
+  },
+  "k19": {
+    "roster": [
+      15,
+      25,
+      55,
+      62,
+      93
+    ],
+    "mode_members": [
+      15,
+      25,
+      55,
+      62,
+      93
+    ],
+    "current": 93,
+    "by_member": 7,
+    "by_count": 6,
+    "current_span": [
+      7582,
+      7583
+    ],
+    "mode_span": [
+      49229,
+      49717
+    ],
+    "mode_equal": true,
+    "first_difference": null
+  },
+  "cases": {
+    "base": {
+      "old_mm": 25,
+      "new_mm": 30,
+      "sha256": "31fa5f3110bf8366ac4e6108cbdcad6d7e04e9170a7baee45e0d0fdc392df449",
+      "changed_bytes": 175,
+      "no_op_and_inverse": true
+    },
+    "thicker": {
+      "old_mm": 30,
+      "new_mm": 30.35,
+      "sha256": "59d5a4a949234dc0e7331d89f4acf77d18775c3f10451519b4b8e6efdca6fd64",
+      "changed_bytes": 624,
+      "no_op_and_inverse": true
+    },
+    "deeper": {
+      "old_mm": 25,
+      "new_mm": 30.35,
+      "sha256": "bc9f3c856c8d46ef4326d0e7072892f8da67d293ca92c4fc7bae7f0f8b4427ae",
+      "changed_bytes": 685,
+      "no_op_and_inverse": true
+    },
+    "wider": {
+      "old_mm": 25,
+      "new_mm": 30.35,
+      "sha256": "199293f106fe0fee20fae045faa6e09a933977a38b4000bcc4525e1310138231",
+      "changed_bytes": 685,
+      "no_op_and_inverse": true
+    },
+    "move": {
+      "old_mm": 25,
+      "new_mm": 30.35,
+      "sha256": "3b82ac7b6ef517d34287236b17368de7ce0132729422850f7520dc07542028e4",
+      "changed_bytes": 685,
+      "no_op_and_inverse": true
+    },
+    "larger_hole": {
+      "old_mm": 25,
+      "new_mm": 30.35,
+      "sha256": "30a927602e9e00bc69707ee9716778266338b3d95fa238fe01e2d248b95eee04",
+      "changed_bytes": 685,
+      "no_op_and_inverse": true
+    },
+    "same_diameter": {
+      "old_mm": 25,
+      "new_mm": 30.35,
+      "sha256": "d06184ece1d6c79636c988712cc772eee6ae4dfb35b35a86de8f7a2621483a0c",
+      "changed_bytes": 685,
+      "no_op_and_inverse": true
+    },
+    "short_stock": {
+      "old_mm": 11,
+      "new_mm": 30.35,
+      "sha256": "510619b051d08c04aa24cd4cbff953e94e661ad40e8f1e776e45af6e110a3512",
+      "changed_bytes": 705,
+      "no_op_and_inverse": true
+    }
+  },
+  "controls": {
+    "link": {
+      "span": [
+        24199,
+        24200
+      ],
+      "reason": "unconfirmed history"
+    },
+    "result_in": {
+      "span": [
+        18680,
+        18684
+      ],
+      "reason": "unconfirmed history"
+    },
+    "limit_init": {
+      "span": [
+        19406,
+        19410
+      ],
+      "reason": "end limit predecessor"
+    },
+    "tool_scope": {
+      "span": [
+        44796,
+        44800
+      ],
+      "reason": "unconfirmed history"
+    },
+    "result_scope": {
+      "span": [
+        44898,
+        44902
+      ],
+      "reason": "unconfirmed history"
+    },
+    "entry_parent": {
+      "span": [
+        48203,
+        48207
+      ],
+      "reason": "cap lineage"
+    },
+    "duplicate_height": {
+      "span": [
+        18390,
+        18398
+      ],
+      "reason": "through length"
+    },
+    "visible": {
+      "span": [
+        48665,
+        48669
+      ],
+      "reason": "visible Solid"
+    },
+    "mode": {
+      "span": [
+        49245,
+        49249
+      ],
+      "reason": "body or mode vectors"
+    }
+  },
+  "mixed_states": [
+    [
+      1,
+      "Pad dimensions"
+    ],
+    [
+      2,
+      "Pad dimensions"
+    ],
+    [
+      3,
+      "stale or invalid display cache"
+    ],
+    [
+      4,
+      "stale or invalid display cache"
+    ],
+    [
+      5,
+      "Pad dimensions"
+    ],
+    [
+      6,
+      "Pad dimensions"
+    ]
+  ],
+  "height_columns": [
+    "start",
+    "end",
+    "rule",
+    "region",
+    "EA_or_CGM_tag"
+  ],
+  "fields": [
+    [
+      10920,
+      10928,
+      "height",
+      16,
+      29
+    ],
+    [
+      18390,
+      18398,
+      "height",
+      16,
+      91
+    ],
+    [
+      19271,
+      19279,
+      "height",
+      16,
+      97
+    ],
+    [
+      32947,
+      32955,
+      "height",
+      20,
+      285
+    ],
+    [
+      33025,
+      33033,
+      "height",
+      20,
+      286
+    ],
+    [
+      33103,
+      33111,
+      "height",
+      20,
+      287
+    ],
+    [
+      33181,
+      33189,
+      "height",
+      20,
+      288
+    ],
+    [
+      33210,
+      33218,
+      "height",
+      20,
+      289
+    ],
+    [
+      33259,
+      33267,
+      "height",
+      20,
+      290
+    ],
+    [
+      33291,
+      33299,
+      "height",
+      20,
+      291
+    ],
+    [
+      33323,
+      33331,
+      "height",
+      20,
+      292
+    ],
+    [
+      33355,
+      33363,
+      "height",
+      20,
+      293
+    ],
+    [
+      33387,
+      33395,
+      "height",
+      20,
+      294
+    ],
+    [
+      33419,
+      33427,
+      "height",
+      20,
+      295
+    ],
+    [
+      33451,
+      33459,
+      "height",
+      20,
+      296
+    ],
+    [
+      33483,
+      33491,
+      "height",
+      20,
+      297
+    ],
+    [
+      33534,
+      33542,
+      "height",
+      20,
+      298
+    ],
+    [
+      33585,
+      33593,
+      "height",
+      20,
+      299
+    ],
+    [
+      33636,
+      33644,
+      "height",
+      20,
+      300
+    ],
+    [
+      33687,
+      33695,
+      "height",
+      20,
+      301
+    ],
+    [
+      33831,
+      33839,
+      "height",
+      20,
+      306
+    ],
+    [
+      33863,
+      33871,
+      "height",
+      20,
+      307
+    ],
+    [
+      33895,
+      33903,
+      "height",
+      20,
+      308
+    ],
+    [
+      33927,
+      33935,
+      "height",
+      20,
+      309
+    ],
+    [
+      35259,
+      35267,
+      "height",
+      20,
+      336
+    ],
+    [
+      35271,
+      35279,
+      "height",
+      20,
+      336
+    ],
+    [
+      35355,
+      35363,
+      "height",
+      20,
+      339
+    ],
+    [
+      35367,
+      35375,
+      "height",
+      20,
+      339
+    ],
+    [
+      35451,
+      35459,
+      "height",
+      20,
+      342
+    ],
+    [
+      35463,
+      35471,
+      "height",
+      20,
+      342
+    ],
+    [
+      35547,
+      35555,
+      "height",
+      20,
+      345
+    ],
+    [
+      35559,
+      35567,
+      "height",
+      20,
+      345
+    ],
+    [
+      35676,
+      35680,
+      "bounds",
+      20,
+      354
+    ],
+    [
+      38550,
+      38554,
+      "bounds",
+      20,
+      537
+    ],
+    [
+      41624,
+      41632,
+      "half",
+      20,
+      750
+    ],
+    [
+      41673,
+      41681,
+      "negative_half",
+      20,
+      750
+    ],
+    [
+      41681,
+      41689,
+      "half",
+      20,
+      750
+    ],
+    [
+      41706,
+      41714,
+      "negative_half",
+      20,
+      752
+    ],
+    [
+      41714,
+      41722,
+      "half",
+      20,
+      752
+    ],
+    [
+      41738,
+      41746,
+      "negative_half",
+      20,
+      753
+    ],
+    [
+      41746,
+      41754,
+      "half",
+      20,
+      753
+    ],
+    [
+      41770,
+      41778,
+      "negative_half",
+      20,
+      754
+    ],
+    [
+      41778,
+      41786,
+      "half",
+      20,
+      754
+    ],
+    [
+      41821,
+      41829,
+      "negative_half",
+      20,
+      755
+    ],
+    [
+      41829,
+      41837,
+      "half",
+      20,
+      755
+    ],
+    [
+      41853,
+      41861,
+      "negative_half",
+      20,
+      756
+    ],
+    [
+      41861,
+      41869,
+      "half",
+      20,
+      756
+    ],
+    [
+      41877,
+      41885,
+      "negative_half",
+      20,
+      757
+    ],
+    [
+      41909,
+      41917,
+      "half",
+      20,
+      758
+    ],
+    [
+      42237,
+      42245,
+      "negative_half",
+      20,
+      765
+    ],
+    [
+      42249,
+      42257,
+      "negative_half",
+      20,
+      765
+    ],
+    [
+      42301,
+      42309,
+      "negative_half",
+      20,
+      767
+    ],
+    [
+      42313,
+      42321,
+      "negative_half",
+      20,
+      767
+    ],
+    [
+      42397,
+      42405,
+      "half",
+      20,
+      770
+    ],
+    [
+      42409,
+      42417,
+      "half",
+      20,
+      770
+    ],
+    [
+      42461,
+      42469,
+      "half",
+      20,
+      772
+    ],
+    [
+      42473,
+      42481,
+      "half",
+      20,
+      772
+    ],
+    [
+      42640,
+      42644,
+      "bounds",
+      20,
+      780
+    ]
+  ]
+}

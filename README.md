@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K19 · Edit a mixed feature chain from a CATPart file
+
+[Reproduce the thickness change](formats/h074.md) · [Inspect all 58 model fields](formats/h075.md) · [Read the hardening review](formats/h076.md)
+
+K19 generates a Pad, a blind circular Pocket and a separate through Hole. The offline editor reads a generated file, changes the thickness from 25 to 30 mm and rebuilds the display. The Pocket stays 10 mm deep. Returning to 25 mm restores every byte. This experiment accepts canonical K19 files. Native update and reopening remain open.
+
 ## K18 · Move one Hole and keep the other fixed
 
 [Build the two-Hole plate](formats/h071.md) · [Trace each face to its section](formats/h070.md) · [Compare two R21 saves](formats/h072.md)

@@ -25,7 +25,7 @@ def references(ctx, root, members=None, *, circle=False, centered_base=False):
     def link(n):
         return ref(sn(n))
     members = [(sn(n),uid) for n,uid in members]
-    last = members[root.feature_count][0]
+    last = members[root.current][0]
     planes = [(9+2*i,root.plane_base+2*i) for i in range(3)]
     result = []
     W = ctx.ref

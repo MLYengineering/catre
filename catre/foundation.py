@@ -30,6 +30,13 @@ class Root:
     plane_tail: int
     result: int
     feature_count: int
+    # Zero-based body roster slot. A mixed history can also list sketches
+    # between operations, independently of the ShowNoShowStamp count.
+    current_index: int | None = None
+
+    @property
+    def current(self):
+        return self.feature_count if self.current_index is None else self.current_index
 
 
 def stamp(value):
@@ -93,7 +100,7 @@ def prefix(ctx, root):
     out['part'] = obj(ctx,'MechanicalPart','Part1',2,root.part_stamp,integer(part)+g+ns,0x82,0,[
         ('_PartProperties','82e8c01737fe'), show(n+3), feature_list(part-1),
         ('_DefaultValuesObject','82e8c01737fe'), ('_ReferencePlanes','84e8e01737fe'),
-        ('CurrentFeature',compact(root.feature_count+3)+X('e8c01737fe')),
+        ('CurrentFeature',compact(root.current+3)+X('e8c01737fe')),
         ('MainTool',X('82e8c017')+W('MechanicalTool')+b'\xfe'),
         ('ExternalPartInputs','d498e9f4170437fe'), ('_UpdateRegister','e304e9f4170437fe')],
         root.body_tail+2)

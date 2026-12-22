@@ -15,6 +15,7 @@ from catre.mounting_io import load, publish
 from catre.product import Identity
 from catre.scope import need, first_pad, read_graph
 from tools import bore56, hole58, table61, update57
+from tools import guard76
 from tools.mixed55 import Experiment
 from tools.replay64 import shape
 
@@ -111,8 +112,7 @@ def check(raw):
     need(len(walls)==2 and section['lines']==4,'counterbore section')
     topo = topology(cgm,history,walls,bore)
     # Exact replay is intentionally restricted to our own synthetic saves.
-    _,nonce,epoch,_ = unpack('<4I',bytes.fromhex(regions[2].name[1:]))
-    need(create(STOCK,bore,Identity(epoch,nonce))==raw,'not a canonical K15 document')
+    need(create(STOCK,bore,guard76.identity(regions,e))==raw,'not a canonical K15 document')
     cut = pi/4*(bore.diameter**2*(bore.depth-bore.head_depth)+bore.head_diameter**2*bore.head_depth)
     dims = {k:[rec[k]['offset'],rec[k]['offset']+8] for k in
             ('diameter','length','counterbore_depth','counterbore_diameter')}

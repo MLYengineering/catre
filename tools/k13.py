@@ -16,6 +16,7 @@ from catre.k13 import create
 from catre.product import Identity
 from catre.scope import need, read_graph, first_pad
 from tools import hole58, bore56, update57
+from tools import guard76
 from tools.mixed55 import Experiment
 
 STOCK = Block(140,80,16)
@@ -107,6 +108,7 @@ def check(raw):
     need(len(physical['walls'])==1 and physical['holes'][0]['reproduced']==8,'wall count')
     wire = wire_check(cgm,history,bore)
     need(validate_cache(raw,regions),'display missing')
+    guard76.single(raw,regions,e,stock,dict(kind="Blind",**vars(bore)))
     exact = stock[0]*stock[1]*stock[2]-pi*(bore.diameter/2)**2*bore.depth
     return dict(sha256=sha256(raw).hexdigest(), bytes=len(raw), stock_mm=stock,
                 bore_mm=vars(bore), analytic_mm3=exact, signature=hole['signature'],

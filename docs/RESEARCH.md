@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-072
+# CATPart research register · H-001 through H-076
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -148,3 +148,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-071](../formats/h071.md) generates the K18 blind and through Hole pair. All 21 offline stage comparisons agreed. The normalized native prefix matched on 32 scopes and 103 cells per save, with terminal visibility checked separately.
 
 [H-072](../formats/h072.md) reconstructs all 107 changed value and link bodies in five Hole ownership trees. The rule comes from the same revision pair. A second design remains open.
+
+[H-073](../formats/h073.md) traces the native Pocket after five Holes. Its half-wall parents can be checked against the parameter intervals of the sketch arcs. Twelve crossed or stale controls failed as predicted.
+
+[H-074](../formats/h074.md) builds the opposite sequence in K19. Sewing the stored faces produced closed solids matching 24/24 independently constructed stage targets.
+
+[H-075](../formats/h075.md) edits 58 model fields and regenerates the cache from a K19 document alone. Eight inverse edits restored the original bytes. Three native mode payloads matched the body roster. Three older generated families show a different sketch order.
+
+[H-076](../formats/h076.md) compares 31 damaged documents on two paths. The old checks missed 32 of 62 trials. Hardened readers rejected all 62. The [standalone scanner](../examples/interop/k19_modes.py) reads mode order without importing catre.

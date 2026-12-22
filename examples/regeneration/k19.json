@@ -1,0 +1,14 @@
+{
+  "unit": "mm",
+  "parameters": {
+    "width": 180, "length": 100, "height": 25,
+    "pocket_diameter": 30, "pocket_depth": 10,
+    "left": 35, "row": -25, "hole_diameter": 10
+  },
+  "features": [
+    {"kind": "Pad", "width": "width", "depth": "length", "height": "height"},
+    {"kind": "Pocket", "diameter": "pocket_diameter", "depth": "pocket_depth"},
+    {"kind": "Through", "diameter": "hole_diameter",
+     "position": [{"from":"left","distance":"left"},{"from":"horizontal","distance":"row"}]}
+  ]
+}

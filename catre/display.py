@@ -203,11 +203,17 @@ def with_display(raw,*,variant="original"):
     need(variant in ('original','fans','compact','curved'),'unknown graphics encoding')
     resolution = 16 if variant=='compact' else 24
     sag = None
+    minimum = 0
     if variant=='curved':
         from .spec_stream import parse
-        n = sum(row.kind=='2DCircle' for row in parse(r[16].payload).rows)
-        if n>2: sag = SAG
-    mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag)
+        kinds = [row.kind for row in parse(r[16].payload).rows]
+        if 'Hole' in kinds:
+            # Preserve the 48-point reference rims. Large bores need more
+            # segments to meet the declared chord deviation.
+            sag,minimum = SAG,resolution
+        elif kinds.count('2DCircle')>2:
+            sag = SAG
+    mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)
     if variant=='curved':
         from .curved_display import components
         data=pack_components(components(mesh),a,ticks)

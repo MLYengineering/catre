@@ -42,7 +42,7 @@ def interfaces(book,rows,replacements):
     return joints
 
 
-def trace(raw):
+def trace(raw, *, after_pocket=False):
     regions = read_regions(raw)
     book = objects(regions[20].payload)
     history = regions[23]
@@ -88,10 +88,14 @@ def trace(raw):
         return [pos,pos+4]
 
     stages = []
-    previous = by_feature[e.chain[0].result]
+    start = 1
+    if after_pocket:
+        need([v.kind for v in e.chain]==['Pad','Pocket','Hole'],'expected mixed chain')
+        start = 2
+    previous = by_feature[e.chain[start-1].result]
     old = shell(previous)
     survivors = set()
-    for step,rec in zip(e.chain[1:],records[1:],strict=True):
+    for step,rec in zip(e.chain[start:],records[start:],strict=True):
         sec,tool,result = (by_feature[k] for k in (step.sketch,step.operation,step.result))
         need(tool.inputs==(previous.serial,sec.serial) and
              result.inputs==(tool.serial,previous.serial),'scope predecessors')

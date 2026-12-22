@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from functools import partial
 from struct import pack
 
-from .bore56 import Blind
+from .bore56 import Blind, normalize_center
 from .cgm_pad import body, incidence, doubles
 from .construct import integer as I, scalar
 from .foundation import compact as C
@@ -18,6 +18,9 @@ class Through:
     x: float
     y: float
     diameter: float
+
+    def __post_init__(self):
+        normalize_center(self)
 
     def section(self):
         # The observed line ends at local u=12 even on the 25 mm source stock.

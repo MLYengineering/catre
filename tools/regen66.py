@@ -12,9 +12,9 @@ from catre.display import validate_cache
 from catre.mounting_io import load, number, publish
 from catre.product import Identity
 from catre.q2 import verify_q2
-from catre.regenerate import regenerate
+from catre.regenerate import regenerate,sequence
 from catre.scope import first_pad, need
-from tools import bore56, k13, k14, k15, k16, table61
+from tools import guard76, bore56, k13, k14, k15, k16, table61
 from tools.mixed55 import Experiment
 
 
@@ -24,6 +24,7 @@ def unique(pairs):
 
 
 def verify(raw,plan):
+    sequence(plan)
     r = read_regions(raw)
     need(validate_cache(raw,r),'missing or inconsistent cache')
     pad = plan[0]
@@ -34,9 +35,14 @@ def verify(raw,plan):
     cut = plan[1]
     kind = cut['kind']
     if len(plan)==3:
-        from tools.k18 import check
+        if kind=='Pocket':
+            from tools.k19 import check
+            label = 'K19'
+        else:
+            from tools.k18 import check
+            label = 'K18'
         report = check(raw)
-        need(report['stock_mm']==stock and report['features']==plan[1:],'stale K18 plan')
+        need(report['stock_mm']==stock and report['features']==plan[1:],f'stale {label} plan')
         return
     if kind=='Pocket':
         design,data = centered.inspect(raw)
@@ -71,6 +77,7 @@ def verify(raw,plan):
             need(len(e.rows)==89,'blind layout')
             k13.wire_check(cgm,history,k13.Blind(**expected))
     need(observed==expected,'stale hole dimensions')
+    guard76.single(raw,r,e,stock,cut)
 
 
 def checked(source,identity,change=None):

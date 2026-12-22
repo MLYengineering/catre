@@ -114,11 +114,17 @@ def make_spec(part, *, identity, through=False, second=None):
                 through=True,translate=relocate)
     need(len(objects)==len(links)==(124 if second else 95 if tapped else 98 if stepped else 87 if through else 89),'Hole layout')
     payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
+    private = (53,77,90,114) if second else (53,80 if stepped else 77)
+    return hide_sketches(payload,private)
+
+
+def hide_sketches(payload,private):
     # Internal sketches are hidden like the native control.
     stream = parse(payload)
     start = stream.last+6
     attrs = list(stream.attrs)
-    for i in ((53,77,90,114) if second else (53,80 if stepped else 77)):
+    for i in private:
+        need(stream.rows[i-1].kind=='PRTSketch','expected a private sketch')
         attrs[i-1] = C(1)+ref(stream.words,'VPGlobal')+X('8eea84c4ff00')
     return payload[:start]+b''.join(attrs)+payload[start+sum(map(len,stream.attrs)):]
 

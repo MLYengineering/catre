@@ -48,11 +48,15 @@ The H-066 checkout ran 303 tests with 298 passes, three skips and the same two m
 
 [H-070](formats/h070.md) tracks section edges to 17 surviving Hole faces in each of two related CAAclean R21 saves. Six crossed parent controls and eight substitutions of a floor on a shared plane were detected. [H-071](formats/h071.md) generates K18 and moves either Hole independently. Seven builds matched separate Boolean targets at all 21 stages. [H-072](formats/h072.md) reconstructs all 71 changed value and 36 changed link bodies across five Hole ownership trees. An independent revision pair is still missing.
 
-The focused suite passed 66/66 with local development inputs. Full discovery ran 324 tests with 322 passes, no skips and two missing archive errors for K5.5 and K5.6. Both original examples and all three new evidence reports reproduced byte for byte. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
+[H-073](formats/h073.md) follows the Pocket after five Holes through individual arc intervals. [H-074](formats/h074.md) generates the opposite order in K19. Independent sewing of the CGM faces matched separate Boolean targets on 24/24 stored stages. [H-075](formats/h075.md) changes thickness directly from a canonical K19 document. All eight inverse edits restored the original bytes. [H-076](formats/h076.md) closes 32 missed detections on 62 paired regression checks. Three historical Pocket controls have an unresolved sketch-order discrepancy.
+
+The focused suite passed 83/83 with local development inputs. Full discovery ran 341 tests with 339 passes, no skips and two missing archive errors for K5.5 and K5.6. Both original examples and all 29 prior named Hole variants reproduced. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
 ## Next work
 
-Start K19 with the terminal Pocket of the CAAclean plate. Trace the indexed ProfileList path to its sketch, the input Solid and the faces it replaces after five Holes. Contrast this with the direct Hole section. Before writing Pad → Pocket → Hole, predict which operands bind the Hole to the Pocket result and reject a link back to the original Pad even if the cached shape is correct. Keep this [roadmap](docs/ROADMAP.md) tied to one measurable change.
+First check new evidence for the [mode order question](formats/h075.md#a-separate-test-of-body-order). On a separately authored R21 Pad → Pocket pair, compare the body roster, mode serials and CurrentFeature before and after a sketch edit. Keep the legacy generators stable while the ordering remains unresolved.
+
+For K20 offline, trace the sketch solver's indexed Constraints, axis references and typed LENGTH ownership on the dimensioned Pad and Pocket. Compare the private Hole positioning sketch. Predict which records are missing for two driving offsets, then require rejection of exchanged axis targets that preserve XY. Keep native driving mode open until measured. See the [roadmap](docs/ROADMAP.md).
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 

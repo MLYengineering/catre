@@ -21,6 +21,7 @@ from catre.spec_stream import ref
 from catre.thread65 import Tapped, METRIC, HEADER, create
 from tools import bore56, hole58, table61, update57
 from tools.k13 import wire_check
+from tools import guard76
 from tools.mixed55 import Experiment
 
 STOCK = Block(180,100,25)
@@ -123,8 +124,7 @@ def check(raw):
     need(len(physical['walls'])==1 and physical['holes'][0]['reproduced']==8,'pilot geometry')
     wire_check(cgm,history,b)
     need(validate_cache(raw,regions),'display')
-    _,nonce,epoch,_ = unpack('<4I',bytes.fromhex(regions[2].name[1:]))
-    need(create(Block(*stock),b,Identity(epoch,nonce))==raw,'not a canonical K16 candidate')
+    need(create(Block(*stock),b,guard76.identity(regions,e))==raw,'not a canonical K16 candidate')
     volume = stock[0]*stock[1]*stock[2]-pi*(b.diameter/2)**2*b.depth
     return dict(sha256=sha256(raw).hexdigest(),stock_mm=stock,bore_mm=vars(b),
                 metric=thread,analytic_mm3=volume,wall=physical['walls'][0],native='untested')

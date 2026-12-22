@@ -19,6 +19,7 @@ class Counterbore(Blind):
     head_depth: float
 
     def __post_init__(self):
+        super().__post_init__()
         need(all(type(v) in (float, int) and abs(v) <= 1e5 and isfinite(v)
                  for v in vars(self).values()), 'invalid counterbore dimensions')
         need(0.1 <= self.diameter < self.head_diameter and

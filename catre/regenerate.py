@@ -15,6 +15,18 @@ HOLES = {'Blind': (k13.Blind,k13.create), 'Through': (through63.Through,through6
          'Tapped': (thread65.Tapped,thread65.create)}
 
 
+def sequence(features):
+    """Check the complete operation list before resolving, writing or verifying it."""
+    need(type(features) is list and 1<=len(features)<=3 and
+         all(type(f) is dict and type(f.get('kind')) is str for f in features)
+         and features[0]['kind']=='Pad','expected Pad and supported cuts')
+    kinds = [f['kind'] for f in features[1:]]
+    if len(kinds)==1:
+        need(kinds[0]=='Pocket' or kinds[0] in HOLES,'unsupported cut')
+    if len(kinds)==2:
+        need(kinds in (['Blind','Through'],['Pocket','Through']),'unsupported two-cut chain')
+
+
 def dimensions(source, change=None):
     """Resolve named millimetre quantities in dependency order. Only drivers can change."""
     need(type(source) is dict and set(source)=={'unit','parameters','features'}
@@ -23,12 +35,8 @@ def dimensions(source, change=None):
     features = source['features']
     need(type(params) is dict and 0<len(params)<=128 and
          all(type(k) is str and k.isidentifier() for k in params),'invalid parameter names')
-    need(type(features) is list and 1<=len(features)<=3 and
-         all(type(f) is dict and type(f.get('kind')) is str for f in features)
-         and features[0]['kind']=='Pad','expected Pad and supported cuts')
+    sequence(features)
     paired = len(features)==3
-    if paired:
-        need([f['kind'] for f in features]==['Pad','Blind','Through'],'unsupported two-cut chain')
     deps = {}
     for key,v in params.items():
         if type(v) is list:
@@ -77,6 +85,7 @@ def dimensions(source, change=None):
 
 
 def synthesize(plan,identity):
+    sequence(plan)
     pad = plan[0]
     stock = Block(pad['width'],pad['depth'],pad['height'])
     base = Sketch('Base','rectangle',(stock.width,stock.depth))
@@ -86,6 +95,12 @@ def synthesize(plan,identity):
         return with_display(plain),'Q2'
     cut = plan[1]
     kind = cut['kind']
+    if len(plan)==3 and kind=='Pocket':
+        from .k19 import create
+        from .pocket import Plate
+        plate = Plate(stock,cut['diameter']/2,cut['depth'])
+        last = through63.Through(**{k:v for k,v in plan[2].items() if k!='kind'})
+        return create(plate,last,identity),'K19'
     if kind=='Pocket':
         circle = Sketch('Circle','circle',(cut['diameter']/2,))
         second = Operation('Recess','Pocket',circle.name,first.output,cut['depth'])

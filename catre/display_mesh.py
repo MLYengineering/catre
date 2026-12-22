@@ -134,7 +134,7 @@ def steps_for_sag(radius, sag):
     raise ValueError('radius exceeds the bounded display resolution')
 
 
-def shell(cgm,graph,*,half_steps=24,sag=None):
+def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
     book=objects(cgm)
     ss,_,_=read_graph(graph)
     visible=[s for s in ss.values() if s.flag]
@@ -181,7 +181,7 @@ def shell(cgm,graph,*,half_steps=24,sag=None):
             half=round(u/(tau*r/2))
         need(mode==1 and su==surface and (blend or half in (0,1)),'wall seam')
         need(half_steps in (16,24),'display resolution')
-        n=steps_for_sag(r,sag) if sag is not None else half_steps
+        n=max(min_steps,steps_for_sag(r,sag)) if sag is not None else half_steps
         def row(h):
             out=[]
             for j in range(n+1):

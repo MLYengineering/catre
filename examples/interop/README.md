@@ -4,6 +4,12 @@ Can your reader identify the sketch that drives a Pad, or tell when a radius dis
 
 [Expected observations](expected.json) · [Standalone check](check.py) · [Reader comparison](../../state/h051_parser.json) · [Method and limitations](../../formats/h051.md)
 
+## K19 · Does the mode order follow the body roster?
+
+Run `python -S examples/interop/k19_modes.py examples/native/K5_9.CATPart` from the repository root. This standalone script requires Python 3.11+ and its standard library. It reads a single contiguous candidate, prints serials and a zero-based half-open file range, and rejects ambiguous layouts. It reads up to 16 MiB. No CAD application is needed.
+
+For K5.9 expect members [15, 25, 53, 60] at [36348,36788). The specification has [15, 25, 60, 53]. In the [three CAAclean development samples](../../state/h075.json) the lists agree. For a separately authored Pad and circular Pocket, compare the scanner output with the indexed MechanicalTool roster from an independent specification reader. A useful report gives the release, operation sequence and both lists. Keep source CAD and local paths private. [Scope and limitations](../../formats/h075.md#a-separate-test-of-body-order).
+
 ## Two small contributions
 
 * **Profile relationships** · [cadmpeg discussion](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7893561209). For the [public four-Pad development example](https://github.com/huanhuan233/CAAclean/blob/main/3DjiexiCAA/tests/caa_completion/fixtures_manual/pd_pad_primitives.CATPart), can you recover these four ordered triples using an independent implementation? Each triple contains the feature, Profile and PRTSketch **serials** in construction order. [Detailed record offsets and object IDs](../../state/h049_dev.json) are available for diagnosis. Check the digest first. The external CAD file is not bundled.

@@ -1,0 +1,593 @@
+{
+  "cases": {
+    "base": {
+      "sha256": "cde8ed3d34bfcd46ca080b8ad54e79d13d71584798170d7b07a3ea9db2967f52",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 442931.416529,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 440967.921121,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 440993.69256156235,
+        "centroid_mm": [
+          0.24418515948659092,
+          0.11099325431208484,
+          12.619872708293554
+        ],
+        "groups": 11,
+        "vtk_mm3": 440993.69256156264
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 440967.921121,
+        "area_mm2": 51570.796327,
+        "centroid_mm": [
+          0.244898,
+          0.111317,
+          12.620223
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0,
+      "check": {
+        "sha256": "cde8ed3d34bfcd46ca080b8ad54e79d13d71584798170d7b07a3ea9db2967f52",
+        "stock_mm": [
+          180.0,
+          100.0,
+          25.0
+        ],
+        "features": [
+          {
+            "kind": "Pocket",
+            "diameter": 30.0,
+            "depth": 10.0
+          },
+          {
+            "kind": "Through",
+            "x": -55.0,
+            "y": -25.0,
+            "diameter": 10.0
+          }
+        ],
+        "pocket": {
+          "operation": 62,
+          "profile": 70,
+          "sketch": 55,
+          "circle": 61,
+          "prior": 26,
+          "result": 63,
+          "previous_op": 25,
+          "input_oid": 4145,
+          "output_oid": 4179,
+          "center_mm": [
+            0.0,
+            0.0
+          ],
+          "radius_mm": 15.0,
+          "depth_mm": 10.0,
+          "entry": [
+            49,
+            86
+          ],
+          "cap": 81,
+          "floor": 84,
+          "walls": [
+            [
+              78,
+              83
+            ],
+            [
+              79,
+              82
+            ]
+          ],
+          "arc_intervals_mm": [
+            [
+              0.0,
+              47.12388980384689
+            ],
+            [
+              47.12388980384689,
+              94.24777960769379
+            ]
+          ],
+          "carried": [
+            48,
+            50,
+            51,
+            52,
+            53
+          ],
+          "scopes": [
+            54,
+            77,
+            80,
+            85
+          ],
+          "opening": 532,
+          "markers": [
+            "d4",
+            "d8"
+          ],
+          "spans": {
+            "input_oid": [
+              15438,
+              15442
+            ],
+            "output_oid": [
+              15426,
+              15430
+            ],
+            "profile_oid": [
+              15504,
+              15508
+            ],
+            "previous_op": [
+              23335,
+              23336
+            ],
+            "indexed_sketch": [
+              23511,
+              23512
+            ],
+            "depth": [
+              15908,
+              15916
+            ],
+            "parent_86": [
+              46985,
+              46989
+            ],
+            "parent_82": [
+              46863,
+              46867
+            ],
+            "parent_83": [
+              46905,
+              46909
+            ]
+          }
+        },
+        "hole": {
+          "hole": 93,
+          "position": 82,
+          "section": 106,
+          "prior": 63,
+          "result": 94,
+          "scope": 141,
+          "carried": [
+            50,
+            51,
+            52,
+            53,
+            82,
+            83,
+            84
+          ],
+          "faces": [
+            {
+              "role": "wall",
+              "generator": 133,
+              "edge": 701,
+              "cells": [
+                139,
+                140
+              ],
+              "faces": [
+                744,
+                742
+              ],
+              "surface": 750,
+              "parent_spans": [
+                [
+                  48082,
+                  48086
+                ],
+                [
+                  48124,
+                  48128
+                ]
+              ]
+            }
+          ],
+          "replacements": [
+            {
+              "old": 48,
+              "new": 142,
+              "cap": 137,
+              "added_loop": 775,
+              "edges": [
+                738,
+                739
+              ],
+              "parent_span": [
+                48166,
+                48170
+              ]
+            },
+            {
+              "old": 86,
+              "new": 143,
+              "cap": 138,
+              "added_loop": 773,
+              "edges": [
+                732,
+                733
+              ],
+              "parent_span": [
+                48203,
+                48207
+              ]
+            }
+          ],
+          "internal_rims": [],
+          "shell_faces": 11
+        },
+        "topology": [
+          {
+            "vertices": 12,
+            "edges": 18,
+            "loops": 10,
+            "faces": 9,
+            "euler": 2
+          },
+          {
+            "vertices": 16,
+            "edges": 24,
+            "loops": 14,
+            "faces": 11,
+            "euler": 0
+          }
+        ],
+        "native": "untested"
+      }
+    },
+    "thicker": {
+      "sha256": "057f89319993907562b8f278ea0615fe477b712c0240b2f2b837c6d0e37aab84",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 540000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 532931.416529,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 530575.222039,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 530602.1139610142,
+        "centroid_mm": [
+          0.2435364179313595,
+          0.11069837178698094,
+          15.132838039092606
+        ],
+        "groups": 11,
+        "vtk_mm3": 530602.1139610137
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 530575.222039,
+        "area_mm2": 54527.875959,
+        "centroid_mm": [
+          0.244246,
+          0.111021,
+          15.133225
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "deeper": {
+      "sha256": "ea10bb554fc38d85d1ef828b6c55a42ff91e90382d04f3d19cd8f9b677f54c2d",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 438690.266447,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 436726.771039,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 436764.643900144,
+        "centroid_mm": [
+          0.24654952422235255,
+          0.11206796555561382,
+          12.61619206051995
+        ],
+        "groups": 11,
+        "vtk_mm3": 436764.64390014403
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 436726.771039,
+        "area_mm2": 52136.283004,
+        "centroid_mm": [
+          0.247276,
+          0.112398,
+          12.616535
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "wider": {
+      "sha256": "e3c3878cef0a45344aa05a15aaa980b7c16f0ec6e117bc46bd6cf89c2b0b5b0d",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 439821.239802,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 437857.744394,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 437892.39007859,
+        "centroid_mm": [
+          0.24591456163785352,
+          0.11177934619902175,
+          12.67383923222863
+        ],
+        "groups": 11,
+        "vtk_mm3": 437892.3900785898
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 437857.744394,
+        "area_mm2": 51759.291886,
+        "centroid_mm": [
+          0.246638,
+          0.112108,
+          12.67435
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "move": {
+      "sha256": "2fa77820800320da536b483ce0d335eb3cbc986d8fd77f195e0aad49225589c2",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 442931.416529,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 440967.921121,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 440993.69256156235,
+        "centroid_mm": [
+          0.2219865086241697,
+          0.11099325431208484,
+          12.619872708293554
+        ],
+        "groups": 11,
+        "vtk_mm3": 440993.69256156276
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 440967.921121,
+        "area_mm2": 51570.796327,
+        "centroid_mm": [
+          0.222635,
+          0.111317,
+          12.620223
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "larger_hole": {
+      "sha256": "f1bb7b541baeab718bfb30f1ca991c861e593d3ac64978c7c3fcb8253dfec90d",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 442931.416529,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 439082.965529,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 439114.11534061,
+        "centroid_mm": [
+          0.4806515093221009,
+          0.2184779587827741,
+          12.620385809567349
+        ],
+        "groups": 11,
+        "vtk_mm3": 439114.11534061044
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 439082.965529,
+        "area_mm2": 51734.159145,
+        "centroid_mm": [
+          0.482061,
+          0.219119,
+          12.620739
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "same_diameter": {
+      "sha256": "0725612c29480654da8f0097d002f62d806a77e3419b53f7a0a32ddcbb5889db",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 450000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 446858.407346,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 439004.425712,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 439035.79953932116,
+        "centroid_mm": [
+          0.9810964181148165,
+          0.44595292397014674,
+          12.553514347857568
+        ],
+        "groups": 11,
+        "vtk_mm3": 439035.7995393213
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 439004.425712,
+        "area_mm2": 51570.796327,
+        "centroid_mm": [
+          0.983974,
+          0.447261,
+          12.553671
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    },
+    "short_stock": {
+      "sha256": "a217f32f3a9368490819dab880d63e7f85d15777adf2eb8f79f5a2e4d5f28cec",
+      "cgm": [
+        {
+          "faces": 6,
+          "volume_mm3": 198000.0,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 9,
+          "volume_mm3": 190931.416529,
+          "symmetric_difference_mm3": 0
+        },
+        {
+          "faces": 11,
+          "volume_mm3": 190067.47855,
+          "symmetric_difference_mm3": 0
+        }
+      ],
+      "display": {
+        "volume_mm3": 190090.11264309697,
+        "centroid_mm": [
+          0.2492555241696195,
+          0.11329796553165039,
+          5.51853966610281
+        ],
+        "groups": 11,
+        "vtk_mm3": 190090.11264309695
+      },
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 190067.47855,
+        "area_mm2": 43290.973355,
+        "centroid_mm": [
+          0.249999,
+          0.113636,
+          5.518595
+        ],
+        "faces": 11
+      },
+      "delta_mm3": 0
+    }
+  },
+  "wrong_center_delta_mm3": 2391.52869373,
+  "expected_delta_mm3": 2391.52869373,
+  "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+  "losses": [
+    [
+      "info",
+      "geometry.carrier-summary"
+    ],
+    [
+      "warning",
+      "attributes.materials-metadata-not-transferred"
+    ],
+    [
+      "blocking",
+      "history.object-records-unresolved"
+    ],
+    [
+      "warning",
+      "attributes.visualization-unbound"
+    ],
+    [
+      "warning",
+      "history.features-unread"
+    ]
+  ]
+}

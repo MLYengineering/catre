@@ -100,74 +100,79 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
          bbox=bounds(b.width/2,b.depth/2,b.height,.1))
 
 
-def graph(cgm,spec,identity,j):
+def graph(cgm,spec,identity,j,*,after_pockets=None):
+    """Emit stock and Pocket history, optionally continuing from the last result."""
     frames=list(allocations(cgm))
     ids=j.ids
     need(frames[-1].tag==ids['solid'],'allocation mismatch')
     features={e.serial:e.kind for e in parse(spec).rows}
     boss='fsur_body' in ids
     pockets=[n for n,kind in features.items() if kind=='Pocket' or (boss and kind=='Pad' and n!=25)]
-    stamps=[(identity.epoch+int(i>=3),10000+1000*i) for i in range(10+7*len(pockets)+int(boss))]
-    scopes,cells=rect_links(frames,features,stamps[:10])
+    def stamp(i):
+        return identity.epoch+int(i>=3),10000+1000*i
+    nscopes,count=10,37
+    scopes,cells=rect_links(frames,features,[stamp(i) for i in range(nscopes)])
     def wrap(kind,key,data):
         return pack('<HII',kind,key,len(data))+data
     def numbers(ns):
         return pack('<%dI'%len(ns),*ns)
-    def scope(index,key,feature,body_name,links,parents=()):
-        nonlocal scopes
-        raw=pack('<BIIHIBI',0,*stamps[index],4,feature,int(index==len(stamps)-1),len(links))+numbers(links)
+    def scope(key,feature,body_name,links,parents=()):
+        nonlocal scopes,nscopes
+        raw=pack('<BIIHIBI',0,*stamp(nscopes),4,feature,int(body_name=='solid'),len(links))+numbers(links)
+        nscopes+=1
         raw+=pack('<HHHIH',0,1,4,ids[body_name],len(parents))+numbers(parents)+bytes(4)
         scopes+=wrap(2,key,raw)
     def cell(key,owner,name,label=None,parents=(),*,modified=False,used=False):
-        nonlocal cells
+        nonlocal cells,count
+        count+=1
         detail=b'' if label is None else pack('<IB',1,48+label)
         raw=pack('<IH',owner,len(parents))+numbers(parents)
         raw+=pack('<BH',int(modified),len(detail))+detail
-        raw+=pack('<HBHHHIB',0,int(used or (bool(parents) and not modified)),0,1,4,ids[name],0)
+        raw+=pack('<HBHHHIB',0,int(used),0,1,4,ids[name],0)
         cells+=wrap(3,key,raw)
-    key=61
-    previous=54
-    old_faces=[48,49,50,51,52,53]
-    bottom,top=49,48
-    count=37
-    if boss:
-        scope(10,key,91,'fsur_body',[top,*range(key+1,key+5)])
-        for k in range(4):cell(key+1+k,key,'te'+str(k))
-        key+=5
-        count+=4
-    for i,op in enumerate(pockets):
-        last=i==len(pockets)-1
-        prefix='cut_' if not i else f'cut{i+1}_'
-        index=10+7*i+int(boss)
-        rect=features[op-1]=='2DLine'
-        width=4 if rect else 2
-        support=op-(8 if rect else 5)
-        scope(index,key,support,prefix+'supportbody',range(key+1,key+6))
+    def sketch_support(key,support,prefix):
+        scope(key,support,prefix+'supportbody',range(key+1,key+6))
         cell(key+1,key,prefix+'supportface')
         for n in range(4):
             cell(key+2+n,key,prefix+'supporte'+str(n),2+n)
         key+=6
-        scope(index+1,key,support+1,prefix+'origin_body',[key+1])
+        scope(key,support+1,prefix+'origin_body',[key+1])
         cell(key+1,key,prefix+'origin_vertex')
         key+=2
         for n,axis in enumerate(('u','v')):
             p=prefix+axis
-            scope(index+2+n,key,support+2+n,p+'body',range(key+1,key+4))
+            scope(key,support+2+n,p+'body',range(key+1,key+4))
             cell(key+1,key,p+'edge')
             cell(key+2,key,p+'vertexa',2)
             cell(key+3,key,p+'vertexb',3)
             key+=4
+        return key
+    key=61
+    previous=54
+    old_faces=[48,49,50,51,52,53]
+    bottom,top=49,48
+    if boss:
+        scope(key,91,'fsur_body',[top,*range(key+1,key+5)])
+        for k in range(4):cell(key+1+k,key,'te'+str(k))
+        key+=5
+    for i,op in enumerate(pockets):
+        last=i==len(pockets)-1 and after_pockets is None
+        prefix='cut_' if not i else f'cut{i+1}_'
+        rect=features[op-1]=='2DLine'
+        width=4 if rect else 2
+        support=op-(8 if rect else 5)
+        key=sketch_support(key,support,prefix)
         sketch=key
-        scope(index+4,key,support-2,prefix+'sketch',range(key+1,key+1+width))
+        scope(key,support-2,prefix+'sketch',range(key+1,key+1+width))
         for k in range(width):
             cell(key+1+k,key,prefix+'ske'+str(k),k+1 if rect else 1)
         key+=1+width
         tool=key
-        scope(index+5,key,op,prefix+'pad',range(key+1,key+3+width),[previous,sketch])
+        scope(key,op,prefix+'pad',range(key+1,key+3+width),[previous,sketch])
         cell(key+1,key,prefix+('face4' if rect else 'bface'),1,used=boss)
         for k in range(width):
             edge=width-1-k
-            cell(key+2+k,key,prefix+'face'+str(edge),0,[sketch+edge+1])
+            cell(key+2+k,key,prefix+'face'+str(edge),0,[sketch+edge+1],used=True)
         mark=prefix if i else ''
         through=not boss and mark+'ttrim' in ids
         cell(key+width+2,key,prefix+('face5' if rect else 'tface'),2,used=not through)
@@ -182,13 +187,14 @@ def graph(cgm,spec,identity,j):
         if not through:
             result.append(tool+width+2)
         result.extend(n for n in old_faces if n not in replaced)
-        scope(index+6,key,op+1,'solid' if last else prefix+'result',result,[tool,previous])
+        scope(key,op+1,'solid' if last else prefix+'result',result,[tool,previous])
         old_faces,previous=result,key
         key+=1+len(replaced)
-        count+=14+2*width+len(replaced)
+    if after_pockets is not None:
+        key=after_pockets(scope,cell,sketch_support,features,previous,old_faces)
     group=SHORT(1)+SHORT(4)+LE(14)+LE(1)+SHORT(1)+b'0'
     suffix=LE(0)+LE(1)+SHORT(5)+LE(1)+blob(group)+SHORT(1)+LE(1)+LE(0)
-    return SHORT(13)+b'\1'+LE(key-1)+LE(len(stamps))+scopes+LE(count)+cells+suffix
+    return SHORT(13)+b'\1'+LE(key-1)+LE(nscopes)+scopes+LE(count)+cells+suffix
 
 
 def create_k1(part,identity):

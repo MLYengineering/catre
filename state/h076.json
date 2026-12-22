@@ -1,0 +1,345 @@
+{
+  "Blind": {
+    "sha256": "51b1825adb63d76e24a9c34b9ecfb77fdaf0e181f3148a97b351b7ded043f61d",
+    "tests": {
+      "init_self": {
+        "spans": [
+          [
+            15387,
+            15391
+          ]
+        ],
+        "reader": "end limit predecessor",
+        "graph": "end limit predecessor"
+      },
+      "pad_height": {
+        "spans": [
+          [
+            10704,
+            10712
+          ]
+        ],
+        "reader": "stock or pad mismatch",
+        "graph": "Pad sketch and solid disagree"
+      },
+      "wrong_mode": {
+        "spans": [
+          [
+            40225,
+            40229
+          ]
+        ],
+        "reader": "mode vectors",
+        "graph": "mode vectors"
+      },
+      "visible_pad": {
+        "spans": [
+          [
+            39645,
+            39649
+          ]
+        ],
+        "reader": "visible Solid",
+        "graph": "visible Solid"
+      },
+      "pad_corner": {
+        "spans": [
+          [
+            11369,
+            11377
+          ]
+        ],
+        "reader": "point/line disagreement",
+        "graph": "point/line disagreement"
+      },
+      "limit_type": {
+        "spans": [
+          [
+            15196,
+            15197
+          ]
+        ],
+        "reader": "unexpected single Hole encoding",
+        "graph": "unexpected single Hole encoding"
+      },
+      "swap_faces": {
+        "spans": [
+          [
+            39078,
+            39082
+          ],
+          [
+            39162,
+            39166
+          ]
+        ],
+        "reader": "radial face",
+        "graph": "radial face"
+      }
+    }
+  },
+  "Through": {
+    "sha256": "fb496f960b6c7994879ea379aad436e72c1acf0b4162e9985c3adbfa98283392",
+    "tests": {
+      "init_self": {
+        "spans": [
+          [
+            15390,
+            15394
+          ]
+        ],
+        "reader": "end limit predecessor",
+        "graph": "end limit predecessor"
+      },
+      "pad_height": {
+        "spans": [
+          [
+            10704,
+            10712
+          ]
+        ],
+        "reader": "extent disagreement",
+        "graph": "Pad sketch and solid disagree"
+      },
+      "wrong_mode": {
+        "spans": [
+          [
+            39784,
+            39788
+          ]
+        ],
+        "reader": "mode vectors",
+        "graph": "mode vectors"
+      },
+      "visible_pad": {
+        "spans": [
+          [
+            39204,
+            39208
+          ]
+        ],
+        "reader": "visible Solid",
+        "graph": "visible Solid"
+      },
+      "pad_corner": {
+        "spans": [
+          [
+            11369,
+            11377
+          ]
+        ],
+        "reader": "point/line disagreement",
+        "graph": "point/line disagreement"
+      },
+      "limit_type": {
+        "spans": [
+          [
+            15199,
+            15200
+          ]
+        ],
+        "reader": "Up To Last signature",
+        "graph": "unexpected single Hole encoding"
+      },
+      "section": {
+        "spans": [
+          [
+            16832,
+            16840
+          ]
+        ],
+        "reader": "endpoint disagreement",
+        "graph": "unexpected single Hole encoding"
+      },
+      "swap_faces": {
+        "spans": [
+          [
+            38721,
+            38725
+          ],
+          [
+            38758,
+            38762
+          ]
+        ],
+        "reader": "trim ancestry",
+        "graph": "trim ancestry"
+      }
+    }
+  },
+  "Counterbore": {
+    "sha256": "500229bae967d6c947358e36a1096ec1a5b17457a53f6f54d3ee55c1696d0d06",
+    "tests": {
+      "init_self": {
+        "spans": [
+          [
+            15452,
+            15456
+          ]
+        ],
+        "reader": "not a canonical K15 document",
+        "graph": "end limit predecessor"
+      },
+      "pad_height": {
+        "spans": [
+          [
+            10758,
+            10766
+          ]
+        ],
+        "reader": "stock or result link",
+        "graph": "Pad sketch and solid disagree"
+      },
+      "wrong_mode": {
+        "spans": [
+          [
+            43221,
+            43225
+          ]
+        ],
+        "reader": "not a canonical K15 document",
+        "graph": "mode vectors"
+      },
+      "visible_pad": {
+        "spans": [
+          [
+            42641,
+            42645
+          ]
+        ],
+        "reader": "not a canonical K15 document",
+        "graph": "visible Solid"
+      },
+      "pad_corner": {
+        "spans": [
+          [
+            11423,
+            11431
+          ]
+        ],
+        "reader": "not a canonical K15 document",
+        "graph": "point/line disagreement"
+      },
+      "limit_type": {
+        "spans": [
+          [
+            15261,
+            15262
+          ]
+        ],
+        "reader": "not a canonical K15 document",
+        "graph": "unexpected single Hole encoding"
+      }
+    }
+  },
+  "Tapped": {
+    "sha256": "2b8e32c23b648c3de0e8e70715c77df9c13d54509683e3ad53f3eb0d66597e24",
+    "tests": {
+      "init_self": {
+        "spans": [
+          [
+            15564,
+            15568
+          ]
+        ],
+        "reader": "not a canonical K16 candidate",
+        "graph": "not a canonical K16 candidate"
+      },
+      "pad_height": {
+        "spans": [
+          [
+            10882,
+            10890
+          ]
+        ],
+        "reader": "Pad to Hole",
+        "graph": "Pad to Hole"
+      },
+      "wrong_mode": {
+        "spans": [
+          [
+            41863,
+            41867
+          ]
+        ],
+        "reader": "not a canonical K16 candidate",
+        "graph": "not a canonical K16 candidate"
+      },
+      "visible_pad": {
+        "spans": [
+          [
+            41283,
+            41287
+          ]
+        ],
+        "reader": "not a canonical K16 candidate",
+        "graph": "not a canonical K16 candidate"
+      },
+      "pad_corner": {
+        "spans": [
+          [
+            11547,
+            11555
+          ]
+        ],
+        "reader": "not a canonical K16 candidate",
+        "graph": "not a canonical K16 candidate"
+      }
+    }
+  },
+  "Pair": {
+    "sha256": "b2fd5ae189c32c68062a726045221d6b0b3422d4bc288cacdad58b063bddd157",
+    "tests": {
+      "init_self": {
+        "spans": [
+          [
+            19508,
+            19512
+          ]
+        ],
+        "reader": "Hole program mismatch",
+        "graph": "Hole program mismatch"
+      },
+      "pad_height": {
+        "spans": [
+          [
+            10704,
+            10712
+          ]
+        ],
+        "reader": "not a canonical K18 build",
+        "graph": "not a canonical K18 build"
+      },
+      "wrong_mode": {
+        "spans": [
+          [
+            51285,
+            51289
+          ]
+        ],
+        "reader": "not a canonical K18 build",
+        "graph": "not a canonical K18 build"
+      },
+      "visible_pad": {
+        "spans": [
+          [
+            50705,
+            50709
+          ]
+        ],
+        "reader": "visible result",
+        "graph": "visible result"
+      },
+      "pad_corner": {
+        "spans": [
+          [
+            11369,
+            11377
+          ]
+        ],
+        "reader": "not a canonical K18 build",
+        "graph": "not a canonical K18 build"
+      }
+    }
+  }
+}

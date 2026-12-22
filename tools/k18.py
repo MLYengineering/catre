@@ -3,7 +3,6 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-from struct import unpack
 
 from catre.check_document import read_regions
 from catre.cgm_check import objects,check_solid
@@ -15,6 +14,7 @@ from catre.product import Identity
 from catre.results import roster
 from catre.scope import need,read_graph,first_pad
 from tools import bore56,hole58,lineage70,replay59,replay63,table61
+from tools import guard76
 from tools.mixed55 import Experiment
 
 # Stock height, blind X, depth, diameter, through X and diameter in mm.
@@ -79,9 +79,8 @@ def check(raw):
         flags = {int.from_bytes(c[j].details[-5:-1],'little'):int(j in reverse)
                  for j in s[key].nodes}
         shells.append(shell_check(book,s[key].body,stock,flags,n-1,n))
-    # Limit exact comparison to this synthetic family with standard counters.
-    _,nonce,epoch,_ = unpack('<4I',bytes.fromhex(regions[2].name[1:]))
-    need(create(stock,blind,through,Identity(epoch,nonce))==raw,'not a canonical K18 build')
+    # Limit exact comparison to this synthetic family.
+    need(create(stock,blind,through,guard76.identity(regions,e))==raw,'not a canonical K18 build')
     return dict(sha256=sha256(raw).hexdigest(),stock_mm=dims,
                 features=[dict(kind='Blind',**vars(blind)),dict(kind='Through',**vars(through))],
                 programs=programs,topology=shells,lineage=report,native='untested')

@@ -46,12 +46,23 @@ def encoded(x):
     return b'\xe8' if x == 0 else b'\xe6' + pack('<d', x)
 
 
+def normalize_center(bore):
+    # The specification's zero token has no sign. Make CGM agree.
+    for key in ('x','y'):
+        value = getattr(bore,key)
+        if type(value) is float and value==0:
+            object.__setattr__(bore,key,0.0)
+
+
 @dataclass(frozen=True)
 class Blind:
     x: float
     y: float
     diameter: float
     depth: float
+
+    def __post_init__(self):
+        normalize_center(self)
 
     def packets(self):
         """Generate the two chart programs, four points and two lines from four mm inputs."""
