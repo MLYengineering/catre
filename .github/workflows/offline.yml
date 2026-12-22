@@ -26,7 +26,7 @@ jobs:
           tools.test_revisions85.MarkerTests tools.test_transfer86.TransferTests
           tools.test_tour tools.test_oracle45
       - name: Install the display triangulator
-        run: python -m pip install --only-binary=:all: scipy==1.17.0
+        run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Generate and verify all three digests
         run: python -m tools.verify_examples
       - name: Check paired Pocket variants, height and position controls
