@@ -35,7 +35,10 @@ def verify(raw,plan):
     cut = plan[1]
     kind = cut['kind']
     if len(plan)==3:
-        if kind=='Pocket':
+        if plan[2]['kind']=='PositionedThrough':
+            from tools.k20 import check
+            label = 'K20'
+        elif kind=='Pocket':
             from tools.k19 import check
             label = 'K19'
         else:

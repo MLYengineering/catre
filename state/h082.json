@@ -1,0 +1,20 @@
+{
+  "K5_5": {
+    "source": "h042.json",
+    "sha256": "b9926af42871126297edae4677ca09b44d9f7cbc4a254378b3c0ee3aa7e4149c",
+    "file_span": [
+      0,
+      64940
+    ],
+    "archive_checked": false
+  },
+  "K5_6": {
+    "source": "h043.json",
+    "sha256": "bdca5a73e71880f269bf396fed1363400d5cdaeb3f03d7cdc7662d10b3430b36",
+    "file_span": [
+      0,
+      65616
+    ],
+    "archive_checked": false
+  }
+}

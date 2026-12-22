@@ -225,11 +225,8 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False,free_center=False,xy=N
             axis=support+3-j
             if value:
                 add(21,(key,))
-                desc=CORNER_TYPE[:30]+(33).to_bytes(4,'little')+CORNER_TYPE[34:]
-                pair=vector(axis,point)
-                add(27,(sketch,2),('_FtrList',vector(key-1)),('ftype',desc),
-                    ('elts',pair),('blocs',pair),('values',indexed([(key-1,ctx.ident+28+2*j)])),
-                    ('father',sketch))
+                from .links import offset_links
+                add(27,(sketch,2),*offset_links(sketch,axis,point,key-1,ctx.ident+28+2*j))
             else:
                 pair=vector(point,axis)
                 add(27,(sketch,2),('ftype',CORNER_TYPE),('elts',pair),('blocs',pair),('father',sketch))

@@ -1,0 +1,2056 @@
+{
+  "native": {
+    "shaft": {
+      "release": "V5R21SP0HF0",
+      "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+      "base": "CATPrtCont",
+      "constraints": 11,
+      "dimensions": 5,
+      "sketches": [
+        {
+          "sketch": 21,
+          "solver": 22,
+          "support": 23,
+          "axes": [
+            24,
+            25,
+            26
+          ],
+          "indexed": false,
+          "constraints": [
+            28,
+            32,
+            35,
+            41,
+            42,
+            44,
+            46,
+            48,
+            50,
+            52,
+            56
+          ],
+          "types": [
+            50,
+            49,
+            50,
+            34,
+            50,
+            49,
+            37,
+            37,
+            37,
+            37,
+            33
+          ],
+          "children": [
+            27,
+            26,
+            31,
+            25,
+            34,
+            40,
+            39,
+            43,
+            36
+          ],
+          "dimensions": [
+            {
+              "constraint": 46,
+              "type": 37,
+              "targets": [
+                39
+              ],
+              "length": 45,
+              "mm": 57.1500000002286,
+              "span": [
+                7880,
+                7888
+              ],
+              "link": [
+                13632,
+                13707
+              ],
+              "formula": {
+                "relation": 58,
+                "expression": 57,
+                "inputs": [
+                  17
+                ],
+                "inputs_mm": [
+                  114.3000000004572
+                ],
+                "calculated_mm": 57.1500000002286,
+                "link": [
+                  14198,
+                  14219
+                ]
+              }
+            },
+            {
+              "constraint": 48,
+              "type": 37,
+              "targets": [
+                43
+              ],
+              "length": 47,
+              "mm": 76.2000000003048,
+              "span": [
+                8273,
+                8281
+              ],
+              "link": [
+                13745,
+                13820
+              ],
+              "formula": {
+                "relation": 63,
+                "expression": 62,
+                "inputs": [
+                  18
+                ],
+                "inputs_mm": [
+                  76.2000000003048
+                ],
+                "calculated_mm": 76.2000000003048,
+                "link": [
+                  14302,
+                  14323
+                ]
+              }
+            },
+            {
+              "constraint": 50,
+              "type": 37,
+              "targets": [
+                27
+              ],
+              "length": 49,
+              "mm": 114.3000000004572,
+              "span": [
+                8666,
+                8674
+              ],
+              "link": [
+                13858,
+                13933
+              ],
+              "formula": {
+                "relation": 67,
+                "expression": 66,
+                "inputs": [
+                  19
+                ],
+                "inputs_mm": [
+                  228.6000000009144
+                ],
+                "calculated_mm": 114.3000000004572,
+                "link": [
+                  14375,
+                  14396
+                ]
+              }
+            },
+            {
+              "constraint": 52,
+              "type": 37,
+              "targets": [
+                31
+              ],
+              "length": 51,
+              "mm": 23.876000000095505,
+              "span": [
+                9059,
+                9067
+              ],
+              "link": [
+                13971,
+                14046
+              ],
+              "formula": {
+                "relation": 71,
+                "expression": 70,
+                "inputs": [
+                  20
+                ],
+                "inputs_mm": [
+                  23.876000000095505
+                ],
+                "calculated_mm": 23.876000000095505,
+                "link": [
+                  14448,
+                  14469
+                ]
+              }
+            },
+            {
+              "constraint": 56,
+              "type": 33,
+              "targets": [
+                43,
+                36
+              ],
+              "length": 55,
+              "mm": 76.2000000003048,
+              "span": [
+                9440,
+                9448
+              ],
+              "link": [
+                14084,
+                14163
+              ],
+              "formula": {
+                "relation": 75,
+                "expression": 74,
+                "inputs": [
+                  17,
+                  19
+                ],
+                "inputs_mm": [
+                  114.3000000004572,
+                  228.6000000009144
+                ],
+                "calculated_mm": 76.2000000003048,
+                "link": [
+                  14521,
+                  14545
+                ]
+              }
+            }
+          ],
+          "terminal": [
+            4046,
+            4058
+          ],
+          "link": [
+            12725,
+            12761
+          ],
+          "operation": 79,
+          "role": "Shaft"
+        }
+      ],
+      "controls": {
+        "first_instead_of_last": {
+          "spans": [
+            [
+              4048,
+              4052
+            ]
+          ],
+          "reason": "Constraints value"
+        },
+        "equal_outputs": {
+          "spans": [
+            [
+              14321,
+              14322
+            ],
+            [
+              14543,
+              14544
+            ]
+          ],
+          "reason": "relation output"
+        },
+        "stale_input": {
+          "spans": [
+            [
+              3517,
+              3525
+            ]
+          ],
+          "reason": "formula result"
+        }
+      }
+    },
+    "pads": {
+      "release": "V5R21SP0HF0",
+      "sha256": "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc",
+      "base": "file",
+      "constraints": 13,
+      "dimensions": 0,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            45,
+            46,
+            47,
+            48
+          ],
+          "types": [
+            34,
+            34,
+            34,
+            34
+          ],
+          "children": [
+            37,
+            44,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dimensions": [],
+          "terminal": [
+            8712,
+            8724
+          ],
+          "link": [
+            26128,
+            26178
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 53,
+          "solver": 54,
+          "support": 55,
+          "axes": [
+            56,
+            57,
+            58
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            13372,
+            13381
+          ],
+          "link": [
+            27274,
+            27297
+          ],
+          "operation": 60,
+          "role": "Pad"
+        },
+        {
+          "sketch": 76,
+          "solver": 77,
+          "support": 78,
+          "axes": [
+            79,
+            80,
+            81
+          ],
+          "indexed": true,
+          "constraints": [
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "types": [
+            34,
+            34,
+            34,
+            34,
+            34
+          ],
+          "children": [
+            99,
+            108,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
+          ],
+          "dimensions": [],
+          "terminal": [
+            15940,
+            15952
+          ],
+          "link": [
+            27926,
+            27989
+          ],
+          "operation": 87,
+          "role": "Pad"
+        },
+        {
+          "sketch": 118,
+          "solver": 119,
+          "support": 120,
+          "axes": [
+            121,
+            122,
+            123
+          ],
+          "indexed": true,
+          "constraints": [
+            148,
+            149,
+            150,
+            151
+          ],
+          "types": [
+            34,
+            34,
+            34,
+            34
+          ],
+          "children": [
+            140,
+            147,
+            141,
+            142,
+            143,
+            144,
+            145,
+            146
+          ],
+          "dimensions": [],
+          "terminal": [
+            21286,
+            21298
+          ],
+          "link": [
+            29394,
+            29452
+          ],
+          "operation": 128,
+          "role": "Pad"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              27976,
+              27980
+            ]
+          ],
+          "reason": "solver object ID"
+        },
+        "first_instead_of_last": {
+          "spans": [
+            [
+              15942,
+              15946
+            ]
+          ],
+          "reason": "Constraints value"
+        }
+      }
+    },
+    "older": {
+      "release": "V5R21SP0HF0",
+      "sha256": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+      "base": "file",
+      "constraints": 4,
+      "dimensions": 0,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            45,
+            46,
+            47,
+            48
+          ],
+          "types": [
+            34,
+            34,
+            34,
+            34
+          ],
+          "children": [
+            37,
+            44,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dimensions": [],
+          "terminal": [
+            9552,
+            9564
+          ],
+          "link": [
+            40109,
+            40159
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 53,
+          "solver": 54,
+          "support": 55,
+          "axes": [
+            56,
+            57,
+            58
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            14203,
+            14212
+          ],
+          "link": [
+            41255,
+            41278
+          ],
+          "operation": 64,
+          "role": "position",
+          "point": 59,
+          "xy": [
+            -65.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 77,
+          "solver": 78,
+          "support": 79,
+          "axes": [
+            80,
+            81,
+            82
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            16777,
+            16786
+          ],
+          "link": [
+            41836,
+            41862
+          ],
+          "operation": 64,
+          "role": "section"
+        },
+        {
+          "sketch": 90,
+          "solver": 91,
+          "support": 92,
+          "axes": [
+            93,
+            94,
+            95
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            18353,
+            18362
+          ],
+          "link": [
+            42156,
+            42183
+          ],
+          "operation": 101,
+          "role": "position",
+          "point": 96,
+          "xy": [
+            -30.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 114,
+          "solver": 115,
+          "support": 116,
+          "axes": [
+            117,
+            118,
+            119
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            20934,
+            20943
+          ],
+          "link": [
+            42809,
+            42836
+          ],
+          "operation": 101,
+          "role": "section"
+        },
+        {
+          "sketch": 125,
+          "solver": 126,
+          "support": 127,
+          "axes": [
+            128,
+            129,
+            130
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            22302,
+            22311
+          ],
+          "link": [
+            43109,
+            43136
+          ],
+          "operation": 136,
+          "role": "position",
+          "point": 131,
+          "xy": [
+            5.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 152,
+          "solver": 153,
+          "support": 154,
+          "axes": [
+            155,
+            156,
+            157
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            25138,
+            25147
+          ],
+          "link": [
+            43863,
+            43890
+          ],
+          "operation": 136,
+          "role": "section"
+        },
+        {
+          "sketch": 171,
+          "solver": 172,
+          "support": 173,
+          "axes": [
+            174,
+            175,
+            176
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            27362,
+            27371
+          ],
+          "link": [
+            44345,
+            44372
+          ],
+          "operation": 182,
+          "role": "position",
+          "point": 177,
+          "xy": [
+            40.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 202,
+          "solver": 203,
+          "support": 204,
+          "axes": [
+            205,
+            206,
+            207
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            31363,
+            31372
+          ],
+          "link": [
+            45111,
+            45138
+          ],
+          "operation": 182,
+          "role": "section"
+        },
+        {
+          "sketch": 217,
+          "solver": 218,
+          "support": 219,
+          "axes": [
+            220,
+            221,
+            222
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            33139,
+            33148
+          ],
+          "link": [
+            45501,
+            45528
+          ],
+          "operation": 228,
+          "role": "position",
+          "point": 223,
+          "xy": [
+            70.0,
+            20.0
+          ]
+        },
+        {
+          "sketch": 241,
+          "solver": 242,
+          "support": 243,
+          "axes": [
+            244,
+            245,
+            246
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            35736,
+            35745
+          ],
+          "link": [
+            46161,
+            46188
+          ],
+          "operation": 228,
+          "role": "section"
+        },
+        {
+          "sketch": 254,
+          "solver": 255,
+          "support": 256,
+          "axes": [
+            257,
+            258,
+            259
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            37321,
+            37330
+          ],
+          "link": [
+            46506,
+            46533
+          ],
+          "operation": 261,
+          "role": "Pocket"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              41266,
+              41270
+            ]
+          ],
+          "reason": "solver object ID"
+        }
+      }
+    },
+    "updated": {
+      "release": "V5R21SP0HF0",
+      "sha256": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+      "base": "file",
+      "constraints": 4,
+      "dimensions": 0,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            45,
+            46,
+            47,
+            48
+          ],
+          "types": [
+            34,
+            34,
+            34,
+            34
+          ],
+          "children": [
+            37,
+            44,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "dimensions": [],
+          "terminal": [
+            9552,
+            9564
+          ],
+          "link": [
+            40109,
+            40159
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 53,
+          "solver": 54,
+          "support": 55,
+          "axes": [
+            56,
+            57,
+            58
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            14203,
+            14212
+          ],
+          "link": [
+            41255,
+            41278
+          ],
+          "operation": 64,
+          "role": "position",
+          "point": 59,
+          "xy": [
+            -65.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 77,
+          "solver": 78,
+          "support": 79,
+          "axes": [
+            80,
+            81,
+            82
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            16777,
+            16786
+          ],
+          "link": [
+            41836,
+            41862
+          ],
+          "operation": 64,
+          "role": "section"
+        },
+        {
+          "sketch": 90,
+          "solver": 91,
+          "support": 92,
+          "axes": [
+            93,
+            94,
+            95
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            18353,
+            18362
+          ],
+          "link": [
+            42156,
+            42183
+          ],
+          "operation": 101,
+          "role": "position",
+          "point": 96,
+          "xy": [
+            -30.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 114,
+          "solver": 115,
+          "support": 116,
+          "axes": [
+            117,
+            118,
+            119
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            20934,
+            20943
+          ],
+          "link": [
+            42809,
+            42836
+          ],
+          "operation": 101,
+          "role": "section"
+        },
+        {
+          "sketch": 125,
+          "solver": 126,
+          "support": 127,
+          "axes": [
+            128,
+            129,
+            130
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            22302,
+            22311
+          ],
+          "link": [
+            43109,
+            43136
+          ],
+          "operation": 136,
+          "role": "position",
+          "point": 131,
+          "xy": [
+            5.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 152,
+          "solver": 153,
+          "support": 154,
+          "axes": [
+            155,
+            156,
+            157
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            25138,
+            25147
+          ],
+          "link": [
+            43863,
+            43890
+          ],
+          "operation": 136,
+          "role": "section"
+        },
+        {
+          "sketch": 171,
+          "solver": 172,
+          "support": 173,
+          "axes": [
+            174,
+            175,
+            176
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            27362,
+            27371
+          ],
+          "link": [
+            44345,
+            44372
+          ],
+          "operation": 182,
+          "role": "position",
+          "point": 177,
+          "xy": [
+            40.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 202,
+          "solver": 203,
+          "support": 204,
+          "axes": [
+            205,
+            206,
+            207
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            31363,
+            31372
+          ],
+          "link": [
+            45111,
+            45138
+          ],
+          "operation": 182,
+          "role": "section"
+        },
+        {
+          "sketch": 217,
+          "solver": 218,
+          "support": 219,
+          "axes": [
+            220,
+            221,
+            222
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            33139,
+            33148
+          ],
+          "link": [
+            45501,
+            45528
+          ],
+          "operation": 228,
+          "role": "position",
+          "point": 223,
+          "xy": [
+            70.0,
+            20.0
+          ]
+        },
+        {
+          "sketch": 241,
+          "solver": 242,
+          "support": 243,
+          "axes": [
+            244,
+            245,
+            246
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            35736,
+            35745
+          ],
+          "link": [
+            46161,
+            46188
+          ],
+          "operation": 228,
+          "role": "section"
+        },
+        {
+          "sketch": 254,
+          "solver": 255,
+          "support": 256,
+          "axes": [
+            257,
+            258,
+            259
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            37321,
+            37330
+          ],
+          "link": [
+            46506,
+            46533
+          ],
+          "operation": 261,
+          "role": "Pocket"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              41266,
+              41270
+            ]
+          ],
+          "reason": "solver object ID"
+        }
+      }
+    }
+  },
+  "generated": {
+    "K19": {
+      "sha256": "cde8ed3d34bfcd46ca080b8ad54e79d13d71584798170d7b07a3ea9db2967f52",
+      "base": "file",
+      "constraints": 9,
+      "dimensions": 3,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            48,
+            50
+          ],
+          "types": [
+            49,
+            49,
+            50,
+            50,
+            46,
+            46,
+            37,
+            37
+          ],
+          "children": [
+            21,
+            19,
+            23,
+            22,
+            20,
+            24,
+            18
+          ],
+          "dimensions": [
+            {
+              "constraint": 48,
+              "type": 37,
+              "targets": [
+                21
+              ],
+              "length": 47,
+              "mm": 180.0,
+              "span": [
+                13334,
+                13342
+              ],
+              "link": [
+                22818,
+                22897
+              ]
+            },
+            {
+              "constraint": 50,
+              "type": 37,
+              "targets": [
+                22
+              ],
+              "length": 49,
+              "mm": 100.0,
+              "span": [
+                13659,
+                13667
+              ],
+              "link": [
+                22932,
+                23011
+              ]
+            }
+          ],
+          "terminal": [
+            9100,
+            9112
+          ],
+          "link": [
+            21630,
+            21704
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 55,
+          "solver": 56,
+          "support": 57,
+          "axes": [
+            58,
+            59,
+            60
+          ],
+          "indexed": true,
+          "constraints": [
+            79
+          ],
+          "types": [
+            44
+          ],
+          "children": [
+            61
+          ],
+          "dimensions": [
+            {
+              "constraint": 79,
+              "type": 44,
+              "targets": [
+                61
+              ],
+              "length": 78,
+              "mm": 15.0,
+              "span": [
+                16866,
+                16874
+              ],
+              "link": [
+                23699,
+                23790
+              ]
+            }
+          ],
+          "terminal": [
+            14540,
+            14552
+          ],
+          "link": [
+            23145,
+            23177
+          ],
+          "operation": 62,
+          "role": "Pocket"
+        },
+        {
+          "sketch": 82,
+          "solver": 83,
+          "support": 84,
+          "axes": [
+            85,
+            86,
+            87
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            17551,
+            17560
+          ],
+          "link": [
+            23896,
+            23923
+          ],
+          "operation": 93,
+          "role": "position",
+          "point": 88,
+          "xy": [
+            -55.0,
+            -25.0
+          ]
+        },
+        {
+          "sketch": 106,
+          "solver": 107,
+          "support": 108,
+          "axes": [
+            109,
+            110,
+            111
+          ],
+          "indexed": true,
+          "constraints": [],
+          "types": [],
+          "children": [],
+          "dimensions": [],
+          "terminal": [
+            20100,
+            20109
+          ],
+          "link": [
+            24549,
+            24576
+          ],
+          "operation": 93,
+          "role": "section"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              23909,
+              23913
+            ]
+          ],
+          "reason": "solver object ID"
+        }
+      }
+    },
+    "K12": {
+      "sha256": "53151587bf584e34bffc69d5f7a6d50c20d71f2e517d30068dd4920237750597",
+      "base": "file",
+      "constraints": 19,
+      "dimensions": 7,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            48,
+            50
+          ],
+          "types": [
+            49,
+            49,
+            50,
+            50,
+            46,
+            46,
+            37,
+            37
+          ],
+          "children": [
+            21,
+            19,
+            23,
+            22,
+            20,
+            24,
+            18
+          ],
+          "dimensions": [
+            {
+              "constraint": 48,
+              "type": 37,
+              "targets": [
+                21
+              ],
+              "length": 47,
+              "mm": 200.0,
+              "span": [
+                12956,
+                12964
+              ],
+              "link": [
+                24730,
+                24809
+              ]
+            },
+            {
+              "constraint": 50,
+              "type": 37,
+              "targets": [
+                22
+              ],
+              "length": 49,
+              "mm": 120.0,
+              "span": [
+                13281,
+                13289
+              ],
+              "link": [
+                24844,
+                24923
+              ]
+            }
+          ],
+          "terminal": [
+            8722,
+            8734
+          ],
+          "link": [
+            23542,
+            23616
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 55,
+          "solver": 56,
+          "support": 57,
+          "axes": [
+            58,
+            59,
+            60
+          ],
+          "indexed": true,
+          "constraints": [
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            88,
+            90
+          ],
+          "types": [
+            49,
+            49,
+            50,
+            50,
+            46,
+            46,
+            37,
+            37
+          ],
+          "children": [
+            61,
+            59,
+            63,
+            62,
+            60,
+            64,
+            58
+          ],
+          "dimensions": [
+            {
+              "constraint": 88,
+              "type": 37,
+              "targets": [
+                61
+              ],
+              "length": 87,
+              "mm": 88.0,
+              "span": [
+                18399,
+                18407
+              ],
+              "link": [
+                26315,
+                26396
+              ]
+            },
+            {
+              "constraint": 90,
+              "type": 37,
+              "targets": [
+                62
+              ],
+              "length": 89,
+              "mm": 46.0,
+              "span": [
+                18724,
+                18732
+              ],
+              "link": [
+                26432,
+                26513
+              ]
+            }
+          ],
+          "terminal": [
+            14162,
+            14174
+          ],
+          "link": [
+            25106,
+            25188
+          ],
+          "operation": 65,
+          "role": "Pocket"
+        },
+        {
+          "sketch": 95,
+          "solver": 96,
+          "support": 97,
+          "axes": [
+            98,
+            99,
+            100
+          ],
+          "indexed": true,
+          "constraints": [
+            119,
+            124,
+            126
+          ],
+          "types": [
+            44,
+            33,
+            33
+          ],
+          "children": [
+            101,
+            100,
+            122,
+            99
+          ],
+          "dimensions": [
+            {
+              "constraint": 119,
+              "type": 44,
+              "targets": [
+                101
+              ],
+              "length": 118,
+              "mm": 5.0,
+              "span": [
+                21947,
+                21955
+              ],
+              "link": [
+                27316,
+                27412
+              ]
+            },
+            {
+              "constraint": 124,
+              "type": 33,
+              "targets": [
+                100,
+                122
+              ],
+              "length": 123,
+              "mm": 78.0,
+              "span": [
+                22482,
+                22490
+              ],
+              "link": [
+                27515,
+                27605
+              ]
+            },
+            {
+              "constraint": 126,
+              "type": 33,
+              "targets": [
+                99,
+                122
+              ],
+              "length": 125,
+              "mm": 40.0,
+              "span": [
+                22807,
+                22815
+              ],
+              "link": [
+                27642,
+                27732
+              ]
+            }
+          ],
+          "terminal": [
+            19605,
+            19617
+          ],
+          "link": [
+            26675,
+            26726
+          ],
+          "operation": 102,
+          "role": "Pocket"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              23604,
+              23608
+            ]
+          ],
+          "reason": "solver object ID"
+        },
+        "first_instead_of_last": {
+          "spans": [
+            [
+              8724,
+              8728
+            ]
+          ],
+          "reason": "Constraints value"
+        }
+      }
+    },
+    "K12_equal": {
+      "sha256": "45afb0f3efa3f353543414ca171f0805f425599548b4c0af1292f4002deb259e",
+      "base": "file",
+      "constraints": 19,
+      "dimensions": 7,
+      "sketches": [
+        {
+          "sketch": 15,
+          "solver": 16,
+          "support": 17,
+          "axes": [
+            18,
+            19,
+            20
+          ],
+          "indexed": true,
+          "constraints": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            48,
+            50
+          ],
+          "types": [
+            49,
+            49,
+            50,
+            50,
+            46,
+            46,
+            37,
+            37
+          ],
+          "children": [
+            21,
+            19,
+            23,
+            22,
+            20,
+            24,
+            18
+          ],
+          "dimensions": [
+            {
+              "constraint": 48,
+              "type": 37,
+              "targets": [
+                21
+              ],
+              "length": 47,
+              "mm": 200.0,
+              "span": [
+                12956,
+                12964
+              ],
+              "link": [
+                24730,
+                24809
+              ]
+            },
+            {
+              "constraint": 50,
+              "type": 37,
+              "targets": [
+                22
+              ],
+              "length": 49,
+              "mm": 120.0,
+              "span": [
+                13281,
+                13289
+              ],
+              "link": [
+                24844,
+                24923
+              ]
+            }
+          ],
+          "terminal": [
+            8722,
+            8734
+          ],
+          "link": [
+            23542,
+            23616
+          ],
+          "operation": 25,
+          "role": "Pad"
+        },
+        {
+          "sketch": 55,
+          "solver": 56,
+          "support": 57,
+          "axes": [
+            58,
+            59,
+            60
+          ],
+          "indexed": true,
+          "constraints": [
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            88,
+            90
+          ],
+          "types": [
+            49,
+            49,
+            50,
+            50,
+            46,
+            46,
+            37,
+            37
+          ],
+          "children": [
+            61,
+            59,
+            63,
+            62,
+            60,
+            64,
+            58
+          ],
+          "dimensions": [
+            {
+              "constraint": 88,
+              "type": 37,
+              "targets": [
+                61
+              ],
+              "length": 87,
+              "mm": 88.0,
+              "span": [
+                18399,
+                18407
+              ],
+              "link": [
+                26315,
+                26396
+              ]
+            },
+            {
+              "constraint": 90,
+              "type": 37,
+              "targets": [
+                62
+              ],
+              "length": 89,
+              "mm": 46.0,
+              "span": [
+                18724,
+                18732
+              ],
+              "link": [
+                26432,
+                26513
+              ]
+            }
+          ],
+          "terminal": [
+            14162,
+            14174
+          ],
+          "link": [
+            25106,
+            25188
+          ],
+          "operation": 65,
+          "role": "Pocket"
+        },
+        {
+          "sketch": 95,
+          "solver": 96,
+          "support": 97,
+          "axes": [
+            98,
+            99,
+            100
+          ],
+          "indexed": true,
+          "constraints": [
+            119,
+            124,
+            126
+          ],
+          "types": [
+            44,
+            33,
+            33
+          ],
+          "children": [
+            101,
+            100,
+            122,
+            99
+          ],
+          "dimensions": [
+            {
+              "constraint": 119,
+              "type": 44,
+              "targets": [
+                101
+              ],
+              "length": 118,
+              "mm": 5.0,
+              "span": [
+                21947,
+                21955
+              ],
+              "link": [
+                27316,
+                27412
+              ]
+            },
+            {
+              "constraint": 124,
+              "type": 33,
+              "targets": [
+                100,
+                122
+              ],
+              "length": 123,
+              "mm": 48.0,
+              "span": [
+                22482,
+                22490
+              ],
+              "link": [
+                27515,
+                27605
+              ]
+            },
+            {
+              "constraint": 126,
+              "type": 33,
+              "targets": [
+                99,
+                122
+              ],
+              "length": 125,
+              "mm": 48.0,
+              "span": [
+                22807,
+                22815
+              ],
+              "link": [
+                27642,
+                27732
+              ]
+            }
+          ],
+          "terminal": [
+            19605,
+            19617
+          ],
+          "link": [
+            26675,
+            26726
+          ],
+          "operation": 102,
+          "role": "Pocket"
+        }
+      ],
+      "controls": {
+        "wrong_axis_id": {
+          "spans": [
+            [
+              26712,
+              26716
+            ]
+          ],
+          "reason": "solver object ID"
+        },
+        "first_instead_of_last": {
+          "spans": [
+            [
+              19607,
+              19611
+            ]
+          ],
+          "reason": "Constraints value"
+        },
+        "exchanged_axes": {
+          "spans": [
+            [
+              27577,
+              27579
+            ],
+            [
+              27586,
+              27588
+            ],
+            [
+              27704,
+              27706
+            ],
+            [
+              27713,
+              27715
+            ]
+          ],
+          "reason": "ordered position axes"
+        },
+        "stale_offset": {
+          "spans": [
+            [
+              22482,
+              22490
+            ]
+          ],
+          "reason": "offset disagreement"
+        }
+      }
+    }
+  },
+  "axis_controls": {
+    "K12_Yzero": {
+      "sha256": "a9c2bd5548e2615e29eba0867a01f5cb63f57bd17b8e7d24bf0b5085dab586a6",
+      "sketch": 95,
+      "link": [
+        26499,
+        26549
+      ],
+      "stored": [
+        101,
+        100,
+        122,
+        99
+      ],
+      "first_use": [
+        101,
+        100,
+        122,
+        99
+      ],
+      "matches": true
+    },
+    "K12_Xzero": {
+      "sha256": "1c4a73852a8f6f06706725a038f6431f8de39554214e0bf04bf9399f9e7f7c52",
+      "sketch": 95,
+      "link": [
+        26499,
+        26549
+      ],
+      "stored": [
+        101,
+        100,
+        122,
+        99
+      ],
+      "first_use": [
+        101,
+        122,
+        100,
+        99
+      ],
+      "matches": false
+    }
+  }
+}

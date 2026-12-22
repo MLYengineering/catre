@@ -1,0 +1,1304 @@
+[
+  {
+    "family": "k13",
+    "case": "base",
+    "original_sha256": "51b1825adb63d76e24a9c34b9ecfb77fdaf0e181f3148a97b351b7ded043f61d",
+    "sha256": "53fa86ab32640d9fe28bb3f7864afcfd191741efa770e3e5e6d7b34474b4b08c",
+    "size": 64602,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k13",
+    "case": "deeper",
+    "original_sha256": "53a162700ed182d11f05afccdffb3143e481a82adcd8b5878ae9f06999e87ce7",
+    "sha256": "baf2961eba85c0e410b6c24a8ef20368454ec686750e0f277d90c4a061f12aaa",
+    "size": 64602,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k13",
+    "case": "wider",
+    "original_sha256": "e009835d9e2b745de1fe2c76fecaf8376c87d380bfc8980ef136c0a2ca19e668",
+    "sha256": "b8f1f7b471f1b30d9a2a3a64e9b1ca7d9f7221fdc49bcc3c3c0ac4370af3801c",
+    "size": 64602,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k13",
+    "case": "shifted",
+    "original_sha256": "be35f2cc66d63fa42432afb48745fe6cf37e9460816a0be2e1dfa43c037ac3d7",
+    "sha256": "12fae7f487842cf3b3dddf091a0ea89e0098a9d7fce49fdbaffc0414d12d2af6",
+    "size": 64602,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k13",
+    "case": "moved",
+    "original_sha256": "c846d723df98a368af673dc40e1908e182fa6eaf14ada5d06b6126a3b92c9ad1",
+    "sha256": "045605ae37b6f20a22ea7ba7e4da85c125768fc37ccb686867ce04778f670b98",
+    "size": 64602,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k14",
+    "case": "base",
+    "original_sha256": "fb496f960b6c7994879ea379aad436e72c1acf0b4162e9985c3adbfa98283392",
+    "sha256": "fed10e44701378cf4f8eb7c383817f42b1310b900ed6037552e8f08a9165d711",
+    "size": 64094,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 86,
+        "file_span": [
+          17046,
+          17047
+        ]
+      },
+      {
+        "ea": 87,
+        "file_span": [
+          17146,
+          17147
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k14",
+    "case": "thicker",
+    "original_sha256": "522af0a7d3ab1f016b80087adc640b25728c2cae8503b6538e359d8303db13ca",
+    "sha256": "061a7b99739c20f3d381a57f703812bc2ffd08c83b29be5122aed8c018c24b9f",
+    "size": 64094,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 86,
+        "file_span": [
+          17046,
+          17047
+        ]
+      },
+      {
+        "ea": 87,
+        "file_span": [
+          17146,
+          17147
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k14",
+    "case": "wider",
+    "original_sha256": "64d5c1afc612d47c737f0e372312603aae0bd43eced687d0588375261859946e",
+    "sha256": "b4380e8ea1d37844b21e58beda904d621550339c70e82e8d5c5eda517c785b42",
+    "size": 64094,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 86,
+        "file_span": [
+          17046,
+          17047
+        ]
+      },
+      {
+        "ea": 87,
+        "file_span": [
+          17146,
+          17147
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k14",
+    "case": "shifted",
+    "original_sha256": "54dff911aab90321050cbd9069445da186e17e8b93c1e23d57175e85688361d6",
+    "sha256": "3875204a4eae53092f406681dc1b85284a0a999dab24cd0274b2fbb6b171e0c5",
+    "size": 64094,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 86,
+        "file_span": [
+          17046,
+          17047
+        ]
+      },
+      {
+        "ea": 87,
+        "file_span": [
+          17146,
+          17147
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k14",
+    "case": "thin",
+    "original_sha256": "71e1b43ba5acabc9f5eeb350dfac3e9a4bf05ae664d7af76a97c599903e05411",
+    "sha256": "94772c489e1e67ef76c1fa72a71ccbf00a63fcc736364cc0bae38351404cbe5c",
+    "size": 64094,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 13,
+    "changes": [
+      {
+        "ea": 86,
+        "file_span": [
+          17046,
+          17047
+        ]
+      },
+      {
+        "ea": 87,
+        "file_span": [
+          17146,
+          17147
+        ]
+      }
+    ],
+    "legacy_reader_error": "unexpected single Hole encoding",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "base",
+    "original_sha256": "500229bae967d6c947358e36a1096ec1a5b17457a53f6f54d3ee55c1696d0d06",
+    "sha256": "ac93d2af79198cc88f11ead3f33a70fa3f64730c80bc78cfea4b46248bc0baee",
+    "size": 69605,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "deeper_head",
+    "original_sha256": "73a17e7f5b5b1c75a162bda40ea9cac6ccd3de0dc74a6277481752cc42f4c68d",
+    "sha256": "ffd3cac08772b908171955b5807b0219e6a96b56e0d59b2ef866639ffa445b6b",
+    "size": 69605,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "wider_head",
+    "original_sha256": "49c308a499b638416772d4bf53e2114831bb4bda0a9a874a8e2735b54d99d11f",
+    "sha256": "4df2ded0005a345176498a2603b7ac6f843b0552395e17222e0460008017a21f",
+    "size": 69605,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "deeper",
+    "original_sha256": "5d4c76ddeb04de36505d0097e7769a080899f7e815cdbb22f16ef1ed50795e41",
+    "sha256": "c607f9b97157e1acd72b6f2379e7466ee718b2dc28fa5a9f8458ba3d22335687",
+    "size": 69605,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "wider",
+    "original_sha256": "69f783e0fb3106daa7280dbc5096a3fd91d58657743bb7c6afb71f77ed8ef671",
+    "sha256": "3e79312b39b38f2ed9a6cad65d8433aef1804a74ed8f4c9f66dbd5f2505374ec",
+    "size": 69608,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k15",
+    "case": "shifted",
+    "original_sha256": "54f754ebe4e4e3dfe25419ebcee90b40b1b582a5ff677450ca6f4ad75dd9d60c",
+    "sha256": "2a02ce16c32f922474d8c784f449eab8225bd65b4980993d9122b71ee078dac1",
+    "size": 69604,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 95,
+        "file_span": [
+          17999,
+          18000
+        ]
+      },
+      {
+        "ea": 96,
+        "file_span": [
+          18099,
+          18100
+        ]
+      },
+      {
+        "ea": 97,
+        "file_span": [
+          18199,
+          18200
+        ]
+      },
+      {
+        "ea": 98,
+        "file_span": [
+          18299,
+          18300
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K15 document",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "base",
+    "original_sha256": "2b8e32c23b648c3de0e8e70715c77df9c13d54509683e3ad53f3eb0d66597e24",
+    "sha256": "e82b1dd7673445322fa23211f71434d366f0718efab4e4354d47b42b91f6728f",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "longer_thread",
+    "original_sha256": "b6ccb69d6c7a16abba7a58a17fa5f224047cbb6481a2c6a44fe63c6ce5db7872",
+    "sha256": "9975ab902d3bd7a86adfe533a6109f603b7ceaef00d590c881b4e2eaed8303c2",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "deeper",
+    "original_sha256": "8a5beae4d6faf2bbabc57eb4c0bbc07e5711eecf7848d7446667a51e4f5f5d37",
+    "sha256": "06d664a933edee0fc8934f04b70b5301c2263ece1412c3efeaab61bcd7b8bc4a",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "shifted",
+    "original_sha256": "19160c96431ad9c171f2b6e8b7fdcdf1c1a91c26954fc936f84c2846ad04f900",
+    "sha256": "b57d40f7c52a383a3c54fffc3d854d69ca631e74a212bbf3f845a89e4f641fe1",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "m8",
+    "original_sha256": "ef03a93d5c2f4f44a763a23afd79dbfd3de7419eb23fafad15883f911c32dacb",
+    "sha256": "5a96dfbef83359eda51cff636d60690852471d50d27e686cc3d0dbcb85d790a6",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k16",
+    "case": "m12",
+    "original_sha256": "20ea5da948647f6a3b85aeb475f725d79b968b6518309eb43ba6cfbbb45840bc",
+    "sha256": "12e7230afd8e6a191f05ac72499c8e3353865c247fbf13fdd2ffcc61e977b162",
+    "size": 66240,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17476,
+          17477
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17576,
+          17577
+        ]
+      },
+      {
+        "ea": 90,
+        "file_span": [
+          17676,
+          17677
+        ]
+      },
+      {
+        "ea": 91,
+        "file_span": [
+          17776,
+          17777
+        ]
+      }
+    ],
+    "legacy_reader_error": "not a canonical K16 candidate",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "base",
+    "original_sha256": "b2fd5ae189c32c68062a726045221d6b0b3422d4bc288cacdad58b063bddd157",
+    "sha256": "f1eab9b3ce796bf490460a0a36073f8cb2d81871bc149e9f6a8dda6f2f2ef339",
+    "size": 77612,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "move_first",
+    "original_sha256": "f85ada0c16f5569039a13c4488e7f1f652f40867bc0f7492aa007cd367940124",
+    "sha256": "90cb1bd2fdf553454647e5d92671883c9083aa2f407955148dc28c09a0ce0f74",
+    "size": 77609,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "move_second",
+    "original_sha256": "48a9288cae0767ac33da6626ec30839a40f12cab4e4a4c1bf59e10c767bf1b4b",
+    "sha256": "dbcfbb75d0ae247492f00f3950436d13fe45ec4108248bb88144a83dc7b04109",
+    "size": 77606,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "deeper",
+    "original_sha256": "41941ac3b2801bde79b0fe3db5d1ab8b5698ca8032091bdda4bc8e4b4bfd36f9",
+    "sha256": "a03a16d0d7dc832086e3826e91e28df31e5c687cfa2e6c2428b5aab648239473",
+    "size": 77612,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "thicker",
+    "original_sha256": "d805fd4db46bc5a5358f045f28cbe6cd3578a96243cd47f3be94a92994f92fdc",
+    "sha256": "70c98b4321e421b3ebf2cd559d2ab5a14bd7116a293debad2da823c4caf3b2db",
+    "size": 77612,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "wider",
+    "original_sha256": "cf5e9279305a527066f8fb4b2f47c4e7e8c0444db695c85fab6f5c940a70a8c6",
+    "sha256": "334dd3a318fcdeef48a525ea35d51a5d7971831d0351b6019402facd3a04f584",
+    "size": 77618,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k18",
+    "case": "wider_second",
+    "original_sha256": "946ab5132f236f2bfe275645355776ee8e77d90b8bb03d0d5b038dd3787e5971",
+    "sha256": "983ab52900594b94ca9b6992935d5c7406687eb7d0b40a07a07403d2e7c639de",
+    "size": 77618,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 15,
+    "changes": [
+      {
+        "ea": 88,
+        "file_span": [
+          17251,
+          17252
+        ]
+      },
+      {
+        "ea": 89,
+        "file_span": [
+          17351,
+          17352
+        ]
+      },
+      {
+        "ea": 123,
+        "file_span": [
+          21164,
+          21165
+        ]
+      },
+      {
+        "ea": 124,
+        "file_span": [
+          21264,
+          21265
+        ]
+      }
+    ],
+    "legacy_reader_error": "Hole program mismatch",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "base",
+    "original_sha256": "cde8ed3d34bfcd46ca080b8ad54e79d13d71584798170d7b07a3ea9db2967f52",
+    "sha256": "d0b4a8778ed7d00accf3a5ec5b39c279b973e213c0d556730620e61ca94da04e",
+    "size": 75646,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "thicker",
+    "original_sha256": "057f89319993907562b8f278ea0615fe477b712c0240b2f2b837c6d0e37aab84",
+    "sha256": "63abea8ecaf08b5efcdfd6d1c501c1ef1b96141c4b08fadf819ddd9821865209",
+    "size": 75646,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "deeper",
+    "original_sha256": "ea10bb554fc38d85d1ef828b6c55a42ff91e90382d04f3d19cd8f9b677f54c2d",
+    "sha256": "a7a287b1e8a23e673b0c2f1f475362c58a81b02d91b0115a702982bb5212e0c4",
+    "size": 75646,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "wider",
+    "original_sha256": "e3c3878cef0a45344aa05a15aaa980b7c16f0ec6e117bc46bd6cf89c2b0b5b0d",
+    "sha256": "0335483e79646f456c8d7c85a6da046a33077c671d6544e48cffcd7e65cfd89a",
+    "size": 75652,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "move",
+    "original_sha256": "2fa77820800320da536b483ce0d335eb3cbc986d8fd77f195e0aad49225589c2",
+    "sha256": "40dc461eda9bb7a55f92c0dc0b1d175d28018015fae31b9d031f0cb6cc2f4a56",
+    "size": 75649,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "larger_hole",
+    "original_sha256": "f1bb7b541baeab718bfb30f1ca991c861e593d3ac64978c7c3fcb8253dfec90d",
+    "sha256": "91ef4ba21c8f263a47b3c1697f4e2635225477f3d289f4fcf18b3b4017f1c502",
+    "size": 75655,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "same_diameter",
+    "original_sha256": "0725612c29480654da8f0097d002f62d806a77e3419b53f7a0a32ddcbb5889db",
+    "sha256": "8a7ef0350eb96133ac651eb82384682472e98285c0158f64cb2b7c8c4358e5de",
+    "size": 75658,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  },
+  {
+    "family": "k19",
+    "case": "short_stock",
+    "original_sha256": "a217f32f3a9368490819dab880d63e7f85d15777adf2eb8f79f5a2e4d5f28cec",
+    "sha256": "483f4a22b868cbcc8bff60a196c938efbeeebfd195d07c3bc31c89bba90b073c",
+    "size": 75646,
+    "old_key": "e1",
+    "new_key": "cd",
+    "bindings_checked": 29,
+    "changes": [
+      {
+        "ea": 115,
+        "file_span": [
+          21062,
+          21063
+        ]
+      },
+      {
+        "ea": 116,
+        "file_span": [
+          21162,
+          21163
+        ]
+      }
+    ],
+    "legacy_reader_error": "through program",
+    "native": "untested"
+  }
+]

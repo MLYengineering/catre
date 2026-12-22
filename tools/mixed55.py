@@ -157,7 +157,28 @@ class Experiment:
              re.search(rb'(?:^|\xfe)'+re.escape(token), data) is not None
              and 'Profile' not in self.nodes[i].refs, 'hole profile encoding')
         marker = base+data.index(token)
-        k, = [j for j in self.groups[position] if self.rows[j].kind not in ('SolveManager','SketchSupport')]
+        members = [j for j in self.groups[position] if self.rows[j].kind not in ('SolveManager','SketchSupport')]
+        extra = {}
+        if len(members)==3:
+            from catre.position import owner
+            from tools.solver77 import Sketches
+            need((i,position,sk)==(93,82,106) and members==[88,118,120],'unexpected position roster')
+            k = members[0]
+            self.node(k,'2DPoint')
+            trace = Sketches(self.s,self.base).inspect(position)
+            need(trace['indexed'] and trace['constraints']==members[1:] and
+                 trace['types']==[33,33] and trace['children']==[87,88,86],'Hole position bindings')
+            stream = parse(self.s)
+            owner(self.s,stream,self.rows[k],(position,position))
+            for d,coord in zip(trace['dimensions'],self.point(k)['xy'],strict=True):
+                key,val = d['constraint'],d['length']
+                owner(self.s,stream,self.rows[key],(position,2))
+                owner(self.s,stream,self.rows[val],(key,))
+                need(key==val+1 and not self.rows[val].data and d['mm']==abs(coord)>=.01,
+                     'expected exact free Offset')
+            extra['offsets'] = trace
+        else:
+            k, = members
         section = self.segment_chain(sk)
         diameter = self.length(i, 'Diameter', 'Diameter')
         limit = self.link(i, 'StartLimit', 'HoleLimit')
@@ -179,7 +200,6 @@ class Experiment:
         # Observed local axial/radial sections. A single line does not encode cut depth.
         x = pts[0][0]
         need(x > 0, 'nonpositive section')
-        extra = {}
         if 'TypeObject' in self.fields(i):
             head = self.link(i, 'TypeObject', 'HoleCounterBoredType')
             outer = self.length(head, 'Diameter', 'Diameter')

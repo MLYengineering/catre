@@ -27,8 +27,8 @@ class Through:
         return Blind(self.x,self.y,self.diameter,12)
 
 
-def through_programs(W,oid,packets):
-    fields,links = programs(W,oid,packets)
+def through_programs(W,oid,packets,*,bind_mode=False):
+    fields,links = programs(W,oid,packets,bind_mode=bind_mode)
     rows = {i:v for i,v in ROWS.items() if i<=85}
     for i in (86,87):
         rows[i] = ROWS[i+2]

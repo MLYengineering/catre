@@ -1,8 +1,7 @@
 """Noninteractive checks for H-044. Never send fillet experiments to a viewer."""
-from pathlib import Path
 from unittest import TestCase
 from struct import pack
-from zipfile import ZipFile
+from tools.reference82 import reference
 from catre.check_document import read_regions
 from catre.spec_stream import parse,ref
 from catre.sections import end_of
@@ -28,8 +27,7 @@ class DualTests(TestCase):
         for sk in (15,55):
             eq,_,coords=system(p,sk)
             self.assertEqual(eliminate(eq.values()),(8,coords))
-        with ZipFile(Path(__file__).resolve().parents[2]/'CATIA-K5.6-Skizzentest.zip') as archive:
-            old=archive.read('K5_6.CATPart')
+        old,_=reference('K5_6')
         with self.assertRaisesRegex(ValueError,'centered base required'):
             verify_k5(old,require_centered_base=True)
         self.assertEqual(verify_k5(old)['face_loops'],verify_k5(raw)['face_loops'])

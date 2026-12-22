@@ -148,6 +148,12 @@ def _append(objects,links,base,known,W,oid,block,bore,rows,fields,edges,*,
         elif stepped and i in (78,79):
             value = bore.head_diameter if i==78 else bore.head_depth
             ids,tail = I(oid(i))+I(base.group)+b'\x81',X('849682')+W(kind)+scalar(value)+X('8149')
+        elif through and role=='Offset':
+            need(i in (88,90) and kind=='LENGTH','unexpected position length')
+            value = abs(bore.x if i==88 else bore.y)
+            need(value>=.01,'both offsets must be at least 0.01 mm')
+            ids = I(oid(i))+I(base.group)+b'\x81'
+            tail = X('849682')+W(kind)+scalar(value)+X('8149')
         elif through and i in (67,68):
             from .through63 import active_literal
             ids,tail = active_literal(i,oid,base.group,W,block.height)

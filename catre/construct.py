@@ -164,7 +164,7 @@ def pad_offset(delta,circle):
     raise ValueError('reference to absent rectangular entity')
 
 
-def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False,free_center=False,positioned=False):
+def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,previous=None,center=(0.,0.),plane_id=None,ordinal=1,swap=False,rect_second=False,boss_z=None,shared=False,axis_constraints=False,dimensions=False,centered=False,radial=False,free_center=False,positioned=False,radial_ordinal=5):
     """Build the R21 feature records for a rectangular or circular pad or pocket."""
     W=ctx.ref
     X=bytes.fromhex
@@ -302,7 +302,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
                common[6],('Activity','d49ee8d41737fe'),('CstAttr_Dimension',target(26)),
                ('CstAttr_DimensionAxis','d4ace8d41737fe'),*common[8:]]
         out['radius']=parameter('LENGTH','Radius',32,36,owner(24),0x96,'849682',scalar(block.radius).hex())
-        out['radial']=obj('ConstraintDYS',33,38,25,0x9c,41,attrs,4)
+        out['radial']=obj('ConstraintDYS',33,38,25,0x9c,41,attrs,radial_ordinal-1)
         for j,k in enumerate(('CstAttr_Dimension','CstAttr_DimensionAxis')):
             out[k]=parameter(k,k,34+j,39+j,owner(26) if not j else X('818181'),
                              0xa0+j,'819281' if j else '819282','81' if j else '82')
@@ -318,10 +318,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
                 out[f'offset_{j}']=parameter('LENGTH','Offset',serial,48+6*j,owner(oid),
                                                0x96,'849682',scalar(abs(value)).hex())
                 serial+=1
-                fields=[('_FtrList','83e8e01a37fe'),common[1],('elts','85e8e01737fe'),
-                        common[3],('blocs','83e8e01737fe'),('values',target(oid,'f4')),
-                        (mode,X('d7d4e9c008013781888181818180feffffff37')+W(mode)+X('82e881')),
-                        common[6],('Activity','d4a2e8d41737fe'),*common[8:]]
+                fields=offset_fields(W,ctx.ident+oid)
             else:
                 fields=common
             out[f'position_{j}']=obj('ConstraintDYS',serial,50+6*j,oid+1,0x9c,49+6*j,fields,5+j)
@@ -362,6 +359,16 @@ def constraint_fields(W,X):
         unit=W('ANGLE' if i<3 else 'LENGTH')
         constraints.append(('pos_'+axis,bytes((0xd2,0x86+4*i))+X('e9d40704')+unit+byte(254)))
     return constraints
+
+
+def offset_fields(W,length_id):
+    X=bytes.fromhex
+    common=constraint_fields(W,X)
+    mode='display_parameter_mode'
+    return [('_FtrList','83e8e01a37fe'),common[1],('elts','85e8e01737fe'),
+            common[3],('blocs','83e8e01737fe'),('values',integer(length_id)+X('e8f41737fe')),
+            (mode,X('d7d4e9c008013781888181818180feffffff37')+W(mode)+X('82e881')),
+            common[6],('Activity','d4a2e8d41737fe'),*common[8:]]
 
 
 def add_constraints(out,W,X,obj,*,first=24):

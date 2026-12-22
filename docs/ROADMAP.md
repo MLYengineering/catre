@@ -4,6 +4,17 @@
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
+## Distance to the goal after K20
+
+| Milestone | Evidence | What remains |
+|---|---|---|
+| Offline edit on a bounded design | [Five K20 cases](../formats/h078.md) restore the starting file. The editor moves one Hole on its current side of each axis. | Handle a new dependency without assuming this layout or regenerating unknown bytes. |
+| Independent geometry | [15 stored stage solids and five STEP targets](../formats/h079.md) agree. Equal-volume edits require measuring location. | Test a separately authored change, including the solver, active mode and stored result. |
+| Native editing and persistence | 0 of 2 independent installations have reported a complete successful edit, update, save and fresh-session measurement on a generated control. | Obtain the first [K5.9 observation](CATIA-TESTING.md). Use a [native point pair](K20-TEST.md) to isolate Hole positioning. |
+| General reader and writer | Examples cover a limited family of R21 documents. The current checkout lacks the full evaluation corpus. | Evaluate the locked gates, preserve unknowns on external documents and measure unsupported layouts. |
+
+K numbers identify experiments. Their count gives no completion percentage. A working narrow native edit would establish feasibility for that design. Wider compatibility needs its own evidence.
+
 ## Order of work
 
 Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md) and [K18 Hole pair](../formats/h071.md) have offline results.
@@ -16,14 +27,16 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
 | K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
 | K19 | [Pad → Pocket → Hole](../formats/h074.md) | The 25 → 30 → 25 mm edit restores the input bytes offline. Test the same edit in CATIA. |
-| K20 | Drive the sketch from dimensions and constraints | The [offline rank checks](../formats/h068.md) pass. Compare two native Hole position dimensions with the stored point and confirm driving mode in CATIA. |
-| K21 | Regenerate all dependent stages | Extend H-066 to K19. Compare a cold build to a rebuild after one edit. Reject stale references, topology and display independently. |
+| K20 | [Move one axis at a time](../formats/h078.md) | The equal-distance substitution fails offline. Check driving mode, update and restart in [CATIA](K20-TEST.md). |
+| K21 | Regenerate all dependent stages | Move a Pad edge while holding an edge-to-Hole distance fixed. Predict the signed point, both frames, axis distances and all affected solids. Compare an edit from file against an independent cold build. Reject an unchanged center with the old edge distance. |
 | K22 | Chamfer, then a separately researched fillet | Track adjacent faces across a size change. Keep K8 and its derivatives offline and out of viewers. |
 | K23 | Linear, then circular pattern | Change spacing or count and verify independent instance identities, locations and volume. |
 | K24 | Revolved profile | Change one radius. Inspect the axis, seam, partial revolution limits and volume. |
 | K25 | Combine verified generators | Read, modify and re-emit supported graphs. Preserve untouched data and refuse unsupported dependencies. Repeat the native test on new examples. |
 
 ## Next independent comparisons
+
+* Run the [CAAclean comparison](../examples/interop/#k20-hole-positioning) on a native free-point and dimensioned pair. Keep the two original saves together. Compare [dictionary bindings](../formats/h080.md) against an independent vocabulary before expanding the [legacy comparison generator](../formats/h081.md).
 
 * Apply the frozen [H-072 record rule](../formats/h072.md) to a separately authored R21 save pair when available. Compare the first unexpected operand and retain any failed prediction.
 

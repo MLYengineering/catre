@@ -14,21 +14,25 @@ from tools.replay59 import remap
 from tools.roster48 import DEV
 
 
-def replay(e,record):
+def replay(e,record,*,positioned=False):
     op = record['operation']['ea']
     f = e.fields(op)
     pos = f['Sketch']
     prior = f['ResultIN'][0]
     table = {9:e.fields(e.fields(pos)['AbsoluteAxis'])['GenerElts'],
              25:prior,26:e.fields(prior)['ResultOUT']}
-    table.update({i:i+op-64 for i in range(53,88)})
+    table.update({i:i+op-64 for i in range(53,92 if positioned else 88)})
     names = {'Position_Bore':e.nodes[pos].alias,'Bore_Blind':e.nodes[op].alias}
     shape = Blind(*record['point']['xy'],record['diameter']['mm'],record['section_points'][0]['xy'][0])
     def W(k):
         return ref(e.w,names.get(k,k))
     def oid(i):
         return e.nodes[table[i]].ident
-    rows,fields,links = through_programs(W,oid,{k:v[:-1] for k,v in shape.packets().items()})
+    packets = {k:v[:-1] for k,v in shape.packets().items()}
+    rows,fields,links = through_programs(W,oid,packets,bind_mode=positioned)
+    if positioned:
+        from catre.position20 import bind
+        bind(W,oid,rows,fields,links)
     need(set(closure(e,op))=={table[i] for i in rows if i not in (60,61,62,63)},'wrong closure')
     result = []
     for i,(kind,role,flags,*_) in rows.items():
