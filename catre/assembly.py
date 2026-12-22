@@ -8,7 +8,7 @@ from .block_check import read_block, step_check
 from .construct import Block, Cylinder, Context, vocabulary, frame, byte, specification
 from .foundation import PREFIX, Root, prefix
 from .links import references
-from .graph import tables, word, uint, decode
+from .graph import tables, word, uint, decode, header_id
 from .sections import section, direct, compact_at
 
 
@@ -33,23 +33,26 @@ def build(block, *, identity=None):
 
 
 def indexed(data, words, expected):
+    if not data or (data[0]==0x32 and len(data)<5):
+        raise ValueError('missing list key')
     label,i = word(data,0,words)
     count,i = compact_at(data,i)
-    if label!=expected or data[i]!=129:
+    if label!=expected or data[i:i+1]!=b'\x81' or count>(len(data)-i-1)//2:
         raise ValueError('bad list header')
     i += 1
     items = []
     for _ in range(count):
         serial,i = compact_at(data,i)
-        if data[i]!=128:
-            raise ValueError('missing object ID')
-        items.append((serial,uint(data,i+1)))
-        i += 5
+        ident,i = compact_at(data,i)
+        if serial in (0,0xffffffff) or ident in (0,0xffffffff):
+            raise ValueError('missing serial or object ID')
+        items.append((serial,ident))
     return items,data[i:]
 
 
 def inspect(data):
     """Validate selected links by serial AND, where available, by object ID."""
+    from .lineage import serial_fields
     (start,stop,words), = tables(data)
     if start or stop+uint(data,stop+2)!=len(data):
         raise ValueError('trailing data')
@@ -68,7 +71,8 @@ def inspect(data):
         if not ok:
             raise ValueError(message)
     def target(serial,key,dest,kind):
-        require(rows[dest].kind==kind and nodes[serial].refs.get(key)==nodes[dest].ident,
+        require(serial in nodes and dest in nodes and rows[dest].kind==kind
+                and nodes[serial].refs.get(key)==nodes[dest].ident,
                 f'wrong {key} from {serial}')
     def simple(serial):
         return direct(rows[serial].data,words)
@@ -85,6 +89,8 @@ def inspect(data):
     target(5,'ResultIN',26,'Solid')
     target(25,'ResultOUT',26,'Solid')
     target(25,'EndLimit',27,'Limit')
+    target(25,'StartLimit',30,'Limit')
+    target(25,'ThickThin1',49,'LENGTH')
     target(27,'Length',29,'LENGTH')
     target(25,'Profile',33,'Profile')
     target(33,'ProfileList',15,'PRTSketch')
@@ -101,6 +107,7 @@ def inspect(data):
     require(key=='_FtrList' and count==3 and rows[17].data[i]==129,'bad sketch support')
     i+=1
     for axis in (18,19,20):
+        target(axis,'PlanarSupport',17,'SketchSupport')
         sn,i = compact_at(rows[17].data,i)
         require(sn==axis and rows[17].data[i]==129 and
                 simple(axis)=={'PlanarSupport':17},'broken sketch axis')
@@ -113,8 +120,19 @@ def inspect(data):
 
     # Reuse the independent v5 dimensional check on just the sketch/Pad objects.
     report = read_block(data[rows[15].offset:rows[52].end]+data[stop:])
+    # These four short operands number anonymous fields in this fragment.
+    # Verify both the serial link and the zero ID before exempting a marker.
+    anonymous = {(25,'ThickThin2'):50, (27,'Type'):28, (30,'Type'):31, (30,'Length'):32}
+    for (sn,key),dest in anonymous.items():
+        target_row = rows[dest]
+        start = target_row.offset+7
+        h = data[start+6:start+uint(data,start+2)]
+        require(serial_fields(rows[sn],words).get(key)==dest and header_id(h,words)==0
+                and key in nodes[sn].short and nodes[sn].refs[key]==1,
+                'wrong anonymous target')
     known = {n.ident for n in nodes.values()}
-    missing = [(n.kind,k,v) for n in nodes.values() for k,v in n.refs.items() if v not in known]
+    missing = [(n.kind,k,v) for sn,n in nodes.items() for k,v in n.refs.items()
+               if v not in known and (sn,k) not in anonymous]
     require(not missing,'dangling explicit reference')
     report.update(format='R21 object and link fragment',sha256=hashlib.sha256(data).hexdigest(),
                   frames=len(rows),relationship_rows=len(rows),decoded_nodes=len(nodes),

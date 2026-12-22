@@ -58,20 +58,30 @@ The focused suite passed 83/83 with local development inputs. Full discovery ran
 
 The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
 
+## K21 · Reader and native revision evidence
+
+The short-ID and K5.11 contributions originated in [f7cc50e](https://github.com/MLYengineering/catre/commit/f7cc50ed577c5e32e340c6b6c3b573705c7754a8) and [6a65169](https://github.com/MLYengineering/catre/commit/6a65169f18a37f6a939cb2222d0753142d5f26c2). Their original numbers 077 and 078 were already used by K20. They are registered below as 083 and 084. Historical K20 measurements and generators remain available.
+
+[H-083](formats/h083.md) checks 40 SHA-verified development files, of which 37 have supported framing. Positive graph decodes rose from 1,552 to 3,566 of 4,332. Confirmed histories rose from 10 to 31. The identifier reader recovers 3,661 positive IDs with zero measured mismatches. The public API remains unchanged. [H-084](formats/h084.md) verifies body member order and IDs in 35/35 cases and the complete mode payload in 11. K5.11 follows the observed order and one native identifier pattern. The four controlled comparisons keep the old K5.9 geometry unchanged.
+
+[H-085](formats/h085.md) corrects the direction of H-072 and reconstructs all 145 common value and link bodies in a known CAAclean revision pair. The edit also adds a parameter. [H-086](formats/h086.md) confirms all six cylindrical limits and the 220 vertices and 440 triangles predicted for the second save. A stale save on a different design reorders triangles without changing its surface. No new native file or general update trigger is claimed.
+
+Full discovery passed 400/400 with the SHA-named development sets, FTC-07, SciPy, CadQuery, cadmpeg 0.7.12 and the comparison parser. K5.7, K5.9 and K5.11 matched their digests. Both locked evaluations stopped at G0 because the required corpus is absent. No CATIA session ran.
+
 ## Next work
 
-First check new evidence for the [mode order question](formats/h075.md#a-separate-test-of-body-order). On a separately authored R21 Pad → Pocket pair, compare the body roster, mode serials and CurrentFeature before and after a sketch edit. Keep the legacy generators stable while the ordering remains unresolved.
+1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation.
+2. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. Request an unchanged resave and the same Pad change saved with and without Update. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
+3. Offline, explain the first full mode-payload mismatch on a supported layout and isolate the changed trim fields without a global byte replacement. Keep new feature families deferred. See the [roadmap](docs/ROADMAP.md).
+
+### Follow-up controls
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
-For K21 offline, test a coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
+After native validation, revisit the deferred coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 
-Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. Compare offsets again when the reader change is available.
+Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. The [PR #4255](https://github.com/cadmpeg/cadmpeg/pull/4255) test agrees with the four independently reproduced FTC-07 checkpoints. Check the subsequent Deviation key separately.
 
 The [K14 thickness edit](docs/K14-TEST.md) or the [K13 blind-depth edit](docs/K13-TEST.md) can isolate simpler limit behavior. Compare the first differing dependency on a native save. Seek a separate smooth-after-threaded control for StandardTable. Track the [centroid comparison](formats/h062.md).
-
-1. Obtain one isolated K5.9 test with baseline, edit, save and reopen measurements and a separate restart check. Record the CATIA release.
-2. Compare an R21 native control using the same profile. Investigate the first unresolved relationship, separating serialization differences from geometry.
-3. Reproduce the result on a second independent installation before broadening scope. Defer fillets and K8. G0, G3 and G5 remain open.

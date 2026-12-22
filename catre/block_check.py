@@ -65,7 +65,13 @@ def read_block(data):
     if follow(axis, 'Direction', 'Profile') is not profile:
         raise ValueError('axis points to wrong profile')
     follow(pad, 'ResultOUT', 'Solid')
+    start_limit = follow(pad, 'StartLimit', 'Limit')
+    end_limit = follow(pad, 'EndLimit', 'Limit')
+    if follow(pad, 'ThickThin1', 'LENGTH').role!='ThickThin1':
+        raise ValueError('unexpected thickness reference')
     row, = resolve(nodes, stop)
+    if 'length' not in row['dimensions']:
+        raise ValueError('missing pad length')
     height = row['dimensions']['length']['value']
     points = [n.xy for n in nodes if n.kind == '2DPoint']
     if len(edges) != 4 or points != [p for edge in edges for p in edge]:
@@ -78,8 +84,16 @@ def read_block(data):
     if (height <= 0 or len(set(corners)) != 4 or len(set(x)) != 2 or len(set(y)) != 2
             or min(x) != -max(x) or min(y) != -max(y)):
         raise ValueError('unexpected block geometry')
-    missing = [(n.kind, field, ref) for n in nodes for field,ref in n.refs.items() if ref not in ids]
-    if missing != [('SketchSupport', 'GenerElts', support.refs['GenerElts'])]:
+    # In this fragment only the two limit types, the start length and
+    # ThickThin2 use the short marker 1 instead of a target identifier.
+    markers = {(pad.ident,'ThickThin2'), (start_limit.ident,'Length'),
+               (start_limit.ident,'Type'), (end_limit.ident,'Type')}
+    if (len(markers)!=4 or 1 in ids or
+            any(key not in ids[oid].short or ids[oid].refs[key]!=1 for oid,key in markers)):
+        raise ValueError('unexpected anonymous field marker')
+    missing = [(n.kind, field, ref) for n in nodes for field,ref in n.refs.items()
+               if ref not in ids and (n.ident,field) not in markers]
+    if not support.refs.get('GenerElts') or missing != [('SketchSupport', 'GenerElts', support.refs['GenerElts'])]:
         raise ValueError('unexpected unresolved explicit references')
     return dict(format='R21 experimental fragment', is_catpart=False, catia_tested=False,
                 sha256=hashlib.sha256(data).hexdigest(), framing_bytes=stop,

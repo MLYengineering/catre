@@ -3,6 +3,8 @@ from collections import Counter
 from hashlib import sha256
 from struct import pack
 from .pocket import read_plate,modes
+from .body_modes import modes as roster_modes
+from .graph import decode
 from .scope import read_graph,need,named_stream,allocations,first_pad
 from .cgm_check import objects,payload,counted,face_cycles,check_solid
 from .circle_check import read_cylinder
@@ -11,7 +13,25 @@ from .results import roster
 from .spec_stream import parse
 
 
-def verify_k1(buf,*,blind=False,centered_base=False):
+def _short_operands(data,stream,sk):
+    """Fixed operands in this synthetic family. Some targets have no object ID."""
+    expected={}
+    for operation in (25,sk+7):
+        expected[operation]={'ThickThin2':1}
+        expected[operation+2]={'Type':1}
+        expected[operation+5]={'Length':1,'Type':1}
+    if len(stream.rows)==sk+26:
+        expected[sk+24]={'Activity':926,'CstAttr_DimensionAxis':940}
+    for serial,fields in expected.items():
+        row=stream.rows[serial-1]
+        node=decode(data,row.offset,row.end,stream.words)
+        need(node and node.short==fields.keys() and
+             all(node.refs[key]==value for key,value in fields.items()),
+             f'unexpected short operands at {serial}')
+
+
+def verify_k1(buf,*,blind=False,centered_base=False,mode_builder=modes):
+    need(mode_builder is modes or mode_builder is roster_modes,'unsupported mode rule')
     regions=read_regions(buf)
     from .display import validate_cache
     cached=validate_cache(buf,regions)
@@ -25,6 +45,8 @@ def verify_k1(buf,*,blind=False,centered_base=False):
     part=read_plate(data,blind=blind,centered_base=centered_base)
     sk=55 if centered_base else 53
     s=parse(data)
+    need(mode_builder is modes or len(s.rows)==79,'roster rule requires the K5.9 family')
+    _short_operands(data,s,sk)
     ss,cc,_=read_graph(g)
     need(len(ss)==17 and len(cc)==57-int(blind),'scope count')
     features={r.serial:r.kind for r in s.rows}
@@ -33,7 +55,7 @@ def verify_k1(buf,*,blind=False,centered_base=False):
     need((w,d,h)==(part.base.width,part.base.depth,part.base.height),'base size')
     visible=[s.body for s in ss.values() if s.flag]
     need([s.feature for s in ss.values() if s.flag]==[9,11,13,sk+8] and
-         slots[25]==roster(visible) and slots[29]==modes(data),'visible objects')
+         slots[25]==roster(visible) and slots[29]==mode_builder(data),'visible objects')
     original,*others=list(ss.values())[9:]
     sketch,pocket,final=others[-3:]
     need([s.feature for s in others]==[sk+2,sk+3,sk+4,sk+5,sk,sk+7,sk+8] and

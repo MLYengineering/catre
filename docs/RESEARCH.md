@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-082
+# CATPart research register · H-001 through H-086
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -147,7 +147,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-071](../formats/h071.md) generates the K18 blind and through Hole pair. All 21 offline stage comparisons agreed. The normalized native prefix matched on 32 scopes and 103 cells per save, with terminal visibility checked separately.
 
-[H-072](../formats/h072.md) reconstructs all 107 changed value and link bodies in five Hole ownership trees. The rule comes from the same revision pair. A second design remains open.
+[H-072](../formats/h072.md) reconstructs all 107 changed value and link bodies in five Hole ownership trees. The later stale save is the input. H-085 corrects the chronology. A second Hole design remains open.
 
 [H-073](../formats/h073.md) traces the native Pocket after five Holes. Its half-wall parents can be checked against the parameter intervals of the sketch arcs. Twelve crossed or stale controls failed as predicted.
 
@@ -170,3 +170,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-081](../formats/h081.md) corrects the 112 operands in separate builds and verifies the entire changed byte set. Every historical reader rejects the revised encoding. Native behavior remains open.
 
 [H-082](../formats/h082.md) reproduces the complete K5.5 and K5.6 files against their historical SHA-256 digests. Both regression checks can run without local archives. A supplied archive must still match.
+
+## K21 reader and native revision comparisons
+
+[H-083](../formats/h083.md) adds compact IDs. Across 37 readable R21 files, the graph path recognizes 3,566 of 4,332 records and confirms 31 histories. The lab writer requires a second long-only path.
+
+[H-084](../formats/h084.md) compares 35 native body rosters with the serial and identifier vectors. K5.11 adopts the observed order and one of the two identifier layouts. A four-way comparison isolates the effects.
+
+[H-085](../formats/h085.md) reproduces the 145 common value and link bodies of an updated Pad revision. A different plate saved without Update changes 27 reference markers and keeps the previous geometry.
+
+[H-086](../formats/h086.md) predicts the 20 moving vertices of the 25 → 31 mm edit. Both cylinder rims agree with the native height. The supporting surface extends 1.32 mm farther in this pair.

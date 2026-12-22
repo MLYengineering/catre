@@ -1,4 +1,4 @@
-"""Read-only prediction of R21 Hole value and link bodies across two related saves."""
+"""Read-only reconstruction of the earlier R21 Hole bodies from a later stale save."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -26,7 +26,7 @@ def once(data,old,new):
 
 
 def vocabulary(older):
-    """Observed permutation on this R21 revision pair, using source keys only."""
+    """Historical argument older denotes the later stale input. Reconstruct the earlier dictionary."""
     words = list(older)
     words.remove('ShowNoShowStamp')
     words.insert(words.index('_FtrList'),'ShowNoShowStamp')
@@ -37,7 +37,7 @@ def vocabulary(older):
 
 
 def predict(e,op):
-    """Use only the older graph. Compare the destination after emission."""
+    """Use only the stale graph. Compare the original updated save after emission."""
     words = vocabulary(e.w)
     fields = e.fields(op)
     prior,label = fields['ResultIN']
@@ -96,6 +96,7 @@ def audit(folder):
         raw = (folder/digest).read_bytes()
         need(sha256(raw).hexdigest()==digest,'wrong dev input')
         return raw,Experiment(raw)
+    # Keep historical variable and JSON names for reproducibility. old is the later save.
     raw,old = source(DEV[3][0])
     predictions = {op:predict(old,op) for op in sorted(old.group('Hole'))}
     _,new = source(DEV[4][0])

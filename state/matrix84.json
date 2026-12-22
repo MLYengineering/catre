@@ -1,0 +1,247 @@
+{
+ "epoch": 1797670000,
+ "nonce": 39700,
+ "cells": {
+  "A": {
+   "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+   "line_id": 4096,
+   "first_plane_internal": 4079,
+   "mode_members": [
+    15,
+    25,
+    53,
+    60
+   ],
+   "opposite_order_rejected": true
+  },
+  "B": {
+   "sha256": "81b47c419ca376a3f186b90bda7709ec1e906944af9d52d08956e0f95dcb272c",
+   "line_id": 4096,
+   "first_plane_internal": 4079,
+   "mode_members": [
+    15,
+    25,
+    60,
+    53
+   ],
+   "opposite_order_rejected": true
+  },
+  "C": {
+   "sha256": "afe4ee115665de39c404fbb78babacf4c380cef0b3bf75957ce1a01894f26ed7",
+   "line_id": 26982,
+   "first_plane_internal": 26965,
+   "mode_members": [
+    15,
+    25,
+    53,
+    60
+   ],
+   "opposite_order_rejected": true
+  },
+  "D": {
+   "sha256": "ea103dff20863620a81bfedca40bd47dad3e4b5fc261b28fa4f43fa519ebb3c6",
+   "line_id": 26982,
+   "first_plane_internal": 26965,
+   "mode_members": [
+    15,
+    25,
+    60,
+    53
+   ],
+   "opposite_order_rejected": true
+  }
+ },
+ "shared": {
+  "bytes": 60818,
+  "roster": [
+   15,
+   25,
+   60,
+   53
+  ],
+  "history": [
+   [
+    25,
+    null,
+    26,
+    15
+   ],
+   [
+    60,
+    26,
+    61,
+    53
+   ]
+  ],
+  "scene": {
+   "feature": 61,
+   "body": 537
+  },
+  "topology": {
+   "faces": 9,
+   "loops": 10,
+   "edges": 18,
+   "vertices": 12,
+   "euler": 2
+  },
+  "dimensions_mm": [
+   140.0,
+   80.0,
+   16.0,
+   30.0
+  ],
+  "radius_mm": {
+   "length": 15.0,
+   "circle": 15.0,
+   "cgm": 15.0,
+   "scene": 15.0,
+   "surfaces": 15.0
+  },
+  "depth_mm": {
+   "limit": 10.0,
+   "cgm": 10.0,
+   "scene": 10.0,
+   "surfaces": 10.0
+  },
+  "consistent_radii": true,
+  "consistent_depths": true,
+  "native_edit_verified": false
+ },
+ "edges": {
+  "AB": {
+   "bytes": 20,
+   "regions": {
+    "30": 20
+   }
+  },
+  "CD": {
+   "bytes": 20,
+   "regions": {
+    "30": 20
+   }
+  },
+  "AC": {
+   "bytes": 306,
+   "regions": {
+    "12": 2,
+    "16": 268,
+    "30": 36
+   },
+   "shifted_words": 153,
+   "overlap_order": [
+    36480,
+    36488,
+    36489,
+    36496
+   ]
+  },
+  "BD": {
+   "bytes": 306,
+   "regions": {
+    "12": 2,
+    "16": 268,
+    "30": 36
+   },
+   "shifted_words": 153,
+   "overlap_order": [
+    36472,
+    36473,
+    36480,
+    36496
+   ]
+  },
+  "AD": {
+   "bytes": 322,
+   "regions": {
+    "12": 2,
+    "16": 268,
+    "30": 52
+   }
+  }
+ },
+ "order_spans": [
+  [
+   36472,
+   36476
+  ],
+  [
+   36480,
+   36481
+  ],
+  [
+   36488,
+   36492
+  ],
+  [
+   36496,
+   36497
+  ],
+  [
+   36552,
+   36556
+  ],
+  [
+   36560,
+   36561
+  ],
+  [
+   36568,
+   36572
+  ],
+  [
+   36576,
+   36577
+  ]
+ ],
+ "identifier_delta": 22886,
+ "unchanged_streams": {
+  "20": {
+   "span": [
+    21334,
+    31764
+   ],
+   "sha256": "a9c64767ec86840f506ebc26eb625b2473d388075e839c860c443a3f068378c9"
+  },
+  "23": {
+   "span": [
+    32146,
+    35386
+   ],
+   "sha256": "3f1ce9afeb7d4be2fa8e49641d16d8e61ccae84976425ad4798bd7e688a56c5d"
+  },
+  "26": {
+   "span": [
+    35768,
+    35804
+   ],
+   "sha256": "9b063e8924ac285edcada9e6bc1bb57b887b704e723e14dc9dc9f08fa4452a59"
+  },
+  "36": {
+   "span": [
+    38655,
+    45079
+   ],
+   "sha256": "13bb0684d75a6f3792787d7c8ddb2765f077da9fd463162ba45158e65792c2b8"
+  }
+ },
+ "K5_11": {
+  "sha256": "c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5",
+  "line_id": 26982,
+  "first_plane_internal": 26965,
+  "mode_members": [
+   15,
+   25,
+   60,
+   53
+  ],
+  "opposite_order_rejected": true,
+  "nonce": 39711,
+  "changed_from_D": 58,
+  "nonce_fields": {
+   "binary": 24,
+   "labels": 32,
+   "names": 2
+  }
+ },
+ "catia_tested": false
+}

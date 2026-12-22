@@ -10,6 +10,26 @@ def uint(b, p):
     return struct.unpack_from('<I', b, p)[0]
 
 
+def compact_at(b, i):
+    if not 0 <= i < len(b):
+        raise ValueError('missing compact integer')
+    if b[i] == 128:
+        if i+5 > len(b):
+            raise ValueError('truncated compact integer')
+        return uint(b, i+1), i+5
+    if 129 <= b[i] <= 208:
+        return b[i]-129, i+1
+    if 209 <= b[i] <= 228:
+        if i+2 > len(b):
+            raise ValueError('truncated compact integer')
+        return (b[i]-209)*256+b[i+1], i+2
+    raise ValueError('unsupported compact integer')
+
+
+# One compact integer as a pattern. Same ranges as compact_at.
+COMPACT = rb'\x80.{4}|[\x81-\xd0]|[\xd1-\xe4].'
+
+
 def tables(b):
     start=0
     for m in TABLE.finditer(b):
@@ -59,9 +79,59 @@ class Node:
     value:float|None
     payload:int|None
     xy:tuple|None
+    # Width alone does not distinguish an identifier from a field marker.
+    short:frozenset=frozenset()
 
 
-def decode(b,i,stop,words):
+REFERENCE=re.compile(rb'(?:^|\xfe)(?P<tag>\x32....|[\x34-\xfd])(?P<id>'+COMPACT+
+                     rb')\xe8[\xd4\xd8\xf4]\x17[\x36\x37](?=\xfe|$)',re.S)
+
+
+def _header(h,words,*,extended=False,long_only=False):
+    """Consume the entire header before trusting an identifier of any width."""
+    kind,p=word(h,2,words)
+    role,p=word(h,p,words)
+    if (h[0]!=0 or h[1] not in (0,4,8,12) or h[p]!=0xea or
+            uint(h,p+1) in (0,0xffffffff)):
+        raise ValueError('object header')
+    p+=5
+    long_stamp=h[p:p+2]==b'\xfe\xf6'
+    if h[p]==0x80:
+        p+=6
+    elif extended and long_stamp:
+        p+=18  # R29 long stamp. Do not locate the ID by searching backwards.
+    else:
+        raise ValueError('object stamp')
+    if h[1] in (8,12):
+        if long_only and (h[p]==0xd0 or h[p]>=0xe0):
+            raise ValueError('unsupported edit ordinal')
+        _,p=compact_at(h,p)
+    if long_stamp and (h[p:p+15:5]!=b'\x80'*3 or h[p+15:p+16]!=b'\x03'):
+        raise ValueError('unsupported long-stamp identifiers')
+    long_id=h[p]==0x80
+    if long_only and not long_id:
+        raise ValueError('short object identifier')
+    ident,p=compact_at(h,p)
+    for _ in range(2): _,p=compact_at(h,p)
+    # H-048 includes a long-ID family with a 00 separator before the class.
+    if (p+2!=len(h) or not 0x81<=h[p+1]<=0xd0 or
+            not (h[p]==3 or (long_id and h[p]==0))):
+        raise ValueError('object header extent')
+    return kind,role,ident
+
+
+def header_id(h,words,*,extended=False):
+    """Object identifier of a complete record header."""
+    try:
+        return _header(h,words,extended=extended)[2]
+    except (IndexError,struct.error) as exc:
+        raise ValueError('truncated object header') from exc
+
+
+def decode(b,i,stop,words,*,long_only=False):
+    if (not 0<=i<=stop-19 or stop>len(b) or b[i:i+2]!=b'|\x05' or
+            b[i+6] not in (0,2) or b[i+7:i+9]!=b'|\x06'):
+        return
     end=i+uint(b,i+2)
     if not i+19<=end<=stop: return
     j=i+7+uint(b,i+9)
@@ -69,26 +139,21 @@ def decode(b,i,stop,words):
     k=j+uint(b,j+2)
     if not j+6<=k<=end: return
     h=b[i+13:j]
-    kind,p=word(h,2,words)
-    role,p=word(h,p,words)
-    if h[p]!=0xea: return
-    p+=11
-    if h[1] in (8,12):
-        if h[p]==0x80: p+=5
-        elif 0x81<=h[p]<=0xcf: p+=1
-        elif 0xd0<=h[p]<=0xdf: p+=2
-        else: return
-    elif h[1]!=0: return
-    if h[p]!=0x80: return
-    ident=uint(h,p+1)
+    if h[1] not in (0,8,12): return
+    try:
+        kind,role,ident=_header(h,words,long_only=long_only)
+    except (ValueError,IndexError,struct.error): return
     if ident in (0,0xffffffff): return
     refs={}
+    short=set()
     alias=''
     attr=b[j+6:k]
-    for m in re.finditer(rb'(?:^|\xfe)(?P<tag>\x32....|[\x34-\xfd])\x80(....)\xe8[\xd4\xd8\xf4]\x17[\x36\x37](?=\xfe|$)',attr,re.S):
+    for m in REFERENCE.finditer(attr):
+        if long_only and m['id'][0]!=0x80: continue
         try: key,_=word(attr,m.start('tag'),words)
         except (ValueError,IndexError,struct.error): continue
-        refs[key]=None if key in refs else uint(m[2],0)
+        refs[key]=None if key in refs else compact_at(m['id'],0)[0]
+        if m['id'][0]!=0x80: short.add(key)
     for m in re.finditer(rb'(?:^|\xfe)(\x32....|[\x34-\xfd])..\xe8\xc0\x12[\x36\x37]',attr,re.S):
         try:
             if word(attr,m.start(1),words)[0]=='MMAlias':
@@ -104,17 +169,17 @@ def decode(b,i,stop,words):
         if len(pairs)==1:
             xy=struct.unpack('<dd',b''.join(pairs[0]))
             if not all(math.isfinite(z) and abs(z)<1e8 for z in xy): xy=None
-    return Node(i,kind,role,ident,alias,refs,val,site,xy)
+    return Node(i,kind,role,ident,alias,refs,val,site,xy,frozenset(short))
 
 
 REC=re.compile(rb'\x7c\x05.....\x7c\x06',re.S)
-def groups(b):
+def groups(b,*,long_only=False):
     if not b.startswith(b'V5_CFV2'): return
     for lo,hi,words in tables(b):
         if not {'Pad','Hole','Pocket'}.intersection(words): continue
         nodes=[]
         for m in REC.finditer(b,lo,hi):
-            try: node=decode(b,m.start(),hi,words)
+            try: node=decode(b,m.start(),hi,words,long_only=long_only)
             except (ValueError,IndexError,struct.error): continue
             if node: nodes.append(node)
         yield hi,nodes

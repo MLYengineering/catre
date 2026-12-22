@@ -1,6 +1,6 @@
 """Bounded walks over R21 object and relationship frames. No whole-file validation."""
 from dataclasses import dataclass
-from .graph import uint, word
+from .graph import uint, word, compact_at
 
 
 def end_of(b, pos, stop, code):
@@ -10,16 +10,6 @@ def end_of(b, pos, stop, code):
     if not pos+6 <= end <= stop:
         raise ValueError('bad frame length')
     return end
-
-
-def compact_at(b, i):
-    if b[i] == 128:
-        return uint(b, i+1), i+5
-    if 129 <= b[i] <= 208:
-        return b[i]-129, i+1
-    if 209 <= b[i] <= 228:
-        return (b[i]-209)*256+b[i+1], i+2
-    raise ValueError('unsupported compact integer')
 
 
 @dataclass(frozen=True)

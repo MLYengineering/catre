@@ -1,0 +1,958 @@
+{
+ "source": "https://github.com/huanhuan233/CAAclean at 1df402e3dcf057fb11d3d3be1602a12e19f9b88b",
+ "candidate": {
+  "sha256": "c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5",
+  "identifier_pattern": "first",
+  "roster": [
+   15,
+   25,
+   60,
+   53
+  ],
+  "mode_members": [
+   15,
+   25,
+   60,
+   53
+  ],
+  "member_ids_equal": true,
+  "payload": "equal"
+ },
+ "earlier": {
+  "K5_7": {
+   "identifier_pattern": "other",
+   "roster": [
+    15,
+    25,
+    65,
+    55
+   ],
+   "mode_members": [
+    15,
+    25,
+    55,
+    65
+   ],
+   "member_ids_equal": false,
+   "payload": "differs"
+  },
+  "K5_9": {
+   "identifier_pattern": "other",
+   "roster": [
+    15,
+    25,
+    60,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    53,
+    60
+   ],
+   "member_ids_equal": false,
+   "payload": "differs"
+  }
+ },
+ "total": {
+  "pattern_following": 26,
+  "compared": 35,
+  "order_equal": 35,
+  "member_ids_equal": 35,
+  "payload_equal": 11,
+  "pattern_first": 11
+ },
+ "natives": {
+  "8174f11c15a58cdcd07c34d0ea1ea034b38c0276908d14c9bf3d5c74204d4655": {
+   "name": "business_fasteners.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "differs"
+  },
+  "0ef3692dadcbc18cb4581664e830244edbb922ef9c5604f7e6cc7fdf1fa535f3": {
+   "name": "business_seal_bond.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "differs"
+  },
+  "e13c862a11623c8f001f318b235ed1cc1adc55a2afc2ab1b513e1e4dfc7be05a": {
+   "name": "fta_all_semantic_types_scaffold.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "93b980c5bf3045a25bfed7e9f9f662533cb2d835ee575c34a8a426ae665f2095": {
+   "name": "fta_geometry_references_scaffold.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "27f6137926b6782bce9fc67c0cbbbd5756a58adaa4cba86a257aeac175b00e7a": {
+   "name": "fta_orphan_invalid_scaffold.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "ec2c96d08d340345e32b9741e22d0d834c6cd55d0b4e92ec54ed5acb239ca614": {
+   "name": "geo_cavities.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    101,
+    137,
+    162,
+    153,
+    129,
+    91,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    101,
+    137,
+    162,
+    153,
+    129,
+    91,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "ef33633660e6a720a94009428f073ba0b36c159a0b4000a4f4daf9ebba6f5d93": {
+   "name": "geo_slots_steps.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    101,
+    139,
+    177,
+    215,
+    253,
+    288,
+    281,
+    243,
+    205,
+    167,
+    129,
+    91,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    101,
+    139,
+    177,
+    215,
+    253,
+    288,
+    281,
+    243,
+    205,
+    167,
+    129,
+    91,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "differs"
+  },
+  "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": {
+   "name": "gsd_analytic_elements.CATPart",
+   "identifier_pattern": "following"
+  },
+  "34ea70d9268d7d56d683e32fd4acdbb3a9238449d99b79035e9e59c00a1cb1a9": {
+   "name": "measure_analytic_mass.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "67b37d06c40d6eed5800b9b44b78d42f11555bc15639edd1e383008d6c7785a6": {
+   "name": "negative_empty_surface_imported.CATPart",
+   "identifier_pattern": "following"
+  },
+  "8a80a0126b32b1ea1418ae9736aaa5b3b6cb044d53b79c36c1e9925aad991810": {
+   "name": "parameters_units_properties.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "0cbcc8eddfb822e35882bbccd36699aa8f35d3e19be25e4276c619eb366dc53f": {
+   "name": "pd_chamfer_variants.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    59
+   ],
+   "mode_members": [
+    15,
+    25,
+    59
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "b84047eea80a47450ce877af2d4cd194fdbbe319df0e5bf2d01dc11080302b2c": {
+   "name": "pd_fillet_constant.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    59
+   ],
+   "mode_members": [
+    15,
+    25,
+    59
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "118170412e86b42b3e3f19525e7d8e07625104cbed768191179362da52f7aad2": {
+   "name": "pd_multibody_booleans.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    77
+   ],
+   "mode_members": [
+    15,
+    25,
+    77
+   ],
+   "member_ids_equal": true,
+   "payload": "unsupported compact integer"
+  },
+  "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+   "name": "pd_pad_primitives.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    60,
+    87,
+    128,
+    118,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    87,
+    128,
+    118,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "6b39cfe11f299b2f07f147cadb05b7e6817bcb17b77026ae53f74280a32bff00": {
+   "name": "pd_patterns.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    76,
+    97,
+    90,
+    53,
+    119,
+    140,
+    133,
+    172
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    76,
+    97,
+    90,
+    53,
+    119,
+    140,
+    133,
+    172
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "88d1772495e55448cffaa284894a245746b8fbb8a24a292249718c3d0171d411": {
+   "name": "pd_pocket_depths.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "afaa78c3dd41e0096c090702101012807a95cd544fae5450f2b7200d9fc8d171": {
+   "name": "pd_rib_slot.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    22,
+    29,
+    56,
+    49,
+    42
+   ],
+   "mode_members": [
+    15,
+    22,
+    29,
+    56,
+    49,
+    42
+   ],
+   "member_ids_equal": true,
+   "payload": "one matching specification stream required"
+  },
+  "248e6403568db4b642e46ac5bca3fd263abd2975cec666bb7fe2cd66a599bb1c": {
+   "name": "pd_shaft_groove.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    26,
+    58,
+    47
+   ],
+   "mode_members": [
+    15,
+    26,
+    58,
+    47
+   ],
+   "member_ids_equal": true,
+   "payload": "one matching specification stream required"
+  },
+  "ff60483c070b8f5d798e4d53ff151e7a67deab9da7b451de4769dabe2779c6dc": {
+   "name": "pd_shell_thickness.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "4f54a696644de05a4cfa98f32a1c8415058e7d5ad89e32dc377c4f217356133f": {
+   "name": "pressure_pad_pocket_fillet_chamfer.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    60,
+    82,
+    94,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    82,
+    94,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "0b539549db615411eae61ef6971d9ab2eed81582dc8f40f094acbf477ae81d71": {
+   "name": "fta_all_semantic_types_scaffold_20260805_134416.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "a221b33871d6c7fb6b0df9e1c1c784d49a73129c4cfcd1933dd029a4e7da9729": {
+   "name": "fta_geometry_references_scaffold_20260805_134424.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "0957ff29ee210cc1e586ac3954a00c5ad5f23723b8f995aae7771438901ef51f": {
+   "name": "fta_orphan_invalid_scaffold_20260805_134431.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "81d20b311608560485d89c047f01967ca22d532569703086f562b4c05d9fbd82": {
+   "name": "version_fta_v1_scaffold_20260805_134440.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "dba15b64e85aa22868b3055ee0d334e9db20d9693cc1e31ff0552defcf162795": {
+   "name": "registry_real_types.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "bccd81302f1e5ac7c8678427db39e8bd2b99c9cc48786c11a08b5e0cc704fec2": {
+   "name": "registry_statuses.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "c141b413e55b46c4b85a78d37fc75f7c7c92de971dd99e053c32a55b25f093c0": {
+   "name": "pd_rib_slot.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    22,
+    29
+   ],
+   "mode_members": [
+    15,
+    22,
+    29
+   ],
+   "member_ids_equal": true,
+   "payload": "one matching specification stream required"
+  },
+  "fd51a95968a8ca06e72f2c47c32b4b2517dc64db09e8ec3cde55f3f89acdc18f": {
+   "name": "pd_multibody_booleans.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    77
+   ],
+   "mode_members": [
+    15,
+    25,
+    77
+   ],
+   "member_ids_equal": true,
+   "payload": "unsupported compact integer"
+  },
+  "e4e8b5ab0834ac1e37201be97c2964ea24c501b215d6d48b5a03566ecedff797": {
+   "name": "pd_patterns.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "mode order"
+  },
+  "3286769f3b22c0c125412fc6b8aacef6ca4151fa18e77ee4425e647ee2a0aa6f": {
+   "name": "version_business_v1.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "differs"
+  },
+  "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e": {
+   "name": "version_business_v2.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25
+   ],
+   "mode_members": [
+    15,
+    25
+   ],
+   "member_ids_equal": true,
+   "payload": "differs"
+  },
+  "06df2565c2597b8bfb493c71212ed8977683c89b9b8a133e018dd59d2b93b239": {
+   "name": "version_fta_v1_scaffold.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "mode_members": [
+    15,
+    25,
+    63,
+    56
+   ],
+   "member_ids_equal": true,
+   "payload": "dictionary index"
+  },
+  "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211": {
+   "name": "version_part_v1.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad": {
+   "name": "version_part_v2.CATPart",
+   "identifier_pattern": "following",
+   "roster": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "mode_members": [
+    15,
+    25,
+    60,
+    83,
+    106,
+    130,
+    122,
+    98,
+    76,
+    53
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+   "name": "partdesign_holes_stale.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    64,
+    101,
+    136,
+    182,
+    228,
+    254,
+    261
+   ],
+   "mode_members": [
+    15,
+    25,
+    64,
+    101,
+    136,
+    182,
+    228,
+    254,
+    261
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  },
+  "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+   "name": "partdesign_holes_updated.CATPart",
+   "identifier_pattern": "first",
+   "roster": [
+    15,
+    25,
+    64,
+    101,
+    136,
+    182,
+    228,
+    254,
+    261
+   ],
+   "mode_members": [
+    15,
+    25,
+    64,
+    101,
+    136,
+    182,
+    228,
+    254,
+    261
+   ],
+   "member_ids_equal": true,
+   "payload": "equal"
+  }
+ },
+ "first_document_prefix": {
+  "e13c862a11623c8f001f318b235ed1cc1adc55a2afc2ab1b513e1e4dfc7be05a": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "0cbcc8eddfb822e35882bbccd36699aa8f35d3e19be25e4276c619eb366dc53f": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "b84047eea80a47450ce877af2d4cd194fdbbe319df0e5bf2d01dc11080302b2c": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "118170412e86b42b3e3f19525e7d8e07625104cbed768191179362da52f7aad2": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5,
+    25,
+    26,
+    27,
+    29,
+    30,
+    33,
+    34,
+    51,
+    52
+   ]
+  },
+  "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": {
+   "records": 59,
+   "registered": 51,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "248e6403568db4b642e46ac5bca3fd263abd2975cec666bb7fe2cd66a599bb1c": {
+   "records": 24,
+   "registered": 20,
+   "different": [
+    2,
+    3,
+    5,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ]
+  },
+  "ff60483c070b8f5d798e4d53ff151e7a67deab9da7b451de4769dabe2779c6dc": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "4f54a696644de05a4cfa98f32a1c8415058e7d5ad89e32dc377c4f217356133f": {
+   "records": 75,
+   "registered": 63,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "0b539549db615411eae61ef6971d9ab2eed81582dc8f40f094acbf477ae81d71": {
+   "records": 52,
+   "registered": 44,
+   "different": [
+    2,
+    3,
+    5
+   ]
+  },
+  "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+   "records": 58,
+   "registered": 50,
+   "different": [
+    2,
+    3,
+    5,
+    29,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+   ]
+  },
+  "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+   "records": 58,
+   "registered": 50,
+   "different": [
+    2,
+    3,
+    5,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+   ]
+  }
+ },
+ "same_roster_serial_vectors_different": {
+  "34ea70d9268d7d56d683e32fd4acdbb3a9238449d99b79035e9e59c00a1cb1a9": []
+ },
+ "change_from_K5_9": {
+  "mode_order": {
+   "bytes": 20,
+   "regions": {
+    "30": 20
+   }
+  },
+  "mode_order_and_identifiers": {
+   "bytes": 322,
+   "regions": {
+    "12": 2,
+    "16": 268,
+    "30": 52
+   }
+  }
+ },
+ "rejected": {
+  "K5.9 mode payload in K5.11": "visible objects",
+  "K5.9 under the roster rule": "visible objects",
+  "K5.11 under the earlier rule": "visible objects"
+ }
+}

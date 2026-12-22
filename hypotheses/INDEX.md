@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 82 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 86 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-082 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-086 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -49,3 +49,7 @@ This directory contains the original working notes for H-001 through H-082 excep
 | H-080 | [Repeated dictionary keys on native parameters](H-080.md) |
 | H-081 | [Corrected comparison builds for earlier Hole examples](H-081.md) |
 | H-082 | [Exact recovery of two sketch regression inputs](H-082.md) |
+| H-083 | [Short identifiers and independent serial checks](H-083.md) |
+| H-084 | [K5.11 and the two-factor Pocket comparison](H-084.md) |
+| H-085 | [Native revision, stale reference markers and parameter insertion](H-085.md) |
+| H-086 | [Predicted display and trimmed cylinder limits](H-086.md) |

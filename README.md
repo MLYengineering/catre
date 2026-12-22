@@ -2,11 +2,25 @@
 
 catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
-**Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** The first independent K5.9 report is still missing. A read-only dimension or a failed update is a useful result.
+**Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** K5.11 and its K5.9 control still need an independent edit, update and restart test. A read-only dimension or a failed update is a useful result.
 
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
+
+## K21 · Can a native Pad edit be predicted offline?
+
+| Check | Result | Open question |
+|---|---|---|
+| [Short object IDs](formats/h083.md) | 3,566 of 4,332 records decoded, up from 1,552. Confirmed histories rose from 10 to 31 across 37 readable R21 files. | Can the remaining layouts be read safely? |
+| [K5.11 circle](formats/h084.md) | Both serials and IDs follow the same body order in 35/35 native comparisons. Four synthetic controls isolate the order and ID changes. | Does the existing radius drive a native update? |
+| [25 → 31 mm edit](formats/h085.md) | Predicted all 145 common value bodies and 145 common link bodies on a known revision pair. | Can a new, independently authored pair reproduce the same rule? |
+| [Separate geometry check](formats/h086.md) | One of six cylindrical walls grows. All 220 display vertices and 440 triangles match the prediction. | A complete regenerated native document still needs verification. |
+
+[Build K5.11](#write-a-catpart-from-dimensions) · [Test the circle](#test-one-sketch-in-catia-v5) · [Research priorities](docs/ROADMAP.md) · [Dependency versions and data rights](docs/REFERENCES.md#dependency-versions-and-data-rights)
+
+<details>
+<summary>Previous experiments from K20 to K9, geometry checks and examples</summary>
 
 ## K20 · Move a through Hole using its two stored sketch distances
 
@@ -130,11 +144,14 @@ The example requires a new output file. Use the [native test precautions](docs/C
 
 The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad with a centered circular or rectangular blind pocket. Choose a fixed depth or set the remaining wall thickness in the [source graph](examples/centered/K5_10.json). The writer resolves that thickness before saving. K5.10 is a separate offline experiment. Please keep K5.9 as the original native control.
 
+</details>
+
 ## Test one sketch in CATIA V5
 
 1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.
-2. Download [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
-3. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
+2. [Generate K5_11.CATPart locally](formats/h084.md#reproduce-locally), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
+3. Repeat with the unchanged [K5.9 control](examples/native/K5_9.CATPart) in a fresh session. Record each result separately.
+4. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
 
 Prefer to build your own [native control](docs/CATIA-TESTING.md#native-control)? Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
 
@@ -169,9 +186,9 @@ K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coi
 | Read and patch | [Python API](catre/api.py), [parser dependency](requirements.txt) and [parameter experiments](hypotheses/H-001.md) | Only recognized slots can be edited. A value can change while stored geometry stays stale. |
 | Generate from numbers | [R21 specification writer](catre/spec_stream.py) and [object references](catre/assembly.py) | The example below produces an internal object stream. It has no outer CATPart container. |
 | Modify a document | [Fixed-layout experiment](catre/r21_trial.py) and [recorded controls](state/r21_trial.json) | Requires specific external source files. A byte-identical control does not prove regeneration. |
-| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Two reproducible R21 examples. Their design history still needs a native editing test. |
+| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Two bundled controls and a [locally generated K5.11](formats/h084.md). Their design history still needs a native editing test. |
 | Combine multiple cuts | [K9 source](examples/mounting/K9.json), [writer](catre/mounting.py) and [audit](state/h048.json) | A centered recess and two disjoint round through cuts. The generator resolves limits before writing. |
-| Edit in CATIA | K5.1 reportedly opened at the expected size, but changing the pocket produced a self-intersection error. | No confirmed edit, save and reopen cycle for K5.7 or K5.9. |
+| Edit in CATIA | K5.1 reportedly opened at the expected size, but changing the pocket produced a self-intersection error. | No confirmed edit, save and reopen cycle for K5.7, K5.9 or K5.11. |
 
 Independent research focused on **CATIA V5 R21**. Treat generated documents as experimental. Keep them outside production and PLM. Never open the K8 family for this test. A viewer crash was reported.
 
@@ -184,10 +201,11 @@ python3 -m venv .venv
 .venv/bin/python -S -m tools.k57 K5_7.CATPart
 .venv/bin/python -m pip install scipy==1.17.0
 .venv/bin/python -m tools.k59 K5_9.CATPart
+.venv/bin/python -m tools.k511 K5_11.CATPart
 .venv/bin/python -m tools.verify_examples
 ```
 
-On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`. The rectangle uses the standard library. The circle uses SciPy for its display mesh. The verification command regenerates both cases in a temporary directory, compares them to the published files and checks the outputs above if present.
+On Windows use `.venv\Scripts\python.exe` instead of `.venv/bin/python`. The rectangle uses the standard library. The circle uses SciPy for its display mesh. The verification command regenerates all three cases in a temporary directory, compares their digests and checks the two bundled files and any local outputs.
 
 To vary one design, run `.venv/bin/python -m tools.k59 radius18.CATPart --circle 18 10`. Inputs are radius and depth in millimetres. This generates a new document with a new identity. A native edit requires changing the dimension inside CATIA. See [measurements and limitations](docs/H044.md).
 
@@ -215,6 +233,6 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
-**K5.9 test file** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) is available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The [file-specific dedication and SHA-256](examples/native/K5_9.CATPart.license) identify the exact 60,818-byte sample. This dedication excludes K5.7 and the Python generators.
+**K5.9 test file** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) is available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The [file-specific dedication and SHA-256](examples/native/K5_9.CATPart.license) identify the exact 60,818-byte sample. This dedication excludes K5.7, K5.11 and the Python generators.
 
 Independent project, unaffiliated with Dassault Systèmes. Original catre code is licensed under the [Apache License 2.0](LICENSE). Third-party works and external CAD inputs are excluded. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.

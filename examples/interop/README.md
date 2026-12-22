@@ -6,6 +6,8 @@ Can your reader identify the sketch that drives a Pad, or tell when a radius dis
 
 ## K19 · Does the mode order follow the body roster?
 
+**Answered for the R21 development files.** The order agrees in [35 of 35](../../formats/h084.md). K5.11 follows it. A counterexample from another file is still useful.
+
 Run `python -S examples/interop/k19_modes.py examples/native/K5_9.CATPart` from the repository root. This standalone script requires Python 3.11+ and its standard library. It reads a single contiguous candidate, prints serials and a zero-based half-open file range, and rejects ambiguous layouts. It reads up to 16 MiB. No CAD application is needed.
 
 For K5.9 expect members [15, 25, 53, 60] at [36348,36788). The specification has [15, 25, 60, 53]. In the [three CAAclean development samples](../../state/h075.json) the lists agree. For a separately authored Pad and circular Pocket, compare the scanner output with the indexed MechanicalTool roster from an independent specification reader. A useful report gives the release, operation sequence and both lists. Keep source CAD and local paths private. [Scope and limitations](../../formats/h075.md#a-separate-test-of-body-order).

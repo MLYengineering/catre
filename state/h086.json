@@ -1,0 +1,179 @@
+{
+  "native_pair": [
+    "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+    "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+  ],
+  "source_walls": {
+    "-45.0,-20.0,r12.0": {
+      "tag": 505,
+      "allocation": 39209,
+      "trim": [
+        0.0,
+        9.0
+      ],
+      "domain": [
+        0.0,
+        9.0
+      ]
+    },
+    "-35.0,25.0,r8.0": {
+      "tag": 1310,
+      "allocation": 49823,
+      "trim": [
+        0.0,
+        6.0
+      ],
+      "domain": [
+        0.0,
+        6.0
+      ]
+    },
+    "-5.0,25.0,r8.0": {
+      "tag": 1311,
+      "allocation": 49910,
+      "trim": [
+        0.0,
+        6.0
+      ],
+      "domain": [
+        0.0,
+        6.0
+      ]
+    },
+    "0.0,-20.0,r10.0": {
+      "tag": 718,
+      "allocation": 42025,
+      "trim": [
+        0.0,
+        25.0
+      ],
+      "domain": [
+        0.0,
+        26.32000000028
+      ]
+    },
+    "38.0,15.0,r8.0": {
+      "tag": 1009,
+      "allocation": 45613,
+      "trim": [
+        0.0,
+        14.0
+      ],
+      "domain": [
+        0.0,
+        14.0
+      ]
+    },
+    "38.0,15.0,r22.0": {
+      "tag": 1008,
+      "allocation": 45526,
+      "trim": [
+        0.0,
+        14.0
+      ],
+      "domain": [
+        0.0,
+        14.0
+      ]
+    }
+  },
+  "target_walls": {
+    "-45.0,-20.0,r12.0": {
+      "tag": 1603,
+      "allocation": 44675,
+      "trim": [
+        0.0,
+        9.0
+      ],
+      "domain": [
+        0.0,
+        9.0
+      ]
+    },
+    "-35.0,25.0,r8.0": {
+      "tag": 2064,
+      "allocation": 50104,
+      "trim": [
+        0.0,
+        6.0
+      ],
+      "domain": [
+        0.0,
+        6.0
+      ]
+    },
+    "-5.0,25.0,r8.0": {
+      "tag": 2065,
+      "allocation": 50191,
+      "trim": [
+        0.0,
+        6.0
+      ],
+      "domain": [
+        0.0,
+        6.0
+      ]
+    },
+    "0.0,-20.0,r10.0": {
+      "tag": 1710,
+      "allocation": 45942,
+      "trim": [
+        0.0,
+        31.0
+      ],
+      "domain": [
+        0.0,
+        32.32000000034
+      ]
+    },
+    "38.0,15.0,r8.0": {
+      "tag": 1882,
+      "allocation": 47712,
+      "trim": [
+        0.0,
+        14.0
+      ],
+      "domain": [
+        0.0,
+        14.0
+      ]
+    },
+    "38.0,15.0,r22.0": {
+      "tag": 1881,
+      "allocation": 47625,
+      "trim": [
+        0.0,
+        14.0
+      ],
+      "domain": [
+        0.0,
+        14.0
+      ]
+    }
+  },
+  "vertices": 220,
+  "unchanged": 200,
+  "moved_rim": 16,
+  "triangles": 440,
+  "target_z_counts": {
+    "0.0": 110,
+    "6.0": 32,
+    "9.0": 18,
+    "14.0": 40,
+    "31.0": 20
+  },
+  "predicted_mesh_delta_mm3": 88163.119509,
+  "measured_mesh_delta_mm3": 88163.119509,
+  "analytic_delta_mm3": 88115.044408,
+  "stale_pair_unchanged": {
+    "vertices": 192,
+    "triangles": 384,
+    "reordered_positions": 164
+  },
+  "k59_k511_unchanged": {
+    "vertices": 104,
+    "triangles": 204,
+    "reordered_positions": 0
+  },
+  "native_edit_tested": false
+}

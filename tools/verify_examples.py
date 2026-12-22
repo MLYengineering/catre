@@ -1,4 +1,4 @@
-"""Reproduce the two public H-044 documents locally without opening a CAD viewer."""
+"""Reproduce the H-044 controls and the generated H-084 candidate locally without opening a CAD viewer."""
 import hashlib
 from pathlib import Path
 import subprocess
@@ -17,14 +17,18 @@ def verify(path, expected):
 
 
 def main():
-    cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59"}
+    cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59",
+             "K5_11.CATPart": "tools.k511"}
     rows = (REFERENCE / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    rows += (REFERENCE / "K5_11.sha256").read_text(encoding="ascii").splitlines()
     hashes = {name: digest for digest, name in (line.split() for line in rows)}
     if hashes.keys() != cases.keys() or len(rows) != len(cases):
         raise ValueError("Unexpected example manifest")
     with tempfile.TemporaryDirectory() as tmp:
         for name, module in cases.items():
-            digest = verify(REFERENCE / name, hashes[name])
+            digest = hashes[name]
+            if name != "K5_11.CATPart" or (REFERENCE / name).exists():
+                verify(REFERENCE / name, digest)
             trial = Path(tmp) / name
             subprocess.run([sys.executable, "-m", module, str(trial)], cwd=ROOT,
                            check=True, stdout=subprocess.DEVNULL, timeout=90)
@@ -32,7 +36,7 @@ def main():
             if (ROOT / name).exists():
                 verify(ROOT / name, digest)
             print(f"OK  {name}  {digest}")
-    print("Both examples reproduced. Native CATIA behavior remains untested.")
+    print("All examples reproduced. Native CATIA behavior remains untested.")
 
 
 if __name__ == "__main__":
