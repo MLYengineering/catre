@@ -16,7 +16,7 @@ Do not upload employer or customer files, third-party designs, personal names, l
 
 [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
 
-**Start with [a locally generated K5_11.CATPart](../formats/h084.md#reproduce-locally).** Verify its [digest](../examples/native/K5_11.sha256). It has the same shape and sketch as K5.9 and removes [two known deviations](../formats/h084.md) from native files. Then test K5.9 in a new CATIA session and report both results separately. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
+**Start with [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart).** No Python is needed. Verify its [digest](../examples/native/K5_11.sha256). You can also [generate the same file](../formats/h084.md#reproduce-locally). It has the same shape and sketch as K5.9 and removes [two known deviations](../formats/h084.md) from native files. Then test K5.9 in a new CATIA session and report both results separately. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
 
 ![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 

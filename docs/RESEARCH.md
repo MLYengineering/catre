@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-086
+# CATPart research register · H-001 through H-087
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -180,3 +180,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-085](../formats/h085.md) reproduces the 145 common value and link bodies of an updated Pad revision. A different plate saved without Update changes 27 reference markers and keeps the previous geometry.
 
 [H-086](../formats/h086.md) predicts the 20 moving vertices of the 25 → 31 mm edit. Both cylinder rims agree with the native height. The supporting surface extends 1.32 mm farther in this pair.
+
+[H-087](../formats/h087.md) adds a third native pair. Update after an unrelated addition kept the identifiers and body tags of the Pad. After an upstream edit and Update, all five operations received new ones in both channels.

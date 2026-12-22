@@ -9,7 +9,7 @@ This is a source map for the experiments. A linked project is not an endorsement
 * The optional dependency in requirements.txt remains [catpart-parser 231d154](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) under Apache-2.0. The project's [licensing note](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/COMMERCIAL.md#L37-L43) places later versions, including d975746 used for separate interoperability comparisons, under AGPL-3.0-only or a commercial license. Do not silently substitute that revision in the dependency pin. Assess applicable obligations before incorporating, distributing or deploying third-party code.
 * [CAAclean at 1df402e](https://github.com/huanhuan233/CAAclean/tree/1df402e3dcf057fb11d3d3be1602a12e19f9b88b) supplied development observations. No general permission to redistribute its CAD files is assumed. The local comparisons use public source references, checked digests and derived measurements. Some fixture logs include failed runs. Verify individual provenance separately from the file format.
 * [Catia_writer's findings](https://github.com/0ut5ider/Catia_writer/blob/333567e1c6267b7289ca16f5ae1a657edcd4cff1/FINDINGS.md#L219-L229) raise a licensing concern. Check the actual agreement for the intended use and any testing environment. These research notes provide no legal clearance.
-* The K5.9 CC0 dedication covers only the specific digest in its sidecar. K5.11 has a generator and a verification digest. No separate dedication is made here.
+* The CC0 dedications of K5.9 and K5.11 each cover only the specific digest in the sidecar file. Other generated files have no separate dedication.
 
 ## K9 shell controls and public development inputs
 
