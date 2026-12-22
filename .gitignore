@@ -36,3 +36,7 @@ state/last_eval.txt
 # Keep local CATIA oracle results and control comparisons private by default.
 catia-runs/
 *.catre-report.json
+# The public synthetic examples. Each needs a digest in examples/native.
+!examples/native/K5_7.CATPart
+!examples/native/K5_9.CATPart
+!examples/native/K5_11.CATPart

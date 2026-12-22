@@ -32,6 +32,8 @@ class CandidateTests(TestCase):
         digest,filename = (NATIVE/'K5_11.sha256').read_text(encoding='ascii').split()
         self.assertEqual((digest,filename),(self.report['sha256'],'K5_11.CATPart'))
         self.assertEqual(self.report['sha256'],sha256(self.raw).hexdigest())
+        self.assertEqual((NATIVE/filename).read_bytes(),self.raw)
+        self.assertIn(digest,(NATIVE/(filename+'.license')).read_text(encoding='ascii'))
         self.assertEqual((self.report['dimensions_mm'],self.report['depth_mm']),([140,80,16,30],10))
         self.assertFalse(self.report['catia_tested'])
 

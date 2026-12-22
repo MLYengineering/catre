@@ -1,4 +1,4 @@
-"""Reproduce the H-044 controls and the generated H-084 candidate locally without opening a CAD viewer."""
+"""Reproduce the public H-044 controls and the H-084 candidate locally without opening a CAD viewer."""
 import hashlib
 from pathlib import Path
 import subprocess
@@ -27,8 +27,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for name, module in cases.items():
             digest = hashes[name]
-            if name != "K5_11.CATPart" or (REFERENCE / name).exists():
-                verify(REFERENCE / name, digest)
+            verify(REFERENCE / name, digest)
             trial = Path(tmp) / name
             subprocess.run([sys.executable, "-m", module, str(trial)], cwd=ROOT,
                            check=True, stdout=subprocess.DEVNULL, timeout=90)

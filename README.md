@@ -149,7 +149,7 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 ## Test one sketch in CATIA V5
 
 1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.
-2. [Generate K5_11.CATPart locally](formats/h084.md#reproduce-locally), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
+2. [Download K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) or [generate it](formats/h084.md#reproduce-locally), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
 3. Repeat with the unchanged [K5.9 control](examples/native/K5_9.CATPart) in a fresh session. Record each result separately.
 4. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
 
@@ -186,7 +186,7 @@ K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coi
 | Read and patch | [Python API](catre/api.py), [parser dependency](requirements.txt) and [parameter experiments](hypotheses/H-001.md) | Only recognized slots can be edited. A value can change while stored geometry stays stale. |
 | Generate from numbers | [R21 specification writer](catre/spec_stream.py) and [object references](catre/assembly.py) | The example below produces an internal object stream. It has no outer CATPart container. |
 | Modify a document | [Fixed-layout experiment](catre/r21_trial.py) and [recorded controls](state/r21_trial.json) | Requires specific external source files. A byte-identical control does not prove regeneration. |
-| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Two bundled controls and a [locally generated K5.11](formats/h084.md). Their design history still needs a native editing test. |
+| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Three bundled files, including [K5.11](formats/h084.md). Their design history still needs a native editing test. |
 | Combine multiple cuts | [K9 source](examples/mounting/K9.json), [writer](catre/mounting.py) and [audit](state/h048.json) | A centered recess and two disjoint round through cuts. The generator resolves limits before writing. |
 | Edit in CATIA | K5.1 reportedly opened at the expected size, but changing the pocket produced a self-intersection error. | No confirmed edit, save and reopen cycle for K5.7, K5.9 or K5.11. |
 
@@ -233,6 +233,6 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
-**K5.9 test file** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) is available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The [file-specific dedication and SHA-256](examples/native/K5_9.CATPart.license) identify the exact 60,818-byte sample. This dedication excludes K5.7, K5.11 and the Python generators.
+**K5.9 and K5.11 test files** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) and [K5_11.CATPart](examples/native/K5_11.CATPart) are available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The file-specific dedications for [K5.9](examples/native/K5_9.CATPart.license) and [K5.11](examples/native/K5_11.CATPart.license) identify each exact 60,818-byte sample by SHA-256. They exclude K5.7, other generated files and the Python generators.
 
 Independent project, unaffiliated with Dassault Systèmes. Original catre code is licensed under the [Apache License 2.0](LICENSE). Third-party works and external CAD inputs are excluded. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.
