@@ -30,15 +30,15 @@ python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 
 
 ## Does a part look like the ones CATIA writes?
 
-[Rules mined from 196 public R21 parts](formats/h097.md) of four producers show where a file leaves the native population. K5.11 passes 598 of 620 checks. Every native part has a preview stream and ours has none. The check needs no CAD file of yours to leave your machine and no corpus.
+[Rules mined from 196 public R21 parts](formats/h098.md) of four producers show where a file leaves the native population. K5.11 passes 598 of 620 checks. Every native part has a preview stream and ours has none. The check needs no CAD file of yours to leave your machine and no corpus.
 
 ```sh
-python3 -S -m tools.profile97 check examples/native/K5_11.CATPart
+python3 -S -m tools.profile98 check examples/native/K5_11.CATPart
 ```
 
 A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
 
-[K5.12](formats/h098.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. Generate it with `python -m tools.k512 K5_12.CATPart`.
+[K5.12](formats/h099.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. Generate it with `python -m tools.k512 K5_12.CATPart`.
 
 ## K21 and K22 · Reader and circle controls
 

@@ -1,4 +1,4 @@
-"""H-097 rule profile. Runs without the corpus. CATRE_PUBLIC97 enables the re-mining test."""
+"""H-098 rule profile. Runs without the corpus. CATRE_PUBLIC98 enables the re-mining test."""
 from contextlib import redirect_stdout
 import copy
 from io import StringIO
@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest import SkipTest, TestCase, main
 
 from catre.check_document import read_regions
-from tools import profile97
-from tools.profile97 import Unreadable, checked, entries, mine, novel, signature, tokens, violations
+from tools import profile98
+from tools.profile98 import Unreadable, checked, entries, mine, novel, signature, tokens, violations
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT/'examples/native'
@@ -44,7 +44,7 @@ def texts(found, family):
 
 class CatalogTests(TestCase):
     def test_walker_agrees_with_the_strict_reader(self):
-        for name in profile97.EXAMPLES:
+        for name in profile98.EXAMPLES:
             raw = (NATIVE/name).read_bytes()
             strict = read_regions(raw)
             walked = entries(raw)
@@ -81,10 +81,10 @@ class CatalogTests(TestCase):
         self.assertIn('Profile', sig['part']['fields']['Pocket']['has'])
 
     def test_only_development_parts_are_selected(self):
-        rows = profile97.manifest_rows(MANIFEST)
+        rows = profile98.manifest_rows(MANIFEST)
         self.assertEqual([(r['sha256'], r['release']) for r in rows], [('aa', 'R21'), ('dd', 'R19'), ('ee', 'unknown')])
-        self.assertEqual(profile97.release_of('V5R21SP0HF0'), 'R21')
-        self.assertEqual(profile97.release_of('CATIA V6'), 'unknown')
+        self.assertEqual(profile98.release_of('V5R21SP0HF0'), 'R21')
+        self.assertEqual(profile98.release_of('CATIA V6'), 'unknown')
 
 
 class MiningTests(TestCase):
@@ -186,15 +186,15 @@ class MiningTests(TestCase):
 class RecordedTests(TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = json.loads((ROOT/'state/h097.json').read_text(encoding='utf8'))
-        cls.rules = json.loads((ROOT/'state/h097_rules.json').read_text(encoding='utf8'))
+        cls.report = json.loads((ROOT/'state/h098.json').read_text(encoding='utf8'))
+        cls.rules = json.loads((ROOT/'state/h098_rules.json').read_text(encoding='utf8'))
 
     def test_recorded_results_reproduce_without_the_corpus(self):
         self.assertEqual((self.report['hypothesis'], self.report['catia_tested'], self.report['release']),
-                         ('H-097', False, 'R21'))
+                         ('H-098', False, 'R21'))
         self.assertEqual((self.report['cohort']['files'], self.rules['files']), (196, 196))
         self.assertEqual(sorted(self.report['cohort']['repositories']), [f'producer_{i}' for i in range(1, 5)])
-        for name in profile97.EXAMPLES:
+        for name in profile98.EXAMPLES:
             sig = signature((NATIVE/name).read_bytes())
             recorded = self.report['examples'][name]
             found = violations(self.rules, sig)
@@ -216,15 +216,15 @@ class RecordedTests(TestCase):
         self.assertEqual((k511['nearest']['files'], k511['nearest']['groups']), (10, 4))
 
     def test_rules_carry_names_of_the_format_only(self):
-        text = (ROOT/'state/h097.json').read_text(encoding='utf8')+(ROOT/'state/h097_rules.json').read_text(encoding='utf8')
+        text = (ROOT/'state/h098.json').read_text(encoding='utf8')+(ROOT/'state/h098_rules.json').read_text(encoding='utf8')
         self.assertNotRegex(text, r'github|https?:|[A-Za-z]:\\\\|/home/|\.CATPart"(?!: \{)')
         for token in self.rules['vocabulary']:
-            self.assertTrue(token.startswith(profile97.STRUCTURAL), token)
+            self.assertTrue(token.startswith(profile98.STRUCTURAL), token)
 
     def test_check_command_and_a_damaged_signature(self):
         said = StringIO()
         with redirect_stdout(said):
-            self.assertEqual(profile97.main(['check', str(NATIVE/'K5_11.CATPart')]), 0)
+            self.assertEqual(profile98.main(['check', str(NATIVE/'K5_11.CATPart')]), 0)
         printed = json.loads(said.getvalue())
         self.assertEqual((printed['violations'], printed['native_files'], printed['catia_tested']), (22, 196, False))
         sig = base()
@@ -237,14 +237,14 @@ class RecordedTests(TestCase):
 
 class CorpusTests(TestCase):
     def test_mining_reproduces_the_recorded_report(self):
-        folder = os.environ.get('CATRE_PUBLIC97')
+        folder = os.environ.get('CATRE_PUBLIC98')
         if not folder or not (Path(folder)/'signatures.json').is_file():
-            raise SkipTest('CATRE_PUBLIC97 does not name a fetched and extracted folder')
-        report, rules = profile97.profile(Path(folder))
+            raise SkipTest('CATRE_PUBLIC98 does not name a fetched and extracted folder')
+        report, rules = profile98.profile(Path(folder))
         rules['release'] = 'R21'
-        self.assertEqual(json.loads(json.dumps(report)), json.loads((ROOT/'state/h097.json').read_text(encoding='utf8')))
+        self.assertEqual(json.loads(json.dumps(report)), json.loads((ROOT/'state/h098.json').read_text(encoding='utf8')))
         self.assertEqual(json.loads(json.dumps(rules)),
-                         json.loads((ROOT/'state/h097_rules.json').read_text(encoding='utf8')))
+                         json.loads((ROOT/'state/h098_rules.json').read_text(encoding='utf8')))
 
 
 if __name__ == '__main__':

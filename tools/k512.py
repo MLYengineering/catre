@@ -1,6 +1,6 @@
 """K5.12 research case. K5.11 with a preview stream and the Pad defaults of a native bag.
 
-Both additions follow rules of the public native population. See formats/h098.md.
+Both additions follow rules of the public native population. See formats/h099.md.
 CATIA has not opened the file.
 """
 import argparse

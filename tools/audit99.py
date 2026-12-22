@@ -1,6 +1,6 @@
 """Measurements behind K5.12. The matrix needs SciPy. The surveys need the local public corpus.
 
-See formats/h098.md. No file of the corpus is written or committed.
+See formats/h099.md. No file of the corpus is written or committed.
 """
 import argparse
 from collections import Counter
@@ -13,7 +13,7 @@ from catre.check_document import read_regions
 from catre.graph import compact_at, tables
 from catre.sections import end_of, section
 from catre.spec_stream import ref
-from tools.profile97 import ROOT, catalog, checked, entries, novel, signature, tokens, violations
+from tools.profile98 import ROOT, catalog, checked, entries, novel, signature, tokens, violations
 
 PRISM = ('Prism_EndLimit_Length', 'Prism_ThickThin1', 'Prism_ThickThin2')
 # The names that H-001 and catre.indexed treat as dimensions of a part.
@@ -50,7 +50,7 @@ def matrix():
 
 def against_rules():
     from tools import k511, k512
-    rules = json.loads((ROOT/'state/h097_rules.json').read_text(encoding='utf8'))
+    rules = json.loads((ROOT/'state/h098_rules.json').read_text(encoding='utf8'))
     out = {}
     for name, raw in (('K5.11', k511.build()[0]), ('K5.12', k512.build()[0])):
         sig = signature(raw)
@@ -109,7 +109,7 @@ def bag_entries(payload, rows, words, names, kind=SCALAR):
 
 
 def surveys(folder, release='R21'):
-    """Counts over the local public cohort. Needs the folder that tools.profile97 fetched."""
+    """Counts over the local public cohort. Needs the folder that tools.profile98 fetched."""
     index = json.loads((folder/'index.json').read_text(encoding='utf8'))
     preview = Counter()
     sizes = []
@@ -208,7 +208,7 @@ def simple_parts(folder):
 def report(folder=None):
     from tools import k512
     raw, summary = k512.build()
-    out = dict(hypothesis='H-098', status='candidate', catia_tested=False,
+    out = dict(hypothesis='H-099', status='candidate', catia_tested=False,
                k512=dict(bytes=summary['bytes'], sha256=summary['sha256'], streams=len(read_regions(raw))),
                matrix=matrix(), population_rules=against_rules())
     if folder is not None:

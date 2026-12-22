@@ -1,4 +1,4 @@
-"""A CATPreview stream without a JPEG library. See formats/h098.md.
+"""A CATPreview stream without a JPEG library. See formats/h099.md.
 
 Native R21 parts carry a 130 x 110 baseline JPEG behind four zero bytes. The
 picture here is a plain isometric block. Integer arithmetic keeps the bytes

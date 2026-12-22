@@ -89,7 +89,7 @@ def scalar(value):
 def prism_defaults(length, stamp=1):
     """The three Pad and Pocket defaults of a native bag, in the usual order and form.
 
-    H-098 found them in 102 of 103 public R21 parts with a Pad. The length usually equals one
+    H-099 found them in 102 of 103 public R21 parts with a Pad. The length usually equals one
     prism length of the part. Thin thicknesses of 1 and 0 are the common values. The three
     entries share one small counter. CreationRelease has zero. The counter cannot be derived
     from a file. One is its smallest native value.

@@ -1,6 +1,6 @@
 """Mine rules that hold across public native CATParts and test generated files against them.
 
-Phase 0 acquisition and offline analysis. The corpus stays local. See formats/h097.md.
+Phase 0 acquisition and offline analysis. The corpus stays local. See formats/h098.md.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -474,7 +474,7 @@ def profile(folder, release='R21'):
     listed = Counter(v['release'] for v in data.values())
     part = sum(1 for _, sig in cohort if sig.get('part'))
     return dict(
-        hypothesis='H-097', status='candidate', catia_tested=False, release=release,
+        hypothesis='H-098', status='candidate', catia_tested=False, release=release,
         corpus=dict(files=len(data), catalog_readable=len(usable),
                     by_release={k: [readable[k], listed[k]] for k in sorted(listed)},
                     repositories=len({v['repo'] for v in data.values()})),
@@ -506,7 +506,7 @@ def main(argv=None):
     m.add_argument('--rules', type=Path, help='also write the complete local rule table to a new file')
     c = sub.add_parser('check', help='test one CATPart against the recorded rules, without the corpus')
     c.add_argument('file', type=Path)
-    c.add_argument('--rules', type=Path, default=ROOT/'state/h097_rules.json')
+    c.add_argument('--rules', type=Path, default=ROOT/'state/h098_rules.json')
     args = cli.parse_args(argv)
     if args.command == 'check':
         try:

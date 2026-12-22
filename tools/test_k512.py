@@ -11,9 +11,9 @@ from catre import preview
 from catre.check_document import read_regions
 from catre.foundation import prism_defaults, scalar
 from catre.product import Identity
-from tools import audit98, k511, k512, key80
+from tools import audit99, k511, k512, key80
 from tools.diff_k59 import compare
-from tools.profile97 import entries, signature, violations
+from tools.profile98 import entries, signature, violations
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT/'examples/native'
@@ -50,7 +50,7 @@ class CandidateTests(TestCase):
         self.assertFalse((NATIVE/filename).exists())
 
     def test_each_addition_changes_only_its_stream(self):
-        cells = audit98.matrix()
+        cells = audit99.matrix()
         self.assertEqual(k512.build(uid=k511.IDENTITY, bag=False, picture=False)[0], self.base)
         self.assertEqual(cells['neither'], dict(bytes=60818, equals_k511=True, changed=[]))
         spec = dict(stream=16, kind='CATPrtCont', bytes=[15344, 15432])
@@ -61,21 +61,21 @@ class CandidateTests(TestCase):
         self.assertEqual([cells[k]['bytes'] for k in ('bag', 'picture', 'both')], [60906, 63193, 63281])
 
     def test_bag_has_the_native_form(self):
-        payload, rows, words = audit98.part_rows(self.raw)
-        found = audit98.bag_entries(payload, rows, words, audit98.PRISM)
+        payload, rows, words = audit99.part_rows(self.raw)
+        found = audit99.bag_entries(payload, rows, words, audit99.PRISM)
         self.assertEqual({k: v[1:] for k, v in found.items()},
                          {'Prism_EndLimit_Length': (1, 16., False), 'Prism_ThickThin1': (1, 1, False),
                           'Prism_ThickThin2': (1, 0, False)})
         at = words.index('DefaultValuesBag')
-        self.assertEqual(words[at:at+5], ['DefaultValuesBag', *audit98.PRISM, 'CreationRelease'])
+        self.assertEqual(words[at:at+5], ['DefaultValuesBag', *audit99.PRISM, 'CreationRelease'])
         self.assertIn(bytes.fromhex(BAG), payload)
         self.assertEqual(len(words), 171)
         # K5.11 has the release alone.
-        old = audit98.part_rows(self.base)
-        self.assertEqual(audit98.bag_entries(*old, audit98.PRISM), {})
+        old = audit99.part_rows(self.base)
+        self.assertEqual(audit99.bag_entries(*old, audit99.PRISM), {})
         self.assertIn(bytes.fromhex('4881e8c01c37fefefe'), old[0])
         self.assertEqual((scalar(1), scalar(0), scalar(2.5)), (b'\xe7', b'\xe8', b'\xe6'+struct.pack('<d', 2.5)))
-        self.assertEqual([name for name, _ in prism_defaults(16)], list(audit98.PRISM))
+        self.assertEqual([name for name, _ in prism_defaults(16)], list(audit99.PRISM))
         for bad in (0, 80):
             with self.assertRaises(ValueError):
                 prism_defaults(16, stamp=bad)
@@ -89,7 +89,7 @@ class CandidateTests(TestCase):
         self.assertEqual(len(names), len(entries(self.base))+1)
 
     def test_population_rules(self):
-        rules = json.loads((ROOT/'state/h097_rules.json').read_text(encoding='utf8'))
+        rules = json.loads((ROOT/'state/h098_rules.json').read_text(encoding='utf8'))
         before = {v[1] for v in violations(rules, signature(self.base))}
         after = violations(rules, signature(self.raw))
         self.assertEqual({v[0] for v in after}, {'conditional'})
@@ -103,17 +103,17 @@ class CandidateTests(TestCase):
         raw, report = k512.build(12, 8, Identity(1797670001, 0x2222, line_id=k511.LINE_ID))
         self.assertEqual((report['dimensions_mm'][-1], report['depth_mm'], report['preview']), (24, 8, True))
         self.assertEqual(read_regions(raw)[41].payload, self.regions[41].payload)
-        self.assertIn(bytes.fromhex(BAG), audit98.part_rows(raw)[0])
+        self.assertIn(bytes.fromhex(BAG), audit99.part_rows(raw)[0])
         with self.assertRaises(ValueError):
             k512.build(uid=Identity(1797670000, 39712))
 
     def test_recorded_measurements(self):
-        recorded = json.loads((ROOT/'state/h098.json').read_text(encoding='utf8'))
-        folder = os.environ.get('CATRE_PUBLIC97')
+        recorded = json.loads((ROOT/'state/h099.json').read_text(encoding='utf8'))
+        folder = os.environ.get('CATRE_PUBLIC98')
         if folder and (Path(folder)/'signatures.json').is_file():
-            self.assertEqual(json.loads(json.dumps(audit98.report(Path(folder)))), recorded)
+            self.assertEqual(json.loads(json.dumps(audit99.report(Path(folder)))), recorded)
             return
-        fresh = json.loads(json.dumps(audit98.report()))
+        fresh = json.loads(json.dumps(audit99.report()))
         self.assertEqual(fresh, {k: recorded[k] for k in fresh})
         self.assertFalse(recorded['catia_tested'])
 
