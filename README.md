@@ -125,7 +125,7 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 ## Test one sketch in CATIA V5
 
 1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.
-2. Download [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
+2. Download [K5_11.CATPart](examples/native/K5_11.CATPart), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
 3. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
 
 Prefer to build your own [native control](docs/CATIA-TESTING.md#native-control)? Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.

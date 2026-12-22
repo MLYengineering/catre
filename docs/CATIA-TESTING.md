@@ -16,7 +16,7 @@ Do not upload employer or customer files, third-party designs, personal names, l
 
 [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
 
-Start with K5.9 for a circle edit, then try K5.7 separately. Use the same hash when comparing behavior across releases. Record a native control separately.
+**Start with [K5_11.CATPart](../examples/native/K5_11.CATPart).** It has the same shape and sketch as K5.9 and removes [two known deviations](../formats/h078.md) from native files. Then test K5.9 in a new CATIA session and report both results separately. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
 
 ![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 
@@ -28,7 +28,7 @@ Start with K5.9 for a circle edit, then try K5.7 separately. Use the same hash w
 
 ## Circle test
 
-If testing the generated file, use `K5_9.CATPart`. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
+If testing a generated file, use `K5_11.CATPart`, then `K5_9.CATPart` in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
 
 1. Inspect `Pocket_Circle` and `Sketch_Circle` or the corresponding native names. Is the existing dimension driving, reference-only or missing? Is the center attached to the origin? If absent or read-only, report that outcome and stop. Do not add constraints.
 2. Change **one** dimension, R15 → R18 or Ø30 → Ø36. Leave the depth at 10. Exit the sketch, update the entire part and measure again.
@@ -62,6 +62,7 @@ Compare only the **unmodified original** against the hashes below. A different h
 
 | File | SHA-256 |
 |---|---|
+| K5_11.CATPart | `c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5` |
 | K5_9.CATPart | `f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9` |
 | K5_7.CATPart | `fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4` |
 
@@ -70,7 +71,7 @@ Compare only the **unmodified original** against the hashes below. A different h
 For a partial test, paste this line into [issue #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new). Replace brackets with observations. Write “untested” where needed.
 
 ```text
-K5.9 generated | hash [match?] | CATIA [release / SP / mode] | dimension [mode] | stopped at [step] | observed [redacted result]
+[K5.11 or K5.9] generated | hash [match?] | CATIA [release / SP / mode] | dimension [mode] | stopped at [step] | observed [redacted result]
 ```
 
 For a complete test, [open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into [the shared test thread](https://github.com/MLYengineering/catre/issues/1). An early failure with the exact operation is useful.

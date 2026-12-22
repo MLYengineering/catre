@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-076
+# CATPart research register · H-001 through H-078
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -156,3 +156,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-075](../formats/h075.md) edits 58 model fields and regenerates the cache from a K19 document alone. Eight inverse edits restored the original bytes. Three native mode payloads matched the body roster. Three older generated families show a different sketch order.
 
 [H-076](../formats/h076.md) compares 31 damaged documents on two paths. The old checks missed 32 of 62 trials. Hardened readers rejected all 62. The [standalone scanner](../examples/interop/k19_modes.py) reads mode order without importing catre.
+
+[H-077](../formats/h077.md) reads short object identifiers. On 37 native development files the decoded records rose from 1,552 to 3,566 of 4,332. No operand conflicts with its serial link. A small operand can also refer to an object without an identifier.
+
+[H-078](../formats/h078.md) builds K5.11 from K5.9 with roster-ordered mode vectors and a native identifier layout. The order agrees in 35 of 35 comparable native files. CATIA has not opened the file.

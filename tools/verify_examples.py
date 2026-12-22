@@ -1,4 +1,4 @@
-"""Reproduce the two public H-044 documents locally without opening a CAD viewer."""
+"""Reproduce the public H-044 and H-078 documents locally without opening a CAD viewer."""
 import hashlib
 from pathlib import Path
 import subprocess
@@ -17,7 +17,8 @@ def verify(path, expected):
 
 
 def main():
-    cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59"}
+    cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59",
+             "K5_11.CATPart": "tools.k511"}
     rows = (REFERENCE / "SHA256SUMS").read_text(encoding="ascii").splitlines()
     hashes = {name: digest for digest, name in (line.split() for line in rows)}
     if hashes.keys() != cases.keys() or len(rows) != len(cases):
@@ -32,7 +33,7 @@ def main():
             if (ROOT / name).exists():
                 verify(ROOT / name, digest)
             print(f"OK  {name}  {digest}")
-    print("Both examples reproduced. Native CATIA behavior remains untested.")
+    print("All examples reproduced. Native CATIA behavior remains untested.")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from .results import roster
 from .spec_stream import parse
 
 
-def verify_k1(buf,*,blind=False,centered_base=False):
+def verify_k1(buf,*,blind=False,centered_base=False,mode_builder=modes):
     regions=read_regions(buf)
     from .display import validate_cache
     cached=validate_cache(buf,regions)
@@ -33,7 +33,7 @@ def verify_k1(buf,*,blind=False,centered_base=False):
     need((w,d,h)==(part.base.width,part.base.depth,part.base.height),'base size')
     visible=[s.body for s in ss.values() if s.flag]
     need([s.feature for s in ss.values() if s.flag]==[9,11,13,sk+8] and
-         slots[25]==roster(visible) and slots[29]==modes(data),'visible objects')
+         slots[25]==roster(visible) and slots[29]==mode_builder(data),'visible objects')
     original,*others=list(ss.values())[9:]
     sketch,pocket,final=others[-3:]
     need([s.feature for s in others]==[sk+2,sk+3,sk+4,sk+5,sk,sk+7,sk+8] and
