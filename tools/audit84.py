@@ -94,7 +94,14 @@ def observe(raw):
         result.update(roster=fields['_FtrList'],mode_members=members(vector),
                       member_ids_equal=member_pairs(vector)==pairs)
         try:
-            result['payload'] = 'equal' if modes(data)==regions[30].payload else 'differs'
+            predicted = modes(data)
+            result['payload'] = 'equal' if predicted==regions[30].payload else 'differs'
+            if result['payload']=='differs':
+                model = vectors(predicted)
+                sets = [i for i,r in rows.items() if r.kind=='GSMTool']
+                result.update(different_vectors=[k for k in NAMES if model[k]!=vector[k]],
+                              geometrical_sets=sets,
+                              roots_list_sets=vector['roots']==[2,*sets,3])
         except UNSUPPORTED as exc:
             result['payload'] = str(exc)
     return result,ids,vector

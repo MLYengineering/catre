@@ -1,0 +1,524 @@
+{
+ "plate": {
+  "sha256": [
+   "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+   "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7"
+  ],
+  "action": "Pad 25 to 27 mm, saved without Update",
+  "renewed": false,
+  "operations": [
+   {
+    "kind": "Pad",
+    "operation": 25,
+    "identifiers": [
+     [
+      27030,
+      27030
+     ],
+     [
+      27031,
+      27031
+     ]
+    ],
+    "tags": [
+     [
+      232,
+      232
+     ],
+     [
+      354,
+      354
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Hole",
+    "operation": 64,
+    "identifiers": [
+     [
+      27092,
+      27092
+     ],
+     [
+      27093,
+      27093
+     ]
+    ],
+    "tags": [
+     [
+      913,
+      913
+     ],
+     [
+      830,
+      830
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Hole",
+    "operation": 101,
+    "identifiers": [
+     [
+      27149,
+      27149
+     ],
+     [
+      27150,
+      27150
+     ]
+    ],
+    "tags": [
+     [
+      1534,
+      1534
+     ],
+     [
+      1407,
+      1407
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Hole",
+    "operation": 136,
+    "identifiers": [
+     [
+      27222,
+      27222
+     ],
+     [
+      27223,
+      27223
+     ]
+    ],
+    "tags": [
+     [
+      2194,
+      2194
+     ],
+     [
+      2111,
+      2111
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Hole",
+    "operation": 182,
+    "identifiers": [
+     [
+      27303,
+      27303
+     ],
+     [
+      27304,
+      27304
+     ]
+    ],
+    "tags": [
+     [
+      2759,
+      2759
+     ],
+     [
+      2676,
+      2676
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Hole",
+    "operation": 228,
+    "identifiers": [
+     [
+      27363,
+      27363
+     ],
+     [
+      27364,
+      27364
+     ]
+    ],
+    "tags": [
+     [
+      3324,
+      3324
+     ],
+     [
+      3241,
+      3241
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   },
+   {
+    "kind": "Pocket",
+    "operation": 261,
+    "identifiers": [
+     [
+      27397,
+      27397
+     ],
+     [
+      27398,
+      27398
+     ]
+    ],
+    "tags": [
+     [
+      3539,
+      3539
+     ],
+     [
+      3508,
+      3508
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   }
+  ],
+  "sketch_tags_kept": 7,
+  "changed_identifiers": {
+   "29": [
+    "LENGTH",
+    27023,
+    27403
+   ]
+  },
+  "added_identifiers": {},
+  "previous_maximum": 27401,
+  "changed_stamps": 0
+ },
+ "version": {
+  "sha256": [
+   "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+   "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+  ],
+  "action": "Pad 25 to 31 mm, parameter added, Update",
+  "renewed": true,
+  "operations": [
+   {
+    "kind": "Pad",
+    "operation": 25,
+    "identifiers": [
+     [
+      1364,
+      1513
+     ],
+     [
+      1365,
+      1514
+     ]
+    ],
+    "tags": [
+     [
+      232,
+      1436
+     ],
+     [
+      354,
+      1558
+     ]
+    ],
+    "identifiers_renewed": true,
+    "tags_renewed": true
+   },
+   {
+    "kind": "Pocket",
+    "operation": 60,
+    "identifiers": [
+     [
+      1398,
+      1515
+     ],
+     [
+      1399,
+      1516
+     ]
+    ],
+    "tags": [
+     [
+      563,
+      1661
+     ],
+     [
+      532,
+      1630
+     ]
+    ],
+    "identifiers_renewed": true,
+    "tags_renewed": true
+   },
+   {
+    "kind": "Pocket",
+    "operation": 83,
+    "identifiers": [
+     [
+      1432,
+      1517
+     ],
+     [
+      1433,
+      1518
+     ]
+    ],
+    "tags": [
+     [
+      819,
+      1811
+     ],
+     [
+      745,
+      1737
+     ]
+    ],
+    "identifiers_renewed": true,
+    "tags_renewed": true
+   },
+   {
+    "kind": "Pocket",
+    "operation": 106,
+    "identifiers": [
+     [
+      1467,
+      1519
+     ],
+     [
+      1468,
+      1520
+     ]
+    ],
+    "tags": [
+     [
+      1114,
+      1987
+     ],
+     [
+      1061,
+      1934
+     ]
+    ],
+    "identifiers_renewed": true,
+    "tags_renewed": true
+   },
+   {
+    "kind": "Pocket",
+    "operation": 130,
+    "identifiers": [
+     [
+      1502,
+      1521
+     ],
+     [
+      1503,
+      1522
+     ]
+    ],
+    "tags": [
+     [
+      1422,
+      2176
+     ],
+     [
+      1363,
+      2117
+     ]
+    ],
+    "identifiers_renewed": true,
+    "tags_renewed": true
+   }
+  ],
+  "sketch_tags_kept": 5,
+  "changed_identifiers": {
+   "2": [
+    "MechanicalPart",
+    1506,
+    1525
+   ],
+   "3": [
+    "MechanicalTool",
+    1504,
+    1523
+   ],
+   "5": [
+    "MechanicalPartProperties",
+    1505,
+    1524
+   ],
+   "25": [
+    "Pad",
+    1364,
+    1513
+   ],
+   "26": [
+    "Solid",
+    1365,
+    1514
+   ],
+   "27": [
+    "Limit",
+    1360,
+    1512
+   ],
+   "29": [
+    "LENGTH",
+    1357,
+    1508
+   ],
+   "60": [
+    "Pocket",
+    1398,
+    1515
+   ],
+   "61": [
+    "Solid",
+    1399,
+    1516
+   ],
+   "83": [
+    "Pocket",
+    1432,
+    1517
+   ],
+   "84": [
+    "Solid",
+    1433,
+    1518
+   ],
+   "106": [
+    "Pocket",
+    1467,
+    1519
+   ],
+   "107": [
+    "Solid",
+    1468,
+    1520
+   ],
+   "130": [
+    "Pocket",
+    1502,
+    1521
+   ],
+   "131": [
+    "Solid",
+    1503,
+    1522
+   ]
+  },
+  "added_identifiers": {
+   "146": [
+    "String",
+    1509
+   ],
+   "147": [
+    "ParameterSet",
+    1511
+   ]
+  },
+  "previous_maximum": 1506,
+  "changed_stamps": 0,
+  "h085_rules": {
+   "common_words": 170,
+   "stamp_move_holds": true,
+   "unchanged_order_holds": false,
+   "fields": 100,
+   "changed_markers": 0,
+   "changed_operands": 13
+  },
+  "mixed_control_disagrees": 5
+ },
+ "business": {
+  "sha256": [
+   "3286769f3b22c0c125412fc6b8aacef6ca4151fa18e77ee4425e647ee2a0aa6f",
+   "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e"
+  ],
+  "action": "Geometrical set added, Update",
+  "renewed": false,
+  "operations": [
+   {
+    "kind": "Pad",
+    "operation": 25,
+    "identifiers": [
+     [
+      1607,
+      1607
+     ],
+     [
+      1608,
+      1608
+     ]
+    ],
+    "tags": [
+     [
+      232,
+      232
+     ],
+     [
+      354,
+      354
+     ]
+    ],
+    "identifiers_renewed": false,
+    "tags_renewed": false
+   }
+  ],
+  "sketch_tags_kept": 1,
+  "changed_identifiers": {
+   "2": [
+    "MechanicalPart",
+    1670,
+    1682
+   ]
+  },
+  "added_identifiers": {
+   "93": [
+    "GSMTool",
+    1681
+   ],
+   "94": [
+    "LENGTH",
+    1674
+   ],
+   "97": [
+    "GSMPoint",
+    1680
+   ],
+   "98": [
+    "GSMPointCoord",
+    1679
+   ],
+   "99": [
+    "String",
+    1677
+   ],
+   "100": [
+    "String",
+    1678
+   ]
+  },
+  "previous_maximum": 1670,
+  "changed_stamps": 0,
+  "h085_rules": {
+   "common_words": 191,
+   "stamp_move_holds": true,
+   "unchanged_order_holds": false,
+   "fields": 23,
+   "changed_markers": 0,
+   "changed_operands": 0
+  }
+ }
+}

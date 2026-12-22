@@ -8,6 +8,16 @@
 
 Keep the native test open in parallel with offline work. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
 
+## After the first native result
+
+| Observation on K5.11 | Next step |
+|---|---|
+| The radius drives the cut after Update, save and restart | Repeat on a second installation. Then test one K19 edit before adding a feature family. |
+| It opens, but the dimension is missing or does not drive | Study the sketch constraint and its solver links. Compare them with a native radius constraint. |
+| Update reports an error | Record the first message and feature. Compare that feature with the native twin of step 3 in [Next work](../STATE.md#next-work). |
+| It does not open, or only K5.9 fails | Bisect with the [four controlled variants](../formats/h084.md#controlled-comparison). Then test the missing camera container. |
+| Direct writing stays blocked | Patch a native template or replay the design through pycatia in a licensed CATIA session. |
+
 ## Distance to the goal after K20
 
 | Milestone | Evidence | What remains |

@@ -34,7 +34,13 @@
     65
    ],
    "member_ids_equal": false,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "objects",
+    "serials"
+   ],
+   "geometrical_sets": [],
+   "roots_list_sets": true
   },
   "K5_9": {
    "identifier_pattern": "other",
@@ -51,7 +57,13 @@
     60
    ],
    "member_ids_equal": false,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "objects",
+    "serials"
+   ],
+   "geometrical_sets": [],
+   "roots_list_sets": true
   }
  },
  "total": {
@@ -75,7 +87,25 @@
     25
    ],
    "member_ids_equal": true,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "header",
+    "roots",
+    "final",
+    "spare_a",
+    "spare_b",
+    "objects",
+    "serials",
+    "owners"
+   ],
+   "geometrical_sets": [
+    53,
+    62,
+    70,
+    78,
+    86
+   ],
+   "roots_list_sets": true
   },
   "0ef3692dadcbc18cb4581664e830244edbb922ef9c5604f7e6cc7fdf1fa535f3": {
    "name": "business_seal_bond.CATPart",
@@ -89,7 +119,25 @@
     25
    ],
    "member_ids_equal": true,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "header",
+    "roots",
+    "final",
+    "spare_a",
+    "spare_b",
+    "objects",
+    "serials",
+    "owners"
+   ],
+   "geometrical_sets": [
+    53,
+    62,
+    70,
+    78,
+    86
+   ],
+   "roots_list_sets": true
   },
   "e13c862a11623c8f001f318b235ed1cc1adc55a2afc2ab1b513e1e4dfc7be05a": {
    "name": "fta_all_semantic_types_scaffold.CATPart",
@@ -215,7 +263,12 @@
     53
    ],
    "member_ids_equal": true,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "ordinals"
+   ],
+   "geometrical_sets": [],
+   "roots_list_sets": true
   },
   "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": {
    "name": "gsd_analytic_elements.CATPart",
@@ -651,7 +704,25 @@
     25
    ],
    "member_ids_equal": true,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "header",
+    "roots",
+    "final",
+    "spare_a",
+    "spare_b",
+    "objects",
+    "serials",
+    "owners"
+   ],
+   "geometrical_sets": [
+    53,
+    62,
+    70,
+    78,
+    86
+   ],
+   "roots_list_sets": true
   },
   "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e": {
    "name": "version_business_v2.CATPart",
@@ -665,7 +736,26 @@
     25
    ],
    "member_ids_equal": true,
-   "payload": "differs"
+   "payload": "differs",
+   "different_vectors": [
+    "header",
+    "roots",
+    "final",
+    "spare_a",
+    "spare_b",
+    "objects",
+    "serials",
+    "owners"
+   ],
+   "geometrical_sets": [
+    53,
+    62,
+    70,
+    78,
+    86,
+    93
+   ],
+   "roots_list_sets": true
   },
   "06df2565c2597b8bfb493c71212ed8977683c89b9b8a133e018dd59d2b93b239": {
    "name": "version_fta_v1_scaffold.CATPart",

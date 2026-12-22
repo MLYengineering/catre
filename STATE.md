@@ -68,11 +68,18 @@ The short-ID and K5.11 contributions originated in [f7cc50e](https://github.com/
 
 Full discovery passed 401/401 with the SHA-named development sets, FTC-07, SciPy, CadQuery, cadmpeg 0.7.12 and the comparison parser. K5.7, K5.9 and K5.11 matched their digests. Both locked evaluations stopped at G0 because the required corpus is absent. No CATIA session ran.
 
+[H-087](formats/h087.md) adds the native pair version_business_v1 and v2. Update after an unrelated addition kept the Pad's identifiers and body tag. After an upstream edit and Update, all five operations of the version pair received new ones in both channels. The stamp move and marker rule of H-085 hold on this pair without a change. [H-084](formats/h084.md#native-mode-order-and-identifiers) now explains the five mode payload differences. Four come from geometrical sets, one from the numbering of a slot profile.
+
+K5.11 is [included in the repository](examples/native/K5_11.CATPart) under its own [CC0 dedication](examples/native/K5_11.CATPart.license). `.gitignore` names the three public examples, and the tests fail if one is missing.
+
+A fresh clone ran 406 tests with the 40 CAAclean files of H-083. There were 388 passes, 14 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. The last complete run without H-087 is the 401/401 above. Both locked evaluations stopped at G0. No CATIA session ran.
+
 ## Next work
 
-1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation.
-2. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
-3. Offline, explain the first full mode-payload mismatch on a supported layout and isolate the changed trim fields without a global byte replacement. Keep new feature families deferred. See the [roadmap](docs/ROADMAP.md).
+1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
+2. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. Record the H-087 channels in each trial. The unchanged resave is still missing. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
+3. Offline, rebuild version_part_v2 from version_part_v1 as a complete file. H-085 covers the common value and link bodies. Missing are the headers, the two added records, the frames, CGM, history, mode vectors and display. By H-087 the identifiers and body tags of the whole chain must be renewed, including the Pockets with a fixed depth. Compare each stream separately and record the first difference.
+4. Isolate the changed trim fields without a global byte replacement. Find the rule for the ordinals 1, 3, 4, 2 of a slot profile. Keep new feature families deferred. See the [roadmap](docs/ROADMAP.md).
 
 ### Follow-up controls
 
