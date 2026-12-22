@@ -2,13 +2,15 @@
 
 [Shared test thread](https://github.com/MLYengineering/catre/issues/1) · [Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
 
-**A text report is enough.** No Python or repository checkout is required for the manual test. If you do not have a generated file, you can still build the native control below. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
+**A text report is enough.** No Python or repository checkout is required for the manual test. The quickest contribution needs no file from us: [one macro builds the native control](TWIN.md) and writes the report. You can also build the native control below by hand. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
 
 Windows testers can use the [attended pycatia procedure](ORACLE.md) instead of manually editing K5.9. Report any observed dialogs separately.
 
 ## Before opening a file
 
-Use only your own authorized, licensed, isolated test setup. Keep employer systems, employer licenses and company data out of this experiment. Stay outside PLM and production. Keep other documents closed. Work on fresh copies. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
+**You decide where you are allowed to run this.** We cannot check your license or your contract, and we do not ask you to prove either. A personal or student license, a university lab or a work seat can all be fine. A work seat is fine when its owner and its license terms permit a private format test. If you are unsure, ask first or skip the test. These notes give no legal clearance.
+
+On any seat, start CATIA with no other document open and outside a PLM session. Work on a fresh copy in a folder that holds nothing else. Keep company, customer and third-party data out of the session. Record the CATIA release, service pack, update mode and case ID. Do not open K8, derivatives or malformed controls. Stop at the first warning, repair prompt, hang or unexpected behavior. Report the exact step. Do not repeatedly trigger a crash.
 
 Do not upload employer or customer files, third-party designs, personal names, license identifiers, machine paths, internal URLs, screenshots of company applications or crash dumps. Redact identifiers in messages. You can describe what you observed without sharing CAD data.
 
@@ -21,6 +23,8 @@ Do not upload employer or customer files, third-party designs, personal names, l
 ![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 
 ## Native control
+
+[The twin macro](TWIN.md) builds this control, saves five further states and writes the measurements. To build it by hand, follow these steps.
 
 1. Create a new part in CATIA. On XY, center a 140 × 80 mm rectangle on the origin. Pad it 16 mm along positive Z.
 2. On XY draw a circle centered at the origin. Set a driving radius of 15 mm or diameter of 30 mm. Pocket it **from below into the plate**, extending from Z = 0 to Z = 10. There should be 6 mm left above it.

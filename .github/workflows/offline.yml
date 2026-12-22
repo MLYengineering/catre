@@ -28,7 +28,7 @@ jobs:
           tools.test_shape88.SyntheticTests tools.test_history89.SyntheticTests
           tools.test_display90.SyntheticTests tools.test_spec91.ClockTests
           tools.test_rebuild92.SyntheticTests
-          tools.test_tour tools.test_oracle45
+          tools.test_tour tools.test_oracle45 tools.test_twin93
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Generate and verify all three digests

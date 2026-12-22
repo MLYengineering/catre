@@ -4,7 +4,7 @@
 
 **Experimental, attended Windows test.** The offline test suite uses simulated CAD responses. The COM integration still needs an independent CATIA V5 run. A stopped test can indicate a limitation of this adapter. It does not by itself diagnose a bad CATPart.
 
-Only use your own authorized test machine, license and synthetic data. Keep production, employer systems, customer material and PLM out of the session. Start one isolated CATIA V5 session with no documents open. Close other CATIA instances. Observe the entire run. Never approve a repair or dismiss a warning to continue. Stop if anything unexpected happens. Do not retry a crash.
+Use a test machine and a license that you are allowed to use for this, and synthetic data only. See the [conditions](CATIA-TESTING.md#before-opening-a-file). Keep production data, customer material and PLM out of the session. Start one CATIA V5 session with no documents open. Close other CATIA instances. Observe the entire run. Never approve a repair or dismiss a warning to continue. Stop if anything unexpected happens. Do not retry a crash.
 
 ## Run one controlled edit
 
@@ -16,7 +16,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m tools.catia_k59 --isolated
 ```
 
-The flag confirms the isolated session. The script connects to a running instance only. It restricts its first input to the published [K5_9.CATPart](../examples/native/K5_9.CATPart) by SHA-256. It opens a disposable copy, requires a Pad followed by a Pocket, follows the Pocket to its sketch and expects one Circle2D and one satisfied driving radius constraint. It does not add constraints, force a reference dimension into driving mode or suppress dialogs.
+The flag confirms an empty session outside PLM. The script connects to a running instance only. It restricts its first input to the published [K5_9.CATPart](../examples/native/K5_9.CATPart) by SHA-256. It opens a disposable copy, requires a Pad followed by a Pocket, follows the Pocket to its sketch and expects one Circle2D and one satisfied driving radius constraint. It does not add constraints, force a reference dimension into driving mode or suppress dialogs.
 
 The measured starting dimension must be 15 or 30 mm with a 15 mm circle. The script sets the same dimension to 18 or 36 mm, updates, measures, saves to a new file, closes it, reopens it **in the same session** and measures again. The scale records the numeric API reading, which may differ from the displayed label. The first update can occur during opening depending on the CATIA settings. This experiment does not isolate a stale-cache patch.
 

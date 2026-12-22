@@ -1,6 +1,6 @@
 # K14 · Does a through Hole follow the stock thickness?
 
-**Experimental file. Native behavior unknown.** Use an authorized, isolated CATIA V5 test installation with a fresh local copy and a human operator. Keep production, employer and customer systems out of the test. Close unrelated documents. Stop on any warning, hang, crash, geometry mismatch or update error. Do not repair or overwrite the input.
+**Experimental file. Native behavior unknown.** Use a CATIA V5 seat you are [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), an empty session, a fresh local copy and a human operator. Keep production and customer data and PLM out of the test. Close unrelated documents. Stop on any warning, hang, crash, geometry mismatch or update error. Do not repair or overwrite the input.
 
 1. Open only K14.CATPart. Record release, service pack, update mode and any automatic update. Inspect Pad_Block and Bore_Through. Does the latter open a Hole dialog? Record the actual bottom limit. A numeric offset or an unavailable dialog is a useful failure. Do not change the mode.
 2. Update and measure. The plate is 140 × 80 × 16 mm. Check a smooth Ø14 opening at X = −22, Y = +13 mm, through both faces. Confirm Up To Last in the dialog before proceeding.

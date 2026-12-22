@@ -1,0 +1,150 @@
+{
+  "schema": "catre.twin/1",
+  "hypothesis": "H-093",
+  "status": "open",
+  "catia_tested": false,
+  "design": {
+    "plate_mm": [
+      140.0,
+      80.0,
+      16.0
+    ],
+    "radius_mm": 15.0,
+    "pocket_depth_mm": 10.0,
+    "edited_radius_mm": 18.0
+  },
+  "hosts": {
+    "catia": {
+      "file": "K5_9_twin.CATScript",
+      "bytes": 15131,
+      "lines": 453,
+      "sha256": "06cdee2e9d0a352d24c57d7b3cb6db126760a10c62b2486f8eabd8ed2f7bfc51"
+    },
+    "wsh": {
+      "file": "K5_9_twin.vbs",
+      "bytes": 15173,
+      "lines": 459,
+      "sha256": "21cb30986096edbe38a4b0344eef6e1d406e8002940101981355328ee6bdda3b"
+    }
+  },
+  "build_lines": 97,
+  "saved_states": [
+    "first",
+    "resave",
+    "pending",
+    "updated",
+    "pocket_off",
+    "all_off"
+  ],
+  "observed_states": [
+    "first",
+    "resave",
+    "pending",
+    "pending_reopened",
+    "updated",
+    "pocket_off",
+    "all_off"
+  ],
+  "observations_per_state": 15,
+  "sketch_block": {
+    "lines": 4,
+    "points": 8,
+    "coincidences": [
+      [
+        1,
+        8
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        6,
+        7
+      ]
+    ]
+  },
+  "predictions": {
+    "first": {
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "resave": {
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "pending": {
+      "sketch_up_to_date": false,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": false,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 18.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "pending_reopened": {
+      "sketch_up_to_date": false,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": false,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 18.0,
+      "circle_radius": 15.0,
+      "volume": 172131.416529,
+      "cog_z": 8.123195
+    },
+    "updated": {
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false,
+      "radius": 18.0,
+      "circle_radius": 18.0,
+      "volume": 169021.239802,
+      "cog_z": 8.180665
+    },
+    "pocket_off": {
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": 179200.0,
+      "cog_z": 8.0
+    },
+    "all_off": {
+      "sketch_up_to_date": true,
+      "pad_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": true,
+      "pocket_inactive": true,
+      "radius": 15.0,
+      "circle_radius": 15.0,
+      "volume": null,
+      "cog_z": null
+    }
+  }
+}

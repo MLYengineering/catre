@@ -2,7 +2,7 @@
 
 The question is whether CATIA can regenerate one blind Hole after a depth edit and retain that change across a fresh session. The files are experimental. A successful viewer import is a separate observation.
 
-Use an authorized, isolated test installation, a fresh local copy and a human operator. Keep production data and PLM connections out of the session. Close unrelated documents. Do not repair, overwrite or distribute the original. Stop on a warning, unexpected prompt, hang, crash or incorrect baseline. Record the first failing step and exact error without private identifiers.
+Use a CATIA V5 seat you are [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), an empty session, a fresh local copy and a human operator. Keep production data and PLM connections out of the session. Close unrelated documents. Do not repair, overwrite or distribute the original. Stop on a warning, unexpected prompt, hang, crash or incorrect baseline. Record the first failing step and exact error without private identifiers.
 
 ## First run
 

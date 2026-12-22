@@ -2,7 +2,7 @@
 
 [Build and inspect the base](../formats/h065.md) · [Text report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml)
 
-Experimental file. Use a fresh copy on an authorized, isolated CATIA V5 test installation with a human operator. Keep production and PLM out of the test. Stop at the first warning, external file prompt, hang, failed update or discrepancy. Leave the input unchanged. The embedded three-row table is experimental. Never redirect a missing table to a local production standard.
+Experimental file. Use a fresh copy on a CATIA V5 seat you are [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session with a human operator. Keep production and PLM out of the test. Stop at the first warning, external file prompt, hang, failed update or discrepancy. Leave the input unchanged. The embedded three-row table is experimental. Never redirect a missing table to a local production standard.
 
 1. Record SHA-256, release, service pack and update mode. Start with a separate native control if possible. Open the generated base alone. Look for Pad_Block and a single Bore_Metric. Check that the Hole dialog shows a tapped M10 × 1.5, flat blind bottom and the expected dimensions below. Record the displayed standard and hand.
 2. Update and measure. The plate is 180 × 100 × 25 mm. The pilot runs along +Z from (40, −25, 0) mm. Its floor leaves 10 mm of material.

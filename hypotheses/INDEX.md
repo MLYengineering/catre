@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 92 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 93 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-092 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-093 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -59,3 +59,4 @@ This directory contains the original working notes for H-001 through H-092 excep
 | H-090 | [Reconstruct the embedded 3D display](H-090.md) |
 | H-091 | [Emit all 147 specification records](H-091.md) |
 | H-092 | [Reassemble and test the complete offline revision](H-092.md) |
+| H-093 | [A macro for the native twin of K5.9 and its save states](H-093.md) |

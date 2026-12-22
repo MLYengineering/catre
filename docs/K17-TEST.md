@@ -2,7 +2,7 @@
 
 [Predictions and evidence](../formats/h069.md) · [Measurement classifier](../tools/k17.py)
 
-Use an authorized isolated CATIA V5 installation with a human operator. Create a fresh native control. The four exported STEP files are comparison targets only. Record release, service pack, update mode and any option that controls depth measurement. Stop on a warning or failed update.
+Use a CATIA V5 seat you are [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session with a human operator. Create a fresh native control. The four exported STEP files are comparison targets only. Record release, service pack, update mode and any option that controls depth measurement. Stop on a warning or failed update.
 
 1. Make a 180 × 100 × 25 mm rectangular Pad centered on XY, extruded along +Z. Create a single smooth, simple Ø12 blind Hole entering at (40, −25, 0) along +Z. Select a V bottom, Offset 15 mm and **120° included angle**.
 2. Update. Measure the circular junction between the wall and cone, the tip and total body volume. Both Z distances start at the entry face.

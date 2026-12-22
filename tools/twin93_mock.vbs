@@ -1,0 +1,685 @@
+' Stand-in for the CATIA object model. It lets a VBScript engine execute the
+' macro from tools/twin93.py without CATIA. It proves syntax, control flow and
+' report format only. It was written from the same reading of the automation
+' interface as the macro, so it cannot prove that CATIA has these members.
+'
+' One part is open at a time. Its specification and its stored solid are kept
+' apart, as in a CATPart: an edit changes the specification, Update rebuilds
+' the solid. Saved "parts" are small text files.
+
+Dim MockState, MockRegistry, MockNext, MockDocs, MockFso, MockScenario
+Dim MockLines, MockPoints, MockLinks, MockOrigin
+
+Set MockRegistry = CreateObject("Scripting.Dictionary")
+Set MockFso = CreateObject("Scripting.FileSystemObject")
+MockNext = 0
+MockScenario = ""
+
+Sub PutS(key, value)
+    If MockState.Exists(key) Then MockState.Remove key
+    MockState.Add key, value
+End Sub
+
+Function GetS(key)
+    GetS = MockState.Item(key)
+End Function
+
+Function Register(o)
+    MockNext = MockNext + 1
+    MockRegistry.Add MockNext, o
+    o.Id = MockNext
+    Register = MockNext
+End Function
+
+' An object assigned without Set arrives as its default value, the handle.
+Function HandleOf(v)
+    If IsObject(v) Then
+        HandleOf = v.Id
+    Else
+        HandleOf = v
+    End If
+End Function
+
+Sub ResetPart()
+    Set MockState = CreateObject("Scripting.Dictionary")
+    Set MockLines = CreateObject("Scripting.Dictionary")
+    Set MockPoints = CreateObject("Scripting.Dictionary")
+    Set MockLinks = CreateObject("Scripting.Dictionary")
+    PutS "sketches", 0
+    PutS "edit", ""
+    PutS "pad_exists", False
+    PutS "pocket_exists", False
+    PutS "pad_height", 0
+    PutS "pocket_depth", 0
+    PutS "direction", -1
+    PutS "radius_spec", 0
+    PutS "radius_geom", 0
+    PutS "radius_mode", 1
+    PutS "circle_constraints", 0
+    PutS "centre_on_origin", False
+    PutS "pad_off", False
+    PutS "pocket_off", False
+    PutS "block_area", 0
+    PutS "block_closed", False
+    PutS "solid_pad", False
+    PutS "solid_area", 0
+    PutS "solid_height", 0
+    PutS "solid_pocket", False
+    PutS "solid_radius", 0
+    PutS "solid_depth", 0
+    PutS "sketch_dirty", False
+    PutS "pad_dirty", False
+    PutS "pocket_dirty", False
+    PutS "part_number", "PartN"
+End Sub
+
+Function DirectionCuts(direction)
+    DirectionCuts = (direction = 0)
+    If MockScenario = "regular" Then DirectionCuts = (direction = 1)
+    If MockScenario = "default_cuts" Then DirectionCuts = (direction <> 0)
+    If MockScenario = "never_cuts" Then DirectionCuts = False
+End Function
+
+Function SamePlace(a, b)
+    SamePlace = (MockPoints.Item(a).X = MockPoints.Item(b).X) And (MockPoints.Item(a).Y = MockPoints.Item(b).Y)
+End Function
+
+' Four lines, eight own points, four coincidences that chain end to start.
+Sub CloseBlock()
+    Dim keys, i, line, nextLine, area, ok, j, pair, linked
+    ok = (MockLines.Count = 4) And (MockPoints.Count = 8) And (MockLinks.Count = 4)
+    area = 0
+    If ok Then
+        keys = MockLines.Keys
+        For i = 0 To 3
+            Set line = MockLines.Item(keys(i))
+            Set nextLine = MockLines.Item(keys((i + 1) Mod 4))
+            If line.StartId = 0 Or line.EndId = 0 Then ok = False
+            If ok Then
+                If MockPoints.Item(line.StartId).X <> line.X1 Or MockPoints.Item(line.StartId).Y <> line.Y1 Then ok = False
+                If MockPoints.Item(line.EndId).X <> line.X2 Or MockPoints.Item(line.EndId).Y <> line.Y2 Then ok = False
+            End If
+            If ok Then
+                linked = False
+                For j = 1 To 4
+                    pair = MockLinks.Item(j)
+                    If (pair(0) = line.EndId And pair(1) = nextLine.StartId) Or (pair(1) = line.EndId And pair(0) = nextLine.StartId) Then
+                        If SamePlace(pair(0), pair(1)) Then linked = True
+                    End If
+                Next
+                If Not linked Then ok = False
+                area = area + (line.X1 * line.Y2 - line.X2 * line.Y1) / 2
+            End If
+        Next
+    End If
+    PutS "block_closed", ok
+    PutS "block_area", Abs(area)
+End Sub
+
+Class MockPoint
+    Public Id
+    Public X
+    Public Y
+    Public ReportName
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+End Class
+
+Class MockLine
+    Public Id
+    Public X1
+    Public Y1
+    Public X2
+    Public Y2
+    Public StartId
+    Public EndId
+    Public ReportName
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+    Public Property Let StartPoint(v)
+        StartId = HandleOf(v)
+    End Property
+    Public Property Let EndPoint(v)
+        EndId = HandleOf(v)
+    End Property
+End Class
+
+Class MockCircle
+    Public Id
+    Public ReportName
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+    Public Property Get Radius
+        Radius = GetS("radius_geom")
+    End Property
+    Public Property Let CenterPoint(v)
+        PutS "centre_on_origin", (HandleOf(v) = MockOrigin)
+    End Property
+End Class
+
+Class MockDirection
+    Public Id
+    Public ReportName
+End Class
+
+Class MockAxis
+    Public Id
+    Public Origin
+    Public HorizontalReference
+    Public VerticalReference
+End Class
+
+Class MockFactory
+    Public Function CreatePoint(x, y)
+        Dim p
+        Set p = New MockPoint
+        Register p
+        p.X = x
+        p.Y = y
+        MockPoints.Add p.Id, p
+        Set CreatePoint = p
+    End Function
+    Public Function CreateLine(x1, y1, x2, y2)
+        Dim l
+        Set l = New MockLine
+        Register l
+        l.X1 = x1
+        l.Y1 = y1
+        l.X2 = x2
+        l.Y2 = y2
+        l.StartId = 0
+        l.EndId = 0
+        MockLines.Add l.Id, l
+        Set CreateLine = l
+    End Function
+    Public Function CreateClosedCircle(x, y, r)
+        Dim c
+        If x <> 0 Or y <> 0 Then Err.Raise 1010
+        Set c = New MockCircle
+        Register c
+        PutS "radius_geom", r
+        PutS "radius_spec", r
+        Set CreateClosedCircle = c
+    End Function
+End Class
+
+Class MockLength
+    Public Role
+    Public Property Get Value
+        Value = GetS(Role)
+    End Property
+    Public Property Let Value(v)
+        PutS Role, v
+        If Role = "radius_spec" Then
+            PutS "sketch_dirty", True
+            PutS "pocket_dirty", True
+        End If
+    End Property
+End Class
+
+Class MockLimit
+    Public Dimension
+End Class
+
+Class MockConstraint
+    Public Kind
+    Public Property Get Type
+        Type = Kind
+    End Property
+    Public Property Get Mode
+        Mode = GetS("radius_mode")
+    End Property
+    Public Property Let Mode(v)
+        PutS "radius_mode", v
+    End Property
+    Public Property Get Status
+        Status = 0
+    End Property
+    Public Property Get Dimension
+        Dim l
+        Set l = New MockLength
+        l.Role = "radius_spec"
+        Set Dimension = l
+    End Property
+End Class
+
+Class MockReference
+    Public Target
+End Class
+
+Class MockConstraints
+    Public Circle
+    Public Property Get Count
+        If Circle Then
+            Count = GetS("circle_constraints")
+        Else
+            Count = MockLinks.Count
+        End If
+    End Property
+    Public Function AddBiEltCst(kind, a, b)
+        Dim c
+        If kind <> 2 Then Err.Raise 1011
+        MockLinks.Add MockLinks.Count + 1, Array(a.Target.Id, b.Target.Id)
+        Set c = New MockConstraint
+        c.Kind = kind
+        Set AddBiEltCst = c
+    End Function
+    Public Function AddMonoEltCst(kind, a)
+        If kind <> 14 Then Err.Raise 1012
+        PutS "circle_constraints", GetS("circle_constraints") + 1
+        Set AddMonoEltCst = Item(1)
+    End Function
+    Public Function Item(index)
+        Dim c
+        If Not Circle Or index <> 1 Or GetS("circle_constraints") < 1 Then Err.Raise 1013
+        Set c = New MockConstraint
+        c.Kind = 14
+        Set Item = c
+    End Function
+End Class
+
+Class MockElements
+    Public Circle
+    Public Property Get Count
+        Count = 2
+    End Property
+    Public Function Item(index)
+        If Circle And index = 2 Then
+            Set Item = New MockCircle
+        Else
+            Set Item = New MockDirection
+        End If
+    End Function
+End Class
+
+Class MockSketch
+    Public Id
+    Public Circle
+    Private mName
+    Private mAxis
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+    Public Property Get Name
+        Name = mName
+    End Property
+    Public Property Let Name(v)
+        mName = v
+        Circle = (v = "Sketch_Circle")
+    End Property
+    Public Sub SetAbsoluteAxisData(frame)
+        If UBound(frame) <> 8 Then Err.Raise 1014
+        If frame(3) <> 1 Or frame(7) <> 1 Or frame(0) <> 0 Or frame(4) <> 0 Then Err.Raise 1014
+    End Sub
+    Public Function OpenEdition()
+        Set OpenEdition = New MockFactory
+    End Function
+    Public Sub CloseEdition()
+        If Not Circle Then CloseBlock
+    End Sub
+    Public Property Get AbsoluteAxis
+        Dim origin
+        If IsEmpty(mAxis) Then
+            Set mAxis = New MockAxis
+            Set origin = New MockPoint
+            Register origin
+            MockOrigin = origin.Id
+            Set mAxis.Origin = origin
+            Set mAxis.HorizontalReference = New MockDirection
+            Set mAxis.VerticalReference = New MockDirection
+        End If
+        Set AbsoluteAxis = mAxis
+    End Property
+    Public Property Get GeometricElements
+        Dim e
+        Set e = New MockElements
+        e.Circle = Circle
+        Set GeometricElements = e
+    End Property
+    Public Property Get Constraints
+        Dim c
+        Set c = New MockConstraints
+        c.Circle = Circle
+        Set Constraints = c
+    End Property
+End Class
+
+Function NewSketch(name)
+    Dim s
+    Set s = New MockSketch
+    Register s
+    s.Name = name
+    Set NewSketch = s
+End Function
+
+Class MockSketches
+    Public Function Add(plane)
+        If plane.Label <> "xy" Then Err.Raise 1015
+        PutS "sketches", GetS("sketches") + 1
+        Set Add = NewSketch("Sketch." & GetS("sketches"))
+    End Function
+End Class
+
+Class MockPrism
+    Public Id
+    Public Pocket
+    Public Name
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+    Public Property Get FirstLimit
+        Dim limit, l
+        Set limit = New MockLimit
+        Set l = New MockLength
+        If Pocket Then
+            l.Role = "pocket_depth"
+        Else
+            l.Role = "pad_height"
+        End If
+        Set limit.Dimension = l
+        Set FirstLimit = limit
+    End Property
+    Public Property Let DirectionOrientation(v)
+        PutS "direction", v
+    End Property
+    Public Property Get Sketch
+        If Pocket Then
+            Set Sketch = NewSketch("Sketch_Circle")
+        Else
+            Set Sketch = NewSketch("Sketch_Block")
+        End If
+    End Property
+End Class
+
+Function NewPrism(pocket)
+    Dim p
+    Set p = New MockPrism
+    Register p
+    p.Pocket = pocket
+    Set NewPrism = p
+End Function
+
+Class MockShapes
+    Public Function Item(name)
+        If name = "Pad_Block" And GetS("pad_exists") Then
+            Set Item = NewPrism(False)
+        ElseIf name = "Pocket_Circle" And GetS("pocket_exists") Then
+            Set Item = NewPrism(True)
+        Else
+            Err.Raise 1016
+        End If
+    End Function
+End Class
+
+Class MockShapeFactory
+    Public Function AddNewPad(sketch, height)
+        If sketch.Circle Then Err.Raise 1017
+        PutS "pad_exists", True
+        PutS "pad_height", height
+        PutS "pad_dirty", True
+        Set AddNewPad = NewPrism(False)
+    End Function
+    Public Function AddNewPocket(sketch, depth)
+        If Not sketch.Circle Then Err.Raise 1018
+        PutS "pocket_exists", True
+        PutS "pocket_depth", depth
+        PutS "pocket_dirty", True
+        Set AddNewPocket = NewPrism(True)
+    End Function
+End Class
+
+Class MockPlane
+    Public Label
+End Class
+
+Class MockOriginElements
+    Public PlaneXY
+End Class
+
+Class MockBody
+    Public Id
+    Public Sketches
+    Public Shapes
+    Public Default Property Get Handle
+        Handle = Id
+    End Property
+End Class
+
+Class MockPart
+    Public MainBody
+    Public OriginElements
+    Public ShapeFactory
+    Public Property Let InWorkObject(v)
+        If HandleOf(v) < 1 Then Err.Raise 1019
+    End Property
+    Public Function CreateReferenceFromObject(o)
+        Dim r
+        Set r = New MockReference
+        Set r.Target = o
+        Set CreateReferenceFromObject = r
+    End Function
+    Public Sub Update()
+        Dim cuts
+        If MockScenario = "fail_update_of_edit" And GetS("radius_spec") > 15.5 Then Err.Raise 1020
+        PutS "radius_geom", GetS("radius_spec")
+        If GetS("pad_exists") And Not GetS("pad_off") Then
+            If Not GetS("block_closed") Then Err.Raise 1021
+            PutS "solid_pad", True
+            PutS "solid_area", GetS("block_area")
+            PutS "solid_height", GetS("pad_height")
+        Else
+            PutS "solid_pad", False
+        End If
+        If GetS("pocket_exists") And Not GetS("pocket_off") Then
+            If Not GetS("solid_pad") Then Err.Raise 1022
+            If GetS("circle_constraints") <> 1 Or Not GetS("centre_on_origin") Then Err.Raise 1023
+            cuts = DirectionCuts(GetS("direction"))
+            If Not cuts And MockScenario = "raise_on_miss" Then Err.Raise 1024
+            PutS "solid_pocket", cuts
+            PutS "solid_radius", GetS("radius_geom")
+            PutS "solid_depth", GetS("pocket_depth")
+        Else
+            PutS "solid_pocket", False
+        End If
+        PutS "sketch_dirty", False
+        PutS "pad_dirty", False
+        PutS "pocket_dirty", False
+    End Sub
+    Public Function IsUpToDate(o)
+        If TypeOfMock(o) = "pocket" Then
+            IsUpToDate = Not GetS("pocket_dirty")
+        ElseIf TypeOfMock(o) = "pad" Then
+            IsUpToDate = Not GetS("pad_dirty")
+        ElseIf TypeOfMock(o) = "circle_sketch" Then
+            IsUpToDate = Not GetS("sketch_dirty")
+        Else
+            IsUpToDate = True
+        End If
+    End Function
+    Public Function IsInactive(o)
+        IsInactive = False
+        If TypeOfMock(o) = "pocket" Then IsInactive = GetS("pocket_off")
+        If TypeOfMock(o) = "pad" Then IsInactive = GetS("pad_off")
+    End Function
+    Public Sub Inactivate(o)
+        If TypeOfMock(o) = "pocket" Then
+            PutS "pocket_off", True
+            PutS "pocket_dirty", True
+        ElseIf TypeOfMock(o) = "pad" Then
+            PutS "pad_off", True
+            PutS "pad_dirty", True
+        Else
+            Err.Raise 1025
+        End If
+    End Sub
+End Class
+
+' TypeName gives only "Object" in some engines. Probe a member instead.
+Function TypeOfMock(o)
+    Dim probe
+    TypeOfMock = "other"
+    On Error Resume Next
+    Err.Clear
+    probe = o.Pocket
+    If Err.Number = 0 Then
+        If probe Then
+            TypeOfMock = "pocket"
+        Else
+            TypeOfMock = "pad"
+        End If
+    Else
+        Err.Clear
+        probe = o.Circle
+        If Err.Number = 0 Then
+            If probe Then TypeOfMock = "circle_sketch"
+        End If
+    End If
+    Err.Clear
+End Function
+
+Class MockMeasurable
+    Private Function Removed()
+        Removed = 0
+        If GetS("solid_pocket") Then Removed = 3.14159265358979 * GetS("solid_radius") * GetS("solid_radius") * GetS("solid_depth")
+    End Function
+    Public Property Get Volume
+        If Not GetS("solid_pad") Then Err.Raise 1026
+        Volume = (GetS("solid_area") * GetS("solid_height") - Removed()) * 0.000000001
+    End Property
+    Public Sub GetCOG(cog)
+        Dim block
+        If Not GetS("solid_pad") Then Err.Raise 1026
+        block = GetS("solid_area") * GetS("solid_height")
+        cog(0) = 0
+        cog(1) = 0
+        cog(2) = (block * GetS("solid_height") / 2 - Removed() * GetS("solid_depth") / 2) / (block - Removed())
+    End Sub
+End Class
+
+Class MockSpa
+    Public Function GetMeasurable(reference)
+        If reference.Target.Id < 1 Then Err.Raise 1027
+        Set GetMeasurable = New MockMeasurable
+    End Function
+End Class
+
+' The product analysis reports cubic millimetres here, Space Analysis cubic metres.
+Class MockAnalyze
+    Public Property Get Volume
+        Dim m
+        Set m = New MockMeasurable
+        Volume = m.Volume * 1000000000
+    End Property
+End Class
+
+Class MockProduct
+    Public Property Let PartNumber(v)
+        If MockScenario = "no_part_number" Then Err.Raise 1028
+        PutS "part_number", v
+    End Property
+    Public Property Get Analyze
+        Set Analyze = New MockAnalyze
+    End Property
+End Class
+
+Class MockDocument
+    Public Part
+    Public Product
+    Public Function GetWorkbench(name)
+        If name <> "SPAWorkbench" Or MockScenario = "no_spa" Then Err.Raise 1029
+        Set GetWorkbench = New MockSpa
+    End Function
+    Public Sub SaveAs(path)
+        Dim f, key
+        Set f = MockFso.CreateTextFile(path, False)
+        For Each key In MockState.Keys
+            f.WriteLine key & "=" & TypeName(MockState.Item(key)) & ":" & CStr(MockState.Item(key))
+        Next
+        f.Close
+    End Sub
+    Public Sub Close()
+        MockDocs.Count = MockDocs.Count - 1
+    End Sub
+End Class
+
+Function NewDocument()
+    Dim d, p, body
+    Set d = New MockDocument
+    Set p = New MockPart
+    Set body = New MockBody
+    Register body
+    Set body.Sketches = New MockSketches
+    Set body.Shapes = New MockShapes
+    Set p.MainBody = body
+    Set p.OriginElements = New MockOriginElements
+    Set p.OriginElements.PlaneXY = New MockPlane
+    p.OriginElements.PlaneXY.Label = "xy"
+    Set p.ShapeFactory = New MockShapeFactory
+    Set d.Part = p
+    Set d.Product = New MockProduct
+    Set NewDocument = d
+End Function
+
+Class MockDocuments
+    Public Count
+    Public Function Add(kind)
+        If kind <> "Part" Or Count <> 0 Then Err.Raise 1030
+        ResetPart
+        Count = Count + 1
+        Set Add = NewDocument()
+    End Function
+    Public Function Open(path)
+        Dim f, line, cut, colon, key, kind, text
+        If Count <> 0 Or Not MockFso.FileExists(path) Then Err.Raise 1031
+        ResetPart
+        Set f = MockFso.OpenTextFile(path, 1)
+        Do While Not f.AtEndOfStream
+            line = f.ReadLine
+            cut = InStr(line, "=")
+            colon = InStr(line, ":")
+            key = Left(line, cut - 1)
+            kind = Mid(line, cut + 1, colon - cut - 1)
+            text = Mid(line, colon + 1)
+            If kind = "Boolean" Then
+                PutS key, (text = "True")
+            ElseIf kind = "String" Then
+                PutS key, text
+            Else
+                PutS key, CDbl(text)
+            End If
+        Loop
+        f.Close
+        Count = Count + 1
+        Set Open = NewDocument()
+    End Function
+End Class
+
+Class MockConfiguration
+    Public Version
+    Public Release
+    Public ServicePack
+End Class
+
+Class MockApplication
+    Public Documents
+    Public SystemConfiguration
+End Class
+
+Function NewMockApplication()
+    Dim app
+    If WScript.Arguments.Count >= 2 Then MockScenario = WScript.Arguments(1)
+    Set app = New MockApplication
+    Set MockDocs = New MockDocuments
+    MockDocs.Count = 0
+    If MockScenario = "busy" Then MockDocs.Count = 1
+    Set app.Documents = MockDocs
+    Set app.SystemConfiguration = New MockConfiguration
+    app.SystemConfiguration.Version = 5
+    app.SystemConfiguration.Release = 21
+    app.SystemConfiguration.ServicePack = 0
+    Set NewMockApplication = app
+End Function
+

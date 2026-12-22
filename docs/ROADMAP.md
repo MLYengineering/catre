@@ -1,12 +1,12 @@
 # Route to editable CATParts
 
-**Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an authorized isolated installation, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
+**Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
 ## K23 and K24 priorities
 
-Keep the native test open in parallel with offline work. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
+Keep the native test open in parallel with offline work. The [twin macro](TWIN.md) is the first thing to run in any native session. It needs no file from us and returns CATIA's own encoding of the K5.9 design in six states. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
 
 ## After the first native result
 
@@ -15,8 +15,18 @@ Keep the native test open in parallel with offline work. Pause new feature famil
 | The radius drives the cut after Update, save and restart | Repeat on a second installation. Then test one K19 edit before adding a feature family. |
 | It opens, but the dimension is missing or does not drive | Study the sketch constraint and its solver links. Compare them with a native radius constraint. |
 | Update reports an error | Record the first message and feature. Compare the first failing dependency with the corresponding feature of a separately authored control. |
-| It does not open, or only K5.9 fails | Bisect with the [four controlled variants](../formats/h084.md#controlled-comparison). Then test the missing camera container. |
+| It does not open, or only K5.9 fails | Bisect with the [four controlled variants](../formats/h084.md#controlled-comparison). Then test the missing camera container. Compare with the [native twin](TWIN.md) when one exists. |
 | Direct writing stays blocked | Patch a native template or replay the design through pycatia in a licensed CATIA session. |
+
+## After the first twin run
+
+| Observation from the [twin macro](TWIN.md) | Next step |
+|---|---|
+| The macro stops before the first save | Fix the named stage against the first message. Keep the failing text as a control. |
+| R21 parts come back | Run `python -m tools.twin93 check`. Follow the first sketch difference to K5.11. Then test F2 to F6. |
+| Only a report comes back, or parts of another release | Compare the report with R1 to R8. Ask for an R21 run before changing the writer. |
+| CATIA saves and reopens the two inactive states | Study a specification-only writer that leaves the solid to Update. Compare the stored streams of `twin_all_off` with the first save. |
+| The pending save reopens stale and updates cleanly | Study an edit path that changes the specification and the stale markers of a native part and leaves the rebuild to CATIA. |
 
 ## Distance to the goal after K20
 
@@ -45,7 +55,7 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |
-| K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) | Compare an unchanged resave with the same edit saved both before and after Update. Require an independent Hole design for the Hole-specific rule. |
+| K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) with the [twin macro](../formats/h093.md) | One run saves the unchanged resave and the radius edit before and after Update on the K5.9 design. Test the [fourteen frozen predictions](../formats/h093.md#frozen-predictions) in order. Require an independent Hole design for the Hole-specific rule. |
 | K25 | Demonstrate a native edit | On two independent installations, verify the existing radius drives the cut after Update, save and a fresh session. |
 
 ## Next independent comparisons

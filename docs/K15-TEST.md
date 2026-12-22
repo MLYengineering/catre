@@ -2,7 +2,7 @@
 
 [Build and inspect K15](../formats/h064.md) · [Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml)
 
-**Experimental CATPart. Native behavior unknown.** Use a fresh copy on an authorized, isolated CATIA V5 test installation with a human operator. Keep production and PLM out of the test. Close unrelated documents. Stop at the first warning, hang, update failure or discrepancy. Do not repair or overwrite the input.
+**Experimental CATPart. Native behavior unknown.** Use a fresh copy on a CATIA V5 seat you are [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session with a human operator. Keep production and PLM out of the test. Close unrelated documents. Stop at the first warning, hang, update failure or discrepancy. Do not repair or overwrite the input.
 
 1. Generate the base case and record its SHA-256. Note release, service pack, update mode and any automatic update. Open only the base file. Look for Pad_Block and **one** Bore_Counterbored. Does its dialog show a smooth counterbored Hole with an Offset limit and a flat bottom?
 2. Update. Measure from the XY entry face along +Z. The stock is 180 × 100 × 25 mm and the hole axis is at (5, −25) mm. Check both wall diameters, the shoulder, and the bottom plane. A rendered recess alone cannot establish the feature type.
