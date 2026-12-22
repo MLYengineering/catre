@@ -1,0 +1,1935 @@
+{
+  "samples": {
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+      "programs": {
+        "values": 68,
+        "links": 70,
+        "value_exceptions": [
+          64,
+          70,
+          101,
+          107
+        ],
+        "link_exceptions": [
+          64,
+          101
+        ]
+      },
+      "scopes": 32,
+      "cells": 103,
+      "visibility_difference": [
+        166
+      ],
+      "terminal_solid": 262
+    },
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "scopes": 32,
+      "cells": 103,
+      "visibility_difference": [
+        166
+      ],
+      "terminal_solid": 262
+    }
+  },
+  "cases": {
+    "base": {
+      "sha256": "b2fd5ae189c32c68062a726045221d6b0b3422d4bc288cacdad58b063bddd157",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 447102.3182569008,
+        "centroid_mm": [
+          0.26799917887603897,
+          0.16202564965421473,
+          12.513662702885739
+        ],
+        "groups": 11,
+        "vtk_mm3": 447102.3182569009
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 447094.026795,
+        "area_mm2": 51005.309649,
+        "centroid_mm": [
+          0.268771,
+          0.162492,
+          12.513702
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "move_first": {
+      "sha256": "f85ada0c16f5569039a13c4488e7f1f652f40867bc0f7492aa007cd367940124",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -60.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 447102.3183073474,
+        "centroid_mm": [
+          0.25748940034529255,
+          0.16202564681517728,
+          12.513662702150798
+        ],
+        "groups": 11,
+        "vtk_mm3": 447102.31830734736
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 447094.026795,
+        "area_mm2": 51005.309649,
+        "centroid_mm": [
+          0.258231,
+          0.162492,
+          12.513702
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "move_second": {
+      "sha256": "48a9288cae0767ac33da6626ec30839a40f12cab4e4a4c1bf59e10c767bf1b4b",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -25.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 447102.31820098724,
+        "centroid_mm": [
+          0.24610382411110265,
+          0.16202565280092074,
+          12.513662702887444
+        ],
+        "groups": 11,
+        "vtk_mm3": 447102.3182009874
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 447094.026795,
+        "area_mm2": 51005.309649,
+        "centroid_mm": [
+          0.246813,
+          0.162492,
+          12.513702
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "deeper": {
+      "sha256": "41941ac3b2801bde79b0fe3db5d1ab8b5698ca8032091bdda4bc8e4b4bfd36f9",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 16.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 446789.05537824094,
+        "centroid_mm": [
+          0.3137613590717905,
+          0.17966781992011605,
+          12.51262056835995
+        ],
+        "groups": 11,
+        "vtk_mm3": 446789.0553782409
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 446779.86753,
+        "area_mm2": 51130.973355,
+        "centroid_mm": [
+          0.314666,
+          0.180186,
+          12.512657
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "thicker": {
+      "sha256": "d805fd4db46bc5a5358f045f28cbe6cd3578a96243cd47f3be94a92994f92fdc",
+      "stock_mm": [
+        180.0,
+        100.0,
+        30.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 536710.739635477,
+        "centroid_mm": [
+          0.2451421278593955,
+          0.15321383203348304,
+          15.015759136345142
+        ],
+        "groups": 11,
+        "vtk_mm3": 536710.7396354772
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 536701.327714,
+        "area_mm2": 53962.389282,
+        "centroid_mm": [
+          0.245848,
+          0.153655,
+          15.015805
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "wider": {
+      "sha256": "cf5e9279305a527066f8fb4b2f47c4e7e8c0444db695c85fab6f5c940a70a8c6",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 12.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 10.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 446688.8114708156,
+        "centroid_mm": [
+          0.32841877966362176,
+          0.18531852847856456,
+          12.519692501843641
+        ],
+        "groups": 11,
+        "vtk_mm3": 446688.8114708155
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 446679.336565,
+        "area_mm2": 51080.707873,
+        "centroid_mm": [
+          0.329366,
+          0.185853,
+          12.519749
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    },
+    "wider_second": {
+      "sha256": "946ab5132f236f2bfe275645355776ee8e77d90b8bb03d0d5b038dd3787e5971",
+      "stock_mm": [
+        180.0,
+        100.0,
+        25.0
+      ],
+      "features": [
+        {
+          "kind": "Blind",
+          "x": -65.0,
+          "y": -25.0,
+          "diameter": 10.0,
+          "depth": 12.0
+        },
+        {
+          "kind": "Through",
+          "x": -30.0,
+          "y": -25.0,
+          "diameter": 14.0
+        }
+      ],
+      "programs": {
+        "values": 72,
+        "links": 72,
+        "value_exceptions": [],
+        "link_exceptions": []
+      },
+      "topology": [
+        {
+          "vertices": 12,
+          "edges": 18,
+          "loops": 10,
+          "faces": 9,
+          "euler": 2
+        },
+        {
+          "vertices": 16,
+          "edges": 24,
+          "loops": 14,
+          "faces": 11,
+          "euler": 0
+        }
+      ],
+      "lineage": {
+        "stages": [
+          {
+            "hole": 64,
+            "position": 53,
+            "section": 77,
+            "prior": 26,
+            "result": 65,
+            "scope": 110,
+            "carried": [
+              48,
+              50,
+              51,
+              52,
+              53
+            ],
+            "faces": [
+              {
+                "role": "floor",
+                "generator": 101,
+                "edge": 514,
+                "cells": [
+                  109
+                ],
+                "faces": [
+                  572
+                ],
+                "surface": 575,
+                "parent_spans": [
+                  [
+                    48983,
+                    48987
+                  ]
+                ]
+              },
+              {
+                "role": "wall",
+                "generator": 103,
+                "edge": 520,
+                "cells": [
+                  107,
+                  108
+                ],
+                "faces": [
+                  568,
+                  566
+                ],
+                "surface": 574,
+                "parent_spans": [
+                  [
+                    48899,
+                    48903
+                  ],
+                  [
+                    48941,
+                    48945
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 49,
+                "new": 111,
+                "cap": 106,
+                "added_loop": 597,
+                "edges": [
+                  556,
+                  557
+                ],
+                "parent_span": [
+                  49025,
+                  49029
+                ]
+              }
+            ],
+            "internal_rims": [
+              [
+                562,
+                563
+              ]
+            ],
+            "shell_faces": 9
+          },
+          {
+            "hole": 101,
+            "position": 90,
+            "section": 114,
+            "prior": 65,
+            "result": 102,
+            "scope": 166,
+            "carried": [
+              50,
+              51,
+              52,
+              53,
+              107,
+              108,
+              109
+            ],
+            "faces": [
+              {
+                "role": "wall",
+                "generator": 158,
+                "edge": 766,
+                "cells": [
+                  164,
+                  165
+                ],
+                "faces": [
+                  809,
+                  807
+                ],
+                "surface": 815,
+                "parent_spans": [
+                  [
+                    50122,
+                    50126
+                  ],
+                  [
+                    50164,
+                    50168
+                  ]
+                ]
+              }
+            ],
+            "replacements": [
+              {
+                "old": 48,
+                "new": 167,
+                "cap": 162,
+                "added_loop": 840,
+                "edges": [
+                  803,
+                  804
+                ],
+                "parent_span": [
+                  50206,
+                  50210
+                ]
+              },
+              {
+                "old": 111,
+                "new": 168,
+                "cap": 163,
+                "added_loop": 838,
+                "edges": [
+                  797,
+                  798
+                ],
+                "parent_span": [
+                  50243,
+                  50247
+                ]
+              }
+            ],
+            "internal_rims": [],
+            "shell_faces": 11
+          }
+        ],
+        "surviving": [
+          107,
+          108,
+          109,
+          164,
+          165
+        ],
+        "final_result": 102
+      },
+      "native": "untested",
+      "display": {
+        "volume_mm3": 445222.7412865532,
+        "centroid_mm": [
+          0.3957802416213809,
+          0.26825105000488136,
+          12.513720382108552
+        ],
+        "groups": 11,
+        "vtk_mm3": 445222.74128655356
+      },
+      "cgm_delta_mm3": [
+        0,
+        0,
+        0
+      ],
+      "step": {
+        "cadquery": "2.7.0",
+        "solids": 1,
+        "valid": true,
+        "volume_mm3": 445209.071203,
+        "area_mm2": 51168.672467,
+        "centroid_mm": [
+          0.396925,
+          0.269027,
+          12.51376
+        ],
+        "faces": 11
+      },
+      "reader": "cadmpeg 0.7.12+ge7b7093d5433",
+      "losses": [
+        [
+          "info",
+          "geometry.carrier-summary"
+        ],
+        [
+          "warning",
+          "attributes.materials-metadata-not-transferred"
+        ],
+        [
+          "blocking",
+          "history.object-records-unresolved"
+        ],
+        [
+          "warning",
+          "attributes.visualization-unbound"
+        ],
+        [
+          "warning",
+          "history.features-unread"
+        ]
+      ],
+      "delta_mm3": 0
+    }
+  },
+  "controls": {
+    "prior_wall": {
+      "span": [
+        50122,
+        50126
+      ],
+      "reason": "cap lineage"
+    },
+    "skipped_trim": {
+      "span": [
+        50243,
+        50247
+      ],
+      "reason": "cap lineage"
+    },
+    "floor_to_wall": {
+      "span": [
+        48983,
+        48987
+      ],
+      "reason": "section face family"
+    }
+  },
+  "wrong_center_delta_mm3": 1147.93377299
+}

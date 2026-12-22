@@ -1,0 +1,226 @@
+{
+  "older": "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7",
+  "updated": "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+  "dictionary_size": 371,
+  "counts": [
+    "values",
+    "links"
+  ],
+  "owned": 174,
+  "changed": [
+    71,
+    36
+  ],
+  "holes": [
+    {
+      "hole": 64,
+      "owned": 33,
+      "unchanged": [
+        20,
+        26
+      ],
+      "matched": [
+        33,
+        33
+      ],
+      "older": {
+        "value": [
+          15167,
+          15582
+        ],
+        "links": [
+          41485,
+          41538
+        ]
+      },
+      "updated": {
+        "value": [
+          15167,
+          15582
+        ],
+        "links": [
+          41485,
+          41538
+        ]
+      },
+      "controls": {
+        "mixed_marker": [
+          16060,
+          16061
+        ],
+        "wrong_init": [
+          16055,
+          16059
+        ]
+      }
+    },
+    {
+      "hole": 101,
+      "owned": 31,
+      "unchanged": [
+        19,
+        24
+      ],
+      "matched": [
+        31,
+        31
+      ],
+      "older": {
+        "value": [
+          19317,
+          19736
+        ],
+        "links": [
+          42415,
+          42488
+        ]
+      },
+      "updated": {
+        "value": [
+          19317,
+          19736
+        ],
+        "links": [
+          42415,
+          42488
+        ]
+      },
+      "controls": {
+        "mixed_marker": [
+          20217,
+          20218
+        ],
+        "wrong_init": [
+          20212,
+          20216
+        ]
+      }
+    },
+    {
+      "hole": 136,
+      "owned": 42,
+      "unchanged": [
+        24,
+        34
+      ],
+      "matched": [
+        42,
+        42
+      ],
+      "older": {
+        "value": [
+          23266,
+          23689
+        ],
+        "links": [
+          43368,
+          43454
+        ]
+      },
+      "updated": {
+        "value": [
+          23266,
+          23689
+        ],
+        "links": [
+          43368,
+          43454
+        ]
+      },
+      "controls": {
+        "mixed_marker": [
+          24174,
+          24175
+        ],
+        "wrong_init": [
+          24169,
+          24173
+        ]
+      }
+    },
+    {
+      "hole": 182,
+      "owned": 35,
+      "unchanged": [
+        20,
+        28
+      ],
+      "matched": [
+        35,
+        35
+      ],
+      "older": {
+        "value": [
+          28326,
+          28744
+        ],
+        "links": [
+          44604,
+          44687
+        ]
+      },
+      "updated": {
+        "value": [
+          28326,
+          28744
+        ],
+        "links": [
+          44604,
+          44687
+        ]
+      },
+      "controls": {
+        "mixed_marker": [
+          29222,
+          29223
+        ],
+        "wrong_init": [
+          29217,
+          29221
+        ]
+      }
+    },
+    {
+      "hole": 228,
+      "owned": 33,
+      "unchanged": [
+        20,
+        26
+      ],
+      "matched": [
+        33,
+        33
+      ],
+      "older": {
+        "value": [
+          34103,
+          34521
+        ],
+        "links": [
+          45760,
+          45834
+        ]
+      },
+      "updated": {
+        "value": [
+          34103,
+          34521
+        ],
+        "links": [
+          45760,
+          45834
+        ]
+      },
+      "controls": {
+        "mixed_marker": [
+          34999,
+          35000
+        ],
+        "wrong_init": [
+          34994,
+          34998
+        ]
+      }
+    }
+  ]
+}

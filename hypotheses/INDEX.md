@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 69 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 72 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-069 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-072 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -36,3 +36,6 @@ This directory contains the original working notes for H-001 through H-069 excep
 | H-067 | [Cylinder and arc precision before STEP export](H-067.md) |
 | H-068 | [XY dimensions and rank loss during regeneration](H-068.md) |
 | H-069 | [K17 conical-bottom depth convention](H-069.md) |
+| H-070 | [Hole section edges and inherited result faces](H-070.md) |
+| H-071 | [K18 two-Hole generation and movement](H-071.md) |
+| H-072 | [R21 Hole value and link order across saves](H-072.md) |

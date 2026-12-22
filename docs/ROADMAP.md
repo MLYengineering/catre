@@ -6,13 +6,15 @@
 
 ## Order of work
 
-Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. Each row describes a proposed experiment. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md) and [K17 control solids](../formats/h069.md) have offline results.
+Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md) and [K18 Hole pair](../formats/h071.md) have offline results.
+
+The next offline question is how a Pocket changes the input of a subsequent Hole. Trace the existing reverse order first. Compare the Pocket profile wrapper and the Hole's direct section link. Require the previous Solid in the specification, history and inherited face cells. Reject a skipped result before generating K19.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|
 | K16 | Change the M10 threading depth from 10 to 12 mm | Thread designation and pitch persist with the same Ø8.376 pilot and 15 mm floor. |
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
-| K18 | Two independent Hole features | Move the first center. Read both profiles, result links, seam ownership and the untouched second center. |
+| K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
 | K19 | One Pad → Pocket → Hole chain | Change the stock thickness. Check the surviving faces, limits and result at every stage against separate Boolean operations. |
 | K20 | Drive the sketch from dimensions and constraints | The [offline rank checks](../formats/h068.md) pass. Compare two native Hole position dimensions with the stored point and confirm driving mode in CATIA. |
 | K21 | Regenerate all dependent stages | Extend H-066 to K19. Compare a cold build to a rebuild after one edit. Reject stale references, topology and display independently. |
@@ -22,6 +24,8 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K25 | Combine verified generators | Read, modify and re-emit supported graphs. Preserve untouched data and refuse unsupported dependencies. Repeat the native test on new examples. |
 
 ## Next independent comparisons
+
+* Apply the frozen [H-072 record rule](../formats/h072.md) to a separately authored R21 save pair when available. Compare the first unexpected operand and retain any failed prediction.
 
 * [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1) needs a separately authored smooth Hole after a tapped Hole. Compare the table roster, description, pitch and active thread state. Include a smooth-first control to test creation order. The [Python replay](../examples/interop/k16_caa.py) measures the limits of geometry alone.
 * [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938) has a separate FTC-07 question. Compare that change when available. The [two-version probe](../formats/h067.md) traced both cylinder and arc radii to display fields. Seek separate evidence for CGM-only transfer.

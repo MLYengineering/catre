@@ -5,55 +5,13 @@ from pathlib import Path
 import sys
 
 from catre.bore56 import Blind
-from catre.foundation import compact
-from catre.graph import word
 from catre.hole_fields import programs, ROWS
+from catre.hole_links import remap
 from catre.scope import need
-from catre.sections import compact_at
 from catre.spec_stream import ref
 from tools.hole58 import closure
 from tools.mixed55 import Experiment
 from tools.roster48 import DEV
-
-
-def remap(data,words,serial):
-    """Translate EA operands in the emitted 7C0A body, preserving OIDs and keys."""
-    out = bytearray()
-    pos = 0
-
-    def key():
-        nonlocal pos
-        label,pos = word(data,pos,words)
-        out.extend(ref(words,label))
-        return label
-
-    def number(link=False):
-        nonlocal pos
-        v,pos = compact_at(data,pos)
-        out.extend(compact(serial(v) if link else v))
-        return v
-
-    while pos<len(data):
-        name = key()
-        if name in ('_FtrList','OutputGeoms'):
-            count = number()
-            need(number()==0,'vector marker')
-            for _ in range(count):
-                number(True)
-                if name=='OutputGeoms':
-                    need(data[pos]==128,'indexed axis')
-                    out.extend(data[pos:pos+5])
-                    pos += 5
-                else:
-                    need(number()==0,'list marker')
-        elif data[pos]==253:
-            out.append(253)
-            pos += 1
-            number(True)
-            key()
-        else:
-            number(True)
-    return bytes(out)
 
 
 def replay(e,record):

@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-069
+# CATPart research register · H-001 through H-072
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -142,3 +142,9 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-068](../formats/h068.md) adds two independent XY dimensions to the source graph. The center, cylinder and independently measured rims agreed in six builds. Native driving constraints remain open.
 
 [H-069](../formats/h069.md) finds a default 120 degree value even on flat controls. Four conical STEP targets give opposite volume changes for two possible depth conventions. The [K17 measurement](K17-TEST.md) requires a native control.
+
+[H-070](../formats/h070.md) assigns faces by section and history before checking dimensions in two R21 saves. The rim test rejected eight substitutions of a floor on the same plane.
+
+[H-071](../formats/h071.md) generates the K18 blind and through Hole pair. All 21 offline stage comparisons agreed. The normalized native prefix matched on 32 scopes and 103 cells per save, with terminal visibility checked separately.
+
+[H-072](../formats/h072.md) reconstructs all 107 changed value and link bodies in five Hole ownership trees. The rule comes from the same revision pair. A second design remains open.

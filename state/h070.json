@@ -1,0 +1,1098 @@
+{
+  "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+    "stages": [
+      {
+        "hole": 64,
+        "position": 53,
+        "section": 77,
+        "prior": 26,
+        "result": 65,
+        "scope": 110,
+        "carried": [
+          48,
+          50,
+          51,
+          52,
+          53
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 101,
+            "edge": 547,
+            "cells": [
+              109
+            ],
+            "faces": [
+              793
+            ],
+            "surface": 728,
+            "parent_spans": [
+              [
+                96653,
+                96657
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 103,
+            "edge": 553,
+            "cells": [
+              107,
+              108
+            ],
+            "faces": [
+              879,
+              875
+            ],
+            "surface": 729,
+            "parent_spans": [
+              [
+                96569,
+                96573
+              ],
+              [
+                96611,
+                96615
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 49,
+            "new": 111,
+            "cap": 106,
+            "added_loop": 908,
+            "edges": [
+              840,
+              850
+            ],
+            "parent_span": [
+              96695,
+              96699
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            680,
+            712
+          ]
+        ],
+        "shell_faces": 9
+      },
+      {
+        "hole": 101,
+        "position": 90,
+        "section": 114,
+        "prior": 65,
+        "result": 102,
+        "scope": 166,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109
+        ],
+        "faces": [
+          {
+            "role": "wall",
+            "generator": 158,
+            "edge": 1116,
+            "cells": [
+              164,
+              165
+            ],
+            "faces": [
+              1494,
+              1488
+            ],
+            "surface": 1306,
+            "parent_spans": [
+              [
+                97792,
+                97796
+              ],
+              [
+                97834,
+                97838
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 48,
+            "new": 167,
+            "cap": 162,
+            "added_loop": 1529,
+            "edges": [
+              1417,
+              1437
+            ],
+            "parent_span": [
+              97876,
+              97880
+            ]
+          },
+          {
+            "old": 111,
+            "new": 168,
+            "cap": 163,
+            "added_loop": 1525,
+            "edges": [
+              1427,
+              1447
+            ],
+            "parent_span": [
+              97913,
+              97917
+            ]
+          }
+        ],
+        "internal_rims": [],
+        "shell_faces": 11
+      },
+      {
+        "hole": 136,
+        "position": 125,
+        "section": 152,
+        "prior": 102,
+        "result": 137,
+        "scope": 229,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 215,
+            "edge": 1735,
+            "cells": [
+              226
+            ],
+            "faces": [
+              2071
+            ],
+            "surface": 1964,
+            "parent_spans": [
+              [
+                99213,
+                99217
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 217,
+            "edge": 1741,
+            "cells": [
+              227,
+              228
+            ],
+            "faces": [
+              1942,
+              1898
+            ],
+            "surface": 1965,
+            "parent_spans": [
+              [
+                99255,
+                99259
+              ],
+              [
+                99297,
+                99301
+              ]
+            ]
+          },
+          {
+            "role": "shoulder",
+            "generator": 218,
+            "edge": 1747,
+            "cells": [
+              225
+            ],
+            "faces": [
+              2073
+            ],
+            "surface": 1966,
+            "parent_spans": [
+              [
+                99171,
+                99175
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 219,
+            "edge": 1753,
+            "cells": [
+              223,
+              224
+            ],
+            "faces": [
+              2160,
+              2156
+            ],
+            "surface": 1967,
+            "parent_spans": [
+              [
+                99087,
+                99091
+              ],
+              [
+                99129,
+                99133
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 168,
+            "new": 230,
+            "cap": 222,
+            "added_loop": 2189,
+            "edges": [
+              2121,
+              2131
+            ],
+            "parent_span": [
+              99339,
+              99343
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            1892,
+            1940
+          ],
+          [
+            1900,
+            1944
+          ],
+          [
+            1908,
+            1948
+          ]
+        ],
+        "shell_faces": 17
+      },
+      {
+        "hole": 182,
+        "position": 171,
+        "section": 202,
+        "prior": 137,
+        "result": 183,
+        "scope": 286,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 277,
+            "edge": 2393,
+            "cells": [
+              285
+            ],
+            "faces": [
+              2639
+            ],
+            "surface": 1964,
+            "parent_spans": [
+              [
+                100521,
+                100525
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 279,
+            "edge": 2399,
+            "cells": [
+              283,
+              284
+            ],
+            "faces": [
+              2725,
+              2721
+            ],
+            "surface": 2575,
+            "parent_spans": [
+              [
+                100437,
+                100441
+              ],
+              [
+                100479,
+                100483
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 230,
+            "new": 287,
+            "cap": 282,
+            "added_loop": 2754,
+            "edges": [
+              2686,
+              2696
+            ],
+            "parent_span": [
+              100563,
+              100567
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            2526,
+            2558
+          ]
+        ],
+        "shell_faces": 20
+      },
+      {
+        "hole": 228,
+        "position": 217,
+        "section": 241,
+        "prior": 183,
+        "result": 229,
+        "scope": 343,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          283,
+          284,
+          285
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 334,
+            "edge": 2958,
+            "cells": [
+              342
+            ],
+            "faces": [
+              3204
+            ],
+            "surface": 728,
+            "parent_spans": [
+              [
+                101745,
+                101749
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 336,
+            "edge": 2964,
+            "cells": [
+              340,
+              341
+            ],
+            "faces": [
+              3290,
+              3286
+            ],
+            "surface": 3140,
+            "parent_spans": [
+              [
+                101661,
+                101665
+              ],
+              [
+                101703,
+                101707
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 287,
+            "new": 344,
+            "cap": 339,
+            "added_loop": 3319,
+            "edges": [
+              3251,
+              3261
+            ],
+            "parent_span": [
+              101787,
+              101791
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            3091,
+            3123
+          ]
+        ],
+        "shell_faces": 23
+      }
+    ],
+    "surviving": [
+      107,
+      108,
+      109,
+      164,
+      165,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      283,
+      284,
+      285,
+      340,
+      341,
+      342
+    ],
+    "final_result": 262,
+    "controls": {
+      "prior_wall": {
+        "span": [
+          97792,
+          97796
+        ],
+        "reason": "cap lineage"
+      },
+      "skipped_trim": {
+        "span": [
+          97913,
+          97917
+        ],
+        "reason": "cap lineage"
+      },
+      "floor_to_wall": {
+        "span": [
+          96653,
+          96657
+        ],
+        "reason": "section face family"
+      }
+    },
+    "rejected_floors": [
+      [
+        64,
+        228
+      ],
+      [
+        136,
+        182
+      ],
+      [
+        182,
+        136
+      ],
+      [
+        228,
+        64
+      ]
+    ]
+  },
+  "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+    "stages": [
+      {
+        "hole": 64,
+        "position": 53,
+        "section": 77,
+        "prior": 26,
+        "result": 65,
+        "scope": 110,
+        "carried": [
+          48,
+          50,
+          51,
+          52,
+          53
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 101,
+            "edge": 547,
+            "cells": [
+              109
+            ],
+            "faces": [
+              793
+            ],
+            "surface": 728,
+            "parent_spans": [
+              [
+                96653,
+                96657
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 103,
+            "edge": 553,
+            "cells": [
+              107,
+              108
+            ],
+            "faces": [
+              879,
+              875
+            ],
+            "surface": 729,
+            "parent_spans": [
+              [
+                96569,
+                96573
+              ],
+              [
+                96611,
+                96615
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 49,
+            "new": 111,
+            "cap": 106,
+            "added_loop": 908,
+            "edges": [
+              840,
+              850
+            ],
+            "parent_span": [
+              96695,
+              96699
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            680,
+            712
+          ]
+        ],
+        "shell_faces": 9
+      },
+      {
+        "hole": 101,
+        "position": 90,
+        "section": 114,
+        "prior": 65,
+        "result": 102,
+        "scope": 166,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109
+        ],
+        "faces": [
+          {
+            "role": "wall",
+            "generator": 158,
+            "edge": 1116,
+            "cells": [
+              164,
+              165
+            ],
+            "faces": [
+              1494,
+              1488
+            ],
+            "surface": 1306,
+            "parent_spans": [
+              [
+                97792,
+                97796
+              ],
+              [
+                97834,
+                97838
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 48,
+            "new": 167,
+            "cap": 162,
+            "added_loop": 1529,
+            "edges": [
+              1417,
+              1437
+            ],
+            "parent_span": [
+              97876,
+              97880
+            ]
+          },
+          {
+            "old": 111,
+            "new": 168,
+            "cap": 163,
+            "added_loop": 1525,
+            "edges": [
+              1427,
+              1447
+            ],
+            "parent_span": [
+              97913,
+              97917
+            ]
+          }
+        ],
+        "internal_rims": [],
+        "shell_faces": 11
+      },
+      {
+        "hole": 136,
+        "position": 125,
+        "section": 152,
+        "prior": 102,
+        "result": 137,
+        "scope": 229,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 215,
+            "edge": 1735,
+            "cells": [
+              226
+            ],
+            "faces": [
+              2071
+            ],
+            "surface": 1964,
+            "parent_spans": [
+              [
+                99213,
+                99217
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 217,
+            "edge": 1741,
+            "cells": [
+              227,
+              228
+            ],
+            "faces": [
+              1942,
+              1898
+            ],
+            "surface": 1965,
+            "parent_spans": [
+              [
+                99255,
+                99259
+              ],
+              [
+                99297,
+                99301
+              ]
+            ]
+          },
+          {
+            "role": "shoulder",
+            "generator": 218,
+            "edge": 1747,
+            "cells": [
+              225
+            ],
+            "faces": [
+              2073
+            ],
+            "surface": 1966,
+            "parent_spans": [
+              [
+                99171,
+                99175
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 219,
+            "edge": 1753,
+            "cells": [
+              223,
+              224
+            ],
+            "faces": [
+              2160,
+              2156
+            ],
+            "surface": 1967,
+            "parent_spans": [
+              [
+                99087,
+                99091
+              ],
+              [
+                99129,
+                99133
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 168,
+            "new": 230,
+            "cap": 222,
+            "added_loop": 2189,
+            "edges": [
+              2121,
+              2131
+            ],
+            "parent_span": [
+              99339,
+              99343
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            1892,
+            1940
+          ],
+          [
+            1900,
+            1944
+          ],
+          [
+            1908,
+            1948
+          ]
+        ],
+        "shell_faces": 17
+      },
+      {
+        "hole": 182,
+        "position": 171,
+        "section": 202,
+        "prior": 137,
+        "result": 183,
+        "scope": 286,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 277,
+            "edge": 2393,
+            "cells": [
+              285
+            ],
+            "faces": [
+              2639
+            ],
+            "surface": 1964,
+            "parent_spans": [
+              [
+                100521,
+                100525
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 279,
+            "edge": 2399,
+            "cells": [
+              283,
+              284
+            ],
+            "faces": [
+              2725,
+              2721
+            ],
+            "surface": 2575,
+            "parent_spans": [
+              [
+                100437,
+                100441
+              ],
+              [
+                100479,
+                100483
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 230,
+            "new": 287,
+            "cap": 282,
+            "added_loop": 2754,
+            "edges": [
+              2686,
+              2696
+            ],
+            "parent_span": [
+              100563,
+              100567
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            2526,
+            2558
+          ]
+        ],
+        "shell_faces": 20
+      },
+      {
+        "hole": 228,
+        "position": 217,
+        "section": 241,
+        "prior": 183,
+        "result": 229,
+        "scope": 343,
+        "carried": [
+          50,
+          51,
+          52,
+          53,
+          107,
+          108,
+          109,
+          164,
+          165,
+          167,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          283,
+          284,
+          285
+        ],
+        "faces": [
+          {
+            "role": "floor",
+            "generator": 334,
+            "edge": 2958,
+            "cells": [
+              342
+            ],
+            "faces": [
+              3204
+            ],
+            "surface": 728,
+            "parent_spans": [
+              [
+                101745,
+                101749
+              ]
+            ]
+          },
+          {
+            "role": "wall",
+            "generator": 336,
+            "edge": 2964,
+            "cells": [
+              340,
+              341
+            ],
+            "faces": [
+              3290,
+              3286
+            ],
+            "surface": 3140,
+            "parent_spans": [
+              [
+                101661,
+                101665
+              ],
+              [
+                101703,
+                101707
+              ]
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "old": 287,
+            "new": 344,
+            "cap": 339,
+            "added_loop": 3319,
+            "edges": [
+              3251,
+              3261
+            ],
+            "parent_span": [
+              101787,
+              101791
+            ]
+          }
+        ],
+        "internal_rims": [
+          [
+            3091,
+            3123
+          ]
+        ],
+        "shell_faces": 23
+      }
+    ],
+    "surviving": [
+      107,
+      108,
+      109,
+      164,
+      165,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      283,
+      284,
+      285,
+      340,
+      341,
+      342
+    ],
+    "final_result": 262,
+    "controls": {
+      "prior_wall": {
+        "span": [
+          97792,
+          97796
+        ],
+        "reason": "cap lineage"
+      },
+      "skipped_trim": {
+        "span": [
+          97913,
+          97917
+        ],
+        "reason": "cap lineage"
+      },
+      "floor_to_wall": {
+        "span": [
+          96653,
+          96657
+        ],
+        "reason": "section face family"
+      }
+    },
+    "rejected_floors": [
+      [
+        64,
+        228
+      ],
+      [
+        136,
+        182
+      ],
+      [
+        182,
+        136
+      ],
+      [
+        228,
+        64
+      ]
+    ]
+  }
+}

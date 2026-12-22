@@ -29,9 +29,9 @@ def literal(i, kind, oid, group, W, bore):
     return I(oid(i))+I(group)+b'\x81', tail
 
 
-def make_spec(part, *, identity, through=False):
+def make_spec(part, *, identity, through=False, second=None):
     from .counterbore import Counterbore, counter_programs
-    from .thread65 import Tapped, TABLE_WORDS, defaults, thread_programs, thread_literal
+    from .thread65 import Tapped, TABLE_WORDS, defaults, thread_programs
     block, bore = part
     tapped = isinstance(bore, Tapped)
     stepped = isinstance(bore, Counterbore)
@@ -45,8 +45,13 @@ def make_spec(part, *, identity, through=False):
         alias = 'Bore_Metric'
     if through or stepped or tapped:
         words = tuple(alias if w=="Bore_Blind" else w for w in words)
+    if second is not None:
+        from .bore56 import Blind
+        from .through63 import Through
+        need(type(bore) is Blind and type(second) is Through and not through,'expected K18 pair')
+        words += ('Bore_Through','Position_Through')
     base, root = identity({w: 52+i for i,w in enumerate(words)})
-    base = replace(base, stamp=base.stamp-100)
+    base = replace(base, stamp=base.stamp-(300 if second else 100))
 
     def W(name):
         return ref(words, alias if name=="Bore_Blind" else name)
@@ -54,16 +59,22 @@ def make_spec(part, *, identity, through=False):
     def oid(i):
         if i == 9:
             return root.plane_base
+        if second:
+            # Keep both operation/result pairs above the last local entity.
+            return base.ident+{26:49,64:140,65:141,101:160,102:161}.get(i,i)
         return base.ident+{26: 49, 64: 100, 65: 101}.get(i, i)
 
-    root = replace(root, feature_count=2, result=oid(65))
+    members = [(15,base.ident+39),(25,base.ident+48),(64,oid(64))]
+    if second:
+        members.append((101,oid(101)))
+    root = replace(root,feature_count=len(members)-1,result=oid(members[-1][0]+1))
     objects = list(prefix(base,root).values())
     objects.extend(specification(block, base, 'Sketch_Block', 'Pad_Block',
                                  base.stamp-13, base.group).values())
-    links = references(base,root,[(15,base.ident+39),(25,base.ident+48),(64,oid(64))])
+    links = references(base,root,members)
     packets = {k:v[:-1] for k,v in bore.packets().items()}
     if through:
-        from .through63 import through_programs,active_literal
+        from .through63 import through_programs
         rows,fields,edges = through_programs(W,oid,packets)
     elif tapped:
         objects[3],links[3] = defaults(base,root,W)
@@ -80,10 +91,47 @@ def make_spec(part, *, identity, through=False):
              '2DAxis_HDirection':14,'2DAxis_VDirection':15,'2DLine':16,'Solid':18,
              'LENGTH':21,'2DPoint':26,'MFparameter':28}
     known.update({name:29+n for n,name in enumerate(classes)})
+    _append(objects,links,base,known,W,oid,block,bore,rows,fields,edges,
+            through=through,stepped=stepped,tapped=tapped)
+    if second:
+        from .hole_links import remap
+        from .through63 import through_programs
+        def relocate(i):
+            return i+37 if i>=53 else {25:64,26:65}.get(i,i)
+        def local_id(i):
+            return oid(relocate(i))
+        def local_word(name):
+            return W({'Bore_Blind':'Bore_Through','Position_Bore':'Position_Through'}.get(name,name))
+        section = second.section()
+        packets = {k:v[:-1] for k,v in section.packets().items()}
+        rows,fields,edges = through_programs(local_word,local_id,packets)
+        edges = {i:(remap(b''.join(parts),words,relocate),) for i,parts in edges.items()}
+        rows = dict(rows)
+        for i,ordinal in {53:4,64:2,66:2,70:2,77:5,86:5,87:6}.items():
+            row = rows[i]
+            rows[i] = (*row[:3],ordinal,*row[4:])
+        _append(objects,links,base,known,local_word,local_id,block,section,rows,fields,edges,
+                through=True,translate=relocate)
+    need(len(objects)==len(links)==(124 if second else 95 if tapped else 98 if stepped else 87 if through else 89),'Hole layout')
+    payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
+    # Internal sketches are hidden like the native control.
+    stream = parse(payload)
+    start = stream.last+6
+    attrs = list(stream.attrs)
+    for i in ((53,77,90,114) if second else (53,80 if stepped else 77)):
+        attrs[i-1] = C(1)+ref(stream.words,'VPGlobal')+X('8eea84c4ff00')
+    return payload[:start]+b''.join(attrs)+payload[start+sum(map(len,stream.attrs)):]
+
+
+def _append(objects,links,base,known,W,oid,block,bore,rows,fields,edges,*,
+            through=False,stepped=False,tapped=False,translate=lambda i:i):
+    from .thread65 import thread_literal
     for i,(kind,role,flags,ordinal,owner,storage) in rows.items():
+        n = len(objects)+1
+        need(n==translate(i),'unexpected Hole entity order')
         cls = C(known[kind])
-        tick = base.stamp+80+2*(i-53)
-        h = bytes((0, flags))+W(kind)+W(role)+b'\xea'+u32(i)+stamp(tick)
+        tick = base.stamp+80+2*(n-53)
+        h = bytes((0, flags))+W(kind)+W(role)+b'\xea'+u32(n)+stamp(tick)
         if flags:
             ids = (C(ordinal) if ordinal is not None else b'')+I(oid(i))+I(base.group)*2
             tail = stamp(tick+1)
@@ -95,6 +143,7 @@ def make_spec(part, *, identity, through=False):
             value = bore.head_diameter if i==78 else bore.head_depth
             ids,tail = I(oid(i))+I(base.group)+b'\x81',X('849682')+W(kind)+scalar(value)+X('8149')
         elif through and i in (67,68):
+            from .through63 import active_literal
             ids,tail = active_literal(i,oid,base.group,W,block.height)
         else:
             dims = replace(bore,depth=block.height) if through and i==62 else bore
@@ -102,18 +151,9 @@ def make_spec(part, *, identity, through=False):
         h += ids+b'\x03'+cls
         data = b'\xfe'.join(fields.get(i,()))+b'\xfe'*(2 if flags or (tapped and i in (76,93)) else 1)
         objects.append(frame(5,byte(0 if flags else 2)+frame(6,h)+frame(7,data)+tail))
-        parents = [n for n in (owner,storage) if n is not None]
+        parents = [translate(p) for p in (owner,storage) if p is not None]
         head = bytes(((4,20,84)[len(parents)],1))+cls+b''.join(map(C,parents))
         links.append(frame(9,head+frame(10,b''.join(edges.get(i,()))+b'\xfe')))
-    need(len(objects)==len(links)==(95 if tapped else 98 if stepped else 87 if through else 89),'Hole layout')
-    payload = assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+dictionary(words))
-    # Internal sketches are hidden like the native control.
-    stream = parse(payload)
-    start = stream.last+6
-    attrs = list(stream.attrs)
-    for i in (53,80 if stepped else 77):
-        attrs[i-1] = C(1)+ref(stream.words,'VPGlobal')+X('8eea84c4ff00')
-    return payload[:start]+b''.join(attrs)+payload[start+sum(map(len,stream.attrs)):]
 
 
 def modes(data):
@@ -129,8 +169,12 @@ def modes(data):
         return pack('<I%di'%len(a),len(a),*a)
 
     serials = [9,11,13,-1,-1,15,-1,26,-1,25,-1,65,-1,64,-1]
-    groups = [[2,2,0,64],[2,3],[-1,65],[-1,-1],[-1,-1],list(map(ident,[2,3]+serials)),
-              serials,[-1]*5+[3,3,-1,-1]*2+[3,3]]
+    if [r.serial for r in s.rows if r.kind=='Hole']==[64,101]:
+        serials.extend([102,-1,101,-1])
+    last = serials[-2]
+    operations = sum(r.kind in ('Pad','Hole') for r in s.rows)
+    groups = [[2,2,0,last],[2,3],[-1,last+1],[-1,-1],[-1,-1],list(map(ident,[2,3]+serials)),
+              serials,[-1]*5+[3,3,-1,-1]*operations+[3,3]]
     lines = [21,22,23,24]
     sketches = [[15],[ident(17)],[17],[4],[1,2,3,4],list(map(ident,lines)),lines]
     return b''.join(map(vec,groups))+u32(len(sketches))+b''.join(map(vec,sketches))

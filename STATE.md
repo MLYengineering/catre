@@ -1,4 +1,4 @@
-# Research status · 21 December 2026
+# Research status · 22 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -46,11 +46,15 @@ The H-066 checkout ran 303 tests with 298 passes, three skips and the same two m
 
 [H-067](formats/h067.md) isolates the independent binary32 cylinder and arc display fields on two cadmpeg builds. All 12 uncached trials yielded zero transferred bodies. [H-068](formats/h068.md) solves two XY dimensions offline and detects free, redundant and conflicting equations. Six positions matched direct builds and independent rim measurements. [H-069](formats/h069.md) compares four conical STEP controls. Both R21 plate saves include a default 120 degree value even on a flat Hole.
 
-The focused suite passed 43/43 with local development inputs. Full discovery ran 315 tests with 310 passes, three skips and the two missing archive errors for K5.5 and K5.6. Both original examples reproduced. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
+[H-070](formats/h070.md) tracks section edges to 17 surviving Hole faces in each of two related CAAclean R21 saves. Six crossed parent controls and eight substitutions of a floor on a shared plane were detected. [H-071](formats/h071.md) generates K18 and moves either Hole independently. Seven builds matched separate Boolean targets at all 21 stages. [H-072](formats/h072.md) reconstructs all 71 changed value and 36 changed link bodies across five Hole ownership trees. An independent revision pair is still missing.
+
+The focused suite passed 66/66 with local development inputs. Full discovery ran 324 tests with 322 passes, no skips and two missing archive errors for K5.5 and K5.6. Both original examples and all three new evidence reports reproduced byte for byte. Both locked evaluations stopped at G0 without a provisioned corpus. No CATIA session ran.
 
 ## Next work
 
-Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available. Offline, compare the section and positioning references of the first two independent Holes on the CAAclean plate. Trace each input and result edge before attempting K18. Keep the [roadmap](docs/ROADMAP.md) tied to measurable edits.
+Start K19 with the terminal Pocket of the CAAclean plate. Trace the indexed ProfileList path to its sketch, the input Solid and the faces it replaces after five Holes. Contrast this with the direct Hole section. Before writing Pad → Pocket → Hole, predict which operands bind the Hole to the Pocket result and reject a link back to the original Pad even if the cached shape is correct. Keep this [roadmap](docs/ROADMAP.md) tied to one measurable change.
+
+On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 
 Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. Compare offsets again when the reader change is available.
 

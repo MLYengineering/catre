@@ -83,7 +83,8 @@ def history(cgm,spec,identity,j):
     ids = j.ids
     need(frames[-1].tag==ids['solid'],'allocation mismatch')
     features = {e.serial:e.kind for e in parse(spec).rows}
-    stamps = [(identity.epoch+int(i>=3),10000+1000*i) for i in range(21)]
+    paired = 'cut2_pad' in ids
+    stamps = [(identity.epoch+int(i>=3),10000+1000*i) for i in range(32 if paired else 21)]
     scopes,cells = rect_links(frames,features,stamps[:10])
     count = 37
     pending = iter(stamps[10:])
@@ -96,7 +97,7 @@ def history(cgm,spec,identity,j):
 
     def scope(key,feature,name,links,parents=()):
         nonlocal scopes
-        raw = pack('<BIIHIBI',0,*next(pending),4,feature,int(feature==65),len(links))+numbers(links)
+        raw = pack('<BIIHIBI',0,*next(pending),4,feature,int(feature==(102 if paired else 65)),len(links))+numbers(links)
         raw += pack('<HHHIH',0,1,4,ids[name],len(parents))+numbers(parents)+bytes(4)
         scopes += wrap(2,key,raw)
 
@@ -110,7 +111,7 @@ def history(cgm,spec,identity,j):
         count += 1
 
     stepped = 'shoulder' in ids
-    for key,ea,p in [(61,55,'cut_'),(84,82 if stepped else 79,'sec_')]:
+    def sketch_support(key,ea,p):
         scope(key,ea,p+'supportbody',range(key+1,key+6))
         cell(key+1,key,p+'supportface')
         for n in range(4):
@@ -123,6 +124,8 @@ def history(cgm,spec,identity,j):
             cell(a+1,a,p+axis+'edge')
             cell(a+2,a,p+axis+'vertexa',2)
             cell(a+3,a,p+axis+'vertexb',3)
+    sketch_support(61,55,'cut_')
+    sketch_support(84,82 if stepped else 79,'sec_')
     if stepped:
         from .counterbore import history as counter_history
         counter_history(scope,cell)
@@ -138,11 +141,16 @@ def history(cgm,spec,identity,j):
         cell(107,105,'cut_face1',0,[103],used=True)
         cell(108,105,'cut_face0',0,[103],used=True)
         cell(109,105,'cut_tface',0,[101],used=True)
-        scope(110,65,'solid',[111,107,108,109,48,50,51,52,53],[105,54])
+        scope(110,65,'cut_result' if paired else 'solid',[111,107,108,109,48,50,51,52,53],[105,54])
         cell(111,110,'btrim',parents=[49],modified=True)
+    if paired:
+        from .k18 import through_history
+        sketch_support(118,92,'cut2_')
+        sketch_support(141,116,'second_sec_')
+        through_history(scope,cell)
     group = SHORT(1)+SHORT(4)+LE(14)+LE(1)+SHORT(1)+b'0'
     suffix = LE(0)+LE(1)+SHORT(5)+LE(1)+blob(group)+SHORT(1)+LE(1)+LE(0)
-    return SHORT(13)+b'\1'+LE(116 if stepped else 111)+LE(len(stamps))+scopes+LE(count)+cells+suffix
+    return SHORT(13)+b'\1'+LE(168 if paired else 116 if stepped else 111)+LE(len(stamps))+scopes+LE(count)+cells+suffix
 
 
 def create(block,bore,identity):

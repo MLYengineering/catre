@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## K18 · Move one Hole and keep the other fixed
+
+[Build the two-Hole plate](formats/h071.md) · [Trace each face to its section](formats/h070.md) · [Compare two R21 saves](formats/h072.md)
+
+Moving a blind Hole by 5 mm leaves the through Hole's specification and cutter unchanged. The two solids have equal volume, yet differ by 1147.93 mm³ where the Hole moved. K18 checks the geometry at each step. Native editing and reopening remain open.
+
 ## K17 · Does the hole depth reach the cone tip?
 
 [Compare the four STEP targets](formats/h069.md) · [Test 120° → 90° in CATIA](docs/K17-TEST.md) · [Position a Hole from two edge distances](formats/h068.md)

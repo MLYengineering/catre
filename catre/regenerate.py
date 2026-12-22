@@ -23,9 +23,12 @@ def dimensions(source, change=None):
     features = source['features']
     need(type(params) is dict and 0<len(params)<=128 and
          all(type(k) is str and k.isidentifier() for k in params),'invalid parameter names')
-    need(type(features) is list and 1<=len(features)<=2 and
+    need(type(features) is list and 1<=len(features)<=3 and
          all(type(f) is dict and type(f.get('kind')) is str for f in features)
-         and features[0]['kind']=='Pad','expected Pad and at most one cut')
+         and features[0]['kind']=='Pad','expected Pad and supported cuts')
+    paired = len(features)==3
+    if paired:
+        need([f['kind'] for f in features]==['Pad','Blind','Through'],'unsupported two-cut chain')
     deps = {}
     for key,v in params.items():
         if type(v) is list:
@@ -59,7 +62,7 @@ def dimensions(source, change=None):
         if kind=='Pocket':
             required = {'diameter','depth'}
         else:
-            need((kind=='Pad' and not resolved) or (kind in HOLES and len(resolved)==1),
+            need((kind=='Pad' and not resolved) or (kind in HOLES and (len(resolved)==1 or paired)),
                  'invalid sequence')
             required = {f.name for f in fields(Block if kind=='Pad' else HOLES[kind][0])}
         need((set(refs)|set(center))==required and all(type(n) is str and n in values for n in refs.values()),
@@ -88,6 +91,11 @@ def synthesize(plan,identity):
         second = Operation('Recess','Pocket',circle.name,first.output,cut['depth'])
         raw,_ = centered.compile_design(Design([base,circle],[first,second]),identity)
         return raw,'K5.10'
+    if len(plan)==3:
+        from .k18 import create
+        blind = k13.Blind(**{k:v for k,v in cut.items() if k!='kind'})
+        last = through63.Through(**{k:v for k,v in plan[2].items() if k!='kind'})
+        return create(stock,blind,last,identity),'K18'
     cls,writer = HOLES[kind]
     bore = cls(**{k:v for k,v in cut.items() if k!='kind'})
     return writer(stock,bore,identity),kind

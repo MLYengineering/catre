@@ -33,6 +33,11 @@ def verify(raw,plan):
         return
     cut = plan[1]
     kind = cut['kind']
+    if len(plan)==3:
+        from tools.k18 import check
+        report = check(raw)
+        need(report['stock_mm']==stock and report['features']==plan[1:],'stale K18 plan')
+        return
     if kind=='Pocket':
         design,data = centered.inspect(raw)
         _,plate = design.native_model()
