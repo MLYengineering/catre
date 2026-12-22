@@ -10,6 +10,20 @@ def uint(b, p):
     return struct.unpack_from('<I', b, p)[0]
 
 
+def compact_at(b, i):
+    if b[i] == 128:
+        return uint(b, i+1), i+5
+    if 129 <= b[i] <= 208:
+        return b[i]-129, i+1
+    if 209 <= b[i] <= 228:
+        return (b[i]-209)*256+b[i+1], i+2
+    raise ValueError('unsupported compact integer')
+
+
+# One compact integer as a pattern. Same ranges as compact_at.
+COMPACT = rb'\x80.{4}|[\x81-\xd0]|[\xd1-\xe4].'
+
+
 def tables(b):
     start=0
     for m in TABLE.finditer(b):
@@ -59,6 +73,27 @@ class Node:
     value:float|None
     payload:int|None
     xy:tuple|None
+    # Operands in the short form. The same bytes also number a target without an
+    # object identifier, so a value that matches no object is not a broken link.
+    short:frozenset=frozenset()
+
+
+REFERENCE=re.compile(rb'(?:^|\xfe)(?P<tag>\x32....|[\x34-\xfd])(?P<id>'+COMPACT+
+                     rb')\xe8[\xd4\xd8\xf4]\x17[\x36\x37](?=\xfe|$)',re.S)
+
+
+def header_id(h,words):
+    """Object identifier of an ordinary record header. The layout must close exactly."""
+    _,p=word(h,2,words)
+    _,p=word(h,p,words)
+    if h[1] not in (0,4,8,12) or h[p]!=0xea or h[p+5]!=0x80:
+        raise ValueError('object header')
+    p+=11
+    if h[1] in (8,12): _,p=compact_at(h,p)
+    ident,p=compact_at(h,p)
+    for _ in range(2): _,p=compact_at(h,p)
+    if h[p]!=3 or p+2!=len(h): raise ValueError('object header extent')
+    return ident
 
 
 def decode(b,i,stop,words):
@@ -73,22 +108,22 @@ def decode(b,i,stop,words):
     role,p=word(h,p,words)
     if h[p]!=0xea: return
     p+=11
-    if h[1] in (8,12):
-        if h[p]==0x80: p+=5
-        elif 0x81<=h[p]<=0xcf: p+=1
-        elif 0xd0<=h[p]<=0xdf: p+=2
-        else: return
-    elif h[1]!=0: return
-    if h[p]!=0x80: return
-    ident=uint(h,p+1)
+    if h[1] not in (0,8,12): return
+    try:
+        if h[1]: _,p=compact_at(h,p)
+        # The long form is self-delimiting. Accept a short one only in a closed header.
+        ident=uint(h,p+1) if h[p]==0x80 else header_id(h,words)
+    except ValueError: return
     if ident in (0,0xffffffff): return
     refs={}
+    short=set()
     alias=''
     attr=b[j+6:k]
-    for m in re.finditer(rb'(?:^|\xfe)(?P<tag>\x32....|[\x34-\xfd])\x80(....)\xe8[\xd4\xd8\xf4]\x17[\x36\x37](?=\xfe|$)',attr,re.S):
+    for m in REFERENCE.finditer(attr):
         try: key,_=word(attr,m.start('tag'),words)
         except (ValueError,IndexError,struct.error): continue
-        refs[key]=None if key in refs else uint(m[2],0)
+        refs[key]=None if key in refs else compact_at(m['id'],0)[0]
+        if m['id'][0]!=0x80: short.add(key)
     for m in re.finditer(rb'(?:^|\xfe)(\x32....|[\x34-\xfd])..\xe8\xc0\x12[\x36\x37]',attr,re.S):
         try:
             if word(attr,m.start(1),words)[0]=='MMAlias':
@@ -104,7 +139,7 @@ def decode(b,i,stop,words):
         if len(pairs)==1:
             xy=struct.unpack('<dd',b''.join(pairs[0]))
             if not all(math.isfinite(z) and abs(z)<1e8 for z in xy): xy=None
-    return Node(i,kind,role,ident,alias,refs,val,site,xy)
+    return Node(i,kind,role,ident,alias,refs,val,site,xy,frozenset(short))
 
 
 REC=re.compile(rb'\x7c\x05.....\x7c\x06',re.S)

@@ -5,6 +5,7 @@ from catre.assembly import build, inspect
 from catre.construct import Block, u32
 from catre.foundation import compact
 from catre.graph import tables
+from catre.lineage import solid_id
 from catre.sections import section, compact_at
 
 
@@ -12,12 +13,16 @@ class Assembly(unittest.TestCase):
     def setUp(self):
         self.b = build(Block(140,80,16))
         (_,stop,words), = tables(self.b)
+        self.words = words
         self.rows,_ = section(self.b,0,stop,words)
 
     def test_graph(self):
         report = inspect(self.b)
         self.assertEqual((report['frames'],report['relationship_rows']),(52,52))
-        self.assertEqual(report['decoded_nodes'],42)
+        # 42 long identifiers and the short one of DefaultValuesBag, unread before H-077.
+        self.assertEqual(report['decoded_nodes'],43)
+        bag, = [i for i in self.rows if i.kind=='DefaultValuesBag']
+        self.assertEqual(solid_id(self.b,bag,self.words),2416)
         self.assertEqual(report['sketch_support'],'xy-plane')
         self.assertEqual(report['body'],'PartBody')
         self.assertEqual(report['unresolved_in_decoded_subset'],[])

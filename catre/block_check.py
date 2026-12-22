@@ -78,7 +78,8 @@ def read_block(data):
     if (height <= 0 or len(set(corners)) != 4 or len(set(x)) != 2 or len(set(y)) != 2
             or min(x) != -max(x) or min(y) != -max(y)):
         raise ValueError('unexpected block geometry')
-    missing = [(n.kind, field, ref) for n in nodes for field,ref in n.refs.items() if ref not in ids]
+    missing = [(n.kind, field, ref) for n in nodes for field,ref in n.refs.items()
+               if ref not in ids and field not in n.short]
     if missing != [('SketchSupport', 'GenerElts', support.refs['GenerElts'])]:
         raise ValueError('unexpected unresolved explicit references')
     return dict(format='R21 experimental fragment', is_catpart=False, catia_tested=False,

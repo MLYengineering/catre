@@ -41,10 +41,10 @@ def indexed(data, words, expected):
     items = []
     for _ in range(count):
         serial,i = compact_at(data,i)
-        if data[i]!=128:
+        ident,i = compact_at(data,i)
+        if not ident:
             raise ValueError('missing object ID')
-        items.append((serial,uint(data,i+1)))
-        i += 5
+        items.append((serial,ident))
     return items,data[i:]
 
 
@@ -114,7 +114,8 @@ def inspect(data):
     # Reuse the independent v5 dimensional check on just the sketch/Pad objects.
     report = read_block(data[rows[15].offset:rows[52].end]+data[stop:])
     known = {n.ident for n in nodes.values()}
-    missing = [(n.kind,k,v) for n in nodes.values() for k,v in n.refs.items() if v not in known]
+    missing = [(n.kind,k,v) for n in nodes.values() for k,v in n.refs.items()
+               if v not in known and k not in n.short]
     require(not missing,'dangling explicit reference')
     report.update(format='R21 object and link fragment',sha256=hashlib.sha256(data).hexdigest(),
                   frames=len(rows),relationship_rows=len(rows),decoded_nodes=len(nodes),

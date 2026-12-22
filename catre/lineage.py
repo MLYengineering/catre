@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass,asdict
 import re
 from struct import error
-from .graph import tables,decode,uint,word
+from .graph import tables,decode,uint,word,header_id,COMPACT
 from .spec_stream import ref
 from .sections import section,compact_at
 from .scope import read_graph,need
@@ -48,7 +48,7 @@ def attribute(data,row,words,key):
     end=start+uint(data,start+2)
     need(end<=row.end,'attribute extent')
     code=re.escape(ref(words,key))
-    pattern=rb'(?:^|\xfe)'+code+rb'\x80(.{4})\xe8([\xc4\xc8\xd4\xd8])\x17[\x36\x37](?=\xfe)'
+    pattern=rb'(?:^|\xfe)'+code+rb'('+COMPACT+rb')\xe8([\xc4\xc8\xd4\xd8])\x17[\x36\x37](?=\xfe)'
     raw=data[start+6:end]
     matches=re.findall(pattern,raw,re.S)
     if not matches and key=='ResultIN':
@@ -57,7 +57,7 @@ def attribute(data,row,words,key):
         return None,None
     need(len(matches)==1,'ambiguous or missing '+key)
     value,tag=matches[0]
-    return uint(value,0),tag.hex()
+    return compact_at(value,0)[0],tag.hex()
 
 
 def serial_fields(row,words):
@@ -68,6 +68,8 @@ def serial_fields(row,words):
     while i<len(raw):
         name,i=word(raw,i,words)
         need(name not in fields,'duplicate key')
+        # Serial and identifier pairs. Short identifiers can imitate further fields.
+        need(name not in ('ProfileList','Constraints','OutputGeoms','values'),'indexed list')
         if raw[i]==253:
             value,i=compact_at(raw,i+1)
             via,i=word(raw,i,words)
@@ -88,10 +90,18 @@ def serial_fields(row,words):
 
 
 def solid_id(data,r,w):
-    # Three tagged IDs followed by a class marker. Covers long time headers.
     start=r.offset+13
     end=r.offset+7+uint(data,r.offset+9)
-    need(data[r.offset+7:r.offset+9]==b'|\x06' and start+17<=end<=r.end,'header')
+    need(data[r.offset+7:r.offset+9]==b'|\x06' and start<end<=r.end,'header')
+    try:
+        ident=header_id(data[start:end],w)
+    except (ValueError,IndexError,error):
+        pass
+    else:
+        need(ident not in (0,0xffffffff),'object without identifier')
+        return ident
+    # Three long tagged IDs followed by a class marker. Covers long time headers.
+    need(start+17<=end,'header')
     tail=data[end-17:end]
     if tail[0:15:5]==b'\x80'*3 and tail[15]==3:
         return uint(tail,1)
