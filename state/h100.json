@@ -1,12 +1,14 @@
 {
- "schema": "catre.h100/1",
+ "schema": "catre.h100/2",
  "status": "candidate",
  "question": "Which ordinal base do fixed-width keys of the value block use?",
- "inputs": "Public development parts of H-098 that have a readable value block and the word VPGlobal. No file names.",
+ "inputs": "Public development parts of H-098 that have a value block and the word VPGlobal. Counts and format names only.",
+ "grammar": "cadmpeg CATIA V5 specification, section 7.4, with inline markers 80 through 84 and the counted list 8D",
  "population": {
-  "schema": "catre.h100.selector/1",
+  "schema": "catre.h100.selector/3",
   "attribute": "VPGlobal",
-  "parts": 913,
+  "parts_with_a_block_and_the_attribute": 913,
+  "parts_whose_groups_close_the_block": 913,
   "releases": {
    "R16": 49,
    "R17": 12,
@@ -21,19 +23,51 @@
    "R28": 1,
    "R32": 1
   },
-  "compact_form": {
-   "parts": 522,
-   "parts_with_the_compact_key": 522,
-   "tokens": 8650
+  "groups": 470046,
+  "keys": 428093,
+  "compact_keys": 30725,
+  "fixed_keys": 397368,
+  "fixed_selectors_inside_values": 72,
+  "highest_compact_index": 201,
+  "inline_markers": {
+   "80": 501,
+   "81": 743,
+   "82": 6714,
+   "83": 3,
+   "84": 351881
   },
-  "fixed_form": {
+  "parts_with_an_inline_marker_other_than_84": 77,
+  "value_forms_of_all_keys": {
+   "81": 8111,
+   "83": 32786,
+   "84": 990,
+   "85": 482,
+   "86": 986,
+   "87 E6": 16032,
+   "87 E7": 19,
+   "87 E8": 8288,
+   "8C": 1,
+   "8E E8 inline": 91,
+   "8E E9 inline": 6436,
+   "8E EA inline": 183457,
+   "8E EB inline": 15251,
+   "8E EC inline": 95298,
+   "8E ED inline": 53337,
+   "8E EE": 482,
+   "8E EE inline": 553,
+   "8E EF inline": 5419,
+   "8F": 74
+  },
+  "attribute_below_202": {
+   "parts": 522,
+   "parts_with_its_one_byte_key": 522,
+   "keys": 8652
+  },
+  "attribute_at_202_or_above": {
    "parts": 391,
-   "parts_where_index_plus_one_leads": 391,
-   "parts_where_index_leads": 0,
-   "undecided": 0,
-   "tokens_index_plus_one": 180433,
-   "tokens_index": 3,
-   "parts_with_the_key_in_object_rows": 0,
+   "parts_with_a_key_of_index_plus_one": 391,
+   "parts_with_a_key_of_the_index": 110,
+   "parts_with_its_key_in_object_rows": 0,
    "word_after_the_attribute": {
     "FromArtToShape": 303,
     "VPMesh": 25,
@@ -49,16 +83,33 @@
     "CDS": 1
    }
   },
-  "fixed_values_in_blocks": {
+  "value_forms": {
+   "names_with_a_one_byte_record": 25,
+   "parts_with_fixed_keys": 454,
+   "one_based": {
+    "known": 394369,
+    "agree": 394298
+   },
+   "zero_based": {
+    "known": 388208,
+    "agree": 109867
+   },
+   "parts_reading_one_based": 454,
+   "parts_reading_zero_based": 0,
+   "parts_undecided": 0
+  },
+  "fixed_ordinals": {
    "parts": 454,
-   "lowest_value": 203,
-   "tokens_with_value_202": 0,
-   "parts_with_a_value_beyond_the_population": 0,
-   "parts_whose_highest_value_is_the_population": 454,
+   "lowest": 203,
+   "with_ordinal_202": 0,
+   "beyond_the_population": 0,
+   "at_the_population": 7002,
+   "parts_whose_highest_is_the_population": 454,
    "parts_without_a_gap": 450,
    "parts_in_first_use_order": 450,
-   "parts_whose_lowest_value_is_in_object_rows": 4,
-   "last_word_where_the_population_is_a_key": {
+   "parts_whose_lowest_is_in_object_rows": 4,
+   "parts_with_one_byte_keys_up_to_201_and_fixed_from_203": 64,
+   "last_word_where_the_population_is_used": {
     "vertical_offset": 88,
     "VPMesh": 83,
     "VPPoint": 61,
@@ -113,7 +164,7 @@
     "population": 206,
     "compact": 0,
     "plus_one": 26,
-    "same": 0
+    "same": 12
    },
    {
     "digest": "96b6513d",
@@ -133,7 +184,106 @@
     "plus_one": 16,
     "same": 0
    }
-  ]
+  ],
+  "forms_behind_one_byte_keys": {
+   "APPL1": {
+    "86": 104
+   },
+   "APPL2": {
+    "85": 104
+   },
+   "APPL3": {
+    "8E EE": 107
+   },
+   "CATCkeRelationVersion": {
+    "84": 4
+   },
+   "CDS": {
+    "8F": 2
+   },
+   "ContextualPart": {
+    "83": 105
+   },
+   "FeatureForColor": {
+    "81": 5541
+   },
+   "FromArtToShape": {
+    "83": 4025
+   },
+   "FromV4ToCX": {
+    "83": 3
+   },
+   "SelectingFeatureForColorUuid": {
+    "8C": 1
+   },
+   "VPAsm": {
+    "8E EA inline": 14
+   },
+   "VPEdge": {
+    "8E E8 inline": 1,
+    "8E E9 inline": 2,
+    "8E EB inline": 40,
+    "8E EC inline": 2,
+    "8E ED inline": 57
+   },
+   "VPGlobal": {
+    "8E E9 inline": 1659,
+    "8E EA inline": 6993
+   },
+   "VPLine": {
+    "8E E8 inline": 3,
+    "8E E9 inline": 83,
+    "8E EA inline": 3,
+    "8E EB inline": 210,
+    "8E EC inline": 6,
+    "8E ED inline": 1073,
+    "8E EE inline": 47,
+    "8E EF inline": 90
+   },
+   "VPMesh": {
+    "8E E9 inline": 5,
+    "8E EB inline": 6439,
+    "8E EC inline": 53,
+    "8E ED inline": 3
+   },
+   "VPPoint": {
+    "8E E9 inline": 2,
+    "8E EC inline": 1296,
+    "8E ED inline": 2,
+    "8E EF inline": 47
+   },
+   "anchor_x": {
+    "87 E6": 3
+   },
+   "anchor_y": {
+    "87 E6": 3
+   },
+   "anchor_z": {
+    "87 E8": 3
+   },
+   "center_offset": {
+    "87 E6": 823,
+    "87 E8": 38
+   },
+   "matter_x": {
+    "87 E6": 3
+   },
+   "matter_y": {
+    "87 E8": 3
+   },
+   "matter_z": {
+    "87 E8": 3
+   },
+   "vertical_callout_offset": {
+    "87 E6": 23,
+    "87 E8": 838
+   },
+   "vertical_offset": {
+    "87 E6": 821,
+    "87 E7": 4,
+    "87 E8": 34
+   }
+  }
  },
  "shared_part": {
   "name": "NIST FTC-07, CATIA V5 part of the public MBE PMI test set",
@@ -142,27 +292,61 @@
    "population": 894,
    "index": 875,
    "form": "fixed",
+   "groups": 1491,
+   "keys": 298,
+   "compact_keys": 0,
+   "fixed_keys": 298,
+   "fixed_selectors_inside_values": 27,
    "compact": 0,
    "plus_one": 77,
    "same": 0,
-   "fixed_values": 19,
+   "fixed_ordinals": 19,
    "lowest": 876,
    "highest": 894,
-   "value_202": 0,
+   "highest_compact": null,
+   "ordinal_202": 0,
    "beyond": 0,
    "at_population": 2,
    "gapless": true,
    "first_use_order": true,
    "in_rows": 0,
    "lowest_in_rows": 0,
+   "inline_markers": {
+    "84": 143
+   },
+   "value_forms": {
+    "83": 28,
+    "86": 26,
+    "87 E6": 42,
+    "87 E8": 32,
+    "8D": 25,
+    "8E E9 inline": 32,
+    "8E EA inline": 49,
+    "8E EB inline": 2,
+    "8E EC inline": 30,
+    "8E ED inline": 25,
+    "8E EE inline": 1,
+    "8E EF inline": 4,
+    "8F": 2
+   },
    "after": "FromArtToShape",
    "last": "Chirality2",
+   "scores": {
+    "one_based": {
+     "known": 202,
+     "agree": 202
+    },
+    "zero_based": {
+     "known": 149,
+     "agree": 67
+    }
+   },
    "reading": "one-based"
   }
  },
  "limits": [
   "No CATIA session ran.",
-  "Fixed-width values are found by a byte scan of the block, not by a complete grammar of its value programs.",
-  "The value programs themselves stay undecoded."
+  "The value programs are walked by length and form. Their meaning stays undecoded.",
+  "The counted list 8D rests on one part outside the population."
  ]
 }
