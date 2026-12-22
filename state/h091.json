@@ -1,0 +1,68 @@
+{
+  "pair": [
+    "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+    "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+  ],
+  "inputs": [
+    "source",
+    "declared edit",
+    "root epoch",
+    "root slot"
+  ],
+  "byte_ranges": {
+    "header_and_types": [
+      0,
+      1863
+    ],
+    "objects": [
+      1863,
+      17891
+    ],
+    "links": [
+      17891,
+      21879
+    ],
+    "visuals": [
+      21879,
+      22403
+    ],
+    "dictionary": [
+      22403,
+      24342
+    ]
+  },
+  "sha256": "f87c2d999ab62fdff2b8733b8f1761e96bb0d3b62c9dc8fc86c0d7542a1f9d5c",
+  "bytes": [
+    23998,
+    24342
+  ],
+  "types": [
+    30,
+    32
+  ],
+  "rows": [
+    145,
+    147
+  ],
+  "visuals": 147,
+  "words": 174,
+  "elapsed": 3,
+  "slot_delta": 37,
+  "provisional_differences": 69,
+  "with_save_clock_exact": true,
+  "clock_survey": {
+    "total": 40,
+    "readable": 37,
+    "excluded": [
+      "1fe91dee7622c6b49859874d07f3117f44161368b0c8bdcac6fc69ee34c05a25",
+      "3cfe7042a94d30b6870915615fdb3abfdffd260f7dddcb01918c34b53c42dc9b",
+      "87bb4e818bcb75498caae7b9dc55de6450e36da78ae47b71de98efa20901272f"
+    ],
+    "second_matches": 37,
+    "root_gap_counts": {
+      "2": 22,
+      "3": 11,
+      "4": 1
+    }
+  }
+}
