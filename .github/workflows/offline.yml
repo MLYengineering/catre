@@ -40,4 +40,4 @@ jobs:
           python -m unittest -v tools.test_endpoint94 tools.test_sketch_links94.SyntheticTests
           tools.test_sketch95.ReproductionTests.test_fresh_generators_and_historical_control
       - name: Check paired Pocket variants, height and position controls
-        run: python -m unittest -v tools.test_k511 tools.test_k19 tools.test_k20 tools.test_guard76
+        run: python -m unittest -v tools.test_k511 tools.test_k512 tools.test_k19 tools.test_k20 tools.test_guard76

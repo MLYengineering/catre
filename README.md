@@ -38,6 +38,8 @@ python3 -S -m tools.profile97 check examples/native/K5_11.CATPart
 
 A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
 
+[K5.12](formats/h098.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. Generate it with `python -m tools.k512 K5_12.CATPart`.
+
 ## K21 and K22 · Reader and circle controls
 
 | Check | Result | Open question |
