@@ -30,6 +30,7 @@ jobs:
           tools.test_rebuild92.SyntheticTests
           tools.test_script93.LiteralTests tools.test_script93.ProducerTests
           tools.test_native94.SyntheticTests tools.test_sketch_math95 tools.test_sketch95.SyntheticTests
+          tools.test_slot97.SyntheticTests
           tools.test_tour tools.test_oracle45
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
