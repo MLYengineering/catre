@@ -1,0 +1,312 @@
+{
+ "pairs": {
+  "plate": [
+   "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+   "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7"
+  ],
+  "version": [
+   "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+   "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+  ],
+  "business": [
+   "3286769f3b22c0c125412fc6b8aacef6ca4151fa18e77ee4425e647ee2a0aa6f",
+   "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e"
+  ]
+ },
+ "streams": {
+  "23": {
+   "payload": [
+    0,
+    7310
+   ],
+   "first_difference": 505,
+   "different_bytes": 1970,
+   "with_save_layout": true
+  },
+  "26": {
+   "payload": [
+    0,
+    44
+   ],
+   "first_difference": null,
+   "different_bytes": 0,
+   "with_save_layout": true
+  },
+  "30": {
+   "payload": [
+    0,
+    836
+   ],
+   "first_difference": null,
+   "different_bytes": 0,
+   "with_save_layout": true
+  },
+  "history": {
+   "scopes": [
+    11,
+    2571
+   ],
+   "cells": [
+    2575,
+    7267
+   ],
+   "retained_tail": [
+    7267,
+    7310
+   ],
+   "predicted_first": 320,
+   "observed_first": 320,
+   "scope_slots": {
+    "renewed": 10,
+    "slots_moved": 6,
+    "affine_intervals": 330,
+    "affine_matches": 0
+   },
+   "cell_slots": {
+    "renewed": 34,
+    "slots_moved": 25,
+    "affine_intervals": 542,
+    "affine_matches": 0
+   },
+   "scope_matches_except_time_and_offset": 38,
+   "cell_matches_except_offset": 125,
+   "seconds_match_cgm": true,
+   "distinct_ticks": 8
+  },
+  "business": {
+   "predicted_first": 107,
+   "observed_first": 107,
+   "observed_cell": 108
+  },
+  "plate_unchanged": [
+   23,
+   26,
+   30
+  ]
+ },
+ "order": {
+  "pairs": {
+   "files": 6,
+   "confirmed_files": 6,
+   "owns_cells": 46,
+   "owned_adjacent": 46,
+   "multiple_owned": 32,
+   "owned_ascending": 32,
+   "lists": 52,
+   "raw_descending_match": 52,
+   "distinct_descending_match": 52
+  },
+  "other": {
+   "files": 34,
+   "confirmed_files": 25,
+   "owns_cells": 100,
+   "owned_adjacent": 100,
+   "multiple_owned": 90,
+   "owned_ascending": 90,
+   "lists": 125,
+   "raw_descending_match": 107,
+   "distinct_descending_match": 125,
+   "unsupported_files": 9,
+   "missing_or_ambiguous": 5
+  }
+ },
+ "controls": {
+  "K5_7": {
+   "scopes": 4,
+   "differences": [
+    {
+     "feature": 65,
+     "nodes": [
+      975,
+      999
+     ],
+     "stored": [
+      536,
+      531,
+      523,
+      515,
+      504,
+      538
+     ],
+     "distinct_descending": [
+      538,
+      536,
+      531,
+      523,
+      515,
+      504
+     ]
+    },
+    {
+     "feature": 66,
+     "nodes": [
+      1053,
+      1097
+     ],
+     "stored": [
+      610,
+      531,
+      523,
+      515,
+      504,
+      538,
+      283,
+      276,
+      268,
+      260,
+      249
+     ],
+     "distinct_descending": [
+      610,
+      538,
+      531,
+      523,
+      515,
+      504,
+      283,
+      276,
+      268,
+      260,
+      249
+     ]
+    }
+   ],
+   "order_only": {
+    "changed_bytes": 11,
+    "order_agrees": 4,
+    "ownership_agrees": 3
+   },
+   "renumber_owned": {
+    "changed_bytes": 95,
+    "order_agrees": 4,
+    "ownership_agrees": 4
+   }
+  },
+  "K5_9": {
+   "scopes": 4,
+   "differences": [
+    {
+     "feature": 60,
+     "nodes": [
+      967,
+      983
+     ],
+     "stored": [
+      505,
+      503,
+      501,
+      507
+     ],
+     "distinct_descending": [
+      507,
+      505,
+      503,
+      501
+     ]
+    },
+    {
+     "feature": 61,
+     "nodes": [
+      1037,
+      1073
+     ],
+     "stored": [
+      533,
+      503,
+      501,
+      507,
+      283,
+      276,
+      268,
+      260,
+      249
+     ],
+     "distinct_descending": [
+      533,
+      507,
+      503,
+      501,
+      283,
+      276,
+      268,
+      260,
+      249
+     ]
+    }
+   ],
+   "order_only": {
+    "changed_bytes": 7,
+    "order_agrees": 4,
+    "ownership_agrees": 3
+   },
+   "renumber_owned": {
+    "changed_bytes": 50,
+    "order_agrees": 4,
+    "ownership_agrees": 4
+   }
+  },
+  "K5_11": {
+   "scopes": 4,
+   "differences": [
+    {
+     "feature": 60,
+     "nodes": [
+      967,
+      983
+     ],
+     "stored": [
+      505,
+      503,
+      501,
+      507
+     ],
+     "distinct_descending": [
+      507,
+      505,
+      503,
+      501
+     ]
+    },
+    {
+     "feature": 61,
+     "nodes": [
+      1037,
+      1073
+     ],
+     "stored": [
+      533,
+      503,
+      501,
+      507,
+      283,
+      276,
+      268,
+      260,
+      249
+     ],
+     "distinct_descending": [
+      533,
+      507,
+      503,
+      501,
+      283,
+      276,
+      268,
+      260,
+      249
+     ]
+    }
+   ],
+   "order_only": {
+    "changed_bytes": 7,
+    "order_agrees": 4,
+    "ownership_agrees": 3
+   },
+   "renumber_owned": {
+    "changed_bytes": 50,
+    "order_agrees": 4,
+    "ownership_agrees": 4
+   }
+  }
+ }
+}

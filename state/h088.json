@@ -1,0 +1,64 @@
+{
+  "version": {
+    "pair": [
+      "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+      "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+    ],
+    "release": "V5R21SP0HF0",
+    "region": 20,
+    "source_bytes": 22212,
+    "predicted_bytes": 22142,
+    "target_bytes": 22142,
+    "retained_tags": 505,
+    "renewed_tags": 423,
+    "allocations": 928,
+    "matching": 928,
+    "trim_mm": {
+      "-45.0,-20.0,r12.0": [
+        0.0,
+        9.0
+      ],
+      "-35.0,25.0,r8.0": [
+        0.0,
+        6.0
+      ],
+      "-5.0,25.0,r8.0": [
+        0.0,
+        6.0
+      ],
+      "0.0,-20.0,r10.0": [
+        0.0,
+        31.0
+      ],
+      "38.0,15.0,r8.0": [
+        0.0,
+        14.0
+      ],
+      "38.0,15.0,r22.0": [
+        0.0,
+        14.0
+      ]
+    },
+    "actual_seconds": 3,
+    "timestamp": [
+      22055,
+      22059
+    ],
+    "source_only_differences": [
+      22055
+    ],
+    "source_only_sha256": "22b5c9f190855875cf136e1df6550c26fabe7a04482d453c9310ca71c59134ff",
+    "with_elapsed_sha256": "4490915bdf8cbc506da4d8c36eca6fc7e252045e4ea667c5b0bc2da8b92d9f21",
+    "target_sha256": "4490915bdf8cbc506da4d8c36eca6fc7e252045e4ea667c5b0bc2da8b92d9f21",
+    "with_elapsed_equal": true,
+    "native_edit_tested": false
+  },
+  "noop": {
+    "documents": 40,
+    "replayed": 17,
+    "allocations": 12241,
+    "sequence": 3,
+    "unsupported_trailer": 14,
+    "unsupported CGM class": 6
+  }
+}
