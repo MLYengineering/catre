@@ -249,6 +249,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
 
+[H-114](../formats/h114.md) · Candidate for six formula dependencies on a separate R21 shaft. Eleven DataBloc inputs disagree with the header rule. The original CAAclean plate still matches all 29 markers and 16 flags. In ten K20 offset trials the regenerated point and section frame fall outside the marker paths.
+
 [H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
 
 [H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.

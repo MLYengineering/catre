@@ -12,6 +12,8 @@ Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-10
 
 Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
 
+Parallel investigation · [H-114 · Formula inputs and solver propagation](H-114.md)
+
 Parallel investigation · [H-110 · Circle coverage by pocket](H-110.md)
 
 Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md)
