@@ -186,6 +186,8 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 [H-114](formats/h114.md) finds eleven exceptions to the H-102 header rule on a separate R21 shaft. Following verified formula arguments and reciprocal LENGTH links reaches all six expected input-to-dimension pairs. The K20 marker paths omit the point and section coordinates that regeneration changes. No writer change.
 
+[H-120](formats/h120.md) solves the same shaft sketch and wire in memory. Increasing the axial length by 1 mm moves points 38 and 40, including changes to unreported line 43. Eight revolved wire models agree with separate cylinder and cone models. This leaves the native solid and display unchanged.
+
 ## Next work
 
 The twin macro, K24 and the acceptance macro each need one CATIA session and no more. K24 makes the smallest change to a native file and tests the acceptance criterion directly.
@@ -212,6 +214,8 @@ For [H-117](formats/h117.md) compare a separately authored R21 pair with a geome
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
 For [H-114](formats/h114.md) compare a single formula input edit saved before Update with an unchanged R21 save. Check the first differing marker from paramin through Valby, values and Constraints. Keep the point and line DataBloc fields separate.
+
+For [H-120](formats/h120.md), on an independently authored R21 shaft change only the axial length by 1 mm. Compare curve limits, the type 36 map, both endpoint copies and the small end position before and after Update. Hold the shoulder and radii fixed. Confirm the position after save and restart.
 
 After native validation, revisit the deferred coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
 
