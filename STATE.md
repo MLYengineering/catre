@@ -164,11 +164,13 @@ With that every population statement against K5.13 is either met, a recorded cho
 
 ## K24 · Edit without geometry
 
-[H-102](formats/h102.md) explains the stored update state. A marker holds role and synchronized bit, and header flag 0x04 is set exactly on objects with an open input. This held for 2,671 objects in 37 R21 files and, without a change, for 273 in the R29 file from NIST. The dependency graph predicts 29/29 markers and 16/16 flags of the plate saved without Update.
+[H-102](formats/h102.md) compares stored input markers with header flag 0x04. They agree on 2,671 objects with inputs in 37 R21 files and 273 in the R29 file from NIST. The dependency graph predicts 29/29 markers and 16/16 flags of the plate saved without Update.
 
 [K24](tools/k24.py) writes this state after changing one Pad length. On the plate, 273/273 records have the content of CATIA's own save, with 51 changed bytes in the source file. The seven features marked for Update are the seven that CATIA reported after reopening. The tool accepts 15 of the 40 development files and refuses the rest with a reason. [H-104](formats/h104.md) lists the remaining differences between K5.11 and native files.
 
-A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 443 passes, 11 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. Run them once with all five inputs. Both locked evaluations stopped at G0. No CATIA session ran.
+A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 443 passes, 11 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. Both locked evaluations stopped at G0. No CATIA session ran. The H-114 follow-up with all five inputs passed all 17 tests in test_mixed55, test_key80 and test_solver77.
+
+[H-114](formats/h114.md) finds eleven exceptions to the H-102 header rule on a separate R21 shaft. Following verified formula arguments and reciprocal LENGTH links reaches all six expected input-to-dimension pairs. The K20 marker paths omit the point and section coordinates that regeneration changes. No writer change.
 
 ## Next work
 
@@ -188,6 +190,8 @@ The twin macro, K24 and the acceptance macro each need one CATIA session and no 
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
+
+For [H-114](formats/h114.md) compare a single formula input edit saved before Update with an unchanged R21 save. Check the first differing marker from paramin through Valby, values and Constraints. Keep the point and line DataBloc fields separate.
 
 After native validation, revisit the deferred coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
 
