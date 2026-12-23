@@ -10,7 +10,7 @@ This is a source map for the experiments. A linked project is not an endorsement
 * [CAAclean at 1df402e](https://github.com/huanhuan233/CAAclean/tree/1df402e3dcf057fb11d3d3be1602a12e19f9b88b) supplied development observations. No general permission to redistribute its CAD files is assumed. The local comparisons use public source references, checked digests and derived measurements. Some fixture logs include failed runs. Verify individual provenance separately from the file format.
 * [Catia_writer's findings](https://github.com/0ut5ider/Catia_writer/blob/333567e1c6267b7289ca16f5ae1a657edcd4cff1/FINDINGS.md#L219-L229) raise a licensing concern. Check the actual agreement for the intended use and any testing environment. These research notes provide no legal clearance.
 * The Catia_writer repository contains `spur_gear.CATPart`, which the catpart-parser manifest marks as held-out. Do not open or analyze it. Check the manifest by SHA-256 before using any file from a linked repository.
-* The CC0 dedications of K5.9 and K5.11 each cover only the specific digest in the sidecar file. Other generated files have no separate dedication.
+* The CC0 dedications of K5.9, K5.11, K5.12 and K5.13 each cover only the specific digest in the sidecar file. Other generated files have no separate dedication.
 
 ## K9 shell controls and public development inputs
 

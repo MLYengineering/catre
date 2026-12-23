@@ -1,4 +1,4 @@
-"""Reproduce the public H-044 controls and the H-084 candidate locally without opening a CAD viewer."""
+"""Reproduce the public H-044 controls and the candidates K5.11 to K5.13 locally without opening a CAD viewer."""
 import hashlib
 from pathlib import Path
 import subprocess
@@ -18,9 +18,10 @@ def verify(path, expected):
 
 def main():
     cases = {"K5_7.CATPart": "tools.k57", "K5_9.CATPart": "tools.k59",
-             "K5_11.CATPart": "tools.k511"}
+             "K5_11.CATPart": "tools.k511", "K5_12.CATPart": "tools.k512", "K5_13.CATPart": "tools.k513"}
     rows = (REFERENCE / "SHA256SUMS").read_text(encoding="ascii").splitlines()
-    rows += (REFERENCE / "K5_11.sha256").read_text(encoding="ascii").splitlines()
+    for name in ("K5_11", "K5_12", "K5_13"):
+        rows += (REFERENCE / (name + ".sha256")).read_text(encoding="ascii").splitlines()
     hashes = {name: digest for digest, name in (line.split() for line in rows)}
     if hashes.keys() != cases.keys() or len(rows) != len(cases):
         raise ValueError("Unexpected example manifest")

@@ -46,8 +46,9 @@ class CandidateTests(TestCase):
         self.assertEqual(k512.build()[0], self.raw)
         self.assertEqual((self.report['dimensions_mm'], self.report['depth_mm']), ([140, 80, 16, 30], 10))
         self.assertFalse(self.report['catia_tested'])
-        # The file is not shipped. Publishing it is a decision of the project owner.
-        self.assertFalse((NATIVE/filename).exists())
+        # The file is shipped under its own dedication and equals the build.
+        self.assertEqual((NATIVE/filename).read_bytes(), self.raw)
+        self.assertIn(digest, (NATIVE/(filename+'.license')).read_text(encoding='ascii'))
 
     def test_each_addition_changes_only_its_stream(self):
         cells = audit99.matrix()

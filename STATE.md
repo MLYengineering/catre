@@ -132,7 +132,7 @@ K5.12 leaves 20 of 636 population checks and no universal rule. K5.11 leaves 22 
 
 The named scalars that H-001 read as dimensions are entries of the default values bag in every public R21 file that has them, 111 of 111 for `Prism_EndLimit_Length`. They hold what a dialog proposes for the next feature. Editing one cannot change a stored solid.
 
-K5.12 is generated with `python -m tools.k512`. Its digest is recorded and the file is not shipped. Publishing it like K5.11 is a decision of the project owner. All 12 K5.12 tests passed with the corpus and Pillow. Full discovery in this checkout ran 549 tests with 463 passes, 84 skips for absent inputs and the two errors that need CadQuery. K5.7, K5.9 and K5.11 keep their digests. No CATIA session ran.
+K5.12 is generated with `python -m tools.k512`. The [file](examples/native/K5_12.CATPart) is shipped under its own [CC0 dedication](examples/native/K5_12.CATPart.license). All 12 K5.12 tests passed with the corpus and Pillow. Full discovery in this checkout ran 549 tests with 463 passes, 84 skips for absent inputs and the two errors that need CadQuery. K5.7, K5.9 and K5.11 keep their digests. No CATIA session ran.
 
 ## Keys of the value block
 
@@ -148,7 +148,7 @@ The writer already used this form. A candidate that adds `VPLine` or `VPPoint` m
 
 K5.13 is K5.12 with the pair that all four producers share. With the identity of K5.12 the specification stream alone changes, and the build without the addition equals K5.12. The sketch readers see the same design. K5.13 leaves 18 of 636 population checks and K5.12 leaves 20. The three label offsets of a dimension sit on the constraint object. 483 of 533 native radius constraints have them. K5.13 keeps the form of the other 50, because the two doubles are a label position without a default.
 
-K5.13 is generated with `python -m tools.k513`. Its digest is recorded and the file is not shipped. All 8 tests pass with the population. K5.7, K5.9, K5.11 and K5.12 keep their digests. No CATIA session ran.
+K5.13 is generated with `python -m tools.k513`. The [file](examples/native/K5_13.CATPart) is shipped under its own [CC0 dedication](examples/native/K5_13.CATPart.license). All 8 tests pass with the population. K5.7, K5.9, K5.11 and K5.12 keep their digests. No CATIA session ran.
 
 ## A macro for the circle test
 

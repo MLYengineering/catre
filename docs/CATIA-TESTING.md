@@ -22,7 +22,7 @@ The [K24 test](K24-TEST.md) changes a length in a part that you built in CATIA. 
 
 [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
 
-**Start with [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart).** No Python is needed. Verify its [digest](../examples/native/K5_11.sha256). You can also [generate the same file](../formats/h084.md#reproduce-locally). It has the same shape and sketch as K5.9 and removes [two known deviations](../formats/h084.md) from native files. Then test K5.9 in a new CATIA session and report both results separately. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
+**Start with [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart).** No Python is needed. Verify its [digest](../examples/native/K5_13.sha256). [One macro run](ACCEPT.md) performs the whole test and writes the report. Use a new CATIA session and a new folder for each part. Then test [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart) and [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart), and report each result separately. All three have the same shape and sketch as K5.9. K5.11 removes [two known deviations](../formats/h084.md) from native files, K5.12 adds [a preview and the Pad defaults](../formats/h099.md), and K5.13 adds [the graphic attributes of native sketch elements](../formats/h101.md). A different outcome between two of them points to that one change. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
 
 ![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 
@@ -40,7 +40,7 @@ The [K24 test](K24-TEST.md) changes a length in a part that you built in CATIA. 
 
 [One macro run](ACCEPT.md) performs this test on a generated part and writes the report. The steps below are the same test by hand.
 
-If testing a generated file, use `K5_11.CATPart`, then `K5_9.CATPart` in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
+If testing a generated file, use `K5_13.CATPart`, then `K5_12.CATPart`, `K5_11.CATPart` and `K5_9.CATPart`, each in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
 
 1. Inspect `Pocket_Circle` and `Sketch_Circle` or the corresponding native names. Is the existing dimension driving, reference-only or missing? Is the center attached to the origin? If absent or read-only, report that outcome and stop. Do not add constraints.
 2. Change **one** dimension, R15 → R18 or Ø30 → Ø36. Leave the depth at 10. Exit the sketch, update the entire part and measure again.
@@ -74,6 +74,8 @@ Compare only the **unmodified original** against the hashes below. A different h
 
 | File | SHA-256 |
 |---|---|
+| K5_13.CATPart | `9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e` |
+| K5_12.CATPart | `217b7b7cc629688475295ac87f1a46e01816a05e66c28ced555b9212e25e479c` |
 | K5_11.CATPart | `c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5` |
 | K5_9.CATPart | `f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9` |
 | K5_7.CATPart | `fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4` |
