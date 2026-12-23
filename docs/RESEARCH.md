@@ -161,6 +161,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-077](../formats/h077.md) traces 29 solvers in four native R21 documents. The shaft has two equal distances with different formula inputs. Both saves of the five-Hole plate have empty position constraint lists.
 
+[H-113](../formats/h113.md) · Shaft line 43 carries a length and an offset outside the wire. Six perturbations include one cancellation. In FTC-07 constraint 2189 uses line 2186 outside both three-edge wires. R29 solver targets agree as a set and disagree in first-use order. The construction property remains unconfirmed.
+
 [H-078](../formats/h078.md) adds two point-to-axis distances to the private K20 sketch. Reversing both edits restored five starting files. Exchanging axes at equal distances passes two magnitude checks and fails the reference check.
 
 [H-079](../formats/h079.md) tests axis identity with two equal-volume displacements. All 15 stage solids and five STEP transfers agreed with separate targets. Neither external report established dimensional control.

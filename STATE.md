@@ -54,6 +54,8 @@ The focused suite passed 83/83 with local development inputs. Full discovery ran
 
 [H-077](formats/h077.md) traces 29 native R21 solvers on three designs. The two CAAclean plate saves have ten Hole positions without indexed distances. [K20](formats/h078.md) adds two explicit offsets experimentally. All five inverse sequences restored the original bytes. Twelve malformed states failed on both validation paths. [H-079](formats/h079.md) found that X and Y movements had the same volume and the same difference from the base. Comparing the edited solids to each other distinguished the axes.
 
+[H-113](formats/h113.md) finds a constrained R21 center line and an R29 candidate construction line outside the saved wires. All 11 reported lines match CGM independently. Six shaft perturbations distinguish changes in formula values from mere dependency. The two dimensions at 76.2 mm respond to different inputs. No CATIA update was tested.
+
 [H-080](formats/h080.md) found 112 misplaced parameter display keys across 37 earlier builds. The [separate comparison generator](formats/h081.md) corrected them without changing any other bytes. The historical inspectors still enforce their old encoding. K20 uses the local key directly. The K12 zero-X child order, K19 repeated constraint ordinal and earlier Pocket mode order remain research questions.
 
 The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
@@ -184,6 +186,8 @@ The twin macro, K24 and the acceptance macro each need one CATIA session and no 
 8. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. On a second rounded slot with a different first primitive, predict the cycle from point links before reading the ranks or the wire. Test which primitive anchors rank 1. Keep new feature families deferred.
 
 ### Follow-up controls
+
+For [H-113](formats/h113.md), test a constrained non-axis line before and after toggling only its construction property. Compare MngFlgs, ReportName, solver membership and the saved wire. On the shaft, a 1 mm increase of input 18 predicts motion of points 38 and 40 while offset 55 stays fixed.
 
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
