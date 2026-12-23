@@ -4,6 +4,10 @@
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+Parallel investigation · [H-113 · Solver targets outside the saved wire](H-113.md)
+
+Parallel investigation · [H-116 · From endpoint links to directed sketch wires](H-116.md)
+
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
 
 Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
