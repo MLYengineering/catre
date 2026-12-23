@@ -56,6 +56,8 @@ The focused suite passed 83/83 with local development inputs. Full discovery ran
 
 [H-113](formats/h113.md) finds a constrained R21 center line and an R29 candidate construction line outside the saved wires. All 11 reported lines match CGM independently. Six shaft perturbations distinguish changes in formula values from mere dependency. The two dimensions at 76.2 mm respond to different inputs. No CATIA update was tested.
 
+[H-116](formats/h116.md) reconstructs both FTC-07 triangles from endpoint IDs and signed directions. On the R21 shaft, raw IDs close a false ring. In 60 CAAclean line sketches, explicit point coincidences and separate handling of center lines and Hole sections recover 47 closed and 13 open paths. All 428 curve endpoints agree.
+
 [H-080](formats/h080.md) found 112 misplaced parameter display keys across 37 earlier builds. The [separate comparison generator](formats/h081.md) corrected them without changing any other bytes. The historical inspectors still enforce their old encoding. K20 uses the local key directly. The K12 zero-X child order, K19 repeated constraint ordinal and earlier Pocket mode order remain research questions.
 
 The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
@@ -188,6 +190,8 @@ The twin macro, K24 and the acceptance macro each need one CATIA session and no 
 ### Follow-up controls
 
 For [H-113](formats/h113.md), test a constrained non-axis line before and after toggling only its construction property. Compare MngFlgs, ReportName, solver membership and the saved wire. On the shaft, a 1 mm increase of input 18 predicts motion of points 38 and 40 while offset 55 stays fixed.
+
+For [H-116](formats/h116.md), use a constrained side of a closed R29 triangle. Keep both endpoint IDs fixed while toggling its construction property. Check whether Sense, both solver lists and the corresponding CGM edge survive Update and restart.
 
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
