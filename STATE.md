@@ -112,6 +112,8 @@ All 500 local tests passed without skips, including the five H-048 inputs and th
 
 [H-117](formats/h117.md) keeps the raw Profile when sketch IDs conflict. The sketch header detects matching wrong member and body IDs on 87/87 paths. A separate mode ID catches 87 coordinated changes to all four specification copies that pass H-107. Consistent changes to all five copies remain ambiguous.
 
+[H-119](formats/h119.md) checks the support face and four ordered edges on 115/115 R21 sketches. Eight in-memory target changes kept the same circles and cut per Pocket. Stale support cells escaped the plane and cut checks on all eight. A native sketch replacement remains open.
+
 ## K24 · A macro for the native twin
 
 [H-096](formats/h096.md) emits a [macro](docs/TWIN.md) that builds the K5.9 design inside CATIA V5. It draws the four bare lines and the closed circle of the [scripted fixtures](formats/h093.md) and adds the centre link and the driving radius that only K5.9 and K5.11 have. It saves six states of this twin. They are the first save, an unchanged resave, the R15 → R18 edit without Update, the same edit after Update, the pocket deactivated and both features deactivated. A second part supplies the control that [H-094](formats/h094.md) asks for, saved with a free circle, then with a driving radius, then with its centre on the origin. The macro opens no generated file. Nineteen predictions for the report and for R21 saves are frozen.
@@ -207,7 +209,7 @@ For [H-116](formats/h116.md), use a constrained side of a closed R29 triangle. K
 
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
-For [H-117](formats/h117.md) compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the operation fixed and track the five IDs, owner and history input before and after Update. Confirm the driving dimension again after save and restart.
+For [H-117](formats/h117.md) and [H-119](formats/h119.md), compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the Pocket fixed. Track the five IDs, owner, history input and ordered support cells before and after Update. Drive the new R15 circle to R18. After save and restart measure Ø36 at the same center and depth and check that the unused circle remains R15.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
