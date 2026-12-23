@@ -2,9 +2,11 @@
 
 catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
-**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** No generated file has been opened in CATIA yet. [One macro run](docs/ACCEPT.md) does the whole test on [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. A refusal, a read-only dimension or a failed update is a useful result.
+**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** No successful edit and fresh reopen of a generated file has been documented yet. The [acceptance macro](docs/ACCEPT.md) tests [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. Run it again after restarting CATIA to check persistence. A refusal, a read-only dimension or a failed update is a useful result.
 
 **Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
+
+Review a returned folder locally with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/return`.
 
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
