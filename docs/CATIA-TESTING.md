@@ -34,6 +34,8 @@ Do not upload employer or customer files, third-party designs, personal names, l
 
 ## Circle test
 
+[One macro run](ACCEPT.md) performs this test on a generated part and writes the report. The steps below are the same test by hand.
+
 If testing a generated file, use `K5_11.CATPart`, then `K5_9.CATPart` in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
 
 1. Inspect `Pocket_Circle` and `Sketch_Circle` or the corresponding native names. Is the existing dimension driving, reference-only or missing? Is the center attached to the origin? If absent or read-only, report that outcome and stop. Do not add constraints.

@@ -7,6 +7,10 @@
 ' apart, as in a CATPart: an edit changes the specification, Update rebuilds
 ' the solid. Saved "parts" are small text files. Four bare lines that close
 ' are stored with eight points and four coincidences, as H-094 found for CATIA.
+'
+' The acceptance macro of tools/accept106.py opens a generated part. A file that
+' starts like a CATPart is read as the K5 plate: 140 x 80 x 16 mm, a centred R15
+' pocket of 10 mm and a driving radius. Scenarios change what CATIA would find.
 
 Dim MockState, MockRegistry, MockNext, MockDocs, MockFso, MockScenario
 Dim MockLines, MockOrigin
@@ -72,6 +76,45 @@ Sub ResetPart()
     PutS "pad_dirty", False
     PutS "pocket_dirty", False
     PutS "part_number", "PartN"
+    PutS "candidate", False
+    PutS "centre_x", 0
+End Sub
+
+Sub LoadCandidate()
+    ResetPart
+    PutS "candidate", True
+    PutS "sketches", 2
+    PutS "pad_exists", True
+    PutS "pocket_exists", True
+    PutS "pad_height", 16
+    PutS "pocket_depth", 10
+    PutS "direction", 0
+    PutS "radius_spec", 15
+    PutS "radius_geom", 15
+    PutS "radius_mode", 0
+    PutS "circle_constraints", 1
+    PutS "centre_on_origin", True
+    PutS "block_area", 11200
+    PutS "block_closed", True
+    PutS "block_points", 8
+    PutS "block_coincidences", 4
+    PutS "solid_pad", True
+    PutS "solid_area", 11200
+    PutS "solid_height", 16
+    PutS "solid_pocket", True
+    PutS "solid_radius", 15
+    PutS "solid_depth", 10
+    If MockScenario = "no_tree" Then
+        PutS "sketches", 0
+        PutS "pad_exists", False
+        PutS "pocket_exists", False
+    End If
+    If MockScenario = "stale_on_open" Then
+        PutS "sketch_dirty", True
+        PutS "pocket_dirty", True
+    End If
+    If MockScenario = "reference_radius" Then PutS "radius_mode", 1
+    If MockScenario = "radius_missing" Then PutS "circle_constraints", 0
 End Sub
 
 Function DirectionCuts(direction)
@@ -169,9 +212,11 @@ Class MockLength
     Public Role
     Public Property Get Value
         Value = GetS(Role)
+        If Role = "radius_spec" And MockScenario = "diameter" Then Value = 2 * GetS(Role)
     End Property
     Public Property Let Value(v)
         PutS Role, v
+        If Role = "radius_spec" And MockScenario = "diameter" Then PutS Role, v / 2
         If Role = "radius_spec" Then
             PutS "sketch_dirty", True
             PutS "pocket_dirty", True
@@ -304,6 +349,9 @@ Function NewSketch(name)
 End Function
 
 Class MockSketches
+    Public Property Get Count
+        Count = GetS("sketches")
+    End Property
     Public Function Add(plane)
         If plane.Label <> "xy" Then Err.Raise 1015
         PutS "sketches", GetS("sketches") + 1
@@ -351,6 +399,11 @@ Function NewPrism(pocket)
 End Function
 
 Class MockShapes
+    Public Property Get Count
+        Count = 0
+        If GetS("pad_exists") Then Count = Count + 1
+        If GetS("pocket_exists") Then Count = Count + 1
+    End Property
     Public Function Item(name)
         If name = "Pad_Block" And GetS("pad_exists") Then
             Set Item = NewPrism(False)
@@ -412,7 +465,9 @@ Class MockPart
     Public Sub Update()
         Dim cuts
         If MockScenario = "fail_update_of_edit" And GetS("radius_spec") > 15.5 Then Err.Raise 1020
-        PutS "radius_geom", GetS("radius_spec")
+        If MockScenario = "update_fails" And GetS("candidate") Then Err.Raise 1040
+        If MockScenario <> "edit_ignored" Then PutS "radius_geom", GetS("radius_spec")
+        If MockScenario = "centre_moves" And GetS("radius_spec") > 15.5 Then PutS "centre_x", 2
         If GetS("pad_exists") And Not GetS("pad_off") Then
             If Not GetS("block_closed") Then Err.Raise 1021
             PutS "solid_pad", True
@@ -500,7 +555,7 @@ Class MockMeasurable
         Dim block
         If Not GetS("solid_pad") Then Err.Raise 1026
         block = GetS("solid_area") * GetS("solid_height")
-        cog(0) = 0
+        cog(0) = -Removed() * GetS("centre_x") / (block - Removed())
         cog(1) = 0
         cog(2) = (block * GetS("solid_height") / 2 - Removed() * GetS("solid_depth") / 2) / (block - Removed())
     End Sub
@@ -579,8 +634,20 @@ Class MockDocuments
         Set Add = NewDocument()
     End Function
     Public Function Open(path)
-        Dim f, line, cut, colon, key, kind, text
+        Dim f, line, cut, colon, key, kind, text, head
         If Count <> 0 Or Not MockFso.FileExists(path) Then Err.Raise 1031
+        head = ""
+        Set f = MockFso.OpenTextFile(path, 1)
+        If Not f.AtEndOfStream Then head = f.Read(7)
+        f.Close
+        If head = "V5_CFV2" Then
+            If MockScenario = "crash_on_open" Then WScript.Quit 3
+            If MockScenario = "open_fails" Then Err.Raise 1041
+            LoadCandidate
+            Count = Count + 1
+            Set Open = NewDocument()
+            Exit Function
+        End If
         ResetPart
         Set f = MockFso.OpenTextFile(path, 1)
         Do While Not f.AtEndOfStream
@@ -599,6 +666,11 @@ Class MockDocuments
             End If
         Loop
         f.Close
+        If MockScenario = "reopen_loses_edit" Then
+            PutS "radius_spec", 15
+            PutS "radius_geom", 15
+            PutS "solid_radius", 15
+        End If
         Count = Count + 1
         Set Open = NewDocument()
     End Function

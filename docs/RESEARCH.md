@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-101
+# CATPart research register · H-001 through H-106
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -218,3 +218,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Graphic attributes of sketch elements
 
 [H-101](../formats/h101.md) · Candidate. In 197 public R21 parts no sketch element of 128,710 carries the general graphic attribute alone, the form that K5.7 through K5.12 write on every line, circle and point. Native elements carry a line or point attribute beside it, or no attribute. K5.13 adds the pair that all four producers share. With the identity of K5.12 the specification stream alone changes. K5.13 leaves 18 of 636 population checks where K5.12 leaves 20. The label offsets of a dimension sit on the constraint object. 483 of 533 native radius constraints have them, and K5.13 keeps the form of the other 50 because the values have no default. No CATIA session ran.
+
+## A macro for the circle test
+
+[H-106](../formats/h106.md) · Open. A macro of 432 lines performs the circle test on one generated part: open, tree, stored solid, update, driving radius, R15 to R18, update, save, reopen and measure, and a second pass after a restart. It marks every step in its report before the step starts. A judge names the first step with a finding and derives diameter, depth and roof from volume and centroid. Against the stand-in of H-096 fourteen scenarios end at their step. A moved centre is reported apart from the radius. A stand-in run never counts as native. The macro uses no member beyond those of the twin macro. No CATIA session ran.
