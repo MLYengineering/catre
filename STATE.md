@@ -58,6 +58,8 @@ The focused suite passed 83/83 with local development inputs. Full discovery ran
 
 The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
 
+[H-115](formats/h115.md) moves a K20 Hole by editing its stored offset, sketch frames and linked CGM fields. All 14 edits matched fresh builds after redisplay. The locator rejected 38 single stale fields. Two related CAAclean saves have split arcs and an additional tool box. They lack position distances and remain read-only controls.
+
 ## K21 · Reader and native revision evidence
 
 The short-ID and K5.11 contributions originated in [f7cc50e](https://github.com/MLYengineering/catre/commit/f7cc50ed577c5e32e340c6b6c3b573705c7754a8) and [6a65169](https://github.com/MLYengineering/catre/commit/6a65169f18a37f6a939cb2222d0753142d5f26c2). Their original numbers 077 and 078 were already used by K20. They are registered below as 083 and 084. Historical K20 measurements and generators remain available.
@@ -190,6 +192,8 @@ On the next independently authored R21 pair with two disjoint loops in one sketc
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
 After native validation, revisit the deferred coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
+
+For [H-115](formats/h115.md) compare a separately authored R21 Hole at (−55, −25) mm with a 55 → 50 mm vertical-axis distance edit saved before and after Update. Check the point, section, wall, each opening arc and any tool bounds for a +5 mm X shift after Update and again after restart.
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 

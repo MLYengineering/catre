@@ -6,6 +6,8 @@ This directory contains the working notes for the investigations listed below ex
 
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
 
+Parallel investigation · [H-115 · Through Hole motion](H-115.md)
+
 Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
 
 Parallel investigation · [H-110 · Circle coverage by pocket](H-110.md)
