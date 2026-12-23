@@ -8,6 +8,8 @@ Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-10
 
 Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
 
+Parallel investigation · [H-110 · Circle coverage by pocket](H-110.md)
+
 | Investigations | Starting point |
 |---|---|
 | H-001 to H-009 | [Parameters, holes and geometry](../docs/RESEARCH.md#reading-parameters-and-associating-geometry) |
@@ -80,3 +82,4 @@ Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
 | H-107 | [Check whole-sketch identity against history inputs and edge ancestry](H-107.md) |
 | H-108 | [Surface references follow fillets and sketches, not pockets](H-108.md) |
 | H-109 | [Circular floor partitions](H-109.md) |
+| H-110 | [Circle coverage by pocket](H-110.md) |

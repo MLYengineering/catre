@@ -197,6 +197,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-109](../formats/h109.md) · Entry and floor loop partitions agree with four circular cuts in each H-092 revision. Substituting a cap with the same rim leaves the outer boundary open.
 
+[H-110](../formats/h110.md) · All eight sibling pocket observations match by circle set. Neither equal volume nor a single sketch member identifies which equal-radius contour was selected.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
