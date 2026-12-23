@@ -91,6 +91,10 @@ class Reading(unittest.TestCase):
         words = names(180, 170)
         record = survey(words, b'', block(*[[(bytes((0x34 + 170,)), INLINE)]] * 3), 3)
         self.assertEqual((record['form'], record['compact'], record['fixed_keys']), ('compact', 3, 0))
+        # 34 plus 170 is DE. A reader that stops at 7F would miss all three keys.
+        self.assertEqual(record['compact_keys_from_80'], 3)
+        low = survey(names(180, 60), b'', block([(bytes((0x34 + 60,)), INLINE)]), 1)
+        self.assertEqual(low['compact_keys_from_80'], 0)
         self.assertEqual(record['short_forms'], {'VPGlobal': {'8E EA inline': 3}})
         self.assertEqual(judged(record, TABLE)['reading'], 'compact')
 
