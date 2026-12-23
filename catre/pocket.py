@@ -233,7 +233,7 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False,free_center=False,xy=N
     return rows
 
 
-def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False,bag=()):
+def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False,bag=(),visual=False):
     multi=isinstance(part,MountingPlate)
     radial_chain=multi and part.radial_chain
     positioned=multi and part.positioned
@@ -308,7 +308,7 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
     links=references(base,root,members,centered_base=centered_base)+links
     need(len(links)==len(objects),'object count')
     directory=frame(2,ref(len(words))+b''.join(byte(len(w)+1)+w.encode('ascii') for w in words))
-    return assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+directory)
+    return assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+directory,visual=visual)
 
 
 def read_profile(data,row):

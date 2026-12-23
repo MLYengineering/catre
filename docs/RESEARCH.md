@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-100
+# CATPart research register · H-001 through H-101
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -214,3 +214,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Keys of the value block
 
 [H-100](../formats/h100.md) · Candidate. The `7C0B` value block holds one group of keys and values per object row. With the group grammar that cadmpeg documents, widened by four inline markers and a counted list, the groups close 913 of 913 public blocks with 428,093 keys. A key is one byte below dictionary index 202 and `32` with a 32-bit ordinal from there on. Behind one byte keys each name has few value forms. Read as index plus one, 394,298 of 394,369 fixed keys carry a form of their name. Read as the index, 109,867 of 388,208 do. No key holds the ordinal 202 or one above its population. The NIST FTC-07 part agrees with the ordinals 876 through 894 for a population of 894. The meaning of the values stays open. No CATIA session ran.
+
+## Graphic attributes of sketch elements
+
+[H-101](../formats/h101.md) · Candidate. In 197 public R21 parts no sketch element of 128,710 carries the general graphic attribute alone, the form that K5.7 through K5.12 write on every line, circle and point. Native elements carry a line or point attribute beside it, or no attribute. K5.13 adds the pair that all four producers share. With the identity of K5.12 the specification stream alone changes. K5.13 leaves 18 of 636 population checks where K5.12 leaves 20. The label offsets of a dimension sit on the constraint object. 483 of 533 native radius constraints have them, and K5.13 keeps the form of the other 50 because the values have no default. No CATIA session ran.
