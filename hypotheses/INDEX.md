@@ -96,3 +96,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-109 | [Circular floor partitions](H-109.md) |
 | H-110 | [Circle coverage by pocket](H-110.md) |
 | H-111 | [Local circle labels](H-111.md) |
+| H-118 | [Mixed-slot edge labels and walls](H-118.md) |

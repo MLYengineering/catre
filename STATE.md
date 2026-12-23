@@ -98,6 +98,8 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 [H-111](formats/h111.md) matches local circle labels on 110 edges. Retain the wire check. A native reorder could distinguish list position from persistent identity.
 
+[H-118](formats/h118.md) links the mixed slot to four immediate walls. Its history digits follow the wire. Label persistence after a native edit remains open.
+
 ## Sketch controls for K24
 
 [H-093](formats/h093.md) extracts five pinned CAAclean construction scripts as data. [H-094](formats/h094.md) matches 102/105 named sketches in local coordinates. The three unresolved sketches contain trimmed circles or lines without the required endpoint links. Among 112 readable sketches all 181 constraints are point coincidences. None of the 55 circles has the bound radius and origin link added by K5.11.

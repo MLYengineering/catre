@@ -207,6 +207,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-111](../formats/h111.md) · Local circle labels detect 134 balanced permutations. A coordinated center and label swap requires the separate wire check.
 
+[H-118](../formats/h118.md) · Mixed-slot history digits match 4/4 wire ranks. Geometry catches all 23 coordinated substitutions that preserve the wall-to-digit lookup.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
