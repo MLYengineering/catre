@@ -195,6 +195,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-105](../formats/h105.md) · Circular wall ancestry on the H-092 revisions and two synthetic controls. The arc start distinguishes the two halves of each circle. A shared shift of both decoded positions escapes the comparison.
 
+[H-109](../formats/h109.md) · Entry and floor loop partitions agree with four circular cuts in each H-092 revision. Substituting a cap with the same rim leaves the outer boundary open.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.

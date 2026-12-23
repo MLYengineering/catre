@@ -6,6 +6,8 @@ This directory contains the original working notes for H-001 through H-095 excep
 
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
 
+Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
+
 | Investigations | Starting point |
 |---|---|
 | H-001 to H-009 | [Parameters, holes and geometry](../docs/RESEARCH.md#reading-parameters-and-associating-geometry) |

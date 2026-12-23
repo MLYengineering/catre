@@ -86,6 +86,8 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 [H-105](formats/h105.md) checks circular face ancestry. The start parameter distinguishes the two halves missed by center and radius alone. All 66 swaps per H-092 sibling and one per generated control were detected offline. Rotated frames remain open.
 
+[H-109](formats/h109.md) distinguishes an annular floor from two separate floors using shared edges. A through cut retains neither cap. The explicit contour selector remains open.
+
 ## Sketch controls for K24
 
 [H-093](formats/h093.md) extracts five pinned CAAclean construction scripts as data. [H-094](formats/h094.md) matches 102/105 named sketches in local coordinates. The three unresolved sketches contain trimmed circles or lines without the required endpoint links. Among 112 readable sketches all 181 constraints are point coincidences. None of the 55 circles has the bound radius and origin link added by K5.11.

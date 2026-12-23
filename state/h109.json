@@ -1,0 +1,614 @@
+{
+  "K5_9.CATPart": {
+    "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+    "cuts": [
+      {
+        "operation": 60,
+        "result": 61,
+        "kind": "single",
+        "result_edges": 18,
+        "circles": [
+          [
+            0.0,
+            0.0,
+            15.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 86,
+            "face": 533,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  491,
+                  492
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 84,
+            "face": 507,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  497,
+                  498
+                ],
+                "z": 10.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      }
+    ]
+  },
+  "K5_11.CATPart": {
+    "sha256": "c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5",
+    "cuts": [
+      {
+        "operation": 60,
+        "result": 61,
+        "kind": "single",
+        "result_edges": 18,
+        "circles": [
+          [
+            0.0,
+            0.0,
+            15.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 86,
+            "face": 533,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  491,
+                  492
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 84,
+            "face": 507,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  497,
+                  498
+                ],
+                "z": 10.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      }
+    ]
+  },
+  "v1": {
+    "sha256": "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+    "cuts": [
+      {
+        "operation": 60,
+        "result": 61,
+        "kind": "single",
+        "result_edges": 18,
+        "circles": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 86,
+            "face": 555,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  535,
+                  538
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 84,
+            "face": 503,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  494,
+                  499
+                ],
+                "z": 9.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      },
+      {
+        "operation": 83,
+        "result": 84,
+        "kind": "through",
+        "result_edges": 24,
+        "circles": [
+          [
+            0.0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 119,
+            "face": 813,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  752,
+                  755
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [],
+        "exit": [
+          {
+            "cell": 118,
+            "face": 817,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  761,
+                  771
+                ],
+                "z": 25.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "operation": 106,
+        "result": 107,
+        "kind": "nested",
+        "result_edges": 36,
+        "circles": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 155,
+            "face": 1102,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1073,
+                  1070
+                ],
+                "z": 0.0
+              }
+            ]
+          },
+          {
+            "cell": 156,
+            "face": 1097,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  1064,
+                  1067
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 153,
+            "face": 1005,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  979,
+                  984
+                ],
+                "z": 14.0
+              },
+              {
+                "circle": 0,
+                "edges": [
+                  995,
+                  1000
+                ],
+                "z": 14.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      },
+      {
+        "operation": 130,
+        "result": 131,
+        "kind": "disjoint",
+        "result_edges": 48,
+        "circles": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 194,
+            "face": 1403,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1366,
+                  1369
+                ],
+                "z": 0.0
+              },
+              {
+                "circle": 1,
+                "edges": [
+                  1372,
+                  1375
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 191,
+            "face": 1308,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  1299,
+                  1304
+                ],
+                "z": 6.0
+              }
+            ]
+          },
+          {
+            "cell": 192,
+            "face": 1285,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1276,
+                  1281
+                ],
+                "z": 6.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      }
+    ]
+  },
+  "v2": {
+    "sha256": "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad",
+    "cuts": [
+      {
+        "operation": 60,
+        "result": 61,
+        "kind": "single",
+        "result_edges": 18,
+        "circles": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 334,
+            "face": 1653,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1633,
+                  1636
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 332,
+            "face": 1601,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1592,
+                  1597
+                ],
+                "z": 9.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      },
+      {
+        "operation": 83,
+        "result": 84,
+        "kind": "through",
+        "result_edges": 24,
+        "circles": [
+          [
+            0.0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 342,
+            "face": 1805,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1744,
+                  1747
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [],
+        "exit": [
+          {
+            "cell": 341,
+            "face": 1809,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1753,
+                  1763
+                ],
+                "z": 31.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "operation": 106,
+        "result": 107,
+        "kind": "nested",
+        "result_edges": 36,
+        "circles": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 351,
+            "face": 1975,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  1946,
+                  1943
+                ],
+                "z": 0.0
+              }
+            ]
+          },
+          {
+            "cell": 352,
+            "face": 1970,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  1937,
+                  1940
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 349,
+            "face": 1878,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  1852,
+                  1857
+                ],
+                "z": 14.0
+              },
+              {
+                "circle": 0,
+                "edges": [
+                  1868,
+                  1873
+                ],
+                "z": 14.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      },
+      {
+        "operation": 130,
+        "result": 131,
+        "kind": "disjoint",
+        "result_edges": 48,
+        "circles": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "entry": [
+          {
+            "cell": 363,
+            "face": 2157,
+            "retained": false,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  2120,
+                  2123
+                ],
+                "z": 0.0
+              },
+              {
+                "circle": 1,
+                "edges": [
+                  2126,
+                  2129
+                ],
+                "z": 0.0
+              }
+            ]
+          }
+        ],
+        "floor": [
+          {
+            "cell": 360,
+            "face": 2062,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 1,
+                "edges": [
+                  2053,
+                  2058
+                ],
+                "z": 6.0
+              }
+            ]
+          },
+          {
+            "cell": 361,
+            "face": 2039,
+            "retained": true,
+            "loops": [
+              {
+                "circle": 0,
+                "edges": [
+                  2030,
+                  2035
+                ],
+                "z": 6.0
+              }
+            ]
+          }
+        ],
+        "exit": []
+      }
+    ]
+  }
+}
