@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-095
+# CATPart research register
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -200,3 +200,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-094](../formats/h094.md) · 102/105 named profiles agree with ordered script geometry. The 112 decoded sketches contain 181 point coincidences, zero linked sketch lengths and 55 full circles. The native pressure fixture matches a generated free circle. The explicit radius and origin links in K5.11 need another native control.
 
 [H-095](../formats/h095.md) · All 89 closed profiles pass the planar checks and 291 edges share their local sketch support. The archived K5.1 pocket passes the planar check and fails the support check. For K5.11 the R18 prediction leaves 22 mm clearance if the center stays fixed. The native edit, update and fresh-session measurements remain open.
+
+[H-107](../formats/h107.md) · The operation, history input and sketch wire agree on 87/87 Pad and Pocket paths across 41 bodies. All 41 same-body exchanges of intact references pass the ID checks and fail the history check. Exchanging the scope inputs as well leaves 41/41 detectable parent mismatches. Selection within a multi-contour sketch remains open.

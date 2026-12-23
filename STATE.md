@@ -1,4 +1,4 @@
-# Research status · 22 December 2026
+# Research status · 23 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -92,6 +92,8 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 All 500 local tests passed without skips, including the five H-048 inputs and the 40 H-083 inputs where applicable. All three shipped files and the H-077 report retain their hashes. Both locked evaluations stopped at G0 because the required corpus is absent.
 
+[H-107](formats/h107.md) independently traces 87 Pad and Pocket selections in 32 development files to their saved history and 289 sketch edges. All 41 same-body exchanges pass the specification ID checks. The history detects all 41, and the parent cells still detect all 41 after exchanging the history inputs too. This is a read-only, whole-sketch check. Native editing remains open.
+
 ## Next work
 
 1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
@@ -101,6 +103,8 @@ All 500 local tests passed without skips, including the five H-048 inputs and th
 5. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. Find the slot-profile ordinal rule for 1, 3, 4, 2. Keep new feature families deferred.
 
 ### Follow-up controls
+
+On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 

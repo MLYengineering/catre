@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 95 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-095 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -62,3 +62,4 @@ This directory contains the original working notes for H-001 through H-095 excep
 | H-093 | [Predict local sketch primitives from pinned VBS sources](H-093.md) |
 | H-094 | [Compare directed points, constraints and solver membership](H-094.md) |
 | H-095 | [Check profile closure and simulate dimension edits](H-095.md) |
+| H-107 | [Check whole-sketch identity against history inputs and edge ancestry](H-107.md) |

@@ -1,0 +1,564 @@
+{
+  "controls": {
+    "both_ids_rejected": 87,
+    "cross_body_incompatible_width": 12,
+    "cross_body_rejected": 18,
+    "joint_rejected_by_ancestry": 41,
+    "member_id_rejected": 87,
+    "same_body_incompatible_width": 62,
+    "same_body_rejected_by_history": 41,
+    "tag_order_rejected": 87
+  },
+  "excluded": {
+    "1fe91dee7622c6b49859874d07f3117f44161368b0c8bdcac6fc69ee34c05a25": "sequence",
+    "3cfe7042a94d30b6870915615fdb3abfdffd260f7dddcb01918c34b53c42dc9b": "sequence",
+    "87bb4e818bcb75498caae7b9dc55de6450e36da78ae47b71de98efa20901272f": "sequence"
+  },
+  "source": "https://github.com/huanhuan233/CAAclean at 1df402e3dcf057fb11d3d3be1602a12e19f9b88b",
+  "summary": {
+    "Pad": 52,
+    "Pocket": 35,
+    "bodies": 41,
+    "compact_list_key": 87,
+    "compact_profile_key": 87,
+    "documents": 32,
+    "edges": 289,
+    "extra_parents": 24,
+    "h055_documents": 16,
+    "h055_paths": 49,
+    "multi_body_documents": 3,
+    "multi_body_paths": 12,
+    "paths": 87,
+    "private_hole_sketches": 20,
+    "readable": 37,
+    "repeated_parents": 20,
+    "sketch_ea_first": 87,
+    "sketch_first": 43
+  },
+  "synthetic": {
+    "K5_11": {
+      "controls": {
+        "both_ids_rejected": 2,
+        "joint_rejected_by_ancestry": 1,
+        "member_id_rejected": 2,
+        "same_body_rejected_by_history": 1,
+        "tag_order_rejected": 2
+      },
+      "summary": {
+        "Pad": 1,
+        "Pocket": 1,
+        "bodies": 1,
+        "compact_list_key": 2,
+        "compact_profile_key": 2,
+        "documents": 1,
+        "edges": 6,
+        "extra_parents": 0,
+        "h055_documents": 1,
+        "h055_paths": 2,
+        "multi_body_documents": 0,
+        "multi_body_paths": 0,
+        "paths": 2,
+        "private_hole_sketches": 0,
+        "repeated_parents": 0,
+        "sketch_ea_first": 2,
+        "sketch_first": 1
+      }
+    },
+    "K5_7": {
+      "controls": {
+        "both_ids_rejected": 2,
+        "joint_rejected_by_ancestry": 1,
+        "member_id_rejected": 2,
+        "same_body_rejected_by_history": 1,
+        "tag_order_rejected": 2
+      },
+      "summary": {
+        "Pad": 1,
+        "Pocket": 1,
+        "bodies": 1,
+        "compact_list_key": 2,
+        "compact_profile_key": 2,
+        "documents": 1,
+        "edges": 8,
+        "extra_parents": 0,
+        "h055_documents": 1,
+        "h055_paths": 2,
+        "multi_body_documents": 0,
+        "multi_body_paths": 0,
+        "paths": 2,
+        "private_hole_sketches": 0,
+        "repeated_parents": 0,
+        "sketch_ea_first": 2,
+        "sketch_first": 1
+      }
+    },
+    "K5_9": {
+      "controls": {
+        "both_ids_rejected": 2,
+        "joint_rejected_by_ancestry": 1,
+        "member_id_rejected": 2,
+        "same_body_rejected_by_history": 1,
+        "tag_order_rejected": 2
+      },
+      "summary": {
+        "Pad": 1,
+        "Pocket": 1,
+        "bodies": 1,
+        "compact_list_key": 2,
+        "compact_profile_key": 2,
+        "documents": 1,
+        "edges": 6,
+        "extra_parents": 0,
+        "h055_documents": 1,
+        "h055_paths": 2,
+        "multi_body_documents": 0,
+        "multi_body_paths": 0,
+        "paths": 2,
+        "private_hole_sketches": 0,
+        "repeated_parents": 0,
+        "sketch_ea_first": 2,
+        "sketch_first": 1
+      }
+    }
+  },
+  "version": {
+    "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211": {
+      "controls": {
+        "both_ids_rejected": 5,
+        "joint_rejected_by_ancestry": 4,
+        "member_id_rejected": 5,
+        "same_body_incompatible_width": 6,
+        "same_body_rejected_by_history": 4,
+        "tag_order_rejected": 5
+      },
+      "history_base": 52737,
+      "paths": [
+        {
+          "before": true,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            569,
+            573
+          ],
+          "kind": "Pad",
+          "operation": 25,
+          "other": 0,
+          "profile": 33,
+          "repeated": 0,
+          "result": 26,
+          "scope": 47,
+          "sketch": 15,
+          "sketch_id": 1355,
+          "sketch_scope": 42,
+          "spans": {
+            "ea": [
+              18540,
+              18541
+            ],
+            "list_key": [
+              18537,
+              18538
+            ],
+            "oid": [
+              18541,
+              18543
+            ],
+            "profile_key": [
+              18366,
+              18367
+            ],
+            "repeated": [
+              5447,
+              5449
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 2,
+          "input_span": [
+            999,
+            1003
+          ],
+          "kind": "Pocket",
+          "operation": 60,
+          "other": 0,
+          "profile": 68,
+          "repeated": 0,
+          "result": 61,
+          "scope": 80,
+          "sketch": 53,
+          "sketch_id": 1389,
+          "sketch_scope": 77,
+          "spans": {
+            "ea": [
+              19581,
+              19582
+            ],
+            "list_key": [
+              19578,
+              19579
+            ],
+            "oid": [
+              19582,
+              19584
+            ],
+            "profile_key": [
+              19407,
+              19408
+            ],
+            "repeated": [
+              9512,
+              9514
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 2,
+          "input_span": [
+            1445,
+            1449
+          ],
+          "kind": "Pocket",
+          "operation": 83,
+          "other": 1,
+          "profile": 91,
+          "repeated": 0,
+          "result": 84,
+          "scope": 112,
+          "sketch": 76,
+          "sketch_id": 1423,
+          "sketch_scope": 109,
+          "spans": {
+            "ea": [
+              20166,
+              20167
+            ],
+            "list_key": [
+              20163,
+              20164
+            ],
+            "oid": [
+              20167,
+              20169
+            ],
+            "profile_key": [
+              19971,
+              19972
+            ],
+            "repeated": [
+              11970,
+              11972
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            1915,
+            1919
+          ],
+          "kind": "Pocket",
+          "operation": 106,
+          "other": 0,
+          "profile": 114,
+          "repeated": 0,
+          "result": 107,
+          "scope": 147,
+          "sketch": 98,
+          "sketch_id": 1458,
+          "sketch_scope": 142,
+          "spans": {
+            "ea": [
+              20793,
+              20795
+            ],
+            "list_key": [
+              20790,
+              20791
+            ],
+            "oid": [
+              20795,
+              20797
+            ],
+            "profile_key": [
+              20598,
+              20599
+            ],
+            "repeated": [
+              14471,
+              14473
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            2417,
+            2421
+          ],
+          "kind": "Pocket",
+          "operation": 130,
+          "other": 0,
+          "profile": 138,
+          "repeated": 0,
+          "result": 131,
+          "scope": 184,
+          "sketch": 122,
+          "sketch_id": 1493,
+          "sketch_scope": 179,
+          "spans": {
+            "ea": [
+              21443,
+              21445
+            ],
+            "list_key": [
+              21440,
+              21441
+            ],
+            "oid": [
+              21445,
+              21447
+            ],
+            "profile_key": [
+              21248,
+              21249
+            ],
+            "repeated": [
+              17069,
+              17071
+            ]
+          }
+        }
+      ],
+      "spec_base": 5278
+    },
+    "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad": {
+      "controls": {
+        "both_ids_rejected": 5,
+        "joint_rejected_by_ancestry": 4,
+        "member_id_rejected": 5,
+        "same_body_incompatible_width": 6,
+        "same_body_rejected_by_history": 4,
+        "tag_order_rejected": 5
+      },
+      "history_base": 53011,
+      "paths": [
+        {
+          "before": true,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            1543,
+            1547
+          ],
+          "kind": "Pad",
+          "operation": 25,
+          "other": 0,
+          "profile": 33,
+          "repeated": 0,
+          "result": 26,
+          "scope": 320,
+          "sketch": 15,
+          "sketch_id": 1355,
+          "sketch_scope": 42,
+          "spans": {
+            "ea": [
+              18768,
+              18769
+            ],
+            "list_key": [
+              18765,
+              18766
+            ],
+            "oid": [
+              18769,
+              18771
+            ],
+            "profile_key": [
+              18594,
+              18595
+            ],
+            "repeated": [
+              5555,
+              5557
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 2,
+          "input_span": [
+            655,
+            659
+          ],
+          "kind": "Pocket",
+          "operation": 60,
+          "other": 0,
+          "profile": 68,
+          "repeated": 0,
+          "result": 61,
+          "scope": 328,
+          "sketch": 53,
+          "sketch_id": 1389,
+          "sketch_scope": 77,
+          "spans": {
+            "ea": [
+              19809,
+              19810
+            ],
+            "list_key": [
+              19806,
+              19807
+            ],
+            "oid": [
+              19810,
+              19812
+            ],
+            "profile_key": [
+              19635,
+              19636
+            ],
+            "repeated": [
+              9620,
+              9622
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 2,
+          "input_span": [
+            1011,
+            1015
+          ],
+          "kind": "Pocket",
+          "operation": 83,
+          "other": 1,
+          "profile": 91,
+          "repeated": 0,
+          "result": 84,
+          "scope": 335,
+          "sketch": 76,
+          "sketch_id": 1423,
+          "sketch_scope": 109,
+          "spans": {
+            "ea": [
+              20394,
+              20395
+            ],
+            "list_key": [
+              20391,
+              20392
+            ],
+            "oid": [
+              20395,
+              20397
+            ],
+            "profile_key": [
+              20199,
+              20200
+            ],
+            "repeated": [
+              12078,
+              12080
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            1915,
+            1919
+          ],
+          "kind": "Pocket",
+          "operation": 106,
+          "other": 0,
+          "profile": 114,
+          "repeated": 0,
+          "result": 107,
+          "scope": 343,
+          "sketch": 98,
+          "sketch_id": 1458,
+          "sketch_scope": 142,
+          "spans": {
+            "ea": [
+              21021,
+              21023
+            ],
+            "list_key": [
+              21018,
+              21019
+            ],
+            "oid": [
+              21023,
+              21025
+            ],
+            "profile_key": [
+              20826,
+              20827
+            ],
+            "repeated": [
+              14579,
+              14581
+            ]
+          }
+        },
+        {
+          "before": false,
+          "body": 3,
+          "edges": 4,
+          "input_span": [
+            2417,
+            2421
+          ],
+          "kind": "Pocket",
+          "operation": 130,
+          "other": 0,
+          "profile": 138,
+          "repeated": 0,
+          "result": 131,
+          "scope": 353,
+          "sketch": 122,
+          "sketch_id": 1493,
+          "sketch_scope": 179,
+          "spans": {
+            "ea": [
+              21671,
+              21673
+            ],
+            "list_key": [
+              21668,
+              21669
+            ],
+            "oid": [
+              21673,
+              21675
+            ],
+            "profile_key": [
+              21476,
+              21477
+            ],
+            "repeated": [
+              17177,
+              17179
+            ]
+          }
+        }
+      ],
+      "spec_base": 5278
+    }
+  }
+}
