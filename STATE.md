@@ -1,4 +1,4 @@
-# Research status · 22 December 2026
+# Research status · 23 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -96,6 +96,8 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 All 500 local tests passed without skips, including the five H-048 inputs and the 40 H-083 inputs where applicable. All three shipped files and the H-077 report retain their hashes. Both locked evaluations stopped at G0 because the required corpus is absent.
 
+[H-107](formats/h107.md) independently traces 87 Pad and Pocket selections in 32 development files to their saved history and 289 sketch edges. All 41 same-body exchanges pass the specification ID checks. The history detects all 41, and the parent cells still detect all 41 after exchanging the history inputs too. This is a read-only, whole-sketch check. Native editing remains open.
+
 ## K24 · A macro for the native twin
 
 [H-096](formats/h096.md) emits a [macro](docs/TWIN.md) that builds the K5.9 design inside CATIA V5. It draws the four bare lines and the closed circle of the [scripted fixtures](formats/h093.md) and adds the centre link and the driving radius that only K5.9 and K5.11 have. It saves six states of this twin. They are the first save, an unchanged resave, the R15 → R18 edit without Update, the same edit after Update, the pocket deactivated and both features deactivated. A second part supplies the control that [H-094](formats/h094.md) asks for, saved with a free circle, then with a driving radius, then with its centre on the origin. The macro opens no generated file. Nineteen predictions for the report and for R21 saves are frozen.
@@ -169,6 +171,8 @@ With that every population statement against K5.13 is either met, a recorded cho
 7. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. On a second rounded slot with a different first primitive, predict the cycle from point links before reading the ranks or the wire. Test which primitive anchors rank 1. Keep new feature families deferred.
 
 ### Follow-up controls
+
+On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 

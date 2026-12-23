@@ -73,4 +73,5 @@ Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
 | H-100 | [The ordinal base of fixed-width keys in the value block](H-100.md) |
 | H-101 | [K5.13 with the graphic attributes of native sketch elements](H-101.md) |
 | H-106 | [One macro run for the circle test of a generated part](H-106.md) |
+| H-107 | [Check whole-sketch identity against history inputs and edge ancestry](H-107.md) |
 | H-108 | [Surface references follow fillets and sketches, not pockets](H-108.md) |
