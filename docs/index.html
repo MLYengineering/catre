@@ -62,18 +62,19 @@
 <section id="test"><div class="wrap">
 <div class="label">01 &nbsp; / &nbsp; CATIA TEST</div>
 <h2>Change one dimension.</h2>
-<p class="lead">Can you change the existing circle from Ø30 to Ø36 mm and keep the edit after a full restart? A read-only dimension or a failed update is a useful result.</p>
+<p class="lead">Can CATIA change the existing circle from Ø30 to Ø36 mm and keep the edit after a full restart? One macro run does the test and writes a text report. No generated file has been opened in CATIA yet. A refusal, a read-only dimension or a failed update is a useful result.</p>
 <div class="steps">
-<div><h3>01 &nbsp; Open a fresh copy</h3>
-<p>Use only your own authorized, isolated CATIA setup. Keep employer equipment, licenses, data and PLM out of the test. Stop at the first warning. Never open K8.</p>
-<a href="https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md#before-opening-a-file">Protocol, file and checksum ↗</a></div>
-<div><h3>02 &nbsp; Edit the circle</h3>
-<p>Update K5.9. In <code>Sketch_Circle</code> change only R15 to R18 or Ø30 to Ø36. Leave the pocket 10 mm deep. Update and measure. If the dimension is missing, stop without repairing the sketch.</p>
-<a href="https://github.com/MLYengineering/catre/blob/main/docs/ORACLE.md">Optional pycatia script ↗</a></div>
-<div><h3>03 &nbsp; Restart and measure</h3>
-<p>Save a copy, exit CATIA and reopen it in a new session. Update and measure again. Report your release, dimension mode and readings or first error. Redacted text only.</p>
+<div><h3>01 &nbsp; Download one part</h3>
+<p>You decide where you are allowed to run this. Start CATIA V5 with no document open and outside PLM. Put <code>K5_13.CATPart</code> alone into a new folder with a neutral name. Never open K8.</p>
+<a href="https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart">K5_13.CATPart ↗</a> &nbsp; <a href="https://github.com/MLYengineering/catre/blob/main/docs/ACCEPT.md">Steps, precautions and checksum ↗</a></div>
+<div><h3>02 &nbsp; Run one macro</h3>
+<p>It opens the part, checks that the pocket radius is a driving dimension, changes R15 to R18, updates, saves a copy, reopens it and measures. It adds nothing and changes no setting. Each step is written to the report before it starts.</p>
+<a href="https://github.com/MLYengineering/catre/raw/main/examples/accept/K5_accept.CATScript">K5_accept.CATScript ↗</a></div>
+<div><h3>03 &nbsp; Restart and report</h3>
+<p>Restart CATIA and run the macro again for the fresh session check. Paste <code>accept_report.txt</code> and <code>accept_restart.txt</code> with your release and service pack. They hold numbers, flags and CATIA's error text, no path and no name.</p>
 <a href="https://github.com/MLYengineering/catre/issues/1">Report a result on GitHub ↗</a></div>
 </div>
+<p>Prefer not to open a file from us? <a href="https://github.com/MLYengineering/catre/blob/main/docs/TWIN.md">Another macro builds the same plate natively ↗</a> and saves nine small parts for comparison. The same test by hand is in the <a href="https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md#circle-test">protocol ↗</a>.</p>
 <details><summary>What should I measure?</summary>
 <p>The plate measures 140 × 80 × 16 mm. Check the opposing margins from the pocket to each edge and the roof above the bottom cut. Only report values you measured.</p>
 <table><thead><tr><th>Prediction</th><th>Ø30 mm</th><th>Ø36 mm</th></tr></thead><tbody>

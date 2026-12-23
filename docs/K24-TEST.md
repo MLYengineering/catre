@@ -2,7 +2,7 @@
 
 catre changes one number in **your own native part** and marks the affected features as out of date. It computes no geometry. CATIA should then show the features as not updated and rebuild them with Update.
 
-Participation is voluntary. Use your own licensed, isolated installation of **CATIA V5R21 SP0** with a human operator. The tool refuses files from other releases and service packs and names the one it found. Follow the [safety precautions](CATIA-TESTING.md#before-opening-a-file). Stay outside production and PLM. Work on copies and stop at the first warning. **CATIA has not opened a K24 file yet.**
+Participation is voluntary. You decide where you are allowed to run this, see the [conditions](CATIA-TESTING.md#before-opening-a-file). Use an installation of **CATIA V5R21 SP0** in an empty session outside PLM, with a human operator. The tool refuses files from other releases and service packs and names the one it found. Follow the [safety precautions](CATIA-TESTING.md#before-opening-a-file). Stay outside production and PLM. Work on copies and stop at the first warning. **CATIA has not opened a K24 file yet.**
 
 ## 1. Build and save a part
 
