@@ -188,6 +188,7 @@ def survey(words, rows, body, count):
         'lowest': min(used) if used else None,
         'highest': max(used) if used else None,
         'highest_compact': max(short) if short else None,
+        'compact_keys_from_80': sum(n for number, n in short.items() if number + 0x34 >= 0x80),
         'ordinal_202': used[COMPACT],
         'beyond': sum(n for number, n in used.items() if number > population),
         'at_population': used[population],
@@ -312,6 +313,9 @@ def summary(records, table, open_blocks=0):
         'fixed_selectors_inside_values': sum(r['fixed_selectors_inside_values'] for r in records),
         'highest_compact_index': max((r['highest_compact'] for r in records
                                       if r['highest_compact'] is not None), default=None),
+        # A one byte key is 34 plus the index, so it reaches FD. Half of them lie above 7F.
+        'compact_keys_with_byte_80_or_above': sum(r['compact_keys_from_80'] for r in records),
+        'parts_with_such_keys': sum(r['compact_keys_from_80'] > 0 for r in records),
         'inline_markers': dict(sorted(markers.items())),
         'parts_with_an_inline_marker_other_than_84': sum(
             any(marker != '84' for marker in r['inline_markers']) for r in records),

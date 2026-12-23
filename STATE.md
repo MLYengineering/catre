@@ -140,7 +140,7 @@ K5.12 is generated with `python -m tools.k512`. The [file](examples/native/K5_12
 
 The evidence needs no assumption about the base. Behind one byte keys each of 25 names has few value forms. Read as index plus one, 394,298 of 394,369 fixed keys carry a form of their name. Read as the index, 109,867 of 388,208 do. No key holds the ordinal 202 or one above its population. The fixed ordinals of 450 of 454 parts select exactly the last dictionary entries in the order of their first use. The NIST FTC-07 part, which cadmpeg holds, agrees.
 
-The writer already used this form. A candidate that adds `VPLine` or `VPPoint` must append the words in that order, and their value forms per name are now on record. All 14 tests pass, two of them only with the population and the NIST part. No CATIA session ran.
+The writer already used this form. A candidate that adds `VPLine` or `VPPoint` must append the words in that order, and their value forms per name are now on record. The cadmpeg maintainer answered on 23 December that the count speaks for one-based ordinals and that their zero-based reading is a likely error. Their reader also stopped one byte keys at `7F`, and 18,272 of 30,725 such keys lie above it. All 14 tests pass, two of them only with the population and the NIST part. No CATIA session ran.
 
 ## K5.13 · Graphic attributes of sketch elements
 

@@ -29,6 +29,8 @@
   "fixed_keys": 397368,
   "fixed_selectors_inside_values": 72,
   "highest_compact_index": 201,
+  "compact_keys_with_byte_80_or_above": 18272,
+  "parts_with_such_keys": 275,
   "inline_markers": {
    "80": 501,
    "81": 743,
@@ -304,6 +306,7 @@
    "lowest": 876,
    "highest": 894,
    "highest_compact": null,
+   "compact_keys_from_80": 0,
    "ordinal_202": 0,
    "beyond": 0,
    "at_population": 2,
