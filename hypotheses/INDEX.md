@@ -1,8 +1,8 @@
 # Hypothesis index
 
-[English register of all 101 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English register of all 102 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-106 except H-009, which is an open index entry. H-097 is the rounded slot study of pull request 16, H-102 to H-104 are held for pull request 14 and H-105 is the ancestry study of the Codex branch. The numbers are agreed in issue 18. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the original working notes for H-001 through H-108 except H-009, which is an open index entry. H-097 is the rounded slot study of pull request 16, H-102 to H-104 are held for pull request 14. H-105, H-107 and H-109 are the ancestry, profile identity and floor loop studies of the Codex branches. The numbers are agreed in issue 18. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
 | Investigations | Starting point |
 |---|---|
@@ -68,3 +68,4 @@ This directory contains the original working notes for H-001 through H-106 excep
 | H-100 | [The ordinal base of fixed-width keys in the value block](H-100.md) |
 | H-101 | [K5.13 with the graphic attributes of native sketch elements](H-101.md) |
 | H-106 | [One macro run for the circle test of a generated part](H-106.md) |
+| H-108 | [Surface references follow fillets and sketches, not pockets](H-108.md) |

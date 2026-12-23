@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-106
+# CATPart research register · H-001 through H-108
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -222,3 +222,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## A macro for the circle test
 
 [H-106](../formats/h106.md) · Open. A macro of 432 lines performs the circle test on one generated part: open, tree, stored solid, update, driving radius, R15 to R18, update, save, reopen and measure, and a second pass after a restart. It marks every step in its report before the step starts. A judge names the first step with a finding and derives diameter, depth and roof from volume and centroid. Against the stand-in of H-096 fourteen scenarios end at their step. A moved centre is reported apart from the radius. A stand-in run never counts as native. The macro uses no member beyond those of the twin macro. No CATIA session ran.
+
+## Surface references
+
+[H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
