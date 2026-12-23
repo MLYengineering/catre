@@ -1,0 +1,726 @@
+{
+ "catia_tested": false,
+ "native_supports": {
+  "readable_files": 37,
+  "Pad": 52,
+  "unsupported_files": 3,
+  "Pocket": 35,
+  "MechanicalTool": 8,
+  "Hole": 20
+ },
+ "native_pairs": {
+  "plate": [
+   {
+    "operation": 25,
+    "selection": "same target",
+    "equal_circles": null
+   },
+   {
+    "operation": 261,
+    "selection": "same target",
+    "equal_circles": true
+   }
+  ],
+  "version": [
+   {
+    "operation": 25,
+    "selection": "same target",
+    "equal_circles": null
+   },
+   {
+    "operation": 60,
+    "selection": "same target",
+    "equal_circles": true
+   },
+   {
+    "operation": 83,
+    "selection": "same target",
+    "equal_circles": true
+   },
+   {
+    "operation": 106,
+    "selection": "same target",
+    "equal_circles": true
+   },
+   {
+    "operation": 130,
+    "selection": "same target",
+    "equal_circles": true
+   }
+  ],
+  "business": [
+   {
+    "operation": 25,
+    "selection": "same target",
+    "equal_circles": null
+   }
+  ]
+ },
+ "in_memory_edge_orders_rejected": 2645,
+ "in_memory_exchanges": {
+  "88d1772495e55448cffaa284894a245746b8fbb8a24a292249718c3d0171d411": [
+   {
+    "operations": [
+     106,
+     130
+    ],
+    "before": [
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 114,
+      "op_stamp": "727be76800",
+      "sketch": 98,
+      "stamp": "2139d86800",
+      "ids": {
+       "member": 174,
+       "roster": 174,
+       "header": 174,
+       "value": 174,
+       "mode": 174
+      },
+      "input": 142,
+      "support": 100,
+      "plane": 859,
+      "circles": [
+       [
+        38.0,
+        15.0,
+        0.0,
+        8.0
+       ],
+       [
+        38.0,
+        15.0,
+        0.0,
+        22.0
+       ]
+      ]
+     },
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 138,
+      "op_stamp": "a97be76800",
+      "sketch": 122,
+      "stamp": "987be76800",
+      "ids": {
+       "member": 209,
+       "roster": 209,
+       "header": 209,
+       "value": 209,
+       "mode": 209
+      },
+      "input": 179,
+      "support": 124,
+      "plane": 1151,
+      "circles": [
+       [
+        -35.0,
+        25.0,
+        0.0,
+        8.0
+       ],
+       [
+        -5.0,
+        25.0,
+        0.0,
+        8.0
+       ]
+      ]
+     }
+    ],
+    "spans": [
+     {
+      "member": [
+       25994,
+       25996
+      ],
+      "input": [
+       54575,
+       54579
+      ],
+      "support_body": [
+       54267,
+       54271
+      ],
+      "face": [
+       58104,
+       58108
+      ],
+      "last_edge": [
+       58256,
+       58260
+      ]
+     },
+     {
+      "member": [
+       26644,
+       26646
+      ],
+      "input": [
+       55077,
+       55081
+      ],
+      "support_body": [
+       54761,
+       54765
+      ],
+      "face": [
+       59010,
+       59014
+      ],
+      "last_edge": [
+       59162,
+       59166
+      ]
+     }
+    ],
+    "stale_inputs": [
+     106,
+     130
+    ],
+    "displaced_walls": [
+     149,
+     150,
+     151,
+     152,
+     186,
+     187,
+     189,
+     190
+    ],
+    "wire": [
+     106,
+     130
+    ],
+    "support_body": [
+     106,
+     130
+    ],
+    "complete": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ],
+    "same_ids": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ]
+   }
+  ],
+  "dba15b64e85aa22868b3055ee0d334e9db20d9693cc1e31ff0552defcf162795": [
+   {
+    "operations": [
+     106,
+     130
+    ],
+    "before": [
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 114,
+      "op_stamp": "545b2b6b00",
+      "sketch": 98,
+      "stamp": "435b2b6b00",
+      "ids": {
+       "member": 1140,
+       "roster": 1140,
+       "header": 1140,
+       "value": 1140,
+       "mode": 1140
+      },
+      "input": 142,
+      "support": 100,
+      "plane": 859,
+      "circles": [
+       [
+        38.0,
+        15.0,
+        0.0,
+        8.0
+       ],
+       [
+        38.0,
+        15.0,
+        0.0,
+        22.0
+       ]
+      ]
+     },
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 138,
+      "op_stamp": "8b5b2b6b00",
+      "sketch": 122,
+      "stamp": "7a5b2b6b00",
+      "ids": {
+       "member": 1175,
+       "roster": 1175,
+       "header": 1175,
+       "value": 1175,
+       "mode": 1175
+      },
+      "input": 179,
+      "support": 124,
+      "plane": 1151,
+      "circles": [
+       [
+        -35.0,
+        25.0,
+        0.0,
+        8.0
+       ],
+       [
+        -5.0,
+        25.0,
+        0.0,
+        8.0
+       ]
+      ]
+     }
+    ],
+    "spans": [
+     {
+      "member": [
+       26299,
+       26301
+      ],
+      "input": [
+       54992,
+       54996
+      ],
+      "support_body": [
+       54684,
+       54688
+      ],
+      "face": [
+       58521,
+       58525
+      ],
+      "last_edge": [
+       58673,
+       58677
+      ]
+     },
+     {
+      "member": [
+       26949,
+       26951
+      ],
+      "input": [
+       55494,
+       55498
+      ],
+      "support_body": [
+       55178,
+       55182
+      ],
+      "face": [
+       59427,
+       59431
+      ],
+      "last_edge": [
+       59579,
+       59583
+      ]
+     }
+    ],
+    "stale_inputs": [
+     106,
+     130
+    ],
+    "displaced_walls": [
+     149,
+     150,
+     151,
+     152,
+     186,
+     187,
+     189,
+     190
+    ],
+    "wire": [
+     106,
+     130
+    ],
+    "support_body": [
+     106,
+     130
+    ],
+    "complete": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ],
+    "same_ids": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ]
+   }
+  ],
+  "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211": [
+   {
+    "operations": [
+     106,
+     130
+    ],
+    "before": [
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 114,
+      "op_stamp": "2cf4c36b00",
+      "sketch": 98,
+      "stamp": "1bf4c36b00",
+      "ids": {
+       "member": 1458,
+       "roster": 1458,
+       "header": 1458,
+       "value": 1458,
+       "mode": 1458
+      },
+      "input": 142,
+      "support": 100,
+      "plane": 859,
+      "circles": [
+       [
+        38.0,
+        15.0,
+        0.0,
+        8.0
+       ],
+       [
+        38.0,
+        15.0,
+        0.0,
+        22.0
+       ]
+      ]
+     },
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 138,
+      "op_stamp": "63f4c36b00",
+      "sketch": 122,
+      "stamp": "52f4c36b00",
+      "ids": {
+       "member": 1493,
+       "roster": 1493,
+       "header": 1493,
+       "value": 1493,
+       "mode": 1493
+      },
+      "input": 179,
+      "support": 124,
+      "plane": 1151,
+      "circles": [
+       [
+        -35.0,
+        25.0,
+        0.0,
+        8.0
+       ],
+       [
+        -5.0,
+        25.0,
+        0.0,
+        8.0
+       ]
+      ]
+     }
+    ],
+    "spans": [
+     {
+      "member": [
+       26071,
+       26073
+      ],
+      "input": [
+       54652,
+       54656
+      ],
+      "support_body": [
+       54344,
+       54348
+      ],
+      "face": [
+       58181,
+       58185
+      ],
+      "last_edge": [
+       58333,
+       58337
+      ]
+     },
+     {
+      "member": [
+       26721,
+       26723
+      ],
+      "input": [
+       55154,
+       55158
+      ],
+      "support_body": [
+       54838,
+       54842
+      ],
+      "face": [
+       59087,
+       59091
+      ],
+      "last_edge": [
+       59239,
+       59243
+      ]
+     }
+    ],
+    "stale_inputs": [
+     106,
+     130
+    ],
+    "displaced_walls": [
+     149,
+     150,
+     151,
+     152,
+     186,
+     187,
+     189,
+     190
+    ],
+    "wire": [
+     106,
+     130
+    ],
+    "support_body": [
+     106,
+     130
+    ],
+    "complete": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ],
+    "same_ids": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ]
+   }
+  ],
+  "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad": [
+   {
+    "operations": [
+     106,
+     130
+    ],
+    "before": [
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 114,
+      "op_stamp": "2cf4c36b00",
+      "sketch": 98,
+      "stamp": "1bf4c36b00",
+      "ids": {
+       "member": 1458,
+       "roster": 1458,
+       "header": 1458,
+       "value": 1458,
+       "mode": 1458
+      },
+      "input": 142,
+      "support": 100,
+      "plane": 859,
+      "circles": [
+       [
+        38.0,
+        15.0,
+        0.0,
+        8.0
+       ],
+       [
+        38.0,
+        15.0,
+        0.0,
+        22.0
+       ]
+      ]
+     },
+     {
+      "kind": "Pocket",
+      "body": 3,
+      "profile": 138,
+      "op_stamp": "63f4c36b00",
+      "sketch": 122,
+      "stamp": "52f4c36b00",
+      "ids": {
+       "member": 1493,
+       "roster": 1493,
+       "header": 1493,
+       "value": 1493,
+       "mode": 1493
+      },
+      "input": 179,
+      "support": 124,
+      "plane": 1151,
+      "circles": [
+       [
+        -35.0,
+        25.0,
+        0.0,
+        8.0
+       ],
+       [
+        -5.0,
+        25.0,
+        0.0,
+        8.0
+       ]
+      ]
+     }
+    ],
+    "spans": [
+     {
+      "member": [
+       26299,
+       26301
+      ],
+      "input": [
+       54926,
+       54930
+      ],
+      "support_body": [
+       54618,
+       54622
+      ],
+      "face": [
+       58460,
+       58464
+      ],
+      "last_edge": [
+       58612,
+       58616
+      ]
+     },
+     {
+      "member": [
+       26949,
+       26951
+      ],
+      "input": [
+       55428,
+       55432
+      ],
+      "support_body": [
+       55112,
+       55116
+      ],
+      "face": [
+       59361,
+       59365
+      ],
+      "last_edge": [
+       59513,
+       59517
+      ]
+     }
+    ],
+    "stale_inputs": [
+     106,
+     130
+    ],
+    "displaced_walls": [
+     345,
+     346,
+     347,
+     348,
+     355,
+     356,
+     358,
+     359
+    ],
+    "wire": [
+     106,
+     130
+    ],
+    "support_body": [
+     106,
+     130
+    ],
+    "complete": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ],
+    "same_ids": [
+     {
+      "operation": 106,
+      "selection": "target changed",
+      "equal_circles": true
+     },
+     {
+      "operation": 130,
+      "selection": "target changed",
+      "equal_circles": true
+     }
+    ]
+   }
+  ]
+ }
+}

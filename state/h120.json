@@ -1,0 +1,619 @@
+{
+ "catia_tested": false,
+ "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+ "release": "V5R21SP0HF0",
+ "observed": {
+  "solver": 22,
+  "sketch": 21,
+  "wire": [
+   2012,
+   2018,
+   2024,
+   2030,
+   2036
+  ],
+  "solid_rims_mm": [
+   [
+    76.2000000003048,
+    57.1500000002286
+   ],
+   [
+    23.87600000009551,
+    114.3000000004572
+   ],
+   [
+    23.87600000009551,
+    76.20000000030478
+   ],
+   [
+    -0.0,
+    114.3000000004572
+   ]
+  ],
+  "display_vertices": 190,
+  "triangles": 376,
+  "groups": 7
+ },
+ "span_columns": [
+  "owner",
+  "field",
+  "start",
+  "stop"
+ ],
+ "input18_plus1": {
+  "CATPrtCont": [
+   [
+    18,
+    "length",
+    3593,
+    3601
+   ],
+   [
+    37,
+    "x",
+    6288,
+    6296
+   ],
+   [
+    37,
+    "y",
+    6297,
+    6305
+   ],
+   [
+    37,
+    "u",
+    6306,
+    6314
+   ],
+   [
+    37,
+    "v",
+    6315,
+    6323
+   ],
+   [
+    37,
+    "high",
+    6333,
+    6341
+   ],
+   [
+    38,
+    "x",
+    6453,
+    6461
+   ],
+   [
+    39,
+    "x",
+    6573,
+    6581
+   ],
+   [
+    40,
+    "x",
+    6714,
+    6722
+   ],
+   [
+    43,
+    "low",
+    7468,
+    7476
+   ],
+   [
+    47,
+    "length",
+    8273,
+    8281
+   ]
+  ],
+  "CGMGeom": [
+   [
+    2005,
+    "curve",
+    3461,
+    3469
+   ],
+   [
+    2005,
+    "curve",
+    3477,
+    3485
+   ],
+   [
+    2005,
+    "curve",
+    3485,
+    3493
+   ],
+   [
+    2005,
+    "curve",
+    3493,
+    3501
+   ],
+   [
+    2005,
+    "curve",
+    3501,
+    3509
+   ],
+   [
+    2006,
+    "curve",
+    3518,
+    3526
+   ],
+   [
+    2007,
+    "bounds",
+    3575,
+    3579
+   ],
+   [
+    2019,
+    "map",
+    3767,
+    3775
+   ],
+   [
+    2019,
+    "map",
+    3775,
+    3783
+   ],
+   [
+    2020,
+    "incidence",
+    3791,
+    3799
+   ],
+   [
+    2020,
+    "incidence",
+    3800,
+    3808
+   ],
+   [
+    2021,
+    "incidence",
+    3817,
+    3825
+   ],
+   [
+    2021,
+    "incidence",
+    3826,
+    3834
+   ]
+  ]
+ },
+ "trials": [
+  {
+   "increments_mm": {
+    "17": 1
+   },
+   "changed_lengths": [
+    45,
+    55
+   ],
+   "moved_points": [
+    36,
+    38
+   ],
+   "moved_lines": [
+    34,
+    37,
+    39
+   ],
+   "stale_wire": [
+    34,
+    37,
+    39
+   ],
+   "outside_marker_path": [
+    34,
+    36,
+    37,
+    38,
+    39
+   ],
+   "stale_rim_points": [
+    36,
+    38
+   ],
+   "spec_omissions": {
+    "formula result": 1,
+    "line length": 2,
+    "offset disagreement": 2,
+    "line endpoint disagreement": 5,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 3,
+    "map interval": 12,
+    "R21 limits": 12,
+    "line domain": 2
+   },
+   "spec_scalars": 12,
+   "wire_scalars": 29,
+   "map_scalars": 6,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 3,
+    "CGMGeom": 19
+   }
+  },
+  {
+   "increments_mm": {
+    "18": 1
+   },
+   "changed_lengths": [
+    47
+   ],
+   "moved_points": [
+    38,
+    40
+   ],
+   "moved_lines": [
+    37,
+    39,
+    43
+   ],
+   "stale_wire": [
+    37,
+    39
+   ],
+   "outside_marker_path": [
+    37,
+    38,
+    39,
+    40,
+    43
+   ],
+   "stale_rim_points": [
+    38
+   ],
+   "spec_omissions": {
+    "formula result": 1,
+    "line length": 2,
+    "line endpoint disagreement": 6,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 2,
+    "line domain": 2,
+    "map interval": 4,
+    "R21 limits": 4,
+    "wire bounds": 1
+   },
+   "spec_scalars": 11,
+   "wire_scalars": 13,
+   "map_scalars": 2,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 3,
+    "CGMGeom": 10
+   }
+  },
+  {
+   "increments_mm": {
+    "19": 1
+   },
+   "changed_lengths": [
+    49,
+    55
+   ],
+   "moved_points": [
+    30,
+    33,
+    36
+   ],
+   "moved_lines": [
+    27,
+    31,
+    34,
+    37
+   ],
+   "stale_wire": [
+    27,
+    31,
+    34,
+    37
+   ],
+   "outside_marker_path": [
+    27,
+    30,
+    31,
+    33,
+    34,
+    36,
+    37
+   ],
+   "stale_rim_points": [
+    30,
+    33,
+    36
+   ],
+   "spec_omissions": {
+    "formula result": 1,
+    "line length": 2,
+    "offset disagreement": 2,
+    "line endpoint disagreement": 8,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 3,
+    "line domain": 2,
+    "map interval": 10,
+    "R21 limits": 10,
+    "wire bounds": 1
+   },
+   "spec_scalars": 15,
+   "wire_scalars": 26,
+   "map_scalars": 5,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 3,
+    "CGMGeom": 10
+   }
+  },
+  {
+   "increments_mm": {
+    "20": 1
+   },
+   "changed_lengths": [
+    51
+   ],
+   "moved_points": [
+    33,
+    36
+   ],
+   "moved_lines": [
+    31,
+    34,
+    37
+   ],
+   "stale_wire": [
+    31,
+    34,
+    37
+   ],
+   "outside_marker_path": [
+    31,
+    33,
+    34,
+    36,
+    37
+   ],
+   "stale_rim_points": [
+    33,
+    36
+   ],
+   "spec_omissions": {
+    "formula result": 1,
+    "line length": 2,
+    "line endpoint disagreement": 6,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 2,
+    "line domain": 2,
+    "map interval": 6,
+    "R21 limits": 6
+   },
+   "spec_scalars": 11,
+   "wire_scalars": 16,
+   "map_scalars": 3,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 3,
+    "CGMGeom": 10
+   }
+  },
+  {
+   "increments_mm": {
+    "17": 6
+   },
+   "changed_lengths": [
+    45,
+    55
+   ],
+   "moved_points": [
+    36,
+    38
+   ],
+   "moved_lines": [
+    34,
+    37,
+    39
+   ],
+   "stale_wire": [
+    34,
+    37,
+    39
+   ],
+   "outside_marker_path": [
+    34,
+    36,
+    37,
+    38,
+    39
+   ],
+   "stale_rim_points": [
+    36,
+    38
+   ],
+   "spec_omissions": {
+    "formula result": 1,
+    "line length": 2,
+    "offset disagreement": 2,
+    "line endpoint disagreement": 5,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 3,
+    "map interval": 12,
+    "R21 limits": 12,
+    "line domain": 2
+   },
+   "spec_scalars": 12,
+   "wire_scalars": 29,
+   "map_scalars": 6,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 4,
+    "CGMGeom": 19
+   }
+  },
+  {
+   "increments_mm": {
+    "17": 3,
+    "19": -6
+   },
+   "changed_lengths": [
+    45,
+    49
+   ],
+   "moved_points": [
+    30,
+    33,
+    38
+   ],
+   "moved_lines": [
+    27,
+    31,
+    34,
+    37,
+    39
+   ],
+   "stale_wire": [
+    27,
+    31,
+    34,
+    37,
+    39
+   ],
+   "outside_marker_path": [
+    27,
+    30,
+    31,
+    33,
+    34,
+    37,
+    38,
+    39
+   ],
+   "stale_rim_points": [
+    30,
+    33,
+    38
+   ],
+   "spec_omissions": {
+    "formula result": 2,
+    "line length": 4,
+    "line endpoint disagreement": 8,
+    "line direction or interval": 2
+   },
+   "wire_omissions": {
+    "wire endpoints": 4,
+    "map interval": 14,
+    "R21 limits": 14,
+    "line domain": 2,
+    "wire bounds": 1
+   },
+   "spec_scalars": 16,
+   "wire_scalars": 35,
+   "map_scalars": 7,
+   "alternate_trim_offsets": [
+    6324,
+    6333
+   ],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 3,
+    "CGMGeom": 19
+   }
+  },
+  {
+   "increments_mm": {
+    "18": 1,
+    "20": 1
+   },
+   "changed_lengths": [
+    47,
+    51
+   ],
+   "moved_points": [
+    33,
+    36,
+    38,
+    40
+   ],
+   "moved_lines": [
+    31,
+    34,
+    37,
+    39,
+    43
+   ],
+   "stale_wire": [
+    31,
+    34,
+    37,
+    39
+   ],
+   "outside_marker_path": [
+    31,
+    33,
+    34,
+    36,
+    37,
+    38,
+    39,
+    40,
+    43
+   ],
+   "stale_rim_points": [
+    33,
+    36,
+    38
+   ],
+   "spec_omissions": {
+    "formula result": 2,
+    "line length": 4,
+    "line endpoint disagreement": 7
+   },
+   "wire_omissions": {
+    "wire endpoints": 3,
+    "map interval": 2,
+    "R21 limits": 2,
+    "wire bounds": 1
+   },
+   "spec_scalars": 13,
+   "wire_scalars": 8,
+   "map_scalars": 1,
+   "alternate_trim_offsets": [],
+   "inverse_differing_bytes": {
+    "CATPrtCont": 0,
+    "CGMGeom": 0
+   }
+  }
+ ]
+}

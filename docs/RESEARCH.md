@@ -221,6 +221,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-117](../formats/h117.md) compares ProfileList and body IDs with the sketch header, repeated value and mode ID by owner and serial. All 2,610 mixed assignments withheld only the conflicting pick. The 87 consistent renumberings passed. Nine of the 87 native paths use secondary bodies.
 
+[H-119](../formats/h119.md) distinguishes eight controlled sketch changes with equal placed circles even when five ID values stay fixed. All 115 native support faces and ordered boundaries agree with their cells. The three supplied native pairs contain no observed target change.
+
 [H-107](../formats/h107.md) · The operation, history input and sketch wire agree on 87/87 Pad and Pocket paths across 41 bodies. All 41 same-body exchanges of intact references pass the ID checks and fail the history check. Exchanging the scope inputs as well leaves 41/41 detectable parent mismatches. Selection within a multi-contour sketch remains open.
 
 [H-112](../formats/h112.md) · Both center lines are separate from the four reported edges and the stored wire. A 1 mm lateral shift contradicts four saved radii across two operations. Shortening the axis segment passes the internal checks. Matching the two remaining scripted profiles brings the combined total to 105/105.
@@ -256,6 +258,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
 
 [H-114](../formats/h114.md) · Candidate for six formula dependencies on a separate R21 shaft. Eleven DataBloc inputs disagree with the header rule. The original CAAclean plate still matches all 29 markers and 16 flags. In ten K20 offset trials the regenerated point and section frame fall outside the marker paths.
+
+[H-120](../formats/h120.md) · Seven input changes on the R21 shaft regenerated the specification and sketch wire in memory. All 90 specification and 156 wire omissions were detected, including 30 map limits. Six inverse edits left byte differences. The original solid and display remain stale controls.
 
 [H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
 
