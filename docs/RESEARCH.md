@@ -217,6 +217,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-097](../formats/h097.md) · Four directed joins predict the inverse of the slot traversal, explaining the H-084 ordinal discrepancy. The R21 right arc crosses zero. Both trimmed halves agree with the script and the separately decoded wire. The local report fields recover 257 geometry entries, including six points, given the stored sketch list. Complete mode payloads predicted from the specification improve from 11/35 to 12/35. Only one profile distinguishes traversal from creation order.
 
+[H-117](../formats/h117.md) compares ProfileList and body IDs with the sketch header, repeated value and mode ID by owner and serial. All 2,610 mixed assignments withheld only the conflicting pick. The 87 consistent renumberings passed. Nine of the 87 native paths use secondary bodies.
+
 [H-107](../formats/h107.md) · The operation, history input and sketch wire agree on 87/87 Pad and Pocket paths across 41 bodies. All 41 same-body exchanges of intact references pass the ID checks and fail the history check. Exchanging the scope inputs as well leaves 41/41 detectable parent mismatches. Selection within a multi-contour sketch remains open.
 
 [H-112](../formats/h112.md) · Both center lines are separate from the four reported edges and the stored wire. A 1 mm lateral shift contradicts four saved radii across two operations. Shortening the axis segment passes the internal checks. Matching the two remaining scripted profiles brings the combined total to 105/105.
