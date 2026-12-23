@@ -96,4 +96,10 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-109 | [Circular floor partitions](H-109.md) |
 | H-110 | [Circle coverage by pocket](H-110.md) |
 | H-111 | [Local circle labels](H-111.md) |
+| H-112 | [Center lines and revolved profiles](H-112.md) |
+| H-113 | [Solver targets outside the saved wire](H-113.md) |
+| H-114 | [Formula inputs and solver propagation](H-114.md) |
+| H-115 | [Through Hole motion](H-115.md) |
+| H-116 | [From endpoint links to directed sketch wires](H-116.md) |
+| H-117 | [Independent sketch ID checks by owner and serial](H-117.md) |
 | H-118 | [Mixed-slot edge labels and walls](H-118.md) |
