@@ -18,6 +18,18 @@ The [offline sketch checker](formats/h095.md) reads point references, constraint
 python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 --radius 18 --hold-center
 ```
 
+## K24 · Edit your own native part and let CATIA rebuild it
+
+[Try the native test](docs/K24-TEST.md) · [Evidence](formats/h103.md) · [How the state is stored](formats/h102.md)
+
+K24 changes a Pad length in a V5R21 part that you built yourself. It marks the dependent features as not up to date and computes no geometry. CATIA should rebuild them with Update. The script needs Python 3.11+ and no packages.
+
+```sh
+python3 -S -m tools.k24 part.CATPart part_20.CATPart --pad-length 20
+```
+
+On a known pair, all 273 records have the same content as the file that CATIA saved after the same edit without Update. **CATIA has not opened a K24 file yet.**
+
 ## K23 · Can a complete 31 mm revision be built from the earlier save?
 
 [The offline reconstruction](formats/h092.md) produces a full file from a 25 mm Pad, four Pockets and a declared edit. Its translated STEP solid matches a [separately built reference](formats/h092_solid.md) in both Boolean directions. This is one known R21 design. A second design and the native edit test remain open.

@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-108
+# CATPart research register
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -234,3 +234,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
+
+## Synchronization state and K24
+
+[H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
+
+[H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
+
+[H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.

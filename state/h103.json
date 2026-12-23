@@ -1,0 +1,452 @@
+{
+ "source": "https://github.com/huanhuan233/CAAclean at 1df402e",
+ "plate": {
+  "sha256": [
+   "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+   "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7"
+  ],
+  "edit": {
+   "pad": "Pad_Base",
+   "old_mm": 25.0,
+   "new_mm": 27,
+   "bytes": [
+    141306,
+    141306
+   ],
+   "cleared_markers": 29,
+   "stale_objects": 16,
+   "stale_features": [
+    "Pad_Base",
+    "Hole_Blind",
+    "Hole_Through",
+    "Hole_Counterbore",
+    "Hole_Threaded",
+    "CoolingPort_A",
+    "Pocket_Control"
+   ],
+   "sha256": "6084aa99ca4389a98e43f7495a46baa6d258babf9ecebe71e7bd831dee78493d",
+   "catia_tested": false
+  },
+  "records_equal": 273,
+  "supplied_from_native": {
+   "modification_second": 1785765889
+  },
+  "regions_equal_to_native": [
+   2,
+   3,
+   4,
+   5,
+   8,
+   9,
+   10,
+   11,
+   13,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   34,
+   35,
+   37,
+   38,
+   40,
+   41,
+   42,
+   46
+  ],
+  "regions_different": [
+   6,
+   7,
+   12,
+   16,
+   33,
+   36,
+   39,
+   43,
+   44,
+   45
+  ],
+  "product_bytes_different": [
+   805
+  ],
+  "file_bytes_changed": 51,
+  "incomplete_edits": {
+   "markers left synchronized": 16,
+   "header flags left clear": 16,
+   "one marker left synchronized": 1,
+   "source unchanged": 17
+  }
+ },
+ "cohort": {
+  "columns": [
+   "pad",
+   "old_mm",
+   "new_mm",
+   "added_bytes",
+   "cleared_markers",
+   "stale_objects",
+   "stale_features"
+  ],
+  "accepted": {
+   "8174f11c15a58cdcd07c34d0ea1ea034b38c0276908d14c9bf3d5c74204d4655": [
+    "business_fasteners.CATPart",
+    [
+     "Pad_BusinessFastenerCarrier",
+     15.0,
+     21.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "0ef3692dadcbc18cb4581664e830244edbb922ef9c5604f7e6cc7fdf1fa535f3": [
+    "business_seal_bond.CATPart",
+    [
+     "Pad_BusinessSealBondCarrier",
+     15.0,
+     21.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "ec2c96d08d340345e32b9741e22d0d834c6cd55d0b4e92ec54ed5acb239ca614": [
+    "geo_cavities.CATPart",
+    [
+     "Pad_Cavity_Block",
+     30.0,
+     36.0,
+     1,
+     15,
+     9,
+     5
+    ]
+   ],
+   "ef33633660e6a720a94009428f073ba0b36c159a0b4000a4f4daf9ebba6f5d93": [
+    "geo_slots_steps.CATPart",
+    [
+     "Pad_Slot_Base",
+     18.0,
+     24.0,
+     1,
+     21,
+     12,
+     8
+    ],
+    [
+     "Pad_OuterStep_1",
+     28.0,
+     34.0,
+     0,
+     11,
+     7,
+     3
+    ],
+    [
+     "Pad_OuterStep_2",
+     38.0,
+     44.0,
+     0,
+     9,
+     6,
+     2
+    ],
+    [
+     "Pad_ShaftShoulder",
+     32.0,
+     38.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "34ea70d9268d7d56d683e32fd4acdbb3a9238449d99b79035e9e59c00a1cb1a9": [
+    "measure_analytic_mass.CATPart",
+    [
+     "Pad_MeasureBlock",
+     20.0,
+     26.0,
+     0,
+     9,
+     6,
+     2
+    ],
+    [
+     "Pad_MeasureCylinder",
+     35.0,
+     41.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "8a80a0126b32b1ea1418ae9736aaa5b3b6cb044d53b79c36c1e9925aad991810": [
+    "parameters_units_properties.CATPart",
+    [
+     "Pad_ParameterCarrier",
+     16.0,
+     22.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "1ffad5964894f1ff041f5862903798feaf04519a05ad25d4228cb0787e5e02fc": [
+    "pd_pad_primitives.CATPart",
+    [
+     "Pad_Rectangular",
+     12.0,
+     18.0,
+     0,
+     13,
+     8,
+     4
+    ],
+    [
+     "Pad_Circular",
+     20.0,
+     26.0,
+     0,
+     11,
+     7,
+     3
+    ],
+    [
+     "Pad_Irregular",
+     27.0,
+     33.0,
+     0,
+     9,
+     6,
+     2
+    ],
+    [
+     "Pad_MultiLevel_4",
+     34.0,
+     40.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "88d1772495e55448cffaa284894a245746b8fbb8a24a292249718c3d0171d411": [
+    "pd_pocket_depths.CATPart",
+    [
+     "Pad_Base",
+     25.0,
+     31.0,
+     1,
+     15,
+     9,
+     5
+    ]
+   ],
+   "dba15b64e85aa22868b3055ee0d334e9db20d9693cc1e31ff0552defcf162795": [
+    "registry_real_types.CATPart",
+    [
+     "Pad_Base",
+     25.0,
+     31.0,
+     0,
+     15,
+     9,
+     5
+    ]
+   ],
+   "bccd81302f1e5ac7c8678427db39e8bd2b99c9cc48786c11a08b5e0cc704fec2": [
+    "registry_statuses.CATPart",
+    [
+     "Pad_Verified",
+     15.0,
+     21.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "3286769f3b22c0c125412fc6b8aacef6ca4151fa18e77ee4425e647ee2a0aa6f": [
+    "version_business_v1.CATPart",
+    [
+     "Pad_BusinessSealBondCarrier",
+     15.0,
+     21.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e": [
+    "version_business_v2.CATPart",
+    [
+     "Pad_BusinessSealBondCarrier",
+     15.0,
+     21.0,
+     0,
+     7,
+     5,
+     1
+    ]
+   ],
+   "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211": [
+    "version_part_v1.CATPart",
+    [
+     "Pad_Base",
+     25.0,
+     31.0,
+     0,
+     15,
+     9,
+     5
+    ]
+   ],
+   "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad": [
+    "version_part_v2.CATPart",
+    [
+     "Pad_Base",
+     31.0,
+     37.0,
+     0,
+     15,
+     9,
+     5
+    ]
+   ],
+   "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": [
+    "partdesign_holes_updated.CATPart",
+    [
+     "Pad_Base",
+     25.0,
+     31.0,
+     0,
+     29,
+     16,
+     7
+    ]
+   ]
+  },
+  "refused": {
+   "1fe91dee7622c6b49859874d07f3117f44161368b0c8bdcac6fc69ee34c05a25": [
+    "fta_all_semantic_types.CATPart",
+    "sequence"
+   ],
+   "e13c862a11623c8f001f318b235ed1cc1adc55a2afc2ab1b513e1e4dfc7be05a": [
+    "fta_all_semantic_types_scaffold.CATPart",
+    "dictionary index"
+   ],
+   "3cfe7042a94d30b6870915615fdb3abfdffd260f7dddcb01918c34b53c42dc9b": [
+    "fta_geometry_references.CATPart",
+    "sequence"
+   ],
+   "93b980c5bf3045a25bfed7e9f9f662533cb2d835ee575c34a8a426ae665f2095": [
+    "fta_geometry_references_scaffold.CATPart",
+    "dictionary index"
+   ],
+   "87bb4e818bcb75498caae7b9dc55de6450e36da78ae47b71de98efa20901272f": [
+    "fta_orphan_invalid.CATPart",
+    "sequence"
+   ],
+   "27f6137926b6782bce9fc67c0cbbbd5756a58adaa4cba86a257aeac175b00e7a": [
+    "fta_orphan_invalid_scaffold.CATPart",
+    "dictionary index"
+   ],
+   "540d2d33d9e9a3c70a74fd9af8d6051ab6f6fad1b1f8606060465a77d1d57c20": [
+    "gsd_analytic_elements.CATPart",
+    "one matching specification stream required"
+   ],
+   "67b37d06c40d6eed5800b9b44b78d42f11555bc15639edd1e383008d6c7785a6": [
+    "negative_empty_surface_imported.CATPart",
+    "one matching specification stream required"
+   ],
+   "0cbcc8eddfb822e35882bbccd36699aa8f35d3e19be25e4276c619eb366dc53f": [
+    "pd_chamfer_variants.CATPart",
+    "unsupported operation Chamfer"
+   ],
+   "b84047eea80a47450ce877af2d4cd194fdbbe319df0e5bf2d01dc11080302b2c": [
+    "pd_fillet_constant.CATPart",
+    "unsupported operation EdgeFillet"
+   ],
+   "118170412e86b42b3e3f19525e7d8e07625104cbed768191179362da52f7aad2": [
+    "pd_multibody_booleans.CATPart",
+    "unconfirmed history"
+   ],
+   "6b39cfe11f299b2f07f147cadb05b7e6817bcb17b77026ae53f74280a32bff00": [
+    "pd_patterns.CATPart",
+    "unconfirmed history"
+   ],
+   "afaa78c3dd41e0096c090702101012807a95cd544fae5450f2b7200d9fc8d171": [
+    "pd_rib_slot.CATPart",
+    "one matching specification stream required"
+   ],
+   "248e6403568db4b642e46ac5bca3fd263abd2975cec666bb7fe2cd66a599bb1c": [
+    "pd_shaft_groove.CATPart",
+    "one matching specification stream required"
+   ],
+   "ff60483c070b8f5d798e4d53ff151e7a67deab9da7b451de4769dabe2779c6dc": [
+    "pd_shell_thickness.CATPart",
+    "unconfirmed history"
+   ],
+   "4f54a696644de05a4cfa98f32a1c8415058e7d5ad89e32dc377c4f217356133f": [
+    "pressure_pad_pocket_fillet_chamfer.CATPart",
+    "unsupported operation Chamfer, EdgeFillet"
+   ],
+   "0b539549db615411eae61ef6971d9ab2eed81582dc8f40f094acbf477ae81d71": [
+    "fta_all_semantic_types_scaffold_20260805_134416.CATPart",
+    "dictionary index"
+   ],
+   "a221b33871d6c7fb6b0df9e1c1c784d49a73129c4cfcd1933dd029a4e7da9729": [
+    "fta_geometry_references_scaffold_20260805_134424.CATPart",
+    "dictionary index"
+   ],
+   "0957ff29ee210cc1e586ac3954a00c5ad5f23723b8f995aae7771438901ef51f": [
+    "fta_orphan_invalid_scaffold_20260805_134431.CATPart",
+    "dictionary index"
+   ],
+   "81d20b311608560485d89c047f01967ca22d532569703086f562b4c05d9fbd82": [
+    "version_fta_v1_scaffold_20260805_134440.CATPart",
+    "dictionary index"
+   ],
+   "c141b413e55b46c4b85a78d37fc75f7c7c92de971dd99e053c32a55b25f093c0": [
+    "pd_rib_slot.CATPart",
+    "one matching specification stream required"
+   ],
+   "fd51a95968a8ca06e72f2c47c32b4b2517dc64db09e8ec3cde55f3f89acdc18f": [
+    "pd_multibody_booleans.CATPart",
+    "unconfirmed history"
+   ],
+   "e4e8b5ab0834ac1e37201be97c2964ea24c501b215d6d48b5a03566ecedff797": [
+    "pd_patterns.CATPart",
+    "unsupported operation RectPattern"
+   ],
+   "06df2565c2597b8bfb493c71212ed8977683c89b9b8a133e018dd59d2b93b239": [
+    "version_fta_v1_scaffold.CATPart",
+    "dictionary index"
+   ],
+   "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": [
+    "partdesign_holes_stale.CATPart",
+    "part is not up to date, run Update in CATIA first"
+   ]
+  }
+ }
+}
