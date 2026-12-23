@@ -1,0 +1,63 @@
+{
+  "digest": "ef33633660e6a720a94009428f073ba0b36c159a0b4000a4f4daf9ebba6f5d93",
+  "rows": [
+    {
+      "ea": 135,
+      "kind": "line",
+      "edge": 1231,
+      "cell": 153,
+      "rank": 1,
+      "label": 1,
+      "label_offset": 113551,
+      "parent": 153,
+      "parent_offset": 113860,
+      "face": 1406
+    },
+    {
+      "ea": 136,
+      "kind": "line",
+      "edge": 1243,
+      "cell": 155,
+      "rank": 3,
+      "label": 3,
+      "label_offset": 113627,
+      "parent": 155,
+      "parent_offset": 113776,
+      "face": 1410
+    },
+    {
+      "ea": 137,
+      "kind": "arc",
+      "edge": 1249,
+      "cell": 156,
+      "rank": 4,
+      "label": 4,
+      "label_offset": 113665,
+      "parent": 156,
+      "parent_offset": 113734,
+      "face": 1412
+    },
+    {
+      "ea": 138,
+      "kind": "arc",
+      "edge": 1237,
+      "cell": 154,
+      "rank": 2,
+      "label": 2,
+      "label_offset": 113589,
+      "parent": 154,
+      "parent_offset": 113818,
+      "face": 1408
+    }
+  ],
+  "roster_disagreements": [
+    136,
+    137,
+    138
+  ],
+  "controls": {
+    "label": 23,
+    "parent": 23,
+    "paired": 23
+  }
+}

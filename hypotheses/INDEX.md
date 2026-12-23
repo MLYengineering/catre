@@ -83,3 +83,4 @@ Parallel investigation · [H-110 · Circle coverage by pocket](H-110.md)
 | H-108 | [Surface references follow fillets and sketches, not pockets](H-108.md) |
 | H-109 | [Circular floor partitions](H-109.md) |
 | H-110 | [Circle coverage by pocket](H-110.md) |
+| H-118 | [Mixed-slot edge labels and walls](H-118.md) |
