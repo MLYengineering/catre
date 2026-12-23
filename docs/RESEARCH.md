@@ -201,6 +201,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-095](../formats/h095.md) · All 89 closed profiles pass the planar checks and 291 edges share their local sketch support. The archived K5.1 pocket passes the planar check and fails the support check. For K5.11 the R18 prediction leaves 22 mm clearance if the center stays fixed. The native edit, update and fresh-session measurements remain open.
 
+[H-097](../formats/h097.md) · Four directed joins predict the inverse of the slot traversal, explaining the H-084 ordinal discrepancy. The R21 right arc crosses zero. Both trimmed halves agree with the script and the separately decoded wire. The local report fields recover 257 geometry entries, including six points, given the stored sketch list. Complete mode payloads predicted from the specification improve from 11/35 to 12/35. Only one profile distinguishes traversal from creation order.
+
 ## Native twin
 
 [H-096](../formats/h096.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA with the same four bare lines and closed circle as the scripted fixtures of H-093. It saves six states of the twin, including an edit without Update and two inactive states, and three stages of a second part with a free circle, a driving radius and an origin attachment. A VBScript engine ran it against a stand-in and detected seven broken variants. All 53 member names occur in pycatia 0.11.1. No CATIA session ran. Nineteen predictions are frozen for the first native run.

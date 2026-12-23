@@ -63,6 +63,7 @@ This directory contains the original working notes for H-001 through H-108 excep
 | H-094 | [Compare directed points, constraints and solver membership](H-094.md) |
 | H-095 | [Check profile closure and simulate dimension edits](H-095.md) |
 | H-096 | [A macro for the native twin of K5.9 and its save states](H-096.md) |
+| H-097 | [Derive the rounded slot order from point coincidences](H-097.md) |
 | H-098 | [Rules across public native parts and where generated files leave them](H-098.md) |
 | H-099 | [K5.12 with a preview stream and the Pad defaults of a native bag](H-099.md) |
 | H-100 | [The ordinal base of fixed-width keys in the value block](H-100.md) |
