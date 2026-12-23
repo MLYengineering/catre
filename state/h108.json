@@ -1,0 +1,213 @@
+{
+ "catia_tested": false,
+ "feature_kinds": [
+  "Add",
+  "Chamfer",
+  "CircPattern",
+  "CloseSurface",
+  "EdgeFillet",
+  "GSMAssemble",
+  "GSMAxisExplicit",
+  "GSMAxisLine",
+  "GSMBiDim",
+  "GSMBoundary",
+  "GSMCircle",
+  "GSMCircle2PointsRad",
+  "GSMCircle3Points",
+  "GSMCircleCtrPt",
+  "GSMCircleCtrRad",
+  "GSMCorner",
+  "GSMCurve",
+  "GSMCurvePt",
+  "GSMCurvePtCstCrv",
+  "GSMDirection",
+  "GSMExtract",
+  "GSMExtremum",
+  "GSMExtrude",
+  "GSMFill",
+  "GSMGridFace",
+  "GSMGridSet",
+  "GSMGridSubset",
+  "GSMHelix",
+  "GSMInternal",
+  "GSMIntersect",
+  "GSMInverse",
+  "GSMLine",
+  "GSMLineCorner",
+  "GSMLineCornerPoint",
+  "GSMLineNormal",
+  "GSMLinePtDir",
+  "GSMLinePtPt",
+  "GSMLoft",
+  "GSMMonoDim",
+  "GSMMultiExtract",
+  "GSMMultiExtractConstraint",
+  "GSMMultiSel",
+  "GSMNear",
+  "GSMOffset",
+  "GSMPlane",
+  "GSMPlane1Curve",
+  "GSMPlane1Line1Pt",
+  "GSMPlane2Lines",
+  "GSMPlane3Points",
+  "GSMPlaneAngle",
+  "GSMPlaneNormal",
+  "GSMPlaneOffset",
+  "GSMPlaneOffsetPt",
+  "GSMPlaneTangent",
+  "GSMPoint",
+  "GSMPointBetween",
+  "GSMPointCenter",
+  "GSMPointCoord",
+  "GSMPointOnCurve",
+  "GSMPointOnPlane",
+  "GSMPointOnSurface",
+  "GSMPointTangent",
+  "GSMPositionTransfo",
+  "GSMProject",
+  "GSMRevol",
+  "GSMRotate",
+  "GSMSplit",
+  "GSMSweep",
+  "GSMSweepUnspec",
+  "GSMSweepUnspecPosInputs",
+  "GSMSymmetry",
+  "GSMTool",
+  "GSMToolCFE",
+  "GSMTranslate",
+  "GSMTriDim",
+  "GSMTrim",
+  "GSMZeroDim",
+  "Groove",
+  "Hole",
+  "MechanicalShapeFeature",
+  "Mirror",
+  "MultiPad",
+  "PRTSketch",
+  "Pad",
+  "Pocket",
+  "RectPattern",
+  "Remove",
+  "Rib",
+  "SfdOpeningContributionForP",
+  "Shaft",
+  "Slot",
+  "Split",
+  "ThickSurface",
+  "Thread",
+  "TritangentFillet"
+ ],
+ "hypothesis": "H-108",
+ "k511": {
+  "before_any_feature": 0,
+  "features": {
+   "PRTSketch": 2,
+   "Pad": 1,
+   "Pocket": 1
+  },
+  "features_with_references": 0,
+  "reference_objects": 0
+ },
+ "public_r21": {
+  "feature_kinds": 95,
+  "features_with_and_without_own_references": {
+   "Chamfer": {
+    "with_references": 109,
+    "without": 1
+   },
+   "EdgeFillet": {
+    "with_references": 1000,
+    "without": 21
+   },
+   "Groove": {
+    "with_references": 3,
+    "without": 59
+   },
+   "Hole": {
+    "with_references": 0,
+    "without": 85
+   },
+   "Mirror": {
+    "with_references": 25,
+    "without": 36
+   },
+   "PRTSketch": {
+    "with_references": 952,
+    "without": 494
+   },
+   "Pad": {
+    "with_references": 119,
+    "without": 337
+   },
+   "Pocket": {
+    "with_references": 70,
+    "without": 302
+   },
+   "Shaft": {
+    "with_references": 10,
+    "without": 173
+   }
+  },
+  "parts": 197,
+  "parts_by_pad_pocket_and_reference": [
+   {
+    "any_reference": false,
+    "pad": false,
+    "parts": 41,
+    "pocket": false
+   },
+   {
+    "any_reference": true,
+    "pad": false,
+    "parts": 45,
+    "pocket": false
+   },
+   {
+    "any_reference": true,
+    "pad": false,
+    "parts": 7,
+    "pocket": true
+   },
+   {
+    "any_reference": false,
+    "pad": true,
+    "parts": 2,
+    "pocket": false
+   },
+   {
+    "any_reference": true,
+    "pad": true,
+    "parts": 35,
+    "pocket": false
+   },
+   {
+    "any_reference": true,
+    "pad": true,
+    "parts": 67,
+    "pocket": true
+   }
+  ],
+  "parts_with_a_pocket": {
+   "after a pocket, after a sketch": 29,
+   "none after a pocket, after a sketch": 41,
+   "none after a pocket, none after a sketch": 4
+  },
+  "references": 16505,
+  "references_by_preceding_feature": {
+   "Chamfer": 740,
+   "EdgeFillet": 7079,
+   "GSMCircle3Points": 120,
+   "GSMExtract": 180,
+   "GSMInternal": 107,
+   "GSMLineCorner": 172,
+   "GSMPlane3Points": 314,
+   "GSMPointCenter": 109,
+   "MultiPad": 175,
+   "PRTSketch": 5573,
+   "Pad": 296,
+   "Pocket": 275
+  },
+  "release": "R21"
+ },
+ "status": "candidate"
+}

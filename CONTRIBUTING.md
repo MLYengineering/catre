@@ -4,7 +4,7 @@ The most useful contribution is a result another person can repeat. English is p
 
 ## First contributions
 
-* **I have CATIA V5.** Follow [one circle edit](docs/CATIA-TESTING.md#circle-test) and leave a [text comment on #1](https://github.com/MLYengineering/catre/issues/1). A failure at the first step is welcome.
+* **I have CATIA V5.** [Run one macro](docs/TWIN.md) that builds our test plate natively, or follow [one circle edit](docs/CATIA-TESTING.md#circle-test). Leave a [text comment on #1](https://github.com/MLYengineering/catre/issues/1). A failure at the first step is welcome.
 * **I have Python.** Try [the offline tour](README.md#inspect-two-catpart-files-without-catia), then [test a four-corner loop in #2](https://github.com/MLYengineering/catre/issues/2). See [open starter issues](https://github.com/MLYengineering/catre/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for availability.
 * **I work on CAD translation.** [Review the three STEP controls](docs/CATPart-to-STEP.md). Can you suggest an independent check for a stale representation? Explain which result would disprove your idea.
 

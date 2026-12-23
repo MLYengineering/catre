@@ -1,4 +1,4 @@
-# Research status · 22 December 2026
+# Research status · 23 December 2026
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -84,6 +84,12 @@ cadmpeg 0.7.12 agrees on geometry and 15 features with v2. It compares no parame
 
 On the current checkout all five H-048 inputs passed SHA verification. The requested mixed55, key80 and solver77 suites passed 17/17 before the rebuild. Full discovery passed 445/445 without skips. All seven H-088 through H-092 reports reproduced with the pinned reader. The three shipped examples retain their hashes. Both locked evaluations stop at G0 because the required corpus is absent.
 
+[H-105](formats/h105.md) checks circular face ancestry. The start parameter distinguishes the two halves missed by center and radius alone. All 66 swaps per H-092 sibling and one per generated control were detected offline. Rotated frames remain open.
+
+[H-109](formats/h109.md) distinguishes an annular floor from two separate floors using shared edges. A through cut retains neither cap. The explicit contour selector remains open.
+
+[H-110](formats/h110.md) catches circle swaps across sketches. A swap within one sketch survives. Compare left and right selection by opening position and centroid X after native reopen.
+
 ## Sketch controls for K24
 
 [H-093](formats/h093.md) extracts five pinned CAAclean construction scripts as data. [H-094](formats/h094.md) matches 102/105 named sketches in local coordinates. The three unresolved sketches contain trimmed circles or lines without the required endpoint links. Among 112 readable sketches all 181 constraints are point coincidences. None of the 55 circles has the bound radius and origin link added by K5.11.
@@ -92,15 +98,94 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 All 500 local tests passed without skips, including the five H-048 inputs and the 40 H-083 inputs where applicable. All three shipped files and the H-077 report retain their hashes. Both locked evaluations stopped at G0 because the required corpus is absent.
 
+[H-107](formats/h107.md) independently traces 87 Pad and Pocket selections in 32 development files to their saved history and 289 sketch edges. All 41 same-body exchanges pass the specification ID checks. The history detects all 41, and the parent cells still detect all 41 after exchanging the history inputs too. This is a read-only, whole-sketch check. Native editing remains open.
+
+## K24 · A macro for the native twin
+
+[H-096](formats/h096.md) emits a [macro](docs/TWIN.md) that builds the K5.9 design inside CATIA V5. It draws the four bare lines and the closed circle of the [scripted fixtures](formats/h093.md) and adds the centre link and the driving radius that only K5.9 and K5.11 have. It saves six states of this twin. They are the first save, an unchanged resave, the R15 → R18 edit without Update, the same edit after Update, the pocket deactivated and both features deactivated. A second part supplies the control that [H-094](formats/h094.md) asks for, saved with a free circle, then with a driving radius, then with its centre on the origin. The macro opens no generated file. Nineteen predictions for the report and for R21 saves are frozen.
+
+**The macro has not run in CATIA.** The VBScript engine of Wine 9.0 executed it against a [stand-in object model](tools/twin96_mock.vbs). The run completed in four direction scenarios and without Space Analysis, stopped as intended in two and refused five unsuitable starts. Seven deliberately broken macros were detected. All 53 automation members it uses occur in the pycatia 0.11.1 wrappers. The stand-in follows the same reading of the interface as the macro, so none of this is native evidence.
+
+The [test conditions](docs/CATIA-TESTING.md#before-opening-a-file) now leave the choice of seat to the tester. The rules for an empty session, fresh copies, no PLM and no company data are unchanged. [Draft calls for testers](docs/CALL.md) are ready for the project owner to post.
+
+All 21 twin tests passed with Wine and pycatia. Without both, 13 passed and the rest were skipped. Full discovery in a checkout without the development inputs ran 521 tests with SciPy 1.17.0, the pinned reader, pycatia and Wine. There were 436 passes, 83 skips for absent inputs and two errors in test_display and test_mixed_boss, which need CadQuery. The three shipped examples reproduced their digests. The locked evaluator stopped at G0 because the corpus is absent. No CATIA session ran.
+
+## Rounded slot constraints
+
+[H-097](formats/h097.md) resolves the one nonsequential profile in H-084. Following four coincidence links predicts the traversal 1 → 4 → 2 → 3 and hence the ranks 1, 3, 4, 2. Both arc limits match the script after accounting for a turn through zero. The independent CGM wire agrees on all four directed edges. The read-only comparison now covers 103/105 named sketches. The separate research projection reproduces 12/35 complete mode payloads from the specification, up from 11/35. The production path is unchanged.
+
+All five in-memory counterexamples were rejected. The pinned display reader agrees at 36 rim points. All 509 local tests passed without skips. The three example hashes are unchanged. No native edit ran. The locked evaluator stops at G0 without the required corpus.
+
+## Rules from the public population
+
+[H-098](formats/h098.md) fetched 1,256 public development parts by digest and mined rules without exception from the 196 R21 parts of four producers. A tolerant catalog walker reads 1,248 of the 1,256 files. The strict reader accepts 73 of the 197 in R21. Left-out producers show how far the rules carry. Universal rules hold on an unseen producer with one violation in 196 files. Conditional rules break more often and are leads.
+
+K5.11 and K5.9 pass 598 of 620 applicable checks, K5.7 passes 586 of 605. None of the three leaves a field, order, head or count rule. All 196 natives have a `CATPreview` stream and the generated files have none. Natives with a Pad carry the word `Prism_EndLimit_Length` in 102 of 103 cases, and natives with a dimension axis record carry three offset words in 95 of 95. The generated files lack them. The camera container is absent from eight natives with a Pad, so H-084's 37 of 37 reflects one producer.
+
+`python -m tools.profile98 check FILE` tests any part against the [recorded rules](state/h098_rules.json) without the corpus. The corpus stays local. CAAclean was not fetched in this session. All 16 profile tests passed with the corpus and 15 without. Full discovery in this checkout ran 537 tests with 451 passes, 84 skips for absent inputs and the two errors that need CadQuery. The three shipped examples keep their digests. No CATIA session ran.
+
+## K5.12 · A candidate that follows the population rules
+
+[H-099](formats/h099.md) builds K5.12 from K5.11 with two additions. A `CATPreview` stream holds four zero bytes and a baseline JPEG of 130 × 110 pixels, the form of all 197 public R21 previews. The default values bag holds `Prism_EndLimit_Length`, `Prism_ThickThin1` and `Prism_ThickThin2` in the form and order that most of the 104 native parts with a Pad show. With the identity of K5.11 each addition changes its own stream alone, and the build without either equals the shipped K5.11.
+
+K5.12 leaves 20 of 636 population checks and no universal rule. K5.11 leaves 22 of 620. Fifteen of the remaining statements concern surface references that simple native parts lack as well. The other five are graphic attributes of lines, points and the dimension, whose value forms are not decoded yet. An independent JPEG decoder reads the picture. The sketch readers see the same design as in K5.11.
+
+The named scalars that H-001 read as dimensions are entries of the default values bag in every public R21 file that has them, 111 of 111 for `Prism_EndLimit_Length`. They hold what a dialog proposes for the next feature. Editing one cannot change a stored solid.
+
+K5.12 is generated with `python -m tools.k512`. Its digest is recorded and the file is not shipped. Publishing it like K5.11 is a decision of the project owner. All 12 K5.12 tests passed with the corpus and Pillow. Full discovery in this checkout ran 549 tests with 463 passes, 84 skips for absent inputs and the two errors that need CadQuery. K5.7, K5.9 and K5.11 keep their digests. No CATIA session ran.
+
+## Keys of the value block
+
+[H-100](formats/h100.md) answers a question that the [cadmpeg](https://github.com/cadmpeg/cadmpeg) reader lists as open, from files alone. The value block behind the object rows holds one group of keys and values per row. With the group grammar that cadmpeg documents, widened by four inline markers and a counted list, the groups close 913 of 913 public blocks with 428,093 keys. Below dictionary index 202 a key is one byte. From 202 on it is `32` with a 32-bit ordinal, and that ordinal is the index plus one.
+
+The evidence needs no assumption about the base. Behind one byte keys each of 25 names has few value forms. Read as index plus one, 394,298 of 394,369 fixed keys carry a form of their name. Read as the index, 109,867 of 388,208 do. No key holds the ordinal 202 or one above its population. The fixed ordinals of 450 of 454 parts select exactly the last dictionary entries in the order of their first use. The NIST FTC-07 part, which cadmpeg holds, agrees.
+
+The writer already used this form. A candidate that adds `VPLine` or `VPPoint` must append the words in that order, and their value forms per name are now on record. All 14 tests pass, two of them only with the population and the NIST part. No CATIA session ran.
+
+## K5.13 · Graphic attributes of sketch elements
+
+[H-101](formats/h101.md) reads the value block of the 197 public R21 parts object by object. No native sketch element of 128,710 carries the general graphic attribute alone. K5.7 through K5.12 write exactly that on all 13 elements. Native lines and circles carry `VPLine` beside it and native points `VPPoint`, and 2,251 elements carry nothing.
+
+K5.13 is K5.12 with the pair that all four producers share. With the identity of K5.12 the specification stream alone changes, and the build without the addition equals K5.12. The sketch readers see the same design. K5.13 leaves 18 of 636 population checks and K5.12 leaves 20. The three label offsets of a dimension sit on the constraint object. 483 of 533 native radius constraints have them. K5.13 keeps the form of the other 50, because the two doubles are a label position without a default.
+
+K5.13 is generated with `python -m tools.k513`. Its digest is recorded and the file is not shipped. All 8 tests pass with the population. K5.7, K5.9, K5.11 and K5.12 keep their digests. No CATIA session ran.
+
+## A macro for the circle test
+
+[H-106](formats/h106.md) turns the manual circle test into one macro run. A tester puts one generated part into an empty folder, runs [the macro](docs/ACCEPT.md) and sends back a text report. The macro opens the part, reads the tree, measures the stored solid, updates, requires one driving radius, changes R15 to R18, updates, saves a copy, reopens it and measures. A second run after a restart measures the copy in a fresh session. Each step is marked in the report before it starts, so a crash leaves its step.
+
+`python -m tools.accept106 check FOLDER` names the candidate by its digest and the first step with a finding. Against the stand-in fourteen scenarios end at their step, and a stand-in run never counts as native. All 14 tests pass with Wine and pycatia. The macro has not run in CATIA.
+
+## Surface references
+
+[H-108](formats/h108.md) asks what the fifteen statements mean that K5.13 still leaves. All 74 public R21 parts with a Pocket hold `Brp` surface references. Attributed to the feature that precedes them in row order, 7,079 follow an edge fillet and 5,573 a sketch. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them. The statements describe parts with fillets or with sketches on faces. They ask nothing of the plate, whose sketches lie on a plane. No writer changed.
+
+With that every population statement against K5.13 is either met, a recorded choice or explained. The population has nothing further to say about this design. Only CATIA can.
+
+## K24 · Edit without geometry
+
+[H-102](formats/h102.md) explains the stored update state. A marker holds role and synchronized bit, and header flag 0x04 is set exactly on objects with an open input. This held for 2,671 objects in 37 R21 files and, without a change, for 273 in the R29 file from NIST. The dependency graph predicts 29/29 markers and 16/16 flags of the plate saved without Update.
+
+[K24](tools/k24.py) writes this state after changing one Pad length. On the plate, 273/273 records have the content of CATIA's own save, with 51 changed bytes in the source file. The seven features marked for Update are the seven that CATIA reported after reopening. The tool accepts 15 of the 40 development files and refuses the rest with a reason. [H-104](formats/h104.md) lists the remaining differences between K5.11 and native files.
+
+A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 443 passes, 11 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. Run them once with all five inputs. Both locked evaluations stopped at G0. No CATIA session ran.
+
 ## Next work
 
-1. Test [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate, authorized isolated CATIA sessions. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
-2. For the [native sketch comparison](formats/h095.md#what-to-compare-with-a-native-twin), distinguish a free R15 circle from one with a driving radius and one with an explicit origin attachment. Record which link first changes. Keep this native control separate from the edit of the generated file. Without a new save, test the excluded rounded slot against its scripted arc limits and endpoint order before widening the reader.
-3. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. Record the H-087 channels in each trial. The unchanged resave is still missing. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
-4. Test the [reconstruction](formats/h092.md) on a separately authored pair. Freeze the predicted operation → profile → sketch paths, descending distinct face tags, cell serials and moving trim set before inspecting the result. Test a Pad-only edit separately from adding a ParameterSet. Compare the first discrepancy in each stream and retain the failing controls. Check the initial CGM allocation gap and support-center correction first.
-5. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. Find the slot-profile ordinal rule for 1, 3, 4, 2. Keep new feature families deferred.
+The twin macro, K24 and the acceptance macro each need one CATIA session and no more. K24 makes the smallest change to a native file and tests the acceptance criterion directly.
+
+1. Obtain one run of the [twin macro](docs/TWIN.md), on R21 if possible. Record the report as it is. With the returned parts run `python -m tools.twin96 check`, then test [F1 to F8](formats/h096.md#frozen-predictions) in order with the tools of the cited notes. Keep every disagreement. If the macro stops, fix the named stage and keep the failing text as a control. The inactive and pending saves decide whether a writer may leave the solid to CATIA.
+2. Run the [K24 test](docs/K24-TEST.md) on a self-made part in an authorized isolated V5R21 installation, together with its native control. The first save of the twin macro is such a part, if `tools.k24` accepts it. Record whether the file opens, which features need Update and whether Update reaches the new length.
+3. Test K5.13, then K5.12, then [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate CATIA sessions, ideally the same day as the twin run. [One macro run per part](docs/ACCEPT.md) performs the test and writes the report. Judge a returned folder with `python -m tools.accept106 check`. K5.13 differs from K5.12 by the graphic attributes of 13 sketch elements, and K5.11 differs from K5.12 by two streams, so a different outcome points to them. In K5.12 also start a new Pad and read the proposed length. The bag predicts 16 mm. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
+4. Offline, extend K24 only where a native save without Update can serve as the target. A Pocket depth, a sketch radius and a second producer are missing. To accept other releases, read their container and specification header first. The marker rule already holds on R29. For the generated plate, see the [population findings](formats/h098.md#where-the-generated-files-leave-the-population). [K5.12](formats/h099.md) has the preview stream and the bag defaults. [K5.13](formats/h101.md) adds the line and point attributes of native sketch elements. [H-108](formats/h108.md) explains the surface references that remain: they follow fillets and sketches on faces. The offline work on this design is at its end. Do not build further K5 variants without a native result. On the development machine add the CAAclean parts to the cohort and mine again. Their simple parts are the counterexamples that the conditional rules lack.
+5. For the [native sketch comparison](formats/h095.md#what-to-compare-with-a-native-twin), distinguish a free R15 circle from one with a driving radius and one with an explicit origin attachment. Record which link first changes. The three staged saves of the twin macro are this control. Keep it separate from the edit of the generated file. Without a new save, check whether the two remaining shaft and groove construction lines are excluded from the reported profile and saved wire. Keep them separate from point-linked contour edges.
+6. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. The twin macro produces the same three trials for a sketch edit on the circle design. Record the H-087 channels in each trial. The unchanged resave is still missing. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
+7. Test the [reconstruction](formats/h092.md) on a separately authored pair. Freeze the predicted operation → profile → sketch paths, descending distinct face tags, cell serials and moving trim set before inspecting the result. Test a Pad-only edit separately from adding a ParameterSet. Compare the first discrepancy in each stream and retain the failing controls. Check the initial CGM allocation gap and support-center correction first.
+8. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. On a second rounded slot with a different first primitive, predict the cycle from point links before reading the ranks or the wire. Test which primitive anchors rank 1. Keep new feature families deferred.
 
 ### Follow-up controls
+
+On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
@@ -108,6 +193,6 @@ After native validation, revisit the deferred coupled edit. Increase the centere
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 
-Run the [K15 shoulder test](docs/K15-TEST.md) on an authorized isolated installation. Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. The [PR #4255](https://github.com/cadmpeg/cadmpeg/pull/4255) test agrees with the four independently reproduced FTC-07 checkpoints. Check the subsequent Deviation key separately.
+Run the [K15 shoulder test](docs/K15-TEST.md) under the [test conditions](docs/CATIA-TESTING.md#before-opening-a-file). Follow the first failing step. If native evidence is unavailable, compare a separate CATIA-created head-depth edit against the [six-face check](examples/interop/k15_caa.py) when an authorized control becomes available. The [cadmpeg reply](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7924210746) confirms the three H-060 findings. The [PR #4255](https://github.com/cadmpeg/cadmpeg/pull/4255) test agrees with the four independently reproduced FTC-07 checkpoints. Check the subsequent Deviation key separately. Read from the public threads on 22 December: PR #4255 is merged. cadmpeg now reads the third token as the owner, as H-060 does. A follow-up pull request covers list counts, separator references and one-based selectors. The selectors of the 7C0B table stay open there as DI-30. That table holds the visual attributes that [H-099](formats/h099.md#what-k512-leaves-alone) names as the next candidate, so a decoded value form is worth sharing. In [pycatia #316](https://github.com/evereux/pycatia/issues/316) the maintainer answered that a measurement is correct once the part is updated. The [twin macro](docs/TWIN.md) measures after Update and records the state without Update separately. No reply was visible on the catpart-parser, Catia_writer and CAAclean threads.
 
 The [K14 thickness edit](docs/K14-TEST.md) or the [K13 blind-depth edit](docs/K13-TEST.md) can isolate simpler limit behavior. Compare the first differing dependency on a native save. Seek a separate smooth-after-threaded control for StandardTable. Track the [centroid comparison](formats/h062.md).

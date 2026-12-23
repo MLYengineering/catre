@@ -1,5 +1,6 @@
 """Experimental R21 object prefix. Local numbers do not constitute a CATIA document."""
 from dataclasses import dataclass
+import struct
 from .construct import byte, frame, integer, u32
 
 X = bytes.fromhex
@@ -78,8 +79,33 @@ def planes(ctx, root):
     return result
 
 
-def prefix(ctx, root):
-    """Object slots 1..14. DefaultValuesBag assumes a part without hole defaults."""
+def scalar(value):
+    """A length in the tagged form of the specification. One and zero have codes of their own."""
+    if value in (0, 1):
+        return b'\xe7' if value else b'\xe8'
+    return b'\xe6' + struct.pack('<d', value)
+
+
+def prism_defaults(length, stamp=1):
+    """The three Pad and Pocket defaults of a native bag, in the usual order and form.
+
+    H-099 found them in 102 of 103 public R21 parts with a Pad. The length usually equals one
+    prism length of the part. Thin thicknesses of 1 and 0 are the common values. The three
+    entries share one small counter. CreationRelease has zero. The counter cannot be derived
+    from a file. One is its smallest native value.
+    """
+    if not 1 <= stamp <= 79:
+        raise ValueError('unsupported bag counter')
+    head = bytes((0x81 + stamp,)) + X('e8c00737')
+    return (('Prism_EndLimit_Length', head + scalar(float(length))),
+            ('Prism_ThickThin1', head + scalar(1)), ('Prism_ThickThin2', head + scalar(0)))
+
+
+def prefix(ctx, root, *, bag=()):
+    """Object slots 1..14. DefaultValuesBag assumes a part without hole defaults.
+
+    `bag` lists further scalar defaults that precede CreationRelease.
+    """
     if ctx.serial != 21 or root.feature_count < 1:
         raise ValueError('only the first R21 rectangular sketch is supported')
     W = ctx.ref
@@ -111,7 +137,7 @@ def prefix(ctx, root):
     ps = root.property_stamp
     out['defaults'] = obj(ctx,'DefaultValuesBag','DefaultValuesBag',4,ps,
         X('80ffffffffda70')+ns+ns,0x84,12,
-        [('CreationRelease','81e8c01c37fe')],ps-1)
+        [*bag,('CreationRelease','81e8c01c37fe')],ps-1)
     out['properties'] = obj(ctx,'MechanicalPartProperties','MechanicalPartProperties',5,ps+2,
         integer(part-1)+g+integer(root.plane_origin),0x85,0,[
             ('_FtrList','84e8e01a37fe'), ('WetArea','82e8c81737fe'),

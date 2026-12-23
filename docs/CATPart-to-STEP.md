@@ -40,4 +40,4 @@ The K5.9 circle and the linked length both encode 15 mm. The dimension occupies 
 
 In K5.9 a diameter change from 30 to 36 mm should remove another **3,110.18 mm³** at 10 mm depth. An off-center pocket can have exactly the right volume, so please measure the opposite margins too. A cut from the wrong side can also have the right volume. Check that the 6 mm roof stays on top.
 
-[Try the isolated CATIA V5 test](CATIA-TESTING.md) and [report the first unexpected step](https://github.com/MLYengineering/catre/issues/1). If you develop a reader, [suggest a way to distinguish the three representations](https://github.com/MLYengineering/catre/issues/new?template=research.yml). Include the reader version and the observation that would falsify your prediction. Text is sufficient.
+[Try the CATIA V5 test](CATIA-TESTING.md) and [report the first unexpected step](https://github.com/MLYengineering/catre/issues/1). If you develop a reader, [suggest a way to distinguish the three representations](https://github.com/MLYengineering/catre/issues/new?template=research.yml). Include the reader version and the observation that would falsify your prediction. Text is sufficient.

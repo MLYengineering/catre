@@ -1,0 +1,91 @@
+{
+ "source": "https://github.com/huanhuan233/CAAclean at 1df402e",
+ "cohort": {
+  "files": 37,
+  "objects": {
+   "none_clear": 1350,
+   "none_flagged": 274,
+   "open_flagged": 828,
+   "synced_clear": 1843
+  },
+  "flagged_without_input": {
+   "BrpRsur": 8,
+   "DTTextSheet": 2,
+   "DefaultValuesBag": 37,
+   "MFparameter": 209,
+   "ShortBrpLocation": 18
+  },
+  "unread_links": {
+   "AxisSystem": 9,
+   "DefaultValuesBag": 2,
+   "DesignTable": 2,
+   "GSMLinePtPt": 2,
+   "GSMPlaneOffset": 1,
+   "GSMPointCoord": 29,
+   "RelationSymetric": 87,
+   "ShortBrpLocation": 18
+  }
+ },
+ "independent": {
+  "sha256": "ee49a27b5f3ad414eb088d94375b1f324ec91124a31ffc361af6f50cbc2492a4",
+  "release": "V5R29SP3HF0",
+  "objects": {
+   "none_clear": 511,
+   "none_flagged": 283,
+   "open_flagged": 21,
+   "synced_clear": 252
+  },
+  "flagged_without_input": {
+   "BrpRsur": 61,
+   "DefaultValuesBag": 1,
+   "MFparameter": 2,
+   "PartAlgoConfigs": 3,
+   "ShortBrpLocation": 216
+  }
+ },
+ "pairs": {
+  "plate": {
+   "sha256": [
+    "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152",
+    "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7"
+   ],
+   "changed_markers": 29,
+   "changed_flags": 16,
+   "start": 29,
+   "predicted_markers": 29,
+   "predicted_flags": 16,
+   "kinds": {
+    "Hole": 5,
+    "Limit": 1,
+    "MechanicalPart": 1,
+    "MechanicalPartProperties": 1,
+    "MechanicalTool": 1,
+    "Pad": 1,
+    "Pocket": 1,
+    "SimpleLimit": 5
+   },
+   "control": {
+    "start": 268,
+    "markers": 7,
+    "missing": 24,
+    "surplus": 2
+   }
+  },
+  "version": {
+   "sha256": [
+    "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+    "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad"
+   ],
+   "changed_markers": 0,
+   "changed_flags": 0
+  },
+  "business": {
+   "sha256": [
+    "3286769f3b22c0c125412fc6b8aacef6ca4151fa18e77ee4425e647ee2a0aa6f",
+    "0c71749b7c407867b22a619377a3ce7df0d3acaea32df07aea927198700ebf9e"
+   ],
+   "changed_markers": 0,
+   "changed_flags": 0
+  }
+ }
+}

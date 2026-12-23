@@ -59,9 +59,18 @@ def ref(words,name):
     return byte(52+i) if i<202 else b'2'+u32(i+1)
 
 
+# Graphic defaults that three producers of the public R21 population share. See formats/h101.md.
+VISUAL = {'2DLine':('VPLine','8eed8419ffffff0102'),'2DCircle':('VPLine','8eed8419ffffff0102'),
+          '2DPoint':('VPPoint','8eec84058c8c8c08')}
+
+
 def attributes(kind,words):
     items = []
     axes = ('SketchSupport','2DAxis_Origin','2DAxis_HDirection','2DAxis_VDirection')
+    if kind in VISUAL and VISUAL[kind][0] in words:
+        # A dictionary that lists the graphic words selects the native pair for sketch elements.
+        name,value = VISUAL[kind]
+        items.append(ref(words,name)+X(value))
     if kind in axes or kind in ('2DLine','2DPoint','2DCircle','PRTSketch'):
         opts = 'cd' if kind=='PRTSketch' else 'c4'
         items.append(ref(words,'VPGlobal')+X('8eea84'+opts+'ff00'))
@@ -87,10 +96,13 @@ def generate(block, *, identity=None):
     return assemble(build(block, identity=identity))
 
 
-def assemble(fragment):
+def assemble(fragment, *, visual=False):
     (_,stop,words), = tables(fragment)
     rows,_ = section(fragment,0,stop,words)
     words += ['FromArtToShape','VPGlobal']
+    if visual:
+        # Native dictionaries list the words of the value block in the order of their first use.
+        words += [name for name in ('VPLine','VPPoint') if any(VISUAL.get(r.kind,('',))[0]==name for r in rows)]
     kinds = list(dict.fromkeys(r.kind for r in rows[1:]))
     types = frame(12,compact(len(kinds))+b''.join(map(descriptor,kinds)))+compact(len(rows))
     attrs = frame(11,b''.join(attributes(r.kind,words) for r in rows))+b'\xfe'

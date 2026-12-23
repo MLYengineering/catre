@@ -1,8 +1,14 @@
 # Hypothesis index
 
-[English register of all 95 investigations](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
+[English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
-This directory contains the original working notes for H-001 through H-095 except H-009, which is an open index entry. Earlier notes are in German. Use the English register for summaries, evidence and links.
+This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
+
+Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
+
+Parallel investigation · [H-109 · Circular floor partitions](H-109.md)
+
+Parallel investigation · [H-110 · Circle coverage by pocket](H-110.md)
 
 | Investigations | Starting point |
 |---|---|
@@ -62,3 +68,18 @@ This directory contains the original working notes for H-001 through H-095 excep
 | H-093 | [Predict local sketch primitives from pinned VBS sources](H-093.md) |
 | H-094 | [Compare directed points, constraints and solver membership](H-094.md) |
 | H-095 | [Check profile closure and simulate dimension edits](H-095.md) |
+| H-096 | [A macro for the native twin of K5.9 and its save states](H-096.md) |
+| H-097 | [Derive the rounded slot order from point coincidences](H-097.md) |
+| H-098 | [Rules across public native parts and where generated files leave them](H-098.md) |
+| H-099 | [K5.12 with a preview stream and the Pad defaults of a native bag](H-099.md) |
+| H-100 | [The ordinal base of fixed-width keys in the value block](H-100.md) |
+| H-101 | [K5.13 with the graphic attributes of native sketch elements](H-101.md) |
+| H-102 | [Stored synchronization state](H-102.md) |
+| H-103 | [K24, a length edit that CATIA rebuilds](H-103.md) |
+| H-104 | [Remaining differences between K5.11 and native files](H-104.md) |
+| H-105 | [Circular wall and sketch edge ancestry](H-105.md) |
+| H-106 | [One macro run for the circle test of a generated part](H-106.md) |
+| H-107 | [Check whole-sketch identity against history inputs and edge ancestry](H-107.md) |
+| H-108 | [Surface references follow fillets and sketches, not pockets](H-108.md) |
+| H-109 | [Circular floor partitions](H-109.md) |
+| H-110 | [Circle coverage by pocket](H-110.md) |

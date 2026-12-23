@@ -1,6 +1,6 @@
 # K20 · Can two sketch distances drive one Hole?
 
-Participation is voluntary. Use your own licensed, isolated CATIA V5 test installation with a human operator. Follow the [safety precautions](CATIA-TESTING.md#before-opening-a-file). Stay outside production and PLM. Stop at the first warning, repair or external file prompt, hang, failed update or discrepancy. Never retry a crash.
+Participation is voluntary. Use a CATIA V5 seat you are allowed to use for this, in an empty session with a human operator. Follow the [conditions](CATIA-TESTING.md#before-opening-a-file). Stay outside production and PLM. Stop at the first warning, repair or external file prompt, hang, failed update or discrepancy. Never retry a crash.
 
 ## Build a native pair in CATIA
 

@@ -4,6 +4,8 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 **Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** K5.11 and its K5.9 control still need an independent edit, update and restart test. A read-only dimension or a failed update is a useful result.
 
+**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
+
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
@@ -16,6 +18,18 @@ The [offline sketch checker](formats/h095.md) reads point references, constraint
 python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 --radius 18 --hold-center
 ```
 
+## K24 · Edit your own native part and let CATIA rebuild it
+
+[Try the native test](docs/K24-TEST.md) · [Evidence](formats/h103.md) · [How the state is stored](formats/h102.md)
+
+K24 changes a Pad length in a V5R21 part that you built yourself. It marks the dependent features as not up to date and computes no geometry. CATIA should rebuild them with Update. The script needs Python 3.11+ and no packages.
+
+```sh
+python3 -S -m tools.k24 part.CATPart part_20.CATPart --pad-length 20
+```
+
+On a known pair, all 273 records have the same content as the file that CATIA saved after the same edit without Update. **CATIA has not opened a K24 file yet.**
+
 ## K23 · Can a complete 31 mm revision be built from the earlier save?
 
 [The offline reconstruction](formats/h092.md) produces a full file from a 25 mm Pad, four Pockets and a declared edit. Its translated STEP solid matches a [separately built reference](formats/h092_solid.md) in both Boolean directions. This is one known R21 design. A second design and the native edit test remain open.
@@ -25,6 +39,18 @@ python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 
 | Source file and edit alone | 37/45 region payloads match v2 exactly, including six of the 14 changed payloads. |
 | With measured save times, counters and history order | 44/45 payloads match. The freshly rendered JPEG differs. |
 | [Independent reader](state/h092_interop.json) | Geometry and 15 features agree with v2. Zero parameters were compared. Both originals and the reconstruction have orientation warnings. |
+
+## Does a part look like the ones CATIA writes?
+
+[Rules mined from 196 public R21 parts](formats/h098.md) of four producers show where a file leaves the native population. K5.11 passes 598 of 620 checks. Every native part has a preview stream and ours has none. The check needs no CAD file of yours to leave your machine and no corpus.
+
+```sh
+python3 -S -m tools.profile98 check examples/native/K5_11.CATPart
+```
+
+A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
+
+[K5.12](formats/h099.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. Generate it with `python -m tools.k512 K5_12.CATPart`. [K5.13](formats/h101.md) also gives its sketch lines and points the graphic attributes that native elements carry. Generate it with `python -m tools.k513 K5_13.CATPart`. [One macro run](docs/ACCEPT.md) tests such a part in CATIA and writes a report.
 
 ## K21 and K22 · Reader and circle controls
 
@@ -166,12 +192,12 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 
 ## Test one sketch in CATIA V5
 
-1. Read the [precautions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use only your own authorized, isolated test setup outside production and PLM. Stop at the first warning.
+1. Read the [conditions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use a CATIA seat you are allowed to use for this, with no other document open and outside PLM. Stop at the first warning.
 2. [Download K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) or [generate it](formats/h084.md#reproduce-locally), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
 3. Repeat with the unchanged [K5.9 control](examples/native/K5_9.CATPart) in a fresh session. Record each result separately.
 4. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
 
-Prefer to build your own [native control](docs/CATIA-TESTING.md#native-control)? Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
+Prefer a native control? [One macro builds it](docs/TWIN.md), or [build it by hand](docs/CATIA-TESTING.md#native-control). Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
 
 ## Inspect two CATPart files without CATIA
 
@@ -240,7 +266,7 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 ## Help answer one question
 
-* **CATIA users** — [Test a known case or create your own reference plate](docs/CATIA-TESTING.md). A text report is enough. [Submit a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml).
+* **CATIA users** — [Run the twin macro](docs/TWIN.md) or [test a known case](docs/CATIA-TESTING.md). A text report is enough. [Submit a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml).
 * **CAD and geometry engineers** — [Compare sketch links](docs/ORACLE.md) against a native R21 plate. Report the first difference and keep the original file local.
 * **Python developers** — [Start with a bounded task](CONTRIBUTING.md#first-contributions). No CATIA license is needed for the offline work.
 * **Researchers and coding agents** — [Review the methods](docs/METHOD.md), [follow a claim to its evidence](docs/RESEARCH.md) or [propose a counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml).

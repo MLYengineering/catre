@@ -1,0 +1,706 @@
+{
+ "candidates_against_native_elements": {
+  "K5.12": [
+   {
+    "elements": 1,
+    "kind": "2DCircle",
+    "native_elements_with_the_same_pairs": 0,
+    "pairs": [
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 0
+   },
+   {
+    "elements": 4,
+    "kind": "2DLine",
+    "native_elements_with_the_same_pairs": 0,
+    "pairs": [
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 0
+   },
+   {
+    "elements": 8,
+    "kind": "2DPoint",
+    "native_elements_with_the_same_pairs": 0,
+    "pairs": [
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 0
+   }
+  ],
+  "K5.13": [
+   {
+    "elements": 1,
+    "kind": "2DCircle",
+    "native_elements_with_the_same_pairs": 703,
+    "pairs": [
+     [
+      "VPLine",
+      "8eed8419ffffff0102"
+     ],
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 4
+   },
+   {
+    "elements": 4,
+    "kind": "2DLine",
+    "native_elements_with_the_same_pairs": 1174,
+    "pairs": [
+     [
+      "VPLine",
+      "8eed8419ffffff0102"
+     ],
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 4
+   },
+   {
+    "elements": 8,
+    "kind": "2DPoint",
+    "native_elements_with_the_same_pairs": 3102,
+    "pairs": [
+     [
+      "VPPoint",
+      "8eec84058c8c8c08"
+     ],
+     [
+      "VPGlobal",
+      "8eea84c4ff00"
+     ]
+    ],
+    "producers": 4
+   }
+  ]
+ },
+ "catia_tested": false,
+ "controls": {
+  "changed_streams_on_the_k512_identity": [
+   {
+    "bytes": [
+     15432,
+     15569
+    ],
+    "stream": 16
+   }
+  ],
+  "graphics_off_equals_k512": true
+ },
+ "hypothesis": "H-101",
+ "k513": {
+  "bytes": 63418,
+  "dictionary_tail": [
+   "FromArtToShape",
+   "VPGlobal",
+   "VPLine",
+   "VPPoint"
+  ],
+  "sha256": "9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e",
+  "streams": 41
+ },
+ "population_rules": {
+  "K5.12": {
+   "by_family": {
+    "conditional": 20
+   },
+   "checks": 636,
+   "left": 20,
+   "novel": [
+    "product.role:ASMPRODUCT.Part1"
+   ]
+  },
+  "K5.13": {
+   "by_family": {
+    "conditional": 18
+   },
+   "checks": 636,
+   "left": 18,
+   "novel": [
+    "product.role:ASMPRODUCT.Part1"
+   ]
+  },
+  "introduced": [],
+  "left": [
+   "lacks part.field:BrpRsur._Support, present in every native with part.kind:Pocket",
+   "lacks part.kind:BrpRsur, present in every native with part.kind:Pocket",
+   "lacks part.role:BrpRsur.BrpRsur, present in every native with part.kind:Pocket",
+   "lacks part.word:BRepType, present in every native with part.kind:Pocket",
+   "lacks part.word:CurrentResolveScopeInfo, present in every native with part.kind:Pocket",
+   "lacks part.word:IntersectionBRepShape1, present in every native with part.kind:Pocket",
+   "lacks part.word:IntersectionBRepShape2, present in every native with part.kind:Pocket",
+   "lacks part.word:Label, present in every native with part.kind:Pocket",
+   "lacks part.word:None, present in every native with part.kind:Pocket",
+   "lacks part.word:SuperBRep, present in every native with part.kind:Pocket",
+   "lacks part.word:Support, present in every native with part.kind:Pocket",
+   "lacks part.word:_Algo, present in every native with part.kind:Pocket",
+   "lacks part.word:_Limits, present in every native with part.kind:Pocket",
+   "lacks part.word:_Strategy, present in every native with part.kind:Pocket",
+   "lacks part.word:_Support, present in every native with part.kind:Pocket",
+   "lacks part.word:center_offset, present in every native with part.kind:CstAttr_Dimension",
+   "lacks part.word:vertical_callout_offset, present in every native with part.kind:CstAttr_Dimension",
+   "lacks part.word:vertical_offset, present in every native with part.kind:CstAttr_Dimension"
+  ],
+  "resolved": [
+   "lacks part.word:VPLine, present in every native with part.kind:Pocket",
+   "lacks part.word:VPPoint, present in every native with part.kind:Pocket"
+  ]
+ },
+ "public_r21": {
+  "constraints_with_and_without_label_offsets": {
+   "32": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 9
+   },
+   "33": {
+    "name": null,
+    "with_offsets": 1313,
+    "without": 15
+   },
+   "34": {
+    "name": "coincidence",
+    "with_offsets": 4,
+    "without": 3879
+   },
+   "35": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 254
+   },
+   "36": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 633
+   },
+   "37": {
+    "name": null,
+    "with_offsets": 536,
+    "without": 51
+   },
+   "38": {
+    "name": null,
+    "with_offsets": 215,
+    "without": 0
+   },
+   "40": {
+    "name": null,
+    "with_offsets": 5,
+    "without": 125
+   },
+   "42": {
+    "name": null,
+    "with_offsets": 2,
+    "without": 37
+   },
+   "44": {
+    "name": "radius",
+    "with_offsets": 483,
+    "without": 50
+   },
+   "45": {
+    "name": null,
+    "with_offsets": 4,
+    "without": 3071
+   },
+   "46": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 133
+   },
+   "49": {
+    "name": null,
+    "with_offsets": 4,
+    "without": 1407
+   },
+   "50": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 1310
+   },
+   "51": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 146
+   },
+   "52": {
+    "name": null,
+    "with_offsets": 0,
+    "without": 4
+   },
+   "53": {
+    "name": null,
+    "with_offsets": 2,
+    "without": 2
+   }
+  },
+  "elements": {
+   "2DCircle": {
+    "attribute_names": [
+     {
+      "elements": 5549,
+      "names": [
+       "VPGlobal",
+       "VPLine"
+      ]
+     },
+     {
+      "elements": 5520,
+      "names": [
+       "VPLine",
+       "VPGlobal"
+      ]
+     },
+     {
+      "elements": 154,
+      "names": []
+     },
+     {
+      "elements": 19,
+      "names": [
+       "VPLine"
+      ]
+     },
+     {
+      "elements": 16,
+      "names": [
+       "LineicVisuAttr"
+      ]
+     }
+    ],
+    "elements": 11258,
+    "general_attribute_alone": 0,
+    "pairs": [
+     {
+      "elements": 4364,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419a5a5520102"
+       ],
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 4364,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ],
+       [
+        "VPLine",
+        "8eed8419a5a5520102"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 787,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ],
+       [
+        "VPLine",
+        "8eed8419ffffff0102"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 703,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419ffffff0102"
+       ],
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 190,
+      "pairs": [
+       [
+        "VPLine",
+        "8eef843d8c8c8c08030100"
+       ],
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ]
+      ],
+      "producers": 3
+     },
+     {
+      "elements": 154,
+      "pairs": [],
+      "producers": 2
+     },
+     {
+      "elements": 144,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419a5a5520101"
+       ],
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 144,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ],
+       [
+        "VPLine",
+        "8eed8419a5a5520101"
+       ]
+      ],
+      "producers": 1
+     }
+    ]
+   },
+   "2DLine": {
+    "attribute_names": [
+     {
+      "elements": 16076,
+      "names": [
+       "VPLine",
+       "VPGlobal"
+      ]
+     },
+     {
+      "elements": 15899,
+      "names": [
+       "VPGlobal",
+       "VPLine"
+      ]
+     },
+     {
+      "elements": 734,
+      "names": []
+     },
+     {
+      "elements": 91,
+      "names": [
+       "LineicVisuAttr"
+      ]
+     },
+     {
+      "elements": 19,
+      "names": [
+       "VPLine"
+      ]
+     },
+     {
+      "elements": 4,
+      "names": [
+       "VPLine",
+       "VPGlobal",
+       "FromArtToShape"
+      ]
+     }
+    ],
+    "elements": 32829,
+    "general_attribute_alone": 0,
+    "pairs": [
+     {
+      "elements": 11508,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419a5a5520102"
+       ],
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 11508,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ],
+       [
+        "VPLine",
+        "8eed8419a5a5520102"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 2082,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419a5a5520101"
+       ],
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 2082,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84041500"
+       ],
+       [
+        "VPLine",
+        "8eed8419a5a5520101"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 1174,
+      "pairs": [
+       [
+        "VPLine",
+        "8eed8419ffffff0102"
+       ],
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 1055,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ],
+       [
+        "VPLine",
+        "8eed8419ffffff0102"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 734,
+      "pairs": [],
+      "producers": 2
+     },
+     {
+      "elements": 711,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84e6ff00"
+       ],
+       [
+        "VPLine",
+        "8eed8419ffffff0102"
+       ]
+      ],
+      "producers": 3
+     }
+    ]
+   },
+   "2DPoint": {
+    "attribute_names": [
+     {
+      "elements": 41639,
+      "names": [
+       "VPPoint",
+       "VPGlobal"
+      ]
+     },
+     {
+      "elements": 41457,
+      "names": [
+       "VPGlobal",
+       "VPPoint"
+      ]
+     },
+     {
+      "elements": 1363,
+      "names": []
+     },
+     {
+      "elements": 121,
+      "names": [
+       "PointVisuAttr"
+      ]
+     },
+     {
+      "elements": 39,
+      "names": [
+       "VPPoint"
+      ]
+     },
+     {
+      "elements": 2,
+      "names": [
+       "VPPoint",
+       "VPGlobal",
+       "FromArtToShape"
+      ]
+     }
+    ],
+    "elements": 84623,
+    "general_attribute_alone": 0,
+    "pairs": [
+     {
+      "elements": 36196,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84271500"
+       ],
+       [
+        "VPPoint",
+        "8eec8405a5a55208"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 36196,
+      "pairs": [
+       [
+        "VPPoint",
+        "8eec8405a5a55208"
+       ],
+       [
+        "VPGlobal",
+        "8eea84271500"
+       ]
+      ],
+      "producers": 1
+     },
+     {
+      "elements": 3118,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ],
+       [
+        "VPPoint",
+        "8eec84058c8c8c08"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 3102,
+      "pairs": [
+       [
+        "VPPoint",
+        "8eec84058c8c8c08"
+       ],
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 1363,
+      "pairs": [],
+      "producers": 2
+     },
+     {
+      "elements": 873,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84e6ff00"
+       ],
+       [
+        "VPPoint",
+        "8eec84058c8c8c08"
+       ]
+      ],
+      "producers": 4
+     },
+     {
+      "elements": 766,
+      "pairs": [
+       [
+        "VPPoint",
+        "8eec84058c8c8c08"
+       ],
+       [
+        "VPGlobal",
+        "8eea84e6ff00"
+       ]
+      ],
+      "producers": 3
+     },
+     {
+      "elements": 712,
+      "pairs": [
+       [
+        "VPGlobal",
+        "8eea84c4ff00"
+       ],
+       [
+        "VPPoint",
+        "8eef843dffff0008030100"
+       ]
+      ],
+      "producers": 3
+     }
+    ]
+   }
+  },
+  "parts": 197,
+  "producers": 4,
+  "radius_constraints_without_label_offsets": {
+   "parts": 12,
+   "producers": 4
+  },
+  "release": "R21",
+  "sketches_by_attribute_order": {
+   "both orders": 202,
+   "one order": 924
+  }
+ },
+ "status": "candidate"
+}

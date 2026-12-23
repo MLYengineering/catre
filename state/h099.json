@@ -1,0 +1,194 @@
+{
+ "catia_tested": false,
+ "hypothesis": "H-099",
+ "k512": {
+  "bytes": 63281,
+  "sha256": "217b7b7cc629688475295ac87f1a46e01816a05e66c28ced555b9212e25e479c",
+  "streams": 41
+ },
+ "matrix": {
+  "bag": {
+   "bytes": 60906,
+   "changed": [
+    {
+     "bytes": [
+      15344,
+      15432
+     ],
+     "kind": "CATPrtCont",
+     "stream": 16
+    }
+   ],
+   "equals_k511": false
+  },
+  "both": {
+   "bytes": 63281,
+   "changed": [
+    {
+     "bytes": [
+      15344,
+      15432
+     ],
+     "kind": "CATPrtCont",
+     "stream": 16
+    },
+    {
+     "name": "CATPreview",
+     "new_bytes": 2127,
+     "stream": 41
+    }
+   ],
+   "equals_k511": false
+  },
+  "neither": {
+   "bytes": 60818,
+   "changed": [],
+   "equals_k511": true
+  },
+  "picture": {
+   "bytes": 63193,
+   "changed": [
+    {
+     "name": "CATPreview",
+     "new_bytes": 2127,
+     "stream": 41
+    }
+   ],
+   "equals_k511": false
+  }
+ },
+ "population_rules": {
+  "K5.11": {
+   "by_family": {
+    "conditional": 21,
+    "universal": 1
+   },
+   "checks": 620,
+   "left": 22,
+   "novel": [
+    "product.role:ASMPRODUCT.Part1"
+   ]
+  },
+  "K5.12": {
+   "by_family": {
+    "conditional": 20
+   },
+   "checks": 636,
+   "left": 20,
+   "novel": [
+    "product.role:ASMPRODUCT.Part1"
+   ]
+  },
+  "introduced": [],
+  "resolved": [
+   "lacks part.word:Prism_EndLimit_Length, present in every native with part.kind:Pocket",
+   "lacks stream:CATIA1/CATPreview"
+  ]
+ },
+ "public_r21": {
+  "bag": {
+   "Prism_EndLimit_Length": 103,
+   "Prism_ThickThin1": 97,
+   "Prism_ThickThin2": 97,
+   "length": {
+    "compared": 103,
+    "equals_a_prism_length": 94
+   },
+   "one_counter_for_all_three": 92,
+   "order": {
+    "CreationRelease EndLimit_Length ThickThin1 ThickThin2": 24,
+    "EndLimit_Length CreationRelease ThickThin1 ThickThin2": 1,
+    "EndLimit_Length ThickThin1 ThickThin2 CreationRelease": 72
+   },
+   "short_counter": 92,
+   "smallest_counters": {
+    "1": 5,
+    "10": 1,
+    "11": 5,
+    "12": 11,
+    "2": 8,
+    "3": 9,
+    "4": 4,
+    "5": 2,
+    "6": 4,
+    "7": 2,
+    "8": 10,
+    "9": 6
+   },
+   "thin_defaults": {
+    "0.2 0": 1,
+    "1 0": 93,
+    "1 2.0": 3
+   }
+  },
+  "early_parameter_names": {
+   "Chamfer_Length1": {
+    "files_with_word": 43,
+    "object_role": 0,
+    "scalar_in_bag": 43
+   },
+   "Chamfer_Length2": {
+    "files_with_word": 43,
+    "object_role": 0,
+    "scalar_in_bag": 43
+   },
+   "EdgeFillet_Radius": {
+    "files_with_word": 101,
+    "object_role": 0,
+    "scalar_in_bag": 101
+   },
+   "Hole_Diameter": {
+    "files_with_word": 28,
+    "object_role": 0,
+    "scalar_in_bag": 28
+   },
+   "Prism_EndLimit_Length": {
+    "files_with_word": 111,
+    "object_role": 0,
+    "scalar_in_bag": 111
+   }
+  },
+  "files": 197,
+  "preview": {
+   "baseline_130x110_420": 197,
+   "bytes": [
+    1088,
+    2434,
+    3941
+   ],
+   "four_zero_bytes_then_jfif": 197,
+   "jfif_1_00_91_dpi": 197,
+   "last_child_of_CATIA1": 130,
+   "name_marker_5": 197,
+   "streams": 197
+  },
+  "release": "R21",
+  "with_pad": 104
+ },
+ "simple_parts_all_releases": {
+  "files": 11,
+  "releases": {
+   "R17": 6,
+   "R19": 5
+  },
+  "words": {
+   "BRepType": 0,
+   "CurrentResolveScopeInfo": 0,
+   "IntersectionBRepShape1": 0,
+   "IntersectionBRepShape2": 0,
+   "Label": 0,
+   "None": 0,
+   "Prism_EndLimit_Length": 11,
+   "SuperBRep": 0,
+   "Support": 6,
+   "VPLine": 11,
+   "VPPoint": 11,
+   "_Algo": 0,
+   "_Limits": 0,
+   "_Strategy": 0,
+   "_Support": 0,
+   "center_offset": 5
+  }
+ },
+ "status": "candidate"
+}

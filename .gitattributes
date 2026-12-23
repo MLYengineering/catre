@@ -1,3 +1,8 @@
 
 # Reference files are byte-exact generator outputs.
 examples/native/*.CATPart binary
+# Macros keep their CRLF line ends. They stay readable and diffable.
+examples/twin/*.CATScript -text
+examples/twin/*.vbs -text
+examples/accept/*.CATScript -text
+examples/accept/*.vbs -text

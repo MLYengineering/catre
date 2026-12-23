@@ -10,10 +10,10 @@ from catre.display import with_display
 from catre.scope import need
 
 
-def build(radius,depth,uid,*,mode_builder=modes):
+def build(radius,depth,uid,*,mode_builder=modes,bag=(),visual=False):
     part=Plate(Block(140,80,16),radius,depth)
     entries=project(uid,'K2.CATPart' if not part.through else 'K1.CATPart',part,
-        check=partial(read_plate,blind=not part.through),make=partial(make_spec,radial=True),
+        check=partial(read_plate,blind=not part.through),make=partial(make_spec,radial=True,bag=bag,visual=visual),
         product_id=uid.line_id+87)
     j=journal(part)
     raw=with_display(pack_result(uid,entries,j,graph_builder=lambda c,s,a:graph(c,s,a,j),

@@ -1,0 +1,83 @@
+{
+  "schema": "catre.accept/1",
+  "hypothesis": "H-106",
+  "status": "open",
+  "catia_tested": false,
+  "hosts": {
+    "catia": {
+      "file": "K5_accept.CATScript",
+      "bytes": 14358,
+      "lines": 432,
+      "sha256": "9f9f048e44d681895cd0fa088c3e5473c3466436dbfdda9bba29100261e6f19a"
+    },
+    "wsh": {
+      "file": "K5_accept.vbs",
+      "bytes": 14336,
+      "lines": 438,
+      "sha256": "c3481e16a66b701c31a15d6fd15d433625a60a43fece08fe24c7382cf4cc30e5"
+    }
+  },
+  "files": {
+    "first_run": [
+      "accept_report.txt",
+      "accept_edited.CATPart",
+      "accept_reopened.CATPart"
+    ],
+    "second_run": [
+      "accept_restart.txt",
+      "accept_fresh.CATPart"
+    ]
+  },
+  "snapshots": {
+    "first_run": [
+      "opened",
+      "updated",
+      "pending",
+      "edited",
+      "reopened",
+      "reopened_updated"
+    ],
+    "second_run": [
+      "fresh",
+      "fresh_updated"
+    ]
+  },
+  "observations_per_snapshot": 15,
+  "steps": {
+    "first_run": [
+      "open",
+      "tree",
+      "stored_solid",
+      "first_update",
+      "driving_radius",
+      "edit",
+      "edit_update",
+      "save",
+      "reopen",
+      "reopen_update",
+      "resave"
+    ],
+    "second_run": [
+      "fresh_open",
+      "fresh_update",
+      "fresh_save"
+    ]
+  },
+  "predictions": {
+    "original": {
+      "volume_mm3": 172131.42,
+      "cog_z_mm": 8.1232
+    },
+    "edited": {
+      "volume_mm3": 169021.24,
+      "cog_z_mm": 8.1807
+    }
+  },
+  "candidates": [
+    "K5_11.CATPart",
+    "K5_12.CATPart",
+    "K5_13.CATPart",
+    "K5_7.CATPart",
+    "K5_9.CATPart"
+  ]
+}

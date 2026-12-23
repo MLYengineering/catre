@@ -1,0 +1,140 @@
+{
+ "source": "https://github.com/huanhuan233/CAAclean at 1df402e",
+ "files": 37,
+ "allocation": {
+  "first_operation_first": 31,
+  "later_result_first": 55
+ },
+ "face_lists": {
+  "descending": 215,
+  "other": 4
+ },
+ "face_list_exceptions": [
+  [
+   "pd_multibody_booleans.CATPart",
+   78,
+   "Add"
+  ],
+  [
+   "pd_multibody_booleans.CATPart",
+   208,
+   "Assemble"
+  ],
+  [
+   "pd_patterns.CATPart",
+   173,
+   "UserPattern"
+  ],
+  [
+   "pd_multibody_booleans.CATPart",
+   78,
+   "Add"
+  ]
+ ],
+ "containers": {
+  "camera": 37,
+  "link_status": 37,
+  "preview": 37
+ },
+ "generated": {
+  "K5_7": {
+   "operation_first": [
+    [
+     "Pad",
+     true
+    ],
+    [
+     "Pocket",
+     true
+    ]
+   ],
+   "face_lists": [
+    [
+     25,
+     true
+    ],
+    [
+     26,
+     true
+    ],
+    [
+     65,
+     false
+    ],
+    [
+     66,
+     false
+    ]
+   ],
+   "link_status": false,
+   "camera": false,
+   "preview": false
+  },
+  "K5_9": {
+   "operation_first": [
+    [
+     "Pad",
+     true
+    ],
+    [
+     "Pocket",
+     true
+    ]
+   ],
+   "face_lists": [
+    [
+     25,
+     true
+    ],
+    [
+     26,
+     true
+    ],
+    [
+     60,
+     false
+    ],
+    [
+     61,
+     false
+    ]
+   ],
+   "link_status": false,
+   "camera": false,
+   "preview": false
+  },
+  "K5_11": {
+   "operation_first": [
+    [
+     "Pad",
+     true
+    ],
+    [
+     "Pocket",
+     true
+    ]
+   ],
+   "face_lists": [
+    [
+     25,
+     true
+    ],
+    [
+     26,
+     true
+    ],
+    [
+     60,
+     false
+    ],
+    [
+     61,
+     false
+    ]
+   ],
+   "link_status": false,
+   "camera": false,
+   "preview": false
+  }
+ }
+}

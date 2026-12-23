@@ -233,7 +233,7 @@ def pocket_rows(ctx,previous=25,*,swap=False,radial=False,free_center=False,xy=N
     return rows
 
 
-def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False):
+def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=False,centered=False,centered_base=False,radial=False,bag=(),visual=False):
     multi=isinstance(part,MountingPlate)
     radial_chain=multi and part.radial_chain
     positioned=multi and part.positioned
@@ -252,7 +252,12 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
     if radial:extra+=('Center','Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
     if positioned:extra+=('Center','Offset')
     if radial_chain:extra+=('Radius','CstAttr_Dimension','CstAttr_DimensionAxis')
-    words=tuple(dict.fromkeys(PREFIX+vocabulary(False)+('Sketch_Block','Pad_Block')+extra))
+    head=PREFIX
+    if bag:
+        # Native dictionaries list a word at its first use. The bag entries come before CreationRelease.
+        at=PREFIX.index('CreationRelease')
+        head=PREFIX[:at]+tuple(name for name,_ in bag)+PREFIX[at:]
+    words=tuple(dict.fromkeys(head+vocabulary(False)+('Sketch_Block','Pad_Block')+extra))
     if multi:
         words+=('Sketch_Rect','Pocket_Rect')
         for n in range(2,len(cuts)):
@@ -298,12 +303,12 @@ def make_spec(part,*,identity,shared=False,axis_constraints=False,dimensions=Fal
         sketches.append((ctx.serial-6,ctx.ident+39))
         previous=ctx
     root=replace(root,feature_count=len(operations),result=previous.ident+49)
-    objects=list(prefix(base,root).values())+blocks
+    objects=list(prefix(base,root,bag=bag).values())+blocks
     members=[(15,base.ident+39)]+operations+sketches[::-1]
     links=references(base,root,members,centered_base=centered_base)+links
     need(len(links)==len(objects),'object count')
     directory=frame(2,ref(len(words))+b''.join(byte(len(w)+1)+w.encode('ascii') for w in words))
-    return assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+directory)
+    return assemble(frame(4,b''.join(objects)+b'\xde')+frame(8,b''.join(links))+directory,visual=visual)
 
 
 def read_profile(data,row):

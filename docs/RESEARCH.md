@@ -1,4 +1,4 @@
-# CATPart research register · H-001 through H-095
+# CATPart research register
 
 [Overview](../README.md) · [Method and evidence levels](METHOD.md) · [Annotated references](REFERENCES.md) · [CATIA protocol](CATIA-TESTING.md)
 
@@ -193,6 +193,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-092](../formats/h092.md) · One complete file built from v1 alone passes both [STEP Boolean comparisons](../formats/h092_solid.md). The reader reports orientation and history problems on both originals and the rebuild. The separate byte-exact packaging control needs measured save context and the native preview.
 
+[H-105](../formats/h105.md) · Circular wall ancestry on the H-092 revisions and two synthetic controls. The arc start distinguishes the two halves of each circle. A shared shift of both decoded positions escapes the comparison.
+
+[H-109](../formats/h109.md) · Entry and floor loop partitions agree with four circular cuts in each H-092 revision. Substituting a cap with the same rim leaves the outer boundary open.
+
+[H-110](../formats/h110.md) · All eight sibling pocket observations match by circle set. Neither equal volume nor a single sketch member identifies which equal-radius contour was selected.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
@@ -200,3 +206,41 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-094](../formats/h094.md) · 102/105 named profiles agree with ordered script geometry. The 112 decoded sketches contain 181 point coincidences, zero linked sketch lengths and 55 full circles. The native pressure fixture matches a generated free circle. The explicit radius and origin links in K5.11 need another native control.
 
 [H-095](../formats/h095.md) · All 89 closed profiles pass the planar checks and 291 edges share their local sketch support. The archived K5.1 pocket passes the planar check and fails the support check. For K5.11 the R18 prediction leaves 22 mm clearance if the center stays fixed. The native edit, update and fresh-session measurements remain open.
+
+[H-097](../formats/h097.md) · Four directed joins predict the inverse of the slot traversal, explaining the H-084 ordinal discrepancy. The R21 right arc crosses zero. Both trimmed halves agree with the script and the separately decoded wire. The local report fields recover 257 geometry entries, including six points, given the stored sketch list. Complete mode payloads predicted from the specification improve from 11/35 to 12/35. Only one profile distinguishes traversal from creation order.
+
+[H-107](../formats/h107.md) · The operation, history input and sketch wire agree on 87/87 Pad and Pocket paths across 41 bodies. All 41 same-body exchanges of intact references pass the ID checks and fail the history check. Exchanging the scope inputs as well leaves 41/41 detectable parent mismatches. Selection within a multi-contour sketch remains open.
+
+## Native twin
+
+[H-096](../formats/h096.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA with the same four bare lines and closed circle as the scripted fixtures of H-093. It saves six states of the twin, including an edit without Update and two inactive states, and three stages of a second part with a free circle, a driving radius and an origin attachment. A VBScript engine ran it against a stand-in and detected seven broken variants. All 53 member names occur in pycatia 0.11.1. No CATIA session ran. Nineteen predictions are frozen for the first native run.
+
+## Rules from the public population
+
+[H-098](../formats/h098.md) · Candidate. A tolerant catalog walker reads 1,248 of 1,256 fetched public parts. The strict reader accepts 73 of 197 in R21. Rules without exception were mined from 196 R21 parts of four producers. Universal rules carry to a left-out producer with one violation in 196 files. Conditional rules break more often and serve as leads. K5.11 passes 598 of 620 checks. All 196 natives have a preview stream and the generated files have none. Eight natives with a Pad have no camera container. `python -m tools.profile98 check FILE` tests any part without the corpus.
+
+[H-099](../formats/h099.md) · Candidate. K5.12 adds a preview stream and three Pad defaults to the bag of K5.11, in the forms that 197 of 197 and 103 of 104 public R21 parts show. Each addition changes its own stream alone. K5.12 leaves 20 of 636 population checks and no universal rule. The named scalars that H-001 read as dimensions are entries of the default values bag in every public R21 file that has them. No CATIA session ran.
+
+## Keys of the value block
+
+[H-100](../formats/h100.md) · Candidate. The `7C0B` value block holds one group of keys and values per object row. With the group grammar that cadmpeg documents, widened by four inline markers and a counted list, the groups close 913 of 913 public blocks with 428,093 keys. A key is one byte below dictionary index 202 and `32` with a 32-bit ordinal from there on. Behind one byte keys each name has few value forms. Read as index plus one, 394,298 of 394,369 fixed keys carry a form of their name. Read as the index, 109,867 of 388,208 do. No key holds the ordinal 202 or one above its population. The NIST FTC-07 part agrees with the ordinals 876 through 894 for a population of 894. The meaning of the values stays open. No CATIA session ran.
+
+## Graphic attributes of sketch elements
+
+[H-101](../formats/h101.md) · Candidate. In 197 public R21 parts no sketch element of 128,710 carries the general graphic attribute alone, the form that K5.7 through K5.12 write on every line, circle and point. Native elements carry a line or point attribute beside it, or no attribute. K5.13 adds the pair that all four producers share. With the identity of K5.12 the specification stream alone changes. K5.13 leaves 18 of 636 population checks where K5.12 leaves 20. The label offsets of a dimension sit on the constraint object. 483 of 533 native radius constraints have them, and K5.13 keeps the form of the other 50 because the values have no default. No CATIA session ran.
+
+## A macro for the circle test
+
+[H-106](../formats/h106.md) · Open. A macro of 432 lines performs the circle test on one generated part: open, tree, stored solid, update, driving radius, R15 to R18, update, save, reopen and measure, and a second pass after a restart. It marks every step in its report before the step starts. A judge names the first step with a finding and derives diameter, depth and roof from volume and centroid. Against the stand-in of H-096 fourteen scenarios end at their step. A moved centre is reported apart from the radius. A stand-in run never counts as native. The macro uses no member beyond those of the twin macro. No CATIA session ran.
+
+## Surface references
+
+[H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
+
+## Synchronization state and K24
+
+[H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
+
+[H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
+
+[H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.
