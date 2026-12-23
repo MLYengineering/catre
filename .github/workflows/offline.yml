@@ -35,7 +35,7 @@ jobs:
           tools.test_selector100 tools.test_accept106 tools.test_support108
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
-      - name: Generate and verify all three digests
+      - name: Generate and verify all five digests
         run: python -m tools.verify_examples
       - name: Check archived sketch and simulated edits against fresh builds
         run: >-

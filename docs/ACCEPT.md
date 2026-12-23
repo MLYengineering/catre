@@ -14,7 +14,7 @@ You decide where you are allowed to run this. See the [conditions](CATIA-TESTING
 
 * Start CATIA V5 with **no document open**, outside a PLM session, with nothing unsaved anywhere.
 * Create a **new empty folder with a neutral name**, for example `C:\catre-test`. CATIA stores the save path inside a part.
-* Put **one** generated part into it: `K5_13.CATPart` first. Verify its [digest](../examples/native/K5_13.sha256). Use a fresh copy and a fresh folder for every run.
+* Put **one** generated part into it: [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) first. No Python is needed. Verify its [digest](../examples/native/K5_13.sha256), for example with `Get-FileHash .\K5_13.CATPart -Algorithm SHA256` in PowerShell. Use a fresh copy and a fresh folder for every run.
 * The macro opens only a file with the byte size of K5.7, K5.9, K5.11, K5.12 or K5.13, and the copy it saved itself. It adds no constraint and builds nothing. It changes no setting, deletes nothing and overwrites nothing.
 * Do not use it on K8, on derivatives or on a damaged control.
 
@@ -62,7 +62,7 @@ The macro stops at the first failure and says where. Close any open part **witho
 
 The saved copies are the first files that CATIA wrote from one of ours. They would let us compare bytes. Sharing them is your choice. They contain the folder path, and they may contain details of your installation that we have not mapped. A student edition marks its files.
 
-Then test the next part in a new session and a new folder: K5.12, K5.11 and K5.9 as controls. The parts differ in few streams, so different outcomes point to those streams.
+Then test the next part in a new session and a new folder: [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart), [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) and [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_9.CATPart) as controls. The parts differ in few streams, so different outcomes point to those streams.
 
 ## For maintainers
 

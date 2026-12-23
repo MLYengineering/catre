@@ -2,7 +2,7 @@
 
 catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
-**Can you change one circle from Ø30 to Ø36 mm in CATIA, save the part and reopen it?** K5.11 and its K5.9 control still need an independent edit, update and restart test. A read-only dimension or a failed update is a useful result.
+**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** No generated file has been opened in CATIA yet. [One macro run](docs/ACCEPT.md) does the whole test on [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. A refusal, a read-only dimension or a failed update is a useful result.
 
 **Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
 
@@ -50,7 +50,7 @@ python3 -S -m tools.profile98 check examples/native/K5_11.CATPart
 
 A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
 
-[K5.12](formats/h099.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. Generate it with `python -m tools.k512 K5_12.CATPart`. [K5.13](formats/h101.md) also gives its sketch lines and points the graphic attributes that native elements carry. Generate it with `python -m tools.k513 K5_13.CATPart`. [One macro run](docs/ACCEPT.md) tests such a part in CATIA and writes a report.
+[K5.12](formats/h099.md) follows two of those rules. It adds a preview picture and the Pad defaults that native parts keep, and leaves no rule that every native part follows. [Download it](examples/native/K5_12.CATPart) or generate it with `python -m tools.k512 K5_12.CATPart`. [K5.13](formats/h101.md) also gives its sketch lines and points the graphic attributes that native elements carry. [Download it](examples/native/K5_13.CATPart) or generate it with `python -m tools.k513 K5_13.CATPart`. [One macro run](docs/ACCEPT.md) tests such a part in CATIA and writes a report.
 
 ## K21 and K22 · Reader and circle controls
 
@@ -277,6 +277,6 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
-**K5.9 and K5.11 test files** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart) and [K5_11.CATPart](examples/native/K5_11.CATPart) are available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The file-specific dedications for [K5.9](examples/native/K5_9.CATPart.license) and [K5.11](examples/native/K5_11.CATPart.license) identify each exact 60,818-byte sample by SHA-256. They exclude K5.7, other generated files and the Python generators.
+**K5.9, K5.11, K5.12 and K5.13 test files** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart), [K5_11.CATPart](examples/native/K5_11.CATPart), [K5_12.CATPart](examples/native/K5_12.CATPart) and [K5_13.CATPart](examples/native/K5_13.CATPart) are available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The file-specific dedications for [K5.9](examples/native/K5_9.CATPart.license), [K5.11](examples/native/K5_11.CATPart.license), [K5.12](examples/native/K5_12.CATPart.license) and [K5.13](examples/native/K5_13.CATPart.license) identify each exact sample by size and SHA-256. They exclude K5.7, other generated files and the Python generators.
 
 Independent project, unaffiliated with Dassault Systèmes. Original catre code is licensed under the [Apache License 2.0](LICENSE). Third-party works and external CAD inputs are excluded. Dependencies retain their own licenses. Feedback, independent measurements and proposed changes are welcome.
