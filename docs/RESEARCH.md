@@ -199,6 +199,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-110](../formats/h110.md) · All eight sibling pocket observations match by circle set. Neither equal volume nor a single sketch member identifies which equal-radius contour was selected.
 
+[H-111](../formats/h111.md) · Local circle labels detect 134 balanced permutations. A coordinated center and label swap requires the separate wire check.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
