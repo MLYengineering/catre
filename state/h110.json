@@ -1,0 +1,428 @@
+{
+  "K5_9.CATPart": {
+    "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+    "cuts": [
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "member_id": 4169,
+        "profile_value_range": [
+          15040,
+          15053
+        ],
+        "circle_eas": [
+          59
+        ],
+        "spec": [
+          [
+            0,
+            0,
+            15.0
+          ]
+        ],
+        "result": [
+          [
+            0.0,
+            0.0,
+            15.0
+          ]
+        ],
+        "kind": "single"
+      }
+    ]
+  },
+  "K5_11.CATPart": {
+    "sha256": "c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5",
+    "cuts": [
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "member_id": 27055,
+        "profile_value_range": [
+          15040,
+          15053
+        ],
+        "circle_eas": [
+          59
+        ],
+        "spec": [
+          [
+            0,
+            0,
+            15.0
+          ]
+        ],
+        "result": [
+          [
+            0.0,
+            0.0,
+            15.0
+          ]
+        ],
+        "kind": "single"
+      }
+    ]
+  },
+  "v1": {
+    "sha256": "c74e9eaf215756b3caffe7c838a507d0c1bc7312681bdb27d32ad942911d1211",
+    "cuts": [
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "member_id": 1389,
+        "profile_value_range": [
+          14789,
+          14799
+        ],
+        "circle_eas": [
+          59
+        ],
+        "spec": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "result": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "kind": "single"
+      },
+      {
+        "operation": 83,
+        "profile": 91,
+        "sketch": 76,
+        "member_id": 1423,
+        "profile_value_range": [
+          17247,
+          17257
+        ],
+        "circle_eas": [
+          82
+        ],
+        "spec": [
+          [
+            0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "result": [
+          [
+            0.0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "kind": "through"
+      },
+      {
+        "operation": 106,
+        "profile": 114,
+        "sketch": 98,
+        "member_id": 1458,
+        "profile_value_range": [
+          19748,
+          19758
+        ],
+        "circle_eas": [
+          104,
+          105
+        ],
+        "spec": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "result": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "kind": "nested"
+      },
+      {
+        "operation": 130,
+        "profile": 138,
+        "sketch": 122,
+        "member_id": 1493,
+        "profile_value_range": [
+          22346,
+          22356
+        ],
+        "circle_eas": [
+          128,
+          129
+        ],
+        "spec": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "result": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "kind": "disjoint"
+      }
+    ],
+    "controls": [
+      {
+        "exchange": [
+          105,
+          128
+        ],
+        "ranges": [
+          [
+            18754,
+            18771
+          ],
+          [
+            21219,
+            21236
+          ]
+        ],
+        "global_equal": true,
+        "mismatched_operations": [
+          106,
+          130
+        ]
+      },
+      {
+        "exchange": [
+          128,
+          129
+        ],
+        "ranges": [
+          [
+            21219,
+            21236
+          ],
+          [
+            21352,
+            21369
+          ]
+        ],
+        "global_equal": true,
+        "mismatched_operations": []
+      }
+    ]
+  },
+  "v2": {
+    "sha256": "f0bc0143be70983947aa685ff6dd26df21fb3d1c82706b33df1cee5b071bebad",
+    "cuts": [
+      {
+        "operation": 60,
+        "profile": 68,
+        "sketch": 53,
+        "member_id": 1389,
+        "profile_value_range": [
+          14897,
+          14907
+        ],
+        "circle_eas": [
+          59
+        ],
+        "spec": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "result": [
+          [
+            -45.0,
+            -20.0,
+            12.0
+          ]
+        ],
+        "kind": "single"
+      },
+      {
+        "operation": 83,
+        "profile": 91,
+        "sketch": 76,
+        "member_id": 1423,
+        "profile_value_range": [
+          17355,
+          17365
+        ],
+        "circle_eas": [
+          82
+        ],
+        "spec": [
+          [
+            0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "result": [
+          [
+            0.0,
+            -20.0,
+            10.0
+          ]
+        ],
+        "kind": "through"
+      },
+      {
+        "operation": 106,
+        "profile": 114,
+        "sketch": 98,
+        "member_id": 1458,
+        "profile_value_range": [
+          19856,
+          19866
+        ],
+        "circle_eas": [
+          104,
+          105
+        ],
+        "spec": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "result": [
+          [
+            38.0,
+            15.0,
+            8.0
+          ],
+          [
+            38.0,
+            15.0,
+            22.0
+          ]
+        ],
+        "kind": "nested"
+      },
+      {
+        "operation": 130,
+        "profile": 138,
+        "sketch": 122,
+        "member_id": 1493,
+        "profile_value_range": [
+          22454,
+          22464
+        ],
+        "circle_eas": [
+          128,
+          129
+        ],
+        "spec": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "result": [
+          [
+            -35.0,
+            25.0,
+            8.0
+          ],
+          [
+            -5.0,
+            25.0,
+            8.0
+          ]
+        ],
+        "kind": "disjoint"
+      }
+    ],
+    "controls": [
+      {
+        "exchange": [
+          105,
+          128
+        ],
+        "ranges": [
+          [
+            18862,
+            18879
+          ],
+          [
+            21327,
+            21344
+          ]
+        ],
+        "global_equal": true,
+        "mismatched_operations": [
+          106,
+          130
+        ]
+      },
+      {
+        "exchange": [
+          128,
+          129
+        ],
+        "ranges": [
+          [
+            21327,
+            21344
+          ],
+          [
+            21460,
+            21477
+          ]
+        ],
+        "global_equal": true,
+        "mismatched_operations": []
+      }
+    ]
+  }
+}
