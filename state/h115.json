@@ -1,0 +1,640 @@
+{
+ "k20": {
+  "base": {
+   "source": "f045f7eca712ba9536aae4bdbe2bce41cb8b43f21bdd7a51b43ef7a40610b657",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 50.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 3,
+     "sha256": "c9c17fc28a8d6e4f316686af8b282b85509314f68ab38f2c5d477ac56ff3fa27",
+     "stale": [
+      [
+       "offset",
+       21238,
+       "offset disagreement"
+      ],
+      [
+       "point",
+       18173,
+       "offset disagreement"
+      ],
+      [
+       "section",
+       20283,
+       "sketch frames"
+      ],
+      [
+       "plane",
+       40782,
+       "chart plane"
+      ],
+      [
+       "origin",
+       41511,
+       "chart origin"
+      ],
+      [
+       "u",
+       41576,
+       "chart u"
+      ],
+      [
+       "v",
+       41809,
+       "chart v"
+      ],
+      [
+       "wall",
+       42569,
+       "wall dimensions"
+      ],
+      [
+       "exit",
+       42959,
+       "exit rim"
+      ],
+      [
+       "entry",
+       42902,
+       "entry rim"
+      ],
+      [
+       "low",
+       42105,
+       "section box"
+      ],
+      [
+       "high",
+       42109,
+       "section box"
+      ]
+     ]
+    },
+    {
+     "constraint": 120,
+     "mm": 20.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 3,
+     "sha256": "7bad4fe13be8f337e12ee92dfda2cce24f62b1022ac88fa3de8aeee8e77162b4",
+     "stale": [
+      [
+       "offset",
+       21563,
+       "offset disagreement"
+      ],
+      [
+       "point",
+       18182,
+       "offset disagreement"
+      ],
+      [
+       "section",
+       20292,
+       "sketch frames"
+      ],
+      [
+       "plane",
+       40790,
+       "chart plane"
+      ],
+      [
+       "origin",
+       41519,
+       "chart origin"
+      ],
+      [
+       "u",
+       41584,
+       "chart u"
+      ],
+      [
+       "v",
+       41817,
+       "chart v"
+      ],
+      [
+       "wall",
+       42577,
+       "wall dimensions"
+      ],
+      [
+       "exit",
+       42967,
+       "exit rim"
+      ],
+      [
+       "entry",
+       42910,
+       "entry rim"
+      ],
+      [
+       "low",
+       42113,
+       "section box"
+      ],
+      [
+       "high",
+       42117,
+       "section box"
+      ]
+     ]
+    },
+    {
+     "constraint": 120,
+     "mm": 0.125,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "9fb0b0b7fa88b499b6630a54d7b4b96a9e66562670bd0c0754ab3c289443bc9c",
+     "stale": [
+      [
+       "offset",
+       21563,
+       "offset disagreement"
+      ],
+      [
+       "point",
+       18182,
+       "offset disagreement"
+      ],
+      [
+       "section",
+       20292,
+       "sketch frames"
+      ],
+      [
+       "plane",
+       40790,
+       "chart plane"
+      ],
+      [
+       "origin",
+       41519,
+       "chart origin"
+      ],
+      [
+       "u",
+       41584,
+       "chart u"
+      ],
+      [
+       "v",
+       41817,
+       "chart v"
+      ],
+      [
+       "wall",
+       42577,
+       "wall dimensions"
+      ],
+      [
+       "exit",
+       42967,
+       "exit rim"
+      ],
+      [
+       "entry",
+       42910,
+       "entry rim"
+      ],
+      [
+       "low",
+       42113,
+       "section box"
+      ],
+      [
+       "high",
+       42117,
+       "section box"
+      ],
+      [
+       "seam",
+       42774,
+       "source seam"
+      ],
+      [
+       "seam",
+       42798,
+       "source seam"
+      ]
+     ]
+    },
+    {
+     "constraint": 120,
+     "mm": 44.998,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": -3,
+     "sha256": "60a45058e50d79118b0364fe8f12f5255eae54a167226d5f5f2999fd70fea572"
+    }
+   ],
+   "locations": {
+    "hole": 93,
+    "xy": [
+     -55.0,
+     -25.0
+    ],
+    "radius": 5.0,
+    "fixed": {
+     "plane": [
+      571,
+      39522
+     ],
+     "origin": [
+      604,
+      40251
+     ],
+     "u": [
+      609,
+      40316
+     ],
+     "v": [
+      620,
+      40549
+     ]
+    },
+    "sites": {
+     "point": [
+      88,
+      18173
+     ],
+     "section": [
+      108,
+      20283
+     ],
+     "plane": [
+      631,
+      40782
+     ],
+     "origin": [
+      664,
+      41511
+     ],
+     "u": [
+      669,
+      41576
+     ],
+     "v": [
+      680,
+      41809
+     ],
+     "wall": [
+      750,
+      42569
+     ]
+    },
+    "tool_bounds": null,
+    "rims": {
+     "exit": [
+      [
+       760,
+       42959
+      ]
+     ],
+     "entry": [
+      [
+       759,
+       42902
+      ]
+     ]
+    },
+    "bounds": [
+     692,
+     42105
+    ],
+    "constraints": [
+     118,
+     120
+    ]
+   }
+  },
+  "move": {
+   "source": "c9c17fc28a8d6e4f316686af8b282b85509314f68ab38f2c5d477ac56ff3fa27",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 45.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "41d22f63364165cba4f242b7ce857b01685993adf44891b21c6c7074553dc987"
+    },
+    {
+     "constraint": 120,
+     "mm": 20.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "5e94d819892b3a4d5adfb2486016c4ecb86ea25bd48f833f2e535ae76c592e7e"
+    }
+   ]
+  },
+  "move_y": {
+   "source": "7bad4fe13be8f337e12ee92dfda2cce24f62b1022ac88fa3de8aeee8e77162b4",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 50.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "5e94d819892b3a4d5adfb2486016c4ecb86ea25bd48f833f2e535ae76c592e7e"
+    },
+    {
+     "constraint": 120,
+     "mm": 15.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": -3,
+     "sha256": "0482cb8eb9477d3ba08b482f9954dd23e27b81d9fa80f36ef55f26a9a7f0b780"
+    }
+   ]
+  },
+  "equal": {
+   "source": "babeb669495e92bb352a7fb914f0867fa9a20eb40a4ef1569611933c26f813cd",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 30.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": -3,
+     "sha256": "78825cd05e9bc313aa6ef36d5059fc1c2a2ba06258a8b7b51a8a4bac5f3f2b91"
+    },
+    {
+     "constraint": 120,
+     "mm": 30.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "26d1e40d3488802a4473feeb46f630e598709310a3d8c1bcfe88a3f418df6b47"
+    }
+   ]
+  },
+  "mirror": {
+   "source": "d6b59d20b3dd2cfe70c49798809ad8e0940139703bda4ff5decc22c4b06da8e1",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 50.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "d61e622ab50df57bf680591bad372f3aebf2e8da063630587d7bec0ba6542f63"
+    },
+    {
+     "constraint": 120,
+     "mm": 20.0,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": -3,
+     "sha256": "4df2b1814f1c7b00d86eb8920848968637f3e9a5c1a28bf1bc3eb381586e9f82"
+    }
+   ]
+  },
+  "relocated": {
+   "source": "845ba6e02309b6553dbd876814c8799e9c708738f947b70edd76c159ebfa8a65",
+   "runs": [
+    {
+     "constraint": 118,
+     "mm": 30.125,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": -3,
+     "sha256": "e1729cd921c35e8b2a3ca7f2aa444c0dff66044ebedc8113efcd72ad384e8b01"
+    },
+    {
+     "constraint": 120,
+     "mm": 1.375,
+     "changed": [
+      16,
+      20,
+      36
+     ],
+     "display_delta": 0,
+     "sha256": "051e7dd69d1ec62db1916e7db80cc61ac46631beabdf56b59579842809e4f234"
+    }
+   ]
+  }
+ },
+ "native": {
+  "512987185a249a6ec74bbfe18378b56f495bc6e89387af8e4c0670b1aac41bb7": {
+   "hole": 101,
+   "xy": [
+    -30.0,
+    -25.0
+   ],
+   "radius": 5.0,
+   "fixed": {
+    "plane": [
+     953,
+     65744
+    ],
+    "origin": [
+     986,
+     66473
+    ],
+    "u": [
+     991,
+     66538
+    ],
+    "v": [
+     1002,
+     66771
+    ]
+   },
+   "sites": {
+    "point": [
+     96,
+     18964
+    ],
+    "section": [
+     116,
+     21106
+    ],
+    "plane": [
+     1046,
+     67004
+    ],
+    "origin": [
+     1079,
+     67733
+    ],
+    "u": [
+     1084,
+     67798
+    ],
+    "v": [
+     1095,
+     68031
+    ],
+    "wall": [
+     1306,
+     68501
+    ]
+   },
+   "tool_bounds": [
+    1534,
+    70358
+   ],
+   "rims": {
+    "exit": [
+     [
+      1413,
+      68915
+     ],
+     [
+      1433,
+      69425
+     ]
+    ],
+    "entry": [
+     [
+      1423,
+      69170
+     ],
+     [
+      1443,
+      69680
+     ]
+    ]
+   },
+   "bounds": [
+    1107,
+    68327
+   ],
+   "constraints": []
+  },
+  "99d71f79e7c1cd11f8f44e5be468812c2ea93292a4347bf28a1628c26acc0152": {
+   "hole": 101,
+   "xy": [
+    -30.0,
+    -25.0
+   ],
+   "radius": 5.0,
+   "fixed": {
+    "plane": [
+     953,
+     65744
+    ],
+    "origin": [
+     986,
+     66473
+    ],
+    "u": [
+     991,
+     66538
+    ],
+    "v": [
+     1002,
+     66771
+    ]
+   },
+   "sites": {
+    "point": [
+     96,
+     18964
+    ],
+    "section": [
+     116,
+     21106
+    ],
+    "plane": [
+     1046,
+     67004
+    ],
+    "origin": [
+     1079,
+     67733
+    ],
+    "u": [
+     1084,
+     67798
+    ],
+    "v": [
+     1095,
+     68031
+    ],
+    "wall": [
+     1306,
+     68501
+    ]
+   },
+   "tool_bounds": [
+    1534,
+    70358
+   ],
+   "rims": {
+    "exit": [
+     [
+      1413,
+      68915
+     ],
+     [
+      1433,
+      69425
+     ]
+    ],
+    "entry": [
+     [
+      1423,
+      69170
+     ],
+     [
+      1443,
+      69680
+     ]
+    ]
+   },
+   "bounds": [
+    1107,
+    68327
+   ],
+   "constraints": []
+  }
+ },
+ "catia_tested": false
+}

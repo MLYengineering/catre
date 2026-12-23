@@ -161,9 +161,15 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-077](../formats/h077.md) traces 29 solvers in four native R21 documents. The shaft has two equal distances with different formula inputs. Both saves of the five-Hole plate have empty position constraint lists.
 
+[H-113](../formats/h113.md) · Shaft line 43 carries a length and an offset outside the wire. Six perturbations include one cancellation. In FTC-07 constraint 2189 uses line 2186 outside both three-edge wires. R29 solver targets agree as a set and disagree in first-use order. The construction property remains unconfirmed.
+
+[H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
+
 [H-078](../formats/h078.md) adds two point-to-axis distances to the private K20 sketch. Reversing both edits restored five starting files. Exchanging axes at equal distances passes two magnitude checks and fails the reference check.
 
 [H-079](../formats/h079.md) tests axis identity with two equal-volume displacements. All 15 stage solids and five STEP transfers agreed with separate targets. Neither external report established dimensional control.
+
+[H-115](../formats/h115.md) traces a K20 offset to the moving section axes, wall, bounds and both rims. Direct edits reproduced 14/14 cold files. A separate solid comparison agreed at 9/9 stages. The two CAAclean siblings use four arc centers and an extra tool box. A native driving edit remains open.
 
 [H-080](../formats/h080.md) follows 46 native parameter bindings across three dictionaries. A fixed E1 key from one dictionary misbound 112 of 202 parameter records across 37 generated examples.
 
@@ -199,6 +205,10 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-110](../formats/h110.md) · All eight sibling pocket observations match by circle set. Neither equal volume nor a single sketch member identifies which equal-radius contour was selected.
 
+[H-111](../formats/h111.md) · Local circle labels detect 134 balanced permutations. A coordinated center and label swap requires the separate wire check.
+
+[H-118](../formats/h118.md) · Mixed-slot history digits match 4/4 wire ranks. Geometry catches all 23 coordinated substitutions that preserve the wall-to-digit lookup.
+
 ## Sketch comparisons before the first native edit
 
 [H-093](../formats/h093.md) · Five pinned CAAclean producers yield 38 named plans for 30 filenames. The static reader preserves ambiguous and unsuccessful runs separately from recorded reopens.
@@ -209,7 +219,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-097](../formats/h097.md) · Four directed joins predict the inverse of the slot traversal, explaining the H-084 ordinal discrepancy. The R21 right arc crosses zero. Both trimmed halves agree with the script and the separately decoded wire. The local report fields recover 257 geometry entries, including six points, given the stored sketch list. Complete mode payloads predicted from the specification improve from 11/35 to 12/35. Only one profile distinguishes traversal from creation order.
 
+[H-117](../formats/h117.md) compares ProfileList and body IDs with the sketch header, repeated value and mode ID by owner and serial. All 2,610 mixed assignments withheld only the conflicting pick. The 87 consistent renumberings passed. Nine of the 87 native paths use secondary bodies.
+
 [H-107](../formats/h107.md) · The operation, history input and sketch wire agree on 87/87 Pad and Pocket paths across 41 bodies. All 41 same-body exchanges of intact references pass the ID checks and fail the history check. Exchanging the scope inputs as well leaves 41/41 detectable parent mismatches. Selection within a multi-contour sketch remains open.
+
+[H-112](../formats/h112.md) · Both center lines are separate from the four reported edges and the stored wire. A 1 mm lateral shift contradicts four saved radii across two operations. Shortening the axis segment passes the internal checks. Matching the two remaining scripted profiles brings the combined total to 105/105.
 
 ## Native twin
 
@@ -240,6 +254,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Synchronization state and K24
 
 [H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
+
+[H-114](../formats/h114.md) · Candidate for six formula dependencies on a separate R21 shaft. Eleven DataBloc inputs disagree with the header rule. The original CAAclean plate still matches all 29 markers and 16 flags. In ten K20 offset trials the regenerated point and section frame fall outside the marker paths.
 
 [H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
 

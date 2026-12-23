@@ -1,0 +1,553 @@
+{
+ "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+ "release": "V5R21SP0HF0",
+ "shaft": {
+  "input_rule": {
+   "tested": 47,
+   "failures": [
+    {
+     "serial": 27,
+     "kind": "2DLine",
+     "header": 4551,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       4620
+      ]
+     ]
+    },
+    {
+     "serial": 30,
+     "kind": "2DPoint",
+     "header": 5001,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       5046
+      ]
+     ]
+    },
+    {
+     "serial": 31,
+     "kind": "2DLine",
+     "header": 5089,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       5158
+      ]
+     ]
+    },
+    {
+     "serial": 33,
+     "kind": "2DPoint",
+     "header": 5547,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       5592
+      ]
+     ]
+    },
+    {
+     "serial": 34,
+     "kind": "2DLine",
+     "header": 5643,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       5712
+      ]
+     ]
+    },
+    {
+     "serial": 36,
+     "kind": "2DPoint",
+     "header": 6117,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       6162
+      ]
+     ]
+    },
+    {
+     "serial": 37,
+     "kind": "2DLine",
+     "header": 6213,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       6282
+      ]
+     ]
+    },
+    {
+     "serial": 38,
+     "kind": "2DPoint",
+     "header": 6402,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       6447
+      ]
+     ]
+    },
+    {
+     "serial": 39,
+     "kind": "2DLine",
+     "header": 6498,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       6567
+      ]
+     ]
+    },
+    {
+     "serial": 40,
+     "kind": "2DPoint",
+     "header": 6663,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       6708
+      ]
+     ]
+    },
+    {
+     "serial": 43,
+     "kind": "2DLine",
+     "header": 7367,
+     "flagged": false,
+     "open_inputs": [
+      [
+       "DataBloc",
+       7450
+      ]
+     ]
+    }
+   ]
+  },
+  "opaque_on_entry": [
+   22,
+   46,
+   48,
+   50,
+   52,
+   56,
+   58,
+   63,
+   67,
+   71,
+   75,
+   81
+  ],
+  "solver": 22,
+  "sketch": 21,
+  "profile": 81,
+  "operation": 79,
+  "solid": 80,
+  "trials": [
+   {
+    "source": 17,
+    "baseline": {
+     "error": "missing indirect result"
+    },
+    "solver_only": [
+     17
+    ],
+    "markers": [
+     1986,
+     2905,
+     2929,
+     3134,
+     3838,
+     3919,
+     4053,
+     4065,
+     7869,
+     8022,
+     9429,
+     9582,
+     9918,
+     11221,
+     11535,
+     11631,
+     11834
+    ],
+    "flags": [
+     2,
+     9,
+     11,
+     21,
+     22,
+     45,
+     46,
+     55,
+     56,
+     58,
+     75,
+     79,
+     81
+    ],
+    "reached": [
+     2,
+     9,
+     11,
+     17,
+     21,
+     22,
+     24,
+     25,
+     26,
+     45,
+     46,
+     55,
+     56,
+     58,
+     75,
+     79,
+     80,
+     81
+    ],
+    "lengths": [
+     45,
+     55
+    ],
+    "arithmetic": [
+     45,
+     55
+    ]
+   },
+   {
+    "source": 18,
+    "baseline": {
+     "error": "missing indirect result"
+    },
+    "solver_only": [
+     18
+    ],
+    "markers": [
+     1986,
+     2905,
+     2929,
+     3134,
+     3838,
+     3919,
+     4053,
+     4065,
+     8262,
+     8415,
+     10294,
+     11535,
+     11631,
+     11834
+    ],
+    "flags": [
+     2,
+     9,
+     11,
+     21,
+     22,
+     47,
+     48,
+     63,
+     79,
+     81
+    ],
+    "reached": [
+     2,
+     9,
+     11,
+     18,
+     21,
+     22,
+     24,
+     25,
+     26,
+     47,
+     48,
+     63,
+     79,
+     80,
+     81
+    ],
+    "lengths": [
+     47
+    ],
+    "arithmetic": [
+     47
+    ]
+   },
+   {
+    "source": 19,
+    "baseline": {
+     "error": "missing indirect result"
+    },
+    "solver_only": [
+     19
+    ],
+    "markers": [
+     1986,
+     2905,
+     2929,
+     3134,
+     3838,
+     3919,
+     4053,
+     4065,
+     8655,
+     8808,
+     9429,
+     9582,
+     10603,
+     11221,
+     11535,
+     11631,
+     11834
+    ],
+    "flags": [
+     2,
+     9,
+     11,
+     21,
+     22,
+     49,
+     50,
+     55,
+     56,
+     67,
+     75,
+     79,
+     81
+    ],
+    "reached": [
+     2,
+     9,
+     11,
+     19,
+     21,
+     22,
+     24,
+     25,
+     26,
+     49,
+     50,
+     55,
+     56,
+     67,
+     75,
+     79,
+     80,
+     81
+    ],
+    "lengths": [
+     49,
+     55
+    ],
+    "arithmetic": [
+     49,
+     55
+    ]
+   },
+   {
+    "source": 20,
+    "baseline": {
+     "error": "missing indirect result"
+    },
+    "solver_only": [
+     20
+    ],
+    "markers": [
+     1986,
+     2905,
+     2929,
+     3134,
+     3838,
+     3919,
+     4053,
+     4065,
+     9048,
+     9201,
+     10912,
+     11535,
+     11631,
+     11834
+    ],
+    "flags": [
+     2,
+     9,
+     11,
+     21,
+     22,
+     51,
+     52,
+     71,
+     79,
+     81
+    ],
+    "reached": [
+     2,
+     9,
+     11,
+     20,
+     21,
+     22,
+     24,
+     25,
+     26,
+     51,
+     52,
+     71,
+     79,
+     80,
+     81
+    ],
+    "lengths": [
+     51
+    ],
+    "arithmetic": [
+     51
+    ]
+   }
+  ],
+  "cancellation": {
+   "inputs": [
+    [
+     17,
+     3
+    ],
+    [
+     19,
+     -6
+    ]
+   ],
+   "reached": [
+    45,
+    49,
+    55
+   ],
+   "arithmetic": [
+    45,
+    49
+   ]
+  }
+ },
+ "k20": [
+  {
+   "source": 117,
+   "constraint": 118,
+   "markers": [
+    2433,
+    2556,
+    2580,
+    2743,
+    12201,
+    12247,
+    12439,
+    12451,
+    13549,
+    13716,
+    16221
+   ],
+   "flags": [
+    2,
+    3,
+    5,
+    82,
+    83,
+    93,
+    118
+   ],
+   "reached": [
+    2,
+    3,
+    5,
+    82,
+    83,
+    85,
+    86,
+    87,
+    93,
+    94,
+    117,
+    118
+   ],
+   "rebuilt_records": [
+    88,
+    108,
+    117
+   ],
+   "outside_reach": [
+    88,
+    108
+   ]
+  },
+  {
+   "source": 119,
+   "constraint": 120,
+   "markers": [
+    2433,
+    2556,
+    2580,
+    2743,
+    12201,
+    12247,
+    12439,
+    12451,
+    13549,
+    13716,
+    16546
+   ],
+   "flags": [
+    2,
+    3,
+    5,
+    82,
+    83,
+    93,
+    120
+   ],
+   "reached": [
+    2,
+    3,
+    5,
+    82,
+    83,
+    85,
+    86,
+    87,
+    93,
+    94,
+    119,
+    120
+   ],
+   "rebuilt_records": [
+    88,
+    108,
+    119
+   ],
+   "outside_reach": [
+    88,
+    108
+   ]
+  }
+ ],
+ "plate": {
+  "source": 29,
+  "matched_markers": 29,
+  "matched_flags": 16
+ },
+ "native_session": false
+}

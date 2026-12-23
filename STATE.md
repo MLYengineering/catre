@@ -54,9 +54,15 @@ The focused suite passed 83/83 with local development inputs. Full discovery ran
 
 [H-077](formats/h077.md) traces 29 native R21 solvers on three designs. The two CAAclean plate saves have ten Hole positions without indexed distances. [K20](formats/h078.md) adds two explicit offsets experimentally. All five inverse sequences restored the original bytes. Twelve malformed states failed on both validation paths. [H-079](formats/h079.md) found that X and Y movements had the same volume and the same difference from the base. Comparing the edited solids to each other distinguished the axes.
 
+[H-113](formats/h113.md) finds a constrained R21 center line and an R29 candidate construction line outside the saved wires. All 11 reported lines match CGM independently. Six shaft perturbations distinguish changes in formula values from mere dependency. The two dimensions at 76.2 mm respond to different inputs. No CATIA update was tested.
+
+[H-116](formats/h116.md) reconstructs both FTC-07 triangles from endpoint IDs and signed directions. On the R21 shaft, raw IDs close a false ring. In 60 CAAclean line sketches, explicit point coincidences and separate handling of center lines and Hole sections recover 47 closed and 13 open paths. All 428 curve endpoints agree.
+
 [H-080](formats/h080.md) found 112 misplaced parameter display keys across 37 earlier builds. The [separate comparison generator](formats/h081.md) corrected them without changing any other bytes. The historical inspectors still enforce their old encoding. K20 uses the local key directly. The K12 zero-X child order, K19 repeated constraint ordinal and earlier Pocket mode order remain research questions.
 
 The focused suite passed 114/114 with the local development inputs. Two missing archives initially blocked two of 367 tests. [H-082](formats/h082.md) recovered the exact K5.5 and K5.6 control bytes against their historical digests and added two tests for the recovery process. The final discovery run passed 369/369 with no skips. K5.7 and K5.9 reproduced exactly. Both locked evaluations stopped at G0 because the required corpus was absent. No CATIA session ran. [Progress and remaining gates](docs/ROADMAP.md#distance-to-the-goal-after-k20).
+
+[H-115](formats/h115.md) moves a K20 Hole by editing its stored offset, sketch frames and linked CGM fields. All 14 edits matched fresh builds after redisplay. The locator rejected 38 single stale fields. Two related CAAclean saves have split arcs and an additional tool box. They lack position distances and remain read-only controls.
 
 ## K21 · Reader and native revision evidence
 
@@ -90,6 +96,10 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 
 [H-110](formats/h110.md) catches circle swaps across sketches. A swap within one sketch survives. Compare left and right selection by opening position and centroid X after native reopen.
 
+[H-111](formats/h111.md) matches local circle labels on 110 edges. Retain the wire check. A native reorder could distinguish list position from persistent identity.
+
+[H-118](formats/h118.md) links the mixed slot to four immediate walls. Its history digits follow the wire. Label persistence after a native edit remains open.
+
 ## Sketch controls for K24
 
 [H-093](formats/h093.md) extracts five pinned CAAclean construction scripts as data. [H-094](formats/h094.md) matches 102/105 named sketches in local coordinates. The three unresolved sketches contain trimmed circles or lines without the required endpoint links. Among 112 readable sketches all 181 constraints are point coincidences. None of the 55 circles has the bound radius and origin link added by K5.11.
@@ -99,6 +109,8 @@ On the current checkout all five H-048 inputs passed SHA verification. The reque
 All 500 local tests passed without skips, including the five H-048 inputs and the 40 H-083 inputs where applicable. All three shipped files and the H-077 report retain their hashes. Both locked evaluations stopped at G0 because the required corpus is absent.
 
 [H-107](formats/h107.md) independently traces 87 Pad and Pocket selections in 32 development files to their saved history and 289 sketch edges. All 41 same-body exchanges pass the specification ID checks. The history detects all 41, and the parent cells still detect all 41 after exchanging the history inputs too. This is a read-only, whole-sketch check. Native editing remains open.
+
+[H-117](formats/h117.md) keeps the raw Profile when sketch IDs conflict. The sketch header detects matching wrong member and body IDs on 87/87 paths. A separate mode ID catches 87 coordinated changes to all four specification copies that pass H-107. Consistent changes to all five copies remain ambiguous.
 
 ## K24 · A macro for the native twin
 
@@ -115,6 +127,8 @@ All 21 twin tests passed with Wine and pycatia. Without both, 13 passed and the 
 [H-097](formats/h097.md) resolves the one nonsequential profile in H-084. Following four coincidence links predicts the traversal 1 → 4 → 2 → 3 and hence the ranks 1, 3, 4, 2. Both arc limits match the script after accounting for a turn through zero. The independent CGM wire agrees on all four directed edges. The read-only comparison now covers 103/105 named sketches. The separate research projection reproduces 12/35 complete mode payloads from the specification, up from 11/35. The production path is unchanged.
 
 All five in-memory counterexamples were rejected. The pinned display reader agrees at 36 rim points. All 509 local tests passed without skips. The three example hashes are unchanged. No native edit ran. The locked evaluator stops at G0 without the required corpus.
+
+[H-112](formats/h112.md) completes 105/105 named sketch comparisons in the frozen development set. The Shaft and Groove center lines are absent from both reported contours and saved wires. Shifting either axis by 1 mm preserves those checks and contradicts both of its saved cylinder radii. Both examples come from one R21 file.
 
 ## Rules from the public population
 
@@ -164,11 +178,13 @@ With that every population statement against K5.13 is either met, a recorded cho
 
 ## K24 · Edit without geometry
 
-[H-102](formats/h102.md) explains the stored update state. A marker holds role and synchronized bit, and header flag 0x04 is set exactly on objects with an open input. This held for 2,671 objects in 37 R21 files and, without a change, for 273 in the R29 file from NIST. The dependency graph predicts 29/29 markers and 16/16 flags of the plate saved without Update.
+[H-102](formats/h102.md) compares stored input markers with header flag 0x04. They agree on 2,671 objects with inputs in 37 R21 files and 273 in the R29 file from NIST. The dependency graph predicts 29/29 markers and 16/16 flags of the plate saved without Update.
 
 [K24](tools/k24.py) writes this state after changing one Pad length. On the plate, 273/273 records have the content of CATIA's own save, with 51 changed bytes in the source file. The seven features marked for Update are the seven that CATIA reported after reopening. The tool accepts 15 of the 40 development files and refuses the rest with a reason. [H-104](formats/h104.md) lists the remaining differences between K5.11 and native files.
 
-A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 443 passes, 11 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. Run them once with all five inputs. Both locked evaluations stopped at G0. No CATIA session ran.
+A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 443 passes, 11 skips and four errors. The errors need the H-048 inputs 01bd888d or 13875790, which were absent. Both locked evaluations stopped at G0. No CATIA session ran. The H-114 follow-up with all five inputs passed all 17 tests in test_mixed55, test_key80 and test_solver77.
+
+[H-114](formats/h114.md) finds eleven exceptions to the H-102 header rule on a separate R21 shaft. Following verified formula arguments and reciprocal LENGTH links reaches all six expected input-to-dimension pairs. The K20 marker paths omit the point and section coordinates that regeneration changes. No writer change.
 
 ## Next work
 
@@ -178,18 +194,28 @@ The twin macro, K24 and the acceptance macro each need one CATIA session and no 
 2. Run the [K24 test](docs/K24-TEST.md) on a self-made part in a V5R21 installation that the tester is allowed to use for it, in an empty session outside PLM, together with its native control. The first save of the twin macro is such a part, if `tools.k24` accepts it. Record whether the file opens, which features need Update and whether Update reaches the new length.
 3. Test K5.13, then K5.12, then [K5.11 and the unchanged K5.9 control](docs/CATIA-TESTING.md#circle-test) in separate CATIA sessions, ideally the same day as the twin run. [One macro run per part](docs/ACCEPT.md) performs the test and writes the report. Judge a returned folder with `python -m tools.accept106 check`. K5.13 differs from K5.12 by the graphic attributes of 13 sketch elements, and K5.11 differs from K5.12 by two streams, so a different outcome points to them. In K5.12 also start a new Pad and read the proposed length. The bag predicts 16 mm. First confirm the existing radius is driving. Change R15 → R18, update, save a copy, restart, reopen and measure Ø36, depth 10 and roof 6 mm. Record the first failure and the release. Repeat a success on a second installation. The [roadmap](docs/ROADMAP.md#after-the-first-native-result) lists the next step for each outcome.
 4. Offline, extend K24 only where a native save without Update can serve as the target. A Pocket depth, a sketch radius and a second producer are missing. To accept other releases, read their container and specification header first. The marker rule already holds on R29. For the generated plate, see the [population findings](formats/h098.md#where-the-generated-files-leave-the-population). [K5.12](formats/h099.md) has the preview stream and the bag defaults. [K5.13](formats/h101.md) adds the line and point attributes of native sketch elements. [H-108](formats/h108.md) explains the surface references that remain: they follow fillets and sketches on faces. The offline work on this design is at its end. Do not build further K5 variants without a native result. On the development machine add the CAAclean parts to the cohort and mine again. Their simple parts are the counterexamples that the conditional rules lack.
-5. For the [native sketch comparison](formats/h095.md#what-to-compare-with-a-native-twin), distinguish a free R15 circle from one with a driving radius and one with an explicit origin attachment. Record which link first changes. The three staged saves of the twin macro are this control. Keep it separate from the edit of the generated file. Without a new save, check whether the two remaining shaft and groove construction lines are excluded from the reported profile and saved wire. Keep them separate from point-linked contour edges.
+5. For the [native sketch comparison](formats/h095.md#what-to-compare-with-a-native-twin), distinguish a free R15 circle from one with a driving radius and one with an explicit origin attachment. Record which link first changes. The three staged saves of the twin macro are this control. Keep it separate from the edit of the generated file. For the [center-line check](formats/h112.md), predict the selected axis, excluded lines and two cylinder radii on an independently authored sketch with an offset axis and a separate construction line before inspecting the saved wire.
 6. Before seeing a new R21 result, freeze the expected body order, ID changes, reference markers, active feature and moving rim set. The [K21 comparison request](https://github.com/MLYengineering/catre/issues/12) covers an unchanged resave and the same Pad change saved with and without Update. The twin macro produces the same three trials for a sketch edit on the circle design. Record the H-087 channels in each trial. The unchanged resave is still missing. Keep siblings together. Test the Hole-specific H-072 rule on a design with Holes.
 7. Test the [reconstruction](formats/h092.md) on a separately authored pair. Freeze the predicted operation → profile → sketch paths, descending distinct face tags, cell serials and moving trim set before inspecting the result. Test a Pad-only edit separately from adding a ParameterSet. Compare the first discrepancy in each stream and retain the failing controls. Check the initial CGM allocation gap and support-center correction first.
 8. Test the [H-089 history ordering](formats/h089.md#k5-controls) on another R21 producer. The synthetic Pocket and its result disagree with the observed order in K5.11 and K5.9. Compare the corrected order and cell numbering in isolation. Keep both shipped files unchanged. Separate physical slot order from logical face order. On a second rounded slot with a different first primitive, predict the cycle from point links before reading the ranks or the wire. Test which primitive anchors rank 1. Keep new feature families deferred.
 
 ### Follow-up controls
 
+For [H-113](formats/h113.md), test a constrained non-axis line before and after toggling only its construction property. Compare MngFlgs, ReportName, solver membership and the saved wire. On the shaft, a 1 mm increase of input 18 predicts motion of points 38 and 40 while offset 55 stays fixed.
+
+For [H-116](formats/h116.md), use a constrained side of a closed R29 triangle. Keep both endpoint IDs fixed while toggling its construction property. Check whether Sense, both solver lists and the corresponding CGM edge survive Update and restart.
+
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
+
+For [H-117](formats/h117.md) compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the operation fixed and track the five IDs, owner and history input before and after Update. Confirm the driving dimension again after save and restart.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
+For [H-114](formats/h114.md) compare a single formula input edit saved before Update with an unchanged R21 save. Check the first differing marker from paramin through Valby, values and Constraints. Keep the point and line DataBloc fields separate.
+
 After native validation, revisit the deferred coupled edit. Increase the centered Pad width from 180 to 190 mm, keeping the Hole 35 mm from the left edge. Predict X = −60 mm, Y = −25 mm and a V-axis distance of 60 mm. File-only K20 cannot identify which reference a designer intended to hold fixed. Require an explicit edge rule and compare it with a fixed-axis control. Use separate geometry and stale-state tests. See the [roadmap](docs/ROADMAP.md).
+
+For [H-115](formats/h115.md) compare a separately authored R21 Hole at (−55, −25) mm with a 55 → 50 mm vertical-axis distance edit saved before and after Update. Check the point, section, wall, each opening arc and any tool bounds for a +5 mm X shift after Update and again after restart.
 
 On the next separately authored R21 save pair, test the frozen H-072 rule before adapting it. Obtain the [K17 native control](docs/K17-TEST.md) before assigning a conical depth meaning. Check the [K16 edit](docs/K16-TEST.md) and smooth-after-tapped comparison when available.
 

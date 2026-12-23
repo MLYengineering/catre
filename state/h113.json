@@ -1,0 +1,429 @@
+{
+ "catia_tested": false,
+ "shaft": {
+  "sha256": "1387579006fafcea43c47df01c3a6e8fe1300e89ed1ecddde4cdeda4e8ef4391",
+  "sketch": 21,
+  "excluded": {
+   "line": 43,
+   "center": true,
+   "flag": 1,
+   "flag_span": [
+    7429,
+    7430
+   ],
+   "endpoints": [
+    40,
+    24
+   ]
+  },
+  "reported": [
+   {
+    "line": 27,
+    "rank": 6,
+    "rank_span": [
+     4681,
+     4682
+    ],
+    "edge": 2036,
+    "label_span": [
+     1871,
+     1872
+    ]
+   },
+   {
+    "line": 31,
+    "rank": 5,
+    "rank_span": [
+     5227,
+     5228
+    ],
+    "edge": 2030,
+    "label_span": [
+     1833,
+     1834
+    ]
+   },
+   {
+    "line": 34,
+    "rank": 4,
+    "rank_span": [
+     5797,
+     5798
+    ],
+    "edge": 2024,
+    "label_span": [
+     1795,
+     1796
+    ]
+   },
+   {
+    "line": 37,
+    "rank": 3,
+    "rank_span": [
+     6383,
+     6384
+    ],
+    "edge": 2018,
+    "label_span": [
+     1757,
+     1758
+    ]
+   },
+   {
+    "line": 39,
+    "rank": 1,
+    "rank_span": [
+     6644,
+     6645
+    ],
+    "edge": 2012,
+    "label_span": [
+     1681,
+     1682
+    ]
+   }
+  ],
+  "wires": [
+   [
+    2012,
+    2018,
+    2024,
+    2030,
+    2036
+   ]
+  ],
+  "dimensions": [
+   {
+    "length": 45,
+    "constraint": 46,
+    "targets": [
+     39
+    ],
+    "inputs": [
+     17
+    ],
+    "span": [
+     7880,
+     7888
+    ]
+   },
+   {
+    "length": 47,
+    "constraint": 48,
+    "targets": [
+     43
+    ],
+    "inputs": [
+     18
+    ],
+    "span": [
+     8273,
+     8281
+    ]
+   },
+   {
+    "length": 49,
+    "constraint": 50,
+    "targets": [
+     27
+    ],
+    "inputs": [
+     19
+    ],
+    "span": [
+     8666,
+     8674
+    ]
+   },
+   {
+    "length": 51,
+    "constraint": 52,
+    "targets": [
+     31
+    ],
+    "inputs": [
+     20
+    ],
+    "span": [
+     9059,
+     9067
+    ]
+   },
+   {
+    "length": 55,
+    "constraint": 56,
+    "targets": [
+     43,
+     36
+    ],
+    "inputs": [
+     17,
+     19
+    ],
+    "span": [
+     9440,
+     9448
+    ]
+   }
+  ],
+  "input_spans": {
+   "17": [
+    3517,
+    3525
+   ],
+   "18": [
+    3593,
+    3601
+   ],
+   "19": [
+    3669,
+    3677
+   ],
+   "20": [
+    3745,
+    3753
+   ]
+  },
+  "max_error_mm": 3.552713678800501e-14,
+  "center_lengths": [
+   47,
+   55
+  ],
+  "trials": [
+   {
+    "inputs_mm": {
+     "17": 1
+    },
+    "reached": [
+     45,
+     55
+    ],
+    "changes_mm": {
+     "45": 0.5,
+     "55": 0.333333333
+    },
+    "moved_points": [
+     36,
+     38
+    ],
+    "old_offset_matches": false,
+    "stale_failure": "line length"
+   },
+   {
+    "inputs_mm": {
+     "18": 1
+    },
+    "reached": [
+     47
+    ],
+    "changes_mm": {
+     "47": 1.0
+    },
+    "moved_points": [
+     38,
+     40
+    ],
+    "old_offset_matches": true,
+    "stale_failure": "line length"
+   },
+   {
+    "inputs_mm": {
+     "19": 1
+    },
+    "reached": [
+     49,
+     55
+    ],
+    "changes_mm": {
+     "49": 0.5,
+     "55": 0.166666667
+    },
+    "moved_points": [
+     30,
+     33,
+     36
+    ],
+    "old_offset_matches": false,
+    "stale_failure": "line length"
+   },
+   {
+    "inputs_mm": {
+     "20": 1
+    },
+    "reached": [
+     51
+    ],
+    "changes_mm": {
+     "51": 1.0
+    },
+    "moved_points": [
+     33,
+     36
+    ],
+    "old_offset_matches": true,
+    "stale_failure": "line length"
+   },
+   {
+    "inputs_mm": {
+     "17": 6
+    },
+    "reached": [
+     45,
+     55
+    ],
+    "changes_mm": {
+     "45": 3.0,
+     "55": 2.0
+    },
+    "moved_points": [
+     36,
+     38
+    ],
+    "old_offset_matches": false,
+    "stale_failure": "line length"
+   },
+   {
+    "inputs_mm": {
+     "17": 3,
+     "19": -6
+    },
+    "reached": [
+     45,
+     49,
+     55
+    ],
+    "changes_mm": {
+     "45": 1.5,
+     "49": -3.0
+    },
+    "moved_points": [
+     30,
+     33,
+     38
+    ],
+    "old_offset_matches": true,
+    "stale_failure": "line length"
+   }
+  ]
+ },
+ "ftc07": {
+  "sha256": "ee49a27b5f3ad414eb088d94375b1f324ec91124a31ffc361af6f50cbc2492a4",
+  "sketch": 2110,
+  "excluded": {
+   "line": 2186,
+   "center": false,
+   "flag": 2,
+   "flag_span": [
+    104577,
+    104578
+   ],
+   "endpoints": [
+    2128,
+    2187
+   ]
+  },
+  "reported": [
+   {
+    "line": 2141,
+    "rank": 2,
+    "rank_span": [
+     97628,
+     97629
+    ],
+    "edge": 95982,
+    "label_span": [
+     36268,
+     36269
+    ]
+   },
+   {
+    "line": 2143,
+    "rank": 3,
+    "rank_span": [
+     97924,
+     97925
+    ],
+    "edge": 96019,
+    "label_span": [
+     36464,
+     36465
+    ]
+   },
+   {
+    "line": 2152,
+    "rank": 10,
+    "rank_span": [
+     100043,
+     100044
+    ],
+    "edge": 96013,
+    "label_span": [
+     36424,
+     36426
+    ]
+   },
+   {
+    "line": 2159,
+    "rank": 9,
+    "rank_span": [
+     101108,
+     101109
+    ],
+    "edge": 96007,
+    "label_span": [
+     36385,
+     36386
+    ]
+   },
+   {
+    "line": 2160,
+    "rank": 7,
+    "rank_span": [
+     101303,
+     101304
+    ],
+    "edge": 95988,
+    "label_span": [
+     36307,
+     36308
+    ]
+   },
+   {
+    "line": 2165,
+    "rank": 8,
+    "rank_span": [
+     102032,
+     102033
+    ],
+    "edge": 95994,
+    "label_span": [
+     36346,
+     36347
+    ]
+   }
+  ],
+  "wires": [
+   [
+    95982,
+    95988,
+    95994
+   ],
+   [
+    96007,
+    96013,
+    96019
+   ]
+  ],
+  "solver_uses": [
+   {
+    "constraint": 2189,
+    "targets": [
+     2141,
+     2186
+    ]
+   }
+  ],
+  "first_use_order": false,
+  "max_error_mm": 2.842170943040401e-14
+ }
+}
