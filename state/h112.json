@@ -1,0 +1,203 @@
+{
+ "catia_tested": false,
+ "counts": {
+  "sketches": 115,
+  "centers": 2,
+  "linked": 216,
+  "unreadable": 3,
+  "unlinked": 2,
+  "flagged": 2
+ },
+ "results": [
+  {
+   "digest": "248e6403568db4b642e46ac5bca3fd263abd2975cec666bb7fe2cd66a599bb1c",
+   "producer": "repair",
+   "script_line": 345,
+   "operation": 26,
+   "kind": "Shaft",
+   "sketch": 15,
+   "axis": 25,
+   "contour": [
+    21,
+    22,
+    23,
+    24
+   ],
+   "ranks": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "mode": {
+    "ids": [
+     408,
+     424
+    ],
+    "serials": [
+     444,
+     460
+    ]
+   },
+   "edges": [
+    201,
+    207,
+    213,
+    219
+   ],
+   "uses": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "radii": [
+    {
+     "line": 24,
+     "predicted": 10.0,
+     "saved": 10.0
+    },
+    {
+     "line": 22,
+     "predicted": 35.0,
+     "saved": 35.0
+    }
+   ],
+   "checks": {
+    "foreign_axis": "local center line",
+    "reported_axis": "center line links",
+    "missing_flag": "MngFlgs value",
+    "borrowed_point": "expected eight distinct endpoints",
+    "mode_axis": "mode geometry disagreement",
+    "shifted_axis": "revolution radius"
+   },
+   "shifted_radii": [
+    {
+     "line": 24,
+     "predicted": 9.0,
+     "saved": 10.0
+    },
+    {
+     "line": 22,
+     "predicted": 34.0,
+     "saved": 35.0
+    }
+   ],
+   "center_link": [
+    16726,
+    16727
+   ],
+   "flags": [
+    9675,
+    9685
+   ],
+   "axis_x": [
+    9694,
+    9695
+   ],
+   "shortened_at": [
+    9699,
+    9707
+   ],
+   "shorter_axis_passes": true
+  },
+  {
+   "digest": "248e6403568db4b642e46ac5bca3fd263abd2975cec666bb7fe2cd66a599bb1c",
+   "producer": "repair",
+   "script_line": 416,
+   "operation": 58,
+   "kind": "Groove",
+   "sketch": 47,
+   "axis": 57,
+   "contour": [
+    53,
+    54,
+    55,
+    56
+   ],
+   "ranks": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "mode": {
+    "ids": [
+     424,
+     440
+    ],
+    "serials": [
+     460,
+     476
+    ]
+   },
+   "edges": [
+    513,
+    519,
+    525,
+    531
+   ],
+   "uses": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "radii": [
+    {
+     "line": 56,
+     "predicted": 30.0,
+     "saved": 30.0
+    },
+    {
+     "line": 54,
+     "predicted": 38.0,
+     "saved": 38.0
+    }
+   ],
+   "checks": {
+    "foreign_axis": "local center line",
+    "reported_axis": "center line links",
+    "missing_flag": "MngFlgs value",
+    "borrowed_point": "expected eight distinct endpoints",
+    "mode_axis": "mode geometry disagreement",
+    "shifted_axis": "revolution radius"
+   },
+   "shifted_radii": [
+    {
+     "line": 56,
+     "predicted": 29.0,
+     "saved": 30.0
+    },
+    {
+     "line": 54,
+     "predicted": 37.0,
+     "saved": 38.0
+    }
+   ],
+   "center_link": [
+    17770,
+    17771
+   ],
+   "flags": [
+    13734,
+    13744
+   ],
+   "axis_x": [
+    13753,
+    13754
+   ],
+   "shortened_at": [
+    13758,
+    13766
+   ],
+   "shorter_axis_passes": true
+  }
+ ],
+ "named": {
+  "total": 105,
+  "before": 102,
+  "with_slot": 103,
+  "with_axes": 105
+ }
+}
