@@ -84,6 +84,10 @@ cadmpeg 0.7.12 agrees on geometry and 15 features with v2. It compares no parame
 
 On the current checkout all five H-048 inputs passed SHA verification. The requested mixed55, key80 and solver77 suites passed 17/17 before the rebuild. Full discovery passed 445/445 without skips. All seven H-088 through H-092 reports reproduced with the pinned reader. The three shipped examples retain their hashes. Both locked evaluations stop at G0 because the required corpus is absent.
 
+[H-105](formats/h105.md) checks circular face ancestry. The start parameter distinguishes the two halves missed by center and radius alone. All 66 swaps per H-092 sibling and one per generated control were detected offline. Rotated frames remain open.
+
+[H-109](formats/h109.md) distinguishes an annular floor from two separate floors using shared edges. A through cut retains neither cap. The explicit contour selector remains open.
+
 ## Sketch controls for K24
 
 [H-093](formats/h093.md) extracts five pinned CAAclean construction scripts as data. [H-094](formats/h094.md) matches 102/105 named sketches in local coordinates. The three unresolved sketches contain trimmed circles or lines without the required endpoint links. Among 112 readable sketches all 181 constraints are point coincidences. None of the 55 circles has the bound radius and origin link added by K5.11.
