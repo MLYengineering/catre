@@ -1,19 +1,23 @@
-"""Read one or more flat twin / acceptance folders locally. Never start CATIA."""
+"""Read one or more flat ladder, twin or acceptance folders locally. Never start CATIA."""
 import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
 from stat import S_ISREG
 
-from catre.scope import need
-from tools import (accept106, ancestry105, contours110, diff_k59, exchange119, floors109,
-                   identity117, k24, key80, profile107, sketch95, sketch_links94, twin96)
+from catre.check_document import read_regions
+from catre.scope import first_pad, need
+from catre.spec_stream import parse
+from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, floors109,
+                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, twin96)
 
 REFERENCE = 'K5_13.CATPart'
 TWIN = {f'twin_{state}.CATPart': state for state in twin96.STATES}
 SAVES = (accept106.EDITED, accept106.REOPENED, accept106.FRESH)
-REPORTS = {twin96.REPORT: 'twin', accept106.REPORT: 'first', accept106.RESTART: 'restart'}
-TARGETS = twin96.targets(twin96.Design())
+REPORTS = {twin96.REPORT: 'twin', accept106.REPORT: 'first', accept106.RESTART: 'restart',
+           ladder121.REPORT: 'ladder'}
+DESIGN = twin96.Design()
+TARGETS = twin96.targets(DESIGN)
 ERRORS = (*sketch_links94.UNSUPPORTED, ArithmeticError, AssertionError, StopIteration, RecursionError)
 
 
@@ -33,7 +37,7 @@ def read(path, limit):
 
 
 def stage(value):
-    """Only emit stage names from the two protocols, never arbitrary report text."""
+    """Only emit stage names from the protocols, never arbitrary report text."""
     steps = ('start system open tree first_update radius edit edit_update save close reopen '
              'reopen_update resave reopen_close fresh_open fresh_update fresh_save fresh_close probe')
     if value in steps.split():
@@ -45,23 +49,57 @@ def stage(value):
     return None
 
 
+def ladder_report(judged, obs):
+    """Keep the first failure in the climb separate from the later controls."""
+    rungs = {}
+    for row in judged['rungs']:
+        key = row['rung']
+        item = rungs[key] = dict(run=row['run'], control=row['control'])
+        if not row['run']:
+            continue
+        rung = ladder121.BY_KEY[key]
+        end, size = row['end'], row['reported_bytes']
+        item.update(end=end if end in ('complete', 'stopped', 'crashed', 'no_end_line') else 'unknown',
+                    stage=stage(row['stage']), last_mark=stage(row['last_mark']),
+                    left_open=twin96.flag(obs.get(f'{key}.left_open')),
+                    passed=row['passed'], first_failed_step=row['first_failed_step'],
+                    reported_bytes=size, size_matches=None if size is None else size == rung.bytes,
+                    measured=row['measured'])
+        if rung.radius:
+            # A measured circle and a reported driving dimension are distinct observations.
+            scale = row['dimension_scale']
+            values = {}
+            for step in ('updated', 'pending', 'edited'):
+                value = twin96.number(obs.get(f'{key}.{step}.dimension'))
+                values[step] = value/scale if scale in (1, 2) and value is not None else None
+            item['radius_dimensions_mm'] = values
+            item['dimension_matches'] = {
+                step: None if value is None else twin96.near(
+                    value, DESIGN.radius if step == 'updated' else DESIGN.edit, .001)
+                for step, value in values.items()}
+    return dict(sessions=judged['sessions'], first_break=judged['first_break'],
+                controls=judged['controls'], rungs=rungs)
+
+
 def report(data, phase):
-    """Share the two check commands' parsers and judges, even for report-only returns."""
+    """Share the check commands' parsers and judges, even for report-only returns."""
     if isinstance(data, str):
         return dict(status=data)
-    api = twin96 if phase == 'twin' else accept106
+    api = {'twin': twin96, 'ladder': ladder121}.get(phase, accept106)
     try:
         obs = api.parse_report(data.decode('ascii', errors='replace'))
-        if phase != 'twin' and obs['phase'] != phase:
+        if api is accept106 and obs['phase'] != phase:
             return dict(status='wrong_phase')
-        if len(obs.get('design', '').split()) != 6 or api.read_design(obs) != twin96.Design():
+        if len(obs.get('design', '').split()) != 6 or api.read_design(obs) != DESIGN:
             return dict(status='wrong_design')
         judged = api.judge(obs)
         status = judged['result'] if judged['result'] in ('complete', 'stopped') else 'incomplete'
-        out = dict(status=status, stage=stage(judged['stage']),
-                   release=twin96.number(obs.get('catia.release')),
-                   service_pack=twin96.number(obs.get('catia.service_pack')))
-        if phase == 'twin':
+        out = dict(status=status, stage=stage(judged.get('stage')),
+                   release=twin96.number(judged['catia']['release']),
+                   service_pack=twin96.number(judged['catia']['service_pack']))
+        if phase == 'ladder':
+            out.update(ladder_report(judged, obs))
+        elif phase == 'twin':
             out['dimension_scale_known'] = twin96.number(obs.get('first.dimension_scale')) in (1, 2)
             for key in ('twin_built', 'missing_states', 'disagreements', 'unreadable'):
                 out[key] = judged[key]
@@ -76,20 +114,24 @@ def report(data, phase):
         return dict(status='invalid')
 
 
-def sketches(raw):
+def sketches(raw, block_only=False):
     scan = sketch_links94.scan(raw)
-    need(not scan['unsupported'] and len(scan['sketches']) == 2, 'two readable sketches')
+    need(not scan['unsupported'], 'unreadable sketch')
+    if block_only:
+        block, = scan['sketches']
+        need(len(block['lines']) == 4 and not block['circles'], 'one block')
+        return (block,)
     block, cut = sorted(scan['sketches'], key=lambda s: len(s['circles']))
     need(len(block['lines']) == 4 and not block['circles'] and
          len(cut['circles']) == 1 and not cut['lines'], 'plate and circle')
     return block, cut
 
 
-def comparison(raw, reference):
+def comparison(raw, reference, block_only=False):
     """Match the two distinct profiles by shape even if the history reader abstains."""
-    actual = sketches(raw)
+    roles = ('block',) if block_only else ('block', 'circle')
     differences = {}
-    for role, left, right in zip(('block', 'circle'), sketches(reference), actual):
+    for role, left, right in zip(roles, sketches(reference, block_only), sketches(raw, block_only), strict=True):
         delta = sketch95.compare(left, right)
         differences[role] = dict(same_ordered_geometry=delta['same_ordered_geometry'],
                                  changed_dependencies=sorted(delta['dependency_delta']))
@@ -112,16 +154,26 @@ def links(raw, reference, expected):
     return result
 
 
-def pair(rows):
-    need(sorted(r['kind'] for r in rows) == ['Pad', 'Pocket'], 'one Pad and one Pocket')
-    return sorted(rows, key=lambda r: r['kind'])
+def pad(raw):
+    regions = read_regions(raw)
+    features = {r.serial: r.kind for r in parse(regions[16].payload).rows}
+    size = first_pad(regions[20].payload, regions[23].payload, features)['stored_mm']
+    return dict(stored_mm=size, matches_target=size == [DESIGN.width, DESIGN.depth, DESIGN.height])
 
 
-def inspect_part(raw, reference, state):
+def roster_order(raw):
+    row = audit84.observe(raw)[0]
+    return row['roster'] == row['mode_members']
+
+
+def inspect_part(raw, reference, state, *, rung=None):
     """Keep independent readers useful when another reader rejects the layout."""
     expected = TARGETS[state]
     radius = expected['circle_radius']
     circle = [0, 0, radius]
+    block_only = rung is not None and rung.pocket is None
+    through = rung is not None and rung.pocket == 'through'
+    roles = ['Pad'] if block_only else ['Pad', 'Pocket']
     active = not expected['pocket_inactive']
     checks = {}
 
@@ -133,7 +185,15 @@ def inspect_part(raw, reference, state):
         except ERRORS:
             checks[name] = 'unsupported'
 
+    def operations(rows):
+        ordered = sorted(rows, key=lambda r: r['kind'])
+        need([r['kind'] for r in ordered] == roles, 'unexpected operation set')
+        return ordered
+
     def sketch():
+        if block_only:
+            block, = sketches(raw, True)
+            return dict(closed=block['closed'])
         block, cut = sketches(raw)
         c, = cut['circles']
         dims = [d['mm'] for d in cut['dimensions']
@@ -148,11 +208,11 @@ def inspect_part(raw, reference, state):
                                     and len(cut['constraints']) == expected['constraints']))
 
     def paths():
-        pad, pocket = pair(profile107.inspect(raw)['paths'])
-        return dict(wire_edges=[pad['edges'], pocket['edges']])
+        rows = operations(profile107.inspect(raw)['paths'])
+        return dict(wire_edges=[r['edges'] for r in rows])
 
     def picks():
-        rows = pair(identity117.inspect(raw))
+        rows = operations(identity117.inspect(raw))
         return {r['kind']: r['sketch_pick'] is not None and not r['problems']
                 and len(r['ids']) == 5 and None not in r['ids'].values()
                 and len(set(r['ids'].values())) == 1 for r in rows}
@@ -168,9 +228,10 @@ def inspect_part(raw, reference, state):
 
         def levels(side):
             return [loop['z'] for face in cut[side] for loop in face['loops']]
-        entry, floor = levels('entry'), levels('floor')
-        return dict(entry_mm=entry, floor_mm=floor, matches_target=entry == [0] and floor == [10]
-                    and not cut['exit'])
+        entry, floor, exit_z = levels('entry'), levels('floor'), levels('exit')
+        ends = ([], [DESIGN.height]) if through else ([DESIGN.cut], [])
+        return dict(entry_mm=entry, floor_mm=floor, exit_mm=exit_z,
+                    matches_target=entry == [0] and (floor, exit_z) == ends)
 
     def contours():
         rows = contours110.compare(raw)
@@ -179,7 +240,10 @@ def inspect_part(raw, reference, state):
                     result_matches_target=list(map(list, cut['result'])) == [circle])
 
     def supports():
-        pad, pocket = pair(list(exchange119.snapshot(raw).values()))
+        rows = operations(exchange119.snapshot(raw).values())
+        if block_only:
+            return dict(block_only=rows[0]['circles'] is None)
+        pad, pocket = rows
         return dict(placed_mm=pocket['circles'], matches_target=pad['circles'] is None
                     and pocket['circles'] == [[0, 0, 0, radius]])
 
@@ -188,15 +252,22 @@ def inspect_part(raw, reference, state):
         return dict(matches=sum(r['actual'] == r['expected'] for r in rows), measured=len(rows))
 
     check('sketch', sketch)
-    check('sketch_vs_K5_13', lambda: comparison(raw, reference))
-    check('links_vs_K5_13', lambda: links(raw, reference, expected))
+    baseline = 'original' if rung else 'K5_13'
+    check('sketch_vs_'+baseline, lambda: comparison(raw, reference, block_only))
+    if rung is None or rung.radius:
+        check('links_vs_'+baseline, lambda: links(raw, reference, expected))
+    if rung:
+        check('pad', lambda: pad(raw))
+        check('mode_order', lambda: dict(original_matches_roster=roster_order(reference),
+                                         saved_matches_roster=roster_order(raw)))
     check('five_ids_agree', picks)
     check('field_keys', keys)
     if active:
         check('profiles', paths)
-        check('planes', planes)
-        check('contours', contours)
         check('supports', supports)
+        if not block_only:
+            check('planes', planes)
+            check('contours', contours)
         # Bound costly in-memory counterexamples to the expected two-profile design.
         if checks['profiles'] == dict(wire_edges=[4, 2]):
             check('walls', walls)
@@ -207,18 +278,29 @@ def inspect_part(raw, reference, state):
     return checks
 
 
-def saved(data, reference, state, known):
+def saved(data, reference, state, known, *, rung=None, stopped=False):
     if isinstance(data, str):
         return dict(status=data)
     if not (data.startswith(b'V5_CFV2\0') and data.endswith(b'CB__END\0')):
         return dict(status='invalid_container')
     original = known.get(sha256(data).hexdigest())
-    checks = inspect_part(data, reference, state)
+    checks = inspect_part(data, reference, state, rung=rung)
+    target = TARGETS[state]
     out = dict(status='unchanged_example' if original else 'unverified', example=original,
-               target_mm=dict(circle=TARGETS[state]['circle_radius'],
-                              dimension=TARGETS[state]['radius'] if TARGETS[state]['constraints'] else None),
+               target_mm=dict(circle=target['circle_radius'],
+                              dimension=target['radius'] if target['constraints'] else None),
                checks=checks)
-    if state == 'first' and not original:
+    if rung:
+        out.update(reference=rung.file, stopped=stopped)
+        if not rung.pocket or stopped:
+            out['target_mm'] = None
+        if stopped:
+            # Park can run before the edit, between edit and Update, or after SaveAs.
+            for reading in checks.values():
+                if isinstance(reading, dict):
+                    reading.pop('matches_target', None)
+                    reading.pop('result_matches_target', None)
+    elif state == 'first' and not original:
         try:
             part = k24.Part(data)
             pad = k24.inspect(part, part.pad())
@@ -228,27 +310,71 @@ def saved(data, reference, state, known):
     return out
 
 
+def ladder_parts(folder, known, rungs):
+    """Compare both kinds of save to the pinned reference, never to a returned donor."""
+    parts = {}
+    for rung in ladder121.RUNGS:
+        for suffix in ('', '_stopped'):
+            name = f'ladder_{rung.key}{suffix}.CATPart'
+            data = read(folder/name, ladder121.LIMIT)
+            if data == 'missing':
+                if not suffix and rungs.get(rung.key, {}).get('run'):
+                    parts[name] = dict(status='missing')
+                continue
+            reference = (rung.folder/rung.file).read_bytes()
+            need(known.get(sha256(reference).hexdigest()) == rung.file, 'check the shipped rung digest')
+            state = 'updated' if rung.radius else 'stage_free'
+            parts[name] = saved(data, reference, state, known, rung=rung, stopped=bool(suffix))
+    return parts
+
+
+def original_parts(folder, known, reports, ladder_run):
+    """Size is an observation from each protocol. Only a digest identifies a part."""
+    rungs = reports['ladder'].get('rungs', {})
+    originals = []
+    by_name = {r.file: r.key for r in ladder121.RUNGS}
+    for name in dict.fromkeys((*accept106.SIZES, *by_name)):
+        raw = read(folder/name, accept106.LIMIT)
+        if isinstance(raw, bytes):
+            example = known.get(sha256(raw).hexdigest())
+            size = reports['first'].get('reported_bytes') if name in accept106.SIZES else None
+            key = by_name.get(name)
+            item = dict(example=example, name_matches=name == example,
+                        reported_size_matches=None if size is None else len(raw) == size)
+            if key and (ladder_run or name not in accept106.SIZES):
+                item['rung'] = key
+                size = rungs.get(key, {}).get('reported_bytes')
+                item['ladder_size_matches'] = None if size is None else len(raw) == size
+            originals.append(item)
+        elif raw != 'missing':
+            originals.append(dict(status=raw))
+    return originals
+
+
 def check(folder):
     """Report one run separately. No scanning other files or matching by size alone."""
     folder = Path(folder)
     if folder.is_symlink() or not folder.is_dir():
         return dict(status='invalid_folder')
-    known = accept106.known()
+    known = {digest: name for name, digest in ladder121.known().items()}
     reference = (accept106.NATIVE/REFERENCE).read_bytes()
     need(known.get(sha256(reference).hexdigest()) == REFERENCE, 'check the shipped K5.13 digest')
-    reports = {phase: report(read(folder/name, 65536), phase) for name, phase in REPORTS.items()}
-    parts = {name: saved(read(folder/name, twin96.LIMIT), reference, state, known)
-             for name, state in {**TWIN, **dict.fromkeys(SAVES, 'updated')}.items()}
-    originals = []
-    for name in accept106.SIZES:
-        raw = read(folder/name, accept106.LIMIT)
-        if isinstance(raw, bytes):
-            example = known.get(sha256(raw).hexdigest())
-            size = reports['first'].get('reported_bytes')
-            originals.append(dict(example=example, name_matches=name == example,
-                                  reported_size_matches=None if size is None else len(raw) == size))
-        elif raw != 'missing':
-            originals.append(dict(status=raw))
+    reports = {phase: report(read(folder/name, 262144 if phase == 'ladder' else 65536), phase)
+               for name, phase in REPORTS.items()}
+    ladder = ladder_parts(folder, known, reports['ladder'].get('rungs', {}))
+    ladder_run = bool(ladder) or reports['ladder']['status'] != 'missing'
+    originals = original_parts(folder, known, reports, ladder_run)
+    ladder_folder = ladder_run or any('rung' in item for item in originals)
+    parts = {}
+    for states, phases in ((TWIN, ('twin',)), (dict.fromkeys(SAVES, 'updated'), ('first', 'restart'))):
+        group = {name: saved(read(folder/name, twin96.LIMIT), reference, state, known)
+                 for name, state in states.items()}
+        # Avoid unrelated missing-file lists in a ladder folder.
+        if (not ladder_folder
+                or any(reports[p]['status'] != 'missing' for p in phases)
+                or any(item['status'] != 'missing' for item in group.values())):
+            parts.update(group)
+    parts.update(ladder)
     present = {name: item for name, item in parts.items() if item['status'] != 'missing'}
     found = present or originals or any(r['status'] != 'missing' for r in reports.values())
     return dict(status='review' if found else 'empty', native_edit_verified=False,
@@ -264,7 +390,7 @@ def main(argv=None):
         results = [check(folder) for folder in args.folders]
         print(json.dumps(results, indent=2, allow_nan=False))
     except (OSError, ValueError):
-        cli.error('cannot evaluate folders with the local K5.13 reference')
+        cli.error('cannot evaluate folders with the local references')
     return 0 if all(r['status'] == 'review' for r in results) else 2
 
 
