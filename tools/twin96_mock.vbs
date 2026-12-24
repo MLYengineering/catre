@@ -11,9 +11,15 @@
 ' The acceptance macro of tools/accept106.py opens a generated part. A file that
 ' starts like a CATPart is read as the K5 plate: 140 x 80 x 16 mm, a centred R15
 ' pocket of 10 mm and a driving radius. Scenarios change what CATIA would find.
+'
+' The ladder macro of tools/ladder121.py opens simpler parts as well. Their file
+' names say what they hold: L1_ a plain block, L2_ a through pocket, L3_ a blind
+' pocket with a free circle. A scenario of the form rung:PREFIX:NAME applies the
+' scenario NAME to the file whose name starts with PREFIX and to no other.
 
 Dim MockState, MockRegistry, MockNext, MockDocs, MockFso, MockScenario
 Dim MockLines, MockOrigin
+Dim MockPlan
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -115,6 +121,36 @@ Sub LoadCandidate()
     End If
     If MockScenario = "reference_radius" Then PutS "radius_mode", 1
     If MockScenario = "radius_missing" Then PutS "circle_constraints", 0
+End Sub
+
+Sub LoadRung(name)
+    LoadCandidate
+    If Left(name, 3) = "L1_" Then
+        PutS "sketches", 1
+        PutS "pocket_exists", False
+        PutS "pocket_depth", 0
+        PutS "circle_constraints", 0
+        PutS "solid_pocket", False
+    ElseIf Left(name, 3) = "L2_" Then
+        PutS "pocket_depth", 16
+        PutS "solid_depth", 16
+        PutS "circle_constraints", 0
+        PutS "centre_on_origin", False
+    ElseIf Left(name, 3) = "L3_" Then
+        PutS "circle_constraints", 0
+        PutS "centre_on_origin", False
+    End If
+End Sub
+
+' rung:PREFIX:NAME selects a scenario for one file.
+Sub AimScenario(name)
+    Dim parts
+    If Left(MockPlan, 5) <> "rung:" Then Exit Sub
+    parts = Split(MockPlan, ":")
+    MockScenario = ""
+    If UBound(parts) = 2 Then
+        If Left(name, Len(parts(1))) = parts(1) Then MockScenario = parts(2)
+    End If
 End Sub
 
 Function DirectionCuts(direction)
@@ -641,9 +677,10 @@ Class MockDocuments
         If Not f.AtEndOfStream Then head = f.Read(7)
         f.Close
         If head = "V5_CFV2" Then
+            AimScenario MockFso.GetFileName(path)
             If MockScenario = "crash_on_open" Then WScript.Quit 3
             If MockScenario = "open_fails" Then Err.Raise 1041
-            LoadCandidate
+            LoadRung MockFso.GetFileName(path)
             Count = Count + 1
             Set Open = NewDocument()
             Exit Function
@@ -690,6 +727,7 @@ End Class
 Function NewMockApplication()
     Dim app
     If WScript.Arguments.Count >= 2 Then MockScenario = WScript.Arguments(1)
+    MockPlan = MockScenario
     Set app = New MockApplication
     Set MockDocs = New MockDocuments
     MockDocs.Count = 0

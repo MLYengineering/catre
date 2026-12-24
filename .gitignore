@@ -42,3 +42,7 @@ catia-runs/
 !examples/native/K5_11.CATPart
 !examples/native/K5_12.CATPart
 !examples/native/K5_13.CATPart
+# The ladder parts of H-121. Each needs a digest in examples/ladder/SHA256SUMS.
+!examples/ladder/L1_block.CATPart
+!examples/ladder/L2_through.CATPart
+!examples/ladder/L3_blind.CATPart

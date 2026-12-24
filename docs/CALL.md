@@ -1,6 +1,6 @@
 # Call for CATIA V5 testers
 
-[Run the macro](TWIN.md) · [Test the generated part with a macro](ACCEPT.md) · [The same test by hand](CATIA-TESTING.md#circle-test) · [Conditions](CATIA-TESTING.md#before-opening-a-file) · [Shared test thread](https://github.com/MLYengineering/catre/issues/1)
+[Run the macro](TWIN.md) · [Test the generated part with a macro](ACCEPT.md) · [Seven parts in one run, from a plain block](LADDER.md) · [The same test by hand](CATIA-TESTING.md#circle-test) · [Conditions](CATIA-TESTING.md#before-opening-a-file) · [Shared test thread](https://github.com/MLYengineering/catre/issues/1)
 
 Drafts for a forum or community post. The project owner posts them. Adapt the length to the rules of each community and answer replies yourself. Post each text once per community.
 
