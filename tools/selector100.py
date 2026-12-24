@@ -45,12 +45,19 @@ def integer(data, at):
     raise ValueError(f'integer {lead:02x}')
 
 
+# The one-byte form ends at index 201. The fixed form counts from one.
+LAST_COMPACT = 0x34 + 201
+
+
 def selector(data, at):
     """Return the form of a key, its stored number and the next offset."""
     lead = data[at]
     if lead == 0x32:
-        return 'fixed', struct.unpack_from('<I', data, at + 1)[0], at + 5
-    if lead >= 0x34:
+        number = struct.unpack_from('<I', data, at + 1)[0]
+        if not number:
+            raise ValueError('fixed key without an ordinal')
+        return 'fixed', number, at + 5
+    if 0x34 <= lead <= LAST_COMPACT:
         return 'compact', lead - 0x34, at + 1
     raise ValueError(f'key {lead:02x}')
 

@@ -1,0 +1,214 @@
+{
+  "schema": "catre.ladder/1",
+  "hypothesis": "H-121",
+  "status": "open",
+  "catia_tested": false,
+  "hosts": {
+    "catia": {
+      "file": "K5_ladder.CATScript",
+      "bytes": 15872,
+      "lines": 450,
+      "sha256": "f4d5443f0af3602de24b78daf4c9c764d4aa34e0c72fe0a505a85d3ec6f8cef8"
+    },
+    "wsh": {
+      "file": "K5_ladder.vbs",
+      "bytes": 15883,
+      "lines": 456,
+      "sha256": "a0d0bb28a5fb1386a37a56f76bd787290da641c0e40de303425cb5226f2bcb81"
+    }
+  },
+  "rungs": [
+    {
+      "rung": "l1",
+      "file": "L1_block.CATPart",
+      "bytes": 53027,
+      "sha256": "56c9e99ace85b32b0da38360e3ffe0394ffaaaf83d86a4a300edafbcc465f45d",
+      "adds": "the document itself: container, properties, part and product records, preview, one sketch of four lines, one Pad, the box solid, its history, modes and display",
+      "control": false,
+      "pocket": null,
+      "radius_edit": false,
+      "predicted": {
+        "volume_mm3": 179200.0,
+        "cog_z_mm": 8.0
+      }
+    },
+    {
+      "rung": "l2",
+      "file": "L2_through.CATPart",
+      "bytes": 62551,
+      "sha256": "0a7ea857bc8640afefd0122b5a137fdd7b01c714030c365e77f759ca8a39da0e",
+      "adds": "a second sketch with a free circle, a Pocket through the plate, two cylindrical half walls, a curved display and the Pad and Pocket defaults",
+      "control": false,
+      "pocket": "through",
+      "radius_edit": false,
+      "predicted": {
+        "volume_mm3": 167890.27,
+        "cog_z_mm": 8.0
+      }
+    },
+    {
+      "rung": "l3",
+      "file": "L3_blind.CATPart",
+      "bytes": 62600,
+      "sha256": "025ccace5658203d7a4a74d634ceed5792c2406bac9b6b3adcc7310417fe9d1b",
+      "adds": "a Pocket of 10 mm with a floor face",
+      "control": false,
+      "pocket": "blind",
+      "radius_edit": false,
+      "predicted": {
+        "volume_mm3": 172131.42,
+        "cog_z_mm": 8.1232
+      }
+    },
+    {
+      "rung": "k513",
+      "file": "K5_13.CATPart",
+      "bytes": 63418,
+      "sha256": "9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e",
+      "adds": "a driving radius on the circle and its centre on the origin",
+      "control": false,
+      "pocket": "blind",
+      "radius_edit": true,
+      "predicted": {
+        "volume_mm3": 172131.42,
+        "cog_z_mm": 8.1232
+      },
+      "predicted_after_edit": {
+        "volume_mm3": 169021.24,
+        "cog_z_mm": 8.1807
+      }
+    },
+    {
+      "rung": "k512",
+      "file": "K5_12.CATPart",
+      "bytes": 63281,
+      "sha256": "217b7b7cc629688475295ac87f1a46e01816a05e66c28ced555b9212e25e479c",
+      "adds": "control: K5.13 without the line and point attributes of the sketch elements",
+      "control": true,
+      "pocket": "blind",
+      "radius_edit": true,
+      "predicted": {
+        "volume_mm3": 172131.42,
+        "cog_z_mm": 8.1232
+      },
+      "predicted_after_edit": {
+        "volume_mm3": 169021.24,
+        "cog_z_mm": 8.1807
+      }
+    },
+    {
+      "rung": "k511",
+      "file": "K5_11.CATPart",
+      "bytes": 60818,
+      "sha256": "c7879c19b3714f29e3d506ed417c8cf3247f0e511eae425dbd73b94efa824ba5",
+      "adds": "control: also without the preview and the Pad and Pocket defaults",
+      "control": true,
+      "pocket": "blind",
+      "radius_edit": true,
+      "predicted": {
+        "volume_mm3": 172131.42,
+        "cog_z_mm": 8.1232
+      },
+      "predicted_after_edit": {
+        "volume_mm3": 169021.24,
+        "cog_z_mm": 8.1807
+      }
+    },
+    {
+      "rung": "k59",
+      "file": "K5_9.CATPart",
+      "bytes": 60818,
+      "sha256": "f70f6445ece83f8a276eedbabcd95ba637c0aff8323cde16ff184d4f5a99fee9",
+      "adds": "control: also with the older mode order and identifier base",
+      "control": true,
+      "pocket": "blind",
+      "radius_edit": true,
+      "predicted": {
+        "volume_mm3": 172131.42,
+        "cog_z_mm": 8.1232
+      },
+      "predicted_after_edit": {
+        "volume_mm3": 169021.24,
+        "cog_z_mm": 8.1807
+      }
+    }
+  ],
+  "bundle": {
+    "file": "catre_ladder.zip",
+    "bytes": 460518,
+    "sha256": "0813972c9304435edab251d94f84c9775f5664a985dbbaad2aa9e52cc315337d"
+  },
+  "offline": {
+    "population_rules_left": {
+      "L1_block.CATPart": [
+        0,
+        575
+      ],
+      "L2_through.CATPart": [
+        17,
+        624
+      ],
+      "L3_blind.CATPart": [
+        17,
+        624
+      ],
+      "K5_13.CATPart": [
+        18,
+        636
+      ],
+      "K5_12.CATPart": [
+        20,
+        636
+      ],
+      "K5_11.CATPart": [
+        22,
+        620
+      ],
+      "K5_9.CATPart": [
+        22,
+        620
+      ]
+    },
+    "two_path_build": "L2 and L3 are built twice. The build with the older mode order passes catre.check_k1.verify_k1. The build with the native mode order differs from it in stream 30 only.",
+    "readers_passed": {
+      "L1_block.CATPart": [
+        "sketch_links94.scan",
+        "profile107.inspect",
+        "identity117.inspect",
+        "exchange119.survey",
+        "exchange119.snapshot",
+        "key80.inspect"
+      ],
+      "L2_through.CATPart": [
+        "sketch_links94.scan",
+        "profile107.inspect",
+        "identity117.inspect",
+        "ancestry105.trial",
+        "floors109.inspect",
+        "contours110.compare",
+        "exchange119.survey",
+        "exchange119.snapshot",
+        "key80.inspect"
+      ],
+      "L3_blind.CATPart": [
+        "sketch_links94.scan",
+        "profile107.inspect",
+        "identity117.inspect",
+        "ancestry105.trial",
+        "floors109.inspect",
+        "contours110.compare",
+        "exchange119.survey",
+        "exchange119.snapshot",
+        "key80.inspect"
+      ]
+    },
+    "stand_in": {
+      "scenarios_that_break_one_rung": 5,
+      "crash_resumed_in_second_session": true,
+      "failing_control_reported_apart": true,
+      "refusals": 6,
+      "counts_as_catia_run": false,
+      "engine_tests": 7
+    }
+  }
+}

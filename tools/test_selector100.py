@@ -72,6 +72,14 @@ class Grammar(unittest.TestCase):
             with self.subTest(count=count), self.assertRaises((ValueError, IndexError)):
                 groups(body, count)
 
+    def test_key_bounds(self):
+        # The one-byte form ends at FD. A fixed key counts from one.
+        for good in ('82fd81', '8232cb00000081', '82348cfd', '82348c32cb000000'):
+            self.assertEqual(len(groups(bytes.fromhex(good), 1)[0]), 1, good)
+        for bad in ('82fe81', '82ff81', '82320000000081', '82348cfe', '82348cff', '82348c3200000000'):
+            with self.assertRaises(ValueError, msg=bad):
+                groups(bytes.fromhex(bad), 1)
+
 
 class Reading(unittest.TestCase):
     def test_the_bytes_decide_the_reading(self):
