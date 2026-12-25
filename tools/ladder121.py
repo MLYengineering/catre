@@ -22,7 +22,7 @@ import zipfile
 
 from tools import accept106
 from tools.accept106 import FLAGS, pocket, read_design, state
-from tools.twin96 import DRIVING, RADIUS, Design, Refused, flag, lit, near, need, number, write_new
+from tools.twin96 import DRIVING, Design, Refused, flag, lit, near, need, number, write_new
 
 SCHEMA = 'catre.ladder/1'
 REPORT = 'ladder_report.txt'
@@ -476,30 +476,21 @@ def rung_steps(obs, rung, design):
              ('stored_solid', solid_findings(states['opened'], rung, design.radius, design, f'{k}.opened', flags=False)),
              ('first_update', done('first_update')
               + solid_findings(states['updated'], rung, design.radius, design, f'{k}.updated'))]
+    checks = {}
     if rung.radius:
         scale = number(obs.get(k+'.dimension_scale'))
-        updated, pending, edited = states['updated'], states['pending'], states['edited']
-        driving = []
-        if updated is None:
-            driving.append(f'{k}.updated: not reached')
-        else:
-            for key, want in (('constraints', 1), ('constraint_type', RADIUS), ('constraint_mode', DRIVING),
-                              ('constraint_status', 0)):
-                if updated[key] != want:
-                    driving.append(f'{k}.updated.{key}: predicted {want}, observed {updated[key]}')
-            if scale not in (1, 2):
-                driving.append(f'{k}.dimension_scale: predicted 1 or 2, observed {scale}')
-        edit = done('edit')
-        if pending is None:
-            edit.append(f'{k}.pending: not reached')
-        elif scale in (1, 2) and not near(pending['dimension'], design.edit*scale, .001):
-            edit.append(f'{k}.pending.dimension: predicted {design.edit*scale:g}, observed {pending["dimension"]}')
+        checks = accept106.radius_checks(states, design, scale)
+        driving = accept106.radius_findings(states, checks, 'updated', k+'.')
+        if states['updated'] is not None and scale not in (1, 2):
+            driving.append(f'{k}.dimension_scale: predicted 1 or 2, observed {scale}')
+        edit = done('edit')+accept106.radius_findings(states, checks, 'pending', k+'.')
         steps += [('driving_radius', driving), ('edit', edit),
                   ('edit_update', done('edit_update')
-                   + solid_findings(edited, rung, design.edit, design, f'{k}.edited'))]
+                   + solid_findings(states['edited'], rung, design.edit, design, f'{k}.edited')
+                   + accept106.radius_findings(states, checks, 'edited', k+'.'))]
     steps.append(('save', done('save')+([] if obs.get(k+'.end') == 'complete'
                                         else [f'{k}.end: {obs.get(k+".end", "missing")}'])))
-    return steps, states
+    return steps, states, checks
 
 
 def judge(obs):
@@ -511,7 +502,7 @@ def judge(obs):
         if k+'.begin' not in obs:
             rungs.append(dict(rung=k, file=rung.file, adds=rung.adds, run=False))
             continue
-        steps, states = rung_steps(obs, rung, design)
+        steps, states, checks = rung_steps(obs, rung, design)
         failed = next((name for name, findings in steps if findings), None)
         marks = [key.split('.mark.')[1] for key in obs if key.startswith(k+'.mark.')]
         last = states.get('edited') or states.get('updated') or states.get('opened')
@@ -520,7 +511,7 @@ def judge(obs):
             stage=obs.get(k+'.stage'), reason=obs.get(k+'.reason'),
             error_number=obs.get(k+'.error_number'), error_text=obs.get(k+'.error_text'),
             last_mark=marks[-1] if marks else None, reported_bytes=number(obs.get(k+'.begin')),
-            dimension_scale=number(obs.get(k+'.dimension_scale')),
+            dimension_scale=number(obs.get(k+'.dimension_scale')), radius_checks=checks,
             tree={name: obs.get(f'{k}.tree.{name}') for name in ('shapes', 'sketches', 'pad', 'pocket')},
             steps=[dict(step=name, passed=not findings, findings=findings) for name, findings in steps],
             first_failed_step=failed, passed=failed is None,

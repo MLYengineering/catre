@@ -73,10 +73,9 @@ def ladder_report(judged, obs):
                 value = twin96.number(obs.get(f'{key}.{step}.dimension'))
                 values[step] = value/scale if scale in (1, 2) and value is not None else None
             item['radius_dimensions_mm'] = values
+            item['radius_checks'] = row['radius_checks']
             item['dimension_matches'] = {
-                step: None if value is None else twin96.near(
-                    value, DESIGN.radius if step == 'updated' else DESIGN.edit, .001)
-                for step, value in values.items()}
+                step: row['radius_checks'].get(step, {}).get('dimension') for step in values}
     return dict(sessions=judged['sessions'], first_break=judged['first_break'],
                 controls=judged['controls'], rungs=rungs)
 
@@ -105,7 +104,8 @@ def report(data, phase):
                 out[key] = judged[key]
         else:
             out.update(last_mark=stage(judged['last_mark']), passed=judged['passed'],
-                       first_failed_step=judged['first_failed_step'], measured=judged['measured'])
+                       first_failed_step=judged['first_failed_step'], measured=judged['measured'],
+                       radius_checks=judged['radius_checks'])
             if phase == 'first':
                 out['reported_bytes'] = judged['file_bytes']
         json.dumps(out, allow_nan=False)

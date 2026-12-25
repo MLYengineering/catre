@@ -22,6 +22,15 @@ def shipped(key):
     return (rung.folder/rung.file).read_bytes()
 
 
+def change_dimension_only(raw, before, after):
+    """In-memory counterexample with the sketch and solid left intact."""
+    spec = read_regions(raw)[16]
+    start, stop = diff_k59.inspect(raw)['Pocket']['objects']['ConstraintDYS.1']['value_span']
+    if spec.payload[start:stop] != b'\xe6'+pack('<d', before):
+        raise AssertionError('unexpected radius field')
+    return raw[:spec.offset+start+1]+pack('<d', after)+raw[spec.offset+stop:]
+
+
 class FolderTests(TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -65,7 +74,51 @@ class FolderTests(TestCase):
         self.assertEqual(rows['k513']['measured']['diameter_mm'], 36)
         self.assertEqual(rows['k513']['radius_dimensions_mm'], dict(updated=15, pending=18, edited=15))
         self.assertEqual(rows['k513']['dimension_matches'], dict(updated=True, pending=True, edited=False))
-        self.assertIsNone(found['reports']['ladder']['first_break'])
+        first = found['reports']['ladder']['first_break']
+        self.assertEqual((first['rung'], first['step']), ('k513', 'edit_update'))
+        self.assertEqual(found['reports']['ladder']['controls']['k512'], 'edit_update')
+
+    def test_each_radius_reading_can_fail_with_the_expected_solid(self):
+        steps = dict(updated='driving_radius', edited='edit_update', reopened='reopen',
+                     reopened_updated='reopen_update', fresh='fresh_open', fresh_updated='fresh_update')
+        phases = dict(ladder=('updated', 'edited'), first=('updated', 'edited', 'reopened', 'reopened_updated'),
+                      restart=('fresh', 'fresh_updated'))
+
+        def inspect(phase, scale, **changes):
+            if phase == 'ladder':
+                row = dict(dimension_scale=scale, updated__dimension=15*scale,
+                           pending__dimension=18*scale, edited__dimension=18*scale)
+                row.update(changes)
+                text = climb(only=('k513',), k513=row)
+                return returned.report(text.encode(), phase)['rungs']['k513']
+            return returned.report(acceptance(phase, scale, **changes).encode(), phase)
+
+        for phase, snapshots in phases.items():
+            for scale in (1, 2):
+                clean = inspect(phase, scale)
+                self.assertTrue(clean['passed'])
+                for name in snapshots:
+                    stale = 18 if name == 'updated' else 15
+                    wrong = dict(constraints=2, constraint_type=1, constraint_mode=1, constraint_status=1,
+                                 dimension=stale*scale)
+                    for key, bad in wrong.items():
+                        for value in (bad, 'unreadable'):
+                            with self.subTest(phase=phase, scale=scale, snapshot=name, key=key, value=value):
+                                row = inspect(phase, scale, **{name+'__'+key: value})
+                                self.assertEqual(row['measured'], clean['measured'])
+                                self.assertFalse(row['passed'])
+                                self.assertEqual(row['first_failed_step'], steps[name])
+                                self.assertIs(row['radius_checks'][name][key],
+                                              None if value == 'unreadable' else False)
+
+    def test_diameter_tolerance_uses_the_reported_value_before_normalization(self):
+        for diameter, expected in ((36.0005, True), (36.0015, False)):
+            text = climb(only=('k513',), k513=dict(dimension_scale=2, updated__dimension=30,
+                                                  pending__dimension=36, edited__dimension=diameter))
+            row = returned.report(text.encode(), 'ladder')['rungs']['k513']
+            self.assertEqual(row['radius_dimensions_mm']['edited'], diameter/2)
+            self.assertIs(row['dimension_matches']['edited'], expected)
+            self.assertIs(row['passed'], expected)
 
     def test_each_rung_uses_its_own_reference_without_a_report(self):
         for rung in ladder.RUNGS:
@@ -252,10 +305,7 @@ class ReaderTests(TestCase):
         self.assertTrue(c['planes']['matches_target'])
 
     def test_dimension_ahead_of_geometry_is_expected_only_before_update(self):
-        spec = read_regions(PLATE)[16]
-        start, stop = diff_k59.inspect(PLATE)['Pocket']['objects']['ConstraintDYS.1']['value_span']
-        self.assertEqual(spec.payload[start:stop], b'\xe6'+pack('<d', 15))
-        pending = PLATE[:spec.offset+start+1]+pack('<d', 18)+PLATE[spec.offset+stop:]
+        pending = change_dimension_only(PLATE, 15, 18)
         before = returned.inspect_part(pending, PLATE, 'pending')
         after = returned.inspect_part(pending, PLATE, 'updated')
         self.assertTrue(before['links_vs_K5_13']['matches_target'])
@@ -284,6 +334,17 @@ class ReaderTests(TestCase):
 
 
 class GeneratedTests(TestCase):
+    def test_edited_geometry_can_coexist_with_a_stale_dimension(self):
+        from tools import k513
+        edited, _ = k513.build(radius=18)
+        stale = change_dimension_only(edited, 18, 15)
+        checks = returned.inspect_part(stale, PLATE, 'updated')
+        links = checks['links_vs_K5_13']
+        self.assertEqual((links['dimension_mm'], links['circle_mm']), (15, 18))
+        self.assertFalse(links['matches_target'])
+        self.assertTrue(checks['walls']['matches_target'])
+        self.assertTrue(checks['planes']['matches_target'])
+
     def test_fresh_r18_build_changes_the_circle_only(self):
         from tools import k513
         edited, _ = k513.build(radius=18)

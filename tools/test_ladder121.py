@@ -206,6 +206,15 @@ class JudgeTests(TestCase):
         self.assertIsNone(found['first_break'])
         self.assertEqual(found['controls'], {'k512': 'passed', 'k511': 'first_update', 'k59': 'open'})
 
+    def test_radius_is_required_only_on_the_four_driven_rungs(self):
+        found = verdict(k513=dict(pending__constraint_status=1),
+                        k512=dict(edited__constraint_mode=1), k511=dict(updated__dimension=18),
+                        k59=dict(edited__dimension='unreadable'))
+        self.assertIsNone(found['first_break'])
+        self.assertEqual([r['radius_checks'] for r in found['rungs'][:3]], [{}, {}, {}])
+        self.assertEqual(found['controls'], dict(k512='edit_update', k511='driving_radius', k59='edit_update'))
+        self.assertIsNone(found['rungs'][-1]['radius_checks']['edited']['dimension'])
+
     def test_a_part_that_is_not_in_the_folder_is_not_judged(self):
         found = verdict(only=('l1', 'k513'))
         self.assertEqual(found['rungs_run'], 2)
