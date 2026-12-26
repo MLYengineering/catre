@@ -9,7 +9,8 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from catre.check_document import read_regions
-from tools import accept106 as a, diff_k59, identity117, ladder121 as ladder, returned, twin96 as t
+from catre.foundation import compact
+from tools import accept106 as a, diff_k59, identity117, key80, ladder121 as ladder, returned, twin96 as t
 from tools.test_accept106 import report_text as acceptance
 from tools.test_ladder121 import report_text as climb
 from tools.test_twin96 import report_text as twin
@@ -29,6 +30,16 @@ def change_dimension_only(raw, before, after):
     if spec.payload[start:stop] != b'\xe6'+pack('<d', before):
         raise AssertionError('unexpected radius field')
     return raw[:spec.offset+start+1]+pack('<d', after)+raw[spec.offset+stop:]
+
+
+def change_mode_only(raw, byte, feature='Pocket'):
+    """Locate the scalar backwards from the known inner key on a clean control."""
+    ea = diff_k59.inspect(raw)[feature]['objects']['ConstraintDYS.1']['serial']
+    binding, = [b for b in key80.inspect(raw) if b['ea'] == ea and b['expected'] == 'mode']
+    pos = read_regions(raw)[16].offset + binding['span'][0] - len(key80.TRAILER) - 1
+    if raw[pos] != 0x82:
+        raise AssertionError('expected driving control')
+    return raw[:pos] + bytes([byte]) + raw[pos+1:]
 
 
 class FolderTests(TestCase):
@@ -285,6 +296,8 @@ class ReaderTests(TestCase):
                 c = returned.inspect_part(raw, PLATE, 'first')
                 for name in ('sketch', 'links_vs_K5_13', 'walls', 'planes', 'supports'):
                     self.assertTrue(c[name]['matches_target'], name)
+                for name in ('sketch', 'links_vs_K5_13'):
+                    self.assertEqual(c[name]['radius_mode_integer'], 1)
                 for role in ('block', 'circle'):
                     self.assertEqual(c['sketch_vs_K5_13'][role], dict(same_ordered_geometry=True, changed_dependencies=[]))
                 self.assertEqual(c['links_vs_K5_13']['changed_fields'], dict(Pad=[], Pocket=[]))
@@ -295,6 +308,63 @@ class ReaderTests(TestCase):
                 self.assertEqual(c['contours'], dict(spec_equals_result=True, result_matches_target=True))
                 self.assertEqual((c['id_conflicts_withheld'], c['edge_orders_rejected'],
                                   c['walls']['swaps_detected']), (60, 46, 1))
+
+    def test_reference_radius_is_not_a_driving_match(self):
+        for number in (13, 12, 11, 9):
+            with self.subTest(candidate=number):
+                raw = (a.NATIVE/f'K5_{number}.CATPart').read_bytes()
+                changed = change_mode_only(raw, 0x83)
+                self.assertEqual(sum(x != y for x, y in zip(raw, changed, strict=True)), 1)
+                c = returned.inspect_part(changed, PLATE, 'first')
+                for name in ('sketch', 'links_vs_K5_13'):
+                    self.assertIs(c[name]['matches_target'], False)
+                    self.assertEqual(c[name]['radius_mode_integer'], 2)
+                self.assertEqual(c['sketch']['radius_dimensions_mm'], [15])
+                self.assertTrue(c['walls']['matches_target'])
+                self.assertEqual(c['field_keys'], dict(matches=17, measured=17))
+
+    def test_unknown_mode_and_unrelated_mode_are_distinct(self):
+        for byte in (0x81, 0x84):
+            c = returned.inspect_part(change_mode_only(PLATE, byte), PLATE, 'first')
+            for name in ('sketch', 'links_vs_K5_13'):
+                self.assertIsNone(c[name]['radius_mode_integer'])
+                self.assertIsNone(c[name]['matches_target'])
+            self.assertEqual(c['links_vs_K5_13']['dimension_mm'], 15)
+        c = returned.inspect_part(change_mode_only(PLATE, 0x83, 'Pad'), PLATE, 'first')
+        for name in ('sketch', 'links_vs_K5_13'):
+            self.assertEqual(c[name]['radius_mode_integer'], 1)
+            self.assertTrue(c[name]['matches_target'])
+
+    def test_driving_radius_must_belong_to_the_sketch(self):
+        # Swap two roster entries without changing the constraint or solver.
+        objects = diff_k59.inspect(PLATE)['Pocket']['objects']
+        base = read_regions(PLATE)[16].offset
+        bad = bytearray(PLATE)
+        radius = compact(objects['ConstraintDYS.1']['serial'])
+        axis = compact(objects['2DAxis_VDirection.1']['serial'])
+        for owner, old, new in (('sketch', radius, axis), ('SketchSupport.1', axis, radius)):
+            lo, hi = objects[owner]['link_span']
+            self.assertEqual(bad.count(old, base+lo, base+hi), 1)
+            pos = bad.index(old, base+lo, base+hi)
+            bad[pos:pos+len(old)] = new
+        links = returned.links(bytes(bad), PLATE, returned.TARGETS['first'])
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (15, 15, 1))
+        self.assertIs(links['matches_target'], False)
+
+    def test_solver_id_conflict_blocks_pending_match_even_with_correct_serial(self):
+        pending = change_dimension_only(PLATE, 15, 18)
+        spec = read_regions(pending)[16]
+        rows, words = diff_k59.rows_of(spec.payload)
+        solver = rows[diff_k59.inspect(pending)['Pocket']['objects']['SolveManager.1']['serial']]
+        pairs, tail = diff_k59.indexed(solver.data, words, 'Constraints')
+        (_, ident), = pairs
+        pos = spec.offset + solver.link_end - 1 - len(tail) - len(compact(ident))
+        self.assertEqual(pending[pos:pos+len(compact(ident))], compact(ident))
+        bad = pending[:pos] + compact(ident+1) + pending[pos+len(compact(ident)):]
+        links = returned.links(bad, PLATE, returned.TARGETS['pending'])
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 1))
+        self.assertIs(links['solver_id_agrees'], False)
+        self.assertIs(links['matches_target'], False)
 
     def test_one_inconsistent_id_does_not_hide_the_other_operation(self):
         pad, pocket = identity117.inspect(PLATE)
@@ -313,6 +383,10 @@ class ReaderTests(TestCase):
         self.assertEqual(after['links_vs_K5_13']['circle_mm'], 15)
         self.assertEqual(after['links_vs_K5_13']['dimension_mm'], 18)
         self.assertFalse(after['walls']['matches_target'])
+        ref = returned.inspect_part(change_mode_only(pending, 0x83), PLATE, 'pending')
+        links = ref['links_vs_K5_13']
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 2))
+        self.assertIs(links['matches_target'], False)
 
     def test_unbound_and_inactive_expectations_are_separate(self):
         c = returned.inspect_part(PLATE, PLATE, 'stage_radius')
@@ -363,3 +437,7 @@ class GeneratedTests(TestCase):
         self.assertTrue(save['checks']['links_vs_original']['matches_target'])
         self.assertTrue(save['checks']['contours']['result_matches_target'])
         self.assertFalse(found['native_edit_verified'])
+        ref = returned.inspect_part(change_mode_only(edited, 0x83), PLATE, 'updated', rung=ladder.BY_KEY['k513'])
+        self.assertIs(ref['sketch']['matches_target'], False)
+        self.assertIs(ref['links_vs_original']['matches_target'], False)
+        self.assertTrue(ref['walls']['matches_target'])

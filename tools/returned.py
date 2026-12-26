@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 from stat import S_ISREG
 
+from catre.assembly import indexed
 from catre.check_document import read_regions
+from catre.graph import decode
+from catre.lineage import serial_fields
 from catre.scope import first_pad, need
 from catre.spec_stream import parse
 from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, floors109,
@@ -138,20 +141,58 @@ def comparison(raw, reference, block_only=False):
     return differences
 
 
+def with_radius_mode(result, raw, serial, *, sketch=None):
+    """Keep measured values when the saved constraint cannot establish driving."""
+    if sketch is not None:
+        result['solver_id_agrees'] = None
+    try:
+        spec = diff_k59.payload(raw)
+        rows, words = diff_k59.rows_of(spec)
+        row = rows[serial]
+        if sketch is not None:
+            # The loose link comparison retains serials only. The strict sketch
+            # reader already checks IDs but can abstain during a pending edit.
+            solver = serial_fields(rows[sketch], words)['SolveManager']
+            members, _ = indexed(rows[solver].data, words, 'Constraints')
+            node = decode(spec, row.offset, row.end, words)
+            if node:
+                result['solver_id_agrees'] = members == [(serial, node.ident)]
+        mode = key80.constraint_mode(spec, row, words)
+    except ERRORS:
+        mode = None
+    result['radius_mode_integer'] = mode
+    if result['matches_target']:
+        agreed = result.get('solver_id_agrees', True)
+        if mode == 2 or agreed is False:
+            result['matches_target'] = False
+        elif mode is None or agreed is None:
+            result['matches_target'] = None
+    return result
+
+
 def links(raw, reference, expected):
     delta = diff_k59.compare(reference, raw)
     result = dict(incomplete=delta['incomplete'],
                   changed_fields={k: sorted(v) for k, v in delta['differences'].items()})
     # The strict sketch reader can reject a deliberate pending edit. This decoder
     # retains both readings even when the dimension is ahead of the geometry.
-    facts = delta['control']['Pocket']['observed']
-    radii = [v for k, v in facts.items() if k.startswith('ConstraintDYS.') and v['type'] == 44]
-    if len(radii) == 1 and 'stored' in radii[0]:
-        r = radii[0]
-        result.update(dimension_mm=r['stored'], circle_mm=r['radius'],
-                      matches_target=bool(expected['constraints'] and r['stored'] == expected['radius']
-                                          and r['radius'] == expected['circle_radius']))
-    return result
+    pocket = delta['control']['Pocket']
+    facts = pocket['observed']
+    radii = [k for k, v in facts.items() if k.startswith('ConstraintDYS.') and v['type'] == 44]
+    if len(radii) != 1 or 'stored' not in facts[radii[0]]:
+        return result
+    label, = radii
+    r = facts[label]
+    # A support child can have a ConstraintDYS label too. Require the sketch's
+    # own roster and solver to identify the same constraint on the same circle.
+    constraints = [k for k in facts['members'] if k.startswith('ConstraintDYS.')]
+    circles = [k for k in facts['members'] if k.startswith('2DCircle.')]
+    result.update(dimension_mm=r['stored'], circle_mm=r['radius'],
+                  matches_target=bool(expected['constraints'] and constraints == facts['solver'] == [label]
+                                      and r['elements'] == circles and r['stored'] == expected['radius']
+                                      and r['radius'] == expected['circle_radius']))
+    return with_radius_mode(result, raw, pocket['objects'][label]['serial'],
+                            sketch=pocket['objects']['sketch']['serial'])
 
 
 def pad(raw):
@@ -196,16 +237,19 @@ def inspect_part(raw, reference, state, *, rung=None):
             return dict(closed=block['closed'])
         block, cut = sketches(raw)
         c, = cut['circles']
-        dims = [d['mm'] for d in cut['dimensions']
-                if d['type'] == 44 and d['targets'] == [c['ea']]]
+        radii = [d for d in cut['dimensions'] if d['type'] == 44 and d['targets'] == [c['ea']]]
+        dims = [d['mm'] for d in radii]
         want = [expected['radius']] if expected['constraints'] else []
         closed = block['closed'] and cut['closed']
         centre = c['center'] == cut['axes'][0]
-        return dict(closed=closed, centre_link=centre,
-                    xy_radius_mm=[*c['xy'], c['radius']], radius_dimensions_mm=dims,
-                    matches_target=(closed and centre == (state not in ('stage_free', 'stage_radius'))
-                                    and [*c['xy'], c['radius']] == circle and dims == want
-                                    and len(cut['constraints']) == expected['constraints']))
+        result = dict(closed=closed, centre_link=centre,
+                      xy_radius_mm=[*c['xy'], c['radius']], radius_dimensions_mm=dims,
+                      matches_target=(closed and centre == (state not in ('stage_free', 'stage_radius'))
+                                      and [*c['xy'], c['radius']] == circle and dims == want
+                                      and len(cut['constraints']) == expected['constraints']))
+        if len(radii) == 1:
+            return with_radius_mode(result, raw, radii[0]['constraint'])
+        return result
 
     def paths():
         rows = operations(profile107.inspect(raw)['paths'])

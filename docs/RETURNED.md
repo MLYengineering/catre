@@ -42,6 +42,12 @@ Read `radius_checks` on each driven rung and in the first and restart reports. A
 
 The first session records whether the dimension is a radius or a diameter. The tolerance is 0.001 mm on that reading, before normalizing a diameter. The restart protocol records no scale. For this check we assume the same property uses one convention throughout the restart session. Two readings of 18 or two of 36 pass. A switch in either direction without another edit requires review at `fresh_update`. Compare the first discrepancy with `links_vs_original` or `links_vs_K5_13` in the corresponding save. A stored value alone cannot show that the constraint drove an Update.
 
+### Read the saved radius separately
+
+For a dimensioned circle, read `radius_mode_integer` in `sketch` and `links_vs_original` or `links_vs_K5_13`. The [cadmpeg interpretation](https://github.com/cadmpeg/cadmpeg/pull/5035) uses **1** for driving and **2** for reference in the saved type-44 constraint. The macro reports **0** for driving. Compare their meanings. A reference fails `matches_target` even at the right radius. An unreadable mode leaves an otherwise matching result null. A measured discrepancy remains false. The field key count can still be perfect.
+
+The link check can read a pending edit even when the strict sketch check abstains. Require the radius in the sketch roster and the solver list, targeting the same circle. Check `solver_id_agrees` against the constraint header. The link diff covers selected relationships, so an empty `changed_fields` does not establish driving. Stopped saves keep observations without a final verdict.
+
 ## Compare the native twin
 
 Start with `twin_first.CATPart`. Check the 140 × 80 × 16 mm plate, centred R15 circle, driving dimension, 10 mm blind cut from below and 6 mm roof. The sketch comparison pairs the four-line profile and the circle by shape. It reports ordered geometry and dependency changes against the shipped K5.13. The separate link comparison follows each operation to its profile. Keep incomplete coverage visible. Inspect the five sketch IDs, wire edge counts, two half walls, entry and floor planes, contours, supports and key counts before attributing a difference to a constraint.
@@ -87,6 +93,24 @@ We predicted that changing or losing one required radius reading would stop a pa
 | Restart | 32/40 | 0/40 |
 
 All 160 cases now identify the affected step. All six clean controls pass. On the first real return, record when the driving radius first changes or becomes unreadable and whether the measured diameter still agrees. A missing reading leaves that observation open.
+
+### Saved mode controls
+
+We predicted that switching only the saved radius to reference would preserve the circle, walls and display while invalidating both driving matches. In the R21 controls, field 7 of the selected `ConstraintDYS` has one `mode_integer` selector followed by `E9 D4 1C 01`, the `CstAttr_Mode` key, one compact scalar, the H-080 trailer, the inner `mode` key and `81 81 FE`. The reader follows dictionary keys and record bounds. The offsets below are observations relative to the start of the logical CATPrtCont stream.
+
+| Control | Scalar span in bytes | In-memory change |
+|---|---|---|
+| K5.9, K5.11 | [10774, 10775) | R15, `82` → `83` |
+| K5.12, K5.13, K5.13 R18 regression | [10806, 10807) | R15 or R18, `82` → `83` |
+| K20 base, Hole offsets 118 and 120 | [16276, 16277), [16601, 16602) | 55 or 25 mm, one `82` → `83` at a time |
+
+Use the two test commands above and `python3 -m unittest tools.test_key80`. At `b0ac315`, each of the two return checks falsely matched 5/5 settled reference controls. Both now match 0/5 references and 5/5 driving controls. Changing the Pad constraint alone leaves the radius driving. For the pending R18 dimension on an R15 circle, the link check retains both numbers and rejects a reference or a conflicting solver ID. Neither K20 reference can drive an edit. The other offset retains mode 1 in both trials.
+
+**Independent check.** We built [cadmpeg at e6d7c38](https://github.com/cadmpeg/cadmpeg/commit/e6d7c386b224996c31c47161cef19eb31503103c) with the CATIA feature. Pipe each original and its in-memory copy from `tools.test_returned.change_mode_only(raw, 0x83)` separately to `cadmpeg dump - --from catia` and `cadmpeg check - --from catia --json`. Follow the radial relation to its parameter. Repeat for the pending control and for the two distance relations in `tools.test_key80.KeyTests.test_reference_offset_is_readable_but_cannot_drive_k20`.
+
+In all six radius pairs and both offset changes, only the selected dimension switched from `expression` to `driven`. The parameter values, circle and wall radii stayed fixed. Every region outside the specification, including the display, remained byte-identical. Both pending inputs had the same 3 mm discrepancy warning. On K5.13 with an unknown scalar (`84`), cadmpeg retained `expression` and catre abstained. The overall status was `ok` on all 16 inputs, including that unknown. The K5.13 and K20 controls still report `history.object-records-unresolved` as a blocking decode loss.
+
+These are synthetic offline checks. On the first authorized return, compare the saved mode with the reported mode at the same step. Record the first disagreement or missing reading, then check the measured diameter after a confirmed restart.
 
 ### Independent reader comparison
 
