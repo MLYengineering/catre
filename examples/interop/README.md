@@ -148,3 +148,21 @@ python3 -ES -m examples.interop.k20_caa "$fixtures/partdesign_holes_stale.CATPar
 The [reader](k20_caa.py) reports local serials and measurements. Both saves have five position points and five sections. The two lists of constraints on each Hole are empty. Compare with a [K20 base](../../formats/h078.md), which has two point-to-axis distances on the positioning sketch. The script handles only the measured R21 layouts up to 1 MiB. Check the [protocol](../../docs/K20-TEST.md) before reporting results. A failed parse gives no evidence about the presence of dimensions. Do not share source parts or identifying information.
 
 [Compare cadmpeg, catpart-parser, VTK and OCCT](../../formats/h079.md) on the same edits. Check signed location as well as volume. Both single-axis changes remove the same amount of material.
+
+## FTC-07 · Can the stored wire distinguish two line marks?
+
+**Negative on one R29 Fill boundary.** In sketch 2110, EA 2186 is an open line outside two triangular loops. Constraint 2189 uses it with 2141. There is no explicit CurrentCenterLine. The original first MngFlgs byte is 02 at absolute decimal [234147,234148). Substituting 01 changes the [cadmpeg line classification](https://github.com/cadmpeg/cadmpeg/blob/ec9725918e10e586b4b9f2650348dc92f944adc5/crates/cadmpeg-codec-catia/src/sketch/geometry.rs) from ordinary construction to centerline construction. Neither wire exclusion nor solver membership resolves this distinction. Preserve the observed byte and record explicit axis links separately.
+
+With the [pinned public input](../../formats/h054.md) and catpart.containers available, run from the repository root.
+
+```sh
+export CATRE_NIST_FTC07=/path/to/FTC07.CATPart
+python3 -m examples.interop.ftc_marks "$CATRE_NIST_FTC07"
+python3 -m unittest tools.test_ftc_marks
+```
+
+The [probe](ftc_marks.py) checks the source digest and rereads the field after each in-memory substitution. All 256 values (original plus 255 substitutions) preserve the [H-116](../../formats/h116.md) route prediction and stored wire match, [H-113](../../formats/h113.md) solver targets and explicit axis status. The route predictor uses endpoint incidence and direction, independent of the mark. The H-113 membership filter itself requires particular flag values and is deliberately excluded. In the Python transcription of [#5093](https://github.com/cadmpeg/cadmpeg/pull/5093), 64 values mark centerline construction, 128 other construction, 60 trigger the unread predicate and 4 do neither.
+
+[Countercheck](../../tools/test_ftc_marks.py) changes D9 8A to D9 89 at [406304,406306) or [406317,406319). Each single change breaks target agreement. Changing both passes that comparison and fails the solver roster check.
+
+These are synthetic consistency checks on one file. No Rust execution, Pad/Pocket warning, meaning for bit 0x10 or native acceptance follows. A discriminating sample would vary the line role in an independently authored sketch and record both its explicit axis link and the recomputed wire after reopen.
