@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 
+from catre.centering import attrs
 from catre.check_document import read_regions
 from catre.graph import word
 from catre.lineage import records
@@ -18,6 +19,32 @@ MODE = 'display_parameter_mode'
 # The first byte after 37 differs for active and inactive mode records.
 DISPLAY = ((X('e9c008013781'),X('82e881')), (X('e9c0080537fe'),X('8181')))
 TRAILER = X('888181818180feffffff37')
+
+
+def _field(body, words, label):
+    # Skip the compact selector before the typed marker. It is not the value.
+    prefix = b'\xfe'+ref(words,label)
+    need(body.count(prefix)==1,'ambiguous '+label)
+    return compact_at(body,body.index(prefix)+len(prefix))[1]
+
+
+def _mode(body, words):
+    pos = _field(body,words,'mode_integer')
+    marker = X('e9d41c01')+ref(words,'CstAttr_Mode')
+    need(body.startswith(marker,pos),'constraint mode descriptor')
+    pos += len(marker)
+    need(body[pos:pos+1] in (b'\x82',b'\x83') and body.startswith(TRAILER,pos+1),
+         'constraint mode value')
+    return body[pos]-0x81, pos+1+len(TRAILER)
+
+
+def constraint_mode(spec, row, words):
+    """Read one saved mode (1 driving, 2 reference) independently of other rows."""
+    need(row.kind=='ConstraintDYS','expected constraint')
+    body = attrs(spec,row)
+    mode,pos = _mode(body,words)
+    need(body.startswith(ref(words,'mode')+X('8181fe'),pos),'constraint mode binding')
+    return mode
 
 
 def bindings(spec, *, strict=True):
@@ -41,13 +68,6 @@ def bindings(spec, *, strict=True):
                 item['target'] = target
             result.append(item)
             return end+len(tail)
-
-        def field(label):
-            # A compact value precedes the typed marker. Do not scan scalar data
-            # or interpret a bare dictionary token as a binding.
-            prefix = b'\xfe'+ref(words,label)
-            need(body.count(prefix)==1,'ambiguous '+label)
-            return compact_at(body,body.index(prefix)+len(prefix))[1]
 
         def display(pos,target=None):
             for marker,suffix in DISPLAY:
@@ -75,16 +95,17 @@ def bindings(spec, *, strict=True):
             has_display = b'\xfe'+ref(words,MODE) in body
             need(body.count(TRAILER)==2+int(has_display),'unexpected constraint binding count')
             if has_display:
-                display(field(MODE))
-            for key,marker,expected in (
-                ('mode_integer',X('e9d41c01')+ref(words,'CstAttr_Mode'),'mode'),
-                ('activity_boolean',X('e9d4080137'),'Activity')):
-                pos = field(key)
-                marker += b'\x82'+TRAILER
-                need(body.startswith(marker,pos),'constraint binding')
-                inner(pos+len(marker),expected,X('8181fe'))
+                display(_field(body,words,MODE))
+            mode,pos = _mode(body,words)
+            # A reference may have a correct key. Canonical K20 edits require driving.
+            need(not strict or mode==1,'constraint binding is not driving')
+            inner(pos,'mode',X('8181fe'))
+            pos = _field(body,words,'activity_boolean')
+            marker = X('e9d408013782')+TRAILER
+            need(body.startswith(marker,pos),'constraint binding')
+            inner(pos+len(marker),'Activity',X('8181fe'))
         else:
-            pos = field('comment')
+            pos = _field(body,words,'comment')
             need(body.startswith(X('e8c01237'),pos),'relation comment')
             need(inner(pos+4,'comment',X('fefe'))==len(body),'unexpected relation suffix')
     need(any(r['kind']=='MFparameter' for r in result),'no parameter evidence')

@@ -9,11 +9,37 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from catre.check_document import read_regions
-from tools import accept106 as a, diff_k59, identity117, returned, twin96 as t
+from catre.foundation import compact
+from tools import accept106 as a, diff_k59, identity117, key80, ladder121 as ladder, returned, twin96 as t
 from tools.test_accept106 import report_text as acceptance
+from tools.test_ladder121 import report_text as climb
 from tools.test_twin96 import report_text as twin
 
 PLATE = (a.NATIVE/returned.REFERENCE).read_bytes()
+
+
+def shipped(key):
+    rung = ladder.BY_KEY[key]
+    return (rung.folder/rung.file).read_bytes()
+
+
+def change_dimension_only(raw, before, after):
+    """In-memory counterexample with the sketch and solid left intact."""
+    spec = read_regions(raw)[16]
+    start, stop = diff_k59.inspect(raw)['Pocket']['objects']['ConstraintDYS.1']['value_span']
+    if spec.payload[start:stop] != b'\xe6'+pack('<d', before):
+        raise AssertionError('unexpected radius field')
+    return raw[:spec.offset+start+1]+pack('<d', after)+raw[spec.offset+stop:]
+
+
+def change_mode_only(raw, byte, feature='Pocket'):
+    """Locate the scalar backwards from the known inner key on a clean control."""
+    ea = diff_k59.inspect(raw)[feature]['objects']['ConstraintDYS.1']['serial']
+    binding, = [b for b in key80.inspect(raw) if b['ea'] == ea and b['expected'] == 'mode']
+    pos = read_regions(raw)[16].offset + binding['span'][0] - len(key80.TRAILER) - 1
+    if raw[pos] != 0x82:
+        raise AssertionError('expected driving control')
+    return raw[:pos] + bytes([byte]) + raw[pos+1:]
 
 
 class FolderTests(TestCase):
@@ -24,6 +50,157 @@ class FolderTests(TestCase):
 
     def put(self, name, data):
         (self.folder/name).write_bytes(data if isinstance(data, bytes) else data.encode())
+
+    def test_ladder_report_only_keeps_the_first_break_after_resume(self):
+        text = climb(only=('l2', 'k513', 'k59'), l2=dict(stop='open'),
+                     k59=dict(stop='edit_update', end='stopped', stage='edit_update',
+                              reason='private', error_text='private'))
+        self.put(ladder.REPORT, text.replace('k513.begin=', 's2.session=begin\nk513.begin='))
+        found = returned.check(self.folder)
+        self.assertEqual(found['status'], 'review')
+        self.assertFalse(found['native_edit_verified'])
+        self.assertNotIn('private', json.dumps(found))
+        self.assertEqual(found['missing_files'], ['ladder_l2.CATPart', 'ladder_k513.CATPart', 'ladder_k59.CATPart'])
+        report = found['reports']['ladder']
+        self.assertEqual(report['sessions'], 2)
+        self.assertEqual(report['release'], 21)
+        self.assertFalse(report['rungs']['l1']['run'])
+        self.assertEqual(report['rungs']['l2']['last_mark'], 'open')
+        self.assertEqual(report['rungs']['l2']['end'], 'no_end_line')
+        self.assertEqual(report['first_break'], ladder.check(self.folder)['first_break'])
+        self.assertEqual(report['first_break']['rung'], 'l2')
+        self.assertEqual(report['controls'], {'k59': 'edit_update'})
+
+    def test_ladder_dimensions_and_solid_measurements_are_separate(self):
+        self.put(ladder.REPORT, climb(only=('k513', 'k512', 'k511'),
+                                     k513=dict(dimension_scale=2, updated__dimension=30,
+                                               pending__dimension=36, edited__dimension=30),
+                                     k512=dict(edited__dimension=None),
+                                     k511=dict(begin='private', end='private', stage='private')))
+        found = returned.check(self.folder)
+        rows = found['reports']['ladder']['rungs']
+        self.assertNotIn('private', json.dumps(found))
+        self.assertIsNone(rows['k511']['size_matches'])
+        self.assertIsNone(rows['k512']['dimension_matches']['edited'])
+        self.assertEqual(rows['k513']['measured']['diameter_mm'], 36)
+        self.assertEqual(rows['k513']['radius_dimensions_mm'], dict(updated=15, pending=18, edited=15))
+        self.assertEqual(rows['k513']['dimension_matches'], dict(updated=True, pending=True, edited=False))
+        first = found['reports']['ladder']['first_break']
+        self.assertEqual((first['rung'], first['step']), ('k513', 'edit_update'))
+        self.assertEqual(found['reports']['ladder']['controls']['k512'], 'edit_update')
+
+    def test_each_radius_reading_can_fail_with_the_expected_solid(self):
+        steps = dict(updated='driving_radius', edited='edit_update', reopened='reopen',
+                     reopened_updated='reopen_update', fresh='fresh_open', fresh_updated='fresh_update')
+        phases = dict(ladder=('updated', 'edited'), first=('updated', 'edited', 'reopened', 'reopened_updated'),
+                      restart=('fresh', 'fresh_updated'))
+
+        def inspect(phase, scale, **changes):
+            if phase == 'ladder':
+                row = dict(dimension_scale=scale, updated__dimension=15*scale,
+                           pending__dimension=18*scale, edited__dimension=18*scale)
+                row.update(changes)
+                text = climb(only=('k513',), k513=row)
+                return returned.report(text.encode(), phase)['rungs']['k513']
+            return returned.report(acceptance(phase, scale, **changes).encode(), phase)
+
+        for phase, snapshots in phases.items():
+            for scale in (1, 2):
+                clean = inspect(phase, scale)
+                self.assertTrue(clean['passed'])
+                for name in snapshots:
+                    stale = 18 if name == 'updated' else 15
+                    wrong = dict(constraints=2, constraint_type=1, constraint_mode=1, constraint_status=1,
+                                 dimension=stale*scale)
+                    for key, bad in wrong.items():
+                        for value in (bad, 'unreadable'):
+                            with self.subTest(phase=phase, scale=scale, snapshot=name, key=key, value=value):
+                                row = inspect(phase, scale, **{name+'__'+key: value})
+                                self.assertEqual(row['measured'], clean['measured'])
+                                self.assertFalse(row['passed'])
+                                self.assertEqual(row['first_failed_step'], steps[name])
+                                self.assertIs(row['radius_checks'][name][key],
+                                              None if value == 'unreadable' else False)
+
+    def test_diameter_tolerance_uses_the_reported_value_before_normalization(self):
+        for diameter, expected in ((36.0005, True), (36.0015, False)):
+            text = climb(only=('k513',), k513=dict(dimension_scale=2, updated__dimension=30,
+                                                  pending__dimension=36, edited__dimension=diameter))
+            row = returned.report(text.encode(), 'ladder')['rungs']['k513']
+            self.assertEqual(row['radius_dimensions_mm']['edited'], diameter/2)
+            self.assertIs(row['dimension_matches']['edited'], expected)
+            self.assertIs(row['passed'], expected)
+
+    def test_each_rung_uses_its_own_reference_without_a_report(self):
+        for rung in ladder.RUNGS:
+            self.put(f'ladder_{rung.key}.CATPart', shipped(rung.key))
+        found = returned.check(self.folder)
+        self.assertEqual(found['missing_files'], [])
+        for rung in ladder.RUNGS:
+            with self.subTest(rung=rung.key):
+                part = found['offline'][f'ladder_{rung.key}.CATPart']
+                self.assertEqual(part['status'], 'unchanged_example')
+                self.assertEqual(part['example'], rung.file)
+                self.assertEqual(part['reference'], rung.file)
+                c = part['checks']
+                self.assertTrue(c['pad']['matches_target'])
+                self.assertEqual(c['mode_order'], dict(original_matches_roster=rung.key != 'k59',
+                                                       saved_matches_roster=rung.key != 'k59'))
+                self.assertTrue(c['sketch_vs_original']['block']['same_ordered_geometry'])
+                self.assertEqual(c['profiles']['wire_edges'], [4, 2] if rung.pocket else [4])
+                if rung.pocket:
+                    self.assertTrue(c['planes']['matches_target'])
+                    self.assertEqual(c['sketch']['matches_target'], not rung.radius)
+                    self.assertEqual(c['contours']['result_matches_target'], not rung.radius)
+                else:
+                    self.assertIsNone(part['target_mm'])
+                    self.assertNotIn('planes', c)
+                    self.assertEqual(c['five_ids_agree'], dict(Pad=True))
+
+    def test_swapped_free_circle_saves_fail_at_the_end_of_the_cut(self):
+        for key, other in (('l2', 'l3'), ('l3', 'l2')):
+            self.put(f'ladder_{key}.CATPart', shipped(other))
+        parts = returned.check(self.folder)['offline']
+        for key, floor, exit_z in (('l2', [10], []), ('l3', [], [16])):
+            c = parts[f'ladder_{key}.CATPart']['checks']
+            self.assertTrue(c['sketch_vs_original']['circle']['same_ordered_geometry'])
+            self.assertTrue(c['sketch']['matches_target'])
+            self.assertEqual(c['planes'], dict(entry_mm=[0], floor_mm=floor, exit_mm=exit_z, matches_target=False))
+
+    def test_same_size_donor_and_stopped_save_do_not_replace_reference_or_edit(self):
+        text = climb(only=('k511',), k511=dict(stage='close', end='stopped', left_open='true'))
+        self.put(ladder.REPORT, text.replace('result=complete', 's1.result=blocked'))
+        self.put('K5_11.CATPart', shipped('k59'))
+        self.put('ladder_k511.CATPart', shipped('k511'))
+        self.put('ladder_k511_stopped.CATPart', shipped('k511'))
+        found = returned.check(self.folder)
+        self.assertEqual(found['reports']['ladder']['status'], 'incomplete')
+        self.assertTrue(found['reports']['ladder']['rungs']['k511']['left_open'])
+        donor, = found['originals']
+        self.assertTrue(donor['ladder_size_matches'])
+        self.assertFalse(donor['name_matches'])
+        normal = found['offline']['ladder_k511.CATPart']
+        parked = found['offline']['ladder_k511_stopped.CATPart']
+        self.assertTrue(normal['checks']['mode_order']['original_matches_roster'])
+        self.assertFalse(normal['checks']['links_vs_original']['matches_target'])
+        self.assertTrue(parked['stopped'])
+        self.assertIsNone(parked['target_mm'])
+        self.assertNotIn('matches_target', json.dumps(parked))
+        self.assertEqual(parked['checks']['links_vs_original']['dimension_mm'], 15)
+        self.assertFalse(found['native_edit_verified'])
+
+    def test_bad_ladder_input_does_not_hide_other_protocols(self):
+        self.put(a.REPORT, acceptance())
+        self.put(ladder.REPORT, climb(only=('l1',)).replace('140.0', '141.0'))
+        (self.folder/'ladder_l1.CATPart').symlink_to(ladder.SHIPPED/'L1_block.CATPart')
+        self.put('ladder_l2_stopped.CATPart', b'bad')
+        found = returned.check(self.folder)
+        self.assertEqual(found['reports']['ladder']['status'], 'wrong_design')
+        self.assertTrue(found['reports']['first']['passed'])
+        self.assertEqual(found['offline']['ladder_l1.CATPart']['status'], 'refused')
+        self.assertEqual(found['offline']['ladder_l2_stopped.CATPart']['status'], 'invalid_container')
+        self.put(ladder.REPORT, b'x'*262145)
+        self.assertEqual(returned.check(self.folder)['reports']['ladder']['status'], 'refused')
 
     def test_partial_reports_survive_independently(self):
         self.put(a.REPORT, acceptance(stop='edit_update', error_text='Prüfung', reason='private'))
@@ -119,6 +296,8 @@ class ReaderTests(TestCase):
                 c = returned.inspect_part(raw, PLATE, 'first')
                 for name in ('sketch', 'links_vs_K5_13', 'walls', 'planes', 'supports'):
                     self.assertTrue(c[name]['matches_target'], name)
+                for name in ('sketch', 'links_vs_K5_13'):
+                    self.assertEqual(c[name]['radius_mode_integer'], 1)
                 for role in ('block', 'circle'):
                     self.assertEqual(c['sketch_vs_K5_13'][role], dict(same_ordered_geometry=True, changed_dependencies=[]))
                 self.assertEqual(c['links_vs_K5_13']['changed_fields'], dict(Pad=[], Pocket=[]))
@@ -130,6 +309,63 @@ class ReaderTests(TestCase):
                 self.assertEqual((c['id_conflicts_withheld'], c['edge_orders_rejected'],
                                   c['walls']['swaps_detected']), (60, 46, 1))
 
+    def test_reference_radius_is_not_a_driving_match(self):
+        for number in (13, 12, 11, 9):
+            with self.subTest(candidate=number):
+                raw = (a.NATIVE/f'K5_{number}.CATPart').read_bytes()
+                changed = change_mode_only(raw, 0x83)
+                self.assertEqual(sum(x != y for x, y in zip(raw, changed, strict=True)), 1)
+                c = returned.inspect_part(changed, PLATE, 'first')
+                for name in ('sketch', 'links_vs_K5_13'):
+                    self.assertIs(c[name]['matches_target'], False)
+                    self.assertEqual(c[name]['radius_mode_integer'], 2)
+                self.assertEqual(c['sketch']['radius_dimensions_mm'], [15])
+                self.assertTrue(c['walls']['matches_target'])
+                self.assertEqual(c['field_keys'], dict(matches=17, measured=17))
+
+    def test_unknown_mode_and_unrelated_mode_are_distinct(self):
+        for byte in (0x81, 0x84):
+            c = returned.inspect_part(change_mode_only(PLATE, byte), PLATE, 'first')
+            for name in ('sketch', 'links_vs_K5_13'):
+                self.assertIsNone(c[name]['radius_mode_integer'])
+                self.assertIsNone(c[name]['matches_target'])
+            self.assertEqual(c['links_vs_K5_13']['dimension_mm'], 15)
+        c = returned.inspect_part(change_mode_only(PLATE, 0x83, 'Pad'), PLATE, 'first')
+        for name in ('sketch', 'links_vs_K5_13'):
+            self.assertEqual(c[name]['radius_mode_integer'], 1)
+            self.assertTrue(c[name]['matches_target'])
+
+    def test_driving_radius_must_belong_to_the_sketch(self):
+        # Swap two roster entries without changing the constraint or solver.
+        objects = diff_k59.inspect(PLATE)['Pocket']['objects']
+        base = read_regions(PLATE)[16].offset
+        bad = bytearray(PLATE)
+        radius = compact(objects['ConstraintDYS.1']['serial'])
+        axis = compact(objects['2DAxis_VDirection.1']['serial'])
+        for owner, old, new in (('sketch', radius, axis), ('SketchSupport.1', axis, radius)):
+            lo, hi = objects[owner]['link_span']
+            self.assertEqual(bad.count(old, base+lo, base+hi), 1)
+            pos = bad.index(old, base+lo, base+hi)
+            bad[pos:pos+len(old)] = new
+        links = returned.links(bytes(bad), PLATE, returned.TARGETS['first'])
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (15, 15, 1))
+        self.assertIs(links['matches_target'], False)
+
+    def test_solver_id_conflict_blocks_pending_match_even_with_correct_serial(self):
+        pending = change_dimension_only(PLATE, 15, 18)
+        spec = read_regions(pending)[16]
+        rows, words = diff_k59.rows_of(spec.payload)
+        solver = rows[diff_k59.inspect(pending)['Pocket']['objects']['SolveManager.1']['serial']]
+        pairs, tail = diff_k59.indexed(solver.data, words, 'Constraints')
+        (_, ident), = pairs
+        pos = spec.offset + solver.link_end - 1 - len(tail) - len(compact(ident))
+        self.assertEqual(pending[pos:pos+len(compact(ident))], compact(ident))
+        bad = pending[:pos] + compact(ident+1) + pending[pos+len(compact(ident)):]
+        links = returned.links(bad, PLATE, returned.TARGETS['pending'])
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 1))
+        self.assertIs(links['solver_id_agrees'], False)
+        self.assertIs(links['matches_target'], False)
+
     def test_one_inconsistent_id_does_not_hide_the_other_operation(self):
         pad, pocket = identity117.inspect(PLATE)
         raw = identity117._replace(PLATE, pad, ('member', 'roster'), pocket['ids']['header'])
@@ -139,10 +375,7 @@ class ReaderTests(TestCase):
         self.assertTrue(c['planes']['matches_target'])
 
     def test_dimension_ahead_of_geometry_is_expected_only_before_update(self):
-        spec = read_regions(PLATE)[16]
-        start, stop = diff_k59.inspect(PLATE)['Pocket']['objects']['ConstraintDYS.1']['value_span']
-        self.assertEqual(spec.payload[start:stop], b'\xe6'+pack('<d', 15))
-        pending = PLATE[:spec.offset+start+1]+pack('<d', 18)+PLATE[spec.offset+stop:]
+        pending = change_dimension_only(PLATE, 15, 18)
         before = returned.inspect_part(pending, PLATE, 'pending')
         after = returned.inspect_part(pending, PLATE, 'updated')
         self.assertTrue(before['links_vs_K5_13']['matches_target'])
@@ -150,6 +383,10 @@ class ReaderTests(TestCase):
         self.assertEqual(after['links_vs_K5_13']['circle_mm'], 15)
         self.assertEqual(after['links_vs_K5_13']['dimension_mm'], 18)
         self.assertFalse(after['walls']['matches_target'])
+        ref = returned.inspect_part(change_mode_only(pending, 0x83), PLATE, 'pending')
+        links = ref['links_vs_K5_13']
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 2))
+        self.assertIs(links['matches_target'], False)
 
     def test_unbound_and_inactive_expectations_are_separate(self):
         c = returned.inspect_part(PLATE, PLATE, 'stage_radius')
@@ -171,6 +408,17 @@ class ReaderTests(TestCase):
 
 
 class GeneratedTests(TestCase):
+    def test_edited_geometry_can_coexist_with_a_stale_dimension(self):
+        from tools import k513
+        edited, _ = k513.build(radius=18)
+        stale = change_dimension_only(edited, 18, 15)
+        checks = returned.inspect_part(stale, PLATE, 'updated')
+        links = checks['links_vs_K5_13']
+        self.assertEqual((links['dimension_mm'], links['circle_mm']), (15, 18))
+        self.assertFalse(links['matches_target'])
+        self.assertTrue(checks['walls']['matches_target'])
+        self.assertTrue(checks['planes']['matches_target'])
+
     def test_fresh_r18_build_changes_the_circle_only(self):
         from tools import k513
         edited, _ = k513.build(radius=18)
@@ -181,3 +429,15 @@ class GeneratedTests(TestCase):
         self.assertTrue(c['sketch_vs_K5_13']['block']['same_ordered_geometry'])
         self.assertFalse(c['sketch_vs_K5_13']['circle']['same_ordered_geometry'])
         self.assertEqual(c['sketch_vs_K5_13']['circle']['changed_dependencies'], ['dimensions'])
+        with TemporaryDirectory() as folder:
+            (Path(folder)/'ladder_k513.CATPart').write_bytes(edited)
+            found = returned.check(folder)
+        save = found['offline']['ladder_k513.CATPart']
+        self.assertEqual(save['status'], 'unverified')
+        self.assertTrue(save['checks']['links_vs_original']['matches_target'])
+        self.assertTrue(save['checks']['contours']['result_matches_target'])
+        self.assertFalse(found['native_edit_verified'])
+        ref = returned.inspect_part(change_mode_only(edited, 0x83), PLATE, 'updated', rung=ladder.BY_KEY['k513'])
+        self.assertIs(ref['sketch']['matches_target'], False)
+        self.assertIs(ref['links_vs_original']['matches_target'], False)
+        self.assertTrue(ref['walls']['matches_target'])

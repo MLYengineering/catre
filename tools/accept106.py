@@ -492,7 +492,8 @@ def cog_xy_mm(raw, design):
 
 def state(obs, name, design):
     """Readings of one snapshot, or None when the macro never reached it."""
-    if f'{name}.constraints' not in obs:
+    # A missing count must not erase a measured solid or move a radius failure to first_update.
+    if not any(f'{name}.{key}' in obs for key, _ in observations()) and f'{name}.volume' not in obs:
         return None
     seen = {key: (flag(obs.get(f'{name}.{key}')) if key in FLAGS else number(obs.get(f'{name}.{key}')))
             for key, _ in observations()}
@@ -551,33 +552,57 @@ def done(obs, key):
     return [] if obs.get(key) == 'done' else [f'{key}: not done']
 
 
-def first_steps(obs, design, states):
+def radius_checks(states, design, scale, *, restart=False):
+    """One driving radius at each settled reading. Pending checks the write alone."""
+    # Only the first report records whether Dimension.Value is a radius or diameter.
+    scales = (scale,) if scale in (1, 2) else ()
+    if restart:
+        # The same property is read twice without another edit. Either convention
+        # can explain the first reading, but one must explain both in this session.
+        scales = (1, 2)
+        fresh = states['fresh']
+        if fresh is not None:
+            possible = tuple(s for s in scales if near(fresh['dimension'], design.edit*s, .001))
+            if possible:
+                scales = possible
+    checks = {}
+    for name, seen in states.items():
+        if name == 'opened' or seen is None:
+            continue
+        fields = {}
+        if name != 'pending':
+            for key, want in (('constraints', 1), ('constraint_type', RADIUS),
+                              ('constraint_mode', DRIVING), ('constraint_status', 0)):
+                fields[key] = None if seen[key] is None else seen[key] == want
+        radius = design.radius if name == 'updated' else design.edit
+        value = seen['dimension']
+        fields['dimension'] = (None if value is None or not scales else
+                               any(near(value, radius*s, .001) for s in scales))
+        checks[name] = fields
+    return checks
+
+
+def radius_findings(states, checks, name, prefix=''):
+    """The solid check already reports an absent post-edit snapshot."""
+    label = prefix+name
+    if name not in checks:
+        return [f'{label}: not reached'] if name in ('updated', 'pending') else []
+    findings = []
+    for key, matched in checks[name].items():
+        if matched is None:
+            findings.append(f'{label}.{key}: insufficient evidence')
+        elif not matched:
+            findings.append(f'{label}.{key}: unexpected value {states[name][key]}')
+    return findings
+
+
+def first_steps(obs, design, states, checks):
     scale = number(obs.get('dimension_scale'))
-    updated, pending = states['updated'], states['pending']
-    driving = []
-    if updated is None:
-        driving.append('updated: not reached')
-    else:
-        for key, want in (('constraints', 1), ('constraint_type', RADIUS), ('constraint_mode', DRIVING),
-                          ('constraint_status', 0)):
-            if updated[key] != want:
-                driving.append(f'updated.{key}: predicted {want}, observed {updated[key]}')
-        if scale not in (1, 2):
-            driving.append(f'dimension_scale: predicted 1 or 2, observed {scale}')
-        elif not near(updated['dimension'], design.radius*scale, .001):
-            driving.append(f'updated.dimension: predicted {design.radius*scale:g}, observed {updated["dimension"]}')
-    edit = done(obs, 'edit')
-    if pending is None:
-        edit.append('pending: not reached')
-    elif scale in (1, 2) and not near(pending['dimension'], design.edit*scale, .001):
-        edit.append(f'pending.dimension: predicted {design.edit*scale:g}, observed {pending["dimension"]}')
-
-    def dimension(name):
-        seen = states[name]
-        if seen is None or scale not in (1, 2) or near(seen['dimension'], design.edit*scale, .001):
-            return []
-        return [f'{name}.dimension: predicted {design.edit*scale:g}, observed {seen["dimension"]}']
-
+    updated = states['updated']
+    driving = radius_findings(states, checks, 'updated')
+    if updated is not None and scale not in (1, 2):
+        driving.append(f'dimension_scale: predicted 1 or 2, observed {scale}')
+    edit = done(obs, 'edit')+radius_findings(states, checks, 'pending')
     stored = solid_findings(states['opened'], design.radius, design, 'opened')
     return [
         ('open', done(obs, 'open')),
@@ -589,29 +614,24 @@ def first_steps(obs, design, states):
         ('driving_radius', driving),
         ('edit', edit),
         ('edit_update', done(obs, 'edit_update')+solid_findings(states['edited'], design.edit, design, 'edited')
-         + dimension('edited')),
+         + radius_findings(states, checks, 'edited')),
         ('save', done(obs, 'save')),
         ('reopen', done(obs, 'reopen')+solid_findings(states['reopened'], design.edit, design, 'reopened')
-         + dimension('reopened')),
+         + radius_findings(states, checks, 'reopened')),
         ('reopen_update', done(obs, 'reopen_update')
          + solid_findings(states['reopened_updated'], design.edit, design, 'reopened_updated')
-         + dimension('reopened_updated')),
+         + radius_findings(states, checks, 'reopened_updated')),
         ('resave', done(obs, 'resave')+([] if obs.get('result') == 'complete' else ['result: not complete'])),
     ]
 
 
-def restart_steps(obs, design, states):
-    def dimension(name):
-        seen = states[name]
-        if seen is None or any(near(seen['dimension'], design.edit*s, .001) for s in (1, 2)):
-            return []
-        return [f'{name}.dimension: predicted {design.edit:g} or {2*design.edit:g}, observed {seen["dimension"]}']
-
+def restart_steps(obs, design, states, checks):
     return [
         ('fresh_open', done(obs, 'fresh_open')+solid_findings(states['fresh'], design.edit, design, 'fresh')
-         + dimension('fresh')),
+         + radius_findings(states, checks, 'fresh')),
         ('fresh_update', done(obs, 'fresh_update')
-         + solid_findings(states['fresh_updated'], design.edit, design, 'fresh_updated')+dimension('fresh_updated')),
+         + solid_findings(states['fresh_updated'], design.edit, design, 'fresh_updated')
+         + radius_findings(states, checks, 'fresh_updated')),
         ('fresh_save', done(obs, 'fresh_save')+([] if obs.get('result') == 'complete' else ['result: not complete'])),
     ]
 
@@ -622,7 +642,8 @@ def judge(obs):
     phase = obs['phase']
     names = FIRST if phase == 'first' else SECOND
     states = {name: state(obs, name, design) for name in names}
-    steps = (first_steps if phase == 'first' else restart_steps)(obs, design, states)
+    checks = radius_checks(states, design, number(obs.get('dimension_scale')), restart=phase == 'restart')
+    steps = (first_steps if phase == 'first' else restart_steps)(obs, design, states, checks)
     marks = [key[5:] for key in obs if key.startswith('mark.')]
     failed = next((name for name, findings in steps if findings), None)
     return dict(
@@ -637,7 +658,7 @@ def judge(obs):
         steps=[dict(step=name, passed=not findings, findings=findings) for name, findings in steps],
         first_failed_step=failed, passed=failed is None,
         measured={name: pocket(seen, design) for name, seen in states.items() if seen},
-        states=states)
+        states=states, radius_checks=checks)
 
 
 def known():
@@ -701,8 +722,8 @@ def summary():
                 files=dict(first_run=[REPORT, EDITED, REOPENED], second_run=[RESTART, FRESH]),
                 snapshots=dict(first_run=list(FIRST), second_run=list(SECOND)),
                 observations_per_snapshot=len(observations())+2,
-                steps=dict(first_run=[name for name, _ in first_steps(blank, design, dict.fromkeys(FIRST))],
-                           second_run=[name for name, _ in restart_steps(blank, design, dict.fromkeys(SECOND))]),
+                steps=dict(first_run=[name for name, _ in first_steps(blank, design, dict.fromkeys(FIRST), {})],
+                           second_run=[name for name, _ in restart_steps(blank, design, dict.fromkeys(SECOND), {})]),
                 predictions=dict(original=dict(volume_mm3=round(v0, 2), cog_z_mm=round(z0, 4)),
                                  edited=dict(volume_mm3=round(v1, 2), cog_z_mm=round(z1, 4))),
                 candidates=sorted(set(known().values())))

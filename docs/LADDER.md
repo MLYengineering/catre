@@ -61,6 +61,10 @@ follow. They are K5.13 without its last corrections.
 
 ## Reading the result
 
+Use `python3 -m tools.returned FOLDER` to [compare each save with its own shipped rung](RETURNED.md#read-the-ladder-first).
+On K5.13 and its three controls, [check that the radius still drives the sketch](RETURNED.md#check-the-driving-radius) after the edit.
+The command keeps stopped copies and the three controls separate. For the full report verdict alone, run
+
 ```sh
 python -m tools.ladder121 check FOLDER
 ```
