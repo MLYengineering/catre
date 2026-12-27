@@ -1,5 +1,7 @@
 # Route to editable CATParts
 
+**Update, 27 December 2026.** The [first native run](NATIVE-RUN-1.md) completed the twin, the ladder and the K5.13 acceptance on CATIA V5R21 SP0. The review below was written before it. The [work packages](NATIVE-RUN-1.md#work-packages) replace its order of tests.
+
 **Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)

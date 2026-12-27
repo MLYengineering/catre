@@ -55,9 +55,31 @@ The reports alone would not show it. A stand-in produces the same lines. The sav
 - The saved parts hold identifiers of the tester's installation. They and the screenshots stay local until the tester agrees to publication.
 - The design is one plate with one circular pocket. Nothing here covers a hole, a fillet, a pattern or a second body.
 
+## What follows from the run
+
+1. **Complete generation works for this design.** A part written from dimensions alone, with no template and no CATIA, is a part that CATIA V5R21 SP0 edits like its own. The route of changing a native part and leaving the rebuild to CATIA ([K24](K24-TEST.md)) is no longer the only way forward. It stays a tool for parts we cannot generate.
+2. **The stored solid is right.** CATIA changed 2 or 3 bytes of the solid stream and measured the stored solid at the predicted volume before any update. The writers of box and cylinder geometry, of history and of display need no correction for this design.
+3. **The last corrections were not necessary.** K5.9 passes like K5.13. Preview, defaults, sketch attributes, mode order and identifier base do not decide whether CATIA opens and edits the part. Mining the population for further deviations of this design has no native target left.
+4. **A population rule is no requirement.** The native twin itself leaves 21 of 639 rules. The same holds for an offline check that all candidates pass: before the run every reader accepted K5.9 and K5.13 alike, and so did CATIA. The readers could not have told a failing candidate apart.
+5. **CATIA maintains part of the specification by itself.** At equal length it rewrote 2,079 of 14,751 bytes of the L3 specification and 1,790 of 11,278 of L1, and it added one container. What it rewrote is what a writer need not get right. That is the next offline question with a native answer in hand.
+6. **Native tests are cheap now.** The whole run took three minutes of CATIA time. A new feature should be written as a rung, shipped in a ladder and decided by CATIA, not argued offline. Generators for further features exist and have never been opened in CATIA.
+7. **The readers are narrower than the writer.** Four readers fail on the native twin or on a save with R18. They were shaped on our own files and on the earlier corpus. The twin is the control they lacked.
+
+## Work packages
+
+The returned archive stays local. Its SHA-256 is in the [summary](../state/native/2026-12-27-r21sp0/summary.json). Unpack it to `work/return_r21sp0` with the folders `step1_twin`, `step2_ladder` and `step3-4_accept`.
+
+| Package | Question | Needs | Proposed for |
+|---|---|---|---|
+| A | Does a second installation, if possible another release, give the same ladder and acceptance result? | A tester | Owner |
+| B | Which bytes does CATIA rewrite when it saves a generated part, and which does it keep? Classify the changed runs of L1, L2 and L3 by object and field, and describe the added container. | Seven pairs of input and save | Fable, H-122 |
+| C | Do F1 to F8 hold on the nine twin parts? Close the reader gaps below, including the pending state and the five identifiers of the native twin. | Nine twin parts | Codex |
+| D | Which existing generators can become rungs of a second ladder? Candidates are the rectangular pocket, the mounting plate, the Hole cases and the fillet. K8 and its derivatives stay out. | Offline first, then a tester | Fable, H-123 |
+| E | Can K24 plan a Pad change on `twin_first`? The plan check answers unsupported today. | `twin_first` | Open, after C |
+
 ## What the files open up
 
-The nine twin parts are the first native files of this design. Four readers do not cover them yet.
+The nine twin parts are the first native files of this design. Four readers do not cover them yet. The judges and the review were rerun after the stricter checks of 25 to 27 December: the verdicts are unchanged.
 
 | Reader | On the returned files |
 |---|---|
@@ -65,12 +87,6 @@ The nine twin parts are the first native files of this design. Four readers do n
 | [`tools.profile107`](../tools/profile107.py), [`tools.exchange119`](../tools/exchange119.py) | Refuse the native twin: `operation body`. They read the saved copies of the generated parts. |
 | [`tools.identity117`](../tools/identity117.py) | The five sketch identifiers do not agree for Pad and Pocket of the native twin. They agree in the saved copies of the generated parts. |
 | [`tools.returned`](../tools/returned.py) | Gives no [K24](K24-TEST.md) plan for `twin_first`: unsupported. |
+| [`tools.returned`](../tools/returned.py), link check | On `twin_pending` it reads dimension 18 and circle 15, as predicted, and reports that the length binding does not agree. On the other twin saves it agrees. |
 
 The native twin leaves 21 of 639 [population rules](../formats/h098.md), the saved K5.13 leaves 18 of 638. The rules that both leave describe pockets on faces of other features, as [H-108](../formats/h108.md) concluded. They are no requirement.
-
-## Next
-
-1. Repeat the ladder and the acceptance run on a second installation, if possible another release.
-2. Compare each generated part with the copy CATIA saved. The changed bytes show what CATIA maintains by itself.
-3. Test [F1 to F8](../formats/h096.md#frozen-predictions) on the nine twin parts and close the four reader gaps above.
-4. Add the next feature as a new rung of the ladder and test it the same way.
