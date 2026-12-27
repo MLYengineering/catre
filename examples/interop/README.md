@@ -148,3 +148,50 @@ python3 -ES -m examples.interop.k20_caa "$fixtures/partdesign_holes_stale.CATPar
 The [reader](k20_caa.py) reports local serials and measurements. Both saves have five position points and five sections. The two lists of constraints on each Hole are empty. Compare with a [K20 base](../../formats/h078.md), which has two point-to-axis distances on the positioning sketch. The script handles only the measured R21 layouts up to 1 MiB. Check the [protocol](../../docs/K20-TEST.md) before reporting results. A failed parse gives no evidence about the presence of dimensions. Do not share source parts or identifying information.
 
 [Compare cadmpeg, catpart-parser, VTK and OCCT](../../formats/h079.md) on the same edits. Check signed location as well as volume. Both single-axis changes remove the same amount of material.
+
+## FTC-07 · Can the stored wire distinguish two line marks?
+
+**Negative on one R29 Fill boundary.** In sketch 2110, EA 2186 is an open line outside two triangular loops. Constraint 2189 uses it with 2141. There is no explicit CurrentCenterLine. The original first MngFlgs byte is 02 at absolute decimal [234147,234148). Substituting 01 changes the [cadmpeg line classification](https://github.com/cadmpeg/cadmpeg/blob/ec9725918e10e586b4b9f2650348dc92f944adc5/crates/cadmpeg-codec-catia/src/sketch/geometry.rs) from ordinary construction to centerline construction. Neither wire exclusion nor solver membership resolves this distinction. Preserve the observed byte and record explicit axis links separately.
+
+With the [pinned public input](../../formats/h054.md) and catpart.containers available, run from the repository root.
+
+```sh
+export CATRE_NIST_FTC07=/path/to/FTC07.CATPart
+python3 -m examples.interop.ftc_marks "$CATRE_NIST_FTC07"
+python3 -m unittest tools.test_ftc_marks
+```
+
+The [probe](ftc_marks.py) checks the source digest and rereads the field after each in-memory substitution. All 256 values (original plus 255 substitutions) preserve the [H-116](../../formats/h116.md) route prediction and stored wire match, [H-113](../../formats/h113.md) solver targets and explicit axis status. The route predictor uses endpoint incidence and direction, independent of the mark. The H-113 membership filter itself requires particular flag values and is deliberately excluded. In the Python transcription of [#5093](https://github.com/cadmpeg/cadmpeg/pull/5093), 64 values mark centerline construction, 128 other construction, 60 trigger the unread predicate and 4 do neither.
+
+[Countercheck](../../tools/test_ftc_marks.py) changes D9 8A to D9 89 at [406304,406306) or [406317,406319). Each single change breaks target agreement. Changing both passes that comparison and fails the solver roster check.
+
+The line-mark sweep uses Python only. It leaves the meaning of bit 0x10 and native acceptance open. A discriminating sample would vary the line role in an independently authored sketch and record both its explicit axis link and the recomputed wire after reopen.
+
+## FTC-07 · Does Fill continuity change the Rust reading?
+
+On the [same R29 input](../../formats/h054.md), Fill 2167 takes sketch 2110 directly as its Boundary. [The handoff](https://github.com/MLYengineering/catre/issues/18#issuecomment-8113347554) predicts that [cadmpeg #5302](https://github.com/cadmpeg/cadmpeg/pull/5302) will flag the Fill only for nonzero continuity. Its [decision](https://github.com/cadmpeg/cadmpeg/blob/1fed3346eac4a45d8a6cb8d328f78701f07c82ae/crates/cadmpeg-codec-catia/src/design_v11/operands/shapes.rs#L148-L163) also requires a resolved Patch without boundary support.
+
+Use [catpart-parser at 231d154](https://github.com/MadManJohnSmith/cardis/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) on the Python path. In a separate cadmpeg checkout at `1fed3346eac4a45d8a6cb8d328f78701f07c82ae`, build with `cargo build --locked -p cadmpeg --bin cadmpeg --no-default-features --features catia`. From catre, with `CATRE_NIST_FTC07` set as above, run
+
+```sh
+export CATRE_CADMPEG=/path/to/cadmpeg/target/debug/cadmpeg
+python3 -m examples.interop.ftc_fill "$CATRE_NIST_FTC07" "$CATRE_CADMPEG"
+python3 -m unittest tools.test_ftc_fill tools.test_ftc60 tools.test_di54
+```
+
+The [probe](ftc_fill.py) checks the source digest and keeps all edits in memory. Catalog entry 611 at [455155,455166) names `Continuity`. Its packet starts at 231755 immediately after the [Boundary value](../../formats/h060.md). Replace just the scalar at [231766,231767), keeping the terminator at 231767. All offsets are absolute, zero-based and decimal.
+
+**Observed on one file.** The Rust CLI resolved a Patch with the same direct sketch pick in 4/4 cases. In `dump`, the only difference in the transferred design was the native option below. In `check --json`, we looked for **object record 405364** in `design.surface-reading-assumed`. The table compares two pinned builds.
+
+| Byte | `catia:Continuity` in the Patch | [e6d7c38](https://github.com/cadmpeg/cadmpeg/commit/e6d7c386b224996c31c47161cef19eb31503103c) flags this Fill | [1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae) flags this Fill |
+|---|---|---|---|
+| FE (original) | absent | yes | no |
+| 81 | literal 0 | yes | no |
+| 82 | literal 1 | yes | yes |
+| 83 | literal 2 | yes | yes |
+
+The earlier reader grouped the Fill with two intersections, records 396941 and 421290. In the merged build only the Fill appeared, and only for 1 and 2. Within each build the Rust geometry was unchanged. H-060 and the H-054 comparison stayed identical, with zero Profile triples. The independent Python export matched all 8,959 vertices, 17,974 triangles and 304 face groups, including their contents.
+
+**Negative control.** The [tests](../../tools/test_ftc_fill.py) also flip bit 0 separately in each of three Boundary references. H-054 and H-060 reject all three. The mesh remains unchanged. The merged Rust reader returns `ok` without this Fill warning on all three. Changing either object ID at 231745 or 405392 leaves the sketch pick at 2110. Changing the serial at 405390 replaces it with a native reference to record 403114 (SolveManager 2111). A missing warning alone cannot validate a link.
+
+Preserve the distinction between absent and explicit zero in a future writer. These results establish neither a geometric continuity class nor a successful CATIA Update. On an independently authored pair, check the option and both Boundary identities alongside the regenerated surface after reopening.
