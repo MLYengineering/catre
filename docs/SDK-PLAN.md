@@ -47,25 +47,25 @@ geometry before anyone opens the file.
 ## Decide from the next session
 
 The [H-129 experiment](../formats/h129.md) and the
-[H-131 candidate](https://github.com/MLYengineering/catre/blob/fb1348f93cef4bb17c2a7e99dcfd800fea24b808/formats/h131.md)
+[H-131 controls](../formats/h131.md)
 answer different questions. A2 already stores the new sketch circle.
 H-131 leaves it at the old radius. For H-131, the dimension must drive
 the sketch as well as the cut.
 
-| Proposed comparison on the same design | Radius parameter | Sketch circle | Saved wall and display |
+| Comparison on the same design | Radius parameter | Sketch circle | Saved wall and display |
 |---|---:|---:|---:|
 | Unchanged K5.13 | 15 | 15 | 15 |
 | H-129 A2 | 18 | 18 | 15 |
-| Number-only negative control | 18 | 15 | 15 |
-| H-131 marked candidate | 18 | 15 | 15 |
+| A7 number-only negative control | 18 | 15 | 15 |
+| A6 marked candidate | 18 | 15 | 15 |
 | Fully regenerated reference | 18 | 18 | 18 |
 
 All radii are in mm. Keep the 140 × 80 × 16 mm plate, centered cut, 10 mm
 depth and 6 mm roof fixed. Volumes should be **172,131.42 mm³ at R15** and
 **169,021.24 mm³ at R18**. Separate observations at open, explicit Update,
 any off/on cycle, Save As and fresh reopen. Record unmeasured steps as open.
-The current [ablation macro](ABLATE.md) covers the earlier stages. The
-pending comparison and restart check require separate package coverage.
+The current [ablation macro](ABLATE.md) covers the pending pair through
+reactivation. The restart check requires separate package coverage.
 
 * **Only the marked case reaches R18 on Update in the matched pair.**
   Test the same dependency rule on the native twin. Individual marker necessity remains open.
@@ -79,10 +79,11 @@ pending comparison and restart check require separate package coverage.
   Stop that case, retain the first failing observation and isolate one
   difference against the unchanged control.
 
-A4 and A5 retain a stored solid under disabled features. A separate
-**no-stored-solid** control remains open. Even success there would establish
-only the exact omissions tested. Test history, display and topology
-requirements separately before simplifying the writer.
+A4 and A5 retain a stored solid under disabled features. The separate
+[H-132 candidate](../formats/h132.md) keeps the A5 specification and
+removes the stored solid. Integration and native reactivation are open.
+A successful rebuild would cover this combination of omissions. Test
+history, display and topology separately before simplifying the writer.
 
 ## Milestones
 
