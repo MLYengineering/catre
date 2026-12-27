@@ -55,9 +55,11 @@ def _rectangle(raw, uid):
     from tools import k57
 
     report = verify_k5(raw, require_centered_base=True)
+    need(not report['through'], 'blind rectangular pocket required')
     base, cut = report['dimensions_mm'], report['cut_mm']
 
     def render(d, identity):
+        need(d['pocket.depth'] < d['pad.height'], 'blind rectangular pocket required')
         return k57.build([*base[:2], d['pad.height']], [*cut[:2], d['pocket.depth']], identity)[0]
 
     return _Model('K5.7', uid, {'pad.height': base[2], 'pocket.depth': cut[2]}, render)

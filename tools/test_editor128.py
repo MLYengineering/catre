@@ -66,6 +66,15 @@ class EditorTests(TestCase):
         self.assert_edit(feature('rect'), 'K5.7', 'pocket.depth', 12,
                          k57.build((140, 80, 16), (60, 30, 12), uid)[0], uid)
 
+    def test_no_blind_to_through_conversion(self):
+        raw = feature('rect')
+        for name, mm in [('pad.height', 10), ('pocket.depth', 16)]:
+            with self.assertRaises(ValueError):
+                editor.edit(raw, name, mm)
+        through, _ = k57.build((140, 80, 16), (60, 30, 16), Identity(1798490000, 18101))
+        with self.assertRaises(ValueError):
+            editor.inspect(through)
+
     def test_seven_hole_layouts_against_existing_builders(self):
         for key, family, module, name, mm, variant in HOLES:
             with self.subTest(family=family):
@@ -101,11 +110,15 @@ class EditorTests(TestCase):
         parts.update({family: feature(key) for key, family, *_ in HOLES})
         for key, case in kit.CASES.items():
             parts[key] = kit.compile_source(key, kit.source(key), Identity(1798400000, case.nonce))
+        matrix = json.loads((kit.ROOT/'state/h128.json').read_text())
+        self.assertEqual(parts.keys(), matrix['baseline_mm'].keys())
+        self.assertEqual(matrix['change_mm'], -1)
         count = 0
         for family, raw in parts.items():
             info = editor.inspect(raw)
             self.assertEqual(info['family'], family)
             dims = info['editable_mm']
+            self.assertEqual(dims, matrix['baseline_mm'][family], family)
             for name, old in dims.items():
                 with self.subTest(family=family, driver=name):
                     out = editor.edit(raw, name, old - 1, expected_sha256=info['sha256'])

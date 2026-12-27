@@ -44,5 +44,10 @@ jobs:
           tools.test_sketch95.ReproductionTests.test_fresh_generators_and_historical_control
           tools.test_returned.GeneratedTests tools.test_ladder121 tools.test_saved122 tools.test_features123
           tools.test_package127 tools.test_editor128
+      - name: Check Hole generation and dimension dependencies
+        run: >-
+          python -m unittest -v tools.test_k13 tools.test_k14 tools.test_k15 tools.test_k16
+          tools.test_regen66 tools.test_precision67 tools.test_position68 tools.test_k17
+          tools.test_k18 tools.test_pocket73
       - name: Check paired Pocket variants, height and position controls
         run: python -m unittest -v tools.test_k511 tools.test_k512 tools.test_k513 tools.test_k19 tools.test_k20 tools.test_guard76 tools.test_k24.SyntheticTests

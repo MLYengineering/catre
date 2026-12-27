@@ -1,0 +1,84 @@
+# Edit a generated R21 part
+
+From a catre checkout with Python 3.12 and SciPy, inspect a shipped part,
+change one dimension in millimetres and inspect the new file.
+
+```sh
+python -m pip install scipy==1.17.0
+python -m catre inspect examples/native/K5_13.CATPart
+python -m catre edit examples/native/K5_13.CATPart pocket.radius 18 R18.CATPart
+python -m catre inspect R18.CATPart
+python -m catre edit R18.CATPart pocket.depth 12 R18-D12.CATPart
+```
+
+The first edit takes the circular Pocket from R15 to R18 and keeps its
+10 mm depth. The second keeps R18 and changes the depth to 12 mm. Use a
+new output name each time. The JSON report gives the recognized family,
+`editable_mm`, the file's SHA-256 and `native_edit_verified`. Copy the
+exact dimension name from the report. Append `--expect-sha256 HASH` to
+`edit` to bind a change to the revision you inspected.
+
+## Move a constrained Hole
+
+```sh
+python -m catre inspect examples/features/K20_positioned.CATPart
+python -m catre edit examples/features/K20_positioned.CATPart hole.offset_x 50 moved.CATPart
+```
+
+The distances are positive. The point stays on the original side of each
+axis and moves from (−55, −25) to (−50, −25) mm. The centered Pocket stays
+fixed. K19 has the same initial solid and lacks these two distance drivers.
+Requesting the same move on K19 fails.
+
+## Python
+
+```python
+from catre import editor
+
+src = "examples/native/K5_13.CATPart"
+before = editor.inspect_file(src)
+after = editor.edit_file(src, "pocket.radius", 18, "new-radius.CATPart",
+                         expected_sha256=before["sha256"])
+assert after["editable_mm"] == {"pocket.radius": 18, "pocket.depth": 10}
+```
+
+For in-memory use, `editor.inspect(raw)` accepts bytes and `editor.edit(raw,
+name, mm, expected_sha256=...)` returns bytes. The existing `read`,
+`set_param` and `write` interface retains its parameter-slot semantics.
+
+## Scope
+
+| Generated layout | Available dimensions in the baseline |
+|---|---|
+| K5.7 | Pad height and blind rectangular Pocket depth |
+| K5.9, K5.11, K5.12, K5.13 | Circular Pocket radius and blind depth |
+| K7 | First and second Pad heights |
+| K9 | Rectangular Pocket depth |
+| K11 | Six radii, A to F in cut order |
+| K12 | Distance to each axis for the circular Pocket |
+| K13 | Blind Hole diameter and depth |
+| K14 | Pad height and through Hole diameter |
+| K15 | Pilot diameter and depth, head diameter and depth |
+| K16 | Pilot depth and thread depth with fixed pilot diameter |
+| K18 | Pad height, blind diameter and depth, through diameter |
+| K19 | Pad height, Pocket diameter and depth, through diameter |
+| K20 | K19 dimensions plus Hole distances to both axes |
+
+See the [baseline keys and values](../state/h128.json). Each generator
+still enforces its own dimensional, clearance and encoding limits. K12
+omits any distance replaced by an axis coincidence. Changes cannot switch
+the type of constraint, turn a blind Pocket into a through cut or move a
+feature across an axis.
+
+Only canonical files from supported catre layouts up to 1 MiB qualify.
+The editor checks full byte reproduction before editing and after reading
+the output. It then reverses the change in memory with the source identity
+and requires the original bytes. Use ordinary local files and a filesystem
+that supports hard links for exclusive publication. A modified stream,
+stale revision, unsupported change or existing destination stops the edit.
+
+Keep native saves, third-party parts and other layouts out of this workflow.
+A new file gets its own document identity. Offline checks leave
+`native_edit_verified` false. The [first native run](NATIVE-RUN-1.md)
+tested an edit made inside CATIA. New editor outputs still need native
+testing. See [the controls and limits](../formats/h128.md).

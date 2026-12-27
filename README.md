@@ -201,6 +201,20 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 
 Prefer a native control? [One macro builds it](docs/TWIN.md), or [build it by hand](docs/CATIA-TESTING.md#native-control). Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
 
+## Edit a generated CATPart without CATIA
+
+Use the [offline editor](docs/EDITOR.md) from a checkout with SciPy 1.17.0.
+It reads the file to find supported dimensions. Each edit writes a new file.
+
+```sh
+python -m catre inspect examples/native/K5_13.CATPart
+python -m catre edit examples/native/K5_13.CATPart pocket.radius 18 R18.CATPart
+```
+
+This changes the radius from 15 to 18 mm and keeps the depth at 10 mm.
+[H-128](formats/h128.md) covers 16 generated layouts. The native run tested
+the change inside CATIA. Regenerated outputs still need a native trial.
+
 ## Inspect two CATPart files without CATIA
 
 Use Python 3.11+ with its standard library. On Windows substitute `py -3` for `python3`.
