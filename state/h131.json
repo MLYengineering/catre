@@ -1,0 +1,34 @@
+{
+  "hypothesis": "H-131",
+  "native_edit_verified": false,
+  "generated": {
+    "markers": 14,
+    "flags": 9,
+    "product_flag_changed": true,
+    "next_after_product": true,
+    "changed_spec_bytes": 26,
+    "display_matches": true,
+    "sha256": "f737f1899ce991aa678905be50a4bc7cc17125322694efeb05887f3700e41eae",
+    "changed_file_bytes": 27,
+    "radius_mm": {
+      "length": 18.0,
+      "circle": 15.0,
+      "cgm": 15.0,
+      "scene": 15.0,
+      "surfaces": 15.0
+    },
+    "depth_mm": {
+      "cgm": 10.0,
+      "scene": 10.0,
+      "surfaces": 10.0
+    }
+  },
+  "native_pair": {
+    "markers": 13,
+    "flags": 9,
+    "product_flag_changed": true,
+    "next_after_product": false,
+    "changed_spec_bytes": 26,
+    "display_matches": true
+  }
+}

@@ -51,3 +51,5 @@ jobs:
           tools.test_k18 tools.test_pocket73
       - name: Check paired Pocket variants, height and position controls
         run: python -m unittest -v tools.test_k511 tools.test_k512 tools.test_k513 tools.test_k19 tools.test_k20 tools.test_guard76 tools.test_k24.SyntheticTests
+      - name: Check the pending radius against the synchronized controls
+        run: python -m unittest -v tools.test_pending131.Controls
