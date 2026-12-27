@@ -5,6 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        [First R21 result](https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md) · [Next coordinated test](https://github.com/MLYengineering/catre/issues/1)
+        To offer an installation, comment on #1 and wait for the complete package. Use this form for observations already made.
         [Test protocol](https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md)
         Use text only. No CAD uploads, personal details, screenshots or private data. Stop at the first warning. Keep K8 out of interactive viewers.
   - type: dropdown
@@ -13,9 +15,15 @@ body:
       label: What did you test?
       options:
         - Native control built in CATIA
+        - Native twin with pending Pad thickness edit
+        - Generated K20 positioned Hole
+        - Generated K19 mixed Pocket and Hole
+        - Generated K18 two Holes
         - K17 native conical bottom control
         - Generated K16 tapped Hole
         - Generated K15 counterbore
+        - Generated K14 through Hole
+        - Generated K13 blind Hole
         - K24 edit of my own part
         - Generated K5.13 circle
         - Generated K5.12 circle
@@ -37,7 +45,7 @@ body:
     id: identity
     attributes:
       label: Case ID and original hash match
-      placeholder: "K5.9, matches published hash / different / native control"
+      placeholder: "K5.13, matches published hash / different / native control"
     validations:
       required: true
   - type: dropdown
@@ -47,11 +55,13 @@ body:
       options:
         - Could not open or stopped at warning
         - Opened but update failed
+        - Opened, updated and saved without an edit
         - Dimension missing or read-only
         - Edit or rebuild failed
         - Rebuilt but geometry was wrong
         - Save or reopen failed
-        - Reopened and measurements matched
+        - Reopened in the same session and measurements matched
+        - Reopened after restart and measurements matched
         - Partial test or reader observation
     validations:
       required: true
@@ -63,8 +73,9 @@ body:
       value: |
         Open and initial update
         Sketch status, dimension mode and single change
-        Volume, depth and margins before and after
+        Volume, signed center, depth and margins with units before and after
         Save, close, reopen and update
+        Fresh session after restart and repeat measurements
         First unexpected observation or redacted message
     validations:
       required: true

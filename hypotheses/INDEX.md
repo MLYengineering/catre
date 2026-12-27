@@ -4,6 +4,8 @@
 
 Parallel investigation · [H-123 · Eight parts with further features in one macro run](H-123.md)
 
+Parallel investigation · [H-126 · Distinguish feature returns at equal volume](H-126.md)
+
 Parallel investigation · [H-122 · What CATIA rewrites when it saves a generated part](H-122.md)
 
 Parallel investigation · [H-121 · One macro run for a ladder of generated parts](H-121.md)
@@ -15,6 +17,8 @@ Parallel investigation · [H-117 · Independent sketch ID checks by owner and se
 Parallel investigation · [H-124 · Score the frozen file predictions on the first native twin](H-124.md)
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
+
+Parallel investigation · [H-127 · Regenerate four edits for the combined package](H-127.md)
 
 Parallel investigation · [H-125 · A read-only Pad forecast on the R21 twin](H-125.md)
 

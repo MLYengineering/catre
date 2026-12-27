@@ -2,7 +2,7 @@
 
 [Macro for CATIA](../examples/twin/K5_9_twin.CATScript) · [Macro for cscript](../examples/twin/K5_9_twin.vbs) · [Digests](../examples/twin/SHA256SUMS) · [What we predict](../formats/h096.md#frozen-predictions) · [Report a result](https://github.com/MLYengineering/catre/issues/1)
 
-**The macro has not run in CATIA yet.** It was executed only against a stand-in for the CATIA object model. Your run is the first real one. A stop at the first step is a useful result.
+**One V5R21 SP0 installation completed the macro.** The [report](NATIVE-RUN-1.md) met all eleven report predictions. The [nine saves](../formats/h124.md) confirmed five of eight separate file predictions. The [pending Pad thickness change](K24-TEST.md#native-twin-for-package-e) is a proposed additional state. Please wait for the [combined package](ROADMAP.md#next-combined-test) before any new run.
 
 The macro builds, inside your own CATIA V5, the plate that our generated files K5.9 and K5.11 describe. It opens no file from us. CATIA then saves nine small parts and the macro writes a text report. The saved parts show how CATIA itself stores this design, a pending edit, an inactive feature and each of the two bindings on the circle. We compare our generated files against them.
 
@@ -50,13 +50,13 @@ Every trial starts from the first save. The pending save is also reopened once a
 
 ## If it stops
 
-The macro stops at the first failure and says where. Close any open part **without saving** and do not run it again. The report then ends with `result=stopped`, a stage and a short reason code. Please send it as it is. A reading that fails is written as `unreadable` and does not stop the run.
+The macro stops at the first failure and says where. Close any open part **without saving** and do not run it again. The report then ends with `result=stopped`, a stage and a short reason code. Retain the original report locally. A reading that fails is written as `unreadable` and does not stop the run.
 
 ## What to send back
 
-**The text of `twin_report.txt` is enough.** Paste it into the [shared test thread](https://github.com/MLYengineering/catre/issues/1) and add your release, service pack and whether Update is set to automatic or manual. The report holds numbers and flags only. It names no path, user or machine.
+Summarize `twin_report.txt` as redacted text in the [shared thread](https://github.com/MLYengineering/catre/issues/1). Include release, service pack, automatic or manual Update, measurements and the first failing step. Distinguish the pending dimension from the measured solid.
 
-The nine parts are the more valuable result, because they let us compare bytes. Sharing them is your choice. The design is ours and synthetic, but the files come from your installation. They contain the folder path, and they may contain other details of your installation that we have not mapped. Use a neutral folder, check your license terms and tell us the edition. A student edition marks its files. Our readers decode **R21** saves in full. Parts from other releases are still useful for the report and for a first look at the container.
+Keep original parts and raw reports private. The nine saves can contain paths and installation identifiers. [Local review](RETURNED.md) can establish which states are readable. Other releases may use layouts our readers cannot resolve.
 
 ## For maintainers
 

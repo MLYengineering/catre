@@ -2,9 +2,9 @@
 
 [Shared test thread](https://github.com/MLYengineering/catre/issues/1) · [Report a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) · [What the writer attempts](H044.md) · [Evidence levels](METHOD.md#evidence-ladder)
 
-**A text report is enough.** No Python or repository checkout is required for the manual test. The quickest contribution needs no file from us: [one macro builds the native control](TWIN.md) and writes the report. You can also build the native control below by hand. Mark it as a native control. Download a generated example after reading the precautions below. Do not rename the Python example's `assembly.bin` to `.CATPart`.
+**One complete cycle is recorded on V5R21 SP0.** The [first run](NATIVE-RUN-1.md) includes K5.13 through edit, Update, save and a reported restart. To offer another authorized installation, [comment on #1](https://github.com/MLYengineering/catre/issues/1) with just the release and service pack. Please wait for the [combined package](ROADMAP.md#next-combined-test). The protocols below document the cases for comparison.
 
-Windows testers can use the [attended pycatia procedure](ORACLE.md) instead of manually editing K5.9. Report any observed dialogs separately.
+No Python installation is needed for the manual test. Keep the [CATIA-built control](TWIN.md), generated parts and optional [attended pycatia procedure](ORACLE.md) separate. The first run used CATScript. Do not rename the Python example's `assembly.bin` to `.CATPart`.
 
 ## Before opening a file
 
@@ -22,7 +22,7 @@ The [K24 test](K24-TEST.md) changes a length in a part that you built in CATIA. 
 
 [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_9.CATPart) · [K5_7.CATPart](https://github.com/MLYengineering/catre/raw/bef673f1aebce18ab51c52af4d7ce0003c5cfec3/examples/native/K5_7.CATPart) · [Checksums](../examples/native/SHA256SUMS)
 
-**Start with [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart).** No Python is needed. Verify its [digest](../examples/native/K5_13.sha256). [One macro run](ACCEPT.md) performs the whole test and writes the report. Use a new CATIA session and a new folder for each part. Then test [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart) and [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart), and report each result separately. All three have the same shape and sketch as K5.9. K5.11 removes [two known deviations](../formats/h084.md) from native files, K5.12 adds [a preview and the Pad defaults](../formats/h099.md), and K5.13 adds [the graphic attributes of native sketch elements](../formats/h101.md). A different outcome between two of them points to that one change. K5.9 remains the control. Try K5.7 after that. Use the same hash when comparing behavior across releases. Record a native control separately.
+**Start with [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart).** No Python is needed. Verify its [digest](../examples/native/K5_13.sha256). [One macro run](ACCEPT.md) performs the whole test and writes the report. Use a new CATIA session and a new folder for each part. The separate controls include [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart) and [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart). Record each result separately. All three have the same shape and sketch as K5.9. K5.11 removes [two known deviations](../formats/h084.md) from native files, K5.12 adds [a preview and the Pad defaults](../formats/h099.md), and K5.13 adds [the graphic attributes of native sketch elements](../formats/h101.md). A different outcome identifies a change worth isolating. K5.9 remains the control. K5.7 is a rectangular-pocket case in the [feature series](FEATURES.md). Use the same hash when comparing behavior across releases. Record a native control separately.
 
 ![Bottom view of the pocket and axial section with dimensions in millimetres](k59.svg)
 
@@ -40,7 +40,7 @@ The [K24 test](K24-TEST.md) changes a length in a part that you built in CATIA. 
 
 [One macro run](ACCEPT.md) performs this test on a generated part and writes the report. The steps below are the same test by hand.
 
-If testing a generated file, use `K5_13.CATPart`, then `K5_12.CATPart`, `K5_11.CATPart` and `K5_9.CATPart`, each in a new session. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
+For a scheduled K5.13 acceptance run use a fresh `K5_13.CATPart`. Record any designated control separately. Record the initial appearance and tree **before** updating. Then update the whole part and measure. The base sketch in this trial may be under-constrained. Record the circle sketch separately.
 
 1. Inspect `Pocket_Circle` and `Sketch_Circle` or the corresponding native names. Is the existing dimension driving, reference-only or missing? Is the center attached to the origin? If absent or read-only, report that outcome and stop. Do not add constraints.
 2. Change **one** dimension, R15 → R18 or Ø30 → Ø36. Leave the depth at 10. Exit the sketch, update the entire part and measure again.
@@ -85,7 +85,7 @@ Compare only the **unmodified original** against the hashes below. A different h
 For a partial test, paste this line into [issue #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new). Replace brackets with observations. Write “untested” where needed.
 
 ```text
-[K5.11 or K5.9] generated | hash [match?] | CATIA [release / SP / mode] | dimension [mode] | stopped at [step] | observed [redacted result]
+[K5.13 or control ID] generated | hash [match?] | CATIA [release / SP / mode] | dimension [mode] | stopped at [step] | observed [redacted result]
 ```
 
 For a complete test, [open a test report](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml) or paste the following into [the shared test thread](https://github.com/MLYengineering/catre/issues/1). An early failure with the exact operation is useful.

@@ -1,14 +1,33 @@
 # Route to editable CATParts
 
-**Update, 27 December 2026.** The [first native run](NATIVE-RUN-1.md) completed the twin, the ladder and the K5.13 acceptance on CATIA V5R21 SP0. The review below was written before it. The [work packages](NATIVE-RUN-1.md#work-packages) replace its order of tests.
+**One complete native edit cycle on one installation.** The [first run](NATIVE-RUN-1.md) on 27 December 2026 passed all seven ladder cases. K5.13 passed all 11 acceptance steps and all three steps after the reported restart on V5R21 SP0. The earlier K5.9, K5.11 and K5.12 controls also accepted the edit. The result covers a circular pocket in one plate design. It leaves replication, other feature families and external edits to native files open.
 
 **Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
+## Next combined test
+
+[Current work](../STATE.md#next-work) · [Offer a second installation](https://github.com/MLYengineering/catre/issues/1) · [Contribute without CATIA](../CONTRIBUTING.md#compare-two-hole-sketches)
+
+The [native run](NATIVE-RUN-1.md#work-packages) changed the order of work. [H-122](../formats/h122.md) found unchanged values in 995 of 995 attributes on three unedited saves. The [native twin](../formats/h124.md) confirmed all eleven report predictions and five of eight file predictions. Its pending edit exposed an R18 dimension over an R15 circle and wall. A successful native edit of a generated part and a successful rebuild after an offline parameter change are separate milestones.
+
+Prepare **one package for one coordinated session**. Hold the handoff until items 1–4 are complete and pass against the stand-in. The stand-in checks the procedure only. Record each native result by installation, release and service pack. Seek a second installation, ideally another release, for the circular-pocket case.
+
+| Item | Status | What would decide it |
+|---|---|---|
+| 1. [Eight feature cases](FEATURES.md) | Generated and checked offline | Compare the stored and updated solid and the ordered features for K5.7, K14, K13, K15, K16, K18, K19 and K20. A failure at open or Update identifies the first affected case. |
+| 2. One driving edit per case | Pending | Predict changed and fixed dimensions first. Check the resulting specification and shape, including position or thread data where volume is ambiguous. A missing driving dimension leaves that edit open. |
+| 3. Native Hole twins | Pending | Compare each generated case with a CATIA-built control at the same dimensions. Record the first different dependency or measurement. |
+| 4. K5.13 at other dimensions | Pending | Change the design dimensions and repeat the edit through save and restart. A missing fresh-session measurement leaves persistence open. |
+| 5. More generators | Follow-up | Add mounting plates, a second Pad and three pockets. Keep separate results for each. |
+| 6. [Pending Pad on the native twin](K24-TEST.md#native-twin-for-package-e) | [Read-only prediction](../formats/h125.md) | Compare a manual 16 → 20 mm change before Update with a still-16 mm solid, eight markers, six object flags and the product flag. Any disagreement blocks writing this layout. |
+
+Use an authorized empty session outside PLM. Stop at a warning or unexpected behavior. Keep the failing step and mark subsequent observations untested. Review [returns locally](RETURNED.md) and share redacted measurements only.
+
 ## Weekly review · 21–27 December 2026
 
-**We still need both independent native confirmations.** The [earlier K5.1 report](../formats/h038.md) described the correct tree and stored shape. An edit attempt produced a sketch self-intersection warning. Its cause remains open. [Issue #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-7990018242) now targets **K5.13**. Keep the candidate unchanged pending a native result.
+**Historical snapshot before the return, through `08ee078`.** The review and the experiment order below describe the evidence available then. The [current plan](#next-combined-test) supersedes that order. At the cutoff both native confirmations were missing. The [earlier K5.1 report](../formats/h038.md) described the correct tree and stored shape, followed by a sketch self-intersection warning on edit. Its cause remains open.
 
 [Main from 4ac46ca to 08ee078](https://github.com/MLYengineering/catre/compare/4ac46ca...08ee078) gained 86 commits including 27 merges. Of these, 29 appear on the first-parent path. The tree gained 68 [hypothesis notes](../hypotheses/INDEX.md) (H-054 to H-121). Of [28 PRs opened by 27 December at 16:16 UTC](https://github.com/MLYengineering/catre/pulls?q=is%3Apr+created%3A2026-12-21..2026-12-27T16%3A16%3A26Z), 23 merged and two closed with their work integrated via [#15](https://github.com/MLYengineering/catre/pull/15). Three remained open, including the [K5.7 corner test](https://github.com/MLYengineering/catre/pull/3).
 
