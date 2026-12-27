@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-129 · Ablation of K5.13: which streams does CATIA trust?](H-129.md)
+
 Parallel investigation · [H-123 · Eight parts with further features in one macro run](H-123.md)
 
 Parallel investigation · [H-126 · Distinguish feature returns at equal volume](H-126.md)
@@ -124,3 +126,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-121 | [One macro run for a ladder of generated parts](H-121.md) |
 | H-122 | [What CATIA rewrites when it saves a generated part](H-122.md) |
 | H-123 | [Eight parts with further features in one macro run](H-123.md) |
+| H-129 | [Ablation of K5.13: which streams does CATIA trust?](H-129.md) |

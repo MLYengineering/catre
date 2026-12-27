@@ -22,6 +22,8 @@ Dim MockLines, MockOrigin
 Dim MockPlan
 Dim MockFeatures
 Set MockFeatures = CreateObject("Scripting.Dictionary")
+Dim MockAblations
+Set MockAblations = CreateObject("Scripting.Dictionary")
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -133,6 +135,10 @@ Sub LoadRung(name)
         LoadFeature name
         Exit Sub
     End If
+    If MockAblations.Exists(name) Then
+        LoadAblation name
+        Exit Sub
+    End If
     If Left(name, 3) = "L1_" Then
         PutS "sketches", 1
         PutS "pocket_exists", False
@@ -169,6 +175,22 @@ End Sub
 Class MockFeature
     Public Name
 End Class
+
+' The ablation macro of tools/ablate129.py opens the K5 plate with streams that
+' disagree. A test names them: MockAblations.Add FILE, "SPEC SOLID PADOFF POCKETOFF".
+' The dimension and the circle follow SPEC, the stored solid has a pocket of
+' SOLID, and the two flags say which features the specification switches off.
+' What CATIA does with such a part is unknown. The stand-in rebuilds on every
+' Update. With the scenario lazy it rebuilds only what was touched.
+Sub LoadAblation(name)
+    Dim parts
+    parts = Split(MockAblations.Item(name), " ")
+    PutS "radius_spec", CDbl(parts(0))
+    PutS "radius_geom", CDbl(parts(0))
+    PutS "solid_radius", CDbl(parts(1))
+    PutS "pad_off", (parts(2) = "1")
+    PutS "pocket_off", (parts(3) = "1")
+End Sub
 
 ' rung:PREFIX:NAME selects a scenario for one file.
 Sub AimScenario(name)
@@ -544,6 +566,9 @@ Class MockPart
             PutS "generic_dirty", (MockScenario = "stays_stale")
             Exit Sub
         End If
+        If MockScenario = "lazy" Then
+            If Not (GetS("sketch_dirty") Or GetS("pad_dirty") Or GetS("pocket_dirty")) Then Exit Sub
+        End If
         If MockScenario <> "edit_ignored" Then PutS "radius_geom", GetS("radius_spec")
         If MockScenario = "centre_moves" And GetS("radius_spec") > 15.5 Then PutS "centre_x", 2
         If GetS("pad_exists") And Not GetS("pad_off") Then
@@ -586,6 +611,17 @@ Class MockPart
         If TypeOfMock(o) = "pocket" Then IsInactive = GetS("pocket_off")
         If TypeOfMock(o) = "pad" Then IsInactive = GetS("pad_off")
     End Function
+    Public Sub Activate(o)
+        If TypeOfMock(o) = "pocket" Then
+            PutS "pocket_off", False
+            PutS "pocket_dirty", True
+        ElseIf TypeOfMock(o) = "pad" Then
+            PutS "pad_off", False
+            PutS "pad_dirty", True
+        Else
+            Err.Raise 1025
+        End If
+    End Sub
     Public Sub Inactivate(o)
         If TypeOfMock(o) = "pocket" Then
             PutS "pocket_off", True

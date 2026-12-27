@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC0-1.0
+
+MLYengineering dedicates the synthetic A4_pocket_off.CATPart identified below
+to the public domain under CC0 1.0 Universal, to the extent of the
+rights MLYengineering holds in that work.
+
+File: examples/ablate/A4_pocket_off.CATPart
+Size: 63418 bytes
+SHA-256: d586f5a077826e42453152bbf8116b4da98cb11458417d8760ffbd75583ed6e5
+
+This file is inconsistent on purpose. Its streams disagree. It is a test
+input and no example of a valid part.
+
+This dedication applies only to that file. It does not cover the
+generator, other examples, or any third-party rights.
+
+Legal code: ../native/CC0-1.0.txt
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
