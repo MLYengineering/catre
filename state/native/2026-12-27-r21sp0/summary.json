@@ -204,7 +204,7 @@
         2079,
         14751
       ],
-      "L3 solid": [
+      "L3 feature results, CATMFBRP": [
         3,
         3240
       ],
@@ -212,13 +212,14 @@
         1790,
         11278
       ],
-      "L1 solid": [
+      "L1 feature results, CATMFBRP": [
         2,
         2085
       ]
     },
     "stored_cut_after_edit": "R18 at Z 0 and Z 10 in ladder_k513, ladder_k512, ladder_k511, ladder_k59, accept_edited, accept_reopened and accept_fresh, read with tools.floors109",
-    "stored_cut_pending": "R15 in twin_pending, where the dimension reads 18"
+    "stored_cut_pending": "R15 in twin_pending, where the dimension reads 18",
+    "solid_stream": "CGMGeom is byte for byte identical in L1, L2 and L3"
   },
   "population_rules_left": {
     "twin_first": [
@@ -273,5 +274,6 @@
     "ladder": "unchanged",
     "acceptance": "unchanged",
     "twin": "unchanged"
-  }
+  },
+  "correction": "An earlier version of this record called CATMFBRP the solid. The solid is CGMGeom and is unchanged."
 }

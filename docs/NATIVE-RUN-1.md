@@ -42,7 +42,7 @@ The reports alone would not show it. A stand-in produces the same lines. The sav
 | Every saved part carries identifiers with a host value that the generator never writes. The nine twin parts carry only that host. | The generator cannot have produced them. |
 | The creation times inside those identifiers are 16:05:13, 16:06:07 to 16:06:21 and 16:07:11 to 16:07:16 UTC, each with its own session number. The tester's dialog log gives the same seconds. | Three sessions, as described. |
 | A saved copy has 34 streams where the input has 31. CATIA kept 16 or 17 streams byte for byte, rewrote the others and added one container. | CATIA read our layout and extended it. |
-| In the stored solid of L3 CATIA changed 3 of 3,240 bytes. In its specification it changed 2,079 of 14,751 bytes at equal length. | The solid was accepted as stored. |
+| CATIA kept the stored solid of L1, L2 and L3 byte for byte. In the specification of L3 2,079 of 14,751 bytes differ at equal length, and [no attribute value](../formats/h122.md) does. | The solid and the specification were accepted as stored. |
 | Read with [`tools.floors109`](../tools/floors109.py), the stored cut is R18 at Z 0 and Z 10 in all seven saves after the edit. | The geometry in the files follows the reports. |
 | In `twin_pending` the dimension reads 18 and the stored cut is still R15. | R3 and R4, in the file. |
 
@@ -58,10 +58,10 @@ The reports alone would not show it. A stand-in produces the same lines. The sav
 ## What follows from the run
 
 1. **Complete generation works for this design.** A part written from dimensions alone, with no template and no CATIA, is a part that CATIA V5R21 SP0 edits like its own. The route of changing a native part and leaving the rebuild to CATIA ([K24](K24-TEST.md)) is no longer the only way forward. It stays a tool for parts we cannot generate.
-2. **The stored solid is right.** CATIA changed 2 or 3 bytes of the solid stream and measured the stored solid at the predicted volume before any update. The writers of box and cylinder geometry, of history and of display need no correction for this design.
+2. **The stored solid is right.** CATIA kept the solid stream byte for byte and measured the stored solid at the predicted volume before any update. The writers of box and cylinder geometry, of history and of display need no correction for this design.
 3. **The last corrections were not necessary.** K5.9 passes like K5.13. Preview, defaults, sketch attributes, mode order and identifier base do not decide whether CATIA opens and edits the part. Mining the population for further deviations of this design has no native target left.
 4. **A population rule is no requirement.** The native twin itself leaves 21 of 639 rules. The same holds for an offline check that all candidates pass: before the run every reader accepted K5.9 and K5.13 alike, and so did CATIA. The readers could not have told a failing candidate apart.
-5. **CATIA maintains part of the specification by itself.** At equal length it rewrote 2,079 of 14,751 bytes of the L3 specification and 1,790 of 11,278 of L1, and it added one container. What it rewrote is what a writer need not get right. That is the next offline question with a native answer in hand.
+5. **CATIA rewrote the order, not the content.** 2,079 of 14,751 bytes of the L3 specification differ, and [H-122](../formats/h122.md) finds no attribute value among them: CATIA reorders attributes and the dictionary, as it does between two saves of its own part. It added one container for the camera.
 6. **Native tests are cheap now.** The whole run took three minutes of CATIA time. A new feature should be written as a rung, shipped in a ladder and decided by CATIA, not argued offline. Generators for further features exist and have never been opened in CATIA.
 7. **The readers are narrower than the writer.** Four readers fail on the native twin or on a save with R18. They were shaped on our own files and on the earlier corpus. The twin is the control they lacked.
 
@@ -72,7 +72,7 @@ The returned archive stays local. Its SHA-256 is in the [summary](../state/nativ
 | Package | Question | Needs | Proposed for |
 |---|---|---|---|
 | A | Does a second installation, if possible another release, give the same ladder and acceptance result? | A tester | Owner |
-| B | Which bytes does CATIA rewrite when it saves a generated part, and which does it keep? Classify the changed runs of L1, L2 and L3 by object and field, and describe the added container. | Seven pairs of input and save | Fable, H-122 |
+| B | Which bytes does CATIA rewrite when it saves a generated part, and which does it keep? **Done in [H-122](../formats/h122.md):** no attribute value without an edit. | Seven pairs of input and save | Fable, H-122 |
 | C | Do F1 to F8 hold on the nine twin parts? Close the reader gaps below, including the pending state and the five identifiers of the native twin. | Nine twin parts | Codex |
 | D | Which existing generators can become rungs of a second ladder? Candidates are the rectangular pocket, the mounting plate, the Hole cases and the fillet. K8 and its derivatives stay out. | Offline first, then a tester | Fable, H-123 |
 | E | Can K24 plan a Pad change on `twin_first`? The plan check answers unsupported today. | `twin_first` | Open, after C |

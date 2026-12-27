@@ -253,6 +253,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [First native run](NATIVE-RUN-1.md) · 27 December 2026, CATIA V5R21 SP0, one installation. The twin report meets R1 to R11 of H-096. All seven ladder parts of H-121 pass every step. K5.13 passes the 11 steps of H-106 and the 3 steps after a restart: R15 to R18, 169,021.24 mm³, Ø36, depth 10, roof 6, centre on the origin. The 19 saved parts are native containers with identifiers of another host and creation times that match the dialog log. Four readers do not cover the native twin or the R18 saves yet.
 
+[H-122](../formats/h122.md) · Established for one installation of V5R21 SP0. When CATIA saves a generated part without an edit, 995 of 995 attributes of L1, L2 and L3 keep their value. The solid and the mode stream stay byte for byte. CATIA reorders attributes in 2 to 7 rows and the dictionary, as it does between two saves of its own twin. After the edit to R18, 12 of 15 changed values depend on the session. `Sense` of the circle and `Activity` of the constraint change with the edit.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
