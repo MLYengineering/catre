@@ -259,6 +259,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-123](../formats/h123.md) · Open. Eight generated parts with features that the first native run did not cover: the rectangular pocket K5.7 and the Hole cases K13 to K20, through, blind, counterbored, threaded, two in one body, beside a pocket and positioned. One macro opens each, lists shapes, measures before and after Update and saves. A judge compares shapes and volume with the prediction. No fillet. No CATIA session ran on these parts.
 
+[H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
