@@ -1,0 +1,1218 @@
+{
+  "schema": "catre.saved/1",
+  "hypothesis": "H-122",
+  "run": "2026-12-27-r21sp0",
+  "generated_to_saved": {
+    "l1": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 316
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            4477,
+            4927
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 2085,
+          "bytes_changed": 2
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1219,
+          "bytes_changed": 19
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 11278,
+          "bytes_changed": 1790
+        },
+        "CATSeeBodyCont": {
+          "state": "identical",
+          "bytes": 36
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 7556
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 714
+        }
+      },
+      "specification": {
+        "bytes": [
+          11278,
+          11278
+        ],
+        "objects": 52,
+        "dictionary": {
+          "words": [
+            160,
+            160
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 101
+        },
+        "attributes": {
+          "attributes": 259,
+          "identical": 219,
+          "identical but for dictionary indices": 40
+        },
+        "heads": {
+          "headers that follow the dictionary": 37,
+          "suffixes that follow the dictionary": 6
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1
+        },
+        "value_block": {
+          "groups": 52,
+          "identical": 40,
+          "same pairs in another order": 12
+        },
+        "changed": {}
+      }
+    },
+    "l2": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 440
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6357,
+            5989
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3273,
+          "bytes_changed": 3
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1219,
+          "bytes_changed": 19
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 14751,
+          "bytes_changed": 2169
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 10415
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          14751,
+          14751
+        ],
+        "objects": 75,
+        "dictionary": {
+          "words": [
+            169,
+            169
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 101
+        },
+        "attributes": {
+          "attributes": 368,
+          "identical": 319,
+          "identical but for dictionary indices": 49
+        },
+        "heads": {
+          "headers that follow the dictionary": 56,
+          "suffixes that follow the dictionary": 12
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 4,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 75,
+          "identical": 62,
+          "same pairs in another order": 13
+        },
+        "changed": {}
+      }
+    },
+    "l3": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 440
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6424,
+            6057
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 3
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1219,
+          "bytes_changed": 19
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 14751,
+          "bytes_changed": 2079
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 10430
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          14751,
+          14751
+        ],
+        "objects": 75,
+        "dictionary": {
+          "words": [
+            169,
+            169
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 101
+        },
+        "attributes": {
+          "attributes": 368,
+          "identical": 319,
+          "identical but for dictionary indices": 49
+        },
+        "heads": {
+          "headers that follow the dictionary": 56,
+          "suffixes that follow the dictionary": 12
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 4,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 75,
+          "identical": 62,
+          "same pairs in another order": 13
+        },
+        "changed": {}
+      }
+    },
+    "k513": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "same length",
+          "bytes": 440,
+          "bytes_changed": 5
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6424,
+            6114
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 70
+        },
+        "CATProdCont": {
+          "state": "resized",
+          "bytes": [
+            1219,
+            1231
+          ]
+        },
+        "CATPrtCont": {
+          "state": "resized",
+          "bytes": [
+            15569,
+            15581
+          ]
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "resized",
+          "bytes": [
+            10430,
+            10434
+          ]
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          15569,
+          15581
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            173,
+            173
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 105
+        },
+        "attributes": {
+          "attributes": 389,
+          "identical": 316,
+          "value changed": 15,
+          "identical but for dictionary indices": 58
+        },
+        "heads": {
+          "headers changed": 12,
+          "suffixes changed": 29,
+          "headers that follow the dictionary": 51
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 66,
+          "same pairs in another order": 13
+        },
+        "changed": {
+          "2DCircle: DataBloc": 1,
+          "2DCircle: Sense": 1,
+          "2DCircle: header": 1,
+          "AREA: suffix": 1,
+          "Axis1: Direction": 1,
+          "Axis1: header": 1,
+          "Axis1: suffix": 1,
+          "Boolean: suffix": 2,
+          "ConstraintDYS: Activity": 1,
+          "ConstraintDYS: header": 1,
+          "ConstraintDYS: suffix": 1,
+          "ConstraintDYS: values": 1,
+          "CstAttr_Dimension: suffix": 1,
+          "CstAttr_DimensionAxis: suffix": 1,
+          "LENGTH: header": 1,
+          "LENGTH: suffix": 9,
+          "MASS: suffix": 1,
+          "MechanicalPart: _FtrList": 1,
+          "MechanicalPart: header": 1,
+          "MechanicalPart: suffix": 1,
+          "MechanicalPartProperties: ResultIN": 1,
+          "MechanicalPartProperties: header": 1,
+          "MechanicalPartProperties: suffix": 1,
+          "MechanicalTool: ResultOUT": 1,
+          "MechanicalTool: _FtrList": 1,
+          "MechanicalTool: header": 1,
+          "MechanicalTool: suffix": 1,
+          "PRTSketch: SolveManager": 1,
+          "PRTSketch: header": 1,
+          "PRTSketch: suffix": 1,
+          "Pocket: Direction": 1,
+          "Pocket: Profile": 1,
+          "Pocket: ResultOUT": 1,
+          "Pocket: header": 1,
+          "Pocket: suffix": 1,
+          "PrismLimitType: suffix": 4,
+          "Profile: ProfileList": 1,
+          "Profile: header": 1,
+          "Profile: suffix": 1,
+          "Solid: header": 1,
+          "Solid: suffix": 1,
+          "SolveManager: Constraints": 1,
+          "SolveManager: header": 1,
+          "SolveManager: suffix": 1
+        }
+      }
+    },
+    "k512": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "same length",
+          "bytes": 440,
+          "bytes_changed": 5
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6424,
+            6114
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 70
+        },
+        "CATProdCont": {
+          "state": "resized",
+          "bytes": [
+            1219,
+            1231
+          ]
+        },
+        "CATPrtCont": {
+          "state": "resized",
+          "bytes": [
+            15432,
+            15444
+          ]
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "resized",
+          "bytes": [
+            10430,
+            10434
+          ]
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          15432,
+          15444
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            171,
+            171
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 105
+        },
+        "attributes": {
+          "attributes": 389,
+          "identical": 316,
+          "value changed": 15,
+          "identical but for dictionary indices": 58
+        },
+        "heads": {
+          "headers changed": 12,
+          "suffixes changed": 29,
+          "headers that follow the dictionary": 51
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {
+          "2DCircle: DataBloc": 1,
+          "2DCircle: Sense": 1,
+          "2DCircle: header": 1,
+          "AREA: suffix": 1,
+          "Axis1: Direction": 1,
+          "Axis1: header": 1,
+          "Axis1: suffix": 1,
+          "Boolean: suffix": 2,
+          "ConstraintDYS: Activity": 1,
+          "ConstraintDYS: header": 1,
+          "ConstraintDYS: suffix": 1,
+          "ConstraintDYS: values": 1,
+          "CstAttr_Dimension: suffix": 1,
+          "CstAttr_DimensionAxis: suffix": 1,
+          "LENGTH: header": 1,
+          "LENGTH: suffix": 9,
+          "MASS: suffix": 1,
+          "MechanicalPart: _FtrList": 1,
+          "MechanicalPart: header": 1,
+          "MechanicalPart: suffix": 1,
+          "MechanicalPartProperties: ResultIN": 1,
+          "MechanicalPartProperties: header": 1,
+          "MechanicalPartProperties: suffix": 1,
+          "MechanicalTool: ResultOUT": 1,
+          "MechanicalTool: _FtrList": 1,
+          "MechanicalTool: header": 1,
+          "MechanicalTool: suffix": 1,
+          "PRTSketch: SolveManager": 1,
+          "PRTSketch: header": 1,
+          "PRTSketch: suffix": 1,
+          "Pocket: Direction": 1,
+          "Pocket: Profile": 1,
+          "Pocket: ResultOUT": 1,
+          "Pocket: header": 1,
+          "Pocket: suffix": 1,
+          "PrismLimitType: suffix": 4,
+          "Profile: ProfileList": 1,
+          "Profile: header": 1,
+          "Profile: suffix": 1,
+          "Solid: header": 1,
+          "Solid: suffix": 1,
+          "SolveManager: Constraints": 1,
+          "SolveManager: header": 1,
+          "SolveManager: suffix": 1
+        }
+      }
+    },
+    "k511": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "same length",
+          "bytes": 440,
+          "bytes_changed": 5
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6424,
+            6114
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 70
+        },
+        "CATProdCont": {
+          "state": "resized",
+          "bytes": [
+            1219,
+            1231
+          ]
+        },
+        "CATPrtCont": {
+          "state": "resized",
+          "bytes": [
+            15344,
+            15356
+          ]
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "resized",
+          "bytes": [
+            10430,
+            10434
+          ]
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          15344,
+          15356
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            168,
+            168
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 105
+        },
+        "attributes": {
+          "attributes": 386,
+          "identical": 313,
+          "value changed": 15,
+          "identical but for dictionary indices": 58
+        },
+        "heads": {
+          "headers changed": 12,
+          "suffixes changed": 29,
+          "headers that follow the dictionary": 51
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {
+          "2DCircle: DataBloc": 1,
+          "2DCircle: Sense": 1,
+          "2DCircle: header": 1,
+          "AREA: suffix": 1,
+          "Axis1: Direction": 1,
+          "Axis1: header": 1,
+          "Axis1: suffix": 1,
+          "Boolean: suffix": 2,
+          "ConstraintDYS: Activity": 1,
+          "ConstraintDYS: header": 1,
+          "ConstraintDYS: suffix": 1,
+          "ConstraintDYS: values": 1,
+          "CstAttr_Dimension: suffix": 1,
+          "CstAttr_DimensionAxis: suffix": 1,
+          "LENGTH: header": 1,
+          "LENGTH: suffix": 9,
+          "MASS: suffix": 1,
+          "MechanicalPart: _FtrList": 1,
+          "MechanicalPart: header": 1,
+          "MechanicalPart: suffix": 1,
+          "MechanicalPartProperties: ResultIN": 1,
+          "MechanicalPartProperties: header": 1,
+          "MechanicalPartProperties: suffix": 1,
+          "MechanicalTool: ResultOUT": 1,
+          "MechanicalTool: _FtrList": 1,
+          "MechanicalTool: header": 1,
+          "MechanicalTool: suffix": 1,
+          "PRTSketch: SolveManager": 1,
+          "PRTSketch: header": 1,
+          "PRTSketch: suffix": 1,
+          "Pocket: Direction": 1,
+          "Pocket: Profile": 1,
+          "Pocket: ResultOUT": 1,
+          "Pocket: header": 1,
+          "Pocket: suffix": 1,
+          "PrismLimitType: suffix": 4,
+          "Profile: ProfileList": 1,
+          "Profile: header": 1,
+          "Profile: suffix": 1,
+          "Solid: header": 1,
+          "Solid: suffix": 1,
+          "SolveManager: Constraints": 1,
+          "SolveManager: header": 1,
+          "SolveManager: suffix": 1
+        }
+      }
+    },
+    "k59": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "same length",
+          "bytes": 440,
+          "bytes_changed": 26
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6424,
+            6114
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 69
+        },
+        "CATProdCont": {
+          "state": "resized",
+          "bytes": [
+            1219,
+            1231
+          ]
+        },
+        "CATPrtCont": {
+          "state": "resized",
+          "bytes": [
+            15344,
+            15044
+          ]
+        },
+        "CATSeeBodyCont": {
+          "state": "resized",
+          "bytes": [
+            36,
+            44
+          ]
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "resized",
+          "bytes": [
+            10430,
+            10434
+          ]
+        },
+        "CameraStartupContainer": {
+          "state": "added",
+          "bytes": 709
+        }
+      },
+      "specification": {
+        "bytes": [
+          15344,
+          15044
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            168,
+            168
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 105
+        },
+        "attributes": {
+          "attributes": 386,
+          "identical": 279,
+          "value changed": 49,
+          "identical but for dictionary indices": 58
+        },
+        "heads": {
+          "headers changed": 65,
+          "suffixes changed": 29,
+          "headers that follow the dictionary": 8
+        },
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {
+          "2DAxis_HDirection: PlanarSupport": 2,
+          "2DAxis_HDirection: header": 2,
+          "2DAxis_Origin: PlanarSupport": 2,
+          "2DAxis_Origin: header": 2,
+          "2DAxis_VDirection: PlanarSupport": 2,
+          "2DAxis_VDirection: header": 2,
+          "2DCircle: DataBloc": 1,
+          "2DCircle: Sense": 1,
+          "2DCircle: header": 1,
+          "2DLine: header": 4,
+          "2DPoint: header": 8,
+          "AREA: suffix": 1,
+          "Axis1: Direction": 2,
+          "Axis1: header": 2,
+          "Axis1: suffix": 1,
+          "Boolean: header": 2,
+          "Boolean: suffix": 2,
+          "ConstraintDYS: Activity": 1,
+          "ConstraintDYS: CstAttr_Dimension": 1,
+          "ConstraintDYS: header": 5,
+          "ConstraintDYS: suffix": 1,
+          "ConstraintDYS: values": 1,
+          "CstAttr_Dimension: header": 1,
+          "CstAttr_Dimension: suffix": 1,
+          "CstAttr_DimensionAxis: suffix": 1,
+          "GSMInternal: header": 3,
+          "GSMPlane: TypeObject": 3,
+          "GSMPlane: header": 3,
+          "LENGTH: header": 5,
+          "LENGTH: suffix": 9,
+          "Limit: Length": 2,
+          "Limit: header": 4,
+          "MASS: suffix": 1,
+          "MFparameter: header": 4,
+          "MechanicalPart: _FtrList": 1,
+          "MechanicalPart: header": 1,
+          "MechanicalPart: suffix": 1,
+          "MechanicalPartProperties: ResultIN": 1,
+          "MechanicalPartProperties: header": 1,
+          "MechanicalPartProperties: suffix": 1,
+          "MechanicalTool: ResultOUT": 1,
+          "MechanicalTool: _FtrList": 1,
+          "MechanicalTool: header": 1,
+          "MechanicalTool: suffix": 1,
+          "PRTSketch: Geometries": 2,
+          "PRTSketch: SolveManager": 2,
+          "PRTSketch: header": 2,
+          "PRTSketch: suffix": 1,
+          "Pad: Direction": 1,
+          "Pad: EndLimit": 1,
+          "Pad: Profile": 1,
+          "Pad: ResultOUT": 1,
+          "Pad: StartLimit": 1,
+          "Pad: ThickThin1": 1,
+          "Pad: header": 1,
+          "Pocket: Direction": 1,
+          "Pocket: EndLimit": 1,
+          "Pocket: Profile": 1,
+          "Pocket: ResultIN": 1,
+          "Pocket: ResultOUT": 1,
+          "Pocket: StartLimit": 1,
+          "Pocket: ThickThin1": 1,
+          "Pocket: header": 1,
+          "Pocket: suffix": 1,
+          "PrismLimitType: suffix": 4,
+          "Profile: ProfileList": 2,
+          "Profile: header": 2,
+          "Profile: suffix": 1,
+          "RelationSymetric: header": 2,
+          "SketchSupport: GenerElts": 2,
+          "SketchSupport: header": 2,
+          "Solid: header": 2,
+          "Solid: suffix": 1,
+          "SolveManager: AbsoluteAxis": 2,
+          "SolveManager: Constraints": 2,
+          "SolveManager: OutputGeoms": 2,
+          "SolveManager: header": 2,
+          "SolveManager: suffix": 1
+        }
+      }
+    }
+  },
+  "native_to_native": {
+    "twin_first_to_resave": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 440
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6059,
+            6025
+          ]
+        },
+        "CATMFBRP": {
+          "state": "identical",
+          "bytes": 3240
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1214,
+          "bytes_changed": 1
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 14878,
+          "bytes_changed": 413
+        },
+        "CATSeeBodyCont": {
+          "state": "identical",
+          "bytes": 36
+        },
+        "CATStdCont": {
+          "state": "same length",
+          "bytes": 1071,
+          "bytes_changed": 722
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 10420
+        },
+        "CameraStartupContainer": {
+          "state": "resized",
+          "bytes": [
+            714,
+            715
+          ]
+        }
+      },
+      "specification": {
+        "bytes": [
+          14878,
+          14878
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            169,
+            169
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 9
+        },
+        "attributes": {
+          "attributes": 385,
+          "identical": 384,
+          "identical but for dictionary indices": 1
+        },
+        "heads": {},
+        "rows_with_another_attribute_order": {
+          "MechanicalPart": 1,
+          "ConstraintDYS": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {}
+      }
+    },
+    "edited_to_reopened": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 440
+        },
+        "CATCGRCont": {
+          "state": "resized",
+          "bytes": [
+            6114,
+            6096
+          ]
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 4
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1231,
+          "bytes_changed": 3
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 15581,
+          "bytes_changed": 486
+        },
+        "CATSeeBodyCont": {
+          "state": "identical",
+          "bytes": 44
+        },
+        "CATStdCont": {
+          "state": "identical",
+          "bytes": 1071
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 10434
+        },
+        "CameraStartupContainer": {
+          "state": "resized",
+          "bytes": [
+            714,
+            715
+          ]
+        }
+      },
+      "specification": {
+        "bytes": [
+          15581,
+          15581
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            173,
+            173
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 2
+        },
+        "attributes": {
+          "attributes": 389,
+          "identical": 389
+        },
+        "heads": {},
+        "rows_with_another_attribute_order": {
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 66,
+          "same pairs in another order": 13
+        },
+        "changed": {}
+      }
+    },
+    "reopened_to_fresh": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "identical",
+          "bytes": 440
+        },
+        "CATCGRCont": {
+          "state": "same length",
+          "bytes": 6096,
+          "bytes_changed": 280
+        },
+        "CATMFBRP": {
+          "state": "identical",
+          "bytes": 3240
+        },
+        "CATProdCont": {
+          "state": "identical",
+          "bytes": 1231
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 15581,
+          "bytes_changed": 304
+        },
+        "CATSeeBodyCont": {
+          "state": "identical",
+          "bytes": 44
+        },
+        "CATStdCont": {
+          "state": "identical",
+          "bytes": 1071
+        },
+        "CGMGeom": {
+          "state": "identical",
+          "bytes": 10434
+        },
+        "CameraStartupContainer": {
+          "state": "same length",
+          "bytes": 715,
+          "bytes_changed": 1
+        }
+      },
+      "specification": {
+        "bytes": [
+          15581,
+          15581
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            173,
+            173
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 2
+        },
+        "attributes": {
+          "attributes": 389,
+          "identical": 389
+        },
+        "heads": {},
+        "rows_with_another_attribute_order": {
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {}
+      }
+    },
+    "two_sessions_same_edit": {
+      "streams": {
+        "CATBRepModeContainer": {
+          "state": "same length",
+          "bytes": 440,
+          "bytes_changed": 5
+        },
+        "CATCGRCont": {
+          "state": "same length",
+          "bytes": 6114,
+          "bytes_changed": 282
+        },
+        "CATMFBRP": {
+          "state": "same length",
+          "bytes": 3240,
+          "bytes_changed": 12
+        },
+        "CATProdCont": {
+          "state": "same length",
+          "bytes": 1231,
+          "bytes_changed": 7
+        },
+        "CATPrtCont": {
+          "state": "same length",
+          "bytes": 15581,
+          "bytes_changed": 316
+        },
+        "CATSeeBodyCont": {
+          "state": "identical",
+          "bytes": 44
+        },
+        "CATStdCont": {
+          "state": "identical",
+          "bytes": 1071
+        },
+        "CGMGeom": {
+          "state": "same length",
+          "bytes": 10434,
+          "bytes_changed": 1
+        },
+        "CameraStartupContainer": {
+          "state": "resized",
+          "bytes": [
+            709,
+            714
+          ]
+        }
+      },
+      "specification": {
+        "bytes": [
+          15581,
+          15581
+        ],
+        "objects": 79,
+        "dictionary": {
+          "words": [
+            173,
+            173
+          ],
+          "only_in_input": [],
+          "only_in_saved": [],
+          "at_another_index": 2
+        },
+        "attributes": {
+          "attributes": 389,
+          "identical": 377,
+          "value changed": 12
+        },
+        "heads": {
+          "headers changed": 12,
+          "suffixes changed": 10
+        },
+        "rows_with_another_attribute_order": {
+          "Pad": 1,
+          "ConstraintDYS": 5,
+          "Pocket": 1
+        },
+        "value_block": {
+          "groups": 79,
+          "identical": 79
+        },
+        "changed": {
+          "2DCircle: header": 1,
+          "Axis1: Direction": 1,
+          "Axis1: header": 1,
+          "Axis1: suffix": 1,
+          "ConstraintDYS: header": 1,
+          "ConstraintDYS: suffix": 1,
+          "ConstraintDYS: values": 1,
+          "LENGTH: header": 1,
+          "MechanicalPart: _FtrList": 1,
+          "MechanicalPart: header": 1,
+          "MechanicalPart: suffix": 1,
+          "MechanicalPartProperties: ResultIN": 1,
+          "MechanicalPartProperties: header": 1,
+          "MechanicalPartProperties: suffix": 1,
+          "MechanicalTool: ResultOUT": 1,
+          "MechanicalTool: _FtrList": 1,
+          "MechanicalTool: header": 1,
+          "MechanicalTool: suffix": 1,
+          "PRTSketch: SolveManager": 1,
+          "PRTSketch: header": 1,
+          "PRTSketch: suffix": 1,
+          "Pocket: Direction": 1,
+          "Pocket: Profile": 1,
+          "Pocket: ResultOUT": 1,
+          "Pocket: header": 1,
+          "Pocket: suffix": 1,
+          "Profile: ProfileList": 1,
+          "Profile: header": 1,
+          "Profile: suffix": 1,
+          "Solid: header": 1,
+          "Solid: suffix": 1,
+          "SolveManager: Constraints": 1,
+          "SolveManager: header": 1,
+          "SolveManager: suffix": 1
+        }
+      }
+    }
+  }
+}

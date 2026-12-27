@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-122 · What CATIA rewrites when it saves a generated part](H-122.md)
+
 Parallel investigation · [H-121 · One macro run for a ladder of generated parts](H-121.md)
 
 Parallel investigation · [H-120 · Regenerate a formula-driven shaft sketch and its wire](H-120.md)
@@ -110,3 +112,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-119 | [Equal circular profiles and the support boundary](H-119.md) |
 | H-120 | [Regenerate a formula-driven shaft sketch and its wire](H-120.md) |
 | H-121 | [One macro run for a ladder of generated parts](H-121.md) |
+| H-122 | [What CATIA rewrites when it saves a generated part](H-122.md) |
