@@ -4,7 +4,8 @@ The [first native run](NATIVE-RUN-1.md) decided one design, a plate with one
 circular pocket. These eight generated parts hold features that CATIA has not
 opened: a rectangular pocket and seven Hole cases. One macro opens each,
 measures, updates and saves a copy. The macro has run only against a
-stand-in.
+stand-in. **This is one part of the [second test package](../STATE.md#next-work).
+Please wait for the complete package before you run it.**
 
 [Archive with parts and macros](https://github.com/MLYengineering/catre/raw/main/examples/features/catre_features.zip) ·
 [Digests](../examples/features/SHA256SUMS) · [Macro source](../examples/features/K_features.CATScript) ·

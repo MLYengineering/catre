@@ -6,7 +6,7 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python
 
 **Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. It has run on one installation with R21 SP0. Another release is a new result.
 
-Review a returned folder locally with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/return`. The [ladder](docs/LADDER.md) runs seven parts in one macro run, from a plain block to K5.13, and shows the first layer that CATIA refuses. [Eight further parts](docs/FEATURES.md) with a rectangular pocket and Hole features wait for their first native run.
+Review a returned folder locally with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/return`. The [ladder](docs/LADDER.md) runs seven parts in one macro run, from a plain block to K5.13, and shows the first layer that CATIA refuses. [Eight further parts](docs/FEATURES.md) with a rectangular pocket and Hole features are ready for the second test package.
 
 [**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
 
