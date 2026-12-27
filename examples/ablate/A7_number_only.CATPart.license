@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC0-1.0
+
+MLYengineering dedicates the synthetic A7_number_only.CATPart identified below
+to the public domain under CC0 1.0 Universal, to the extent of the
+rights MLYengineering holds in that work.
+
+File: examples/ablate/A7_number_only.CATPart
+Size: 63418 bytes
+SHA-256: 9e2a02039f6289edd4369d5b7664dab2b0601ae8c6b32e8d6fb35fe8e2f9566d
+
+This file is inconsistent on purpose. Its streams disagree. It is a test
+input and no example of a valid part.
+
+This dedication applies only to that file. It does not cover the
+generator, other examples, or any third-party rights.
+
+Legal code: ../native/CC0-1.0.txt
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.en

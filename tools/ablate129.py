@@ -53,10 +53,17 @@ class Rung:
     solid: int = 15
     display: int = 15
     off: tuple = ()
+    dimension: int | None = None
+    marked: bool = False
 
     @property
     def folder(self):
         return NATIVE if self.key == 'control' else SHIPPED
+
+    @property
+    def target(self):
+        """The radius that the driving dimension asks for. A rebuild should give it."""
+        return self.dimension or self.spec
 
 
 BYTES = 63418
@@ -71,6 +78,10 @@ RUNGS = (
          'is the activity read from the specification?', off=('Pocket',)),
     Rung('all_off', 'A5_all_off.CATPart', 'pad and pocket switched off, solid still stored: can CATIA build '
          'the whole body from the specification?', off=('Pad', 'Pocket')),
+    Rung('pending', 'A6_pending.CATPart', 'dimension of R18 over a circle and a solid of R15, marked as the '
+         'native twin marks a pending edit (H-131): does a plain Update take the edit?', dimension=18, marked=True),
+    Rung('number', 'A7_number_only.CATPart', 'the same with the number alone and no mark: is the mark needed?',
+         dimension=18),
 )
 BY_KEY = {rung.key: rung for rung in RUNGS}
 
@@ -81,6 +92,11 @@ def build(key):
     from tools import k513, saved122
     rung = BY_KEY[key]
     need(key != 'control', 'not_built_here')
+    if rung.dimension:
+        from tools import pending131
+        out = pending131.build(k513.IDENTITY, marked=rung.marked)
+        need(len(out) == BYTES, 'pending_size')
+        return out
     small = (NATIVE/'K5_13.CATPart').read_bytes()
     large, _ = k513.build(18, 10)
     need(len(small) == len(large) == BYTES, 'part_size')
@@ -349,7 +365,8 @@ def read_rung(obs, rung, design):
     answers = {}
     if opened:
         answers['stored_solid_shown_as_stored'] = opened['solid'] == rung.solid
-        answers['dimension_read_from_specification'] = opened['dimension'] in (rung.spec, 2*rung.spec)
+        answers['dimension_read_from_specification'] = opened['dimension'] in (rung.target, 2*rung.target)
+        answers['circle_read_from_specification'] = opened['circle_radius'] == rung.spec
         answers['activity_read_from_specification'] = (
             opened['pocket_inactive'] is ('Pocket' in rung.off) and opened['pad_inactive'] is ('Pad' in rung.off))
         answers['flags_on_open'] = {flag: opened[flag] for flag in FLAGS}
@@ -359,11 +376,12 @@ def read_rung(obs, rung, design):
     if off:
         answers['solid_with_pocket_off'] = off['solid']
     if rebuilt:
-        answers['rebuild_follows_specification'] = rebuilt['solid'] == rung.spec
+        answers['rebuild_follows_specification'] = rebuilt['solid'] == rung.target
         answers['solid_after_rebuild'] = rebuilt['solid']
     marks = [key.split('.mark.')[1] for key in obs if key.startswith(k+'.mark.')]
     return dict(rung=k, file=rung.file, question=rung.question, run=True,
-                built=dict(specification=rung.spec, solid=rung.solid, display=rung.display, off=list(rung.off)),
+                built=dict(dimension=rung.target, circle=rung.spec, solid=rung.solid, display=rung.display,
+                           off=list(rung.off), marked_as_pending=rung.marked),
                 end=obs.get(k+'.end', 'no_end_line'), stage=obs.get(k+'.stage'), reason=obs.get(k+'.reason'),
                 error_number=obs.get(k+'.error_number'), error_text=obs.get(k+'.error_text'),
                 last_mark=marks[-1] if marks else None, states=seen, answers=answers)
@@ -379,6 +397,11 @@ def conclusions(rungs):
     def both(*values):
         return None if any(v is None for v in values) else all(values)
 
+    def taken(key):
+        """True if a plain Update gave the solid that the changed dimension asks for."""
+        solid = answer(key, 'solid_after_plain_update')
+        return None if solid is None else solid == BY_KEY[key].target
+
     return dict(
         display_is_a_cache=both(answer('display', 'stored_solid_shown_as_stored'),
                                 answer('display', 'rebuild_follows_specification')),
@@ -390,7 +413,9 @@ def conclusions(rungs):
                                                answer('ahead', 'rebuild_follows_specification')),
         activity_is_read_from_the_specification=both(answer('pocket_off', 'activity_read_from_specification'),
                                                      answer('all_off', 'activity_read_from_specification')),
-        body_is_built_from_the_specification=answer('all_off', 'rebuild_follows_specification'))
+        body_is_built_from_the_specification=answer('all_off', 'rebuild_follows_specification'),
+        marked_pending_edit_is_taken_by_update=taken('pending'),
+        number_alone_is_taken_by_update=taken('number'))
 
 
 def judge(obs):
@@ -463,7 +488,7 @@ def readme():
              'If CATIA crashes: start it again and run the macro again with the same folder.',
              'It skips the part that crashed.',
              '',
-             'Five of these six parts are inconsistent on purpose: their specification,',
+             'Seven of these eight parts are inconsistent on purpose: their specification,',
              'solid and display disagree. CATIA may warn, refuse or crash. That is the test.',
              '',
              'SHA-256 of the parts:']
@@ -493,7 +518,8 @@ def summary():
         hosts[host] = dict(file=name, bytes=len(raw), lines=raw.count(b'\r\n'), sha256=sha256(raw).hexdigest())
     sums = known()
     rungs = [dict(rung=r.key, file=r.file, bytes=BYTES, sha256=sums.get(r.file), question=r.question,
-                  specification=r.spec, solid=r.solid, display=r.display, switched_off=list(r.off)) for r in RUNGS]
+                  dimension=r.target, circle=r.spec, solid=r.solid, display=r.display,
+                  switched_off=list(r.off), marked_as_pending=r.marked) for r in RUNGS]
     packed = bundle()
     return dict(schema=SCHEMA, hypothesis='H-129', status='open', catia_tested=False, hosts=hosts, rungs=rungs,
                 bundle=dict(file=BUNDLE, bytes=len(packed), sha256=sha256(packed).hexdigest()))

@@ -76,6 +76,8 @@ Sub CATMain()
     Rung "ahead", "A3_solid_ahead.CATPart"
     Rung "pocket_off", "A4_pocket_off.CATPart"
     Rung "all_off", "A5_all_off.CATPart"
+    Rung "pending", "A6_pending.CATPart"
+    Rung "number", "A7_number_only.CATPart"
     Note "s" & Session & ".volume_source", VolumeSource
     If Blocked Then
         Note "s" & Session & ".result", "blocked"
@@ -187,6 +189,8 @@ Function Parts()
     Parts = Parts + Known("A3_solid_ahead.CATPart", 63418)
     Parts = Parts + Known("A4_pocket_off.CATPart", 63418)
     Parts = Parts + Known("A5_all_off.CATPart", 63418)
+    Parts = Parts + Known("A6_pending.CATPart", 63418)
+    Parts = Parts + Known("A7_number_only.CATPart", 63418)
 End Function
 
 ' Files that an earlier run of this macro wrote, and the files of the archive.
@@ -204,6 +208,10 @@ Function Written()
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_pocket_off_stopped.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_all_off.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_all_off_stopped.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_pending.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_pending_stopped.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_number.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_number_stopped.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "K_ablate.CATScript"))
     Written = Written + Exists(Fso.BuildPath(Folder, "K_ablate.vbs"))
     Written = Written + Exists(Fso.BuildPath(Folder, "README.txt"))

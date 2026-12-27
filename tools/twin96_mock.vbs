@@ -177,7 +177,7 @@ Class MockFeature
 End Class
 
 ' The ablation macro of tools/ablate129.py opens the K5 plate with streams that
-' disagree. A test names them: MockAblations.Add FILE, "SPEC SOLID PADOFF POCKETOFF".
+' disagree. A test names them: MockAblations.Add FILE, "SPEC SOLID PADOFF POCKETOFF [CIRCLE MARKED]".
 ' The dimension and the circle follow SPEC, the stored solid has a pocket of
 ' SOLID, and the two flags say which features the specification switches off.
 ' What CATIA does with such a part is unknown. The stand-in rebuilds on every
@@ -190,6 +190,14 @@ Sub LoadAblation(name)
     PutS "solid_radius", CDbl(parts(1))
     PutS "pad_off", (parts(2) = "1")
     PutS "pocket_off", (parts(3) = "1")
+    ' Optional: the circle radius where it differs from the dimension, and a pending mark.
+    If UBound(parts) >= 4 Then PutS "radius_geom", CDbl(parts(4))
+    If UBound(parts) >= 5 Then
+        If parts(5) = "1" Then
+            PutS "sketch_dirty", True
+            PutS "pocket_dirty", True
+        End If
+    End If
 End Sub
 
 ' rung:PREFIX:NAME selects a scenario for one file.
