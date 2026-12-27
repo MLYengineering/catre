@@ -1,4 +1,4 @@
-"""Read one or more flat ladder, twin or acceptance folders locally. Never start CATIA."""
+"""Read one or more flat feature, ladder, twin or acceptance folders locally. Never start CATIA."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,7 +12,7 @@ from catre.lineage import serial_fields
 from catre.scope import first_pad, need
 from catre.spec_stream import parse
 from catre.synchro import State
-from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, floors109,
+from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, feature_review, floors109,
                    identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, solver77,
                    state102, twin96)
 
@@ -490,7 +490,12 @@ def check(folder):
     ladder = ladder_parts(folder, known, reports['ladder'].get('rungs', {}))
     ladder_run = bool(ladder) or reports['ladder']['status'] != 'missing'
     originals = original_parts(folder, known, reports, ladder_run)
-    ladder_folder = ladder_run or any('rung' in item for item in originals)
+    features, feature_parts, inputs = feature_review.review(folder, read)
+    feature_folder = bool(feature_parts or inputs or features['status'] != 'missing')
+    if feature_folder:
+        reports['features'] = features
+        originals.extend(inputs)
+    ladder_folder = ladder_run or feature_folder or any('rung' in item for item in originals)
     parts, pair = {}, {}
     for states, phases in ((TWIN, ('twin',)), (dict.fromkeys(SAVES, 'updated'), ('first', 'restart'))):
         group = {}
@@ -508,6 +513,7 @@ def check(folder):
     if isinstance(pending, dict):
         pending['pending_length_matches_resave'] = pending_length_matches_resave(**pair)
     parts.update(ladder)
+    parts.update(feature_parts)
     present = {name: item for name, item in parts.items() if item['status'] != 'missing'}
     found = present or originals or any(r['status'] != 'missing' for r in reports.values())
     return dict(status='review' if found else 'empty', native_edit_verified=False,

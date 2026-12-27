@@ -188,7 +188,8 @@ class JudgeTests(TestCase):
                 shutil.copy(rung.folder/rung.file, folder/rung.file)
                 (folder/f'features_{rung.key}.CATPart').write_bytes(b'V5_CFV2\0'+b'\0'*64)
             found = check(folder)
-            self.assertTrue(found['saved_by_catia'])
+            self.assertFalse(found['all_saves_readable'])
+            self.assertFalse(found['saved_by_catia'])
             self.assertTrue(all(r['original_matches_digest'] for r in found['rungs']))
             self.assertNotIn('tester_name', str(found))
             (folder/'features_rect.CATPart').write_text('generic=Boolean:True\n', encoding='ascii')
@@ -312,6 +313,108 @@ class EngineTests(TestCase):
         self.assertIn('Nothing was done.', said)
         _, said = self.run_macro('busy', 'busy')
         self.assertIn('Nothing was done.', said)
+
+
+class FeatureReviewTests(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+
+    def test_all_shipped_solids_and_input_digests(self):
+        from tools import feature_review as review, returned
+        from tools.mixed55 import Experiment
+        from math import dist
+        for rung in RUNGS:
+            source = rung.folder/rung.file
+            shutil.copy(source, self.folder/rung.file)
+            shutil.copy(source, self.folder/f'features_{rung.key}.CATPart')
+            raw = source.read_bytes()
+            stock, cuts = review.geometry(raw, Experiment(raw))
+            volume, center = review.moments(stock, cuts)
+            self.assertAlmostEqual(volume, rung.volume, places=6, msg=rung.key)
+            self.assertLess(dist(center, review.expected(rung)), 1e-7, rung.key)
+        (self.folder/REPORT).write_text(report_text())
+        result = returned.check(self.folder)
+        self.assertFalse(result['native_edit_verified'])
+        self.assertEqual(len(result['originals']), 8)
+        self.assertTrue(all(o['name_matches'] for o in result['originals']))
+        self.assertEqual(result['missing_files'], [])
+        self.assertTrue(check(self.folder)['all_saves_readable'])
+        self.assertIsNone(check(self.folder)['saved_by_catia'])
+        for rung in RUNGS:
+            item = result['offline'][f'features_{rung.key}.CATPart']
+            self.assertEqual(item['status'], 'unchanged_example')
+            for label in ('geometry', 'position', 'thread'):
+                self.assertTrue(item['checks'][label]['matches'], (rung.key, label))
+            if rung.source:
+                self.assertTrue(item['checks']['openings'])
+        thread = result['offline']['features_thread.CATPart']['checks']['thread']
+        self.assertEqual(thread['values'], [[10, 1.5, 8.376, 10, 15]])
+
+    def test_k19_k20_swaps_are_geometric_matches_and_binding_conflicts(self):
+        from tools import returned
+        for a, b in [('mixed', 'positioned'), ('positioned', 'mixed')]:
+            shutil.copy(SHIPPED/BY_KEY[a].file, self.folder/f'features_{b}.CATPart')
+        result = returned.check(self.folder)
+        self.assertEqual(result['status'], 'review')
+        for key in ('mixed', 'positioned'):
+            c = result['offline'][f'features_{key}.CATPart']['checks']
+            self.assertTrue(c['geometry']['matches'])
+            self.assertFalse(c['position']['matches'])
+            self.assertEqual(c['position']['values'][0]['axis_distances_mm'],
+                             [55, 25] if key == 'mixed' else [])
+
+    def test_displaced_hole_survives_volume_but_disagrees_on_one_axis(self):
+        if find_spec('scipy') is None:
+            raise SkipTest('SciPy is needed for the two displaced controls')
+        from tools import feature_review as review, k20, returned
+        from tools.mixed55 import Experiment
+        center = review.expected(BY_KEY['positioned'])
+        for case, axis in [('move', 'x'), ('move_y', 'y')]:
+            raw = k20.build(case)
+            stock, cuts = review.geometry(raw, Experiment(raw))
+            volume, moved = review.moments(stock, cuts)
+            self.assertAlmostEqual(volume, BY_KEY['positioned'].volume)
+            opts = dict(opened__cog=' '.join(str(x*.001) for x in center),
+                        updated__cog=' '.join(map(str, moved)), updated__volume=volume)
+            (self.folder/REPORT).write_text(report_text(only=('positioned',), positioned=opts))
+            (self.folder/'features_positioned.CATPart').write_bytes(raw)
+            result = returned.check(self.folder)
+            r = result['reports']['features']['rungs']['positioned']
+            self.assertTrue(r['h123_passed'])
+            self.assertEqual(r['opened']['center']['disagree'], [])
+            self.assertEqual(r['updated']['center']['disagree'], [axis])
+            checks = result['offline']['features_positioned.CATPart']['checks']
+            self.assertFalse(checks['geometry']['matches'])
+            self.assertFalse(checks['position']['matches'])
+
+    def test_interruption_unreadable_measurement_and_private_text(self):
+        from tools import returned
+        report = report_text(only=('blind',), blind=dict(stop='update', opened__cog='unmeasurable',
+                             error_text='private', opened__shape1__name='private'))
+        (self.folder/REPORT).write_text(report)
+        shutil.copy(SHIPPED/BY_KEY['blind'].file, self.folder/'features_blind_stopped.CATPart')
+        result = returned.check(self.folder)
+        self.assertNotIn('private', json.dumps(result))
+        row = result['reports']['features']['rungs']['blind']
+        self.assertEqual(row['first_failed_step'], 'update')
+        self.assertIsNone(row['opened']['center'])
+        self.assertIsNone(row['updated']['center'])
+        self.assertEqual(result['missing_files'], ['features_blind.CATPart'])
+        stopped = result['offline']['features_blind_stopped.CATPart']
+        self.assertTrue(stopped['stopped'])
+        self.assertIsNone(stopped['checks']['geometry']['matches'])
+
+    def test_malformed_report_and_refused_files(self):
+        from tools import returned
+        (self.folder/REPORT).write_text(report_text()+'rect.begin=1\n')
+        (self.folder/'features_rect.CATPart').write_bytes(b'V5_CFV2\x00'+bytes(64))
+        (self.folder/'features_thread.CATPart').symlink_to(SHIPPED/BY_KEY['thread'].file)
+        found = returned.check(self.folder)
+        self.assertEqual(found['reports']['features']['status'], 'invalid')
+        self.assertEqual(found['offline']['features_rect.CATPart']['status'], 'invalid_container')
+        self.assertEqual(found['offline']['features_thread.CATPart']['status'], 'refused')
 
 
 if __name__ == '__main__':
