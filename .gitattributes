@@ -19,3 +19,5 @@ examples/features/*.vbs -text
 examples/ablate/*.CATScript -text
 examples/ablate/*.vbs -text
 state/native/**/*.txt -text
+examples/harvest/*.CATScript -text
+examples/harvest/*.vbs -text
