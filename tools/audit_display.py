@@ -14,7 +14,6 @@ from catre.design import Design,Identity
 from catre.display import with_display
 from catre.check_document import read_regions
 from catre.scope import need,named_stream
-import audit_q2,audit_k1,audit_z1,audit_k4,audit_k5
 
 ROOT=Path(__file__).resolve().parents[1]
 CODES=('K5','Q2','Z1','K1','K2','K3','K4')
@@ -30,6 +29,7 @@ def status(buf):
         return str(exc).split(':')[0]
 
 def survey():
+    import audit_q2
     report={}
     for digest,b in sorted(audit_q2.public_refs().items()):
         z,spans=extract(b)
@@ -56,9 +56,15 @@ def mesh_readback(data):
     inner,spans=extract(data)
     r=read_regions(inner)
     scene=r[12].payload
-    node,n,_=find_list_node(scene,0,len(scene))
+    node,n,m=find_list_node(scene,0,len(scene))
     slots,_=decode_region(node,n)
-    need([p for _,p in slots]==sorted(v),'compact and full vertex pools differ')
+    pts=[p for _,p in slots]
+    need(None not in pts and 0<=m<=n and sorted(pts)==sorted(v),'compact and full vertex pools differ')
+    # Older caches are globally sorted. Only allow two groups with verified normals.
+    if pts!=sorted(v):
+        need(0<m<n and pts==sorted(pts[:m])+sorted(pts[m:]),'unordered display group')
+        from catre.display_check import check
+        check(scene,r[13].payload)
     need(len(v)==len(set(v))==n,'pool sizes differ')
     volume=area=0.
     for i,j,k in t:
@@ -80,6 +86,7 @@ def generate(code):
     return old,with_display(old),design
 
 def release(archives,out):
+    import audit_q2,audit_k1,audit_z1,audit_k4,audit_k5
     out.mkdir(parents=True,exist_ok=True)
     results={}
     for label in CODES:

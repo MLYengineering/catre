@@ -75,7 +75,12 @@ def recorded(raw):
             c = read_cylinder(cgm,sk.body,tool.body,None,tags(sk),[f[i] for i in (3,0,1,2)])
             shape = cq.Solid.makeCylinder(c['radius'],c['height'],(*c['center'],0))
         need(shape.isValid() and len(shape.Solids())==1,'invalid decoded tool')
-        solid = shape if solid is None else solid.cut(shape)
+        need(step.kind in ('Pad', 'Pocket'), 'unsupported CGM operation')
+        if solid is None:
+            need(step.kind == 'Pad', 'initial Pad required')
+            solid = shape
+        else:
+            solid = solid.fuse(shape) if step.kind == 'Pad' else solid.cut(shape)
         need(solid.isValid() and len(solid.Solids())==1,'invalid stage')
         yield solid
 

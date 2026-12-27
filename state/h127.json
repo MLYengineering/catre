@@ -1,0 +1,162 @@
+{
+  "hypothesis": "H-127",
+  "catia_tested": false,
+  "cases": {
+    "K7": {
+      "dimension": "First Pad length",
+      "from_mm": 16,
+      "to_mm": 22,
+      "original": {
+        "sha256": "5da7a4107f21ce4879595e5958e07c19f6c2f86d4d16f7293e28c368eaa6e3b5",
+        "bytes": 65327,
+        "shapes": 2,
+        "volume_mm3": 197200.0,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          9.186612576
+        ],
+        "cgm_stages_checked": 2,
+        "display": {
+          "triangles": 28,
+          "volume_mm3": 197200.0
+        }
+      },
+      "edited": {
+        "sha256": "15abf23d9605c028fc707e3e414d509ca61505f91797011ee676c2b5b560787a",
+        "bytes": 65327,
+        "shapes": 2,
+        "volume_mm3": 264400.0,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          12.089258699
+        ],
+        "cgm_stages_checked": 2,
+        "display": {
+          "triangles": 28,
+          "volume_mm3": 264400.0
+        }
+      },
+      "matches_fresh_build": true,
+      "restores_original": true
+    },
+    "K9": {
+      "dimension": "Rectangular Pocket depth",
+      "from_mm": 14,
+      "to_mm": 11,
+      "original": {
+        "sha256": "9b51a58df9264d21bc7e760b60fd0fc2f2ad3a4fac3ac88c45e864a8872a574c",
+        "bytes": 85688,
+        "shapes": 4,
+        "volume_mm3": 372594.69131547,
+        "centroid_mm": [
+          -0.451667292,
+          -0.087419476,
+          12.631248929
+        ],
+        "cgm_stages_checked": 4,
+        "display": {
+          "triangles": 420,
+          "volume_mm3": 372629.9737
+        }
+      },
+      "edited": {
+        "sha256": "eba590bbbae1ac09f82e301fc35dcc4c4d06626d5a958a23198cb2f6381cfc52",
+        "bytes": 85688,
+        "shapes": 4,
+        "volume_mm3": 382674.69131547,
+        "centroid_mm": [
+          -0.439769964,
+          -0.085116767,
+          12.627791713
+        ],
+        "cgm_stages_checked": 4,
+        "display": {
+          "triangles": 420,
+          "volume_mm3": 382709.9737
+        }
+      },
+      "matches_fresh_build": true,
+      "restores_original": true
+    },
+    "K11": {
+      "dimension": "First circular Pocket radius",
+      "from_mm": 5,
+      "to_mm": 4,
+      "original": {
+        "sha256": "c164a83a68996a22cb87ed608de717c0ee26602120760006005a49af532c6c06",
+        "bytes": 122661,
+        "shapes": 8,
+        "volume_mm3": 409655.78877158,
+        "centroid_mm": [
+          -0.025031157,
+          0.0,
+          10.504839279
+        ],
+        "cgm_stages_checked": 8,
+        "display": {
+          "triangles": 508,
+          "volume_mm3": 409889.25167
+        }
+      },
+      "edited": {
+        "sha256": "1ba434bc0bf642f887350d5e38a8095ec01f187acbd61a10098612f56e2284fd",
+        "bytes": 122696,
+        "shapes": 8,
+        "volume_mm3": 410221.27544922,
+        "centroid_mm": [
+          -0.132519015,
+          -0.055139673,
+          10.504143362
+        ],
+        "cgm_stages_checked": 8,
+        "display": {
+          "triangles": 508,
+          "volume_mm3": 410440.31599
+        }
+      },
+      "matches_fresh_build": true,
+      "restores_original": true
+    },
+    "K12": {
+      "dimension": "Circle distance to vertical axis",
+      "from_mm": 78,
+      "to_mm": 63,
+      "original": {
+        "sha256": "f62ac0ecfacf380435bc9781f69c97a9ef4b9e658254a8aae75b7f42aabf531a",
+        "bytes": 78133,
+        "shapes": 3,
+        "volume_mm3": 421757.20367321,
+        "centroid_mm": [
+          0.290503902,
+          0.14897636,
+          10.403113447
+        ],
+        "cgm_stages_checked": 3,
+        "display": {
+          "triangles": 224,
+          "volume_mm3": 421761.68577
+        }
+      },
+      "edited": {
+        "sha256": "e8c4b5fc0feda1886d57fdc787866876f19f5151791a37f3d9e4b70c9ac00b19",
+        "bytes": 78130,
+        "shapes": 3,
+        "volume_mm3": 421757.20367321,
+        "centroid_mm": [
+          0.234637767,
+          0.14897636,
+          10.403113447
+        ],
+        "cgm_stages_checked": 3,
+        "display": {
+          "triangles": 224,
+          "volume_mm3": 421761.68576
+        }
+      },
+      "matches_fresh_build": true,
+      "restores_original": true
+    }
+  }
+}
