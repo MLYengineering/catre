@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-132 · A disabled Pad and Pocket without a stored solid](H-132.md)
+
 Parallel investigation · [H-129 · Ablation of K5.13: which streams does CATIA trust?](H-129.md)
 
 Parallel investigation · [H-123 · Eight parts with further features in one macro run](H-123.md)
@@ -131,3 +133,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-122 | [What CATIA rewrites when it saves a generated part](H-122.md) |
 | H-123 | [Eight parts with further features in one macro run](H-123.md) |
 | H-129 | [Ablation of K5.13: which streams does CATIA trust?](H-129.md) |
+| H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |

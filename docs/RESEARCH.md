@@ -279,6 +279,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-120](../formats/h120.md) · Seven input changes on the R21 shaft regenerated the specification and sketch wire in memory. All 90 specification and 156 wire omissions were detected, including 30 map limits. Six inverse edits left byte differences. The original solid and display remain stale controls.
 
+[H-132](../formats/h132.md) · Offline candidate for H-129. Keep A5’s two disabled operations and remove the saved solid from four coordinated streams. The first R21 twin and the synthetic file agree on 262/262 normalized geometry records. cadmpeg finds both sketch picks and zero faces. Native reactivation and a further edit remain open.
+
 [H-131](../formats/h131.md) · Candidate for H-129. A 27-byte K5.13 change advances the radius dimension to 18 mm with the R15 result intact. The native twin has 13 marker changes and the generated candidate has 14. Both pass the paired pending check. Only a native session can decide the effect of Update.
 
 [H-125](../formats/h125.md) · Package E. The first R21 twin and its unchanged resave predict eight markers, six object flags and a product flag for a 16 → 20 mm Pad edit. The K5.11 control has an extra ResultOUT marker. The CAAclean pending Pad pair matches and all 46 single omissions fail. A manual pending Pad save of the twin is missing. HybridBody writes remain disabled.
