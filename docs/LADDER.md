@@ -1,8 +1,9 @@
 # Ladder test: where does a generated part first break?
 
-**No generated part has been opened in CATIA.** This test runs seven of them
-in one macro run, from a plain block to the full candidate. It shows the first
-layer that CATIA does not accept. The macro has run only against a stand-in.
+This test runs seven generated parts in one macro run, from a plain block to
+the full candidate. It shows the first layer that CATIA does not accept. On one
+installation with R21 SP0 all seven passed. See the [first native run](NATIVE-RUN-1.md).
+Another installation or release is a new result.
 
 [Archive with parts and macros](https://github.com/MLYengineering/catre/raw/main/examples/ladder/catre_ladder.zip) ·
 [Digests](../examples/ladder/SHA256SUMS) · [Macro source](../examples/ladder/K5_ladder.CATScript) ·
@@ -60,6 +61,10 @@ follow. They are K5.13 without its last corrections.
 | 7 | `K5_9.CATPart` | Control, also with the older mode order and identifier base | As 4. |
 
 ## Reading the result
+
+Use `python3 -m tools.returned FOLDER` to [compare each save with its own shipped rung](RETURNED.md#read-the-ladder-first).
+On K5.13 and its three controls, [check that the radius still drives the sketch](RETURNED.md#check-the-driving-radius) after the edit.
+The command keeps stopped copies and the three controls separate. For the full report verdict alone, run
 
 ```sh
 python -m tools.ladder121 check FOLDER

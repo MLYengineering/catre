@@ -2,11 +2,11 @@
 
 [Macro for CATIA](../examples/accept/K5_accept.CATScript) · [Macro for cscript](../examples/accept/K5_accept.vbs) · [Digests](../examples/accept/SHA256SUMS) · [How a report is judged](../formats/h106.md) · [Report a result](https://github.com/MLYengineering/catre/issues/1)
 
-**The macro has not run in CATIA yet.** It was executed only against a stand-in for the CATIA object model. Your run is the first real one. A stop at the first step is a useful result.
+**The macro has run on one installation.** CATIA V5R21 SP0 completed every step on K5.13. See the [first native run](NATIVE-RUN-1.md). Another installation or release is a new result. A stop at the first step is a useful result.
 
 The macro performs the [circle test](CATIA-TESTING.md#circle-test) for you. It opens one of our generated parts, reads the tree, checks that the pocket radius is a driving dimension, changes it from 15 to 18 mm, updates, saves a copy, reopens the copy and measures after each step. It writes a text report line by line. If CATIA crashes, the report still shows the step.
 
-Unlike the [twin macro](TWIN.md), this one opens a file that CATIA did not write. No such file has been opened in CATIA yet. CATIA may refuse it, show a repair prompt or crash.
+Unlike the [twin macro](TWIN.md), this one opens a file that CATIA did not write. One installation with R21 SP0 has opened it without a prompt. Another may refuse it, show a repair prompt or crash.
 
 ## Before you run it
 
@@ -65,6 +65,8 @@ The saved copies are the first files that CATIA wrote from one of ours. They wou
 Then test the next part in a new session and a new folder: [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart), [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) and [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_9.CATPart) as controls. The parts differ in few streams, so different outcomes point to those streams.
 
 ## For maintainers
+
+Check the [driving radius](RETURNED.md#check-the-driving-radius) after Update and on both reopens. Record any missing evidence alongside the first failing step, even when the measured diameter is correct.
 
 ```sh
 python -m tools.accept106 check path/to/returned/folder

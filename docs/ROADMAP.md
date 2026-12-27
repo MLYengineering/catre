@@ -1,55 +1,62 @@
 # Route to editable CATParts
 
+**Update, 27 December 2026.** The [first native run](NATIVE-RUN-1.md) completed the twin, the ladder and the K5.13 acceptance on CATIA V5R21 SP0. The review below was written before it. The [work packages](NATIVE-RUN-1.md#work-packages) replace its order of tests.
+
 **Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
-## K24 first
+## Weekly review · 21–27 December 2026
 
-[K24](../formats/h103.md) changes one length in a native part, marks the dependent features and leaves the geometry to CATIA. Its record content matches a file that CATIA saved itself. Test it before another generated candidate. If CATIA rebuilds the part, extend the same method to further dimensions. If it does not, compare with the native control of the [protocol](K24-TEST.md).
+**We still need both independent native confirmations.** The [earlier K5.1 report](../formats/h038.md) described the correct tree and stored shape. An edit attempt produced a sketch self-intersection warning. Its cause remains open. [Issue #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-7990018242) now targets **K5.13**. Keep the candidate unchanged pending a native result.
 
-## K23 and K24 priorities
+[Main from 4ac46ca to 08ee078](https://github.com/MLYengineering/catre/compare/4ac46ca...08ee078) gained 86 commits including 27 merges. Of these, 29 appear on the first-parent path. The tree gained 68 [hypothesis notes](../hypotheses/INDEX.md) (H-054 to H-121). Of [28 PRs opened by 27 December at 16:16 UTC](https://github.com/MLYengineering/catre/pulls?q=is%3Apr+created%3A2026-12-21..2026-12-27T16%3A16%3A26Z), 23 merged and two closed with their work integrated via [#15](https://github.com/MLYengineering/catre/pull/15). Three remained open, including the [K5.7 corner test](https://github.com/MLYengineering/catre/pull/3).
 
-Keep the native test open in parallel with offline work. The [twin macro](TWIN.md) is the first thing to run in any native session. It needs no file from us and returns CATIA's own encoding of the K5.9 design in six states and of the circle bindings in three stages. Pause new feature families until the first native results identify which dependency to address. The earlier coupled width edit and the chamfer, pattern and revolution studies are deferred.
+| Evidence | What changed this week | Limit or counterexample |
+|---|---|---|
+| Specification | [Short IDs](../formats/h083.md) raised decoded records from 1,552 to 3,566 of 4,332 and confirmed histories from 10 to 31 across 37 readable files. [K23](../formats/h092.md) rebuilt a known 25 → 31 mm revision with a declared String addition. | Three more files lacked supported framing. Of 37/45 matching K23 regions, 31 already matched before the edit. Only 6/14 changed payloads matched exactly from v1 alone. Both revisions informed the rules. |
+| Constraints | [102/105 named sketches](../formats/h094.md) matched their ordered script geometry. [H-120](../formats/h120.md) moved two points, three lines and two wire edges for a 1 mm input change. | None of the 55 CAAclean circles had a radius binding. In [K5.11](../formats/h095.md) the explicit equations constrain only one of three circle variables. Check the center separately. The shaft solid and display stayed 1 mm short. |
+| Stored CGM | [K23](../formats/h088.md) matched 928/928 allocation payloads, with one timestamp byte different in the region. [K20](../formats/h115.md) matched 14/14 fresh builds after redisplay and rejected 38/38 stale scalars. | The direct edit and the fresh build share a display generator. Two related native Hole saves have no position distances and yield no edit plan. |
+| Display | Both [K23 geometry streams](../formats/h090.md) matched using the original triangulation. | [K19 and K20](../formats/h079.md) share identical CGM and display payloads despite two added position constraints. A mesh cannot establish the binding. |
+| Independent geometry | [K23 STEP against a separate CadQuery solid](../formats/h092_solid.md) gave 0 mm³ extra and 0 missing. Moving the bore 1 mm preserved volume but exposed 1,239.48 mm³ of symmetric difference. [K20](../formats/h115.md) matched 9/9 stage solids over three edits. | For K23, cadmpeg 0.7.12 compared zero parameters. Its 23 face conflicts, one body volume conflict and unresolved history remain open. |
+| Native edit, Update, save and reopen | [Twin](TWIN.md), [ladder](LADDER.md) and [acceptance](ACCEPT.md) protocols are ready. | For K5.13 there is no report of a driving edit, Update, saved copy, same-session reopen or measurement after a confirmed restart. |
 
-Use the [read-only sketch comparison](../formats/h095.md) on any native circle control before interpreting a changed solid. [The scripted CAAclean cases](../formats/h094.md) show that equal circles can have different solver memberships. Record the initial radius mode, center attachment and both opposing margins after the edit. The K24 save and Update comparison remains open.
+## Next three experiments
+
+Follow [Next work](../STATE.md#next-work). A tester must be authorized and use an isolated session. Keep files and raw reports private. Record the release, service pack and first unexpected observation. The generated-file test can proceed independently of K24.
+
+1. **Native twin.** Compare the first save, unchanged resave, pending edit and Update. Expect R18 in the pending dimension beside an R15 circle and solid, then R18 and 169,021.24 mm³ after Update. Separate free, radius-bound and origin-attached sketches. Reject each [frozen prediction](../formats/h096.md#frozen-predictions) at its first contradiction. Stop on warning or interruption and preserve the last step. Missing observations stay open.
+2. **K24 on a native control.** Use the first R21 SP0 twin save only if the tool accepts it and the affected features have been reviewed. Compare a 16 → 20 mm edit with a separate [manual pending save](K24-TEST.md) of the same original. Expect a 20 mm parameter over a 16 mm body before Update, then 20 mm thickness and 10 mm pocket depth after Update and restart. Stop on refusal, warning, absent expected update flags in manual mode or a stale result. Automatic Update on open leaves the prior state unknown. Success applies to a native template only.
+3. **Generated K5.13.** Use the [ladder](LADDER.md) first. Locate the first break across block, through pocket, blind pocket and K5.13. Score the three older controls separately. The ladder saves copies but never reopens them. If K5.13 passes, start the [acceptance test](ACCEPT.md) from a fresh verified original. Change the existing driving R15 to R18, Update, Save As, reopen, then repeat measurements after a confirmed restart. Require Ø36, 10 mm depth, 6 mm roof and center (0, 0) mm. Record the first failure. A missing reading or unconfirmed restart leaves acceptance open. Repeat a complete success on a second independent installation.
 
 ## After the first native result
 
-| Observation on K5.11 | Next step |
-|---|---|
-| The radius drives the cut after Update, save and restart | Repeat on a second installation. Then test one K19 edit before adding a feature family. |
-| It opens, but the dimension is missing or does not drive | Study the sketch constraint and its solver links. Compare them with a native radius constraint. |
-| Update reports an error | Record the first message and feature. Compare the first failing dependency with the corresponding feature of a separately authored control. |
-| It does not open, or only K5.9 fails | Bisect with the [four controlled variants](../formats/h084.md#controlled-comparison). Then test the missing camera container. Compare with the [native twin](TWIN.md) when one exists. |
-| Direct writing stays blocked | Patch a native template or replay the design through pycatia in a licensed CATIA session. |
+Review the twin and acceptance folders [offline](RETURNED.md). At `08ee078` use `python3 -m tools.ladder121 check FOLDER` for the ladder. Verify the input digest. Keep the operator's restart confirmation separate from the [diameter, depth, roof and center inferred from volume and centroid](../formats/h106.md#judgement).
 
-## After the first twin run
-
-| Observation from the [twin macro](TWIN.md) | Next step |
+| First observation | Decision |
 |---|---|
-| The macro stops before the first save | Fix the named stage against the first message. Keep the failing text as a control. |
-| R21 parts come back | Run `python -m tools.twin96 check`. Follow the first sketch difference to K5.11. Then test F2 to F8. |
-| Only a report comes back, or parts of another release | Compare the report with R1 to R11. Ask for an R21 run before changing the writer. |
-| CATIA saves and reopens the two inactive states | Study a specification-only writer that leaves the solid to Update. Compare the stored streams of `twin_all_off` with the first save. |
-| The pending save reopens stale and updates cleanly | Study an edit path that changes the specification and the stale markers of a native part and leaves the rebuild to CATIA. |
+| Twin report alone or another release | Check R1–R11. Reserve F1–F8 for R21 files. Preserve K5.11 as the frozen F1 comparator even though K5.13 leads acceptance. |
+| Pending twin reopens stale and updates cleanly | Compare K24 with the manual control. Keep inactive saves separate from stale active features. |
+| Ladder breaks at open or first Update | Compare the failing layer to the last working one and the native twin. [L1 → L2](../formats/h121.md) also changes the generator and defaults. A failed rung alone cannot isolate the cause. |
+| Missing or ineffective radius | Compare solver membership, mode, LENGTH identity and origin attachment against the staged twin. Distinguish an unchanged circle from a stale wall. |
+| Correct after Update but lost on reopen | Compare the last good and first failing snapshots before any repair or second Update. Separate save, same-session reopen and fresh reopen. |
+
+## What the daily work changed
+
+[Four candidates](https://github.com/MLYengineering/catre/issues/18#issuecomment-8007523470) passed the same eleven applicable checks. Repeating them cannot choose between K5.9, K5.11, K5.12 and K5.13. The [ladder](https://github.com/MLYengineering/catre/pull/38) records where an attempt stops. After main reached H-121 on 24 December, six commits on two open PRs improved diagnostics without changing the writer.
+
+* [#39](https://github.com/MLYengineering/catre/pull/39) corrected false matches. The [link check](https://github.com/MLYengineering/catre/blob/61cd0b9ad85bea6b9fdc5f80d8ea80846976de5e/docs/RETURNED.md#pending-length-controls) accepted 54/54 conflicting LENGTH identities before the fix and 0/54 after it. All 18 consistent controls still passed. An ambiguous ID leaves a pending edit unresolved.
+* [#40](https://github.com/MLYengineering/catre/pull/40) tested [cadmpeg #5302](https://github.com/cadmpeg/cadmpeg/pull/5302) on one R29 part. Fill continuity changed the reader's warning while all 17,974 triangles stayed identical. Three broken boundary references still returned `ok`. This limits what reader agreement can establish for a writer.
+
+**Decision.** Keep the pause on new studies, variants and feature families. A new return, a partner result that changes a prediction or a reproducible error in the acceptance checks can justify work. With none of these, record no change. Repeating a regression suite gives no new evidence of native editing.
 
 ## Distance to the goal after K20
 
-| Milestone | Evidence | What remains |
-|---|---|---|
-| Offline edit on a bounded design | [Five K20 cases](../formats/h078.md) restore the starting file. The editor moves one Hole on its current side of each axis. | Handle a new dependency without assuming this layout or regenerating unknown bytes. |
-| Independent geometry | [15 stored stage solids and five STEP targets](../formats/h079.md) agree. Equal-volume edits require measuring location. | Test a separately authored change, including the solver, active mode and stored result. |
-| Native editing and persistence | 0 of 2 independent installations have reported a complete successful edit, update, save and fresh-session measurement on a generated control. | Obtain the first [K5.11 and K5.9 observations](CATIA-TESTING.md). Use a [native point pair](K20-TEST.md) to isolate Hole positioning. |
-| General reader and writer | Examples cover a limited family of R21 documents. The current checkout lacks the full evaluation corpus. | Evaluate the locked gates, preserve unknowns on external documents and measure unsupported layouts. |
-
-K numbers identify experiments. Their count gives no completion percentage. A working narrow native edit would establish feasibility for that design. Wider compatibility needs its own evidence.
+The [five K20 cases](../formats/h078.md) restore the starting bytes. [15 stored stage solids and five STEP targets](../formats/h079.md) agree. A [native point pair](K20-TEST.md) must still isolate Hole positioning. A successful generated edit would establish feasibility for that design and release only. Broader reader coverage and preservation of unknown data require separate evaluation.
 
 ## Order of work
 
-Resolve the earliest observed native failure first. Keep three lines of work connected by a single change per trial. K16, the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md) and [K18 Hole pair](../formats/h071.md) have offline results.
-
-[K19](../formats/h074.md) now supports a [file-only thickness edit](../formats/h075.md) and comparison to independently sewn CGM solids. The [hardening review](../formats/h076.md) checks both the single-feature reader and the graph path. [K5.11](../formats/h084.md) follows the order in all comparable development files. Test it before the K20 constraint test. Require input, solver and geometry checks for each new driving dimension.
+Revisit this backlog after the first native result. Keep the [offline rebuild](../formats/h066.md), [XY positioning](../formats/h068.md), [K17 control solids](../formats/h069.md), [K19 thickness edit](../formats/h075.md) and [two validation paths](../formats/h076.md) as controls.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|
@@ -61,25 +68,16 @@ Resolve the earliest observed native failure first. Keep three lines of work con
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |
-| K24 | [Separate save, edit and Update](https://github.com/MLYengineering/catre/issues/12) with the [twin macro](../formats/h096.md) | One run saves the unchanged resave and the radius edit before and after Update on the K5.9 design, and the three circle stages of H-094. Test the [nineteen frozen predictions](../formats/h096.md#frozen-predictions) in order. Require an independent Hole design for the Hole-specific rule. |
-| K24 | [Change a length and let CATIA rebuild](../formats/h103.md) | Offline content equals a native save without Update. Open it, run Update and measure. [Issue #12](https://github.com/MLYengineering/catre/issues/12) covers the unchanged resave. |
+| K24 | [Change a length and let CATIA rebuild](../formats/h103.md) | A known 25 → 27 mm pending edit matched 273/273 normalized records using a timestamp from the target. On a shaft, 11 of 47 records with inputs contradicted the [header rule](../formats/h114.md). Check the affected records on each design. |
 | K25 | Demonstrate a native edit | On two independent installations, verify the existing radius drives the cut after Update, save and a fresh session. |
 
 ## Next independent comparisons
 
-* [The version edit](../formats/h092.md) gives a five-operation test for sketch ownership. Check stable ProfileList serials against renewed scopes. Keep the 24 orientation readings, zero compared parameters and unread CADIR profile selections visible when interpreting geometry agreement.
-* Compare [the logical face order](../formats/h089.md) against another producer before changing K5.11. The same observation fits 177/177 native lists from one development cohort.
-
-* Run the [CAAclean comparison](../examples/interop/#k20-hole-positioning) on a native free-point and dimensioned pair. Keep the two original saves together. Compare [dictionary bindings](../formats/h080.md) against an independent vocabulary before expanding the [legacy comparison generator](../formats/h081.md).
-
-* Apply the frozen [H-072 record rule](../formats/h072.md) to a separately authored R21 save pair when available. Compare the first unexpected operand and retain any failed prediction.
-
-* [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1) needs a separately authored smooth Hole after a tapped Hole. Compare the table roster, description, pitch and active thread state. Include a smooth-first control to test creation order. The [Python replay](../examples/interop/k16_caa.py) measures the limits of geometry alone.
-* [cadmpeg](https://github.com/cadmpeg/cadmpeg/issues/3938) has a separate FTC-07 question. The four [PR #4255](https://github.com/cadmpeg/cadmpeg/pull/4255) checkpoints agree with our H-060 rerun. Compare Deviation next. The [two-version probe](../formats/h067.md) traced both cylinder and arc radii to display fields. Seek separate evidence for CGM-only transfer.
-* [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser/issues/86) and VTK provide display checks. The K16 depth-only pair is a negative control for inferring parameter changes from a mesh.
-* [pycatia](https://github.com/evereux/pycatia/issues/316) can record attended measurements. Compare the same edit on a control authored in CATIA or replayed with [Catia_writer](https://github.com/0ut5ider/Catia_writer/issues/2). Record which path produced each file.
-* CadQuery and Open CASCADE provide separate solid targets. Retain the exact comparison alongside any test of a rounding hypothesis.
+* For [K23](../formats/h092.md), freeze predictions on a separately authored pair before seeing the target. Isolate the Pad edit from adding a parameter. Compare [logical face order](../formats/h089.md) and the [save-only control](https://github.com/MLYengineering/catre/issues/12). Reserve [H-072](../formats/h072.md) for a design with Holes.
+* [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1) still lacks a smooth-first control for the tapped Hole comparison. Keep the [K20 positioning pair](../examples/interop/#k20-hole-positioning) separate.
+* [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8023872716) confirmed the key convention after checks at 149 positions and the 202/203 boundary. [#4741](https://github.com/cadmpeg/cadmpeg/pull/4741) checks member against roster. Two matching wrong IDs can still pass that comparison. Retain the [header check](../formats/h117.md).
+* The [cardis discussion](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7924183487) includes our centroid control for equal-volume translations. [pycatia #316](https://github.com/evereux/pycatia/issues/316#issuecomment-7949413244) advises measuring after Update. The [Catia_writer replay question](https://github.com/0ut5ider/Catia_writer/issues/2) remains unanswered.
 
 ## Working rhythm
 
-Daily, check new partner and native reports before choosing one falsifiable test. Use one hypothesis, a control, a measured outcome and a reproducible change. Publish the evidence in catre. Link existing discussions when there is a new observation to compare. Keep negative outcomes visible. Weekly, review new native stages, rejected controls, exact solid matches, skipped checks and unresolved dependencies. Update [Next work](../STATE.md#next-work) and the ordering here. Keep research work separate from the public patch API until its input bounds are supported.
+Check for new evidence daily. For any follow-up, name the decision it could change, a prediction, a negative control and an independent comparison. Each week review the first missing native step, counterexamples and skipped checks against [Next work](../STATE.md#next-work). Keep research changes separate from the public patch API.

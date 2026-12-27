@@ -251,6 +251,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-121](../formats/h121.md) · Open. One macro opens seven generated parts in order and goes on after a failure or a crash: a plain block, a through pocket, a blind pocket, K5.13, then K5.12, K5.11 and K5.9 as controls. A judge names the first rung that fails and its step. The three new parts are in the form of K5.13. The block leaves 0 of 575 population rules, the plates 17 of 624. Against the stand-in every scenario breaks its rung at its step and a crash costs one part. No CATIA session ran.
 
+[First native run](NATIVE-RUN-1.md) · 27 December 2026, CATIA V5R21 SP0, one installation. The twin report meets R1 to R11 of H-096. All seven ladder parts of H-121 pass every step. K5.13 passes the 11 steps of H-106 and the 3 steps after a restart: R15 to R18, 169,021.24 mm³, Ø36, depth 10, roof 6, centre on the origin. The 19 saved parts are native containers with identifiers of another host and creation times that match the dialog log. Four readers do not cover the native twin or the R18 saves yet.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
