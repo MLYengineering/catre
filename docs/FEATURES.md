@@ -81,5 +81,4 @@ A subset of the parts may be run.
 | Only one variant fails | That variant's fields are at fault. | Compare it with the nearest passing variant. |
 | A part passes | Its feature is accepted as stored and after Update. | Add an edit of its driving dimension as the next test. |
 
-A run against the stand-in is not a CATIA run. The tool tells them apart by
-the files the macro saved.
+The report can also come from a stand-in. Even a readable CATPart might be a copy of a shipped input. Use the [offline folder review](RETURNED.md#feature-returns) to compare saved solids, centroids, position constraints and thread dimensions. A pass here leaves the driving edit and restart untested.

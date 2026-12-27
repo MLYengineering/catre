@@ -399,26 +399,37 @@ def known():
 
 def check(folder):
     """Read a folder that the macro filled. Report no path of the tester."""
+    from catre.check_document import read_regions
+    from tools.mixed55 import UNSUPPORTED
+    from tools.returned import read
     folder = Path(folder)
-    need(folder.is_dir() and (folder/REPORT).is_file(), 'not_a_features_folder')
-    need(all(p.stat().st_size <= LIMIT for p in folder.iterdir() if p.is_file()), 'file_too_large')
-    found = judge(parse_report((folder/REPORT).read_text(encoding='ascii', errors='replace')))
-    sums, native, saved = known(), True, False
+    need(not folder.is_symlink() and folder.is_dir(), 'not_a_features_folder')
+    report = read(folder/REPORT, 262144)
+    need(isinstance(report, bytes), 'invalid_report_file')
+    found = judge(parse_report(report.decode('ascii', errors='replace')))
+    sums, containers, saved = known(), True, False
     for entry in found['rungs']:
         rung = BY_KEY[entry['rung']]
-        source = folder/rung.file
-        entry['original_matches_digest'] = (sha256(source.read_bytes()).hexdigest() == sums.get(rung.file)
-                                            if source.is_file() else None)
+        source = read(folder/rung.file, LIMIT)
+        need(source == 'missing' or isinstance(source, bytes), 'invalid_source_file')
+        entry['original_matches_digest'] = (sha256(source).hexdigest() == sums.get(rung.file)
+                                            if isinstance(source, bytes) else None)
         for label, name in (('saved', f'features_{rung.key}.CATPart'),
                             ('stopped', f'features_{rung.key}_stopped.CATPart')):
-            path = folder/name
-            if path.is_file():
-                data = path.read_bytes()
-                entry[label] = dict(bytes=len(data), sha256=sha256(data).hexdigest(),
-                                    catia_container=data[:7] == b'V5_CFV2')
-                saved, native = True, native and entry[label]['catia_container']
-    # A stand-in saves small text files. Only CATIA containers count as a CATIA run.
-    found['saved_by_catia'] = bool(saved and native)
+            data = read(folder/name, LIMIT)
+            if data == 'missing':
+                continue
+            need(isinstance(data, bytes), 'invalid_save_file')
+            try:
+                readable = {16, 20, 23} <= read_regions(data).keys()
+            except UNSUPPORTED:
+                readable = False
+            entry[label] = dict(bytes=len(data), sha256=sha256(data).hexdigest(),
+                                catia_container=readable)
+            saved, containers = True, containers and readable
+    # Even an unchanged generated example has a readable container.
+    found['all_saves_readable'] = bool(saved and containers)
+    found['saved_by_catia'] = None if found['all_saves_readable'] else False
     return found
 
 
