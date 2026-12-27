@@ -5,6 +5,8 @@ examples/ladder/*.CATPart binary
 examples/ladder/*.zip binary
 examples/features/*.CATPart binary
 examples/features/*.zip binary
+examples/ablate/*.CATPart binary
+examples/ablate/*.zip binary
 # Macros keep their CRLF line ends. They stay readable and diffable.
 examples/twin/*.CATScript -text
 examples/twin/*.vbs -text
@@ -14,4 +16,6 @@ examples/ladder/*.CATScript -text
 examples/ladder/*.vbs -text
 examples/features/*.CATScript -text
 examples/features/*.vbs -text
+examples/ablate/*.CATScript -text
+examples/ablate/*.vbs -text
 state/native/**/*.txt -text

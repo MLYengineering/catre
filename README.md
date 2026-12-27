@@ -203,6 +203,20 @@ The [acceptance protocol](docs/ACCEPT.md) and [manual measurements](docs/CATIA-T
 
 For the next coordinated session, start from the [precautions](docs/CATIA-TESTING.md#before-opening-a-file) and [test plan](docs/ROADMAP.md#next-combined-test). Use a fresh copy in an empty session outside PLM. Stop at the first warning. Keep original files and raw returns private. [Review returned folders locally](docs/RETURNED.md) with `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit missing folders. Report observations separately for the initial Update, edit, save, reopen and restart.
 
+## Edit a generated CATPart without CATIA
+
+Use the [offline editor](docs/EDITOR.md) from a checkout with SciPy 1.17.0.
+It reads the file to find supported dimensions. Each edit writes a new file.
+
+```sh
+python -m catre inspect examples/native/K5_13.CATPart
+python -m catre edit examples/native/K5_13.CATPart pocket.radius 18 R18.CATPart
+```
+
+This changes the radius from 15 to 18 mm and keeps the depth at 10 mm.
+[H-128](formats/h128.md) covers 16 generated layouts. The native run tested
+the change inside CATIA. Regenerated outputs still need a native trial.
+
 ## Inspect two CATPart files without CATIA
 
 Use Python 3.11+ with its standard library. On Windows substitute `py -3` for `python3`.

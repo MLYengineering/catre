@@ -1,0 +1,84 @@
+{
+  "scope": "Generated R21 parts only. Start each edit from the baseline.",
+  "native_edit_verified": false,
+  "change_mm": -1,
+  "baseline_mm": {
+    "K5.7": {
+      "pad.height": 16,
+      "pocket.depth": 10
+    },
+    "K5.9": {
+      "pocket.radius": 15,
+      "pocket.depth": 10
+    },
+    "K5.11": {
+      "pocket.radius": 15,
+      "pocket.depth": 10
+    },
+    "K5.12": {
+      "pocket.radius": 15,
+      "pocket.depth": 10
+    },
+    "K5.13": {
+      "pocket.radius": 15,
+      "pocket.depth": 10
+    },
+    "K7": {
+      "pad.height": 16,
+      "boss.height": 10
+    },
+    "K9": {
+      "pocket.depth": 14
+    },
+    "K11": {
+      "pocket.A.radius": 5,
+      "pocket.B.radius": 5,
+      "pocket.C.radius": 5,
+      "pocket.D.radius": 5,
+      "pocket.E.radius": 12,
+      "pocket.F.radius": 10
+    },
+    "K12": {
+      "pocket.offset_x": 78,
+      "pocket.offset_y": 40
+    },
+    "K13": {
+      "hole.diameter": 14,
+      "hole.depth": 9
+    },
+    "K14": {
+      "pad.height": 16,
+      "hole.diameter": 14
+    },
+    "K15": {
+      "hole.diameter": 10,
+      "hole.depth": 15,
+      "hole.head_diameter": 18,
+      "hole.head_depth": 5
+    },
+    "K16": {
+      "hole.depth": 15,
+      "hole.thread_depth": 10
+    },
+    "K18": {
+      "pad.height": 25,
+      "hole1.diameter": 10,
+      "hole1.depth": 12,
+      "hole2.diameter": 10
+    },
+    "K19": {
+      "pad.height": 25,
+      "pocket.diameter": 30,
+      "pocket.depth": 10,
+      "hole.diameter": 10
+    },
+    "K20": {
+      "pad.height": 25,
+      "pocket.diameter": 30,
+      "pocket.depth": 10,
+      "hole.diameter": 10,
+      "hole.offset_x": 55,
+      "hole.offset_y": 25
+    }
+  }
+}

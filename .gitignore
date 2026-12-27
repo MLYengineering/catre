@@ -50,3 +50,6 @@ catia-runs/
 # The feature parts of H-123. Each needs a digest in examples/features/SHA256SUMS.
 !examples/features/*.CATPart
 !examples/features/catre_features.zip
+# The ablation parts of H-129. Inconsistent on purpose.
+!examples/ablate/*.CATPart
+!examples/ablate/catre_ablate.zip

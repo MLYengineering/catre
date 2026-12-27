@@ -1,4 +1,4 @@
-"""CLI: python3 -m catre info|params|set|export ..."""
+"""CLI: python3 -m catre inspect|edit|info|params|set|export ..."""
 import argparse
 import json
 from . import read, set_param, write, container
@@ -11,7 +11,28 @@ def main():
     p = sub.add_parser("params"); p.add_argument("file")
     p = sub.add_parser("set"); p.add_argument("file"); p.add_argument("name"); p.add_argument("value"); p.add_argument("out")
     p = sub.add_parser("export"); p.add_argument("file"); p.add_argument("out")
+    view = sub.add_parser('inspect', help='list verified dimensions of a generated R21 part')
+    view.add_argument('file')
+    change = sub.add_parser('edit', help='regenerate one dimension of a generated R21 part')
+    change.add_argument('file')
+    change.add_argument('dimension', help='exact key from the inspect command')
+    change.add_argument('mm', type=float, help='new value in millimetres')
+    change.add_argument('out', help='new .CATPart path')
+    change.add_argument('--expect-sha256', help='refuse a different input revision')
     a = ap.parse_args()
+
+    if a.cmd in ('inspect', 'edit'):
+        try:
+            from . import editor
+            if a.cmd == 'inspect':
+                report = editor.inspect_file(a.file)
+            else:
+                report = editor.edit_file(a.file, a.dimension, a.mm, a.out,
+                                          expected_sha256=a.expect_sha256)
+        except (ValueError, OSError, ImportError) as exc:
+            ap.error(str(exc))
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
 
     part = read(a.file)
     if a.cmd == "info":

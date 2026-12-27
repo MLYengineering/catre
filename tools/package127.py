@@ -6,17 +6,13 @@ import json
 from math import dist, pi, prod
 from pathlib import Path
 import secrets
-from struct import error as StructError, unpack
 import time
 
-from catre import advanced, mounting
-from catre.check_document import read_regions
+from catre import editor, mounting
 from catre.design import Design
-from catre.mounting_io import MAX_BYTES, load, publish
-from catre.pocket import Boss
+from catre.mounting_io import load, publish
 from catre.product import Identity
 from catre.scope import need
-from tools import k11, k12
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,46 +35,11 @@ CASES = {
 
 
 def rebuild(key, raw, mm, uid):
-    """Use only the bytes and the selected edit. Never infer a roof rule from a depth."""
-    need(key in CASES and type(mm) in (float, int)
-         and .01 <= mm <= 100000, 'invalid case or length')
-    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated part')
-    try:
-        regions = read_regions(raw)
-        host, nonce, epoch, slot = unpack('<4I', bytes.fromhex(regions[2].name[1:]))
-        need((host, slot) == (0x56c00008, 0x3b), 'unsupported document family')
-        original = Identity(epoch, nonce)
-        need(original.uid(slot) != uid.uid(slot), 'new document identity required')
-        if key == 'K7':
-            model = advanced.verify(raw)['model']
-            need(isinstance(model, Boss) and advanced.create(model, original) == raw,
-                 'canonical two-Pad document required')
-            need(mm != model.base.height, 'unchanged Pad length')
-            changed = replace(model, base=replace(model.base, height=mm))
-            result = advanced.create(changed, uid)
-            need(advanced.verify(result)['model'] == changed, 'second Pad did not follow its support')
-            return result
-
-        design, info = mounting.inspect(raw)
-        base, recess, *cuts = design.operations
-        if key == 'K9':
-            need('radius_dimensions' not in info and len(cuts) == 2 and
-                 all(c.length == base.length for c in cuts), 'K9 through pair required')
-            need(mm != recess.length, 'unchanged recess depth')
-            plan = Design(design.sketches.values(), [base, replace(recess, length=mm), *cuts])
-            return mounting.compile_design(plan, uid)[0]
-        if key == 'K11':
-            need(len(info.get('radius_dimensions', [])) == 6 and 'positions' not in info,
-                 'K11 radius chain required')
-            return k11.rebuild(raw, uid, 'A', radius=mm)[0]
-
-        need(len(info.get('positions', [])) == 1, 'K12 single positioned cut required')
-        axis, = [a for a in info['positions'][0]['axes']
-                 if a['reference_kind'] == '2DAxis_VDirection']
-        return k12.drive(raw, uid, axis['constraint'], mm)[0]
-    except (StructError, KeyError, IndexError, TypeError, AttributeError,
-            ArithmeticError, RecursionError, AssertionError) as exc:
-        raise ValueError('unsupported generated document') from exc
+    """Pin the item 5 driver and test identity, using the same editor as the CLI."""
+    names = {'K7': 'pad.height', 'K9': 'pocket.depth', 'K11': 'pocket.A.radius',
+             'K12': 'pocket.offset_x'}
+    need(key in names, 'unknown case')
+    return editor._change(raw, names[key], mm, family=key, uid=uid)[0]
 
 
 def source(key, edited=False):
