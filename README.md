@@ -1,20 +1,25 @@
 # catre · Read and write CATIA V5 CATPart files with Python
 
-catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
+catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Python generators build complete `.CATPart` examples from dimensions, without a template or a running copy of CATIA.
 
-**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** **Yes, on one installation.** On 27 December 2026 CATIA V5R21 SP0 opened all seven [ladder parts](docs/LADDER.md), changed the radius of K5.13, rebuilt, saved and read it after a restart. See the [first native run](docs/NATIVE-RUN-1.md). A second installation is the next test. The [acceptance macro](docs/ACCEPT.md) tests [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. Run it again after restarting CATIA to check persistence. A refusal, a read-only dimension or a failed update is a useful result.
+**A generated part passed a native edit, Update, save and reopen after restart.** On 27 December 2026 a tester changed the existing driving radius in K5.13 from 15 to 18 mm. CATIA V5R21 SP0 rebuilt the pocket and kept the new geometry on one installation.
 
-**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. It has run on one installation with R21 SP0. Another release is a new result.
+[**Explore the plate**](https://mlyengineering.github.io/catre/) · [**Read the native evidence**](docs/NATIVE-RUN-1.md) · [**Start with Python**](#inspect-two-catpart-files-without-catia) · [**Contribute**](CONTRIBUTING.md#first-contributions)
 
-Review a returned folder locally with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/return`. The [ladder](docs/LADDER.md) runs seven parts in one macro run, from a plain block to K5.13, and shows the first layer that CATIA refuses. [Eight further parts](docs/FEATURES.md) with a rectangular pocket and Hole features are ready for the second test package.
+| Evidence | What it establishes | What remains open |
+|---|---|---|
+| [Seven generated parts](docs/LADDER.md) | All seven opened, updated and saved. The three older circle controls also took the edit. | Generalization to another installation and other designs. |
+| [K5.13 acceptance](state/native/2026-12-27-r21sp0/) | Volume changed from 172,131.42 to 169,021.24 mm³. After the reported restart the pocket was Ø36 mm, centered, 10 mm deep with a 6 mm roof. | Independent replication of the full cycle. |
+| [Nine native twin saves](formats/h124.md) | With a pending 18 mm dimension the circle and stored wall still measured R15. Five of eight file predictions held. | A [pending Pad thickness change](formats/h125.md) before enabling writes on this layout. |
+| [Eight further examples](docs/FEATURES.md) | A rectangular pocket and seven Hole cases are ready for offline comparison. | All eight still await a native run. |
 
-[**Interactive plate and research articles**](https://mlyengineering.github.io/catre/) · [**Test in CATIA V5 → #1**](https://github.com/MLYengineering/catre/issues/1) · [**Explore with Python**](#inspect-two-catpart-files-without-catia) · [**First contribution → #2**](https://github.com/MLYengineering/catre/issues/2)
+**Help with the next combined test.** [Register interest on another authorized installation](https://github.com/MLYengineering/catre/issues/1) or [compare two Hole sketches without CATIA](CONTRIBUTING.md#compare-two-hole-sketches). We are preparing one coordinated session. Please wait for the [complete package](docs/ROADMAP.md#next-combined-test) before running tests. [Questions for related projects](docs/REFERENCES.md#collaboration-questions) are open to independent readers and CAD engineers.
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
 ## Can the radius drive a sketch edit?
 
-The [offline sketch checker](formats/h095.md) reads point references, constraint targets and solver membership. In [55 native CAAclean circles](formats/h094.md) it found no radius binding. K5.11 adds one. Its R18 edit predicts 22 mm minimum clearance if the center stays fixed. The [CATIA test](docs/CATIA-TESTING.md#circle-test) must establish whether the dimension drives the cut.
+The [offline sketch checker](formats/h095.md) reads point references, constraint targets and solver membership. In [55 native CAAclean circles](formats/h094.md) it found no radius binding. K5.11 adds one. Its R18 edit predicts 22 mm minimum clearance if the center stays fixed. The [first ladder](docs/NATIVE-RUN-1.md) confirmed the radius edit on K5.11 as well as K5.9, K5.12 and K5.13. Only K5.13 went through the separate restart test.
 
 ```sh
 python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 --radius 18 --hold-center
@@ -22,7 +27,7 @@ python -m tools.sketch95 examples/native/K5_11.CATPart --sketch 53 --outline 15 
 
 ## K24 · Edit your own native part and let CATIA rebuild it
 
-[Try the native test](docs/K24-TEST.md) · [Evidence](formats/h103.md) · [How the state is stored](formats/h102.md)
+[Native test protocol](docs/K24-TEST.md) · [Evidence](formats/h103.md) · [How the state is stored](formats/h102.md)
 
 K24 changes a Pad length in a V5R21 part that you built yourself. It marks the dependent features as not up to date and computes no geometry. CATIA should rebuild them with Update. The script needs Python 3.11+ and no packages.
 
@@ -30,7 +35,7 @@ K24 changes a Pad length in a V5R21 part that you built yourself. It marks the d
 python3 -S -m tools.k24 part.CATPart part_20.CATPart --pad-length 20
 ```
 
-On a known pair, all 273 records have the same content as the file that CATIA saved after the same edit without Update. **CATIA has not opened a K24 file yet.**
+On a known pair, all 273 records have the same content as the file that CATIA saved after the same edit without Update. **CATIA has not opened a K24 file yet.** The [16 → 20 mm plan](formats/h125.md) for the returned native twin remains read-only.
 
 ## K23 · Can a complete 31 mm revision be built from the earlier save?
 
@@ -44,7 +49,7 @@ On a known pair, all 273 records have the same content as the file that CATIA sa
 
 ## Does a part look like the ones CATIA writes?
 
-[Rules mined from 196 public R21 parts](formats/h098.md) of four producers show where a file leaves the native population. K5.11 passes 598 of 620 checks. Every native part has a preview stream and ours has none. The check needs no CAD file of yours to leave your machine and no corpus.
+[Rules mined from 196 public R21 parts](formats/h098.md) of four producers show where a file leaves the native population. K5.11 passes 598 of 620 checks. Every part in that sample has a preview stream. K5.11 lacks one. The check needs no CAD file of yours to leave your machine and no corpus.
 
 ```sh
 python3 -S -m tools.profile98 check examples/native/K5_11.CATPart
@@ -59,7 +64,7 @@ A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
 | Check | Result | Open question |
 |---|---|---|
 | [Short object IDs](formats/h083.md) | 3,566 of 4,332 records decoded, up from 1,552. Confirmed histories rose from 10 to 31 across 37 readable R21 files. | Can the remaining layouts be read safely? |
-| [K5.11 circle](formats/h084.md) | Both serials and IDs follow the same body order in 35/35 native comparisons. Four synthetic controls isolate the order and ID changes. | Does the existing radius drive a native update? |
+| [K5.11 circle](formats/h084.md) | Both serials and IDs follow the same body order in 35/35 native comparisons. Four synthetic controls isolate the order and ID changes. | Will the [successful edit](docs/NATIVE-RUN-1.md) repeat on another installation? |
 | [25 → 31 mm edit](formats/h085.md) | Predicted all 145 common value bodies and 145 common link bodies on a known revision pair. | Can a new, independently authored pair reproduce the same rule? |
 | [Separate geometry check](formats/h086.md) | One of six cylindrical walls grows. All 220 display vertices and 440 triangles match the prediction. | Can a separately authored part reproduce the same movement? |
 
@@ -70,7 +75,7 @@ A rule is a lead. Only the [native test](docs/CATIA-TESTING.md) decides.
 
 ## K20 · Move a through Hole using its two stored sketch distances
 
-[Edit a file](formats/h078.md) · [Check the solver](formats/h077.md) · [Compare STEP and mesh](formats/h079.md) · [Try the native test](docs/K20-TEST.md)
+[Edit a file](formats/h078.md) · [Check the solver](formats/h077.md) · [Compare STEP and mesh](formats/h079.md) · [Native test protocol](docs/K20-TEST.md)
 
 Change the distance to the vertical axis from 55 to 50 mm. The through Hole moves from (−55, −25) to (−50, −25) mm while the centered Pocket stays fixed. The same change on the horizontal axis moves Y. The file editor preserves the quadrant and can reverse either change byte for byte. CATIA driving mode and persistence are unverified.
 
@@ -194,12 +199,9 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 
 ## Test one sketch in CATIA V5
 
-1. Read the [conditions and test steps](docs/CATIA-TESTING.md#before-opening-a-file). Use a CATIA seat you are allowed to use for this, with no other document open and outside PLM. Stop at the first warning.
-2. [Download K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) or [generate it](formats/h084.md#reproduce-locally), [check its hash](docs/CATIA-TESTING.md#identify-a-generated-control) and work on a copy. Inspect the existing dimension in `Sketch_Circle`. If editable, change only **R15 → R18** or **Ø30 → Ø36**. Update, measure, save a copy, restart CATIA and remeasure. [Expected dimensions](docs/CATIA-TESTING.md#circle-test)
-3. Repeat with the unchanged [K5.9 control](examples/native/K5_9.CATPart) in a fresh session. Record each result separately.
-4. [Comment on #1](https://github.com/MLYengineering/catre/issues/1#issuecomment-new) with your release, dimension mode, last completed step and measurements or first redacted error. Text only. Please leave the sketch as found if the edit fails.
+The [acceptance protocol](docs/ACCEPT.md) and [manual measurements](docs/CATIA-TESTING.md#circle-test) document how to check the original driving dimension. The [native twin](docs/TWIN.md) supplies a separate control built inside CATIA. The [attended Windows adapter](docs/ORACLE.md) still needs a live pycatia trial.
 
-Prefer a native control? [One macro builds it](docs/TWIN.md), or [build it by hand](docs/CATIA-TESTING.md#native-control). Report it separately. The [attended Windows test with pycatia](docs/ORACLE.md) is optional and still needs a live trial.
+For the next coordinated session, start from the [precautions](docs/CATIA-TESTING.md#before-opening-a-file) and [test plan](docs/ROADMAP.md#next-combined-test). Use a fresh copy in an empty session outside PLM. Stop at the first warning. Keep original files and raw returns private. [Review returned folders locally](docs/RETURNED.md) with `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit missing folders. Report observations separately for the initial Update, edit, save, reopen and restart.
 
 ## Inspect two CATPart files without CATIA
 
@@ -219,7 +221,7 @@ K5.9 Pad | 4 lines, 8 distinct endpoint IDs, 4 solver entries
 K5.9 Pocket | 2DCircle.1 -> type 44, radius 15 mm, linked length 15 mm
 ```
 
-K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coincidence constraints. Both encodings can describe a rectangle. Can you spot a broken loop just by counting points? [Try the first Python task](https://github.com/MLYengineering/catre/issues/2).
+K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coincidence constraints. Both encodings can describe a rectangle. Next, [distinguish two different sketches behind the same solid](CONTRIBUTING.md#compare-two-hole-sketches).
 
 **Why test in CATIA?** In one experiment, three deliberately inconsistent parts each produced a valid STEP solid. [See which bytes changed and what the converter actually measured](docs/CATPart-to-STEP.md).
 
@@ -232,9 +234,9 @@ K5.7 shares corner points. K5.9 keeps separate endpoints and links them with coi
 | Read and patch | [Python API](catre/api.py), [parser dependency](requirements.txt) and [parameter experiments](hypotheses/H-001.md) | Only recognized slots can be edited. A value can change while stored geometry stays stale. |
 | Generate from numbers | [R21 specification writer](catre/spec_stream.py) and [object references](catre/assembly.py) | The example below produces an internal object stream. It has no outer CATPart container. |
 | Modify a document | [Fixed-layout experiment](catre/r21_trial.py) and [recorded controls](state/r21_trial.json) | Requires specific external source files. A byte-identical control does not prove regeneration. |
-| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | Three bundled files, including [K5.11](formats/h084.md). Their design history still needs a native editing test. |
+| Generate complete documents | [Rectangle writer](tools/k57.py), [circle writer](tools/k59.py) and [raw results](state/h044.json) | The R21 run covers the circular-pocket family. The rectangular K5.7 awaits the next package. |
 | Combine multiple cuts | [K9 source](examples/mounting/K9.json), [writer](catre/mounting.py) and [audit](state/h048.json) | A centered recess and two disjoint round through cuts. The generator resolves limits before writing. |
-| Edit in CATIA | K5.1 reportedly opened at the expected size, but changing the pocket produced a self-intersection error. | No confirmed edit, save and reopen cycle for K5.7, K5.9 or K5.11. |
+| Edit in CATIA | [K5.13 passed on V5R21 SP0](docs/NATIVE-RUN-1.md). | The earlier [K5.1 self-intersection](formats/h038.md) remains unexplained. A separate K24 parameter patch still needs native validation. |
 
 Independent research focused on **CATIA V5 R21**. Treat generated documents as experimental. Keep them outside production and PLM. Never open the K8 family for this test. A viewer crash was reported.
 
@@ -268,16 +270,14 @@ Inspect `work/plate/design.json` alongside `assembly.bin`. The latter holds obje
 
 ## Help answer one question
 
-* **CATIA users** — [Run the twin macro](docs/TWIN.md) or [test a known case](docs/CATIA-TESTING.md). A text report is enough. [Submit a result](https://github.com/MLYengineering/catre/issues/new?template=catia-test.yml).
-* **CAD and geometry engineers** — [Compare sketch links](docs/ORACLE.md) against a native R21 plate. Report the first difference and keep the original file local.
-* **Python developers** — [Start with a bounded task](CONTRIBUTING.md#first-contributions). No CATIA license is needed for the offline work.
-* **Researchers and coding agents** — [Review the methods](docs/METHOD.md), [follow a claim to its evidence](docs/RESEARCH.md) or [propose a counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml).
-
-[Compare notes with related projects](docs/REFERENCES.md#technical-discussions) on sketch ownership, CAD automation and native regeneration.
+* **CATIA users** can [offer a second installation](https://github.com/MLYengineering/catre/issues/1). A release and service pack are enough for now.
+* **Reader developers** can [compare K19 with K20](CONTRIBUTING.md#compare-two-hole-sketches). Which sketch operands prove the Hole position is dimensioned?
+* **CAD engineers** can [challenge the three-copy comparison](docs/REFERENCES.md#collaboration-questions). Can a second method identify stale geometry while an edit is pending?
+* **Researchers** can [propose a synthetic counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml). State the prediction and the first result that would disprove it.
 
 ## Credits and scope
 
-This project builds on [catpart-parser](https://github.com/MadManJohnSmith/catpart-parser) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
+This project builds on [catpart-parser (now Cardis)](https://github.com/MadManJohnSmith/cardis) and uses [cadmpeg](https://github.com/cadmpeg/cadmpeg) for independent translation experiments. [References and attribution](docs/REFERENCES.md) distinguish source material, comparisons and local results. Older lab notes are in German. The English [research register](docs/RESEARCH.md) is the entry point.
 
 **K5.9, K5.11, K5.12 and K5.13 test files** · The unchanged synthetic [K5_9.CATPart](examples/native/K5_9.CATPart), [K5_11.CATPart](examples/native/K5_11.CATPart), [K5_12.CATPart](examples/native/K5_12.CATPart) and [K5_13.CATPart](examples/native/K5_13.CATPart) are available under [CC0 1.0 Universal](examples/native/CC0-1.0.txt). The file-specific dedications for [K5.9](examples/native/K5_9.CATPart.license), [K5.11](examples/native/K5_11.CATPart.license), [K5.12](examples/native/K5_12.CATPart.license) and [K5.13](examples/native/K5_13.CATPart.license) identify each exact sample by size and SHA-256. They exclude K5.7, other generated files and the Python generators.
 

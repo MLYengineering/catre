@@ -4,9 +4,29 @@ The most useful contribution is a result another person can repeat. English is p
 
 ## First contributions
 
-* **I have CATIA V5.** [Run one macro](docs/TWIN.md) that builds our test plate natively, or follow [one circle edit](docs/CATIA-TESTING.md#circle-test). Leave a [text comment on #1](https://github.com/MLYengineering/catre/issues/1). A failure at the first step is welcome.
-* **I have Python.** Try [the offline tour](README.md#inspect-two-catpart-files-without-catia), then [test a four-corner loop in #2](https://github.com/MLYengineering/catre/issues/2). See [open starter issues](https://github.com/MLYengineering/catre/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) for availability.
-* **I work on CAD translation.** [Review the three STEP controls](docs/CATPart-to-STEP.md). Can you suggest an independent check for a stale representation? Explain which result would disprove your idea.
+* **I have CATIA V5.** [Offer an authorized second installation in #1](https://github.com/MLYengineering/catre/issues/1). Share only the release and service pack. We have [one R21 SP0 result](docs/NATIVE-RUN-1.md) and are preparing [one combined package](docs/ROADMAP.md#next-combined-test). Please wait for it before testing.
+* **I have Python.** Try [the offline tour](README.md#inspect-two-catpart-files-without-catia) and the two-file exercise below. A useful contribution is one synthetic case that exposes a wrong target or a missing constraint.
+* **I work on CAD translation.** Choose a [question for an independent reader](docs/REFERENCES.md#collaboration-questions). Identify the file revision, unit, expected invariant and first disagreement. A written analysis is welcome.
+
+### Compare two Hole sketches
+
+K19 and K20 have the same through Hole and circular Pocket. Their [200 display vertices and 400 triangles](formats/h079.md) match. Can your reader tell which Hole has two positioning constraints?
+
+From the repository root, save the following as a local Python script in the root and run it with Python 3.11 or later. It reads two bundled synthetic files and writes nothing.
+
+```python
+from tools import features123, solver77
+
+for key in ("mixed", "positioned"):
+    part = features123.BY_KEY[key]
+    raw = (part.folder / part.file).read_bytes()
+    sketch, = (s for s in solver77.trace(raw) if s["role"] == "position")
+    print(part.file, sketch["xy"], [d["mm"] for d in sketch["dimensions"]])
+```
+
+Both centers are at (−55, −25) mm. K19 has no positioning distances. K20 has 55 mm to the vertical axis and 25 mm to the horizontal axis. A list of numbers alone cannot establish the targets. Follow the point and both axis references in your reader. As a control, exchange the two inputs while keeping the expected labels fixed. A geometry-only comparison will miss the swap.
+
+[Report a comparison](https://github.com/MLYengineering/catre/issues/new?template=research.yml) or send a small test. Include your reader and revision, the [input digests](examples/features/SHA256SUMS), actual target mapping and what the control did. Distinguish an unsupported record from a measured absence. Keep the synthetic inputs unchanged. Native driving behavior remains open.
 
 ### More research tasks
 

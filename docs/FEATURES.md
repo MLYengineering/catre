@@ -25,15 +25,12 @@ Save other work first. Send no path, user name, licence data or other file.
 2. Start CATIA with no document open.
 3. Run `K_features.CATScript` from that folder. Enter the folder when it asks.
 4. Wait for `Done.`
-5. Send `features_report.txt`. If you can, also send the `features_*.CATPart`
-   files that the macro saved.
+5. Keep `features_report.txt` and saved files private. Report only redacted
+   measurements, release, service pack, Update mode and the first unexpected step.
 
-**If CATIA crashes or hangs:** end it, start it again and run the macro again
-with the same folder. It skips the part that crashed and goes on with the
-next. Repeat until it says `Done.`
-
-**If the macro says a part could not be closed:** close it without saving and
-run the macro again.
+Stop at a warning, repair prompt, hang, crash or failed close. Preserve the last
+recorded step. Leave the remaining cases untested until the cause is reviewed.
+Follow the [safety precautions](CATIA-TESTING.md#before-opening-a-file).
 
 ## What the macro does
 
@@ -76,9 +73,9 @@ A subset of the parts may be run.
 
 | Outcome | Meaning | Next |
 |---|---|---|
-| Stored solid passes, Update changes the volume | CATIA reads the Hole differently than the generator wrote the solid. | Compare the changed dimension in the saved copy with the generator. |
-| Open fails for every Hole part, not for the rectangular pocket | The Hole feature itself is at fault, not a variant. | Build one native Hole with a macro and compare. |
-| Only one variant fails | That variant's fields are at fault. | Compare it with the nearest passing variant. |
+| Stored solid passes, Update changes the volume | The stored and rebuilt shapes disagree in volume. | Compare the changed dimension in the saved copy with the generator. |
+| Open fails for every Hole part, not for the rectangular pocket | Inspect the structure shared by the Hole cases. | Build one native Hole with a macro and compare. |
+| Only one variant fails | Check the fields unique to that variant. | Compare it with the nearest passing variant. |
 | A part passes | Its feature is accepted as stored and after Update. | Add an edit of its driving dimension as the next test. |
 
 A run against the stand-in is not a CATIA run. The tool tells them apart by

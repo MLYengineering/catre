@@ -2,7 +2,7 @@
 
 [Macro for CATIA](../examples/accept/K5_accept.CATScript) · [Macro for cscript](../examples/accept/K5_accept.vbs) · [Digests](../examples/accept/SHA256SUMS) · [How a report is judged](../formats/h106.md) · [Report a result](https://github.com/MLYengineering/catre/issues/1)
 
-**The macro has run on one installation.** CATIA V5R21 SP0 completed every step on K5.13. See the [first native run](NATIVE-RUN-1.md). Another installation or release is a new result. A stop at the first step is a useful result.
+**The macro has run on one installation.** CATIA V5R21 SP0 completed every step on K5.13. See the [first native run](NATIVE-RUN-1.md). Please wait for the [combined package](ROADMAP.md#next-combined-test) before any new run.
 
 The macro performs the [circle test](CATIA-TESTING.md#circle-test) for you. It opens one of our generated parts, reads the tree, checks that the pocket radius is a driving dimension, changes it from 15 to 18 mm, updates, saves a copy, reopens the copy and measures after each step. It writes a text report line by line. If CATIA crashes, the report still shows the step.
 
@@ -58,11 +58,9 @@ The macro stops at the first failure and says where. Close any open part **witho
 
 ## What to send back
 
-**The text of `accept_report.txt` is enough**, and `accept_restart.txt` if you ran the second pass. Paste them into the [shared test thread](https://github.com/MLYengineering/catre/issues/1) and add the part you used, your release, service pack and whether Update is set to automatic or manual. The reports hold numbers, flags and the error text of CATIA. They name no path, user or machine. Read the error text before you send it.
+Share a redacted text summary of `accept_report.txt` and, if available, `accept_restart.txt` in the [shared thread](https://github.com/MLYengineering/catre/issues/1). Name the part, release, service pack, Update mode, measured values and the first unexpected step. Report whether CATIA actually restarted. Leave unobserved steps open.
 
-The saved copies are the first files that CATIA wrote from one of ours. They would let us compare bytes. Sharing them is your choice. They contain the folder path, and they may contain details of your installation that we have not mapped. A student edition marks its files.
-
-Then test the next part in a new session and a new folder: [K5_12.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_12.CATPart), [K5_11.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_11.CATPart) and [K5_9.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_9.CATPart) as controls. The parts differ in few streams, so different outcomes point to those streams.
+Keep raw reports, screenshots and saved parts private. Errors can include paths, and files can identify an installation. The [first ladder](LADDER.md) already compared K5.12, K5.11 and K5.9 as controls. Only K5.13 completed the separate restart protocol.
 
 ## For maintainers
 
@@ -73,4 +71,4 @@ python -m tools.accept106 check path/to/returned/folder
 python -m unittest tools.test_accept106
 ```
 
-The first command names the candidate by its digest, walks the steps in order and reports the first one with a finding. From volume and centroid it derives diameter, depth and roof. It counts a run as native only if the saved copies are CATIA containers. A run against the stand-in saves text files and never counts.
+The first command names the candidate by its digest, walks the steps in order and reports the first one with a finding. From volume and centroid it derives diameter, depth and roof. The stand-in saves text files. A readable container alone cannot establish authorship or a restart. Compare the [operator report and file evidence](NATIVE-RUN-1.md) separately.

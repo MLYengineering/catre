@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>catre · Read and write CATIA V5 CATPart files with Python</title>
-<meta name="description" content="Explore two native R21 parts generated in Python without CATIA. Change a circular pocket in the interactive diagram and help test a real sketch edit in CATIA V5.">
+<meta name="description" content="Python generated a CATPart from dimensions. CATIA V5R21 SP0 rebuilt a radius edit and kept it after restart on one installation. Explore the plate and help replicate the result.">
 <link rel="canonical" href="https://mlyengineering.github.io/catre/">
 <meta property="og:url" content="https://mlyengineering.github.io/catre/">
 <meta property="og:title" content="catre · Read and write CATIA V5 CATPart files with Python">
-<meta property="og:description" content="Explore two native R21 parts generated in Python without CATIA. Change a circular pocket in the interactive diagram and help test a real sketch edit in CATIA V5.">
+<meta property="og:description" content="Python generated a CATPart from dimensions. CATIA V5R21 SP0 rebuilt a radius edit and kept it after restart on one installation. Explore the plate and help replicate the result.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://mlyengineering.github.io/catre/preview.png">
-<meta property="og:image:alt" content="A generated CATPart plate with a centered circular pocket. Can you edit it from 30 to 36 mm?">
+<meta property="og:image:alt" content="A generated CATPart plate with a centered pocket shown at 30 and 36 mm diameter.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
@@ -27,17 +27,17 @@
 <div class="intro">
 <div class="label"><i></i> OPEN RESEARCH &nbsp; / &nbsp; CATIA V5 R21</div>
 <h1>Native CATParts,<br>written in <em>Python.</em></h1>
-<p>We generated two CATIA V5 parts from dimensions alone, without a template or a running copy of CATIA. Can a designer still edit the sketch after reopening the file?</p>
-<div class="actions"><a class="primary" href="#test">Test a CATPart <span>↓</span></a><a href="#python">Try Python <span>↓</span></a></div>
+<p>Python built this plate from dimensions alone. On one V5R21 SP0 installation, CATIA rebuilt the pocket after a sketch edit and kept the change after a restart.</p>
+<div class="actions"><a class="primary" href="#test">See the evidence <span>↓</span></a><a href="#contribute">Contribute <span>↓</span></a></div>
 </div>
 
 <figure id="model">
-<figcaption><strong>K5.9</strong> <span>Circular pocket</span><small>mm</small></figcaption>
+<figcaption><strong>K5.13</strong> <span>Pocket geometry</span><small>mm</small></figcaption>
 <noscript><img src="k59.svg" alt="Axial section with a 10 mm deep pocket and a 6 mm roof."></noscript>
 <div id="viewer" hidden>
 <div class="drawing">
 <svg viewBox="0 0 700 446" role="img" aria-labelledby="model-title model-desc">
-<title id="model-title">K5.9 predicted geometry</title>
+<title id="model-title">Predicted geometry shared by K5.9 and K5.13</title>
 <desc id="model-desc">Underside of the 140 by 80 by 16 mm plate. A circular pocket starts on the bottom face.</desc>
 <defs>
 <linearGradient id="top" x1="0" x2="0.88" y1="0" y2="1"><stop stop-color="#b3d5ff"/><stop offset="0.45" stop-color="#669dff"/><stop offset="1" stop-color="#3359e0"/></linearGradient>
@@ -60,48 +60,67 @@
 <script src="plate.js" defer></script>
 
 <section id="test"><div class="wrap">
-<div class="label">01 &nbsp; / &nbsp; CATIA TEST</div>
-<h2>Change one dimension.</h2>
-<p class="lead">Can CATIA change the existing circle from Ø30 to Ø36 mm and keep the edit after a full restart? On one installation with V5R21 SP0 the answer is yes: <a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">first native run, 27 December 2026 ↗</a>. A second installation is the next test. One macro run does it and writes a text report. A refusal, a read-only dimension or a failed update is a useful result.</p>
-<div class="steps">
-<div><h3>01 &nbsp; Download one part</h3>
-<p>You decide where you are allowed to run this. Start CATIA V5 with no document open and outside PLM. Put <code>K5_13.CATPart</code> alone into a new folder with a neutral name. Never open K8.</p>
-<a href="https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart">K5_13.CATPart ↗</a> &nbsp; <a href="https://github.com/MLYengineering/catre/blob/main/docs/ACCEPT.md">Steps, precautions and checksum ↗</a></div>
-<div><h3>02 &nbsp; Run one macro</h3>
-<p>It opens the part, checks that the pocket radius is a driving dimension, changes R15 to R18, updates, saves a copy, reopens it and measures. It adds nothing and changes no setting. Each step is written to the report before it starts.</p>
-<a href="https://github.com/MLYengineering/catre/raw/main/examples/accept/K5_accept.CATScript">K5_accept.CATScript ↗</a></div>
-<div><h3>03 &nbsp; Restart and report</h3>
-<p>Restart CATIA and run the macro again for the fresh session check. Paste <code>accept_report.txt</code> and <code>accept_restart.txt</code> with your release and service pack. They hold numbers, flags and CATIA's error text, no path and no name.</p>
-<a href="https://github.com/MLYengineering/catre/issues/1">Report a result on GitHub ↗</a></div>
+<div class="label">01 &nbsp; / &nbsp; FIRST NATIVE RUN &nbsp; / &nbsp; 27 DEC 2026</div>
+<h2>One plate passed the full edit test.</h2>
+<p class="lead">A tester changed the existing driving radius in K5.13. CATIA updated the solid, saved a copy and reopened it. The tester reported the same measurements after restarting CATIA.</p>
+<div class="steps results">
+<div><h3>7 of 7</h3>
+<p>All seven generated parts in the first series passed their assigned checks. They include simpler shapes and three earlier versions of this plate.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/LADDER.md">Compare the seven inputs ↗</a></div>
+<div><h3>R15 → R18 mm</h3>
+<p>The diameter grew from 30 to 36 mm. The pocket stayed centered, with a depth of 10 mm and 6 mm of material above it.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/state/native/2026-12-27-r21sp0/accept_report.txt">Read the edit report ↗</a></div>
+<div><h3>169,021.24 mm³</h3>
+<p>The volume fell from 172,131.42 mm³ to the predicted value. It held after reopening and again in the reported fresh session.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/state/native/2026-12-27-r21sp0/accept_restart.txt">Check the restart report ↗</a></div>
 </div>
-<p>Want to see where it breaks? <a href="https://github.com/MLYengineering/catre/blob/main/docs/LADDER.md">One macro run tries seven parts ↗</a>, from a plain block to this plate, and goes on after a failure. <a href="https://github.com/MLYengineering/catre/raw/main/examples/ladder/catre_ladder.zip">Archive ↗</a></p>
-<p>Prefer not to open a file from us? <a href="https://github.com/MLYengineering/catre/blob/main/docs/TWIN.md">Another macro builds the same plate natively ↗</a> and saves nine small parts for comparison. The same test by hand is in the <a href="https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md#circle-test">protocol ↗</a>.</p>
-<details><summary>What should I measure?</summary>
-<p>The plate measures 140 × 80 × 16 mm. Check the opposing margins from the pocket to each edge and the roof above the bottom cut. Only report values you measured.</p>
+<p class="scope"><a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">Evidence and limits ↗</a> &nbsp; One installation and one circular-pocket design passed the full test. Other releases, Hole features and edits made by patching a native file offline still need confirmation.</p>
+<details><summary>How do the predicted dimensions compare?</summary>
+<p>The plate measures 140 × 80 × 16 mm. These design predictions include margins from the circle to each edge. The native report gives the center, depth and roof.</p>
 <table><thead><tr><th>Prediction</th><th>Ø30 mm</th><th>Ø36 mm</th></tr></thead><tbody>
 <tr><th>Volume (mm³)</th><td>172,131.42</td><td>169,021.24</td></tr>
 <tr><th>X margins (mm)</th><td>55 / 55</td><td>52 / 52</td></tr>
 <tr><th>Y margins (mm)</th><td>25 / 25</td><td>22 / 22</td></tr>
 <tr><th>Roof (mm)</th><td>6</td><td>6</td></tr></tbody></table>
-<p>The interactive drawing uses the design dimensions and V = 140 × 80 × 16 − π × (diameter / 2)² × 10. Native editing and persistence remain unverified.</p>
+<p>The drawing illustrates the shape shared by K5.9 and K5.13. It computes V = 140 × 80 × 16 − π × (diameter / 2)² × 10 from the design, independently of the reported volumes.</p>
 </details>
 </div></section>
 
+<section id="contribute"><div class="wrap">
+<div class="label">02 &nbsp; / &nbsp; CALL FOR CONTRIBUTORS</div>
+<h2>Help us test the next claim.</h2>
+<p class="lead">Eight more examples cover a rectangular pocket and seven Hole cases. They have only been checked offline. We are preparing one coordinated test session with edits, native controls and a second set of plate dimensions.</p>
+<div class="steps">
+<div><h3>CATIA users</h3>
+<p>Can you help repeat the result on another authorized installation? Tell us the release and service pack, ideally a different release. Please wait for the combined package.</p>
+<a href="https://github.com/MLYengineering/catre/issues/1">Register interest in issue #1 ↗</a></div>
+<div><h3>Reader developers</h3>
+<p>K19 and K20 have the same solid. Only K20 records two positioning distances. Can your reader find both and tell which axis each controls?</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md#compare-two-hole-sketches">Compare both sketches ↗</a></div>
+<div><h3>CAD engineers</h3>
+<p>A pending edit can leave the old wall in place. Help distinguish the dimension, sketch and stored solid with a synthetic example or a second measurement method.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#collaboration-questions">Explore five project discussions ↗</a></div>
+</div>
+<p>Share redacted observations or synthetic tests only. Keep original files, images, identifiers and private reports local. <a href="https://github.com/MLYengineering/catre/blob/main/docs/ROADMAP.md#next-combined-test">See the test plan ↗</a></p>
+</div></section>
+
 <section id="python"><div class="wrap pair">
-<div><div class="label">02 &nbsp; / &nbsp; NO CATIA REQUIRED</div>
+<div><div class="label">03 &nbsp; / &nbsp; NO CATIA REQUIRED</div>
 <h2>Read the sketches.</h2>
 <p>Four lines can describe the same plate with four shared corners or eight separate endpoints. Follow the actual links inside both files with Python 3.11+ and its standard library.</p>
-<a href="https://github.com/MLYengineering/catre/issues/2">Try the four-corner coding task ↗</a></div>
+<a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md#first-contributions">Choose an offline task ↗</a></div>
 <div class="terminal"><div>TERMINAL <button id="copy" hidden>Copy commands</button></div>
 <pre><code id="commands">git clone https://github.com/MLYengineering/catre.git
 cd catre
 python3 -S -m tools.tour</code></pre>
 <p>On Windows use <code>py -3</code> in place of <code>python3</code>.</p>
-<a href="https://github.com/MLYengineering/catre#write-a-catpart-from-dimensions">Generate both CATParts from scratch ↗</a></div>
+<a href="https://github.com/MLYengineering/catre#write-a-catpart-from-dimensions">Generate CATParts from scratch ↗</a></div>
 </div></section>
 <section id="research"><div class="wrap">
-<div class="label">03 &nbsp; / &nbsp; RESEARCH NOTES</div>
+<div class="label">04 &nbsp; / &nbsp; RESEARCH NOTES</div>
 <h2>Inside the CATPart format</h2>
+<a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md"><small>H-124</small><span>A native twin caught three wrong predictions about the saved sketch</span><b>→</b></a>
+<a class="note" href="https://github.com/MLYengineering/catre/blob/main/docs/FEATURES.md"><small>H-123</small><span>What eight new parts can tell us about pockets and holes</span><b>→</b></a>
 <a class="note" href="reader-lab.html"><small>H-049 / 050</small><span>Can a reader detect a moved hole? Compare four CATParts in 3D</span><b>→</b></a>
 <a class="note" href="k9.html"><small>H-048</small><span>Rotate a generated CATPart and section both circular cuts</span><b>→</b></a>
 <a class="note" href="circle-radius.html"><small>H-044</small><span>Where does CATIA V5 store a circle’s radius?</span><b>→</b></a>
