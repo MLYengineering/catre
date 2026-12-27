@@ -106,16 +106,21 @@ def camera(data, before, save):
         need(kind=='CATCameraFeat' and header[15:21]==compact(0)+integer(before),
              'camera header')
         header = header[:16]+integer(save)+header[21:]
-        # Twelve matrix entries, then a short unmodified extension packet.
+        # The extension follows the matrix in the H-092 pairs and the
+        # type field in the H-124 twin. Preserve its exact position.
         matrix = ref(words,'matrix')+compact(60)+b'\xe8\xe0\x07\x37'+compact(12)+compact(0)
         need(value.startswith(matrix),'initial camera matrix')
         k = len(matrix)+12*9+1
         need(all(value[j]==230 for j in range(len(matrix),k-1,9)) and
-             value[k-1]==254 and value[k:k+8]==ref(words,'$OSM_Xts')+b'\x81\xe8\xe0\x1a\x37\xfe\xfe',
-             'camera matrix extent')
-        out = ref(words,'matrix')+compact(60+4*12)+value[2:k+8]
-        k += 8
+             value[k-1]==254, 'camera matrix extent')
+        out = ref(words,'matrix')+compact(60+4*12)+value[2:k]
+        extension = ref(words,'$OSM_Xts')+b'\x81\xe8\xe0\x1a\x37\xfe\xfe'
+        after_type = not value.startswith(extension,k)
         for name,size in [('type',8),('viewAngle',16),('focus',16),('zoom',16),('Name',9)]:
+            if name == ('viewAngle' if after_type else 'type'):
+                need(value.startswith(extension,k), 'camera extension')
+                out += extension
+                k += len(extension)
             field = value[k:k+size]
             old,delta = (3,2) if name=='Name' else (2,1)
             need(field.startswith(ref(words,name)+compact(old)+b'\xe8') and

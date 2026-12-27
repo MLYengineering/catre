@@ -11,8 +11,10 @@ from catre.graph import decode
 from catre.lineage import serial_fields
 from catre.scope import first_pad, need
 from catre.spec_stream import parse
+from catre.synchro import State
 from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, floors109,
-                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, solver77, twin96)
+                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, solver77,
+                   state102, twin96)
 
 REFERENCE = 'K5_13.CATPart'
 TWIN = {f'twin_{state}.CATPart': state for state in twin96.STATES}
@@ -151,6 +153,81 @@ def length_binding(spec, serial):
         return None
 
 
+def radius_reading(pocket, expected):
+    facts = pocket['observed']
+    radii = [k for k, v in facts.items() if k.startswith('ConstraintDYS.') and v['type'] == 44]
+    if len(radii) != 1 or 'stored' not in facts[radii[0]]:
+        return None
+    label, = radii
+    r = facts[label]
+    # A support child can have a ConstraintDYS label too. Require the sketch's
+    # own roster and solver to identify the same constraint on the same circle.
+    constraints = [k for k in facts['members'] if k.startswith('ConstraintDYS.')]
+    circles = [k for k in facts['members'] if k.startswith('2DCircle.')]
+    match = (expected['constraints'] and constraints == facts['solver'] == [label]
+             and len(circles) == 1 and r['elements'] == circles and r['stored'] == expected['radius']
+             and r['radius'] == expected['circle_radius'])
+    return pocket['objects'][label]['serial'], r, bool(match)
+
+
+def solver_agreement(spec, rows, words, sketch, serial):
+    solver = serial_fields(rows[sketch], words)['SolveManager']
+    members, _ = indexed(rows[solver].data, words, 'Constraints')
+    row = rows[serial]
+    node = decode(spec, row.offset, row.end, words)
+    return members == [(serial, node.ident)] if node else None
+
+
+def pending_length_matches_resave(resave, pending):
+    """Test the old operands against the preceding save, never relax the ID check."""
+    def reading(raw, stage):
+        spec = read_regions(raw)[16]
+        book = solver77.Sketches(spec.payload, spec.offset)
+        pocket = diff_k59.inspect(raw)['Pocket']
+        key, _, match = radius_reading(pocket, TARGETS[stage])
+        sketch = pocket['objects']['sketch']['serial']
+        solver = solver_agreement(book.data, book.rows, book.w, sketch, key)
+        mode = key80.constraint_mode(book.data, book.rows[key], book.w)
+        need(solver is not None and mode in (1, 2), 'radius mode or solver')
+        if not (match and solver and mode == 1):
+            return False
+        fields = solver77.constraint(book.rows[key].data, book.w)
+        (length, indexed_id), = fields['values']
+        need(book.owners.get(length) == key and book.groups[key] == [length]
+             and fields['_FtrList'].count((length, 0)) == 1
+             and book.rows[length].role == 'Radius', 'radius owner')
+        state = State(book.data, book.rows, book.w)
+        operand, = [f for f in state.fields[key] if f.name == 'values']
+        need(operand.reference and operand.type == 0x17, 'values operand')
+        headers, _ = identity117._headers(spec, book.rows, book.w)
+        for i, kind in ((key, 'ConstraintDYS'), (length, 'LENGTH')):
+            need(book.oid(i, kind) == headers[i] not in identity117.MISSING
+                 and list(headers.values()).count(headers[i]) == 1, 'unique radius IDs')
+        return state, headers, key, length, fields, operand, indexed_id
+
+    if not isinstance(resave, bytes) or not isinstance(pending, bytes):
+        return None
+    try:
+        original = reading(resave, 'resave')
+        edited = reading(pending, 'pending')
+        if original is False or edited is False:
+            return False
+        a, ids, key, length, before, previous, old_index = original
+        b, updated, owner, target, after, current, new_index = edited
+        # Only the LENGTH header ID is renewed. Its owner's two operands still
+        # identify the old LENGTH while its input has lost the synchronized bit.
+        if not (key == owner and length == target and before == after
+                and ids[length] == previous.operand == old_index == current.operand == new_index
+                and previous.marker == 0xF4 and current.marker == 0xE4
+                and not a.stale(key) and b.stale(key)
+                and ids[length] != updated[length] and updated == {**ids, length: updated[length]}):
+            return False
+        cleared, stale, _ = a.spread(length)
+        return state102.observed(a, b) == (set(cleared), stale)
+    except ERRORS:
+        return None
+
+
 def with_radius_mode(result, raw, serial, *, sketch=None):
     """Keep measured values when the saved constraint cannot establish driving."""
     if sketch is not None:
@@ -163,11 +240,7 @@ def with_radius_mode(result, raw, serial, *, sketch=None):
             # The loose link comparison retains serials only. The strict sketch
             # reader already checks IDs but can abstain during a pending edit.
             result['length_binding_agrees'] = length_binding(spec, serial)
-            solver = serial_fields(rows[sketch], words)['SolveManager']
-            members, _ = indexed(rows[solver].data, words, 'Constraints')
-            node = decode(spec, row.offset, row.end, words)
-            if node:
-                result['solver_id_agrees'] = members == [(serial, node.ident)]
+            result['solver_id_agrees'] = solver_agreement(spec, rows, words, sketch, serial)
         mode = key80.constraint_mode(spec, row, words)
     except ERRORS:
         mode = None
@@ -188,22 +261,12 @@ def links(raw, reference, expected):
     # The strict sketch reader can reject a deliberate pending edit. This decoder
     # retains both readings even when the dimension is ahead of the geometry.
     pocket = delta['control']['Pocket']
-    facts = pocket['observed']
-    radii = [k for k, v in facts.items() if k.startswith('ConstraintDYS.') and v['type'] == 44]
-    if len(radii) != 1 or 'stored' not in facts[radii[0]]:
+    reading = radius_reading(pocket, expected)
+    if reading is None:
         return result
-    label, = radii
-    r = facts[label]
-    # A support child can have a ConstraintDYS label too. Require the sketch's
-    # own roster and solver to identify the same constraint on the same circle.
-    constraints = [k for k in facts['members'] if k.startswith('ConstraintDYS.')]
-    circles = [k for k in facts['members'] if k.startswith('2DCircle.')]
-    result.update(dimension_mm=r['stored'], circle_mm=r['radius'],
-                  matches_target=bool(expected['constraints'] and constraints == facts['solver'] == [label]
-                                      and r['elements'] == circles and r['stored'] == expected['radius']
-                                      and r['radius'] == expected['circle_radius']))
-    return with_radius_mode(result, raw, pocket['objects'][label]['serial'],
-                            sketch=pocket['objects']['sketch']['serial'])
+    key, r, match = reading
+    result.update(dimension_mm=r['stored'], circle_mm=r['radius'], matches_target=match)
+    return with_radius_mode(result, raw, key, sketch=pocket['objects']['sketch']['serial'])
 
 
 def pad(raw):
@@ -268,9 +331,17 @@ def inspect_part(raw, reference, state, *, rung=None):
 
     def picks():
         rows = operations(identity117.inspect(raw))
-        return {r['kind']: r['sketch_pick'] is not None and not r['problems']
-                and len(r['ids']) == 5 and None not in r['ids'].values()
-                and len(set(r['ids'].values())) == 1 for r in rows}
+        # A HybridBody owns the operation, which owns the sketch. Its
+        # roster has no fifth copy. ID equality alone cannot supply a pick.
+        checks['id_count'] = {r['kind']: len(r['ids']) for r in rows}
+        checks['available_ids_agree'] = {
+            r['kind']: bool(r['ids']) and len(set(r['ids'].values())) == 1
+            and r['ids'].get('member') not in identity117.MISSING
+            and set(r['ids']) == set(identity117.NESTED if r.get('nested_sketch') else identity117.ALL)
+            for r in rows}
+        return {r['kind']: None if r.get('nested_sketch') else
+                r['sketch_pick'] is not None and not r['problems'] and checks['available_ids_agree'][r['kind']]
+                for r in rows}
 
     def walls():
         trial = ancestry105.trial(raw)
@@ -420,15 +491,22 @@ def check(folder):
     ladder_run = bool(ladder) or reports['ladder']['status'] != 'missing'
     originals = original_parts(folder, known, reports, ladder_run)
     ladder_folder = ladder_run or any('rung' in item for item in originals)
-    parts = {}
+    parts, pair = {}, {}
     for states, phases in ((TWIN, ('twin',)), (dict.fromkeys(SAVES, 'updated'), ('first', 'restart'))):
-        group = {name: saved(read(folder/name, twin96.LIMIT), reference, state, known)
-                 for name, state in states.items()}
+        group = {}
+        for name, state in states.items():
+            raw = read(folder/name, twin96.LIMIT)
+            group[name] = saved(raw, reference, state, known)
+            if state in ('resave', 'pending'):
+                pair[state] = raw
         # Avoid unrelated missing-file lists in a ladder folder.
         if (not ladder_folder
                 or any(reports[p]['status'] != 'missing' for p in phases)
                 or any(item['status'] != 'missing' for item in group.values())):
             parts.update(group)
+    pending = parts.get('twin_pending.CATPart', {}).get('checks', {}).get('links_vs_K5_13')
+    if isinstance(pending, dict):
+        pending['pending_length_matches_resave'] = pending_length_matches_resave(**pair)
     parts.update(ladder)
     present = {name: item for name, item in parts.items() if item['status'] != 'missing'}
     found = present or originals or any(r['status'] != 'missing' for r in reports.values())

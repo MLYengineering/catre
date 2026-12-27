@@ -51,22 +51,43 @@ def _member(data, words):
     return members[0], key_end, sep+1, oid
 
 
+def _profile_value(data, profile, words):
+    """A pending Profile has an open input marker and the stale header bit."""
+    packet = attrs(data, profile)
+    key, pos = word(packet, 0, words)
+    repeated, stop = compact_at(packet, pos)
+    marker = b'\xe8\xe4' if data[profile.offset+14] & 4 else b'\xe8\xf4'
+    need(key == 'ProfileList' and packet[stop:] == marker + bytes.fromhex('1737fefefe'),
+         'ProfileList value layout')
+    start = end_of(data, profile.offset+7, profile.end, 6)+6
+    return repeated, [start+pos, start+stop]
+
+
 def _selection(data, words, op, profile):
     """Return serial, ID and half-open CATPrtCont ranges for the three fields."""
     a, b = _profile_key(op, words)
     op_base = op.link_end-1-len(op.data)
     base = profile.link_end-1-len(profile.data)
     (ea, oid), end, target, identifier = _member(profile.data, words)
-    packet = attrs(data, profile)
-    key, pos = word(packet, 0, words)
-    repeated, stop = compact_at(packet, pos)
-    need(key == 'ProfileList' and packet[stop:] == bytes.fromhex('e8f41737fefefe'),
-         'ProfileList value layout')
+    repeated, span = _profile_value(data, profile, words)
     need(repeated == oid, 'ProfileList value ID')
-    start = end_of(data, profile.offset+7, profile.end, 6)+6
     return ea, oid, dict(profile_key=[op_base+a, op_base+b], list_key=[base, base+end],
                          ea=[base+target, base+identifier], oid=[base+identifier, base+len(profile.data)],
-                         repeated=[start+pos, start+stop])
+                         repeated=span)
+
+
+def _nested_sketch(rows, words, owners, body, roster, op, sk, fields):
+    """HybridBody lists operations. Each operation owns its single sketch."""
+    if rows[body].kind == 'HybridBody':
+        need(serial_fields(rows[body], words) == {'_FtrList': list(roster)}
+             and all(rows[k].kind in OPERATIONS for k in roster)
+             and rows[sk].kind == 'PRTSketch' and owners[sk] == op and sk not in roster
+             and [k for k in fields['_FtrList'] if rows[k].kind == 'PRTSketch'] == [sk],
+             'operation sketch ownership')
+        return True
+    need(rows[body].kind == 'MechanicalTool' and rows[sk].kind == 'PRTSketch'
+         and owners[sk] == body and sk in roster, 'sketch outside operation body')
+    return False
 
 
 def specification(data):
@@ -84,7 +105,10 @@ def specification(data):
 
     bodies = {}
     for i, row in rows.items():
-        if row.kind != 'MechanicalTool' or (not row.data and not groups[i]):
+        if row.kind == 'HybridBody':
+            if not any(rows[k].kind in OPERATIONS for k in groups[i]):
+                continue
+        elif row.kind != 'MechanicalTool' or (not row.data and not groups[i]):
             continue
         roster, _ = indexed(row.data, words, '_FtrList')
         members = dict(roster)
@@ -106,9 +130,8 @@ def specification(data):
              and fields['_FtrList'].count(p) == 1, 'Profile owner')
         need(attribute(data, op, words, 'Profile')[0] == ids[p] > 0, 'feature Profile ID')
         sk, oid, spans = _selection(data, words, op, rows[p])
-        need(rows[sk].kind == 'PRTSketch' and owners[sk] == body and sk in roster,
-             'sketch outside operation body')
-        need(oid == ids[sk] == roster[sk], 'sketch header or roster ID')
+        nested = _nested_sketch(rows, words, owners, body, roster, i, sk, fields)
+        need(oid == ids[sk] and (nested or oid == roster[sk]), 'sketch header or roster ID')
         need(sk not in selected, 'sketch reused by another Pad or Pocket')
         selected.add(sk)
         result = fields['ResultOUT']
@@ -117,8 +140,9 @@ def specification(data):
         if prior is not None:
             need(isinstance(prior, tuple) and prior[1] == 'ResultOUT', 'prior result link')
         order = list(roster)
+        before = None if nested else order.index(sk) < order.index(i)
         paths.append(dict(operation=i, kind=op.kind, body=body, profile=p, sketch=sk, sketch_id=oid,
-                          before=order.index(sk) < order.index(i), result=result, spans=spans))
+                          before=before, result=result, spans=spans))
     private = sum(row.kind == 'PRTSketch' and rows[owners[i]].kind == 'Hole'
                   for i, row in rows.items())
     return dict(paths=paths, private_hole_sketches=private), rows, words, owners
@@ -133,6 +157,7 @@ def _history(history, rows, words, owners, paths):
         uses.update(s.inputs)
     for path in paths:
         i = path['operation']
+        need(len(by[i]) == 1, 'operation history')
         op, = by[i]
         sk, = by[path['sketch']]
         result, = by[path['result']]
@@ -255,6 +280,10 @@ def controls(raw, paths):
             _reject(bytes(data), 'spec', 'sketch outside operation body')
             counts['cross_body_rejected'] += 1
             continue
+        if x['before'] is None:
+            _reject(bytes(data), 'spec', 'operation sketch ownership')
+            counts['nested_exchange_rejected'] += 1
+            continue
         exchanged = inspect(bytes(data), stage='spec')['paths']
         targets = {p['operation']: p['sketch'] for p in exchanged}
         need(targets[x['operation']] == y['sketch'] and targets[y['operation']] == x['sketch'],
@@ -278,7 +307,7 @@ def measure(raw, result):
                    multi_body_paths=len(paths) if len(bodies) > 1 else 0,
                    h055_paths=baseline, h055_documents=int(baseline > 0))
     for p in paths:
-        summary.update(edges=p['edges'], sketch_first=int(p['before']),
+        summary.update(edges=p['edges'], sketch_first=int(p['before'] is True),
                        sketch_ea_first=int(p['sketch'] < p['operation']),
                        repeated_parents=int(p['repeated'] > 0),
                        extra_parents=int(p['repeated'] + p['other'] > 0))

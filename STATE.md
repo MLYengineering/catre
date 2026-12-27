@@ -194,7 +194,9 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
-Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance. Defer new studies and variants until a native result arrives.
+Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance.
+
+[Package C · H-124](formats/h124.md) tested F1 to F8. Five hold as written. Repeat the file comparisons on a second installation, keeping the three counterexamples visible. For E, trace the Pad LENGTH through the operation-owned sketches on the R21 HybridBody. Require a manual pending Pad save to check the affected set before enabling writes. K24 has no native Pad trial yet.
 
 Since the [first native run](docs/NATIVE-RUN-1.md) the order follows its [work packages](docs/NATIVE-RUN-1.md#work-packages): A, a second installation. B, what CATIA rewrites when it saves a generated part. C, F1 to F8 on the nine twin parts and the reader gaps. D, existing generators as rungs of a second ladder. E, a K24 plan on the native twin. Steps 0 to 3 below have one native result each and stay open for a second installation.
 
