@@ -229,6 +229,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Native twin
 
+[H-124](../formats/h124.md) · Package C. F2 and F4–F7 hold. F1, F3 and F8 differ at the dimension attribute, body roster and CurrentAxis. All 18 twin operations have four matching sketch IDs. The pending radius explains 13 reference markers and nine flags. The revised readers follow all eight updated circles to R18. The HybridBody remains outside K24 eligibility.
+
 [H-096](../formats/h096.md) · Open. A [macro](TWIN.md) builds the K5.9 design inside CATIA with the same four bare lines and closed circle as the scripted fixtures of H-093. It saves six states of the twin, including an edit without Update and two inactive states, and three stages of a second part with a free circle, a driving radius and an origin attachment. A VBScript engine ran it against a stand-in and detected seven broken variants. All 53 member names occur in pycatia 0.11.1. No CATIA session ran. Nineteen predictions are frozen for the first native run.
 
 ## Rules from the public population

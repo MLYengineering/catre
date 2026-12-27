@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from struct import pack
 
-from catre.centering import attrs
 from catre.check_document import read_regions
 from catre.construct import integer
 from catre.foundation import compact
@@ -19,6 +18,7 @@ from tools.mixed55 import UNSUPPORTED
 
 SPEC = ('member', 'roster', 'header', 'value')
 ALL = (*SPEC, 'mode')
+NESTED = ('member', 'header', 'value', 'mode')
 MISSING = (None, 0, 0xffffffff)
 
 
@@ -40,16 +40,6 @@ def _members(row, words, key, base):
     if key == 'ProfileList':
         need(len(result) == 1 and p == len(data), 'single complete ProfileList')
     return result
-
-
-def _value(spec, row, words):
-    packet = attrs(spec.payload, row)
-    label, p = word(packet, 0, words)
-    oid, q = compact_at(packet, p)
-    need(label == 'ProfileList' and packet[q:] == bytes.fromhex('e8f41737fefefe'),
-         'ProfileList value layout')
-    start = spec.offset + end_of(spec.payload, row.offset+7, row.end, 6) + 6
-    return oid, [start+p, start+q]
 
 
 def _headers(spec, rows, words):
@@ -92,11 +82,11 @@ def _modes(region):
     return slots, Counter(v['roots']), Counter(v['sketches']), objects
 
 
-def conflicts(ids):
+def conflicts(ids, keys=ALL):
     """Report differences, without voting for an authoritative ID."""
-    problems = [f'missing {k}' for k in ALL if ids[k] in MISSING]
+    problems = [f'missing {k}' for k in keys if ids[k] in MISSING]
     if ids['member'] not in MISSING:
-        problems.extend(f'member != {k}' for k in ALL[1:]
+        problems.extend(f'member != {k}' for k in keys[1:]
                         if ids[k] not in MISSING and ids[k] != ids['member'])
     return problems
 
@@ -127,21 +117,29 @@ def inspect(raw):
             prior = fields.get('ResultIN')
             need(prior is None or (isinstance(prior, tuple) and prior[1] == 'ResultOUT'),
                  'prior result link')
-            need(rows[body].kind == 'MechanicalTool' and rows[p].kind == 'Profile'
+            need(rows[body].kind in ('MechanicalTool', 'HybridBody') and rows[p].kind == 'Profile'
                  and owners[p] == i and not groups[p] and fields['_FtrList'].count(p) == 1
                  and sorted(fields['_FtrList']) == sorted(groups[i]), 'Profile owner')
             need(attribute(data, op, words, 'Profile')[0] == ids[p] not in MISSING
                  and population[ids[p]] == 1, 'operation Profile ID')
             (sk, pair), = _members(rows[p], words, 'ProfileList', spec.offset).items()
             item['member_serial'] = sk
-            need(rows[sk].kind == 'PRTSketch' and owners[sk] == body, 'foreign sketch')
             if body not in rosters:
                 rosters[body] = _members(rows[body], words, '_FtrList', spec.offset)
             roster = rosters[body]
             need(set(roster) == set(groups[body]), 'body membership')
             need(roster[i][0] == ids[i] not in MISSING and population[ids[i]] == 1, 'operation ID')
-            copies = dict(member=pair, roster=roster[sk], header=(ids[sk], headers[sk]),
-                          value=_value(spec, rows[p], words), mode=(None, None))
+            nested = profile107._nested_sketch(rows, words, owners, body, roster, i, sk, fields)
+            copies = dict(member=pair)
+            if nested:
+                # The operation list records the serial with a zero separator.
+                # There is no independent sketch ID in the body roster.
+                item['nested_sketch'] = True
+            else:
+                copies['roster'] = roster[sk]
+            value, span = profile107._profile_value(data, rows[p], words)
+            copies.update(header=(ids[sk], headers[sk]),
+                          value=(value, [spec.offset + pos for pos in span]), mode=(None, None))
             if len(slots[sk]) == 1:
                 owner, oid, span, location = slots[sk][0]
                 copies['mode'] = (oid, span)
@@ -156,7 +154,7 @@ def inspect(raw):
                 problems.append('mode membership')
             item['ids'] = {key: value for key, (value, _) in copies.items()}
             item['spans'] = {key: span for key, (_, span) in copies.items()}
-            problems.extend(conflicts(item['ids']))
+            problems.extend(conflicts(item['ids'], NESTED if nested else ALL))
             if population[ids[sk]] != 1:
                 problems.append('ambiguous sketch header')
         except UNSUPPORTED as exc:
@@ -214,13 +212,14 @@ def measure(raw):
     examples = []
     for j, item in enumerate(original):
         need(set(item['ids'].values()) == {baseline[j]['sketch_id']}, 'clean ID disagreement')
-        width, = {item['spans'][k][1]-item['spans'][k][0] for k in SPEC}
+        keys_present = NESTED if item.get('nested_sketch') else ALL
+        width, = {item['spans'][k][1]-item['spans'][k][0] for k in keys_present[:-1]}
         other = next(x for x in candidates[width] if x not in taken)
         counts[item['kind']] += 1
         counts[f'width_{width}'] += 1
         counts['secondary_body'] += item['body'] != 3
-        # Two positive IDs over five fields. Exercise every nonempty subset.
-        trials = (keys for n in range(1, len(ALL)+1) for keys in combinations(ALL, n))
+        # Exercise every nonempty subset of the four or five physical copies.
+        trials = (keys for n in range(1, len(keys_present)+1) for keys in combinations(keys_present, n))
         for keys in trials:
             changed = _replace(raw, item, keys, other)
             result = inspect(changed)
@@ -229,16 +228,16 @@ def measure(raw):
                  and row['ids'] == {k: other if k in keys else v for k, v in item['ids'].items()},
                  'lost original reference or ID evidence')
             need(result[:j]+result[j+1:] == original[:j]+original[j+1:], 'collateral change')
-            if keys == ALL:
+            if keys == keys_present:
                 need(row['sketch_pick'] == item['sketch_pick'] and not row['problems'],
                      'consistent rename changed selection')
-                counts['all_five_consistent'] += 1
+                counts['all_five_consistent' if keys_present == ALL else 'all_four_consistent'] += 1
                 continue
             need(row['sketch_pick'] is None and row['problems'], 'conflicting pick released')
             counts['conflicts_withheld'] += 1
             counts['unaffected_picks'] += len(result)-1
-            for n in (2, 3, 4):
-                if len({row['ids'][k] for k in ALL[:n]}) == 1:
+            for n in range(2, len(keys_present)):
+                if len({row['ids'][k] for k in keys_present[:n]}) == 1:
                     counts[f'agree_on_first_{n}'] += 1
             if keys in (('member', 'roster'), ('member', 'roster', 'value')):
                 counts['matching_wrong_pair_withheld'] += 1
