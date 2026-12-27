@@ -255,6 +255,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-122](../formats/h122.md) · Established for one installation of V5R21 SP0. When CATIA saves a generated part without an edit, 995 of 995 attributes of L1, L2 and L3 keep their value. The solid and the mode stream stay byte for byte. CATIA reorders attributes in 2 to 7 rows and the dictionary, as it does between two saves of its own twin. After the edit to R18, 12 of 15 changed values depend on the session. `Sense` of the circle and `Activity` of the constraint change with the edit.
 
+[H-123](../formats/h123.md) · Open. Eight generated parts with features that the first native run did not cover: the rectangular pocket K5.7 and the Hole cases K13 to K20, through, blind, counterbored, threaded, two in one body, beside a pocket and positioned. One macro opens each, lists shapes, measures before and after Update and saves. A judge compares shapes and volume with the prediction. No fillet. No CATIA session ran on these parts.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

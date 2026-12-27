@@ -20,6 +20,8 @@
 Dim MockState, MockRegistry, MockNext, MockDocs, MockFso, MockScenario
 Dim MockLines, MockOrigin
 Dim MockPlan
+Dim MockFeatures
+Set MockFeatures = CreateObject("Scripting.Dictionary")
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -55,6 +57,7 @@ Sub ResetPart()
     Set MockState = CreateObject("Scripting.Dictionary")
     Set MockLines = CreateObject("Scripting.Dictionary")
     PutS "sketches", 0
+    PutS "generic", False
     PutS "edit", ""
     PutS "pad_exists", False
     PutS "pocket_exists", False
@@ -125,6 +128,11 @@ End Sub
 
 Sub LoadRung(name)
     LoadCandidate
+    PutS "generic", False
+    If MockFeatures.Exists(name) Then
+        LoadFeature name
+        Exit Sub
+    End If
     If Left(name, 3) = "L1_" Then
         PutS "sketches", 1
         PutS "pocket_exists", False
@@ -141,6 +149,26 @@ Sub LoadRung(name)
         PutS "centre_on_origin", False
     End If
 End Sub
+
+' The feature macro of tools/features123.py opens parts with other features.
+' A test names them: MockFeatures.Add FILE, "SHAPES SKETCHES VOLUME_M3". Such a
+' part has that many shapes and that solid. Scenarios: update_fails, open_fails,
+' crash_on_open, volume_shifts (Update changes the solid), stays_stale (a shape
+' is not up to date after Update), shape_missing (one shape fewer).
+Sub LoadFeature(name)
+    Dim parts
+    parts = Split(MockFeatures.Item(name), " ")
+    PutS "generic", True
+    PutS "generic_shapes", CLng(parts(0))
+    PutS "sketches", CLng(parts(1))
+    PutS "generic_volume", CDbl(parts(2))
+    PutS "generic_dirty", False
+    If MockScenario = "shape_missing" Then PutS "generic_shapes", CLng(parts(0)) - 1
+End Sub
+
+Class MockFeature
+    Public Name
+End Class
 
 ' rung:PREFIX:NAME selects a scenario for one file.
 Sub AimScenario(name)
@@ -437,11 +465,20 @@ End Function
 Class MockShapes
     Public Property Get Count
         Count = 0
+        If GetS("generic") Then
+            Count = GetS("generic_shapes")
+            Exit Property
+        End If
         If GetS("pad_exists") Then Count = Count + 1
         If GetS("pocket_exists") Then Count = Count + 1
     End Property
     Public Function Item(name)
-        If name = "Pad_Block" And GetS("pad_exists") Then
+        If GetS("generic") Then
+            If Not IsNumeric(name) Then Err.Raise 1016
+            If name < 1 Or name > GetS("generic_shapes") Then Err.Raise 1016
+            Set Item = New MockFeature
+            Item.Name = "Shape." & name
+        ElseIf name = "Pad_Block" And GetS("pad_exists") Then
             Set Item = NewPrism(False)
         ElseIf name = "Pocket_Circle" And GetS("pocket_exists") Then
             Set Item = NewPrism(True)
@@ -502,6 +539,11 @@ Class MockPart
         Dim cuts
         If MockScenario = "fail_update_of_edit" And GetS("radius_spec") > 15.5 Then Err.Raise 1020
         If MockScenario = "update_fails" And GetS("candidate") Then Err.Raise 1040
+        If GetS("generic") Then
+            If MockScenario = "volume_shifts" Then PutS "generic_volume", GetS("generic_volume") * 0.99
+            PutS "generic_dirty", (MockScenario = "stays_stale")
+            Exit Sub
+        End If
         If MockScenario <> "edit_ignored" Then PutS "radius_geom", GetS("radius_spec")
         If MockScenario = "centre_moves" And GetS("radius_spec") > 15.5 Then PutS "centre_x", 2
         If GetS("pad_exists") And Not GetS("pad_off") Then
@@ -533,6 +575,8 @@ Class MockPart
             IsUpToDate = Not GetS("pad_dirty")
         ElseIf TypeOfMock(o) = "circle_sketch" Then
             IsUpToDate = Not GetS("sketch_dirty")
+        ElseIf GetS("generic") Then
+            IsUpToDate = Not GetS("generic_dirty")
         Else
             IsUpToDate = True
         End If
@@ -584,11 +628,21 @@ Class MockMeasurable
         If GetS("solid_pocket") Then Removed = 3.14159265358979 * GetS("solid_radius") * GetS("solid_radius") * GetS("solid_depth")
     End Function
     Public Property Get Volume
+        If GetS("generic") Then
+            Volume = GetS("generic_volume")
+            Exit Property
+        End If
         If Not GetS("solid_pad") Then Err.Raise 1026
         Volume = (GetS("solid_area") * GetS("solid_height") - Removed()) * 0.000000001
     End Property
     Public Sub GetCOG(cog)
         Dim block
+        If GetS("generic") Then
+            cog(0) = 0
+            cog(1) = 0
+            cog(2) = 0
+            Exit Sub
+        End If
         If Not GetS("solid_pad") Then Err.Raise 1026
         block = GetS("solid_area") * GetS("solid_height")
         cog(0) = -Removed() * GetS("centre_x") / (block - Removed())
