@@ -48,6 +48,8 @@ For a dimensioned circle, read `radius_mode_integer` in `sketch` and `links_vs_o
 
 The link check can read a pending edit even when the strict sketch check abstains. Require the radius in the sketch roster and the solver list, targeting the same circle. Check `solver_id_agrees` against the constraint header. The link diff covers selected relationships, so an empty `changed_fields` does not establish driving. Stopped saves keep observations without a final verdict.
 
+In the link result, `length_binding_agrees` checks the next step from the radius constraint to its owned LENGTH. A pending R18 dimension on an R15 circle can match only if this binding holds. A conflicting ID or foreign owner makes the match false. Unreadable or ambiguous evidence leaves an otherwise matching result null. Keep both numbers even when the binding fails. On a real return check this field first in the pending save, then look for the first Update or reopen where the circle and both wall radii stop following the dimension.
+
 ## Compare the native twin
 
 Start with `twin_first.CATPart`. Check the 140 × 80 × 16 mm plate, centred R15 circle, driving dimension, 10 mm blind cut from below and 6 mm roof. The sketch comparison pairs the four-line profile and the circle by shape. It reports ordered geometry and dependency changes against the shipped K5.13. The separate link comparison follows each operation to its profile. Keep incomplete coverage visible. Inspect the five sketch IDs, wire edge counts, two half walls, entry and floor planes, contours, supports and key counts before attributing a difference to a constraint.
@@ -111,6 +113,23 @@ Use the two test commands above and `python3 -m unittest tools.test_key80`. At `
 In all six radius pairs and both offset changes, only the selected dimension switched from `expression` to `driven`. The parameter values, circle and wall radii stayed fixed. Every region outside the specification, including the display, remained byte-identical. Both pending inputs had the same 3 mm discrepancy warning. On K5.13 with an unknown scalar (`84`), cadmpeg retained `expression` and catre abstained. The overall status was `ok` on all 16 inputs, including that unknown. The K5.13 and K20 controls still report `history.object-records-unresolved` as a blocking decode loss.
 
 These are synthetic offline checks. On the first authorized return, compare the saved mode with the reported mode at the same step. Record the first disagreement or missing reading, then check the measured diameter after a confirmed restart.
+
+### Pending length controls
+
+We predicted that a stale identity could escape the pending check even with the right driving mode and both expected readings. The link check now reuses the [H-077](../formats/h077.md) ownership and identity checks without requiring the sketch to have updated. For this indexed R21 layout, compare the LENGTH header with the constraint's `values` reference in the value body and the ID beside its serial in the link list. Require one owned LENGTH in the constraint roster. The native shaft's suffix-87 zero placeholder remains a separate case.
+
+| Synthetic control | Header ID | Value body ID | Indexed ID |
+|---|---|---|---|
+| K5.9 and K5.11 | [15690,15695) | [15819,15824) | [18342,18347) |
+| K5.12 and K5.13, including the R18 build | [15722,15727) | [15851,15856) | [18374,18379) |
+| K20 equal offsets, constraint 118 | [21213,21218) | [21342,21347) | [25602,25607) |
+| K20 equal offsets, constraint 120 | [21538,21543) | [21667,21672) | [25729,25734) |
+
+These are absolute half-open byte spans including the wide integer lead. Run `python3 -m unittest tools.test_solver77 tools.test_returned`. For each K5 control use the original R15 and the R18 dimension alone. Include the fresh K5.13 R18 build as a ninth state. In each state [length_ids](../tools/test_solver77.py) substitutes ID 70000 in each subset of the three fields. At `0d234f2`, the link check matched all 54 conflicting cases. It now matches 0/54 and retains all 18 originals and consistent renames. On K20 both offsets start at 35 mm. Substituting the other offset's ID in any nonempty subset still blocks all 14 edits. Even three agreeing copies can duplicate an existing ID.
+
+**Independent comparison.** Pipe the same bytes to [cadmpeg at 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae) using `dump - --from catia` and `check - --from catia --json`. Across all 68 conflicts the bound parameter IDs, values, definition kinds, wall radii and finding codes matched the corresponding controls. Status remained `ok`. The pending cases kept the expected 3 mm warning. Unresolved history records remained a blocking decode loss. All regions outside the specification stayed byte-identical.
+
+This checks uniqueness among decoded records. The pending check does not validate the solver's terminal reference or the auxiliary dimension ID. These controls cannot demonstrate a native edit.
 
 ### Independent reader comparison
 

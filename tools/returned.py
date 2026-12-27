@@ -12,7 +12,7 @@ from catre.lineage import serial_fields
 from catre.scope import first_pad, need
 from catre.spec_stream import parse
 from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, floors109,
-                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, twin96)
+                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, solver77, twin96)
 
 REFERENCE = 'K5_13.CATPart'
 TWIN = {f'twin_{state}.CATPart': state for state in twin96.STATES}
@@ -141,10 +141,20 @@ def comparison(raw, reference, block_only=False):
     return differences
 
 
+def length_binding(spec, serial):
+    """Reuse the solver's ID checks even when the circle still has its old radius."""
+    try:
+        book = solver77.Sketches(spec, 0)
+        fields = solver77.constraint(book.rows[serial].data, book.w)
+        return book.length_binding(serial, fields)
+    except ERRORS:
+        return None
+
+
 def with_radius_mode(result, raw, serial, *, sketch=None):
     """Keep measured values when the saved constraint cannot establish driving."""
     if sketch is not None:
-        result['solver_id_agrees'] = None
+        result.update(solver_id_agrees=None, length_binding_agrees=None)
     try:
         spec = diff_k59.payload(raw)
         rows, words = diff_k59.rows_of(spec)
@@ -152,6 +162,7 @@ def with_radius_mode(result, raw, serial, *, sketch=None):
         if sketch is not None:
             # The loose link comparison retains serials only. The strict sketch
             # reader already checks IDs but can abstain during a pending edit.
+            result['length_binding_agrees'] = length_binding(spec, serial)
             solver = serial_fields(rows[sketch], words)['SolveManager']
             members, _ = indexed(rows[solver].data, words, 'Constraints')
             node = decode(spec, row.offset, row.end, words)
@@ -162,10 +173,10 @@ def with_radius_mode(result, raw, serial, *, sketch=None):
         mode = None
     result['radius_mode_integer'] = mode
     if result['matches_target']:
-        agreed = result.get('solver_id_agrees', True)
-        if mode == 2 or agreed is False:
+        checks = (result.get('solver_id_agrees', True), result.get('length_binding_agrees', True))
+        if mode == 2 or False in checks:
             result['matches_target'] = False
-        elif mode is None or agreed is None:
+        elif mode is None or None in checks:
             result['matches_target'] = None
     return result
 

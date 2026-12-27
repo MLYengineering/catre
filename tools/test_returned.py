@@ -13,6 +13,7 @@ from catre.foundation import compact
 from tools import accept106 as a, diff_k59, identity117, key80, ladder121 as ladder, returned, twin96 as t
 from tools.test_accept106 import report_text as acceptance
 from tools.test_ladder121 import report_text as climb
+from tools.test_solver77 import length_ids
 from tools.test_twin96 import report_text as twin
 
 PLATE = (a.NATIVE/returned.REFERENCE).read_bytes()
@@ -351,6 +352,48 @@ class ReaderTests(TestCase):
         self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (15, 15, 1))
         self.assertIs(links['matches_target'], False)
 
+    def test_radius_length_binding_before_and_during_update(self):
+        for number in (9, 11, 12, 13):
+            base = (a.NATIVE/f'K5_{number}.CATPart').read_bytes()
+            key = diff_k59.inspect(base)['Pocket']['objects']['ConstraintDYS.1']['serial']
+            for stage, raw in (('first', base), ('pending', change_dimension_only(base, 15, 18))):
+                for mask, trial in length_ids(raw, key, 70000):
+                    with self.subTest(candidate=number, stage=stage, mask=mask):
+                        links = returned.links(trial, PLATE, returned.TARGETS[stage])
+                        # The original and a consistent rename both bind the same LENGTH.
+                        self.assertIs(links['matches_target'], mask in (0, 7))
+                        self.assertIs(links['length_binding_agrees'], mask in (0, 7))
+                        self.assertTrue(links['solver_id_agrees'])
+                        self.assertEqual(links['radius_mode_integer'], 1)
+                        self.assertEqual(links['dimension_mm'], 18 if stage == 'pending' else 15)
+                        self.assertEqual(links['circle_mm'], 15)
+
+    def test_foreign_length_owner_and_ambiguous_header(self):
+        from tools.solver77 import Sketches
+        from tools.test_sketch_links94 import mutate
+        raw = change_dimension_only(PLATE, 15, 18)
+        spec = read_regions(raw)[16]
+        book = Sketches(spec.payload, spec.offset)
+        objects = diff_k59.inspect(raw)['Pocket']['objects']
+        key = objects['ConstraintDYS.1']['serial']
+        length = objects['ConstraintDYS.1.length']['serial']
+        sketch = objects['sketch']['serial']
+        lo, hi = objects['ConstraintDYS.1.length']['link_span']
+        self.assertEqual(book.owners[length], key)
+        foreign = mutate(raw, spec.offset+lo, spec.offset+hi, compact(key), compact(sketch))
+        links = returned.links(foreign, PLATE, returned.TARGETS['pending'])
+        self.assertIs(links['length_binding_agrees'], False)
+        self.assertIs(links['matches_target'], False)
+
+        # The new ID agrees in all three places, but already names the circle.
+        other = book.nodes[objects['2DCircle.1']['serial']].ident
+        duplicate = dict(length_ids(raw, key, other))[7]
+        links = returned.links(duplicate, PLATE, returned.TARGETS['pending'])
+        self.assertIsNone(links['length_binding_agrees'])
+        self.assertIsNone(links['matches_target'])
+        self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 1))
+        self.assertIs(returned.links(duplicate, PLATE, returned.TARGETS['updated'])['matches_target'], False)
+
     def test_solver_id_conflict_blocks_pending_match_even_with_correct_serial(self):
         pending = change_dimension_only(PLATE, 15, 18)
         spec = read_regions(pending)[16]
@@ -422,6 +465,10 @@ class GeneratedTests(TestCase):
     def test_fresh_r18_build_changes_the_circle_only(self):
         from tools import k513
         edited, _ = k513.build(radius=18)
+        key = diff_k59.inspect(edited)['Pocket']['objects']['ConstraintDYS.1']['serial']
+        for mask, trial in length_ids(edited, key, 70000):
+            links = returned.links(trial, PLATE, returned.TARGETS['updated'])
+            self.assertIs(links['matches_target'], mask in (0, 7))
         c = returned.inspect_part(edited, PLATE, 'updated')
         for name in ('sketch', 'links_vs_K5_13', 'walls', 'planes', 'supports'):
             self.assertTrue(c[name]['matches_target'], name)

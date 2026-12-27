@@ -4,9 +4,31 @@ import os
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
+from catre.check_document import read_regions
+from catre.construct import integer
 from tools import solver77
+from tools.test_sketch_links94 import mutate
 
 DEV = os.environ.get('CATRE_DEV48')
+
+
+def length_ids(raw, key, replacement):
+    """Replace any subset of three wide ID copies in a synthetic control."""
+    region = read_regions(raw)[16]
+    book = solver77.Sketches(region.payload, region.offset)
+    row = book.rows[key]
+    (length, oid), = solver77.constraint(row.data, book.w)['values']
+    target = book.rows[length]
+    if not book.oid(length, 'LENGTH') == book.nodes[key].refs['values'] == oid:
+        raise AssertionError('expected a consistent indexed length')
+    spans = [(region.offset + target.offset, region.offset + target.end),
+             (region.offset + row.offset, region.offset + row.end), book.link(key)]
+    for mask in range(8):
+        trial = raw
+        for bit, (lo, hi) in enumerate(spans):
+            if mask & (1 << bit):
+                trial = mutate(trial, lo, hi, integer(oid), integer(replacement))
+        yield mask, trial
 
 
 class SolverTests(TestCase):
@@ -47,6 +69,29 @@ class SolverTests(TestCase):
         self.assertEqual([d['mm'] for d in sample['sketches'][-1]['dimensions']], [5, 48, 48])
         self.assertEqual(sample['controls']['exchanged_axes']['reason'], 'ordered position axes')
         self.assertEqual(sample['controls']['stale_offset']['reason'], 'offset disagreement')
+
+    def test_equal_hole_offsets_cannot_share_a_length_identity(self):
+        from tools import k20
+        raw = k20.build('equal')
+        region = read_regions(raw)[16]
+        book = solver77.Sketches(region.payload, region.offset)
+        first, second = k20.check(raw)['position']['dimensions']
+        self.assertEqual(first['mm'], second['mm'])
+        for source, other in ((first, second), (second, first)):
+            key = source['constraint']
+            for mask, trial in length_ids(raw, key, book.nodes[other['length']].ident):
+                with self.subTest(key=key, mask=mask):
+                    if mask == 0:
+                        self.assertTrue(solver77.trace(trial))
+                        edited = k20.check(k20.drive(trial, key, 30))
+                        self.assertEqual([d['mm'] for d in edited['position']['dimensions']],
+                                         [30 if d['constraint'] == key else 35 for d in (first, second)])
+                        continue
+                    reason = 'target ID' if mask & 1 else 'length references'
+                    with self.assertRaisesRegex(ValueError, reason):
+                        solver77.trace(trial)
+                    with self.assertRaisesRegex(ValueError, reason):
+                        k20.drive(trial, key, 30)
 
     @skipUnless(DEV and find_spec('catpart'), 'H-048 inputs and catpart-parser')
     def test_native(self):
