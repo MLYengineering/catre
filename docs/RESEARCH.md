@@ -257,6 +257,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-122](../formats/h122.md) · Established for one installation of V5R21 SP0. When CATIA saves a generated part without an edit, 995 of 995 attributes of L1, L2 and L3 keep their value. The solid and the mode stream stay byte for byte. CATIA reorders attributes in 2 to 7 rows and the dictionary, as it does between two saves of its own twin. After the edit to R18, 12 of 15 changed values depend on the session. `Sense` of the circle and `Activity` of the constraint change with the edit.
 
+[H-126](../formats/h126.md) · Offline. Signed centroids distinguish two 5 mm Hole moves missed by the feature volume test. Solver bindings distinguish K19 from K20 despite identical solids. A thread-depth change also leaves the pilot unchanged. No native feature result yet.
+
 [H-123](../formats/h123.md) · Open. Eight generated parts with features that the first native run did not cover: the rectangular pocket K5.7 and the Hole cases K13 to K20, through, blind, counterbored, threaded, two in one body, beside a pocket and positioned. One macro opens each, lists shapes, measures before and after Update and saves. A judge compares shapes and volume with the prediction. No fillet. No CATIA session ran on these parts.
 
 ## Surface references

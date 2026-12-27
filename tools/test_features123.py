@@ -325,6 +325,7 @@ class FeatureReviewTests(TestCase):
         from tools import feature_review as review, returned
         from tools.mixed55 import Experiment
         from math import dist
+        frozen = json.loads((SHIPPED.parents[1]/'state/h126.json').read_text())
         for rung in RUNGS:
             source = rung.folder/rung.file
             shutil.copy(source, self.folder/rung.file)
@@ -333,6 +334,9 @@ class FeatureReviewTests(TestCase):
             stock, cuts = review.geometry(raw, Experiment(raw))
             volume, center = review.moments(stock, cuts)
             self.assertAlmostEqual(volume, rung.volume, places=6, msg=rung.key)
+            predicted = frozen['expected'][rung.key]
+            self.assertAlmostEqual(volume, predicted['volume_mm3'], places=5, msg=rung.key)
+            self.assertLess(dist(center, predicted['center_mm']), 1e-7, rung.key)
             self.assertLess(dist(center, review.expected(rung)), 1e-7, rung.key)
         (self.folder/REPORT).write_text(report_text())
         result = returned.check(self.folder)
@@ -388,6 +392,17 @@ class FeatureReviewTests(TestCase):
             checks = result['offline']['features_positioned.CATPart']['checks']
             self.assertFalse(checks['geometry']['matches'])
             self.assertFalse(checks['position']['matches'])
+
+    def test_longer_thread_is_a_specification_change_at_equal_solid(self):
+        if find_spec('scipy') is None:
+            raise SkipTest('SciPy is needed for the thread control')
+        from tools import k16, returned
+        name = 'features_thread.CATPart'
+        (self.folder/name).write_bytes(k16.build('longer_thread'))
+        checks = returned.check(self.folder)['offline'][name]['checks']
+        self.assertTrue(checks['geometry']['matches'])
+        self.assertFalse(checks['thread']['matches'])
+        self.assertEqual(checks['thread']['values'], [[10, 1.5, 8.376, 12, 15]])
 
     def test_interruption_unreadable_measurement_and_private_text(self):
         from tools import returned

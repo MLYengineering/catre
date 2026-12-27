@@ -194,6 +194,8 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
+[H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
+
 Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance.
 
 [Package C · H-124](formats/h124.md) tested F1 to F8. Five hold as written. Repeat the file comparisons on a second installation, keeping the three counterexamples visible. For E, trace the Pad LENGTH through the operation-owned sketches on the R21 HybridBody. Require a manual pending Pad save to check the affected set before enabling writes. K24 has no native Pad trial yet.

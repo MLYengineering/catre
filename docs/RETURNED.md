@@ -1,4 +1,4 @@
-# Review a ladder, twin or acceptance return offline
+# Review a feature, ladder, twin or acceptance return offline
 
 Use a local checkout with Python 3.11 or later. Give the command one or more **unpacked run folders**. A report alone or a save alone is useful. Keep different runs in separate folders.
 
@@ -6,7 +6,7 @@ Use a local checkout with Python 3.11 or later. Give the command one or more **u
 python3 -m tools.returned work/ladder work/twin work/acceptance
 ```
 
-The command prints JSON in argument order. It reads only fixed protocol names and shipped candidate names directly in each folder. It never searches subdirectories, combines separate runs, executes macros, starts CATIA or writes parts. Use stationary local copies you are authorized to inspect. It refuses symlinks and special files. The limits are 256 KiB for the ladder report, 64 KiB for other reports and 16 MiB per part. Keep the returns and output private. Paths, aliases, host names and raw error messages are omitted. Retain the originals locally for investigation.
+The command prints JSON in argument order. It reads only fixed protocol names and shipped candidate names directly in each folder. It never searches subdirectories, combines separate runs, executes macros, starts CATIA or writes parts. Use stationary local copies you are authorized to inspect. It refuses symlinks and special files. The limits are 256 KiB for the feature and ladder reports, 64 KiB for other reports and 16 MiB per part. Keep the returns and output private. Paths, aliases, host names and raw error messages are omitted. Retain the originals locally for investigation.
 
 ## Reading the result
 
@@ -14,6 +14,16 @@ The command prints JSON in argument order. It reads only fixed protocol names an
 - **Originals** identify candidates by SHA-256. A size match alone cannot distinguish K5.9 from K5.11. An empty list means no original under a shipped name. For acceptance, check that there is exactly one matching original before attributing a result to K5.13.
 - **Offline** lists returned saves. `unchanged_example` identifies a byte-for-byte copy of a shipped part. Other saves remain `unverified`. A container signature cannot establish who saved a file. The report's `passed` refers only to the recorded steps. A missing measurement remains null even on a passing report. Confirm the restart with the tester. The command always leaves `native_edit_verified` false.
 - **Missing files** include optional copies. For a ladder, check the normal save for each started rung. Absence after an interruption is expected. `unsupported` means a reader could not establish a result. A false match records an observed difference. Exit zero means every folder contained at least one recognized name. Empty or invalid folders give exit 2.
+
+## Feature returns
+
+Run `python3 -m tools.returned work/features` on an unpacked [H-123](FEATURES.md) folder. This is the offline review for the [next combined session](../STATE.md#next-work). No additional test session is requested.
+
+* In `reports.features.rungs`, `h123_passed` preserves the shape, volume and step verdict. Check `size_matches`, `last_mark` and both `center.disagree` lists separately. An empty list means all three signed coordinates agree within 0.01 mm. A null center means missing or unreadable evidence. A move can pass the volume test.
+* In `offline`, compare each normal save with its own shipped reference. Look for an unchanged example, another input under the expected name, or an unexpected feature chain. `geometry.cuts` gives X, Y, radius and the two Z limits in mm for each stored cylinder. The rectangular case checks its cutter box instead. `position` reads signed sketch points and axis distances. `thread` reads the metric table and dimension values. Null means the relevant reader abstained. Stopped copies have no passing target.
+* The standalone feature checker reports `all_saves_readable` for the expected container layout. Its old `saved_by_catia` flag now returns null for readable containers and false when the set is missing or unreadable. A copied input and a native save can have the same header. Keep both the folder and the full local report private.
+
+[Evidence and counterexamples](../formats/h126.md)
 
 ## Read the ladder first
 
