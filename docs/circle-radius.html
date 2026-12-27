@@ -11,7 +11,7 @@
 <meta property="og:description" content="Follow a CATPart pocket to its radius constraint in Python. See how the linked length compares with 215 circle records in a CATIA V5 R21 study.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mlyengineering.github.io/catre/preview.png">
-<meta property="og:image:alt" content="A generated CATPart plate with a centered circular pocket. Can you edit it from 30 to 36 mm?">
+<meta property="og:image:alt" content="A generated CATPart plate with a centered pocket shown at 30 and 36 mm diameter.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
@@ -42,8 +42,8 @@ print(pocket["objects"][key]["value_span"])</code></pre>
 <table><thead><tr><th>Circle scalar (mm)</th><th>Linked length (mm)</th></tr></thead><tbody><tr><td>10</td><td>6.4</td></tr><tr><td>6</td><td>3.2</td></tr><tr><td>87.8</td><td>61.8</td></tr></tbody></table>
 <p>We do not know why they differ. See the <a href="https://github.com/MLYengineering/catre/blob/main/docs/H044.md">study and limitations</a>, <a href="https://github.com/MLYengineering/catre/blob/main/state/h044.json">measurements</a> and <a href="https://github.com/MLYengineering/catre/blob/main/catre/radius.py">Python detector</a>.</p>
 <h2>Which value drives an edit?</h2>
-<p>Matching numbers alone cannot tell us whether the constraint drives the sketch. Even a <a href="catpart-to-step.html">valid STEP solid</a> leaves that open. We need an independent CATIA user to change the existing dimension, update, save a copy and measure again after a restart.</p>
-<a class="primary" href="./#test">Test the circle in CATIA →</a>
+<p>Matching numbers alone cannot tell us whether the constraint drives the sketch. Even a <a href="catpart-to-step.html">valid STEP solid</a> leaves that open. On one V5R21 SP0 installation, CATIA changed the driving radius of the generated K5.13 plate from 15 to 18 mm and retained the edit after a restart. A separate <a href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md">native twin</a> still showed a 15 mm circle with an 18 mm parameter before Update. Can an independent reader distinguish those stages?</p>
+<a class="primary" href="./#test">See the K5.13 result →</a>
 </article></main>
 <footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
 </body></html>

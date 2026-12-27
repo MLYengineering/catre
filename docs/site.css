@@ -54,6 +54,10 @@ h2{font-size:clamp(38px,3.8vw,60px);margin:16px 0 23px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:42px 0}
 .steps div{border-top:2px solid #213758;padding-top:18px}
 h3{font-size:21px;letter-spacing:-.035em}
+.results h3{font:600 clamp(21px,2.1vw,32px)/1.3 var(--mono);letter-spacing:-.045em;color:var(--blue)}
+.scope{max-width:900px;margin-bottom:26px}
+#contribute .steps{margin-bottom:28px}
+#contribute .steps div{border-top-color:var(--blue)}
 .steps p,.pair p,details p{margin:13px 0 18px}
 details{border-top:1px solid var(--line);padding-block:18px}
 summary{cursor:pointer;font-weight:bold}

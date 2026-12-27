@@ -3,7 +3,7 @@
 This test runs seven generated parts in one macro run, from a plain block to
 the full candidate. It shows the first layer that CATIA does not accept. On one
 installation with R21 SP0 all seven passed. See the [first native run](NATIVE-RUN-1.md).
-Another installation or release is a new result.
+Please wait for the [combined package](ROADMAP.md#next-combined-test) before any new run.
 
 [Archive with parts and macros](https://github.com/MLYengineering/catre/raw/main/examples/ladder/catre_ladder.zip) ·
 [Digests](../examples/ladder/SHA256SUMS) · [Macro source](../examples/ladder/K5_ladder.CATScript) ·
@@ -24,15 +24,12 @@ file.
 3. Tools, Macro, Macros. Select the folder as macro library and run
    `K5_ladder.CATScript`. Enter the folder when it asks.
 4. Wait for `Done.` The run takes about a minute.
-5. Send `ladder_report.txt`. If you can, also send the `ladder_*.CATPart`
-   files that the macro saved.
+5. Keep `ladder_report.txt` and saved files private. Report only redacted
+   measurements, release, service pack, Update mode and the first unexpected step.
 
-**If CATIA crashes or hangs:** end it, start it again and run the macro again
-with the same folder. It skips the part that crashed and goes on with the
-next. Repeat until it says `Done.`
-
-**If the macro says a part could not be closed:** close it without saving and
-run the macro again.
+Stop at a warning, repair prompt, hang, crash or failed close. Preserve the last
+recorded step. Leave the remaining cases untested until the cause is reviewed.
+Follow the [safety precautions](CATIA-TESTING.md#before-opening-a-file).
 
 ## What the macro does
 
@@ -72,18 +69,16 @@ python -m tools.ladder121 check FOLDER
 
 It names the first rung of the climb that fails and the step: open, tree,
 stored solid, first update, driving radius, edit, edit update or save. The
-controls are reported apart. They show which of the last corrections CATIA
-needs. A subset of the parts may be run. The tool judges what is there.
+controls are reported apart. They test which differences matter on this installation. A subset of the parts may be run. The tool judges what is there.
 
 | Outcome | Meaning | Next |
 |---|---|---|
-| L1 fails at open | The fault is in the document frame, not in a feature. | Compare L1 with the first save of the [twin macro](TWIN.md), stream by stream. |
-| L1 passes, L2 fails | The frame holds. The Pocket, its sketch or the cylinder is at fault. | Compare the Pocket records with a native through pocket. |
-| L2 passes, L3 fails | The floor face or the depth limit is at fault. | Compare the blind and the through form. |
-| L3 passes, K5.13 fails | The radius constraint or the origin attachment is at fault. | The [native sketch comparison](../formats/h095.md#what-to-compare-with-a-native-twin). |
+| L1 fails at open | Check the container and basic Pad first. | Compare L1 with the first save of the [twin macro](TWIN.md), stream by stream. |
+| L1 passes, L2 fails | Inspect the added Pocket, sketch and cylinder. | Compare the Pocket records with a native through pocket. |
+| L2 passes, L3 fails | Check the floor face and depth limit. | Compare the blind and the through form. |
+| L3 passes, K5.13 fails | Check the radius constraint and origin attachment. | The [native sketch comparison](../formats/h095.md#what-to-compare-with-a-native-twin). |
 | K5.13 passes | Run the [acceptance macro](ACCEPT.md) on it for save, reopen and restart. | Repeat on a second installation. |
-| A control fails where K5.13 passes | That correction is needed. | Record it as established for this release. |
+| A control fails where K5.13 passes | The difference is a candidate explanation. | Isolate one change and repeat. |
 | A control passes | That correction is not needed to reach this step. | Keep it. It matches native files. |
 
-A run against the stand-in is not a CATIA run. The tool tells them apart by
-the files the macro saved.
+The stand-in can produce the same report. A container alone cannot confirm authorship. Read the [native evidence](NATIVE-RUN-1.md) alongside any report.
