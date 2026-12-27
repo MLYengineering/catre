@@ -362,6 +362,12 @@ def saved(data, reference, state, known, *, rung=None, stopped=False):
             out['k24'] = dict(pad_mm=twin96.number(pad['mm']), plan_supported=pad['editable'])
         except ERRORS:
             out['k24'] = 'unsupported'
+            # Package E can forecast the native twin without authorizing a write.
+            from tools.pad125 import Forecast
+            try:
+                out['pad_prediction'] = Forecast(data).report()
+            except ERRORS:
+                out['pad_prediction'] = None
     return out
 
 

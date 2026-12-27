@@ -267,6 +267,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-120](../formats/h120.md) · Seven input changes on the R21 shaft regenerated the specification and sketch wire in memory. All 90 specification and 156 wire omissions were detected, including 30 map limits. Six inverse edits left byte differences. The original solid and display remain stale controls.
 
+[H-125](../formats/h125.md) · Package E. The first R21 twin and its unchanged resave predict eight markers, six object flags and a product flag for a 16 → 20 mm Pad edit. The K5.11 control has an extra ResultOUT marker. The CAAclean pending Pad pair matches and all 46 single omissions fail. A manual pending Pad save of the twin is missing. HybridBody writes remain disabled.
+
 [H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
 
 [H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.
