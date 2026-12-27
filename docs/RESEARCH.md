@@ -255,9 +255,9 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [First native run](NATIVE-RUN-1.md) · 27 December 2026, CATIA V5R21 SP0, one installation. The twin report meets R1 to R11 of H-096. All seven ladder parts of H-121 pass every step. K5.13 passes the 11 steps of H-106 and the 3 steps after a restart: R15 to R18, 169,021.24 mm³, Ø36, depth 10, roof 6, centre on the origin. The 19 saved parts are native containers with identifiers of another host and creation times that match the dialog log. Four readers do not cover the native twin or the R18 saves yet.
 
-[H-122](../formats/h122.md) · Established for one installation of V5R21 SP0. When CATIA saves a generated part without an edit, 995 of 995 attributes of L1, L2 and L3 keep their value. The solid and the mode stream stay byte for byte. CATIA reorders attributes in 2 to 7 rows and the dictionary, as it does between two saves of its own twin. After the edit to R18, 12 of 15 changed values depend on the session. `Sense` of the circle and `Activity` of the constraint change with the edit.
-
 [H-126](../formats/h126.md) · Offline. Signed centroids distinguish two 5 mm Hole moves missed by the feature volume test. Solver bindings distinguish K19 from K20 despite identical solids. A thread-depth change also leaves the pilot unchanged. No native feature result yet.
+
+[H-122](../formats/h122.md) · Established for one installation of V5R21 SP0. When CATIA saves a generated part without an edit, 995 of 995 attributes of L1, L2 and L3 keep their value. The solid and the mode stream stay byte for byte. CATIA reorders attributes in 2 to 7 rows and the dictionary, as it does between two saves of its own twin. After the edit to R18, 12 of 15 changed values depend on the session. `Sense` of the circle and `Activity` of the constraint change with the edit.
 
 [H-123](../formats/h123.md) · Open. Eight generated parts with features that the first native run did not cover: the rectangular pocket K5.7 and the Hole cases K13 to K20, through, blind, counterbored, threaded, two in one body, beside a pocket and positioned. One macro opens each, lists shapes, measures before and after Update and saves. A judge compares shapes and volume with the prediction. No fillet. No CATIA session ran on these parts.
 
