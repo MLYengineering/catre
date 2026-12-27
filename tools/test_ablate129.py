@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest import SkipTest, TestCase, main
 
 from tools import ablate129
-from tools.ablate129 import BUNDLE, BY_KEY, BYTES, HOSTS, NATIVE, REPORT, RUNGS, SHIPPED, check, emit, judge, parse_report
+from tools.ablate129 import BUNDLE, BY_KEY, EDIT, HOSTS, NATIVE, REPORT, RUNGS, SHIPPED, check, emit, judge, parse_report
 from tools.test_accept106 import BUILDERS, EXTRA
 from tools.test_ladder121 import MORE
 from tools.test_twin96 import BIND, FORBIDDEN, HOST, MEMBERS, MOCK, engine
@@ -31,15 +31,21 @@ def volume(radius):
     return (DESIGN.block if radius == 0 else DESIGN.solid(radius)[0])*1e-9
 
 
+def stored(rung):
+    """The solid a part shows before anything rebuilds it. None if it stores none."""
+    return rung.solid
+
+
 def rung_rows(rung, *, eager=True, stop=None):
     """The lines of one part. eager: a plain Update rebuilds everything. Otherwise only a touched feature."""
     k = rung.key
-    rows = [(f'{k}.begin', BYTES), (f'{k}.mark.open', 'begin'), (f'{k}.open', 'done'),
+    rows = [(f'{k}.begin', rung.bytes), (f'{k}.mark.open', 'begin'), (f'{k}.open', 'done'),
             (f'{k}.tree.shapes', 2), (f'{k}.tree.sketches', 2)]
 
     def snapshot(name, solid, pad_off, pocket_off, circle=rung.spec):
         values = dict(constraints=1, constraint_type=14, constraint_mode=0, constraint_status=0,
-                      dimension=rung.target, circle_radius=circle, pad_height=16, pocket_depth=10,
+                      dimension=EDIT if solid == EDIT else rung.target, circle_radius=circle, pad_height=16,
+                      pocket_depth=10,
                       sketch_up_to_date='true', pad_up_to_date='true', pocket_up_to_date='true',
                       pad_inactive=str(pad_off).lower(), pocket_inactive=str(pocket_off).lower(),
                       volume='unmeasurable' if solid is None else volume(solid), cog='0 0 8')
@@ -53,11 +59,13 @@ def rung_rows(rung, *, eager=True, stop=None):
     rows += snapshot('opened', rung.solid, pad_off, pocket_off)
     rows += [(f'{k}.mark.update', 'begin'), (f'{k}.update', 'done')]
     rows += snapshot('updated', after, pad_off, pocket_off, seen)
-    off = None if pad_off and eager else (rung.solid if pocket_off and not eager else 0)
-    rows += [(f'{k}.mark.off', 'begin'), (f'{k}.off', 'done')]+snapshot('off', off, pad_off, True, rung.target)
+    # Pad on, pocket off: the plain block, whatever was stored.
+    rows += [(f'{k}.mark.off', 'begin'), (f'{k}.off', 'done')]+snapshot('off', 0, False, True, rung.target)
     rows += [(f'{k}.mark.rebuild', 'begin'), (f'{k}.rebuild', 'done')]
     rows += snapshot('rebuilt', rung.target, False, False, rung.target)
-    rows += [(f'{k}.mark.save', 'begin'), (f'{k}.save', 'done'), (f'{k}.end', 'complete')]
+    rows += [(f'{k}.mark.edit', 'begin'), (f'{k}.edit', 'done')]+snapshot('edited', EDIT, False, False, EDIT)
+    rows += [(f'{k}.mark.save', 'begin'), (f'{k}.save', 'done'), (f'{k}.mark.reopen', 'begin'),
+             (f'{k}.reopen', 'done')]+snapshot('reopened', EDIT, False, False, EDIT)+[(f'{k}.end', 'complete')]
     if stop is not None:
         rows = rows[:[key for key, _ in rows].index(f'{k}.{stop}')]
     return rows
@@ -84,7 +92,7 @@ class EmitTests(TestCase):
             self.assertEqual(sha256((SHIPPED/name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual(set(sums), {r.file for r in RUNGS if r.key != 'control'} | set(HOSTS.values()) | {BUNDLE})
         for rung in RUNGS:
-            self.assertEqual((rung.folder/rung.file).stat().st_size, BYTES, rung.key)
+            self.assertEqual((rung.folder/rung.file).stat().st_size, rung.bytes, rung.key)
 
     def test_the_record_matches(self):
         stored = json.loads((ablate129.ROOT/'state/h129.json').read_text(encoding='ascii'))
@@ -103,6 +111,12 @@ class EmitTests(TestCase):
             found = saved122.streams(control, (SHIPPED/BY_KEY[key].file).read_bytes())
             self.assertEqual({k: v['bytes_changed'] for k, v in found.items() if v['state'] != 'identical'},
                              expected, key)
+        # The part without a solid keeps the specification of A5 and shrinks the four streams of the body.
+        empty = (SHIPPED/'A8_no_solid.CATPart').read_bytes()
+        found = saved122.streams((SHIPPED/'A5_all_off.CATPart').read_bytes(), empty)
+        self.assertEqual({k: v['bytes'] for k, v in found.items() if v['state'] != 'identical'},
+                         {'CGMGeom': [10430, 5850], 'CATMFBRP': [3240, 2491], 'CATCGRCont': [6424, 3669],
+                          'CATSeeBodyCont': [36, 32]})
         # By meaning: the stale specification differs in the circle and one length, the switched-off
         # parts in the activity of their features and in nothing else.
         spec = saved122.compare(control, (SHIPPED/'A2_solid_behind.CATPart').read_bytes())['specification']
@@ -151,8 +165,9 @@ class EmitTests(TestCase):
             for word in BUILDERS:
                 if word not in ('CreateTextFile', 'Inactivate'):
                     self.assertNotIn(word, source, word)
-            self.assertEqual(source.count('.Value = '), 0)
-            self.assertEqual(source.count('.Open('), 1)
+            # One dimension is set, to a radius that no part stores. The saved copy is opened once more.
+            self.assertEqual(source.count('.Value = '), 1)
+            self.assertEqual(source.count('.Open('), 2)
             self.assertEqual(source.count('.SaveAs '), 2)
             self.assertTrue(all(ord(c) < 127 for c in source))
             self.assertEqual(source.count('\r\n'), source.count('\n'))
@@ -171,7 +186,9 @@ class JudgeTests(TestCase):
             'display_is_a_cache': True, 'stored_solid_is_trusted_on_open': True,
             'plain_update_notices_a_stale_solid': True, 'rebuild_follows_the_specification': True,
             'activity_is_read_from_the_specification': True, 'body_is_built_from_the_specification': True,
-            'marked_pending_edit_is_taken_by_update': True, 'number_alone_is_taken_by_update': True})
+            'marked_pending_edit_is_taken_by_update': True, 'number_alone_is_taken_by_update': True,
+            'body_is_built_without_a_stored_solid': True, 'part_without_a_stored_solid_takes_an_edit': True,
+            'every_completed_part_takes_an_edit': True})
 
     def test_a_catia_that_rebuilds_only_what_was_touched(self):
         found = judge(parse_report(report_text(eager=False)))
@@ -182,7 +199,7 @@ class JudgeTests(TestCase):
         self.assertIs(found['conclusions']['marked_pending_edit_is_taken_by_update'], True)
         self.assertIs(found['conclusions']['number_alone_is_taken_by_update'], False)
         behind = next(r for r in found['rungs'] if r['rung'] == 'behind')
-        self.assertEqual([behind['states'][n]['solid'] for n in ablate129.STATES], [15, 15, 0, 18])
+        self.assertEqual([behind['states'][n]['solid'] for n in ablate129.STATES], [15, 15, 0, 18, EDIT, EDIT])
         self.assertEqual(behind['answers']['dimension_read_from_specification'], True)
 
     def test_a_part_that_stops_gives_no_answer(self):
@@ -226,8 +243,8 @@ class EngineTests(TestCase):
         macro = text('wsh')
         assert macro.count(BIND) == 1
         mock = MOCK.read_text(encoding='ascii').replace('\r\n', '\n').replace('\n', '\r\n')
-        table = ''.join(f'MockAblations.Add "{r.file}", "{r.target} {r.solid} {int("Pad" in r.off)} '
-                        f'{int("Pocket" in r.off)} {r.spec} {int(r.marked)}"\r\n'
+        table = ''.join(f'MockAblations.Add "{r.file}", "{r.target} {r.solid or 15} {int("Pad" in r.off)} '
+                        f'{int("Pocket" in r.off)} {r.spec} {int(r.marked)} {int(r.solid is None)}"\r\n'
                         for r in RUNGS if r.key != 'control')
         cls.harness = cls.work/'harness.vbs'
         cls.harness.write_bytes((mock+table+macro.replace(BIND, 'Set CATIA = NewMockApplication()'))
@@ -256,7 +273,7 @@ class EngineTests(TestCase):
         return folder, said
 
     def solids(self, found):
-        return {r['rung']: [r['states'][n] and r['states'][n]['solid'] for n in ablate129.STATES]
+        return {r['rung']: [r['states'][n] and r['states'][n]['solid'] for n in ablate129.STATES[:4]]
                 for r in found['rungs'] if r['run']}
 
     def test_a_stand_in_that_rebuilds_on_every_update(self):
@@ -267,8 +284,11 @@ class EngineTests(TestCase):
         self.assertTrue(found['control_as_in_the_first_run'])
         self.assertEqual(self.solids(found), {
             'control': [15, 15, 0, 15], 'display': [15, 15, 0, 15], 'behind': [15, 18, 0, 18],
-            'ahead': [18, 15, 0, 15], 'pocket_off': [15, 0, 0, 15], 'all_off': [15, None, None, 15],
-            'pending': [15, 18, 0, 18], 'number': [15, 18, 0, 18]})
+            'ahead': [18, 15, 0, 15], 'pocket_off': [15, 0, 0, 15], 'all_off': [15, None, 0, 15],
+            'pending': [15, 18, 0, 18], 'number': [15, 18, 0, 18], 'empty': [None, None, 0, 15]})
+        # Every part ends with the radius that only the edit can give, also after reopening.
+        for rung in found['rungs']:
+            self.assertEqual([rung['states'][n]['solid'] for n in ('edited', 'reopened')], [EDIT, EDIT])
         self.assertTrue(all(v is True for v in found['conclusions'].values()))
         self.assertFalse(found['saved_by_catia'])
 

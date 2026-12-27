@@ -6,15 +6,15 @@
   "hosts": {
     "catia": {
       "file": "K_ablate.CATScript",
-      "bytes": 15456,
-      "lines": 437,
-      "sha256": "0e50f089a796c963845999db556313f135e415bc7f0074ecc83572720e27aced"
+      "bytes": 16549,
+      "lines": 461,
+      "sha256": "14aa0819af31ee969bf1ad46a7e858a22ebbdbfede5e05ea9520ca54a5344fb9"
     },
     "wsh": {
       "file": "K_ablate.vbs",
-      "bytes": 15461,
-      "lines": 443,
-      "sha256": "c44e84cda555dd9f0d5d93edae53bada9b1072cf2b6c7cb3a8032aa35354d668"
+      "bytes": 16554,
+      "lines": 467,
+      "sha256": "d49523e282b1a39ced83d9baf5224871b4c8704adf5b275f25dc4e11c3cc55ed"
     }
   },
   "rungs": [
@@ -126,12 +126,28 @@
       "display": 15,
       "switched_off": [],
       "marked_as_pending": false
+    },
+    {
+      "rung": "empty",
+      "file": "A8_no_solid.CATPart",
+      "bytes": 55330,
+      "sha256": "2cf137676b9a0862c0374bfa76b79beeffaab86b701a180d6ba4dbbbf2d8bd61",
+      "question": "pad and pocket switched off and no solid stored at all (H-132): can CATIA build the body from the specification alone?",
+      "dimension": 15,
+      "circle": 15,
+      "solid": null,
+      "display": null,
+      "switched_off": [
+        "Pad",
+        "Pocket"
+      ],
+      "marked_as_pending": false
     }
   ],
   "bundle": {
     "file": "catre_ablate.zip",
-    "bytes": 540865,
-    "sha256": "0eed5fc138cfee20e934f3979d05925e7eb9b210d75b2467d4623f4555e5121b"
+    "bytes": 598605,
+    "sha256": "8ff80b7f0c0bc9065222db5fb3108d0f1e7146eaa28b09d5268498a8789c48e6"
   },
   "offline": {
     "streams_that_differ_between_r15_and_r18": {
@@ -163,7 +179,7 @@
       "engine_tests": 5,
       "counts_as_catia_run": false
     },
-    "not_built": "a part with no stored solid",
-    "pending_variants": "A6 and A7 come from tools.pending131 of H-131: 26 specification bytes and 1 of CATProdCont for the marked edit, 1 specification byte for the number alone"
+    "pending_variants": "A6 and A7 come from tools.pending131 of H-131: 26 specification bytes and 1 of CATProdCont for the marked edit, 1 specification byte for the number alone",
+    "no_solid": "A8 comes from tools.empty132 of H-132: the specification of A5 with CGMGeom 5,850, CATMFBRP 2,491, CATCGRCont 3,669 and CATSeeBodyCont 32 bytes"
   }
 }

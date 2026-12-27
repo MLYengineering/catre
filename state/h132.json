@@ -1,0 +1,42 @@
+{
+  "hypothesis": "H-132",
+  "native_edit_verified": false,
+  "generated": {
+    "bytes": 55330,
+    "sha256": "2cf137676b9a0862c0374bfa76b79beeffaab86b701a180d6ba4dbbbf2d8bd61",
+    "stream_bytes": {
+      "20": 5850,
+      "23": 2491,
+      "26": 32,
+      "36": 3669
+    },
+    "scopes": 13,
+    "cells": 45,
+    "records": 262,
+    "removed": 161,
+    "geometry_bodies": 13,
+    "solid_domains": 0,
+    "visible_planes": 3,
+    "scene_bytes": 599,
+    "surfacic_reps": false
+  },
+  "native_pair": {
+    "stream_bytes": {
+      "20": 5854,
+      "23": 2491,
+      "26": 32,
+      "36": 3669
+    },
+    "scopes": 13,
+    "cells": 45,
+    "records": 262,
+    "removed": 161,
+    "geometry_bodies": 13,
+    "solid_domains": 0,
+    "visible_planes": 3,
+    "scene_bytes": 599,
+    "surfacic_reps": false,
+    "matching_allocations": 262,
+    "predicted_history_bytes": 2491
+  }
+}
