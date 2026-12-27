@@ -1,0 +1,357 @@
+{
+  "schema": "catre.harvest/1",
+  "hypothesis": "H-130",
+  "status": "open",
+  "catia_tested": false,
+  "hosts": {
+    "catia": {
+      "file": "K_harvest.CATScript",
+      "bytes": 28850,
+      "lines": 795,
+      "sha256": "747bba7f19fb9bae610cf5951b7e9269d9f7d703f8951c51f9834f6bebcc0bb8"
+    },
+    "wsh": {
+      "file": "K_harvest.vbs",
+      "bytes": 28881,
+      "lines": 801,
+      "sha256": "934c0acaa10b241ab4dbad66467fb8df75ec1479249f4952ab44a60ff3d46d1c"
+    }
+  },
+  "specimens": [
+    {
+      "specimen": "pad_len",
+      "family": "pad",
+      "part": "a block of 100 x 60 x 20 mm",
+      "change": "Pad length 20 to 25",
+      "predicted_mm3": {
+        "built": 120000,
+        "updated": 150000
+      }
+    },
+    {
+      "specimen": "pad_second",
+      "family": "pad",
+      "part": "the block with a second limit of 5 mm",
+      "change": "second limit 5 to 8",
+      "predicted_mm3": {
+        "built": 150000,
+        "updated": 168000
+      }
+    },
+    {
+      "specimen": "pad_sym",
+      "family": "pad",
+      "part": "the block with a mirrored extent",
+      "change": "Pad length 20 to 25",
+      "predicted_mm3": {
+        "built": 240000,
+        "updated": 300000
+      }
+    },
+    {
+      "specimen": "twin_pad",
+      "family": "pad",
+      "part": "the plate of the first run, 140 x 80 x 16 mm with a pocket of R15 x 10",
+      "change": "Pad length 16 to 20, the sequence of H-125",
+      "predicted_mm3": {
+        "built": 172131.42,
+        "updated": 216931.42
+      }
+    },
+    {
+      "specimen": "pocket_depth",
+      "family": "pocket",
+      "part": "the plate of the first run",
+      "change": "Pocket depth 10 to 12",
+      "predicted_mm3": {
+        "built": 172131.42,
+        "updated": 170717.7
+      }
+    },
+    {
+      "specimen": "pocket_through",
+      "family": "pocket",
+      "part": "the plate of the first run",
+      "change": "Pocket limit from a dimension to up to last",
+      "predicted_mm3": {
+        "built": 172131.42,
+        "updated": 167890.27
+      }
+    },
+    {
+      "specimen": "circle_radius",
+      "family": "sketch",
+      "part": "the plate of the first run",
+      "change": "radius 15 to 18, as in the first run",
+      "predicted_mm3": {
+        "built": 172131.42,
+        "updated": 169021.24
+      }
+    },
+    {
+      "specimen": "plate_big",
+      "family": "sketch",
+      "part": "the same design with other numbers: 200 x 120 x 30 mm, R25 x 12",
+      "change": "radius 25 to 30",
+      "predicted_mm3": {
+        "built": 696438.06,
+        "updated": 686070.8
+      }
+    },
+    {
+      "specimen": "hole_blind",
+      "family": "hole",
+      "part": "a blind Hole of 10 x 10 mm with a flat bottom",
+      "change": "diameter 10 to 12",
+      "predicted_mm3": {
+        "built": 119214.6,
+        "updated": 118869.03
+      }
+    },
+    {
+      "specimen": "hole_depth",
+      "family": "hole",
+      "part": "the same Hole",
+      "change": "depth 10 to 14",
+      "predicted_mm3": {
+        "built": 119214.6,
+        "updated": 118900.44
+      }
+    },
+    {
+      "specimen": "hole_v",
+      "family": "hole",
+      "part": "a Hole with a V bottom of 120 degrees",
+      "change": "diameter 10 to 12",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "hole_through",
+      "family": "hole",
+      "part": "a Hole up to the last face",
+      "change": "diameter 10 to 12",
+      "predicted_mm3": {
+        "built": 118429.2,
+        "updated": 117738.05
+      }
+    },
+    {
+      "specimen": "hole_cbore",
+      "family": "hole",
+      "part": "a counterbored Hole, head 18 x 5 mm",
+      "change": "head depth 5 to 7",
+      "predicted_mm3": {
+        "built": 118334.96,
+        "updated": 117983.1
+      }
+    },
+    {
+      "specimen": "hole_csink",
+      "family": "hole",
+      "part": "a countersunk Hole of 90 degrees",
+      "change": "head depth 3 to 4",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "hole_cdrill",
+      "family": "hole",
+      "part": "a counterdrilled Hole",
+      "change": "head depth 5 to 7",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "hole_taper",
+      "family": "hole",
+      "part": "a tapered Hole",
+      "change": "diameter 10 to 12",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "hole_thread",
+      "family": "hole",
+      "part": "a threaded Hole M10 with a pilot of 8.376 mm",
+      "change": "thread depth 8 to 9",
+      "predicted_mm3": {
+        "built": 119448.99,
+        "updated": 119448.99
+      }
+    },
+    {
+      "specimen": "hole_moved",
+      "family": "hole",
+      "part": "the blind Hole",
+      "change": "origin from 0, 0 to 20, 10",
+      "predicted_mm3": {
+        "built": 119214.6,
+        "updated": 119214.6
+      }
+    },
+    {
+      "specimen": "shaft",
+      "family": "revolve",
+      "part": "a ring of 60 mm outer and 20 mm inner diameter, 20 mm high",
+      "change": "angle 360 to 270",
+      "predicted_mm3": {
+        "built": 50265.48,
+        "updated": 37699.11
+      }
+    },
+    {
+      "specimen": "pattern_rect",
+      "family": "pattern",
+      "part": "the blind Hole in a rectangular pattern of 3 x 2",
+      "change": "instances in the first direction 3 to 4",
+      "predicted_mm3": {
+        "built": 115287.61,
+        "updated": 113716.81
+      }
+    },
+    {
+      "specimen": "mirror",
+      "family": "pattern",
+      "part": "a block of 50 x 60 x 20 mm beside the plane YZ, mirrored about it",
+      "change": "Pad length 20 to 25",
+      "predicted_mm3": {
+        "built": 120000,
+        "updated": 150000
+      }
+    },
+    {
+      "specimen": "boolean_add",
+      "family": "body",
+      "part": "the block and a second body of 40 x 40 x 30 mm, added",
+      "change": "length in the second body 30 to 35",
+      "predicted_mm3": {
+        "built": 136000,
+        "updated": 144000
+      }
+    },
+    {
+      "specimen": "boolean_remove",
+      "family": "body",
+      "part": "the block and a second body of 40 x 40 x 10 mm, removed",
+      "change": "length in the second body 10 to 15",
+      "predicted_mm3": {
+        "built": 104000,
+        "updated": 96000
+      }
+    },
+    {
+      "specimen": "fillet",
+      "family": "dress-up",
+      "part": "the block with a fillet of 3 mm on the edges of its top face",
+      "change": "radius 3 to 4",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "chamfer",
+      "family": "dress-up",
+      "part": "the block with a chamfer of 2 mm x 45 degrees on the edges of its top face",
+      "change": "length 2 to 3",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "shell",
+      "family": "dress-up",
+      "part": "the block as a shell of 2 mm, open at its top face",
+      "change": "thickness 2 to 3",
+      "predicted_mm3": {
+        "built": 23232,
+        "updated": 33708
+      }
+    },
+    {
+      "specimen": "sketch_cst",
+      "family": "sketch",
+      "part": "the block with a sketch that holds five kinds of constraint",
+      "change": "the length of one side 100 to 110",
+      "predicted_mm3": {
+        "built": null,
+        "updated": null
+      }
+    },
+    {
+      "specimen": "formula",
+      "family": "knowledge",
+      "part": "the block with a length parameter that drives the Pad through a formula",
+      "change": "the parameter 20 to 25",
+      "predicted_mm3": {
+        "built": 120000,
+        "updated": 150000
+      }
+    }
+  ],
+  "families": {
+    "pad": [
+      "pad_len",
+      "pad_second",
+      "pad_sym",
+      "twin_pad"
+    ],
+    "pocket": [
+      "pocket_depth",
+      "pocket_through"
+    ],
+    "sketch": [
+      "circle_radius",
+      "plate_big",
+      "sketch_cst"
+    ],
+    "hole": [
+      "hole_blind",
+      "hole_depth",
+      "hole_v",
+      "hole_through",
+      "hole_cbore",
+      "hole_csink",
+      "hole_cdrill",
+      "hole_taper",
+      "hole_thread",
+      "hole_moved"
+    ],
+    "revolve": [
+      "shaft"
+    ],
+    "pattern": [
+      "pattern_rect",
+      "mirror"
+    ],
+    "body": [
+      "boolean_add",
+      "boolean_remove"
+    ],
+    "dress-up": [
+      "fillet",
+      "chamfer",
+      "shell"
+    ],
+    "knowledge": [
+      "formula"
+    ]
+  },
+  "states": [
+    "built",
+    "pending",
+    "updated",
+    "off"
+  ],
+  "parts_if_all_complete": 112
+}
