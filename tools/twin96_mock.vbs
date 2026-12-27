@@ -177,7 +177,7 @@ Class MockFeature
 End Class
 
 ' The ablation macro of tools/ablate129.py opens the K5 plate with streams that
-' disagree. A test names them: MockAblations.Add FILE, "SPEC SOLID PADOFF POCKETOFF [CIRCLE MARKED]".
+' disagree. A test names them: MockAblations.Add FILE, "SPEC SOLID PADOFF POCKETOFF [CIRCLE MARKED NOSOLID]".
 ' The dimension and the circle follow SPEC, the stored solid has a pocket of
 ' SOLID, and the two flags say which features the specification switches off.
 ' What CATIA does with such a part is unknown. The stand-in rebuilds on every
@@ -196,6 +196,13 @@ Sub LoadAblation(name)
         If parts(5) = "1" Then
             PutS "sketch_dirty", True
             PutS "pocket_dirty", True
+        End If
+    End If
+    ' Optional: the part stores no solid at all.
+    If UBound(parts) >= 6 Then
+        If parts(6) = "1" Then
+            PutS "solid_pad", False
+            PutS "solid_pocket", False
         End If
     End If
 End Sub

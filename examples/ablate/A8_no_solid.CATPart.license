@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC0-1.0
+
+MLYengineering dedicates the synthetic A8_no_solid.CATPart identified below
+to the public domain under CC0 1.0 Universal, to the extent of the
+rights MLYengineering holds in that work.
+
+File: examples/ablate/A8_no_solid.CATPart
+Size: 55330 bytes
+SHA-256: 2cf137676b9a0862c0374bfa76b79beeffaab86b701a180d6ba4dbbbf2d8bd61
+
+This file is inconsistent on purpose. Its streams disagree. It is a test
+input and no example of a valid part.
+
+This dedication applies only to that file. It does not cover the
+generator, other examples, or any third-party rights.
+
+Legal code: ../native/CC0-1.0.txt
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.en

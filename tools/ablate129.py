@@ -41,7 +41,9 @@ ACTIVE, INACTIVE = bytes.fromhex('d4fce8d4083782'), bytes.fromhex('d4fde8d408378
 REUSED = ('Known', 'Exists', 'Text', 'Done', 'Sessions', 'Size', 'Has', 'SolidVolume', 'SpaVolume',
           'AnalyzeVolume', 'Snapshot', 'Measure', 'CircleOf', 'CircleRadius', 'Note', 'Num', 'Flag', 'Clean',
           'Halt')
-STATES = ('opened', 'updated', 'off', 'rebuilt')
+STATES = ('opened', 'updated', 'off', 'rebuilt', 'edited', 'reopened')
+# The radius of the last step. No part stores it, so it can only come from the edit.
+EDIT = 20
 
 
 @dataclass(frozen=True)
@@ -50,8 +52,9 @@ class Rung:
     file: str
     question: str
     spec: int = 15
-    solid: int = 15
-    display: int = 15
+    solid: int | None = 15
+    display: int | None = 15
+    bytes: int = 63418
     off: tuple = ()
     dimension: int | None = None
     marked: bool = False
@@ -82,6 +85,9 @@ RUNGS = (
          'native twin marks a pending edit (H-131): does a plain Update take the edit?', dimension=18, marked=True),
     Rung('number', 'A7_number_only.CATPart', 'the same with the number alone and no mark: is the mark needed?',
          dimension=18),
+    Rung('empty', 'A8_no_solid.CATPart', 'pad and pocket switched off and no solid stored at all (H-132): can '
+         'CATIA build the body from the specification alone?', solid=None, display=None, bytes=55330,
+         off=('Pad', 'Pocket')),
 )
 BY_KEY = {rung.key: rung for rung in RUNGS}
 
@@ -92,6 +98,11 @@ def build(key):
     from tools import k513, saved122
     rung = BY_KEY[key]
     need(key != 'control', 'not_built_here')
+    if rung.solid is None:
+        from tools import empty132
+        out = empty132.build((NATIVE/'K5_13.CATPart').read_bytes())
+        need(len(out) == rung.bytes, 'no_solid_size')
+        return out
     if rung.dimension:
         from tools import pending131
         out = pending131.build(k513.IDENTITY, marked=rung.marked)
@@ -127,7 +138,7 @@ def build(key):
 def body():
     """Sub RungBody and the helper only this macro has."""
     return ['Sub RungBody(id, path)',
-            '    Dim doc, part, pad, pocket',
+            '    Dim doc, part, pad, pocket, constraint, scale',
             '    Stage = "open"',
             '    Note id & ".mark.open", "begin"',
             '    Set doc = CATIA.Documents.Open(path)',
@@ -147,24 +158,43 @@ def body():
             '    part.Update',
             '    Note id & ".update", "done"',
             '    Snapshot id & ".updated", doc',
-            "    ' Switch the pocket off and on again. That forces CATIA to rebuild it.",
+            "    ' Pad on, pocket off. For a part without a body this builds the pad alone.",
             '    Stage = "off"',
             '    Note id & ".mark.off", "begin"',
+            '    If part.IsInactive(pad) Then part.Activate pad',
             '    If Not part.IsInactive(pocket) Then part.Inactivate pocket',
             '    part.Update',
             '    Note id & ".off", "done"',
             '    Snapshot id & ".off", doc',
+            "    ' Pocket on again. That forces CATIA to rebuild it.",
             '    Stage = "rebuild"',
             '    Note id & ".mark.rebuild", "begin"',
-            '    If part.IsInactive(pad) Then part.Activate pad',
             '    part.Activate pocket',
             '    part.Update',
             '    Note id & ".rebuild", "done"',
             '    Snapshot id & ".rebuilt", doc',
+            "    ' A radius that no part stores.",
+            '    Stage = "edit"',
+            '    Note id & ".mark.edit", "begin"',
+            '    Set constraint = pocket.Sketch.Constraints.Item(1)',
+            '    scale = 1',
+            '    If Abs(constraint.Dimension.Value - 2 * CircleRadius(pocket.Sketch)) < 0.001 Then scale = 2',
+            f'    constraint.Dimension.Value = {EDIT}.0 * scale',
+            '    part.Update',
+            '    Note id & ".edit", "done"',
+            '    Snapshot id & ".edited", doc',
             '    Stage = "save"',
             '    Note id & ".mark.save", "begin"',
             '    doc.SaveAs Fso.BuildPath(Folder, "ablate_" & id & ".CATPart")',
             '    Note id & ".save", "done"',
+            '    doc.Close',
+            '    Set Current = Nothing',
+            '    Stage = "reopen"',
+            '    Note id & ".mark.reopen", "begin"',
+            '    Set doc = CATIA.Documents.Open(Fso.BuildPath(Folder, "ablate_" & id & ".CATPart"))',
+            '    Set Current = doc',
+            '    Note id & ".reopen", "done"',
+            '    Snapshot id & ".reopened", doc',
             '    Stage = "close"',
             '    doc.Close',
             '    Set Current = Nothing',
@@ -183,10 +213,11 @@ def script_lines(host):
             "' first run with streams that disagree on purpose. For each part it",
             "'   1. measures the part as stored,",
             "'   2. updates and measures,",
-            "'   3. switches the pocket off, updates and measures,",
-            "'   4. switches pad and pocket on, updates and measures,",
-            "'   5. saves a copy and closes it.",
-            "' It changes no dimension. A part that fails does not end the run.",
+            "'   3. switches the pad on and the pocket off, updates and measures,",
+            "'   4. switches the pocket on, updates and measures,",
+            f"'   5. sets the pocket radius to {EDIT} mm, updates and measures,",
+            "'   6. saves a copy, closes it, opens the copy and measures.",
+            "' A part that fails does not end the run.",
             f"' Every step is written to {REPORT} before it starts. If CATIA crashes, start",
             "' CATIA again and run the macro again: it skips the part that crashed.",
             "' It writes only into that folder. It changes no setting, deletes nothing and",
@@ -303,7 +334,7 @@ def script_lines(host):
                     "' Ablation parts in the folder. A part with another byte size counts as a stranger.",
                     'Function Parts()',
                     '    Parts = 0']
-    main += [f'    Parts = Parts + Known("{rung.file}", {BYTES})' for rung in RUNGS]
+    main += [f'    Parts = Parts + Known("{rung.file}", {rung.bytes})' for rung in RUNGS]
     main += ['End Function',
              '',
              "' Files that an earlier run of this macro wrote, and the files of the archive.",
@@ -342,7 +373,7 @@ def radius_of(volume, design):
     """Which pocket a measured volume shows: 15, 18, 0 for the plain block, or None."""
     if volume is None:
         return None
-    for radius in (15, 18):
+    for radius in (15, 18, EDIT):
         if near(volume, design.solid(radius)[0], .1):
             return radius
     return 0 if near(volume, design.block, .1) else None
@@ -361,7 +392,7 @@ def read_rung(obs, rung, design):
             solid=radius_of(found['volume_mm3'], design), volume_mm3=found['volume_mm3'],
             dimension=found['dimension'], circle_radius=found['circle_radius'],
             **{flag: found[flag] for flag in FLAGS})
-    opened, updated, off, rebuilt = (seen[name] for name in STATES)
+    opened, updated, off, rebuilt, edited, reopened = (seen[name] for name in STATES)
     answers = {}
     if opened:
         answers['stored_solid_shown_as_stored'] = opened['solid'] == rung.solid
@@ -378,6 +409,10 @@ def read_rung(obs, rung, design):
     if rebuilt:
         answers['rebuild_follows_specification'] = rebuilt['solid'] == rung.target
         answers['solid_after_rebuild'] = rebuilt['solid']
+    if edited:
+        answers['edit_is_taken'] = edited['solid'] == EDIT
+    if edited and reopened:
+        answers['edit_survives_save_and_reopen'] = edited['solid'] == EDIT and reopened['solid'] == EDIT
     marks = [key.split('.mark.')[1] for key in obs if key.startswith(k+'.mark.')]
     return dict(rung=k, file=rung.file, question=rung.question, run=True,
                 built=dict(dimension=rung.target, circle=rung.spec, solid=rung.solid, display=rung.display,
@@ -414,6 +449,13 @@ def conclusions(rungs):
         activity_is_read_from_the_specification=both(answer('pocket_off', 'activity_read_from_specification'),
                                                      answer('all_off', 'activity_read_from_specification')),
         body_is_built_from_the_specification=answer('all_off', 'rebuild_follows_specification'),
+        body_is_built_without_a_stored_solid=both(answer('empty', 'rebuild_follows_specification'),
+                                                  None if 'empty' not in by else
+                                                  by['empty']['answers'].get('solid_with_pocket_off') == 0),
+        part_without_a_stored_solid_takes_an_edit=answer('empty', 'edit_survives_save_and_reopen'),
+        every_completed_part_takes_an_edit=None if not by else all(
+            r['answers'].get('edit_survives_save_and_reopen') is True for r in by.values()
+            if r['end'] == 'complete'),
         marked_pending_edit_is_taken_by_update=taken('pending'),
         number_alone_is_taken_by_update=taken('number'))
 
@@ -438,7 +480,7 @@ def judge(obs):
         # The control must behave as in the first run, or the other answers mean nothing.
         control_as_in_the_first_run=bool(control['run'] and control['end'] == 'complete'
                                          and [control['states'][n] and control['states'][n]['solid']
-                                              for n in STATES] == [15, 15, 0, 15]),
+                                              for n in STATES] == [15, 15, 0, 15, EDIT, EDIT]),
         conclusions=conclusions(rungs))
 
 
@@ -488,8 +530,8 @@ def readme():
              'If CATIA crashes: start it again and run the macro again with the same folder.',
              'It skips the part that crashed.',
              '',
-             'Seven of these eight parts are inconsistent on purpose: their specification,',
-             'solid and display disagree. CATIA may warn, refuse or crash. That is the test.',
+             'Eight of these nine parts are inconsistent on purpose: their specification,',
+             'solid and display disagree or the solid is missing. CATIA may warn, refuse or crash. That is the test.',
              '',
              'SHA-256 of the parts:']
     sums = known()
@@ -517,7 +559,7 @@ def summary():
         raw = emit(host)
         hosts[host] = dict(file=name, bytes=len(raw), lines=raw.count(b'\r\n'), sha256=sha256(raw).hexdigest())
     sums = known()
-    rungs = [dict(rung=r.key, file=r.file, bytes=BYTES, sha256=sums.get(r.file), question=r.question,
+    rungs = [dict(rung=r.key, file=r.file, bytes=r.bytes, sha256=sums.get(r.file), question=r.question,
                   dimension=r.target, circle=r.spec, solid=r.solid, display=r.display,
                   switched_off=list(r.off), marked_as_pending=r.marked) for r in RUNGS]
     packed = bundle()

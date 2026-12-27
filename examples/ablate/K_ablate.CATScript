@@ -7,10 +7,11 @@ Language="VBSCRIPT"
 ' first run with streams that disagree on purpose. For each part it
 '   1. measures the part as stored,
 '   2. updates and measures,
-'   3. switches the pocket off, updates and measures,
-'   4. switches pad and pocket on, updates and measures,
-'   5. saves a copy and closes it.
-' It changes no dimension. A part that fails does not end the run.
+'   3. switches the pad on and the pocket off, updates and measures,
+'   4. switches the pocket on, updates and measures,
+'   5. sets the pocket radius to 20 mm, updates and measures,
+'   6. saves a copy, closes it, opens the copy and measures.
+' A part that fails does not end the run.
 ' Every step is written to ablate_report.txt before it starts. If CATIA crashes, start
 ' CATIA again and run the macro again: it skips the part that crashed.
 ' It writes only into that folder. It changes no setting, deletes nothing and
@@ -78,6 +79,7 @@ Sub CATMain()
     Rung "all_off", "A5_all_off.CATPart"
     Rung "pending", "A6_pending.CATPart"
     Rung "number", "A7_number_only.CATPart"
+    Rung "empty", "A8_no_solid.CATPart"
     Note "s" & Session & ".volume_source", VolumeSource
     If Blocked Then
         Note "s" & Session & ".result", "blocked"
@@ -121,7 +123,7 @@ Sub Rung(id, file)
 End Sub
 
 Sub RungBody(id, path)
-    Dim doc, part, pad, pocket
+    Dim doc, part, pad, pocket, constraint, scale
     Stage = "open"
     Note id & ".mark.open", "begin"
     Set doc = CATIA.Documents.Open(path)
@@ -141,24 +143,43 @@ Sub RungBody(id, path)
     part.Update
     Note id & ".update", "done"
     Snapshot id & ".updated", doc
-    ' Switch the pocket off and on again. That forces CATIA to rebuild it.
+    ' Pad on, pocket off. For a part without a body this builds the pad alone.
     Stage = "off"
     Note id & ".mark.off", "begin"
+    If part.IsInactive(pad) Then part.Activate pad
     If Not part.IsInactive(pocket) Then part.Inactivate pocket
     part.Update
     Note id & ".off", "done"
     Snapshot id & ".off", doc
+    ' Pocket on again. That forces CATIA to rebuild it.
     Stage = "rebuild"
     Note id & ".mark.rebuild", "begin"
-    If part.IsInactive(pad) Then part.Activate pad
     part.Activate pocket
     part.Update
     Note id & ".rebuild", "done"
     Snapshot id & ".rebuilt", doc
+    ' A radius that no part stores.
+    Stage = "edit"
+    Note id & ".mark.edit", "begin"
+    Set constraint = pocket.Sketch.Constraints.Item(1)
+    scale = 1
+    If Abs(constraint.Dimension.Value - 2 * CircleRadius(pocket.Sketch)) < 0.001 Then scale = 2
+    constraint.Dimension.Value = 20.0 * scale
+    part.Update
+    Note id & ".edit", "done"
+    Snapshot id & ".edited", doc
     Stage = "save"
     Note id & ".mark.save", "begin"
     doc.SaveAs Fso.BuildPath(Folder, "ablate_" & id & ".CATPart")
     Note id & ".save", "done"
+    doc.Close
+    Set Current = Nothing
+    Stage = "reopen"
+    Note id & ".mark.reopen", "begin"
+    Set doc = CATIA.Documents.Open(Fso.BuildPath(Folder, "ablate_" & id & ".CATPart"))
+    Set Current = doc
+    Note id & ".reopen", "done"
+    Snapshot id & ".reopened", doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -191,6 +212,7 @@ Function Parts()
     Parts = Parts + Known("A5_all_off.CATPart", 63418)
     Parts = Parts + Known("A6_pending.CATPart", 63418)
     Parts = Parts + Known("A7_number_only.CATPart", 63418)
+    Parts = Parts + Known("A8_no_solid.CATPart", 55330)
 End Function
 
 ' Files that an earlier run of this macro wrote, and the files of the archive.
@@ -212,6 +234,8 @@ Function Written()
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_pending_stopped.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_number.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "ablate_number_stopped.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_empty.CATPart"))
+    Written = Written + Exists(Fso.BuildPath(Folder, "ablate_empty_stopped.CATPart"))
     Written = Written + Exists(Fso.BuildPath(Folder, "K_ablate.CATScript"))
     Written = Written + Exists(Fso.BuildPath(Folder, "K_ablate.vbs"))
     Written = Written + Exists(Fso.BuildPath(Folder, "README.txt"))
