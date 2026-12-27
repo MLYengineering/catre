@@ -205,6 +205,30 @@ class JudgeTests(TestCase):
         # A centroid that cannot be measured leaves the volume to decide.
         self.assertEqual(verdict(edited__cog='unmeasurable'), (True, None))
 
+    def test_pending_and_saved_radius_have_different_requirements(self):
+        pending = judge(parse_report(report_text(pending__constraint_status='unreadable')))
+        self.assertEqual(pending['radius_checks']['pending'], dict(dimension=True))
+        self.assertTrue(pending['passed'])
+        self.assertEqual(verdict(pending__dimension=None), (False, 'edit'))
+        saved = judge(parse_report(report_text(reopened__constraint_mode=1, reopened_updated__constraint_mode=0)))
+        self.assertEqual(saved['first_failed_step'], 'reopen')
+        self.assertFalse(saved['radius_checks']['reopened']['constraint_mode'])
+        self.assertTrue(saved['radius_checks']['reopened_updated']['constraint_mode'])
+        self.assertEqual(verdict(phase='restart', fresh_updated__constraint_status=None), (False, 'fresh_update'))
+
+    def test_missing_count_keeps_the_independent_measurement(self):
+        found = judge(parse_report(report_text(updated__constraints=None)))
+        self.assertEqual(found['first_failed_step'], 'driving_radius')
+        self.assertIsNone(found['radius_checks']['updated']['constraints'])
+        self.assertEqual(found['measured']['updated']['diameter_mm'], 30)
+        self.assertTrue(found['radius_checks']['updated']['dimension'])
+
+    def test_restart_needs_one_consistent_dimension_scale(self):
+        for scale in (1, 2):
+            self.assertEqual(verdict(phase='restart', scale=scale), (True, None))
+            self.assertEqual(verdict(phase='restart', scale=scale, fresh_updated__dimension=18*(3-scale)),
+                             (False, 'fresh_update'))
+
     def test_a_crash_leaves_its_step(self):
         found = judge(parse_report(report_text(stop='open')))
         self.assertEqual((found['result'], found['last_mark'], found['first_failed_step']),

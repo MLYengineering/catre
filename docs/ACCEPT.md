@@ -66,6 +66,8 @@ Then test the next part in a new session and a new folder: [K5_12.CATPart](https
 
 ## For maintainers
 
+Check the [driving radius](RETURNED.md#check-the-driving-radius) after Update and on both reopens. Record any missing evidence alongside the first failing step, even when the measured diameter is correct.
+
 ```sh
 python -m tools.accept106 check path/to/returned/folder
 python -m unittest tools.test_accept106

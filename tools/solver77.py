@@ -161,14 +161,27 @@ class Sketches:
         return dict(relation=relation, expression=body, inputs=args, inputs_mm=vals,
                     calculated_mm=answer, link=self.link(relation))
 
+    def length_binding(self, key, fields):
+        """Check identity and ownership without requiring an up-to-date sketch."""
+        (i, oid), = fields['values']
+        target = self.oid(i, 'LENGTH')
+        # The suffix-87 shaft has a zero placeholder in the indexed list.
+        if oid != target and not (fields['suffix'] == 135 and oid == 0):
+            return False
+        if i not in [k for k, _ in fields['_FtrList']] or self.owners.get(i) not in (key, None):
+            return False
+        if i not in self.owners:
+            return None
+        if self.groups[key] != [i]:
+            return False
+        ref_id = self.nodes[key].refs.get('values')
+        return None if ref_id is None else ref_id == target
+
     def dimension(self, key, fields, targets, sketch):
         rows, n = self.rows, self.nodes
         code = fields['ftype']
-        (i, oid), = fields['values']
-        target = self.oid(i, 'LENGTH')
-        need((oid == target or (fields['suffix'] == 135 and oid == 0))
-             and n[key].refs.get('values') == target and self.groups[key] == [i]
-             and i in [k for k, _ in fields['_FtrList']], 'length references')
+        need(self.length_binding(key, fields), 'length references')
+        i = fields['values'][0][0]
         val = n[i].value
         need(n[i].payload is not None and val > 0 and self.data[n[i].payload-1] == 230,
              'length scalar')
