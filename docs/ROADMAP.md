@@ -12,16 +12,28 @@
 
 The [native run](NATIVE-RUN-1.md#work-packages) changed the order of work. [H-122](../formats/h122.md) found unchanged values in 995 of 995 attributes on three unedited saves. The [native twin](../formats/h124.md) confirmed all eleven report predictions and five of eight file predictions. Its pending edit exposed an R18 dimension over an R15 circle and wall. A successful native edit of a generated part and a successful rebuild after an offline parameter change are separate milestones.
 
-Prepare **one package for one coordinated session**. Hold the handoff until items 1–4 are complete and pass against the stand-in. The stand-in checks the procedure only. Record each native result by installation, release and service pack. Seek a second installation, ideally another release, for the circular-pocket case.
+[SDK plan and milestones](SDK-PLAN.md) · [Decision criteria for each outcome](SDK-PLAN.md#decide-from-the-next-session)
 
-| Item | Status | What would decide it |
+Prepare **one package for one coordinated session**. The first question is
+whether CATIA recomputes a feature when the saved specification and result
+disagree. The next is whether we can use that behavior to change a file
+created by CATIA. Regenerating current geometry offline remains a separate
+engineering goal.
+
+| Priority | Current evidence | What the next session should decide |
 |---|---|---|
-| 1. [Eight feature cases](FEATURES.md) | Generated and checked offline | Compare the stored and updated solid and the ordered features for K5.7, K14, K13, K15, K16, K18, K19 and K20. A failure at open or Update identifies the first affected case. |
-| 2. One driving edit per case | Pending | Predict changed and fixed dimensions first. Check the resulting specification and shape, including position or thread data where volume is ambiguous. A missing driving dimension leaves that edit open. |
-| 3. Native Hole twins | Pending | Compare each generated case with a CATIA-built control at the same dimensions. Record the first different dependency or measurement. |
-| 4. K5.13 at other dimensions | Pending | Change the design dimensions and repeat the edit through save and restart. A missing fresh-session measurement leaves persistence open. |
-| 5. More generators | Follow-up | Add mounting plates, a second Pad and three pockets. Keep separate results for each. |
-| 6. [Pending Pad on the native twin](K24-TEST.md#native-twin-for-package-e) | [Read-only prediction](../formats/h125.md) | Compare a manual 16 → 20 mm change before Update with a still-16 mm solid, eight markers, six object flags and the product flag. Any disagreement blocks writing this layout. |
+| 1. [K5.13 ablation](ABLATE.md) | [H-129](../formats/h129.md) has five deliberately inconsistent cases and a control, tested against a stand-in. [H-131](https://github.com/MLYengineering/catre/pull/53) proposes a pending radius. A no-stored-solid case is still open. | Compare the parameter, sketch, solid and display at open and Update. Separate a rebuild caused by toggling a feature from an ordinary Update. A4 and A5 retain their solid. |
+| 2. Native reference saves, H-130 | Planned. The [first twin](../formats/h124.md) provides a radius change. [H-125](../formats/h125.md) predicts the Pad change. | Collect built, pending, updated and disabled states after controlled edits. Include the [manual 16 → 20 mm Pad change](K24-TEST.md#native-twin-for-package-e) and Hole variants. Any unexplained difference keeps the affected native write disabled. |
+| 3. Generated features in one batch | [Eight H-123 cases](FEATURES.md) and [four H-127 cases](../formats/h127.md) have offline controls. [H-128](EDITOR.md) provides named edits. | Test one driving change per case. Check fixed dimensions, signed position, thread data and feature order. Integrate the [return checks](RETURNED.md#feature-returns). Stop each case at its first discrepancy. |
+| 4. Independent replication | One R21 SP0 installation has completed the original acceptance cycle. | Repeat on a second installation if available, ideally another release. Keep results separate by installation, release and service pack. |
+
+Before handoff, check that each macro isolates cases, resumes after a crash,
+uses reviewed members and passes against the stand-in. Provide one command
+to assess returns and a written decision for each outcome. The stand-in
+tests the procedure. Only observations in CATIA count as native evidence.
+
+Keep the earlier request for a second K5.13 dimension set as a follow-up
+to test generalization. Include it in a coordinated package when ready.
 
 Use an authorized empty session outside PLM. Stop at a warning or unexpected behavior. Keep the failing step and mark subsequent observations untested. Review [returns locally](RETURNED.md) and share redacted measurements only.
 
