@@ -1,8 +1,9 @@
 # Ladder test: where does a generated part first break?
 
-**No generated part has been opened in CATIA.** This test runs seven of them
-in one macro run, from a plain block to the full candidate. It shows the first
-layer that CATIA does not accept. The macro has run only against a stand-in.
+This test runs seven generated parts in one macro run, from a plain block to
+the full candidate. It shows the first layer that CATIA does not accept. On one
+installation with R21 SP0 all seven passed. See the [first native run](NATIVE-RUN-1.md).
+Another installation or release is a new result.
 
 [Archive with parts and macros](https://github.com/MLYengineering/catre/raw/main/examples/ladder/catre_ladder.zip) ·
 [Digests](../examples/ladder/SHA256SUMS) · [Macro source](../examples/ladder/K5_ladder.CATScript) ·

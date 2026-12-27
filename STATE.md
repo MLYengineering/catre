@@ -1,4 +1,6 @@
-# Research status · 23 December 2026
+# Research status · 27 December 2026
+
+**First native result.** On 27 December 2026 one tester ran the twin, ladder and acceptance macros unmodified in CATIA V5R21 SP0. All seven generated parts opened, updated and saved. K5.13 took the edit from R15 to R18, rebuilt to 169,021.24 mm³, and read the same after save, reopen and a restart. The twin report meets R1 to R11. The saved parts carry identifiers that the generator never writes. See the [first native run](docs/NATIVE-RUN-1.md). It is one installation and one design. The notes below this paragraph describe the state before that run.
 
 [Research register](docs/RESEARCH.md) · [Native validation](docs/CATIA-TESTING.md) · [Historical checkpoint notes](https://github.com/MLYengineering/catre/blob/37bdc90a13238f45de8d4d1ed36d3134d76b0e2d/STATE.md)
 
@@ -193,6 +195,8 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 ## Next work
 
 Prioritize the first native twin save for K24 and the unchanged K5.13 acceptance run. Review either or both returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/twin work/acceptance`. Keep the first session and confirmed restart separate. Defer new studies and variants until a native result arrives.
+
+Since the [first native run](docs/NATIVE-RUN-1.md) the order is: repeat ladder and acceptance on a second installation, compare each generated part with the copy CATIA saved, test F1 to F8 on the nine twin parts and close the four reader gaps, then add the next feature as a new rung. Steps 0 to 3 below have one native result each and stay open for a second installation.
 
 0. Run the [ladder](docs/LADDER.md) before K5.13 alone. One macro opens a plain block, a through pocket, a blind pocket and K5.13, then three controls, and goes on after a failure. `python -m tools.ladder121 check FOLDER` names the first rung that fails and its step. Use the [outcome table](docs/LADDER.md#reading-the-result) for the next comparison. The ladder does not replace the acceptance run: it does not save, reopen and restart.
 1. Obtain one run of the [twin macro](docs/TWIN.md), on R21 if possible. Record the report as it is. With the returned parts run `python -m tools.twin96 check`, then test [F1 to F8](formats/h096.md#frozen-predictions) in order with the tools of the cited notes. Keep every disagreement. If the macro stops, fix the named stage and keep the failing text as a control. The inactive and pending saves decide whether a writer may leave the solid to CATIA.

@@ -2,9 +2,9 @@
 
 catre is an experimental, open-source **CATIA V5 R21** reader and writer. Python generates complete native `.CATPart` examples from dimensions, without a template or a running CATIA installation. We want to know whether a designer can keep editing them.
 
-**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** No successful edit and fresh reopen of a generated file has been documented yet. The [acceptance macro](docs/ACCEPT.md) tests [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. Run it again after restarting CATIA to check persistence. A refusal, a read-only dimension or a failed update is a useful result.
+**Can CATIA change one circle from Ø30 to Ø36 mm in our part, save it and reopen it?** **Yes, on one installation.** On 27 December 2026 CATIA V5R21 SP0 opened all seven [ladder parts](docs/LADDER.md), changed the radius of K5.13, rebuilt, saved and read it after a restart. See the [first native run](docs/NATIVE-RUN-1.md). A second installation is the next test. The [acceptance macro](docs/ACCEPT.md) tests [K5_13.CATPart](https://github.com/MLYengineering/catre/raw/main/examples/native/K5_13.CATPart) and writes a text report. Run it again after restarting CATIA to check persistence. A refusal, a read-only dimension or a failed update is a useful result.
 
-**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. The macro has not run in CATIA yet, so your run is the first.
+**Have CATIA V5 and five minutes?** [Run one readable macro](docs/TWIN.md). It builds the same plate natively in your session, saves nine small parts and writes a text report. No file from us is opened. It has run on one installation with R21 SP0. Another release is a new result.
 
 Review a returned folder locally with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/return`. The [ladder](docs/LADDER.md) runs seven parts in one macro run, from a plain block to K5.13, and shows the first layer that CATIA refuses.
 

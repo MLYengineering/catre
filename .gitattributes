@@ -10,3 +10,4 @@ examples/accept/*.CATScript -text
 examples/accept/*.vbs -text
 examples/ladder/*.CATScript -text
 examples/ladder/*.vbs -text
+state/native/**/*.txt -text

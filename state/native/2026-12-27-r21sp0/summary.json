@@ -1,0 +1,265 @@
+{
+  "record": "first native run",
+  "date": "2026-12-27",
+  "release": "V5R21 SP0",
+  "installations": 1,
+  "testers": 1,
+  "update_setting": "automatic, as stated by the tester",
+  "macros_modified": false,
+  "started_by": "a helper script of the tester through the automation interface, which entered the folder and confirmed the two dialogs of each macro",
+  "reports": {
+    "twin_report.txt": {
+      "sha256": "b08e8ee273d52b940f718b8abed1644d2a19c2ce19e0a71b6fa5dcd329c447ab",
+      "bytes": 5235
+    },
+    "ladder_report.txt": {
+      "sha256": "0a0f72fc651eb58e6ce4e2f0741ccfa34f139da2b6b85fbd926dbdaabcf7993e",
+      "bytes": 13890
+    },
+    "accept_report.txt": {
+      "sha256": "24ea0652a5709aa4b6722a6a7c3eacb3b4595eeee85a0c779821e2dbfa59957b",
+      "bytes": 3494
+    },
+    "accept_restart.txt": {
+      "sha256": "b571ef6d1361c92d93368a6a55d6f5f18b10505d170279964f476901386542f7",
+      "bytes": 1298
+    }
+  },
+  "twin": {
+    "result": "complete",
+    "twin_built": true,
+    "disagreements": [],
+    "missing_states": [],
+    "probe": {
+      "default": "0",
+      "direction": "0",
+      "orientation_0": "3.94452202599165E-02"
+    },
+    "volume_source": "spa"
+  },
+  "ladder": {
+    "result": "complete",
+    "sessions": 1,
+    "climb_passed": [
+      "l1",
+      "l2",
+      "l3",
+      "k513"
+    ],
+    "first_break": null,
+    "controls": {
+      "k512": "passed",
+      "k511": "passed",
+      "k59": "passed"
+    },
+    "inputs_match_published_digests": true
+  },
+  "acceptance": {
+    "candidate": "K5_13.CATPart",
+    "candidate_sha256": "9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e",
+    "in_session": {
+      "open": true,
+      "tree": true,
+      "stored_solid": true,
+      "first_update": true,
+      "driving_radius": true,
+      "edit": true,
+      "edit_update": true,
+      "save": true,
+      "reopen": true,
+      "reopen_update": true,
+      "resave": true
+    },
+    "fresh_session": {
+      "fresh_open": true,
+      "fresh_update": true,
+      "fresh_save": true
+    },
+    "measured_after_edit": {
+      "diameter_mm": 36.0,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "centre_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    "measured_fresh": {
+      "diameter_mm": 36.0,
+      "depth_mm": 10.0,
+      "roof_mm": 6.0,
+      "centre_mm": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "saved_parts": {
+    "twin/twin_all_off.CATPart": {
+      "bytes": 57029,
+      "sha256": "dd306557a2c298d41031d18d28af3d02c1bd07632aa87c91a759bdd8fdb91a20"
+    },
+    "twin/twin_first.CATPart": {
+      "bytes": 65808,
+      "sha256": "d4591090facf35570bd5cf07e2063c91dfcca72a6d745bd0833cbe786b6e8d17"
+    },
+    "twin/twin_pending.CATPart": {
+      "bytes": 65982,
+      "sha256": "b4af83639471abfec8f8ec5599b641ab610215e5911b69674480c4d68907b9a3"
+    },
+    "twin/twin_pocket_off.CATPart": {
+      "bytes": 63450,
+      "sha256": "ac713f3892bec4133840c1bae93b52e251f181d53a7c630ec9a2cdc2c7c0b12d"
+    },
+    "twin/twin_resave.CATPart": {
+      "bytes": 65778,
+      "sha256": "d52495c438e134cb5fcada515b274ea38e20e390fc944d3f59fb52eaf5cd42cc"
+    },
+    "twin/twin_stage_centre.CATPart": {
+      "bytes": 65971,
+      "sha256": "fdd0633bae1a293c2227a99a0e32ecdc2dce5d356fc4636f885bed1af789b575"
+    },
+    "twin/twin_stage_free.CATPart": {
+      "bytes": 65079,
+      "sha256": "035aed25c746b2b922c15df45c30dd9aedea9d174cbdec4de594e9ec514d598d"
+    },
+    "twin/twin_stage_radius.CATPart": {
+      "bytes": 65895,
+      "sha256": "b777bd0ca550f2479bbf30676a9c88495afc7c9dac49f05d8cfa20d2cc683e75"
+    },
+    "twin/twin_updated.CATPart": {
+      "bytes": 65888,
+      "sha256": "5710ffea553df34a9625665ebb8d4b0b14ced300a9591e84ea4711ace26cfca0"
+    },
+    "ladder/ladder_k511.CATPart": {
+      "bytes": 66300,
+      "sha256": "b2bd0890b002bc7608f46522db402777582335f0799a371a809a12e404576279"
+    },
+    "ladder/ladder_k512.CATPart": {
+      "bytes": 66159,
+      "sha256": "ec93c7be3fd3d87bfc8417725fee37594ce55a187da24fa1832931ab0fd5c3ef"
+    },
+    "ladder/ladder_k513.CATPart": {
+      "bytes": 66550,
+      "sha256": "5cc9676cf8f12af6a4ad5da26bb0a4eccbb8d9da3336b6917435775303bc3769"
+    },
+    "ladder/ladder_k59.CATPart": {
+      "bytes": 66107,
+      "sha256": "99580f02097e0fd356a5c90cb99dd443aea845de0a254af9d8c298afb5d0ec73"
+    },
+    "ladder/ladder_l1.CATPart": {
+      "bytes": 57154,
+      "sha256": "a6b0924776b53f3fad7a7ed4ecadf10590eb69868246504ea62429831b33dbc1"
+    },
+    "ladder/ladder_l2.CATPart": {
+      "bytes": 65561,
+      "sha256": "af8b37662d74e4bbc6c9a2dcb6da914caa3d23f636ac12051b12891294b4ca15"
+    },
+    "ladder/ladder_l3.CATPart": {
+      "bytes": 65395,
+      "sha256": "8f02216e58ba951781433b67e59d0dd6e24dfb741107b3b3642cbbf9f2c4e9ed"
+    },
+    "accept/accept_edited.CATPart": {
+      "bytes": 66804,
+      "sha256": "c4f76afc37f9d1bae4207d916602ed8507bc85157660155ac1c3f26572aa9224"
+    },
+    "accept/accept_fresh.CATPart": {
+      "bytes": 66803,
+      "sha256": "f22862ae47ca486e17035c15936c92869f93c95d63d8aefd95ccf3f296dd254e"
+    },
+    "accept/accept_reopened.CATPart": {
+      "bytes": 66605,
+      "sha256": "e8e312e974f4082d59565587a13f8fdc2e8f5bbe218e539372917a07f634e394"
+    }
+  },
+  "saved_parts_published": false,
+  "file_evidence": {
+    "native_container": true,
+    "release_stamp": "V5R21SP0HF0 built on 04-14-2011.20.00",
+    "new_identifier_host": "one host value that the generator never writes, in every saved part",
+    "sessions_in_identifiers": {
+      "twin": "16:05:13 UTC",
+      "ladder": "16:06:07 to 16:06:21 UTC",
+      "acceptance, first run": "16:07:11 to 16:07:16 UTC",
+      "acceptance, after restart": "no new identifier"
+    },
+    "streams": {
+      "L1_block to ladder_l1": {
+        "before": 31,
+        "after": 34,
+        "identical": 17,
+        "changed": 14,
+        "new": 3
+      },
+      "L3_blind to ladder_l3": {
+        "before": 31,
+        "after": 34,
+        "identical": 16,
+        "changed": 15,
+        "new": 3
+      }
+    },
+    "bytes_changed_at_equal_length": {
+      "L3 specification": [
+        2079,
+        14751
+      ],
+      "L3 solid": [
+        3,
+        3240
+      ],
+      "L1 specification": [
+        1790,
+        11278
+      ],
+      "L1 solid": [
+        2,
+        2085
+      ]
+    },
+    "stored_cut_after_edit": "R18 at Z 0 and Z 10 in ladder_k513, ladder_k512, ladder_k511, ladder_k59, accept_edited, accept_reopened and accept_fresh, read with tools.floors109",
+    "stored_cut_pending": "R15 in twin_pending, where the dimension reads 18"
+  },
+  "population_rules_left": {
+    "twin_first": [
+      21,
+      639
+    ],
+    "twin_updated": [
+      21,
+      639
+    ],
+    "ladder_l1": [
+      0,
+      577
+    ],
+    "ladder_l3": [
+      17,
+      626
+    ],
+    "ladder_k513": [
+      18,
+      638
+    ],
+    "ladder_k59": [
+      21,
+      638
+    ],
+    "accept_fresh": [
+      18,
+      638
+    ]
+  },
+  "reader_gaps": [
+    "tools.sketch_links94 refuses the sketch of every save with R18: geometry block",
+    "tools.profile107 and tools.exchange119 refuse the native twin: operation body",
+    "tools.identity117 reports problems for Pad and Pocket of the native twin",
+    "tools.returned gives no K24 plan for twin_first: unsupported"
+  ],
+  "limits": [
+    "one installation and one tester",
+    "the restart is shown by the report and by a changed save, not by a new identifier",
+    "the edition of the installation is not recorded here",
+    "the saved parts and the screenshots stay local"
+  ]
+}
