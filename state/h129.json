@@ -6,15 +6,15 @@
   "hosts": {
     "catia": {
       "file": "K_ablate.CATScript",
-      "bytes": 14915,
-      "lines": 429,
-      "sha256": "70b2c14d782c4a3791377d9f9a34ca1b49830bb162bbb257267fad020e070604"
+      "bytes": 15456,
+      "lines": 437,
+      "sha256": "0e50f089a796c963845999db556313f135e415bc7f0074ecc83572720e27aced"
     },
     "wsh": {
       "file": "K_ablate.vbs",
-      "bytes": 14920,
-      "lines": 435,
-      "sha256": "097b50d0f250a481cb7fba170f783605a35fd0e30eeea10c31172b89a1beccf6"
+      "bytes": 15461,
+      "lines": 443,
+      "sha256": "c44e84cda555dd9f0d5d93edae53bada9b1072cf2b6c7cb3a8032aa35354d668"
     }
   },
   "rungs": [
@@ -24,10 +24,12 @@
       "bytes": 63418,
       "sha256": "9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e",
       "question": "the unchanged part of the first run",
-      "specification": 15,
+      "dimension": 15,
+      "circle": 15,
       "solid": 15,
       "display": 15,
-      "switched_off": []
+      "switched_off": [],
+      "marked_as_pending": false
     },
     {
       "rung": "display",
@@ -35,10 +37,12 @@
       "bytes": 63418,
       "sha256": "01c7dfc36209c5ba8b8dcdabe9fa3c9b2b1ffad8168dd5031a3f472b60521e92",
       "question": "display of R18 over a part of R15: is the display a cache?",
-      "specification": 15,
+      "dimension": 15,
+      "circle": 15,
       "solid": 15,
       "display": 18,
-      "switched_off": []
+      "switched_off": [],
+      "marked_as_pending": false
     },
     {
       "rung": "behind",
@@ -46,10 +50,12 @@
       "bytes": 63418,
       "sha256": "95257e1bd52d7971111c2b17d445bdc3119ab309388a196dcd9221231b99729e",
       "question": "specification of R18 over a solid of R15, with nothing marked as stale: does CATIA notice, and does a rebuild follow the specification?",
-      "specification": 18,
+      "dimension": 18,
+      "circle": 18,
       "solid": 15,
       "display": 15,
-      "switched_off": []
+      "switched_off": [],
+      "marked_as_pending": false
     },
     {
       "rung": "ahead",
@@ -57,10 +63,12 @@
       "bytes": 63418,
       "sha256": "89780556c3d6885a3b9881c01eb0150e93fb06d97005c0832ecbc249498bad7c",
       "question": "solid and display of R18 under a specification of R15: the reverse",
-      "specification": 15,
+      "dimension": 15,
+      "circle": 15,
       "solid": 18,
       "display": 18,
-      "switched_off": []
+      "switched_off": [],
+      "marked_as_pending": false
     },
     {
       "rung": "pocket_off",
@@ -68,12 +76,14 @@
       "bytes": 63418,
       "sha256": "d586f5a077826e42453152bbf8116b4da98cb11458417d8760ffbd75583ed6e5",
       "question": "pocket switched off in the specification, solid still cut: is the activity read from the specification?",
-      "specification": 15,
+      "dimension": 15,
+      "circle": 15,
       "solid": 15,
       "display": 15,
       "switched_off": [
         "Pocket"
-      ]
+      ],
+      "marked_as_pending": false
     },
     {
       "rung": "all_off",
@@ -81,19 +91,47 @@
       "bytes": 63418,
       "sha256": "9c79998398be2e15846a1849bdb7f47d3152e79f3a80349df9c9ccfad981ae61",
       "question": "pad and pocket switched off, solid still stored: can CATIA build the whole body from the specification?",
-      "specification": 15,
+      "dimension": 15,
+      "circle": 15,
       "solid": 15,
       "display": 15,
       "switched_off": [
         "Pad",
         "Pocket"
-      ]
+      ],
+      "marked_as_pending": false
+    },
+    {
+      "rung": "pending",
+      "file": "A6_pending.CATPart",
+      "bytes": 63418,
+      "sha256": "f737f1899ce991aa678905be50a4bc7cc17125322694efeb05887f3700e41eae",
+      "question": "dimension of R18 over a circle and a solid of R15, marked as the native twin marks a pending edit (H-131): does a plain Update take the edit?",
+      "dimension": 18,
+      "circle": 15,
+      "solid": 15,
+      "display": 15,
+      "switched_off": [],
+      "marked_as_pending": true
+    },
+    {
+      "rung": "number",
+      "file": "A7_number_only.CATPart",
+      "bytes": 63418,
+      "sha256": "9e2a02039f6289edd4369d5b7664dab2b0601ae8c6b32e8d6fb35fe8e2f9566d",
+      "question": "the same with the number alone and no mark: is the mark needed?",
+      "dimension": 18,
+      "circle": 15,
+      "solid": 15,
+      "display": 15,
+      "switched_off": [],
+      "marked_as_pending": false
     }
   ],
   "bundle": {
     "file": "catre_ablate.zip",
-    "bytes": 412536,
-    "sha256": "c3ef467465017a7dd04860b6259ee8320d14ce6bd8108918a1856dc12aa0fb87"
+    "bytes": 540865,
+    "sha256": "0eed5fc138cfee20e934f3979d05925e7eb9b210d75b2467d4623f4555e5121b"
   },
   "offline": {
     "streams_that_differ_between_r15_and_r18": {
@@ -125,6 +163,7 @@
       "engine_tests": 5,
       "counts_as_catia_run": false
     },
-    "not_built": "a part with no stored solid"
+    "not_built": "a part with no stored solid",
+    "pending_variants": "A6 and A7 come from tools.pending131 of H-131: 26 specification bytes and 1 of CATProdCont for the marked edit, 1 specification byte for the number alone"
   }
 }

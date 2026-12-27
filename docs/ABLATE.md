@@ -3,8 +3,8 @@
 **Part of the [second test package](../STATE.md#next-work). Please wait for the
 complete package before you run it.**
 
-Six copies of the plate of the [first native run](NATIVE-RUN-1.md). One is
-unchanged. In five the specification, the solid and the display disagree on
+Eight copies of the plate of the [first native run](NATIVE-RUN-1.md). One is
+unchanged. In seven the specification, the solid and the display disagree on
 purpose. One macro opens each, measures, updates, switches the pocket off and
 on again, and measures after each step. The macro has run only against a
 stand-in.
@@ -15,7 +15,7 @@ stand-in.
 
 ## Conditions
 
-As for the [ladder](LADDER.md#conditions). **Five of these parts are
+As for the [ladder](LADDER.md#conditions). **Seven of these parts are
 inconsistent on purpose. CATIA may warn, refuse or crash.** That is the test.
 Save other work first.
 
@@ -43,9 +43,12 @@ Each is 63,418 bytes. The radius is that of the pocket.
 | `A3_solid_ahead.CATPart` | 15 | 18 | 18 | | The reverse |
 | `A4_pocket_off.CATPart` | 15 | 15 | 15 | Pocket | Is the activity read from the specification? |
 | `A5_all_off.CATPart` | 15 | 15 | 15 | Pad, Pocket | Can CATIA build the whole body from the specification? |
+| `A6_pending.CATPart` | dimension 18, circle 15 | 15 | 15 | | A pending edit, marked as the native twin marks it ([H-131](../formats/h131.md)). Does a plain Update take it? |
+| `A7_number_only.CATPart` | dimension 18, circle 15 | 15 | 15 | | The number alone, with no mark. Is the mark needed? |
 
-Nothing in A2 and A3 is marked as stale. A4 and A5 still store the solid of
-the active part.
+Nothing in A2 and A3 is marked as stale. A2 stores the circle of R18 as well.
+A6 and A7 change the driving dimension and keep the circle of R15. A4 and A5
+still store the solid of the active part.
 
 ## Reading the result
 
@@ -54,8 +57,8 @@ python -m tools.ablate129 check FOLDER
 ```
 
 The tool gives no pass or fail. It reports what CATIA showed in each state,
-as the pocket radius that the measured volume corresponds to, and answers six
-questions with yes, no or no answer.
+as the pocket radius that the measured volume corresponds to, and answers
+eight questions with yes, no or no answer.
 
 | Question | Yes means | No means |
 |---|---|---|
@@ -65,6 +68,8 @@ questions with yes, no or no answer.
 | Rebuild follows the specification | After off and on, the solid has the radius of the specification. **The solid is a cache.** | The stored solid survives. A writer has to write it. |
 | Activity is read from the specification | One attribute switches a feature off. | Another stream decides. |
 | Body is built from the specification | With both features switched off and on again CATIA builds pad and pocket itself. | A stored solid is needed. |
+| Marked pending edit is taken by Update | A dimension changed offline, with the marks of H-131, is rebuilt by a plain Update. **A native part can be edited offline.** | The marks are wrong or not enough. |
+| Number alone is taken by Update | The marks are not needed. | The marks matter. Compare with the row above. |
 
 If the fourth and the sixth answer are yes, the next writer produces a
 specification with its features switched off, and CATIA builds the solid.

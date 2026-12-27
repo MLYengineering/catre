@@ -37,21 +37,26 @@ def rung_rows(rung, *, eager=True, stop=None):
     rows = [(f'{k}.begin', BYTES), (f'{k}.mark.open', 'begin'), (f'{k}.open', 'done'),
             (f'{k}.tree.shapes', 2), (f'{k}.tree.sketches', 2)]
 
-    def snapshot(name, solid, pad_off, pocket_off):
+    def snapshot(name, solid, pad_off, pocket_off, circle=rung.spec):
         values = dict(constraints=1, constraint_type=14, constraint_mode=0, constraint_status=0,
-                      dimension=rung.spec, circle_radius=rung.spec, pad_height=16, pocket_depth=10,
+                      dimension=rung.target, circle_radius=circle, pad_height=16, pocket_depth=10,
                       sketch_up_to_date='true', pad_up_to_date='true', pocket_up_to_date='true',
                       pad_inactive=str(pad_off).lower(), pocket_inactive=str(pocket_off).lower(),
                       volume='unmeasurable' if solid is None else volume(solid), cog='0 0 8')
         return [(f'{k}.{name}.{key}', v) for key, v in values.items()]
 
     pad_off, pocket_off = 'Pad' in rung.off, 'Pocket' in rung.off
-    after = (None if pad_off else 0 if pocket_off else rung.spec) if eager else rung.solid
+    # A marked part is rebuilt by a plain Update in both modes. An unmarked one only by an eager CATIA.
+    rebuilds = eager or rung.marked
+    after = (None if pad_off else 0 if pocket_off else rung.target) if rebuilds else rung.solid
+    seen = rung.target if rebuilds else rung.spec
     rows += snapshot('opened', rung.solid, pad_off, pocket_off)
-    rows += [(f'{k}.mark.update', 'begin'), (f'{k}.update', 'done')]+snapshot('updated', after, pad_off, pocket_off)
+    rows += [(f'{k}.mark.update', 'begin'), (f'{k}.update', 'done')]
+    rows += snapshot('updated', after, pad_off, pocket_off, seen)
     off = None if pad_off and eager else (rung.solid if pocket_off and not eager else 0)
-    rows += [(f'{k}.mark.off', 'begin'), (f'{k}.off', 'done')]+snapshot('off', off, pad_off, True)
-    rows += [(f'{k}.mark.rebuild', 'begin'), (f'{k}.rebuild', 'done')]+snapshot('rebuilt', rung.spec, False, False)
+    rows += [(f'{k}.mark.off', 'begin'), (f'{k}.off', 'done')]+snapshot('off', off, pad_off, True, rung.target)
+    rows += [(f'{k}.mark.rebuild', 'begin'), (f'{k}.rebuild', 'done')]
+    rows += snapshot('rebuilt', rung.target, False, False, rung.target)
     rows += [(f'{k}.mark.save', 'begin'), (f'{k}.save', 'done'), (f'{k}.end', 'complete')]
     if stop is not None:
         rows = rows[:[key for key, _ in rows].index(f'{k}.{stop}')]
@@ -92,7 +97,8 @@ class EmitTests(TestCase):
         control = (NATIVE/'K5_13.CATPart').read_bytes()
         want = {'display': {'CATCGRCont': 241}, 'behind': {'CATPrtCont': 2},
                 'ahead': {'CATCGRCont': 241, 'CGMGeom': 211}, 'pocket_off': {'CATPrtCont': 2},
-                'all_off': {'CATPrtCont': 4}}
+                'all_off': {'CATPrtCont': 4}, 'pending': {'CATPrtCont': 26, 'CATProdCont': 1},
+                'number': {'CATPrtCont': 1}}
         for key, expected in want.items():
             found = saved122.streams(control, (SHIPPED/BY_KEY[key].file).read_bytes())
             self.assertEqual({k: v['bytes_changed'] for k, v in found.items() if v['state'] != 'identical'},
@@ -105,6 +111,13 @@ class EmitTests(TestCase):
         self.assertEqual(spec['changed'], {'Pad: NewActivity': 1, 'Pocket: NewActivity': 1})
         spec = saved122.compare(control, (SHIPPED/'A4_pocket_off.CATPart').read_bytes())['specification']
         self.assertEqual(spec['changed'], {'Pocket: NewActivity': 1})
+        # The number alone is one length. The circle keeps R15, unlike in A2.
+        spec = saved122.compare(control, (SHIPPED/'A7_number_only.CATPart').read_bytes())['specification']
+        self.assertEqual(spec['changed'], {'LENGTH: suffix': 1})
+        spec = saved122.compare(control, (SHIPPED/'A6_pending.CATPart').read_bytes())['specification']
+        # One more than the native pending save: the generated part marks ResultOUT of the tool too.
+        self.assertEqual(spec['attributes']['value changed'], 14)
+        self.assertNotIn('2DCircle: DataBloc', spec['changed'])
 
     def test_generated_parts_reproduce(self):
         if find_spec('scipy') is None:
@@ -157,13 +170,17 @@ class JudgeTests(TestCase):
         self.assertEqual(found['conclusions'], {
             'display_is_a_cache': True, 'stored_solid_is_trusted_on_open': True,
             'plain_update_notices_a_stale_solid': True, 'rebuild_follows_the_specification': True,
-            'activity_is_read_from_the_specification': True, 'body_is_built_from_the_specification': True})
+            'activity_is_read_from_the_specification': True, 'body_is_built_from_the_specification': True,
+            'marked_pending_edit_is_taken_by_update': True, 'number_alone_is_taken_by_update': True})
 
     def test_a_catia_that_rebuilds_only_what_was_touched(self):
         found = judge(parse_report(report_text(eager=False)))
         self.assertTrue(found['control_as_in_the_first_run'])
         self.assertIs(found['conclusions']['plain_update_notices_a_stale_solid'], False)
         self.assertIs(found['conclusions']['rebuild_follows_the_specification'], True)
+        # The mark decides: the marked edit is taken, the number alone is not.
+        self.assertIs(found['conclusions']['marked_pending_edit_is_taken_by_update'], True)
+        self.assertIs(found['conclusions']['number_alone_is_taken_by_update'], False)
         behind = next(r for r in found['rungs'] if r['rung'] == 'behind')
         self.assertEqual([behind['states'][n]['solid'] for n in ablate129.STATES], [15, 15, 0, 18])
         self.assertEqual(behind['answers']['dimension_read_from_specification'], True)
@@ -209,8 +226,9 @@ class EngineTests(TestCase):
         macro = text('wsh')
         assert macro.count(BIND) == 1
         mock = MOCK.read_text(encoding='ascii').replace('\r\n', '\n').replace('\n', '\r\n')
-        table = ''.join(f'MockAblations.Add "{r.file}", "{r.spec} {r.solid} {int("Pad" in r.off)} '
-                        f'{int("Pocket" in r.off)}"\r\n' for r in RUNGS if r.key != 'control')
+        table = ''.join(f'MockAblations.Add "{r.file}", "{r.target} {r.solid} {int("Pad" in r.off)} '
+                        f'{int("Pocket" in r.off)} {r.spec} {int(r.marked)}"\r\n'
+                        for r in RUNGS if r.key != 'control')
         cls.harness = cls.work/'harness.vbs'
         cls.harness.write_bytes((mock+table+macro.replace(BIND, 'Set CATIA = NewMockApplication()'))
                                 .encode('ascii'))
@@ -249,7 +267,8 @@ class EngineTests(TestCase):
         self.assertTrue(found['control_as_in_the_first_run'])
         self.assertEqual(self.solids(found), {
             'control': [15, 15, 0, 15], 'display': [15, 15, 0, 15], 'behind': [15, 18, 0, 18],
-            'ahead': [18, 15, 0, 15], 'pocket_off': [15, 0, 0, 15], 'all_off': [15, None, None, 15]})
+            'ahead': [18, 15, 0, 15], 'pocket_off': [15, 0, 0, 15], 'all_off': [15, None, None, 15],
+            'pending': [15, 18, 0, 18], 'number': [15, 18, 0, 18]})
         self.assertTrue(all(v is True for v in found['conclusions'].values()))
         self.assertFalse(found['saved_by_catia'])
 
@@ -259,6 +278,10 @@ class EngineTests(TestCase):
         self.assertEqual(found['completed'], [r.key for r in RUNGS])
         self.assertEqual(self.solids(found)['behind'], [15, 15, 0, 18])
         self.assertEqual(self.solids(found)['ahead'], [18, 18, 0, 15])
+        self.assertEqual(self.solids(found)['pending'], [15, 18, 0, 18])
+        self.assertEqual(self.solids(found)['number'], [15, 15, 0, 18])
+        self.assertIs(found['conclusions']['marked_pending_edit_is_taken_by_update'], True)
+        self.assertIs(found['conclusions']['number_alone_is_taken_by_update'], False)
         self.assertIs(found['conclusions']['plain_update_notices_a_stale_solid'], False)
         self.assertIs(found['conclusions']['rebuild_follows_the_specification'], True)
 
