@@ -1,0 +1,197 @@
+{
+  "schema": "catre.features/1",
+  "hypothesis": "H-123",
+  "status": "open",
+  "catia_tested": false,
+  "hosts": {
+    "catia": {
+      "file": "K_features.CATScript",
+      "bytes": 12625,
+      "lines": 354,
+      "sha256": "e742772a6c45d3dc4db0b2323f58b9d6e782dcb13f8582d020ecac0690066461"
+    },
+    "wsh": {
+      "file": "K_features.vbs",
+      "bytes": 12629,
+      "lines": 360,
+      "sha256": "07c8ec17fc0faf6ab7fcbc1629a03f66af8b8312aa1286f833b4ccd9a5dc8a6b"
+    }
+  },
+  "rungs": [
+    {
+      "rung": "rect",
+      "file": "K5_7.CATPart",
+      "bytes": 66727,
+      "sha256": "fcafc8770fd790a73b27573d33f8fd99c122ead57bd653ba94a23379645fc5d4",
+      "feature": "a rectangular pocket of 60 x 30 x 10 mm with dimensions and a centred sketch",
+      "generator": "shipped since H-044",
+      "shapes": 2,
+      "stock_mm": [
+        140,
+        80,
+        16
+      ],
+      "predicted_mm3": 161200
+    },
+    {
+      "rung": "through",
+      "file": "K14_through.CATPart",
+      "bytes": 64094,
+      "sha256": "fb496f960b6c7994879ea379aad436e72c1acf0b4162e9985c3adbfa98283392",
+      "feature": "a Hole of 14 mm through the plate",
+      "generator": "tools.k14",
+      "shapes": 2,
+      "stock_mm": [
+        140,
+        80,
+        16
+      ],
+      "predicted_mm3": 176736.99
+    },
+    {
+      "rung": "blind",
+      "file": "K13_blind.CATPart",
+      "bytes": 64602,
+      "sha256": "51b1825adb63d76e24a9c34b9ecfb77fdaf0e181f3148a97b351b7ded043f61d",
+      "feature": "a blind Hole of 14 mm, 9 mm deep, with a flat bottom",
+      "generator": "tools.k13",
+      "shapes": 2,
+      "stock_mm": [
+        140,
+        80,
+        16
+      ],
+      "predicted_mm3": 177814.56
+    },
+    {
+      "rung": "counterbore",
+      "file": "K15_counterbore.CATPart",
+      "bytes": 69605,
+      "sha256": "500229bae967d6c947358e36a1096ec1a5b17457a53f6f54d3ee55c1696d0d06",
+      "feature": "a counterbored Hole: 10 mm, 15 mm deep, head 18 x 5 mm",
+      "generator": "tools.k15",
+      "shapes": 2,
+      "stock_mm": [
+        180,
+        100,
+        25
+      ],
+      "predicted_mm3": 447942.26
+    },
+    {
+      "rung": "thread",
+      "file": "K16_thread.CATPart",
+      "bytes": 66240,
+      "sha256": "2b8e32c23b648c3de0e8e70715c77df9c13d54509683e3ad53f3eb0d66597e24",
+      "feature": "a threaded Hole M10: pilot 8.376 mm, 15 mm deep, thread 10 mm",
+      "generator": "tools.k16",
+      "shapes": 2,
+      "stock_mm": [
+        180,
+        100,
+        25
+      ],
+      "predicted_mm3": 449173.48
+    },
+    {
+      "rung": "two",
+      "file": "K18_two_holes.CATPart",
+      "bytes": 77612,
+      "sha256": "b2fd5ae189c32c68062a726045221d6b0b3422d4bc288cacdad58b063bddd157",
+      "feature": "two Holes of 10 mm, one blind 12 mm and one through",
+      "generator": "tools.k18",
+      "shapes": 3,
+      "stock_mm": [
+        180,
+        100,
+        25
+      ],
+      "predicted_mm3": 447094.03
+    },
+    {
+      "rung": "mixed",
+      "file": "K19_pocket_hole.CATPart",
+      "bytes": 75646,
+      "sha256": "cde8ed3d34bfcd46ca080b8ad54e79d13d71584798170d7b07a3ea9db2967f52",
+      "feature": "a circular Pocket of 30 x 10 mm and a Hole of 10 mm through",
+      "generator": "tools.k19",
+      "shapes": 3,
+      "stock_mm": [
+        180,
+        100,
+        25
+      ],
+      "predicted_mm3": 440967.92
+    },
+    {
+      "rung": "positioned",
+      "file": "K20_positioned.CATPart",
+      "bytes": 76607,
+      "sha256": "f045f7eca712ba9536aae4bdbe2bce41cb8b43f21bdd7a51b43ef7a40610b657",
+      "feature": "the same with two position constraints on the Hole",
+      "generator": "tools.k20",
+      "shapes": 3,
+      "stock_mm": [
+        180,
+        100,
+        25
+      ],
+      "predicted_mm3": 440967.92
+    }
+  ],
+  "bundle": {
+    "file": "catre_features.zip",
+    "bytes": 589004,
+    "sha256": "99d7d0740eded5f0c9fc4abbba0bb262a97040ba4b297e7830c403e9c10d3752"
+  },
+  "offline": {
+    "population_rules_left": {
+      "K5_7.CATPart": [
+        19,
+        605
+      ],
+      "K14_through.CATPart": [
+        31,
+        609
+      ],
+      "K13_blind.CATPart": [
+        31,
+        609
+      ],
+      "K15_counterbore.CATPart": [
+        31,
+        609
+      ],
+      "K16_thread.CATPart": [
+        31,
+        609
+      ],
+      "K18_two_holes.CATPart": [
+        31,
+        609
+      ],
+      "K19_pocket_hole.CATPart": [
+        36,
+        654
+      ],
+      "K20_positioned.CATPart": [
+        36,
+        654
+      ]
+    },
+    "generator_checks": "each Hole part passes the check of its generator and equals a fresh build of its base case",
+    "predicted_volume": "stock less every removed cylinder or box. For K13 to K16 it equals analytic_mm3 of the generator.",
+    "stand_in": {
+      "engine_tests": 5,
+      "scenarios_that_fail_one_part": 5,
+      "crash_resumed_in_second_session": true,
+      "refusals": 4,
+      "counts_as_catia_run": false
+    },
+    "left_out": [
+      "fillet: K8 and derivatives, after an unresolved crash report",
+      "mounting plate K11 and K12: built from a design file",
+      "second Pad K7 and three pockets K9"
+    ]
+  }
+}

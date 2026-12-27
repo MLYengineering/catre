@@ -43,6 +43,18 @@ def change_mode_only(raw, byte, feature='Pocket'):
     return raw[:pos] + bytes([byte]) + raw[pos+1:]
 
 
+def change_solver_id(raw):
+    spec = read_regions(raw)[16]
+    rows, words = diff_k59.rows_of(spec.payload)
+    solver = rows[diff_k59.inspect(raw)['Pocket']['objects']['SolveManager.1']['serial']]
+    pairs, tail = diff_k59.indexed(solver.data, words, 'Constraints')
+    (_, ident), = pairs
+    pos = spec.offset + solver.link_end - 1 - len(tail) - len(compact(ident))
+    if raw[pos:pos+len(compact(ident))] != compact(ident):
+        raise AssertionError('unexpected solver operand')
+    return raw[:pos] + compact(ident+1) + raw[pos+len(compact(ident)):]
+
+
 class FolderTests(TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -157,6 +169,89 @@ class FolderTests(TestCase):
                     self.assertIsNone(part['target_mm'])
                     self.assertNotIn('planes', c)
                     self.assertEqual(c['five_ids_agree'], dict(Pad=True))
+
+    def test_pending_header_renewal_needs_old_operands_and_the_full_stale_set(self):
+        from catre.synchro import State, flag_at
+        from tools.solver77 import Sketches
+
+        raw = change_dimension_only(PLATE, 15, 18)
+        spec = read_regions(raw)[16]
+        book = Sketches(spec.payload, spec.offset)
+        objects = diff_k59.inspect(raw)['Pocket']['objects']
+        key = objects['ConstraintDYS.1']['serial']
+        length = objects['ConstraintDYS.1.length']['serial']
+        state = State(book.data, book.rows, book.w)
+        cleared, stale, _ = state.spread(length)
+        self.assertIn((key, 'values'), cleared)
+        self.assertIn(key, stale)
+        compare = returned.pending_length_matches_resave
+        header_only = dict(length_ids(raw, key, 70000))[1]
+        self.assertIs(compare(PLATE, header_only), False)
+
+        def pending(data):
+            trial = bytearray(data)
+            for field in cleared.values():
+                trial[spec.offset + field.offset] &= ~0x10
+            for i in stale:
+                trial[spec.offset + flag_at(book.rows[i])] |= 0x04
+            return bytes(trial)
+
+        edited = pending(header_only)
+        self.put('twin_pending.CATPart', edited)
+
+        def observed():
+            row = returned.check(self.folder)['offline']['twin_pending.CATPart']
+            return row['checks']['links_vs_K5_13']
+
+        self.assertIsNone(observed()['pending_length_matches_resave'])
+        self.put('twin_resave.CATPart', PLATE)
+        result = observed()
+        self.assertTrue(result['pending_length_matches_resave'])
+        self.assertIs(result['length_binding_agrees'], False)
+        self.assertIs(result['matches_target'], False)
+        self.assertEqual((result['dimension_mm'], result['circle_mm']), (18, 15))
+        for mask, trial in length_ids(raw, key, 70000):
+            with self.subTest(mask=mask):
+                self.assertIs(compare(PLATE, pending(trial)), mask == 1)
+        # A partial marker spread or unrelated donor cannot explain the change.
+        for point in [f.offset for f in cleared.values()] + [flag_at(book.rows[i]) for i in stale]:
+            trial = bytearray(edited)
+            trial[spec.offset + point] = header_only[spec.offset + point]
+            self.assertIs(compare(PLATE, bytes(trial)), False)
+        renamed = dict(length_ids(PLATE, key, 70001))[7]
+        self.assertIs(compare(renamed, edited), False)
+        self.assertIsNone(compare(b'bad', edited))
+
+        # Neither the renewed ID nor the entire marker set can substitute for
+        # a driving R15/R15 to R18/R15 pair on the same solver target.
+        self.assertIs(compare(PLATE, change_dimension_only(edited, 18, 15)), False)
+        self.assertIs(compare(change_dimension_only(PLATE, 15, 18), edited), False)
+        lo, hi = diff_k59.parse_radius(book.data, book.rows, book.w, key)['circle_value_span']
+        self.assertEqual(book.data[lo:hi], b'\xe6'+pack('<d', 15.))
+
+        def change_circle(data):
+            return data[:spec.offset+lo+1] + pack('<d', 18.) + data[spec.offset+hi:]
+
+        for mutate, expected in ((change_circle, False), (change_solver_id, False),
+                                 (lambda data: change_mode_only(data, 0x83), False),
+                                 (lambda data: change_mode_only(data, 0x84), None)):
+            self.assertIs(compare(PLATE, mutate(edited)), expected)
+            self.assertIs(compare(mutate(PLATE), edited), expected)
+
+    def test_nested_sketch_has_four_available_ids_even_when_inactive(self):
+        rows = identity117.inspect(PLATE)
+        for row in rows:
+            row.update(nested_sketch=True, sketch_pick=None)
+            del row['ids']['roster']
+        with patch.object(identity117, 'inspect', return_value=rows):
+            item = returned.inspect_part(PLATE, PLATE, 'all_off')
+            self.assertEqual(item['five_ids_agree'], dict(Pad=None, Pocket=None))
+            self.assertEqual(item['id_count'], dict(Pad=4, Pocket=4))
+            self.assertEqual(item['available_ids_agree'], dict(Pad=True, Pocket=True))
+            rows[1]['ids']['mode'] = 70000
+            item = returned.inspect_part(PLATE, PLATE, 'all_off')
+            self.assertEqual(item['available_ids_agree'], dict(Pad=True, Pocket=False))
+            self.assertEqual(item['solid'], 'skipped_expected_inactive')
 
     def test_swapped_free_circle_saves_fail_at_the_end_of_the_cut(self):
         for key, other in (('l2', 'l3'), ('l3', 'l2')):
@@ -396,14 +491,7 @@ class ReaderTests(TestCase):
 
     def test_solver_id_conflict_blocks_pending_match_even_with_correct_serial(self):
         pending = change_dimension_only(PLATE, 15, 18)
-        spec = read_regions(pending)[16]
-        rows, words = diff_k59.rows_of(spec.payload)
-        solver = rows[diff_k59.inspect(pending)['Pocket']['objects']['SolveManager.1']['serial']]
-        pairs, tail = diff_k59.indexed(solver.data, words, 'Constraints')
-        (_, ident), = pairs
-        pos = spec.offset + solver.link_end - 1 - len(tail) - len(compact(ident))
-        self.assertEqual(pending[pos:pos+len(compact(ident))], compact(ident))
-        bad = pending[:pos] + compact(ident+1) + pending[pos+len(compact(ident)):]
+        bad = change_solver_id(pending)
         links = returned.links(bad, PLATE, returned.TARGETS['pending'])
         self.assertEqual((links['dimension_mm'], links['circle_mm'], links['radius_mode_integer']), (18, 15, 1))
         self.assertIs(links['solver_id_agrees'], False)

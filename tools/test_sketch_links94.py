@@ -100,6 +100,41 @@ class SyntheticTests(TestCase):
         with self.assertRaisesRegex(ValueError, 'circle center ownership'):
             links.extract_one(foreign, 53)
 
+    def test_edited_circle_descriptor_is_local_to_a_bound_circle(self):
+        # Switch only the descriptor on an R15 control. It does not encode R18.
+        original = ref(self.g.w, 'DataBloc') + bytes.fromhex('d53d')
+        edited = original[:-1] + b'\x3e'
+        trial = self.geometry_change(59, original, edited)
+        cut = links.extract_one(trial, 53)
+        self.assertEqual(cut, links.extract_one(self.raw, 53))
+        self.assertTrue(links.wire_support(trial, cut)['matched'])
+        row = self.g.rows[59]
+        stale = mutate(trial, self.g.base+row.offset, self.g.base+row.end,
+                       pack('<d', 15.), pack('<d', 18.))
+        with self.assertRaisesRegex(ValueError, 'radius length'):
+            links.extract_one(stale, 53)
+        with self.assertRaisesRegex(ValueError, 'geometry block'):
+            links.extract_one(self.geometry_change(59, original, original[:-1]+b'\x3f'), 53)
+        with self.assertRaisesRegex(ValueError, 'geometry block'):
+            links.extract_one(self.geometry_change(21, original, edited), 15)
+        free = (ROOT/'examples/ladder/L3_blind.CATPart').read_bytes()
+        book = links._doc(free)
+        circle, = [r for r in book.rows.values() if r.kind == '2DCircle']
+        marker = ref(book.w, 'DataBloc') + bytes.fromhex('d53d')
+        bad = mutate(free, book.base+circle.offset, book.base+circle.end, marker, marker[:-1]+b'\x3e')
+        with self.assertRaisesRegex(ValueError, 'geometry block'):
+            links.extract_one(bad, book.owners[circle.serial])
+
+    def test_partial_geometry_prefix_inside_radius(self):
+        source = pack('<d', 15.)
+        prefix = ref(self.g.w, 'DataBloc') + b'\xd5'
+        target = prefix + source[len(prefix):]
+        trial = self.geometry_change(59, source, target)
+        row = self.g.rows[76]
+        trial = mutate(trial, self.g.base+row.offset, self.g.base+row.end, source, target)
+        sketch = links.extract_one(trial, 53)
+        self.assertEqual(pack('<d', sketch['circles'][0]['radius']), target)
+
     def test_radius_and_dimension_targets(self):
         bad = self.geometry_change(59, pack('<d', 15.), pack('<d', 18.))
         with self.assertRaisesRegex(ValueError, 'radius length'):

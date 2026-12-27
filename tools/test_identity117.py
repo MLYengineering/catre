@@ -7,8 +7,13 @@ from pathlib import Path
 from struct import pack
 from unittest import TestCase, skipUnless
 
+from catre.assembly import indexed
 from catre.check_document import read_regions
-from tools import identity117 as probe, profile107, revisions85
+from catre.construct import frame, integer
+from catre.foundation import compact
+from catre.graph import compact_at
+from catre.spec_stream import HEADER, dictionary, parse, ref, wrap
+from tools import exchange119, identity117 as probe, k24, profile107, revisions85
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = json.loads((ROOT/'state/h117.json').read_text())
@@ -18,6 +23,42 @@ PAIR = revisions85.PAIRS['version']
 
 def selection(raw):
     return [(r['operation'], r['profile'], r['sketch_pick'], r['ids']) for r in probe.inspect(raw)]
+
+
+def nested_control(raw):
+    """Reframe K5.11 links in memory. Move each sketch into its operation."""
+    regions = read_regions(raw)
+    spec = regions[16].payload
+    stream = parse(spec)
+    links = []
+    nested = {15: 25, 53: 60}
+    key = ref(stream.words, '_FtrList')
+    for row in stream.rows:
+        ea = row.serial
+        packet = spec[row.link:row.link_end]
+        if ea in nested:
+            if packet[9:10] != compact(3):
+                raise AssertionError('expected one-byte sketch owner')
+            packet = packet[:9] + compact(nested[ea]) + packet[10:]
+        if ea == 3 or ea in nested.values():
+            data = row.data
+            if ea == 3:
+                members, _ = indexed(data, stream.words, '_FtrList')
+                data = key + compact(2) + compact(0) + b''.join(
+                    compact(s)+integer(oid) for s, oid in members if s in nested.values())
+            else:
+                sketch, = [k for k, op in nested.items() if op == ea]
+                start = data.index(key)+len(key)
+                count, head = compact_at(data, start)
+                data = (data[:start] + compact(count+1) + data[head:head+1] + compact(sketch)
+                        + compact(0) + data[head+1:])
+            packet = frame(9, packet[6:-(len(row.data)+7)] + frame(10, data+b'\xfe'))
+        links.append(packet)
+    words = ['HybridBody' if k == 'MechanicalTool' else k for k in stream.words]
+    objects = spec[stream.first:stream.rows[0].link-6] + frame(8, b''.join(links))
+    visuals = spec[stream.last:stream.end-len(dictionary(stream.words))]
+    spec = wrap(spec[len(HEADER)+4:stream.first], objects, visuals, words)
+    return k24.assemble(regions, {16: spec})
 
 
 class IdentityTests(TestCase):
@@ -111,10 +152,54 @@ class IdentityTests(TestCase):
                 self.assertEqual(counts['all_five_consistent'], 2)
 
     def test_pending_k24_keeps_identity(self):
-        from tools import k24
         pending, report = k24.edit(self.raw, 20, epoch=1900000000)
         self.assertTrue(report['stale_features'])
         self.assertEqual(probe.inspect(pending), [self.pad, self.pocket])
+
+    def test_nested_sketch_has_four_copies_and_no_body_slot(self):
+        data = nested_control(self.raw)
+        paths = profile107.inspect(data)['paths']
+        self.assertEqual([(p['edges'], p['before']) for p in paths], [(4, None), (2, None)])
+        self.assertEqual(profile107.controls(data, paths)['nested_exchange_rejected'], 1)
+        for item in probe.inspect(data):
+            self.assertTrue(item['nested_sketch'])
+            self.assertEqual(set(item['ids']), {'header', 'member', 'value', 'mode'})
+            self.assertEqual(item['sketch_pick'], item['member_serial'])
+        counts, _ = probe.measure(data)
+        self.assertEqual(counts['conflicts_withheld'], 28)
+        self.assertEqual(counts['unaffected_picks'], 28)
+        self.assertEqual(counts['all_four_consistent'], 2)
+        self.assertEqual(exchange119.survey(data)[0]['edge_orders_rejected'], 46)
+        self.assertEqual(exchange119.snapshot(data)[60]['circles'], [[0, 0, 0, 15]])
+        # Only the specification owner changed. The mode still lists the body.
+        bad = bytearray(data)
+        pad, pocket = probe.inspect(data)
+        lo, hi = pad['mode_owner_span']
+        bad[lo:hi] = pack('<I', pad['operation'])
+        first, second = probe.inspect(bytes(bad))
+        self.assertIsNone(first['sketch_pick'])
+        self.assertEqual(first['problems'], ['mode owner'])
+        self.assertEqual(second, pocket)
+
+    def test_nested_profile_requires_matching_sync_marker_and_flag(self):
+        raw = nested_control(self.raw)
+        spec = read_regions(raw)[16]
+        pad, pocket = probe.inspect(raw)
+        row, = [r for r in parse(spec.payload).rows if r.serial == pocket['profile']]
+        header = spec.offset + row.offset + 14
+        marker = pocket['spans']['value'][1] + 1
+        self.assertEqual((raw[header] & 4, raw[marker]), (0, 0xf4))
+        for offsets in ((header,), (marker,), (header, marker)):
+            data = bytearray(raw)
+            for pos in offsets:
+                data[pos] ^= 4 if pos == header else 16
+            first, second = probe.inspect(bytes(data))
+            self.assertEqual(first, pad)
+            if len(offsets) == 1:
+                self.assertIsNone(second['sketch_pick'])
+                self.assertEqual(second['problems'], ['ProfileList value layout'])
+            else:
+                self.assertEqual(second, pocket)
 
     @skipUnless(find_spec('scipy'), 'K20 generation requires SciPy')
     def test_hole_sketches_remain_private(self):

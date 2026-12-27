@@ -118,10 +118,15 @@ class _Sketches(solver77.Sketches):
             else:
                 _, pos = compact_at(data, pos)
 
-    def geometry(self, i):
+    def geometry(self, i, *, bound_circle=False):
         raw = attrs(self.data, self.rows[i])
-        marker = ref(self.w, 'DataBloc') + bytes.fromhex('d53de8e407378881')
-        need(raw.count(marker) == 1, 'geometry block')
+        # R21 also wrote 3E on edited, radius-bound circles in the first
+        # native run. A shorter prefix can also occur inside a binary64.
+        prefix = ref(self.w, 'DataBloc') + b'\xd5'
+        forms = [prefix + bytes([tag]) + bytes.fromhex('e8e407378881') for tag in (0x3d, 0x3e)]
+        need(sum(raw.count(m) for m in forms) == 1, 'geometry block')
+        marker = forms[0] if forms[0] in raw else forms[1]
+        need(bound_circle or marker == forms[0], 'geometry block')
         at = raw.index(marker)
         need(at == 0 or raw[at-1] == 254, 'geometry boundary')
         values, end = numbers(raw, at+len(marker), 7)
@@ -140,10 +145,10 @@ class _Sketches(solver77.Sketches):
         values = self.geometry(i)
         return dict(ea=i, start=a, end=b, a=points[a], b=points[b], coefficients=values)
 
-    def circle(self, i, points, origin):
+    def circle(self, i, points, origin, bound):
         links = serial_fields(self.rows[i], self.w)
         need(set(links) <= {'Center'}, 'unsupported trimmed circle')
-        x, y, angle, radius, lo, hi = self.geometry(i)
+        x, y, angle, radius, lo, hi = self.geometry(i, bound_circle=bound)
         need(angle == 0 and radius > 0 and lo == 0 and hi == tau, 'full circle extent')
         center = links.get('Center')
         descriptor = bytes.fromhex('d547e8c01737fefe')
@@ -175,7 +180,9 @@ class _Sketches(solver77.Sketches):
                 need(not self.rows[i].data, 'unexpected point links')
                 points[i] = list(local_point(self.data, self.rows[i]))
         lines = [self.line(i, points) for i in members if self.rows[i].kind == '2DLine']
-        circles = [self.circle(i, points, axes[0]) for i in members if self.rows[i].kind == '2DCircle']
+        bound = {d['targets'][0] for d in info['dimensions'] if d['type'] == 44}
+        circles = [self.circle(i, points, axes[0], i in bound)
+                   for i in members if self.rows[i].kind == '2DCircle']
         need(points or lines or circles, 'empty sketch')
         constraints, pairs = [], []
         for i in info['constraints']:

@@ -47,3 +47,6 @@ catia-runs/
 !examples/ladder/L2_through.CATPart
 !examples/ladder/L3_blind.CATPart
 !examples/ladder/catre_ladder.zip
+# The feature parts of H-123. Each needs a digest in examples/features/SHA256SUMS.
+!examples/features/*.CATPart
+!examples/features/catre_features.zip

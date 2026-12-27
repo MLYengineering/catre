@@ -1,0 +1,217 @@
+{
+  "predictions": {
+    "F1": {
+      "holds": false,
+      "ordered_geometry_and_dependencies_equal": true,
+      "changed_link_entries": {
+        "Pad": 0,
+        "Pocket": 1
+      },
+      "numeric_codes": [
+        130,
+        131
+      ]
+    },
+    "F2": {
+      "holds": true
+    },
+    "F3": {
+      "holds": false,
+      "body": "HybridBody",
+      "direct_members": 2,
+      "mode_members": 4,
+      "projected_order": true
+    },
+    "F4": {
+      "holds": true,
+      "matched_save_regions": [
+        6,
+        7,
+        33,
+        39,
+        44
+      ],
+      "normalized_records_changed": 0,
+      "cgm_equal": true,
+      "history_equal": true
+    },
+    "F5": {
+      "holds": true,
+      "dimension_mm": 18.0,
+      "cut_radius_mm": 15.0,
+      "changes": {
+        "Pad": {
+          "ids": [
+            false,
+            false
+          ],
+          "body_tags": [
+            false,
+            false
+          ],
+          "sketch_tag_changed": false
+        },
+        "Pocket": {
+          "ids": [
+            false,
+            false
+          ],
+          "body_tags": [
+            false,
+            false
+          ],
+          "sketch_tag_changed": false
+        }
+      },
+      "reference_markers_changed": 13,
+      "flags_changed": 9,
+      "strict_binding": false,
+      "retained_operands_and_spread": true
+    },
+    "F6": {
+      "holds": true,
+      "changes": {
+        "Pad": {
+          "ids": [
+            false,
+            false
+          ],
+          "body_tags": [
+            false,
+            false
+          ],
+          "sketch_tag_changed": false
+        },
+        "Pocket": {
+          "ids": [
+            true,
+            true
+          ],
+          "body_tags": [
+            true,
+            true
+          ],
+          "sketch_tag_changed": true
+        }
+      },
+      "cut_radius_mm": 18.0,
+      "updated_cut_matches": true
+    },
+    "F7": {
+      "holds": true
+    },
+    "F8": {
+      "holds": false,
+      "sketch_links_unchanged": false,
+      "ordered_geometry_equal": true,
+      "four_expected_additions": true,
+      "radius_then_center": true,
+      "stages": [
+        {
+          "center": null,
+          "current_axis": null,
+          "constraints": [],
+          "dimensions": [],
+          "records": 75
+        },
+        {
+          "center": null,
+          "current_axis": null,
+          "constraints": [
+            44
+          ],
+          "dimensions": [
+            15.0
+          ],
+          "records": 79
+        },
+        {
+          "center": true,
+          "current_axis": true,
+          "constraints": [
+            44
+          ],
+          "dimensions": [
+            15.0
+          ],
+          "records": 79
+        }
+      ]
+    }
+  },
+  "sketch_ids": {
+    "first": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "resave": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "pending": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "updated": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "pocket_off": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 1
+    },
+    "all_off": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 0
+    },
+    "stage_free": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "stage_radius": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    },
+    "stage_centre": {
+      "copies": [
+        4,
+        4
+      ],
+      "agreeing": 2,
+      "picks": 2
+    }
+  },
+  "native_edit_verified": false
+}

@@ -73,8 +73,8 @@ The returned archive stays local. Its SHA-256 is in the [summary](../state/nativ
 |---|---|---|---|
 | A | Does a second installation, if possible another release, give the same ladder and acceptance result? | A tester | Owner |
 | B | Which bytes does CATIA rewrite when it saves a generated part, and which does it keep? **Done in [H-122](../formats/h122.md):** no attribute value without an edit. | Seven pairs of input and save | Fable, H-122 |
-| C | Do F1 to F8 hold on the nine twin parts? Close the reader gaps below, including the pending state and the five identifiers of the native twin. | Nine twin parts | Codex |
-| D | Which existing generators can become rungs of a second ladder? Candidates are the rectangular pocket, the mounting plate, the Hole cases and the fillet. K8 and its derivatives stay out. | Offline first, then a tester | Fable, H-123 |
+| C | Do F1 to F8 hold on the nine twin parts? Close the reader gaps below, including the pending state and the five identifiers of the native twin. | Nine twin parts | Codex, [H-124](../formats/h124.md): five of the eight file predictions hold, three were too strong |
+| D | Which existing generators can become rungs of a second ladder? **Ready in [H-123](../formats/h123.md):** [eight parts](FEATURES.md) with a rectangular pocket and seven Hole cases wait for a tester. K8 and its derivatives stay out. | A tester | Fable, H-123 |
 | E | Can K24 plan a Pad change on `twin_first`? The plan check answers unsupported today. | `twin_first` | Open, after C |
 
 ## What the files open up
