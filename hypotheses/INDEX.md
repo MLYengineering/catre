@@ -14,6 +14,8 @@ Parallel investigation · [H-120 · Regenerate a formula-driven shaft sketch and
 
 Parallel investigation · [H-117 · Independent sketch ID checks by owner and serial](H-117.md)
 
+Parallel investigation · [H-131 · A pending radius on generated K5.13](H-131.md)
+
 Parallel investigation · [H-124 · Score the frozen file predictions on the first native twin](H-124.md)
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.

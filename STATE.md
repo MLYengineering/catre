@@ -215,6 +215,8 @@ Progress is counted in one table: features by capability (construct, edit a gene
 
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
+**H-129 input · [H-131](formats/h131.md).** The offline K5.13 candidate changes the radius dimension to 18 mm and keeps the circle, solid and display at R15. In the combined package record whether opening or explicit Update first changes the wall to R18. Require the 10 mm depth and 169,021.24 mm³ after restart. The native twin uses a different ID allocation. Native template writes remain disabled.
+
 **After the second session.** If the ablation allows it, a writer for the specification alone. From the harvest, the attribute that carries each dimension of each feature, and from that a template per feature and a general edit of one dimension in a native part through the pending state. The third package then tests generated parts with harvested features and edited native and public parts.
 
 0. Run the [ladder](docs/LADDER.md) before K5.13 alone. Record the first break in the climb separately from the three controls. [Compare each save](docs/RETURNED.md#read-the-ladder-first) with its own shipped rung and use the [outcome table](docs/LADDER.md#reading-the-result) for the next comparison. The ladder saves copies. Acceptance still requires reopening after a confirmed restart.
