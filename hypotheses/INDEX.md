@@ -36,6 +36,10 @@ Parallel investigation · [H-113 · Solver targets outside the saved wire](H-113
 
 Parallel investigation · [H-116 · From endpoint links to directed sketch wires](H-116.md)
 
+Parallel investigation · [H-140 · Which cuts follow the stock height?](H-140.md)
+
+Parallel investigation · [H-139 · Do two changes on different Holes commute?](H-139.md)
+
 Parallel investigation · [H-138 · Resolve the correct owner of a thread-depth change](H-138.md)
 
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
