@@ -160,6 +160,11 @@ python3 -S -m tools.tour</code></pre>
 <h2>Inside the CATPart format</h2>
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="driven"><summary>H-141 · Can a hole have the right volume and the wrong ends?</summary>
+<p>Yes. Swapping two signs reversed the entry and exit of a through hole. The measured volume stayed the same. We now check which plate face shares each rim edge.</p>
+<p>In seven generated parts, increasing the thickness from 25 to 27 mm kept both hole coordinates fixed. All seven matched fresh builds. This was an offline test. The next CATIA check is whether changing either distance moves the hole after restart.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h141.md">Read the two-byte test and results</a></details>
+
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md"><small>H-124</small><span>A native twin caught three wrong predictions about the saved sketch</span><b>→</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/docs/FEATURES.md"><small>H-123</small><span>What eight new parts can tell us about pockets and holes</span><b>→</b></a>
 <a class="note" href="reader-lab.html"><small>H-049 / 050</small><span>Can a reader detect a moved hole? Compare four CATParts in 3D</span><b>→</b></a>

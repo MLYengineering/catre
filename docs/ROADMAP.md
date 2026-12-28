@@ -95,7 +95,7 @@ Revisit this backlog after the first native result. Keep the [offline rebuild](.
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
 | K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
 | K19 | [Pad → Pocket → Hole](../formats/h074.md) | The 25 → 30 → 25 mm edit restores the input bytes offline. Test the same edit in CATIA. |
-| K20 | [Move one axis at a time](../formats/h078.md) | The equal-distance substitution fails offline. Check driving mode, update and restart in [CATIA](K20-TEST.md). |
+| K20 | [Move one axis at a time](../formats/h078.md) | [Thickness alone](../formats/h141.md) preserves both distances in 7/7 generated cases. Combine with X motion offline. Keep the equal-distance control and check driving mode, update and restart in [CATIA](K20-TEST.md). |
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |

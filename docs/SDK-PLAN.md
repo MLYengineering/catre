@@ -141,6 +141,12 @@ meshes for that counterexample before extending the motion range.
 This example has no positioning constraints. Keep native file output
 disabled and retain the separate K20 driving test.
 
+On generated K20, [H-141](../formats/h141.md) directly changed thickness
+from 25 to 27 mm while preserving both axis distances. All seven files
+matched fresh builds after the independent checks. For M6, combine this
+with X distance 55 → 50 mm in both orders. Check both rim attachments,
+signed position and undo. For M4 the manual pending save is still needed.
+
 ### C. Construct new features from evidence
 
 Use H-129 to decide which streams can be rebuilt and H-130 to identify

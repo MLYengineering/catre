@@ -249,6 +249,8 @@ On the next independently authored R21 pair with two disjoint loops in one sketc
 
 For [H-117](formats/h117.md) and [H-119](formats/h119.md), compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the Pocket fixed. Track the five IDs, owner, history input and ordered support cells before and after Update. Drive the new R15 circle to R18. After save and restart measure Ø36 at the same center and depth and check that the unused circle remains R15.
 
+For [H-141](formats/h141.md), combine the direct K20 thickness edit (25 → 27 mm) with X distance 55 → 50 mm in both orders. Require identical bytes, exact undo, both display openings at (−50, −25), an unchanged Pocket and 476810.841488 mm³. Stop on any stale or crossed trim even when volume agrees. Thickness alone matched all seven generated targets offline.
+
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 
 For [H-114](formats/h114.md) compare a single formula input edit saved before Update with an unchanged R21 save. Check the first differing marker from paramin through Valby, values and Constraints. Keep the point and line DataBloc fields separate.
