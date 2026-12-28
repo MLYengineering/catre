@@ -4,9 +4,6 @@ Input: individual SceneGraph and SurfacicReps bytes. Does not import the writer.
 from collections import Counter
 from math import hypot,sqrt,dist,isfinite
 from struct import unpack_from
-from catpart.geometry.pool import scan_pool_groups
-from catpart.geometry.composite import find_list_node,decode_region,layout
-from catpart.geometry.facets import read_count,STRIP_RE
 from .scope import need
 
 WRAP=bytes.fromhex('102404ffff000000')
@@ -37,6 +34,9 @@ def records(raw):
     return f,e,v,start
 
 def probe(scene,reps):
+    from catpart.geometry.pool import scan_pool_groups
+    from catpart.geometry.composite import find_list_node,decode_region,layout
+    from catpart.geometry.facets import read_count,STRIP_RE
     f,e,v,first=records(reps)
     pools,kinds=scan_pool_groups(scene,0,len(scene))
     pool,=pools
@@ -84,6 +84,8 @@ def probe(scene,reps):
 
 def check(scene,reps):
     """For the new small vertical R21 models only. No HTML/GUI application."""
+    from catpart.geometry.pool import scan_pool_groups
+    from catpart.geometry.composite import find_list_node,decode_region
     result=probe(scene,reps)
     f,e,v,_=records(reps)
     need(result['vertex_count_ok'] and result['pool_contained'],'vertex association')

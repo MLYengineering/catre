@@ -62,13 +62,14 @@ def compare(before, after, xy):
     return dict(stages=rows, inferred_xy_mm=inferred)
 
 
-def step(executable, raised, xy):
+def step(executable, raised, xy, *, height=27):
     """Use a STEP-enabled cadmpeg build. Only an intermediate STEP is on disk."""
     from pathlib import Path
     import subprocess
     from tempfile import TemporaryDirectory
     from tools.reader_check import inspect_step
 
+    need(height in (25, 27), 'unsupported STEP height')
     proc = subprocess.run([executable, 'convert', '--from', 'catia', '--to', 'step',
                            '--limits', 'service', '-'], input=raised, capture_output=True,
                           timeout=60, check=True)
@@ -77,8 +78,9 @@ def step(executable, raised, xy):
         path.write_bytes(proc.stdout)
         info, solid = inspect_step(path)
     need(info['valid'] and info['faces'] == 11, 'invalid STEP solid')
-    error = _difference(solid, _targets(27, xy)[-1])
-    need(error < 1e-6 and abs(solid.Volume()-(486000-2250*pi-675*pi)) < 1e-6,
+    error = _difference(solid, _targets(height, xy)[-1])
+    analytic = (180*100-25*pi)*height-2250*pi
+    need(error < 1e-6 and abs(solid.Volume()-analytic) < 1e-6,
          'STEP target mismatch')
-    return dict(faces=info['faces'], inferred_xy_mm=_position(solid, 27, xy),
+    return dict(faces=info['faces'], inferred_xy_mm=_position(solid, height, xy),
                 reference_error_mm3=round(error, 8))

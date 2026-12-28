@@ -46,6 +46,8 @@ jobs:
           tools.test_package127 tools.test_editor128
       - name: Verify the driven K20 thickness edit without source replay
         run: python -m unittest -v tools.test_height141 tools.test_display141
+      - name: Combine driven K20 edits and isolate stale geometry
+        run: python -m unittest -v tools.test_combine142 tools.test_reader142
       - name: Check Hole generation and dimension dependencies
         run: >-
           python -m unittest -v tools.test_k13 tools.test_k14 tools.test_k15 tools.test_k16
