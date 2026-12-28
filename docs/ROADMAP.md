@@ -14,6 +14,8 @@ The [native run](NATIVE-RUN-1.md#work-packages) changed the order of work. [H-12
 
 [SDK plan and milestones](SDK-PLAN.md) · [Decision criteria for each outcome](SDK-PLAN.md#decide-from-the-next-session)
 
+**Offline progress on M4 and M6.** On one CATIA-created plate, [two edits](../formats/h139.md) commute and [a thicker Pad](../formats/h140.md) carries the through cut to its new exit in all five affected stages. Both starting states preserve the blind floors. A second 25 mm depth has no proven owner. The next native decision for M4 remains the manual Pad comparison below. No new test package or CAD output.
+
 Prepare **one package for one coordinated session**. The first question is
 whether CATIA recomputes a feature when the saved specification and result
 disagree. The next is whether we can use that behavior to change a file

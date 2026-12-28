@@ -1,4 +1,4 @@
-"""Independent solid check for the stored 25 mm CAAclean plate in H-135."""
+"""Independent solid check for the stored CAAclean plate in H-135 and H-140."""
 from math import acos, degrees, dist, pi, sqrt
 
 from catre.cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
@@ -88,14 +88,14 @@ def _stages(raw):
         yield solid
 
 
-def _targets(xy):
+def _targets(xy, height=25):
     """Fixture dimensions from the CAAclean R21 script and H-055."""
     import cadquery as cq
 
-    solid = cq.Solid.makeBox(180, 100, 25, (-90, -50, 0))
+    solid = cq.Solid.makeBox(180, 100, height, (-90, -50, 0))
     yield solid
     for center, cuts in [
-        ((-65, -25), [(5, 12)]), (xy, [(5, 25)]), ((5, -25), [(5, 15), (9, 5)]),
+        ((-65, -25), [(5, 12)]), (xy, [(5, height)]), ((5, -25), [(5, 15), (9, 5)]),
         ((40, -25), [(4.188, 15)]), ((70, 20), [(4.5, 12)]), ((0, 25), [(10, 7)])
     ]:
         for radius, depth in cuts:

@@ -241,7 +241,11 @@ A package is complete when every macro is resumable after a crash, isolates each
 
 **Thread depth · [H-138](formats/h138.md).** The thread trial proposed in [#62](https://github.com/MLYengineering/catre/pull/62) now discriminates a 10 → 12 mm M10 edit from the same change on the smooth neighbor. cadmpeg agrees on both owners. All seven stored solids and the display remain fixed. The native [K16 edit](docs/K16-TEST.md) is open.
 
-**Next offline on SDK track B.** Combine the X +5 mm through-Hole move and the thread edit on the updated plate, in both orders. Require byte equality, the signed new center, a current display, all seven independent solid targets and one M10 owner at 12 mm. Stop on any unexplained difference. Keep the pending Pad and the smooth substitution as negative controls. No file output.
+**M4 · [H-139](formats/h139.md).** The X +5 mm free through-Hole move and M10 depth change commute on one CATIA-created plate. Both inverse orders recover every byte. The independent targets, signed position and two owners agree. Keep the manual [Pad forecast](formats/h125.md) and a further native edit open.
+
+**M6 · [H-140](formats/h140.md).** Raising the Pad from 25 to 27 mm on both the original and the combined state gave 7/7 matching stage solids each, updated display exits and exact undo. The detached Depth stayed at 25 mm. A 27 mm alternative is indistinguishable in cadmpeg. Only a matching updated native save can resolve that choice. No CAD output.
+
+**Next offline on SDK track B.** Transfer the height dependency to driven K20 without using a fresh generator to locate the fields. Unlike the existing K20 regeneration test, derive the changes from the input. Preserve the signed center and both driving distances. Require independent Boolean agreement on three stages, matching mesh openings, a rejected stale exit and exact undo. Stop on the first discrepancy and keep the native gate separate.
 
 **Offline editor · [H-128](formats/h128.md).** [Inspect and edit](docs/EDITOR.md) a generated part by dimension name. Keep the 16 inputs and 45 baseline dimensions under regression. In the combined package, compare a saved native K20 move with the offline prediction of (−50, −25) mm and unchanged Pocket. Reject a wrong sign or wrong axis even at equal volume. A native edit on a regenerated input remains open.
 

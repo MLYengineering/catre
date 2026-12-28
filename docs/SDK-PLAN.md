@@ -93,11 +93,16 @@ history, display and topology separately before simplifying the writer.
 | M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second installation. |
 | M2 · Shared generated-part editor | [16 layouts and 45 single changes](../formats/h128.md) passed offline | Natively edit a regenerated output and verify the result after restart. |
 | M3 · Rebuild after an offline edit | H-131 is an offline candidate | Identify when the sketch and wall reach R18 and verify persistence. |
-| M4 · Modify a CATIA-created part | [Native Pad forecast](../formats/h125.md) is read-only | Match a separate manual pending save, then verify the external change and a further native edit. |
+| M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory on one native plate. The [Pad forecast](../formats/h125.md) stays read-only. | Match a separate manual pending save, then verify the external change and a further native edit. |
 | M5 · Generalize by feature | Generated Pad, Pocket and Hole examples exist | Change each supported driver on another design, preserve siblings and refuse ambiguous bindings. |
 | M6 · Regenerate independently | [H-133](../formats/h133.md) rebuilt the pending radius into a new synthetic plate. The updated twin matches all 423 normalized CGM records. | Resolve the display warning and test signed Hole position when volume is unchanged. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish a supported-feature matrix, stable calls, explicit refusal reasons and regression fixtures. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
+
+**M6 · Hole dependency.** [H-140](../formats/h140.md) carries a Pad change
+to the through exit and display in two states of one plate, with seven
+matching solids per trial. Repeat with a driven position and independent
+targets. Resolve the detached Depth against an updated native save.
 
 ## Three development tracks
 
@@ -143,9 +148,17 @@ position and actual thread data. Volume alone misses both errors.
 proposed in [#62](https://github.com/MLYengineering/catre/pull/62).
 A 10 → 12 mm change on the M10 Hole preserves the pilot and display.
 The smooth neighbor demonstrates why the depth must be checked by
-owner. Next combine the thread change with the X +5 mm move below in
-both orders. Check byte equality, signed position, ownership and the
-stored stages independently. Neither change has a native verdict.
+owner. [H-139](../formats/h139.md) combines that edit with the X +5 mm
+move below. Both orders change the same 66 bytes and undo exactly.
+
+[H-140](../formats/h140.md) raises the Pad to 27 mm on both the original
+and the combined state. The exit follows the Pad. The 12 mm section and
+all blind floors stay fixed. Only the two bound lengths change in the
+specification. Changing a detached length too gives the same independent
+readings. Keep native writes disabled. Next derive a direct height edit
+on a driven K20 without using a fresh build to locate the changes.
+Compare the signed center, both offsets, all three solids and the
+display against independent targets before checking the cold build.
 
 [H-135](../formats/h135.md) moved a free through Hole along each axis
 on one CATIA-created plate in memory. Every stored stage matched the
