@@ -178,13 +178,16 @@ def solver_agreement(spec, rows, words, sketch, serial):
     return members == [(serial, node.ident)] if node else None
 
 
-def pending_length_matches_resave(resave, pending):
+def pending_length_matches_resave(resave, pending, *, expected_radius=18):
     """Test the old operands against the preceding save, never relax the ID check."""
     def reading(raw, stage):
         spec = read_regions(raw)[16]
         book = solver77.Sketches(spec.payload, spec.offset)
         pocket = diff_k59.inspect(raw)['Pocket']
-        key, _, match = radius_reading(pocket, TARGETS[stage])
+        expected = TARGETS[stage]
+        if stage == 'pending':
+            expected = dict(expected, radius=expected_radius)
+        key, _, match = radius_reading(pocket, expected)
         sketch = pocket['objects']['sketch']['serial']
         solver = solver_agreement(book.data, book.rows, book.w, sketch, key)
         mode = key80.constraint_mode(book.data, book.rows[key], book.w)
