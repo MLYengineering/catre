@@ -94,9 +94,14 @@ history, display and topology separately before simplifying the writer.
 | M3 · Rebuild after an offline edit | H-131 is an offline candidate | Identify when the sketch and wall reach R18 and verify persistence. |
 | M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory on one native plate. The [Pad forecast](../formats/h125.md) stays read-only. | Match a separate manual pending save, then verify the external change and a further native edit. |
 | M5 · Generalize by feature | Generated Pad, Pocket and Hole examples exist | Change each supported driver on another design, preserve siblings and refuse ambiguous bindings. |
-| M6 · Regenerate independently | [A Pad change](../formats/h140.md) reaches the through exit and display in two states of one plate, with seven matching solids per trial. | Repeat with a driven position and independent targets. Resolve the detached Depth against an updated native save. |
+| M6 · Regenerate independently | [Bounded regeneration](../formats/h066.md) exists | Solve and rebuild a dependent chain offline. Compare every solid stage, topology and display with independent observations. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish a supported-feature matrix, stable calls, explicit refusal reasons and regression fixtures. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
+
+**M6 · Hole dependency.** [H-140](../formats/h140.md) carries a Pad change
+to the through exit and display in two states of one plate, with seven
+matching solids per trial. Repeat with a driven position and independent
+targets. Resolve the detached Depth against an updated native save.
 
 ## Three development tracks
 

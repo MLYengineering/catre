@@ -1,7 +1,7 @@
 """H-140. Synthetic specification controls, optional full development trial."""
 from importlib.util import find_spec
 import json
-from math import pi
+from math import dist, pi, sin, tau
 import os
 from pathlib import Path
 import subprocess
@@ -53,6 +53,27 @@ class Generated(TestCase):
             reason = 'pending limit' if i in (27, 103) else 'unknown or duplicate object ID'
             with self.subTest(i=i), self.assertRaisesRegex(ValueError, reason):
                 h._slots(bytes(bad), 25)
+
+    @skipUnless(find_spec('catpart'), 'optional pinned Python reader')
+    def test_synthetic_display_gain(self):
+        from catpart.geometry.export import export_mesh_with_faces
+        from examples.interop.mesh_centroid import measure
+
+        def mesh(raw, z):
+            summary, points, faces, _ = export_mesh_with_faces(raw)
+            self.assertEqual((summary['quality']['status'], len(points), len(faces)),
+                             ('complete', 200, 400))
+            self.assertEqual(max(v[2] for v in points), z)
+            ring = [v for v in points if v[2] == z and abs(dist(v[:2], (-30, -25))-5) < 1e-5]
+            self.assertEqual(len(ring), 48)
+            return measure(points, faces)
+
+        old = mesh(self.raw, 25)
+        stale = h._replace(self.raw, self.slots[:2], 25, 27)
+        self.assertEqual(mesh(stale, 25), old)
+        gain = mesh(self.raised, 27)['volume_mm3']-old['volume_mm3']
+        self.assertAlmostEqual(gain, 35843.368551, places=5)
+        self.assertLess(abs(gain-(36000-48*25*sin(tau/48))), .001)
 
     @skipUnless(RUST, 'optional cadmpeg 3f7773e')
     def test_independent_readings(self):
