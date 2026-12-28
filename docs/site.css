@@ -74,6 +74,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .terminal button{border:1px solid #506888}
 .terminal button:hover{background:#304768}
 .note{display:grid;grid-template-columns:88px 1fr auto;align-items:center;padding:25px 0;font-size:clamp(20px,2vw,29px);line-height:1.25;color:var(--ink);letter-spacing:-.025em;gap:14px}
+#thread{padding:24px 0 32px;border-block:1px solid var(--line)}
+#thread h3{margin-top:8px;font-size:clamp(23px,2.1vw,32px)}
+#thread caption{text-align:left;font-weight:bold;margin:0 6px 12px}
+#thread td strong{color:var(--blue)}
+
 .note b{color:var(--blue)}
 footer .wrap{padding:29px 0;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 footer span{margin-right:auto}

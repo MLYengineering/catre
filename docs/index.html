@@ -158,6 +158,25 @@ python3 -S -m tools.tour</code></pre>
 <section id="research"><div class="wrap">
 <div class="label">05 &nbsp; / &nbsp; RESEARCH NOTES</div>
 <h2>Inside the CATPart format</h2>
+<div id="thread" class="pair">
+<div>
+<small>H-138 &nbsp; / &nbsp; OFFLINE EXPERIMENT</small>
+<h3>Which hole owns the 12 mm value?</h3>
+<p>On one R21 plate, a smooth hole retained the same thread settings as its tapped neighbor. We changed each depth separately in memory. Both edits left all seven solids and the display unchanged.</p>
+<p>The cadmpeg reader confirmed which hole changed. A native CATIA test is still open.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h138.md">Reproduce the owner check</a>
+</div>
+<table>
+<caption>Stored thread depths in mm</caption>
+<thead><tr><th scope="col">Edit</th><th scope="col">M10</th><th scope="col">Smooth</th></tr></thead>
+<tbody>
+<tr><th scope="row">Original</th><td>10</td><td>10</td></tr>
+<tr><th scope="row">Intended</th><td><strong>12</strong></td><td>10</td></tr>
+<tr><th scope="row">Wrong hole</th><td>10</td><td><strong>12</strong></td></tr>
+</tbody>
+</table>
+</div>
+
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md"><small>H-124</small><span>A native twin caught three wrong predictions about the saved sketch</span><b>→</b></a>
