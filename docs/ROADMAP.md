@@ -14,6 +14,8 @@ The [native run](NATIVE-RUN-1.md#work-packages) changed the order of work. [H-12
 
 [SDK plan and milestones](SDK-PLAN.md) · [Decision criteria for each outcome](SDK-PLAN.md#decide-from-the-next-session)
 
+**Offline progress on M4 and M6.** On one CATIA-created plate, [two edits](../formats/h139.md) commute and [a thicker Pad](../formats/h140.md) carries the through cut to its new exit in all five affected stages. Both starting states preserve the blind floors. A second 25 mm depth has no proven owner. The next native decision for M4 remains the manual Pad comparison below. No new test package or CAD output.
+
 Prepare **one package for one coordinated session**. The first question is
 whether CATIA recomputes a feature when the saved specification and result
 disagree. The next is whether we can use that behavior to change a file
@@ -22,8 +24,8 @@ engineering goal.
 
 | Priority | Current evidence | What the next session should decide |
 |---|---|---|
-| 1. [K5.13 ablation](ABLATE.md) | [H-129](../formats/h129.md) has seven variants and a control, including the marked and unmarked [H-131](../formats/h131.md) radius edits. [H-132](../formats/h132.md) supplies a separate offline candidate without a stored solid. Package integration remains open. | Compare the parameter, sketch, solid and display at open and Update. Separate a rebuild caused by toggling a feature from an ordinary Update. A4 and A5 retain their solid. |
-| 2. Native reference saves, H-130 | Planned. The [first twin](../formats/h124.md) provides a radius change. [H-125](../formats/h125.md) predicts the Pad change. | Collect built, pending, updated and disabled states after controlled edits. Include the [manual 16 → 20 mm Pad change](K24-TEST.md#native-twin-for-package-e) and Hole variants. Any unexplained difference keeps the affected native write disabled. |
+| 1. [K5.13 ablation](ABLATE.md) | [H-129](../formats/h129.md) has eight variants and a control. A6 and A7 test [pending radius edits](../formats/h131.md). A8 tests [reactivation without a stored solid](../formats/h132.md). [H-133](../formats/h133.md) supplies an offline reconstruction for comparison. | Compare the parameter, sketch, solid and display at open and Update. Separate a rebuild caused by toggling a feature from an ordinary Update. A4 and A5 retain their solid. |
+| 2. Native reference saves, H-130 | The [harvest macro](HARVEST.md) covers 28 specimens and awaits a native run. The [first twin](../formats/h124.md) provides a radius change. [H-125](../formats/h125.md) predicts the Pad change. | Collect built, pending, updated and disabled states after controlled edits. Check the [16 → 20 mm Pad change](K24-TEST.md#native-twin-for-package-e) and Hole variants. Any unexplained difference keeps the affected native write disabled. |
 | 3. Generated features in one batch | [Eight H-123 cases](FEATURES.md) and [four H-127 cases](../formats/h127.md) have offline controls. [H-128](EDITOR.md) provides named edits. | Test one driving change per case. Check fixed dimensions, signed position, thread data and feature order. Integrate the [return checks](RETURNED.md#feature-returns). Stop each case at its first discrepancy. |
 | 4. Independent replication | One R21 SP0 installation has completed the original acceptance cycle. | Repeat on a second installation if available, ideally another release. Keep results separate by installation, release and service pack. |
 
@@ -48,7 +50,7 @@ Use an authorized empty session outside PLM. Stop at a warning or unexpected beh
 | Specification | [Short IDs](../formats/h083.md) raised decoded records from 1,552 to 3,566 of 4,332 and confirmed histories from 10 to 31 across 37 readable files. [K23](../formats/h092.md) rebuilt a known 25 → 31 mm revision with a declared String addition. | Three more files lacked supported framing. Of 37/45 matching K23 regions, 31 already matched before the edit. Only 6/14 changed payloads matched exactly from v1 alone. Both revisions informed the rules. |
 | Constraints | [102/105 named sketches](../formats/h094.md) matched their ordered script geometry. [H-120](../formats/h120.md) moved two points, three lines and two wire edges for a 1 mm input change. | None of the 55 CAAclean circles had a radius binding. In [K5.11](../formats/h095.md) the explicit equations constrain only one of three circle variables. Check the center separately. The shaft solid and display stayed 1 mm short. |
 | Stored CGM | [K23](../formats/h088.md) matched 928/928 allocation payloads, with one timestamp byte different in the region. [K20](../formats/h115.md) matched 14/14 fresh builds after redisplay and rejected 38/38 stale scalars. | The direct edit and the fresh build share a display generator. Two related native Hole saves have no position distances and yield no edit plan. |
-| Display | Both [K23 geometry streams](../formats/h090.md) matched using the original triangulation. On one R21 plate [H-136](../formats/h136.md) updates both bore openings in memory at X +5 and Y +5 mm. | Y +6 mm inverts two triangles while preserving volume. [K19 and K20](../formats/h079.md) share identical CGM and display payloads despite two added position constraints. A mesh cannot establish the binding. |
+| Display | Both [K23 geometry streams](../formats/h090.md) matched using the original triangulation. [H-136](../formats/h136.md) moves both bore openings at X +5 and Y +5 mm. [H-137](../formats/h137.md) corrects two inverted triangles at Y +6 mm in memory on the same R21 plate. | Solid measurements miss both crossings. [K19 and K20](../formats/h079.md) share identical CGM and display payloads despite two added position constraints. A mesh cannot establish the binding. |
 | Independent geometry | [K23 STEP against a separate CadQuery solid](../formats/h092_solid.md) gave 0 mm³ extra and 0 missing. Moving the bore 1 mm preserved volume but exposed 1,239.48 mm³ of symmetric difference. [K20](../formats/h115.md) matched 9/9 stage solids over three edits. | For K23, cadmpeg 0.7.12 compared zero parameters. Its 23 face conflicts, one body volume conflict and unresolved history remain open. |
 | Native edit, Update, save and reopen | [Twin](TWIN.md), [ladder](LADDER.md) and [acceptance](ACCEPT.md) protocols are ready. | For K5.13 there is no report of a driving edit, Update, saved copy, same-session reopen or measurement after a confirmed restart. |
 
@@ -91,11 +93,11 @@ Revisit this backlog after the first native result. Keep the [offline rebuild](.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|
-| K16 | Change the M10 threading depth from 10 to 12 mm | Thread designation and pitch persist with the same Ø8.376 pilot and 15 mm floor. |
+| K16 | [H-138](../formats/h138.md) distinguishes a 10 → 12 mm M10 edit from the smooth neighbor in memory. | Check the actual tapped owner, designation, pitch and 12 mm depth after Update and restart. Keep the Ø8.376 × 15 mm pilot fixed. |
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
 | K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
 | K19 | [Pad → Pocket → Hole](../formats/h074.md) | The 25 → 30 → 25 mm edit restores the input bytes offline. Test the same edit in CATIA. |
-| K20 | [Move one axis at a time](../formats/h078.md) | The equal-distance substitution fails offline. Check driving mode, update and restart in [CATIA](K20-TEST.md). |
+| K20 | [Move one axis at a time](../formats/h078.md) | [Thickness plus one distance](../formats/h142.md) commutes in 10/10 offline trials. The [three-source check](../formats/h143.md) isolates 60/60 position swaps without STEP. Keep the equal-distance control and verify driving mode, update and restart in [CATIA](K20-TEST.md). |
 | K21 | [Read compact IDs](../formats/h083.md) | 31/37 histories confirmed. Keep the 95 flag-04 identifiers separate from graph coverage. |
 | K22 | [Isolate order and ID changes](../formats/h084.md) | Four offline controls checked. Test K5.11 and K5.9 separately. |
 | K23 | [Reconstruct a complete height change](../formats/h092.md) | One full file built from v1 alone. Both [STEP differences](../formats/h092_solid.md) are zero. Test the fitted rules on a separate pair. |

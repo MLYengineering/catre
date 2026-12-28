@@ -2,6 +2,10 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-134 · Read the limits of saved R18 plates](H-134.md)
+
+Parallel investigation · [H-133 · Offline rebuild of a pending pocket radius](H-133.md)
+
 Parallel investigation · [H-130 · Harvest: native features built by a macro in four states](H-130.md)
 
 Parallel investigation · [H-132 · A disabled Pad and Pocket without a stored solid](H-132.md)
@@ -26,6 +30,12 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+Parallel investigation · [H-143 · Which through-Hole readings disagree?](H-143.md)
+
+Parallel investigation · [H-142 · Combine a driven Hole move with Pad thickness](H-142.md)
+
+Parallel investigation · [H-141 · Change thickness under a dimensioned through Hole](H-141.md)
+
 Parallel investigation · [H-128 · Identify and edit generated parts by dimension name](H-128.md)
 
 Parallel investigation · [H-127 · Regenerate four edits for the combined package](H-127.md)
@@ -36,7 +46,15 @@ Parallel investigation · [H-113 · Solver targets outside the saved wire](H-113
 
 Parallel investigation · [H-116 · From endpoint links to directed sketch wires](H-116.md)
 
+Parallel investigation · [H-140 · Which cuts follow the stock height?](H-140.md)
+
+Parallel investigation · [H-139 · Do two changes on different Holes commute?](H-139.md)
+
+Parallel investigation · [H-138 · Resolve the correct owner of a thread-depth change](H-138.md)
+
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
+
+Parallel investigation · [H-137 · Repair two planar fans after a six millimetre Hole move](H-137.md)
 
 Parallel investigation · [H-136 · Both openings of a displaced through Hole in the stored display](H-136.md)
 
@@ -141,3 +159,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-129 | [Ablation of K5.13: which streams does CATIA trust?](H-129.md) |
 | H-130 | [Harvest: native features built by a macro in four states](H-130.md) |
 | H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |
+| H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |
+| H-134 | [Read the limits of saved R18 plates](H-134.md) |

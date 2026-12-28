@@ -165,15 +165,29 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
 
+[H-143](../formats/h143.md) checks one through Hole across the specification, stored body and both displayed rims. The [command](RETURNED.md#through-hole-consistency) isolated 60/60 position conflicts and 6/6 radius or height conflicts on generated K20. Two old readings can outvote the only current one. All 60 missing-source controls stayed unknown.
+
+[H-142](../formats/h142.md) combines the height edit with X or Y motion on five generated K20 inputs. Both edit orders and both inverses agree in 10/10 trials. The added and removed material passed 20/20 comparisons. In 4/4 inconsistent copies, cadmpeg 0.7.15 exported STEP at the displayed center. Use the CGM directly to check the stored solid.
+
+[H-141](../formats/h141.md) changes thickness 25 → 27 mm on seven generated K20 parts while preserving the two axis distances. All 21 edited solid stages, seven STEP results and seven stored displays match offline. Two swapped trim signs survive a volume check and cadmpeg inspection. Matching each rim to its shared cap edge catches the swap.
+
 [H-078](../formats/h078.md) adds two point-to-axis distances to the private K20 sketch. Reversing both edits restored five starting files. Exchanging axes at equal distances passes two magnitude checks and fails the reference check.
 
 [H-079](../formats/h079.md) tests axis identity with two equal-volume displacements. All 15 stage solids and five STEP transfers agreed with separate targets. Neither external report established dimensional control.
+
+[H-139](../formats/h139.md) combines an X +5 mm through-Hole move and a 10 → 12 mm M10 depth change on one R21 plate. Both orders give the same 66 changed bytes. Both inverse orders restore the input. The point has no driving distances.
+
+[H-140](../formats/h140.md) raises that Pad from 25 to 27 mm before and after the two edits. Seven stages per trial matched independent solids. Both displays follow the exit. A detached Depth remains unresolved because either value gives identical cadmpeg readings. Native persistence is open.
+
+[H-138](../formats/h138.md) changes one M10 thread depth from 10 to 12 mm in memory. The smooth neighbor gives the same sorted depths if edited instead. cadmpeg distinguishes the owners, while a duplicate MAvalue target in generated K16 escapes its general check. The seven stored stages stay fixed. No native persistence result.
 
 [H-115](../formats/h115.md) traces a K20 offset to the moving section axes, wall, bounds and both rims. Direct edits reproduced 14/14 cold files. A separate solid comparison agreed at 9/9 stages. The two CAAclean siblings use four arc centers and an extra tool box. A native driving edit remains open.
 
 [H-135](../formats/h135.md) moves the free point, section and split through Hole on the updated CAAclean plate in memory. All 14 stage comparisons agree with independent solids. The native arc list catches 8/8 missing arc updates that cadmpeg's general check accepts. The mesh still shows the old position. No document is emitted.
 
 [H-136](../formats/h136.md) updates the stored display for both H-135 moves. The mesh and cadmpeg recover the signed position independently. At Y +6 mm the same connectivity inverts one triangle on each supporting plane despite a closed shell and unchanged volume. The experiment refuses that move and emits no CAD file.
+
+[H-137](../formats/h137.md) repairs the Y +6 mm case in memory by changing the starting vertex of two planar fans. Both crossings disappear. Two readers agree on 384/384 oriented triangles in each of the three displays. Independent solid measurements alone cannot tell the broken display from the repaired one.
 
 [H-080](../formats/h080.md) follows 46 native parameter bindings across three dictionaries. A fixed E1 key from one dictionary misbound 112 of 202 parameter records across 37 generated examples.
 
@@ -284,6 +298,10 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-114](../formats/h114.md) · Candidate for six formula dependencies on a separate R21 shaft. Eleven DataBloc inputs disagree with the header rule. The original CAAclean plate still matches all 29 markers and 16 flags. In ten K20 offset trials the regenerated point and section frame fall outside the marker paths.
 
 [H-120](../formats/h120.md) · Seven input changes on the R21 shaft regenerated the specification and sketch wire in memory. All 90 specification and 156 wire omissions were detected, including 30 map limits. Six inverse edits left byte differences. The original solid and display remain stale controls.
+
+[H-134](../formats/h134.md) · Seven saved R18 plates now pass the H-133 specification checks. cadmpeg independently resolves all 28 limits. Four CAAclean examples with another limit form remain outside the supported case. Five of seven displays still warn.
+
+[H-133](../formats/h133.md) · An offline reconstruction from the first R21 resave and pending dimension changed 18 of 423 normalized CGM records. All 423 match the updated twin, including 18 edge adjacencies. The strict mesh comparison stopped at a reader warning. A second offline edit to R20 succeeded. The output is a new synthetic document and has no native verdict.
 
 [H-132](../formats/h132.md) · Offline candidate for H-129. Keep A5’s two disabled operations and remove the saved solid from four coordinated streams. The first R21 twin and the synthetic file agree on 262/262 normalized geometry records. cadmpeg finds both sketch picks and zero faces. Native reactivation and a further edit remain open.
 

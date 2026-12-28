@@ -1,0 +1,83 @@
+{
+  "hypothesis": "H-133",
+  "native_edit_verified": false,
+  "source_body": "HybridBody",
+  "markers": 13,
+  "flags": 9,
+  "radius_mm": 18.0,
+  "clearance_mm": 22.0,
+  "roof_mm": 6.0,
+  "volume_mm3": 169021.239802,
+  "centroid_z_mm": 8.18066534,
+  "topology": {
+    "vertices": 12,
+    "edges": 18,
+    "loops": 10,
+    "faces": 9,
+    "euler": 2
+  },
+  "allocations": 423,
+  "changed_allocations": 18,
+  "mesh": {
+    "vertices": 104,
+    "triangles": 204,
+    "samples_per_rim": 48,
+    "group_order": [
+      "y-",
+      "x+",
+      "y+",
+      "x-",
+      "top",
+      "wall+",
+      "wall-",
+      "floor",
+      "entry"
+    ],
+    "volume_mm3": 169050.28308,
+    "centroid_mm": [
+      0.0,
+      0.0,
+      8.180119
+    ]
+  },
+  "solid_difference_mm3": [
+    0.0,
+    0.0
+  ],
+  "comparison": {
+    "matched_allocations": 423,
+    "matched_edges": 18,
+    "display_clean": false,
+    "same_oriented_groups": false,
+    "same_group_order": false,
+    "mesh": {
+      "vertices": 52,
+      "triangles": 100,
+      "samples_per_rim": 22,
+      "group_order": [
+        "y-",
+        "x+",
+        "y+",
+        "x-",
+        "top",
+        "wall+",
+        "wall-",
+        "entry",
+        "floor"
+      ],
+      "volume_mm3": 169159.05135,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.178074
+      ],
+      "warnings": 1,
+      "dup_pin": true
+    },
+    "solid_difference_mm3": [
+      0.0,
+      0.0
+    ]
+  },
+  "status": "reference_display_warning"
+}

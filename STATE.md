@@ -215,9 +215,15 @@ Progress is counted in one table: features by capability (construct, edit a gene
 3. **Generated parts in a batch.** The eight feature parts of [H-123](formats/h123.md), ready. The four parts with one edit each of [H-127](formats/h127.md), ready offline. An edit of one driving dimension for each feature part, open.
 4. **A second installation** runs the same package, if one is available.
 
+**Before the session the macros change.** The [plan](docs/SESSION-2.md) joins ablation, harvest and generated parts into one macro with two runs, adds a saved copy per state and a check after a restart for every part, and adds matched edits: for each of the 28 named dimensions of the [editor](docs/EDITOR.md) CATIA makes the edit on the original and opens the part the editor made.
+
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
-**H-129 input · [H-132](formats/h132.md).** Compare A5 with the same disabled specification and no stored solid. Keep both controls. The new file needs its own 55,330-byte size and digest. After reactivation require the Pad alone at 179,200 mm³, then the centered R15 cut at 172,131.42 mm³. Check a further R18 edit through Save As and fresh reopen. A missing volume reading alone is inconclusive.
+**[H-134](formats/h134.md) · Saved references.** The seven generated plates saved at R18 pass the scoped H-133 specification and geometry comparison. The four ladder saves and the edited acceptance save still warn on display export. Both reopened saves pass the strict display check. Compare the edited and reopened display records before attributing the warning to geometry. M3 still requires the A6/A7 ordinary Update and persistence measurements.
+
+**Independent regeneration · [H-133](formats/h133.md).** The pending R18 dimension of the first twin drives a new synthetic K5.13. All 423 normalized CGM records match the separately updated save. The reference mesh carries a reader warning. The generated editor took a further R20 change offline. Native-template writes remain disabled. Next compare the H-130 `twin_pad` pair with H-125 and test a Hole move that preserves volume.
+
+**H-129 input · [H-132](formats/h132.md).** Compare A5 with the same disabled specification and no stored solid. Keep both controls. A8 has its own 55,330-byte size check. After reactivation require the Pad alone at 179,200 mm³, then the centered R15 cut at 172,131.42 mm³. The ablation now tests a further R20 edit at 166,633.63 mm³ and a same-session reopen. Check fresh-session persistence separately. A missing volume reading alone is inconclusive.
 
 **H-129 input · [H-131](formats/h131.md).** The offline K5.13 candidate changes the radius dimension to 18 mm and keeps the circle, solid and display at R15. In the combined package record whether opening or explicit Update first changes the wall to R18. Require the 10 mm depth and 169,021.24 mm³ after restart. The native twin uses a different ID allocation. Native template writes remain disabled.
 
@@ -235,9 +241,19 @@ A package is complete when every macro is resumable after a crash, isolates each
 
 **Item 5 · [H-127](formats/h127.md).** Prepare the four inputs locally with `python3 -m tools.package127 prepare work/item5`. Include only `inputs/` in the combined plan. Keep the offline targets separate. Record the support height for K7, intermediate cut order for K9 and signed centroid for K11 and K12. Neither volume nor the display alone identifies the intended change.
 
+**Thread depth · [H-138](formats/h138.md).** The thread trial proposed in [#62](https://github.com/MLYengineering/catre/pull/62) now discriminates a 10 → 12 mm M10 edit from the same change on the smooth neighbor. cadmpeg agrees on both owners. All seven stored solids and the display remain fixed. The native [K16 edit](docs/K16-TEST.md) is open.
+
+**M4 · [H-139](formats/h139.md).** The X +5 mm free through-Hole move and M10 depth change commute on one CATIA-created plate. Both inverse orders recover every byte. The independent targets, signed position and two owners agree. Keep the manual [Pad forecast](formats/h125.md) and a further native edit open.
+
+**M6 · [H-140](formats/h140.md).** Raising the Pad from 25 to 27 mm on both the original and the combined state gave 7/7 matching stage solids each, updated display exits and exact undo. The detached Depth stayed at 25 mm. A 27 mm alternative is indistinguishable in cadmpeg. Only a matching updated native save can resolve that choice. No CAD output.
+
+**Next offline on SDK track B.** Transfer the height dependency to driven K20 without using a fresh generator to locate the fields. Unlike the existing K20 regeneration test, derive the changes from the input. Preserve the signed center and both driving distances. Require independent Boolean agreement on three stages, matching mesh openings, a rejected stale exit and exact undo. Stop on the first discrepancy and keep the native gate separate.
+
 **Offline editor · [H-128](formats/h128.md).** [Inspect and edit](docs/EDITOR.md) a generated part by dimension name. Keep the 16 inputs and 45 baseline dimensions under regression. In the combined package, compare a saved native K20 move with the offline prediction of (−50, −25) mm and unchanged Pocket. Reject a wrong sign or wrong axis even at equal volume. A native edit on a regenerated input remains open.
 
-**Through Hole · [H-135](formats/h135.md) and [H-136](formats/h136.md).** For X +5 and Y +5 mm on one updated CAAclean plate, all seven stored stages, four model arcs, analytic display and both mesh openings agree in memory. Y +6 mm inverts one triangle on each supporting plane. Next retriangulate only those planes for (−30, −19) mm. Require positive signed areas, unchanged sibling boundaries, the correct signed first moments and independent solid agreement. Keep the pending Pad excluded and file output disabled. The free point provides no evidence for the K20 driving distances.
+**Through Hole · [H-135](formats/h135.md) to [H-137](formats/h137.md).** The X +5 and Y +5 mm moves retain their connectivity. At Y +6 mm, changing two planar fans corrects both edge crossings on one updated CAAclean plate. All 110 planar triangles have positive signed area and all seven stored stages match independent solids. The free point gives no evidence for K20 driving distances. Keep file output disabled.
+
+**Next offline · [thread depth](formats/h065.md).** On the same updated plate, bind the threaded Hole to its table and change only its thread depth from 10 to 12 mm in memory. Reject an ambiguous owner, the smooth neighbor with matching values and the pending Pad. Keep the M10 × 1.5 designation, Ø8.376 × 15 mm pilot, solid and display fixed. The native [K16 test](docs/K16-TEST.md) remains separate.
 
 ### Follow-up controls
 
@@ -248,6 +264,10 @@ For [H-116](formats/h116.md), use a constrained side of a closed R29 triangle. K
 On the next independently authored R21 pair with two disjoint loops in one sketch, keep the sketch fixed and change the selected loop. Compare the [H-107 parent cells](formats/h107.md) with each predicted edge set and the saved cut position.
 
 For [H-117](formats/h117.md) and [H-119](formats/h119.md), compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the Pocket fixed. Track the five IDs, owner, history input and ordered support cells before and after Update. Drive the new R15 circle to R18. After save and restart measure Ø36 at the same center and depth and check that the unused circle remains R15.
+
+[H-141](formats/h141.md) and [H-142](formats/h142.md) now cover thickness and one driving distance together. All ten K20 pairs commute offline. In four mixed copies the tested STEP export follows the display even when it conflicts with the CGM. [H-143](formats/h143.md) now compares specification, CGM and both displayed rims [in one command](docs/RETURNED.md#through-hole-consistency). On generated K20 it matched 20/20 moves, localized 60/60 position swaps and 6/6 radius or thickness swaps, and withheld judgment on 60/60 missing sources. These controls distinguish the readings but cannot assign freshness.
+
+Next, compare the [H-124](formats/h124.md) radius driver, sketch, CGM and displayed Pocket entry and floor separately. Expect R18 on the pending driver, R15 on the sketch and cut, then R18 throughout after Update with unchanged center and depth. Stop at any unavailable reading or unexplained change. The manual [H-125](formats/h125.md) Pad comparison remains open.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 

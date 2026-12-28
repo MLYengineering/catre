@@ -23,7 +23,7 @@ feature trees and releases as each passes its own tests.
   compare stored results with predeclared dimensions. Agree on any added
   cases in [issue 18](https://github.com/MLYengineering/catre/issues/18)
   before changing the package.
-* **After the return**, compare the manual Pad save first. If it disagrees,
+* **After the return**, compare the built and pending `twin_pad` saves first. If it disagrees,
   publish the first unexplained difference and keep that native layout
   read-only. Continue independent regeneration work in parallel.
 
@@ -64,8 +64,9 @@ All radii are in mm. Keep the 140 × 80 × 16 mm plate, centered cut, 10 mm
 depth and 6 mm roof fixed. Volumes should be **172,131.42 mm³ at R15** and
 **169,021.24 mm³ at R18**. Separate observations at open, explicit Update,
 any off/on cycle, Save As and fresh reopen. Record unmeasured steps as open.
-The current [ablation macro](ABLATE.md) covers the pending pair through
-reactivation. The restart check requires separate package coverage.
+The current [ablation macro](ABLATE.md) includes a further edit to R20
+and reopens in the same session. Expect 166,633.63 mm³. The restart
+check requires separate package coverage.
 
 * **Only the marked case reaches R18 on Update in the matched pair.**
   Test the same dependency rule on the native twin. Individual marker necessity remains open.
@@ -79,9 +80,9 @@ reactivation. The restart check requires separate package coverage.
   Stop that case, retain the first failing observation and isolate one
   difference against the unchanged control.
 
-A4 and A5 retain a stored solid under disabled features. The separate
-[H-132 candidate](../formats/h132.md) keeps the A5 specification and
-removes the stored solid. Integration and native reactivation are open.
+A4 and A5 retain a stored solid under disabled features. The integrated
+[A8 case](../formats/h132.md) keeps the A5 specification and removes
+the stored solid. Native reactivation is open.
 A successful rebuild would cover this combination of omissions. Test
 history, display and topology separately before simplifying the writer.
 
@@ -92,11 +93,16 @@ history, display and topology separately before simplifying the writer.
 | M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second installation. |
 | M2 · Shared generated-part editor | [16 layouts and 45 single changes](../formats/h128.md) passed offline | Natively edit a regenerated output and verify the result after restart. |
 | M3 · Rebuild after an offline edit | H-131 is an offline candidate | Identify when the sketch and wall reach R18 and verify persistence. |
-| M4 · Modify a CATIA-created part | [Native Pad forecast](../formats/h125.md) is read-only | Match a separate manual pending save, then verify the external change and a further native edit. |
+| M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory on one native plate. The [Pad forecast](../formats/h125.md) stays read-only. | Match a separate manual pending save, then verify the external change and a further native edit. |
 | M5 · Generalize by feature | Generated Pad, Pocket and Hole examples exist | Change each supported driver on another design, preserve siblings and refuse ambiguous bindings. |
-| M6 · Regenerate independently | [Bounded regeneration](../formats/h066.md) exists | Solve and rebuild a dependent chain offline. Compare every solid stage, topology and display with independent observations. |
+| M6 · Regenerate independently | [H-133](../formats/h133.md) rebuilt the pending radius into a new synthetic plate. The updated twin matches all 423 normalized CGM records. | Resolve the display warning and test signed Hole position when volume is unchanged. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish a supported-feature matrix, stable calls, explicit refusal reasons and regression fixtures. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
+
+**M6 · Hole dependency.** [H-140](../formats/h140.md) carries a Pad change
+to the through exit and display in two states of one plate, with seven
+matching solids per trial. Repeat with a driven position and independent
+targets. Resolve the detached Depth against an updated native save.
 
 ## Three development tracks
 
@@ -126,20 +132,58 @@ design before claiming general support.
 
 ### B. Build independent regeneration in parallel
 
-Keep the complete writer as a reference. Start with the same radius change
-and compare the solver result, sketch wire, cut, face references and mesh.
-Add a [position change](K20-TEST.md) that preserves volume and a
+[H-133](../formats/h133.md) used the pending R18 dimension, solved the
+origin-attached circle and predicted 18 changed geometry records. The
+complete writer and the updated twin agree on geometry and adjacency.
+The twin's mesh export raised a warning. [H-134](../formats/h134.md)
+matched the limits and geometry of seven R18 saves. Both reopened
+acceptance saves passed the strict display check. Five earlier saves
+still warn. A second offline edit reached R20.
+The output still needs native acceptance. Next test a
+[position change](K20-TEST.md) that preserves volume and a
 [thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed
 position and actual thread data. Volume alone misses both errors.
+
+[H-138](../formats/h138.md) completes the isolated thread experiment
+proposed in [#62](https://github.com/MLYengineering/catre/pull/62).
+A 10 → 12 mm change on the M10 Hole preserves the pilot and display.
+The smooth neighbor demonstrates why the depth must be checked by
+owner. [H-139](../formats/h139.md) combines that edit with the X +5 mm
+move below. Both orders change the same 66 bytes and undo exactly.
+
+[H-140](../formats/h140.md) raises the Pad to 27 mm on both the original
+and the combined state. The exit follows the Pad. The 12 mm section and
+all blind floors stay fixed. Only the two bound lengths change in the
+specification. Changing a detached length too gives the same independent
+readings. Keep native writes disabled. Next derive a direct height edit
+on a driven K20 without using a fresh build to locate the changes.
+Compare the signed center, both offsets, all three solids and the
+display against independent targets before checking the cold build.
 
 [H-135](../formats/h135.md) moved a free through Hole along each axis
 on one CATIA-created plate in memory. Every stored stage matched the
 independent solid target. [H-136](../formats/h136.md) brings the two
-display openings into agreement at X +5 and Y +5 mm. At Y +6 mm, two
-triangles turn over despite unchanged volume. Rebuild the two planar
-meshes for that counterexample before extending the motion range.
-This example has no positioning constraints. Keep native file output
-disabled and retain the separate K20 driving test.
+display openings into agreement at X +5 and Y +5 mm. At Y +6 mm,
+[H-137](../formats/h137.md) corrects two crossings by changing only
+two planar fans after translation. The two readers agree on every
+oriented triangle. This example has no positioning constraints. Keep
+native file output disabled and retain the separate K20 driving test.
+
+Next apply the [K16 semantic check](../formats/h065.md) to an in-memory
+thread depth change on the same plate. Distinguish the tapped Hole from
+the smooth neighbor with identical thread values. Reject any change to
+the pilot, solid or mesh.
+
+On generated K20, [H-141](../formats/h141.md) changed thickness from
+25 to 27 mm. [H-142](../formats/h142.md) combines that edit with one
+driving distance. All ten combinations returned the same bytes in both
+orders and undid exactly. The tested STEP export followed the display
+in all four inconsistent controls. For M6, the [return checker](RETURNED.md#through-hole-consistency)
+now compares the specification, CGM and both display rims. It isolated
+[60/60 position disagreements](../formats/h143.md) and abstained on
+60/60 incomplete inputs. Next separate the radius driver from its
+sketch in the pending and updated twin. M4 still requires the manual
+pending Pad save.
 
 ### C. Construct new features from evidence
 

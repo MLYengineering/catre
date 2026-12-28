@@ -21,10 +21,13 @@ def geometry_slots(cgm,history):
         need(address not in slots,'duplicate height field')
         slots[address] = (tag,kind,rule)
 
-    def face(i):
+    def loops(i):
         tag = int.from_bytes(cells[i].details[-5:-1],'little')
-        (surface,cycle), = face_cycles(book,tag)
-        return surface,cycle
+        return face_cycles(book,tag)
+
+    def face(i):
+        only, = loops(i)
+        return only
 
     def vertical(edge,curves,bore):
         # Shared vertical edges carry two type-6 endpoint records. Their
@@ -82,7 +85,17 @@ def geometry_slots(cgm,history):
     for pos,rule in [(16,'half'),(65,'negative_half'),(73,'half')]:
         add(mantle,40,pos,rule)
     seams = {}
-    rim = set()
+    # H-141. A swapped entry and exit preserves the set of heights and the
+    # reconstructed volume. Bind each trim to the cap sharing its edge.
+    bottom,_ = face(49)
+    caps = {}
+    for cell,plane,rule in ((142,top,'half'),(143,bottom,'negative_half')):
+        for surface,cycle in loops(cell):
+            need(surface==plane,'through cap support')
+            for edge,_,_,chart,_ in cycle:
+                need(edge not in caps,'reused cap edge')
+                caps[edge] = (plane,chart,rule)
+    rim = {}
     for edge,_,_,curve,_ in first+second:
         (target,),line = decode_targets(curve,payload(book,curve,24),1)
         need(target==mantle and len(line)==26,'cylinder trim')
@@ -90,7 +103,10 @@ def geometry_slots(cgm,history):
         if mode==1:
             seams.setdefault(edge,set()).add(curve)
         elif mode==2:
-            rim.add(curve)
+            need(edge in caps,'missing cap edge')
+            plane,chart,rule = caps.pop(edge)
+            (support,),_ = decode_targets(chart,payload(book,chart,25),1)
+            need(support==plane and rim.setdefault(curve,rule)==rule,'crossed cap edge')
         else:
             raise ValueError('unsupported through trim')
     need(len(seams)==len(rim)==2,'through edge count')
@@ -99,9 +115,11 @@ def geometry_slots(cgm,history):
             add(curve,24,-16,'negative_half')
             add(curve,24,-8,'half')
         vertical(edge,curves,True)
-    for curve in rim:
+    need(set(rim.values())=={'half','negative_half'},'through cap coverage')
+    for curve,rule in rim.items():
         z = unpack_from('<d',book[curve][1],len(book[curve][1])-24)[0]
-        add(curve,24,-24,'half' if z>0 else 'negative_half')
+        need(z>0 if rule=='half' else z<0,'crossed through heights')
+        add(curve,24,-24,rule)
     need(len(slots)==55,'height coverage')
     return slots
 

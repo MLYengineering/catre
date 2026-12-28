@@ -1,0 +1,42 @@
+{
+  "hypothesis": "H-134",
+  "native_edit_verified": false,
+  "generated_saves": {
+    "references": 7,
+    "parameter_rows": 133,
+    "matched_limits": 28,
+    "matched_specifications": 7,
+    "matched_allocations_per_file": 423,
+    "matched_edges_per_file": 18,
+    "warning": 5,
+    "clean": 2
+  },
+  "short_controls": {
+    "files": 13,
+    "parameter_rows": 215
+  },
+  "further_twins": {
+    "files": 6,
+    "parameter_rows": 111
+  },
+  "development": {
+    "readable": 37,
+    "unreadable": 3,
+    "parameter_rows": 896,
+    "dimension_form": 170,
+    "other_form": 4,
+    "version_rims_mm": [
+      25,
+      31
+    ]
+  },
+  "cadmpeg": {
+    "revision": "3f7773e5cda84865f003ac944e1dd7a536bcea7f",
+    "inputs": 20,
+    "parameter_backed_ends": 76,
+    "changed_to_next": 8,
+    "changed_to_unread": 8,
+    "unknown_final_byte_still_amount": 8,
+    "enum_one_still_amount": 8
+  }
+}

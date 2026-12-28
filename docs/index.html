@@ -158,8 +158,66 @@ python3 -S -m tools.tour</code></pre>
 <section id="research"><div class="wrap">
 <div class="label">05 &nbsp; / &nbsp; RESEARCH NOTES</div>
 <h2>Inside the CATPart format</h2>
+<div id="height" class="pair">
+<div>
+<small>H-139 / 140 &nbsp; / &nbsp; OFFLINE EXPERIMENT</small>
+<h3>Which holes get deeper when a plate grows?</h3>
+<p>We made one R21 plate 2 mm thicker in memory. The through hole reached the new surface. The blind holes kept their depths. All seven stages matched separate solid models.</p>
+<p>The result held after <a href="https://github.com/MLYengineering/catre/blob/main/formats/h139.md">moving the hole and editing an M10 thread</a>. A second depth value still needs a native CATIA check.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h140.md">See the measurements and counterexample</a>
+</div>
+<table>
+<caption>Original plate, dimensions in mm</caption>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">Plate thickness</th><td>25</td><td><strong>27</strong></td></tr>
+<tr><th scope="row">Through hole</th><td>25</td><td><strong>27</strong></td></tr>
+<tr><th scope="row">First blind hole</th><td>12</td><td>12</td></tr>
+<tr><th scope="row">Pocket depth</th><td>7</td><td>7</td></tr>
+</tbody>
+</table>
+</div>
+<div id="thread" class="pair">
+<div>
+<small>H-138 &nbsp; / &nbsp; OFFLINE EXPERIMENT</small>
+<h3>Which hole owns the 12 mm value?</h3>
+<p>On one R21 plate, a smooth hole retained the same thread settings as its tapped neighbor. We changed each depth separately in memory. Both edits left all seven solids and the display unchanged.</p>
+<p>The cadmpeg reader confirmed which hole changed. A native CATIA test is still open.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h138.md">Reproduce the owner check</a>
+</div>
+<table>
+<caption>Stored thread depths in mm</caption>
+<thead><tr><th scope="col">Edit</th><th scope="col">M10</th><th scope="col">Smooth</th></tr></thead>
+<tbody>
+<tr><th scope="row">Original</th><td>10</td><td>10</td></tr>
+<tr><th scope="row">Intended</th><td><strong>12</strong></td><td>10</td></tr>
+<tr><th scope="row">Wrong hole</th><td>10</td><td><strong>12</strong></td></tr>
+</tbody>
+</table>
+</div>
+
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="check143"><summary>H-143 · Is the hole in the same place in all three records?</summary>
+<p>A 5 mm shift leaves the volume unchanged. The new offline check reads the sketch, the stored cylinder and both openings in the display. It compares their centers, radii and heights.</p>
+<pre><code>python3 -S -m tools.returned --parts examples/features/K20_positioned.CATPart</code></pre>
+<p>On generated K20 parts, the check identified all 60 position conflicts and returned <code>unknown</code> for all 60 incomplete cases. Two older records can agree, so the result cannot tell which one is current. CATIA editability requires a separate test.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/RETURNED.md#through-hole-consistency">Check a local part with Python 3.11+</a>
+<p><a href="https://github.com/MLYengineering/catre/blob/main/formats/h143.md">See the measurements and counterexamples</a></p></details>
+<details id="move142"><summary>H-142 · Which hole position reaches STEP?</summary>
+<p>We thickened a generated plate from 25 to 27 mm and moved its hole 5 mm. Both edit orders produced identical files in ten offline trials. Then we deliberately left one part of the file out of date.</p>
+<table><caption>Hole center X in mm · K20 at 27 mm</caption>
+<thead><tr><th scope="col">Case</th><th scope="col">Solid</th><th scope="col">Display</th><th scope="col">STEP</th></tr></thead>
+<tbody><tr><th scope="row">All updated</th><td>−50</td><td>−50</td><td>−50</td></tr>
+<tr><th scope="row">Old display</th><td>−50</td><td>−55</td><td>−55</td></tr>
+<tr><th scope="row">Old solid</th><td>−55</td><td>−50</td><td>−50</td></tr></tbody></table>
+<p>The sketch said −50 mm in all three cases. The cadmpeg 0.7.15 STEP export followed the display. All three volumes agreed. To verify the stored solid, we measured the material added and removed on each side of the hole. CATIA behavior remains open.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h142.md">Reproduce both counterexamples</a></details>
+<details id="driven"><summary>H-141 · Can a hole have the right volume and the wrong ends?</summary>
+<p>Yes. Swapping two signs reversed the entry and exit of a through hole. The measured volume stayed the same. We now check which plate face shares each rim edge.</p>
+<p>In seven generated parts, increasing the thickness from 25 to 27 mm kept both hole coordinates fixed. All seven matched fresh builds. This was an offline test. The next CATIA check is whether changing either distance moves the hole after restart.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h141.md">Read the two-byte test and results</a></details>
+
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md"><small>H-124</small><span>A native twin caught three wrong predictions about the saved sketch</span><b>→</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/docs/FEATURES.md"><small>H-123</small><span>What eight new parts can tell us about pockets and holes</span><b>→</b></a>
 <a class="note" href="reader-lab.html"><small>H-049 / 050</small><span>Can a reader detect a moved hole? Compare four CATParts in 3D</span><b>→</b></a>
