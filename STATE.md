@@ -215,6 +215,8 @@ Progress is counted in one table: features by capability (construct, edit a gene
 3. **Generated parts in a batch.** The eight feature parts of [H-123](formats/h123.md), ready. The four parts with one edit each of [H-127](formats/h127.md), ready offline. An edit of one driving dimension for each feature part, open.
 4. **A second installation** runs the same package, if one is available.
 
+**Before the session the macros change.** The [plan](docs/SESSION-2.md) joins ablation, harvest and generated parts into one macro with two runs, adds a saved copy per state and a check after a restart for every part, and adds matched edits: for each of the 28 named dimensions of the [editor](docs/EDITOR.md) CATIA makes the edit on the original and opens the part the editor made.
+
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
 **[H-134](formats/h134.md) · Saved references.** The seven generated plates saved at R18 pass the scoped H-133 specification and geometry comparison. The four ladder saves and the edited acceptance save still warn on display export. Both reopened saves pass the strict display check. Compare the edited and reopened display records before attributing the warning to geometry. M3 still requires the A6/A7 ordinary Update and persistence measurements.
