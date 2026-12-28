@@ -30,6 +30,8 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+Session 2 · [H-144 · Matched editor inputs and signed measurements](H-144.md)
+
 Parallel investigation · [H-143 · Which through-Hole readings disagree?](H-143.md)
 
 Parallel investigation · [H-142 · Combine a driven Hole move with Pad thickness](H-142.md)
