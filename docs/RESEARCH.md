@@ -285,6 +285,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-130](../formats/h130.md) · Open. One macro builds 28 small parts natively, one feature each: limits of Pad and Pocket, ten Hole specimens, shaft, pattern, mirror, boolean bodies, fillet, chamfer, shell, sketch constraints and a formula. Each is saved as built, pending, updated and switched off. All 43 new members are documented in pycatia. Against the stand-in 5 of 28 complete and 23 stop alone. No CATIA session ran.
 
+[H-145](../formats/h145.md) · Open. One macro for the second native session, generated from the tables of H-129, H-130 and H-144. A first run builds 28 specimens, makes the edit of 32 pairs in CATIA and opens the part the offline editor made, and takes nine ablation parts through six saved states. A second run after a restart opens the 73 final saves. Signed centroid in every state. Against the stand-in both runs complete and all 32 pairs pass on both sides. No CATIA session ran.
+
 [H-128](../formats/h128.md) · Offline. One [editor](EDITOR.md) identifies 16 generated R21 layouts from the file and regenerates 45 individual dimension changes. K19 and K20 have the same initial solid. Only K20 exposes axis distances. Reopening in this reader does not establish CATIA acceptance.
 
 [H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.

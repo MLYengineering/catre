@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-145 · One macro for the second native session](H-145.md)
+
 Parallel investigation · [H-134 · Read the limits of saved R18 plates](H-134.md)
 
 Parallel investigation · [H-133 · Offline rebuild of a pending pocket radius](H-133.md)
@@ -163,3 +165,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |
 | H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |
 | H-134 | [Read the limits of saved R18 plates](H-134.md) |
+| H-145 | [One macro for the second native session](H-145.md) |

@@ -215,7 +215,7 @@ Progress is counted in one table: features by capability (construct, edit a gene
 3. **Generated parts in a batch.** The [H-144 handoff](formats/h144.md) prepares 28 edits across the eight H-123 layouts and K5.13, plus the four existing H-127 pairs. Use `python3 -m tools.pairs144 work/matched` to recreate the [manifest](state/h144.json) and all 64 inputs locally for review. The [Session 2 proposal](docs/SESSION-2.md) still needs a macro and native evidence. Check reachability of the two K20 axis constraints separately from the geometry of each offline candidate.
 4. **A second installation** runs the same package, if one is available.
 
-**Before the session the macros change.** The [plan](docs/SESSION-2.md) joins ablation, harvest and generated parts into one macro with two runs, adds a saved copy per state and a check after a restart for every part, and adds matched edits: for each of the 28 named dimensions of the [editor](docs/EDITOR.md) CATIA makes the edit on the original and opens the part the editor made.
+**The package is one macro now.** [H-145](formats/h145.md) joins harvest, matched edits and ablation into [one macro with two runs](docs/SESSION-2.md): a saved copy per state, a check after a restart for every part, and for each of the 32 pairs of [H-144](formats/h144.md) the edit by CATIA on the original beside the part the [editor](docs/EDITOR.md) made. Both runs pass against the stand-in. `python -m tools.session2 bundle` builds the archive. Open before it goes out: the owner's decision and a tester.
 
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
