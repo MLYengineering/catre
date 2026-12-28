@@ -57,8 +57,10 @@ The bottom and sides of a 1 mm high prism stay fixed. Only the starting
 vertex of the top polygon changes. The first top fan has signed areas
 6, −4 and 8 mm². The second has 2, 2 and 6 mm². Both pass the directed
 edge check, with a volume of 10 mm³ and centroid (2.2, 1.4, 0.5) mm.
-The [illustration](https://mlyengineering.github.io/catre/#display) shows
-the crossing that a face-normal check detects.
+The negative signed area flags the inverted triangle. To check for the
+[crossing shown in the illustration](https://mlyengineering.github.io/catre/#display),
+test the diagonal from point 1 to point 4 against edge 2–3 (zero-based).
+They intersect at (2, 2) mm. The repaired fan omits that diagonal.
 
 ```python
 from examples.interop.mesh_centroid import measure
