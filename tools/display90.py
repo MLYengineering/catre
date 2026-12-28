@@ -93,10 +93,11 @@ def _points(scene, p):
     return points, end
 
 
-def _facets(scene, p, n):
-    """Read rank sets for planar triangles, strips, fans and smooth strips."""
+def _facet_layout(scene, p, n):
+    """Read rank sets and retain the spans of fan polygons within each face."""
     need(p+9 <= len(scene) and scene[p+4:p+8] == b'\x00\x04\x02\x0a', 'facet header')
     faces = []
+    fans = []
     end = scene[p+8]
     p += 9
     for _ in range(end):
@@ -111,17 +112,28 @@ def _facets(scene, p, n):
                 p += 1
         need(scene[p] == 255, 'facet count')
         total = count(scene, p+1)
+        normal = unpack(scene, p+5, '3f') if kind & 8 else None
         p += 5 + (12 if kind & 8 else 0)
         runs = groups.get(2, 0) + groups.get(4, 0)
         need(p+runs+total <= len(scene) and
              total == sum(scene[p:p+runs]) + 3*groups.get(1, 0), 'facet extent')
+        # The rank block orders individual triangles, strips and finally fans.
+        lengths = scene[p+groups.get(2, 0):p+runs]
+        start = p+runs+total-sum(lengths)
+        for size in lengths:
+            fans.append((len(faces), normal, start, start+size))
+            start += size
         p += runs
         ranks = set(scene[p:p+total])
         need(ranks and max(ranks) < n, 'invalid face ranks')
         faces.append(ranks)
         p += total
     need(p+8*end <= len(scene), 'facet attributes')
-    return faces, p+8*end
+    return faces, p+8*end, fans
+
+
+def _facets(scene, p, n):
+    return _facet_layout(scene, p, n)[:2]
 
 
 def face_rank(points, ranks, sample):

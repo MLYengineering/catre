@@ -102,7 +102,7 @@ def _analyze(mesh, center):
 
 def verify(before_mesh, after_mesh, target):
     """Infer signed hole displacement from the change in first volume moments."""
-    need(tuple(target) in ((-25, -25), (-30, -20)), 'unsupported display target')
+    need(tuple(target) in ((-25, -25), (-30, -20), (-30, -19)), 'unsupported display target')
     left, a = _analyze(before_mesh, SOURCE)
     right, b = _analyze(after_mesh, target)
     need(all(abs(dist(v[:2], SOURCE)-R) > EPS for v in after_mesh[1]), 'stale rim sample')
