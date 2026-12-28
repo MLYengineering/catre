@@ -48,6 +48,8 @@ jobs:
         run: python -m unittest -v tools.test_height141 tools.test_display141
       - name: Combine driven K20 edits and isolate stale geometry
         run: python -m unittest -v tools.test_combine142 tools.test_reader142
+      - name: Compare through-Hole specification, solid and both display rims
+        run: python -m unittest -v tools.test_driver143 tools.test_wall143 tools.test_rims143 tools.test_consistency143
       - name: Check Hole generation and dimension dependencies
         run: >-
           python -m unittest -v tools.test_k13 tools.test_k14 tools.test_k15 tools.test_k16
