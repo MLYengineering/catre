@@ -130,7 +130,10 @@ design before claiming general support.
 [H-133](../formats/h133.md) used the pending R18 dimension, solved the
 origin-attached circle and predicted 18 changed geometry records. The
 complete writer and the updated twin agree on geometry and adjacency.
-The twin's mesh export raised a warning. A second offline edit reached R20.
+The twin's mesh export raised a warning. [H-134](../formats/h134.md)
+matched the limits and geometry of seven R18 saves. Both reopened
+acceptance saves passed the strict display check. Five earlier saves
+still warn. A second offline edit reached R20.
 The output still needs native acceptance. Next test a
 [position change](K20-TEST.md) that preserves volume and a
 [thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed

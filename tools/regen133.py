@@ -18,7 +18,7 @@ from catre.mounting_io import MAX_BYTES, publish
 from catre.radius import observations
 from catre.scope import need
 from catre.synchro import STALE
-from tools import (empty132, k513, key80, mesh133, pad125, pending131, returned,
+from tools import (empty132, k513, key80, limits134, mesh133, pad125, pending131, returned,
                    saved122, sketch95, sketch_links94, sketch_math95, topology133, twin96)
 
 
@@ -37,11 +37,6 @@ def _options(snap):
         profile = e.link(op, 'Profile', 'Profile')
         need(snap.state.links[axis]['Direction'] == profile
              and e.node(axis, 'Axis1').refs['Direction'] == snap.ids[profile], 'profile direction')
-        for label in ('StartLimit', 'EndLimit'):
-            limit = e.link(op, label, 'Limit')
-            row = e.rows[snap.state.links[limit]['Type']]
-            need(row.kind == 'PrismLimitType' and e.s[row.end-3:row.end] == b'\x81\x81I',
-                 'unsupported limit')
         for i, keys in [(axis, ('OX', 'OY', 'OZ', 'Rev')),
                         (op, ('Activity', 'NewActivity', 'Thin', 'Sym', 'MergeThin', 'NeutralFiber'))]:
             values = saved122.items(e.s, e.rows[i], e.w)
@@ -51,14 +46,14 @@ def _options(snap):
     return options
 
 
-def _synchronized(raw, radius):
+def _synchronized(raw, radius, *, reference=False):
     """Require one live, bound, origin-attached circle and the measured blind cut."""
     a = pad125.Snapshot(raw)
     empty132._design(a.regions, expected_radius=radius)
     e = a.e
     pad, pocket = e.chain
-    need(len(e.rows) == 79 and a.mm == 16 and e.length(
-        e.link(pocket.operation, 'EndLimit', 'Limit'), 'Length', 'Depth')['mm'] == 10, 'dimensions')
+    need(len(e.rows) == 79 and a.mm == 16, 'dimensions')
+    limits134.plate(a, radius, reference=reference)
     need(_options(a) == _options(pad125.Snapshot(_baseline())), 'changed operation options')
     key80.bindings(e.s)
     binding, = observations(e.s)
@@ -163,7 +158,7 @@ def compare(raw, reference):
     right, roles, actual = topology133.projection(reference)
     need(left == right, 'different solid or adjacency')
     radius = left['radius_mm']
-    _same_profiles(_synchronized(raw, radius), _synchronized(reference, radius))
+    _same_profiles(_synchronized(raw, radius), _synchronized(reference, radius, reference=True))
     need(roots == roles and records == actual, 'different normalized CGM')
     mesh = mesh133.compare(raw, reference, radius, diagnose_reference=True)
     need(mesh is not None, 'comparison requires the pinned mesh reader')
