@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-133 · Offline rebuild of a pending pocket radius](H-133.md)
+
 Parallel investigation · [H-130 · Harvest: native features built by a macro in four states](H-130.md)
 
 Parallel investigation · [H-132 · A disabled Pad and Pocket without a stored solid](H-132.md)
@@ -137,3 +139,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-129 | [Ablation of K5.13: which streams does CATIA trust?](H-129.md) |
 | H-130 | [Harvest: native features built by a macro in four states](H-130.md) |
 | H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |
+| H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |

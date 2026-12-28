@@ -55,3 +55,5 @@ jobs:
         run: python -m unittest -v tools.test_pending131.Controls
       - name: Check the inactive plate without a stored solid
         run: python -m unittest -v tools.test_empty132.Controls
+      - name: Rebuild the pending radius and verify the resulting geometry
+        run: python -m unittest -v tools.test_regen133.Controls

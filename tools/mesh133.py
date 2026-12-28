@@ -60,7 +60,7 @@ def analyze(vertices, triangles, groups, radius):
                 centroid_mm=[round(x, 6) for x in integral['centroid_mm']])
 
 
-def _read(raw, radius):
+def _read(raw, radius, *, diagnostic=False):
     try:
         from catpart.geometry.errors import ExportError
         from catpart.geometry.export import export_mesh_with_faces
@@ -70,9 +70,15 @@ def _read(raw, radius):
         summary, v, t, groups = export_mesh_with_faces(raw)
     except ExportError as exc:
         raise ValueError('unsupported display') from exc
-    need(not summary['warnings'] and not summary['degenerate_triangle_count']
+    warnings = summary['warnings']
+    need((diagnostic or not warnings) and not summary['degenerate_triangle_count']
          and all(summary['mesh'][k] for k in ('manifold', 'closed', 'oriented')), 'mesh quality')
     result = analyze(v, t, groups, radius)
+    if warnings:
+        # Never reproduce arbitrary warning text from a private file.
+        result['warnings'] = len(warnings)
+        result['dup_pin'] = any(w.get('class') == 'curve-entry-loops-exported-dup-pin'
+                                for w in warnings)
     # Preserve winding and multiplicity, ignore vertex IDs and group ordinals.
     canonical = sorted(sorted(_cycle(tuple(v[i] for i in tri)) for tri in g.triangles)
                        for g in groups)
@@ -83,10 +89,10 @@ def inspect(raw, radius):
     return _read(raw, radius)[0]
 
 
-def compare(left, right, radius):
+def compare(left, right, radius, *, diagnose_reference=False):
     """Two displays can match the design at different tessellations."""
     a, x = _read(left, radius)
-    b, y = _read(right, radius)
+    b, y = _read(right, radius, diagnostic=diagnose_reference)
     if a is None or b is None:
         return None
     return dict(left=a, right=b, same_group_order=a['group_order'] == b['group_order'],

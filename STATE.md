@@ -217,7 +217,9 @@ Progress is counted in one table: features by capability (construct, edit a gene
 
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
-**H-129 input · [H-132](formats/h132.md).** Compare A5 with the same disabled specification and no stored solid. Keep both controls. The new file needs its own 55,330-byte size and digest. After reactivation require the Pad alone at 179,200 mm³, then the centered R15 cut at 172,131.42 mm³. Check a further R18 edit through Save As and fresh reopen. A missing volume reading alone is inconclusive.
+**Independent regeneration · [H-133](formats/h133.md).** The pending R18 dimension of the first twin drives a new synthetic K5.13. All 423 normalized CGM records match the separately updated save. The reference mesh carries a reader warning. The generated editor took a further R20 change offline. Native-template writes remain disabled. Next compare the H-130 `twin_pad` pair with H-125 and test a Hole move that preserves volume.
+
+**H-129 input · [H-132](formats/h132.md).** Compare A5 with the same disabled specification and no stored solid. Keep both controls. A8 has its own 55,330-byte size check. After reactivation require the Pad alone at 179,200 mm³, then the centered R15 cut at 172,131.42 mm³. The ablation now tests a further R20 edit at 166,633.63 mm³ and a same-session reopen. Check fresh-session persistence separately. A missing volume reading alone is inconclusive.
 
 **H-129 input · [H-131](formats/h131.md).** The offline K5.13 candidate changes the radius dimension to 18 mm and keeps the circle, solid and display at R15. In the combined package record whether opening or explicit Update first changes the wall to R18. Require the 10 mm depth and 169,021.24 mm³ after restart. The native twin uses a different ID allocation. Native template writes remain disabled.
 

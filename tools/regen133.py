@@ -17,6 +17,7 @@ from catre.k59_measure import measure
 from catre.mounting_io import MAX_BYTES, publish
 from catre.radius import observations
 from catre.scope import need
+from catre.synchro import STALE
 from tools import (empty132, k513, key80, mesh133, pad125, pending131, returned,
                    saved122, sketch95, sketch_links94, sketch_math95, topology133, twin96)
 
@@ -53,6 +54,7 @@ def _options(snap):
 def _synchronized(raw, radius):
     """Require one live, bound, origin-attached circle and the measured blind cut."""
     a = pad125.Snapshot(raw)
+    empty132._design(a.regions, expected_radius=radius)
     e = a.e
     pad, pocket = e.chain
     need(len(e.rows) == 79 and a.mm == 16 and e.length(
@@ -60,6 +62,12 @@ def _synchronized(raw, radius):
     need(_options(a) == _options(pad125.Snapshot(_baseline())), 'changed operation options')
     key80.bindings(e.s)
     binding, = observations(e.s)
+    state = a.state
+    _, flags, _ = state.spread(binding['length'])
+    need(not a.product_flag & STALE and not state.stale(binding['length'])
+         and not any(state.stale(i) for i in flags)
+         and all(state.stale(i) == (state.role(i) == 'open')
+                 for i in state.fields if state.role(i) != 'none'), 'pending reference')
     block, cut = returned.sketches(raw)
     circle, = cut['circles']
     dim, = cut['dimensions']
@@ -87,7 +95,6 @@ def _driver(source, pending):
     plan = pending131._Plan(source, body)
     a = plan.before
     empty132._activity(a.e.s, active=True)
-    empty132._design(a.regions)
     if plan.native:
         a.hybrid()
     else:
@@ -158,9 +165,10 @@ def compare(raw, reference):
     radius = left['radius_mm']
     _same_profiles(_synchronized(raw, radius), _synchronized(reference, radius))
     need(roots == roles and records == actual, 'different normalized CGM')
-    mesh = mesh133.compare(raw, reference, radius)
+    mesh = mesh133.compare(raw, reference, radius, diagnose_reference=True)
     need(mesh is not None, 'comparison requires the pinned mesh reader')
     return dict(matched_allocations=len(records), matched_edges=len(left['adjacency']),
+                display_clean='warnings' not in mesh['right'],
                 same_oriented_groups=mesh['same_oriented_groups'],
                 same_group_order=mesh['same_group_order'], mesh=mesh['right'])
 
@@ -205,6 +213,9 @@ def main(argv=None):
             result = facts['comparison'] = compare(raw, reference)
             if args.solid:
                 result['solid_difference_mm3'] = solid_check(reference, facts['radius_mm'])
+            if not result['display_clean']:
+                print(json.dumps(dict(facts, status='reference_display_warning'), indent=2))
+                return 1
         if args.output:
             publish(args.output, raw)
     except returned.ERRORS + (OSError, ImportError, RuntimeError):

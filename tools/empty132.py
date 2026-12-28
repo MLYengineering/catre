@@ -46,7 +46,7 @@ def _streams(regions):
             **empty_display.build(regions, history)}
 
 
-def _design(regions):
+def _design(regions, *, expected_radius=15):
     """Compare the driving inputs even when the saved R15 geometry is stale."""
     spec = regions[16].payload
     stream = parse(spec)
@@ -54,7 +54,8 @@ def _design(regions):
     lengths = [(r.role, node.value) for r in rows.values() if r.kind == 'LENGTH'
                and (node := decode(spec, r.offset, r.end, stream.words)) is not None
                and node.value is not None]
-    need(sorted(lengths) == [('Depth', 10), ('Length', 16), ('Radius', 15)], 'driving lengths')
+    need(sorted(lengths) == [('Depth', 10), ('Length', 16), ('Radius', expected_radius)],
+         'driving lengths')
     state = State(spec, rows, stream.words)
     headers = k24.headers(SimpleNamespace(s=spec, rows=rows, w=stream.words))
     vectors = audit84.vectors(regions[30].payload)
