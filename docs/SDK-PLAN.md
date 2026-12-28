@@ -132,6 +132,15 @@ Add a [position change](K20-TEST.md) that preserves volume and a
 [thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed
 position and actual thread data. Volume alone misses both errors.
 
+[H-135](../formats/h135.md) moved a free through Hole along each axis
+on one CATIA-created plate in memory. Every stored stage matched the
+independent solid target. [H-136](../formats/h136.md) brings the two
+display openings into agreement at X +5 and Y +5 mm. At Y +6 mm, two
+triangles turn over despite unchanged volume. Rebuild the two planar
+meshes for that counterexample before extending the motion range.
+This example has no positioning constraints. Keep native file output
+disabled and retain the separate K20 driving test.
+
 ### C. Construct new features from evidence
 
 Use H-129 to decide which streams can be rebuilt and H-130 to identify

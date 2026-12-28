@@ -38,6 +38,10 @@ Parallel investigation · [H-116 · From endpoint links to directed sketch wires
 
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
 
+Parallel investigation · [H-136 · Both openings of a displaced through Hole in the stored display](H-136.md)
+
+Parallel investigation · [H-135 · Signed motion of a split-rim Hole on a native plate](H-135.md)
+
 Parallel investigation · [H-115 · Through Hole motion](H-115.md)
 
 Parallel investigation · [H-109 · Circular floor partitions](H-109.md)

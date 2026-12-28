@@ -54,7 +54,7 @@ def incidence(book, roster):
     return uses, sorted(vertices)
 
 
-def _points(scene, p):
+def _coordinates(scene, p):
     """A two-bit code 1 reuses XYZ while retaining a distinct face rank."""
     need(p+11 <= len(scene) and scene[p:p+5] == b'\xff\xff\x02\x00\x01', 'coordinate list')
     n, m = scene[p+5:p+7]
@@ -64,26 +64,33 @@ def _points(scene, p):
     codes = scene[p:end]
     need(end < len(scene) and scene[end] == 255, 'position count')
     p, stop = end+5, end+5+4*count(scene, end+1)
-    points, distinct = [], []
+    points, distinct, fields = [], [], []
     for i in range(n):
         code = (codes[i//4] >> (2*(i%4))) & 3
         size = (3, 0, 1, 2)[code]
         need(i or size == 3, 'missing initial position')
+        fields.append((p, size))
         if size:
             xyz = (points[-1][:3-size] if i else ()) + unpack(scene, p, f'{size}f')
             p += 4*size
             distinct.append(xyz)
-            if xyz[2] == OLD:
-                pack_into('<f', scene, p-4, NEW)
         else:
             xyz = points[-1]
         points.append(xyz)
     need(p == stop and p < len(scene) and scene[p] == 255, 'coordinate extent')
     need(len(set(distinct)) == len(distinct), 'ambiguous position')
-    moving_rim(distinct)
     normals = count(scene, p+1)
     need(normals == 2*len(set(points[:m])), 'normal count')
-    return points, p+5+2*normals+(m+1)//2
+    return points, fields, p+5+2*normals+(m+1)//2
+
+
+def _points(scene, p):
+    points, fields, end = _coordinates(scene, p)
+    moving_rim([xyz for xyz, (_, size) in zip(points, fields) if size])
+    for xyz, (at, size) in zip(points, fields):
+        if size and xyz[2] == OLD:
+            pack_into('<f', scene, at+4*(size-1), NEW)
+    return points, end
 
 
 def _facets(scene, p, n):

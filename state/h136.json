@@ -1,0 +1,112 @@
+{
+  "hypothesis": "H-136",
+  "status": "offline_display",
+  "native_edit_verified": false,
+  "pending_pad_refused": true,
+  "source_mm": [
+    -30,
+    -25
+  ],
+  "before": {
+    "volume_mm3": 441573.80825086456,
+    "centroid_mm": [
+      0.05027407194293687,
+      0.1601055923964232,
+      12.60891959472497
+    ],
+    "warnings": [
+      "curve-entry-loops-exported-dup-pin"
+    ],
+    "dup_pin_loops": 4,
+    "vertices": 192,
+    "triangles": 384,
+    "fixed_groups": 22,
+    "samples_per_rim": 12,
+    "cap_triangles": 110,
+    "min_cap_triangle_mm2": 0.9581896942118
+  },
+  "xy_pairs": {
+    "wall": 2,
+    "box": 2,
+    "sphere": 2,
+    "sample": 12,
+    "arc": 4,
+    "vertex": 4
+  },
+  "trials": [
+    {
+      "target_mm": [
+        -25,
+        -25
+      ],
+      "display_bytes_changed": 47,
+      "exact_display_inverse": true,
+      "after": {
+        "volume_mm3": 441573.80825086456,
+        "centroid_mm": [
+          0.029043195188990012,
+          0.1601055923964232,
+          12.60891959472497
+        ],
+        "warnings": [
+          "curve-entry-loops-exported-dup-pin"
+        ],
+        "dup_pin_loops": 4,
+        "vertices": 192,
+        "triangles": 384,
+        "fixed_groups": 22,
+        "samples_per_rim": 12,
+        "cap_triangles": 110,
+        "min_cap_triangle_mm2": 0.9581896942118
+      },
+      "clean": false,
+      "volume_delta_mm3": 0.0,
+      "inferred_delta_mm": [
+        4.99999952039737,
+        0.0,
+        0.0
+      ],
+      "inferred_xy_mm": [
+        -25.00000047960263,
+        -25.0
+      ]
+    },
+    {
+      "target_mm": [
+        -30,
+        -20
+      ],
+      "display_bytes_changed": 32,
+      "exact_display_inverse": true,
+      "after": {
+        "volume_mm3": 441573.80825086456,
+        "centroid_mm": [
+          0.05027407194293687,
+          0.13887471564247278,
+          12.60891959472497
+        ],
+        "warnings": [
+          "curve-entry-loops-exported-dup-pin"
+        ],
+        "dup_pin_loops": 4,
+        "vertices": 192,
+        "triangles": 384,
+        "fixed_groups": 22,
+        "samples_per_rim": 12,
+        "cap_triangles": 110,
+        "min_cap_triangle_mm2": 0.2181998574287718
+      },
+      "clean": false,
+      "volume_delta_mm3": 0.0,
+      "inferred_delta_mm": [
+        0.0,
+        4.9999995203982115,
+        0.0
+      ],
+      "inferred_xy_mm": [
+        -30.0,
+        -20.000000479601788
+      ]
+    }
+  ]
+}
