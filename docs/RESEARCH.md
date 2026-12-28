@@ -173,6 +173,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-135](../formats/h135.md) moves the free point, section and split through Hole on the updated CAAclean plate in memory. All 14 stage comparisons agree with independent solids. The native arc list catches 8/8 missing arc updates that cadmpeg's general check accepts. The mesh still shows the old position. No document is emitted.
 
+[H-136](../formats/h136.md) updates the stored display for both H-135 moves. The mesh and cadmpeg recover the signed position independently. At Y +6 mm the same connectivity inverts one triangle on each supporting plane despite a closed shell and unchanged volume. The experiment refuses that move and emits no CAD file.
+
 [H-080](../formats/h080.md) follows 46 native parameter bindings across three dictionaries. A fixed E1 key from one dictionary misbound 112 of 202 parameter records across 37 generated examples.
 
 [H-081](../formats/h081.md) corrects the 112 operands in separate builds and verifies the entire changed byte set. Every historical reader rejects the revised encoding. Native behavior remains open.
