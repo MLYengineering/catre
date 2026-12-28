@@ -20,7 +20,7 @@ from tools.revisions85 import PAIRS
 EPS = 1e-8
 
 
-def _maps(raw, geo, stage, info):
+def _maps(raw, geo, stage, info, height):
     """Both the planar and cylinder parameters must support the same half-arc."""
     wall, = stage['faces']
     edges = {edge for r in stage['replacements'] for edge in r['edges']}
@@ -38,7 +38,7 @@ def _maps(raw, geo, stage, info):
                 first, last = geo.incidence(edge)[2]
                 heights = sorted(origin+v+dv*t for t in (first, last))
                 need(mode == 0 and du == 0 and abs(dv) == 1 and lo <= first < last <= hi
-                     and dist(heights, (0, 25)) < EPS, 'side trim')
+                     and dist(heights, (0, height)) < EPS, 'side trim')
                 sides.append(u)
                 continue
             mode, axial, u, v = unpack('<H3d', data)
@@ -67,7 +67,7 @@ def _maps(raw, geo, stage, info):
         need(0 <= unpack_from('<d', raw, field.start)[0] < EPS, 'seam residual')
 
 
-def _inspect(raw):
+def _inspect(raw, *, height=25):
     e = Experiment(raw)
     need(e.s[83:94] == b'V5R21SP0HF0' and [s.kind for s in e.chain] == ['Pad']+['Hole']*5+['Pocket'],
          'expected R21 plate with five Holes')
@@ -76,7 +76,7 @@ def _inspect(raw):
          'pending operation')
     plate = audit55.plate(e, e.run()['records'])
     need(plate['height_binding']['agreement'] and plate['documented_through_length_matches_stock']
-         and plate['plate_candidate_mm'] == [180, 100, 25], 'plate height')
+         and height in (25, 27) and plate['plate_candidate_mm'] == [180, 100, height], 'plate height')
     info, plans = motion115.locate(raw)
     need(not plans and not info['constraints'] and info['tool_bounds'] is not None
          and info['radius'] == 5 and all(len(v) == 2 for v in info['rims'].values()),
@@ -85,7 +85,7 @@ def _inspect(raw):
     stage = chain['stages'][1]
     need(stage['hole'] == info['hole'] and len(stage['replacements']) == 2,
          'through Hole order')
-    _maps(raw, motion115.Geometry(read_regions(raw)), stage, info)
+    _maps(raw, motion115.Geometry(read_regions(raw)), stage, info, height)
     return info, chain, pocket73.trace(raw), plate
 
 
