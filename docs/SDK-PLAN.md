@@ -174,6 +174,14 @@ thread depth change on the same plate. Distinguish the tapped Hole from
 the smooth neighbor with identical thread values. Reject any change to
 the pilot, solid or mesh.
 
+On generated K20, [H-141](../formats/h141.md) changed thickness from
+25 to 27 mm. [H-142](../formats/h142.md) combines that edit with one
+driving distance. All ten combinations returned the same bytes in both
+orders and undid exactly. The tested STEP export followed the display
+in all four inconsistent controls. For M6, separate the sketch, CGM
+and mesh positions in the return checker. Keep M4 gated on the manual
+pending save.
+
 ### C. Construct new features from evidence
 
 Use H-129 to decide which streams can be rebuilt and H-130 to identify
