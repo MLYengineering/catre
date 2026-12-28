@@ -237,7 +237,9 @@ A package is complete when every macro is resumable after a crash, isolates each
 
 **Offline editor · [H-128](formats/h128.md).** [Inspect and edit](docs/EDITOR.md) a generated part by dimension name. Keep the 16 inputs and 45 baseline dimensions under regression. In the combined package, compare a saved native K20 move with the offline prediction of (−50, −25) mm and unchanged Pocket. Reject a wrong sign or wrong axis even at equal volume. A native edit on a regenerated input remains open.
 
-**Through Hole · [H-135](formats/h135.md) and [H-136](formats/h136.md).** For X +5 and Y +5 mm on one updated CAAclean plate, all seven stored stages, four model arcs, analytic display and both mesh openings agree in memory. Y +6 mm inverts one triangle on each supporting plane. Next retriangulate only those planes for (−30, −19) mm. Require positive signed areas, unchanged sibling boundaries, the correct signed first moments and independent solid agreement. Keep the pending Pad excluded and file output disabled. The free point provides no evidence for the K20 driving distances.
+**Through Hole · [H-135](formats/h135.md) to [H-137](formats/h137.md).** The X +5 and Y +5 mm moves retain their connectivity. At Y +6 mm, changing two planar fans corrects both edge crossings on one updated CAAclean plate. All 110 planar triangles have positive signed area and all seven stored stages match independent solids. The free point gives no evidence for K20 driving distances. Keep file output disabled.
+
+**Next offline · [thread depth](formats/h065.md).** On the same updated plate, bind the threaded Hole to its table and change only its thread depth from 10 to 12 mm in memory. Reject an ambiguous owner, the smooth neighbor with matching values and the pending Pad. Keep the M10 × 1.5 designation, Ø8.376 × 15 mm pilot, solid and display fixed. The native [K16 test](docs/K16-TEST.md) remains separate.
 
 ### Follow-up controls
 

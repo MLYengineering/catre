@@ -75,8 +75,8 @@ def _edges(scene, p, edges, faces, uses):
     return paths, p
 
 
-def _slots(raw, original):
-    """Locate stored XY pairs by CGM incidence, never by a coordinate search."""
+def _layout(raw, original):
+    """Locate stored XY pairs and adjacent planar fans by CGM incidence."""
     from catre.display_check import records
 
     info, chain, _, _ = original
@@ -108,7 +108,7 @@ def _slots(raw, original):
     need(count(scene, 2) == len(scene)-2 and inner+2+count(scene, inner+2) == len(scene)-4
          and count(scene, inner+37) == body, 'display body')
     points, fields, p = display90._coordinates(scene, inner+41)
-    faces, p = display90._facets(scene, p, len(points))
+    faces, p, fans = display90._facet_layout(scene, p, len(points))
     need(len(faces) == len(surfaces), 'face count')
     slots = defaultdict(list)
     moving = set()
@@ -129,6 +129,7 @@ def _slots(raw, original):
     paths, p = _edges(scene, p, edges, faces, uses)
     endpoints = {}
     covered = set()
+    planes = {}
     for tag, curve, pair, ranks in paths:
         if tag in ends:
             need(set(ranks) <= faces[pair[1]], 'edge intersection')
@@ -140,11 +141,16 @@ def _slots(raw, original):
                 need(all(abs(dist(points[a], points[b])-10*sin(pi/12)) < EPS
                          for a, b in zip(ranks, ranks[1:])), 'arc order')
                 slots['arc'].append(r+q+9)
+                plane, = [i for i in pair if surfaces[i][0] not in walls]
+                need(surfaces[plane][1] is None and planes.get(plane, curve[2]) == curve[2],
+                     'inconsistent opening plane')
+                planes[plane] = curve[2]
                 covered.update(ranks)
             else:
                 need(not curve and len(ranks) == 2, 'seam')
         q += 27 if curve else 11
     need(covered == moving and q == vertex_start, 'opening coverage')
+    need(len(planes) == 2 and set(planes.values()) == {0, 25}, 'opening planes')
     need(scene[p:p+3] == bytes((1, 6, len(tags))), 'vertex pool')
     p += 3
     pool = {}
@@ -157,7 +163,12 @@ def _slots(raw, original):
         p += 15
     need(scene[p:-4] == WRAP+bytes(1), 'scene trailer')
     need(all(endpoints[e] == {pool[v] for v in ends[e]} for e in ends), 'edge endpoints')
-    return dict(slots)
+    return dict(slots), points, [(planes[i], normal, s+lo, s+hi)
+                                 for i, normal, lo, hi in fans if i in planes]
+
+
+def _slots(raw, original):
+    return _layout(raw, original)[0]
 
 
 def _translate(model, slots, delta):
@@ -172,17 +183,23 @@ def _translate(model, slots, delta):
     return bytes(work)
 
 
-def _rebuild(raw, model):
+def _translated(raw, model, targets):
     original = shift135._inspect(raw)
     source = original[0]['xy']
     target = shift135.motion115.locate(model)[0]['xy']
-    need(source == mesh136.SOURCE and target in TARGETS, 'unsupported display move')
+    need(source == mesh136.SOURCE and target in targets, 'unsupported display move')
     shift135._verify(raw, model, target, original)
     slots = _slots(raw, original)
     delta = tuple(y-x for x, y in zip(source, target))
     result = _translate(model, slots, delta)
-    need(_slots(result, shift135._inspect(result)) == slots, 'display readback')
+    layout = _layout(result, shift135._inspect(result))
+    need(layout[0] == slots, 'display readback')
     need(_translate(result, slots, tuple(-v for v in delta)) == model, 'display inverse')
+    return result, target, layout
+
+
+def _rebuild(raw, model):
+    result, target, _ = _translated(raw, model, TARGETS)
     mesh = mesh136.compare(raw, result, target)
     need(mesh, 'missing mesh comparison')
     return result, mesh

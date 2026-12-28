@@ -135,11 +135,16 @@ position and actual thread data. Volume alone misses both errors.
 [H-135](../formats/h135.md) moved a free through Hole along each axis
 on one CATIA-created plate in memory. Every stored stage matched the
 independent solid target. [H-136](../formats/h136.md) brings the two
-display openings into agreement at X +5 and Y +5 mm. At Y +6 mm, two
-triangles turn over despite unchanged volume. Rebuild the two planar
-meshes for that counterexample before extending the motion range.
-This example has no positioning constraints. Keep native file output
-disabled and retain the separate K20 driving test.
+display openings into agreement at X +5 and Y +5 mm. At Y +6 mm,
+[H-137](../formats/h137.md) corrects two crossings by changing only
+two planar fans after translation. The two readers agree on every
+oriented triangle. This example has no positioning constraints. Keep
+native file output disabled and retain the separate K20 driving test.
+
+Next apply the [K16 semantic check](../formats/h065.md) to an in-memory
+thread depth change on the same plate. Distinguish the tapped Hole from
+the smooth neighbor with identical thread values. Reject any change to
+the pilot, solid or mesh.
 
 ### C. Construct new features from evidence
 
