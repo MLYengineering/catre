@@ -285,6 +285,10 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-120](../formats/h120.md) · Seven input changes on the R21 shaft regenerated the specification and sketch wire in memory. All 90 specification and 156 wire omissions were detected, including 30 map limits. Six inverse edits left byte differences. The original solid and display remain stale controls.
 
+[H-134](../formats/h134.md) · Seven saved R18 plates now pass the H-133 specification checks. cadmpeg independently resolves all 28 limits. Four CAAclean examples with another limit form remain outside the supported case. Five of seven displays still warn.
+
+[H-133](../formats/h133.md) · An offline reconstruction from the first R21 resave and pending dimension changed 18 of 423 normalized CGM records. All 423 match the updated twin, including 18 edge adjacencies. The strict mesh comparison stopped at a reader warning. A second offline edit to R20 succeeded. The output is a new synthetic document and has no native verdict.
+
 [H-132](../formats/h132.md) · Offline candidate for H-129. Keep A5’s two disabled operations and remove the saved solid from four coordinated streams. The first R21 twin and the synthetic file agree on 262/262 normalized geometry records. cadmpeg finds both sketch picks and zero faces. Native reactivation and a further edit remain open.
 
 [H-131](../formats/h131.md) · Candidate for H-129. A 27-byte K5.13 change advances the radius dimension to 18 mm with the R15 result intact. The native twin has 13 marker changes and the generated candidate has 14. Both pass the paired pending check. Only a native session can decide the effect of Update.

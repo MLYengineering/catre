@@ -23,7 +23,7 @@ feature trees and releases as each passes its own tests.
   compare stored results with predeclared dimensions. Agree on any added
   cases in [issue 18](https://github.com/MLYengineering/catre/issues/18)
   before changing the package.
-* **After the return**, compare the manual Pad save first. If it disagrees,
+* **After the return**, compare the built and pending `twin_pad` saves first. If it disagrees,
   publish the first unexplained difference and keep that native layout
   read-only. Continue independent regeneration work in parallel.
 
@@ -64,8 +64,9 @@ All radii are in mm. Keep the 140 × 80 × 16 mm plate, centered cut, 10 mm
 depth and 6 mm roof fixed. Volumes should be **172,131.42 mm³ at R15** and
 **169,021.24 mm³ at R18**. Separate observations at open, explicit Update,
 any off/on cycle, Save As and fresh reopen. Record unmeasured steps as open.
-The current [ablation macro](ABLATE.md) covers the pending pair through
-reactivation. The restart check requires separate package coverage.
+The current [ablation macro](ABLATE.md) includes a further edit to R20
+and reopens in the same session. Expect 166,633.63 mm³. The restart
+check requires separate package coverage.
 
 * **Only the marked case reaches R18 on Update in the matched pair.**
   Test the same dependency rule on the native twin. Individual marker necessity remains open.
@@ -79,9 +80,9 @@ reactivation. The restart check requires separate package coverage.
   Stop that case, retain the first failing observation and isolate one
   difference against the unchanged control.
 
-A4 and A5 retain a stored solid under disabled features. The separate
-[H-132 candidate](../formats/h132.md) keeps the A5 specification and
-removes the stored solid. Integration and native reactivation are open.
+A4 and A5 retain a stored solid under disabled features. The integrated
+[A8 case](../formats/h132.md) keeps the A5 specification and removes
+the stored solid. Native reactivation is open.
 A successful rebuild would cover this combination of omissions. Test
 history, display and topology separately before simplifying the writer.
 
@@ -94,7 +95,7 @@ history, display and topology separately before simplifying the writer.
 | M3 · Rebuild after an offline edit | H-131 is an offline candidate | Identify when the sketch and wall reach R18 and verify persistence. |
 | M4 · Modify a CATIA-created part | [Native Pad forecast](../formats/h125.md) is read-only | Match a separate manual pending save, then verify the external change and a further native edit. |
 | M5 · Generalize by feature | Generated Pad, Pocket and Hole examples exist | Change each supported driver on another design, preserve siblings and refuse ambiguous bindings. |
-| M6 · Regenerate independently | [Bounded regeneration](../formats/h066.md) exists | Solve and rebuild a dependent chain offline. Compare every solid stage, topology and display with independent observations. |
+| M6 · Regenerate independently | [H-133](../formats/h133.md) rebuilt the pending radius into a new synthetic plate. The updated twin matches all 423 normalized CGM records. | Resolve the display warning and test signed Hole position when volume is unchanged. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish a supported-feature matrix, stable calls, explicit refusal reasons and regression fixtures. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
 
@@ -126,9 +127,15 @@ design before claiming general support.
 
 ### B. Build independent regeneration in parallel
 
-Keep the complete writer as a reference. Start with the same radius change
-and compare the solver result, sketch wire, cut, face references and mesh.
-Add a [position change](K20-TEST.md) that preserves volume and a
+[H-133](../formats/h133.md) used the pending R18 dimension, solved the
+origin-attached circle and predicted 18 changed geometry records. The
+complete writer and the updated twin agree on geometry and adjacency.
+The twin's mesh export raised a warning. [H-134](../formats/h134.md)
+matched the limits and geometry of seven R18 saves. Both reopened
+acceptance saves passed the strict display check. Five earlier saves
+still warn. A second offline edit reached R20.
+The output still needs native acceptance. Next test a
+[position change](K20-TEST.md) that preserves volume and a
 [thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed
 position and actual thread data. Volume alone misses both errors.
 

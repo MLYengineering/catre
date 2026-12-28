@@ -85,7 +85,7 @@ class _Plan:
             yield 16, flag_at(a.e.rows[i]), STALE
         yield 12, a.product_offset, STALE
 
-    def compare(self, pending):
+    def compare(self, pending, *, expected_radius=18):
         """Read back independently. Reject even one residual byte in product or spec."""
         a, b = self.before, pad125.Snapshot(pending)
         need(_header(b, self.length) == (self.pos, self.clock, self.value), 'layout changed')
@@ -93,7 +93,8 @@ class _Plan:
         need(fresh not in (0, 0xffffffff, a.product_id) and fresh not in a.ids.values()
              and b.ids == {**a.ids, self.length: fresh}, 'radius identifier')
         old_second, new_second = (uint(x.e.s, self.clock+1) for x in (a, b))
-        need(new_second > old_second and b.e.nodes[self.length].value == 18, 'time or radius')
+        need(new_second > old_second and b.e.nodes[self.length].value == expected_radius,
+             'time or radius')
         if self.native:
             need(b.e.s[self.pos:self.clock] == compact(fresh), 'compact identifier')
         else:
@@ -113,7 +114,8 @@ class _Plan:
                 start = a.regions[i].offset
                 original[start:start+len(payload)] = payload
             need(original == a.raw, 'change outside product or specification')
-        need(returned.pending_length_matches_resave(a.raw, pending) is True, 'solver or old operands')
+        need(returned.pending_length_matches_resave(a.raw, pending, expected_radius=expected_radius)
+             is True, 'solver or old operands')
         need(twin124.cut(pending) == 15, 'changed saved cut')
         return dict(markers=len(self.markers), flags=len(self.flags),
                     product_flag_changed=b.product_flag == a.product_flag | STALE,
