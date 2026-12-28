@@ -54,16 +54,32 @@ def incidence(book, roster):
     return uses, sorted(vertices)
 
 
-def _coordinates(scene, p):
+class _FaceRanks(set):
+    """Keep triangle order when one smooth strip describes the whole face."""
+
+    def __init__(self, indices, *, single_strip):
+        super().__init__(indices)
+        self.strip = bytes(indices) if single_strip else None
+
+
+def _coordinates(scene, p, *, compact=False):
     """A two-bit code 1 reuses XYZ while retaining a distinct face rank."""
+    def length(pos):
+        need(pos < len(scene), 'missing count')
+        if compact and scene[pos] != 255:
+            return pos+1, scene[pos]
+        need(scene[pos] == 255, 'expected wide count')
+        return pos+5, count(scene, pos+1)
+
     need(p+11 <= len(scene) and scene[p:p+5] == b'\xff\xff\x02\x00\x01', 'coordinate list')
     n, m = scene[p+5:p+7]
     need(0 < m < n < 255, 'point counts')
     p += 11
     end = p + (n+3)//4
     codes = scene[p:end]
-    need(end < len(scene) and scene[end] == 255, 'position count')
-    p, stop = end+5, end+5+4*count(scene, end+1)
+    p, words = length(end)
+    stop = p+4*words
+    need(words <= 3*n and stop < len(scene), 'position count')
     points, distinct, fields = [], [], []
     for i in range(n):
         code = (codes[i//4] >> (2*(i%4))) & 3
@@ -77,11 +93,13 @@ def _coordinates(scene, p):
         else:
             xyz = points[-1]
         points.append(xyz)
-    need(p == stop and p < len(scene) and scene[p] == 255, 'coordinate extent')
+    need(p == stop, 'coordinate extent')
     need(len(set(distinct)) == len(distinct), 'ambiguous position')
-    normals = count(scene, p+1)
+    begin, normals = length(p)
     need(normals == 2*len(set(points[:m])), 'normal count')
-    return points, fields, p+5+2*normals+(m+1)//2
+    end = begin+2*normals+(m+1)//2
+    need(end <= len(scene), 'normal extent')
+    return points, fields, end
 
 
 def _points(scene, p):
@@ -124,7 +142,7 @@ def _facet_layout(scene, p, n):
             fans.append((len(faces), normal, start, start+size))
             start += size
         p += runs
-        ranks = set(scene[p:p+total])
+        ranks = _FaceRanks(scene[p:p+total], single_strip=kind == 66 and groups == {2: 1})
         need(ranks and max(ranks) < n, 'invalid face ranks')
         faces.append(ranks)
         p += total

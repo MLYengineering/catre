@@ -198,6 +198,12 @@ python3 -S -m tools.tour</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="check143"><summary>H-143 · Is the hole in the same place in all three records?</summary>
+<p>A 5 mm shift leaves the volume unchanged. The new offline check reads the sketch, the stored cylinder and both openings in the display. It compares their centers, radii and heights.</p>
+<pre><code>python3 -S -m tools.returned --parts examples/features/K20_positioned.CATPart</code></pre>
+<p>On generated K20 parts, the check identified all 60 position conflicts and returned <code>unknown</code> for all 60 incomplete cases. Two older records can agree, so the result cannot tell which one is current. CATIA editability requires a separate test.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/RETURNED.md#through-hole-consistency">Check a local part with Python 3.11+</a>
+<p><a href="https://github.com/MLYengineering/catre/blob/main/formats/h143.md">See the measurements and counterexamples</a></p></details>
 <details id="move142"><summary>H-142 · Which hole position reaches STEP?</summary>
 <p>We thickened a generated plate from 25 to 27 mm and moved its hole 5 mm. Both edit orders produced identical files in ten offline trials. Then we deliberately left one part of the file out of date.</p>
 <table><caption>Hole center X in mm · K20 at 27 mm</caption>

@@ -6,7 +6,7 @@ from math import pi, prod
 from catre.cgm_check import check_solid
 from catre.check_document import read_regions
 from catre.scope import need, read_graph
-from tools import bore56, features123 as kit, k16, lineage70, solver77, twin96
+from tools import bore56, consistency143, features123 as kit, k16, lineage70, solver77, twin96
 from tools.mixed55 import Experiment, UNSUPPORTED
 
 ERRORS = UNSUPPORTED + (ArithmeticError, AssertionError, StopIteration, RecursionError)
@@ -194,6 +194,9 @@ def review(folder, read):
                 reference = (rung.folder/rung.file).read_bytes()
                 need(sha256(reference).hexdigest() == sums[rung.file], 'feature reference')
                 parts[name] = saved(raw, reference, bool(suffix), known)
+                if key in ('through', 'two', 'mixed', 'positioned') and isinstance(raw, bytes):
+                    # Separate from any comparison to a shipped reference, even on a stopped save.
+                    parts[name]['through_hole'] = consistency143.inspect(raw)
         if key == 'rect':  # K5.7 is already in the original-parts review.
             continue
         source = read(folder/rung.file, kit.LIMIT)

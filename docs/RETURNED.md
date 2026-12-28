@@ -25,6 +25,44 @@ Run `python3 -m tools.returned work/features` on an unpacked [H-123](FEATURES.md
 
 [Evidence and counterexamples](../formats/h126.md)
 
+## Through-hole consistency
+
+From the checkout, check one or more local files directly with the
+Python 3.11+ standard library. No donor or run report is needed.
+
+```sh
+python3 -S -m tools.returned --parts examples/features/K20_positioned.CATPart
+```
+
+Read `through_hole` in each list item, in input order. For K20 expect
+XY = (−55, −25), R5 and Z = 0 to 25 mm. The driving distances are
+positive. K14, K18 and K19 have a free point and report an empty
+`axis_distances_mm`. Only one terminal smooth through Hole on these
+generated R21 layouts is supported. A CATIA resave may use another layout.
+
+| `through_hole.status` | Meaning | Direct exit |
+|---|---|---:|
+| `agree` | Specification, stored CGM cylinder and both displayed rims match within tolerance. | 0 |
+| `disagree` | All readings are available and at least one comparison fails. | 1 |
+| `unknown` | One or more sources in `missing` are unavailable, unsupported or internally inconsistent. | 2 |
+
+Use `differences` to locate the coordinate. For instance, `exit_x`
+under `cgm_vs_display` isolates the displayed exit relative to the
+stored cylinder. The checker names an `outlier` only with an unambiguous
+agreeing pair and complete evidence. Two stale readings can agree.
+Even an `unknown` result preserves differences between available sources.
+A missing or refused file has a top-level reason and null `through_hole`.
+For multiple files the highest exit code wins.
+
+Folder review adds the same observation to `offline` for readable
+`features_through.CATPart`, `features_two.CATPart`, `features_mixed.CATPart`
+and `features_positioned.CATPart`, including `_stopped` copies. Folder
+exit codes and reference checks stay unchanged. A K19 copy labeled K20
+agrees internally but fails `checks.position.matches`. Always inspect
+both results. Neither establishes a native edit.
+
+[H-143 measurements, tolerances and counterexamples](../formats/h143.md)
+
 ## Read the ladder first
 
 Run `python3 -m tools.returned work/ladder`. In `reports.ladder` read `first_break` for the climb and `controls` separately. A complete report may contain failed rungs. Check `rungs.KEY.run` for skipped inputs, especially after a resume. The session count describes the ladder log. It cannot confirm a fresh reopen.

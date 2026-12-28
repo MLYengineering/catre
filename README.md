@@ -201,7 +201,7 @@ The [H-047 experiment](formats/h047.md) combines a dimensioned rectangular Pad w
 
 The [acceptance protocol](docs/ACCEPT.md) and [manual measurements](docs/CATIA-TESTING.md#circle-test) document how to check the original driving dimension. The [native twin](docs/TWIN.md) supplies a separate control built inside CATIA. The [attended Windows adapter](docs/ORACLE.md) still needs a live pycatia trial.
 
-For the next coordinated session, start from the [precautions](docs/CATIA-TESTING.md#before-opening-a-file) and [test plan](docs/ROADMAP.md#next-combined-test). Use a fresh copy in an empty session outside PLM. Stop at the first warning. Keep original files and raw returns private. [Review returned folders locally](docs/RETURNED.md) with `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit missing folders. Report observations separately for the initial Update, edit, save, reopen and restart.
+For the next coordinated session, start from the [precautions](docs/CATIA-TESTING.md#before-opening-a-file) and [test plan](docs/ROADMAP.md#next-combined-test). Use a fresh copy in an empty session outside PLM. Stop at the first warning. Keep original files and raw returns private. For generated K14, K18, K19 or K20, [compare the specification, solid and both displayed openings](docs/RETURNED.md#through-hole-consistency) with `python3 -S -m tools.returned --parts examples/features/K20_positioned.CATPart`. [Review returned folders locally](docs/RETURNED.md) with `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit missing folders. Report observations separately for the initial Update, edit, save, reopen and restart.
 
 ## Edit a generated CATPart without CATIA
 

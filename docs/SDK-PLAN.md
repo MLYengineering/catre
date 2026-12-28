@@ -178,9 +178,12 @@ On generated K20, [H-141](../formats/h141.md) changed thickness from
 25 to 27 mm. [H-142](../formats/h142.md) combines that edit with one
 driving distance. All ten combinations returned the same bytes in both
 orders and undid exactly. The tested STEP export followed the display
-in all four inconsistent controls. For M6, separate the sketch, CGM
-and mesh positions in the return checker. Keep M4 gated on the manual
-pending save.
+in all four inconsistent controls. For M6, the [return checker](RETURNED.md#through-hole-consistency)
+now compares the specification, CGM and both display rims. It isolated
+[60/60 position disagreements](../formats/h143.md) and abstained on
+60/60 incomplete inputs. Next separate the radius driver from its
+sketch in the pending and updated twin. M4 still requires the manual
+pending Pad save.
 
 ### C. Construct new features from evidence
 

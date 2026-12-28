@@ -1,4 +1,4 @@
-"""Read one or more flat feature, ladder, twin or acceptance folders locally. Never start CATIA."""
+"""Review local run folders or compare through-Hole readings in named files. Never start CATIA."""
 import argparse
 from hashlib import sha256
 import json
@@ -12,9 +12,9 @@ from catre.lineage import serial_fields
 from catre.scope import first_pad, need
 from catre.spec_stream import parse
 from catre.synchro import State
-from tools import (accept106, ancestry105, audit84, contours110, diff_k59, exchange119, feature_review, floors109,
-                   identity117, k24, key80, ladder121, profile107, sketch95, sketch_links94, solver77,
-                   state102, twin96)
+from tools import (accept106, ancestry105, audit84, consistency143, contours110, diff_k59, exchange119,
+                   feature_review, floors109, identity117, k24, key80, ladder121, profile107, sketch95,
+                   sketch_links94, solver77, state102, twin96)
 
 REFERENCE = 'K5_13.CATPart'
 TWIN = {f'twin_{state}.CATPart': state for state in twin96.STATES}
@@ -530,16 +530,36 @@ def check(folder):
                 missing_files=[name for name in parts if name not in present])
 
 
+def check_part(path):
+    """An explicitly named local part needs no run folder or shipped donor."""
+    raw = read(Path(path), accept106.LIMIT)
+    if isinstance(raw, str):
+        return dict(status=raw, native_edit_verified=False, through_hole=None)
+    return dict(status='review', native_edit_verified=False,
+                through_hole=consistency143.inspect(raw))
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('folders', type=Path, nargs='+')
+    cli.add_argument('--parts', action='store_true',
+                     help='compare one through Hole per named CATPart instead of reviewing folders')
+    cli.add_argument('paths', type=Path, nargs='+')
     args = cli.parse_args(argv)
     try:
-        results = [check(folder) for folder in args.folders]
+        review = check_part if args.parts else check
+        results = [review(path) for path in args.paths]
         print(json.dumps(results, indent=2, allow_nan=False))
     except (OSError, ValueError):
-        cli.error('cannot evaluate folders with the local references')
-    return 0 if all(r['status'] == 'review' for r in results) else 2
+        cli.error('cannot evaluate the supplied inputs')
+    if not all(r['status'] == 'review' for r in results):
+        return 2
+    if args.parts:
+        states = {r['through_hole']['status'] for r in results}
+        if 'unknown' in states:
+            return 2
+        if 'disagree' in states:
+            return 1
+    return 0
 
 
 if __name__ == '__main__':
