@@ -158,6 +158,25 @@ python3 -S -m tools.tour</code></pre>
 <section id="research"><div class="wrap">
 <div class="label">05 &nbsp; / &nbsp; RESEARCH NOTES</div>
 <h2>Inside the CATPart format</h2>
+<div id="height" class="pair">
+<div>
+<small>H-139 / 140 &nbsp; / &nbsp; OFFLINE EXPERIMENT</small>
+<h3>Which holes get deeper when a plate grows?</h3>
+<p>We made one R21 plate 2 mm thicker in memory. The through hole reached the new surface. The blind holes kept their depths. All seven stages matched separate solid models.</p>
+<p>The result held after <a href="https://github.com/MLYengineering/catre/blob/main/formats/h139.md">moving the hole and editing an M10 thread</a>. A second depth value still needs a native CATIA check.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h140.md">See the measurements and counterexample</a>
+</div>
+<table>
+<caption>Original plate, dimensions in mm</caption>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">Plate thickness</th><td>25</td><td><strong>27</strong></td></tr>
+<tr><th scope="row">Through hole</th><td>25</td><td><strong>27</strong></td></tr>
+<tr><th scope="row">First blind hole</th><td>12</td><td>12</td></tr>
+<tr><th scope="row">Pocket depth</th><td>7</td><td>7</td></tr>
+</tbody>
+</table>
+</div>
 <div id="thread" class="pair">
 <div>
 <small>H-138 &nbsp; / &nbsp; OFFLINE EXPERIMENT</small>

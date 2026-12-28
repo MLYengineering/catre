@@ -23,7 +23,7 @@ class Depth:
     parameter: int | None
 
 
-def _inspect(raw):
+def _inspect(raw, *, height=25):
     """Resolve the target by ownership first, never by depth or record order."""
     e = Experiment(raw)
     chain = [v.kind for v in e.chain]
@@ -36,7 +36,7 @@ def _inspect(raw):
     records = e.run()['records']
     if plate:
         stock = audit55.plate(e, records)
-        need(stock['plate_candidate_mm'] == [180, 100, 25] and
+        need(height in (25, 27) and stock['plate_candidate_mm'] == [180, 100, height] and
              stock['conditional_volume_mm3'] is not None, 'inconsistent plate')
     # Match the wall and floor by their history parents and trimmed boundaries.
     stages = lineage70.trace(raw)['stages']
