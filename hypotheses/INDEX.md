@@ -36,6 +36,8 @@ Parallel investigation · [H-113 · Solver targets outside the saved wire](H-113
 
 Parallel investigation · [H-116 · From endpoint links to directed sketch wires](H-116.md)
 
+Parallel investigation · [H-138 · Resolve the correct owner of a thread-depth change](H-138.md)
+
 Parallel investigation · [H-105 · Circular wall and sketch edge ancestry](H-105.md)
 
 Parallel investigation · [H-136 · Both openings of a displaced through Hole in the stored display](H-136.md)

@@ -91,7 +91,7 @@ Revisit this backlog after the first native result. Keep the [offline rebuild](.
 
 | Step | Experiment | Decisive observation |
 |---|---|---|
-| K16 | Change the M10 threading depth from 10 to 12 mm | Thread designation and pitch persist with the same Ø8.376 pilot and 15 mm floor. |
+| K16 | [H-138](../formats/h138.md) distinguishes a 10 → 12 mm M10 edit from the smooth neighbor in memory. | Check the actual tapped owner, designation, pitch and 12 mm depth after Update and restart. Keep the Ø8.376 × 15 mm pilot fixed. |
 | K17 | Run the [native angle test](K17-TEST.md) on one conical bottom. Derive a countersink separately. | First identify which dimension reaches the cone tip. Predict the junction, cone angle and analytic volume before writing. |
 | K18 | [Move one Hole](../formats/h071.md) | [Face ancestry](../formats/h070.md) and independent centers passed offline. Check persistence after a native edit. |
 | K19 | [Pad → Pocket → Hole](../formats/h074.md) | The 25 → 30 → 25 mm edit restores the input bytes offline. Test the same edit in CATIA. |

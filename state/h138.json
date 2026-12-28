@@ -1,0 +1,106 @@
+{
+  "hole": 182,
+  "length": 191,
+  "parameter": 215,
+  "table": 198,
+  "row": 15,
+  "threading_depth": [
+    29446,
+    29454
+  ],
+  "smooth_hole": 228,
+  "smooth_length": 237,
+  "smooth_span": [
+    35223,
+    35231
+  ],
+  "before_mm": 10.0,
+  "after_mm": 12,
+  "changed_bytes": [
+    29452
+  ],
+  "exact_inverse": true,
+  "unchanged_regions": [
+    20,
+    23,
+    36
+  ],
+  "equal_depth_multiset_mm": [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    12.0
+  ],
+  "rejected": [
+    "unchanged",
+    "smooth_only",
+    "both"
+  ],
+  "hypothesis": "H-138",
+  "status": "offline",
+  "native_edit_verified": false,
+  "pending_pad_refused": true,
+  "solid": [
+    {
+      "faces": 6,
+      "volume_mm3": 450000.0,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 9,
+      "volume_mm3": 449057.522204,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 11,
+      "volume_mm3": 447094.026795,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 17,
+      "volume_mm3": 445036.283607,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 20,
+      "volume_mm3": 444209.761493,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 23,
+      "volume_mm3": 443446.354479,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    },
+    {
+      "faces": 26,
+      "volume_mm3": 441247.239621,
+      "reference_error_mm3": 0.0,
+      "symmetric_difference_mm3": 0.0
+    }
+  ],
+  "cadmpeg": {
+    "thread_depths_mm": [
+      [
+        10,
+        10
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        10,
+        12
+      ]
+    ],
+    "parameters": 40,
+    "triangles": 384
+  }
+}

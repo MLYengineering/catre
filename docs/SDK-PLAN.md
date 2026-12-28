@@ -132,6 +132,14 @@ Add a [position change](K20-TEST.md) that preserves volume and a
 [thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed
 position and actual thread data. Volume alone misses both errors.
 
+[H-138](../formats/h138.md) completes the isolated thread experiment
+proposed in [#62](https://github.com/MLYengineering/catre/pull/62).
+A 10 → 12 mm change on the M10 Hole preserves the pilot and display.
+The smooth neighbor demonstrates why the depth must be checked by
+owner. Next combine the thread change with the X +5 mm move below in
+both orders. Check byte equality, signed position, ownership and the
+stored stages independently. Neither change has a native verdict.
+
 [H-135](../formats/h135.md) moved a free through Hole along each axis
 on one CATIA-created plate in memory. Every stored stage matched the
 independent solid target. [H-136](../formats/h136.md) brings the two

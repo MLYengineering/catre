@@ -169,6 +169,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-079](../formats/h079.md) tests axis identity with two equal-volume displacements. All 15 stage solids and five STEP transfers agreed with separate targets. Neither external report established dimensional control.
 
+[H-138](../formats/h138.md) changes one M10 thread depth from 10 to 12 mm in memory. The smooth neighbor gives the same sorted depths if edited instead. cadmpeg distinguishes the owners, while a duplicate MAvalue target in generated K16 escapes its general check. The seven stored stages stay fixed. No native persistence result.
+
 [H-115](../formats/h115.md) traces a K20 offset to the moving section axes, wall, bounds and both rims. Direct edits reproduced 14/14 cold files. A separate solid comparison agreed at 9/9 stages. The two CAAclean siblings use four arc centers and an extra tool box. A native driving edit remains open.
 
 [H-135](../formats/h135.md) moves the free point, section and split through Hole on the updated CAAclean plate in memory. All 14 stage comparisons agree with independent solids. The native arc list catches 8/8 missing arc updates that cadmpeg's general check accepts. The mesh still shows the old position. No document is emitted.
