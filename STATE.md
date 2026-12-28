@@ -249,7 +249,7 @@ On the next independently authored R21 pair with two disjoint loops in one sketc
 
 For [H-117](formats/h117.md) and [H-119](formats/h119.md), compare a separately authored R21 pair with a geometrically equal replacement sketch. Hold the Pocket fixed. Track the five IDs, owner, history input and ordered support cells before and after Update. Drive the new R15 circle to R18. After save and restart measure Ø36 at the same center and depth and check that the unused circle remains R15.
 
-For [H-141](formats/h141.md), combine the direct K20 thickness edit (25 → 27 mm) with X distance 55 → 50 mm in both orders. Require identical bytes, exact undo, both display openings at (−50, −25), an unchanged Pocket and 476810.841488 mm³. Stop on any stale or crossed trim even when volume agrees. Thickness alone matched all seven generated targets offline.
+[H-141](formats/h141.md) and [H-142](formats/h142.md) now cover thickness and one driving distance together. All ten K20 pairs commute offline. In four mixed copies the tested STEP export follows the display even when it conflicts with the CGM. Next, run these controls through the return checker. Recover the signed sketch, stored cylinder and both displayed rims separately. Require one clean verdict and both named disagreements at each height. Missing measurements stay unknown. Keep the native H-125 Pad gate open.
 
 Compare the [K20 free-point and dimensioned controls](docs/K20-TEST.md) with the [CAAclean probe](examples/interop/k20_caa.py) on a separately authored native pair. Record which distances are driving after restart. Check any upstream findings before expanding the test.
 

@@ -160,6 +160,15 @@ python3 -S -m tools.tour</code></pre>
 <h2>Inside the CATPart format</h2>
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="move142"><summary>H-142 · Which hole position reaches STEP?</summary>
+<p>We thickened a generated plate from 25 to 27 mm and moved its hole 5 mm. Both edit orders produced identical files in ten offline trials. Then we deliberately left one part of the file out of date.</p>
+<table><caption>Hole center X in mm · K20 at 27 mm</caption>
+<thead><tr><th scope="col">Case</th><th scope="col">Solid</th><th scope="col">Display</th><th scope="col">STEP</th></tr></thead>
+<tbody><tr><th scope="row">All updated</th><td>−50</td><td>−50</td><td>−50</td></tr>
+<tr><th scope="row">Old display</th><td>−50</td><td>−55</td><td>−55</td></tr>
+<tr><th scope="row">Old solid</th><td>−55</td><td>−50</td><td>−50</td></tr></tbody></table>
+<p>The sketch said −50 mm in all three cases. The cadmpeg 0.7.15 STEP export followed the display. All three volumes agreed. To verify the stored solid, we measured the material added and removed on each side of the hole. CATIA behavior remains open.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/formats/h142.md">Reproduce both counterexamples</a></details>
 <details id="driven"><summary>H-141 · Can a hole have the right volume and the wrong ends?</summary>
 <p>Yes. Swapping two signs reversed the entry and exit of a through hole. The measured volume stayed the same. We now check which plate face shares each rim edge.</p>
 <p>In seven generated parts, increasing the thickness from 25 to 27 mm kept both hole coordinates fixed. All seven matched fresh builds. This was an offline test. The next CATIA check is whether changing either distance moves the hole after restart.</p>
