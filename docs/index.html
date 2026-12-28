@@ -86,8 +86,47 @@
 </details>
 </div></section>
 
+<section id="display"><div class="wrap pair">
+<div>
+<div class="label">02 &nbsp; / &nbsp; OFFLINE EXPERIMENT &nbsp; / &nbsp; 28 DEC 2026</div>
+<h2>A correct volume can hide a broken mesh.</h2>
+<p>We moved a through hole 6 mm on one R21 plate in memory. The solid measured correctly, but a triangle flipped at each opening in the stored display. Changing where two triangle fans start fixed both crossings.</p>
+<p><strong>All 110 triangles</strong> on the two planes now face outwards. cadmpeg and catpart-parser agree on the orientation of all 384 triangles in the part. This edit still needs a native CATIA test.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/00e5908f9705427c7e3f71f1d31ebdee83c9b84c/formats/h137.md">Read the measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/62">Research PR #62</a></p>
+</div>
+<figure class="fan-demo">
+<figcaption><strong>Mesh check</strong> <span>Five-point example</span></figcaption>
+<div class="drawing">
+<svg viewBox="0 0 560 278" role="img" aria-labelledby="fan-title fan-desc">
+<title id="fan-title">One boundary, two ways to draw its triangles</title>
+<desc id="fan-desc">In a synthetic concave polygon, the left diagonal crosses the boundary. On the right both diagonals start at the inside corner and stay inside the polygon. The filled dot shows the start vertex.</desc>
+<defs>
+<path id="fan-border" d="M0 176H176V0L44 132 0 0Z" stroke-linejoin="round"/>
+</defs>
+<g transform="translate(52 64)">
+<text x="88" y="-25" fill="#9b351e">One crossing</text>
+<use href="#fan-border" fill="#dbe7fd"/>
+<path d="M176 176L44 132 0 0Z" fill="#fcb798" opacity=".8"/>
+<use href="#fan-border" stroke="#142d57" stroke-width="3" fill="none"/>
+<path d="M44 132L176 176 0 0" stroke="#af3b22" stroke-width="3" stroke-dasharray="7 4" fill="none"/>
+<circle cx="176" cy="176" r="7" fill="#142d57"/>
+<circle cx="88" cy="88" r="12" fill="white" stroke="#af3b22" stroke-width="2"/>
+<path d="M83 83L93 93M83 93L93 83" stroke="#af3b22" stroke-width="3"/>
+</g>
+<g transform="translate(332 64)">
+<text x="88" y="-25" fill="#1746bd">Repaired</text>
+<use href="#fan-border" fill="#dbe7fd" stroke="#142d57" stroke-width="3"/>
+<path d="M0 176L44 132 176 176" fill="none" stroke="#214be0" stroke-width="3"/>
+<circle cx="44" cy="132" r="7" fill="#142d57"/>
+</g>
+</svg>
+</div>
+<div class="fan-key">The dot marks the starting vertex. Both versions of this synthetic prism measure 10&nbsp;mm³. <a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#reader-and-fixture-comparisons">Run the Python example</a></div>
+</figure>
+</div></section>
+
 <section id="contribute"><div class="wrap">
-<div class="label">02 &nbsp; / &nbsp; CALL FOR CONTRIBUTORS</div>
+<div class="label">03 &nbsp; / &nbsp; CALL FOR CONTRIBUTORS</div>
 <h2>Help us test the next claim.</h2>
 <p class="lead">Eight more examples cover a rectangular pocket and seven Hole cases. They have only been checked offline. We are preparing one coordinated test session with edits, native controls and a second set of plate dimensions.</p>
 <div class="steps">
@@ -105,7 +144,7 @@
 </div></section>
 
 <section id="python"><div class="wrap pair">
-<div><div class="label">03 &nbsp; / &nbsp; NO CATIA REQUIRED</div>
+<div><div class="label">04 &nbsp; / &nbsp; NO CATIA REQUIRED</div>
 <h2>Read the sketches.</h2>
 <p>Four lines can describe the same plate with four shared corners or eight separate endpoints. Follow the actual links inside both files with Python 3.11+ and its standard library.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md#first-contributions">Choose an offline task ↗</a></div>
@@ -117,8 +156,10 @@ python3 -S -m tools.tour</code></pre>
 <a href="https://github.com/MLYengineering/catre#write-a-catpart-from-dimensions">Generate CATParts from scratch ↗</a></div>
 </div></section>
 <section id="research"><div class="wrap">
-<div class="label">04 &nbsp; / &nbsp; RESEARCH NOTES</div>
+<div class="label">05 &nbsp; / &nbsp; RESEARCH NOTES</div>
 <h2>Inside the CATPart format</h2>
+<a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
+<a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h124.md"><small>H-124</small><span>A native twin caught three wrong predictions about the saved sketch</span><b>→</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/docs/FEATURES.md"><small>H-123</small><span>What eight new parts can tell us about pockets and holes</span><b>→</b></a>
 <a class="note" href="reader-lab.html"><small>H-049 / 050</small><span>Can a reader detect a moved hole? Compare four CATParts in 3D</span><b>→</b></a>
@@ -126,6 +167,8 @@ python3 -S -m tools.tour</code></pre>
 <a class="note" href="circle-radius.html"><small>H-044</small><span>Where does CATIA V5 store a circle’s radius?</span><b>→</b></a>
 <a class="note" href="catpart-to-step.html"><small>H-039</small><span>Why a valid STEP solid can hide a sketch problem</span><b>→</b></a>
 <div class="links"><a href="https://github.com/MLYengineering/catre/blob/main/docs/RESEARCH.md">Research register ↗</a>
+<a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8150482002">cadmpeg mesh comparison ↗</a>
+<a href="https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8150485664">Five-point test for Cardis ↗</a>
 <a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md">Contribute ↗</a>
 <a href="https://github.com/MLYengineering/catre/blob/main/AGENTS.md">Agent guide ↗</a></div>
 </div></section>

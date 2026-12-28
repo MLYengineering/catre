@@ -37,6 +37,110 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 [Contribute a test](../CONTRIBUTING.md#first-contributions) or [describe a counterexample](https://github.com/MLYengineering/catre/issues/new?template=research.yml). Include the reader version, expected invariant, observed value and a negative control. Keep inputs and private returns local. The historical dependency pins and data rights above still apply.
 
+### Reader and fixture comparisons
+
+28 December 2026
+
+**Offline display.** The [6 mm through-Hole experiment](https://github.com/MLYengineering/catre/blob/00e5908f9705427c7e3f71f1d31ebdee83c9b84c/formats/h137.md)
+in [PR #62](https://github.com/MLYengineering/catre/pull/62) changed 19
+triangle index bytes after moving the Hole. The repaired and broken meshes
+had the same volume and centroid. The [cadmpeg comparison](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8150482002)
+shows where to read the embedded triangles directly. On the source,
+failed translation and repair, cadmpeg 3f7773e and catpart-parser 231d154
+agreed on 384/384 oriented triangles per display. The Python reader
+retained one warning for four inferred loops. The separate solid measurement
+missed both crossings.
+
+**Synthetic control for readers.** The [five-point example shared with Cardis](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8150485664)
+uses no CAD input. Run this from the repository root with Python 3.11+.
+The bottom and sides of a 1 mm high prism stay fixed. Only the starting
+vertex of the top polygon changes. The first top fan has signed areas
+6, −4 and 8 mm². The second has 2, 2 and 6 mm². Both pass the directed
+edge check, with a volume of 10 mm³ and centroid (2.2, 1.4, 0.5) mm.
+The negative signed area flags the inverted triangle. To check for the
+[crossing shown in the illustration](https://mlyengineering.github.io/catre/#display),
+test the diagonal from point 1 to point 4 against edge 2–3 (zero-based).
+They intersect at (2, 2) mm. The repaired fan omits that diagonal.
+
+```python
+from examples.interop.mesh_centroid import measure
+
+xy = [(0, 0), (4, 0), (4, 4), (1, 1), (0, 4)]
+points = [(x, y, z) for z in (0, 1) for x, y in xy]
+
+def fan(i):
+    route = [(i + j) % 5 for j in range(5)]
+    return [(i, a, b) for a, b in zip(route[1:], route[2:])]
+
+shell = [(c, b, a) for a, b, c in fan(3)]
+for i in range(5):
+    j = (i + 1) % 5
+    shell.extend([(i, j, j + 5), (i, j + 5, i + 5)])
+
+for pivot in (1, 3):
+    cap = [(a+5, b+5, c+5) for a, b, c in fan(pivot)]
+    areas = []
+    for i, j, k in cap:
+        x, y, _ = points[i]
+        u, v, _ = points[j]
+        s, t, _ = points[k]
+        areas.append(((u-x)*(t-y) - (v-y)*(s-x))/2)
+    print(pivot, areas, measure(points, shell + cap))
+```
+
+**Fixture check for [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1).**
+After the unrelated 6 mm through-Hole move, the [thread records](../formats/h061.md)
+and [metric classification](../formats/h065.md) of all five Holes still
+matched their original values. EA 182 retained its M10 × 1.5 table binding.
+EA 228 remained smooth despite matching nominal diameter, pitch and
+thread depth. Flipping only the ThreadType mode on either Hole before
+and after the move gave four conflicts out of four. The checks share
+code. This does not resolve the native creation order.
+
+To reproduce, use the [tested revision](https://github.com/MLYengineering/catre/blob/00e5908f9705427c7e3f71f1d31ebdee83c9b84c/tools/repair137.py)
+with the pinned reader and authorized local H-048 inputs. No files are written.
+
+```python
+import os
+from pathlib import Path
+from tools import k16, repair137, shift135, table61
+
+source = next(shift135.inputs(Path(os.environ["CATRE_DEV48"])))
+model = shift135._move(source, repair137.TARGET)
+moved, _ = repair137._rebuild(source, model)
+
+def probe(raw):
+    e = k16.Experiment(raw)
+    return {i: (table61.evidence(e, i), k16.metric(e, i)) for i in e.group("Hole")}
+
+records = probe(source)
+assert len(records) == 5 and records == probe(moved)
+assert records[182][1]["name"] == "M10" and records[228][1] is None
+for raw in (source, moved):
+    for i in (182, 228):
+        control = bytearray(raw)
+        control[records[i][0]["thread"]["span"][1] - 2] ^= 3
+        try:
+            k16.metric(k16.Experiment(bytes(control)), i)
+        except ValueError as exc:
+            assert str(exc) == "thread and table conflict"
+        else:
+            raise AssertionError("contradictory thread state accepted")
+```
+
+**Native observations for [pycatia #316](https://github.com/evereux/pycatia/issues/316)
+and [Catia_writer #2](https://github.com/0ut5ider/Catia_writer/issues/2).**
+On one V5R21 SP0 installation, the [K5.13 CATScript](../examples/accept/K5_accept.CATScript#L287-L288)
+queried SPA on MainBody. With the new radius pending, the dimension read
+18 mm while the circle still read 15 mm. The volume and centroid also
+remained at their old values. After Update and the reported restart,
+volume was 169,021.24 mm³ and centroid Z was 8.180665 mm. The
+[reports](NATIVE-RUN-1.md) cover CATScript. Live pycatia validation
+remains open. For replay comparisons the [native twin](../formats/h124.md)
+showed how to follow the sketch through its owning operation when the
+body roster lists only Pad and Pocket. The separate Hole display repair
+has no native verdict.
+
 ## Technical discussions
 
 These are open questions we raised with other projects. A link records a question, without implying an endorsement or a successful test. Please report measurements in [catre #1](https://github.com/MLYengineering/catre/issues/1) to keep the results together.

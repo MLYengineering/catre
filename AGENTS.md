@@ -12,6 +12,13 @@ For changes to history, mode encoding or regeneration, run the [paired reader co
 
 Before repeating a result, identify what new evidence could change the conclusion. Regression tests protect prior work. Count progress when a new dependency predicts bytes or geometry, a counterexample rules out a model, or an independent observation tests a prior prediction. When CATIA is unavailable, take the next offline question in STATE.md. Avoid reposting unchanged requests.
 
+## Share findings at the end of each iteration
+
+* Check the [public page](docs/index.html), [partner discussions](docs/REFERENCES.md#collaboration-questions), open PRs and recent replies. Ask which new measurement, counterexample or correction somebody else can use. Skip unchanged announcements.
+* For a public result, update the English page in the relevant PR. Separate offline observations from native runs, give the tested scope and link the evidence. Pin the tested commit for work outside main and link its PR. Check the page on mobile and desktop. After integration verify the Pages deployment and the live result when available.
+* When the user has authorized outreach, share one short, relevant update per existing partner discussion. Include the version, a reproducible check or synthetic control and the limit of the finding. Follow each thread's data requirements. Check for duplicates immediately before posting. Keep original files and private details local.
+* Record published links and distinguish drafts, access failures and pending deployments. Use [issue 18](https://github.com/MLYengineering/catre/issues/18) for internal coordination. These steps grant no merge or messaging permission by themselves.
+
 ## Start here
 
 1. Read [README](README.md), [current checkout status](STATE.md), [research register](docs/RESEARCH.md) and [evidence rules](docs/METHOD.md). Check which modules actually exist. H-044 includes both generators. H-045 adds the attended test adapter and bounded control comparison. Run its offline tests with `python3 -m unittest tools.test_oracle45`. Never launch the native worker as part of CI. Run `python3 -m tools.verify_examples` in the environment described in the README. Keep the two bundled synthetic reference files and the K5.11 digest stable.
