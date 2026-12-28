@@ -1,0 +1,71 @@
+{
+  "hypothesis": "H-143",
+  "native_edit_verified": false,
+  "position_trials": {
+    "clean": 20,
+    "specification": 20,
+    "cgm": 20,
+    "display": 20
+  },
+  "unavailable": {
+    "specification": 20,
+    "cgm": 20,
+    "display": 20
+  },
+  "scalar_swaps": {
+    "exit_z": 3,
+    "radius": 3
+  },
+  "independent_position_checks": {
+    "compared": 80,
+    "findings": 0
+  },
+  "x_order": [
+    "specification",
+    "cgm",
+    "display_entry",
+    "display_exit"
+  ],
+  "base_27": {
+    "clean": {
+      "x_mm": [
+        -50.0,
+        -50.0,
+        -50.0,
+        -50.0
+      ],
+      "status": "agree",
+      "outlier": null
+    },
+    "specification": {
+      "x_mm": [
+        -55.0,
+        -50.0,
+        -50.0,
+        -50.0
+      ],
+      "status": "disagree",
+      "outlier": "specification"
+    },
+    "cgm": {
+      "x_mm": [
+        -50.0,
+        -55.0,
+        -50.0,
+        -50.0
+      ],
+      "status": "disagree",
+      "outlier": "cgm"
+    },
+    "display": {
+      "x_mm": [
+        -50.0,
+        -50.0,
+        -55.0,
+        -55.0
+      ],
+      "status": "disagree",
+      "outlier": "display"
+    }
+  }
+}

@@ -165,6 +165,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
 
+[H-143](../formats/h143.md) checks one through Hole across the specification, stored body and both displayed rims. The [command](RETURNED.md#through-hole-consistency) isolated 60/60 position conflicts and 6/6 radius or height conflicts on generated K20. Two old readings can outvote the only current one. All 60 missing-source controls stayed unknown.
+
 [H-142](../formats/h142.md) combines the height edit with X or Y motion on five generated K20 inputs. Both edit orders and both inverses agree in 10/10 trials. The added and removed material passed 20/20 comparisons. In 4/4 inconsistent copies, cadmpeg 0.7.15 exported STEP at the displayed center. Use the CGM directly to check the stored solid.
 
 [H-141](../formats/h141.md) changes thickness 25 → 27 mm on seven generated K20 parts while preserving the two axis distances. All 21 edited solid stages, seven STEP results and seven stored displays match offline. Two swapped trim signs survive a volume check and cadmpeg inspection. Matching each rim to its shared cap edge catches the swap.
