@@ -1,0 +1,90 @@
+{
+  "schema": "catre.session2/1",
+  "hypothesis": "H-145",
+  "status": "open",
+  "catia_tested": false,
+  "hosts": {
+    "catia": {
+      "file": "K_session2.CATScript",
+      "bytes": 56863,
+      "lines": 1412,
+      "sha256": "fda9775b45eb17291e38c3a01cc3e6a7f34ed133f737198718813a741464c4aa"
+    },
+    "wsh": {
+      "file": "K_session2.vbs",
+      "bytes": 56885,
+      "lines": 1418,
+      "sha256": "a393c683ab9ccc5b4c4aa46fb13f251be07908ea68c12da4492b012c4ed51959"
+    }
+  },
+  "cases": {
+    "harvest": 28,
+    "native": 32,
+    "offline": 32,
+    "ablate": 9,
+    "fresh": 73
+  },
+  "states": {
+    "harvest": [
+      "built",
+      "pending",
+      "updated",
+      "reopened",
+      "off"
+    ],
+    "native": [
+      "opened",
+      "updated",
+      "pending",
+      "edited",
+      "final"
+    ],
+    "offline": [
+      "opened",
+      "updated",
+      "final"
+    ],
+    "ablate": [
+      "opened",
+      "updated",
+      "off",
+      "rebuilt",
+      "edited",
+      "final"
+    ],
+    "fresh": [
+      "fresh"
+    ]
+  },
+  "saved_parts_if_all_complete": 386,
+  "inputs": 73,
+  "input_bytes": 5268887,
+  "archive": {
+    "file": "catre_session2.zip",
+    "bytes": 1276755,
+    "sha256": "216b483f96692c0744b4900f87c898733e626ed20cf0f8e6aa5242abf98a43cd",
+    "entries": 76,
+    "in_repository": false,
+    "note": "built by tools.session2 bundle with Python 3.13 and SciPy 1.17.0. The digest of a deflated archive can differ with another zlib."
+  },
+  "offline": {
+    "stand_in": {
+      "first_run_cases": 101,
+      "second_run_cases": 73,
+      "pairs_both_sides": 32,
+      "harvest_complete": 5,
+      "harvest_stopped_alone": 23,
+      "ablation_parts": 9,
+      "counts_as_catia_run": false
+    },
+    "access": {
+      "feature_length": 25,
+      "sketch_radius": 4,
+      "axis_distance": 3
+    },
+    "new_members": [
+      "Activate",
+      "ValueAsString"
+    ]
+  }
+}

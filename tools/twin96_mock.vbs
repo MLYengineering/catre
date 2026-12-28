@@ -24,6 +24,8 @@ Dim MockFeatures
 Set MockFeatures = CreateObject("Scripting.Dictionary")
 Dim MockAblations
 Set MockAblations = CreateObject("Scripting.Dictionary")
+Dim MockEdits
+Set MockEdits = CreateObject("Scripting.Dictionary")
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -60,6 +62,7 @@ Sub ResetPart()
     Set MockLines = CreateObject("Scripting.Dictionary")
     PutS "sketches", 0
     PutS "generic", False
+    PutS "epart", False
     PutS "edit", ""
     PutS "pad_exists", False
     PutS "pocket_exists", False
@@ -131,12 +134,17 @@ End Sub
 Sub LoadRung(name)
     LoadCandidate
     PutS "generic", False
+    PutS "epart", False
     If MockFeatures.Exists(name) Then
         LoadFeature name
         Exit Sub
     End If
     If MockAblations.Exists(name) Then
         LoadAblation name
+        Exit Sub
+    End If
+    If MockEdits.Exists(name) Then
+        LoadEdit name
         Exit Sub
     End If
     If Left(name, 3) = "L1_" Then
@@ -206,6 +214,141 @@ Sub LoadAblation(name)
         End If
     End If
 End Sub
+
+' The session macro of tools/session2.py opens parts with one dimension that it
+' edits. A test names them:
+'   MockEdits.Add FILE, "SHAPES|FEATURE|MEMBER|FROM|TO|VOL0|X0|Y0|Z0|VOL1|X1|Y1|Z1|START"
+' MEMBER is the member of the feature that leads to the dimension, or Sketch14 or
+' Sketch1 for a sketch constraint of that type. The part shows solid 0 while the
+' dimension reads FROM and solid 1 once it reads TO and the part was updated.
+' START is 1 for a part that was edited before it was saved.
+Sub LoadEdit(name)
+    Dim parts, i
+    parts = Split(MockEdits.Item(name), "|")
+    PutS "epart", True
+    PutS "e_shapes", CLng(parts(0))
+    PutS "e_feature", parts(1)
+    PutS "e_member", parts(2)
+    PutS "e_from", CDbl(parts(3))
+    PutS "e_to", CDbl(parts(4))
+    For i = 0 To 3
+        PutS "e_a" & i, CDbl(parts(5 + i))
+        PutS "e_b" & i, CDbl(parts(9 + i))
+    Next
+    PutS "e_solid", CLng(parts(13))
+    PutS "e_value", CDbl(parts(3))
+    If parts(13) = "1" Then PutS "e_value", CDbl(parts(4))
+    PutS "e_dirty", False
+    PutS "sketches", 1
+End Sub
+
+' The one dimension of such a part.
+Class MockEDim
+    Public Property Get Value
+        Value = GetS("e_value")
+    End Property
+    Public Property Let Value(v)
+        If MockScenario = "read_only" Then Err.Raise 1052
+        PutS "e_value", CDbl(v)
+        PutS "e_dirty", True
+    End Property
+End Class
+
+Class MockELimit
+    Public Property Get Dimension
+        Set Dimension = New MockEDim
+    End Property
+End Class
+
+Class MockECon
+    Public Property Get Type
+        Type = CLng(Mid(GetS("e_member"), 7))
+    End Property
+    Public Property Get Mode
+        Mode = 0
+    End Property
+    Public Property Get Status
+        Status = 0
+    End Property
+    Public Property Get Dimension
+        Set Dimension = New MockEDim
+    End Property
+End Class
+
+Class MockECons
+    Public Property Get Count
+        Count = 1
+    End Property
+    Public Function Item(index)
+        If index <> 1 Then Err.Raise 1016
+        Set Item = New MockECon
+    End Function
+End Class
+
+Class MockESketch
+    Public Name
+    Public Property Get Constraints
+        Set Constraints = New MockECons
+    End Property
+End Class
+
+' A feature of such a part. Only the member that the test named leads anywhere.
+Class MockEFeature
+    Public Name
+    Public Editable
+    Private Function Reach(member)
+        If Not Editable Or GetS("e_member") <> member Then Err.Raise 438
+        Set Reach = New MockEDim
+    End Function
+    Private Function Limit(member)
+        If Not Editable Or GetS("e_member") <> member Then Err.Raise 438
+        Set Limit = New MockELimit
+    End Function
+    Public Property Get FirstLimit
+        Set FirstLimit = Limit("FirstLimit.Dimension")
+    End Property
+    Public Property Get BottomLimit
+        Set BottomLimit = Limit("BottomLimit.Dimension")
+    End Property
+    Public Property Get Diameter
+        Set Diameter = Reach("Diameter")
+    End Property
+    Public Property Get HeadDiameter
+        Set HeadDiameter = Reach("HeadDiameter")
+    End Property
+    Public Property Get HeadDepth
+        Set HeadDepth = Reach("HeadDepth")
+    End Property
+    Public Property Get ThreadDepth
+        Set ThreadDepth = Reach("ThreadDepth")
+    End Property
+    Public Property Get Sketch
+        Dim s
+        If Not Editable Or Left(GetS("e_member"), 6) <> "Sketch" Then Err.Raise 438
+        Set s = New MockESketch
+        s.Name = "Sketch_Of_" & Name
+        Set Sketch = s
+    End Property
+End Class
+
+Class MockParameter
+    Public Name
+    Public Function ValueAsString()
+        ValueAsString = CStr(GetS("e_value")) & "mm"
+    End Function
+End Class
+
+Class MockParameters
+    Public Property Get Count
+        Count = 0
+        If GetS("epart") Then Count = 1
+    End Property
+    Public Function Item(index)
+        If index <> 1 Or Not GetS("epart") Then Err.Raise 1016
+        Set Item = New MockParameter
+        Item.Name = "Part1\" & GetS("e_feature") & "\" & GetS("e_member")
+    End Function
+End Class
 
 ' rung:PREFIX:NAME selects a scenario for one file.
 Sub AimScenario(name)
@@ -506,19 +649,38 @@ Class MockShapes
             Count = GetS("generic_shapes")
             Exit Property
         End If
+        If GetS("epart") Then
+            Count = GetS("e_shapes")
+            Exit Property
+        End If
         If GetS("pad_exists") Then Count = Count + 1
         If GetS("pocket_exists") Then Count = Count + 1
     End Property
     Public Function Item(name)
-        If GetS("generic") Then
+        If GetS("epart") Then
+            Set Item = New MockEFeature
+            If IsNumeric(name) Then
+                If name < 1 Or name > GetS("e_shapes") Then Err.Raise 1016
+                Item.Name = "Shape." & name
+                Item.Editable = False
+                If name = GetS("e_shapes") Then Item.Name = GetS("e_feature")
+            ElseIf name = GetS("e_feature") Then
+                Item.Name = name
+                Item.Editable = True
+            Else
+                Err.Raise 1016
+            End If
+        ElseIf GetS("generic") Then
             If Not IsNumeric(name) Then Err.Raise 1016
             If name < 1 Or name > GetS("generic_shapes") Then Err.Raise 1016
             Set Item = New MockFeature
             Item.Name = "Shape." & name
         ElseIf name = "Pad_Block" And GetS("pad_exists") Then
             Set Item = NewPrism(False)
+            Item.Name = name
         ElseIf name = "Pocket_Circle" And GetS("pocket_exists") Then
             Set Item = NewPrism(True)
+            Item.Name = name
         Else
             Err.Raise 1016
         End If
@@ -563,6 +725,9 @@ Class MockPart
     Public MainBody
     Public OriginElements
     Public ShapeFactory
+    Public Property Get Parameters
+        Set Parameters = New MockParameters
+    End Property
     Public Property Let InWorkObject(v)
         If HandleOf(v) < 1 Then Err.Raise 1019
     End Property
@@ -579,6 +744,19 @@ Class MockPart
         If GetS("generic") Then
             If MockScenario = "volume_shifts" Then PutS "generic_volume", GetS("generic_volume") * 0.99
             PutS "generic_dirty", (MockScenario = "stays_stale")
+            Exit Sub
+        End If
+        If GetS("epart") Then
+            If MockScenario <> "edit_ignored" Then
+                If Abs(GetS("e_value") - GetS("e_to")) < 0.000001 Then
+                    PutS "e_solid", 1
+                ElseIf Abs(GetS("e_value") - GetS("e_from")) < 0.000001 Then
+                    PutS "e_solid", 0
+                Else
+                    Err.Raise 1050
+                End If
+            End If
+            PutS "e_dirty", False
             Exit Sub
         End If
         If MockScenario = "lazy" Then
@@ -615,6 +793,8 @@ Class MockPart
             IsUpToDate = Not GetS("pad_dirty")
         ElseIf TypeOfMock(o) = "circle_sketch" Then
             IsUpToDate = Not GetS("sketch_dirty")
+        ElseIf GetS("epart") Then
+            IsUpToDate = Not GetS("e_dirty")
         ElseIf GetS("generic") Then
             IsUpToDate = Not GetS("generic_dirty")
         Else
@@ -679,6 +859,11 @@ Class MockMeasurable
         If GetS("solid_pocket") Then Removed = 3.14159265358979 * GetS("solid_radius") * GetS("solid_radius") * GetS("solid_depth")
     End Function
     Public Property Get Volume
+        If GetS("epart") Then
+            Volume = GetS("e_a0")
+            If GetS("e_solid") = 1 Then Volume = GetS("e_b0")
+            Exit Property
+        End If
         If GetS("generic") Then
             Volume = GetS("generic_volume")
             Exit Property
@@ -687,7 +872,14 @@ Class MockMeasurable
         Volume = (GetS("solid_area") * GetS("solid_height") - Removed()) * 0.000000001
     End Property
     Public Sub GetCOG(cog)
-        Dim block
+        Dim block, axis
+        If GetS("epart") Then
+            For axis = 0 To 2
+                cog(axis) = GetS("e_a" & (axis + 1))
+                If GetS("e_solid") = 1 Then cog(axis) = GetS("e_b" & (axis + 1))
+            Next
+            Exit Sub
+        End If
         If GetS("generic") Then
             cog(0) = 0
             cog(1) = 0

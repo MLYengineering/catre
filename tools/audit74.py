@@ -15,14 +15,17 @@ from tools.centroid62 import vtk_volume
 from tools.reader_check import screen
 
 
-def reconstruction(raw):
+def reconstruction(raw, *, face_counts=(6, 9, 11)):
     """Sew each result shell separately. No sketches, input dimensions or cut replay."""
     import cadquery as cq
     regions = read_regions(raw)
     scopes,cells,_ = read_graph(regions[23].payload)
     last, = [s for s in scopes.values() if s.flag and len(s.inputs)==2]
-    middle = scopes[last.inputs[1]]
-    first = scopes[middle.inputs[1]]
+    stages = [last]
+    for _ in face_counts[1:]:
+        need(len(stages[-1].inputs) == 2, 'missing prior result')
+        stages.append(scopes[stages[-1].inputs[1]])
+    need(len(stages[-1].inputs) == 1, 'initial Pad')
     book = objects(regions[20].payload)
     walls = {w['tag']:w for w in trims(raw)}
 
@@ -64,7 +67,7 @@ def reconstruction(raw):
         return face.rotate((x,y,lo),(x,y,hi),180) if half else face
 
     shapes = []
-    for scope,count in zip((first,middle,last),(6,9,11)):
+    for scope,count in zip(reversed(stages), face_counts, strict=True):
         root = scope.body
         for kind in (91,101,96):
             (root,),_ = counted(root,payload(book,root,kind))

@@ -1,105 +1,110 @@
-# Plan for the second native session: one macro, two runs
+# Second native session: one macro, two runs
 
-[Current work](../STATE.md#next-work) · [First native run](NATIVE-RUN-1.md) · [SDK plan](SDK-PLAN.md) · [Combined test](ROADMAP.md#next-combined-test)
+[Macro for CATIA](../examples/session2/K_session2.CATScript) · [Macro for cscript](../examples/session2/K_session2.vbs) · [Digests](../examples/session2/SHA256SUMS) · [Design and evidence](../formats/h145.md) · [First native run](NATIVE-RUN-1.md) · [What each outcome decides](SDK-PLAN.md#decide-from-the-next-session)
 
-**A plan. Nothing here has run in CATIA.** Native sessions are rare. The
-second one has to carry the ablation, the harvest, the generated features and
-the first native check of the offline editor. Today these are three macros
-with three reports, and two of them stop before the acceptance criterion: no
-save per state and no check after a restart. This note says how the macros
-change before the session.
+**Nothing here has run in CATIA.** The macro has run only against a stand-in.
+It carries the whole second package: the harvest, the matched edits, the
+ablation and a check after a restart. One archive, one folder, one report.
 
-## What exists
+## Conditions
 
-| Macro | Cases | Per case | Missing for the session |
+Use a CATIA V5 installation that you are allowed to use for such a test. R21
+is the target release. Work outside PLM, with no document open and nothing
+unsaved. **Some parts are inconsistent on purpose. CATIA may warn, refuse or
+crash on them.** Use a new folder with a neutral name: the saved parts contain
+the folder path. Send no path, user name, licence data or other file.
+
+## Steps
+
+1. Unpack the archive into a new empty folder, for example `C:\catre-session2`.
+2. Start CATIA. Close every document, also the empty product that CATIA opens
+   at start.
+3. Run `K_session2.CATScript` from that folder. Enter the folder when it asks.
+4. When it says `First run done`: close CATIA, start it again, close every
+   document, and run the macro again with the same folder.
+5. When it says `Done`: zip the folder and send it.
+
+**If CATIA crashes or hangs:** end it, start it again and run the macro again
+with the same folder. It skips the part that crashed and goes on. Repeat
+until it says `First run done` or `Done`.
+
+**If the macro says a part could not be closed:** close it without saving and
+run the macro again.
+
+The macro writes only into the folder. It changes no setting, deletes nothing
+and overwrites nothing. It opens the parts of the archive, by name and byte
+size, and the copies it saved itself. Expect ten to fifteen minutes and up to
+386 saved parts of about 60 kB.
+
+## The four stages
+
+| Stage | Cases | States, each measured | Opens a file from us |
 |---|---|---|---|
-| [Ablation](ABLATE.md), H-129 | 9 parts | six states measured, one copy saved at the end | a copy per state, a check after a restart |
-| [Harvest](HARVEST.md), H-130 | 28 specimens built natively | four states measured and saved | the state flags, a reopened save |
-| [Feature parts](FEATURES.md), H-123 | 8 parts | open, Update, save | any edit |
-| H-127 | 4 parts with one edit each | offline only | a macro |
-| [Editor](EDITOR.md), H-128, and H-133 to H-142 | 28 named dimensions in 9 parts | offline only | a native check |
+| 1 [Harvest](HARVEST.md) | 28 parts built natively, one feature each | built, pending, updated, reopened, off. All saved | no |
+| 2 Matched edits | 32 pairs of [H-144](../formats/h144.md) | On the original: opened, updated, pending, edited, reopened. On the part the editor made: opened, updated, reopened | yes |
+| 3 [Ablation](ABLATE.md) | 9 copies of one plate | opened, updated, pad alone, pocket on, radius 20, reopened. All saved | yes, inconsistent on purpose |
+| 4 After the restart | the 73 final saves of stages 2 and 3 | opened and measured, not saved | CATIA's own saves |
 
-## The change
+The order goes from safe to risky. A session that ends in stage 3 has
+delivered stages 1 and 2.
 
-**One archive, one macro, one folder, two runs.** The tester unpacks, runs
-the macro, restarts CATIA and runs it again. One report. One command reads
-the returned folder.
+Each state records the shapes of the main body with their state flags, the
+volume and the signed centroid. The first and the last state of a case also
+record every parameter as CATIA lists it and every constraint of the sketches
+of the body.
 
-### 1. The same observations for every case and state
+## Matched edits
 
-| Observation | Why |
-|---|---|
-| Shapes of the main body with name, up to date and inactive | A pending state is one where a shape is not up to date and the volume is still the old one. No setting is read. |
-| Every parameter as CATIA lists it, with name and value | Ground truth for the readers and for the names the editor uses. |
-| Constraints of every sketch with type, mode and value | Tells a driving edit from a number that changed alone. |
-| Volume and signed centroid | Volume alone misses a move at equal volume ([H-126](../formats/h126.md), [H-142](../formats/h142.md)). |
-| A saved copy of every state, named by case and state | The files are the evidence. [H-143](../formats/h143.md) compares specification, solid and display in each. |
-
-### 2. Four stages, the safest first
-
-| Stage | Content | Opens a file from us |
-|---|---|---|
-| 1 Harvest | The 28 specimens. Five states: built, pending, updated, reopened, off. The reopened save is the clean reference: the first save after an edit carries a display warning that a reopened save does not ([H-133](../formats/h133.md)). | no |
-| 2 Matched edits | For each named dimension of the editor: CATIA makes the edit on the original, and CATIA opens the part that the editor made offline. Both are measured, updated and saved. | yes |
-| 3 Ablation | The nine parts of H-129, unchanged in content. | yes, inconsistent on purpose |
-| 4 After a restart | The second run opens every final save of stages 2 and 3, measures and closes it. | native saves only |
-
-A tester who stops after a crash in stage 3 has delivered stages 1 and 2.
-
-### 3. Matched edits: the native check of the editor
-
-The editor changes 28 named dimensions in nine generated parts, and H-127
-adds four parts with one edit each. For each dimension the package holds the
-original and the part the editor made. In the session:
+For each pair the archive holds two parts with their own identity: an
+original, and the same part with one dimension changed by the
+[offline editor](EDITOR.md).
 
 | Step | Reading | If it disagrees |
 |---|---|---|
-| CATIA opens the original, sets the dimension, updates | volume, centroid, parameters | The generated part does not take this edit. The reader of H-121 names the step. |
-| CATIA opens the edited part | the same, before and after Update | The editor wrote a part CATIA reads differently. |
-| Both saves are compared offline by attribute with [`tools.saved122`](../tools/saved122.py) | which attributes differ | The difference is what the editor does not set. After R18 the first run showed `Sense` and `Activity` ([H-122](../formats/h122.md)). |
+| CATIA opens the original, sets the dimension and updates | volume and signed centroid against the prediction for the edited part | CATIA does not take this edit on a generated part. The report names the step and CATIA's error text. |
+| Before that update | the solid is still that of the original | The edit did not stay pending. The pending save of this pair is no evidence. |
+| CATIA opens the part the editor made, and updates | the same prediction, before and after | The editor wrote a part that CATIA reads differently. |
+| Both final saves, compared by attribute | which attributes differ | That is what the editor does not set. |
 
-The dimension is reached through the feature, not through a name: the length
-of a limit, the diameter, depth, head and thread values of a Hole, and a
-sketch constraint found by its value. Which parameter name CATIA gives each
-is read in the same step.
+The 32 dimensions: 25 through a member of the feature, such as the length of
+a limit or the diameter, depth, head and thread values of a Hole. 4 through a
+radius constraint of the feature sketch, 3 through a distance constraint. A
+constraint is found by its type and its value. If no constraint of that type
+has the value, any constraint with the value is taken and the report says
+which type it had.
 
-### 4. What the first run and the offline work taught
+## Reading the return
 
-| Lesson | Change |
-|---|---|
-| CATIA starts with an empty product. The macro refused to run until it was closed. | The message says so. The macro still closes nothing that it did not open. |
-| Acceptance means a check after a restart. Only K5.13 had one. | Stage 4, for every part. |
-| A save right after an edit and a save after reopening differ in the display. | Both are saved in stage 1 and 2. |
-| Specification, solid and display can disagree without any measurement showing it. | A copy per state in stage 3, so that the files show what CATIA wrote at each step. |
-| A report alone proves nothing. | Unchanged: the saved parts are the evidence, and the reader counts a run as native only by them. |
+```sh
+python -m tools.session2 check FOLDER
+python -m tools.session2 pairs FOLDER
+```
 
-### 5. One command for the return
+`check` reads the report and the folder. It lists the specimens harvested in
+all five states and those that stopped with CATIA's error text. For each pair
+it says whether CATIA made the edit, whether CATIA took the edited part and
+whether both held after the restart. For the ablation it gives the answers of
+[H-129](../formats/h129.md). It counts a run as native only if every saved
+part is a CATIA container.
 
-`python -m tools.session2 check FOLDER` calls the readers that exist:
-[`ablate129`](../tools/ablate129.py), [`harvest130`](../tools/harvest130.py),
-[`features123`](../tools/features123.py), the [return review](RETURNED.md)
-with the checks of H-126 and H-143, and `saved122` for each matched pair. It
-ends with the table of [decisions](SDK-PLAN.md#decide-from-the-next-session):
-which streams a writer has to write, whether a marked pending edit is taken,
-and for each named dimension whether the edit of the editor equals CATIA's.
+`pairs` compares the two final saves of every pair with
+[`tools.saved122`](../tools/saved122.py) and names the attributes that differ.
 
-## Before the package goes out
+The [return review](RETURNED.md) of the single parts stays as it is and reads
+the same saved files.
 
-- Every case is its own error scope and is skipped by the next run after a crash.
-- Every member is documented in pycatia 0.11.1.
-- The whole package runs against the stand-in in CI, in both of its modes.
-- Every generated part has its population rules recorded.
-- Every outcome of the decision table has its next step written down.
+## Build the archive
 
-## Not in this session
+```sh
+python -m tools.session2 bundle work/catre_session2.zip
+```
 
-Features beyond the 28 specimens. A second installation, unless one is
-offered. Parts changed from CATIA-created files: no writer for them exists,
-and the harvest and stage 2 decide whether one is worth building.
+It needs SciPy. It builds the 64 pair parts from their generators, checks
+each against its recorded digest, and adds the nine ablation parts, both
+macros and a short text. The pair parts are not in the repository.
 
-## Size
+## What this session does not cover
 
-About 28 specimens with 5 saves, 32 dimensions with 4 saves, 9 parts with 6
-saves and the second run. Roughly 320 parts of 60 kB, 20 MB unpacked. The
-first run took three minutes of CATIA time for 28 parts. Expect ten to
-fifteen minutes and one restart.
+Features beyond the 28 specimens. A second installation. Parts changed from
+files that CATIA created: no writer for them exists, and stages 1 and 2
+decide whether one is worth building.

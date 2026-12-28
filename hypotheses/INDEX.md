@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Parallel investigation · [H-145 · One macro for the second native session](H-145.md)
+
 Parallel investigation · [H-134 · Read the limits of saved R18 plates](H-134.md)
 
 Parallel investigation · [H-133 · Offline rebuild of a pending pocket radius](H-133.md)
@@ -29,6 +31,8 @@ Parallel investigation · [H-131 · A pending radius on generated K5.13](H-131.m
 Parallel investigation · [H-124 · Score the frozen file predictions on the first native twin](H-124.md)
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
+
+Session 2 · [H-144 · Matched editor inputs and signed measurements](H-144.md)
 
 Parallel investigation · [H-143 · Which through-Hole readings disagree?](H-143.md)
 
@@ -161,3 +165,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |
 | H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |
 | H-134 | [Read the limits of saved R18 plates](H-134.md) |
+| H-145 | [One macro for the second native session](H-145.md) |
