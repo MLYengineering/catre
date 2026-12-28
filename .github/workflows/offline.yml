@@ -30,7 +30,7 @@ jobs:
           tools.test_rebuild92.SyntheticTests tools.test_k24.SyntheticTests tools.test_pad125.Controls
           tools.test_script93.LiteralTests tools.test_script93.ProducerTests
           tools.test_native94.SyntheticTests tools.test_sketch_math95 tools.test_sketch95.SyntheticTests
-          tools.test_slot97.SyntheticTests
+          tools.test_slot97.SyntheticTests tools.test_shift135.Controls
           tools.test_tour tools.test_oracle45 tools.test_twin96 tools.test_profile98
           tools.test_selector100 tools.test_accept106 tools.test_support108
           tools.test_returned.FolderTests tools.test_returned.ReaderTests

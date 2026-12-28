@@ -171,6 +171,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-115](../formats/h115.md) traces a K20 offset to the moving section axes, wall, bounds and both rims. Direct edits reproduced 14/14 cold files. A separate solid comparison agreed at 9/9 stages. The two CAAclean siblings use four arc centers and an extra tool box. A native driving edit remains open.
 
+[H-135](../formats/h135.md) moves the free point, section and split through Hole on the updated CAAclean plate in memory. All 14 stage comparisons agree with independent solids. The native arc list catches 8/8 missing arc updates that cadmpeg's general check accepts. The mesh still shows the old position. No document is emitted.
+
 [H-080](../formats/h080.md) follows 46 native parameter bindings across three dictionaries. A fixed E1 key from one dictionary misbound 112 of 202 parameter records across 37 generated examples.
 
 [H-081](../formats/h081.md) corrects the 112 operands in separate builds and verifies the entire changed byte set. Every historical reader rejects the revised encoding. Native behavior remains open.

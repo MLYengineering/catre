@@ -237,6 +237,8 @@ A package is complete when every macro is resumable after a crash, isolates each
 
 **Offline editor · [H-128](formats/h128.md).** [Inspect and edit](docs/EDITOR.md) a generated part by dimension name. Keep the 16 inputs and 45 baseline dimensions under regression. In the combined package, compare a saved native K20 move with the offline prediction of (−50, −25) mm and unchanged Pocket. Reject a wrong sign or wrong axis even at equal volume. A native edit on a regenerated input remains open.
 
+**Through Hole · [H-135](formats/h135.md).** The updated CAAclean plate now supports an in-memory motion of the free point and the split CGM rims. Both signed moves agree with all seven reconstructed stages. The display stays behind. Next regenerate the two displaced rings and their adjacent planar faces. Require matching signed centers in the mesh, analytic display and all four native arcs before considering any file output. The pending Pad sibling stays excluded.
+
 ### Follow-up controls
 
 For [H-113](formats/h113.md), test a constrained non-axis line before and after toggling only its construction property. Compare MngFlgs, ReportName, solver membership and the saved wire. On the shaft, a 1 mm increase of input 18 predicts motion of points 38 and 40 while offset 55 stays fixed.
