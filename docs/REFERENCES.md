@@ -141,6 +141,79 @@ showed how to follow the sketch through its owning operation when the
 body roster lists only Pad and Pocket. The separate Hole display repair
 has no native verdict.
 
+## Session 2 restart controls
+
+**Offline report test, 29 December 2026.** At [2d0e83a](https://github.com/MLYengineering/catre/tree/2d0e83acb575ebf910dc35764186169aef4a1d2b),
+the [reader](https://github.com/MLYengineering/catre/blob/2d0e83acb575ebf910dc35764186169aef4a1d2b/tools/session2.py#L661-L704)
+compares the signed centroid only when it can read all three components.
+The [macro](https://github.com/MLYengineering/catre/blob/2d0e83acb575ebf910dc35764186169aef4a1d2b/examples/session2/K_session2.CATScript#L1340-L1358)
+can report a volume and an unmeasurable centroid together. The test below
+uses only synthetic reports. Run it at that revision from the repository root.
+It starts no CAD application. Each trial changes only the fresh observations
+on one side of all 32 pairs. The other side and completion flags stay fixed.
+
+```python
+from tools.test_session2 import report_text
+from tools.session2 import PAIRS, parse_report, judge
+
+for side in ('n', 'o'):
+    for mode in ('clean', 'stale', 'missing', 'unmeasurable'):
+        obs = parse_report(report_text())
+        for key, pair in PAIRS.items():
+            if mode == 'clean':
+                continue
+            prefix = f'f_{side}_{key.lower()}.fresh.'
+            old = pair['original']
+            obs[prefix+'volume'] = str(old['volume_mm3'] * 1e-9)
+            obs[prefix+'cog'] = ' '.join(map(str, old['centroid_mm']))
+            if mode == 'missing':
+                del obs[prefix+'cog']
+            if mode == 'unmeasurable':
+                obs[prefix+'cog'] = mode
+        held = judge(obs)['pairs']['hold_after_restart']
+        print(side, mode, len(held), held if mode != 'clean' else '')
+```
+
+| Fresh observations on the selected side | Pairs counted as holding after restart, on either trial |
+|---|---|
+| Clean control | 32/32 |
+| Original volume and original centroid | 1/32, E14 |
+| Original volume, centroid absent or unmeasurable | 4/32, E14, E27, E28 and E32 |
+
+For E27, E28 and E32 require the signed centroid or a direct position
+measurement on each reopened part. A missing measurement leaves the move
+unverified. E14 changes neither volume nor centroid. Check the tapped Hole's
+ThreadDepth (10 → 12 mm) and the unchanged Ø8.376 × 15 mm pilot.
+See the [edit manifest and limits](../formats/h144.md#which-dimensions-to-attempt).
+These are evidence requirements for review, not native test results.
+
+### Which sketch carries the offset?
+
+In all four generated E27/E28 files (originals and editor outputs),
+Hole 93 links to positioning Sketch 82 and separately to Profile 106.
+The [pycatia Hole wrapper](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/part_interfaces/hole.py)
+inherits [SketchBasedShape.Sketch](https://github.com/evereux/pycatia/blob/779ecc2ecfc4d1a0f4f5bffe8d40341715073e74/pycatia/part_interfaces/sketch_based_shape.py).
+That makes the member plausible. Which sketch CATIA exposes remains open.
+E32 uses a Pocket, with the [vertical axis driving X](../formats/h052.md).
+
+A distance of 35 mm can match two constraints. Run this separate
+[synthetic K20 control](../tools/k20.py) with the normal project dependencies.
+
+```python
+from tools import k20
+
+base = k20.build('equal')
+for constraint in (118, 120):
+    changed = k20.drive(base, constraint, 30)
+    print(constraint, k20.check(changed)['point']['xy'])
+```
+
+Constraint 118 gives (−30, −35) and 120 gives (−35, −30) mm. A reader
+should resolve the axis and point before choosing a driver. The actual
+E27/E28 inputs start with distinct magnitudes of 55 and 25 mm.
+An independent reader can help by reporting the two target pairs and
+their signed coordinates on this synthetic control in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
 ## Technical discussions
 
 These are open questions we raised with other projects. A link records a question, without implying an endorsement or a successful test. Please report measurements in [catre #1](https://github.com/MLYengineering/catre/issues/1) to keep the results together.
