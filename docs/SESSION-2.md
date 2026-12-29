@@ -33,8 +33,10 @@ run the macro again.
 
 The macro writes only into the folder. It changes no setting, deletes nothing
 and overwrites nothing. It opens the parts of the archive, by name and byte
-size, and the copies it saved itself. Expect ten to fifteen minutes and up to
-386 saved parts of about 60 kB.
+size, and the copies it saved itself. In test 2b it also writes six copies
+of parts that CATIA saved a moment before, each with at most 16 bytes
+replaced. Expect about twenty minutes, up to 595 saved parts of about
+60 kB and up to 137 STEP files.
 
 ## The four stages
 
@@ -42,8 +44,11 @@ size, and the copies it saved itself. Expect ten to fifteen minutes and up to
 |---|---|---|---|
 | 1 [Harvest](HARVEST.md) | 28 parts built natively, one feature each | built, pending, updated, reopened, off. All saved | no |
 | 2 Matched edits | 32 pairs of [H-144](../formats/h144.md) | On the original: opened, updated, pending, edited, reopened. On the part the editor made: opened, updated, reopened | yes |
+| 2a Plates, [H-146](../formats/h146.md) | 8 plates with unusual values | opened, updated, pocket off, pocket on, reopened | yes |
+| 2b Patch | 6 parts built natively | built, then a copy with 8 bytes replaced: opened, updated, touched, switched, reopened | CATIA's own save, changed by the macro |
+| 2c Mixed | 31 parts | opened, updated, touched, switched, reopened | yes, specification ahead of the solid |
 | 3 [Ablation](ABLATE.md) | 9 copies of one plate | opened, updated, pad alone, pocket on, radius 20, reopened. All saved | yes, inconsistent on purpose |
-| 4 After the restart | the 73 final saves of stages 2 and 3 | opened and measured, not saved | CATIA's own saves |
+| 4 After the restart | the 118 final saves of stages 2 and 3 | opened and measured, not saved | CATIA's own saves |
 
 The order goes from safe to risky. A session that ends in stage 3 has
 delivered stages 1 and 2.
@@ -52,6 +57,39 @@ Each state records the shapes of the main body with their state flags, the
 volume and the signed centroid. The first and the last state of a case also
 record every parameter as CATIA lists it and every constraint of the sketches
 of the body.
+
+## Five tests that can fail
+
+The stages above mostly test what we hold for likely. These five are chosen
+so that either outcome changes what is built next.
+[What each outcome leads to](../formats/h146.md#what-each-outcome-leads-to).
+
+| Test | Question | How |
+|---|---|---|
+| 1 Mixed parts | Does CATIA build the edited solid when only the number in the specification changed? | 31 parts with the new value and the old solid. Three steps, each stronger: update, the dimension set to its own value, every feature off and on |
+| 2 Patch | Does CATIA take a file of its own in which a length was replaced? | The macro builds a part, saves it, replaces eight bytes in a copy and opens the copy. One copy is made unchanged as the control |
+| 3 Plates | Does the generator hold for values it was never tried with? | 8 plates, pocket off and on |
+| 4 STEP | Are CATIA's edit and the editor's part the same solid, face by face? | A STEP file of every final state, if the installation can write one |
+| 5 CATDUA | What does CATIA's own check say about a generated part? | By hand, see below |
+
+`check` reports under `bold` which step first rebuilt each mixed and each
+patched part, and four answers: `stored_solid_is_not_needed`,
+`plain_update_is_enough`, `native_file_takes_a_blind_patch`,
+`generator_is_a_function`. An answer stays open while an observation is
+missing.
+
+### Optional: CATDUA, three minutes by hand
+
+After `Done` and before zipping. Open one part at a time and run CATDUA V5
+in mode **Check**, not Clean. We remember the way as File, Desk, right-click
+the document, CATDUA V5. Use the way you know. Save each report into the
+folder under a name that starts with `catdua`.
+
+| Part | Why |
+|---|---|
+| `E27_original.CATPart` | the generated part with the most features |
+| `M05_mixed.CATPart` | a part whose solid is behind its specification |
+| `s2_h_hole_cbore__updated.CATPart` | built by CATIA in this session: what the check says about a native part |
 
 ## Matched edits
 
@@ -107,12 +145,13 @@ the same saved files.
 python -m tools.session2 bundle work/catre_session2.zip
 ```
 
-It needs SciPy. It builds the 64 pair parts from their generators, checks
-each against its recorded digest, and adds the nine ablation parts, both
-macros and a short text. The pair parts are not in the repository.
+It needs SciPy. It builds the 64 pair parts, the 31 mixed parts and the 8
+plates from their generators, checks each against its recorded digest, and
+adds the nine ablation parts, both macros and a short text. Only the
+ablation parts are in the repository.
 
 ## What this session does not cover
 
-Features beyond the 28 specimens. A second installation. Parts changed from
-files that CATIA created: no writer for them exists, and stages 1 and 2
-decide whether one is worth building.
+Features beyond the 28 specimens. A second installation. A writer for parts
+that CATIA created: test 2 changes one length in such a part by its bytes,
+which is the evidence a writer would start from.

@@ -165,6 +165,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
 
+[H-147](../formats/h147.md) isolates an old body and display by replacing only the same-identity specification on 32 generated pairs. Two construction routes agree byte for byte. Of 31 distinguishable edits, three require a signed centroid. The M10 thread depth is a parameter-only control. Native regeneration remains open.
+
 [H-144](../formats/h144.md) supplies [32 matched edits](../state/h144.json) for the proposed second session. On generated inputs one edit can change up to three LENGTH records. The K16 thread-depth trial changes neither volume nor centroid. The 64 candidate inputs are reproducible offline. Native reachability and restart measurements remain open.
 
 [H-143](../formats/h143.md) checks one through Hole across the specification, stored body and both displayed rims. The [command](RETURNED.md#through-hole-consistency) isolated 60/60 position conflicts and 6/6 radius or height conflicts on generated K20. Two old readings can outvote the only current one. All 60 missing-source controls stayed unknown.
@@ -286,6 +288,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-130](../formats/h130.md) · Open. One macro builds 28 small parts natively, one feature each: limits of Pad and Pocket, ten Hole specimens, shaft, pattern, mirror, boolean bodies, fillet, chamfer, shell, sketch constraints and a formula. Each is saved as built, pending, updated and switched off. All 43 new members are documented in pycatia. Against the stand-in 5 of 28 complete and 23 stop alone. No CATIA session ran.
 
 [H-145](../formats/h145.md) · Open. One macro for the second native session, generated from the tables of H-129, H-130 and H-144. A first run builds 28 specimens, makes the edit of 32 pairs in CATIA and opens the part the offline editor made, and takes nine ablation parts through six saved states. A second run after a restart opens the 73 final saves. Signed centroid in every state. Against the stand-in both runs complete and all 32 pairs pass on both sides. No CATIA session ran.
+
+[H-146](../formats/h146.md) · Open. Five tests inside the session macro that are chosen to be able to fail. 31 mixed parts hold the new value in the specification and the old solid, across thirteen layouts, built as [H-147](../formats/h147.md) checked: does CATIA rebuild, and at which of three steps? The macro replaces the eight bytes of a length in a part that CATIA saved in the session and opens the copy, with an unchanged copy as control. 8 plates use values that no shipped part has. STEP export of the final states, and CATDUA by hand. Offline the generator refuses two edge values. No CATIA session ran.
 
 [H-128](../formats/h128.md) · Offline. One [editor](EDITOR.md) identifies 16 generated R21 layouts from the file and regenerates 45 individual dimension changes. K19 and K20 have the same initial solid. Only K20 exposes axis distances. Reopening in this reader does not establish CATIA acceptance.
 

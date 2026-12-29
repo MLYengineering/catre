@@ -26,6 +26,27 @@ Dim MockAblations
 Set MockAblations = CreateObject("Scripting.Dictionary")
 Dim MockEdits
 Set MockEdits = CreateObject("Scripting.Dictionary")
+' For the patch test of tools/session2.py a saved part also holds some lengths as the
+' eight bytes of a double. A test names the lengths: AddDouble "23.4375", "0000000000703740"
+Dim MockDoubles
+Set MockDoubles = CreateObject("Scripting.Dictionary")
+Sub AddDouble(text, digits)
+    Dim i, raw
+    raw = ""
+    For i = 1 To Len(digits) Step 2
+        raw = raw & Chr(CLng("&H" & Mid(digits, i, 2)))
+    Next
+    MockDoubles.Add text, raw
+End Sub
+
+' The length that eight bytes stand for. A dictionary cannot be keyed by bytes with zeros.
+Function DoubleOf(raw)
+    Dim key
+    DoubleOf = Empty
+    For Each key In MockDoubles.Keys
+        If Len(MockDoubles.Item(key)) = Len(raw) And InStr(1, MockDoubles.Item(key), raw, 0) = 1 Then DoubleOf = CDbl(key)
+    Next
+End Function
 
 Set MockRegistry = CreateObject("Scripting.Dictionary")
 Set MockFso = CreateObject("Scripting.FileSystemObject")
@@ -213,6 +234,11 @@ Sub LoadAblation(name)
             PutS "solid_pocket", False
         End If
     End If
+    ' Optional: a pocket depth other than 10 mm.
+    If UBound(parts) >= 7 Then
+        PutS "pocket_depth", CDbl(parts(7))
+        PutS "solid_depth", CDbl(parts(7))
+    End If
 End Sub
 
 ' The session macro of tools/session2.py opens parts with one dimension that it
@@ -238,6 +264,13 @@ Sub LoadEdit(name)
     PutS "e_solid", CLng(parts(13))
     PutS "e_value", CDbl(parts(3))
     If parts(13) = "1" Then PutS "e_value", CDbl(parts(4))
+    ' 2: the dimension holds the new value and the solid is still the old one.
+    If parts(13) = "2" Then
+        PutS "e_value", CDbl(parts(4))
+        PutS "e_solid", 0
+    End If
+    PutS "e_off", False
+    PutS "e_forced", False
     PutS "e_dirty", False
     PutS "sketches", 1
 End Sub
@@ -675,6 +708,17 @@ Class MockShapes
             If name < 1 Or name > GetS("generic_shapes") Then Err.Raise 1016
             Set Item = New MockFeature
             Item.Name = "Shape." & name
+        ElseIf IsNumeric(name) Then
+            ' By number: the pad is the first feature and the pocket the second.
+            If name = 1 And GetS("pad_exists") Then
+                Set Item = NewPrism(False)
+                Item.Name = "Pad_Block"
+            ElseIf name = 2 And GetS("pocket_exists") Then
+                Set Item = NewPrism(True)
+                Item.Name = "Pocket_Circle"
+            Else
+                Err.Raise 1016
+            End If
         ElseIf name = "Pad_Block" And GetS("pad_exists") Then
             Set Item = NewPrism(False)
             Item.Name = name
@@ -747,6 +791,14 @@ Class MockPart
             Exit Sub
         End If
         If GetS("epart") Then
+            ' lazy: only a feature that was touched or switched is rebuilt. frozen: only a switched one.
+            If MockScenario = "lazy" And Not (GetS("e_dirty") Or GetS("e_forced")) Then Exit Sub
+            If MockScenario = "frozen" And Not GetS("e_forced") Then
+                PutS "e_dirty", False
+                Exit Sub
+            End If
+            If GetS("e_off") Then Exit Sub
+            PutS "e_forced", False
             If MockScenario <> "edit_ignored" Then
                 If Abs(GetS("e_value") - GetS("e_to")) < 0.000001 Then
                     PutS "e_solid", 1
@@ -803,10 +855,19 @@ Class MockPart
     End Function
     Public Function IsInactive(o)
         IsInactive = False
+        If GetS("epart") Then
+            IsInactive = GetS("e_off")
+            Exit Function
+        End If
         If TypeOfMock(o) = "pocket" Then IsInactive = GetS("pocket_off")
         If TypeOfMock(o) = "pad" Then IsInactive = GetS("pad_off")
     End Function
     Public Sub Activate(o)
+        If GetS("epart") Then
+            PutS "e_off", False
+            PutS "e_forced", True
+            Exit Sub
+        End If
         If TypeOfMock(o) = "pocket" Then
             PutS "pocket_off", False
             PutS "pocket_dirty", True
@@ -818,6 +879,10 @@ Class MockPart
         End If
     End Sub
     Public Sub Inactivate(o)
+        If GetS("epart") Then
+            PutS "e_off", True
+            Exit Sub
+        End If
         If TypeOfMock(o) = "pocket" Then
             PutS "pocket_off", True
             PutS "pocket_dirty", True
@@ -935,6 +1000,30 @@ Class MockDocument
         For Each key In MockState.Keys
             f.WriteLine key & "=" & TypeName(MockState.Item(key)) & ":" & CStr(MockState.Item(key))
         Next
+        ' The lengths a test named, as bytes, in the order in which a native part holds them:
+        ' the specification first, then the solid.
+        For Each key In Array("pad_height", "pocket_depth", "radius_spec", "radius_geom")
+            If MockState.Exists(key) Then
+                If MockDoubles.Exists(CStr(MockState.Item(key))) Then
+                    f.WriteLine "blob." & key & "=String:" & MockDoubles.Item(CStr(MockState.Item(key)))
+                End If
+            End If
+        Next
+        For Each key In Array("solid_height", "solid_depth", "solid_radius")
+            If MockState.Exists(key) Then
+                If MockDoubles.Exists(CStr(MockState.Item(key))) Then
+                    f.WriteLine "blob." & key & "=String:" & MockDoubles.Item(CStr(MockState.Item(key)))
+                End If
+            End If
+        Next
+        f.Close
+    End Sub
+    Public Sub ExportData(path, kind)
+        Dim f
+        If MockScenario = "no_step" Or kind <> "stp" Then Err.Raise 1054
+        Set f = MockFso.CreateTextFile(path, False)
+        f.WriteLine "ISO-10303-21;"
+        f.WriteLine "/* stand-in, no geometry */"
         f.Close
     End Sub
     Public Sub Close()
@@ -985,6 +1074,7 @@ Class MockDocuments
             Exit Function
         End If
         ResetPart
+        AimScenario MockFso.GetFileName(path)
         Set f = MockFso.OpenTextFile(path, 1)
         Do While Not f.AtEndOfStream
             line = f.ReadLine
@@ -1002,6 +1092,16 @@ Class MockDocuments
             End If
         Loop
         f.Close
+        ' Bytes win over the text: that is how a changed file shows.
+        For Each key In MockState.Keys
+            If Left(key, 5) = "blob." Then
+                If IsEmpty(DoubleOf(MockState.Item(key))) Then Err.Raise 1055
+                PutS Mid(key, 6), DoubleOf(MockState.Item(key))
+            End If
+        Next
+        For Each key In MockState.Keys
+            If Left(key, 5) = "blob." Then MockState.Remove key
+        Next
         If MockScenario = "reopen_loses_edit" Then
             PutS "radius_spec", 15
             PutS "radius_geom", 15

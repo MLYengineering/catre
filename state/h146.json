@@ -1,0 +1,475 @@
+{
+  "schema": "catre.bold/1",
+  "hypothesis": "H-146",
+  "status": "open",
+  "catia_tested": false,
+  "mixed": {
+    "M01_mixed.CATPart": {
+      "pair": "E01",
+      "display_grows_by": 0,
+      "bytes": 63418,
+      "sha256": "1307b692e0afdd9524a821c5c3f57646cc7b9ed7a0dab33c0b4bd1e4ac2cabcf",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "M02_mixed.CATPart": {
+      "pair": "E02",
+      "display_grows_by": 0,
+      "bytes": 63418,
+      "sha256": "45b0efbe016ce2db7d6cd5fc0212d920096588f2a942c1240a43fbd08a527359",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "M03_mixed.CATPart": {
+      "pair": "E03",
+      "display_grows_by": 0,
+      "bytes": 66727,
+      "sha256": "da6f390a3c26b4b5b3ff45155e7b84d6179013c4106514132f1ae8e9cce9753b",
+      "profile98_violations": 19,
+      "profile98_checked": 605
+    },
+    "M04_mixed.CATPart": {
+      "pair": "E04",
+      "display_grows_by": 0,
+      "bytes": 66727,
+      "sha256": "d20cba3e0f17d2f6325c2509183c592da8af9b5416ec182a3de1f7f598ccc3e9",
+      "profile98_violations": 19,
+      "profile98_checked": 605
+    },
+    "M05_mixed.CATPart": {
+      "pair": "E05",
+      "display_grows_by": 0,
+      "bytes": 64602,
+      "sha256": "e7923a91e5c407eede401dc2b7b91c9144571e892094e3ef3726234e423499f3",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M06_mixed.CATPart": {
+      "pair": "E06",
+      "display_grows_by": 0,
+      "bytes": 64602,
+      "sha256": "3476e53cec94052c8ab6a856b83f74a2e49294cf9c07522a57b275bc73677953",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M07_mixed.CATPart": {
+      "pair": "E07",
+      "display_grows_by": 0,
+      "bytes": 64094,
+      "sha256": "b668bb4581263bb262df2cd7fd6ad1d2e58026e1c908a1558f1282add8d2723f",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M08_mixed.CATPart": {
+      "pair": "E08",
+      "display_grows_by": 0,
+      "bytes": 64094,
+      "sha256": "9fb48a5e0112c8325458423a43adf14c142e4325566e57611e1cacb097b45a08",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M09_mixed.CATPart": {
+      "pair": "E09",
+      "display_grows_by": 3,
+      "bytes": 69605,
+      "sha256": "4e3a8187d7dba6a661a605c89e0fb3903319eb5d261b81fb7c403902805a5a51",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M10_mixed.CATPart": {
+      "pair": "E10",
+      "display_grows_by": 0,
+      "bytes": 69605,
+      "sha256": "7ed78b6c4977b3d7618bd17a09374894fc8a1d8be2fb29dd5fa900e7d2922ed2",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M11_mixed.CATPart": {
+      "pair": "E11",
+      "display_grows_by": 0,
+      "bytes": 69605,
+      "sha256": "d88a1d9724dbd319a4e606e314a77d1646895892a150c00afea139de2554e16f",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M12_mixed.CATPart": {
+      "pair": "E12",
+      "display_grows_by": 0,
+      "bytes": 69605,
+      "sha256": "0acf1d3bc6328f972c321d402ece2452df246bc531bfef207857397696057d10",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M13_mixed.CATPart": {
+      "pair": "E13",
+      "display_grows_by": 0,
+      "bytes": 66240,
+      "sha256": "47f89fddd3988aef6411cea7b7fc5ce489ff7b95804162391b6e770866ee47f3",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M15_mixed.CATPart": {
+      "pair": "E15",
+      "display_grows_by": 0,
+      "bytes": 77612,
+      "sha256": "a6feeb969fc0b1a9c0c55b42f6dd243c19cf2bc92f2cb90a64d104581e8bfa6b",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M16_mixed.CATPart": {
+      "pair": "E16",
+      "display_grows_by": 6,
+      "bytes": 77612,
+      "sha256": "c232104ad9e07566749eba51833a4a7427e3545bbfb03c1c56374a3e47f6da52",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M17_mixed.CATPart": {
+      "pair": "E17",
+      "display_grows_by": 0,
+      "bytes": 77612,
+      "sha256": "15b427fb958cc7105bf3570c22224cb2ac20b93d6e415a3af411c434a990a7cc",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M18_mixed.CATPart": {
+      "pair": "E18",
+      "display_grows_by": 6,
+      "bytes": 77612,
+      "sha256": "fb15cf5dc18324a5db44a3831f0083b9631eebb1ed74bf6dc3673d0c778e6f9f",
+      "profile98_violations": 31,
+      "profile98_checked": 609
+    },
+    "M19_mixed.CATPart": {
+      "pair": "E19",
+      "display_grows_by": 0,
+      "bytes": 75646,
+      "sha256": "a551efee0b1509c67f37f8c8a100935fcc439a743fa677d48312a62d298f3768",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M20_mixed.CATPart": {
+      "pair": "E20",
+      "display_grows_by": 6,
+      "bytes": 75646,
+      "sha256": "a574f70b9beced73e0d0d382c450838bd4cbccdf1a091fc8e99f2933240875a1",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M21_mixed.CATPart": {
+      "pair": "E21",
+      "display_grows_by": 0,
+      "bytes": 75646,
+      "sha256": "42cbd8fd29534ab3e228b6a666c79033f9fd7d622988bd400f5fc2b23d186210",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M22_mixed.CATPart": {
+      "pair": "E22",
+      "display_grows_by": 9,
+      "bytes": 75646,
+      "sha256": "5a8a6d6094e57889883261f9e82d49404638a4798f062e412fbf57e28b94d68e",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M23_mixed.CATPart": {
+      "pair": "E23",
+      "display_grows_by": 0,
+      "bytes": 76607,
+      "sha256": "64dfb4b038f01c6a80ca739e5f8e62cc40d0baaef49dd79e04120659f0c4403a",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M24_mixed.CATPart": {
+      "pair": "E24",
+      "display_grows_by": 6,
+      "bytes": 76607,
+      "sha256": "e253169b402f910d87cc06eff445d768d5137777179e846934dc91bcdba5f67f",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M25_mixed.CATPart": {
+      "pair": "E25",
+      "display_grows_by": 0,
+      "bytes": 76607,
+      "sha256": "7b16943d2fd1c5cbcf164b6a68cdb01919b4d154178b6471fad366ddc7b747f3",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M26_mixed.CATPart": {
+      "pair": "E26",
+      "display_grows_by": 9,
+      "bytes": 76607,
+      "sha256": "ffd3cc8d2387fb547cabfd7d9e4a5dfa1c8ccc21f7754f6bffd865379f25aa33",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M27_mixed.CATPart": {
+      "pair": "E27",
+      "display_grows_by": 3,
+      "bytes": 76607,
+      "sha256": "70519c895f30a101130b824c3d7725a0c4fed915e13ad5d3e53532f558b64d6b",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M28_mixed.CATPart": {
+      "pair": "E28",
+      "display_grows_by": 3,
+      "bytes": 76607,
+      "sha256": "913df4691043dc036696df045b754d0265ad3c529c76bf567488423e52d21aa0",
+      "profile98_violations": 36,
+      "profile98_checked": 654
+    },
+    "M29_mixed.CATPart": {
+      "pair": "E29",
+      "display_grows_by": 0,
+      "bytes": 65327,
+      "sha256": "1b2dbd3dd594dcde4da1286337f0a93b5be0678062cd51592dad64ba6a09a1ca",
+      "profile98_violations": 1,
+      "profile98_checked": 587
+    },
+    "M30_mixed.CATPart": {
+      "pair": "E30",
+      "display_grows_by": 0,
+      "bytes": 85688,
+      "sha256": "a0f19aef641486e3ac1c79574194c46eb320c8006e286210612f4e3e59371404",
+      "profile98_violations": 21,
+      "profile98_checked": 608
+    },
+    "M31_mixed.CATPart": {
+      "pair": "E31",
+      "display_grows_by": 35,
+      "bytes": 122661,
+      "sha256": "a1dfe25889a5ccc28197d406d38237a2ec9c81969daaa92f70707237489ffee3",
+      "profile98_violations": 24,
+      "profile98_checked": 619
+    },
+    "M32_mixed.CATPart": {
+      "pair": "E32",
+      "display_grows_by": -3,
+      "bytes": 78133,
+      "sha256": "68b59c1dffce82c25dbffe796bfaf6d871ce0b66a1e987f85b1b3bed80e41462",
+      "profile98_violations": 22,
+      "profile98_checked": 620
+    }
+  },
+  "not_mixed": [
+    "E14"
+  ],
+  "sweep": {
+    "G1_plate.CATPart": {
+      "radius_mm": 12.345,
+      "depth_mm": 3.21,
+      "volume_mm3": 177663.13013989,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.055319766
+      ],
+      "bytes": 63418,
+      "sha256": "2b2e1aaae64d603cdda1a41b0f43ceca6621fa3e7f85593d284d61ed5cd5f4dc",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G2_plate.CATPart": {
+      "radius_mm": 0.75,
+      "depth_mm": 0.5,
+      "volume_mm3": 179199.11642707,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.000038213
+      ],
+      "bytes": 63418,
+      "sha256": "fc0fc10e29410e1584364f502e9e7d9cbb85d3b33e0555c4e5ef8efca77a359a",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G3_plate.CATPart": {
+      "radius_mm": 39.5,
+      "depth_mm": 15.9,
+      "volume_mm3": 101263.44798956,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.038482075
+      ],
+      "bytes": 63418,
+      "sha256": "c8f908a8040c70c494c5591f3c89760130ea965ebd8a4369be589ff4d90f1e60",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G4_plate.CATPart": {
+      "radius_mm": 17.0625,
+      "depth_mm": 7.3,
+      "volume_mm3": 172523.3584382,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.168344687
+      ],
+      "bytes": 63418,
+      "sha256": "b04f25e265acf701f684b450a4f5ab1117e8c733181fbb0c2641eb16f1b88f22",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G5_plate.CATPart": {
+      "radius_mm": 1.0,
+      "depth_mm": 15.5,
+      "volume_mm3": 179151.30531387,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.000067952
+      ],
+      "bytes": 63418,
+      "sha256": "162fca40448be791eed7b87ae045d79ddc1ead4037905f70c873dc51ef7d7d49",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G6_plate.CATPart": {
+      "radius_mm": 33.333,
+      "depth_mm": 0.125,
+      "volume_mm3": 178763.6764136,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.019373726
+      ],
+      "bytes": 63418,
+      "sha256": "f0b514255df17f3dd84294f20c7d7b82ac45bd464cc6de7c82f22bec66202cc3",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G7_plate.CATPart": {
+      "radius_mm": 2.5,
+      "depth_mm": 9.999,
+      "volume_mm3": 179003.6700941,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.003290926
+      ],
+      "bytes": 63418,
+      "sha256": "71c5fd0dee8efecfc7a319d7021b2b74f2613e7ae0e29621244fb98b520675ac",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    },
+    "G8_plate.CATPart": {
+      "radius_mm": 25.4,
+      "depth_mm": 12.7,
+      "volume_mm3": 153459.26006185,
+      "centroid_mm": [
+        0.0,
+        0.0,
+        8.276765448
+      ],
+      "bytes": 63418,
+      "sha256": "5125a623d6cf26dd26b9518b9c7a9710363cd41b3d93e00997402cd8b60bd94e",
+      "profile98_violations": 18,
+      "profile98_checked": 636
+    }
+  },
+  "refused_offline": [
+    {
+      "radius_mm": 39.999,
+      "depth_mm": 15.999,
+      "refused": "unsupported depth"
+    },
+    {
+      "radius_mm": 0.001,
+      "depth_mm": 0.001,
+      "refused": "invalid cylinder dimensions in mm"
+    }
+  ],
+  "patches": {
+    "p_identity": {
+      "access": {
+        "kind": "feature_length",
+        "feature": "Pad_Block",
+        "member": "FirstLimit.Dimension",
+        "from_mm": 20.0,
+        "to_mm": 20.0
+      },
+      "replaced": 0,
+      "also_half": false,
+      "old_hex": "0000000000003440",
+      "new_hex": "0000000000003440",
+      "volume_before_mm3": 120000.0,
+      "volume_after_mm3": 120000.0
+    },
+    "p_pad": {
+      "access": {
+        "kind": "feature_length",
+        "feature": "Pad_Block",
+        "member": "FirstLimit.Dimension",
+        "from_mm": 23.4375,
+        "to_mm": 27.4375
+      },
+      "replaced": 1,
+      "also_half": false,
+      "old_hex": "0000000000703740",
+      "new_hex": "0000000000703b40",
+      "volume_before_mm3": 140625.0,
+      "volume_after_mm3": 164625.0
+    },
+    "p_pocket": {
+      "access": {
+        "kind": "feature_length",
+        "feature": "Pocket_Circle",
+        "member": "FirstLimit.Dimension",
+        "from_mm": 6.3125,
+        "to_mm": 9.5625
+      },
+      "replaced": 1,
+      "also_half": false,
+      "old_hex": "0000000000401940",
+      "new_hex": "0000000000202340",
+      "volume_before_mm3": 189144.2923,
+      "volume_after_mm3": 187674.0269
+    },
+    "p_radius1": {
+      "access": {
+        "kind": "sketch_radius",
+        "feature": "Pocket_Circle",
+        "from_mm": 11.5625,
+        "to_mm": 9.0625
+      },
+      "replaced": 1,
+      "also_half": false,
+      "old_hex": "0000000000202740",
+      "new_hex": "0000000000202240",
+      "volume_before_mm3": 188639.9685,
+      "volume_after_mm3": 189935.8755
+    },
+    "p_radius2": {
+      "access": {
+        "kind": "sketch_radius",
+        "feature": "Pocket_Circle",
+        "from_mm": 11.5625,
+        "to_mm": 9.0625
+      },
+      "replaced": 2,
+      "also_half": false,
+      "old_hex": "0000000000202740",
+      "new_hex": "0000000000202240",
+      "volume_before_mm3": 188639.9685,
+      "volume_after_mm3": 189935.8755
+    },
+    "p_hole": {
+      "access": {
+        "kind": "feature_length",
+        "feature": "Hole_Test",
+        "member": "Diameter",
+        "from_mm": 11.0625,
+        "to_mm": 8.5625
+      },
+      "replaced": 1,
+      "also_half": true,
+      "old_hex": "0000000000202640",
+      "new_hex": "0000000000202140",
+      "volume_before_mm3": 119038.8383,
+      "volume_after_mm3": 119424.1743
+    }
+  }
+}

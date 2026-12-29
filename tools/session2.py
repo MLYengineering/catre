@@ -26,7 +26,7 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 
-from tools import ablate129, harvest130, ladder121, twin96
+from tools import ablate129, bold146, harvest130, ladder121, twin96
 from tools.twin96 import Design, Refused, near, need, number, write_new
 
 SCHEMA = 'catre.session2/1'
@@ -37,6 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SHIPPED = ROOT/'examples/session2'
 BUNDLE = 'catre_session2.zip'
 PAIRS = json.loads((ROOT/'state/h144.json').read_text(encoding='ascii'))['cases']
+BOLD = json.loads(bold146.RECORD.read_text(encoding='ascii'))
+MIXED = {row['pair']: (name, row) for name, row in BOLD['mixed'].items()}
 LIMIT = 16*1024*1024
 # Constraint types of the automation interface: a radius or diameter, and a distance.
 KINDS = {'sketch_radius': 14, 'axis_distance': 1}
@@ -52,7 +54,13 @@ STATES = {
     'ablate': (('opened', True), ('updated', True), ('off', True), ('rebuilt', True), ('edited', True),
                ('final', True)),
     'fresh': (('fresh', False),),
+    # The five tests of H-146.
+    'sweep': (('opened', False), ('updated', True), ('off', False), ('rebuilt', True), ('final', True)),
+    'patch': (('built', True), ('opened', False), ('updated', True), ('touched', True), ('rebuilt', True),
+              ('final', True)),
+    'mixed': (('opened', True), ('updated', True), ('touched', True), ('rebuilt', True), ('final', True)),
 }
+RESTARTED = ('native', 'offline', 'sweep', 'patch', 'mixed', 'ablate')
 
 
 @dataclass(frozen=True)
@@ -71,9 +79,12 @@ def cases():
         low = name.lower()
         first.append(Case('n_'+low, 'native', name, pair['original']['file'], pair['original']['bytes']))
         first.append(Case('o_'+low, 'offline', name, pair['edited']['file'], pair['edited']['bytes']))
+    # From safe to risky: consistent plates, files that CATIA wrote, then parts that disagree on purpose.
+    first += [Case('g_'+name[1], 'sweep', name, name, row['bytes']) for name, row in BOLD['sweep'].items()]
+    first += [Case(patch.key, 'patch', patch.key) for patch in bold146.PATCHES]
+    first += [Case('m_'+pair.lower(), 'mixed', pair, name, row['bytes']) for pair, (name, row) in MIXED.items()]
     first += [Case('a_'+r.key, 'ablate', r.key, r.file, r.bytes) for r in ablate129.RUNGS]
-    second = [Case('f_'+c.key, 'fresh', c.key, saved(c.key, 'final')) for c in first
-              if c.kind in ('native', 'offline', 'ablate')]
+    second = [Case('f_'+c.key, 'fresh', c.key, saved(c.key, 'final')) for c in first if c.kind in RESTARTED]
     return first, second
 
 
@@ -96,9 +107,26 @@ def edit_lines(pair):
     return [f'SetConstraint id, {feature}.Sketch, {kind}, {old!r}, {new!r}']
 
 
-def read_lines(pair):
-    """The statements that read the dimension of one pair back."""
-    access = pair['access']
+def reaches():
+    """The case ids that share one way to a dimension, with that way."""
+    out = []
+    for name, pair in PAIRS.items():
+        low = name.lower()
+        ids = ['n_'+low, 'o_'+low]+(['m_'+low] if name in MIXED else [])
+        out.append((ids+['f_'+i for i in ids], pair['access']))
+    out += [([patch.key, 'f_'+patch.key], patch.access) for patch in bold146.PATCHES]
+    return out
+
+
+def touch_lines(access):
+    first = f'Set shape = doc.Part.MainBody.Shapes.Item("{access["feature"]}")'
+    if access['kind'] == 'feature_length':
+        return [first, f'Set target = shape.{access["member"]}', 'target.Value = target.Value']
+    return [first, f'TouchSketch shape.Sketch, {KINDS[access["kind"]]}']
+
+
+def read_lines(access):
+    """The statements that read one dimension back."""
     first = f'Set shape = doc.Part.MainBody.Shapes.Item("{access["feature"]}")'
     if access['kind'] == 'feature_length':
         return [first, f'value = Num(shape.{access["member"]}.Value)']
@@ -147,6 +175,12 @@ def body_lines():
         '            OfflineBody id, path, bytes',
         '        Case "ablate"',
         '            AblateBody id, path, bytes',
+        '        Case "sweep"',
+        '            SweepBody id, path, bytes',
+        '        Case "patch"',
+        '            PatchBody id',
+        '        Case "mixed"',
+        '            MixedBody id, path, bytes',
         '        Case "fresh"',
         '            FreshBody id, path',
         '    End Select',
@@ -300,6 +334,7 @@ def body_lines():
         '    name = Feature.Name',
         '    Set doc = Reopen(id, "updated", doc)',
         '    Keep id, "reopened", doc, True',
+        '    Export id, "reopened", doc',
         '    Stage = "off"',
         '    Note id & ".mark.off", "begin"',
         '    doc.Part.Inactivate doc.Part.MainBody.Shapes.Item(name)',
@@ -316,28 +351,29 @@ def body_lines():
         '    Dim doc',
         '    Set doc = OpenInput(id, path, bytes)',
         '    Keep id, "opened", doc, True',
-        '    Readback id & ".opened", Mid(id, 3), doc',
+        '    Readback id & ".opened", id, doc',
         '    Stage = "update"',
         '    Note id & ".mark.update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".update", "done"',
         '    Observe id & ".updated", doc, False',
-        '    Readback id & ".updated", Mid(id, 3), doc',
+        '    Readback id & ".updated", id, doc',
         '    Stage = "edit"',
         '    Note id & ".mark.edit", "begin"',
         '    EditPair id, doc',
         '    Note id & ".edit", "done"',
         '    Keep id, "pending", doc, False',
-        '    Readback id & ".pending", Mid(id, 3), doc',
+        '    Readback id & ".pending", id, doc',
         '    Stage = "edit_update"',
         '    Note id & ".mark.edit_update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".edit_update", "done"',
         '    Keep id, "edited", doc, False',
-        '    Readback id & ".edited", Mid(id, 3), doc',
+        '    Readback id & ".edited", id, doc',
         '    Set doc = Reopen(id, "edited", doc)',
         '    Keep id, "final", doc, True',
-        '    Readback id & ".final", Mid(id, 3), doc',
+        '    Readback id & ".final", id, doc',
+        '    Export id, "final", doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
@@ -348,16 +384,17 @@ def body_lines():
         '    Dim doc',
         '    Set doc = OpenInput(id, path, bytes)',
         '    Observe id & ".opened", doc, True',
-        '    Readback id & ".opened", Mid(id, 3), doc',
+        '    Readback id & ".opened", id, doc',
         '    Stage = "update"',
         '    Note id & ".mark.update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".update", "done"',
         '    Keep id, "updated", doc, False',
-        '    Readback id & ".updated", Mid(id, 3), doc',
+        '    Readback id & ".updated", id, doc',
         '    Set doc = Reopen(id, "updated", doc)',
         '    Keep id, "final", doc, True',
-        '    Readback id & ".final", Mid(id, 3), doc',
+        '    Readback id & ".final", id, doc',
+        '    Export id, "final", doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
@@ -431,10 +468,305 @@ def body_lines():
         '    Set Current = doc',
         '    Note id & ".open", "done"',
         '    Observe id & ".fresh", doc, True',
-        '    If Left(id, 4) = "f_n_" Or Left(id, 4) = "f_o_" Then Readback id & ".fresh", Mid(id, 5), doc',
+        '    Readback id & ".fresh", id, doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
+        'End Sub',
+        '',
+        "' H-146, test 3. A plate with values that no other part has. The pocket is switched",
+        "' off and on, so that CATIA has to build it from the specification.",
+        'Sub SweepBody(id, path, bytes)',
+        '    Dim doc, part, pocket',
+        '    Set doc = OpenInput(id, path, bytes)',
+        '    Stage = "tree"',
+        '    Set part = doc.Part',
+        '    If Not Has(part, "Pocket_Circle") Then Halt "feature_missing"',
+        '    Set pocket = part.MainBody.Shapes.Item("Pocket_Circle")',
+        '    Observe id & ".opened", doc, True',
+        '    Stage = "update"',
+        '    Note id & ".mark.update", "begin"',
+        '    part.Update',
+        '    Note id & ".update", "done"',
+        '    Keep id, "updated", doc, False',
+        '    Stage = "off"',
+        '    Note id & ".mark.off", "begin"',
+        '    part.Inactivate pocket',
+        '    part.Update',
+        '    Note id & ".off", "done"',
+        '    Observe id & ".off", doc, False',
+        '    Stage = "rebuild"',
+        '    Note id & ".mark.rebuild", "begin"',
+        '    part.Activate pocket',
+        '    part.Update',
+        '    Note id & ".rebuild", "done"',
+        '    Keep id, "rebuilt", doc, False',
+        '    Set doc = Reopen(id, "rebuilt", doc)',
+        '    Keep id, "final", doc, True',
+        '    Export id, "final", doc',
+        '    Stage = "close"',
+        '    doc.Close',
+        '    Set Current = Nothing',
+        'End Sub',
+        '',
+        "' H-146, test 1. The specification holds the new value, the stored solid the old one.",
+        "' Three steps, each stronger than the one before: a plain update, the dimension set",
+        "' to its own value, and every feature switched off and on.",
+        'Sub MixedBody(id, path, bytes)',
+        '    Dim doc',
+        '    Set doc = OpenInput(id, path, bytes)',
+        '    Keep id, "opened", doc, True',
+        '    Readback id & ".opened", id, doc',
+        '    Climb id, doc',
+        'End Sub',
+        '',
+        "' H-146, test 2. CATIA builds a part and saves it. The macro changes a number in a",
+        "' copy of the file and CATIA opens the copy.",
+        'Sub PatchBody(id)',
+        '    Dim doc, source, target',
+        '    Stage = "new"',
+        '    Set doc = CATIA.Documents.Add("Part")',
+        '    Set Current = doc',
+        '    Stage = "make"',
+        '    Note id & ".mark.make", "begin"',
+        '    BuildPatch id, doc',
+        '    doc.Part.Update',
+        '    Note id & ".make", "done"',
+        '    Keep id, "built", doc, True',
+        '    Readback id & ".built", id, doc',
+        '    Stage = "close"',
+        '    doc.Close',
+        '    Set Current = Nothing',
+        '    Stage = "patch"',
+        '    Note id & ".mark.patch", "begin"',
+        '    source = Fso.BuildPath(Folder, "s2_" & id & "__built.CATPart")',
+        '    target = Fso.BuildPath(Folder, "s2_" & id & "__patched.CATPart")',
+        '    PatchCase id, source, target',
+        '    Note id & ".patch", "done"',
+        '    Stage = "open"',
+        '    Note id & ".mark.open", "begin"',
+        '    Set doc = CATIA.Documents.Open(target)',
+        '    Set Current = doc',
+        '    Note id & ".open", "done"',
+        '    Observe id & ".opened", doc, True',
+        '    Readback id & ".opened", id, doc',
+        '    Climb id, doc',
+        'End Sub',
+        '',
+        "' The three steps and the save after them, shared by tests 1 and 2.",
+        'Sub Climb(id, doc)',
+        '    Stage = "update"',
+        '    Note id & ".mark.update", "begin"',
+        '    doc.Part.Update',
+        '    Note id & ".update", "done"',
+        '    Keep id, "updated", doc, False',
+        '    Readback id & ".updated", id, doc',
+        '    Stage = "touch"',
+        '    Attempt id, "touch", doc',
+        '    Keep id, "touched", doc, False',
+        '    Readback id & ".touched", id, doc',
+        '    Stage = "force"',
+        '    Attempt id, "force", doc',
+        '    Keep id, "rebuilt", doc, False',
+        '    Readback id & ".rebuilt", id, doc',
+        '    Set doc = Reopen(id, "rebuilt", doc)',
+        '    Keep id, "final", doc, True',
+        '    Readback id & ".final", id, doc',
+        '    Export id, "final", doc',
+        '    Stage = "close"',
+        '    doc.Close',
+        '    Set Current = Nothing',
+        'End Sub',
+        '',
+        "' One step of the climb. If it fails the report says so and the case goes on.",
+        'Sub Attempt(id, what, doc)',
+        '    Dim failure, detail',
+        '    Note id & ".mark." & what, "begin"',
+        '    On Error Resume Next',
+        '    Err.Clear',
+        '    If what = "touch" Then',
+        '        Touch id, doc',
+        '    Else',
+        '        Force doc',
+        '    End If',
+        '    If Err.Number = 0 Then doc.Part.Update',
+        '    failure = Err.Number',
+        '    detail = Err.Description',
+        '    Err.Clear',
+        '    On Error GoTo 0',
+        '    Reason = ""',
+        '    If failure = 0 Then',
+        '        Note id & "." & what, "done"',
+        '    Else',
+        '        Note id & "." & what, "failed"',
+        '        Note id & "." & what & "_error", Clean(detail)',
+        '    End If',
+        'End Sub',
+        '',
+        "' Switch every feature of the main body off, from the last to the first, and on again.",
+        'Sub Force(doc)',
+        '    Dim part, shapes, i',
+        '    Set part = doc.Part',
+        '    Set shapes = part.MainBody.Shapes',
+        '    For i = shapes.Count To 1 Step -1',
+        '        If Not part.IsInactive(shapes.Item(i)) Then part.Inactivate shapes.Item(i)',
+        '    Next',
+        '    part.Update',
+        '    For i = 1 To shapes.Count',
+        '        If part.IsInactive(shapes.Item(i)) Then part.Activate shapes.Item(i)',
+        '    Next',
+        'End Sub',
+        '',
+        "' Set every constraint of one type in a sketch to the value it has.",
+        'Sub TouchSketch(sketch, kind)',
+        '    Dim i, constraint, value',
+        '    For i = 1 To sketch.Constraints.Count',
+        '        Set constraint = sketch.Constraints.Item(i)',
+        '        If constraint.Type = kind Then',
+        '            value = Empty',
+        '            On Error Resume Next',
+        '            value = constraint.Dimension.Value',
+        '            Err.Clear',
+        '            On Error GoTo 0',
+        '            If Not IsEmpty(value) Then constraint.Dimension.Value = value',
+        '        End If',
+        '    Next',
+        'End Sub',
+        '',
+        "' H-146, test 4. A STEP file of the state, if this installation can write one.",
+        'Sub Export(id, state, doc)',
+        '    Dim failure, detail',
+        '    On Error Resume Next',
+        '    Err.Clear',
+        '    doc.ExportData Fso.BuildPath(Folder, "s2_" & id & "__" & state & ".stp"), "stp"',
+        '    failure = Err.Number',
+        '    detail = Err.Description',
+        '    Err.Clear',
+        '    On Error GoTo 0',
+        '    If failure = 0 Then',
+        '        Note id & "." & state & ".step", "done"',
+        '    Else',
+        '        Note id & "." & state & ".step", "failed"',
+        '        Note id & "." & state & ".step_error", Clean(detail)',
+        '    End If',
+        'End Sub',
+        '',
+        "' Copy a file and replace bytes in the copy: the first occurrences of the old eight",
+        "' bytes, as many as asked. The copy is read back. The source is never written.",
+        'Sub PatchFile(id, source, target, oldDigits, newDigits, wanted, oldHalf, newHalf)',
+        '    Dim text, size, old, fresh, hits, form, out, at, made, back',
+        '    size = Fso.GetFile(source).Size',
+        '    text = ReadBytes(source)',
+        '    Note id & ".patch.method", Patcher',
+        '    Note id & ".patch.bytes", Num(size)',
+        '    If Len(text) <> size Then Halt "patcher_not_faithful"',
+        '    old = FromDigits(oldDigits)',
+        '    fresh = FromDigits(newDigits)',
+        '    form = "value"',
+        '    hits = Places(text, old)',
+        '    If hits = 0 And oldHalf <> "" Then',
+        '        old = FromDigits(oldHalf)',
+        '        fresh = FromDigits(newHalf)',
+        '        form = "half"',
+        '        hits = Places(text, old)',
+        '    End If',
+        '    Note id & ".patch.form", form',
+        '    Note id & ".patch.occurrences", Num(hits)',
+        '    Note id & ".patch.offsets", Trim(Found)',
+        '    If hits < wanted Then Halt "value_not_found"',
+        '    out = text',
+        '    at = 1',
+        '    made = 0',
+        '    Do While made < wanted',
+        '        at = InStr(at, out, old, 0)',
+        '        out = Left(out, at - 1) & fresh & Mid(out, at + Len(old))',
+        '        at = at + Len(old)',
+        '        made = made + 1',
+        '    Loop',
+        '    If Len(out) <> size Then Halt "patcher_not_faithful"',
+        '    WriteBytes target, out',
+        '    back = ReadBytes(target)',
+        '    If Fso.GetFile(target).Size <> size Then Halt "patcher_not_faithful"',
+        '    If Len(back) <> Len(out) Or InStr(1, back, out, 0) <> 1 Then Halt "patcher_not_faithful"',
+        '    Note id & ".patch.replaced", Num(made)',
+        'End Sub',
+        '',
+        "' How often a byte string occurs. Found holds the first offsets, counted from 0.",
+        'Function Places(text, pattern)',
+        '    Dim at, n',
+        '    n = 0',
+        '    Found = ""',
+        '    at = InStr(1, text, pattern, 0)',
+        '    Do While at > 0',
+        '        n = n + 1',
+        '        If n <= 24 Then Found = Found & " " & Num(at - 1)',
+        '        at = InStr(at + 1, text, pattern, 0)',
+        '    Loop',
+        '    Places = n',
+        'End Function',
+        '',
+        "' Bytes below 128 from their hexadecimal digits.",
+        'Function FromDigits(digits)',
+        '    Dim i',
+        '    FromDigits = ""',
+        '    For i = 1 To Len(digits) Step 2',
+        '        FromDigits = FromDigits & Chr(CLng("&H" & Mid(digits, i, 2)))',
+        '    Next',
+        'End Function',
+        '',
+        "' A file as a string with one character for each byte. ADODB reads any byte on any",
+        "' machine. Without it the file system object is used, which is faithful only with",
+        "' a single-byte code page: PatchFile compares the length with the file size.",
+        'Sub ChoosePatcher()',
+        '    Dim stream',
+        '    Patcher = "fso"',
+        '    On Error Resume Next',
+        '    Err.Clear',
+        '    Set stream = CreateObject("ADODB.Stream")',
+        '    stream.Type = 2',
+        '    stream.Charset = "iso-8859-1"',
+        '    stream.Open',
+        '    If Err.Number = 0 Then Patcher = "adodb"',
+        '    stream.Close',
+        '    Err.Clear',
+        '    On Error GoTo 0',
+        'End Sub',
+        '',
+        'Function ReadBytes(path)',
+        '    Dim stream, file',
+        '    If Patcher = "" Then ChoosePatcher',
+        '    If Patcher = "adodb" Then',
+        '        Set stream = CreateObject("ADODB.Stream")',
+        '        stream.Type = 2',
+        '        stream.Charset = "iso-8859-1"',
+        '        stream.Open',
+        '        stream.LoadFromFile path',
+        '        ReadBytes = stream.ReadText(-1)',
+        '        stream.Close',
+        '    Else',
+        '        Set file = Fso.OpenTextFile(path, 1, False, 0)',
+        '        ReadBytes = file.Read(Fso.GetFile(path).Size)',
+        '        file.Close',
+        '    End If',
+        'End Function',
+        '',
+        "' Writes a new file. An existing file is an error.",
+        'Sub WriteBytes(path, text)',
+        '    Dim stream, file',
+        '    If Fso.FileExists(path) Then Halt "target_exists"',
+        '    If Patcher = "adodb" Then',
+        '        Set stream = CreateObject("ADODB.Stream")',
+        '        stream.Type = 2',
+        '        stream.Charset = "iso-8859-1"',
+        '        stream.Open',
+        '        stream.WriteText text',
+        '        stream.SaveToFile path, 1',
+        '        stream.Close',
+        '    Else',
+        '        Set file = Fso.CreateTextFile(path, False, False)',
+        '        file.Write text',
+        '        file.Close',
+        '    End If',
         'End Sub',
         '',
         "' Set the constraint of a sketch that has this type and this value. A radius",
@@ -524,7 +856,7 @@ def script_lines(host):
             "' folder.",
             '',
             'Dim Fso, ReportPath, Folder, Stage, Reason, Finished, VolumeSource, Current, Blocked, Session',
-            'Dim Direction, CurrentId, Pad, Pocket, Hole, Extra, Tool, ToolPad, Param, Feature',
+            'Dim Direction, CurrentId, Pad, Pocket, Hole, Extra, Tool, ToolPad, Param, Feature, Patcher, Found',
             '']
     host_part = [line.replace('Folder that holds the ladder parts and nothing else',
                               'Folder with the unpacked archive').replace('catre-ladder', 'catre-session2')
@@ -540,6 +872,8 @@ def script_lines(host):
             '    Blocked = False',
             '    VolumeSource = ""',
             '    Direction = -1',
+            '    Patcher = ""',
+            '    Found = ""',
             '    Set Current = Nothing',
             '    Set Fso = CreateObject("Scripting.FileSystemObject")',
             '    Folder = Ask()',
@@ -620,10 +954,12 @@ def script_lines(host):
              '        known = False',
              f'        If name = "{REPORT}" Or name = "readme.txt" Then known = True',
              f'        If name = "{HOSTS["catia"].lower()}" Or name = "{HOSTS["wsh"].lower()}" Then known = True',
+             "        ' What the macro writes, and reports of the optional CATDUA step.",
+             '        If Left(name, 3) = "s2_" Or Left(name, 6) = "catdua" Then known = True',
              '        If Right(name, 8) = ".catpart" Then',
-             '            If Left(name, 3) = "s2_" Or name = "k5_13.catpart" Then known = True',
-             '            If Left(name, 1) = "e" And Mid(name, 4, 1) = "_" Then known = True',
-             '            If Left(name, 1) = "a" And Mid(name, 3, 1) = "_" Then known = True',
+             '            If name = "k5_13.catpart" Then known = True',
+             '            If (Left(name, 1) = "e" Or Left(name, 1) = "m") And Mid(name, 4, 1) = "_" Then known = True',
+             '            If (Left(name, 1) = "a" Or Left(name, 1) = "g") And Mid(name, 3, 1) = "_" Then known = True',
              '        End If',
              '        If Not known Then Strangers = Strangers + 1',
              '    Next',
@@ -643,19 +979,60 @@ def script_lines(host):
              '    End Select',
              'End Sub',
              '',
-             "' The dimension of a pair as CATIA holds it now, read the way the edit reaches it.",
+             "' The dimension of a case as CATIA holds it now, read the way the edit reaches it.",
              "' The solid cannot show every edit: a thread depth changes no mass.",
-             'Sub Readback(label, pair, doc)',
+             'Sub Readback(label, id, doc)',
              '    Dim shape, value',
              '    On Error Resume Next',
              '    Err.Clear',
              '    value = "unreadable"',
-             '    Select Case pair']
-    for name, pair in PAIRS.items():
-        main += [f'        Case "{name.lower()}"']+['            '+line for line in read_lines(pair)]
-    main += ['    End Select',
+             '    Select Case id']
+    for ids, access in reaches():
+        main += ['        Case '+', '.join(f'"{i}"' for i in ids)]+['            '+line for line in read_lines(access)]
+    main += ['        Case Else',
+             '            Exit Sub',
+             '    End Select',
              '    Note label & ".dim", value',
              '    Err.Clear',
+             'End Sub',
+             '',
+             "' Set the dimension of a case to the value it has. CATIA then holds the feature",
+             "' for changed.",
+             'Sub Touch(id, doc)',
+             '    Dim shape, target',
+             '    Select Case id']
+    for ids, access in reaches():
+        ids = [i for i in ids if i[:2] in ('m_', 'p_')]
+        if ids:
+            main += ['        Case '+', '.join(f'"{i}"' for i in ids)]+['            '+line for line in touch_lines(access)]
+    main += ['        Case Else',
+             '            Halt "no_access"',
+             '    End Select',
+             'End Sub',
+             '',
+             "' The parts of test 2, each with one length that occurs nowhere else in it.",
+             'Sub BuildPatch(id, doc)',
+             '    Select Case id']
+    for patch in bold146.PATCHES:
+        main += [f'        Case "{patch.key}"']
+        main += ['            '+line for line in patch.build.format(old=repr(float(patch.access['from_mm']))).split('\n')]
+    main += ['        Case Else',
+             '            Halt "unknown_patch"',
+             '    End Select',
+             'End Sub',
+             '',
+             "' The bytes of that length as a little-endian double, old and new.",
+             'Sub PatchCase(id, source, target)',
+             '    Select Case id']
+    for patch in bold146.PATCHES:
+        old, new = patch.access['from_mm'], patch.access['to_mm']
+        halves = (bold146.double_hex(old/2), bold146.double_hex(new/2)) if patch.half else ('', '')
+        main += [f'        Case "{patch.key}"',
+                 f'            PatchFile id, source, target, "{bold146.double_hex(old)}", "{bold146.double_hex(new)}", '
+                 f'{patch.count}, "{halves[0]}", "{halves[1]}"']
+    main += ['        Case Else',
+             '            Halt "unknown_patch"',
+             '    End Select',
              'End Sub',
              '']
     for name in ('Make', 'Edit', 'Slab', 'Base', 'Plate', 'NewHole', 'Ring', 'SecondBody', 'Constrained'):
@@ -736,7 +1113,7 @@ def lengths(text):
 def apart(a, b):
     """Whether two predicted solids differ by volume, and whether by signed centroid."""
     return (abs(a['volume_mm3']-b['volume_mm3']) > VOLUME_TOL,
-            any(abs(x-y) > CENTRE_TOL for x, y in zip(a['centroid_mm'], b['centroid_mm'])))
+            any(abs(x-y) > CENTRE_TOL for x, y in zip(a.get('centroid_mm', ()), b.get('centroid_mm', ()))))
 
 
 def expected_lengths(pair, target, base):
@@ -856,6 +1233,161 @@ def read_pair(obs, name, by_key):
         parameters=listed(obs, f'n_{low}.final'))
 
 
+def shows(state, old, new):
+    """Which of two predicted solids a measured state shows: 'new', 'old', 'neither', or None if it was
+    not measured or the measurement cannot tell the two apart."""
+    if state is None or state['volume_mm3'] is None:
+        return None
+    by_volume, by_centre = apart(old, new)
+    centre = state['centroid_mm']
+
+    def fits(want):
+        if abs(state['volume_mm3']-want['volume_mm3']) > VOLUME_TOL:
+            return False
+        return centre is None or 'centroid_mm' not in want or \
+            all(abs(a-b) <= CENTRE_TOL for a, b in zip(centre, want['centroid_mm']))
+
+    if not (by_volume or (by_centre and centre is not None)):
+        return None
+    return 'new' if fits(new) else 'old' if fits(old) else 'neither'
+
+
+def climb(obs, case, old, new, access):
+    """The steps of a mixed or a patched part: what the solid shows after each, and the value CATIA reads."""
+    seen = common(obs, case)
+    k = case.key
+    steps = {name: shows(seen['states'][name], old, new) for name in ('opened', 'updated', 'touched', 'rebuilt',
+                                                                      'final')}
+    rebuilt_by = next((label for name, label in (('opened', 'open'), ('updated', 'update'), ('touched', 'touch'),
+                                                 ('rebuilt', 'off_on')) if steps[name] == 'new'), None)
+    if rebuilt_by is None and seen['run']:
+        rebuilt_by = 'never' if steps['rebuilt'] in ('old', 'neither') else 'not_measured'
+    opened = seen['states']['opened'] and seen['states']['opened']['dimension']
+    factors = (1, 2) if access['kind'] == 'sketch_radius' else (1,)
+    reads = None if opened is None else \
+        any(abs(v-float(access['to_mm'])*f) <= LENGTH_TOL for v in opened for f in factors)
+    return dict(case=k, run=seen['run'], end=seen['end'], stage=seen['stage'], error_text=seen['error_text'],
+                solid=steps, rebuilt_by=rebuilt_by, reads_the_new_value_on_open=reads,
+                touch=obs.get(k+'.touch'), touch_error=obs.get(k+'.touch_error'),
+                force=obs.get(k+'.force'), force_error=obs.get(k+'.force_error'))
+
+
+def read_mixed(obs, by_key):
+    """Test 1: does CATIA build the edited solid from a specification that is ahead of the stored solid?"""
+    out = []
+    for pair, (name, _) in MIXED.items():
+        low = pair.lower()
+        old, new = PAIRS[pair]['original'], PAIRS[pair]['edited']
+        row = climb(obs, by_key['m_'+low], old, new, PAIRS[pair]['access'])
+        fresh = common(obs, by_key['f_m_'+low])
+        row.update(pair=pair, family=PAIRS[pair]['family'], dimension=PAIRS[pair]['dimension'],
+                   after_restart=shows(fresh['states']['fresh'], old, new) if fresh['run'] else None)
+        out.append(row)
+    ran = [r for r in out if r['run']]
+    groups = {}
+    for r in ran:
+        groups.setdefault(r['rebuilt_by'], []).append(r['pair'])
+    held = [r['pair'] for r in ran if r['rebuilt_by'] in ('open', 'update', 'touch', 'off_on')
+            and r['solid']['final'] == 'new' and r['after_restart'] == 'new']
+    return dict(cases=out, rebuilt_by=groups, rebuilt_and_kept_after_restart=held,
+                stored_solid_shown_on_open=[r['pair'] for r in ran if r['solid']['opened'] == 'old'])
+
+
+def read_patches(obs, by_key):
+    """Test 2: does CATIA take a file of its own in which eight bytes were replaced?"""
+    out = []
+    for patch in bold146.PATCHES:
+        k = patch.key
+        old = dict(volume_mm3=patch.volume(patch.access['from_mm']))
+        new = dict(volume_mm3=patch.volume(patch.access['to_mm']))
+        seen = common(obs, by_key[k])
+        row = dict(case=k, run=seen['run'], end=seen['end'], stage=seen['stage'], reason=seen['reason'],
+                   error_text=seen['error_text'], method=obs.get(k+'.patch.method'), form=obs.get(k+'.patch.form'),
+                   occurrences=number(obs.get(k+'.patch.occurrences')), offsets=obs.get(k+'.patch.offsets'),
+                   replaced=number(obs.get(k+'.patch.replaced')), opened=obs.get(k+'.open') == 'done')
+        built = seen['states']['built']
+        row['built_as_predicted'] = None if built is None or built['volume_mm3'] is None else \
+            abs(built['volume_mm3']-old['volume_mm3']) <= VOLUME_TOL
+        if patch.count:
+            found = climb(obs, by_key[k], old, new, patch.access)
+            row.update(solid=found['solid'], rebuilt_by=found['rebuilt_by'],
+                       reads_the_new_value_on_open=found['reads_the_new_value_on_open'],
+                       touch=found['touch'], force=found['force'])
+            fresh = common(obs, by_key['f_'+k])
+            row['after_restart'] = shows(fresh['states']['fresh'], old, new) if fresh['run'] else None
+        else:
+            # The control: nothing replaced, so the copy has to behave as the part that CATIA saved.
+            final = seen['states']['final']
+            row['unchanged'] = None if final is None or final['volume_mm3'] is None else \
+                abs(final['volume_mm3']-old['volume_mm3']) <= VOLUME_TOL
+        out.append(row)
+    changed = [r for r in out if 'solid' in r and r['run']]
+    control = next(r for r in out if r['case'] == 'p_identity')
+    return dict(cases=out, control_opens_unchanged=control.get('unchanged') if control['run'] else None,
+                opened=[r['case'] for r in changed if r['opened']],
+                reads_the_new_value=[r['case'] for r in changed if r['reads_the_new_value_on_open']],
+                rebuilt_by={r['case']: r['rebuilt_by'] for r in changed if r['opened']},
+                rebuilt_and_kept_after_restart=[r['case'] for r in changed if r['solid']['final'] == 'new'
+                                                and r['after_restart'] == 'new'],
+                not_patched={r['case']: r['reason'] or r['stage'] for r in changed if not r['opened']})
+
+
+def read_sweep(obs, by_key):
+    """Test 3: plates with values that no shipped part has."""
+    block = dict(volume_mm3=bold146.BLOCK[0]*bold146.BLOCK[1]*bold146.BLOCK[2],
+                 centroid_mm=[0., 0., bold146.BLOCK[2]/2])
+    out = []
+    for name, row in BOLD['sweep'].items():
+        case = by_key['g_'+name[1]]
+        seen = common(obs, case)
+        want = dict(volume_mm3=row['volume_mm3'], centroid_mm=row['centroid_mm'])
+        findings, gaps = [], []
+        for state, target in (('opened', want), ('updated', want), ('off', block), ('rebuilt', want),
+                              ('final', want)):
+            got = seen['states'][state]
+            if got is None:
+                findings.append(f'{case.key}.{state}: not reached')
+            elif got['volume_mm3'] is None:
+                gaps.append(f'{case.key}.{state}.volume_mm3: not measured')
+            elif shows(got, block if target is want else want, target) != 'new':
+                findings.append(f'{case.key}.{state}: predicted {target["volume_mm3"]:.2f} at '
+                                f'{target["centroid_mm"]}, observed {got["volume_mm3"]:.2f} at {got["centroid_mm"]}')
+        fresh = common(obs, by_key['f_'+case.key])
+        after = None
+        if fresh['run']:
+            after = shows(fresh['states']['fresh'], block, want) == 'new'
+        out.append(dict(case=case.key, file=name, radius_mm=row['radius_mm'], depth_mm=row['depth_mm'],
+                        run=seen['run'], end=seen['end'], stage=seen['stage'], error_text=seen['error_text'],
+                        findings=findings, unverified=gaps, holds=verdict(seen['end'], findings, gaps),
+                        after_restart=after))
+    return dict(cases=out, holds=[r['file'] for r in out if r['holds'] is True],
+                fails={r['file']: r['findings'] or r['stage'] for r in out if r['run'] and r['holds'] is False},
+                hold_after_restart=[r['file'] for r in out if r['after_restart'] is True])
+
+
+def conclusions(mixed, patches, sweep):
+    """One answer for each of the first three tests: True, False, or None while nothing decides."""
+    ran = [r for r in mixed['cases'] if r['run']]
+    never = mixed['rebuilt_by'].get('never', [])
+    patched = [r for r in patches['cases'] if 'solid' in r and r['opened']]
+    swept = [r for r in sweep['cases'] if r['run']]
+
+    def lost(rows):
+        # Rebuilt at some step, and the old solid again after the reopen or the restart.
+        return any(r['solid']['final'] in ('old', 'neither') or r['after_restart'] in ('old', 'neither')
+                   for r in rows if r['rebuilt_by'] not in ('never', 'not_measured', None))
+    return dict(
+        stored_solid_is_not_needed=None if not ran else False if never or lost(ran) else
+        True if len(mixed['rebuilt_and_kept_after_restart']) == len(ran) else None,
+        plain_update_is_enough=None if not ran else
+        all(r['rebuilt_by'] in ('open', 'update') for r in ran),
+        native_file_takes_a_blind_patch=None if not patched else False
+        if any(r['rebuilt_by'] == 'never' for r in patched) or lost(patched) else
+        True if all(r['solid']['final'] == 'new' and r['after_restart'] == 'new' for r in patched) else None,
+        generator_is_a_function=None if not swept else False if sweep['fails'] else
+        True if len(sweep['holds']) == len(swept) else None)
+
+
 def read_harvest(obs, case):
     spec = harvest130.BY_KEY[case.source]
     seen = common(obs, case)
@@ -891,6 +1423,9 @@ def judge(obs):
     harvest = [read_harvest(obs, c) for c in first if c.kind == 'harvest']
     pairs = [read_pair(obs, name, by_key) for name in PAIRS]
     ablation = read_ablation(obs)
+    mixed, patches, sweep = read_mixed(obs, by_key), read_patches(obs, by_key), read_sweep(obs, by_key)
+    exported = sorted(key[:-len('.step')] for key, value in obs.items() if key.endswith('.step') and value == 'done')
+    refused = sorted(key[:-len('.step')] for key, value in obs.items() if key.endswith('.step') and value != 'done')
     fresh_ablation = {}
     for case in second:
         if case.source.startswith('a_'):
@@ -928,6 +1463,9 @@ def judge(obs):
                                for p in pairs
                                if p['native']['unverified'] or p['offline']['unverified'] or p['fresh_unverified']},
                    ambiguous_constraint=[p['pair'] for p in pairs if (p['constraint_candidates'] or 0) > 1]),
+        bold=dict(conclusions=conclusions(mixed, patches, sweep), stored_solid=mixed, blind_patch=patches,
+                  generator=sweep, step=dict(exported=len(exported), failed=len(refused),
+                                             first_error=next((obs.get(k+'.step_error') for k in refused), None))),
         ablation=dict(control_as_in_the_first_run=ablation['control_as_in_the_first_run'],
                       completed=ablation['completed'], conclusions=ablation['conclusions'],
                       rungs=ablation['rungs'], holds_after_restart=fresh_ablation))
@@ -942,6 +1480,84 @@ def inputs():
     sums = ablate129.known()
     for rung in ablate129.RUNGS:
         out[rung.file] = (rung.bytes, sums[rung.file])
+    for group in ('mixed', 'sweep'):
+        for name, row in BOLD[group].items():
+            out[name] = (row['bytes'], row['sha256'])
+    return out
+
+
+FACE = re.compile(rb'=\s*ADVANCED_FACE\s*\(')
+PLANE = re.compile(rb'=\s*PLANE\s*\(')
+ROUND = re.compile(rb"=\s*(CYLINDRICAL_SURFACE|CONICAL_SURFACE|SPHERICAL_SURFACE|TOROIDAL_SURFACE|CIRCLE)\s*\("
+                   rb"\s*'[^']*'\s*,\s*#\d+\s*,\s*([-+0-9.Ee]+)")
+POINT = re.compile(rb"=\s*CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(\s*([-+0-9.Ee]+)\s*,\s*([-+0-9.Ee]+)\s*,"
+                   rb"\s*([-+0-9.Ee]+)\s*\)")
+
+
+def step_signature(raw):
+    """What a STEP file says about a solid, without a geometry kernel: the number of faces and planes, the
+    radii of the round surfaces and circles, and the box of all points. None if it holds no face."""
+    if not raw.lstrip().startswith(b'ISO-10303-21') or not FACE.search(raw):
+        return None
+    points = [[float(v) for v in m.groups()] for m in POINT.finditer(raw)]
+    radii = {}
+    for kind, value in ROUND.findall(raw):
+        radii.setdefault(kind.decode('ascii'), []).append(round(float(value), 4))
+    return dict(faces=len(FACE.findall(raw)), planes=len(PLANE.findall(raw)),
+                radii={k: sorted(v) for k, v in sorted(radii.items())},
+                box=[[round(min(p[i] for p in points), 3) for i in range(3)],
+                     [round(max(p[i] for p in points), 3) for i in range(3)]] if points else None)
+
+
+def steps(folder):
+    """Test 4. The STEP files CATIA wrote, and for each pair whether its edit and the editor's part are
+    the same solid by that signature. For a mixed part the same against the editor's part."""
+    folder = Path(folder)
+    found = {}
+    for path in sorted(folder.glob('s2_*.stp*')):
+        found[path.name.split('.')[0][3:]] = step_signature(path.read_bytes())
+    real = {k: v for k, v in found.items() if v is not None}
+    pairs, mixed = {}, {}
+    for name in PAIRS:
+        low = name.lower()
+        a, b, m = (real.get(f'{side}_{low}__final') for side in 'nom')
+        if a is not None and b is not None:
+            pairs[name] = a == b
+        if m is not None and b is not None:
+            mixed[name] = m == b
+    return dict(files=len(found), with_geometry=len(real),
+                pairs_same_solid=[n for n, same in pairs.items() if same],
+                pairs_differ=[n for n, same in pairs.items() if not same],
+                mixed_same_as_edited=[n for n, same in mixed.items() if same],
+                mixed_differ=[n for n, same in mixed.items() if not same],
+                signatures=real)
+
+
+def patched_files(folder):
+    """Test 2, from the files: where the copy differs from what CATIA saved, and in which stream."""
+    from tools import profile98
+    folder = Path(folder)
+    out = {}
+    for patch in bold146.PATCHES:
+        a, b = folder/saved(patch.key, 'built'), folder/saved(patch.key, 'patched')
+        if not (a.is_file() and b.is_file()):
+            continue
+        x, y = a.read_bytes(), b.read_bytes()
+        row = dict(same_size=len(x) == len(y))
+        if len(x) == len(y):
+            places = [i for i in range(len(x)) if x[i] != y[i]]
+            row.update(bytes_changed=len(places), first=places[0] if places else None,
+                       as_asked=x.replace(bytes.fromhex(bold146.double_hex(patch.access['from_mm'])),
+                                          bytes.fromhex(bold146.double_hex(patch.access['to_mm'])), patch.count) == y
+                       if patch.count else x == y)
+            if places and x[:7] == b'V5_CFV2':
+                try:
+                    streams = [e['type'] for e in profile98.catalog(x)[0]
+                               if 0 <= x.find(e['payload']) <= places[0] < x.find(e['payload'])+len(e['payload'])]
+                except (profile98.Unreadable, ValueError):
+                    streams = None
+                row['stream_of_first_change'] = streams
+        out[patch.key] = row
     return out
 
 
@@ -963,6 +1579,10 @@ def check(folder):
                           saved_as_catia_container=len(native))
     # A stand-in saves small text files. Only CATIA containers count as a CATIA run.
     found['saved_by_catia'] = bool(saves) and len(native) == len(saves)
+    found['bold']['step'].update(steps(folder))
+    found['bold']['blind_patch']['files'] = patched_files(folder)
+    # Test 5 is done by hand. Its reports are listed, not read.
+    found['bold']['catdua'] = sorted(p.name for p in folder.iterdir() if p.name.lower().startswith('catdua'))
     return found
 
 
@@ -1000,6 +1620,11 @@ def readme():
              '   document and run the macro again with the same folder.',
              '5. When it says "Done": zip the folder and send it.',
              '',
+             'Optional, three minutes, before you zip: run CATDUA V5 in mode Check, not Clean,',
+             'on E27_original.CATPart, M05_mixed.CATPart and s2_h_hole_cbore__updated.CATPart',
+             '(File, Desk, right-click the document, CATDUA V5). Save each report into the',
+             'folder under a name that starts with catdua.',
+             '',
              'If CATIA crashes or hangs: end it, start it again and run the macro again with',
              'the same folder. It skips the part that crashed.',
              '',
@@ -1016,7 +1641,8 @@ def readme():
 
 
 def bundle():
-    """The archive for the tester: 64 pair parts, 9 ablation parts, both macros and a short text.
+    """The archive for the tester: 64 pair parts, 9 ablation parts, the 31 mixed parts and 8 plates of
+    H-146, both macros and a short text.
 
     The pair parts are built here from the generators. Needs SciPy.
     """
@@ -1028,6 +1654,7 @@ def bundle():
             files[path.name] = path.read_bytes()
     for rung in ablate129.RUNGS:
         files[rung.file] = (rung.folder/rung.file).read_bytes()
+    files.update(bold146.files())
     for name, (size, digest) in inputs().items():
         need(name in files and len(files[name]) == size and sha256(files[name]).hexdigest() == digest,
              'input_differs_from_its_record')
@@ -1052,7 +1679,8 @@ def summary():
     first, second = cases()
     count = {kind: sum(c.kind == kind for c in first+second) for kind in STATES}
     saves = sum(sum(keep for _, keep in STATES[c.kind]) for c in first)
-    return dict(schema=SCHEMA, hypothesis='H-145', status='open', catia_tested=False, hosts=hosts,
+    return dict(schema=SCHEMA, hypothesis='H-145', with_tests_of='H-146', status='open', catia_tested=False,
+                hosts=hosts,
                 cases=count, states={k: [n for n, _ in v] for k, v in STATES.items()},
                 saved_parts_if_all_complete=saves, inputs=len(inputs()),
                 input_bytes=sum(size for size, _ in inputs().values()))

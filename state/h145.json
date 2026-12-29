@@ -6,15 +6,15 @@
   "hosts": {
     "catia": {
       "file": "K_session2.CATScript",
-      "bytes": 63382,
-      "lines": 1560,
-      "sha256": "1bee859d61c2517782c3a2ea3af74d7792b9878748871c9a4bb3f82aedf547f2"
+      "bytes": 89132,
+      "lines": 2169,
+      "sha256": "6a655fcdcab0e65bb755814dafe41b02fec507a240a837c29aabbcc5dac4a947"
     },
     "wsh": {
       "file": "K_session2.vbs",
-      "bytes": 63404,
-      "lines": 1566,
-      "sha256": "6ef678446589d389d867d2034f8311d902b7ffeb9710b78074c398aff3b0122b"
+      "bytes": 89154,
+      "lines": 2175,
+      "sha256": "c19edb55377d13ef4ec23352706bd75b68bc6fe97fc57bcf62cc1df5b8326fa9"
     }
   },
   "cases": {
@@ -22,7 +22,10 @@
     "native": 32,
     "offline": 32,
     "ablate": 9,
-    "fresh": 73
+    "fresh": 118,
+    "sweep": 8,
+    "patch": 6,
+    "mixed": 31
   },
   "states": {
     "harvest": [
@@ -54,16 +57,38 @@
     ],
     "fresh": [
       "fresh"
+    ],
+    "sweep": [
+      "opened",
+      "updated",
+      "off",
+      "rebuilt",
+      "final"
+    ],
+    "patch": [
+      "built",
+      "opened",
+      "updated",
+      "touched",
+      "rebuilt",
+      "final"
+    ],
+    "mixed": [
+      "opened",
+      "updated",
+      "touched",
+      "rebuilt",
+      "final"
     ]
   },
-  "saved_parts_if_all_complete": 386,
-  "inputs": 73,
-  "input_bytes": 5268887,
+  "saved_parts_if_all_complete": 595,
+  "inputs": 112,
+  "input_bytes": 8063056,
   "archive": {
     "file": "catre_session2.zip",
-    "bytes": 1278260,
-    "sha256": "b14f4ebccdbd6cc8d2b20fa829edd56738dd7831c194c1b5be2f67c972e5d689",
-    "entries": 76,
+    "bytes": 1956198,
+    "sha256": "45b4b281bfaf8cea98d3cc3ce5a394205745596effe3792ad3186974126d9df8",
+    "entries": 115,
     "in_repository": false,
     "note": "built by tools.session2 bundle with Python 3.13 and SciPy 1.17.0. The digest of a deflated archive can differ with another zlib."
   },
@@ -124,5 +149,6 @@
         ]
       }
     }
-  }
+  },
+  "with_tests_of": "H-146"
 }

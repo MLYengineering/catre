@@ -88,6 +88,8 @@ for pivot in (1, 3):
     print(pivot, areas, measure(points, shell + cap))
 ```
 
+**A control for stale geometry reports.** In [H-147](../formats/h147.md) a single byte changes the generated M10 thread depth from 10 to 12 mm. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae) reads the new depth and the unchanged nominal diameter under the same owner. The body and display are both current despite identical bytes. Compare with E27/E28, where unchanged geometry really is stale. [Reproduce with generated inputs](../tools/test_split147.py). Offline only.
+
 **Fixture check for [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1).**
 After the unrelated 6 mm through-Hole move, the [thread records](../formats/h061.md)
 and [metric classification](../formats/h065.md) of all five Holes still
