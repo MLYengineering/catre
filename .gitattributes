@@ -21,5 +21,6 @@ examples/ablate/*.vbs -text
 state/native/**/*.txt -text
 examples/harvest/*.CATScript -text
 examples/harvest/*.vbs -text
+examples/session2/*.zip binary
 examples/session2/*.CATScript -text
 examples/session2/*.vbs -text

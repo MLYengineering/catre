@@ -1,6 +1,7 @@
 """H-145 session macro. No CATIA session ran. The engine tests need cscript or Wine and SciPy."""
 from hashlib import sha256
 from importlib.util import find_spec
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest import SkipTest, TestCase, main
+import zipfile
 
 from tools import ablate129, bold146, harvest130, session2
 from tools.session2 import BOLD, HOSTS, MIXED, PAIRS, REPORT, SHIPPED, STATES, cases, check, emit, judge, parse_report
@@ -132,10 +134,33 @@ class EmitTests(TestCase):
     def test_shipped_macros_reproduce(self):
         sums = dict(reversed(line.split('  ')) for line in
                     (SHIPPED/'SHA256SUMS').read_text(encoding='ascii').splitlines())
-        self.assertEqual(set(sums), set(HOSTS.values()))
+        self.assertEqual(set(sums), set(HOSTS.values()) | {session2.BUNDLE})
         for host, name in HOSTS.items():
             self.assertEqual((SHIPPED/name).read_bytes(), emit(host), name)
             self.assertEqual(sha256(emit(host)).hexdigest(), sums[name])
+
+    def test_the_shipped_archive_is_the_package(self):
+        # Needs no builder: every entry is compared with its record or with the generator of the macro.
+        raw = (SHIPPED/session2.BUNDLE).read_bytes()
+        record = json.loads((session2.ROOT/'state/h145.json').read_text(encoding='ascii'))['archive']
+        self.assertEqual((sha256(raw).hexdigest(), len(raw)), (record['sha256'], record['bytes']))
+        sums = dict(reversed(line.split('  ')) for line in
+                    (SHIPPED/'SHA256SUMS').read_text(encoding='ascii').splitlines())
+        self.assertEqual(sums[session2.BUNDLE], record['sha256'])
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            names = archive.namelist()
+            wanted = session2.inputs()
+            self.assertEqual(sorted(names), sorted([*wanted, *session2.KIT]))
+            self.assertEqual(len(names), record['entries'])
+            for name, (size, digest) in wanted.items():
+                data = archive.read(name)
+                self.assertEqual((len(data), sha256(data).hexdigest()), (size, digest), name)
+            for host, name in HOSTS.items():
+                self.assertEqual(archive.read(name), emit(host), name)
+            self.assertEqual(archive.read('README.txt'), session2.readme())
+            # Flat, and nothing that a tester would have to trust beyond parts, two macros and a text.
+            self.assertTrue(all('/' not in n and '\\' not in n for n in names))
+            self.assertEqual({n.rsplit('.', 1)[1] for n in names}, {'CATPart', 'CATScript', 'vbs', 'txt'})
 
     def test_the_record_matches(self):
         stored = json.loads((session2.ROOT/'state/h145.json').read_text(encoding='ascii'))
