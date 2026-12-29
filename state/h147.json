@@ -1,0 +1,327 @@
+{
+  "hypothesis": "H-147",
+  "catia_tested": false,
+  "measured": true,
+  "cases": {
+    "E01": {
+      "spec_span": [
+        5127,
+        20696
+      ],
+      "changed_spec_bytes": 2,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E02": {
+      "spec_span": [
+        5127,
+        20696
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E03": {
+      "spec_span": [
+        5127,
+        24664
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E04": {
+      "spec_span": [
+        5127,
+        24664
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E05": {
+      "spec_span": [
+        5127,
+        22212
+      ],
+      "changed_spec_bytes": 5,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E06": {
+      "spec_span": [
+        5127,
+        22212
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E07": {
+      "spec_span": [
+        5127,
+        21945
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E08": {
+      "spec_span": [
+        5127,
+        21945
+      ],
+      "changed_spec_bytes": 4,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E09": {
+      "spec_span": [
+        5127,
+        23482
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 3,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E10": {
+      "spec_span": [
+        5127,
+        23482
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E11": {
+      "spec_span": [
+        5127,
+        23482
+      ],
+      "changed_spec_bytes": 5,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E12": {
+      "spec_span": [
+        5127,
+        23482
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E13": {
+      "spec_span": [
+        5127,
+        23850
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E14": {
+      "spec_span": [
+        5127,
+        23850
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "none",
+      "through_hole": null
+    },
+    "E15": {
+      "spec_span": [
+        5127,
+        27274
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E16": {
+      "spec_span": [
+        5127,
+        27274
+      ],
+      "changed_spec_bytes": 5,
+      "display_delta_bytes": 6,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E17": {
+      "spec_span": [
+        5127,
+        27274
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E18": {
+      "spec_span": [
+        5127,
+        27274
+      ],
+      "changed_spec_bytes": 4,
+      "display_delta_bytes": 6,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E19": {
+      "spec_span": [
+        5127,
+        27354
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E20": {
+      "spec_span": [
+        5127,
+        27354
+      ],
+      "changed_spec_bytes": 2,
+      "display_delta_bytes": 6,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E21": {
+      "spec_span": [
+        5127,
+        27354
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E22": {
+      "spec_span": [
+        5127,
+        27354
+      ],
+      "changed_spec_bytes": 4,
+      "display_delta_bytes": 9,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E23": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E24": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 2,
+      "display_delta_bytes": 6,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E25": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": "agree"
+    },
+    "E26": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 4,
+      "display_delta_bytes": 9,
+      "signal": "volume",
+      "through_hole": "specification"
+    },
+    "E27": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 6,
+      "display_delta_bytes": 3,
+      "signal": "centroid_x",
+      "through_hole": "specification"
+    },
+    "E28": {
+      "spec_span": [
+        5127,
+        28315
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": 3,
+      "signal": "centroid_y",
+      "through_hole": "specification"
+    },
+    "E29": {
+      "spec_span": [
+        5127,
+        23219
+      ],
+      "changed_spec_bytes": 2,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E30": {
+      "spec_span": [
+        5127,
+        31407
+      ],
+      "changed_spec_bytes": 1,
+      "display_delta_bytes": 0,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E31": {
+      "spec_span": [
+        5127,
+        48864
+      ],
+      "changed_spec_bytes": 2,
+      "display_delta_bytes": 35,
+      "signal": "volume",
+      "through_hole": null
+    },
+    "E32": {
+      "spec_span": [
+        5127,
+        29966
+      ],
+      "changed_spec_bytes": 3,
+      "display_delta_bytes": -3,
+      "signal": "centroid_x",
+      "through_hole": null
+    }
+  }
+}

@@ -165,6 +165,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
 
+[H-147](../formats/h147.md) isolates an old body and display by replacing only the same-identity specification on 32 generated pairs. Two construction routes agree byte for byte. Of 31 distinguishable edits, three require a signed centroid. The M10 thread depth is a parameter-only control. Native regeneration remains open.
+
 [H-144](../formats/h144.md) supplies [32 matched edits](../state/h144.json) for the proposed second session. On generated inputs one edit can change up to three LENGTH records. The K16 thread-depth trial changes neither volume nor centroid. The 64 candidate inputs are reproducible offline. Native reachability and restart measurements remain open.
 
 [H-143](../formats/h143.md) checks one through Hole across the specification, stored body and both displayed rims. The [command](RETURNED.md#through-hole-consistency) isolated 60/60 position conflicts and 6/6 radius or height conflicts on generated K20. Two old readings can outvote the only current one. All 60 missing-source controls stayed unknown.
