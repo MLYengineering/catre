@@ -38,6 +38,9 @@ SHIPPED = ROOT/'examples/session2'
 BUNDLE = 'catre_session2.zip'
 PAIRS = json.loads((ROOT/'state/h144.json').read_text(encoding='ascii'))['cases']
 LIMIT = 16*1024*1024
+# Constraint types of the automation interface: a radius or diameter, and a distance.
+KINDS = {'sketch_radius': 14, 'axis_distance': 1}
+VOLUME_TOL, CENTRE_TOL, LENGTH_TOL = .1, .001, .001
 FROM_LADDER = ('Exists', 'Text', 'Done', 'Sessions', 'Size', 'Has', 'SolidVolume', 'SpaVolume', 'AnalyzeVolume',
                'Snapshot', 'Measure', 'CircleOf', 'CircleRadius', 'Note', 'Num', 'Flag', 'Clean', 'Halt')
 FROM_TWIN = ('BuildPlate', 'RadiusConstraint')
@@ -88,16 +91,25 @@ def edit_lines(pair):
         return [f'Set target = {feature}.{access["member"]}',
                 f'If Abs(target.Value - {old!r}) > 0.001 Then Halt "unexpected_value"',
                 f'target.Value = {new!r}']
-    kind = {'sketch_radius': 14, 'axis_distance': 1}.get(access['kind'])
+    kind = KINDS.get(access['kind'])
     need(kind is not None, 'unknown_access')
     return [f'SetConstraint id, {feature}.Sketch, {kind}, {old!r}, {new!r}']
+
+
+def read_lines(pair):
+    """The statements that read the dimension of one pair back."""
+    access = pair['access']
+    first = f'Set shape = doc.Part.MainBody.Shapes.Item("{access["feature"]}")'
+    if access['kind'] == 'feature_length':
+        return [first, f'value = Num(shape.{access["member"]}.Value)']
+    return [first, f'value = Listed(shape.Sketch, {KINDS[access["kind"]]})']
 
 
 def member_of(pair):
     """The member the stand-in has to offer for a pair."""
     access = pair['access']
     return access['member'] if access['kind'] == 'feature_length' else \
-        'Sketch'+str({'sketch_radius': 14, 'axis_distance': 1}[access['kind']])
+        'Sketch'+str(KINDS[access['kind']])
 
 
 def body_lines():
@@ -304,23 +316,28 @@ def body_lines():
         '    Dim doc',
         '    Set doc = OpenInput(id, path, bytes)',
         '    Keep id, "opened", doc, True',
+        '    Readback id & ".opened", Mid(id, 3), doc',
         '    Stage = "update"',
         '    Note id & ".mark.update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".update", "done"',
         '    Observe id & ".updated", doc, False',
+        '    Readback id & ".updated", Mid(id, 3), doc',
         '    Stage = "edit"',
         '    Note id & ".mark.edit", "begin"',
         '    EditPair id, doc',
         '    Note id & ".edit", "done"',
         '    Keep id, "pending", doc, False',
+        '    Readback id & ".pending", Mid(id, 3), doc',
         '    Stage = "edit_update"',
         '    Note id & ".mark.edit_update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".edit_update", "done"',
         '    Keep id, "edited", doc, False',
+        '    Readback id & ".edited", Mid(id, 3), doc',
         '    Set doc = Reopen(id, "edited", doc)',
         '    Keep id, "final", doc, True',
+        '    Readback id & ".final", Mid(id, 3), doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
@@ -331,13 +348,16 @@ def body_lines():
         '    Dim doc',
         '    Set doc = OpenInput(id, path, bytes)',
         '    Observe id & ".opened", doc, True',
+        '    Readback id & ".opened", Mid(id, 3), doc',
         '    Stage = "update"',
         '    Note id & ".mark.update", "begin"',
         '    doc.Part.Update',
         '    Note id & ".update", "done"',
         '    Keep id, "updated", doc, False',
+        '    Readback id & ".updated", Mid(id, 3), doc',
         '    Set doc = Reopen(id, "updated", doc)',
         '    Keep id, "final", doc, True',
+        '    Readback id & ".final", Mid(id, 3), doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
@@ -411,6 +431,7 @@ def body_lines():
         '    Set Current = doc',
         '    Note id & ".open", "done"',
         '    Observe id & ".fresh", doc, True',
+        '    If Left(id, 4) = "f_n_" Or Left(id, 4) = "f_o_" Then Readback id & ".fresh", Mid(id, 5), doc',
         '    Stage = "close"',
         '    doc.Close',
         '    Set Current = Nothing',
@@ -418,10 +439,12 @@ def body_lines():
         '',
         "' Set the constraint of a sketch that has this type and this value. A radius",
         "' may be stored as a diameter. Without a match by type any constraint with",
-        "' the value is taken and the report says which type it had.",
+        "' the value is taken and the report says which type it had. The report also",
+        "' says how many constraints matched: with more than one the first is taken.",
         'Sub SetConstraint(id, sketch, kind, old, fresh)',
-        '    Dim i, pass, constraint, value, factor',
+        '    Dim i, pass, constraint, value, factor, hits, chosen, scale',
         '    For pass = 1 To 2',
+        '        hits = 0',
         '        For i = 1 To sketch.Constraints.Count',
         '            Set constraint = sketch.Constraints.Item(i)',
         '            value = Empty',
@@ -432,19 +455,47 @@ def body_lines():
         '            If Not IsEmpty(value) And (pass = 2 Or constraint.Type = kind) Then',
         '                factor = 0',
         '                If Abs(value - old) < 0.001 Then factor = 1',
-        '                If kind = 14 And Abs(value - 2 * old) < 0.001 Then factor = 2',
+        '                If factor = 0 And kind = 14 And Abs(value - 2 * old) < 0.001 Then factor = 2',
         '                If factor > 0 Then',
-        '                    Note id & ".constraint_index", Num(i)',
-        '                    Note id & ".constraint_type", Num(constraint.Type)',
-        '                    Note id & ".constraint_factor", Num(factor)',
-        '                    constraint.Dimension.Value = fresh * factor',
-        '                    Exit Sub',
+        '                    hits = hits + 1',
+        '                    If hits = 1 Then',
+        '                        chosen = i',
+        '                        scale = factor',
+        '                    End If',
         '                End If',
         '            End If',
         '        Next',
+        '        If hits > 0 Then',
+        '            Set constraint = sketch.Constraints.Item(chosen)',
+        '            Note id & ".constraint_index", Num(chosen)',
+        '            Note id & ".constraint_type", Num(constraint.Type)',
+        '            Note id & ".constraint_factor", Num(scale)',
+        '            Note id & ".constraint_candidates", Num(hits)',
+        '            constraint.Dimension.Value = fresh * scale',
+        '            Exit Sub',
+        '        End If',
         '    Next',
         '    Halt "constraint_not_found"',
         'End Sub',
+        '',
+        "' The values of all constraints of one type in a sketch, in their order.",
+        'Function Listed(sketch, kind)',
+        '    Dim i, constraint, value',
+        '    Listed = ""',
+        '    For i = 1 To sketch.Constraints.Count',
+        '        Set constraint = sketch.Constraints.Item(i)',
+        '        If constraint.Type = kind Then',
+        '            value = Empty',
+        '            On Error Resume Next',
+        '            value = constraint.Dimension.Value',
+        '            Err.Clear',
+        '            On Error GoTo 0',
+        '            If Not IsEmpty(value) Then Listed = Listed & " " & Num(value)',
+        '        End If',
+        '    Next',
+        '    Listed = Trim(Listed)',
+        '    If Listed = "" Then Listed = "none"',
+        'End Function',
     ]
 
 
@@ -591,6 +642,21 @@ def script_lines(host):
              '            Halt "unknown_pair"',
              '    End Select',
              'End Sub',
+             '',
+             "' The dimension of a pair as CATIA holds it now, read the way the edit reaches it.",
+             "' The solid cannot show every edit: a thread depth changes no mass.",
+             'Sub Readback(label, pair, doc)',
+             '    Dim shape, value',
+             '    On Error Resume Next',
+             '    Err.Clear',
+             '    value = "unreadable"',
+             '    Select Case pair']
+    for name, pair in PAIRS.items():
+        main += [f'        Case "{name.lower()}"']+['            '+line for line in read_lines(pair)]
+    main += ['    End Select',
+             '    Note label & ".dim", value',
+             '    Err.Clear',
+             'End Sub',
              '']
     for name in ('Make', 'Edit', 'Slab', 'Base', 'Plate', 'NewHole', 'Ring', 'SecondBody', 'Constrained'):
         main += harvest[name]+['']
@@ -651,6 +717,7 @@ def common(obs, case):
             continue
         volume, centre = solid(obs, f'{k}.{name}')
         states[name] = dict(volume_mm3=volume, centroid_mm=centre, shapes=number(obs.get(f'{k}.{name}.shapes')),
+                            dimension=lengths(obs.get(f'{k}.{name}.dim')),
                             saved=obs.get(f'{k}.{name}.saved') == 'done' if keeps else None)
     return dict(case=k, kind=case.kind, run=k+'.begin' in obs,
                 end=obs.get(k+'.end', 'skipped' if k+'.skip' in obs else 'not_run'),
@@ -658,49 +725,134 @@ def common(obs, case):
                 last_mark=marks[-1] if marks else None, states=states)
 
 
-def agrees(state, want, findings, label):
-    """Compare one measured state with a predicted volume and signed centroid."""
+def lengths(text):
+    """The numbers of a dimension line, or None if the macro could not read the dimension."""
+    parts = (text or '').split()
+    if not parts or any(number(p) is None for p in parts):
+        return None
+    return [number(p) for p in parts]
+
+
+def apart(a, b):
+    """Whether two predicted solids differ by volume, and whether by signed centroid."""
+    return (abs(a['volume_mm3']-b['volume_mm3']) > VOLUME_TOL,
+            any(abs(x-y) > CENTRE_TOL for x, y in zip(a['centroid_mm'], b['centroid_mm'])))
+
+
+def expected_lengths(pair, target, base):
+    """What the dimension line should hold while the dimension reads from_mm (target 0) or to_mm (1).
+
+    For a member that is one number. For a sketch it is the list of constraints of that type. With the
+    list read from the opened original as base, the edited list is that list with one value replaced.
+    Without it only the presence of the value can be checked: None.
+    """
+    access = pair['access']
+    old, new = float(access['from_mm']), float(access['to_mm'])
+    if access['kind'] == 'feature_length':
+        return [new if target else old]
+    if base is None:
+        return None
+    for factor in (1, 2) if access['kind'] == 'sketch_radius' else (1,):
+        hits = [i for i, v in enumerate(base) if abs(v-old*factor) <= LENGTH_TOL]
+        if hits:
+            out = list(base)
+            if target:
+                out[hits[0]] = new*factor
+            return sorted(out)
+    return None
+
+
+def weigh(state, want, other, pair, target, base, label, findings, gaps):
+    """Judge one state of a pair.
+
+    A finding is an observation that disagrees with the prediction. A gap is a prediction that nothing
+    observed could have told from its alternative: the same case with the other solid or the other value
+    would have read the same. A state with a gap is unverified, not passed.
+    """
     if state is None:
         findings.append(f'{label}: not reached')
         return
-    if state['volume_mm3'] is None or not near(state['volume_mm3'], want['volume_mm3'], .1):
-        findings.append(f'{label}.volume_mm3: predicted {want["volume_mm3"]:.2f}, observed {state["volume_mm3"]}')
-    centre = state['centroid_mm']
-    if centre is not None and any(abs(a-b) > .001 for a, b in zip(centre, want['centroid_mm'])):
-        findings.append(f'{label}.centroid_mm: predicted {want["centroid_mm"]}, observed '
-                        f'{[round(c, 4) for c in centre]}')
+    by_volume, by_centre = apart(want, other)
+    told, before = False, len(findings)
+    volume, centre = state['volume_mm3'], state['centroid_mm']
+    if volume is None:
+        gaps.append(f'{label}.volume_mm3: not measured')
+    elif abs(volume-want['volume_mm3']) > VOLUME_TOL:
+        findings.append(f'{label}.volume_mm3: predicted {want["volume_mm3"]:.2f}, observed {volume:.2f}')
+    else:
+        told = by_volume
+    if centre is not None:
+        if any(abs(a-b) > CENTRE_TOL for a, b in zip(centre, want['centroid_mm'])):
+            findings.append(f'{label}.centroid_mm: predicted {want["centroid_mm"]}, observed '
+                            f'{[round(c, 4) for c in centre]}')
+        elif volume is not None:
+            told = told or by_centre
+    if (by_volume or by_centre) and not told and volume is not None and len(findings) == before:
+        gaps.append(f'{label}.centroid_mm: not measured, and the volume is the same before and after this edit')
+    read = state['dimension']
+    access = pair['access']
+    values = (float(access['from_mm']), float(access['to_mm']))
+    if read is None:
+        if not (by_volume or by_centre):
+            gaps.append(f'{label}.dimension: not read, and the solid does not show this edit')
+        return
+    wanted = expected_lengths(pair, target, base)
+    if wanted is not None:
+        if len(read) != len(wanted) or any(abs(a-b) > LENGTH_TOL for a, b in zip(sorted(read), wanted)):
+            findings.append(f'{label}.dimension: predicted {wanted}, observed {sorted(read)}')
+        return
+    factors = (1, 2) if access['kind'] == 'sketch_radius' else (1,)
+    if not any(abs(v-values[target]*f) <= LENGTH_TOL for v in read for f in factors):
+        findings.append(f'{label}.dimension: {values[target]} not among {sorted(read)}')
+    elif not (by_volume or by_centre):
+        gaps.append(f'{label}.dimension: no list of the original to compare with')
+
+
+def verdict(end, findings, gaps):
+    """True: complete and every prediction was told from its alternative. None: complete, nothing
+    disagrees, something could not be told. False: stopped, or an observation disagrees."""
+    if end != 'complete' or findings:
+        return False
+    return None if gaps else True
 
 
 def read_pair(obs, name, by_key):
     """One matched pair: the edit CATIA made on the original against the part the editor made."""
     pair, low = PAIRS[name], name.lower()
+    old, new = pair['original'], pair['edited']
     native, offline = common(obs, by_key['n_'+low]), common(obs, by_key['o_'+low])
-    made, taken = [], []
-    agrees(native['states']['opened'], pair['original'], made, f'n_{low}.opened')
-    for state in ('edited', 'final'):
-        agrees(native['states'][state], pair['edited'], made, f'n_{low}.{state}')
-    if native['states']['pending'] is not None:
-        # Before Update the solid is still that of the original.
-        agrees(native['states']['pending'], pair['original'], made, f'n_{low}.pending')
+    opened = native['states']['opened']
+    base = opened and opened['dimension']
+    made, made_gaps, taken, taken_gaps = [], [], [], []
+    # Before Update the solid is still that of the original, with the new value in the dimension.
+    for state, want, other, target in (('opened', old, new, 0), ('pending', old, new, 1),
+                                       ('edited', new, old, 1), ('final', new, old, 1)):
+        weigh(native['states'][state], want, other, pair, target, base, f'n_{low}.{state}', made, made_gaps)
     for state in ('opened', 'updated', 'final'):
-        agrees(offline['states'][state], pair['edited'], taken, f'o_{low}.{state}')
-    fresh = {}
+        weigh(offline['states'][state], new, old, pair, 1, base, f'o_{low}.{state}', taken, taken_gaps)
+    after, fresh_findings, fresh_gaps = {}, [], []
     for side in ('n_', 'o_'):
         seen = common(obs, by_key['f_'+side+low])
-        findings = []
+        findings, gaps = [], []
         if seen['run']:
-            agrees(seen['states']['fresh'], pair['edited'], findings, f'f_{side}{low}.fresh')
-        fresh[side] = dict(run=seen['run'], end=seen['end'], findings=findings)
+            weigh(seen['states']['fresh'], new, old, pair, 1, base, f'f_{side}{low}.fresh', findings, gaps)
+        after[side] = verdict(seen['end'], findings, gaps) if seen['run'] else None
+        fresh_findings += findings
+        fresh_gaps += gaps
+    candidates = number(obs.get(f'n_{low}.constraint_candidates'))
     return dict(
         pair=name, family=pair['family'], dimension=pair['dimension'], from_mm=pair['from_mm'],
         to_mm=pair['to_mm'], access=pair['access']['kind'],
+        told_by=[n for n, yes in zip(('volume', 'centroid'), apart(old, new)) if yes] or ['dimension'],
         constraint_type=obs.get(f'n_{low}.constraint_type'),
-        native=dict(end=native['end'], stage=native['stage'], error_text=native['error_text'], findings=made),
-        offline=dict(end=offline['end'], stage=offline['stage'], error_text=offline['error_text'], findings=taken),
-        catia_makes_the_edit=native['end'] == 'complete' and not made,
-        catia_takes_the_edited_part=offline['end'] == 'complete' and not taken,
-        after_restart={side: v['run'] and v['end'] == 'complete' and not v['findings'] for side, v in fresh.items()},
-        fresh_findings=fresh['n_']['findings']+fresh['o_']['findings'],
+        constraint_candidates=None if candidates is None else int(candidates),
+        native=dict(end=native['end'], stage=native['stage'], error_text=native['error_text'], findings=made,
+                    unverified=made_gaps),
+        offline=dict(end=offline['end'], stage=offline['stage'], error_text=offline['error_text'], findings=taken,
+                     unverified=taken_gaps),
+        catia_makes_the_edit=verdict(native['end'], made, made_gaps),
+        catia_takes_the_edited_part=verdict(offline['end'], taken, taken_gaps),
+        after_restart=after, fresh_findings=fresh_findings, fresh_unverified=fresh_gaps,
         parameters=listed(obs, f'n_{low}.final'))
 
 
@@ -743,11 +895,14 @@ def judge(obs):
     for case in second:
         if case.source.startswith('a_'):
             seen = common(obs, case)
-            final = solid(obs, case.source+'.final')[0]
+            final, was = solid(obs, case.source+'.final')
             now = seen['states']['fresh'] and seen['states']['fresh']['volume_mm3']
+            here = seen['states']['fresh'] and seen['states']['fresh']['centroid_mm']
+            moved = was is not None and here is not None and any(abs(a-b) > CENTRE_TOL for a, b in zip(was, here))
             fresh_ablation[case.source[2:]] = (None if not seen['run'] else
                                                bool(seen['end'] == 'complete' and final is not None
-                                                    and now is not None and near(now, final, .1)))
+                                                    and now is not None and near(now, final, VOLUME_TOL)
+                                                    and not moved))
     sessions = sorted({key.split('.')[0] for key in obs if re.fullmatch(r's\d+\.session', key)},
                       key=lambda s: int(s[1:]))
     return dict(
@@ -761,10 +916,18 @@ def judge(obs):
                               for h in harvest if h['end'] == 'stopped'},
                      volume_findings=[f for h in harvest for f in h['findings']]),
         pairs=dict(cases=pairs,
-                   catia_makes_the_edit=[p['pair'] for p in pairs if p['catia_makes_the_edit']],
-                   catia_takes_the_edited_part=[p['pair'] for p in pairs if p['catia_takes_the_edited_part']],
-                   both=[p['pair'] for p in pairs if p['catia_makes_the_edit'] and p['catia_takes_the_edited_part']],
-                   hold_after_restart=[p['pair'] for p in pairs if all(p['after_restart'].values())]),
+                   catia_makes_the_edit=[p['pair'] for p in pairs if p['catia_makes_the_edit'] is True],
+                   catia_takes_the_edited_part=[p['pair'] for p in pairs
+                                                if p['catia_takes_the_edited_part'] is True],
+                   both=[p['pair'] for p in pairs if p['catia_makes_the_edit'] is True
+                         and p['catia_takes_the_edited_part'] is True],
+                   hold_after_restart=[p['pair'] for p in pairs
+                                       if all(v is True for v in p['after_restart'].values())],
+                   # Complete and without a contradiction, but an observation that would decide is missing.
+                   unverified={p['pair']: p['native']['unverified']+p['offline']['unverified']+p['fresh_unverified']
+                               for p in pairs
+                               if p['native']['unverified'] or p['offline']['unverified'] or p['fresh_unverified']},
+                   ambiguous_constraint=[p['pair'] for p in pairs if (p['constraint_candidates'] or 0) > 1]),
         ablation=dict(control_as_in_the_first_run=ablation['control_as_in_the_first_run'],
                       completed=ablation['completed'], conclusions=ablation['conclusions'],
                       rungs=ablation['rungs'], holds_after_restart=fresh_ablation))

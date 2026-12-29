@@ -198,6 +198,12 @@ python3 -S -m tools.tour</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="restart145"><summary>Session 2 · Can an unchanged volume hide a missed edit?</summary>
+<p>Moving a hole changes the center of mass but leaves the volume unchanged. We tested the report reader with 32 synthetic edit pairs. We replaced the measurements after restart on one side at a time with the original values.</p>
+<p>With the center of mass recorded, the reader caught all three unchanged positions. When that measurement was missing, it counted all three as successful. A fourth edit, M10 thread depth, needs a direct parameter check even with a complete center of mass.</p>
+<p>This offline test covers the reader at <a href="https://github.com/MLYengineering/catre/blob/2d0e83acb575ebf910dc35764186169aef4a1d2b/tools/session2.py#L661-L704">2d0e83a</a>. It says nothing about whether CATIA applied these edits. Session 2 has no native result here.</p>
+<p>Corrected the same day. The reader now lists a move without a measured center of mass as unverified, and the macro reads each edited dimension back, including the thread depth. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h145.md#a-pass-needs-an-observation-that-could-have-failed">What a pass needs now ↗</a>. Offline only.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#session-2-restart-controls">Reproduce the test and check which axis moved ↗</a></details>
 <details id="check143"><summary>H-143 · Is the hole in the same place in all three records?</summary>
 <p>A 5 mm shift leaves the volume unchanged. The new offline check reads the sketch, the stored cylinder and both openings in the display. It compares their centers, radii and heights.</p>
 <pre><code>python3 -S -m tools.returned --parts examples/features/K20_positioned.CATPart</code></pre>

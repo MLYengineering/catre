@@ -873,6 +873,8 @@ Class MockMeasurable
     End Property
     Public Sub GetCOG(cog)
         Dim block, axis
+        ' An installation whose measure gives a volume and no centre.
+        If MockScenario = "no_cog" Then Err.Raise 1053
         If GetS("epart") Then
             For axis = 0 To 2
                 cog(axis) = GetS("e_a" & (axis + 1))

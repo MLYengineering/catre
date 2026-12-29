@@ -66,6 +66,12 @@ original, and the same part with one dimension changed by the
 | CATIA opens the part the editor made, and updates | the same prediction, before and after | The editor wrote a part that CATIA reads differently. |
 | Both final saves, compared by attribute | which attributes differ | That is what the editor does not set. |
 
+A pass needs an observation that could have failed. 28 edits change the
+volume. Three moves, E27, E28 and E32, show only in the signed centroid:
+without a measured centroid they are reported as unverified. The thread
+depth E14 changes no mass: it counts only by the dimension that the macro
+reads back in every state.
+
 The 32 dimensions: 25 through a member of the feature, such as the length of
 a limit or the diameter, depth, head and thread values of a Hole. 4 through a
 radius constraint of the feature sketch, 3 through a distance constraint. A
@@ -83,7 +89,9 @@ python -m tools.session2 pairs FOLDER
 `check` reads the report and the folder. It lists the specimens harvested in
 all five states and those that stopped with CATIA's error text. For each pair
 it says whether CATIA made the edit, whether CATIA took the edited part and
-whether both held after the restart. For the ablation it gives the answers of
+whether both held after the restart. A pair with no contradiction and a
+missing observation is listed under `unverified` with what is missing, and
+is in none of the lists of passes. For the ablation it gives the answers of
 [H-129](../formats/h129.md). It counts a run as native only if every saved
 part is a CATIA container.
 
