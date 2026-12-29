@@ -40,6 +40,7 @@ def case_rows(case):
     """The lines of one case as the macro writes them if CATIA does what is predicted."""
     k = case.key
     rows = [(f'{k}.begin', 1)]
+    dims = None
     if case.kind == 'ablate':
         rung = ablate129.BY_KEY[case.source]
         for key, value in rung_rows(rung)[1:]:
@@ -63,8 +64,13 @@ def case_rows(case):
                 which = dict.fromkeys([n for n, _ in STATES[case.kind]], new)
             volumes = {n: w['volume_mm3'] for n, w in which.items()}
             centres = {n: w['centroid_mm'] for n, w in which.items()}
+            dims = {n: pair['access']['to_mm'] for n in which}
+            if case.kind == 'native':
+                dims['opened'] = dims['updated'] = pair['access']['from_mm']
     for state, saved in STATES[case.kind]:
         rows += state_rows(k, state, volumes[state], centres[state], saved)
+        if dims:
+            rows.append((f'{k}.{state}.dim', repr(float(dims[state]))))
     return rows+[(f'{k}.end', 'complete')]
 
 
@@ -202,6 +208,88 @@ class JudgeTests(TestCase):
         self.assertEqual([p for p in PAIRS if p not in found['pairs']['catia_takes_the_edited_part']], ['E05'])
         self.assertEqual(found['pairs']['catia_makes_the_edit'], list(PAIRS))
 
+    def test_a_stale_solid_after_the_restart_never_passes(self):
+        # The counter-check of 29 December 2026: the fresh observations of one side are those of the
+        # original. With the centroid three moves at equal volume used to pass without it, and the
+        # thread depth, which changes no mass, passed always.
+        for side in 'no':
+            for mode in ('stale', 'missing', 'unmeasurable'):
+                change = {}
+                for name, pair in PAIRS.items():
+                    prefix, old = f'f_{side}_{name.lower()}.fresh.', pair['original']
+                    change[prefix+'volume'] = old['volume_mm3']*1e-9
+                    change[prefix+'cog'] = {'stale': ' '.join(map(repr, old['centroid_mm'])), 'missing': None,
+                                            'unmeasurable': mode}[mode]
+                    change[prefix+'dim'] = repr(float(pair['access']['from_mm']))
+                found = judge(parse_report(report_text(change=change)))['pairs']
+                self.assertEqual(found['hold_after_restart'], [], (side, mode))
+                # A contradiction is a finding. Only a move without a centroid is left undecided.
+                self.assertEqual(list(found['unverified']), [] if mode == 'stale' else ['E27', 'E28', 'E32'])
+                self.assertEqual(found['both'], list(PAIRS))
+                for case in found['cases']:
+                    # The old value was read back: a finding for every pair, also without a centroid.
+                    self.assertIs(case['after_restart'][side+'_'], False, (case['pair'], mode))
+                    self.assertIs(case['after_restart']['on'[side == 'o']+'_'], True)
+
+    def test_without_a_centroid_a_move_is_unverified_and_not_passed(self):
+        moves = [n for n, p in PAIRS.items() if p['original']['volume_mm3'] == p['edited']['volume_mm3']
+                 and p['original']['centroid_mm'] != p['edited']['centroid_mm']]
+        self.assertEqual(moves, ['E27', 'E28', 'E32'])
+        change = {key: 'unmeasurable' for case in FIRST+SECOND if case.kind in ('native', 'offline', 'fresh')
+                  and not case.source.startswith('a_') for state, _ in STATES[case.kind]
+                  for key in [f'{case.key}.{state}.cog']}
+        found = judge(parse_report(report_text(change=change)))['pairs']
+        rest = [n for n in PAIRS if n not in moves]
+        for key in ('catia_makes_the_edit', 'catia_takes_the_edited_part', 'both', 'hold_after_restart'):
+            self.assertEqual(found[key], rest, key)
+        self.assertEqual(list(found['unverified']), moves)
+        for case in found['cases']:
+            want = None if case['pair'] in moves else True
+            self.assertIs(case['catia_makes_the_edit'], want, case['pair'])
+            self.assertEqual(case['native']['findings'], [])
+        self.assertIn('n_e27.opened.centroid_mm: not measured', found['unverified']['E27'][0])
+
+    def test_the_thread_depth_needs_its_own_reading(self):
+        case = lambda found: next(c for c in found['pairs']['cases'] if c['pair'] == 'E14')
+        self.assertEqual(case(judge(parse_report(report_text())))['told_by'], ['dimension'])
+        self.assertEqual({c['pair'] for c in judge(parse_report(report_text()))['pairs']['cases']
+                          if c['told_by'] == ['dimension']}, {'E14'})
+        # Not read: unverified, with the solid in perfect agreement.
+        found = judge(parse_report(report_text(change={'f_n_e14.fresh.dim': 'unreadable'})))
+        self.assertIsNone(case(found)['after_restart']['n_'])
+        self.assertNotIn('E14', found['pairs']['hold_after_restart'])
+        self.assertEqual(found['pairs']['unverified'],
+                         {'E14': ['f_n_e14.fresh.dimension: not read, and the solid does not show this edit']})
+        # Read, and it is the old value.
+        found = judge(parse_report(report_text(change={'o_e14.final.dim': '10.0'})))
+        self.assertIs(case(found)['catia_takes_the_edited_part'], False)
+        self.assertEqual(case(found)['offline']['findings'],
+                         ['o_e14.final.dimension: predicted [12.0], observed [10.0]'])
+        # A dimension that disagrees is a finding for every pair, also where the solid agrees.
+        found = judge(parse_report(report_text(change={'n_e05.final.dim': '14.0'})))
+        self.assertNotIn('E05', found['pairs']['catia_makes_the_edit'])
+
+    def test_a_sketch_with_two_equal_distances(self):
+        # Two constraints of 35 mm: the macro takes the first and says that there were two. The list of
+        # the original with one value replaced is what the later states must show.
+        both = {f'{k}.{state}.dim': value for k, states in (
+            ('n_e27', (('opened', '55 25'), ('updated', '55 25'), ('pending', '50 25'), ('edited', '50 25'),
+                       ('final', '25 50'))),
+            ('o_e27', (('opened', '50 25'), ('updated', '50 25'), ('final', '50 25'))),
+            ('f_n_e27', (('fresh', '50 25'),)), ('f_o_e27', (('fresh', '50 25'),))) for state, value in states}
+        found = judge(parse_report(report_text(change={**both, 'n_e27.constraint_candidates': 2})))
+        self.assertIn('E27', found['pairs']['both'])
+        self.assertEqual(found['pairs']['ambiguous_constraint'], ['E27'])
+        # The other distance was driven instead.
+        found = judge(parse_report(report_text(change={**both, 'o_e27.final.dim': '55 20'})))
+        self.assertNotIn('E27', found['pairs']['catia_takes_the_edited_part'])
+        # A radius kept as a diameter.
+        found = judge(parse_report(report_text(change={
+            f'{k}.{state}.dim': '30' if (k, state) in (('n_e01', 'opened'), ('n_e01', 'updated')) else '36'
+            for k, kind in (('n_e01', 'native'), ('o_e01', 'offline'), ('f_n_e01', 'fresh'), ('f_o_e01', 'fresh'))
+            for state, _ in STATES[kind]})))
+        self.assertIn('E01', found['pairs']['hold_after_restart'])
+
     def test_a_pending_state_that_was_updated_by_itself_is_a_finding(self):
         new = PAIRS['E03']['edited']
         found = judge(parse_report(report_text(change={'n_e03.pending.volume': new['volume_mm3']*1e-9})))
@@ -324,6 +412,13 @@ class EngineTests(TestCase):
         kinds = {c['pair']: c['constraint_type'] for c in found['pairs']['cases'] if c['access'] != 'feature_length'}
         self.assertEqual(set(kinds.values()), {'14', '1'})
         self.assertEqual(found['pairs']['cases'][0]['parameters'], [['Part1\\Pocket_Circle\\Sketch14', '18mm']])
+        self.assertEqual(found['pairs']['unverified'], {})
+        self.assertEqual(found['pairs']['ambiguous_constraint'], [])
+        report = (folder/REPORT).read_text(encoding='ascii')
+        for line in ('n_e14.opened.dim=10', 'n_e14.pending.dim=12', 'f_o_e14.fresh.dim=12', 'n_e27.opened.dim=55',
+                     'f_n_e27.fresh.dim=50', 'n_e27.constraint_candidates=1'):
+            self.assertIn(line+'\n', report)
+        self.assertEqual(report.count('.dim='), 32*(5+3+2))
         # Stage 3: the reader of H-129 gets all nine parts and all six states.
         self.assertEqual(found['ablation']['completed'], [r.key for r in ablate129.RUNGS])
         self.assertTrue(all(v is True for v in found['ablation']['conclusions'].values()))
@@ -354,6 +449,19 @@ class EngineTests(TestCase):
         self.assertFalse(case['catia_makes_the_edit'])
         self.assertEqual(case['native']['end'], 'complete')
         self.assertEqual({f.split('.')[1] for f in case['native']['findings']}, {'edited', 'final'})
+
+    def test_an_installation_that_measures_no_centre(self):
+        folder, said = self.run_macro('nocog', 'no_cog')
+        self.assertIn('First run done.', said)
+        _, said = self.run_macro('nocog', 'no_cog', again=True)
+        self.assertIn('Done.', said)
+        found = check(folder)['pairs']
+        moves = ['E27', 'E28', 'E32']
+        rest = [n for n in PAIRS if n not in moves]
+        # The thread depth is told by its own reading, the moves by nothing: unverified, not passed.
+        for key in ('catia_makes_the_edit', 'catia_takes_the_edited_part', 'both', 'hold_after_restart'):
+            self.assertEqual(found[key], rest, key)
+        self.assertEqual(list(found['unverified']), moves)
 
     def test_a_crash_is_skipped_and_the_first_run_goes_on(self):
         folder, said = self.run_macro('crash', 'rung:A8_:crash_on_open')

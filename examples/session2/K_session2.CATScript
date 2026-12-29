@@ -520,23 +520,28 @@ Sub NativeBody(id, path, bytes)
     Dim doc
     Set doc = OpenInput(id, path, bytes)
     Keep id, "opened", doc, True
+    Readback id & ".opened", Mid(id, 3), doc
     Stage = "update"
     Note id & ".mark.update", "begin"
     doc.Part.Update
     Note id & ".update", "done"
     Observe id & ".updated", doc, False
+    Readback id & ".updated", Mid(id, 3), doc
     Stage = "edit"
     Note id & ".mark.edit", "begin"
     EditPair id, doc
     Note id & ".edit", "done"
     Keep id, "pending", doc, False
+    Readback id & ".pending", Mid(id, 3), doc
     Stage = "edit_update"
     Note id & ".mark.edit_update", "begin"
     doc.Part.Update
     Note id & ".edit_update", "done"
     Keep id, "edited", doc, False
+    Readback id & ".edited", Mid(id, 3), doc
     Set doc = Reopen(id, "edited", doc)
     Keep id, "final", doc, True
+    Readback id & ".final", Mid(id, 3), doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -547,13 +552,16 @@ Sub OfflineBody(id, path, bytes)
     Dim doc
     Set doc = OpenInput(id, path, bytes)
     Observe id & ".opened", doc, True
+    Readback id & ".opened", Mid(id, 3), doc
     Stage = "update"
     Note id & ".mark.update", "begin"
     doc.Part.Update
     Note id & ".update", "done"
     Keep id, "updated", doc, False
+    Readback id & ".updated", Mid(id, 3), doc
     Set doc = Reopen(id, "updated", doc)
     Keep id, "final", doc, True
+    Readback id & ".final", Mid(id, 3), doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -627,6 +635,7 @@ Sub FreshBody(id, path)
     Set Current = doc
     Note id & ".open", "done"
     Observe id & ".fresh", doc, True
+    If Left(id, 4) = "f_n_" Or Left(id, 4) = "f_o_" Then Readback id & ".fresh", Mid(id, 5), doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -634,10 +643,12 @@ End Sub
 
 ' Set the constraint of a sketch that has this type and this value. A radius
 ' may be stored as a diameter. Without a match by type any constraint with
-' the value is taken and the report says which type it had.
+' the value is taken and the report says which type it had. The report also
+' says how many constraints matched: with more than one the first is taken.
 Sub SetConstraint(id, sketch, kind, old, fresh)
-    Dim i, pass, constraint, value, factor
+    Dim i, pass, constraint, value, factor, hits, chosen, scale
     For pass = 1 To 2
+        hits = 0
         For i = 1 To sketch.Constraints.Count
             Set constraint = sketch.Constraints.Item(i)
             value = Empty
@@ -648,19 +659,47 @@ Sub SetConstraint(id, sketch, kind, old, fresh)
             If Not IsEmpty(value) And (pass = 2 Or constraint.Type = kind) Then
                 factor = 0
                 If Abs(value - old) < 0.001 Then factor = 1
-                If kind = 14 And Abs(value - 2 * old) < 0.001 Then factor = 2
+                If factor = 0 And kind = 14 And Abs(value - 2 * old) < 0.001 Then factor = 2
                 If factor > 0 Then
-                    Note id & ".constraint_index", Num(i)
-                    Note id & ".constraint_type", Num(constraint.Type)
-                    Note id & ".constraint_factor", Num(factor)
-                    constraint.Dimension.Value = fresh * factor
-                    Exit Sub
+                    hits = hits + 1
+                    If hits = 1 Then
+                        chosen = i
+                        scale = factor
+                    End If
                 End If
             End If
         Next
+        If hits > 0 Then
+            Set constraint = sketch.Constraints.Item(chosen)
+            Note id & ".constraint_index", Num(chosen)
+            Note id & ".constraint_type", Num(constraint.Type)
+            Note id & ".constraint_factor", Num(scale)
+            Note id & ".constraint_candidates", Num(hits)
+            constraint.Dimension.Value = fresh * scale
+            Exit Sub
+        End If
     Next
     Halt "constraint_not_found"
 End Sub
+
+' The values of all constraints of one type in a sketch, in their order.
+Function Listed(sketch, kind)
+    Dim i, constraint, value
+    Listed = ""
+    For i = 1 To sketch.Constraints.Count
+        Set constraint = sketch.Constraints.Item(i)
+        If constraint.Type = kind Then
+            value = Empty
+            On Error Resume Next
+            value = constraint.Dimension.Value
+            Err.Clear
+            On Error GoTo 0
+            If Not IsEmpty(value) Then Listed = Listed & " " & Num(value)
+        End If
+    Next
+    Listed = Trim(Listed)
+    If Listed = "" Then Listed = "none"
+End Function
 
 ' The edit of one pair, as its record in state/h144.json describes it.
 Sub EditPair(id, doc)
@@ -783,6 +822,115 @@ Sub EditPair(id, doc)
         Case Else
             Halt "unknown_pair"
     End Select
+End Sub
+
+' The dimension of a pair as CATIA holds it now, read the way the edit reaches it.
+' The solid cannot show every edit: a thread depth changes no mass.
+Sub Readback(label, pair, doc)
+    Dim shape, value
+    On Error Resume Next
+    Err.Clear
+    value = "unreadable"
+    Select Case pair
+        Case "e01"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "e02"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e03"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e04"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e05"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            value = Num(shape.Diameter.Value)
+        Case "e06"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            value = Num(shape.BottomLimit.Dimension.Value)
+        Case "e07"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e08"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Num(shape.Diameter.Value)
+        Case "e09"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            value = Num(shape.Diameter.Value)
+        Case "e10"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            value = Num(shape.BottomLimit.Dimension.Value)
+        Case "e11"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            value = Num(shape.HeadDiameter.Value)
+        Case "e12"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            value = Num(shape.HeadDepth.Value)
+        Case "e13"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Metric")
+            value = Num(shape.BottomLimit.Dimension.Value)
+        Case "e14"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Metric")
+            value = Num(shape.ThreadDepth.Value)
+        Case "e15"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e16"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            value = Num(shape.Diameter.Value)
+        Case "e17"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            value = Num(shape.BottomLimit.Dimension.Value)
+        Case "e18"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Num(shape.Diameter.Value)
+        Case "e19"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e20"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "e21"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e22"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Num(shape.Diameter.Value)
+        Case "e23"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e24"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "e25"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e26"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Num(shape.Diameter.Value)
+        Case "e27"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Listed(shape.Sketch, 1)
+        Case "e28"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            value = Listed(shape.Sketch, 1)
+        Case "e29"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e30"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "e31"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "e32"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 1)
+    End Select
+    Note label & ".dim", value
+    Err.Clear
 End Sub
 
 ' Build the part of one specimen. Feature becomes what is switched off at the end.
