@@ -63,7 +63,7 @@ jobs:
         run: >-
           python -m unittest -v tools.test_endpoint94 tools.test_sketch_links94.SyntheticTests
           tools.test_sketch95.ReproductionTests.test_fresh_generators_and_historical_control
-          tools.test_returned.GeneratedTests tools.test_ladder121 tools.test_saved122 tools.test_features123 tools.test_ablate129 tools.test_harvest130 tools.test_session2
+          tools.test_returned.GeneratedTests tools.test_ladder121 tools.test_saved122 tools.test_features123 tools.test_ablate129 tools.test_harvest130 tools.test_session2 tools.test_bold146
           tools.test_package127 tools.test_editor128
       - name: Verify the driven K20 thickness edit without source replay
         run: python -m unittest -v tools.test_height141 tools.test_display141

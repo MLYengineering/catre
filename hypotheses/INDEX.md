@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Session 2 · [H-146 · Five tests of the second session that can fail](H-146.md)
+
 Parallel investigation · [H-145 · One macro for the second native session](H-145.md)
 
 Parallel investigation · [H-134 · Read the limits of saved R18 plates](H-134.md)
@@ -168,3 +170,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |
 | H-134 | [Read the limits of saved R18 plates](H-134.md) |
 | H-145 | [One macro for the second native session](H-145.md) |
+| H-146 | [Five tests of the second session that can fail](H-146.md) |

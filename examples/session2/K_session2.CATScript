@@ -17,7 +17,7 @@ Language="VBSCRIPT"
 ' folder.
 
 Dim Fso, ReportPath, Folder, Stage, Reason, Finished, VolumeSource, Current, Blocked, Session
-Dim Direction, CurrentId, Pad, Pocket, Hole, Extra, Tool, ToolPad, Param, Feature
+Dim Direction, CurrentId, Pad, Pocket, Hole, Extra, Tool, ToolPad, Param, Feature, Patcher, Found
 
 Function Ask()
     Ask = InputBox("Folder with the unpacked archive, " & "for example C:\catre-session2", "catre session 2")
@@ -34,6 +34,8 @@ Sub CATMain()
     Blocked = False
     VolumeSource = ""
     Direction = -1
+    Patcher = ""
+    Found = ""
     Set Current = Nothing
     Set Fso = CreateObject("Scripting.FileSystemObject")
     Folder = Ask()
@@ -171,6 +173,51 @@ Sub FirstRun()
     Run "o_e31", "offline", "E31_edited.CATPart", 122696
     Run "n_e32", "native", "E32_original.CATPart", 78133
     Run "o_e32", "offline", "E32_edited.CATPart", 78130
+    Run "g_1", "sweep", "G1_plate.CATPart", 63418
+    Run "g_2", "sweep", "G2_plate.CATPart", 63418
+    Run "g_3", "sweep", "G3_plate.CATPart", 63418
+    Run "g_4", "sweep", "G4_plate.CATPart", 63418
+    Run "g_5", "sweep", "G5_plate.CATPart", 63418
+    Run "g_6", "sweep", "G6_plate.CATPart", 63418
+    Run "g_7", "sweep", "G7_plate.CATPart", 63418
+    Run "g_8", "sweep", "G8_plate.CATPart", 63418
+    Run "p_identity", "patch", "", 0
+    Run "p_pad", "patch", "", 0
+    Run "p_pocket", "patch", "", 0
+    Run "p_radius1", "patch", "", 0
+    Run "p_radius2", "patch", "", 0
+    Run "p_hole", "patch", "", 0
+    Run "m_e01", "mixed", "M01_mixed.CATPart", 63418
+    Run "m_e02", "mixed", "M02_mixed.CATPart", 63418
+    Run "m_e03", "mixed", "M03_mixed.CATPart", 66727
+    Run "m_e04", "mixed", "M04_mixed.CATPart", 66727
+    Run "m_e05", "mixed", "M05_mixed.CATPart", 64602
+    Run "m_e06", "mixed", "M06_mixed.CATPart", 64602
+    Run "m_e07", "mixed", "M07_mixed.CATPart", 64094
+    Run "m_e08", "mixed", "M08_mixed.CATPart", 64094
+    Run "m_e09", "mixed", "M09_mixed.CATPart", 69605
+    Run "m_e10", "mixed", "M10_mixed.CATPart", 69605
+    Run "m_e11", "mixed", "M11_mixed.CATPart", 69605
+    Run "m_e12", "mixed", "M12_mixed.CATPart", 69605
+    Run "m_e13", "mixed", "M13_mixed.CATPart", 66240
+    Run "m_e15", "mixed", "M15_mixed.CATPart", 77612
+    Run "m_e16", "mixed", "M16_mixed.CATPart", 77612
+    Run "m_e17", "mixed", "M17_mixed.CATPart", 77612
+    Run "m_e18", "mixed", "M18_mixed.CATPart", 77612
+    Run "m_e19", "mixed", "M19_mixed.CATPart", 75646
+    Run "m_e20", "mixed", "M20_mixed.CATPart", 75646
+    Run "m_e21", "mixed", "M21_mixed.CATPart", 75646
+    Run "m_e22", "mixed", "M22_mixed.CATPart", 75646
+    Run "m_e23", "mixed", "M23_mixed.CATPart", 76607
+    Run "m_e24", "mixed", "M24_mixed.CATPart", 76607
+    Run "m_e25", "mixed", "M25_mixed.CATPart", 76607
+    Run "m_e26", "mixed", "M26_mixed.CATPart", 76607
+    Run "m_e27", "mixed", "M27_mixed.CATPart", 76607
+    Run "m_e28", "mixed", "M28_mixed.CATPart", 76607
+    Run "m_e29", "mixed", "M29_mixed.CATPart", 65327
+    Run "m_e30", "mixed", "M30_mixed.CATPart", 85688
+    Run "m_e31", "mixed", "M31_mixed.CATPart", 122661
+    Run "m_e32", "mixed", "M32_mixed.CATPart", 78133
     Run "a_control", "ablate", "K5_13.CATPart", 63418
     Run "a_display", "ablate", "A1_display.CATPart", 63418
     Run "a_behind", "ablate", "A2_solid_behind.CATPart", 63418
@@ -256,6 +303,51 @@ Sub SecondRun()
     Run "f_o_e31", "fresh", "s2_o_e31__final.CATPart", 0
     Run "f_n_e32", "fresh", "s2_n_e32__final.CATPart", 0
     Run "f_o_e32", "fresh", "s2_o_e32__final.CATPart", 0
+    Run "f_g_1", "fresh", "s2_g_1__final.CATPart", 0
+    Run "f_g_2", "fresh", "s2_g_2__final.CATPart", 0
+    Run "f_g_3", "fresh", "s2_g_3__final.CATPart", 0
+    Run "f_g_4", "fresh", "s2_g_4__final.CATPart", 0
+    Run "f_g_5", "fresh", "s2_g_5__final.CATPart", 0
+    Run "f_g_6", "fresh", "s2_g_6__final.CATPart", 0
+    Run "f_g_7", "fresh", "s2_g_7__final.CATPart", 0
+    Run "f_g_8", "fresh", "s2_g_8__final.CATPart", 0
+    Run "f_p_identity", "fresh", "s2_p_identity__final.CATPart", 0
+    Run "f_p_pad", "fresh", "s2_p_pad__final.CATPart", 0
+    Run "f_p_pocket", "fresh", "s2_p_pocket__final.CATPart", 0
+    Run "f_p_radius1", "fresh", "s2_p_radius1__final.CATPart", 0
+    Run "f_p_radius2", "fresh", "s2_p_radius2__final.CATPart", 0
+    Run "f_p_hole", "fresh", "s2_p_hole__final.CATPart", 0
+    Run "f_m_e01", "fresh", "s2_m_e01__final.CATPart", 0
+    Run "f_m_e02", "fresh", "s2_m_e02__final.CATPart", 0
+    Run "f_m_e03", "fresh", "s2_m_e03__final.CATPart", 0
+    Run "f_m_e04", "fresh", "s2_m_e04__final.CATPart", 0
+    Run "f_m_e05", "fresh", "s2_m_e05__final.CATPart", 0
+    Run "f_m_e06", "fresh", "s2_m_e06__final.CATPart", 0
+    Run "f_m_e07", "fresh", "s2_m_e07__final.CATPart", 0
+    Run "f_m_e08", "fresh", "s2_m_e08__final.CATPart", 0
+    Run "f_m_e09", "fresh", "s2_m_e09__final.CATPart", 0
+    Run "f_m_e10", "fresh", "s2_m_e10__final.CATPart", 0
+    Run "f_m_e11", "fresh", "s2_m_e11__final.CATPart", 0
+    Run "f_m_e12", "fresh", "s2_m_e12__final.CATPart", 0
+    Run "f_m_e13", "fresh", "s2_m_e13__final.CATPart", 0
+    Run "f_m_e15", "fresh", "s2_m_e15__final.CATPart", 0
+    Run "f_m_e16", "fresh", "s2_m_e16__final.CATPart", 0
+    Run "f_m_e17", "fresh", "s2_m_e17__final.CATPart", 0
+    Run "f_m_e18", "fresh", "s2_m_e18__final.CATPart", 0
+    Run "f_m_e19", "fresh", "s2_m_e19__final.CATPart", 0
+    Run "f_m_e20", "fresh", "s2_m_e20__final.CATPart", 0
+    Run "f_m_e21", "fresh", "s2_m_e21__final.CATPart", 0
+    Run "f_m_e22", "fresh", "s2_m_e22__final.CATPart", 0
+    Run "f_m_e23", "fresh", "s2_m_e23__final.CATPart", 0
+    Run "f_m_e24", "fresh", "s2_m_e24__final.CATPart", 0
+    Run "f_m_e25", "fresh", "s2_m_e25__final.CATPart", 0
+    Run "f_m_e26", "fresh", "s2_m_e26__final.CATPart", 0
+    Run "f_m_e27", "fresh", "s2_m_e27__final.CATPart", 0
+    Run "f_m_e28", "fresh", "s2_m_e28__final.CATPart", 0
+    Run "f_m_e29", "fresh", "s2_m_e29__final.CATPart", 0
+    Run "f_m_e30", "fresh", "s2_m_e30__final.CATPart", 0
+    Run "f_m_e31", "fresh", "s2_m_e31__final.CATPart", 0
+    Run "f_m_e32", "fresh", "s2_m_e32__final.CATPart", 0
     Run "f_a_control", "fresh", "s2_a_control__final.CATPart", 0
     Run "f_a_display", "fresh", "s2_a_display__final.CATPart", 0
     Run "f_a_behind", "fresh", "s2_a_behind__final.CATPart", 0
@@ -284,10 +376,12 @@ Function Strangers()
         known = False
         If name = "session2_report.txt" Or name = "readme.txt" Then known = True
         If name = "k_session2.catscript" Or name = "k_session2.vbs" Then known = True
+        ' What the macro writes, and reports of the optional CATDUA step.
+        If Left(name, 3) = "s2_" Or Left(name, 6) = "catdua" Then known = True
         If Right(name, 8) = ".catpart" Then
-            If Left(name, 3) = "s2_" Or name = "k5_13.catpart" Then known = True
-            If Left(name, 1) = "e" And Mid(name, 4, 1) = "_" Then known = True
-            If Left(name, 1) = "a" And Mid(name, 3, 1) = "_" Then known = True
+            If name = "k5_13.catpart" Then known = True
+            If (Left(name, 1) = "e" Or Left(name, 1) = "m") And Mid(name, 4, 1) = "_" Then known = True
+            If (Left(name, 1) = "a" Or Left(name, 1) = "g") And Mid(name, 3, 1) = "_" Then known = True
         End If
         If Not known Then Strangers = Strangers + 1
     Next
@@ -351,6 +445,12 @@ Sub Run(id, kind, file, bytes)
             OfflineBody id, path, bytes
         Case "ablate"
             AblateBody id, path, bytes
+        Case "sweep"
+            SweepBody id, path, bytes
+        Case "patch"
+            PatchBody id
+        Case "mixed"
+            MixedBody id, path, bytes
         Case "fresh"
             FreshBody id, path
     End Select
@@ -504,6 +604,7 @@ Sub HarvestBody(id)
     name = Feature.Name
     Set doc = Reopen(id, "updated", doc)
     Keep id, "reopened", doc, True
+    Export id, "reopened", doc
     Stage = "off"
     Note id & ".mark.off", "begin"
     doc.Part.Inactivate doc.Part.MainBody.Shapes.Item(name)
@@ -520,28 +621,29 @@ Sub NativeBody(id, path, bytes)
     Dim doc
     Set doc = OpenInput(id, path, bytes)
     Keep id, "opened", doc, True
-    Readback id & ".opened", Mid(id, 3), doc
+    Readback id & ".opened", id, doc
     Stage = "update"
     Note id & ".mark.update", "begin"
     doc.Part.Update
     Note id & ".update", "done"
     Observe id & ".updated", doc, False
-    Readback id & ".updated", Mid(id, 3), doc
+    Readback id & ".updated", id, doc
     Stage = "edit"
     Note id & ".mark.edit", "begin"
     EditPair id, doc
     Note id & ".edit", "done"
     Keep id, "pending", doc, False
-    Readback id & ".pending", Mid(id, 3), doc
+    Readback id & ".pending", id, doc
     Stage = "edit_update"
     Note id & ".mark.edit_update", "begin"
     doc.Part.Update
     Note id & ".edit_update", "done"
     Keep id, "edited", doc, False
-    Readback id & ".edited", Mid(id, 3), doc
+    Readback id & ".edited", id, doc
     Set doc = Reopen(id, "edited", doc)
     Keep id, "final", doc, True
-    Readback id & ".final", Mid(id, 3), doc
+    Readback id & ".final", id, doc
+    Export id, "final", doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -552,16 +654,17 @@ Sub OfflineBody(id, path, bytes)
     Dim doc
     Set doc = OpenInput(id, path, bytes)
     Observe id & ".opened", doc, True
-    Readback id & ".opened", Mid(id, 3), doc
+    Readback id & ".opened", id, doc
     Stage = "update"
     Note id & ".mark.update", "begin"
     doc.Part.Update
     Note id & ".update", "done"
     Keep id, "updated", doc, False
-    Readback id & ".updated", Mid(id, 3), doc
+    Readback id & ".updated", id, doc
     Set doc = Reopen(id, "updated", doc)
     Keep id, "final", doc, True
-    Readback id & ".final", Mid(id, 3), doc
+    Readback id & ".final", id, doc
+    Export id, "final", doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
@@ -635,10 +738,305 @@ Sub FreshBody(id, path)
     Set Current = doc
     Note id & ".open", "done"
     Observe id & ".fresh", doc, True
-    If Left(id, 4) = "f_n_" Or Left(id, 4) = "f_o_" Then Readback id & ".fresh", Mid(id, 5), doc
+    Readback id & ".fresh", id, doc
     Stage = "close"
     doc.Close
     Set Current = Nothing
+End Sub
+
+' H-146, test 3. A plate with values that no other part has. The pocket is switched
+' off and on, so that CATIA has to build it from the specification.
+Sub SweepBody(id, path, bytes)
+    Dim doc, part, pocket
+    Set doc = OpenInput(id, path, bytes)
+    Stage = "tree"
+    Set part = doc.Part
+    If Not Has(part, "Pocket_Circle") Then Halt "feature_missing"
+    Set pocket = part.MainBody.Shapes.Item("Pocket_Circle")
+    Observe id & ".opened", doc, True
+    Stage = "update"
+    Note id & ".mark.update", "begin"
+    part.Update
+    Note id & ".update", "done"
+    Keep id, "updated", doc, False
+    Stage = "off"
+    Note id & ".mark.off", "begin"
+    part.Inactivate pocket
+    part.Update
+    Note id & ".off", "done"
+    Observe id & ".off", doc, False
+    Stage = "rebuild"
+    Note id & ".mark.rebuild", "begin"
+    part.Activate pocket
+    part.Update
+    Note id & ".rebuild", "done"
+    Keep id, "rebuilt", doc, False
+    Set doc = Reopen(id, "rebuilt", doc)
+    Keep id, "final", doc, True
+    Export id, "final", doc
+    Stage = "close"
+    doc.Close
+    Set Current = Nothing
+End Sub
+
+' H-146, test 1. The specification holds the new value, the stored solid the old one.
+' Three steps, each stronger than the one before: a plain update, the dimension set
+' to its own value, and every feature switched off and on.
+Sub MixedBody(id, path, bytes)
+    Dim doc
+    Set doc = OpenInput(id, path, bytes)
+    Keep id, "opened", doc, True
+    Readback id & ".opened", id, doc
+    Climb id, doc
+End Sub
+
+' H-146, test 2. CATIA builds a part and saves it. The macro changes a number in a
+' copy of the file and CATIA opens the copy.
+Sub PatchBody(id)
+    Dim doc, source, target
+    Stage = "new"
+    Set doc = CATIA.Documents.Add("Part")
+    Set Current = doc
+    Stage = "make"
+    Note id & ".mark.make", "begin"
+    BuildPatch id, doc
+    doc.Part.Update
+    Note id & ".make", "done"
+    Keep id, "built", doc, True
+    Readback id & ".built", id, doc
+    Stage = "close"
+    doc.Close
+    Set Current = Nothing
+    Stage = "patch"
+    Note id & ".mark.patch", "begin"
+    source = Fso.BuildPath(Folder, "s2_" & id & "__built.CATPart")
+    target = Fso.BuildPath(Folder, "s2_" & id & "__patched.CATPart")
+    PatchCase id, source, target
+    Note id & ".patch", "done"
+    Stage = "open"
+    Note id & ".mark.open", "begin"
+    Set doc = CATIA.Documents.Open(target)
+    Set Current = doc
+    Note id & ".open", "done"
+    Observe id & ".opened", doc, True
+    Readback id & ".opened", id, doc
+    Climb id, doc
+End Sub
+
+' The three steps and the save after them, shared by tests 1 and 2.
+Sub Climb(id, doc)
+    Stage = "update"
+    Note id & ".mark.update", "begin"
+    doc.Part.Update
+    Note id & ".update", "done"
+    Keep id, "updated", doc, False
+    Readback id & ".updated", id, doc
+    Stage = "touch"
+    Attempt id, "touch", doc
+    Keep id, "touched", doc, False
+    Readback id & ".touched", id, doc
+    Stage = "force"
+    Attempt id, "force", doc
+    Keep id, "rebuilt", doc, False
+    Readback id & ".rebuilt", id, doc
+    Set doc = Reopen(id, "rebuilt", doc)
+    Keep id, "final", doc, True
+    Readback id & ".final", id, doc
+    Export id, "final", doc
+    Stage = "close"
+    doc.Close
+    Set Current = Nothing
+End Sub
+
+' One step of the climb. If it fails the report says so and the case goes on.
+Sub Attempt(id, what, doc)
+    Dim failure, detail
+    Note id & ".mark." & what, "begin"
+    On Error Resume Next
+    Err.Clear
+    If what = "touch" Then
+        Touch id, doc
+    Else
+        Force doc
+    End If
+    If Err.Number = 0 Then doc.Part.Update
+    failure = Err.Number
+    detail = Err.Description
+    Err.Clear
+    On Error GoTo 0
+    Reason = ""
+    If failure = 0 Then
+        Note id & "." & what, "done"
+    Else
+        Note id & "." & what, "failed"
+        Note id & "." & what & "_error", Clean(detail)
+    End If
+End Sub
+
+' Switch every feature of the main body off, from the last to the first, and on again.
+Sub Force(doc)
+    Dim part, shapes, i
+    Set part = doc.Part
+    Set shapes = part.MainBody.Shapes
+    For i = shapes.Count To 1 Step -1
+        If Not part.IsInactive(shapes.Item(i)) Then part.Inactivate shapes.Item(i)
+    Next
+    part.Update
+    For i = 1 To shapes.Count
+        If part.IsInactive(shapes.Item(i)) Then part.Activate shapes.Item(i)
+    Next
+End Sub
+
+' Set every constraint of one type in a sketch to the value it has.
+Sub TouchSketch(sketch, kind)
+    Dim i, constraint, value
+    For i = 1 To sketch.Constraints.Count
+        Set constraint = sketch.Constraints.Item(i)
+        If constraint.Type = kind Then
+            value = Empty
+            On Error Resume Next
+            value = constraint.Dimension.Value
+            Err.Clear
+            On Error GoTo 0
+            If Not IsEmpty(value) Then constraint.Dimension.Value = value
+        End If
+    Next
+End Sub
+
+' H-146, test 4. A STEP file of the state, if this installation can write one.
+Sub Export(id, state, doc)
+    Dim failure, detail
+    On Error Resume Next
+    Err.Clear
+    doc.ExportData Fso.BuildPath(Folder, "s2_" & id & "__" & state & ".stp"), "stp"
+    failure = Err.Number
+    detail = Err.Description
+    Err.Clear
+    On Error GoTo 0
+    If failure = 0 Then
+        Note id & "." & state & ".step", "done"
+    Else
+        Note id & "." & state & ".step", "failed"
+        Note id & "." & state & ".step_error", Clean(detail)
+    End If
+End Sub
+
+' Copy a file and replace bytes in the copy: the first occurrences of the old eight
+' bytes, as many as asked. The copy is read back. The source is never written.
+Sub PatchFile(id, source, target, oldDigits, newDigits, wanted, oldHalf, newHalf)
+    Dim text, size, old, fresh, hits, form, out, at, made, back
+    size = Fso.GetFile(source).Size
+    text = ReadBytes(source)
+    Note id & ".patch.method", Patcher
+    Note id & ".patch.bytes", Num(size)
+    If Len(text) <> size Then Halt "patcher_not_faithful"
+    old = FromDigits(oldDigits)
+    fresh = FromDigits(newDigits)
+    form = "value"
+    hits = Places(text, old)
+    If hits = 0 And oldHalf <> "" Then
+        old = FromDigits(oldHalf)
+        fresh = FromDigits(newHalf)
+        form = "half"
+        hits = Places(text, old)
+    End If
+    Note id & ".patch.form", form
+    Note id & ".patch.occurrences", Num(hits)
+    Note id & ".patch.offsets", Trim(Found)
+    If hits < wanted Then Halt "value_not_found"
+    out = text
+    at = 1
+    made = 0
+    Do While made < wanted
+        at = InStr(at, out, old, 0)
+        out = Left(out, at - 1) & fresh & Mid(out, at + Len(old))
+        at = at + Len(old)
+        made = made + 1
+    Loop
+    If Len(out) <> size Then Halt "patcher_not_faithful"
+    WriteBytes target, out
+    back = ReadBytes(target)
+    If Fso.GetFile(target).Size <> size Then Halt "patcher_not_faithful"
+    If Len(back) <> Len(out) Or InStr(1, back, out, 0) <> 1 Then Halt "patcher_not_faithful"
+    Note id & ".patch.replaced", Num(made)
+End Sub
+
+' How often a byte string occurs. Found holds the first offsets, counted from 0.
+Function Places(text, pattern)
+    Dim at, n
+    n = 0
+    Found = ""
+    at = InStr(1, text, pattern, 0)
+    Do While at > 0
+        n = n + 1
+        If n <= 24 Then Found = Found & " " & Num(at - 1)
+        at = InStr(at + 1, text, pattern, 0)
+    Loop
+    Places = n
+End Function
+
+' Bytes below 128 from their hexadecimal digits.
+Function FromDigits(digits)
+    Dim i
+    FromDigits = ""
+    For i = 1 To Len(digits) Step 2
+        FromDigits = FromDigits & Chr(CLng("&H" & Mid(digits, i, 2)))
+    Next
+End Function
+
+' A file as a string with one character for each byte. ADODB reads any byte on any
+' machine. Without it the file system object is used, which is faithful only with
+' a single-byte code page: PatchFile compares the length with the file size.
+Sub ChoosePatcher()
+    Dim stream
+    Patcher = "fso"
+    On Error Resume Next
+    Err.Clear
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "iso-8859-1"
+    stream.Open
+    If Err.Number = 0 Then Patcher = "adodb"
+    stream.Close
+    Err.Clear
+    On Error GoTo 0
+End Sub
+
+Function ReadBytes(path)
+    Dim stream, file
+    If Patcher = "" Then ChoosePatcher
+    If Patcher = "adodb" Then
+        Set stream = CreateObject("ADODB.Stream")
+        stream.Type = 2
+        stream.Charset = "iso-8859-1"
+        stream.Open
+        stream.LoadFromFile path
+        ReadBytes = stream.ReadText(-1)
+        stream.Close
+    Else
+        Set file = Fso.OpenTextFile(path, 1, False, 0)
+        ReadBytes = file.Read(Fso.GetFile(path).Size)
+        file.Close
+    End If
+End Function
+
+' Writes a new file. An existing file is an error.
+Sub WriteBytes(path, text)
+    Dim stream, file
+    If Fso.FileExists(path) Then Halt "target_exists"
+    If Patcher = "adodb" Then
+        Set stream = CreateObject("ADODB.Stream")
+        stream.Type = 2
+        stream.Charset = "iso-8859-1"
+        stream.Open
+        stream.WriteText text
+        stream.SaveToFile path, 1
+        stream.Close
+    Else
+        Set file = Fso.CreateTextFile(path, False, False)
+        file.Write text
+        file.Close
+    End If
 End Sub
 
 ' Set the constraint of a sketch that has this type and this value. A radius
@@ -824,113 +1222,324 @@ Sub EditPair(id, doc)
     End Select
 End Sub
 
-' The dimension of a pair as CATIA holds it now, read the way the edit reaches it.
+' The dimension of a case as CATIA holds it now, read the way the edit reaches it.
 ' The solid cannot show every edit: a thread depth changes no mass.
-Sub Readback(label, pair, doc)
+Sub Readback(label, id, doc)
     Dim shape, value
     On Error Resume Next
     Err.Clear
     value = "unreadable"
-    Select Case pair
-        Case "e01"
+    Select Case id
+        Case "n_e01", "o_e01", "m_e01", "f_n_e01", "f_o_e01", "f_m_e01"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Listed(shape.Sketch, 14)
-        Case "e02"
+        Case "n_e02", "o_e02", "m_e02", "f_n_e02", "f_o_e02", "f_m_e02"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e03"
+        Case "n_e03", "o_e03", "m_e03", "f_n_e03", "f_o_e03", "f_m_e03"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e04"
+        Case "n_e04", "o_e04", "m_e04", "f_n_e04", "f_o_e04", "f_m_e04"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e05"
+        Case "n_e05", "o_e05", "m_e05", "f_n_e05", "f_o_e05", "f_m_e05"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
             value = Num(shape.Diameter.Value)
-        Case "e06"
+        Case "n_e06", "o_e06", "m_e06", "f_n_e06", "f_o_e06", "f_m_e06"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
             value = Num(shape.BottomLimit.Dimension.Value)
-        Case "e07"
+        Case "n_e07", "o_e07", "m_e07", "f_n_e07", "f_o_e07", "f_m_e07"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e08"
+        Case "n_e08", "o_e08", "m_e08", "f_n_e08", "f_o_e08", "f_m_e08"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Num(shape.Diameter.Value)
-        Case "e09"
+        Case "n_e09", "o_e09", "m_e09", "f_n_e09", "f_o_e09", "f_m_e09"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
             value = Num(shape.Diameter.Value)
-        Case "e10"
+        Case "n_e10", "o_e10", "m_e10", "f_n_e10", "f_o_e10", "f_m_e10"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
             value = Num(shape.BottomLimit.Dimension.Value)
-        Case "e11"
+        Case "n_e11", "o_e11", "m_e11", "f_n_e11", "f_o_e11", "f_m_e11"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
             value = Num(shape.HeadDiameter.Value)
-        Case "e12"
+        Case "n_e12", "o_e12", "m_e12", "f_n_e12", "f_o_e12", "f_m_e12"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
             value = Num(shape.HeadDepth.Value)
-        Case "e13"
+        Case "n_e13", "o_e13", "m_e13", "f_n_e13", "f_o_e13", "f_m_e13"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Metric")
             value = Num(shape.BottomLimit.Dimension.Value)
-        Case "e14"
+        Case "n_e14", "o_e14", "f_n_e14", "f_o_e14"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Metric")
             value = Num(shape.ThreadDepth.Value)
-        Case "e15"
+        Case "n_e15", "o_e15", "m_e15", "f_n_e15", "f_o_e15", "f_m_e15"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e16"
+        Case "n_e16", "o_e16", "m_e16", "f_n_e16", "f_o_e16", "f_m_e16"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
             value = Num(shape.Diameter.Value)
-        Case "e17"
+        Case "n_e17", "o_e17", "m_e17", "f_n_e17", "f_o_e17", "f_m_e17"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
             value = Num(shape.BottomLimit.Dimension.Value)
-        Case "e18"
+        Case "n_e18", "o_e18", "m_e18", "f_n_e18", "f_o_e18", "f_m_e18"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Num(shape.Diameter.Value)
-        Case "e19"
+        Case "n_e19", "o_e19", "m_e19", "f_n_e19", "f_o_e19", "f_m_e19"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e20"
+        Case "n_e20", "o_e20", "m_e20", "f_n_e20", "f_o_e20", "f_m_e20"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Listed(shape.Sketch, 14)
-        Case "e21"
+        Case "n_e21", "o_e21", "m_e21", "f_n_e21", "f_o_e21", "f_m_e21"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e22"
+        Case "n_e22", "o_e22", "m_e22", "f_n_e22", "f_o_e22", "f_m_e22"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Num(shape.Diameter.Value)
-        Case "e23"
+        Case "n_e23", "o_e23", "m_e23", "f_n_e23", "f_o_e23", "f_m_e23"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e24"
+        Case "n_e24", "o_e24", "m_e24", "f_n_e24", "f_o_e24", "f_m_e24"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Listed(shape.Sketch, 14)
-        Case "e25"
+        Case "n_e25", "o_e25", "m_e25", "f_n_e25", "f_o_e25", "f_m_e25"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e26"
+        Case "n_e26", "o_e26", "m_e26", "f_n_e26", "f_o_e26", "f_m_e26"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Num(shape.Diameter.Value)
-        Case "e27"
+        Case "n_e27", "o_e27", "m_e27", "f_n_e27", "f_o_e27", "f_m_e27"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Listed(shape.Sketch, 1)
-        Case "e28"
+        Case "n_e28", "o_e28", "m_e28", "f_n_e28", "f_o_e28", "f_m_e28"
             Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
             value = Listed(shape.Sketch, 1)
-        Case "e29"
+        Case "n_e29", "o_e29", "m_e29", "f_n_e29", "f_o_e29", "f_m_e29"
             Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e30"
+        Case "n_e30", "o_e30", "m_e30", "f_n_e30", "f_o_e30", "f_m_e30"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
             value = Num(shape.FirstLimit.Dimension.Value)
-        Case "e31"
+        Case "n_e31", "o_e31", "m_e31", "f_n_e31", "f_o_e31", "f_m_e31"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Listed(shape.Sketch, 14)
-        Case "e32"
+        Case "n_e32", "o_e32", "m_e32", "f_n_e32", "f_o_e32", "f_m_e32"
             Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
             value = Listed(shape.Sketch, 1)
+        Case "p_identity", "f_p_identity"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "p_pad", "f_p_pad"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "p_pocket", "f_p_pocket"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Num(shape.FirstLimit.Dimension.Value)
+        Case "p_radius1", "f_p_radius1"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "p_radius2", "f_p_radius2"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            value = Listed(shape.Sketch, 14)
+        Case "p_hole", "f_p_hole"
+            Set shape = doc.Part.MainBody.Shapes.Item("Hole_Test")
+            value = Num(shape.Diameter.Value)
+        Case Else
+            Exit Sub
     End Select
     Note label & ".dim", value
     Err.Clear
+End Sub
+
+' Set the dimension of a case to the value it has. CATIA then holds the feature
+' for changed.
+Sub Touch(id, doc)
+    Dim shape, target
+    Select Case id
+        Case "m_e01"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "m_e02"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e03"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e04"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e05"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e06"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            Set target = shape.BottomLimit.Dimension
+            target.Value = target.Value
+        Case "m_e07"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e08"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e09"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e10"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            Set target = shape.BottomLimit.Dimension
+            target.Value = target.Value
+        Case "m_e11"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            Set target = shape.HeadDiameter
+            target.Value = target.Value
+        Case "m_e12"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Counterbored")
+            Set target = shape.HeadDepth
+            target.Value = target.Value
+        Case "m_e13"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Metric")
+            Set target = shape.BottomLimit.Dimension
+            target.Value = target.Value
+        Case "m_e15"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e16"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e17"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Blind")
+            Set target = shape.BottomLimit.Dimension
+            target.Value = target.Value
+        Case "m_e18"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e19"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e20"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "m_e21"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e22"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e23"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e24"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "m_e25"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e26"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case "m_e27"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            TouchSketch shape.Sketch, 1
+        Case "m_e28"
+            Set shape = doc.Part.MainBody.Shapes.Item("Bore_Through")
+            TouchSketch shape.Sketch, 1
+        Case "m_e29"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e30"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Rect")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "m_e31"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "m_e32"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 1
+        Case "p_identity"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "p_pad"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pad_Block")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "p_pocket"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            Set target = shape.FirstLimit.Dimension
+            target.Value = target.Value
+        Case "p_radius1"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "p_radius2"
+            Set shape = doc.Part.MainBody.Shapes.Item("Pocket_Circle")
+            TouchSketch shape.Sketch, 14
+        Case "p_hole"
+            Set shape = doc.Part.MainBody.Shapes.Item("Hole_Test")
+            Set target = shape.Diameter
+            target.Value = target.Value
+        Case Else
+            Halt "no_access"
+    End Select
+End Sub
+
+' The parts of test 2, each with one length that occurs nowhere else in it.
+Sub BuildPatch(id, doc)
+    Select Case id
+        Case "p_identity"
+            Set Pad = Slab(doc, -50.0, -30.0, 50.0, 30.0, 20.0, "Block")
+        Case "p_pad"
+            Set Pad = Slab(doc, -50.0, -30.0, 50.0, 30.0, 23.4375, "Block")
+        Case "p_pocket"
+            Set Pocket = Plate(doc, 60.0, 40.0, 20.0, 12.0, 6.3125)
+        Case "p_radius1"
+            Set Pocket = Plate(doc, 60.0, 40.0, 20.0, 11.5625, 8.0)
+        Case "p_radius2"
+            Set Pocket = Plate(doc, 60.0, 40.0, 20.0, 11.5625, 8.0)
+        Case "p_hole"
+            Set Pad = Base(doc)
+            Set Hole = NewHole(doc, 0.0, 0.0, 10.0)
+            Hole.Diameter.Value = 11.0625
+        Case Else
+            Halt "unknown_patch"
+    End Select
+End Sub
+
+' The bytes of that length as a little-endian double, old and new.
+Sub PatchCase(id, source, target)
+    Select Case id
+        Case "p_identity"
+            PatchFile id, source, target, "0000000000003440", "0000000000003440", 0, "", ""
+        Case "p_pad"
+            PatchFile id, source, target, "0000000000703740", "0000000000703b40", 1, "", ""
+        Case "p_pocket"
+            PatchFile id, source, target, "0000000000401940", "0000000000202340", 1, "", ""
+        Case "p_radius1"
+            PatchFile id, source, target, "0000000000202740", "0000000000202240", 1, "", ""
+        Case "p_radius2"
+            PatchFile id, source, target, "0000000000202740", "0000000000202240", 2, "", ""
+        Case "p_hole"
+            PatchFile id, source, target, "0000000000202640", "0000000000202140", 1, "0000000000201640", "0000000000201140"
+        Case Else
+            Halt "unknown_patch"
+    End Select
 End Sub
 
 ' Build the part of one specimen. Feature becomes what is switched off at the end.
