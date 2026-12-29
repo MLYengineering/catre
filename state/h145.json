@@ -89,8 +89,9 @@
     "bytes": 1956198,
     "sha256": "45b4b281bfaf8cea98d3cc3ce5a394205745596effe3792ad3186974126d9df8",
     "entries": 115,
-    "in_repository": false,
-    "note": "built by tools.session2 bundle with Python 3.13 and SciPy 1.17.0. The digest of a deflated archive can differ with another zlib."
+    "in_repository": true,
+    "note": "built by tools.session2 bundle with Python 3.13 and SciPy 1.17.0. The digest of a deflated archive can differ with another zlib. The shipped file is the one a tester gets.",
+    "path": "examples/session2/catre_session2.zip"
   },
   "offline": {
     "stand_in": {

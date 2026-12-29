@@ -1,6 +1,6 @@
 # Second native session: one macro, two runs
 
-[Macro for CATIA](../examples/session2/K_session2.CATScript) · [Macro for cscript](../examples/session2/K_session2.vbs) · [Digests](../examples/session2/SHA256SUMS) · [Design and evidence](../formats/h145.md) · [First native run](NATIVE-RUN-1.md) · [What each outcome decides](SDK-PLAN.md#decide-from-the-next-session)
+[Archive for the tester](https://github.com/MLYengineering/catre/raw/main/examples/session2/catre_session2.zip) · [Macro for CATIA](../examples/session2/K_session2.CATScript) · [Macro for cscript](../examples/session2/K_session2.vbs) · [Digests](../examples/session2/SHA256SUMS) · [Design and evidence](../formats/h145.md) · [First native run](NATIVE-RUN-1.md) · [What each outcome decides](SDK-PLAN.md#decide-from-the-next-session)
 
 **Nothing here has run in CATIA.** The macro has run only against a stand-in.
 It carries the whole second package: the harvest, the matched edits, the
@@ -16,7 +16,9 @@ the folder path. Send no path, user name, licence data or other file.
 
 ## Steps
 
-1. Unpack the archive into a new empty folder, for example `C:\catre-session2`.
+1. Download [`catre_session2.zip`](https://github.com/MLYengineering/catre/raw/main/examples/session2/catre_session2.zip)
+   and unpack it into a new empty folder, for example `C:\catre-session2`.
+   Its SHA-256 is `45b4b281bfaf8cea98d3cc3ce5a394205745596effe3792ad3186974126d9df8`.
 2. Start CATIA. Close every document, also the empty product that CATIA opens
    at start.
 3. Run `K_session2.CATScript` from that folder. Enter the folder when it asks.
@@ -147,8 +149,9 @@ python -m tools.session2 bundle work/catre_session2.zip
 
 It needs SciPy. It builds the 64 pair parts, the 31 mixed parts and the 8
 plates from their generators, checks each against its recorded digest, and
-adds the nine ablation parts, both macros and a short text. Only the
-ablation parts are in the repository.
+adds the nine ablation parts, both macros and a short text. The archive
+that goes to a tester is the [shipped one](../examples/session2/catre_session2.zip).
+A rebuild has the same entries. Its own digest can differ with another zlib.
 
 ## What this session does not cover
 
