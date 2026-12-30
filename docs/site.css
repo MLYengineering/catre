@@ -127,5 +127,9 @@ footer .wrap{gap:8px 18px}
 #composition{margin-top:32px}
 #composition h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
 #composition figure{margin:0;min-width:0}
-#cut-controls:not([hidden]){display:flex;justify-content:space-between;flex-wrap:wrap}
+#cut-controls:not([hidden]){display:grid;grid-template-columns:1fr auto;justify-items:end;gap:6px}
+#cut-controls span{justify-self:start;color:var(--ink);font-weight:600;font-size:14px}
+#cut-controls span:nth-of-type(2){color:#07695d}
+#cut-controls [data-second][aria-pressed=true]{background:#07695d}
+#composition .readout{flex-wrap:wrap;padding-block:10px}
 #cut-controls button{padding-inline:clamp(5px,.8vw,12px)}

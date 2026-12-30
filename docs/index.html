@@ -127,58 +127,67 @@
 
 <section id="contribute"><div class="wrap">
 <div class="label">03 &nbsp; / &nbsp; THREE PARALLEL ROUTES</div>
-<h2>Build a plate. Change either cut.</h2>
-<p class="lead">We generated 100 different plates in five layouts. A separate Open CASCADE model matched the solid volume, centroid and bounds in every case. These are offline checks. The new outputs still need a native edit test.</p>
+<h2>Which hole got wider?</h2>
+<p class="lead">Widening either hole removes the same amount of material. Only one choice gives the requested part. Try both and watch the centroid move.</p>
 <div class="pair" id="composition">
 <figure>
 <figcaption><strong>M5</strong> <span>140 × 80 × 16 plate</span><small>mm</small></figcaption>
 <div class="drawing">
 <svg viewBox="0 0 480 300" role="img" aria-labelledby="cuts-title cuts-desc">
-<title id="cuts-title">Two cuts on a plate</title>
-<desc id="cuts-desc">A plan view of the through Hole at X minus 44 and Y 21, and a section through the centered blind Pocket. The two cuts can change independently.</desc>
+<title id="cuts-title">Two through holes and a centered blind pocket</title>
+<desc id="cuts-desc">Hole 1 at X minus 44 and Y 21, Hole 2 at X 38 and Y minus 16. The section cuts through the pocket at Y zero.</desc>
 <g stroke="#142d57" stroke-width="2">
 <rect x="36" y="24" width="252" height="144" rx="1" fill="#d2e2f9"/>
 <circle cx="162" cy="96" r="27" fill="#839fdf"/>
 <circle id="hole-opening" cx="82.8" cy="58.2" r="9" fill="#fff" stroke="#214be0" stroke-width="3"/>
 <path d="M36 96H288M162 24V168" stroke="#425d85" stroke-dasharray="7 4 2 4" stroke-width="1.2"/>
 <path d="M82.8 58.2 111 42H308M189 96H308" fill="none" stroke="#214be0" stroke-width="1.5"/>
+<g id="second-hole" stroke="#07695d">
+<circle id="second-opening" cx="230.4" cy="124.8" r="12.6" fill="#fff" stroke-width="3"/>
+<path d="M230.4 124.8 262 148H308" fill="none" stroke-width="1.5"/></g>
 <path id="pocket-floor" fill="#d2e2f9" d="M36 199H288V247H189V217H135V247H36Z"/>
 <path d="M135 247H189" stroke="#425d85" stroke-dasharray="4 4"/>
 <path id="pocket-leader" d="M162 217H308" fill="none" stroke="#214be0" stroke-width="1.5"/>
 </g>
 <g font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#193991">
-<text id="hole-size" x="318" y="49">Ø10 through</text>
+<text id="hole-size" x="318" y="49">Hole 1 · Ø10</text>
 <text x="318" y="103">R15 pocket</text>
+<text id="second-size" x="318" y="155" fill="#07695d">Hole 2 · Ø14</text>
 <text id="pocket-size" x="318" y="222">10 deep</text>
 <text x="36" y="280" font-size="17" fill="#41546c">Section at Y = 0 · Z enlarged</text>
 </g></svg></div>
 <div class="switches" id="cut-controls" hidden>
-<div role="group" aria-label="Pocket depth in millimetres">
-<button type="button" data-depth="10" aria-pressed="true">10 deep</button><button type="button" data-depth="12" aria-pressed="false">12 deep</button></div>
-<div role="group" aria-label="Through Hole diameter in millimetres">
-<button type="button" data-diameter="10" aria-pressed="true">Ø10</button><button type="button" data-diameter="14" aria-pressed="false">Ø14</button></div></div>
-<div class="readout"><span>Design volume</span><strong aria-live="polite" id="cut-volume">170,874.78 mm³</strong></div>
+<span>Hole 1</span><div role="group" aria-label="First diameter in millimetres">
+<button type="button" data-diameter="10" aria-pressed="true">Ø10</button><button type="button" data-diameter="14" aria-pressed="false">Ø14</button></div>
+<span>Hole 2</span><div role="group" aria-label="Second diameter in millimetres">
+<button type="button" data-second="0" aria-pressed="false">Off</button><button type="button" data-second="10" aria-pressed="false">Ø10</button><button type="button" data-second="14" aria-pressed="true">Ø14</button></div>
+<span>Pocket depth</span><div role="group" aria-label="Pocket depth in millimetres">
+<button type="button" data-depth="10" aria-pressed="true">10</button><button type="button" data-depth="12" aria-pressed="false">12</button></div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="readout"><span>Design volume</span><strong id="cut-volume">168,411.77 mm³</strong></div>
+<div class="readout"><span>Centroid X, Y</span><strong id="cut-center">−0.227, +0.077 mm</strong></div></div>
 </figure>
-<div><div class="label">OFFLINE &nbsp; / &nbsp; H-157</div>
-<h3>One plate, two independent dimensions</h3>
-<p>Keep the pocket centered and the hole at (−44, 21) mm. Deepen the pocket or widen the hole. With the same document identity, both edit orders produced identical files.</p>
-<p>The drawing calculates the expected volume from the dimensions. The generator also checks the saved body and the display separately.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/docs/M5.md">Build it with Python</a> · <a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/formats/h157.md">Evidence at 9ce121a</a></p>
+<div><div class="label">OFFLINE &nbsp; / &nbsp; H-158</div>
+<h3>Two equal diameters, two independent edits</h3>
+<p>Start with both holes at Ø10. Set just Hole 2 to Ø14, then try the opposite. The centroid shifts away from the larger opening. Hole 1 is at (−44, 21) mm and Hole 2 is at (38, −16) mm.</p>
+<p>The drawing calculates the expected values directly. We checked six plates with both edits and their base states. All 18 saved bodies agreed with separate Open CASCADE solids on volume, centroid, bounds and six circular edges. The display was checked separately.</p>
+<p>This adds a fifth feature sequence to the <a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/formats/h157.md">first 100 designs</a>. A native CATIA edit test is still open.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/docs/M5.md#two-positioned-holes">Build it with Python</a> · <a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/formats/h158.md">Evidence at 7a82988</a></p>
 <p><a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p></div>
 </div>
 <script src="composition.js" defer></script>
 <div class="steps">
 <div><h3>M4 · Edit native files</h3>
-<p>We can read the objects in 903 of 1,246 public files. Only 105 also yielded a product node. Help test reversible changes on distinct, authorized inputs.</p>
-<a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/docs/M4.md">Run the scorecard</a></div>
+<p><a href="https://github.com/MLYengineering/catre/pull/88">PR #88</a> reports structural checks on edits to 353 public parts. Help verify the intended owner and product identifier before a native trial.</p>
+<a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/docs/M4.md">Run the scorecard</a></div>
 <div><h3>M5 · Compose features</h3>
-<p>Adding a pocket changes the solid that a through hole must reference. Can your reader catch one stale reference when the shape looks right?</p>
-<a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/formats/h157.md#one-byte-predecessor-control">Try the one-byte control</a></div>
+<p>One changed byte makes a reader select the other diameter while the mesh stays intact. Can your reader flag the owner mismatch?</p>
+<a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/formats/h158.md#one-byte-diameter-control">Try the one-byte control</a></div>
 <div><h3>M6 · Check geometry</h3>
-<p>Mirror the hole. The volume stays the same, but the centroid moves. Compare the saved geometry with your own solid or mesh measurements.</p>
-<a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/docs/M6.md">Check the signed coordinates</a></div>
+<p>Compare all six circular edges with a second solid. Can your reader detect a reversed wall when its display stays unchanged?</p>
+<a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/docs/M6.md">Check the signed coordinates</a></div>
 </div>
-<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/9ce121ac5b0ce832be45b218a151bc2aec67cc02/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
+<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/7a82988921566a99b2acdcbcab7d5f13183a2632/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
 </div></section>
 
 <section id="python"><div class="wrap pair">
