@@ -1,4 +1,4 @@
-// Analytic dimensions of the H-157 and H-158 examples. No CATPart data loaded.
+// Analytic dimensions for H-157 through H-159. No CATPart data loaded.
 (() => {
   const get = id => document.getElementById(id);
   const controls = get('cut-controls');
@@ -9,18 +9,27 @@
   function draw() {
     const {depth, diameter, second} = state;
     const y = 247 - 3 * depth;
-    get('pocket-floor').setAttribute('d', `M36 199H288V247H189V${y}H135V247H36Z`);
+    get('pocket-floor').setAttribute('d', depth ?
+      `M36 199H288V247H189V${y}H135V247H36Z` : 'M36 199H288V247H36Z');
+    for (const id of ['pocket-opening', 'pocket-mouth', 'pocket-radius', 'pocket-leader']) {
+      get(id).setAttribute('visibility', depth ? 'visible' : 'hidden');
+    }
+    get('pocket-label').textContent = depth ? 'R15 pocket' : 'Pocket off';
     get('pocket-leader').setAttribute('d', `M162 ${y}H308`);
-    get('pocket-size').setAttribute('y', y + 6);
-    get('pocket-size').textContent = depth + ' deep';
+    get('pocket-size').setAttribute('y', depth ? y + 6 : 229);
+    get('pocket-size').textContent = depth ? depth + ' deep' : '16 thick';
     get('hole-opening').setAttribute('r', 0.9 * diameter);
     get('hole-size').textContent = 'Hole 1 · Ø' + diameter;
     get('second-hole').setAttribute('visibility', second ? 'visible' : 'hidden');
     get('second-opening').setAttribute('r', 0.9 * second);
     get('second-size').textContent = second ? 'Hole 2 · Ø' + second : 'Hole 2 off';
+    const history = ['Pad', depth && 'Pocket', 'Hole 1', second && 'Hole 2'].filter(Boolean);
+    get('cut-history').textContent = history.join(' → ');
+    get('cuts-title').textContent = 'Plate with ' + (second ? 'two through holes' : 'one through hole') +
+      (depth ? ' and a centered blind pocket' : '');
     get('cuts-desc').textContent = 'Hole 1 at (−44, 21), Ø' + diameter +
       (second ? '. Hole 2 at (38, −16), Ø' + second : '. Hole 2 off') +
-      '. The pocket at the center is ' + depth + ' mm deep.';
+      (depth ? '. The pocket at the center is ' + depth + ' mm deep.' : '. Pocket removed.');
     const a = Math.PI * (diameter/2)**2 * 16;
     const b = Math.PI * (second/2)**2 * 16;
     const volume = 140*80*16 - Math.PI*15**2*depth - a - b;
@@ -29,6 +38,8 @@
       signed((16*b - 21*a)/volume) + ' mm';
     for (const button of buttons) {
       const field = Object.keys(button.dataset)[0];
+      button.disabled = (button.dataset.depth === '0' && !second) ||
+        (button.dataset.second === '0' && !depth);
       button.setAttribute('aria-pressed', String(Number(button.dataset[field]) === state[field]));
     }
   }

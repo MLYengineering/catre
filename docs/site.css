@@ -133,3 +133,5 @@ footer .wrap{gap:8px 18px}
 #cut-controls [data-second][aria-pressed=true]{background:#07695d}
 #composition .readout{flex-wrap:wrap;padding-block:10px}
 #cut-controls button{padding-inline:clamp(5px,.8vw,12px)}
+#cut-controls button:disabled{opacity:.45;cursor:not-allowed}
+#composition #cut-history{font-size:15px}
