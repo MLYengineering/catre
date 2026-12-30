@@ -1,5 +1,18 @@
 # Route to editable CATParts
 
+## Current offline work
+
+[Three parallel routes and ownership](PARALLEL.md) · [M4 scorecard](M4.md) · [M5 generator](M5.md) · [M6 geometry](M6.md)
+
+| Route | Current measurement | Next decision |
+|---|---|---|
+| M4 · Existing inputs | 903/1,246 object reads and 105 product reads. Distinct verified edit count unknown. | Target 100 distinct public inputs. Stop each trial on missing ownership or any unplanned byte. |
+| M5 · Construction | [100 designs](../formats/h157.md) in four operation sequences and five layouts. | Bind two equal-diameter Holes to distinct predecessors and edit only the second. Reject a stale identifier even if the body still measures correctly. |
+| M6 · Regeneration | 100/100 independent solid comparisons and separate display checks. | Verify both openings, signed centers, volume and centroid for the next sequence. Withhold a geometry verdict on a missing layer. |
+
+The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
+Keep the native gates below separate from this offline phase.
+
 **Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit taken by a plain update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
 
 **Package A.** Check the pending writer against [H-150](../formats/h150.md) before the next combined test. An E11/E12 swap passes a header-only check. Require the exact changed field, scalar, identifier and clock, then compare marked and unmarked E27 and E32 at the same signed position checkpoints. A warning or missing measurement leaves the case open.

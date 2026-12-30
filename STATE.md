@@ -13,9 +13,12 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
-**Feature groups, [H-155](formats/h155.md).** In native parts a feature is one appended group of 2 to 47 objects with a short interface. A graft needs a writer that changes lengths, which does not exist yet.
+**Feature groups.** [H-155](formats/h155.md) measured one appended
+group in 23 of 27 native comparisons. [H-157](formats/h157.md) composes
+generated groups, rebinds the through Hole to the preceding result and
+checks the complete file. It leaves native-source insertion open.
 
-**Next, in this order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
+**Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
 
 **First native result.** On 27 December 2026 one tester ran the twin, ladder and acceptance macros unmodified in CATIA V5R21 SP0. All seven generated parts opened, updated and saved. K5.13 took the edit from R15 to R18, rebuilt to 169,021.24 mm³, and read the same after save, reopen and a restart. The twin report meets R1 to R11. The saved parts carry identifiers that the generator never writes. See the [first native run](docs/NATIVE-RUN-1.md). It is one installation and one design. The [current test plan](docs/ROADMAP.md#next-combined-test) and [Next work](#next-work) govern the next run. The historical notes below record what was known at each checkpoint.
@@ -211,6 +214,15 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 [H-120](formats/h120.md) solves the same shaft sketch and wire in memory. Increasing the axial length by 1 mm moves points 38 and 40, including changes to unreported line 43. Eight revolved wire models agree with separate cylinder and cone models. This leaves the native solid and display unchanged.
 
 ## Next work
+
+**[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
+[M4](docs/M4.md) counts distinct inputs with reversible edits and
+records the first refusal. The H-154 survey alone cannot give this count.
+[M5](docs/M5.md) and [M6](docs/M6.md) built and checked 100/100 distinct
+plates against separate Open CASCADE solids. Next bind a second Hole
+with the same diameter at a different signed location. Edit that Hole
+alone. Require unchanged first-Hole geometry, correct prior results,
+display rims and separate mass properties. Keep native acceptance open.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

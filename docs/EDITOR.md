@@ -48,8 +48,14 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 
 ## Scope
 
+Build or extend a generated plate with [the composer](M5.md).
+The Pocket constructor takes a radius. The editable diameter on
+K5.10, K19 and K20 is twice that radius.
+
 | Generated layout | Available dimensions in the baseline |
 |---|---|
+| Q2 with display | Pad height |
+| K5.10 | Pad height, circular Pocket diameter and depth |
 | K5.7 | Pad height and blind rectangular Pocket depth |
 | K5.9, K5.11, K5.12, K5.13 | Circular Pocket radius and blind depth |
 | K7 | First and second Pad heights, offline controls only. [Native save failed](NATIVE-RUN-2.md). |

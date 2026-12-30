@@ -2,6 +2,17 @@
 
 The goal is to read, edit and construct native CATIA V5 parts without a CATIA runtime in the writer. The acceptance test is a successful native edit, update, save and reopen with the intended geometry.
 
+## Work on the three product routes
+
+[Parallel plan](docs/PARALLEL.md) · [M4](docs/M4.md) · [M5](docs/M5.md) · [M6](docs/M6.md).
+Coordinate overlapping changes in #18. Prefer a runnable capability
+and a counterexample over another count on an unchanged fixture.
+Report distinct native inputs, generated designs and supported operation
+sequences separately. Use `python3 -S -m unittest tools.test_m4_baseline tools.test_feature_groups tools.test_plate_measure.Controls`
+for the common checks. With SciPy run `python3 -m unittest tools.test_compose157 tools.test_plate_measure tools.test_plate_reference`.
+The optional independent comparison uses `python3 -m tools.compose157 --kernel`.
+Keep the default slot writer separate from the opt-in generator.
+
 ## Keep the native edit test in focus
 
 Start each research session with the first unresolved step in [Next work](STATE.md#next-work). Check any new test reports and linked upstream findings before expanding the feature set. For the current Hole study, run `python3 -m unittest tools.test_k15 tools.test_k16 tools.test_regen66 tools.test_precision67 tools.test_position68 tools.test_k17 tools.test_k18 tools.test_pocket73 tools.test_k19 tools.test_guard76` with SciPy. CadQuery enables the K17 STEP test. The [K17 measurement](docs/K17-TEST.md) uses a native control. Use the [K16 thread](docs/K16-TEST.md) and [K15 shoulder](docs/K15-TEST.md) protocols. Check the [roadmap](docs/ROADMAP.md) for dependency tests. The [first native run](docs/NATIVE-RUN-1.md) confirmed K5.13 on one installation. The [second](docs/NATIVE-RUN-2.md) confirmed 31 of 32 offline edits and a marked pending edit on the same installation. Preserve K5.9, K5.11 and K5.12 as controls and K5.13 as the [circle baseline](docs/CATIA-TESTING.md#circle-test). Keep new tests together under the [combined test plan](docs/ROADMAP.md#next-combined-test). Avoid individual requests to testers. For the [twin macro](docs/TWIN.md) run `python3 -m unittest tools.test_twin96`. For the [acceptance macro](docs/ACCEPT.md) run `python3 -m unittest tools.test_accept106`. For the [ladder macro](docs/LADDER.md) run `python3 -m unittest tools.test_ladder121` with SciPy. For the [feature parts](docs/FEATURES.md) run `python3 -m unittest tools.test_features123` with SciPy. For the [ablation](docs/ABLATE.md) run `python3 -m unittest tools.test_ablate129` with SciPy. For the [harvest macro](docs/HARVEST.md) run `python3 -m unittest tools.test_harvest130`. For the [session macro](docs/SESSION-2.md) run `python3 -m unittest tools.test_session2 tools.test_bold146` with SciPy. For the [pending mark](formats/h149.md) run `python3 -m unittest tools.test_pending149 tools.test_reach154` with SciPy. The engine tests of all seven macros need cscript or Wine and their member checks need pycatia 0.11.1. Count either absence as skips. Never treat a run against the stand-in as a CATIA run. Before a generated file goes to a native test, run `python3 -m tools.profile98 check FILE` and record which [population rules](formats/h098.md) it leaves. A rule is a lead. Only CATIA decides.

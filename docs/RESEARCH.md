@@ -311,6 +311,15 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
 
+## Feature composition and regeneration
+
+[H-157](../formats/h157.md) · Established offline for the five generated
+layouts. Rebinding the Hole after a Pocket shifts both private sketches
+and changes the limit predecessor. All 100 varied designs agreed with
+independent Open CASCADE volume, signed centroid and bounds. Six corrupted
+predecessors escaped the pinned Rust comparison and failed catre readback.
+Insertion into a native source remains open.
+
 ## Synchronization state and K24
 
 [H-152](../formats/h152.md) · Negative for replacing the first equal number.

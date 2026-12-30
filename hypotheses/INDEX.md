@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 · [H-157 · Can a saved generated plate accept a second kind of cut?](H-157.md)
+
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
 Package A · [H-150 · Can the intended edit predict pending markers from the built part alone?](H-150.md)

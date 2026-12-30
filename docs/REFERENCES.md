@@ -39,6 +39,14 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-157 · Rebinding the Hole.** [One byte in the CC0 K20 control](../formats/h157.md#one-byte-predecessor-control)
+redirects the end limit to the wrong solid while keeping the Hole after
+the Pocket. Tested with [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The later [ordering code](https://github.com/cadmpeg/cadmpeg/blob/75016ca6e33b50b66fb31b64339c33950b05e58f/crates/cadmpeg-codec-catia/src/design_v11/tree.rs#L732-L757)
+is a source reference only. [Open CASCADE](https://dev.opencascade.org/)
+via cadquery-ocp 7.8.1.1.post1 supplies a separate geometric reference
+for the [M6 checks](M6.md), with no CATIA runtime.
+
 28 December 2026
 
 **Offline display.** The [6 mm through-Hole experiment](https://github.com/MLYengineering/catre/blob/00e5908f9705427c7e3f71f1d31ebdee83c9b84c/formats/h137.md)

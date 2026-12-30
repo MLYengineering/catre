@@ -6,12 +6,32 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 [**Explore the plate**](https://mlyengineering.github.io/catre/) · [**Read the native evidence**](docs/NATIVE-RUN-2.md) · [**Start with Python**](#inspect-two-catpart-files-without-catia) · [**SDK plan**](docs/SDK-PLAN.md) · [**Contribute**](CONTRIBUTING.md#first-contributions)
 
+## Compose a plate without CATIA
+
+From a checkout with SciPy, build a centered plate, add a Pocket and a
+through Hole, then change only the Hole diameter. All dimensions are in mm.
+
+```sh
+python3 -m catre compose --pad 140 80 16 plate.CATPart
+python3 -m catre compose --from-part plate.CATPart --pocket 15 10 --hole -44 21 10 part.CATPart
+python3 -m catre edit part.CATPart hole.diameter 14 wider.CATPart
+```
+
+[100 different plate designs](formats/h157.md) passed offline comparisons
+with independent Open CASCADE solids. These cover four operation sequences
+in five generated layouts. The composer rebuilds canonical documents.
+Acceptance in CATIA and feature insertion into foreign files remain open.
+
+[Three parallel routes](docs/PARALLEL.md) · [M4 native inputs](docs/M4.md) · [M5 generator](docs/M5.md) · [M6 geometry](docs/M6.md)
+
+## Native evidence and limits
+
 | Evidence | What it establishes | What remains open |
 |---|---|---|
 | [Seven generated parts](docs/LADDER.md) | All seven opened, updated and saved. The three older circle controls also took the edit. | Generalization to another installation and other designs. |
 | [K5.13 acceptance](state/native/2026-12-27-r21sp0/) | Volume changed from 172,131.42 to 169,021.24 mm³. After the reported restart the pocket was Ø36 mm, centered, 10 mm deep with a 6 mm roof. | Independent replication of the full cycle. |
 | [Nine native twin saves](formats/h124.md) | With a pending 18 mm dimension the circle and stored wall still measured R15. Five of eight file predictions held. | A [pending Pad thickness change](formats/h125.md) before enabling writes on this layout. |
-| [Eight further examples](docs/FEATURES.md) | A rectangular pocket and seven Hole cases are ready for offline comparison. | All eight still await a native run. |
+| [Session 2](docs/NATIVE-RUN-2.md) | 31 of 32 generated edit pairs passed on the same installation. | K7 failed. No native-source copy reached CATIA. Permission for this student installation was unconfirmed. |
 
 **Help with the next combined test.** [Register interest on another authorized installation](https://github.com/MLYengineering/catre/issues/1) or [compare two Hole sketches without CATIA](CONTRIBUTING.md#compare-two-hole-sketches). We are preparing one coordinated session. Please wait for the [complete package](docs/ROADMAP.md#next-combined-test) before running tests. [Questions for related projects](docs/REFERENCES.md#collaboration-questions) are open to independent readers and CAD engineers.
 

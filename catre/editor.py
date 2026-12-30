@@ -164,6 +164,25 @@ _LAYOUT_ERRORS = (StructError, KeyError, IndexError, TypeError, AttributeError,
                   ArithmeticError, RecursionError, AssertionError, StopIteration)
 
 
+def _composed(raw, uid):
+    """Expose the plate and centered Pocket stages of the feature composer."""
+    from .generator import inspect, pad
+
+    design, _ = inspect(raw)
+    stock = design.stock
+    values = {'pad.height': stock.height}
+    if design.recess:
+        values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
+
+    def render(d, identity):
+        result = pad(stock.width, stock.depth, d['pad.height'])
+        if design.recess:
+            result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
+        return result._render(identity)
+
+    return _Model('K5.10' if design.recess else 'Q2', uid, values, render)
+
+
 def _decode(raw):
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
@@ -173,7 +192,10 @@ def _decode(raw):
         uid = Identity(epoch, nonce)
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
-        if 'Hole' in kinds:
+        if (kinds == ['Pad'] and len(stream.rows) == 52 or
+                kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81):
+            model = _composed(raw, uid)
+        elif 'Hole' in kinds:
             model = _holes(raw, stream, uid)
         elif kinds == ['Pad', 'Pad']:
             model = _boss(raw, uid)
