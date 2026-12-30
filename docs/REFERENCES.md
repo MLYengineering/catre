@@ -51,6 +51,15 @@ agreed on 384/384 oriented triangles per display. The Python reader
 retained one warning for four inferred loops. The separate solid measurement
 missed both crossings.
 
+**Pending Pad identity.** [H-153](../formats/h153.md) compares a
+one-byte identifier with a two-byte replacement on generated E03.
+The [cadmpeg format notes](https://github.com/cadmpeg/cadmpeg/blob/3257cacb1122498b96dfbba1e22b34c94cf7583f/docs/formats/catia.md#L2288-L2298)
+describe compact widths. Its [field layout](https://github.com/cadmpeg/cadmpeg/blob/3257cacb1122498b96dfbba1e22b34c94cf7583f/docs/formats/catia.md#L3134-L3157)
+distinguishes E8 from E9. Neither establishes the next identifier.
+In the [tested Rust reader](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+the Pad stays current at 20 mm after a scalar-only change. Both
+pending variants read stale at 20 mm. No CATIA run.
+
 **Binary editing and the resolution of diff reports.** On the CC0 K5.13
 input, [H-152](../formats/h152.md#a-reproducible-limit-of-chunk-comparisons)
 changes the driving radius with and without a nearby constraint flag.

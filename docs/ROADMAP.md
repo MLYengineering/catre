@@ -8,6 +8,13 @@
 
 **Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
+**M4 · Pending saves of different lengths.** [H-153](../formats/h153.md)
+tests one growing Pad header and four shrinking circle descriptors
+offline. Compare every specification and product byte with a fresh
+manual pending save. Allow one observed edit time, shared where
+required. Stop on a second independent clock or a different identifier.
+A reader reporting a stale Pad cannot decide which allocation is correct.
+
 **M4 · Driver selection before delivery.** [H-152](../formats/h152.md)
 verified binary transfer, a single LENGTH change and a pending alternative
 for 21 synthetic R21 requests. The first equal number selected the wrong

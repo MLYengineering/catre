@@ -309,6 +309,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Synchronization state and K24
 
+[H-153](../formats/h153.md) · Candidate for pending edits of variable
+length. A compact Pad header grew one byte and four synthetic circle
+constraints shrank one each. Eight deliberately damaged frames were
+rejected after adding an end check. The Rust reader reports both
+Pad allocation choices as stale. A manual save must decide between them.
+
 [H-152](../formats/h152.md) · Negative for replacing the first equal number.
 Seven of 21 synthetic R21 requests would hit the wrong field. Binary
 transfer and the owner-selected value and pending trials reverse exactly.

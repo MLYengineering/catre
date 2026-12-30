@@ -1,0 +1,36 @@
+{
+  "fixed_matches": 21,
+  "native_acceptance": "open",
+  "synthetic_R21": {
+    "E01": {
+      "complete_match": true,
+      "from_mm": 15.0,
+      "spec_delta": -1,
+      "to_mm": 18.0
+    },
+    "E03": {
+      "complete_match": true,
+      "from_mm": 16,
+      "spec_delta": 1,
+      "to_mm": 20.0
+    },
+    "E20": {
+      "complete_match": true,
+      "from_mm": 15.0,
+      "spec_delta": -1,
+      "to_mm": 18.0
+    },
+    "E24": {
+      "complete_match": true,
+      "from_mm": 15.0,
+      "spec_delta": -1,
+      "to_mm": 18.0
+    },
+    "E31": {
+      "complete_match": true,
+      "from_mm": 5.0,
+      "spec_delta": -1,
+      "to_mm": 4.0
+    }
+  }
+}

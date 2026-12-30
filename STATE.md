@@ -226,6 +226,14 @@ Since the [first native run](docs/NATIVE-RUN-1.md) the order follows its [work p
 
 **[From the plate to a standalone SDK](docs/SDK-PLAN.md).** The next product milestone is an offline change to a CATIA-created part that still accepts a further native edit. The [decision criteria](docs/SDK-PLAN.md#decide-from-the-next-session) distinguish a pending rebuild in CATIA from independent offline regeneration.
 
+**M4 · [H-153](formats/h153.md).** One compact Pad and four circle
+variants now exercise both directions of a size change. The old
+pending outputs for all 21 generated requests are unchanged. Keep
+the native gate open. First verify the unchanged delivery path,
+then require a fresh manual comparison of the complete pending
+specification and product. Stop on an unexpected byte, including
+a second clock value. The next geometry measurements are below.
+
 **M4 · [H-152](formats/h152.md).** First equal double failed on 7/21
 generated requests. The binary check passes all 21 source copies, driver
 changes and pending alternatives in temporary files. Test the actual
