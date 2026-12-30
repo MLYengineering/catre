@@ -165,6 +165,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-116](../formats/h116.md) recovers the oriented FTC-07 labels 2, 7, 8 and 9, 10, 3. Endpoint identity alone fails on R21 in both directions. The revised check matches 214/214 CAAclean edges, including 22 Hole section edges without Sense. Cyclic reassignment requires a separate curve check.
 
+[H-150](../formats/h150.md) checks pending attributes from the source and request across 32 generated R21 edits. E11 and E12 have identical header sets and field counts. Exchanging diameter and depth fails on exactly one attribute body. A7 plus the E01 projection agrees with A6 within the checked scope. The LENGTH check distinguishes twelve additional writes in eight pending candidates at H-149 revision e191ab6. Full stream prediction and native regeneration remain separate gates.
+
 [H-148](../formats/h148.md) separates the first measured match from the first identifiable rebuild step in mixed reports. The previous reader gave 992 unsupported answers across 2,511 synthetic traces. The correction withholds all 1,240 ambiguous decisions and keeps the 1,271 unique answers. Native timing and persistence remain open.
 
 [H-147](../formats/h147.md) isolates an old body and display by replacing only the same-identity specification on 32 generated pairs. Two construction routes agree byte for byte. Of 31 distinguishable edits, three require a signed centroid. The M10 thread depth is a parameter-only control. Native regeneration remains open.

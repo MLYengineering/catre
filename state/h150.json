@@ -1,0 +1,210 @@
+{
+  "hypothesis": "H-150",
+  "native_edit_verified": false,
+  "radius_control": {
+    "projected_match": true,
+    "number_only_match": false
+  },
+  "counterbore": {
+    "same_headers": true,
+    "same_count": true,
+    "differing_fields": [
+      "Depth",
+      "Diameter"
+    ]
+  },
+  "generated": {
+    "E01": {
+      "fields": 14,
+      "flags": 9,
+      "driving_length": 76,
+      "extra_rebuilt_lengths": 0
+    },
+    "E02": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 64,
+      "extra_rebuilt_lengths": 0
+    },
+    "E03": {
+      "fields": 9,
+      "flags": 6,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 0
+    },
+    "E04": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 69,
+      "extra_rebuilt_lengths": 0
+    },
+    "E05": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 72,
+      "extra_rebuilt_lengths": 0
+    },
+    "E06": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 68,
+      "extra_rebuilt_lengths": 1
+    },
+    "E07": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 2
+    },
+    "E08": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 72,
+      "extra_rebuilt_lengths": 0
+    },
+    "E09": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 72,
+      "extra_rebuilt_lengths": 0
+    },
+    "E10": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 68,
+      "extra_rebuilt_lengths": 1
+    },
+    "E11": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 78,
+      "extra_rebuilt_lengths": 0
+    },
+    "E12": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 79,
+      "extra_rebuilt_lengths": 0
+    },
+    "E13": {
+      "fields": 7,
+      "flags": 5,
+      "driving_length": 68,
+      "extra_rebuilt_lengths": 1
+    },
+    "E14": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 73,
+      "extra_rebuilt_lengths": 0
+    },
+    "E15": {
+      "fields": 15,
+      "flags": 9,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 2
+    },
+    "E16": {
+      "fields": 10,
+      "flags": 6,
+      "driving_length": 72,
+      "extra_rebuilt_lengths": 0
+    },
+    "E17": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 68,
+      "extra_rebuilt_lengths": 1
+    },
+    "E18": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 109,
+      "extra_rebuilt_lengths": 0
+    },
+    "E19": {
+      "fields": 13,
+      "flags": 8,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 2
+    },
+    "E20": {
+      "fields": 18,
+      "flags": 11,
+      "driving_length": 78,
+      "extra_rebuilt_lengths": 0
+    },
+    "E21": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 66,
+      "extra_rebuilt_lengths": 0
+    },
+    "E22": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 101,
+      "extra_rebuilt_lengths": 0
+    },
+    "E23": {
+      "fields": 13,
+      "flags": 8,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 2
+    },
+    "E24": {
+      "fields": 18,
+      "flags": 11,
+      "driving_length": 78,
+      "extra_rebuilt_lengths": 0
+    },
+    "E25": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 66,
+      "extra_rebuilt_lengths": 0
+    },
+    "E26": {
+      "fields": 6,
+      "flags": 4,
+      "driving_length": 101,
+      "extra_rebuilt_lengths": 0
+    },
+    "E27": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 117,
+      "extra_rebuilt_lengths": 0
+    },
+    "E28": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 119,
+      "extra_rebuilt_lengths": 0
+    },
+    "E29": {
+      "fields": 22,
+      "flags": 15,
+      "driving_length": 29,
+      "extra_rebuilt_lengths": 0
+    },
+    "E30": {
+      "fields": 11,
+      "flags": 7,
+      "driving_length": 69,
+      "extra_rebuilt_lengths": 0
+    },
+    "E31": {
+      "fields": 24,
+      "flags": 14,
+      "driving_length": 118,
+      "extra_rebuilt_lengths": 0
+    },
+    "E32": {
+      "fields": 14,
+      "flags": 9,
+      "driving_length": 123,
+      "extra_rebuilt_lengths": 0
+    }
+  }
+}
