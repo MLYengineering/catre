@@ -1,0 +1,146 @@
+{
+  "hypothesis": "H-150",
+  "native_edit_verified": false,
+  "radius_control": {
+    "projected_match": true,
+    "number_only_match": false
+  },
+  "counterbore": {
+    "same_headers": true,
+    "same_count": true,
+    "differing_fields": [
+      "Depth",
+      "Diameter"
+    ]
+  },
+  "generated": {
+    "E01": {
+      "fields": 14,
+      "flags": 9
+    },
+    "E02": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E03": {
+      "fields": 9,
+      "flags": 6
+    },
+    "E04": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E05": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E06": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E07": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E08": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E09": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E10": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E11": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E12": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E13": {
+      "fields": 7,
+      "flags": 5
+    },
+    "E14": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E15": {
+      "fields": 15,
+      "flags": 9
+    },
+    "E16": {
+      "fields": 10,
+      "flags": 6
+    },
+    "E17": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E18": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E19": {
+      "fields": 13,
+      "flags": 8
+    },
+    "E20": {
+      "fields": 18,
+      "flags": 11
+    },
+    "E21": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E22": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E23": {
+      "fields": 13,
+      "flags": 8
+    },
+    "E24": {
+      "fields": 18,
+      "flags": 11
+    },
+    "E25": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E26": {
+      "fields": 6,
+      "flags": 4
+    },
+    "E27": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E28": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E29": {
+      "fields": 22,
+      "flags": 15
+    },
+    "E30": {
+      "fields": 11,
+      "flags": 7
+    },
+    "E31": {
+      "fields": 24,
+      "flags": 14
+    },
+    "E32": {
+      "fields": 14,
+      "flags": 9
+    }
+  }
+}
