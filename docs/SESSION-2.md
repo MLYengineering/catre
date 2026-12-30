@@ -80,6 +80,17 @@ patched part, and four answers: `stored_solid_is_not_needed`,
 `generator_is_a_function`. An answer stays open while an observation is
 missing.
 
+For mixed parts, [H-148](../formats/h148.md) separates the first observed
+match (`first_seen`) from the earliest supported step (`rebuilt_by`).
+If E27 has no centroid after Update and first matches after touch, the
+reader keeps `first_seen=touch` and reports `rebuilt_by=not_measured`.
+Check `attribution_gap` for the reason. `target_after_update` tells
+whether the measured solid matched just after Update. It can be true
+even when the solid matched on open. A positive group result requires
+all 31 cases. Persistence also needs both completed case runs, the saves,
+reopen and a continuous match through the fresh measurement.
+Use the same shipped archive and report format.
+
 ### Optional: CATDUA, three minutes by hand
 
 After `Done` and before zipping. Open one part at a time and run CATDUA V5
