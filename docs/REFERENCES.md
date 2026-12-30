@@ -265,3 +265,93 @@ The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.
 * [cadmpeg #3938, maintainer response](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7842472074) identifies shared sketches, sub-selection, other bodies and replacement as ambiguity cases. The new [incidence tests](../tools/test_bridge49.py) exercise graph analogues. No native fixture or cadmpeg run is implied.
 * [cadmpeg, CATIA V5 format specification, section 7.4](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia.md#74-7c0b-visualization-value-blocks) documents the group grammar and the value packets of the `7C0B` value block, licensed CC BY 4.0. [H-100](../formats/h100.md) walks 913 public parts with it, adds four inline markers and a counted list, and counts the ordinal base that its [open item DI-30](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia-open-items.md) asks for.
+
+### FTC-07 report numbers
+
+**Offline control, 30 December 2026.** [cadmpeg #6123](https://github.com/cadmpeg/cadmpeg/pull/6123)
+indexes projected elements alongside stored ones. Its [numbered lookup](https://github.com/cadmpeg/cadmpeg/blob/5d266f92b57d609ea31d1978d54f78b5353d59c8/crates/cadmpeg-codec-catia/src/design_v11/names.rs)
+uses the sketch and the last ReportName integer. The [R29 SP3 FTC-07 input](../formats/h054.md)
+illustrates why the sketch matters. Numbers 5 and 6 occur in both sketches.
+A global index would see nine different numbers for eleven entries.
+With the sketch serial included, all eleven keys are unique and each agrees
+with the ordinal recorded for that element in CATBRepModeContainer.
+
+None of the four projected sets or their four imported children contains
+the ReportName key in its attribute payload. The owner chains are
+1756 → 1755 → 1730, 2128 → 2119 → 2110, 2198 → 2197 → 1730 and
+2221 → 2220 → 1730. FTC-07 cannot demonstrate successful numbered lookup
+of a projected element. Its Fill boundary remains outside the Pad/Pocket
+profile test. No Rust execution or CATIA regeneration is claimed.
+
+**Counterexample.** Swap the single bytes at absolute decimal offsets
+227198 and 227494 (83 and 84 hex). Lines 2141 and 2143 still have distinct
+numbers but now disagree with their mode ordinals. Changing only 227198
+to 84 instead duplicates number 3 in sketch 2110. The stored display
+remains unchanged in both controls.
+
+The following checks all 31 within-sketch exchanges on the pinned input.
+Use [catre 0c35e89](https://github.com/MLYengineering/catre/tree/0c35e89758f53c3f8b242614cb85251015754ed3)
+with the reader in requirements.txt and set CATRE_NIST_FTC07 to the local file.
+The absolute base and single-byte encoding are specific to this input.
+
+```python
+from hashlib import sha256
+from itertools import combinations
+from os import environ
+from pathlib import Path
+from catpart.geometry.export import export_mesh_with_faces as mesh
+from examples.interop import ftc60
+from tools import dependencies113 as d, di54, loops116
+
+raw = Path(environ['CATRE_NIST_FTC07']).read_bytes()
+assert sha256(raw).hexdigest() == ftc60.SOURCE
+
+def inspect(data):
+    streams = d.streams(data)
+    book = d.solver77.Sketches(streams['CATPrtCont'], 0)
+    modes = d.audit84.vectors(streams['CATBRepModeContainer'])
+    fields = {}
+    for ea, rank in zip(modes['geometry'], modes['ordinals'], strict=True):
+        byte, pos = d._field(book, ea, 'ReportName', bytes.fromhex('e8e01c378281'))
+        assert data[129570 + pos] == byte
+        fields[ea] = (book.owners[ea], byte - 129, rank, 129570 + pos)
+    return fields, streams, book
+
+fields, streams, book = inspect(raw)
+assert len(fields) == 11 and all(n == rank for _, n, rank, _ in fields.values())
+for child in (1756, 2128, 2198, 2221):
+    for ea in (child, book.owners[child]):
+        assert d.ref(book.w, 'ReportName') not in d.attrs(book.data, book.rows[ea])
+baseline = ftc60.inspect(raw), di54.observe(raw)['comparison'], mesh(raw)[1:]
+assert not baseline[1]['triples']
+plan = loops116.predict(book, 2110)
+counts = {}
+for a, b in combinations(fields.values(), 2):
+    if a[0] != b[0]:
+        continue
+    trial = bytearray(raw)
+    i, j = a[3], b[3]
+    trial[i], trial[j] = trial[j], trial[i]
+    data = bytes(trial)
+    rows, st, graph = inspect(data)
+    assert len({v[:2] for v in rows.values()}) == 11
+    assert sum(n != rank for _, n, rank, _ in rows.values()) == 2
+    assert (ftc60.inspect(data), di54.observe(data)['comparison'], mesh(data)[1:]) == baseline
+    assert loops116.predict(graph, 2110) == plan
+    result = 'matched'
+    try:
+        loops116.match(graph, plan, st['CATMFBRP'], st['CGMGeom'])
+    except ValueError as exc:
+        result = str(exc)
+    counts[result] = counts.get(result, 0) + 1
+assert counts == {'wire order': 15, 'missing line rank': 12, 'matched': 4}
+```
+
+All 31 swaps preserve the mesh and both earlier boundary checks.
+The sketch 2110 wire check catches 15 line swaps and 12 point/line swaps.
+The remaining four swaps touch no line in that sketch. Comparing the mode
+ordinals catches all 31 here. A simultaneous rewrite of both copies
+requires [another independent check](../formats/h097.md).
+A useful next control is a numbered projection in an independently
+authored sketch. Share only the release, element class, owner chain and
+whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).

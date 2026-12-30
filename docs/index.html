@@ -198,6 +198,10 @@ python3 -S -m tools.tour</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="ftc-numbers"><summary>FTC-07 · Can two sketch elements trade numbers without changing the display?</summary>
+<p>Yes. We swapped pairs of report numbers within two sketches of one R29 part. All 31 swaps kept the mesh unchanged and the numbers unique within each sketch. Comparing each number with the element’s stored ordinal caught all 31.</p>
+<p>The four imported elements have no report number. We still need an independent example with a numbered projection to test that part of <a href="https://github.com/cadmpeg/cadmpeg/pull/6123">cadmpeg #6123</a>. This was an offline Python comparison.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#ftc-07-report-numbers">Reproduce the swaps and see the limits ↗</a></details>
 <details id="split147"><summary>H-147 · Which edits can reveal a stale solid?</summary>
 <p>We put the edited specification over the old body and display in 32 generated R21 parts. The specification fit all 32 originals, even in the 11 cases where a fresh display would change size.</p>
 <p>Volume separates 28 edits. Three moves need the signed center of mass. The remaining edit changes the M10 thread depth from 10 to 12 mm in a single byte. Its solid and display stay identical, so it can test parameter readback only.</p>
