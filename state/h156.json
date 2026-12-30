@@ -15,37 +15,37 @@
   "read": 903,
   "parts_with_an_edit_tried": 353,
   "parts_with_a_verified_edit": 353,
-  "edits_tried": 975,
-  "edits_verified": 971,
+  "edits_tried": 969,
+  "edits_verified": 965,
   "by_release": {
    "R19": {
     "parts": 568,
     "with_an_editable_parameter": 197,
-    "editable_parameters": 3203,
+    "editable_parameters": 3181,
     "verified_parts": 197
    },
    "R20": {
     "parts": 102,
     "with_an_editable_parameter": 55,
-    "editable_parameters": 1023,
+    "editable_parameters": 999,
     "verified_parts": 55
    },
    "R21": {
     "parts": 188,
     "with_an_editable_parameter": 77,
-    "editable_parameters": 2182,
+    "editable_parameters": 1879,
     "verified_parts": 77
    },
    "R23": {
     "parts": 14,
     "with_an_editable_parameter": 1,
-    "editable_parameters": 11,
+    "editable_parameters": 10,
     "verified_parts": 1
    },
    "R24": {
     "parts": 26,
     "with_an_editable_parameter": 19,
-    "editable_parameters": 78,
+    "editable_parameters": 72,
     "verified_parts": 19
    },
    "R25": {
@@ -63,7 +63,7 @@
    "R28": {
     "parts": 1,
     "with_an_editable_parameter": 1,
-    "editable_parameters": 65,
+    "editable_parameters": 61,
     "verified_parts": 1
    },
    "R32": {
@@ -73,51 +73,51 @@
    }
   },
   "roles_edited": {
-   "LENGTH Length": 352,
-   "LENGTH Offset": 193,
-   "LENGTH Radius": 178,
-   "ANGLE Angle": 65,
-   "ANGLE FirstAngle": 58,
-   "LENGTH Depth": 24,
+   "LENGTH Length": 344,
+   "LENGTH Offset": 185,
+   "LENGTH Radius": 166,
+   "ANGLE Angle": 71,
+   "ANGLE FirstAngle": 60,
+   "LENGTH Depth": 27,
+   "LENGTH Diameter": 15,
    "LENGTH LENGTH": 13,
-   "LENGTH Diameter": 12,
    "LENGTH Lim1": 11,
-   "LENGTH V": 9,
+   "LENGTH V": 10,
    "LENGTH OriginX": 6,
    "LENGTH RadialStep": 4,
-   "LENGTH Pitch": 4,
+   "LENGTH ThreadingDepth": 4,
+   "LENGTH Height": 4,
    "LENGTH MergeDist": 4,
-   "LENGTH Length1": 4,
+   "LENGTH End": 4,
    "ANGLE AngularStep": 3,
    "ANGLE AngularTolerance": 3,
-   "LENGTH End": 3,
    "LENGTH OriginZ": 3,
    "LENGTH OriginY": 3,
-   "LENGTH Z": 2,
-   "LENGTH ThreadingDepth": 2,
    "LENGTH Deviation": 2,
    "LENGTH X": 2,
-   "LENGTH Y": 2
+   "LENGTH Y": 2,
+   "LENGTH Length1": 2,
+   "LENGTH Z": 1
   },
   "failed_checks": {},
   "refused": {
    "no_identifier_of_that_width": 4
   },
   "reasons": {
-   "not read: missing indirect result": 5168,
-   "not read: unsupported compact integer": 4677,
-   "not read: clock": 4571,
-   "nothing depends on it": 3408,
-   "not read: value_not_found": 3153,
-   "does not reach the part": 1049,
-   "holds no number": 696,
-   "product node not read": 695,
-   "part is already pending": 366,
+   "holds no number": 5865,
+   "not read: unsupported compact integer": 3501,
+   "driven by a relation: relation": 3459,
+   "nothing depends on it": 3329,
+   "not read: clock": 2374,
+   "not read: missing indirect result": 2090,
+   "not read: value_not_found": 1085,
+   "does not reach the part": 970,
+   "product node not read": 657,
+   "part is already pending": 281,
    "part not read: catalogs": 273,
-   "part not read: dictionary index": 44,
-   "something on the way is already stale": 23,
-   "part not read: unsupported object header": 15,
-   "part not read: stream_not_unique": 6
+   "driven by a relation: RelationSymetric": 259,
+   "driven by a relation: RelationExpPg": 216,
+   "driven by a relation: RelationExpFct": 58
   },
   "sha256_of_the_originals_with_a_verified_edit": [
    "0259605da835bd5e9554179b9e6adfedc8accf675ef24f7c9bd9803ca7b7168a",
