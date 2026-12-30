@@ -1,9 +1,11 @@
 """H-156: the universal editor. The survey of public parts is recorded. It is repeated in part where the
 parts are present: set CATRE_PUBLIC98 to the folder that tools.profile98 fetch filled."""
+from collections import Counter
 import json
 import os
 from pathlib import Path
 from unittest import SkipTest, TestCase, main
+import zipfile
 
 from tools import editor156, pending149, profile98
 
@@ -122,6 +124,58 @@ class EditorTests(TestCase):
         self.assertFalse(editor156.try_part(self.made)['edits'])
 
 
+class NameTests(TestCase):
+    """Our names against the lists that CATIA V5R21 wrote in the second native session."""
+    @classmethod
+    def setUpClass(cls):
+        from tools import session2
+        cls.report = session2.parse_report((ROOT/'state/native/2026-12-29-r21sp0-session2/session2_report.txt')
+                                           .read_text(encoding='ascii', errors='replace'))
+        cls.pairs = session2.PAIRS
+        cls.archive = zipfile.ZipFile(ROOT/'examples/session2/catre_session2.zip')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.archive.close()
+
+    def test_the_plate(self):
+        named = {p['name']: p for p in editor156.parameters(PLATE)}
+        self.assertEqual(named['Part1\\PartBody\\Pad_Block\\FirstLimit\\Length']['value'], 16.0)
+        self.assertEqual(named['Part1\\PartBody\\Pocket_Circle\\FirstLimit\\Depth']['value'], 10.0)
+        # In a generated part the sketch hangs under the body. CATIA listed it the same way for E01.
+        radius = 'Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius'
+        self.assertIn(radius, editor156.listed_by_catia(self.report, 'n_e01.opened'))
+        self.assertEqual(named[radius]['value'], 15.0)
+        # By name and by number is the same edit.
+        self.assertEqual(editor156.edit(PLATE, radius, 18.0), editor156.edit(PLATE, named[radius]['serial'], 18.0))
+        for wrong in ('Part1\\PartBody\\Pad_Block\\FirstLimit', 'Radius'):
+            with self.assertRaises(pending149.Refused):
+                editor156.edit(PLATE, wrong, 18.0)
+
+    def test_the_originals_as_catia_listed_them(self):
+        total, exact, other = Counter(), [], 0
+        for name, pair in self.pairs.items():
+            wanted = editor156.listed_by_catia(self.report, f'n_{name.lower()}.opened')
+            self.assertTrue(wanted, name)
+            found = editor156.compare_names(self.archive.read(pair['original']['file']), wanted)
+            total['catia'] += found['catia']
+            total['same'] += found['same_name']
+            other += found.get('other_value', 0)
+            if found['same_name'] == found['catia']:
+                exact.append(name)
+        self.assertEqual((total['catia'], total['same'], other), (469, 456, 0))
+        # The misses are numbers of sketch constraints in three layouts with several of them.
+        self.assertEqual([n for n in self.pairs if n not in exact], ['E19', 'E20', 'E21', 'E22', 'E31', 'E32'])
+
+    def test_the_record(self):
+        record = json.loads((ROOT/'state/h161.json').read_text(encoding='ascii'))
+        native = record['native_parts']['total']
+        self.assertEqual((native['catia'], native['same_name'], native['other_value']), (230, 230, 0))
+        self.assertEqual(native['same_value']+native['unset_where_catia_shows_a_default'], 230)
+        hidden = {k: v['ours_only'] for k, v in record['native_parts']['cases'].items() if v['ours_only']}
+        self.assertEqual(sorted(hidden), ['chamfer', 'hole_through', 'shell'])
+
+
 class MarksTests(TestCase):
     def test_both_properties_on_the_plate_calm_and_pending(self):
         from tools import marks160
@@ -167,6 +221,19 @@ class RecordTests(TestCase):
 
 
 class LocalTests(TestCase):
+    def test_native_parts_have_catias_names(self):
+        folder = os.environ.get('CATRE_RETURN2')
+        if not folder or not Path(folder).is_dir():
+            raise SkipTest('CATRE_RETURN2 is not set')
+        from tools import harvest130, session2
+        report = session2.parse_report((ROOT/'state/native/2026-12-29-r21sp0-session2/session2_report.txt')
+                                       .read_text(encoding='ascii', errors='replace'))
+        for specimen in harvest130.SPECIMENS:
+            key = 'h_'+specimen.key
+            found = editor156.compare_names((Path(folder)/session2.saved(key, 'built')).read_bytes(),
+                                            editor156.listed_by_catia(report, key+'.built'))
+            self.assertEqual((found['same_name'], found.get('other_value', 0)), (found['catia'], 0), specimen.key)
+
     def test_a_driven_parameter_is_named_and_not_edited(self):
         folder = os.environ.get('CATRE_RETURN2')
         if not folder or not Path(folder).is_dir():

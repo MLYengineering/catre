@@ -12,11 +12,12 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 from struct import error as struct_error, pack
 import sys
 import time
 
-from catre.graph import header_id, uint
+from catre.graph import compact_at, header_id, uint, word
 from catre.synchro import parts
 from catre.synchro import INPUT, STALE, SYNCED, flag_at
 from tools import pending149, profile98
@@ -27,6 +28,94 @@ from tools.reach154 import LIMIT, release
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT/'state/h156.json'
 ERRORS = (Refused, ValueError, IndexError, KeyError, RecursionError, OverflowError)
+
+
+# Roles that CATIA shows under another name in its list of parameters. From the second native session.
+SHOWN_AS = {'ThreadingDepth': 'Tap depth', 'DiameterThread': 'Tap diameter', 'Pas': 'Pitch', 'Step1': 'Spacing1',
+            'Step2': 'Spacing2', 'AngleXY': 'RotationAngle', 'IntOffset': 'InsideThickness',
+            'ExtOffset': 'OutsideThickness'}
+ALIAS = re.compile(rb'(?:^|\xfe)(\x32....|[\x34-\xfd])..\xe8\xc0\x12[\x36\x37]', re.S)
+OWNED = (0x14, 0x54, 0x12, 0x52)
+
+
+def alias(part, i):
+    """The name a user or CATIA gave an object, kept as the word behind its MMAlias attribute."""
+    row = part.rows[i]
+    _, body, end = parts(part.spec, row)
+    attributes = part.spec[body:end]
+    for m in ALIAS.finditer(attributes):
+        try:
+            if word(attributes, m.start(1), part.words)[0] == 'MMAlias':
+                return word(attributes, m.end(), part.words)[0]
+        except (ValueError, IndexError):
+            continue
+    return None
+
+
+def parent(part, i):
+    """The object that owns this one: the second number of its field head, where the head is an owned one."""
+    row = part.rows[i]
+    head = part.spec[row.link+6:row.link_end]
+    if not head or head[0] not in OWNED:
+        return None
+    try:
+        _, j = compact_at(head, 2)
+        return compact_at(head, j)[0]
+    except (ValueError, IndexError):
+        return None
+
+
+def names(part):
+    """serial -> the name of each scalar as CATIA lists it: Part\\Body\\Feature\\...\\Parameter.
+
+    Every step is the stored name of an object, or else the name CATIA gives by default: the kind and a
+    running number, PartBody for the main body. A sketch constraint is called by the role of its
+    dimension, and all constraints of a part share one count. A set of parameters is no step of its own.
+    Only objects that hang under the part are counted and named. A scalar that does not is not listed
+    by CATIA and gets no name here.
+    """
+    up = {i: parent(part, i) for i in part.rows}
+    kids = {}
+    for i, j in up.items():
+        kids.setdefault(j, []).append(i)
+
+    def chain(i):
+        out, seen = [], set()
+        while i is not None and i in part.rows and i not in seen:
+            seen.add(i)
+            out.append(i)
+            i = up[i]
+        return out
+
+    hangs = {i for i in part.rows if part.rows[chain(i)[-1]].kind == 'MechanicalPart'}
+    counts, default = Counter(), {}
+    for i, row in part.rows.items():
+        if i not in hangs:
+            continue
+        label = group = row.kind
+        if row.kind == 'ConstraintDYS':
+            roles = [part.rows[k].role for k in kids.get(i, ()) if part.rows[k].kind in pending149.SCALARS]
+            label = roles[0] if roles else row.kind
+        counts[group] += 1
+        default[i] = f'{label}.{counts[group]}'
+
+    def name(i):
+        row = part.rows[i]
+        if row.kind == 'MechanicalPart':
+            return row.role
+        given = alias(part, i)
+        if row.kind in pending149.SCALARS:
+            return given or SHOWN_AS.get(row.role, row.role)
+        if row.kind in ('HybridBody', 'MechanicalTool'):
+            return given or 'PartBody'
+        return given or default[i]
+
+    out = {}
+    for i, row in part.rows.items():
+        if row.kind in pending149.SCALARS and i in hangs:
+            steps = [j for j in chain(i) if part.rows[j].kind != 'ParameterSet']
+            out[i] = '\\'.join(name(j) for j in reversed(steps))
+    return out
 
 
 def owner(part, i):
@@ -49,11 +138,12 @@ def _located(part, i):
 def parameters(raw):
     """Every LENGTH and ANGLE of a part. `editable` says whether this tool would change it."""
     part = Part(raw)
+    named = names(part)
     out = []
     for i, row in part.rows.items():
         if row.kind not in pending149.SCALARS:
             continue
-        item = dict(serial=i, kind=row.kind, role=row.role, set=not part.unset(i), value=None, used_by=None,
+        item = dict(serial=i, name=named.get(i), kind=row.kind, role=row.role, set=not part.unset(i), value=None, used_by=None,
                     depends=[], editable=False, reason=None, by_identifier=False)
         if not item['set']:
             item['reason'] = 'holds no number'
@@ -88,8 +178,47 @@ def parameters(raw):
     return out
 
 
+def find(raw, name):
+    """The serial of the parameter with this name. The name has to be CATIA's full name and unique."""
+    found = [i for i, n in names(Part(raw)).items() if n == name]
+    pending149.demand(len(found) == 1, 'no_such_parameter' if not found else 'name_not_unique')
+    return found[0]
+
+
 def edit(raw, serial, value):
+    """serial: the number of the parameter object, or its full name as CATIA lists it."""
+    if isinstance(serial, str):
+        serial = find(raw, serial)
     return apply(raw, {serial: value})
+
+
+def listed_by_catia(report, prefix):
+    """The lengths and angles that CATIA listed for one state in a session report: name -> number."""
+    out, n = {}, 1
+    while f'{prefix}.p{n}.name' in report:
+        value = report.get(f'{prefix}.p{n}.value', '')
+        for unit in ('mm', 'deg'):
+            if value.endswith(unit):
+                out[report[f'{prefix}.p{n}.name']] = float(value[:-len(unit)])
+        n += 1
+    return out
+
+
+def compare_names(raw, wanted):
+    """Our names against CATIA's list for the same part."""
+    part = Part(raw)
+    ours = names(part)
+    back = {name: i for i, name in ours.items()}
+    same = [n for n in wanted if n in back]
+    values = Counter()
+    for n in same:
+        i = back[n]
+        if part.unset(i):
+            values['unset_where_catia_shows_a_default'] += 1
+        else:
+            values['same_value' if abs(part.value(i)-wanted[n]) < 5e-4 else 'other_value'] += 1
+    return dict(catia=len(wanted), same_name=len(same), catia_only=sorted(set(wanted)-set(back)),
+                ours_only=sorted(set(back)-set(wanted)), **values)
 
 
 def expected(part, serial):
@@ -282,7 +411,7 @@ def main(argv=None):
     ls.add_argument('part', type=Path)
     e = sub.add_parser('edit', help='write a copy with one parameter changed and pending')
     e.add_argument('part', type=Path)
-    e.add_argument('serial', type=int)
+    e.add_argument('serial', help='the number of the parameter object, or its full name')
     e.add_argument('value', type=float)
     e.add_argument('output', type=Path)
     s = sub.add_parser('survey', help='edit and verify up to three parameters of every part of a folder')
@@ -295,8 +424,9 @@ def main(argv=None):
             print(json.dumps(parameters(args.part.read_bytes()), indent=1))
         elif args.command == 'edit':
             raw = args.part.read_bytes()
-            made = edit(raw, args.serial, args.value)
-            found = verify(raw, made, args.serial, args.value)
+            serial = int(args.serial) if args.serial.isdigit() else find(raw, args.serial)
+            made = edit(raw, serial, args.value)
+            found = verify(raw, made, serial, args.value)
             if not found['ok']:
                 cli.error('the edit did not pass its verification: '+json.dumps(found['checks']))
             with open(args.output, 'xb') as out:
