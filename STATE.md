@@ -221,6 +221,8 @@ Progress is counted in one table: features by capability (construct, edit a gene
 
 [H-147](formats/h147.md) checks the mixed inputs offline. Keep E14 for thread readback only. For E27/E28 the specification fits the original even when the display size changes. Check the signed X/Y centroid and driver on open, after plain Update, after each stronger trigger and after restart. Stop attributing a change to Update if it was already present on open.
 
+[H-148](formats/h148.md) corrects the mixed report reader for the shipped [Session 2 package](docs/SESSION-2.md). At E27 and E28 compare `first_seen`, `rebuilt_by` and `target_after_update` before interpreting a later successful measurement. Preserve `attribution_gap` and compare the saved Hole with the signed centroid in both runs. The archive and input schema are unchanged.
+
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 
 **[H-134](formats/h134.md) · Saved references.** The seven generated plates saved at R18 pass the scoped H-133 specification and geometry comparison. The four ladder saves and the edited acceptance save still warn on display export. Both reopened saves pass the strict display check. Compare the edited and reopened display records before attributing the warning to geometry. M3 still requires the A6/A7 ordinary Update and persistence measurements.

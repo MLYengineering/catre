@@ -113,7 +113,8 @@ def bold_rows(case):
         solid = pair['original' if state == 'opened' else 'edited']
         rows += state_rows(k, state, solid['volume_mm3'], solid['centroid_mm'], saved)
         rows.append((f'{k}.{state}.dim', repr(float(pair['access']['to_mm']))))
-    return rows+([(f'{k}.touch', 'done'), (f'{k}.force', 'done')] if case.kind == 'mixed' else [])
+    actions = ('open', 'update', 'touch', 'force', 'reopen') if case.kind == 'mixed' else ('open',)
+    return rows+[(f'{k}.{action}', 'done') for action in actions]
 
 
 def report_text(first=FIRST, second=SECOND, change=None):

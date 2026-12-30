@@ -1252,15 +1252,40 @@ def shows(state, old, new):
     return 'new' if fits(new) else 'old' if fits(old) else 'neither'
 
 
+REBUILD_STEPS = (('opened', 'open'), ('updated', 'update'), ('touched', 'touch'), ('rebuilt', 'off_on'))
+
+
+def mixed_step(obs, key, steps):
+    """H-148. A gap before the first match can hide an earlier transition."""
+    for state, label in REBUILD_STEPS:
+        action = 'force' if label == 'off_on' else label
+        status = obs.get(key+'.'+action)
+        if status != 'done':
+            return 'not_measured', action+(' failed' if status == 'failed' else ' not confirmed')
+        if steps[state] == 'new':
+            return label, None
+        if steps[state] != 'old':
+            return 'not_measured', state+(' matches neither solid' if steps[state] == 'neither'
+                                         else ' lacks a distinguishing measurement')
+    return 'never', None
+
+
 def climb(obs, case, old, new, access):
     """The steps of a mixed or a patched part: what the solid shows after each, and the value CATIA reads."""
     seen = common(obs, case)
     k = case.key
     steps = {name: shows(seen['states'][name], old, new) for name in ('opened', 'updated', 'touched', 'rebuilt',
                                                                       'final')}
-    rebuilt_by = next((label for name, label in (('opened', 'open'), ('updated', 'update'), ('touched', 'touch'),
-                                                 ('rebuilt', 'off_on')) if steps[name] == 'new'), None)
-    if rebuilt_by is None and seen['run']:
+    first = next((label for name, label in REBUILD_STEPS if steps[name] == 'new'), None)
+    rebuilt_by = first
+    evidence = {}
+    if case.kind == 'mixed':
+        rebuilt_by, gap = mixed_step(obs, k, steps) if seen['run'] else (None, 'not_run')
+        # This is a checkpoint, independent of when the target first appeared.
+        updated = steps['updated'] if seen['run'] and obs.get(k+'.update') == 'done' else None
+        evidence = dict(first_seen=first if seen['run'] else None, attribution_gap=gap,
+                        target_after_update=None if updated is None else updated == 'new')
+    elif rebuilt_by is None and seen['run']:
         rebuilt_by = 'never' if steps['rebuilt'] in ('old', 'neither') else 'not_measured'
     opened = seen['states']['opened'] and seen['states']['opened']['dimension']
     factors = (1, 2) if access['kind'] == 'sketch_radius' else (1,)
@@ -1269,26 +1294,39 @@ def climb(obs, case, old, new, access):
     return dict(case=k, run=seen['run'], end=seen['end'], stage=seen['stage'], error_text=seen['error_text'],
                 solid=steps, rebuilt_by=rebuilt_by, reads_the_new_value_on_open=reads,
                 touch=obs.get(k+'.touch'), touch_error=obs.get(k+'.touch_error'),
-                force=obs.get(k+'.force'), force_error=obs.get(k+'.force_error'))
+                force=obs.get(k+'.force'), force_error=obs.get(k+'.force_error'), **evidence)
+
+
+def mixed_kept(row):
+    """A later recovery does not erase a reversal or a gap after the first match."""
+    if not row['restart_complete'] or row['solid']['final'] != 'new' or row['after_restart'] != 'new':
+        return False
+    for i, (_, label) in enumerate(REBUILD_STEPS):
+        if label == row['rebuilt_by']:
+            return all(row['solid'][s] == 'new' for s, _ in REBUILD_STEPS[i:])
+    return False
 
 
 def read_mixed(obs, by_key):
     """Test 1: does CATIA build the edited solid from a specification that is ahead of the stored solid?"""
     out = []
-    for pair, (name, _) in MIXED.items():
+    for pair in MIXED:
         low = pair.lower()
         old, new = PAIRS[pair]['original'], PAIRS[pair]['edited']
         row = climb(obs, by_key['m_'+low], old, new, PAIRS[pair]['access'])
         fresh = common(obs, by_key['f_m_'+low])
         row.update(pair=pair, family=PAIRS[pair]['family'], dimension=PAIRS[pair]['dimension'],
                    after_restart=shows(fresh['states']['fresh'], old, new) if fresh['run'] else None)
+        key = row['case']
+        row['restart_complete'] = (row['run'] and fresh['run'] and row['end'] == fresh['end'] == 'complete'
+                                   and obs.get(key+'.rebuilt.saved') == obs.get(key+'.reopen') == 'done'
+                                   and obs.get(key+'.final.saved') == obs.get('f_'+key+'.open') == 'done')
         out.append(row)
     ran = [r for r in out if r['run']]
     groups = {}
     for r in ran:
         groups.setdefault(r['rebuilt_by'], []).append(r['pair'])
-    held = [r['pair'] for r in ran if r['rebuilt_by'] in ('open', 'update', 'touch', 'off_on')
-            and r['solid']['final'] == 'new' and r['after_restart'] == 'new']
+    held = [r['pair'] for r in ran if mixed_kept(r)]
     return dict(cases=out, rebuilt_by=groups, rebuilt_and_kept_after_restart=held,
                 stored_solid_shown_on_open=[r['pair'] for r in ran if r['solid']['opened'] == 'old'])
 
@@ -1369,6 +1407,7 @@ def conclusions(mixed, patches, sweep):
     """One answer for each of the first three tests: True, False, or None while nothing decides."""
     ran = [r for r in mixed['cases'] if r['run']]
     never = mixed['rebuilt_by'].get('never', [])
+    updated = [r['target_after_update'] for r in ran]
     patched = [r for r in patches['cases'] if 'solid' in r and r['opened']]
     swept = [r for r in sweep['cases'] if r['run']]
 
@@ -1378,9 +1417,9 @@ def conclusions(mixed, patches, sweep):
                    for r in rows if r['rebuilt_by'] not in ('never', 'not_measured', None))
     return dict(
         stored_solid_is_not_needed=None if not ran else False if never or lost(ran) else
-        True if len(mixed['rebuilt_and_kept_after_restart']) == len(ran) else None,
-        plain_update_is_enough=None if not ran else
-        all(r['rebuilt_by'] in ('open', 'update') for r in ran),
+        True if len(mixed['rebuilt_and_kept_after_restart']) == len(MIXED) else None,
+        plain_update_is_enough=False if False in updated else
+        True if len(updated) == len(MIXED) and all(updated) else None,
         native_file_takes_a_blind_patch=None if not patched else False
         if any(r['rebuilt_by'] == 'never' for r in patched) or lost(patched) else
         True if all(r['solid']['final'] == 'new' and r['after_restart'] == 'new' for r in patched) else None,
