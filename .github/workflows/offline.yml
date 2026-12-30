@@ -22,16 +22,18 @@ jobs:
       - name: Verify the M4 baseline, feature bindings and saved geometry
         run: >-
           python -S -m unittest -v tools.test_m4_baseline tools.test_feature_groups
-          tools.test_mixed_geometry158 tools.test_mixed_geometry159 tools.test_plate_measure.Controls
+          tools.test_mixed_geometry158 tools.test_mixed_geometry159 tools.test_mixed_geometry160
+          tools.test_plate_measure.Controls
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Reopen and edit completed stages, then check the full design sweep
         run: |
           python -m unittest -v tools.test_compose157.Composition tools.test_plate_measure.Generated tools.test_repeat158.Repeated
-          python -m unittest -v tools.test_reorder159.Reorder
+          python -m unittest -v tools.test_reorder159.Reorder tools.test_survivor160 tools.test_display160
           python -m tools.compose157
           python -m tools.repeat158
           python -m tools.reorder159
+          python -m tools.survivor160 --case 1
 
   matched-edits:
     runs-on: ubuntu-latest

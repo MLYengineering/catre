@@ -49,7 +49,7 @@ class Reorder(TestCase):
             lambda: once.hole_pair(a, b),
             lambda: stock.hole_pair(a, a),
             lambda: stock.hole_pair(a, (38, -16)),
-            lambda: stock.pocket(15, 10).hole(*a).without_pocket(),
+            lambda: stock.pocket(15, 10).hole(*a, positioned=False).without_pocket(),
         ):
             with self.assertRaises(ValueError):
                 invalid()

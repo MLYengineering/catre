@@ -27,9 +27,8 @@ def _prefix(number):
 
 
 def journal(pocket, through, second=None):
-    """Start from either a centered blind Pocket or bare stock with two Holes."""
+    """Build one or two through cuts on bare stock or after a centered blind Pocket."""
     if type(pocket) is Block:
-        need(second is not None, 'two through Holes required on bare stock')
         block, cuts = pocket, []
     else:
         need(type(pocket) is Plate and not pocket.through and pocket.x == pocket.y == 0,

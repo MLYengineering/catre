@@ -50,7 +50,7 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 
 Build or extend a generated plate with [the composer](M5.md).
 The Pocket constructor takes a radius. The editable diameter on
-K5.10, K19, K20 and M5.2 is twice that radius.
+K5.10, K19, K20, M5.2 and M5.5 is twice that radius.
 
 | Generated layout | Available dimensions in the baseline |
 |---|---|
@@ -71,6 +71,14 @@ K5.10, K19, K20 and M5.2 is twice that radius.
 | K20 | K19 dimensions plus Hole distances to both axes |
 | [M5.2](M5.md#two-positioned-holes) | Pad height, Pocket diameter and depth, each Hole's diameter and two offsets. Use `hole1.*` and `hole2.*` in construction order. |
 | [M5.3](M5.md#remove-and-restore-the-pocket) | Pad height and the same six Hole dimensions after removal of the Pocket. Reinspect the new file before selecting a driver by record number. |
+| [M5.4](M5.md#remove-one-hole) | Pad height, `hole.diameter`, `hole.offset_x` and `hole.offset_y`. Check `hole_slots` for the surviving number. |
+| [M5.5](M5.md#remove-one-hole) | M5.4 dimensions plus Pocket diameter and depth. The original Hole 2 remains. A surviving Hole 1 with a Pocket uses K20. |
+
+With one positioned Hole, `inspect` reports `hole_slots` as `[1]` or `[2]`.
+Use the unnumbered `hole.*` names in either case. Numbered keys require a
+pair. After removing Hole 1 the original Hole 2 can occupy the record
+that previously belonged to Hole 1. Never carry a raw serial into an
+edit of a different revision.
 
 K7 remains outside native acceptance. The [catalog audit](../formats/h151.md)
 finds two unresolved types in the frozen two-Pad layout. The isolated

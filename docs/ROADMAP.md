@@ -6,9 +6,9 @@
 
 | Route | Current measurement | Next decision |
 |---|---|---|
-| M4 · Existing inputs | [PR #88](https://github.com/MLYengineering/catre/pull/88) reports pending edits on 353 distinct public inputs. | Cross-check owner, product ID reservation and marker selection. A structural pass leaves geometric feasibility open. |
-| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with [independent Holes](../formats/h158.md). [Pocket removal and reinsertion](../formats/h159.md) preserved both drivers on six plates. | Remove either Hole of an equal pair, reopen and edit the survivor. Stop if it acquires the wrong sketch, identity or constraints. |
-| M6 · Regeneration | All 24 states with and without the Pocket matched separate Open CASCADE solids. The earlier 18-state test shares 12 of these states. | Compare the surviving signed center, two rims and wall with a separate solid. Refuse the wrong survivor even at identical volume. |
+| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. The H-160 pending comparison covers synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
+| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with independent Holes. [H-160](../formats/h160.md) removes either member and preserves the other on six plates. | Generalize to an ordered group list. Build Holes 1, 2 and 3, delete 2, reopen and widen 3. Require the original identities of 1 and 3. |
+| M6 · Regeneration | In all 12 same-position controls a replacement Hole had byte-identical CGM, history and display. Owner checks distinguished them. | Compare signed rims and intermediate solids after middle removal. Stop on any wrong cap predecessor or stale wall, even at equal volume. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.

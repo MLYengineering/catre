@@ -2,6 +2,7 @@
 import argparse
 import json
 from . import read, set_param, write, container
+from .cli_args import Once
 
 
 def main():
@@ -11,19 +12,24 @@ def main():
     p = sub.add_parser("params"); p.add_argument("file")
     p = sub.add_parser("set"); p.add_argument("file"); p.add_argument("name"); p.add_argument("value"); p.add_argument("out")
     p = sub.add_parser("export"); p.add_argument("file"); p.add_argument("out")
-    build = sub.add_parser('compose', help='build or extend a canonical R21 plate (mm)')
+    build = sub.add_parser('compose', help='build or modify a canonical R21 plate (mm)')
     start = build.add_mutually_exclusive_group(required=True)
-    start.add_argument('--pad', type=float, nargs=3, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
-    start.add_argument('--from-part', metavar='SOURCE', help='reopen a generated plate')
+    start.add_argument('--pad', type=float, nargs=3, action=Once, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
+    start.add_argument('--from-part', action=Once, metavar='SOURCE', help='reopen a generated plate')
     pocket = build.add_mutually_exclusive_group()
-    pocket.add_argument('--pocket', type=float, nargs=2, action='append', metavar=('RADIUS', 'DEPTH'),
-                        help='cut the Pad or insert a Pocket before two positioned Holes')
+    pocket.add_argument('--pocket', type=float, nargs=2, action=Once, metavar=('RADIUS', 'DEPTH'),
+                        help='cut the Pad or insert a Pocket before positioned Holes')
     pocket.add_argument('--remove-pocket', action='store_true',
-                        help='remove a Pocket ahead of two positioned Holes in --from-part')
+                        help='remove a Pocket ahead of positioned Holes in --from-part')
+    pocket.add_argument('--remove-hole', type=int, choices=(1, 2), action=Once,
+                        help='remove one numbered Hole from a pair in --from-part')
     build.add_argument('--hole', type=float, nargs=3, action='append', metavar=('X', 'Y', 'DIAMETER'),
-                       help='add a through Hole, repeat once for two independently positioned Holes')
-    build.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
-    build.add_argument('--expect-sha256', help='require this revision of --from-part')
+                       help='add a through Hole or refill the missing place in a pair')
+    position = build.add_mutually_exclusive_group()
+    position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
+    position.add_argument('--positioned-hole', action='store_true',
+                          help='give a single Hole on a bare Pad two driving offsets')
+    build.add_argument('--expect-sha256', action=Once, help='require this revision of --from-part')
     build.add_argument('out', help='new .CATPart path')
     view = sub.add_parser('inspect', help='list verified dimensions of a generated R21 part')
     view.add_argument('file')
@@ -32,35 +38,40 @@ def main():
     change.add_argument('dimension', help='exact key from the inspect command')
     change.add_argument('mm', type=float, help='new value in millimetres')
     change.add_argument('out', help='new .CATPart path')
-    change.add_argument('--expect-sha256', help='refuse a different input revision')
+    change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
     a = ap.parse_args()
 
     if a.cmd == 'compose':
         from .generator import pad, reopen
         if a.expect_sha256 is not None and not a.from_part:
             build.error('--expect-sha256 requires --from-part')
-        if a.pocket and len(a.pocket) != 1:
-            build.error('only one Pocket supported')
-        if a.remove_pocket and (not a.from_part or a.hole or a.free_hole):
-            build.error('--remove-pocket requires --from-part without new Holes')
-        if a.from_part and not (a.pocket or a.hole or a.remove_pocket):
-            build.error('add a Pocket or Hole, or remove the Pocket')
+        if (a.remove_pocket or a.remove_hole) and (not a.from_part or a.hole):
+            build.error('removal requires --from-part without new Holes')
+        if a.from_part and not (a.pocket or a.hole or a.remove_pocket or a.remove_hole):
+            build.error('add or remove a Pocket or Hole')
         try:
             design = pad(*a.pad) if a.pad else reopen(a.from_part, expected_sha256=a.expect_sha256)
             if a.remove_pocket:
                 design = design.without_pocket()
+            elif a.remove_hole:
+                design = design.without_hole(a.remove_hole)
             elif a.pocket:
-                insert = design.insert_pocket if design.second else design.pocket
-                design = insert(*a.pocket[0])
+                insert = design.insert_pocket if design.positioned else design.pocket
+                design = insert(*a.pocket)
             bores = a.hole or []
             if a.free_hole and not (len(bores) == 1 and design.recess):
                 build.error('--free-hole requires a single Hole after a Pocket')
+            if a.positioned_hole and (len(bores) != 1 or design.bore or design.recess):
+                build.error('--positioned-hole requires a single Hole on a bare Pad')
             if len(bores) > 2:
                 build.error('at most two through Holes supported')
             if len(bores) == 2:
                 design = design.hole_pair(*bores)
             elif bores:
-                design = design.hole(*bores[0], positioned=False if a.free_hole else None)
+                positioned = None
+                if a.free_hole or a.positioned_hole:
+                    positioned = a.positioned_hole
+                design = design.hole(*bores[0], positioned=positioned)
             report = design.save(a.out)
         except (ValueError, OSError, ImportError) as exc:
             build.error(str(exc))

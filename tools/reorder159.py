@@ -12,7 +12,7 @@ from tools import plate_reference, reader141, repeat158
 from tools.mixed55 import Experiment
 
 
-def bindings(raw):
+def bindings(raw, *, count=2):
     """Recover serials and persistent object IDs along actual operation links."""
     e = Experiment(raw)
     holes = []
@@ -26,7 +26,8 @@ def bindings(raw):
         members = [op, step.result, sketch, step.sketch, e.link(op, 'Diameter', 'LENGTH'),
                    *axis, *values]
         holes.append(dict(serials=members, ids=[e.key(i)['oid'] for i in members]))
-    need(len(holes) == 2 and len({k for h in holes for k in h['ids']}) == 18, 'shared member')
+    need(len(holes) == count and len({k for h in holes for k in h['ids']}) == 9*count,
+         'missing or shared Hole member')
     return holes
 
 

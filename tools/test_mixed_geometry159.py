@@ -71,6 +71,6 @@ class BareHistory(TestCase):
                         hole=self.first, second=self.second, positioned=True)
         with self.assertRaisesRegex(ValueError, 'Pocket history count'):
             mixed_geometry.history(cgm, stale, self.uid, j)
-        for bad in (None, self.first, Through(-34, 21, 10), Through(68, 20, 10)):
+        for bad in (False, self.first, Through(-34, 21, 10), Through(68, 20, 10)):
             with self.subTest(second=bad), self.assertRaises(ValueError):
                 mixed_geometry.journal(self.stock, self.first, bad)

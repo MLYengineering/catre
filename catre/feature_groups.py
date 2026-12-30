@@ -16,7 +16,7 @@ from .graph import decode, word
 from .hole_fields import WORDS
 from .hole_links import remap
 from .hole_spec import _append, hide_sketches
-from .links import references
+from .links import references, vector
 from .pocket import Pair, Plate, pocket_rows
 from .position import distance, owner
 from .scope import need
@@ -84,18 +84,21 @@ def _through(objects, links, words, base, root, block, section, previous, ident,
     return (serial(64), ident), (serial(53), serial(77))
 
 
-def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None):
+def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1):
     """Build CATPrtCont from a Block, optional centered Plate and up to two through Holes.
 
     Pass Identity.sketch as identity. Both repeated Holes are positioned.
     The centered Pad and the Hole object IDs survive removal of the Pocket.
+    For a single positioned Hole, slot selects the original alias and ID range
+    independently of the current location of its group in the document.
     """
     need(type(block) is Block, 'rectangular Pad required')
-    need(type(positioned) is bool and (not positioned or
-         (hole is not None and (pocket is not None or second is not None))),
-         'positioned Hole requires a Pocket or a second Hole')
+    need(type(positioned) is bool and (not positioned or hole is not None),
+         'expected a Hole to position')
     need(second is None or positioned, 'second Hole requires two positioned Holes')
-    centered = pocket is not None or second is not None
+    need(type(slot) is int and (slot == 1 or (slot == 2 and positioned and second is None)),
+         'slot 2 requires one positioned Hole')
+    centered = pocket is not None or positioned
     if pocket is not None:
         need(type(pocket) is Plate and pocket.base == block and not pocket.through
              and pocket.x == pocket.y == 0, 'centered blind Pocket on this Pad required')
@@ -116,7 +119,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         names += ('Offset',)
     if hole is not None:
         names += tuple('Bore_Through' if w == 'Bore_Blind' else w for w in WORDS)
-    if second is not None:
+    if second is not None or slot == 2:
         names += ('Bore_Through_2', 'Position_Bore_2')
     words = tuple(dict.fromkeys(names))
     base, root = identity({w:52+i for i, w in enumerate(words)})
@@ -152,7 +155,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     start = len(objects)
     links = [None]*start
     private = []
-    for index, bore in enumerate(bores):
+    for index, bore in enumerate(bores, start=slot-1):
         # Each span leaves room for local IDs 53 through 91 below the operation.
         ident = base.ident+(140 if centered else 100)+60*index
         previous, hidden = _through(objects, links, words, circle if pocket is not None else base,
@@ -168,7 +171,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
                        frame(8, b''.join(links))+dictionary(words))
     if private:
         payload = hide_sketches(payload, private)
-    _check_bindings(payload, members)
+    _check_bindings(payload, members, positioned=positioned)
     return payload
 
 
@@ -181,13 +184,24 @@ def _read_through(payload, stream, rows, nodes, operation):
         need(rows[i].kind == kind and nodes[i] is not None, 'Hole child kind or identifier')
         owner(payload, stream, rows[i], parents)
 
+    def private_members(i):
+        serials = links(i)['_FtrList']
+        # A private roster uses zero separators. The PartBody and the solver
+        # use indexed pairs instead, checked independently against object IDs.
+        need(rows[i].data.startswith(ref(stream.words, '_FtrList')+vector(*serials)),
+             'Hole private roster')
+        return serials
+
     fields = links(operation)
     op = nodes[operation]
     child(operation, 'Hole', 3, 2)
-    children = fields['_FtrList']
+    children = private_members(operation)
     sketch, section, driver = (fields[k] for k in ('Sketch', 'Profile', 'Diameter'))
-    need(len(set(children)) == len(children) and
-         {sketch, section, driver, fields['ResultOUT']} <= set(children), 'Hole roster')
+    roster = ('ResultOUT', 'StartLimit', 'EndLimit', 'Sketch', 'Diameter', 'ThreadDepth',
+              'DiameterThread', 'Pas', 'ThreadDescription', 'Profile')
+    need(len(set(children)) == len(children) == len(roster)+2, 'Hole roster')
+    for key, member in zip(roster, children[:-2], strict=True):
+        need(member == fields[key], f'Hole roster disagrees with {key}')
     child(fields['ResultOUT'], 'Solid', operation)
     for key, kind in (('StartLimit', 'HoleLimit'), ('EndLimit', 'SimpleLimit')):
         child(fields[key], kind, operation, 2)
@@ -196,8 +210,8 @@ def _read_through(payload, stream, rows, nodes, operation):
     dim = nodes[driver]
     need(dim.role == 'Diameter' and dim.value is not None and
          op.refs['Diameter'] == dim.ident, 'Hole diameter driver')
-    parameters = [j for j in children if rows[j].kind == 'MFparameter']
-    need(len(parameters) == 2 and links(parameters[0])['MAvalue'] == driver and
+    parameters = children[-2:]
+    need(links(parameters[0])['MAvalue'] == driver and
          links(parameters[1])['MAvalue'] == links(fields['StartLimit'])['Length'],
          'Hole parameter links')
     for j in parameters:
@@ -211,7 +225,7 @@ def _read_through(payload, stream, rows, nodes, operation):
         need(nodes[sk].refs['SolveManager'] == nodes[solver].ident and
              links(solver)['AbsoluteAxis'] == axis and
              nodes[solver].refs['AbsoluteAxis'] == nodes[axis].ident, 'Hole sketch support')
-    solver, support, point, *constraints = links(sketch)['_FtrList']
+    solver, support, point, *constraints = private_members(sketch)
     child(point, '2DPoint', sketch, sketch)
     xy = local_point(payload, rows[point])
     need([solver, support] == [links(sketch)['SolveManager'], links(sketch)['AbsoluteAxis']]
@@ -223,6 +237,7 @@ def _read_through(payload, stream, rows, nodes, operation):
     need(links(solver)['OutputGeoms'] == [origin, horizontal, vertical] and
          links(sketch)['bloc_children'] == [vertical, point, horizontal], 'Hole axes')
     directions = ('2DAxis_VDirection', '2DAxis_HDirection')
+    lengths = []
     for key, axis, direction, coord in zip(constraints, (vertical, horizontal), directions, xy,
                                            strict=True):
         child(axis, direction, support, support)
@@ -231,9 +246,10 @@ def _read_through(payload, stream, rows, nodes, operation):
         need((d['kind'], d['sketch'], d['point'], d['reference']) == (33, sketch, point, axis)
              and d['matches'] and d['stored_mm'] == abs(coord), 'Hole axis binding')
         child(d['length'], 'LENGTH', key)
+        lengths.append(d['length'])
 
     # The second sketch is a vertical wall section, not another XY position.
-    solver, support, wall, start, end = links(section)['_FtrList']
+    solver, support, wall, start, end = private_members(section)
     need([solver, support] == [links(section)['SolveManager'], links(section)['AbsoluteAxis']],
          'Hole section support')
     label = ref(stream.words, 'DataBloc')+b'\xd5\x3d'
@@ -245,10 +261,15 @@ def _read_through(payload, stream, rows, nodes, operation):
     need(links(wall) == dict(StartPoint=start, EndPoint=end) and
          local_point(payload, rows[start]) == (12, dim.value/2) and
          local_point(payload, rows[end]) == (0, dim.value/2), 'Hole wall section')
+    # Local IDs for the solid, sketches, diameter and two constraint/length pairs
+    # remain relative to this operation when physical serials are compacted.
+    tracked = [fields['ResultOUT'], sketch, section, driver, *constraints, *lengths]
+    need([nodes[i].ident-op.ident for i in tracked] == [1, -47, -23, -28, -11, -9, -12, -10],
+         'Hole group identifiers')
     return Through(*xy, dim.value)
 
 
-def _check_bindings(payload, members=None):
+def _check_bindings(payload, members=None, *, positioned=False):
     """Check serial links and the separate object-ID operands on each group boundary."""
     stream = parse(payload)
     rows = {r.serial:r for r in stream.rows}
@@ -269,11 +290,17 @@ def _check_bindings(payload, members=None):
     need((members is None or roster == members) and
          all(node(i).ident == oid for i, oid in roster), 'body roster')
     holes = []
-    repeated = sum(row.kind == 'Hole' for row in stream.rows) == 2
-    if repeated:
+    slot = 1
+    if positioned:
+        count = sum(row.kind == 'Hole' for row in stream.rows)
         middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
-        need([rows[i].kind for i, _ in roster] ==
-             ['PRTSketch', 'Pad', *middle, 'Hole', 'Hole'], 'two-Hole roster')
+        expected = ['PRTSketch', 'Pad', *middle] + ['Hole']*count
+        need(count in (1, 2) and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
+        # The Pad ID is base + 48. Through operations use base + 140 and + 200.
+        pad_id = roster[1][1]
+        offsets = [oid-pad_id for _, oid in roster[-count:]]
+        need(offsets in ([92], [152], [92, 152]), 'Hole operation identifiers')
+        slot = 2 if offsets == [152] else 1
     prior = solid = None
     for i, _ in roster:
         if rows[i].kind == 'PRTSketch':
@@ -287,8 +314,8 @@ def _check_bindings(payload, members=None):
                  'Hole limit predecessor')
             sketch = fields['Sketch']
             need(op.refs['Sketch'] == node(sketch).ident, 'position sketch')
-            if repeated:
-                suffix = '_2' if holes else ''
+            if positioned:
+                suffix = '_2' if slot == 2 or holes else ''
                 need(op.alias == 'Bore_Through'+suffix and
                      node(sketch).alias == 'Position_Bore'+suffix, 'Hole aliases')
                 holes.append(_read_through(payload, stream, rows, nodes, i))
@@ -306,14 +333,19 @@ def _check_bindings(payload, members=None):
         need(op.refs['ResultOUT'] == solid, 'operation result')
     need(links(2)['CurrentFeature'] == prior and links(3)['ResultOUT'] == (prior, 'ResultOUT')
          and node(3).refs['ResultOUT'] == node(5).refs['ResultIN'] == solid, 'final result')
-    return tuple(holes)
+    return tuple(holes), slot
+
+
+def read_positioned(payload):
+    """Return one or two independently positioned Holes and the first one's slot."""
+    try:
+        return _check_bindings(payload, positioned=True)
+    except (KeyError, IndexError, TypeError, AttributeError) as exc:
+        raise ValueError('incomplete Hole binding') from exc
 
 
 def read_holes(payload):
     """Read the two independently positioned through Holes in body order."""
-    try:
-        holes = _check_bindings(payload)
-        need(len(holes) == 2, 'expected two positioned through Holes')
-        return holes
-    except (KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise ValueError('incomplete Hole binding') from exc
+    holes, _ = read_positioned(payload)
+    need(len(holes) == 2, 'expected two positioned through Holes')
+    return holes

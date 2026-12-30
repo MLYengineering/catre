@@ -16,13 +16,14 @@ This phase uses offline work. No new test session is being requested.
 | [M5 · Compose features](M5.md) | Astra | Build a plate, extend it with a Pocket and up to two Holes, reopen each stage, edit each cut independently | Target 100 distinct dimensioned designs. Report operation sequences separately. Count a regenerated document separately from insertion into a foreign file. |
 | [M6 · Regenerate geometry](M6.md) | Shared checks, independent contributions welcome | Check an intended design against the saved body and the display | Require signed location and dimensions as well as volume. Prove a wrong-location control fails even at equal volume. Track each new supported layout. |
 
-[M4 in PR #88](https://github.com/MLYengineering/catre/pull/88) reports
-353 distinct inputs with a verified structural edit. [H-158](../formats/h158.md)
-adds the fifth M5 sequence and a shared M4/M6 control for two different
-diameter owners. [H-159](../formats/h159.md) adds the sixth sequence.
-Removing the Pocket moves the Diameter records from 101 and 140 to 74
-and 113. Re-read parameter ownership before making a pending M4 edit.
-These counts cover separate tasks.
+[M4 in PR #90](https://github.com/MLYengineering/catre/pull/90) reports
+394 distinct inputs with a verified structural edit. [H-158](../formats/h158.md)
+separates two diameter owners. [H-159](../formats/h159.md) removes the
+Pocket, moving their records from 101 and 140 to 74 and 113.
+[H-160](../formats/h160.md) shows that removing the first Hole can leave
+the second at the first one's old record. Re-read parameter ownership
+before making a pending M4 edit. Local identifiers survived this controlled
+reconstruction. Persistence across native saves remains open.
 
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from

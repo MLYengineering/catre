@@ -25,6 +25,7 @@ class _Model:
     uid: Identity
     values: dict[str, float]
     render: Callable[[dict[str, float], Identity], bytes]
+    hole_slots: tuple[int, ...] = ()
 
 
 def _circle(regions, stream, uid):
@@ -157,7 +158,7 @@ def _holes(raw, stream, uid):
             updated[i][field] = copysign(d[name], plan[i][field])
         return synthesize(updated, identity)[0]
 
-    return _Model(family, uid, values, render)
+    return _Model(family, uid, values, render, (1,) if family == 'K20' else ())
 
 
 _LAYOUT_ERRORS = (StructError, KeyError, IndexError, TypeError, AttributeError,
@@ -173,29 +174,36 @@ def _composed(raw, uid):
     values = {'pad.height': stock.height}
     if design.recess:
         values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
-    for i, bore in enumerate(design.holes, 1):
-        values[f'hole{i}.diameter'] = bore.diameter
-        values[f'hole{i}.offset_x'] = abs(bore.x)
-        values[f'hole{i}.offset_y'] = abs(bore.y)
+    drivers = [('hole'+str(i) if design.second else 'hole', bore)
+               for i, bore in zip(design.hole_slots, design.holes, strict=True)]
+    for key, bore in drivers:
+        values[f'{key}.diameter'] = bore.diameter
+        values[f'{key}.offset_x'] = abs(bore.x)
+        values[f'{key}.offset_y'] = abs(bore.y)
 
     def render(d, identity):
         result = pad(stock.width, stock.depth, d['pad.height'])
         if design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
-        if design.second:
-            result = result.hole_pair(*(
-                (copysign(d[f'hole{i}.offset_x'], bore.x),
-                 copysign(d[f'hole{i}.offset_y'], bore.y), d[f'hole{i}.diameter'])
-                for i, bore in enumerate(design.holes, 1)))
+        for key, bore in drivers:
+            result = result.hole(copysign(d[f'{key}.offset_x'], bore.x),
+                                 copysign(d[f'{key}.offset_y'], bore.y),
+                                 d[f'{key}.diameter'], positioned=True)
+        if design.slot == 2:
+            result = replace(result, slot=2)
         return result._render(identity)
 
     family = 'K5.10' if design.recess else 'Q2'
     if design.second:
         family = 'M5.2' if design.recess else 'M5.3'
-    return _Model(family, uid, values, render)
+    elif design.bore:
+        family = 'M5.5' if design.recess else 'M5.4'
+    return _Model(family, uid, values, render, design.hole_slots)
 
 
 def _decode(raw):
+    from .generator import _positioned_layout
+
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
         regions = read_regions(raw)
@@ -206,8 +214,7 @@ def _decode(raw):
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
         if (kinds == ['Pad'] and len(stream.rows) == 52 or
                 kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
-                kinds == ['Pad', 'Hole', 'Hole'] and len(stream.rows) == 132 or
-                kinds == ['Pad', 'Pocket', 'Hole', 'Hole'] and len(stream.rows) == 159):
+                'Hole' in kinds and _positioned_layout(stream)):
             model = _composed(raw, uid)
         elif 'Hole' in kinds:
             model = _holes(raw, stream, uid)
@@ -228,8 +235,11 @@ def _decode(raw):
 
 
 def _report(raw, model):
-    return dict(family=model.family, editable_mm=dict(model.values), sha256=sha256(raw).hexdigest(),
-                native_edit_verified=False)
+    report = dict(family=model.family, editable_mm=dict(model.values), sha256=sha256(raw).hexdigest(),
+                  native_edit_verified=False)
+    if model.hole_slots:
+        report['hole_slots'] = list(model.hole_slots)
+    return report
 
 
 def inspect(raw: bytes) -> dict:
@@ -258,6 +268,7 @@ def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
         after = _decode(result)
         need(after.family == model.family and after.uid == uid and after.values == wanted,
              'unexpected family or dimension change')
+        need(after.hole_slots == model.hole_slots, 'Hole ownership changed')
         need(after.render(model.values, model.uid) == raw, 'edit changed unrelated data')
     except _LAYOUT_ERRORS as exc:
         raise ValueError('unsupported change') from exc

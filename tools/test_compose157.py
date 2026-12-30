@@ -105,7 +105,7 @@ class Composition(TestCase):
                     lambda: h.hole(-44, 21, 10), lambda: base.hole(68, 0, 10),
                     lambda: p.hole(12, 6, 10), lambda: p.hole(40, 0, 10),
                     lambda: p.hole(float('nan'), 4, 10), lambda: base.hole(30, 25, True),
-                    lambda: base.hole(20, 20, 10, positioned=True),
+                    lambda: base.hole(20, 0, 10, positioned=True),
                     lambda: base.hole(20, 20, 10).pocket(4, 2)):
             with self.assertRaises(ValueError):
                 bad()

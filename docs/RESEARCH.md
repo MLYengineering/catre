@@ -313,6 +313,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-160](../formats/h160.md) · Established offline for either single
+survivor of a positioned pair. All 24 pairs were restored at fixed
+identity. The 72 individual edits reversed exactly. The alternative
+owner at the same point had identical CGM, history and display in
+12/12 controls. See the [source comparison](M5.md#remove-one-hole).
+
 [H-159](../formats/h159.md) · Established offline for the six generated
 two-Hole plates. Removing and reinserting a preceding Pocket preserved
 the 18 tracked Hole object IDs. Editing Hole 2 before or after removal

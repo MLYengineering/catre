@@ -23,6 +23,10 @@ without moving the first wall. All 18 states agreed with separate solids.
 [H-159](formats/h159.md) removes and restores the preceding Pocket with
 both Hole owners intact. Editing Hole 2 before or after removal produces
 identical bytes at fixed identity. Both paths use the same six plates.
+[H-160](formats/h160.md) preserves either Hole after removing the other.
+All 24 pair restorations and 72 reverse edits matched at fixed identity.
+Replacing the surviving Hole with a new one at exactly the same point
+can leave CGM, history and display byte-identical.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -224,16 +228,17 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and
-records the first refusal. [PR #89](https://github.com/MLYengineering/catre/pull/89)
-reports 965 verified edits in 353 distinct public files.
-[The two-Hole control](formats/h158.md#pending-edits) identifies one
-identifier check to harden before relying on that verifier alone.
+records the first refusal. [PR #90](https://github.com/MLYengineering/catre/pull/90)
+corrected the parameter ID check and reports 1,067 structurally verified
+edits in 394 distinct public files. The [pending control](formats/h160.md#pending-edits)
+checks synthetic R21 only. An independent R19 flag and marker comparison
+remains open.
 [M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs
-and six operation sequences. [Pocket removal](formats/h159.md) passed
-24 state comparisons against Open CASCADE. Next remove the first of
-two equal Holes, reopen and widen the surviving Hole. Require the
-survivor's identity, signed point, constraints and both rims. Reject
-the other survivor even when the volumes agree. Keep native acceptance open.
+and six operation sequences in nine layouts. Next represent Holes as an
+ordered collection with stable IDs. Build three, remove the middle one,
+reopen and widen the last one. Check both survivors' sketches, predecessor
+links and four rims against the requested design. Reinsertion must restore
+the original bytes at fixed identity. Keep native acceptance open.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

@@ -1,4 +1,4 @@
-"""H-157 to H-159 · R21 feature groups, checked independently of the CGM backend."""
+"""H-157 to H-160 · R21 feature groups, checked independently of the CGM backend."""
 from dataclasses import replace
 from pathlib import Path
 from unittest import TestCase
@@ -111,6 +111,70 @@ class Groups(TestCase):
         with self.assertRaisesRegex(ValueError, 'Hole limit predecessor'):
             feature_groups.read_holes(payload[:offset]+stale+payload[offset+len(stale):])
 
+    def test_either_survivor_keeps_its_own_group_after_compaction(self):
+        def group(payload, offset):
+            stream = spec_stream.parse(payload)
+            for r in stream.rows[offset:offset+39]:
+                n = decode(payload, r.offset, r.end, stream.words)
+                yield r.kind, r.role, n and n.ident, n and n.alias, n and n.value
+
+        holes = self.hole, Through(43, 21, 10)
+        for pocket, prefix, previous in ((None, 54, 25), (self.cut, 81, 62)):
+            args = dict(identity=self.uid.sketch, pocket=pocket, positioned=True)
+            pair = compose(self.block, hole=holes[0], second=holes[1], **args)
+            self.assertEqual(feature_groups.read_positioned(pair), (holes, 1))
+            for slot, hole in enumerate(holes, 1):
+                with self.subTest(pocket=bool(pocket), slot=slot):
+                    raw = compose(self.block, hole=hole, slot=slot, **args)
+                    self.assertEqual(feature_groups.read_positioned(raw), ((hole,), slot))
+                    stream = spec_stream.parse(raw)
+                    self.assertEqual(len(stream.rows), prefix+39)
+                    self.assertEqual(list(group(raw, prefix)), list(group(pair, prefix+39*(slot-1))))
+                    op, = (r for r in stream.rows if r.kind == 'Hole')
+                    self.assertEqual(links(op, stream.words)['ResultIN'], (previous, 'ResultOUT'))
+                    with self.assertRaises(ValueError):
+                        feature_groups.read_holes(raw)
+
+    def test_wrong_owner_at_identical_position(self):
+        args = dict(identity=self.uid.sketch, hole=self.hole, positioned=True)
+        first, second = [compose(self.block, **args, slot=i) for i in (1, 2)]
+        self.assertEqual(feature_groups.read_positioned(first)[0], feature_groups.read_positioned(second)[0])
+        self.assertNotEqual(first, second)
+        stream = spec_stream.parse(second)
+        for serial, alias in ((55, 'Position_Bore'), (66, 'Bore_Through')):
+            row = stream.rows[serial-1]
+            old = spec_stream.ref(stream.words, alias+'_2')
+            new = spec_stream.ref(stream.words, alias)
+            at = second.rindex(old, row.offset, row.end)
+            with self.assertRaisesRegex(ValueError, 'Hole aliases'):
+                feature_groups.read_positioned(second[:at]+new+second[at+len(old):])
+
+    def test_cannot_reassign_or_duplicate_a_surviving_diameter_id(self):
+        raw = compose(self.block, identity=self.uid.sketch, hole=self.hole, positioned=True, slot=2)
+        own = integer(self.uid.line_id+172)
+        for other, reason in ((112, 'Hole group identifiers'), (153, 'duplicate object identifier')):
+            # Change both the driver's ID and its incoming references. The alias
+            # and the group ID range must still agree after removing Hole 1.
+            bad = raw.replace(own, integer(self.uid.line_id+other))
+            with self.assertRaisesRegex(ValueError, reason):
+                feature_groups.read_positioned(bad)
+
+    def test_single_hole_refuses_a_spurious_roster_id(self):
+        raw = compose(self.block, identity=self.uid.sketch, hole=self.hole, positioned=True, slot=2)
+        row = spec_stream.parse(raw).rows[65]
+        self.assertEqual(row.kind, 'Hole')
+        first = raw.index(row.data, row.link, row.link_end)
+        at = first+4  # _FtrList, count, 0, Solid 67, separator
+        self.assertEqual(raw[at:at+1], compact(0))
+        with self.assertRaisesRegex(ValueError, 'Hole private roster'):
+            feature_groups.read_positioned(raw[:at]+compact(1)+raw[at+1:])
+
+    def test_free_positions_cannot_be_read_as_driven(self):
+        for cut in (None, self.cut):
+            raw = compose(self.block, identity=self.uid.sketch, hole=self.hole, pocket=cut)
+            with self.assertRaises(ValueError):
+                feature_groups.read_positioned(raw)
+
     def test_equal_drivers_and_independent_sections(self):
         for bare, layout in (
                 (False, ((93, 62, 82, 101, 106), (132, 93, 121, 140, 145))),
@@ -165,7 +229,11 @@ class Groups(TestCase):
             feature_groups.read_holes(changed)
 
     def test_unsupported_bindings(self):
-        for kw in (dict(positioned=True, hole=self.hole),
+        for kw in (dict(positioned=True),
+                   dict(hole=self.hole, slot=2),
+                   dict(positioned=True, hole=self.hole, slot=True),
+                   dict(positioned=True, hole=self.hole, slot=3),
+                   dict(positioned=True, hole=self.hole, slot=2, second=Through(43, 21, 10)),
                    dict(pocket=replace(self.cut, x=1)),
                    dict(pocket=replace(self.cut, depth=None)),
                    dict(pocket=replace(self.cut, base=replace(self.block, height=28))),

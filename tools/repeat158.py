@@ -76,6 +76,12 @@ def crossed(raw, field):
 def reader(exe, raw):
     """Return each Rust Hole's signed XY, resolved diameter and ownership verdict in mm."""
     (d, _, model), findings = reader141._read(exe, raw)
+    surface, = model['tessellations']
+    return hole_picks(d), findings, surface['mesh']
+
+
+def hole_picks(d):
+    """Resolve both the position sketch and the diameter in a neutral design."""
     params = {p['id']: p for p in d['parameters']}
     picks = []
     for feature in d['features']:
@@ -90,8 +96,7 @@ def reader(exe, raw):
         driver = params[shape['shape']['diameter']['value']]
         own = driver['owner'] == {'kind': 'feature', 'value': feature['id']}
         picks.append([xy['u'], xy['v'], driver['value']['value'], own])
-    surface, = model['tessellations']
-    return picks, findings, surface['mesh']
+    return picks
 
 
 def compare_reader(exe, raw, expected):

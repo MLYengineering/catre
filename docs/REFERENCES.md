@@ -39,6 +39,14 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-160 · Tracking the surviving Hole.** [The two removal choices](../formats/h160.md#serial-numbers-can-change-owners)
+are synthetic R21 documents. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolves the selected diameter, alias, signed position and both distance
+constraints on 96 states. Its neutral feature ID repeats across the
+two possible single-Hole files for each of 12 pairs. Use a source
+comparison for identity across revisions. No defect in a file-local
+identifier is inferred. The separate solid uses Open CASCADE 7.8.1.1.
+
 **H-159 · After removal.** [The two stale serial controls](../formats/h159.md#stale-diameter-controls)
 use synthetic R21 bytes. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 reads the expected Hole parameters in 24 valid states. Reusing an old
