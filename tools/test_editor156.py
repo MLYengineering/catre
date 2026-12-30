@@ -1,0 +1,138 @@
+"""H-156: the universal editor. The survey of public parts is recorded. It is repeated in part where the
+parts are present: set CATRE_PUBLIC98 to the folder that tools.profile98 fetch filled."""
+import json
+import os
+from pathlib import Path
+from unittest import SkipTest, TestCase, main
+
+from tools import editor156, pending149, profile98
+
+ROOT = Path(__file__).resolve().parents[1]
+PLATE = (ROOT/'examples/native/K5_13.CATPart').read_bytes()
+
+
+def with_stream(raw, kind, change):
+    """A copy of a part with one byte of one stream changed."""
+    payload = next(e['payload'] for e in profile98.catalog(raw)[0] if e['type'] == kind)
+    at = raw.find(payload)
+    out = bytearray(raw)
+    change(out, at)
+    return bytes(out)
+
+
+class EditorTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.items = editor156.parameters(PLATE)
+        cls.radius, = [p for p in cls.items if p['role'] == 'Radius']
+        cls.made = editor156.edit(PLATE, cls.radius['serial'], 18.0)
+
+    def test_the_parameters_of_the_plate(self):
+        able = [(p['role'], p['value'], tuple(p['used_by'])) for p in self.items if p['editable']]
+        self.assertEqual(able, [('Length', 16.0, ('Limit', 'Length')), ('Depth', 10.0, ('Limit', 'Length')),
+                                ('Radius', 15.0, ('ConstraintDYS', 'values'))])
+        self.assertEqual(sum(p['reason'] == 'holds no number' for p in self.items), 6)
+        # What depends on the radius: its constraint, the sketch and its solver, the pocket, body and part.
+        kinds = dict(self.radius['depends'])
+        for kind in ('ConstraintDYS', 'PRTSketch', 'SolveManager', 'Pocket', 'MechanicalPart'):
+            self.assertIn(kind, kinds)
+
+    def test_the_edit_is_the_part_catia_took(self):
+        from tools import pending131
+        self.assertEqual(self.made, pending131.build())
+
+    def test_every_check_passes_and_each_can_fail(self):
+        serial = self.radius['serial']
+        found = editor156.verify(PLATE, self.made, serial, 18.0)
+        self.assertTrue(found['ok'])
+        self.assertTrue(all(v is True for v in found['checks'].values()), found['checks'])
+        self.assertEqual((found['markers'], found['flags']), (14, 9))
+        part = pending149.Part(PLATE)
+        spec, product = part.spec_at, part.product_at
+
+        def fails(made, value=18.0):
+            got = editor156.verify(PLATE, made, serial, value)
+            self.assertFalse(got['ok'])
+            return {k for k, v in got['checks'].items() if v is False}
+
+        # One byte more in the specification, at a place the plan does not name.
+        extra = bytearray(self.made)
+        extra[spec+100] ^= 1
+        self.assertIn('every_changed_byte_is_named', fails(bytes(extra)))
+        # One byte in the solid.
+        self.assertIn('only_specification_and_product_differ',
+                      fails(with_stream(self.made, 'CGMGeom', lambda out, at: out.__setitem__(at+50, out[at+50] ^ 1))))
+        # Another number than asked for.
+        self.assertIn('value_is_the_new_number', fails(self.made, 19.0))
+        # The product node left as it was.
+        calm = bytearray(self.made)
+        calm[product+part.product_flag_at] = PLATE[product+part.product_flag_at]
+        self.assertIn('product_node_is_stale_and_nothing_else', fails(bytes(calm)))
+        # A marker with another bit changed.
+        want = editor156.expected(part, serial)
+        odd = bytearray(self.made)
+        odd[spec+want['markers'][0]] ^= 0x20
+        self.assertIn('every_marker_lost_only_its_synchronized_bit', fails(bytes(odd)))
+        # The part itself is no edit of itself.
+        self.assertFalse(editor156.verify(PLATE, PLATE, serial, 18.0)['ok'])
+
+    def test_field_heads_of_an_older_release(self):
+        # R19 writes 12 and 52 where R21 writes 14 and 54. With every such head of the plate turned into
+        # the older form, the same parameters are found and the edit verifies.
+        part = pending149.Part(PLATE)
+        raw = bytearray(PLATE)
+        for row in part.rows.values():
+            at = part.spec_at+row.link+6
+            if raw[at] in (0x14, 0x54):
+                raw[at] -= 2
+        raw = bytes(raw)
+        items = editor156.parameters(raw)
+        self.assertEqual([p['serial'] for p in items if p['editable']], [p['serial'] for p in self.items if p['editable']])
+        found = editor156.try_part(raw)
+        self.assertEqual((found['verified'], len(found['edits'])), (3, 3))
+
+    def test_a_part_without_a_readable_product_node_is_listed_and_not_edited(self):
+        product = pending149.Part(PLATE).product
+        mark = pending149.OBJECTS.search(product).start()
+        broken = with_stream(PLATE, 'CATProdCont', lambda out, at: out.__setitem__(at+mark+1, 3))
+        items = editor156.parameters(broken)
+        self.assertEqual({p['reason'] for p in items if p['set']}, {'product node not read'})
+        with self.assertRaises(pending149.Refused):
+            editor156.edit(broken, self.radius['serial'], 18.0)
+
+    def test_a_pending_part_is_not_edited_again(self):
+        self.assertEqual({p['reason'] for p in editor156.parameters(self.made) if p['set']}, {'part is already pending'})
+        self.assertFalse(editor156.try_part(self.made)['edits'])
+
+
+class RecordTests(TestCase):
+    def test_the_milestone(self):
+        record = json.loads(editor156.RECORD.read_text(encoding='ascii'))
+        survey = record['survey']
+        self.assertTrue(record['milestone']['reached'])
+        self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 353))
+        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (975, 971, {}))
+        self.assertEqual(survey['refused'], {'no_identifier_of_that_width': 4})
+        digests = survey['sha256_of_the_originals_with_a_verified_edit']
+        self.assertEqual((len(digests), len(set(digests))), (353, 353))
+        # Five releases with at least one part, and most parts are not R21.
+        by = {k: v.get('verified_parts', 0) for k, v in survey['by_release'].items()}
+        self.assertEqual(by, {'R19': 197, 'R20': 55, 'R21': 77, 'R23': 1, 'R24': 19, 'R25': 1, 'R26': 2, 'R28': 1, 'R32': 0})
+        self.assertIs(record['catia_tested'], False)
+
+
+class LocalTests(TestCase):
+    def test_a_slice_of_the_public_parts(self):
+        folder = os.environ.get('CATRE_PUBLIC98')
+        if not folder or not Path(folder).is_dir():
+            raise SkipTest('CATRE_PUBLIC98 is not set')
+        found = editor156.survey(folder, 3, 60)
+        self.assertGreaterEqual(found['parts_with_a_verified_edit'], 10)
+        self.assertEqual(found['failed_checks'], {})
+        recorded = set(json.loads(editor156.RECORD.read_text(encoding='ascii'))['survey']
+                       ['sha256_of_the_originals_with_a_verified_edit'])
+        self.assertLessEqual(set(found['sha256_of_the_originals_with_a_verified_edit']), recorded)
+
+
+if __name__ == '__main__':
+    main()
