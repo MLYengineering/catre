@@ -211,9 +211,9 @@ python3 -S -m tools.tour</code></pre>
 <a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-2.md">Record, limits and what follows ↗</a></details>
 <details id="pending150"><summary>H-150 · Did the counterbore diameter change, or its depth?</summary>
 <p>On the same generated R21 part, both edits mark the same five objects for an update. Each changes seven field markers. Checking the names reveals the difference. Swapping the requests gives one wrong attribute block in the counterbore head.</p>
-<p>The offline checker selects the driver for 32 generated edits. On the radius control it reproduces all 23 status changes in the specification and one in the product. The edited number, new identifier and clock need separate checks. No new CATIA run.</p>
+<p>The offline checker selects the driver for 32 generated edits. On the radius control it reproduces all 23 status changes in the specification and one in the product. A separate check of the stored lengths catches twelve extra writes in eight cases when the editor copies every value from a full rebuild. New identifiers and clocks still need checking. No new CATIA run.</p>
 <p>Try a synthetic example where two inputs mark the same objects. Can your reader distinguish the changed field?</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/b1b2fae4031e25a08fe707cc78c23a65f7b3490b/formats/h150.md">Reproduce the check at b1b2fae</a> · <a href="https://github.com/MLYengineering/catre/pull/80">PR #80, open at review</a></p></details>
+<p><a href="https://github.com/MLYengineering/catre/blob/1183e5b9aa314f3d6875c90ccb8b29bde455f690/formats/h150.md">Reproduce the check at 1183e5b</a> · <a href="https://github.com/MLYengineering/catre/pull/80">PR #80, open at review</a></p></details>
 <details id="rebuild148"><summary>H-148 · Did Update move the hole, or did the next step do it?</summary>
 <p>Moving the hole by 5 mm leaves the volume unchanged. If the center of mass is missing just after Update, a match after setting the dimension again fits two histories. Either step could have moved the hole.</p>
 <p>We replayed 81 measurement patterns for each of 31 generated edits. The previous reader gave 992 unsupported answers about when the solid changed. The correction leaves all 1,240 ambiguous cases open and preserves all 1,271 definite answers.</p>
