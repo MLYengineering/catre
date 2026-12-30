@@ -12,7 +12,7 @@ This phase uses offline work. No new test session is being requested.
 
 | Route | Coordination | Deliverable | How to count progress |
 |---|---|---|---|
-| [M4 · Edit native inputs](M4.md) | Fable proposed the product-node work in [#18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8231669523) | Resolve an intended parameter on an unfamiliar file and verify a reversible pending edit | Target 100 distinct public inputs with a checked edit. Count refusals by reason and release. |
+| [M4 · Edit native inputs](M4.md) | Fable confirmed H-156 for the product node and editing across releases in [#18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8232288972) | Resolve an intended parameter on an unfamiliar file and verify a reversible pending edit | Target 100 distinct public inputs with a checked edit. Count refusals by reason and release. |
 | [M5 · Compose features](M5.md) | Astra | Build a plate, extend it with a Pocket and a Hole, reopen each stage, edit each cut independently | Target 100 distinct dimensioned designs. Report operation sequences separately. Count a regenerated document separately from insertion into a foreign file. |
 | [M6 · Regenerate geometry](M6.md) | Shared checks, independent contributions welcome | Check an intended design against the saved body and the display | Require signed location and dimensions as well as volume. Prove a wrong-location control fails even at equal volume. Track each new supported layout. |
 

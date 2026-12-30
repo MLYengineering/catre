@@ -46,6 +46,7 @@ The later [ordering code](https://github.com/cadmpeg/cadmpeg/blob/75016ca6e33b50
 is a source reference only. [Open CASCADE](https://dev.opencascade.org/)
 via cadquery-ocp 7.8.1.1.post1 supplies a separate geometric reference
 for the [M6 checks](M6.md), with no CATIA runtime.
+[One-byte control shared in cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744).
 
 28 December 2026
 

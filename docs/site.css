@@ -124,3 +124,8 @@ td,th{font-size:13px;padding:9px 3px}
 footer .wrap{gap:8px 18px}
 }
 @media(max-width:365px){nav{gap:9px;font-size:12px}.brand img{display:none}.switches button{padding-inline:5px}.actions{gap:10px}.readout{flex-wrap:wrap}}
+#composition{margin-top:32px}
+#composition h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
+#composition figure{margin:0;min-width:0}
+#cut-controls:not([hidden]){display:flex;justify-content:space-between;flex-wrap:wrap}
+#cut-controls button{padding-inline:clamp(5px,.8vw,12px)}
