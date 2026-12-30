@@ -13,21 +13,23 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 from struct import pack, unpack_from
 import sys
 
 from catre.foundation import compact
-from catre.graph import compact_at, uint, word
+from catre.graph import compact_at, tables, uint, word
 from catre.scope import need
 from catre.synchro import INPUT, OUTPUT, STALE, SYNCED, State, flag_at, parts
+from catre.sections import section
 from tools import k24, profile98
-from tools.di54 import graph
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT/'state/h149.json'
 SCALARS = ('LENGTH', 'ANGLE')
 # Field types that hold a reference. 0x0b is the input of a relation.
 REFERENCES = (0x17, 0x1a, 0x0b)
+OBJECTS = re.compile(rb'\x7c\x04....\x7c\x05', re.S)
 
 
 class Refused(ValueError):
@@ -48,6 +50,22 @@ class Header:
     value_at: int
 
 
+def objects(spec):
+    """The objects of a specification by serial number, and its dictionary.
+
+    One catalog and one object section are required. The kind of field head of an object is not: R21
+    writes 14 and 54 where R19 writes 12 and 52, and neither matters for the references read here.
+    """
+    found = list(tables(spec))
+    demand(len(found) == 1, 'catalogs')
+    lo, stop, words = found[0]
+    starts = [m.start() for m in OBJECTS.finditer(spec[:stop])]
+    demand(lo == 0 and len(starts) == 1 and len(set(words)) == len(words), 'object_section')
+    rows, _ = section(spec, starts[0], stop, words)
+    demand(rows and all(a.serial < b.serial for a, b in zip(rows, rows[1:])), 'serials')
+    return {r.serial: r for r in rows}, words
+
+
 class Part:
     """The specification of one part as objects, with the place of both streams in the file."""
 
@@ -58,7 +76,7 @@ class Part:
         self.spec, self.product = streams['CATPrtCont'], streams['CATProdCont']
         demand(raw.count(self.spec) == 1 and raw.count(self.product) == 1, 'stream_not_unique')
         self.spec_at, self.product_at = raw.find(self.spec), raw.find(self.product)
-        self.rows, self.words, *_ = graph(self.spec)
+        self.rows, self.words = objects(self.spec)
         self.state = State(self.spec, self.rows, self.words)
         self.ids = {}
         for i in self.state.fields:
@@ -69,8 +87,17 @@ class Part:
         self.by_ident = {}
         for i, ident in self.ids.items():
             self.by_ident.setdefault(ident, []).append(i)
-        row, self.product_ident = k24.product_node(self.product)
-        self.product_flag_at = flag_at(row)
+        # The product node carries the stale bit of the part. Where it cannot be read the mark can still
+        # be planned, but not written.
+        try:
+            row, self.product_ident = k24.product_node(self.product)
+            self.product_flag_at = flag_at(row)
+        except (ValueError, IndexError, KeyError):
+            self.product_ident = self.product_flag_at = None
+
+    @property
+    def pending(self):
+        return self.product_flag_at is not None and bool(self.product[self.product_flag_at] & STALE)
 
     def header_ident(self, i):
         """Identifier of an object and where it stands: behind kind, role and eleven fixed bytes."""
@@ -190,7 +217,7 @@ def observe(before, after):
         if x != y:
             content.append(i)
     return dict(markers=markers, flags=flags, content=content, other=other,
-                product_stale=bool(b.product[b.product_flag_at] & STALE) and not a.product[a.product_flag_at] & STALE,
+                product_stale=b.pending and not a.pending,
                 kinds={i: [a.rows[i].kind, a.rows[i].role] for i in content})
 
 
@@ -199,7 +226,7 @@ def fresh_identifier(part, width):
 
     Five bytes hold any identifier. One or two bytes hold a compact one, below 80 or below 5120.
     """
-    used = set(part.ids.values()) | {part.product_ident, 0, 0xffffffff}
+    used = set(part.ids.values()) | {part.product_ident or 0, 0, 0xffffffff}
     top = max(n for n in used if n != 0xffffffff)
     if width == 5:
         return top+1
@@ -218,7 +245,8 @@ def apply(raw, edits):
     """
     part = Part(raw)
     demand(edits, 'no_edit')
-    demand(not part.product[part.product_flag_at] & STALE, 'already_pending')
+    demand(part.product_flag_at is not None, 'product_node')
+    demand(not part.pending, 'already_pending')
     headers = {i: part.header(i) for i in edits}
     demand(all(abs(part.value(i)-value) > 1e-9 for i, value in edits.items()), 'same_value')
     cleared, stale = plan(part, set(edits))

@@ -43,8 +43,9 @@ def survey_part(raw, sample=2):
         return dict(readable=False, reason=reason(exc))
     out = dict(readable=True, release=release(part.spec), objects=len(part.rows), opaque=len(part.state.opaque),
                scalars=0, unset=0, located=0, planned=0, reaches_part=0, written=0, tried=0, refusals=Counter())
-    stale_already = bool(part.product[part.product_flag_at] & pending149.STALE)
+    stale_already = part.pending
     out['pending_already'] = stale_already
+    out['product_node'] = part.product_flag_at is not None
     for i, row in part.rows.items():
         if row.kind not in pending149.SCALARS:
             continue
@@ -72,7 +73,7 @@ def survey_part(raw, sample=2):
             out['refusals']['does not reach the part'] += 1
             continue
         out['reaches_part'] += 1
-        if out['tried'] >= sample or stale_already:
+        if out['tried'] >= sample or stale_already or not out['product_node']:
             continue
         out['tried'] += 1
         try:
@@ -110,6 +111,8 @@ def survey(folder, sample=2, limit=None):
             total[key] += row[key]
             group[key] += row[key]
         total['pending_already'] += row['pending_already']
+        total['product_node'] += row['product_node']
+        group['product_node'] += row['product_node']
         full += bool(row['located']) and row['reaches_part'] == row['scalars']-row['unset']
         refusals.update(row['refusals'])
     return dict(parts=len(paths), read=dict(total), parts_with_every_scalar_reaching=full,

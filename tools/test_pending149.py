@@ -114,7 +114,7 @@ class WriterTests(TestCase):
             streams = {e['type']: e['payload'] for e in profile98.catalog(raw)[0]}
             identities.add(sha256(streams['CATProdCont']).hexdigest())
             part = Part(raw)
-            self.assertTrue(part.product[part.product_flag_at] & STALE, name)
+            self.assertTrue(part.pending, name)
             self.assertGreaterEqual(row['stale_objects'], 4, name)
         self.assertEqual(len(identities), 32)
 
