@@ -199,7 +199,7 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
-**Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and verify the scalar, fresh identifier and clock separately. No new native run.
+**Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 
 [H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
 

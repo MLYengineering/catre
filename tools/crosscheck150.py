@@ -286,13 +286,43 @@ def observed(source):
     return read_bodies(source.data), source.product[source.product_at]
 
 
+def length_suffixes(source, access):
+    """H-144 only. Patch the sole driver in isolated suffixes, including opaque siblings in the check."""
+    driver = source.generated(access)
+    result = {}
+    for i, row in source.rows.items():
+        if row.kind != 'LENGTH':
+            continue
+        start = parts(source.data, row)[2]
+        suffix = source.data[start:row.end]
+        if i == driver:
+            pos = source.node(i).payload-start
+            need(0 < pos and suffix[pos-1:pos+8] == b'\xe6'+pack('<d', access['from_mm']),
+                 'length encoding')
+            suffix = suffix[:pos]+pack('<d', access['to_mm'])+suffix[pos+8:]
+        result[i, row.role] = suffix
+    return result
+
+
+def compare_lengths(expected, spec):
+    """Read candidate suffixes independently of the source offsets or the candidate writer."""
+    rows = [r for r in layout(spec)['rows'] if r.kind == 'LENGTH']
+    actual = {(r.serial, r.role): spec[frame(spec, r)[1]:r.end] for r in rows}
+    need(len(actual) == len(rows) and actual.keys() == expected.keys(), 'different length roster')
+    return sum(actual[k] != expected[k] for k in expected)
+
+
 def check_streams(raw, case, spec, product=None):
-    """Check a proposed stream in memory. Scalar suffixes, clocks and IDs remain outside scope."""
+    """Check proposed payloads. LENGTH suffixes only for H-144. No ID or clock validation."""
     source = Source(raw)
     expected, flag = plan(source, case).project(source)
     actual = read_bodies(spec, source.words)
     need(expected.keys() == actual.keys(), 'different ordinary objects')
-    return dict(body_mismatches=sum(expected[k][1] != actual[k][1] for k in expected),
+    suffixes = None
+    if case in session2.PAIRS:
+        suffixes = compare_lengths(length_suffixes(source, session2.PAIRS[case]['access']), spec)
+    return dict(length_mismatches=suffixes,
+                body_mismatches=sum(expected[k][1] != actual[k][1] for k in expected),
                 header_mismatches=sum(expected[k][0] != actual[k][0] for k in expected),
                 product_matches=None if product is None else product[flag_at(product_node(product)[0])] == flag)
 
@@ -322,6 +352,7 @@ def compare(folder, case, original=None):
         key = 'h_'+case
         source = local(folder, key, 'built')
         prediction = plan(source, case)
+        suffixes = None
         update = 'updated'
     else:
         key = 'n_'+case.lower()
@@ -329,6 +360,7 @@ def compare(folder, case, original=None):
         source = local(folder, key, 'opened')
         prediction = plan(source, case)
         need(shipped.signature() == prediction.signature(), 'changed projection after opening')
+        suffixes = length_suffixes(source, session2.PAIRS[case]['access'])
         update = 'edited'
     expected = prediction.project(source)
     saved = local(folder, key, 'pending')
@@ -339,6 +371,7 @@ def compare(folder, case, original=None):
     reset = None if case == 'E29' else restored(source, local(folder, key, update), prediction)
     return dict(bodies=len(before[0]), fields=len(prediction.fields), flags=len(prediction.headers),
                 pending_match=expected == pending, unchanged_match=before == pending,
+                length_mismatches=None if suffixes is None else compare_lengths(suffixes, saved.data),
                 markers_reset=reset)
 
 
@@ -357,7 +390,12 @@ def report(folder=None):
             source = originals[case] = Source(data)
             prediction = plan(source, case)
             prediction.project(source)
-            generated[case] = dict(fields=len(prediction.fields), flags=len(prediction.headers))
+            # The length_records of a regenerated part can include through depths.
+            # Only use them as a competing prediction, after resolving the driver.
+            driver = source.generated(request['access'])
+            need(str(driver) in request['length_records'], 'missing rebuilt driver')
+            generated[case] = dict(fields=len(prediction.fields), flags=len(prediction.headers),
+                                   driving_length=driver, extra_rebuilt_lengths=len(request['length_records'])-1)
         # The two H-129 controls have distinct identities. Compare isolated blocks
         # on A7 with the E01 prediction, leaving the number itself out of scope.
         a7 = Source(archive.read('A7_number_only.CATPart'))
@@ -396,7 +434,8 @@ def main(argv=None):
         return 1
     for group in ('harvest', 'pairs'):
         for row in result.get(group, {}).values():
-            if not row['pending_match'] or row['unchanged_match'] or row['markers_reset'] is False:
+            if (not row['pending_match'] or row['unchanged_match'] or row['markers_reset'] is False
+                    or row['length_mismatches'] not in (0, None)):
                 return 1
     return 0
 

@@ -60,12 +60,36 @@ class Controls(TestCase):
         for i in depth.headers:
             spec[flag_at(s.rows[i])] |= c.STALE
         wrong = c.check_streams(raw, 'E11', bytes(spec))
-        self.assertEqual(wrong, dict(body_mismatches=1, header_mismatches=0, product_matches=None))
+        self.assertEqual(wrong, dict(body_mismatches=1, header_mismatches=0, product_matches=None, length_mismatches=1))
+        self.assertEqual(c.check_streams(raw, 'E12', bytes(spec))['length_mismatches'], 1)
+        driver = s.generated(PAIRS['E12']['access'])
+        pos = s.node(driver).payload
+        spec[pos:pos+8] = pack('<d', PAIRS['E12']['access']['to_mm'])
         product = bytearray(s.product)
         product[s.product_at] |= c.STALE
         right = c.check_streams(raw, 'E12', bytes(spec), bytes(product))
-        self.assertEqual(right, dict(body_mismatches=0, header_mismatches=0, product_matches=True))
+        self.assertEqual(right, dict(body_mismatches=0, header_mismatches=0, product_matches=True, length_mismatches=0))
         self.assertFalse(c.check_streams(raw, 'E12', bytes(spec), s.product)['product_matches'])
+
+    def test_one_driver_vs_setting_every_regenerated_length(self):
+        extra = {}
+        for case, raw in self.inputs.items():
+            access = PAIRS[case]['access']
+            s = c.Source(raw)
+            driver = s.generated(access)
+            expected = c.length_suffixes(s, access)
+            candidate = bytearray(s.data)
+            pos = s.node(driver).payload
+            candidate[pos:pos+8] = pack('<d', access['to_mm'])
+            self.assertEqual(c.compare_lengths(expected, bytes(candidate)), 0)
+            for serial in PAIRS[case]['length_records']:
+                pos = s.node(int(serial)).payload
+                candidate[pos:pos+8] = pack('<d', access['to_mm'])
+            n = c.compare_lengths(expected, bytes(candidate))
+            if n:
+                extra[case] = (driver, n)
+        self.assertEqual(extra, {**dict.fromkeys(('E06', 'E10', 'E13', 'E17'), (68, 1)),
+                                 **dict.fromkeys(('E07', 'E15', 'E19', 'E23'), (29, 2))})
 
     def test_dictionary_changes_do_not_hide_behind_unchanged_selectors(self):
         raw = self.inputs['E11']
@@ -172,4 +196,5 @@ class Local(TestCase):
                 with self.subTest(case=key):
                     self.assertTrue(row['pending_match'])
                     self.assertFalse(row['unchanged_match'])
+                    self.assertEqual(row['length_mismatches'], 0 if group == 'pairs' else None)
                     self.assertIs(row['markers_reset'], None if key == 'E29' else True)
