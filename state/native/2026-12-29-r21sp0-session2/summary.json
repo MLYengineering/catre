@@ -1,0 +1,3538 @@
+{
+ "schema": "catre.native-run/2",
+ "date": "2026-12-29",
+ "macro": "K_session2.CATScript",
+ "macro_schema": "catre.session2/1",
+ "package": {
+  "commit": "0c35e89",
+  "archive_sha256": "45b4b281bfaf8cea98d3cc3ce5a394205745596effe3792ad3186974126d9df8"
+ },
+ "catia": {
+  "version": "5",
+  "release": "21",
+  "service_pack": "0",
+  "edition": "student",
+  "update": "automatic"
+ },
+ "installation": {
+  "same_identifier_as_first_run": true,
+  "installations_so_far": 1,
+  "licence": "not confirmed to us. The result needs confirmation on an authorized installation."
+ },
+ "runs": [
+  "first",
+  "second"
+ ],
+ "first_run": "complete",
+ "result": "complete",
+ "crashes": 0,
+ "duration_reported_by_tester": {
+  "first_run": "3 h 14 min",
+  "second_run": "1 h 47 min",
+  "note": "a busy laptop, and about 30 minutes waiting at two message windows"
+ },
+ "cases": {
+  "by_kind": {
+   "harvest": {
+    "complete": 28
+   },
+   "native": {
+    "complete": 31,
+    "stopped": 1
+   },
+   "offline": {
+    "complete": 32
+   },
+   "sweep": {
+    "complete": 8
+   },
+   "patch": {
+    "stopped": 6
+   },
+   "mixed": {
+    "complete": 31
+   },
+   "ablate": {
+    "complete": 9
+   },
+   "fresh": {
+    "complete": 111,
+    "skipped": 7
+   }
+  },
+  "total": 264,
+  "complete": 250,
+  "stopped": 7,
+  "skipped": 7
+ },
+ "files": {
+  "inputs_present": 112,
+  "inputs": 112,
+  "inputs_that_differ_from_their_digest": [],
+  "saved": 576,
+  "saved_as_catia_container": 576,
+  "saved_by_catia": true,
+  "published": false
+ },
+ "harvest": {
+  "harvested": [
+   "pad_len",
+   "pad_second",
+   "pad_sym",
+   "twin_pad",
+   "pocket_depth",
+   "pocket_through",
+   "circle_radius",
+   "plate_big",
+   "hole_blind",
+   "hole_depth",
+   "hole_v",
+   "hole_through",
+   "hole_cbore",
+   "hole_csink",
+   "hole_cdrill",
+   "hole_taper",
+   "hole_thread",
+   "hole_moved",
+   "shaft",
+   "pattern_rect",
+   "mirror",
+   "boolean_add",
+   "boolean_remove",
+   "fillet",
+   "chamfer",
+   "shell",
+   "sketch_cst",
+   "formula"
+  ],
+  "stopped": {},
+  "volume_findings": [
+   "h_pattern_rect.built.volume_mm3: predicted 115287.61, observed 116073.00918301301",
+   "h_pattern_rect.pending.volume_mm3: predicted 115287.61, observed 116073.00918301301",
+   "h_pattern_rect.updated.volume_mm3: predicted 113716.81, observed 116073.00918301301",
+   "h_pattern_rect.reopened.volume_mm3: predicted 113716.81, observed 116073.00918301301"
+  ],
+  "specimens": [
+   {
+    "specimen": "pad_len",
+    "family": "pad",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 120000.0,
+     "pending": 120000.0,
+     "updated": 150000.0,
+     "reopened": 150000.0,
+     "off": 0.0
+    }
+   },
+   {
+    "specimen": "pad_second",
+    "family": "pad",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 150000.0,
+     "pending": 150000.0,
+     "updated": 168000.0,
+     "reopened": 168000.0,
+     "off": 0.0
+    }
+   },
+   {
+    "specimen": "pad_sym",
+    "family": "pad",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 240000.0,
+     "pending": 240000.0,
+     "updated": 300000.0,
+     "reopened": 300000.0,
+     "off": 0.0
+    }
+   },
+   {
+    "specimen": "twin_pad",
+    "family": "pad",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 172131.416529423,
+     "pending": 172131.416529423,
+     "updated": 216931.416529423,
+     "reopened": 216931.416529423,
+     "off": 224000.0
+    }
+   },
+   {
+    "specimen": "pocket_depth",
+    "family": "pocket",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 172131.416529423,
+     "pending": 172131.416529423,
+     "updated": 170717.699835308,
+     "reopened": 170717.699835308,
+     "off": 179200.0
+    }
+   },
+   {
+    "specimen": "pocket_through",
+    "family": "pocket",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 172131.416529423,
+     "pending": 172131.416529423,
+     "updated": 167890.26644707698,
+     "reopened": 167890.26644707698,
+     "off": 179200.0
+    }
+   },
+   {
+    "specimen": "circle_radius",
+    "family": "sketch",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 172131.416529423,
+     "pending": 172131.416529423,
+     "updated": 169021.239802369,
+     "reopened": 169021.239802369,
+     "off": 179200.0
+    }
+   },
+   {
+    "specimen": "plate_big",
+    "family": "sketch",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 696438.055098077,
+     "pending": 696438.055098077,
+     "updated": 686070.7993412301,
+     "reopened": 686070.7993412301,
+     "off": 720000.0
+    }
+   },
+   {
+    "specimen": "hole_blind",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119214.601836603,
+     "pending": 119214.601836603,
+     "updated": 118869.02664470799,
+     "reopened": 118869.02664470799,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_depth",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119214.601836603,
+     "pending": 119214.601836603,
+     "updated": 118900.442571244,
+     "reopened": 118900.442571244,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_v",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119139.026863093,
+     "pending": 119139.026863093,
+     "updated": 118738.433090483,
+     "reopened": 118738.433090483,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_through",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 118429.203673205,
+     "pending": 118429.203673205,
+     "updated": 117738.053289415,
+     "reopened": 117738.053289415,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_cbore",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 118334.95589359701,
+     "pending": 118334.95589359701,
+     "updated": 117983.09751639499,
+     "reopened": 117983.09751639499,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_csink",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119044.955833309,
+     "pending": 119044.955833309,
+     "updated": 118896.25378103899,
+     "reopened": 118896.25378103899,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_cdrill",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 118151.157558022,
+     "pending": 118151.157558022,
+     "updated": 117799.29918082,
+     "reopened": 117799.29918082,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_taper",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 116596.607958611,
+     "pending": 116596.607958611,
+     "updated": 115936.873501357,
+     "reopened": 115936.873501357,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_thread",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119448.985257408,
+     "pending": 119448.985257408,
+     "updated": 119448.985257408,
+     "reopened": 119448.985257408,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "hole_moved",
+    "family": "hole",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 119214.601836603,
+     "pending": 119214.601836603,
+     "updated": 119214.601836603,
+     "reopened": 119214.601836603,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "shaft",
+    "family": "revolve",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 50265.4824574367,
+     "pending": 50265.4824574367,
+     "updated": 37699.1118430775,
+     "reopened": 37699.1118430775,
+     "off": 0.0
+    }
+   },
+   {
+    "specimen": "pattern_rect",
+    "family": "pattern",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": true,
+    "volume_mm3": {
+     "built": 116073.00918301301,
+     "pending": 116073.00918301301,
+     "updated": 116073.00918301301,
+     "reopened": 116073.00918301301,
+     "off": 119214.601836603
+    }
+   },
+   {
+    "specimen": "mirror",
+    "family": "pattern",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 120000.0,
+     "pending": 120000.0,
+     "updated": 150000.0,
+     "reopened": 150000.0,
+     "off": 75000.0
+    }
+   },
+   {
+    "specimen": "boolean_add",
+    "family": "body",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 136000.0,
+     "pending": 136000.0,
+     "updated": 144000.0,
+     "reopened": 144000.0,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "boolean_remove",
+    "family": "body",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 104000.0,
+     "pending": 104000.0,
+     "updated": 96000.0,
+     "reopened": 96000.0,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "fillet",
+    "family": "dress-up",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 119392.301031881,
+     "pending": 119392.301031881,
+     "updated": 118925.78181724099,
+     "reopened": 118925.78181724099,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "chamfer",
+    "family": "dress-up",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 119370.66666666699,
+     "pending": 119370.66666666699,
+     "updated": 118596.0,
+     "reopened": 118596.0,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "shell",
+    "family": "dress-up",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 23232.0,
+     "pending": 23232.0,
+     "updated": 33708.0,
+     "reopened": 33708.0,
+     "off": 120000.0
+    }
+   },
+   {
+    "specimen": "sketch_cst",
+    "family": "sketch",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 120000.0,
+     "pending": 120000.0,
+     "updated": 132000.0,
+     "reopened": 132000.0,
+     "off": 0.0
+    }
+   },
+   {
+    "specimen": "formula",
+    "family": "knowledge",
+    "end": "complete",
+    "states_saved": [
+     "built",
+     "pending",
+     "updated",
+     "reopened",
+     "off"
+    ],
+    "hole_reversed": false,
+    "volume_mm3": {
+     "built": 120000.0,
+     "pending": 120000.0,
+     "updated": 150000.0,
+     "reopened": 150000.0,
+     "off": 0.0
+    }
+   }
+  ]
+ },
+ "pairs": {
+  "catia_makes_the_edit": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06",
+   "E07",
+   "E08",
+   "E09",
+   "E10",
+   "E11",
+   "E12",
+   "E13",
+   "E14",
+   "E15",
+   "E16",
+   "E17",
+   "E18",
+   "E19",
+   "E20",
+   "E21",
+   "E22",
+   "E23",
+   "E24",
+   "E25",
+   "E26",
+   "E27",
+   "E28",
+   "E30",
+   "E31",
+   "E32"
+  ],
+  "catia_takes_the_edited_part": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06",
+   "E07",
+   "E08",
+   "E09",
+   "E10",
+   "E11",
+   "E12",
+   "E13",
+   "E14",
+   "E15",
+   "E16",
+   "E17",
+   "E18",
+   "E19",
+   "E20",
+   "E21",
+   "E22",
+   "E23",
+   "E24",
+   "E25",
+   "E26",
+   "E27",
+   "E28",
+   "E29",
+   "E30",
+   "E31",
+   "E32"
+  ],
+  "both": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06",
+   "E07",
+   "E08",
+   "E09",
+   "E10",
+   "E11",
+   "E12",
+   "E13",
+   "E14",
+   "E15",
+   "E16",
+   "E17",
+   "E18",
+   "E19",
+   "E20",
+   "E21",
+   "E22",
+   "E23",
+   "E24",
+   "E25",
+   "E26",
+   "E27",
+   "E28",
+   "E30",
+   "E31",
+   "E32"
+  ],
+  "hold_after_restart": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06",
+   "E07",
+   "E08",
+   "E09",
+   "E10",
+   "E11",
+   "E12",
+   "E13",
+   "E14",
+   "E15",
+   "E16",
+   "E17",
+   "E18",
+   "E19",
+   "E20",
+   "E21",
+   "E22",
+   "E23",
+   "E24",
+   "E25",
+   "E26",
+   "E27",
+   "E28",
+   "E30",
+   "E31",
+   "E32"
+  ],
+  "unverified": {},
+  "ambiguous_constraint": [],
+  "cases": [
+   {
+    "pair": "E01",
+    "family": "K5.13",
+    "dimension": "pocket.radius",
+    "from_mm": 15,
+    "to_mm": 18,
+    "access": "sketch_radius",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": "14",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E02",
+    "family": "K5.13",
+    "dimension": "pocket.depth",
+    "from_mm": 10,
+    "to_mm": 12,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E03",
+    "family": "K5.7",
+    "dimension": "pad.height",
+    "from_mm": 16,
+    "to_mm": 20,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E04",
+    "family": "K5.7",
+    "dimension": "pocket.depth",
+    "from_mm": 10,
+    "to_mm": 12,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E05",
+    "family": "K13",
+    "dimension": "hole.diameter",
+    "from_mm": 14,
+    "to_mm": 16,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E06",
+    "family": "K13",
+    "dimension": "hole.depth",
+    "from_mm": 9,
+    "to_mm": 11,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E07",
+    "family": "K14",
+    "dimension": "pad.height",
+    "from_mm": 16,
+    "to_mm": 20,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E08",
+    "family": "K14",
+    "dimension": "hole.diameter",
+    "from_mm": 14,
+    "to_mm": 16,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E09",
+    "family": "K15",
+    "dimension": "hole.diameter",
+    "from_mm": 10,
+    "to_mm": 12,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E10",
+    "family": "K15",
+    "dimension": "hole.depth",
+    "from_mm": 15,
+    "to_mm": 17,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E11",
+    "family": "K15",
+    "dimension": "hole.head_diameter",
+    "from_mm": 18,
+    "to_mm": 20,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E12",
+    "family": "K15",
+    "dimension": "hole.head_depth",
+    "from_mm": 5,
+    "to_mm": 7,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E13",
+    "family": "K16",
+    "dimension": "hole.depth",
+    "from_mm": 15,
+    "to_mm": 17,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E14",
+    "family": "K16",
+    "dimension": "hole.thread_depth",
+    "from_mm": 10,
+    "to_mm": 12,
+    "access": "feature_length",
+    "told_by": [
+     "dimension"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E15",
+    "family": "K18",
+    "dimension": "pad.height",
+    "from_mm": 25,
+    "to_mm": 27,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E16",
+    "family": "K18",
+    "dimension": "hole1.diameter",
+    "from_mm": 10,
+    "to_mm": 12,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E17",
+    "family": "K18",
+    "dimension": "hole1.depth",
+    "from_mm": 12,
+    "to_mm": 16,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E18",
+    "family": "K18",
+    "dimension": "hole2.diameter",
+    "from_mm": 10,
+    "to_mm": 14,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E19",
+    "family": "K19",
+    "dimension": "pad.height",
+    "from_mm": 25,
+    "to_mm": 27,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E20",
+    "family": "K19",
+    "dimension": "pocket.diameter",
+    "from_mm": 30,
+    "to_mm": 36,
+    "access": "sketch_radius",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": "14",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E21",
+    "family": "K19",
+    "dimension": "pocket.depth",
+    "from_mm": 10,
+    "to_mm": 16,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E22",
+    "family": "K19",
+    "dimension": "hole.diameter",
+    "from_mm": 10,
+    "to_mm": 14,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E23",
+    "family": "K20",
+    "dimension": "pad.height",
+    "from_mm": 25,
+    "to_mm": 27,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E24",
+    "family": "K20",
+    "dimension": "pocket.diameter",
+    "from_mm": 30,
+    "to_mm": 36,
+    "access": "sketch_radius",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": "14",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E25",
+    "family": "K20",
+    "dimension": "pocket.depth",
+    "from_mm": 10,
+    "to_mm": 16,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E26",
+    "family": "K20",
+    "dimension": "hole.diameter",
+    "from_mm": 10,
+    "to_mm": 14,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E27",
+    "family": "K20",
+    "dimension": "hole.offset_x",
+    "from_mm": 55,
+    "to_mm": 50,
+    "access": "axis_distance",
+    "told_by": [
+     "centroid"
+    ],
+    "constraint_type": "1",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E28",
+    "family": "K20",
+    "dimension": "hole.offset_y",
+    "from_mm": 25,
+    "to_mm": 20,
+    "access": "axis_distance",
+    "told_by": [
+     "centroid"
+    ],
+    "constraint_type": "1",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E29",
+    "family": "K7",
+    "dimension": "pad.height",
+    "from_mm": 16,
+    "to_mm": 22,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "stopped",
+     "stage": "edit_update",
+     "error_text": "The method Update failed",
+     "findings": [
+      "n_e29.edited: not reached",
+      "n_e29.final: not reached"
+     ],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": false,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": null,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E30",
+    "family": "K9",
+    "dimension": "pocket.depth",
+    "from_mm": 14,
+    "to_mm": 11,
+    "access": "feature_length",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": null,
+    "constraint_candidates": null,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E31",
+    "family": "K11",
+    "dimension": "pocket.A.radius",
+    "from_mm": 5,
+    "to_mm": 4,
+    "access": "sketch_radius",
+    "told_by": [
+     "volume",
+     "centroid"
+    ],
+    "constraint_type": "14",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   },
+   {
+    "pair": "E32",
+    "family": "K12",
+    "dimension": "pocket.offset_x",
+    "from_mm": 78,
+    "to_mm": 63,
+    "access": "axis_distance",
+    "told_by": [
+     "centroid"
+    ],
+    "constraint_type": "1",
+    "constraint_candidates": 1,
+    "native": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "offline": {
+     "end": "complete",
+     "stage": null,
+     "error_text": null,
+     "findings": [],
+     "unverified": []
+    },
+    "catia_makes_the_edit": true,
+    "catia_takes_the_edited_part": true,
+    "after_restart": {
+     "n_": true,
+     "o_": true
+    }
+   }
+  ]
+ },
+ "ablation": {
+  "control_as_in_the_first_run": true,
+  "completed": [
+   "control",
+   "display",
+   "behind",
+   "ahead",
+   "pocket_off",
+   "all_off",
+   "pending",
+   "number",
+   "empty"
+  ],
+  "conclusions": {
+   "display_is_a_cache": true,
+   "stored_solid_is_trusted_on_open": true,
+   "plain_update_notices_a_stale_solid": false,
+   "rebuild_follows_the_specification": false,
+   "activity_is_read_from_the_specification": true,
+   "body_is_built_from_the_specification": true,
+   "body_is_built_without_a_stored_solid": true,
+   "part_without_a_stored_solid_takes_an_edit": true,
+   "every_completed_part_takes_an_edit": true,
+   "marked_pending_edit_is_taken_by_update": true,
+   "number_alone_is_taken_by_update": false
+  },
+  "holds_after_restart": {
+   "control": true,
+   "display": true,
+   "behind": true,
+   "ahead": true,
+   "pocket_off": true,
+   "all_off": true,
+   "pending": true,
+   "number": true,
+   "empty": true
+  },
+  "rungs": [
+   {
+    "rung": "control",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": 15,
+     "display": 15,
+     "off": [],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "display",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": 15,
+     "display": 18,
+     "off": [],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "behind",
+    "built": {
+     "dimension": 18,
+     "circle": 18,
+     "solid": 15,
+     "display": 15,
+     "off": [],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "ahead",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": 18,
+     "display": 18,
+     "off": [],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 18,
+      "volume_mm3": 169021.239802369,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 18,
+      "volume_mm3": 169021.239802369,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 18,
+      "volume_mm3": 169021.239802369,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "pocket_off",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": 15,
+     "display": 15,
+     "off": [
+      "Pocket"
+     ],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "off": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "all_off",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": 15,
+     "display": 15,
+     "off": [
+      "Pad",
+      "Pocket"
+     ],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": true,
+      "pocket_inactive": true
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": true,
+      "pocket_inactive": true
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "pending",
+    "built": {
+     "dimension": 18,
+     "circle": 15,
+     "solid": 15,
+     "display": 15,
+     "off": [],
+     "marked_as_pending": true
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": false,
+      "pocket_up_to_date": false,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 18,
+      "volume_mm3": 169021.239802369,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 18,
+      "volume_mm3": 169021.239802369,
+      "dimension": 18.0,
+      "circle_radius": 18.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "number",
+    "built": {
+     "dimension": 18,
+     "circle": 15,
+     "solid": 15,
+     "display": 15,
+     "off": [],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "updated": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 18.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 18.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   },
+   {
+    "rung": "empty",
+    "built": {
+     "dimension": 15,
+     "circle": 15,
+     "solid": null,
+     "display": null,
+     "off": [
+      "Pad",
+      "Pocket"
+     ],
+     "marked_as_pending": false
+    },
+    "end": "complete",
+    "states": {
+     "opened": {
+      "solid": null,
+      "volume_mm3": null,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": true,
+      "pocket_inactive": true
+     },
+     "updated": {
+      "solid": null,
+      "volume_mm3": null,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": true,
+      "pocket_inactive": true
+     },
+     "off": {
+      "solid": 0,
+      "volume_mm3": 179200.0,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": true
+     },
+     "rebuilt": {
+      "solid": 15,
+      "volume_mm3": 172131.416529423,
+      "dimension": 15.0,
+      "circle_radius": 15.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "edited": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     },
+     "reopened": {
+      "solid": 20,
+      "volume_mm3": 166633.62938564102,
+      "dimension": 20.0,
+      "circle_radius": 20.0,
+      "sketch_up_to_date": true,
+      "pocket_up_to_date": true,
+      "pad_inactive": false,
+      "pocket_inactive": false
+     }
+    }
+   }
+  ]
+ },
+ "bold": {
+  "conclusions": {
+   "stored_solid_is_not_needed": false,
+   "plain_update_is_enough": false,
+   "native_file_takes_a_blind_patch": null,
+   "generator_is_a_function": true
+  },
+  "stored_solid": {
+   "rebuilt_by": {
+    "never": [
+     "E01",
+     "E20",
+     "E24",
+     "E29",
+     "E31",
+     "E32"
+    ],
+    "off_on": [
+     "E02",
+     "E03",
+     "E04",
+     "E05",
+     "E06",
+     "E07",
+     "E08",
+     "E09",
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E15",
+     "E16",
+     "E17",
+     "E18",
+     "E19",
+     "E21",
+     "E22",
+     "E23",
+     "E25",
+     "E26",
+     "E27",
+     "E28",
+     "E30"
+    ]
+   },
+   "rebuilt_and_kept_after_restart": [
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E21",
+    "E22",
+    "E23",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E30"
+   ],
+   "stored_solid_shown_on_open": 31,
+   "cases": [
+    {
+     "pair": "E01",
+     "family": "K5.13",
+     "dimension": "pocket.radius",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "old"
+    },
+    {
+     "pair": "E02",
+     "family": "K5.13",
+     "dimension": "pocket.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E03",
+     "family": "K5.7",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E04",
+     "family": "K5.7",
+     "dimension": "pocket.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E05",
+     "family": "K13",
+     "dimension": "hole.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E06",
+     "family": "K13",
+     "dimension": "hole.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E07",
+     "family": "K14",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E08",
+     "family": "K14",
+     "dimension": "hole.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E09",
+     "family": "K15",
+     "dimension": "hole.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E10",
+     "family": "K15",
+     "dimension": "hole.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E11",
+     "family": "K15",
+     "dimension": "hole.head_diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E12",
+     "family": "K15",
+     "dimension": "hole.head_depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E13",
+     "family": "K16",
+     "dimension": "hole.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E15",
+     "family": "K18",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E16",
+     "family": "K18",
+     "dimension": "hole1.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E17",
+     "family": "K18",
+     "dimension": "hole1.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E18",
+     "family": "K18",
+     "dimension": "hole2.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E19",
+     "family": "K19",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E20",
+     "family": "K19",
+     "dimension": "pocket.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "old"
+    },
+    {
+     "pair": "E21",
+     "family": "K19",
+     "dimension": "pocket.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E22",
+     "family": "K19",
+     "dimension": "hole.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E23",
+     "family": "K20",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E24",
+     "family": "K20",
+     "dimension": "pocket.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "old"
+    },
+    {
+     "pair": "E25",
+     "family": "K20",
+     "dimension": "pocket.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E26",
+     "family": "K20",
+     "dimension": "hole.diameter",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E27",
+     "family": "K20",
+     "dimension": "hole.offset_x",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E28",
+     "family": "K20",
+     "dimension": "hole.offset_y",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E29",
+     "family": "K7",
+     "dimension": "pad.height",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "failed",
+     "force_error": "The method Update failed",
+     "after_restart": "old"
+    },
+    {
+     "pair": "E30",
+     "family": "K9",
+     "dimension": "pocket.depth",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "new",
+      "final": "new"
+     },
+     "rebuilt_by": "off_on",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "new"
+    },
+    {
+     "pair": "E31",
+     "family": "K11",
+     "dimension": "pocket.A.radius",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "old"
+    },
+    {
+     "pair": "E32",
+     "family": "K12",
+     "dimension": "pocket.offset_x",
+     "end": "complete",
+     "solid": {
+      "opened": "old",
+      "updated": "old",
+      "touched": "old",
+      "rebuilt": "old",
+      "final": "old"
+     },
+     "rebuilt_by": "never",
+     "reads_the_new_value_on_open": true,
+     "touch": "done",
+     "force": "done",
+     "force_error": null,
+     "after_restart": "old"
+    }
+   ]
+  },
+  "blind_patch": {
+   "tested": false,
+   "reason": "the copy routine of the macro was not faithful through ADODB with the charset iso-8859-1. Its own check stopped all six cases before CATIA opened a copy.",
+   "cases": [
+    {
+     "case": "p_identity",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 31.0,
+     "offsets": "1212 10469 22015 22093 22171 22249 22278 22327 22359 22391 22423 22455 22487 22519 22551 22602 22653 22704 22755 22899 22931 22963 22995 24327",
+     "built_as_predicted": true
+    },
+    {
+     "case": "p_pad",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 30.0,
+     "offsets": "10469 22015 22093 22171 22249 22278 22327 22359 22391 22423 22455 22487 22519 22551 22602 22653 22704 22755 22899 22931 22963 22995 24327 24339",
+     "built_as_predicted": true
+    },
+    {
+     "case": "p_pocket",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 2.0,
+     "offsets": "15358 30673",
+     "built_as_predicted": true
+    },
+    {
+     "case": "p_radius1",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 6.0,
+     "offsets": "14175 14275 30244 30611 30965 31020",
+     "built_as_predicted": true
+    },
+    {
+     "case": "p_radius2",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 6.0,
+     "offsets": "14175 14275 30244 30611 30965 31020",
+     "built_as_predicted": true
+    },
+    {
+     "case": "p_hole",
+     "end": "stopped",
+     "stage": "patch",
+     "reason": "patcher_not_faithful",
+     "method": "adodb",
+     "form": "value",
+     "occurrences": 2.0,
+     "offsets": "7764 15563",
+     "built_as_predicted": true
+    }
+   ],
+   "files": {
+    "p_identity": {
+     "same_size": true,
+     "bytes_changed": 2045,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    },
+    "p_pad": {
+     "same_size": true,
+     "bytes_changed": 2209,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    },
+    "p_pocket": {
+     "same_size": true,
+     "bytes_changed": 2853,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    },
+    "p_radius1": {
+     "same_size": true,
+     "bytes_changed": 2837,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    },
+    "p_radius2": {
+     "same_size": true,
+     "bytes_changed": 3234,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    },
+    "p_hole": {
+     "same_size": true,
+     "bytes_changed": 3436,
+     "first": 100,
+     "as_asked": false,
+     "stream_of_first_change": []
+    }
+   }
+  },
+  "generator": {
+   "holds": [
+    "G1_plate.CATPart",
+    "G2_plate.CATPart",
+    "G3_plate.CATPart",
+    "G4_plate.CATPart",
+    "G5_plate.CATPart",
+    "G6_plate.CATPart",
+    "G7_plate.CATPart",
+    "G8_plate.CATPart"
+   ],
+   "fails": {},
+   "hold_after_restart": [
+    "G1_plate.CATPart",
+    "G2_plate.CATPart",
+    "G3_plate.CATPart",
+    "G4_plate.CATPart",
+    "G5_plate.CATPart",
+    "G6_plate.CATPart",
+    "G7_plate.CATPart",
+    "G8_plate.CATPart"
+   ]
+  },
+  "step": {
+   "exported": 130,
+   "failed": 0,
+   "first_error": null,
+   "files": 130,
+   "with_geometry": 130,
+   "pairs_same_solid": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21",
+    "E22",
+    "E23",
+    "E24",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E30",
+    "E31",
+    "E32"
+   ],
+   "pairs_differ": [],
+   "mixed_same_as_edited": [
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E21",
+    "E22",
+    "E23",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E30",
+    "E32"
+   ],
+   "mixed_differ": [
+    "E01",
+    "E20",
+    "E24",
+    "E29",
+    "E31"
+   ]
+  },
+  "catdua": {
+   "reports": [
+    "catdua_E27_original.htm",
+    "catdua_E27_original.txt",
+    "catdua_GlobalResults.htm",
+    "catdua_M05_mixed.htm",
+    "catdua_M05_mixed.txt",
+    "catdua_s2_h_hole_cbore__updated.htm",
+    "catdua_s2_h_hole_cbore__updated.txt"
+   ],
+   "findings": {
+    "E27_original.CATPart": [
+     "DOC_4, priority 3, can be fixed"
+    ],
+    "M05_mixed.CATPart": [
+     "DOC_4, priority 3, can be fixed"
+    ],
+    "s2_h_hole_cbore__updated.CATPart": []
+   }
+  }
+ },
+ "messages": {
+  "kinds": 1,
+  "text": "The save operation failed: ERR_OSM_DA01 : Cannot save document due to invalid OSM data.",
+  "parts": [
+   "n_e29",
+   "o_e29",
+   "m_e29"
+  ],
+  "files_written_anyway": true,
+  "visible_in_macro_report": false
+ },
+ "tester_validation": {
+  "rerun_by_us": false,
+  "hand_calculation": "56 of 56",
+  "step_with_opencascade": "130 of 130",
+  "catia_edit_against_editor": "31 of 31",
+  "restart": "111 of 111",
+  "negative_controls": "4 of 4"
+ }
+}

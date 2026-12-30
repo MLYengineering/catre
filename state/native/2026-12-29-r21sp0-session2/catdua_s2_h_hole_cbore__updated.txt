@@ -1,0 +1,11 @@
+Checking file in V5R21GA: -- C:\catre-dua\s2_h_hole_cbore__updated.CATPart -- 
+Creation date (Month/Day/Year) :12/29/2026
+###### Report For Check Process #####
+
+
+No return code detected
+
+
+
+###### End of Report For Check Process #####
+

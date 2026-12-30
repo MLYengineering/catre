@@ -1,0 +1,502 @@
+{
+ "pad_len": {
+  "family": "pad",
+  "specification_bytes": [
+   10815,
+   10816
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "pad_second": {
+  "family": "pad",
+  "specification_bytes": [
+   10893,
+   10893
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "pad_sym": {
+  "family": "pad",
+  "specification_bytes": [
+   10792,
+   10792
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 24,
+  "flag_flips": 18,
+  "other": 6,
+  "flips": {
+   "00>04": 4,
+   "f4>e4": 3,
+   "08>0c": 4,
+   "d4>c4": 6,
+   "d8>c8": 1
+  }
+ },
+ "twin_pad": {
+  "family": "pad",
+  "specification_bytes": [
+   14941,
+   14941
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 17,
+  "flag_flips": 14,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 4,
+   "d4>c4": 4,
+   "d8>c8": 2
+  }
+ },
+ "pocket_depth": {
+  "family": "pocket",
+  "specification_bytes": [
+   14941,
+   14941
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 15,
+  "flag_flips": 11,
+  "other": 4,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "pocket_through": {
+  "family": "pocket",
+  "specification_bytes": [
+   14941,
+   14942
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "circle_radius": {
+  "family": "sketch",
+  "specification_bytes": [
+   14941,
+   14940
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "plate_big": {
+  "family": "sketch",
+  "specification_bytes": [
+   14941,
+   14940
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "hole_blind": {
+  "family": "hole",
+  "specification_bytes": [
+   16880,
+   16880
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "hole_depth": {
+  "family": "hole",
+  "specification_bytes": [
+   16880,
+   16880
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "hole_v": {
+  "family": "hole",
+  "specification_bytes": [
+   17049,
+   17049
+  ],
+  "solid_identical": false,
+  "solid_bytes_changed": 1,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "hole_through": {
+  "family": "hole",
+  "specification_bytes": [
+   16581,
+   16581
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 13,
+  "flag_flips": 9,
+  "other": 4,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "hole_cbore": {
+  "family": "hole",
+  "specification_bytes": [
+   18226,
+   18226
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "hole_csink": {
+  "family": "hole",
+  "specification_bytes": [
+   18146,
+   18146
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "hole_cdrill": {
+  "family": "hole",
+  "specification_bytes": [
+   18523,
+   18523
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 3,
+   "d4>c4": 3,
+   "d8>c8": 1
+  }
+ },
+ "hole_taper": {
+  "family": "hole",
+  "specification_bytes": [
+   17362,
+   17362
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "hole_thread": {
+  "family": "hole",
+  "specification_bytes": [
+   17138,
+   17138
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "hole_moved": {
+  "family": "hole",
+  "specification_bytes": [
+   16880,
+   16896
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "shaft": {
+  "family": "revolve",
+  "specification_bytes": [
+   9720,
+   9720
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 13,
+  "flag_flips": 9,
+  "other": 4,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "pattern_rect": {
+  "family": "pattern",
+  "specification_bytes": [
+   19599,
+   19599
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "mirror": {
+  "family": "pattern",
+  "specification_bytes": [
+   11346,
+   11346
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 17,
+  "flag_flips": 14,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 4,
+   "d4>c4": 4,
+   "d8>c8": 2
+  }
+ },
+ "boolean_add": {
+  "family": "body",
+  "specification_bytes": [
+   17415,
+   17415
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 20,
+  "flag_flips": 16,
+  "other": 4,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 4,
+   "08>0c": 5,
+   "d4>c4": 3,
+   "d8>c8": 2
+  }
+ },
+ "boolean_remove": {
+  "family": "body",
+  "specification_bytes": [
+   17418,
+   17418
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 19,
+  "flag_flips": 16,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 4,
+   "08>0c": 5,
+   "d4>c4": 3,
+   "d8>c8": 2
+  }
+ },
+ "fillet": {
+  "family": "dress-up",
+  "specification_bytes": [
+   13522,
+   13522
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 14,
+  "flag_flips": 11,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 3,
+   "08>0c": 3,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "chamfer": {
+  "family": "dress-up",
+  "specification_bytes": [
+   13072,
+   13072
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 15,
+  "flag_flips": 11,
+  "other": 4,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 3,
+   "08>0c": 3,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "shell": {
+  "family": "dress-up",
+  "specification_bytes": [
+   12823,
+   12823
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 12,
+  "flag_flips": 9,
+  "other": 3,
+  "flips": {
+   "00>04": 2,
+   "f4>e4": 2,
+   "08>0c": 2,
+   "d4>c4": 2,
+   "d8>c8": 1
+  }
+ },
+ "sketch_cst": {
+  "family": "sketch",
+  "specification_bytes": [
+   12767,
+   12766
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true
+ },
+ "formula": {
+  "family": "knowledge",
+  "specification_bytes": [
+   11896,
+   11896
+  ],
+  "solid_identical": true,
+  "solid_bytes_changed": 0,
+  "results_identical": true,
+  "changed": 21,
+  "flag_flips": 15,
+  "other": 6,
+  "flips": {
+   "00>04": 4,
+   "f4>e4": 3,
+   "08>0c": 3,
+   "d4>c4": 4,
+   "d8>c8": 1
+  }
+ }
+}
