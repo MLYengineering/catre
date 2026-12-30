@@ -2628,7 +2628,6 @@
      "E01",
      "E20",
      "E24",
-     "E29",
      "E31",
      "E32"
     ],
@@ -2658,6 +2657,9 @@
      "E27",
      "E28",
      "E30"
+    ],
+    "not_measured": [
+     "E29"
     ]
    },
    "rebuilt_and_kept_after_restart": [
@@ -3214,7 +3216,7 @@
       "rebuilt": "old",
       "final": "old"
      },
-     "rebuilt_by": "never",
+     "rebuilt_by": "not_measured",
      "reads_the_new_value_on_open": true,
      "touch": "done",
      "force": "failed",
@@ -3534,5 +3536,6 @@
   "catia_edit_against_editor": "31 of 31",
   "restart": "111 of 111",
   "negative_controls": "4 of 4"
- }
+ },
+ "reader": "tools.session2 with the attribution rules of H-148"
 }

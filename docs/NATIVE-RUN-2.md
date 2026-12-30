@@ -122,7 +122,10 @@ rebuilds none. Switching every feature off and on rebuilds 25, and they keep
 the new solid after reopen and restart: every limit of Pad and Pocket, every
 Hole dimension, and both Hole positions E27 and E28. Five are never rebuilt:
 E01, E20, E24, E31 and E32. All five change the profile of a Pocket sketch,
-which agrees with A2. E29 is the broken layout above.
+which agrees with A2. For E29, the broken layout above, the third step
+failed, so by the rules of [H-148](../formats/h148.md) nothing is concluded
+for it. Every step was measured in all 31 cases, so no credit depends on a
+missing reading.
 
 **Test 2.** The routine reads and writes the file as text through ADODB with
 the charset `iso-8859-1`. On the tester's Windows that does not return the
