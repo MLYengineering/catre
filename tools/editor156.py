@@ -59,6 +59,9 @@ def parameters(raw):
             # The marks of the pending edit are already cleared, so the way from here cannot be read off.
             item['value'] = part.value(i) if _located(part, i) else None
             item['reason'] = 'part is already pending'
+        elif part.driver(i):
+            item['value'] = part.value(i) if _located(part, i) else None
+            item['reason'] = 'driven by a relation: '+part.driver(i)
         else:
             try:
                 item['value'] = part.value(i)

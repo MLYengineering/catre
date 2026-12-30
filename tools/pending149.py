@@ -155,10 +155,24 @@ class Part:
 
     def unset(self, i):
         """A scalar that holds no number: its value slot is one byte, E7 or E8, where a set one has E6 and
-        eight bytes. CATIA keeps such records for dimensions that a feature does not use."""
+        eight bytes. CATIA keeps such records for dimensions that a feature does not use. R21 closes the
+        record with 81 49 behind the slot, R19 ends it with the slot."""
         row = self.rows[i]
+        if row.kind not in SCALARS:
+            return False
         tail = self.spec[row.end-11:row.end]
-        return row.kind in SCALARS and tail[-3] in (0xe7, 0xe8) and tail[-2:] == b'\x81\x49' and tail[0] != 0xe6
+        if tail[-2:] == b'\x81\x49':
+            return tail[-3] in (0xe7, 0xe8) and tail[0] != 0xe6
+        return tail[-1] in (0xe7, 0xe8) and tail[-9] != 0xe6 and tail[-4] == 0x96
+
+    def driver(self, i):
+        """The relation that sets this parameter, or None. A driven parameter keeps a filled reference
+        named Valby. Changing its number would be undone by the relation at the next update."""
+        for f in self.state.fields.get(i, ()):
+            if f.name == 'Valby' and not f.empty and f.type in REFERENCES:
+                found = self.by_ident.get(f.operand, ())
+                return self.rows[found[0]].kind if len(found) == 1 else 'relation'
+        return None
 
     def find(self, kind, role, value=None):
         """The parameters of one kind and role, optionally with one value."""

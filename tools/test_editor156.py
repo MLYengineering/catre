@@ -111,7 +111,7 @@ class RecordTests(TestCase):
         survey = record['survey']
         self.assertTrue(record['milestone']['reached'])
         self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 353))
-        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (975, 971, {}))
+        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (969, 965, {}))
         self.assertEqual(survey['refused'], {'no_identifier_of_that_width': 4})
         digests = survey['sha256_of_the_originals_with_a_verified_edit']
         self.assertEqual((len(digests), len(set(digests))), (353, 353))
@@ -122,6 +122,17 @@ class RecordTests(TestCase):
 
 
 class LocalTests(TestCase):
+    def test_a_driven_parameter_is_named_and_not_edited(self):
+        folder = os.environ.get('CATRE_RETURN2')
+        if not folder or not Path(folder).is_dir():
+            raise SkipTest('CATRE_RETURN2 is not set')
+        # Parts that CATIA built in the second native session: a formula and a symmetric Pad.
+        for name, driven, free in (('s2_h_formula__built.CATPart', 'driven by a relation: RelationExpFct', 'Height'),
+                                   ('s2_h_pad_sym__built.CATPart', 'driven by a relation: RelationSymetric', 'Length')):
+            items = editor156.parameters((Path(folder)/name).read_bytes())
+            self.assertEqual([p['reason'] for p in items if p['set'] and not p['editable']], [driven], name)
+            self.assertEqual([p['role'] for p in items if p['editable']], [free], name)
+
     def test_a_slice_of_the_public_parts(self):
         folder = os.environ.get('CATRE_PUBLIC98')
         if not folder or not Path(folder).is_dir():
