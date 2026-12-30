@@ -47,6 +47,7 @@ jobs:
           tools.test_shape88.SyntheticTests tools.test_history89.SyntheticTests
           tools.test_display90.SyntheticTests tools.test_spec91.ClockTests
           tools.test_rebuild92.SyntheticTests tools.test_k24.SyntheticTests tools.test_pad125.Controls
+          tools.test_transfer152.Controls
           tools.test_script93.LiteralTests tools.test_script93.ProducerTests
           tools.test_native94.SyntheticTests tools.test_sketch_math95 tools.test_sketch95.SyntheticTests
           tools.test_slot97.SyntheticTests tools.test_shift135.Controls tools.test_display136.Controls

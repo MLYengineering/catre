@@ -121,6 +121,16 @@ markers. The generated case has 14 because its body also publishes
 Their layouts and identifier allocations differ. Copying absolute offsets
 or assuming the next product identifier would be unsafe.
 
+[H-152](../formats/h152.md) checks two independent requirements for M4.
+First copy binary data and verify every byte. Then require the driving
+record selected by the feature, ownership links and value operand.
+A through Hole and a blind Hole can share a diameter. Two circle
+profiles can also trade links while preserving their local identifiers.
+Use the operation history to check the selected sketch. In 21 generated
+controls the first numerical match missed seven drivers. Every pending
+candidate still needs its own native result. The offline Python check
+leaves the actual delivery path unverified.
+
 Enable a narrowly scoped native edit only after the matching manual
 comparison succeeds. Keep the source intact, write a separate copy and
 verify the feature bindings, fixed dimensions and unaffected data. In the

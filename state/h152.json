@@ -1,0 +1,153 @@
+{
+  "cases": {
+    "E01": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 6,
+      "pending_changed": 27
+    },
+    "E02": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 2,
+      "pending_changed": 16
+    },
+    "E03": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 30,
+      "pending_changed": 19
+    },
+    "E04": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 30,
+      "pending_changed": 16
+    },
+    "E05": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 1,
+      "pending_changed": 14
+    },
+    "E07": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 32,
+      "pending_changed": 22
+    },
+    "E08": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 1,
+      "pending_changed": 14
+    },
+    "E09": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 4,
+      "pending_changed": 14
+    },
+    "E15": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 32,
+      "pending_changed": 28
+    },
+    "E16": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 4,
+      "pending_changed": 20
+    },
+    "E18": {
+      "changed": 1,
+      "driver_rank": 3,
+      "occurrence_matches": false,
+      "occurrences": 4,
+      "pending_changed": 14
+    },
+    "E19": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 32,
+      "pending_changed": 25
+    },
+    "E20": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 6,
+      "pending_changed": 33
+    },
+    "E21": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 4,
+      "pending_changed": 22
+    },
+    "E22": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 4,
+      "pending_changed": 14
+    },
+    "E23": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 33,
+      "pending_changed": 25
+    },
+    "E24": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 6,
+      "pending_changed": 33
+    },
+    "E25": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 4,
+      "pending_changed": 22
+    },
+    "E26": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 4,
+      "pending_changed": 14
+    },
+    "E30": {
+      "changed": 1,
+      "driver_rank": 1,
+      "occurrence_matches": true,
+      "occurrences": 30,
+      "pending_changed": 22
+    },
+    "E31": {
+      "changed": 1,
+      "driver_rank": 2,
+      "occurrence_matches": false,
+      "occurrences": 24,
+      "pending_changed": 43
+    }
+  },
+  "native_trial": "open",
+  "scope": "synthetic R21, one Pad"
+}

@@ -38,6 +38,8 @@ After session 2 · [H-149 · Can the mark of a pending edit be predicted for eve
 
 Session 2 · [H-148 · Can a report identify the first rebuild after a missing observation?](H-148.md)
 
+After session 2 · [H-152 · Can a native-source edit survive an exact binary copy?](H-152.md)
+
 Session 2 · [H-147 · Which generated edits isolate a stale solid?](H-147.md)
 
 Session 2 · [H-144 · Matched editor inputs and signed measurements](H-144.md)
@@ -173,6 +175,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-132 | [A disabled Pad and Pocket without a stored solid](H-132.md) |
 | H-133 | [Offline rebuild of a pending pocket radius](H-133.md) |
 | H-134 | [Read the limits of saved R18 plates](H-134.md) |
+| H-152 | [Binary transport and selection by owner](H-152.md) |
 | H-145 | [One macro for the second native session](H-145.md) |
 | H-146 | [Five tests of the second session that can fail](H-146.md) |
 | H-149 | [The mark of a pending edit, for any parameter of any feature](H-149.md) |

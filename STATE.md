@@ -211,6 +211,15 @@ Since the [first native run](docs/NATIVE-RUN-1.md) the order follows its [work p
 
 **[From the plate to a standalone SDK](docs/SDK-PLAN.md).** The next product milestone is an offline change to a CATIA-created part that still accepts a further native edit. The [decision criteria](docs/SDK-PLAN.md#decide-from-the-next-session) distinguish a pending rebuild in CATIA from independent offline regeneration.
 
+**M4 · [H-152](formats/h152.md).** First equal double failed on 7/21
+generated requests. The binary check passes all 21 source copies, driver
+changes and pending alternatives in temporary files. Test the actual
+delivery path with an unchanged twin before an external 16 → 20 mm
+Pad edit. Stop on any unexpected byte or warning. After ordinary
+Update require 216,931.42 mm³. Edit again to 22 mm in CATIA and
+verify 239,331.42 mm³ after saving and restarting. The six previous
+native-source patch attempts never opened.
+
 **Program after the first native run.** Native sessions are rare and concentrated. Each one must decide many questions at once. Between sessions the work is offline and has two aims: turn the files of the last session into capabilities, and prepare the next package so that every outcome already has its next step. A tester gets one package for one session, not single follow-ups.
 
 Progress is counted in one table: features by capability (construct, edit a generated part, edit a native part, read) by installation, each cell with a native verdict. After the first run one design has two cells on one installation.
