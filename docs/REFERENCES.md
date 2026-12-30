@@ -88,6 +88,15 @@ for pivot in (1, 3):
     print(pivot, areas, measure(points, shell + cap))
 ```
 
+**Sketch support and document catalogs.** [H-151](../formats/h151.md)
+checks the catalog behind the
+[cadmpeg face traversal](https://github.com/cadmpeg/cadmpeg/blob/9fc96ea4f96f1268e419d31935aef99bfadc4d25/docs/formats/catia.md#L3661-L3725).
+In the H-083 CAAclean development set, all 15 files with BrepAccess
+types have the matching symbol. In synthetic K7, adding it changes
+none of the design, geometry or model output of cadmpeg 1fed334.
+[Reproducer shared in cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8220420922).
+The extra locator has no native verdict.
+
 **A control for stale geometry reports.** In [H-147](../formats/h147.md) a single byte changes the generated M10 thread depth from 10 to 12 mm. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae) reads the new depth and the unchanged nominal diameter under the same owner. The body and display are both current despite identical bytes. Compare with E27/E28, where unchanged geometry really is stale. [Reproduce with generated inputs](../tools/test_split147.py). Offline only.
 
 **Fixture check for [CAAclean #1](https://github.com/huanhuan233/CAAclean/issues/1).**

@@ -4,7 +4,14 @@
 
 **Package A, [H-149](formats/h149.md).** The propagation of H-102 predicts the pending mark exactly in 23 of 28 native features. Written into CATIA's built save it gives CATIA's pending specification byte for byte in 21. All 32 pairs exist as pending parts with the solid of the original. Open: a session that opens them, the extra reference of a sketch constraint, sketch geometry, limit types and integers.
 
-**Next, in this order.** A: done offline as far as scalar parameters go, see above. B: find what `ERR_OSM_DA01` objects to in K7. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
+**Package B, [H-151](formats/h151.md).** Two types under the K7 face support
+select a missing catalog. The two heights now have isolated offline trials.
+Adding one document symbol resolves both, leaves 29/30 streams identical
+and reverses exactly. Keep the published 31/32 verdict. The next combined
+test needs a clean save before the 16 → 22 mm edit, then Update, save
+and restart. Stop at any warning.
+
+**Next, in this order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
 
 **First native result.** On 27 December 2026 one tester ran the twin, ladder and acceptance macros unmodified in CATIA V5R21 SP0. All seven generated parts opened, updated and saved. K5.13 took the edit from R15 to R18, rebuilt to 169,021.24 mm³, and read the same after save, reopen and a restart. The twin report meets R1 to R11. The saved parts carry identifiers that the generator never writes. See the [first native run](docs/NATIVE-RUN-1.md). It is one installation and one design. The [current test plan](docs/ROADMAP.md#next-combined-test) and [Next work](#next-work) govern the next run. The historical notes below record what was known at each checkpoint.
@@ -208,6 +215,12 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance.
 
 [Package C · H-124](formats/h124.md) tested F1 to F8. Five hold as written. Repeat the file comparisons on a second installation, keeping the three counterexamples visible. [Package E · H-125](formats/h125.md) traced the Pad LENGTH through the operation-owned sketches on the R21 HybridBody. Require a manual pending Pad save to check the affected set before enabling writes. K24 has no native Pad trial yet.
+
+**After session 2.** Follow the [current priorities](docs/ROADMAP.md#next-combined-test).
+For [M4](docs/SDK-PLAN.md#milestones) prove byte-identical transport before
+the first native-source trial. For [H-151](formats/h151.md) compare the
+catalog references independently of the shape, then verify the fixed
+boss and 264,400 mm³ after restart. The earlier order below is historical.
 
 Since the [first native run](docs/NATIVE-RUN-1.md) the order follows its [work packages](docs/NATIVE-RUN-1.md#work-packages): A, a second installation. B, what CATIA rewrites when it saves a generated part, answered by [H-122](formats/h122.md): no attribute value without an edit. C, F1 to F8 on the nine twin parts and the reader gaps. D, existing generators as rungs of a second ladder: the [eight feature parts](docs/FEATURES.md) of [H-123](formats/h123.md) are ready and held for the second test package. E, a K24 plan on the native twin. Steps 0 to 3 below have one native result each and stay open for a second installation.
 

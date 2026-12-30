@@ -1,6 +1,6 @@
 # From a generated plate to a standalone CATPart SDK
 
-[Current experiments](ROADMAP.md#next-combined-test) · [Native evidence](NATIVE-RUN-1.md) · [Working editor](EDITOR.md) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
+[Current experiments](ROADMAP.md#next-combined-test) · [Session 1](NATIVE-RUN-1.md) · [Session 2](NATIVE-RUN-2.md) · [Working editor](EDITOR.md) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
 
 **The next product milestone is one verified edit to a file created by
 CATIA.** Start with a known V5R21 SP0 plate. Change one driving dimension
@@ -15,26 +15,25 @@ feature trees and releases as each passes its own tests.
 
 ## Handoff for the combined test
 
-* **Fable's H-129 and H-130 work** aims to establish which stored results
-  CATIA rebuilds and collect the native reference saves. Keep the missing-solid
-  experiment separate from the pending-radius comparison.
-* **Astra's H-128 and H-131 work** supplies the complete rebuild and the
-  pending candidate. The [return checks](RETURNED.md#feature-returns) can
-  compare stored results with predeclared dimensions. Agree on any added
-  cases in [issue 18](https://github.com/MLYengineering/catre/issues/18)
-  before changing the package.
-* **After the return**, compare the built and pending `twin_pad` saves first. If it disagrees,
-  publish the first unexplained difference and keep that native layout
-  read-only. Continue independent regeneration work in parallel.
+[Session 2](NATIVE-RUN-2.md) confirmed 31 generated edit pairs and a
+marked radius edit on one installation. It collected five states for
+28 native features. All six attempts to edit a native source stopped
+at a copy check. M4 is still the next product milestone. Use a separate
+authorized installation and measure changes before and after restart.
+
+**Generic writer check.** For each supported layout, walk the serialized
+object links to their type descriptors and document catalogs. Then check
+the selected support, owning operation, driver and affected dependants.
+[H-151](../formats/h151.md) covers the first step for the generated R21
+layouts. A readable mesh and matching volume can coexist with a dangling
+type. Keep unsupported layouts read-only. Record independently which
+bindings are established and which require a new example.
 
 ## What a successful pending edit would buy us
 
-On the [first installation](NATIVE-RUN-1.md), catre wrote the entire K5.13
-part and **CATIA made the edit**. In [H-131](https://github.com/MLYengineering/catre/pull/53),
-**catre makes the edit** and leaves CATIA a pending update. A successful
-trial would let us test this shorter route on a CATIA-created part. The
-offline SDK would still need its own regeneration path to deliver current
-geometry before anyone opens the file.
+A6 shows that a marked pending edit can ask CATIA to rebuild one
+generated Pocket. An offline consumer still needs current geometry.
+Both routes require resolvable dependencies and a declared output state.
 
 | Layer | Pending route, if CATIA accepts it | Fully offline route |
 |---|---|---|
@@ -46,71 +45,39 @@ geometry before anyone opens the file.
 
 ## Decide from the next session
 
-The [H-129 experiment](../formats/h129.md) and the
-[H-131 controls](../formats/h131.md)
-answer different questions. A2 already stores the new sketch circle.
-H-131 leaves it at the old radius. For H-131, the dimension must drive
-the sketch as well as the cut.
+| Decision | Existing observation | Evidence required next |
+|---|---|---|
+| Marked versus unmarked | [A6](../formats/h131.md) reached R18 on ordinary Update. A7 stayed at R15. | Repeat with another driver and the same unmarked control. Measure on open, Update and after restart. |
+| Stored profile versus dimension | A2 stayed at R15 despite an R18 value and circle. A3 retained the R18 result. | Check solved contour, cut and driving parameter separately before crediting a rebuild. |
+| Missing result | [A8](../formats/h132.md) rebuilt the disabled Pad and Pocket on reactivation. | Attribute that result to the tested omissions only. A missing profile needs its own control. |
+| Two dependent Pads | K7 failed to save cleanly. [H-151](../formats/h151.md) changes one document stream. | First require a clean unchanged save. After a 16 → 22 mm edit require a 10 mm boss, 32 mm overall and 264,400 mm³ after restart. |
 
-| Comparison on the same design | Radius parameter | Sketch circle | Saved wall and display |
-|---|---:|---:|---:|
-| Unchanged K5.13 | 15 | 15 | 15 |
-| H-129 A2 | 18 | 18 | 15 |
-| A7 number-only negative control | 18 | 15 | 15 |
-| A6 marked candidate | 18 | 15 | 15 |
-| Fully regenerated reference | 18 | 18 | 18 |
-
-All radii are in mm. Keep the 140 × 80 × 16 mm plate, centered cut, 10 mm
-depth and 6 mm roof fixed. Volumes should be **172,131.42 mm³ at R15** and
-**169,021.24 mm³ at R18**. Separate observations at open, explicit Update,
-any off/on cycle, Save As and fresh reopen. Record unmeasured steps as open.
-The current [ablation macro](ABLATE.md) includes a further edit to R20
-and reopens in the same session. Expect 166,633.63 mm³. The restart
-check requires separate package coverage.
-
-* **Only the marked case reaches R18 on Update in the matched pair.**
-  Test the same dependency rule on the native twin. Individual marker necessity remains open.
-* **Both the marked and number-only variants reach R18.** Record when each rebuilt.
-  Keep both controls. No specific marker has been shown necessary.
-* **A2 reaches R18 but the marked case stays at R15.** Compare ownership,
-  driving mode, solver links and prior LENGTH operands before changing CGM.
-* **Only toggling the feature forces a rebuild.** Ordinary Update remains
-  unproven. Keep the complete writer as the delivery path.
-* **Open fails, repair is requested, or the result changes after restart.**
-  Stop that case, retain the first failing observation and isolate one
-  difference against the unchanged control.
-
-A4 and A5 retain a stored solid under disabled features. The integrated
-[A8 case](../formats/h132.md) keeps the A5 specification and removes
-the stored solid. Native reactivation is open.
-A successful rebuild would cover this combination of omissions. Test
-history, display and topology separately before simplifying the writer.
+Stop at any warning, repair, failed Update or missing observation. A
+written file is insufficient. Record each step and keep later steps
+open. For the circle control, retain the 140 × 80 × 16 mm plate,
+10 mm cut and 6 mm roof. Expected volumes at R15, R18 and R20 are
+172,131.42, 169,021.24 and 166,633.63 mm³.
 
 ## Milestones
 
 | Step | Evidence today | Next acceptance criterion |
 |---|---|---|
-| M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second installation. |
-| M2 · Shared generated-part editor | [16 layouts and 45 single changes](../formats/h128.md) passed offline | Natively edit a regenerated output and verify the result after restart. |
-| M3 · Rebuild after an offline edit | H-131 is an offline candidate | Identify when the sketch and wall reach R18 and verify persistence. |
-| M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory on one native plate. The [Pad forecast](../formats/h125.md) stays read-only. | Match a separate manual pending save, then verify the external change and a further native edit. |
-| M5 · Generalize by feature | Generated Pad, Pocket and Hole examples exist | Change each supported driver on another design, preserve siblings and refuse ambiguous bindings. |
-| M6 · Regenerate independently | [H-133](../formats/h133.md) rebuilt the pending radius into a new synthetic plate. The updated twin matches all 423 normalized CGM records. | Resolve the display warning and test signed Hole position when volume is unchanged. |
-| M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish a supported-feature matrix, stable calls, explicit refusal reasons and regression fixtures. |
+| M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second authorized installation. |
+| M2 · Shared generated-part editor | [31/32 edit pairs confirmed](NATIVE-RUN-2.md). One K7 failure. | Retest the isolated catalog change. Keep K7 excluded until a clean edit cycle. |
+| M3 · Rebuild after an offline edit | A6 succeeded for one generated radius. [H-149](../formats/h149.md) predicted 23/28 marks and 21/28 full pending specifications offline. | Verify ordinary Update and persistence for another driver against its negative control. |
+| M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
+| M5 · Generalize by feature | 28 native feature examples in five states. Catalog check on 112 generated inputs with three misses from one design. | Require an independent design per supported binding, including support ownership. Reject ambiguous links. |
+| M6 · Regenerate independently | [H-133](../formats/h133.md) matched 423 normalized CGM records on one plate. [H-143](../formats/h143.md) separates inconsistent Hole positions. | Compare signed position, constraints, body and display on another design. Document missing evidence per layer. |
+| M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish explicit supported states, refusal reasons and regression fixtures per feature. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
-
-**M6 · Hole dependency.** [H-140](../formats/h140.md) carries a Pad change
-to the through exit and display in two states of one plate, with seven
-matching solids per trial. Repeat with a driven position and independent
-targets. Resolve the detached Depth against an updated native save.
 
 ## Three development tracks
 
 ### A. Edit native inputs first
 
 Use H-130's controlled native saves in the built, pending, updated and
-disabled states. Freeze the [H-125 Pad prediction](../state/h125.json)
-before opening the manual return. For 16 → 20 mm, expect the old 16 mm
+disabled states. Keep the [H-125 Pad prediction](../state/h125.json)
+fixed for the manual comparison. For 16 → 20 mm, expect the old 16 mm
 solid before Update, eight changed markers, six changed object flags and
 one product flag. After Update expect **216,931.42 mm³**, a centered R15
 pocket 10 mm deep and a 10 mm roof. Reject any unexplained change.
@@ -139,10 +106,9 @@ The twin's mesh export raised a warning. [H-134](../formats/h134.md)
 matched the limits and geometry of seven R18 saves. Both reopened
 acceptance saves passed the strict display check. Five earlier saves
 still warn. A second offline edit reached R20.
-The output still needs native acceptance. Next test a
-[position change](K20-TEST.md) that preserves volume and a
-[thread-depth edit](K16-TEST.md) that preserves the pilot. Check signed
-position and actual thread data. Volume alone misses both errors.
+The [paired trials](NATIVE-RUN-2.md) confirmed generated K20 moves by
+signed centroid and K16 thread depth by its reading. Require these
+measurements again for an external design. Volume misses both changes.
 
 [H-138](../formats/h138.md) completes the isolated thread experiment
 proposed in [#62](https://github.com/MLYengineering/catre/pull/62).
@@ -155,10 +121,8 @@ move below. Both orders change the same 66 bytes and undo exactly.
 and the combined state. The exit follows the Pad. The 12 mm section and
 all blind floors stay fixed. Only the two bound lengths change in the
 specification. Changing a detached length too gives the same independent
-readings. Keep native writes disabled. Next derive a direct height edit
-on a driven K20 without using a fresh build to locate the changes.
-Compare the signed center, both offsets, all three solids and the
-display against independent targets before checking the cold build.
+readings. Keep native writes disabled. The subsequent driven K20 tests
+are described below.
 
 [H-135](../formats/h135.md) moved a free through Hole along each axis
 on one CATIA-created plate in memory. Every stored stage matched the
@@ -169,11 +133,6 @@ two planar fans after translation. The two readers agree on every
 oriented triangle. This example has no positioning constraints. Keep
 native file output disabled and retain the separate K20 driving test.
 
-Next apply the [K16 semantic check](../formats/h065.md) to an in-memory
-thread depth change on the same plate. Distinguish the tapped Hole from
-the smooth neighbor with identical thread values. Reject any change to
-the pilot, solid or mesh.
-
 On generated K20, [H-141](../formats/h141.md) changed thickness from
 25 to 27 mm. [H-142](../formats/h142.md) combines that edit with one
 driving distance. All ten combinations returned the same bytes in both
@@ -181,14 +140,13 @@ orders and undid exactly. The tested STEP export followed the display
 in all four inconsistent controls. For M6, the [return checker](RETURNED.md#through-hole-consistency)
 now compares the specification, CGM and both display rims. It isolated
 [60/60 position disagreements](../formats/h143.md) and abstained on
-60/60 incomplete inputs. Next separate the radius driver from its
-sketch in the pending and updated twin. M4 still requires the manual
-pending Pad save.
+60/60 incomplete inputs. For M4 use the same separation of driver,
+sketch and result on the manual pending Pad save.
 
 ### C. Construct new features from evidence
 
-Use H-129 to decide which streams can be rebuilt and H-130 to identify
-which attributes drive each feature. Require a native comparison and a
+Use the H-129 ablation limits and H-130 saves to select
+which attributes and results to recompute for each feature. Require a native comparison and a
 negative control for every new template. A successful pending route can
 reduce what the writer must compute for an assisted workflow. Retain the
 complete path for offline consumers.
@@ -216,7 +174,7 @@ between a pending output and a fully regenerated file.
 
 | Project | Concrete use or evaluation |
 |---|---|
-| [cadmpeg](RETURNED.md#independent-reader-comparison) | Cross-check sketch selection and dimensions. Its Rust reader reports the same 3 mm discrepancy for both pending controls. |
+| [cadmpeg](RETURNED.md#independent-reader-comparison) | Cross-check sketch selection and dimensions. Its Rust reader reports the same 3 mm discrepancy for both pending controls. [H-151](../formats/h151.md) also tests catalog coverage independently of face selection. |
 | [Cardis and the pinned catpart-parser](REFERENCES.md#dependency-versions-and-data-rights) | Independently read stored meshes and compare geometry across saves. Track the exact revision and license. |
 | [CAAclean](REFERENCES.md#native-r21-hole-controls) | Compare script-defined dimensions and authorized native pairs. Verify provenance and keep original files local. |
 | Open CASCADE and CadQuery | Use the existing [independent solid checks](../formats/h127.md) and evaluate reconstruction of dependent operations. |
@@ -247,8 +205,8 @@ are unsuitable for release decisions or predictions of CATIA acceptance.
 For progress reports use the [project's reporting rule](../STATE.md#next-work).
 Track construction, editing a generated part, editing a native part and
 reading by feature and installation. Record input origin, software version,
-driver, fixed measurements, observed result and first failure. The first
-native run supports two claims on one design and installation. The 45
-offline changes add no native verdicts. Prioritize work that changes what
+driver, fixed measurements, observed result and first failure. Both native
+sessions used one installation. Keep the 45 offline changes separate from
+the 32 paired trials. Prioritize work that changes what
 we can read, construct, edit, regenerate or save, or rules out a specific
 approach to one of those capabilities.

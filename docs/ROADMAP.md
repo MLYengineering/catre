@@ -14,34 +14,33 @@
 
 [Current work](../STATE.md#next-work) · [Offer a second installation](https://github.com/MLYengineering/catre/issues/1) · [Contribute without CATIA](../CONTRIBUTING.md#compare-two-hole-sketches)
 
-The [native run](NATIVE-RUN-1.md#work-packages) changed the order of work. [H-122](../formats/h122.md) found unchanged values in 995 of 995 attributes on three unedited saves. The [native twin](../formats/h124.md) confirmed all eleven report predictions and five of eight file predictions. Its pending edit exposed an R18 dimension over an R15 circle and wall. A successful native edit of a generated part and a successful rebuild after an offline parameter change are separate milestones.
+[SDK plan and milestones](SDK-PLAN.md#milestones) · [Decision criteria](SDK-PLAN.md#decide-from-the-next-session) · [Session 2 evidence and limits](NATIVE-RUN-2.md)
 
-[SDK plan and milestones](SDK-PLAN.md) · [Decision criteria for each outcome](SDK-PLAN.md#decide-from-the-next-session)
+**Next product gate, M4.** A CATIA-created part must take an external change
+and a further native edit. The copy step stopped all six previous trials
+before opening. Keep this count separate from the 31 confirmed generated
+edits and the one successful pending-radius experiment. The two runs used
+the same installation and its licence was unconfirmed.
 
-**Offline progress on M4 and M6.** On one CATIA-created plate, [two edits](../formats/h139.md) commute and [a thicker Pad](../formats/h140.md) carries the through cut to its new exit in all five affected stages. Both starting states preserve the blind floors. A second 25 mm depth has no proven owner. The next native decision for M4 remains the manual Pad comparison below. No new test package or CAD output.
+Prepare one coordinated package for an authorized installation. Keep
+each case independent and save the first failing observation.
 
-Prepare **one package for one coordinated session**. The first question is
-whether CATIA recomputes a feature when the saved specification and result
-disagree. The next is whether we can use that behavior to change a file
-created by CATIA. Regenerating current geometry offline remains a separate
-engineering goal.
-
-| Priority | Current evidence | What the next session should decide |
+| Priority | What to compare | Stop or advance |
 |---|---|---|
-| 1. [K5.13 ablation](ABLATE.md) | [H-129](../formats/h129.md) has eight variants and a control. A6 and A7 test [pending radius edits](../formats/h131.md). A8 tests [reactivation without a stored solid](../formats/h132.md). [H-133](../formats/h133.md) supplies an offline reconstruction for comparison. | Compare the parameter, sketch, solid and display at open and Update. Separate a rebuild caused by toggling a feature from an ordinary Update. A4 and A5 retain their solid. |
-| 2. Native reference saves, H-130 | The [harvest macro](HARVEST.md) covers 28 specimens and awaits a native run. The [first twin](../formats/h124.md) provides a radius change. [H-125](../formats/h125.md) predicts the Pad change. | Collect built, pending, updated and disabled states after controlled edits. Check the [16 → 20 mm Pad change](K24-TEST.md#native-twin-for-package-e) and Hole variants. Any unexplained difference keeps the affected native write disabled. |
-| 3. Generated features in one batch | [Eight H-123 cases](FEATURES.md) and [four H-127 cases](../formats/h127.md) have offline controls. [H-144](../formats/h144.md) pairs 28 named edits and four H-127 controls with signed measurements. | Compare each reachable edit with the regenerated part after restart. Check fixed dimensions, signed position, thread data and feature order. Integrate the [return checks](RETURNED.md#feature-returns). Stop each case at its first discrepancy. |
-| 4. Independent replication | One R21 SP0 installation has completed the original acceptance cycle. | Repeat on a second installation if available, ideally another release. Keep results separate by installation, release and service pack. |
+| 1. M4 · Edit a native input | Prove byte-identical transport with an unchanged copy. Compare one uniquely owned Pad change with a manual pending save, then Update, edit again, save and measure after restart. | Any unexpected byte change, ambiguous owner, warning or measurement mismatch keeps that layout read-only. Count the other five separately. |
+| 2. M2 and M5 · Resolve feature dependencies | [H-151](../formats/h151.md) isolates two unresolved types in the second Pad's support. Test a catalog-only candidate at 16 mm. Check an unchanged save before editing to 22 mm. | Stop on a warning even if a file appears. Require two Pads, a fixed 10 mm boss, 32 mm height and 264,400 mm³ after restart. Replicate on another design before changing defaults. |
+| 3. M3 and M6 · Separate pending from current geometry | A6 reached R18 on ordinary Update. A7 stayed at R15. [H-149](../formats/h149.md) predicts 23/28 pending marks and 21/28 complete pending specifications. Compare another driver against its unmarked control and an independent geometry target. | Record the first change at open, Update or a later action. A stale body, missing signed position or incorrect driver blocks the corresponding claim. |
 
-Before handoff, check that each macro isolates cases, resumes after a crash,
-uses reviewed members and passes against the stand-in. Provide one command
-to assess returns and a written decision for each outcome. The stand-in
-tests the procedure. Only observations in CATIA count as native evidence.
+For every feature, resolve **document catalog → type → object → driver and
+support** before relying on the stored shape. Compare the sketch and
+constraints, CGM, display and [independent measurements](RETURNED.md#through-hole-consistency)
+separately. A clean shape comparison missed the K7 catalog defect.
+Preserve the [earlier controls](ABLATE.md), including the missing-solid
+case. Repeat K5.13 and the new cases on an independent installation.
 
-Keep the earlier request for a second K5.13 dimension set as a follow-up
-to test generalization. Include it in a coordinated package when ready.
-
-Use an authorized empty session outside PLM. Stop at a warning or unexpected behavior. Keep the failing step and mark subsequent observations untested. Review [returns locally](RETURNED.md) and share redacted measurements only.
+Use an authorized empty session outside PLM. Stop at a warning or
+unexpected behavior. Review [returns locally](RETURNED.md) and share
+redacted measurements only. The stand-in verifies the test procedure.
 
 ## Weekly review · 21–27 December 2026
 
