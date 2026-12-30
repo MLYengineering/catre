@@ -309,6 +309,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Synchronization state and K24
 
+[H-152](../formats/h152.md) · Negative for replacing the first equal number.
+Seven of 21 synthetic R21 requests would hit the wrong field. Binary
+transfer and the owner-selected value and pending trials reverse exactly.
+An additional status bit escaped a comparison of the reported diff regions.
+Acceptance of a native-source edit remains open.
+
 [H-102](../formats/h102.md) reads a marker as role and synchronized bit. A header flag agrees with the inputs of 2,671 objects in 37 R21 files and 273 in an R29 file from another producer. The dependency graph predicts all 29 changed markers and 16 flags of the plate saved without Update.
 
 [H-114](../formats/h114.md) · Candidate for six formula dependencies on a separate R21 shaft. Eleven DataBloc inputs disagree with the header rule. The original CAAclean plate still matches all 29 markers and 16 flags. In ten K20 offset trials the regenerated point and section frame fall outside the marker paths.

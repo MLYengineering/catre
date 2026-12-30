@@ -51,6 +51,15 @@ agreed on 384/384 oriented triangles per display. The Python reader
 retained one warning for four inferred loops. The separate solid measurement
 missed both crossings.
 
+**Binary editing and the resolution of diff reports.** On the CC0 K5.13
+input, [H-152](../formats/h152.md#a-reproducible-limit-of-chunk-comparisons)
+changes the driving radius with and without a nearby constraint flag.
+The [pinned reader](https://github.com/MadManJohnSmith/cardis/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/src/catpart/diff/version_diff.py#L122-L173)
+reports the same 64-byte region in both cases. Keep an exact check on
+the intended bytes alongside the region diff.
+[Reproducer shared with Cardis](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8223561393).
+Synthetic input only. No CATIA or external patcher was run for this comparison.
+
 **Synthetic control for readers.** The [five-point example shared with Cardis](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8150485664)
 uses no CAD input. Run this from the repository root with Python 3.11+.
 The bottom and sides of a 1 mm high prism stay fixed. Only the starting

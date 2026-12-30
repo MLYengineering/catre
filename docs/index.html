@@ -198,6 +198,11 @@ python3 -S -m tools.tour</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="transfer152"><summary>H-152 · Which of two 10 mm holes did we edit?</summary>
+<p>The blind hole and the through hole have the same diameter. The first 10 mm value belongs to the blind hole. To widen the through hole we had to follow its own diameter link to the third occurrence.</p>
+<p>Across 21 generated R21 edits, replacing the first equal number would change the wrong field seven times. The new offline check selects the owner and verifies every byte in a temporary copy. It checks a number-only change and a pending edit separately.</p>
+<p>Native acceptance remains open. Can your reader distinguish the radius change from the same edit with one extra status bit? The example uses a synthetic CC0 plate and runs without CATIA.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/2446f30f3c3d2e5cd708b5e65398b6dd85f47e68/formats/h152.md">Reproduce at 2446f30</a> · <a href="https://github.com/MLYengineering/catre/pull/83">PR #83, open at review</a> · <a href="https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8223561393">Cardis comparison</a></p></details>
 <details id="split147"><summary>H-147 · Which edits can reveal a stale solid?</summary>
 <p>We put the edited specification over the old body and display in 32 generated R21 parts. The specification fit all 32 originals, even in the 11 cases where a fresh display would change size.</p>
 <p>Volume separates 28 edits. Three moves need the signed center of mass. The remaining edit changes the M10 thread depth from 10 to 12 mm in a single byte. Its solid and display stay identical, so it can test parameter readback only.</p>

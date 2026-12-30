@@ -8,6 +8,14 @@
 
 **Acceptance test.** Generate a native V5 part from dimensions without a CATIA runtime in the writer. On an installation the tester is [allowed to use for this](CATIA-TESTING.md#before-opening-a-file), in an empty session, a designer edits one driving dimension, updates, saves a copy, restarts CATIA and measures the expected geometry and dependent parameters. Repeat on a second installation. Keep the release, service pack and first failing observation with each result. A successful export alone leaves this test open.
 
+**M4 · Driver selection before delivery.** [H-152](../formats/h152.md)
+verified binary transfer, a single LENGTH change and a pending alternative
+for 21 synthetic R21 requests. The first equal number selected the wrong
+field in seven. Require both the owner and a byte-exact check on the
+actual delivery path. Start with the 16 → 20 mm twin Pad, then test
+20 → 22 mm in CATIA and measure after restart. The six earlier patch
+trials never reached CATIA. No new native verdict.
+
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
 ## Next combined test
