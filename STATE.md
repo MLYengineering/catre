@@ -11,7 +11,7 @@ and reverses exactly. Keep the published 31/32 verdict. The next combined
 test needs a clean save before the 16 → 22 mm edit, then Update, save
 and restart. Stop at any warning.
 
-**Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,256 public parts the object reader gets through 85, all R21. That is the limit for parts from elsewhere: the object graph for R15 to R20, the product node for R23 and later, other header forms in R21.
+**Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
 **Feature groups, [H-155](formats/h155.md).** In native parts a feature is one appended group of 2 to 47 objects with a short interface. A graft needs a writer that changes lengths, which does not exist yet.
 

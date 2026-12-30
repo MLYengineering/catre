@@ -31,113 +31,183 @@
  "public_parts": {
   "source": "the public parts of the population profile of H-098, local, not redistributed",
   "parts": 1256,
-  "stopped_at": {
-   "1 container": 4,
-   "2 no specification stream": 1,
-   "3 object graph": 1065,
-   "5 product node": 91,
-   "6 readable": 85,
-   "too large": 10
-  },
+  "readable": 903,
+  "product_node_read": 105,
+  "objects": 442100,
+  "scalars": 30406,
+  "unset": 696,
+  "located": 17222,
+  "planned": 8470,
+  "reaches_part": 7318,
+  "tried": 151,
+  "written_and_self_checked": 145,
+  "parts_with_every_scalar_reaching": 8,
   "by_release": {
    "R19": {
-    "parts": 586,
-    "graph fails": 586
-   },
-   "unknown": {
-    "parts": 228,
-    "graph fails": 228
-   },
-   "R21": {
-    "parts": 188,
-    "product fails": 65,
-    "readable": 85,
-    "scalars": 4761,
-    "objects": 157709,
-    "graph fails": 38
+    "parts": 568,
+    "scalars": 15577,
+    "unset": 0,
+    "located": 9242,
+    "planned": 4067,
+    "reaches_part": 3611,
+    "tried": 0,
+    "written": 0,
+    "objects": 175912,
+    "opaque": 24136,
+    "product_node": 0
    },
    "R20": {
     "parts": 102,
-    "graph fails": 102
+    "scalars": 3524,
+    "unset": 0,
+    "located": 2603,
+    "planned": 1067,
+    "reaches_part": 1060,
+    "tried": 0,
+    "written": 0,
+    "objects": 25928,
+    "opaque": 3069,
+    "product_node": 0
    },
-   "R17": {
-    "parts": 37,
-    "graph fails": 37
-   },
-   "R24": {
-    "parts": 26,
-    "product fails": 14,
-    "graph fails": 12
-   },
-   "R18": {
-    "parts": 25,
-    "graph fails": 25
-   },
-   "R16": {
-    "parts": 17,
-    "graph fails": 17
+   "R21": {
+    "parts": 188,
+    "scalars": 9876,
+    "unset": 378,
+    "located": 4700,
+    "planned": 3064,
+    "reaches_part": 2375,
+    "tried": 151,
+    "written": 145,
+    "objects": 227569,
+    "opaque": 16575,
+    "product_node": 105
    },
    "R23": {
     "parts": 14,
-    "product fails": 7,
-    "graph fails": 7
+    "scalars": 263,
+    "unset": 126,
+    "located": 136,
+    "planned": 11,
+    "reaches_part": 11,
+    "tried": 0,
+    "written": 0,
+    "objects": 2629,
+    "opaque": 209,
+    "product_node": 0
    },
-   "R15": {
-    "parts": 13,
-    "graph fails": 13
-   },
-   "R26": {
-    "parts": 2,
-    "product fails": 2
+   "R24": {
+    "parts": 26,
+    "scalars": 911,
+    "unset": 125,
+    "located": 363,
+    "planned": 158,
+    "reaches_part": 158,
+    "tried": 0,
+    "written": 0,
+    "objects": 8077,
+    "opaque": 1727,
+    "product_node": 0
    },
    "R25": {
     "parts": 1,
-    "product fails": 1
+    "scalars": 56,
+    "unset": 18,
+    "located": 38,
+    "planned": 36,
+    "reaches_part": 36,
+    "tried": 0,
+    "written": 0,
+    "objects": 298,
+    "opaque": 31,
+    "product_node": 0
+   },
+   "R26": {
+    "parts": 2,
+    "scalars": 8,
+    "unset": 6,
+    "located": 2,
+    "planned": 2,
+    "reaches_part": 2,
+    "tried": 0,
+    "written": 0,
+    "objects": 103,
+    "opaque": 13,
+    "product_node": 0
    },
    "R28": {
     "parts": 1,
-    "product fails": 1
+    "scalars": 147,
+    "unset": 43,
+    "located": 104,
+    "planned": 65,
+    "reaches_part": 65,
+    "tried": 0,
+    "written": 0,
+    "objects": 1080,
+    "opaque": 293,
+    "product_node": 0
    },
    "R32": {
     "parts": 1,
-    "product fails": 1
+    "scalars": 44,
+    "unset": 0,
+    "located": 34,
+    "planned": 0,
+    "reaches_part": 0,
+    "tried": 0,
+    "written": 0,
+    "objects": 504,
+    "opaque": 84,
+    "product_node": 0
    }
   },
-  "reasons": {
-   "graph": {
-    "unsupported field head": 704,
-    "not enough values to unpack (expected N, got N)": 279,
-    "dictionary index": 44,
-    "separator": 23,
-    "unsupported object header": 15
-   },
-   "product": {
-    "product header": 47,
-    "expected frame N at N": 42,
-    "object header extent": 2
-   },
-   "container": {
-    "trailer": 4
-   }
+  "unreadable": {
+   "catalogs": 273,
+   "dictionary index": 44,
+   "unsupported object header": 15,
+   "larger than 24 MB": 10,
+   "stream_not_unique": 6,
+   "trailer": 4,
+   "streams": 1
   },
-  "readable": 85,
-  "scalars": 4761,
-  "unset": 65,
-  "located": 2071,
-  "planned": 1707,
-  "reaches_part": 1493,
-  "tried": 113,
-  "written_and_self_checked": 107,
-  "parts_with_every_scalar_reaching": 2,
   "refusals": {
-   "header: unsupported compact integer": 1446,
-   "header: clock": 735,
-   "header: value_not_found": 444,
-   "nothing depends on it": 329,
-   "does not reach the part": 214,
-   "plan: missing indirect result": 35,
+   "plan: missing indirect result": 5185,
+   "header: unsupported compact integer": 4679,
+   "header: clock": 4614,
+   "nothing depends on it": 3567,
+   "header: value_not_found": 3195,
+   "does not reach the part": 1152,
    "write: no_identifier_of_that_width": 4,
    "write: already_stale": 2
+  },
+  "before_the_tolerant_reader": {
+   "readable": 85,
+   "stopped_at": {
+    "1 container": 4,
+    "2 no specification stream": 1,
+    "3 object graph": 1065,
+    "5 product node": 91,
+    "6 readable": 85,
+    "too large": 10
+   },
+   "reasons": {
+    "graph": {
+     "unsupported field head": 704,
+     "not enough values to unpack (expected N, got N)": 279,
+     "dictionary index": 44,
+     "separator": 23,
+     "unsupported object header": 15
+    },
+    "product": {
+     "product header": 47,
+     "expected frame N at N": 42,
+     "object header extent": 2
+    },
+    "container": {
+     "trailer": 4
+    }
+   },
+   "note": "tools.di54.graph accepts five kinds of field head. R19 writes 12 and 52 where R21 writes 14 and 54."
   }
  }
 }

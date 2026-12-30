@@ -21,6 +21,24 @@ class ReachTests(TestCase):
                          (9, 6, 3, 3, 3))
         self.assertEqual(found['refusals'], {})
 
+    def test_the_reader_does_not_depend_on_the_kind_of_field_head(self):
+        # R19 writes 12 and 52 where R21 writes 14 and 54. Changing every 14 and 54 head of the plate into
+        # the R19 form stops the strict reader and leaves this one with the same objects.
+        from tools import di54, pending149
+        part = pending149.Part(PLATE.read_bytes())
+        spec = bytearray(part.spec)
+        changed = 0
+        for row in part.rows.values():
+            at = row.link+6
+            if spec[at] in (0x14, 0x54):
+                spec[at] -= 2
+                changed += 1
+        self.assertGreater(changed, 60)
+        rows, words = pending149.objects(bytes(spec))
+        self.assertEqual(list(rows), list(part.rows))
+        with self.assertRaises(ValueError):
+            di54.graph(bytes(spec))
+
     def test_a_file_that_is_no_part_is_a_result_not_an_error(self):
         for raw in (b'', b'V5_CFV2'+bytes(200), b'not a part'):
             self.assertFalse(reach154.survey_part(raw)['readable'])
@@ -43,10 +61,14 @@ class ReachTests(TestCase):
         self.assertEqual((native['located'], native['reaches_part'], native['written_and_self_checked']), (455, 379, 379))
         self.assertEqual(native['refusals'], {'nothing depends on it': 76})
         public = record['public_parts']
-        # The honest number: the object reader gets through 85 of 1,256 public parts, all of them R21.
-        self.assertEqual((public['parts'], public['readable']), (1256, 85))
-        self.assertEqual({k for k, v in public['by_release'].items() if v.get('readable')}, {'R21'})
-        self.assertEqual(public['stopped_at']['3 object graph'], 1065)
+        # Objects are read in 903 of the public parts, R19 to R32. Before the tolerant reader it was 85.
+        self.assertEqual((public['parts'], public['readable'], public['before_the_tolerant_reader']['readable']),
+                         (1256, 903, 85))
+        self.assertEqual(sorted(public['by_release']), ['R19', 'R20', 'R21', 'R23', 'R24', 'R25', 'R26', 'R28', 'R32'])
+        # A mark is written only where the product node reads: R21.
+        self.assertEqual({k for k, v in public['by_release'].items() if v['product_node']}, {'R21'})
+        self.assertEqual((public['product_node_read'], public['tried'], public['written_and_self_checked']),
+                         (105, 151, 145))
         self.assertIs(record['catia_tested'], False)
 
 
