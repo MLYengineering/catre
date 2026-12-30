@@ -73,6 +73,12 @@ class EditorTests(TestCase):
         odd = bytearray(self.made)
         odd[spec+want['markers'][0]] ^= 0x20
         self.assertIn('every_marker_lost_only_its_synchronized_bit', fails(bytes(odd)))
+        # The new identifier written one field too early, where an object with bit 8 in its flag byte keeps
+        # another number. The general decoder then still sees the old identifier.
+        shifted = bytearray(self.made)
+        at = spec+want['identifier'][0]
+        shifted[at:at+5] = PLATE[at:at+5]
+        self.assertIn('identifier_agrees_with_the_general_decoder', fails(bytes(shifted)))
         # The part itself is no edit of itself.
         self.assertFalse(editor156.verify(PLATE, PLATE, serial, 18.0)['ok'])
 
@@ -110,14 +116,17 @@ class RecordTests(TestCase):
         record = json.loads(editor156.RECORD.read_text(encoding='ascii'))
         survey = record['survey']
         self.assertTrue(record['milestone']['reached'])
-        self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 353))
-        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (969, 965, {}))
-        self.assertEqual(survey['refused'], {'no_identifier_of_that_width': 4})
+        self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 394))
+        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (1067, 1067, {}))
+        self.assertEqual(survey['refused'], {})
+        # Edits that needed a reference resolved by its identifier are counted apart.
+        self.assertEqual(survey['of_them_only_with_a_target_found_by_identifier'], 28)
+        self.assertEqual(record['correction']['counts_before']['parts'], 353)
         digests = survey['sha256_of_the_originals_with_a_verified_edit']
-        self.assertEqual((len(digests), len(set(digests))), (353, 353))
+        self.assertEqual((len(digests), len(set(digests))), (394, 394))
         # Five releases with at least one part, and most parts are not R21.
         by = {k: v.get('verified_parts', 0) for k, v in survey['by_release'].items()}
-        self.assertEqual(by, {'R19': 197, 'R20': 55, 'R21': 77, 'R23': 1, 'R24': 19, 'R25': 1, 'R26': 2, 'R28': 1, 'R32': 0})
+        self.assertEqual(by, {'R19': 217, 'R20': 66, 'R21': 79, 'R23': 7, 'R24': 20, 'R25': 1, 'R26': 2, 'R28': 1, 'R32': 1})
         self.assertIs(record['catia_tested'], False)
 
 

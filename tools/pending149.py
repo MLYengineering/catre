@@ -118,6 +118,7 @@ class Part:
             except (ValueError, IndexError):
                 continue
         self.by_ident = {}
+        self.by_identifier = set()
         for i, ident in self.ids.items():
             self.by_ident.setdefault(ident, []).append(i)
         # The product node carries the stale bit of the part. Where it cannot be read the mark can still
@@ -129,13 +130,27 @@ class Part:
         return self.product_flag_at is not None and bool(self.product[self.product_flag_at] & STALE)
 
     def header_ident(self, i):
-        """Identifier of an object and where it stands: behind kind, role and eleven fixed bytes."""
+        """Identifier of an object and where it stands, as catre.graph reads a header, with positions.
+
+        Behind kind and role: EA and four bytes, then a stamp. The stamp is 80, four bytes and a closing
+        byte, or FE F6 and sixteen bytes in many public parts. An object whose flag byte has bit 8 holds
+        one more number before its identifier.
+        """
         row = self.rows[i]
         head, body, _ = parts(self.spec, row)
         p = head+2
         for _ in range(2):
             _, p = word(self.spec, p, self.words)
-        p += 11
+        need(self.spec[p] == 0xea, 'header')
+        p += 5
+        if self.spec[p] == 0x80:
+            p += 6
+        elif self.spec[p:p+2] == b'\xfe\xf6':
+            p += 18
+        else:
+            raise ValueError('stamp')
+        if self.spec[head+1] & 8:
+            _, p = compact_at(self.spec, p)
         ident, q = compact_at(self.spec, p)
         need(q <= body, 'header')
         return ident, p, q
@@ -182,13 +197,22 @@ class Part:
     def target(self, i, field):
         """The objects a reference field leads to.
 
-        By its link where the links of the object can be read. A relation keeps its links in a form that
-        is not read yet. There the identifier in the field decides, on either side of the reference.
+        By its link where the links of the object can be read. Otherwise by the identifier that the field
+        holds: a synchronized reference keeps the identifier it last saw on its target, and an edit gives
+        the changed object a new one. That is used for relations, whose links are not read, and for a link
+        that leads through an object without the named result. `self.by_identifier` counts the latter.
         """
         links = self.state.links.get(i, {})
+        failed = False
         if i not in self.state.opaque and field.name in links:
-            return self.state.targets(links[field.name])
+            try:
+                return self.state.targets(links[field.name])
+            except ValueError:
+                failed = True
         found = self.by_ident.get(field.operand, ())
+        if failed:
+            self.by_identifier.add((i, field.name))
+            return set(found)
         if len(found) == 1 and (i in self.state.opaque or found[0] in self.state.opaque):
             return set(found)
         return set()
