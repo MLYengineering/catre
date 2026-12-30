@@ -66,8 +66,8 @@ open. For the circle control, retain the 140 × 80 × 16 mm plate,
 | M2 · Shared generated-part editor | [31/32 edit pairs confirmed](NATIVE-RUN-2.md). One K7 failure. | Retest the isolated catalog change. Keep K7 excluded until a clean edit cycle. |
 | M3 · Rebuild after an offline edit | A6 succeeded for one generated radius. [H-149](../formats/h149.md) predicted 23/28 marks and 21/28 full pending specifications offline. | Verify ordinary Update and persistence for another driver against its negative control. |
 | M4 · Modify a CATIA-created part | [903/1,246](M4.md) object reads, 105 product reads. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
-| M5 · Generalize by feature | [Feature groups](M5.md) compose five sequences in six layouts, including separate drivers for two through Holes. | Preserve drivers and supports after removing and restoring a preceding operation. |
-| M6 · Regenerate independently | [M6](M6.md) compares stored body and mesh separately. The 100 designs and 18 further two-Hole states agree with separate Open CASCADE solids. | Verify signed rims and carried faces after the sequence changes. Document missing evidence per layer. |
+| M5 · Generalize by feature | [Feature groups](M5.md) compose six sequences in seven layouts. Two Holes survive removal and restoration of the Pocket. | Remove either Hole and retain the other sketch and its drivers even when feature order changes. |
+| M6 · Regenerate independently | [M6](M6.md) compares body and mesh separately. All 24 states of the Pocket removal test matched Open CASCADE on six plates. | Locate the surviving Hole by its signed rims and owner. Reject a stale wall even at equal volume. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish explicit supported states, refusal reasons and regression fixtures per feature. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
 

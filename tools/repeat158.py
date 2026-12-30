@@ -32,7 +32,7 @@ def design(case=CASES[0]):
             .hole(*first, diameter).hole(*second, diameter))
 
 
-def preserved(before, after):
+def preserved(before, after, *, expected=(140, 151, 152, 153), first_result=94):
     """Compare at the same identity to isolate the effect of the dimension."""
     left, right = read_regions(before), read_regions(after)
     old, new = left[16].payload, right[16].payload
@@ -42,9 +42,9 @@ def preserved(before, after):
         need(old[x.link:x.link_end] == new[y.link:y.link_end], 'relationship moved')
         if old[x.offset:x.end] != new[y.offset:y.end]:
             changed.append(x.serial)
-    need(changed == [140, 151, 152, 153], 'change outside second diameter and section')
+    need(tuple(changed) == expected, 'change outside second diameter and section')
     need(left[23].payload == right[23].payload, 'history changed')
-    first = next(s for s in read_graph(left[23].payload)[0].values() if s.feature == 94)
+    first = next(s for s in read_graph(left[23].payload)[0].values() if s.feature == first_result)
     cgm = left[20].payload
     end = next(row.end for row in allocations(cgm) if row.tag == first.body)
     need(cgm[:end] == right[20].payload[:end], 'prior solid changed')

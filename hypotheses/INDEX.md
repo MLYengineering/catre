@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-159 · Can both Holes survive removal and reinsertion of the Pocket?](H-159.md)
+
 M5 and M6 · [H-158 · Can two through Holes reuse a group without sharing their driver?](H-158.md)
 
 M5 · [H-157 · Can a saved generated plate accept a second kind of cut?](H-157.md)

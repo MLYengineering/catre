@@ -1,4 +1,4 @@
-"""H-157 and H-158 · R21 feature groups, checked independently of the CGM backend."""
+"""H-157 to H-159 · R21 feature groups, checked independently of the CGM backend."""
 from dataclasses import replace
 from pathlib import Path
 from unittest import TestCase
@@ -79,14 +79,47 @@ class Groups(TestCase):
             with self.assertRaisesRegex(ValueError, 'profile sketch'):
                 compose(self.block, pocket=self.cut, identity=self.uid.sketch)
 
-    def repeated(self, diameter=10):
-        return compose(self.block, identity=self.uid.sketch, pocket=self.cut, positioned=True,
-                       hole=self.hole, second=Through(43, 21, diameter))
+    def repeated(self, diameter=10, *, bare=False):
+        return compose(self.block, identity=self.uid.sketch, pocket=None if bare else self.cut,
+                       positioned=True, hole=self.hole, second=Through(43, 21, diameter))
+
+    def test_removing_pocket_rebinds_both_holes_and_keeps_ids(self):
+        old, new = self.repeated(), self.repeated(bare=True)
+        prior, stream = spec_stream.parse(old), spec_stream.parse(new)
+        self.assertEqual((len(prior.rows), len(stream.rows)), (159, 132))
+        self.assertEqual(feature_groups.read_holes(new), (self.hole, Through(43, 21, 10)))
+        self.assertNotIn('Pocket', stream.words)
+        self.assertEqual(stream.kinds.index('HoleLimit')+1, 29)
+        self.assertEqual(spec_stream.ref(prior.words, 'VPGlobal'), b'\xfd')
+        self.assertEqual(spec_stream.ref(stream.words, 'VPGlobal'), b'\xf4')
+        for a, b in zip(prior.rows[81:], stream.rows[54:], strict=True):
+            left = decode(old, a.offset, a.end, prior.words)
+            right = decode(new, b.offset, b.end, stream.words)
+            self.assertEqual((a.kind, a.role, left and left.ident),
+                             (b.kind, b.role, right and right.ident))
+        for sketch, profile, constraints in ((55, 79, [91, 93]), (94, 118, [130, 132])):
+            self.assertEqual(links(stream.rows[sketch-1], stream.words)['_FtrList'][-2:], constraints)
+            for private in (sketch, profile):
+                self.assertEqual(stream.attrs[private-1], bytes.fromhex('82f48eea84c4ff00'))
+
+    def test_removed_pocket_cannot_still_supply_the_first_hole_limit(self):
+        payload = self.repeated(bare=True)
+        row = spec_stream.parse(payload).rows[71]
+        self.assertEqual(row.kind, 'SimpleLimit')
+        offset = payload.index(integer(self.uid.line_id+49), row.offset, row.end)
+        stale = integer(self.uid.line_id+83)
+        with self.assertRaisesRegex(ValueError, 'Hole limit predecessor'):
+            feature_groups.read_holes(payload[:offset]+stale+payload[offset+len(stale):])
 
     def test_equal_drivers_and_independent_sections(self):
-        before, after = self.repeated(), self.repeated(14)
+        for bare, layout in (
+                (False, ((93, 62, 82, 101, 106), (132, 93, 121, 140, 145))),
+                (True, ((66, 25, 55, 74, 79), (105, 66, 94, 113, 118)))):
+            with self.subTest(bare=bare):
+                self.check_second_edit(self.repeated(bare=bare), self.repeated(14, bare=bare), layout)
+
+    def check_second_edit(self, before, after, layout):
         first, second = spec_stream.parse(before), spec_stream.parse(after)
-        self.assertEqual(len(first.rows), 159)
         self.assertEqual(feature_groups.read_holes(before), (self.hole, Through(43, 21, 10)))
         self.assertEqual(feature_groups.read_holes(after), (self.hole, Through(43, 21, 14)))
         self.assertEqual(before[first.last:], after[second.last:])
@@ -95,11 +128,14 @@ class Groups(TestCase):
             self.assertEqual(before[a.link:a.link_end], after[b.link:b.link_end])
             if before[a.offset:a.end] != after[b.offset:b.end]:
                 changed.append((a.serial, a.role))
-        self.assertEqual(changed, [(140, 'Diameter'), (151, 'Line'), (152, 'Point'), (153, 'Point')])
-        for key, predecessor, driver, section in ((93, 62, 101, 106), (132, 93, 140, 145)):
+        for key, predecessor, sketch, driver, section in layout:
             fields = links(first.rows[key-1], first.words)
             self.assertEqual(fields['ResultIN'], (predecessor, 'ResultOUT'))
-            self.assertEqual((fields['Diameter'], fields['Profile']), (driver, section))
+            self.assertEqual((fields['Sketch'], fields['Diameter'], fields['Profile']),
+                             (sketch, driver, section))
+        _, _, _, driver, section = layout[1]
+        self.assertEqual(changed, [(driver, 'Diameter'), (section+6, 'Line'),
+                                   (section+7, 'Point'), (section+8, 'Point')])
 
     def test_repeated_group_refuses_stale_or_shared_targets(self):
         payload = self.repeated()

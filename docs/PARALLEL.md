@@ -19,7 +19,10 @@ This phase uses offline work. No new test session is being requested.
 [M4 in PR #88](https://github.com/MLYengineering/catre/pull/88) reports
 353 distinct inputs with a verified structural edit. [H-158](../formats/h158.md)
 adds the fifth M5 sequence and a shared M4/M6 control for two different
-diameter owners. These counts cover separate tasks.
+diameter owners. [H-159](../formats/h159.md) adds the sixth sequence.
+Removing the Pocket moves the Diameter records from 101 and 140 to 74
+and 113. Re-read parameter ownership before making a pending M4 edit.
+These counts cover separate tasks.
 
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from

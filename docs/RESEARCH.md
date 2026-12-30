@@ -313,6 +313,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-159](../formats/h159.md) · Established offline for the six generated
+two-Hole plates. Removing and reinserting a preceding Pocket preserved
+the 18 tracked Hole object IDs. Editing Hole 2 before or after removal
+gave identical bytes at fixed identity. The pinned Rust reader dropped
+its diameter on two stale references with no finding.
+
 [H-158](../formats/h158.md) · Established offline for two positioned
 Holes after a Pocket. Six equal-volume swaps all moved the centroid.
 The second Hole retained its own driver and both openings through a

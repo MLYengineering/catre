@@ -1,11 +1,13 @@
-"""Experimental R21 CGM and history for a centered Pocket then one or two through Holes."""
+"""Experimental R21 CGM and history for through Holes, with an optional preceding Pocket."""
 from dataclasses import replace
 from functools import partial
 
 from . import k1, k13
 from .cgm_pad import Journal
+from .construct import Block
 from .pocket import Pair, Plate
 from .scope import need
+from .spec_stream import parse
 from .through63 import Through
 
 
@@ -20,21 +22,30 @@ def _section(j, section, prefix):
         previous = row.tag
 
 
+def _prefix(number):
+    return 'cut_' if number == 1 else f'cut{number}_'
+
+
 def journal(pocket, through, second=None):
-    need(type(pocket) is Plate and not pocket.through and pocket.x == pocket.y == 0,
-         'expected centered blind Pocket')
-    cuts = [replace(pocket, x=0., y=0.)]
+    """Start from either a centered blind Pocket or bare stock with two Holes."""
+    if type(pocket) is Block:
+        need(second is not None, 'two through Holes required on bare stock')
+        block, cuts = pocket, []
+    else:
+        need(type(pocket) is Plate and not pocket.through and pocket.x == pocket.y == 0,
+             'expected centered blind Pocket')
+        block, cuts = pocket.base, [replace(pocket, x=0., y=0.)]
     sections = {}
     holes = [through] if second is None else [through, second]
-    for i, hole in enumerate(holes, 2):
+    for i, hole in enumerate(holes):
         need(type(hole) is Through, 'expected through Hole')
         section = hole.section()
         section.packets()
-        tool = Plate(pocket.base, hole.diameter/2, None, hole.x, hole.y)
+        tool = Plate(block, hole.diameter/2, None, hole.x, hole.y)
         for previous in cuts:
             Pair((previous, tool))
         cuts.append(tool)
-        sections[f'cut{i}_circle'] = (section, '' if i == 2 else 'second_')
+        sections[_prefix(len(cuts))+'circle'] = (section, '' if i == 0 else 'second_')
 
     j = Journal()
     # Keep the Pocket sketch. Replace each temporary circular sketch with its
@@ -60,18 +71,24 @@ def journal(pocket, through, second=None):
     return j
 
 
-def _through(scope, cell, sketch_support, features, previous, faces, *, count):
+def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, count):
     """For each through Hole replace the two caps and carry all older walls forward."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
-    need(ops[:2] == [(25, 'Pad'), (62, 'Pocket')] and previous == 85 and len(faces) == 9,
-         'unexpected Pocket history')
-    holes = ops[2:]
+    if pocket:
+        need(ops[:2] == [(25, 'Pad'), (62, 'Pocket')] and previous == 85 and len(faces) == 9,
+             'unexpected Pocket history')
+        entry, wall1, wall2, floor, exit_face, *sides = faces
+        carried = [wall1, wall2, floor, *sides]
+        key = entry+1
+    else:
+        need(ops[0] == (25, 'Pad') and previous == 54 and len(faces) == 6, 'unexpected Pad history')
+        exit_face, entry, *carried = faces
+        key = previous+1
+    holes = ops[1+int(pocket):]
     need(len(holes) == count and all(k == 'Hole' for _, k in holes), 'Hole history count')
-    entry, wall1, wall2, floor, exit_face, *sides = faces
-    carried = [wall1, wall2, floor, *sides]
-    key = entry+1
     for n, (op, _) in enumerate(holes):
-        prefix = f'cut{n+2}_'
+        prefix = _prefix(n+1+int(pocket))
+        mark = '' if prefix == 'cut_' else prefix
         wire = '' if n == 0 else 'second_'
         need(features.get(op+1) == 'Solid' and features.get(op+13) == 'PRTSketch'
              and all(features.get(i) == 'SketchSupport' for i in (op-9, op+15)),
@@ -91,13 +108,15 @@ def _through(scope, cell, sketch_support, features, previous, faces, *, count):
         carried = [tool+3, tool+4, *carried]
         body = 'solid' if n+1 == count else prefix+'result'
         scope(result, op+1, body, [result+1, result+2, *carried], [tool, previous])
-        cell(result+1, result, prefix+'ttrim', parents=[exit_face], modified=True, used=True)
-        cell(result+2, result, prefix+'btrim', parents=[entry], modified=True)
+        cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=True)
+        cell(result+2, result, mark+'btrim', parents=[entry], modified=True)
         exit_face, entry = result+1, result+2
         previous, key = result, result+3
     return key
 
 
 def history(cgm, spec, identity, j):
-    after = partial(_through, count=2 if 'cut3_pad' in j.ids else 1)
+    pocket = 'cut_circle' in j.ids
+    need(sum(r.kind == 'Pocket' for r in parse(spec).rows) == int(pocket), 'Pocket history count')
+    after = partial(_through, pocket=pocket, count=2 if 'second_section' in j.ids else 1)
     return k1.graph(cgm, spec, identity, j, after_pockets=after)

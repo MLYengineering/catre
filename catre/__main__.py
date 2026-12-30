@@ -15,9 +15,13 @@ def main():
     start = build.add_mutually_exclusive_group(required=True)
     start.add_argument('--pad', type=float, nargs=3, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
     start.add_argument('--from-part', metavar='SOURCE', help='reopen a generated plate')
-    build.add_argument('--pocket', type=float, nargs=2, metavar=('RADIUS', 'DEPTH'))
+    pocket = build.add_mutually_exclusive_group()
+    pocket.add_argument('--pocket', type=float, nargs=2, action='append', metavar=('RADIUS', 'DEPTH'),
+                        help='cut the Pad or insert a Pocket before two positioned Holes')
+    pocket.add_argument('--remove-pocket', action='store_true',
+                        help='remove a Pocket ahead of two positioned Holes in --from-part')
     build.add_argument('--hole', type=float, nargs=3, action='append', metavar=('X', 'Y', 'DIAMETER'),
-                       help='add a through Hole, repeat once after a Pocket for two positioned Holes')
+                       help='add a through Hole, repeat once for two independently positioned Holes')
     build.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     build.add_argument('--expect-sha256', help='require this revision of --from-part')
     build.add_argument('out', help='new .CATPart path')
@@ -35,16 +39,28 @@ def main():
         from .generator import pad, reopen
         if a.expect_sha256 is not None and not a.from_part:
             build.error('--expect-sha256 requires --from-part')
-        if a.from_part and not (a.pocket or a.hole):
-            build.error('add a Pocket or Hole to the source')
+        if a.pocket and len(a.pocket) != 1:
+            build.error('only one Pocket supported')
+        if a.remove_pocket and (not a.from_part or a.hole or a.free_hole):
+            build.error('--remove-pocket requires --from-part without new Holes')
+        if a.from_part and not (a.pocket or a.hole or a.remove_pocket):
+            build.error('add a Pocket or Hole, or remove the Pocket')
         try:
             design = pad(*a.pad) if a.pad else reopen(a.from_part, expected_sha256=a.expect_sha256)
-            if a.pocket:
-                design = design.pocket(*a.pocket)
-            if a.free_hole and not (a.hole and design.recess):
-                build.error('--free-hole requires a Hole after a Pocket')
-            for bore in a.hole or ():
-                design = design.hole(*bore, positioned=False if a.free_hole else None)
+            if a.remove_pocket:
+                design = design.without_pocket()
+            elif a.pocket:
+                insert = design.insert_pocket if design.second else design.pocket
+                design = insert(*a.pocket[0])
+            bores = a.hole or []
+            if a.free_hole and not (len(bores) == 1 and design.recess):
+                build.error('--free-hole requires a single Hole after a Pocket')
+            if len(bores) > 2:
+                build.error('at most two through Holes supported')
+            if len(bores) == 2:
+                design = design.hole_pair(*bores)
+            elif bores:
+                design = design.hole(*bores[0], positioned=False if a.free_hole else None)
             report = design.save(a.out)
         except (ValueError, OSError, ImportError) as exc:
             build.error(str(exc))

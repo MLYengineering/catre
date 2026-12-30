@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [PR #88](https://github.com/MLYengineering/catre/pull/88) reports pending edits on 353 distinct public inputs. | Cross-check owner, product ID reservation and marker selection. A structural pass leaves geometric feasibility open. |
-| M5 · Construction | [100 designs](../formats/h157.md) plus a fifth sequence with [two independent Holes](../formats/h158.md) on six plates. | Remove and restore the Pocket. Both Hole drivers must follow the correct owners after renumbering. |
-| M6 · Regeneration | All 18 two-Hole states matched separate Open CASCADE solids, including six rim locations. Volume alone missed all six swaps. | Verify both intermediate results, four through rims and height after removing the Pocket. Stop if a stale wall survives. |
+| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with [independent Holes](../formats/h158.md). [Pocket removal and reinsertion](../formats/h159.md) preserved both drivers on six plates. | Remove either Hole of an equal pair, reopen and edit the survivor. Stop if it acquires the wrong sketch, identity or constraints. |
+| M6 · Regeneration | All 24 states with and without the Pocket matched separate Open CASCADE solids. The earlier 18-state test shares 12 of these states. | Compare the surviving signed center, two rims and wall with a separate solid. Refuse the wrong survivor even at identical volume. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.

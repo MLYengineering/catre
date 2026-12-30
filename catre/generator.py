@@ -43,8 +43,7 @@ class Design:
             need(type(c) is Plate and c.base == self.stock and not c.through and c.x == c.y == 0,
                  'expected centered blind Pocket on this Pad')
         if self.second is not None:
-            need(self.positioned and self.bore and self.recess,
-                 'two Holes require a Pocket and two positioned cuts')
+            need(self.positioned and self.bore, 'both Holes must be positioned')
         openings = [self.recess] if self.recess else []
         for h in self.holes:
             need(type(h) is Through, 'through Hole required')
@@ -55,7 +54,8 @@ class Design:
             openings.append(opening)
             if self.positioned:
                 need(min(abs(h.x), abs(h.y)) >= .01, 'two nonzero Hole offsets required')
-        need(not self.positioned or (self.recess and self.bore), 'positioned Hole requires Pocket')
+        need(not self.positioned or (self.bore and (self.recess or self.second)),
+             'a single positioned Hole requires a Pocket')
 
     @property
     def holes(self):
@@ -65,6 +65,23 @@ class Design:
         """Add one centered blind circular cut before any Hole."""
         need(self.recess is None and self.bore is None, 'Pocket requires a bare Pad')
         return replace(self, recess=Plate(self.stock, radius, depth))
+
+    def without_pocket(self):
+        """Remove the centered Pocket but keep both positioned through Holes."""
+        need(self.recess and self.second, 'removal requires a Pocket and two positioned Holes')
+        return replace(self, recess=None)
+
+    def insert_pocket(self, radius, depth):
+        """Insert a new centered blind Pocket between the Pad and both Holes."""
+        need(self.recess is None and self.second, 'insertion requires two Holes on a bare Pad')
+        return replace(self, recess=Plate(self.stock, radius, depth))
+
+    def hole_pair(self, first, second):
+        """Add two positioned Holes from (signed X, signed Y, diameter) triples."""
+        need(self.bore is None, 'cannot append a pair to an existing Hole')
+        for cut in (first, second):
+            need(type(cut) in (tuple, list) and len(cut) == 3, 'expected X, Y and diameter')
+        return replace(self, bore=Through(*first), second=Through(*second), positioned=True)
 
     def hole(self, x, y, diameter, *, positioned=None):
         """Add an Up To Last Hole. With a Pocket, default to two driving offsets."""
@@ -90,9 +107,12 @@ class Design:
         """Share the specification compiler. Geometry and history retain bounded layouts."""
         b, c, h = self.stock, self.recess, self.bore
         make = partial(compose, pocket=c, hole=h, positioned=self.positioned, second=self.second)
-        if c and h:
-            name, offset = ('M5_2', 206) if self.second else ('K20' if self.positioned else 'K19', 146)
-            journal = mixed_geometry.journal(c, h, self.second)
+        if self.second or (c and h):
+            if self.second:
+                name, offset = ('M5_2' if c else 'M5_3'), 206
+            else:
+                name, offset = ('K20' if self.positioned else 'K19'), 146
+            journal = mixed_geometry.journal(c or b, h, self.second)
             history, modes = mixed_geometry.history, body_modes.modes
         elif h:
             name, offset = 'K14', 106
@@ -142,7 +162,7 @@ def _recover(raw, stream):
     if count == 87:
         seen = k14.check(raw)
         return pad(*seen['stock_mm']).hole(**seen['bore_mm'])
-    if count == 159:
+    if count in (132, 159):
         return _repeated(raw, stream)
     need(count in (116, 120), 'unsupported plate layout')
     c, h, _, _ = k19.read(raw, positioned=count == 120)
@@ -158,24 +178,29 @@ def _repeated(raw, stream):
     from tools.mixed55 import Experiment
 
     e = Experiment(raw)
-    pad_step, cut_step, first, last = e.chain
-    need([v.kind for v in e.chain] == ['Pad', 'Pocket', 'Hole', 'Hole'], 'two-Hole history')
+    with_pocket = len(stream.rows) == 159
+    expected = ['Pad'] + (['Pocket'] if with_pocket else []) + ['Hole', 'Hole']
+    need([v.kind for v in e.chain] == expected, 'two-Hole history')
+    pad_step, *prior, first, last = e.chain
     centered._root_refs(e.s, last.operation)
     need(body_modes.modes(e.s) == read_regions(raw)[30].payload, 'body mode disagreement')
     key80.bindings(e.s)
-    need([n for _, n, _, _ in solver77.ordinals(e)] == list(range(1, 14)), 'constraint ordinals')
+    need([n for _, n, _, _ in solver77.ordinals(e)] == list(range(1, 13+len(prior))),
+         'constraint ordinals')
     width, length = verify_dimensions(e.s, e.rows, e.w, pad_step.sketch, centered=True)
     height = e.length(e.link(pad_step.operation, 'EndLimit', 'Limit'), 'Length', 'Length')['mm']
     stock = Block(e.node(width-1, 'LENGTH').value, e.node(length-1, 'LENGTH').value, height)
-    profile = pocket73.trace(raw)
-    radius = verify_radius(e.s, stream, e.nodes, sk=cut_step.sketch)
-    need(radius['stored'] == profile['radius_mm'] and profile['center_mm'] == [0, 0],
-         'expected centered Pocket')
-    cut = Plate(stock, radius['stored'], profile['depth_mm'])
+    cut, kept = None, set()
+    if with_pocket:
+        profile = pocket73.trace(raw)
+        radius = verify_radius(e.s, stream, e.nodes, sk=prior[0].sketch)
+        need(radius['stored'] == profile['radius_mm'] and profile['center_mm'] == [0, 0],
+             'expected centered Pocket')
+        cut = Plate(stock, radius['stored'], profile['depth_mm'])
+        kept = {profile['floor'], *(wall for _, wall in profile['walls'])}
     holes = read_holes(e.s)
-    rows = e.run()['records'][2:]
-    stages = lineage70.trace(raw, after_pocket=True)['stages']
-    kept = {profile['floor'], *(wall for _, wall in profile['walls'])}
+    rows = e.run()['records'][-2:]
+    stages = lineage70.trace(raw, after_pocket=with_pocket)['stages']
     for step, bore, row, stage in zip((first, last), holes, rows, stages, strict=True):
         i = step.operation
         limit = e.link(i, 'EndLimit', 'SimpleLimit')

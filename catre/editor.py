@@ -182,13 +182,16 @@ def _composed(raw, uid):
         result = pad(stock.width, stock.depth, d['pad.height'])
         if design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
-        for i, bore in enumerate(design.holes, 1):
-            result = result.hole(copysign(d[f'hole{i}.offset_x'], bore.x),
-                                 copysign(d[f'hole{i}.offset_y'], bore.y),
-                                 d[f'hole{i}.diameter'])
+        if design.second:
+            result = result.hole_pair(*(
+                (copysign(d[f'hole{i}.offset_x'], bore.x),
+                 copysign(d[f'hole{i}.offset_y'], bore.y), d[f'hole{i}.diameter'])
+                for i, bore in enumerate(design.holes, 1)))
         return result._render(identity)
 
-    family = 'M5.2' if design.second else ('K5.10' if design.recess else 'Q2')
+    family = 'K5.10' if design.recess else 'Q2'
+    if design.second:
+        family = 'M5.2' if design.recess else 'M5.3'
     return _Model(family, uid, values, render)
 
 
@@ -203,6 +206,7 @@ def _decode(raw):
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
         if (kinds == ['Pad'] and len(stream.rows) == 52 or
                 kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
+                kinds == ['Pad', 'Hole', 'Hole'] and len(stream.rows) == 132 or
                 kinds == ['Pad', 'Pocket', 'Hole', 'Hole'] and len(stream.rows) == 159):
             model = _composed(raw, uid)
         elif 'Hole' in kinds:

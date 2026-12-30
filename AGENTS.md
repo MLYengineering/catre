@@ -13,6 +13,8 @@ for the common checks. With SciPy run `python3 -m unittest tools.test_compose157
 The optional independent comparison uses `python3 -m tools.compose157 --kernel`.
 For repeated Hole groups run `python3 -m unittest tools.test_mixed_geometry158 tools.test_repeat158`
 and `python3 -m tools.repeat158 --kernel` with Open CASCADE.
+For removal and reinsertion run `python3 -m unittest tools.test_mixed_geometry159 tools.test_reorder159`
+and `python3 -m tools.reorder159 --kernel`. Compare at fixed identity.
 Keep the default slot writer separate from the opt-in generator.
 
 ## Keep the native edit test in focus

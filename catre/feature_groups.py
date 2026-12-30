@@ -4,6 +4,7 @@ The rectangular and circular sketch constructors already accept contexts.
 The Hole program has local object numbers, including a placeholder for its
 predecessor. Relocate those numbers after the preceding groups are known.
 """
+from collections import Counter
 from dataclasses import replace
 
 from .assembly import indexed
@@ -63,17 +64,19 @@ def _through(objects, links, words, base, root, block, section, previous, ident,
         bind(key, oid, rows, fields, edges)
     if shift:
         edges = {i:(remap(b''.join(items), words, serial),) for i, items in edges.items()}
-        # A Pocket introduces one sketch and two MFparameters. Each preceding
-        # positioned Hole contributes two of each and two axis constraints.
-        increments = {53: 1+2*index, 77: 1+2*index, 86: 2+2*index, 87: 2+2*index}
-        if index:
-            increments.update({64: index, 66: index, 70: index, 89: 2*index, 91: 2*index})
-        for i, extra in increments.items():
-            row = rows[i]
-            rows[i] = (*row[:3], row[3]+extra, *row[4:])
     # Type indices follow first occurrence. Read each preceding 7C06 kind
     # after its 7C05 prefix and flags. The catalog itself takes no type slot.
     kinds = [word(obj, 15, words)[0] for obj in objects[1:]]
+    # Allocate document ordinals from the groups actually present. The
+    # detached HoleLimit default has no ordinal in the active sequence.
+    counts = Counter(kinds)
+    counts['HoleLimit'] = counts['Hole']
+    document_kinds = ('PRTSketch', 'Hole', 'HoleLimit', 'SimpleLimit', 'MFparameter', 'ConstraintDYS')
+    for i, row in rows.items():
+        kind = row[0]
+        if kind in document_kinds and row[3] != 0xffffffff:
+            counts[kind] += 1
+            rows[i] = (*row[:3], counts[kind], *row[4:])
     kinds.extend(row[0] for row in rows.values())
     types = {kind:i for i, kind in enumerate(dict.fromkeys(kinds), 1)}
     _append(objects, links, base, types, key, oid, block, section, rows, fields,
@@ -84,19 +87,20 @@ def _through(objects, links, words, base, root, block, section, previous, ident,
 def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None):
     """Build CATPrtCont from a Block, optional centered Plate and up to two through Holes.
 
-    Pass Identity.sketch as identity. A repeated Hole requires two positioned
-    groups following a Pocket. Reuse the type table and allocate new objects.
+    Pass Identity.sketch as identity. Both repeated Holes are positioned.
+    The centered Pad and the Hole object IDs survive removal of the Pocket.
     """
     need(type(block) is Block, 'rectangular Pad required')
-    need(type(positioned) is bool and (not positioned or (pocket is not None and hole is not None)),
-         'positioned Hole requires Pocket and Hole')
+    need(type(positioned) is bool and (not positioned or
+         (hole is not None and (pocket is not None or second is not None))),
+         'positioned Hole requires a Pocket or a second Hole')
     need(second is None or positioned, 'second Hole requires two positioned Holes')
-    centered = pocket is not None
-    if centered:
+    centered = pocket is not None or second is not None
+    if pocket is not None:
         need(type(pocket) is Plate and pocket.base == block and not pocket.through
              and pocket.x == pocket.y == 0, 'centered blind Pocket on this Pad required')
     bores = [h for h in (hole, second) if h is not None]
-    cuts = [pocket] if centered else []
+    cuts = [pocket] if pocket is not None else []
     for bore in bores:
         need(type(bore) is Through, 'through Hole required')
         need(type(bore.diameter) in (float, int), 'Hole diameter')
@@ -106,7 +110,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         cuts.append(opening)
 
     names = PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block')
-    if centered:
+    if pocket is not None:
         names += _CIRCLE
     if positioned:
         names += ('Offset',)
@@ -130,7 +134,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     members = [(15, base.ident+39), previous]
     count = 1
     extra_links = []
-    if centered:
+    if pocket is not None:
         first = 14+len(objects)+1  # prefix, then Pad group
         circle = replace(base, serial=first+6, ident=base.ident+34, stamp=base.stamp+90)
         sketch = (first, circle.ident+39)
@@ -151,7 +155,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     for index, bore in enumerate(bores):
         # Each span leaves room for local IDs 53 through 91 below the operation.
         ident = base.ident+(140 if centered else 100)+60*index
-        previous, hidden = _through(objects, links, words, circle if centered else base,
+        previous, hidden = _through(objects, links, words, circle if pocket is not None else base,
                                     root, block, bore.section(), previous, ident, positioned, index)
         members.append(previous)
         private.extend(hidden)
@@ -267,8 +271,9 @@ def _check_bindings(payload, members=None):
     holes = []
     repeated = sum(row.kind == 'Hole' for row in stream.rows) == 2
     if repeated:
+        middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
         need([rows[i].kind for i, _ in roster] ==
-             ['PRTSketch', 'Pad', 'PRTSketch', 'Pocket', 'Hole', 'Hole'], 'two-Hole roster')
+             ['PRTSketch', 'Pad', *middle, 'Hole', 'Hole'], 'two-Hole roster')
     prior = solid = None
     for i, _ in roster:
         if rows[i].kind == 'PRTSketch':
@@ -305,10 +310,10 @@ def _check_bindings(payload, members=None):
 
 
 def read_holes(payload):
-    """Read the two independently positioned through Holes of a generated H-158 spec."""
+    """Read the two independently positioned through Holes in body order."""
     try:
         holes = _check_bindings(payload)
-        need(len(holes) == 2, 'expected two through Holes after one Pocket')
+        need(len(holes) == 2, 'expected two positioned through Holes')
         return holes
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise ValueError('incomplete Hole binding') from exc

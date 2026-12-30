@@ -16,13 +16,17 @@ python3 -m catre compose --pad 140 80 16 plate.CATPart
 python3 -m catre compose --from-part plate.CATPart --pocket 15 10 --hole -44 21 10 part.CATPart
 python3 -m catre compose --from-part part.CATPart --hole 38 -16 10 pair.CATPart
 python3 -m catre edit pair.CATPart hole2.diameter 14 wider.CATPart
+python3 -m catre compose --from-part wider.CATPart --remove-pocket bare.CATPart
+python3 -m catre compose --from-part bare.CATPart --pocket 15 10 restored.CATPart
 ```
 
 [100 different plate designs](formats/h157.md) passed offline comparisons
 with independent Open CASCADE solids. These cover four operation sequences
 in five generated layouts. A [fifth sequence](formats/h158.md) adds two
 independently positioned Holes. Widening the wrong one preserves volume
-but moves the centroid. The composer rebuilds canonical documents.
+but moves the centroid. [Removing the Pocket](formats/h159.md) gives
+a sixth sequence. Both Holes keep their own dimensions and positions.
+The composer rebuilds canonical documents.
 Acceptance in CATIA and feature insertion into foreign files remain open.
 
 [Three parallel routes](docs/PARALLEL.md) · [M4 native inputs](docs/M4.md) · [M5 generator](docs/M5.md) · [M6 geometry](docs/M6.md)
