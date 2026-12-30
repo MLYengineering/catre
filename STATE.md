@@ -27,6 +27,11 @@ identical bytes at fixed identity. Both paths use the same six plates.
 All 24 pair restorations and 72 reverse edits matched at fixed identity.
 Replacing the surviving Hole with a new one at exactly the same point
 can leave CGM, history and display byte-identical.
+[H-162](formats/h162.md) stores an ordered collection of up to three
+positioned Holes. After deleting 2, the reopened file still exposes
+`hole1.*` and `hole3.*`. Widening 3 before or after removal agreed
+byte for byte at fixed identity in six cases. The separate kernel
+matched 24 states and cadmpeg resolved all 60 Hole occurrences.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -234,11 +239,11 @@ edits in 394 distinct public files. The [pending control](formats/h161.md#pendin
 checks synthetic R21 only. An independent R19 flag and marker comparison
 remains open.
 [M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs
-and six operation sequences in nine layouts. Next represent Holes as an
-ordered collection with stable IDs. Build three, remove the middle one,
-reopen and widen the last one. Check both survivors' sketches, predecessor
-links and four rims against the requested design. Reinsertion must restore
-the original bytes at fixed identity. Keep native acceptance open.
+and eight operation sequences in ten layouts. Next mix blind and through
+Holes in the ordered collection. Change only the middle blind depth,
+then remove that group and reopen. Check floor height, both surviving
+drivers and every through rim against the requested dimensions. Stop on
+any unexpected through cut or stale wall. Keep native acceptance open.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

@@ -13,7 +13,7 @@ from .check_document import read_regions
 from .construct import Block
 from .display import with_display
 from .document import project
-from .feature_groups import compose
+from .feature_groups import compose, validate_groups
 from .lineage import confirmed
 from .mounting_io import MAX_BYTES, load, publish
 from .pocket import Pair, Plate
@@ -32,25 +32,21 @@ def pad(width, length, height):
 class Design:
     stock: Block
     recess: Plate | None = None
-    bore: Through | None = None
+    groups: tuple[tuple[int, Through], ...] = ()
     positioned: bool = False
-    second: Through | None = None
-    # Original Hole number of the first remaining group. Serial order can change.
-    slot: int = 1
 
     def __post_init__(self):
         need(type(self.stock) is Block and type(self.positioned) is bool, 'invalid Pad or binding')
-        need(type(self.slot) is int and (self.slot == 1 or
-             self.slot == 2 and self.positioned and self.second is None), 'invalid Hole number')
+        need(type(self.groups) is tuple, 'expected immutable Hole groups')
+        if self.positioned or self.groups:
+            validate_groups(self.groups)
+            need(self.positioned or self.groups[-1][0] == 1, 'only one free Hole supported')
         if self.recess is not None:
             c = self.recess
             need(type(c) is Plate and c.base == self.stock and not c.through and c.x == c.y == 0,
                  'expected centered blind Pocket on this Pad')
-        if self.second is not None:
-            need(self.positioned and self.bore, 'both Holes must be positioned')
         openings = [self.recess] if self.recess else []
         for h in self.holes:
-            need(type(h) is Through, 'through Hole required')
             h.section().packets()
             opening = Plate(self.stock, h.diameter/2, None, h.x, h.y)
             for existing in openings:
@@ -58,16 +54,27 @@ class Design:
             openings.append(opening)
             if self.positioned:
                 need(min(abs(h.x), abs(h.y)) >= .01, 'two nonzero Hole offsets required')
-        need(not self.positioned or self.bore is not None, 'missing positioned Hole')
 
     @property
     def holes(self):
-        return tuple(h for h in (self.bore, self.second) if h is not None)
+        return tuple(h for _, h in self.groups)
+
+    @property
+    def bore(self):
+        return self.groups[0][1] if self.groups else None
+
+    @property
+    def second(self):
+        return self.groups[1][1] if len(self.groups) > 1 else None
+
+    @property
+    def slot(self):
+        return self.groups[0][0] if self.groups else 1
 
     @property
     def hole_slots(self):
-        """Persistent numbers for positioned Holes, independent of physical order."""
-        return tuple(range(self.slot, self.slot+len(self.holes))) if self.positioned else ()
+        """Stable numbers, independent of record and geometry indices."""
+        return tuple(i for i, _ in self.groups) if self.positioned else ()
 
     def pocket(self, radius, depth):
         """Add one centered blind circular cut before any Hole."""
@@ -85,55 +92,57 @@ class Design:
         return replace(self, recess=Plate(self.stock, radius, depth))
 
     def without_hole(self, number):
-        """Remove one member of a pair without renaming or reassigning the survivor."""
-        need(self.second is not None and type(number) is int and number in (1, 2),
-             'select Hole 1 or 2 of a positioned pair')
-        return replace(self, bore=self.second if number == 1 else self.bore,
-                       second=None, slot=3-number)
+        """Remove by original number, keeping at least one positioned Hole."""
+        need(type(number) is int and number in self.hole_slots and len(self.groups) > 1,
+             'select a present member of a positioned Hole group')
+        return replace(self, groups=tuple(g for g in self.groups if g[0] != number))
 
     def hole_pair(self, first, second):
         """Add two positioned Holes from (signed X, signed Y, diameter) triples."""
-        need(self.bore is None, 'cannot append a pair to an existing Hole')
+        need(not self.groups, 'cannot append a pair to an existing Hole')
         for cut in (first, second):
             need(type(cut) in (tuple, list) and len(cut) == 3, 'expected X, Y and diameter')
-        return replace(self, bore=Through(*first), second=Through(*second), positioned=True)
+        return self.hole(*first, positioned=True).hole(*second)
 
-    def hole(self, x, y, diameter, *, positioned=None):
-        """Add an Up To Last Hole. A positioned single leaves one numbered place free."""
-        need(self.second is None, 'at most two through Holes supported')
+    def hole(self, x, y, diameter, *, positioned=None, number=None):
+        """Add a through Hole in the lowest vacant place or a specified numbered place."""
         if positioned is None:
-            positioned = self.positioned or self.recess is not None
-        if self.bore is not None:
-            need(self.positioned and positioned is True, 'both Holes must be positioned')
-            new = Through(x, y, diameter)
-            if self.slot == 2:
-                return replace(self, bore=new, second=self.bore, slot=1)
-            return replace(self, second=new)
-        return replace(self, bore=Through(x, y, diameter), positioned=positioned)
+            positioned = self.positioned or self.recess is not None or number is not None
+        if self.groups:
+            need(self.positioned and positioned is True, 'all Holes must be positioned')
+        if number is None:
+            number = next((i for i in range(1, 4) if i not in self.hole_slots), None)
+        else:
+            need(positioned is True, 'number requires a positioned Hole')
+        need(type(number) is int and 1 <= number <= 3 and number not in self.hole_slots,
+             'expected an unused Hole number from 1 to 3')
+        groups = tuple(sorted((*self.groups, (number, Through(x, y, diameter)))))
+        return replace(self, groups=groups, positioned=positioned)
 
     def geometry(self):
-        """Signed design inputs to the separate CGM and display checker."""
-        b, c, h = self.stock, self.recess, self.bore
+        """Geometry uses physical cut order. See hole_slots for the driver numbers."""
+        b, c = self.stock, self.recess
         dims = dict(width=b.width, length=b.depth, height=b.height,
-                    pocket=(c.radius, c.depth) if c else None,
-                    hole=(h.x, h.y, h.diameter) if h else None)
-        if self.second:
-            dims['second'] = (self.second.x, self.second.y, self.second.diameter)
+                    pocket=(c.radius, c.depth) if c else None, hole=None)
+        for key, h in zip(('hole', 'second', 'third'), self.holes):
+            dims[key] = (h.x, h.y, h.diameter)
         return dims
 
     def _render(self, uid):
         """Share the specification compiler. Geometry and history retain bounded layouts."""
         b, c, h = self.stock, self.recess, self.bore
-        make = partial(compose, pocket=c, hole=h, positioned=self.positioned, second=self.second,
-                       slot=self.slot)
+        make = (partial(compose, pocket=c, positioned=True, groups=self.groups)
+                if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
-            if self.second:
+            if 3 in self.hole_slots:
+                name, offset = 'M5_6', 266
+            elif self.second:
                 name, offset = ('M5_2' if c else 'M5_3'), 206
             elif not c or self.slot == 2:
                 name, offset = ('M5_5' if c else 'M5_4'), 146+60*(self.slot-1)
             else:
                 name, offset = ('K20' if self.positioned else 'K19'), 146
-            journal = mixed_geometry.journal(c or b, h, self.second)
+            journal = mixed_geometry.journal(c or b, *self.holes)
             history, modes = mixed_geometry.history, body_modes.modes
         elif h:
             name, offset = 'K14', 106
@@ -172,7 +181,8 @@ class Design:
 def _positioned_layout(stream):
     """Dispatch only. A single first Hole with a Pocket retains K20's strict reader."""
     count = len(stream.rows)
-    return count in (93, 132, 159) or (count == 120 and 'Bore_Through_2' in stream.words)
+    return count in (93, 132, 159, 171, 198) or (
+        count == 120 and any(f'Bore_Through_{i}' in stream.words for i in (2, 3)))
 
 
 def _recover(raw, stream):
@@ -193,20 +203,21 @@ def _recover(raw, stream):
         return _positioned(raw, stream)
     need(count in (116, 120), 'unsupported plate layout')
     c, h, _, _ = k19.read(raw, positioned=count == 120)
-    return Design(c.base, c, h, count == 120)
+    return Design(c.base, c, ((1, h),), count == 120)
 
 
 def _positioned(raw, stream):
     """Bind each driver to its own sketches, prior solid and history walls."""
-    from .feature_groups import read_positioned
+    from .feature_groups import read_groups
     from .radius import verify_radius
     from .sketch_dimension import verify_dimensions
     from tools import key80, lineage70, pocket73, solver77, table61, update57
     from tools.mixed55 import Experiment
 
     e = Experiment(raw)
-    holes, slot = read_positioned(e.s)
-    with_pocket = len(stream.rows) in (120, 159)
+    groups = read_groups(e.s)
+    holes = [h for _, h in groups]
+    with_pocket = any(row.kind == 'Pocket' for row in stream.rows)
     expected = ['Pad'] + (['Pocket'] if with_pocket else []) + ['Hole'] * len(holes)
     need([v.kind for v in e.chain] == expected, 'positioned Hole history')
     pad_step = e.chain[0]
@@ -243,8 +254,7 @@ def _positioned(raw, stream):
         need(kept <= set(stage['carried']) and len(stage['replacements']) == 2,
              'earlier walls or cap replacements missing')
         kept.update(stage['faces'][0]['cells'])
-    return Design(stock, cut, holes[0], True, second=holes[1] if len(holes) == 2 else None,
-                  slot=slot)
+    return Design(stock, cut, groups, positioned=True)
 
 
 def _illustrated_pad(spec, stream, uid):

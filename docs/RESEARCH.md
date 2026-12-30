@@ -313,6 +313,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-162](../formats/h162.md) · Established offline for three positioned
+through Holes on three plates, with and without a Pocket. After removing
+the middle group, both survivors retained all 18 tracked IDs. Open CASCADE
+and cadmpeg agreed with the 24 requested states. A dense replacement
+passed shape comparison but failed owner comparison in all six cases.
+[Compare two revisions](M5.md#remove-the-middle-hole).
+
 [H-161](../formats/h161.md) · Established offline for either single
 survivor of a positioned pair. All 24 pairs were restored at fixed
 identity. The 72 individual edits reversed exactly. The alternative

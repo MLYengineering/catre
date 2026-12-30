@@ -174,9 +174,9 @@ def _composed(raw, uid):
     values = {'pad.height': stock.height}
     if design.recess:
         values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
-    drivers = [('hole'+str(i) if design.second else 'hole', bore)
-               for i, bore in zip(design.hole_slots, design.holes, strict=True)]
-    for key, bore in drivers:
+    drivers = [(i, f'hole{i}' if len(design.groups) > 1 else 'hole', bore)
+               for i, bore in design.groups]
+    for _, key, bore in drivers:
         values[f'{key}.diameter'] = bore.diameter
         values[f'{key}.offset_x'] = abs(bore.x)
         values[f'{key}.offset_y'] = abs(bore.y)
@@ -185,16 +185,16 @@ def _composed(raw, uid):
         result = pad(stock.width, stock.depth, d['pad.height'])
         if design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
-        for key, bore in drivers:
+        for number, key, bore in drivers:
             result = result.hole(copysign(d[f'{key}.offset_x'], bore.x),
                                  copysign(d[f'{key}.offset_y'], bore.y),
-                                 d[f'{key}.diameter'], positioned=True)
-        if design.slot == 2:
-            result = replace(result, slot=2)
+                                 d[f'{key}.diameter'], number=number)
         return result._render(identity)
 
     family = 'K5.10' if design.recess else 'Q2'
-    if design.second:
+    if 3 in design.hole_slots:
+        family = 'M5.6'
+    elif design.second:
         family = 'M5.2' if design.recess else 'M5.3'
     elif design.bore:
         family = 'M5.5' if design.recess else 'M5.4'

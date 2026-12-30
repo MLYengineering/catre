@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-162 · Can an ordered set of three Holes lose its middle member?](H-162.md)
+
 M5 and M6 · [H-161 · Which of two equal Holes survived?](H-161.md)
 
 M5 and M6 · [H-159 · Can both Holes survive removal and reinsertion of the Pocket?](H-159.md)

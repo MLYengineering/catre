@@ -162,7 +162,7 @@ class Experiment:
         if len(members)==3:
             from catre.position import owner
             from tools.solver77 import Sketches
-            need(position in (55,82,94,121) and (i,sk)==(position+11,position+24)
+            need(position in (55,82,94,121,133,160) and (i,sk)==(position+11,position+24)
                  and members==[position+6,position+36,position+38],'unexpected position roster')
             k = members[0]
             self.node(k,'2DPoint')

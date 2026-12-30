@@ -18,7 +18,10 @@ and `python3 -m tools.reorder159 --kernel`. Compare at fixed identity.
 For a single surviving Hole run `python3 -m unittest tools.test_mixed_geometry161 tools.test_display161 tools.test_survivor161`
 and `python3 -m tools.survivor161 --kernel`. The optional pending test
 requires the H-156 editor. Check identity against the original pair.
-Keep the default slot writer separate from the opt-in generator.
+For ordered groups run `python3 -m unittest tools.test_groups162 tools.test_geometry162 tools.test_ordered162`
+and `python3 -m tools.ordered162 --kernel`. Use `--cadmpeg PATH` to check
+the selected sketch and offsets. Keep the default slot writer separate
+from the opt-in generator.
 
 ## Keep the native edit test in focus
 

@@ -1,4 +1,4 @@
-"""Compose fresh R21 specification groups for one Pad and up to three cuts.
+"""Compose fresh R21 specification groups for one Pad, a Pocket and up to three Holes.
 
 The rectangular and circular sketch constructors already accept contexts.
 The Hole program has local object numbers, including a placeholder for its
@@ -84,27 +84,45 @@ def _through(objects, links, words, base, root, block, section, previous, ident,
     return (serial(64), ident), (serial(53), serial(77))
 
 
-def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1):
-    """Build CATPrtCont from a Block, optional centered Plate and up to two through Holes.
+def validate_groups(groups):
+    """Require immutable, ordered (original number, through Hole) pairs."""
+    need(type(groups) is tuple and 1 <= len(groups) <= 3, 'expected one to three Hole groups')
+    previous = 0
+    for pair in groups:
+        need(type(pair) is tuple and len(pair) == 2 and type(pair[1]) is Through,
+             'expected a numbered through Hole')
+        number = pair[0]
+        need(type(number) is int and previous < number <= 3, 'Hole numbers must increase within 1..3')
+        previous = number
 
-    Pass Identity.sketch as identity. Both repeated Holes are positioned.
-    The centered Pad and the Hole object IDs survive removal of the Pocket.
-    For a single positioned Hole, slot selects the original alias and ID range
-    independently of the current location of its group in the document.
+
+def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1,
+            groups=None):
+    """Build CATPrtCont from a Block, optional centered Plate and up to three through Holes.
+
+    Pass Identity.sketch as identity. For positioned groups, each pair
+    supplies the original Hole number and its dimensions. The number
+    selects aliases and IDs. Physical order determines serials and owners.
+    The older hole/second/slot interface remains limited to slots 1 and 2.
     """
     need(type(block) is Block, 'rectangular Pad required')
-    need(type(positioned) is bool and (not positioned or hole is not None),
-         'expected a Hole to position')
-    need(second is None or positioned, 'second Hole requires two positioned Holes')
-    need(type(slot) is int and (slot == 1 or (slot == 2 and positioned and second is None)),
-         'slot 2 requires one positioned Hole')
+    need(type(positioned) is bool and type(slot) is int, 'invalid Hole binding')
+    if groups is None:
+        need(not positioned or hole is not None, 'expected a Hole to position')
+        need(second is None or positioned, 'second Hole requires two positioned Holes')
+        need(slot == 1 or (slot == 2 and positioned and second is None),
+             'slot 2 requires one positioned Hole')
+        groups = tuple(enumerate((h for h in (hole, second) if h is not None), slot))
+    else:
+        need(positioned and hole is None and second is None and slot == 1,
+             'expected positioned groups without legacy Hole arguments')
+        validate_groups(groups)
     centered = pocket is not None or positioned
     if pocket is not None:
         need(type(pocket) is Plate and pocket.base == block and not pocket.through
              and pocket.x == pocket.y == 0, 'centered blind Pocket on this Pad required')
-    bores = [h for h in (hole, second) if h is not None]
     cuts = [pocket] if pocket is not None else []
-    for bore in bores:
+    for _, bore in groups:
         need(type(bore) is Through, 'through Hole required')
         need(type(bore.diameter) in (float, int), 'Hole diameter')
         opening = Plate(block, bore.diameter/2, None, bore.x, bore.y)
@@ -117,15 +135,16 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         names += _CIRCLE
     if positioned:
         names += ('Offset',)
-    if hole is not None:
+    if groups:
         names += tuple('Bore_Through' if w == 'Bore_Blind' else w for w in WORDS)
-    if second is not None or slot == 2:
-        names += ('Bore_Through_2', 'Position_Bore_2')
+    for number, _ in groups:
+        if number > 1:
+            names += (f'Bore_Through_{number}', f'Position_Bore_{number}')
     words = tuple(dict.fromkeys(names))
     base, root = identity({w:52+i for i, w in enumerate(words)})
-    lead = (300 if centered else 100) if hole is not None else (90 if centered else 0)
-    if second is not None:
-        lead += 100
+    lead = 90 if centered else 0
+    if groups:
+        lead = (300 if centered else 100) + 100*(len(groups)-1)
     base = replace(base, stamp=base.stamp-lead)
     objects = list(specification(block, base, 'Sketch_Block', 'Pad_Block',
                                  base.stamp-13, base.group, shared=centered,
@@ -147,7 +166,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
                                      radial_ordinal=9 if positioned else 5).values())
         extra_links = pocket_rows(circle, previous=previous[0], radial=True)
         previous = (circle.serial+1, circle.ident+48)
-        members.extend((sketch, previous) if hole is not None else (previous, sketch))
+        members.extend((sketch, previous) if groups else (previous, sketch))
         count += 1
     # Reserve the prefix for type allocation. The final roster and references
     # depend on the serials returned by the completed groups.
@@ -155,14 +174,15 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     start = len(objects)
     links = [None]*start
     private = []
-    for index, bore in enumerate(bores, start=slot-1):
+    for number, bore in groups:
         # Each span leaves room for local IDs 53 through 91 below the operation.
+        index = number-1
         ident = base.ident+(140 if centered else 100)+60*index
         previous, hidden = _through(objects, links, words, circle if pocket is not None else base,
                                     root, block, bore.section(), previous, ident, positioned, index)
         members.append(previous)
         private.extend(hidden)
-    root = replace(root, feature_count=count+len(bores), current_index=members.index(previous),
+    root = replace(root, feature_count=count+len(groups), current_index=members.index(previous),
                    result=previous[1]+1)
     objects[:14] = prefix(base, root).values()
     links[:start] = references(base, root, members, centered_base=centered)+extra_links
@@ -171,7 +191,8 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
                        frame(8, b''.join(links))+dictionary(words))
     if private:
         payload = hide_sketches(payload, private)
-    _check_bindings(payload, members, positioned=positioned)
+    recovered = _check_bindings(payload, members, positioned=positioned)
+    need(not positioned or recovered == groups, 'positioned Hole group disagreement')
     return payload
 
 
@@ -289,18 +310,15 @@ def _check_bindings(payload, members=None, *, positioned=False):
     roster, _ = indexed(rows[3].data, stream.words, '_FtrList')
     need((members is None or roster == members) and
          all(node(i).ident == oid for i, oid in roster), 'body roster')
-    holes = []
-    slot = 1
+    groups = []
     if positioned:
         count = sum(row.kind == 'Hole' for row in stream.rows)
         middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
         expected = ['PRTSketch', 'Pad', *middle] + ['Hole']*count
-        need(count in (1, 2) and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
-        # The Pad ID is base + 48. Through operations use base + 140 and + 200.
+        need(1 <= count <= 3 and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
+        # Relative to the Pad operation, identify the original Hole number
+        # even when one or two of the original groups are absent.
         pad_id = roster[1][1]
-        offsets = [oid-pad_id for _, oid in roster[-count:]]
-        need(offsets in ([92], [152], [92, 152]), 'Hole operation identifiers')
-        slot = 2 if offsets == [152] else 1
     prior = solid = None
     for i, _ in roster:
         if rows[i].kind == 'PRTSketch':
@@ -315,10 +333,13 @@ def _check_bindings(payload, members=None, *, positioned=False):
             sketch = fields['Sketch']
             need(op.refs['Sketch'] == node(sketch).ident, 'position sketch')
             if positioned:
-                suffix = '_2' if slot == 2 or holes else ''
+                index, remainder = divmod(op.ident-pad_id-92, 60)
+                need(remainder == 0 and 0 <= index < 3, 'Hole operation identifiers')
+                number = index+1
+                suffix = f'_{number}' if index else ''
                 need(op.alias == 'Bore_Through'+suffix and
                      node(sketch).alias == 'Position_Bore'+suffix, 'Hole aliases')
-                holes.append(_read_through(payload, stream, rows, nodes, i))
+                groups.append((number, _read_through(payload, stream, rows, nodes, i)))
         else:
             profile = fields['Profile']
             entries, tail = indexed(rows[profile].data, stream.words, 'ProfileList')
@@ -333,15 +354,25 @@ def _check_bindings(payload, members=None, *, positioned=False):
         need(op.refs['ResultOUT'] == solid, 'operation result')
     need(links(2)['CurrentFeature'] == prior and links(3)['ResultOUT'] == (prior, 'ResultOUT')
          and node(3).refs['ResultOUT'] == node(5).refs['ResultIN'] == solid, 'final result')
-    return tuple(holes), slot
+    result = tuple(groups)
+    if positioned:
+        validate_groups(result)
+    return result
 
 
-def read_positioned(payload):
-    """Return one or two independently positioned Holes and the first one's slot."""
+def read_groups(payload):
+    """Read positioned Holes with their original numbers in body order."""
     try:
         return _check_bindings(payload, positioned=True)
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise ValueError('incomplete Hole binding') from exc
+
+
+def read_positioned(payload):
+    """Read the legacy layouts only. Never collapse a sparse selection to a pair."""
+    groups = read_groups(payload)
+    need(groups[-1][0] <= 2, 'expected original Hole numbers 1 or 2')
+    return tuple(h for _, h in groups), groups[0][0]
 
 
 def read_holes(payload):

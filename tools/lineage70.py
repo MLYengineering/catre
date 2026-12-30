@@ -90,7 +90,8 @@ def trace(raw, *, after_pocket=False):
     stages = []
     start = 1
     if after_pocket:
-        need([v.kind for v in e.chain] in (['Pad','Pocket','Hole'],['Pad','Pocket','Hole','Hole']),
+        need(3 <= len(e.chain) <= 5 and [v.kind for v in e.chain] ==
+             ['Pad', 'Pocket'] + ['Hole']*(len(e.chain)-2),
              'expected mixed chain')
         start = 2
     previous = by_feature[e.chain[start-1].result]

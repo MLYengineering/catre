@@ -13,7 +13,7 @@ This phase uses offline work. No new test session is being requested.
 | Route | Coordination | Deliverable | How to count progress |
 |---|---|---|---|
 | [M4 · Edit native inputs](M4.md) | Fable confirmed H-156 for the product node and editing across releases in [#18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8232288972) | Resolve an intended parameter on an unfamiliar file and verify a reversible pending edit | Target 100 distinct public inputs with a checked edit. Count refusals by reason and release. |
-| [M5 · Compose features](M5.md) | Astra | Build a plate, extend it with a Pocket and up to two Holes, reopen each stage, edit each cut independently | Target 100 distinct dimensioned designs. Report operation sequences separately. Count a regenerated document separately from insertion into a foreign file. |
+| [M5 · Compose features](M5.md) | Astra | Build a plate, extend it with a Pocket and up to three positioned Holes, reopen each stage, edit each cut independently | Target 100 distinct dimensioned designs. Report operation sequences separately. Count a regenerated document separately from insertion into a foreign file. |
 | [M6 · Regenerate geometry](M6.md) | Shared checks, independent contributions welcome | Check an intended design against the saved body and the display | Require signed location and dimensions as well as volume. Prove a wrong-location control fails even at equal volume. Track each new supported layout. |
 
 [M4 in PR #90](https://github.com/MLYengineering/catre/pull/90) reports
@@ -24,6 +24,10 @@ Pocket, moving their records from 101 and 140 to 74 and 113.
 the second at the first one's old record. Re-read parameter ownership
 before making a pending M4 edit. Local identifiers survived this controlled
 reconstruction. Persistence across native saves remains open.
+[H-162](../formats/h162.md) links all three routes. Build and remove
+the middle Hole with M5, verify the other two owners and the rebuilt
+geometry with M6, then compare the pending alternative from M4. Select
+Hole 3 by its alias in each revision. Its diameter row has changed.
 
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from

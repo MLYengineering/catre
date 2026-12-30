@@ -39,6 +39,14 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-162 · Selecting by owner after middle removal.** On [24 generated
+R21 states](../formats/h162.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolved all 60 Hole positions, diameter owners and offset pairs. A
+synthetic Pocket example uses `32 CC 00 00 00` for `VPGlobal` before
+removal and `FD` after. This is a reproducible writer control for the
+[earlier selector discussion](https://github.com/cadmpeg/cadmpeg/issues/3938).
+It does not establish a native saving convention or a reader defect.
+
 **H-161 · Tracking the surviving Hole.** [The two removal choices](../formats/h161.md#serial-numbers-can-change-owners)
 are synthetic R21 documents. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 resolves the selected diameter, alias, signed position and both distance

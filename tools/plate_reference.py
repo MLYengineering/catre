@@ -30,7 +30,7 @@ def _rims(shape):
     return sorted(rims)
 
 
-def check(measured, *, width, length, height, pocket=None, hole=None, second=None):
+def check(measured, *, width, length, height, pocket=None, hole=None, second=None, third=None):
     """Compare final volume, signed centroid, bounds and available rims with an independent B-rep."""
     import OCP
     from OCP.Bnd import Bnd_Box
@@ -74,7 +74,9 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
         stock = cut(stock, 0, 0, radius, depth)
     if second is not None and hole is None:
         raise ValueError('second Hole requires a first Hole')
-    for bore in (hole, second):
+    if third is not None and second is None:
+        raise ValueError('third Hole requires a second Hole')
+    for bore in (hole, second, third):
         if bore is None:
             continue
         x, y, diameter = bore

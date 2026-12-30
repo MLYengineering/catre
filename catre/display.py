@@ -208,13 +208,13 @@ def with_display(raw,*,variant="original"):
         from .spec_stream import parse
         kinds = [row.kind for row in parse(r[16].payload).rows]
         if 'Hole' in kinds:
-            # Preserve the 48-point reference rims. Large bores need more
-            # segments to meet the declared chord deviation.
-            sag,minimum = SAG,resolution
-            if kinds.count('Hole') == 2 and 'Pocket' in kinds:
-                # Six rims at 40 samples plus eight corners fit a byte-sized
-                # point index. Keep the sag guard and reject oversized meshes.
-                minimum = 20
+            # Preserve 48-point reference rims where the rank budget allows.
+            sag = SAG
+            cuts = kinds.count('Hole') + kinds.count('Pocket')
+            # Each cut has four half circles. Use even segment counts for
+            # extrema and reserve eight corner ranks. The sag guard can ask
+            # for more samples. Never truncate a mesh to fit a byte index.
+            minimum = min(resolution, 2*((254-8)//(8*cuts)))
         elif kinds.count('2DCircle')>2:
             sag = SAG
     mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)

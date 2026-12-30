@@ -202,8 +202,8 @@ def _display(regions, stock, cuts, roster, result):
     return dict(mesh, faces=len(faces), triangles=len(triangles), points=len(points))
 
 
-def check(raw, *, width, length, height, pocket=None, hole=None, second=None):
-    """Check stock, optional blind Pocket and up to two (x, y, diameter) through cuts in mm."""
+def check(raw, *, width, length, height, pocket=None, hole=None, second=None, third=None):
+    """Check up to three (x, y, diameter) through cuts in mm, in physical order."""
     stock = width, length, height
     cuts = []
     try:
@@ -212,7 +212,8 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None):
             need(depth < height, 'blind depth')
             cuts.append((0, 0, radius, depth))
         need(second is None or hole is not None, 'second Hole requires a first Hole')
-        for bore in (hole, second):
+        need(third is None or second is not None, 'third Hole requires a second Hole')
+        for bore in (hole, second, third):
             if bore is None:
                 continue
             x, y, diameter = bore

@@ -8,19 +8,24 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
-From a checkout with SciPy, build a plate with two equal Holes. Remove
-the first, check the survivor, widen it and restore the first Hole.
-All dimensions are in mm.
+From a checkout with SciPy, build three Ø10 holes. Remove the middle
+one, check that the original owners survived, then widen Hole 3 to
+Ø14. Each command reads a saved file without a sidecar. Use new file
+names on each run. All dimensions are in mm.
 
 ```sh
-python3 -m catre compose --pad 140 80 16 plate.CATPart
-python3 -m catre compose --from-part plate.CATPart --pocket 15 10 --hole -44 21 10 part.CATPart
-python3 -m catre compose --from-part part.CATPart --hole 38 -16 10 pair.CATPart
-python3 -m catre compose --from-part pair.CATPart --remove-hole 1 single.CATPart
-python3 -m tools.survivor161 --compare pair.CATPart single.CATPart --keep 2
-python3 -m catre edit single.CATPart hole.diameter 14 wide.CATPart
-python3 -m catre compose --from-part wide.CATPart --hole -44 21 10 restored.CATPart
+python3 -m catre compose --pad 180 110 20 --pocket 15 10 --hole -55 24 10 --hole 12 -32 10 --hole 54 18 10 three.CATPart
+python3 -m catre compose --from-part three.CATPart --remove-hole 2 two.CATPart
+python3 -m tools.ordered162 --compare three.CATPart two.CATPart --removed 2
+python3 -m catre inspect two.CATPart
+python3 -m catre edit two.CATPart hole3.diameter 14 wide.CATPart
+python3 -m catre compose --from-part wide.CATPart --hole 12 -32 10 restored.CATPart
 ```
+
+The two-hole revision should list `hole_slots` as `[1, 3]`. The third
+diameter keeps ID 4328 as it moves from row 179 to 140. Reusing the
+old row would select the wrong object or no object. See the [walkthrough](docs/M5.md#remove-the-middle-hole)
+and [offline measurements](formats/h162.md).
 
 [100 different plate designs](formats/h157.md) passed offline comparisons
 with independent Open CASCADE solids. These cover four operation sequences
@@ -29,7 +34,9 @@ independently positioned Holes. Widening the wrong one preserves volume
 but moves the centroid. [Removing the Pocket](formats/h159.md) gives
 a sixth sequence. Both Holes keep their own dimensions and positions.
 [Removing either Hole](docs/M5.md#remove-one-hole) preserves the other's
-sketch and driving dimensions. The composer rebuilds canonical documents.
+sketch and driving dimensions. [H-162](formats/h162.md) adds two
+three-Hole sequences, with and without a centered Pocket. The composer
+rebuilds canonical documents.
 Acceptance in CATIA and feature insertion into foreign files remain open.
 
 [Three parallel routes](docs/PARALLEL.md) · [M4 native inputs](docs/M4.md) · [M5 generator](docs/M5.md) · [M6 geometry](docs/M6.md)

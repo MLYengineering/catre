@@ -65,7 +65,7 @@ class Repeated(TestCase):
         cut = stock.pocket(15, 10)
         once = cut.hole(-44, 21, 10)
         for invalid in (
-            lambda: self.plan.hole(-44, -15, 8),
+            lambda: self.plan.hole(-44, -15, 8).hole(45, 20, 8),
             lambda: once.hole(38, -16, 10, positioned=False),
             lambda: cut.hole(-44, 21, 10, positioned=False).hole(38, -16, 10),
             lambda: stock.hole(-44, 21, 10).hole(38, -16, 10),

@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. The H-161 pending comparison covers synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
-| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with independent Holes. [H-161](../formats/h161.md) removes either member and preserves the other on six plates. | Generalize to an ordered group list. Build Holes 1, 2 and 3, delete 2, reopen and widen 3. Require the original identities of 1 and 3. |
-| M6 · Regeneration | In all 12 same-position controls a replacement Hole had byte-identical CGM, history and display. Owner checks distinguished them. | Compare signed rims and intermediate solids after middle removal. Stop on any wrong cap predecessor or stale wall, even at equal volume. |
+| M5 · Construction | [100 designs](../formats/h157.md) plus four sequences with independent Holes. [H-162](../formats/h162.md) keeps Holes 1 and 3 editable after deleting 2. | Put a blind Hole between two through Holes. Require an independent depth edit and restore the original sparse pair when removing the blind group at fixed identity. |
+| M6 · Regeneration | [24 states](../state/h162.json) agree with separate solids. All six renumbered controls had identical geometry but failed owner comparison. | Check that only the blind floor moves. Stop on a missing floor, stale wall, displaced through rim or changed owner. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.

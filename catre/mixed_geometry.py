@@ -26,8 +26,13 @@ def _prefix(number):
     return 'cut_' if number == 1 else f'cut{number}_'
 
 
-def journal(pocket, through, second=None):
-    """Build one or two through cuts on bare stock or after a centered blind Pocket."""
+# Internal CGM names follow physical cut order, independent of the retained
+# specification numbers. A new second cut may still be Hole 3 in the editor.
+_WIRES = ('', 'second_', 'third_')
+
+
+def journal(pocket, through, second=None, *more):
+    """Build up to three through cuts on bare stock or after a centered blind Pocket."""
     if type(pocket) is Block:
         block, cuts = pocket, []
     else:
@@ -35,8 +40,9 @@ def journal(pocket, through, second=None):
              'expected centered blind Pocket')
         block, cuts = pocket.base, [replace(pocket, x=0., y=0.)]
     sections = {}
-    holes = [through] if second is None else [through, second]
-    for i, hole in enumerate(holes):
+    holes = (through,) if second is None and not more else (through, second, *more)
+    need(len(holes) <= len(_WIRES), 'at most three through Holes')
+    for wire, hole in zip(_WIRES, holes):
         need(type(hole) is Through, 'expected through Hole')
         section = hole.section()
         section.packets()
@@ -44,7 +50,7 @@ def journal(pocket, through, second=None):
         for previous in cuts:
             Pair((previous, tool))
         cuts.append(tool)
-        sections[_prefix(len(cuts))+'circle'] = (section, '' if i == 0 else 'second_')
+        sections[_prefix(len(cuts))+'circle'] = (section, wire)
 
     j = Journal()
     # Keep the Pocket sketch. Replace each temporary circular sketch with its
@@ -88,7 +94,7 @@ def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, 
     for n, (op, _) in enumerate(holes):
         prefix = _prefix(n+1+int(pocket))
         mark = '' if prefix == 'cut_' else prefix
-        wire = '' if n == 0 else 'second_'
+        wire = _WIRES[n]
         need(features.get(op+1) == 'Solid' and features.get(op+13) == 'PRTSketch'
              and all(features.get(i) == 'SketchSupport' for i in (op-9, op+15)),
              'unexpected Hole supports')
@@ -117,5 +123,6 @@ def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, 
 def history(cgm, spec, identity, j):
     pocket = 'cut_circle' in j.ids
     need(sum(r.kind == 'Pocket' for r in parse(spec).rows) == int(pocket), 'Pocket history count')
-    after = partial(_through, pocket=pocket, count=2 if 'second_section' in j.ids else 1)
+    count = sum(wire+'section' in j.ids for wire in _WIRES)
+    after = partial(_through, pocket=pocket, count=count)
     return k1.graph(cgm, spec, identity, j, after_pockets=after)

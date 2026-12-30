@@ -21,10 +21,10 @@ def main():
                         help='cut the Pad or insert a Pocket before positioned Holes')
     pocket.add_argument('--remove-pocket', action='store_true',
                         help='remove a Pocket ahead of positioned Holes in --from-part')
-    pocket.add_argument('--remove-hole', type=int, choices=(1, 2), action=Once,
-                        help='remove one numbered Hole from a pair in --from-part')
+    pocket.add_argument('--remove-hole', type=int, choices=(1, 2, 3), action=Once,
+                        help='remove a numbered Hole from two or three in --from-part')
     build.add_argument('--hole', type=float, nargs=3, action='append', metavar=('X', 'Y', 'DIAMETER'),
-                       help='add a through Hole or refill the missing place in a pair')
+                       help='repeat for up to three through Holes, filling the lowest vacant number first')
     position = build.add_mutually_exclusive_group()
     position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     position.add_argument('--positioned-hole', action='store_true',
@@ -63,10 +63,9 @@ def main():
                 build.error('--free-hole requires a single Hole after a Pocket')
             if a.positioned_hole and (len(bores) != 1 or design.bore or design.recess):
                 build.error('--positioned-hole requires a single Hole on a bare Pad')
-            if len(bores) > 2:
-                build.error('at most two through Holes supported')
-            if len(bores) == 2:
-                design = design.hole_pair(*bores)
+            if len(bores) > 1:
+                for cut in bores:
+                    design = design.hole(*cut, positioned=True)
             elif bores:
                 positioned = None
                 if a.free_hole or a.positioned_hole:

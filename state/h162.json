@@ -1,0 +1,446 @@
+{
+  "summary": {
+    "states": 24,
+    "kernel_states": 24,
+    "rust_states": 24,
+    "rust_holes": 60,
+    "ocp": "7.8.1.1",
+    "order_and_reversal_checks": 6,
+    "renumbered_controls": 6,
+    "native_edit_verified": false
+  },
+  "cases": [
+    {
+      "case": 1,
+      "pocket": false,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 10,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 391287.61102,
+          "centroid_mm": [
+            -0.0441587,
+            -0.0401443,
+            10.0
+          ],
+          "triangles": 504
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 10,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 392858.407346,
+          "centroid_mm": [
+            0.0039984,
+            -0.1679319,
+            10.0
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 14,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 391350.442873,
+          "centroid_mm": [
+            -0.2040608,
+            -0.2379371,
+            10.0
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 14,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 389779.646546,
+          "centroid_mm": [
+            -0.2532427,
+            -0.1099373,
+            10.0
+          ],
+          "triangles": 504
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "pocket": true,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 10,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 384219.027549,
+          "centroid_mm": [
+            -0.0449711,
+            -0.0408828,
+            10.0919864
+          ],
+          "triangles": 472
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 10,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 385789.823876,
+          "centroid_mm": [
+            0.0040716,
+            -0.1710088,
+            10.0916118
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 14,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 384281.859402,
+          "centroid_mm": [
+            -0.2078144,
+            -0.2423138,
+            10.0919713
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 14,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 382711.063075,
+          "centroid_mm": [
+            -0.25792,
+            -0.1119678,
+            10.0923488
+          ],
+          "triangles": 472
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": false,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 8,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 320522.478158,
+          "centroid_mm": [
+            0.2104572,
+            0.0552019,
+            11.0
+          ],
+          "triangles": 504
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 8,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 321628.318772,
+          "centroid_mm": [
+            0.0343826,
+            0.1444068,
+            11.0
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 16,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 318310.79693,
+          "centroid_mm": [
+            0.5662768,
+            0.3647795,
+            11.0
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 16,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 317204.956316,
+          "centroid_mm": [
+            0.7460473,
+            0.27541,
+            11.0
+          ],
+          "triangles": 504
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": true,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 8,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 316903.363421,
+          "centroid_mm": [
+            0.2128607,
+            0.0558323,
+            11.0799417
+          ],
+          "triangles": 472
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 8,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 318009.204035,
+          "centroid_mm": [
+            0.0347739,
+            0.1460502,
+            11.0796637
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 16,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 314691.682193,
+          "centroid_mm": [
+            0.5727893,
+            0.3689747,
+            11.0805036
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 16,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 313585.841579,
+          "centroid_mm": [
+            0.7546574,
+            0.2785885,
+            11.0807875
+          ],
+          "triangles": 472
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": false,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 9,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 193753.84431,
+          "centroid_mm": [
+            -0.2082911,
+            -0.1120462,
+            8.75
+          ],
+          "triangles": 504
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 9,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 194867.146207,
+          "centroid_mm": [
+            0.0,
+            -0.1885334,
+            8.75
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 11,
+          "rows": 132,
+          "vpglobal": "f4",
+          "volume_mm3": 194317.367492,
+          "centroid_mm": [
+            0.1025615,
+            -0.23575,
+            8.75
+          ],
+          "triangles": 404
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 11,
+          "rows": 171,
+          "vpglobal": "f6",
+          "volume_mm3": 193204.065596,
+          "centroid_mm": [
+            -0.1057313,
+            -0.1593172,
+            8.75
+          ],
+          "triangles": 504
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": true,
+      "states": [
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 9,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 192022.04136,
+          "centroid_mm": [
+            -0.2101696,
+            -0.1130567,
+            8.8063673
+          ],
+          "triangles": 472
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 9,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 193135.343256,
+          "centroid_mm": [
+            0.0,
+            -0.1902239,
+            8.8060424
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            3
+          ],
+          "diameter3": 11,
+          "rows": 159,
+          "vpglobal": "fd",
+          "volume_mm3": 192585.564542,
+          "centroid_mm": [
+            0.1034838,
+            -0.2378699,
+            8.8062024
+          ],
+          "triangles": 500
+        },
+        {
+          "slots": [
+            1,
+            2,
+            3
+          ],
+          "diameter3": 11,
+          "rows": 198,
+          "vpglobal": "32cc000000",
+          "volume_mm3": 191472.262645,
+          "centroid_mm": [
+            -0.1066876,
+            -0.1607582,
+            8.8065292
+          ],
+          "triangles": 472
+        }
+      ]
+    }
+  ]
+}
