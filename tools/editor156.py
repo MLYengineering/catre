@@ -16,7 +16,8 @@ from struct import error as struct_error, pack
 import sys
 import time
 
-from catre.graph import uint
+from catre.graph import header_id, uint
+from catre.synchro import parts
 from catre.synchro import INPUT, STALE, SYNCED, flag_at
 from tools import pending149, profile98
 from tools.pending149 import Part, Refused, apply, plan
@@ -52,7 +53,7 @@ def parameters(raw):
         if row.kind not in pending149.SCALARS:
             continue
         item = dict(serial=i, kind=row.kind, role=row.role, set=not part.unset(i), value=None, used_by=None,
-                    depends=[], editable=False, reason=None)
+                    depends=[], editable=False, reason=None, by_identifier=False)
         if not item['set']:
             item['reason'] = 'holds no number'
         elif part.pending:
@@ -68,6 +69,8 @@ def parameters(raw):
                 cleared, stale = plan(part, {i})
                 item['used_by'] = owner(part, i)
                 item['depends'] = sorted(Counter(part.rows[j].kind for j in stale).items())
+                # A link of the part was not read and its target taken from the identifier instead.
+                item['by_identifier'] = bool(part.by_identifier)
                 if not cleared:
                     item['reason'] = 'nothing depends on it'
                 elif not any(part.rows[j].kind == 'MechanicalPart' for j in stale):
@@ -125,6 +128,17 @@ def verify(raw, made, serial, value):
     new = y[want['identifier'][0]:want['identifier'][1]]
     checks['identifier_is_new_in_the_part'] = new != x[want['identifier'][0]:want['identifier'][1]] and \
         pending149.compact_at(new, 0)[0] not in set(part.ids.values())
+    # The identifier once more, by the header decoder of catre.graph, which shares no code with the one
+    # that placed the edit. It has to see the old identifier in the original and the new one in the copy.
+    try:
+        row = part.rows[serial]
+        head, body, _ = parts(x, row)
+        old_seen = header_id(x[head:body-6], part.words, extended=True)
+        new_seen = header_id(y[head:body-6], part.words, extended=True)
+        checks['identifier_agrees_with_the_general_decoder'] = \
+            old_seen == part.ids[serial] and new_seen == pending149.compact_at(new, 0)[0] != old_seen
+    except (ValueError, IndexError, KeyError, struct_error):
+        checks['identifier_agrees_with_the_general_decoder'] = None
     p, q = a['CATProdCont'], b['CATProdCont']
     at = part.product_flag_at
     checks['product_node_is_stale_and_nothing_else'] = [i for i in range(len(p)) if p[i] != q[i]] == [at] and \
@@ -178,7 +192,8 @@ def try_part(raw, count=3):
                edits=[])
     for p in pick(items, count):
         value = new_value(p['value'])
-        row = dict(serial=p['serial'], kind=p['kind'], role=p['role'], used_by=p['used_by'], old=p['value'], new=value)
+        row = dict(serial=p['serial'], kind=p['kind'], role=p['role'], used_by=p['used_by'], old=p['value'], new=value,
+                   by_identifier=p['by_identifier'])
         try:
             made = edit(raw, p['serial'], value)
             row.update(verify(raw, made, p['serial'], value))
@@ -186,6 +201,7 @@ def try_part(raw, count=3):
             row.update(ok=False, refused=str(exc)[:50])
         out['edits'].append(row)
     out['verified'] = sum(e['ok'] for e in out['edits'])
+    out['verified_by_links_alone'] = sum(e['ok'] and not e['by_identifier'] for e in out['edits'])
     return out
 
 
@@ -198,6 +214,7 @@ def survey(folder, count=3, limit=None):
     by_release, failed_checks, refused, reasons, used = {}, Counter(), Counter(), Counter(), Counter()
     seen, parts, read, edited, verified_parts, edits, verified = set(), 0, 0, 0, 0, 0, 0
     digests = []
+    guessed_parts = 0
     for path in paths:
         if path.stat().st_size > LIMIT:
             continue
@@ -225,6 +242,9 @@ def survey(folder, count=3, limit=None):
             verified_parts += 1
             group['verified_parts'] += 1
             digests.append(digest)
+            if not row['verified_by_links_alone']:
+                group['of_them_only_with_a_target_found_by_identifier'] += 1
+                guessed_parts += 1
         for e in row['edits']:
             if e['ok']:
                 used[f"{e['kind']} {e['role']}"] += 1
@@ -233,6 +253,7 @@ def survey(folder, count=3, limit=None):
             else:
                 failed_checks.update(k for k, v in e['checks'].items() if v is False)
     return dict(distinct_parts=parts, read=read, parts_with_an_edit_tried=edited, parts_with_a_verified_edit=verified_parts,
+                of_them_only_with_a_target_found_by_identifier=guessed_parts,
                 edits_tried=edits, edits_verified=verified, by_release={k: dict(v) for k, v in sorted(by_release.items())},
                 roles_edited=dict(used.most_common(25)), failed_checks=dict(failed_checks), refused=dict(refused.most_common(10)),
                 reasons=dict(reasons.most_common(14)), seconds=round(time.time()-started),
