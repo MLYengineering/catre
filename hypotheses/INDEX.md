@@ -34,6 +34,8 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+After session 2 · [H-149 · Can the mark of a pending edit be predicted for every feature?](H-149.md)
+
 Session 2 · [H-148 · Can a report identify the first rebuild after a missing observation?](H-148.md)
 
 Session 2 · [H-147 · Which generated edits isolate a stale solid?](H-147.md)
@@ -173,3 +175,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-134 | [Read the limits of saved R18 plates](H-134.md) |
 | H-145 | [One macro for the second native session](H-145.md) |
 | H-146 | [Five tests of the second session that can fail](H-146.md) |
+| H-149 | [The mark of a pending edit, for any parameter of any feature](H-149.md) |
