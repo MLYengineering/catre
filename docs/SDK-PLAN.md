@@ -98,6 +98,13 @@ controls the first numerical match missed seven drivers. Every pending
 candidate still needs its own native result. The offline Python check
 leaves the actual delivery path unverified.
 
+[H-153](../formats/h153.md) keeps the 21 generated pending controls
+byte-identical and tests five changes of record length in memory.
+For the manual comparison predict the new identifier and every affected
+length from the source. Require the complete product and specification
+streams with one common edit time. A stale status alone cannot validate
+the identifier choice.
+
 Enable a narrowly scoped native edit only after the matching manual
 comparison succeeds. Keep the source intact, write a separate copy and
 verify the feature bindings, fixed dimensions and unaffected data. In the
