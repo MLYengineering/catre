@@ -18,7 +18,7 @@ from struct import pack, unpack_from
 import sys
 
 from catre.foundation import compact
-from catre.graph import compact_at, tables, uint, word
+from catre.graph import compact_at, header_id, tables, uint, word
 from catre.scope import need
 from catre.synchro import INPUT, OUTPUT, STALE, SYNCED, State, flag_at, parts
 from catre.sections import section
@@ -66,6 +66,39 @@ def objects(spec):
     return {r.serial: r for r in rows}, words
 
 
+def product_node(product):
+    """Where the product stream keeps the stale bit of the part, and the identifier of that node.
+
+    k24.product_node expects the R21 header and one fixed frame. Other releases have neither, but the
+    same object section with one ASMPRODUCT object. The identifier is None where its header is not read.
+    """
+    try:
+        row, ident = k24.product_node(product)
+        return flag_at(row), ident
+    except (ValueError, IndexError, KeyError):
+        pass
+    try:
+        found = list(tables(product))
+        if len(found) != 1:
+            return None, None
+        _, stop, words = found[0]
+        starts = [m.start() for m in OBJECTS.finditer(product[:stop])]
+        if len(starts) != 1:
+            return None, None
+        rows, _ = section(product, starts[0], stop, words)
+    except (ValueError, IndexError, KeyError):
+        return None, None
+    nodes = [r for r in rows if r.kind == 'ASMPRODUCT']
+    if len(nodes) != 1:
+        return None, None
+    try:
+        head, body, _ = parts(product, nodes[0])
+        ident = header_id(product[head:body-6], words)
+    except (ValueError, IndexError, KeyError):
+        ident = None
+    return flag_at(nodes[0]), ident
+
+
 class Part:
     """The specification of one part as objects, with the place of both streams in the file."""
 
@@ -89,11 +122,7 @@ class Part:
             self.by_ident.setdefault(ident, []).append(i)
         # The product node carries the stale bit of the part. Where it cannot be read the mark can still
         # be planned, but not written.
-        try:
-            row, self.product_ident = k24.product_node(self.product)
-            self.product_flag_at = flag_at(row)
-        except (ValueError, IndexError, KeyError):
-            self.product_ident = self.product_flag_at = None
+        self.product_flag_at, self.product_ident = product_node(self.product)
 
     @property
     def pending(self):
@@ -228,6 +257,11 @@ def fresh_identifier(part, width):
     """
     used = set(part.ids.values()) | {part.product_ident or 0, 0, 0xffffffff}
     top = max(n for n in used if n != 0xffffffff)
+    if part.product_ident is None:
+        # In R21 the product node has the identifier behind the highest of the part. Where it is not
+        # read, that one is left free.
+        used.add(top+1)
+        top += 1
     if width == 5:
         return top+1
     low, high = {1: (1, 80), 2: (80, 5120)}.get(width, (0, 0))
