@@ -1,0 +1,1271 @@
+{
+ "schema": "catre.pending/1",
+ "hypothesis": "H-149",
+ "status": "candidate",
+ "catia_tested": false,
+ "control": {
+  "part": "A6 of H-129, built by tools.pending131",
+  "taken_by_catia_at_a_plain_update": true,
+  "reproduced_byte_for_byte": true
+ },
+ "pending_pairs": {
+  "P01_pending.CATPart": {
+   "pair": "E01",
+   "bytes": 63418,
+   "sha256": "b930d53e46cbfc53f9017d34e4027446dfd491e89b631f75dce9878b27b5e33f",
+   "lengths": {
+    "76": 18.0
+   },
+   "stale_objects": 29,
+   "profile98_violations": 18,
+   "profile98_checked": 636
+  },
+  "P02_pending.CATPart": {
+   "pair": "E02",
+   "bytes": 63418,
+   "sha256": "7809aaaa63c159ec006baeede37f64ffe4fdbea963ebdea37d5ac7d1ab06736c",
+   "lengths": {
+    "64": 12.0
+   },
+   "stale_objects": 25,
+   "profile98_violations": 18,
+   "profile98_checked": 636
+  },
+  "P03_pending.CATPart": {
+   "pair": "E03",
+   "bytes": 66727,
+   "sha256": "a0c7b65fbaea6b7ece606bbd3419f0b70e58332c19e17699d33d3f83ba4ff4d1",
+   "lengths": {
+    "29": 20.0
+   },
+   "stale_objects": 29,
+   "profile98_violations": 19,
+   "profile98_checked": 605
+  },
+  "P04_pending.CATPart": {
+   "pair": "E04",
+   "bytes": 66727,
+   "sha256": "0819d84133fa970f0fa91ed2bbcc48affcb74175684afe18f4f49d00c0f19000",
+   "lengths": {
+    "69": 12.0
+   },
+   "stale_objects": 28,
+   "profile98_violations": 19,
+   "profile98_checked": 605
+  },
+  "P05_pending.CATPart": {
+   "pair": "E05",
+   "bytes": 64602,
+   "sha256": "2d24cb7931db323fb7f26e9cc93047e1f293da527df02cb59d59b58b1e153f15",
+   "lengths": {
+    "72": 16.0
+   },
+   "stale_objects": 29,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P06_pending.CATPart": {
+   "pair": "E06",
+   "bytes": 64602,
+   "sha256": "cb9174870a53e9ee277482053c885f17007d742505d8edd02631aecbc72df31c",
+   "lengths": {
+    "62": 11.0,
+    "68": 11.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P07_pending.CATPart": {
+   "pair": "E07",
+   "bytes": 64094,
+   "sha256": "9b03d0b78cc26df053e8762c815e48bd349cba0896514c2f6276d7f59c835375",
+   "lengths": {
+    "29": 20.0,
+    "62": 20.0,
+    "68": 20.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P08_pending.CATPart": {
+   "pair": "E08",
+   "bytes": 64094,
+   "sha256": "c50a5fdfe8ed3cc88e4663421bd1c8717d1b198e0105dd633e80c8e5380680e8",
+   "lengths": {
+    "72": 16.0
+   },
+   "stale_objects": 27,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P09_pending.CATPart": {
+   "pair": "E09",
+   "bytes": 69605,
+   "sha256": "10f63dbf9f1df475c78a1ad8c2da6eebed17a40d2aa0370d290fe7056586891d",
+   "lengths": {
+    "72": 12.0
+   },
+   "stale_objects": 35,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P10_pending.CATPart": {
+   "pair": "E10",
+   "bytes": 69605,
+   "sha256": "7f9d6f070cea49e9492c45a2ccece7d2d85e87bc26e52d107b162c03a39230d0",
+   "lengths": {
+    "62": 17.0,
+    "68": 17.0
+   },
+   "stale_objects": 36,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P11_pending.CATPart": {
+   "pair": "E11",
+   "bytes": 69605,
+   "sha256": "3f9f5c8960bf936979f2ac3a80ef3ccce409446a2e2510d894f72f59d82f706a",
+   "lengths": {
+    "78": 20.0
+   },
+   "stale_objects": 36,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P12_pending.CATPart": {
+   "pair": "E12",
+   "bytes": 69605,
+   "sha256": "0fab89482ec348695ab37d2e1d1a757516f78ecd7c310688410bb7713a749661",
+   "lengths": {
+    "79": 7.0
+   },
+   "stale_objects": 36,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P13_pending.CATPart": {
+   "pair": "E13",
+   "bytes": 66240,
+   "sha256": "37bcd1be0d05a9e3f018cbafea47fa924b2d5d39a04cd531153f0a2b7e60cd31",
+   "lengths": {
+    "62": 17.0,
+    "68": 17.0
+   },
+   "stale_objects": 34,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P14_pending.CATPart": {
+   "pair": "E14",
+   "bytes": 66240,
+   "sha256": "0a58983d71920b231a40ba0c7e6dd0c74f940c690446c44a208d33164076b6a2",
+   "lengths": {
+    "73": 12.0
+   },
+   "stale_objects": 33,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P15_pending.CATPart": {
+   "pair": "E15",
+   "bytes": 77612,
+   "sha256": "f20e61aa62f60d4197e89cc8e44aa63c48066b96bbab24b03bcfce2d5e63e41f",
+   "lengths": {
+    "29": 27.0,
+    "99": 27.0,
+    "105": 27.0
+   },
+   "stale_objects": 41,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P16_pending.CATPart": {
+   "pair": "E16",
+   "bytes": 77612,
+   "sha256": "aa537db933a40b42d8a7aecf8c22bb292d7fbe4949706819f24422cd6c9b642a",
+   "lengths": {
+    "72": 12.0
+   },
+   "stale_objects": 38,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P17_pending.CATPart": {
+   "pair": "E17",
+   "bytes": 77612,
+   "sha256": "05a120e4ef43279da5b9d756bc8aeff53e7a38788aec55a7fd41ee4e6de56405",
+   "lengths": {
+    "62": 16.0,
+    "68": 16.0
+   },
+   "stale_objects": 39,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P18_pending.CATPart": {
+   "pair": "E18",
+   "bytes": 77612,
+   "sha256": "3a3a2b5c175a67a9e23feec36cb54f8041095137793ff3cb61f06e41062ba1d8",
+   "lengths": {
+    "109": 14.0
+   },
+   "stale_objects": 36,
+   "profile98_violations": 31,
+   "profile98_checked": 609
+  },
+  "P19_pending.CATPart": {
+   "pair": "E19",
+   "bytes": 75646,
+   "sha256": "9974a3de603fbbf1b62539a0882253a06be2cca9a74fd843a8c06516021c3e23",
+   "lengths": {
+    "29": 27.0,
+    "91": 27.0,
+    "97": 27.0
+   },
+   "stale_objects": 31,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P20_pending.CATPart": {
+   "pair": "E20",
+   "bytes": 75646,
+   "sha256": "926461f764954a3be4d082ed78284e5bd98661840d81fd7529122ba76eaba91d",
+   "lengths": {
+    "78": 18.0
+   },
+   "stale_objects": 34,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P21_pending.CATPart": {
+   "pair": "E21",
+   "bytes": 75646,
+   "sha256": "3ff94ebec10cf233d296cae2e5505e911fd423dcd8a67f80440c0486c891195e",
+   "lengths": {
+    "66": 16.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P22_pending.CATPart": {
+   "pair": "E22",
+   "bytes": 75646,
+   "sha256": "5683fc4a1cd6734a9338b748b7f109db7235e9aaaa110821a96f2067b07d5766",
+   "lengths": {
+    "101": 14.0
+   },
+   "stale_objects": 27,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P23_pending.CATPart": {
+   "pair": "E23",
+   "bytes": 76607,
+   "sha256": "9a42b81d5246d01c81bebda844c537f3909a15db63b94019c5529f3d8571443c",
+   "lengths": {
+    "29": 27.0,
+    "91": 27.0,
+    "97": 27.0
+   },
+   "stale_objects": 31,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P24_pending.CATPart": {
+   "pair": "E24",
+   "bytes": 76607,
+   "sha256": "533378e0d21ff3894183a124c27f866be9c2f8ff01476e39a1b846ab4af1fb1c",
+   "lengths": {
+    "78": 18.0
+   },
+   "stale_objects": 34,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P25_pending.CATPart": {
+   "pair": "E25",
+   "bytes": 76607,
+   "sha256": "7da1c3c92f03d0307259eb7adf98d6809829133302c546381e202337fdfd4fd6",
+   "lengths": {
+    "66": 16.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P26_pending.CATPart": {
+   "pair": "E26",
+   "bytes": 76607,
+   "sha256": "26e0bcafe3ce49880a5ac8eedf537087ec0fd8b22277f2b6ff5598db547e8ab8",
+   "lengths": {
+    "101": 14.0
+   },
+   "stale_objects": 27,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P27_pending.CATPart": {
+   "pair": "E27",
+   "bytes": 76607,
+   "sha256": "97393117af388793026864031498271f15e6a86e6017c31858347768dc84d3e9",
+   "lengths": {
+    "117": 50.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P28_pending.CATPart": {
+   "pair": "E28",
+   "bytes": 76607,
+   "sha256": "90575f721769725db78b62771b0ebf6e8262379e4edccc8620d33dc97b2c05c2",
+   "lengths": {
+    "119": 20.0
+   },
+   "stale_objects": 30,
+   "profile98_violations": 36,
+   "profile98_checked": 654
+  },
+  "P29_pending.CATPart": {
+   "pair": "E29",
+   "bytes": 65327,
+   "sha256": "66bba5ae81b69b2fe615965366cbf046ea4ecd1a08bb59779360222dd70f260f",
+   "lengths": {
+    "29": 22.0
+   },
+   "stale_objects": 47,
+   "profile98_violations": 1,
+   "profile98_checked": 587
+  },
+  "P30_pending.CATPart": {
+   "pair": "E30",
+   "bytes": 85688,
+   "sha256": "940baeddea3060fd89af07228a857f031f4f1abc259b943b8f9a2a7c8494e0e9",
+   "lengths": {
+    "69": 11.0
+   },
+   "stale_objects": 38,
+   "profile98_violations": 21,
+   "profile98_checked": 608
+  },
+  "P31_pending.CATPart": {
+   "pair": "E31",
+   "bytes": 122661,
+   "sha256": "50c4f8228bc4bff92a3c9f08a44b1180c9e4313398b3c714a8ec2afe487e557f",
+   "lengths": {
+    "118": 4.0
+   },
+   "stale_objects": 61,
+   "profile98_violations": 24,
+   "profile98_checked": 619
+  },
+  "P32_pending.CATPart": {
+   "pair": "E32",
+   "bytes": 78133,
+   "sha256": "a0d33034875959f2f52fb443d8af72fd4ac909c4933de4ec6ac0cef0d43dd9ee",
+   "lengths": {
+    "123": 63.0
+   },
+   "stale_objects": 37,
+   "profile98_violations": 22,
+   "profile98_checked": 620
+  }
+ },
+ "native_harvest": {
+  "source": "second native session, saves built and pending of each specimen, local",
+  "specimens": 28,
+  "prediction_exact": [
+   "boolean_add",
+   "boolean_remove",
+   "chamfer",
+   "fillet",
+   "formula",
+   "hole_blind",
+   "hole_cbore",
+   "hole_cdrill",
+   "hole_csink",
+   "hole_depth",
+   "hole_taper",
+   "hole_thread",
+   "hole_through",
+   "hole_v",
+   "mirror",
+   "pad_len",
+   "pad_second",
+   "pad_sym",
+   "pattern_rect",
+   "pocket_depth",
+   "shaft",
+   "shell",
+   "twin_pad"
+  ],
+  "written_identical": [
+   "boolean_add",
+   "boolean_remove",
+   "chamfer",
+   "fillet",
+   "formula",
+   "hole_blind",
+   "hole_cbore",
+   "hole_cdrill",
+   "hole_csink",
+   "hole_depth",
+   "hole_taper",
+   "hole_thread",
+   "hole_through",
+   "hole_v",
+   "mirror",
+   "pad_second",
+   "pad_sym",
+   "pocket_depth",
+   "shaft",
+   "shell",
+   "twin_pad"
+  ],
+  "cases": {
+   "pad_len": {
+    "family": "pad",
+    "changed": [
+     [
+      29,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identifier of another width (+1 byte)"
+   },
+   "pad_second": {
+    "family": "pad",
+    "changed": [
+     [
+      32,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "pad_sym": {
+    "family": "pad",
+    "changed": [
+     [
+      29,
+      "LENGTH",
+      "Length"
+     ],
+     [
+      32,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 10,
+     "predicted": 10,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 8,
+     "predicted": 8,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "twin_pad": {
+    "family": "pad",
+    "changed": [
+     [
+      29,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 8,
+     "predicted": 8,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "pocket_depth": {
+    "family": "pocket",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "pocket_through": {
+    "family": "pocket",
+    "changed": [
+     [
+      66,
+      "Limit",
+      "Limit"
+     ],
+     [
+      67,
+      "PrismLimitType",
+      "PrismLimitType"
+     ],
+     [
+      68,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 7,
+     "predicted": 7,
+     "missing": [
+      [
+       66,
+       "Limit",
+       "Init"
+      ]
+     ],
+     "extra": [
+      [
+       66,
+       "Limit",
+       "Length"
+      ]
+     ]
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": false,
+    "written_by_us": "not a scalar edit: LENGTH, Limit, PrismLimitType"
+   },
+   "circle_radius": {
+    "family": "sketch",
+    "changed": [
+     [
+      60,
+      "LENGTH",
+      "Radius"
+     ],
+     [
+      61,
+      "ConstraintDYS",
+      "ConstraintDYS"
+     ]
+    ],
+    "markers": {
+     "observed": 14,
+     "predicted": 13,
+     "missing": [
+      [
+       61,
+       "ConstraintDYS",
+       "Activity"
+      ]
+     ],
+     "extra": []
+    },
+    "flags": {
+     "observed": 9,
+     "predicted": 9,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": false,
+    "written_by_us": "not a scalar edit: ConstraintDYS, LENGTH"
+   },
+   "plate_big": {
+    "family": "sketch",
+    "changed": [
+     [
+      60,
+      "LENGTH",
+      "Radius"
+     ],
+     [
+      61,
+      "ConstraintDYS",
+      "ConstraintDYS"
+     ]
+    ],
+    "markers": {
+     "observed": 14,
+     "predicted": 13,
+     "missing": [
+      [
+       61,
+       "ConstraintDYS",
+       "Activity"
+      ]
+     ],
+     "extra": []
+    },
+    "flags": {
+     "observed": 9,
+     "predicted": 9,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": false,
+    "written_by_us": "not a scalar edit: ConstraintDYS, LENGTH"
+   },
+   "hole_blind": {
+    "family": "hole",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Diameter"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_depth": {
+    "family": "hole",
+    "changed": [
+     [
+      64,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_v": {
+    "family": "hole",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Diameter"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_through": {
+    "family": "hole",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Diameter"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_cbore": {
+    "family": "hole",
+    "changed": [
+     [
+      93,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_csink": {
+    "family": "hole",
+    "changed": [
+     [
+      93,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_cdrill": {
+    "family": "hole",
+    "changed": [
+     [
+      93,
+      "LENGTH",
+      "Depth"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_taper": {
+    "family": "hole",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Diameter"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_thread": {
+    "family": "hole",
+    "changed": [
+     [
+      69,
+      "LENGTH",
+      "ThreadingDepth"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "hole_moved": {
+    "family": "hole",
+    "changed": [
+     [
+      61,
+      "2DPoint",
+      "Point"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 0,
+     "missing": [
+      [
+       2,
+       "MechanicalPart",
+       "_FtrList"
+      ],
+      [
+       3,
+       "HybridBody",
+       "_FtrList"
+      ],
+      [
+       5,
+       "MechanicalPartProperties",
+       "ResultIN"
+      ],
+      [
+       53,
+       "Hole",
+       "ResultOUT"
+      ],
+      [
+       53,
+       "Hole",
+       "Sketch"
+      ]
+     ],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 0,
+     "missing": [
+      [
+       2,
+       "MechanicalPart"
+      ],
+      [
+       3,
+       "HybridBody"
+      ],
+      [
+       5,
+       "MechanicalPartProperties"
+      ],
+      [
+       53,
+       "Hole"
+      ],
+      [
+       55,
+       "PRTSketch"
+      ]
+     ],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": false,
+    "written_by_us": "not a scalar edit: 2DPoint"
+   },
+   "shaft": {
+    "family": "revolve",
+    "changed": [
+     [
+      29,
+      "ANGLE",
+      "FirstAngle"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "pattern_rect": {
+    "family": "pattern",
+    "changed": [
+     [
+      93,
+      "Integer",
+      "Nb1"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "not a scalar edit: Integer"
+   },
+   "mirror": {
+    "family": "pattern",
+    "changed": [
+     [
+      29,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 8,
+     "predicted": 8,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "boolean_add": {
+    "family": "body",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 9,
+     "predicted": 9,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 7,
+     "predicted": 7,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "boolean_remove": {
+    "family": "body",
+    "changed": [
+     [
+      68,
+      "LENGTH",
+      "Length"
+     ]
+    ],
+    "markers": {
+     "observed": 9,
+     "predicted": 9,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 7,
+     "predicted": 7,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "fillet": {
+    "family": "dress-up",
+    "changed": [
+     [
+      56,
+      "LENGTH",
+      "Radius"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "chamfer": {
+    "family": "dress-up",
+    "changed": [
+     [
+      56,
+      "LENGTH",
+      "Length1"
+     ]
+    ],
+    "markers": {
+     "observed": 6,
+     "predicted": 6,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "shell": {
+    "family": "dress-up",
+    "changed": [
+     [
+      58,
+      "LENGTH",
+      "IntOffset"
+     ]
+    ],
+    "markers": {
+     "observed": 5,
+     "predicted": 5,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 4,
+     "predicted": 4,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   },
+   "sketch_cst": {
+    "family": "sketch",
+    "changed": [
+     [
+      30,
+      "LENGTH",
+      "Length"
+     ],
+     [
+      31,
+      "ConstraintDYS",
+      "ConstraintDYS"
+     ]
+    ],
+    "markers": {
+     "observed": 14,
+     "predicted": 13,
+     "missing": [
+      [
+       31,
+       "ConstraintDYS",
+       "Activity"
+      ]
+     ],
+     "extra": []
+    },
+    "flags": {
+     "observed": 9,
+     "predicted": 9,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": false,
+    "written_by_us": "not a scalar edit: ConstraintDYS, LENGTH"
+   },
+   "formula": {
+    "family": "knowledge",
+    "changed": [
+     [
+      29,
+      "LENGTH",
+      "Length"
+     ],
+     [
+      53,
+      "LENGTH",
+      "Height"
+     ]
+    ],
+    "markers": {
+     "observed": 8,
+     "predicted": 8,
+     "missing": [],
+     "extra": []
+    },
+    "flags": {
+     "observed": 7,
+     "predicted": 7,
+     "missing": [],
+     "extra": []
+    },
+    "other": [],
+    "product_stale": true,
+    "exact": true,
+    "written_by_us": "identical"
+   }
+  }
+ }
+}
