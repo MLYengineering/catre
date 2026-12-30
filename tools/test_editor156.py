@@ -79,6 +79,17 @@ class EditorTests(TestCase):
         at = spec+want['identifier'][0]
         shifted[at:at+5] = PLATE[at:at+5]
         self.assertIn('identifier_agrees_with_the_general_decoder', fails(bytes(shifted)))
+        # The new identifier is the one of the product node. A counterexample that H-158 found against the
+        # first verifier, which compared with the objects of the specification only.
+        self.assertEqual(want['identifier'][1]-want['identifier'][0], 5)
+        clash = bytearray(self.made)
+        at = spec+want['identifier'][0]
+        clash[at:at+5] = b'\x80'+part.product_ident.to_bytes(4, 'little')
+        self.assertIn('identifier_is_new_in_the_part', fails(bytes(clash)))
+        # A flag on the way left clear: the object keeps an input that is no longer synchronized.
+        short = bytearray(self.made)
+        short[spec+want['flags'][0]] &= ~0x04
+        self.assertIn('every_object_with_an_open_input_is_stale', fails(bytes(short)))
         # The part itself is no edit of itself.
         self.assertFalse(editor156.verify(PLATE, PLATE, serial, 18.0)['ok'])
 
@@ -109,6 +120,31 @@ class EditorTests(TestCase):
     def test_a_pending_part_is_not_edited_again(self):
         self.assertEqual({p['reason'] for p in editor156.parameters(self.made) if p['set']}, {'part is already pending'})
         self.assertFalse(editor156.try_part(self.made)['edits'])
+
+
+class MarksTests(TestCase):
+    def test_both_properties_on_the_plate_calm_and_pending(self):
+        from tools import marks160
+        radius, = [p for p in editor156.parameters(PLATE) if p['role'] == 'Radius']
+        made = editor156.edit(PLATE, radius['serial'], 18.0)
+        calm, pending = marks160.marks(pending149.Part(PLATE)), marks160.marks(pending149.Part(made))
+        self.assertEqual((calm['pending'], calm['root_agrees']), (False, True))
+        self.assertEqual((pending['pending'], pending['root_agrees']), (True, True))
+        for found in (calm, pending):
+            self.assertEqual(found['objects_with_an_open_input'], found['of_them_stale'])
+        # The edit adds the objects on the way to those that already had an open input.
+        self.assertEqual(pending['objects_with_an_open_input']-calm['objects_with_an_open_input'], 9)
+
+    def test_the_record(self):
+        from tools import marks160
+        record = json.loads(marks160.RECORD.read_text(encoding='ascii'))
+        public, native = record['public']['all'], record['native']['all']
+        self.assertEqual((public['parts_with_product_node'], public['root_agrees'], public['pending']), (673, 673, 11))
+        self.assertEqual((public['objects_with_an_open_input'], public['of_them_stale']), (10357, 10355))
+        self.assertEqual((native['parts_with_product_node'], native['root_agrees']), (682, 682))
+        self.assertEqual(native['objects_with_an_open_input'], native['of_them_stale'])
+        self.assertEqual(sorted(record['public']['by_release']),
+                         ['R19', 'R20', 'R21', 'R23', 'R24', 'R25', 'R26', 'R28', 'R32'])
 
 
 class RecordTests(TestCase):

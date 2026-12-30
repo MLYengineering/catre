@@ -1,0 +1,115 @@
+{
+ "schema": "catre.marks/1",
+ "hypothesis": "H-160",
+ "status": "candidate",
+ "catia_tested": false,
+ "public": {
+  "source": "the public parts of the population profile of H-098, local",
+  "by_release": {
+   "R19": {
+    "parts": 568,
+    "parts_with_product_node": 455,
+    "root_agrees": 455,
+    "pending": 7,
+    "objects_with_an_open_input": 8315,
+    "of_them_stale": 8313
+   },
+   "R20": {
+    "parts": 102,
+    "parts_with_product_node": 78,
+    "root_agrees": 78,
+    "pending": 2,
+    "objects_with_an_open_input": 539,
+    "of_them_stale": 539
+   },
+   "R21": {
+    "parts": 188,
+    "objects_with_an_open_input": 1149,
+    "of_them_stale": 1149,
+    "parts_with_product_node": 107,
+    "root_agrees": 107,
+    "pending": 1
+   },
+   "R23": {
+    "parts": 14,
+    "parts_with_product_node": 8,
+    "root_agrees": 8,
+    "pending": 1,
+    "objects_with_an_open_input": 15,
+    "of_them_stale": 15
+   },
+   "R24": {
+    "parts": 26,
+    "parts_with_product_node": 20,
+    "root_agrees": 20,
+    "pending": 0,
+    "objects_with_an_open_input": 313,
+    "of_them_stale": 313
+   },
+   "R25": {
+    "parts": 1,
+    "parts_with_product_node": 1,
+    "root_agrees": 1,
+    "pending": 0,
+    "objects_with_an_open_input": 2,
+    "of_them_stale": 2
+   },
+   "R26": {
+    "parts": 2,
+    "parts_with_product_node": 2,
+    "root_agrees": 2,
+    "pending": 0,
+    "objects_with_an_open_input": 3,
+    "of_them_stale": 3
+   },
+   "R28": {
+    "parts": 1,
+    "parts_with_product_node": 1,
+    "root_agrees": 1,
+    "pending": 0,
+    "objects_with_an_open_input": 21,
+    "of_them_stale": 21
+   },
+   "R32": {
+    "parts": 1,
+    "parts_with_product_node": 1,
+    "root_agrees": 1,
+    "pending": 0,
+    "objects_with_an_open_input": 0,
+    "of_them_stale": 0
+   }
+  },
+  "all": {
+   "parts": 903,
+   "parts_with_product_node": 673,
+   "root_agrees": 673,
+   "pending": 11,
+   "objects_with_an_open_input": 10357,
+   "of_them_stale": 10355
+  },
+  "exceptions": [
+   "one R19 part: two Integer parameters keep an unsynchronized Valby and are not stale"
+  ]
+ },
+ "native": {
+  "source": "every part of the second native session, inputs and saves, local",
+  "by_release": {
+   "R21": {
+    "parts": 682,
+    "parts_with_product_node": 682,
+    "root_agrees": 682,
+    "pending": 65,
+    "objects_with_an_open_input": 2014,
+    "of_them_stale": 2014
+   }
+  },
+  "all": {
+   "parts": 682,
+   "parts_with_product_node": 682,
+   "root_agrees": 682,
+   "pending": 65,
+   "objects_with_an_open_input": 2014,
+   "of_them_stale": 2014
+  }
+ }
+}

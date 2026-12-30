@@ -21,6 +21,7 @@ from catre.synchro import parts
 from catre.synchro import INPUT, STALE, SYNCED, flag_at
 from tools import pending149, profile98
 from tools.pending149 import Part, Refused, apply, plan
+from tools.marks160 import marks
 from tools.reach154 import LIMIT, release
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,8 +127,12 @@ def verify(raw, made, serial, value):
     checks['value_is_the_new_number'] = y[want['value'][0]:want['value'][1]] == pack('<d', float(value))
     checks['second_is_later'] = uint(y, want['second'][0]) > uint(x, want['second'][0])
     new = y[want['identifier'][0]:want['identifier'][1]]
+    # New means: used by no object of the part and not by the product node, and neither 0 nor all ones.
+    taken = set(part.ids.values()) | {0, 0xffffffff}
+    if part.product_ident is not None:
+        taken.add(part.product_ident)
     checks['identifier_is_new_in_the_part'] = new != x[want['identifier'][0]:want['identifier'][1]] and \
-        pending149.compact_at(new, 0)[0] not in set(part.ids.values())
+        pending149.compact_at(new, 0)[0] not in taken
     # The identifier once more, by the header decoder of catre.graph, which shares no code with the one
     # that placed the edit. It has to see the old identifier in the original and the new one in the copy.
     try:
@@ -145,6 +150,16 @@ def verify(raw, made, serial, value):
         q[at] == p[at] | STALE
     # Read back with the reader, as a second opinion on the bytes above.
     again = Part(made)
+    # Two properties of any part, pending or not, that do not use the plan (H-160): the part object is
+    # stale exactly when the product node is, and every object with an input that is not synchronized is
+    # stale. A mark that stops short of the part or skips an object on the way breaks one of them.
+    before, after = marks(part), marks(again)
+    if before['root_agrees'] and before['objects_with_an_open_input'] == before['of_them_stale']:
+        checks['part_object_is_stale_with_the_product'] = after['root_agrees'] is True
+        checks['every_object_with_an_open_input_is_stale'] = \
+            after['objects_with_an_open_input'] == after['of_them_stale']
+    else:
+        checks['part_object_is_stale_with_the_product'] = checks['every_object_with_an_open_input_is_stale'] = None
     checks['reads_back_as_pending_with_the_value'] = again.pending and abs(again.value(serial)-float(value)) < 1e-9
     # Undo by the named places only.
     undone = bytearray(made)
