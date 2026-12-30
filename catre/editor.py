@@ -165,7 +165,7 @@ _LAYOUT_ERRORS = (StructError, KeyError, IndexError, TypeError, AttributeError,
 
 
 def _composed(raw, uid):
-    """Expose the plate and centered Pocket stages of the feature composer."""
+    """Expose canonical generator layouts without a legacy editor."""
     from .generator import inspect, pad
 
     design, _ = inspect(raw)
@@ -173,14 +173,23 @@ def _composed(raw, uid):
     values = {'pad.height': stock.height}
     if design.recess:
         values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
+    for i, bore in enumerate(design.holes, 1):
+        values[f'hole{i}.diameter'] = bore.diameter
+        values[f'hole{i}.offset_x'] = abs(bore.x)
+        values[f'hole{i}.offset_y'] = abs(bore.y)
 
     def render(d, identity):
         result = pad(stock.width, stock.depth, d['pad.height'])
         if design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
+        for i, bore in enumerate(design.holes, 1):
+            result = result.hole(copysign(d[f'hole{i}.offset_x'], bore.x),
+                                 copysign(d[f'hole{i}.offset_y'], bore.y),
+                                 d[f'hole{i}.diameter'])
         return result._render(identity)
 
-    return _Model('K5.10' if design.recess else 'Q2', uid, values, render)
+    family = 'M5.2' if design.second else ('K5.10' if design.recess else 'Q2')
+    return _Model(family, uid, values, render)
 
 
 def _decode(raw):
@@ -193,7 +202,8 @@ def _decode(raw):
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
         if (kinds == ['Pad'] and len(stream.rows) == 52 or
-                kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81):
+                kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
+                kinds == ['Pad', 'Pocket', 'Hole', 'Hole'] and len(stream.rows) == 159):
             model = _composed(raw, uid)
         elif 'Hole' in kinds:
             model = _holes(raw, stream, uid)

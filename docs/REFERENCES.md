@@ -39,6 +39,13 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-158 · Repeated through Holes.** [The signed two-Hole control](../formats/h158.md#one-byte-diameter-control)
+compares cadmpeg 1fed334 parameter ownership with the generated object
+and its roster. A wrong serial changes the selected diameter with the
+mesh intact. On the equal pair, swapping two wall descriptors also
+preserves the mesh returned by catpart-parser 231d154. Open CASCADE
+7.8.1.1 measures the six circular edges on an independent solid.
+
 **H-157 · Rebinding the Hole.** [One byte in the CC0 K20 control](../formats/h157.md#one-byte-predecessor-control)
 redirects the end limit to the wrong solid while keeping the Hole after
 the Pocket. Tested with [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).

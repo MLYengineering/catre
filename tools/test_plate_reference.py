@@ -8,6 +8,30 @@ from tools.plate_reference import check
 
 @skipUnless(find_spec('OCP'), 'optional Open CASCADE bindings')
 class Reference(TestCase):
+    @skipUnless(find_spec('scipy'), 'optional triangulator')
+    def test_asymmetric_bores_on_thicker_plate(self):
+        from catre.plate_measure import check as measure
+        from tools.test_plate_measure import TWO, paired
+        params = dict(TWO, height=19, second=(34, -16, 14))
+        observed = measure(paired(params), **params)
+        reference = check(observed, **params)
+        self.assertAlmostEqual(reference['volume_mm3'], 140*80*19-pi*(2250+74*19))
+        self.assertEqual(reference['rims'], observed['solid']['rims'])
+        self.assertEqual(len(reference['rims']), 6)
+        wrong = dict(params, hole=(-44, 21, 14), second=(34, -16, 10))
+        with self.assertRaisesRegex(ValueError, 'centroid'):
+            check(observed, **wrong)
+        # A stale exit radius still fails even if the global moments were right.
+        observed['solid']['rims'][-1][2] = 5
+        with self.assertRaisesRegex(ValueError, 'rim mismatch'):
+            check(observed, **params)
+
+    def test_second_cut_requires_clearance(self):
+        options = dict(width=140, length=80, height=16, pocket=(15, 10), hole=(-44, 21, 10))
+        for bad in ((-34, 21, 10), (15, 0, 10)):
+            with self.assertRaisesRegex(ValueError, 'overlapping'):
+                check({}, **options, second=bad)
+
     def test_box_and_both_cuts(self):
         for pocket in (None, (15, 10)):
             for hole in (None, (-55, -25, 10)):

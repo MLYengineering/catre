@@ -6,9 +6,9 @@
 
 | Route | Current measurement | Next decision |
 |---|---|---|
-| M4 · Existing inputs | 903/1,246 object reads and 105 product reads. Distinct verified edit count unknown. | Target 100 distinct public inputs. Stop each trial on missing ownership or any unplanned byte. |
-| M5 · Construction | [100 designs](../formats/h157.md) in four operation sequences and five layouts. | Bind two equal-diameter Holes to distinct predecessors and edit only the second. Reject a stale identifier even if the body still measures correctly. |
-| M6 · Regeneration | 100/100 independent solid comparisons and separate display checks. | Verify both openings, signed centers, volume and centroid for the next sequence. Withhold a geometry verdict on a missing layer. |
+| M4 · Existing inputs | [PR #88](https://github.com/MLYengineering/catre/pull/88) reports pending edits on 353 distinct public inputs. | Cross-check owner, product ID reservation and marker selection. A structural pass leaves geometric feasibility open. |
+| M5 · Construction | [100 designs](../formats/h157.md) plus a fifth sequence with [two independent Holes](../formats/h158.md) on six plates. | Remove and restore the Pocket. Both Hole drivers must follow the correct owners after renumbering. |
+| M6 · Regeneration | All 18 two-Hole states matched separate Open CASCADE solids, including six rim locations. Volume alone missed all six swaps. | Verify both intermediate results, four through rims and height after removing the Pocket. Stop if a stale wall survives. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.

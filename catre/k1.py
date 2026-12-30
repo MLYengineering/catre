@@ -14,11 +14,16 @@ from .archive import SHORT,LE
 
 
 def journal(part):
-    j=pad_journal(part.base)
+    cuts=part.cuts if isinstance(part,(Pair,Mixed,MountingPlate)) else (part,)
+    return cut_journal(cuts)
+
+
+def cut_journal(cuts):
+    """Build the successive shells for an already checked sequence of disjoint cuts."""
+    j=pad_journal(cuts[0].base)
     # The first result is retained in history. Only the cut result is visible.
     j.ids['base_result']=j.ids.pop('solid')
     j.items[-1]=replace(j.items[-1],name='base_result')
-    cuts=part.cuts if isinstance(part,(Pair,Mixed,MountingPlate)) else (part,)
     holes={'b':[],'t':[]}
     caps={'b':'face4','t':'face5'}
     inherited=[]

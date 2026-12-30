@@ -1,4 +1,4 @@
-"""H-157 · R21 feature groups, checked independently of the CGM backend."""
+"""H-157 and H-158 · R21 feature groups, checked independently of the CGM backend."""
 from dataclasses import replace
 from pathlib import Path
 from unittest import TestCase
@@ -8,6 +8,7 @@ from catre import feature_groups, hole_spec, pocket, spec_stream
 from catre.check_document import read_regions
 from catre.construct import Block, integer
 from catre.feature_groups import compose
+from catre.foundation import compact
 from catre.graph import decode
 from catre.product import Identity
 from catre.synchro import links
@@ -78,6 +79,55 @@ class Groups(TestCase):
             with self.assertRaisesRegex(ValueError, 'profile sketch'):
                 compose(self.block, pocket=self.cut, identity=self.uid.sketch)
 
+    def repeated(self, diameter=10):
+        return compose(self.block, identity=self.uid.sketch, pocket=self.cut, positioned=True,
+                       hole=self.hole, second=Through(43, 21, diameter))
+
+    def test_equal_drivers_and_independent_sections(self):
+        before, after = self.repeated(), self.repeated(14)
+        first, second = spec_stream.parse(before), spec_stream.parse(after)
+        self.assertEqual(len(first.rows), 159)
+        self.assertEqual(feature_groups.read_holes(before), (self.hole, Through(43, 21, 10)))
+        self.assertEqual(feature_groups.read_holes(after), (self.hole, Through(43, 21, 14)))
+        self.assertEqual(before[first.last:], after[second.last:])
+        changed = []
+        for a, b in zip(first.rows, second.rows, strict=True):
+            self.assertEqual(before[a.link:a.link_end], after[b.link:b.link_end])
+            if before[a.offset:a.end] != after[b.offset:b.end]:
+                changed.append((a.serial, a.role))
+        self.assertEqual(changed, [(140, 'Diameter'), (151, 'Line'), (152, 'Point'), (153, 'Point')])
+        for key, predecessor, driver, section in ((93, 62, 101, 106), (132, 93, 140, 145)):
+            fields = links(first.rows[key-1], first.words)
+            self.assertEqual(fields['ResultIN'], (predecessor, 'ResultOUT'))
+            self.assertEqual((fields['Diameter'], fields['Profile']), (driver, section))
+
+    def test_repeated_group_refuses_stale_or_shared_targets(self):
+        payload = self.repeated()
+        stream = spec_stream.parse(payload)
+        rows = {r.serial:r for r in stream.rows}
+
+        def uid(i):
+            r = rows[i]
+            return integer(decode(payload, r.offset, r.end, stream.words).ident)
+
+        for entity, current, other, reason in (
+                (132, 140, 101, 'Hole diameter driver'),
+                (138, 94, 63, 'Hole limit predecessor'),
+                (122, 159, 120, 'Hole solver constraints')):
+            with self.subTest(entity=entity), self.assertRaisesRegex(ValueError, reason):
+                row = rows[entity]
+                offset = payload.index(uid(current), row.offset, row.end)
+                feature_groups.read_holes(payload[:offset]+uid(other)+payload[offset+5:])
+
+        # A coordinated replacement changes both member and link, and the
+        # stored ID, to the other, equally sized diameter. Ownership still fails.
+        op = rows[132]
+        obj = payload[op.offset:op.end].replace(uid(140), uid(101))
+        relation = payload[op.link:op.link_end].replace(compact(140), compact(101))
+        changed = (payload[:op.offset]+obj+payload[op.end:op.link]+relation+payload[op.link_end:])
+        with self.assertRaisesRegex(ValueError, 'parent'):
+            feature_groups.read_holes(changed)
+
     def test_unsupported_bindings(self):
         for kw in (dict(positioned=True, hole=self.hole),
                    dict(pocket=replace(self.cut, x=1)),
@@ -85,6 +135,10 @@ class Groups(TestCase):
                    dict(pocket=replace(self.cut, base=replace(self.block, height=28))),
                    dict(pocket=self.cut, hole=Through(20, 0, 10)),
                    dict(hole=Through(90, 0, 10)),
+                   dict(second=self.hole),
+                   dict(pocket=self.cut, hole=self.hole, second=Through(43, 21, 10)),
+                   dict(pocket=self.cut, hole=self.hole, positioned=True, second=self.hole),
+                   dict(pocket=self.cut, hole=self.hole, positioned=True, second=Through(12, 1, 10)),
                    dict(pocket=self.cut, hole=Through(55, 0, 10), positioned=True)):
             with self.subTest(kw=kw), self.assertRaises(ValueError):
                 compose(self.block, identity=self.uid.sketch, **kw)

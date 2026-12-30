@@ -211,6 +211,10 @@ def with_display(raw,*,variant="original"):
             # Preserve the 48-point reference rims. Large bores need more
             # segments to meet the declared chord deviation.
             sag,minimum = SAG,resolution
+            if kinds.count('Hole') == 2 and 'Pocket' in kinds:
+                # Six rims at 40 samples plus eight corners fit a byte-sized
+                # point index. Keep the sag guard and reject oversized meshes.
+                minimum = 20
         elif kinds.count('2DCircle')>2:
             sag = SAG
     mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)

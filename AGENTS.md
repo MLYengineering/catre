@@ -11,6 +11,8 @@ Report distinct native inputs, generated designs and supported operation
 sequences separately. Use `python3 -S -m unittest tools.test_m4_baseline tools.test_feature_groups tools.test_plate_measure.Controls`
 for the common checks. With SciPy run `python3 -m unittest tools.test_compose157 tools.test_plate_measure tools.test_plate_reference`.
 The optional independent comparison uses `python3 -m tools.compose157 --kernel`.
+For repeated Hole groups run `python3 -m unittest tools.test_mixed_geometry158 tools.test_repeat158`
+and `python3 -m tools.repeat158 --kernel` with Open CASCADE.
 Keep the default slot writer separate from the opt-in generator.
 
 ## Keep the native edit test in focus

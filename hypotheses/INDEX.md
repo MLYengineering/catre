@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-158 · Can two through Holes reuse a group without sharing their driver?](H-158.md)
+
 M5 · [H-157 · Can a saved generated plate accept a second kind of cut?](H-157.md)
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)

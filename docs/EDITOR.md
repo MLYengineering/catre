@@ -50,7 +50,7 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 
 Build or extend a generated plate with [the composer](M5.md).
 The Pocket constructor takes a radius. The editable diameter on
-K5.10, K19 and K20 is twice that radius.
+K5.10, K19, K20 and M5.2 is twice that radius.
 
 | Generated layout | Available dimensions in the baseline |
 |---|---|
@@ -69,6 +69,7 @@ K5.10, K19 and K20 is twice that radius.
 | K18 | Pad height, blind diameter and depth, through diameter |
 | K19 | Pad height, Pocket diameter and depth, through diameter |
 | K20 | K19 dimensions plus Hole distances to both axes |
+| [M5.2](M5.md#two-positioned-holes) | Pad height, Pocket diameter and depth, each Hole's diameter and two offsets. Use `hole1.*` and `hole2.*` in construction order. |
 
 K7 remains outside native acceptance. The [catalog audit](../formats/h151.md)
 finds two unresolved types in the frozen two-Pad layout. The isolated

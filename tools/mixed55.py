@@ -162,12 +162,14 @@ class Experiment:
         if len(members)==3:
             from catre.position import owner
             from tools.solver77 import Sketches
-            need((i,position,sk)==(93,82,106) and members==[88,118,120],'unexpected position roster')
+            need((i,position,sk) in ((93,82,106),(132,121,145))
+                 and members==[position+6,position+36,position+38],'unexpected position roster')
             k = members[0]
             self.node(k,'2DPoint')
             trace = Sketches(self.s,self.base).inspect(position)
             need(trace['indexed'] and trace['constraints']==members[1:] and
-                 trace['types']==[33,33] and trace['children']==[87,88,86],'Hole position bindings')
+                 trace['types']==[33,33] and trace['children']==[position+5,position+6,position+4],
+                 'Hole position bindings')
             stream = parse(self.s)
             owner(self.s,stream,self.rows[k],(position,position))
             for d,coord in zip(trace['dimensions'],self.point(k)['xy'],strict=True):

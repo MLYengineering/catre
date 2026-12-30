@@ -16,7 +16,8 @@ def main():
     start.add_argument('--pad', type=float, nargs=3, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
     start.add_argument('--from-part', metavar='SOURCE', help='reopen a generated plate')
     build.add_argument('--pocket', type=float, nargs=2, metavar=('RADIUS', 'DEPTH'))
-    build.add_argument('--hole', type=float, nargs=3, metavar=('X', 'Y', 'DIAMETER'))
+    build.add_argument('--hole', type=float, nargs=3, action='append', metavar=('X', 'Y', 'DIAMETER'),
+                       help='add a through Hole, repeat once after a Pocket for two positioned Holes')
     build.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     build.add_argument('--expect-sha256', help='require this revision of --from-part')
     build.add_argument('out', help='new .CATPart path')
@@ -42,8 +43,8 @@ def main():
                 design = design.pocket(*a.pocket)
             if a.free_hole and not (a.hole and design.recess):
                 build.error('--free-hole requires a Hole after a Pocket')
-            if a.hole:
-                design = design.hole(*a.hole, positioned=False if a.free_hole else None)
+            for bore in a.hole or ():
+                design = design.hole(*bore, positioned=False if a.free_hole else None)
             report = design.save(a.out)
         except (ValueError, OSError, ImportError) as exc:
             build.error(str(exc))

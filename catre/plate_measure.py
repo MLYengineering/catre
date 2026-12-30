@@ -1,5 +1,6 @@
 """Independent final-shell and mesh checks for generated R21 XY plates."""
 from collections import Counter
+from itertools import combinations
 from math import atan2, cos, dist, hypot, isclose, isfinite, pi, prod, sin, tau
 from struct import error as StructError
 
@@ -7,7 +8,9 @@ from .centered import scene_links
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
 from .check_document import read_regions
 from .circle_check import circle, cylinder
+from .construct import Block
 from .display_check import records
+from .k4 import shell_check
 from .k59_measure import corners, position_table, single
 from .scope import count, need, read_graph, unpack
 
@@ -35,11 +38,11 @@ def _solid(regions, stock, cuts):
     faces, _ = counted(root, payload(book, root, 97))
     labels = [int.from_bytes(cells[n].details[-5:-1], 'little') for n in result.nodes]
     need(len(faces) == len(set(faces)) and sorted(faces) == sorted(labels), 'CGM face roster')
-    walls, rims, edges, sides = [], [], Counter(), set()
+    walls, rims, directions, sides = [], [], {}, set()
     for face in faces:
         for surface, loop in face_cycles(book, face):
-            edges.update(e for e, *_ in loop)
             if book[surface][0] == 40:
+                reverse = True
                 x, y, z, radius, lo, hi = cylinder(book, surface)
                 need(z == -lo and hi > lo and len(loop) == 4, 'CGM wall')
                 half = pi*radius
@@ -59,6 +62,7 @@ def _solid(regions, stock, cuts):
                 plane, x, y, radius = left
                 need((kind, a, b) == (238, 1, 1) and left == right and plane == surface,
                      'CGM circle')
+                reverse = z < stock[2]
                 rims.append((u+x, v+y, radius, z))
             else:
                 need(len(loop) == 4, 'CGM unexpected polygon')
@@ -67,24 +71,28 @@ def _solid(regions, stock, cuts):
                     pair = lift(book, surface, curve)
                     ends.append(pair if sense == 7 else pair[::-1])
                 need(all(a[1] == b[0] for a, b in zip(ends, ends[1:]+ends[:1])), 'CGM rectangle')
+                reverse = all(p[2] == 0 for p, _ in ends)
                 sides.add(frozenset(p for p, _ in ends))
+            need(directions.setdefault(face, reverse) == reverse, 'CGM inconsistent cap')
     w, l, h = stock
     bounds = ((-w/2, w/2), (-l/2, l/2), (0, h))
     points = [(x, y, z) for x in bounds[0] for y in bounds[1] for z in bounds[2]]
     need(sides == {frozenset(p for p in points if p[i] == level)
                    for i, axis in enumerate(bounds) for level in axis}, 'CGM stock')
-    need(set(edges.values()) == {2} and len(faces) == 6+2*len(cuts)+sum(c[3] < h for c in cuts),
+    need(len(faces) == 6+2*len(cuts)+sum(c[3] < h for c in cuts),
          'CGM shell coverage')
     need(sorted(walls) == sorted((*cut, start) for cut in cuts for start in (0, pi*cut[2])),
          'CGM cut center, radius or height')
     need(sorted(rims) == sorted((x, y, r, level) for x, y, r, d in cuts for level in (0, d)),
          'CGM rim mismatch')
+    topology = shell_check(book, result.body, Block(*stock), directions,
+                           sum(d == h for _, _, _, d in cuts), len(cuts))
     measured = [list(wall[:4]) for wall in walls if wall[4] == 0]
     mass = _moments(stock, measured, [pi]*len(measured))
     axes = list(zip(*(p for side in sides for p in side)))
     bounds_mm = list(map(min, axes))+list(map(max, axes))
-    return dict(mass, faces=len(faces), cuts=measured, stock_mm=list(stock),
-                bounds_mm=bounds_mm), faces, result.feature
+    return dict(mass, faces=len(faces), cuts=measured, rims=sorted(map(list, rims)), stock_mm=list(stock),
+                bounds_mm=bounds_mm, topology=topology), faces, result.feature
 
 
 def _triangles(scene, p, faces, points, top):
@@ -115,7 +123,34 @@ def _triangles(scene, p, faces, points, top):
                     if a[2] == b[2] == c[2]:
                         area = (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
                         need((area if a[2] == top else -area) > 0, 'display inverted cap')
-                    yield tri
+                    yield tri, chart
+
+
+def _mesh_triangles(scene, end, faces, points, top, samples):
+    """Each sampled rim segment joins the matching cylindrical wall to one cap."""
+    ranks = {p: i for i, p in enumerate(points)}
+    boundary, by_chart = set(), {}
+    for chart, xy, depth in samples:
+        by_chart[chart] = set()
+        for level in (0, single(depth)):
+            ring = [ranks[x, y, level] for x, y in xy]
+            by_chart[chart].update(ring)
+            boundary.update(tuple(sorted(pair)) for pair in zip(ring, ring[1:]+ring[:1]))
+    caps, walls, triangles = Counter(), Counter(), []
+    for tri, chart in _triangles(scene, end, faces, points, top):
+        triangles.append(tri)
+        if chart:
+            need(by_chart[chart].issuperset(tri), 'display wall location')
+            incidence = walls
+        elif len({points[i][2] for i in tri}) == 1:
+            incidence = caps
+        else:
+            continue
+        for edge in combinations(sorted(tri), 2):
+            if edge in boundary:
+                incidence[edge] += 1
+    need(caps == walls == Counter(boundary), 'display rim incidence')
+    return triangles
 
 
 def _display(regions, stock, cuts, roster, result):
@@ -129,9 +164,8 @@ def _display(regions, stock, cuts, roster, result):
     need(sorted(t for t, _, _ in faces) == sorted(roster), 'display face roster')
     charts = [c for _, c, _ in faces if c]
     arcs = [a for _, a, _ in edges if a]
-    need(sorted(charts) == sorted([(single(x), single(y), single(d/2), 0, 0, -single(r))
-                                   for x, y, r, d in cuts]*2),
-         'display wall chart')
+    expected = [(single(x), single(y), single(d/2), 0, 0, -single(r)) for x, y, r, d in cuts]
+    need(sorted(charts) == sorted(expected*2), 'display wall chart')
     need(sorted(arcs) == sorted([(single(x), single(y), single(z), single(r))
                                  for x, y, r, d in cuts for z in (0, d)]*2), 'display arc')
     if cuts:
@@ -145,8 +179,8 @@ def _display(regions, stock, cuts, roster, result):
     need(stock_points <= set(points) and unpack(header, 27, '6f') == bounds, 'display stock')
     rest = set(points)-stock_points
     epsilon = max(1e-6, max(stock)*1e-7)
-    factors = []
-    for x, y, r, d in cuts:
+    factors, rings = [], []
+    for (x, y, r, d), chart in zip(cuts, expected, strict=True):
         rim = {p for p in rest if abs(hypot(p[0]-x, p[1]-y)-r) < epsilon}
         xy = {p[:2] for p in rim}
         n = len(xy)
@@ -157,9 +191,10 @@ def _display(regions, stock, cuts, roster, result):
         need(len(samples) == n and all(dist(v, (x+r*cos(i*tau/n), y+r*sin(i*tau/n))) < epsilon
                                        for i, v in samples.items()), 'display rim spacing')
         factors.append(n*sin(tau/n)/2)
+        rings.append((chart, [samples[i] for i in range(n)], d))
         rest -= rim
     need(not rest, 'display unexpected points')
-    triangles = list(_triangles(scene, end, faces, points, single(stock[2])))
+    triangles = _mesh_triangles(scene, end, faces, points, single(stock[2]), rings)
     mesh = measure(points, triangles)
     predicted = _moments(stock, cuts, factors)
     need(isclose(mesh['volume_mm3'], predicted['volume_mm3'], rel_tol=5e-7)
@@ -167,8 +202,8 @@ def _display(regions, stock, cuts, roster, result):
     return dict(mesh, faces=len(faces), triangles=len(triangles), points=len(points))
 
 
-def check(raw, *, width, length, height, pocket=None, hole=None):
-    """Compare final CGM and display to a centered stock and optional disjoint cuts in mm."""
+def check(raw, *, width, length, height, pocket=None, hole=None, second=None):
+    """Check stock, optional blind Pocket and up to two (x, y, diameter) through cuts in mm."""
     stock = width, length, height
     cuts = []
     try:
@@ -176,8 +211,11 @@ def check(raw, *, width, length, height, pocket=None, hole=None):
             radius, depth = pocket
             need(depth < height, 'blind depth')
             cuts.append((0, 0, radius, depth))
-        if hole is not None:
-            x, y, diameter = hole
+        need(second is None or hole is not None, 'second Hole requires a first Hole')
+        for bore in (hole, second):
+            if bore is None:
+                continue
+            x, y, diameter = bore
             need(type(diameter) in (float, int), 'hole diameter')
             cuts.append((x, y, diameter/2, height))
         need(all(type(v) in (float, int) and isfinite(v) and 0 < v <= 100000 for v in stock),
@@ -185,8 +223,8 @@ def check(raw, *, width, length, height, pocket=None, hole=None):
         for x, y, r, d in cuts:
             need(all(type(v) in (float, int) and isfinite(v) for v in (x, y, r, d))
                  and r > 0 and d > 0 and abs(x)+r < width/2 and abs(y)+r < length/2, 'invalid cut')
-        if len(cuts) == 2:
-            need(dist(cuts[0][:2], cuts[1][:2]) > cuts[0][2]+cuts[1][2], 'overlapping cuts')
+        for a, b in combinations(cuts, 2):
+            need(dist(a[:2], b[:2]) > a[2]+b[2], 'overlapping cuts')
         regions = read_regions(raw)
         solid, faces, result = _solid(regions, stock, cuts)
         need(36 in regions and regions[36].payload.startswith(b'V5_CFV2\0'), 'missing display')
