@@ -38,6 +38,8 @@ This directory contains the working notes for the investigations listed below ex
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
 
+After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
+
 After session 2 · [H-149 · Can the mark of a pending edit be predicted for every feature?](H-149.md)
 
 Session 2 · [H-148 · Can a report identify the first rebuild after a missing observation?](H-148.md)
@@ -183,4 +185,6 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-145 | [One macro for the second native session](H-145.md) |
 | H-146 | [Five tests of the second session that can fail](H-146.md) |
 | H-149 | [The mark of a pending edit, for any parameter of any feature](H-149.md) |
+| H-154 | [For how many scalars can the pending mark be planned and written?](H-154.md) |
+| H-155 | [What does a feature group touch outside itself?](H-155.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |

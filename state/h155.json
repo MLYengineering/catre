@@ -1,0 +1,948 @@
+{
+ "schema": "catre.group/1",
+ "hypothesis": "H-155",
+ "status": "candidate",
+ "catia_tested": false,
+ "source": "second native session: the built save of each specimen against the built save of the Pad alone, local",
+ "base": "pad_len",
+ "cases": {
+  "pad_second": {
+   "family": "pad",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 0,
+   "appended_as_one_group": false,
+   "group_kinds": {},
+   "group_refers_to_earlier": {},
+   "earlier_refer_to_group": {},
+   "earlier_objects_of_other_shape": {},
+   "opaque_in_group": 0
+  },
+  "pad_sym": {
+   "family": "pad",
+   "comparable": false
+  },
+  "twin_pad": {
+   "family": "pad",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 27,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "2DCircle": 1,
+    "ConstraintDYS": 1,
+    "CstAttr_Dimension": 1,
+    "CstAttr_DimensionAxis": 1,
+    "Pocket": 1,
+    "Solid": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Pocket.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Pocket": 1,
+    "HybridBody._FtrList -> Pocket": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "pocket_depth": {
+   "family": "pocket",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 27,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "2DCircle": 1,
+    "ConstraintDYS": 1,
+    "CstAttr_Dimension": 1,
+    "CstAttr_DimensionAxis": 1,
+    "Pocket": 1,
+    "Solid": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Pocket.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Pocket": 1,
+    "HybridBody._FtrList -> Pocket": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "pocket_through": {
+   "family": "pocket",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 27,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "2DCircle": 1,
+    "ConstraintDYS": 1,
+    "CstAttr_Dimension": 1,
+    "CstAttr_DimensionAxis": 1,
+    "Pocket": 1,
+    "Solid": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Pocket.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Pocket": 1,
+    "HybridBody._FtrList -> Pocket": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "circle_radius": {
+   "family": "sketch",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 27,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "2DCircle": 1,
+    "ConstraintDYS": 1,
+    "CstAttr_Dimension": 1,
+    "CstAttr_DimensionAxis": 1,
+    "Pocket": 1,
+    "Solid": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Pocket.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Pocket": 1,
+    "HybridBody._FtrList -> Pocket": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "plate_big": {
+   "family": "sketch",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 27,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "2DCircle": 1,
+    "ConstraintDYS": 1,
+    "CstAttr_Dimension": 1,
+    "CstAttr_DimensionAxis": 1,
+    "Pocket": 1,
+    "Solid": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Pocket.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Pocket": 1,
+    "HybridBody._FtrList -> Pocket": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "hole_blind": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 33,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "MFparameter": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_depth": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 33,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "MFparameter": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_v": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 34,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "MFparameter": 3,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_through": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 31,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 3,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "MFparameter": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "2DLine": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_cbore": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 42,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 7,
+    "2DPoint": 6,
+    "MFparameter": 4,
+    "2DLine": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "HoleCounterBoredType": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_csink": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 41,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 7,
+    "2DPoint": 5,
+    "MFparameter": 4,
+    "2DLine": 3,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "ANGLE": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "HoleCounterSunkType": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_cdrill": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 44,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 7,
+    "2DPoint": 6,
+    "MFparameter": 5,
+    "2DLine": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "ANGLE": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "HoleCounterDrilledType": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_taper": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 36,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "MFparameter": 3,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "ANGLE": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "HoleTaperedType": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_thread": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 35,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "MFparameter": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "hole_moved": {
+   "family": "hole",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 33,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 5,
+    "2DPoint": 4,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "MFparameter": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "Solid": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "ANGLE": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Hole": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "shaft": {
+   "family": "revolve",
+   "comparable": false
+  },
+  "pattern_rect": {
+   "family": "pattern",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 47,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 7,
+    "Integer": 6,
+    "2DPoint": 4,
+    "Solid": 3,
+    "PRTSketch": 2,
+    "SolveManager": 2,
+    "SketchSupport": 2,
+    "2DAxis_Origin": 2,
+    "2DAxis_HDirection": 2,
+    "2DAxis_VDirection": 2,
+    "ANGLE": 2,
+    "MFparameter": 2,
+    "2DLine": 2,
+    "Hole": 1,
+    "HoleLimit": 1,
+    "HoleLimitType": 1,
+    "SimpleLimit": 1,
+    "SweepLimitType": 1,
+    "String": 1,
+    "RectPattern": 1,
+    "Site": 1,
+    "MechanicalShapeFeature": 1
+   },
+   "group_refers_to_earlier": {
+    "Hole.ResultIN -> Solid": 1,
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "SimpleLimit.Init -> Solid": 1,
+    "RectPattern.Line1 -> GSMPlane": 1,
+    "RectPattern.Line2 -> GSMPlane": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> RectPattern": 1,
+    "HybridBody._FtrList -> RectPattern": 1,
+    "HybridBody._FtrList -> Hole": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1,
+    "DefaultValuesBag": 1
+   },
+   "opaque_in_group": 0
+  },
+  "mirror": {
+   "family": "pattern",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 2,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "Mirror": 1,
+    "Solid": 1
+   },
+   "group_refers_to_earlier": {
+    "Mirror.SymPlane -> GSMPlane": 1,
+    "Mirror.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Mirror": 1,
+    "HybridBody._FtrList -> Mirror": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 0
+  },
+  "boolean_add": {
+   "family": "body",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 41,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "2DPoint": 8,
+    "2DLine": 4,
+    "LENGTH": 4,
+    "ConstraintDYS": 4,
+    "Solid": 2,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "HybridBody": 1,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "Pad": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1,
+    "Add": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Add.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Add": 1,
+    "HybridBody._FtrList -> Add": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "boolean_remove": {
+   "family": "body",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 41,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "2DPoint": 8,
+    "2DLine": 4,
+    "LENGTH": 4,
+    "ConstraintDYS": 4,
+    "Solid": 2,
+    "Limit": 2,
+    "PrismLimitType": 2,
+    "MFparameter": 2,
+    "HybridBody": 1,
+    "PRTSketch": 1,
+    "SolveManager": 1,
+    "SketchSupport": 1,
+    "2DAxis_Origin": 1,
+    "2DAxis_HDirection": 1,
+    "2DAxis_VDirection": 1,
+    "Pad": 1,
+    "Profile": 1,
+    "Axis1": 1,
+    "RelationSymetric": 1,
+    "Boolean": 1,
+    "Remove": 1
+   },
+   "group_refers_to_earlier": {
+    "SketchSupport.GenerElts -> GSMPlane": 1,
+    "Remove.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Remove": 1,
+    "HybridBody._FtrList -> Remove": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "fillet": {
+   "family": "dress-up",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 9,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "EdgeFillet": 1,
+    "Solid": 1,
+    "CstEdgeRibbon": 1,
+    "LENGTH": 1,
+    "Real": 1,
+    "FeatureRSUR": 1,
+    "BrpRsur": 1,
+    "ShortBrpLocation": 1,
+    "MFparameter": 1
+   },
+   "group_refers_to_earlier": {
+    "EdgeFillet.ResultIN -> Solid": 1,
+    "FeatureRSUR.Support -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> EdgeFillet": 1,
+    "HybridBody._FtrList -> EdgeFillet": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "chamfer": {
+   "family": "dress-up",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 10,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 2,
+    "Chamfer": 1,
+    "Solid": 1,
+    "ChamferRibbon": 1,
+    "ANGLE": 1,
+    "FeatureRSUR": 1,
+    "BrpRsur": 1,
+    "ShortBrpLocation": 1,
+    "MFparameter": 1
+   },
+   "group_refers_to_earlier": {
+    "Chamfer.ResultIN -> Solid": 1,
+    "FeatureRSUR.Support -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Chamfer": 1,
+    "HybridBody._FtrList -> Chamfer": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "shell": {
+   "family": "dress-up",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 10,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 3,
+    "MFparameter": 2,
+    "FeatureRSUR": 1,
+    "BrpRsur": 1,
+    "ShortBrpLocation": 1,
+    "Shell": 1,
+    "Solid": 1
+   },
+   "group_refers_to_earlier": {
+    "FeatureRSUR.Support -> Solid": 1,
+    "Shell.ResultIN -> Solid": 1
+   },
+   "earlier_refer_to_group": {
+    "MechanicalPart.CurrentFeature -> Shell": 1,
+    "HybridBody._FtrList -> Shell": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "HybridBody": 1
+   },
+   "opaque_in_group": 1
+  },
+  "sketch_cst": {
+   "family": "sketch",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 7,
+   "appended_as_one_group": false,
+   "group_kinds": {
+    "ConstraintDYS": 5,
+    "LENGTH": 2
+   },
+   "group_refers_to_earlier": {
+    "ConstraintDYS.elts -> 2DLine": 7,
+    "ConstraintDYS.blocs -> 2DLine": 7,
+    "ConstraintDYS.father -> PRTSketch": 4,
+    "ConstraintDYS.elts -> 2DAxis_HDirection": 1,
+    "ConstraintDYS.blocs -> 2DAxis_HDirection": 1,
+    "ConstraintDYS.elts -> 2DAxis_VDirection": 1,
+    "ConstraintDYS.blocs -> 2DAxis_VDirection": 1,
+    "ConstraintDYS.father -> 2DLine": 1
+   },
+   "earlier_refer_to_group": {
+    "PRTSketch._FtrList -> ConstraintDYS": 5,
+    "SolveManager.Constraints -> ConstraintDYS": 5
+   },
+   "earlier_objects_of_other_shape": {
+    "PRTSketch": 1,
+    "SolveManager": 1
+   },
+   "opaque_in_group": 0
+  },
+  "formula": {
+   "family": "knowledge",
+   "comparable": true,
+   "base_objects": 52,
+   "group_objects": 6,
+   "appended_as_one_group": true,
+   "group_kinds": {
+    "LENGTH": 1,
+    "ParameterSet": 1,
+    "Formula": 1,
+    "RelationExpFct": 1,
+    "Boolean": 1,
+    "RelationSet": 1
+   },
+   "group_refers_to_earlier": {},
+   "earlier_refer_to_group": {
+    "MechanicalPart._FtrList -> ParameterSet": 1,
+    "MechanicalPart._FtrList -> RelationSet": 1,
+    "LENGTH.Valby -> RelationExpFct": 1
+   },
+   "earlier_objects_of_other_shape": {
+    "MechanicalPart": 1,
+    "LENGTH": 1
+   },
+   "opaque_in_group": 1
+  }
+ }
+}
