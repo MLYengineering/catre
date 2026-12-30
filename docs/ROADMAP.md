@@ -6,7 +6,7 @@
 
 | Route | Current measurement | Next decision |
 |---|---|---|
-| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. The H-161 pending comparison covers synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
+| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. Pending comparisons after Hole removal cover synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
 | M5 · Construction | [100 designs](../formats/h157.md) plus four sequences with independent Holes. [H-162](../formats/h162.md) keeps Holes 1 and 3 editable after deleting 2. | Put a blind Hole between two through Holes. Require an independent depth edit and restore the original sparse pair when removing the blind group at fixed identity. |
 | M6 · Regeneration | [24 states](../state/h162.json) agree with separate solids. All six renumbered controls had identical geometry but failed owner comparison. | Check that only the blind floor moves. Stop on a missing floor, stale wall, displaced through rim or changed owner. |
 

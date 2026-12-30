@@ -1,4 +1,4 @@
-"""H-157 to H-161 · R21 feature groups, checked independently of the CGM backend."""
+"""M5 · R21 feature groups, checked independently of the CGM backend."""
 from dataclasses import replace
 from pathlib import Path
 from unittest import TestCase

@@ -108,6 +108,32 @@ class Reopen(TestCase):
 
 @skipUnless(find_spec('tools.editor156') and find_spec('scipy'), 'requires M4 and SciPy')
 class Pending(TestCase):
+    def test_revision_specific_parameter_paths(self):
+        from tools import editor156, pending149
+        if not hasattr(editor156, 'find'):
+            self.skipTest('requires the full parameter name selector from PR #92')
+        root = r'Part1\PartBody\Bore_Through_3'
+        diameter = root+r'\Diameter'
+
+        def distance(n):
+            return root+fr'\Position_Bore_3\Offset.{n}\Offset'
+
+        for plan in (PLAN, PLAN.without_pocket()):
+            full = plan._render(repeat158.UID)
+            reduced = plan.without_hole(2)._render(repeat158.NEXT)
+            first = 14 if plan.recess else 13
+            row = 179 if plan.recess else 152
+            for raw, shift, ordinal in ((full, 0, first), (reduced, 39, first-2)):
+                for path, index, value in ((diameter, row, 14), (distance(ordinal), row+16, 57),
+                                           (distance(ordinal+1), row+18, 23)):
+                    with self.subTest(path=path, shift=shift):
+                        self.assertEqual(editor156.find(raw, path), index-shift)
+                        self.assertEqual(editor156.edit(raw, path, value),
+                                         editor156.edit(raw, index-shift, value))
+            for obsolete in (distance(first), distance(first+1), diameter.replace('_3', '_2')):
+                with self.assertRaises(pending149.Refused):
+                    editor156.edit(reduced, obsolete, 14)
+
     def test_same_alias_before_and_after_removal(self):
         from tools import crosscheck150 as c, editor156
         for triple in (PLAN, PLAN.without_pocket()):

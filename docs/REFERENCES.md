@@ -47,7 +47,7 @@ removal and `FD` after. This is a reproducible writer control for the
 [earlier selector discussion](https://github.com/cadmpeg/cadmpeg/issues/3938).
 It does not establish a native saving convention or a reader defect.
 
-**H-161 · Tracking the surviving Hole.** [The two removal choices](../formats/h161.md#serial-numbers-can-change-owners)
+**H-159 companion · Tracking the surviving Hole.** [The two removal choices](../formats/h159-survivor.md#serial-numbers-can-change-owners)
 are synthetic R21 documents. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 resolves the selected diameter, alias, signed position and both distance
 constraints on 96 states. Its neutral feature ID repeats across the

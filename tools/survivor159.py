@@ -1,4 +1,4 @@
-"""H-161. Which Hole survived? Compare the source and result before any further edit."""
+"""H-159 companion. Which Hole survived? Compare the source and result before any further edit."""
 import argparse
 import json
 from math import copysign, dist, isclose

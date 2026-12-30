@@ -23,7 +23,7 @@ without moving the first wall. All 18 states agreed with separate solids.
 [H-159](formats/h159.md) removes and restores the preceding Pocket with
 both Hole owners intact. Editing Hole 2 before or after removal produces
 identical bytes at fixed identity. Both paths use the same six plates.
-[H-161](formats/h161.md) preserves either Hole after removing the other.
+[H-159 companion](formats/h159-survivor.md) preserves either Hole after removing the other.
 All 24 pair restorations and 72 reverse edits matched at fixed identity.
 Replacing the surviving Hole with a new one at exactly the same point
 can leave CGM, history and display byte-identical.
@@ -235,7 +235,7 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 [M4](docs/M4.md) counts distinct inputs with reversible edits and
 records the first refusal. [PR #90](https://github.com/MLYengineering/catre/pull/90)
 corrected the parameter ID check and reports 1,067 structurally verified
-edits in 394 distinct public files. The [pending control](formats/h161.md#pending-edits)
+edits in 394 distinct public files. The [pending control](formats/h159-survivor.md#pending-edits)
 checks synthetic R21 only. An independent R19 flag and marker comparison
 remains open.
 [M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs

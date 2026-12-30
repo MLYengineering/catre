@@ -320,7 +320,7 @@ and cadmpeg agreed with the 24 requested states. A dense replacement
 passed shape comparison but failed owner comparison in all six cases.
 [Compare two revisions](M5.md#remove-the-middle-hole).
 
-[H-161](../formats/h161.md) · Established offline for either single
+[H-159 companion](../formats/h159-survivor.md) · Established offline for either single
 survivor of a positioned pair. All 24 pairs were restored at fixed
 identity. The 72 individual edits reversed exactly. The alternative
 owner at the same point had identical CGM, history and display in

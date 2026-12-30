@@ -1,4 +1,4 @@
-"""End-to-end H-161 controls with fresh document identities and no design sidecar."""
+"""End-to-end H-159 companion controls with fresh document identities and no design sidecar."""
 import json
 from importlib.util import find_spec
 from pathlib import Path
@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
 from catre import editor, generator, plate_measure
-from tools import repeat158, survivor161
+from tools import repeat158, survivor159
 
 
 class Survivor(TestCase):
@@ -21,15 +21,15 @@ class Survivor(TestCase):
         for pair in (self.pair, self.pair.without_pocket()):
             raw = pair._render(repeat158.UID)
             retained = pair.without_hole(1)._render(repeat158.NEXT)
-            _, _, binding = survivor161.verify_survivor(raw, retained, 2)
+            _, _, binding = survivor159.verify_survivor(raw, retained, 2)
             self.assertEqual(binding['ids'], [4296, 4297, 4249, 4273, 4268, 4285, 4287, 4284, 4286])
             bare = generator.pad(140, 80, 16)
             base = bare.pocket(15, 10) if pair.recess else bare
             substitute = base.hole(38, -16, 10, positioned=True)._render(repeat158.NEXT)
             with self.assertRaisesRegex(ValueError, 'wrong surviving owner'):
-                survivor161.verify_survivor(raw, substitute, 2)
+                survivor159.verify_survivor(raw, substitute, 2)
             with self.assertRaisesRegex(ValueError, 'wrong surviving geometry'):
-                survivor161.verify_survivor(raw, retained, 1)
+                survivor159.verify_survivor(raw, retained, 1)
 
     def test_removal_selection_and_reinsertion_guards(self):
         for number in (True, False, 0, 3, 1.0, '1'):
@@ -88,15 +88,15 @@ class Survivor(TestCase):
             cli('compose', '--from-part', pair, '--remove-hole', '2', one, ok=False)
             self.assertEqual(one.read_bytes(), saved)
             check = ('--compare', pair, one, '--keep')
-            compare = cli(*check, '2', module='tools.survivor161')
+            compare = cli(*check, '2', module='tools.survivor159')
             self.assertEqual(compare['local_ids']['diameter'], 4268)
             self.assertEqual(compare['serials']['diameter'], 74)
-            cli(*check, '1', module='tools.survivor161', ok=False)
-            cli(*check, '1', '--keep', '2', module='tools.survivor161', ok=False)
-            cli(*check, '2', '--compare', pair, one, module='tools.survivor161', ok=False)
+            cli(*check, '1', module='tools.survivor159', ok=False)
+            cli(*check, '1', '--keep', '2', module='tools.survivor159', ok=False)
+            cli(*check, '2', '--compare', pair, one, module='tools.survivor159', ok=False)
             cli('compose', '--pad', '140', '80', '16', '--hole', '38', '-16', '10',
                 '--positioned-hole', fresh)
-            cli('--compare', pair, fresh, '--keep', '2', module='tools.survivor161', ok=False)
+            cli('--compare', pair, fresh, '--keep', '2', module='tools.survivor159', ok=False)
             self.assertEqual(cli('inspect', one)['hole_slots'], [2])
             cli('edit', one, 'hole.diameter', '14', wide)
             cli('compose', '--from-part', wide, '--hole', '-44', '21', '10', restored)
