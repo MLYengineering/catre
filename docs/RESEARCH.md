@@ -313,7 +313,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
-[H-160](../formats/h160.md) · Established offline for either single
+[H-161](../formats/h161.md) · Established offline for either single
 survivor of a positioned pair. All 24 pairs were restored at fixed
 identity. The 72 individual edits reversed exactly. The alternative
 owner at the same point had identical CGM, history and display in

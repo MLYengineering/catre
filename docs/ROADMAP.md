@@ -6,8 +6,8 @@
 
 | Route | Current measurement | Next decision |
 |---|---|---|
-| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. The H-160 pending comparison covers synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
-| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with independent Holes. [H-160](../formats/h160.md) removes either member and preserves the other on six plates. | Generalize to an ordered group list. Build Holes 1, 2 and 3, delete 2, reopen and widen 3. Require the original identities of 1 and 3. |
+| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. The H-161 pending comparison covers synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
+| M5 · Construction | [100 designs](../formats/h157.md) plus two sequences with independent Holes. [H-161](../formats/h161.md) removes either member and preserves the other on six plates. | Generalize to an ordered group list. Build Holes 1, 2 and 3, delete 2, reopen and widen 3. Require the original identities of 1 and 3. |
 | M6 · Regeneration | In all 12 same-position controls a replacement Hole had byte-identical CGM, history and display. Owner checks distinguished them. | Compare signed rims and intermediate solids after middle removal. Stop on any wrong cap predecessor or stale wall, even at equal volume. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).

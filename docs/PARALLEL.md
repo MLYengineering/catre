@@ -20,7 +20,7 @@ This phase uses offline work. No new test session is being requested.
 394 distinct inputs with a verified structural edit. [H-158](../formats/h158.md)
 separates two diameter owners. [H-159](../formats/h159.md) removes the
 Pocket, moving their records from 101 and 140 to 74 and 113.
-[H-160](../formats/h160.md) shows that removing the first Hole can leave
+[H-161](../formats/h161.md) shows that removing the first Hole can leave
 the second at the first one's old record. Re-read parameter ownership
 before making a pending M4 edit. Local identifiers survived this controlled
 reconstruction. Persistence across native saves remains open.

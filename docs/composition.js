@@ -1,4 +1,4 @@
-// Analytic geometry and the measured H-160 ID/serial mapping for this example.
+// Analytic geometry and the measured H-161 ID/serial mapping for this example.
 (() => {
   const get = id => document.getElementById(id);
   const controls = get('cut-controls');

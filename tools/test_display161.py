@@ -1,4 +1,4 @@
-"""H-160 · Equal volume, wrong opening and identical geometry, wrong Hole owner."""
+"""H-161 · Equal volume, wrong opening and identical geometry, wrong Hole owner."""
 from importlib.util import find_spec
 from unittest import TestCase, skipUnless
 

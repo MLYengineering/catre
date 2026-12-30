@@ -1,4 +1,4 @@
-"""H-160 · Through result ancestry after removing either Hole, with no display dependency."""
+"""H-161 · Through result ancestry after removing either Hole, with no display dependency."""
 from dataclasses import replace
 from unittest import TestCase
 

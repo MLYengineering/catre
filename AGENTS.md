@@ -15,8 +15,8 @@ For repeated Hole groups run `python3 -m unittest tools.test_mixed_geometry158 t
 and `python3 -m tools.repeat158 --kernel` with Open CASCADE.
 For removal and reinsertion run `python3 -m unittest tools.test_mixed_geometry159 tools.test_reorder159`
 and `python3 -m tools.reorder159 --kernel`. Compare at fixed identity.
-For a single surviving Hole run `python3 -m unittest tools.test_mixed_geometry160 tools.test_display160 tools.test_survivor160`
-and `python3 -m tools.survivor160 --kernel`. The optional pending test
+For a single surviving Hole run `python3 -m unittest tools.test_mixed_geometry161 tools.test_display161 tools.test_survivor161`
+and `python3 -m tools.survivor161 --kernel`. The optional pending test
 requires the H-156 editor. Check identity against the original pair.
 Keep the default slot writer separate from the opt-in generator.
 
