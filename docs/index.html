@@ -127,15 +127,15 @@
 
 <section id="contribute"><div class="wrap">
 <div class="label">03 &nbsp; / &nbsp; THREE PARALLEL ROUTES</div>
-<h2>Which hole keeps its number?</h2>
-<p class="lead">Remove the middle hole. Watch the diameter records shift, then widen Hole 3 and bring Hole 2 back.</p>
+<h2>Where does the drill stop?</h2>
+<p class="lead">Change the depth of Hole 2. Compare its floor with the pocket and watch how much material remains.</p>
 <div class="pair" id="composition">
 <figure>
 <figcaption><strong>M5</strong> <span>180 × 110 × 20 plate</span><small>mm</small></figcaption>
 <div class="drawing">
-<svg viewBox="0 0 480 315" role="img" aria-labelledby="cuts-title cuts-desc">
-<title id="cuts-title">Three through holes and a centered blind pocket</title>
-<desc id="cuts-desc">Hole 1 at (−55, 24), Hole 2 at (12, −32), Hole 3 at (54, 18). The section cuts through the pocket at Y zero.</desc>
+<svg viewBox="0 0 480 410" role="img" aria-labelledby="cuts-title cuts-desc">
+<title id="cuts-title">Two through holes, a blind hole and a centered pocket</title>
+<desc id="cuts-desc">Hole 1 at (−55, 24), Hole 2 at (12, −32) is 8 mm deep. Hole 3 at (54, 18). Sections through the pocket and Hole 2.</desc>
 <g stroke="#142d57" stroke-width="2">
 <rect x="28" y="18" width="270" height="165" rx="1" fill="#d2e2f9"/>
 <circle id="pocket-opening" cx="163" cy="100.5" r="22.5" fill="#839fdf"/>
@@ -148,8 +148,10 @@
 <path d="M244 73.5H315" fill="none" stroke-width="1.5"/></g>
 <path id="pocket-radius" d="M185.5 100.5 205 112H315" fill="none" stroke="#214be0" stroke-width="1.5"/>
 <g id="second-hole" stroke="#07695d">
-<circle id="second-opening" cx="181" cy="148.5" r="7.5" fill="#fff" stroke-width="3"/>
+<circle id="second-opening" cx="181" cy="148.5" r="7.5" fill="#70c8b7" stroke-width="3"/>
 <path d="M181 148.5H315" fill="none" stroke-width="1.5"/></g>
+<path id="bore-section" fill="#d2e2f9" d="M28 310H298V370H188.5V346H173.5V370H28Z"/>
+<path id="bore-leader" d="M181 346H315" fill="none" stroke="#07695d" stroke-width="1.5"/>
 <path id="pocket-floor" fill="#d2e2f9" d="M28 208H298V268H185.5V238H140.5V268H28Z"/>
 <path id="pocket-mouth" d="M140.5 268H185.5" stroke="#425d85" stroke-dasharray="4 4"/>
 <path id="pocket-leader" d="M163 238H315" fill="none" stroke="#214be0" stroke-width="1.5"/>
@@ -160,44 +162,50 @@
 <text id="pocket-label" x="323" y="118">R15 pocket</text>
 <text id="second-size" x="323" y="155" fill="#07695d">Hole 2 · Ø10</text>
 <text id="pocket-size" x="323" y="244">10 deep</text>
-<text x="28" y="299" font-size="17" fill="#41546c">Section at Y = 0 · Z enlarged</text>
+<text x="28" y="299" font-size="17" fill="#41546c">Pocket · Y = 0 · Z enlarged</text>
+<text id="bore-size" x="323" y="352" fill="#07695d">8 deep</text>
+<text x="28" y="401" font-size="17" fill="#41546c">Hole 2 · Y = −32 · Z enlarged</text>
 </g></svg></div>
 <div class="switches" id="cut-controls" hidden>
 <span>Hole 1</span><div role="group" aria-label="First diameter in millimetres">
 <button type="button" data-diameter="0" aria-pressed="false">Off</button><button type="button" data-diameter="10" aria-pressed="true">Ø10</button><button type="button" data-diameter="14" aria-pressed="false">Ø14</button></div>
 <span>Hole 2</span><div role="group" aria-label="Second diameter in millimetres">
 <button type="button" data-second="0" aria-pressed="false">Off</button><button type="button" data-second="10" aria-pressed="true">Ø10</button><button type="button" data-second="14" aria-pressed="false">Ø14</button></div>
+<span class="extent">Hole 2 depth</span><div role="group" aria-label="Hole 2 depth in millimetres">
+<button type="button" data-limit="8" aria-pressed="true">8</button><button type="button" data-limit="13" aria-pressed="false">13</button><button type="button" data-limit="0" aria-pressed="false">Through</button></div>
 <span>Hole 3</span><div role="group" aria-label="Third diameter in millimetres">
 <button type="button" data-third="0" aria-pressed="false">Off</button><button type="button" data-third="10" aria-pressed="true">Ø10</button><button type="button" data-third="14" aria-pressed="false">Ø14</button></div>
 <span>Pocket depth</span><div role="group" aria-label="Pocket depth in millimetres">
 <button type="button" data-depth="0" aria-pressed="false">Off</button><button type="button" data-depth="10" aria-pressed="true">10</button><button type="button" data-depth="12" aria-pressed="false">12</button></div></div>
 <div aria-live="polite" aria-atomic="true">
-<div class="readout"><span>History</span><strong id="cut-history">Pad → Pocket → Hole 1 → Hole 2 → Hole 3</strong></div>
-<div class="readout"><span>Diameter ID → row</span><strong id="cut-bindings">4208 → 101 · 4268 → 140 · 4328 → 179</strong></div>
-<div class="readout"><span>Design volume</span><strong id="cut-volume">384,219.03 mm³</strong></div>
-<div class="readout"><span>Centroid X, Y</span><strong id="cut-center">−0.045, −0.041 mm</strong></div></div>
+<div class="readout"><span>History</span><strong id="cut-history">Pad → Pocket → Hole 1 → Hole 2 (blind) → Hole 3</strong></div>
+<div class="readout"><span>Diameter ID → row</span><strong id="cut-bindings">4208 → 101 · 4268 → 140 · 4328 → 181</strong></div>
+<div class="readout"><span>Design volume</span><strong id="cut-volume">385,161.51 mm³</strong></div>
+<div class="readout"><span>Centroid X, Y</span><strong id="cut-center">−0.015, −0.119 mm</strong></div></div>
 </figure>
 <div><div class="label">OFFLINE &nbsp; / &nbsp; H-162</div>
-<h3>Hole 3 moves from row 179 to 140</h3>
-<p>Turn Hole 2 off. Hole 3 still has diameter ID 4328. Its record now occupies the row that used to drive Hole 2. Open the saved file and select <code>hole3.diameter</code> to change it.</p>
-<p>What if we accidentally rename Hole 3 to Hole 2? In six trials the stored solid, history and display were byte-identical. Comparing the sketch and dimension IDs with the original file caught all six mistakes.</p>
-<p>This drawing calculates design values. We checked 24 saved states against separate Open CASCADE solids. A Rust reader matched all 60 hole positions, diameters and offset pairs. A native CATIA edit of these parts is still open.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/docs/M5.md#remove-the-middle-hole">Try the generator</a> · <a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/formats/h162.md">Evidence at 6c04408</a> · <a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/formats/h159-survivor.md">Two-hole controls</a></p>
+<h3>One floor moves. Seven rims stay put.</h3>
+<p>Start with the three Ø10 holes. Take Hole 2 from 8 to 13 mm deep. The drill removes another 392.70 mm³ and leaves 7 mm of stock. The other holes still pass through the full 20 mm.</p>
+<p>Choose <strong>Through</strong> to compare a design without that floor. Hole 3’s diameter moves from row 181 to 179. Turn Hole 2 off and the row becomes 140. The diameter ID stays 4328.</p>
+<h3>Why measure more than volume?</h3>
+<p>In a separate test, deepening the Ø30 pocket by 0.5 mm removed exactly as much material as deepening the Ø10 hole by 4.5 mm. The cut was in the wrong place. The floor and centroid checks caught it.</p>
+<p>This drawing calculates design values. Open CASCADE matched 18 saved states. The cadmpeg reader resolved all 48 hole occurrences. Native editing in CATIA remains untested for these plates.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/docs/M5.md#edit-a-blind-middle-hole">Try the generator</a> · <a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/formats/h162-blind.md">Evidence at 148df21</a> · <a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/formats/h162.md">Through holes</a></p>
 <p><a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p></div>
 </div>
 <script src="composition.js" defer></script>
 <div class="steps">
 <div><h3>M4 · Edit native files</h3>
 <p><a href="https://github.com/MLYengineering/catre/pull/90">PR #90</a> reports 1,067 structurally verified edits on 394 public parts. Can you independently locate the pending markers on R19?</p>
-<a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/docs/M4.md">Run the scorecard</a></div>
+<a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/docs/M4.md">Run the scorecard</a></div>
 <div><h3>M5 · Compose features</h3>
 <p>One stale reference can hide a diameter while the mesh stays intact. Can your reader distinguish a missing target from a target of the wrong type?</p>
 <a href="https://github.com/MLYengineering/catre/blob/2c48223614c07ce22d09324148fa74e910e7cc63/formats/h159.md#stale-diameter-controls">Try both one-byte controls</a></div>
 <div><h3>M6 · Check geometry</h3>
-<p>Rebuild the last hole at the same point under a different owner. Can your reader distinguish the two when the stored geometry matches byte for byte?</p>
-<a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/docs/M6.md#three-through-holes">Check identity and geometry</a></div>
+<p>Give a pocket and a blind hole the same depth and diameter. Can your reader detect exchanged floor references when every triangle stays in place?</p>
+<a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/formats/h162-blind.md#what-a-volume-check-misses">Try the floor controls</a></div>
 </div>
-<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/6c044087f50fb49deec83f89e13eccce600631af/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
+<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/148df21a24d879967579cbc12002efd3ae03a03b/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
 </div></section>
 
 <section id="python"><div class="wrap pair">

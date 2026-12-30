@@ -129,9 +129,9 @@ footer .wrap{gap:8px 18px}
 #composition figure{margin:0;min-width:0}
 #cut-controls:not([hidden]){display:grid;grid-template-columns:1fr auto;justify-items:end;gap:6px}
 #cut-controls span{justify-self:start;color:var(--ink);font-weight:600;font-size:14px}
-#cut-controls span:nth-of-type(2){color:#07695d}
-#cut-controls [data-second][aria-pressed=true]{background:#07695d}
-#cut-controls span:nth-of-type(3){color:#963e0e}
+#cut-controls span:nth-of-type(2),#cut-controls .extent{color:#07695d}
+#cut-controls [data-second][aria-pressed=true],#cut-controls [data-limit][aria-pressed=true]{background:#07695d}
+#cut-controls span:nth-of-type(4){color:#963e0e}
 #cut-controls [data-third][aria-pressed=true]{background:#963e0e}
 #composition .readout{flex-wrap:wrap;padding-block:10px}
 #cut-controls button{padding-inline:clamp(5px,.8vw,12px)}
