@@ -1,0 +1,28 @@
+Checking file in V5R21GA: -- C:\catre-dua\M05_mixed.CATPart -- 
+Creation date (Month/Day/Year) :12/30/2026
+###### Report For Check Process #####
+Rule :1 (DOC_4) => The document External Links Table contains entries with an overestimated usage count. Such entries are one potential source of Ghost Links.
+Index=   1 OSM counter=    2 OMB counter=    3 Document='Literals.feat'
+Index=   9 OSM counter=    0 OMB counter=    1 Document='ObjectSpecsModeler.feat'
+         --> Can be fixed.
+         --> Priority Level : 3
+
+
+
++---------------------------------+
+|        Global Results           |
++----------+----------------------+
+|          |         Errors       |
++ Priority +-------+--------------+
+|          | Found | Can be fixed |
++----------+-------+--------------+
+|  Level 3 |  1    |     1        |
++----------+-------+--------------+
+|  DOC_4   |  1    |     1        |
++----------+-------+--------------+
+
+
+Return codes can be fixed :  1/1
+
+###### End of Report For Check Process #####
+

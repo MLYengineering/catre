@@ -1,4 +1,9 @@
-# Research status · 27 December 2026
+# Research status · 30 December 2026
+
+**Second native result.** On 29 December 2026 the same tester ran the [session macro](docs/SESSION-2.md) in CATIA V5R21 SP0: two runs with a restart, 250 of 264 cases complete, no crash. [Record and limits](docs/NATIVE-RUN-2.md). 31 of 32 offline edits across twelve layouts are confirmed on both sides: CATIA makes the same edit, and CATIA takes the editor's part. All 28 native features of the harvest were built and saved in five states. A marked pending edit is taken by a plain update. A stale solid without the mark is never noticed, and a Pocket switched off and on is built from the stored profile. A part without a stored solid is built from its specification. E29, the K7 layout, fails with `ERR_OSM_DA01`. The patch of a native file was not tested because the copy routine of the macro was faulty. It is still one installation, a student edition whose licence was not confirmed to us.
+
+**Next, in this order.** A: reproduce the pending mark for every harvested feature, in generated and in native parts. It is 12 to 24 bytes and regular. B: find what `ERR_OSM_DA01` objects to in K7. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
+
 
 **First native result.** On 27 December 2026 one tester ran the twin, ladder and acceptance macros unmodified in CATIA V5R21 SP0. All seven generated parts opened, updated and saved. K5.13 took the edit from R15 to R18, rebuilt to 169,021.24 mm³, and read the same after save, reopen and a restart. The twin report meets R1 to R11. The saved parts carry identifiers that the generator never writes. See the [first native run](docs/NATIVE-RUN-1.md). It is one installation and one design. The [current test plan](docs/ROADMAP.md#next-combined-test) and [Next work](#next-work) govern the next run. The historical notes below record what was known at each checkpoint.
 
@@ -220,6 +225,8 @@ Progress is counted in one table: features by capability (construct, edit a gene
 **Five tests that can fail, [H-146](formats/h146.md).** The same macro now asks three questions whose answer decides the next build: whether CATIA rebuilds a feature when only the number in the specification changed (31 mixed parts, three steps), whether a part that CATIA saved takes a length replaced by its bytes (six parts built and changed inside the session), and whether the generator holds for values never used (8 plates). It also exports STEP, and the guide asks for CATDUA by hand. [Each outcome has its next step](formats/h146.md#what-each-outcome-leads-to).
 
 [H-147](formats/h147.md) checks the mixed inputs offline. Keep E14 for thread readback only. For E27/E28 the specification fits the original even when the display size changes. Check the signed X/Y centroid and driver on open, after plain Update, after each stronger trigger and after restart. Stop attributing a change to Update if it was already present on open.
+
+[H-148](formats/h148.md) corrects the mixed report reader for the shipped [Session 2 package](docs/SESSION-2.md). At E27 and E28 compare `first_seen`, `rebuilt_by` and `target_after_update` before interpreting a later successful measurement. Preserve `attribution_gap` and compare the saved Hole with the signed centroid in both runs. The archive and input schema are unchanged.
 
 A package is complete when every macro is resumable after a crash, isolates each step, uses only reviewed members, passes against the stand-in, is judged by one command, and has a next step written down for every outcome.
 

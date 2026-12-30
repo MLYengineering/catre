@@ -34,6 +34,8 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+Session 2 · [H-148 · Can a report identify the first rebuild after a missing observation?](H-148.md)
+
 Session 2 · [H-147 · Which generated edits isolate a stale solid?](H-147.md)
 
 Session 2 · [H-144 · Matched editor inputs and signed measurements](H-144.md)

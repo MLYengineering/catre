@@ -1,0 +1,27 @@
+{
+  "hypothesis": "H-148",
+  "schema": "catre.session2/1",
+  "catia_tested": false,
+  "baseline": "0c35e89758f53c3f8b242614cb85251015754ed3",
+  "mixed_pairs": 31,
+  "observations_per_trace": 4,
+  "traces_per_pair": 81,
+  "before": {
+    "ambiguous": 1240,
+    "pair_traces": 2511,
+    "unique": 1271,
+    "unique_correct": 1271,
+    "unsupported_step": 992,
+    "update_verdicts": 81,
+    "wrong_update_verdict": 36
+  },
+  "after": {
+    "ambiguous": 1240,
+    "pair_traces": 2511,
+    "unique": 1271,
+    "unique_correct": 1271,
+    "unsupported_step": 0,
+    "update_verdicts": 81,
+    "wrong_update_verdict": 0
+  }
+}

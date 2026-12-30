@@ -143,6 +143,10 @@ showed how to follow the sketch through its owning operation when the
 body roster lists only Pad and Pocket. The separate Hole display repair
 has no native verdict.
 
+## Mixed measurements before restart
+
+[H-148](../formats/h148.md) tests a different gap from the restart controls below. Removing only the E27 centroid **after plain Update** leaves its constant volume. A later match after touch cannot decide which action first reached the target. The [synthetic replay](../tools/test_rebuild148.py) tests all 31 mixed edits without starting CATIA. This is a correction to catre's interpretation of reports. It establishes no behavior of pycatia, the file readers or CATIA itself.
+
 ## Session 2 restart controls
 
 **Offline report test, 29 December 2026.** At [2d0e83a](https://github.com/MLYengineering/catre/tree/2d0e83acb575ebf910dc35764186169aef4a1d2b),
