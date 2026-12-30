@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-162 companion · Can the middle Hole end inside the stock?](H-162-blind.md)
+
 M5 and M6 · [H-162 · Can an ordered set of three Holes lose its middle member?](H-162.md)
 
 M5 and M6 · [H-159 companion · Which of two equal Holes survived?](H-159-survivor.md)

@@ -32,6 +32,11 @@ positioned Holes. After deleting 2, the reopened file still exposes
 `hole1.*` and `hole3.*`. Widening 3 before or after removal agreed
 byte for byte at fixed identity in six cases. The separate kernel
 matched 24 states and cadmpeg resolved all 60 Hole occurrences.
+[H-162 companion](formats/h162-blind.md) adds an independent depth to
+a flat-bottom Hole 2. Open CASCADE matched 18 states and cadmpeg read
+48 Hole occurrences. All six depth reversals and all six restorations
+of the outer pair recovered the original bytes at fixed identity.
+Changing the wrong floor can remove exactly the requested volume.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -239,11 +244,11 @@ edits in 394 distinct public files. The [pending control](formats/h159-survivor.
 checks synthetic R21 only. An independent R19 flag and marker comparison
 remains open.
 [M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs
-and eight operation sequences in ten layouts. Next mix blind and through
-Holes in the ordered collection. Change only the middle blind depth,
-then remove that group and reopen. Check floor height, both surviving
-drivers and every through rim against the requested dimensions. Stop on
-any unexpected through cut or stale wall. Keep native acceptance open.
+and eight operation sequences in eleven layouts. Next decouple the
+extent from the Hole number. Use the same ordered compiler for one
+flat-bottom cut at any of the three positions. Change its depth,
+reopen and remove it. Reject changes to a through rim or an unrelated
+owner, even at equal volume. Keep native acceptance open.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

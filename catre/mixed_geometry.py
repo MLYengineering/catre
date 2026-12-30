@@ -1,8 +1,9 @@
-"""Experimental R21 CGM and history for through Holes, with an optional preceding Pocket."""
+"""Experimental R21 CGM and history for flat blind and through Holes after a Pad or Pocket."""
 from dataclasses import replace
 from functools import partial
 
 from . import k1, k13
+from .bore56 import Blind
 from .cgm_pad import Journal
 from .construct import Block
 from .pocket import Pair, Plate
@@ -11,10 +12,10 @@ from .spec_stream import parse
 from .through63 import Through
 
 
-def _section(j, section, prefix):
+def _section(j, section, prefix, through):
     """Allocate an independent ZX sketch, keeping references inside this group."""
     wire = Journal()
-    k13.section(wire, section, through=True)
+    k13.section(wire, section, through=through)
     previous = 0
     for row in wire.items:
         j.add(prefix+row.name, row.kind, [prefix+r for r in row.refs], row.data,
@@ -32,7 +33,7 @@ _WIRES = ('', 'second_', 'third_')
 
 
 def journal(pocket, through, second=None, *more):
-    """Build up to three through cuts on bare stock or after a centered blind Pocket."""
+    """Build up to three Holes on bare stock or after a centered blind Pocket."""
     if type(pocket) is Block:
         block, cuts = pocket, []
     else:
@@ -41,16 +42,23 @@ def journal(pocket, through, second=None, *more):
         block, cuts = pocket.base, [replace(pocket, x=0., y=0.)]
     sections = {}
     holes = (through,) if second is None and not more else (through, second, *more)
-    need(len(holes) <= len(_WIRES), 'at most three through Holes')
-    for wire, hole in zip(_WIRES, holes):
-        need(type(hole) is Through, 'expected through Hole')
-        section = hole.section()
+    need(len(holes) <= len(_WIRES), 'at most three Holes')
+    blind_index = None
+    for index, (wire, hole) in enumerate(zip(_WIRES, holes)):
+        need(type(hole) in (Blind, Through), 'expected blind or through Hole')
+        is_through = type(hole) is Through
+        if not is_through:
+            need(blind_index is None and (len(holes) < 3 or index == 1),
+                 'blind Hole must fit original place 2')
+            blind_index = index
+        section = hole.section() if is_through else hole
         section.packets()
-        tool = Plate(block, hole.diameter/2, None, hole.x, hole.y)
+        tool = Plate(block, hole.diameter/2, None if is_through else hole.depth, hole.x, hole.y)
+        need(tool.through == is_through, 'blind Hole requires a floor')
         for previous in cuts:
             Pair((previous, tool))
         cuts.append(tool)
-        sections[_prefix(len(cuts))+'circle'] = (section, wire)
+        sections[_prefix(len(cuts))+'circle'] = (section, wire, is_through)
 
     j = Journal()
     # Keep the Pocket sketch. Replace each temporary circular sketch with its
@@ -76,8 +84,8 @@ def journal(pocket, through, second=None, *more):
     return j
 
 
-def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, count):
-    """For each through Hole replace the two caps and carry all older walls forward."""
+def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids):
+    """Each Hole replaces the entry cap. Only a through Hole replaces the exit cap."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     if pocket:
         need(ops[:2] == [(25, 'Pad'), (62, 'Pocket')] and previous == 85 and len(faces) == 9,
@@ -90,6 +98,7 @@ def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, 
         exit_face, entry, *carried = faces
         key = previous+1
     holes = ops[1+int(pocket):]
+    count = sum(wire+'section' in ids for wire in _WIRES)
     need(len(holes) == count and all(k == 'Hole' for _, k in holes), 'Hole history count')
     for n, (op, _) in enumerate(holes):
         prefix = _prefix(n+1+int(pocket))
@@ -98,31 +107,49 @@ def _through(scope, cell, sketch_support, features, previous, faces, *, pocket, 
         need(features.get(op+1) == 'Solid' and features.get(op+13) == 'PRTSketch'
              and all(features.get(i) == 'SketchSupport' for i in (op-9, op+15)),
              'unexpected Hole supports')
+        # A blind section has a second line and endpoint before its two parameters.
+        blind = wire+'bottom' in ids
+        tail = ('2DLine', '2DPoint') if blind else ('MFparameter', 'MFparameter')
+        need(tuple(features.get(op+i) for i in (22, 23)) == tail
+             and (mark+'ttrim' not in ids) == blind, 'Hole section and caps disagree')
         # Preserve the support gaps of the K19/K20 group on each occurrence.
         key = sketch_support(key+6, op-9, prefix)
         section = sketch_support(key+7, op+15, wire+'sec_')
-        tool, result = section+4, section+9
+        members = ('edge0', 'vtx0', 'edge1', 'vtx2') if blind else ('edge0', 'vtx0', 'vtx1')
+        tool = section+1+len(members)
+        result = tool+5
         scope(section, op+13, wire+'section', range(section+1, tool))
-        for i, name in enumerate(('edge0', 'vtx0', 'vtx1'), 1):
+        for i, name in enumerate(members, 1):
             cell(section+i, section, wire+name, i)
         scope(tool, op, prefix+'pad', range(tool+1, result), [previous, section])
-        cell(tool+1, tool, prefix+'tface', parents=[exit_face])
-        cell(tool+2, tool, prefix+'bface', parents=[entry])
-        cell(tool+3, tool, prefix+'face1', 0, [section+1], used=True)
-        cell(tool+4, tool, prefix+'face0', 0, [section+1], used=True)
-        carried = [tool+3, tool+4, *carried]
         body = 'solid' if n+1 == count else prefix+'result'
-        scope(result, op+1, body, [result+1, result+2, *carried], [tool, previous])
-        cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=True)
-        cell(result+2, result, mark+'btrim', parents=[entry], modified=True)
-        exit_face, entry = result+1, result+2
-        previous, key = result, result+3
+        if blind:
+            # K13's radial edge generates the floor, its axial edge both half walls.
+            cell(tool+1, tool, prefix+'bface', parents=[entry])
+            cell(tool+2, tool, prefix+'face1', 0, [section+3], used=True)
+            cell(tool+3, tool, prefix+'face0', 0, [section+3], used=True)
+            cell(tool+4, tool, prefix+'tface', 0, [section+1], used=True)
+            nodes = [result+1, tool+2, tool+3, tool+4, exit_face, *carried]
+            scope(result, op+1, body, nodes, [tool, previous])
+            cell(result+1, result, mark+'btrim', parents=[entry], modified=True)
+            carried = [tool+2, tool+3, tool+4, *carried]
+            entry = result+1
+        else:
+            cell(tool+1, tool, prefix+'tface', parents=[exit_face])
+            cell(tool+2, tool, prefix+'bface', parents=[entry])
+            cell(tool+3, tool, prefix+'face1', 0, [section+1], used=True)
+            cell(tool+4, tool, prefix+'face0', 0, [section+1], used=True)
+            carried = [tool+3, tool+4, *carried]
+            scope(result, op+1, body, [result+1, result+2, *carried], [tool, previous])
+            cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=True)
+            cell(result+2, result, mark+'btrim', parents=[entry], modified=True)
+            exit_face, entry = result+1, result+2
+        previous, key = result, entry+1
     return key
 
 
 def history(cgm, spec, identity, j):
     pocket = 'cut_circle' in j.ids
     need(sum(r.kind == 'Pocket' for r in parse(spec).rows) == int(pocket), 'Pocket history count')
-    count = sum(wire+'section' in j.ids for wire in _WIRES)
-    after = partial(_through, pocket=pocket, count=count)
+    after = partial(_holes, pocket=pocket, ids=j.ids)
     return k1.graph(cgm, spec, identity, j, after_pockets=after)

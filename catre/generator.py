@@ -8,6 +8,7 @@ from struct import error as StructError, unpack
 from time import time
 
 from . import body_modes, centered, hole_spec, k1, k13, mixed_geometry, plate_measure, q2
+from .bore56 import Blind
 from .cgm_pad import pad_journal
 from .check_document import read_regions
 from .construct import Block
@@ -32,7 +33,7 @@ def pad(width, length, height):
 class Design:
     stock: Block
     recess: Plate | None = None
-    groups: tuple[tuple[int, Through], ...] = ()
+    groups: tuple[tuple[int, Through | Blind], ...] = ()
     positioned: bool = False
 
     def __post_init__(self):
@@ -47,8 +48,13 @@ class Design:
                  'expected centered blind Pocket on this Pad')
         openings = [self.recess] if self.recess else []
         for h in self.holes:
-            h.section().packets()
-            opening = Plate(self.stock, h.diameter/2, None, h.x, h.y)
+            if type(h) is Blind:
+                h.packets()
+                need(self.positioned and h.depth < self.stock.height, 'blind Hole must leave a floor')
+                opening = Plate(self.stock, h.diameter/2, h.depth, h.x, h.y)
+            else:
+                h.section().packets()
+                opening = Plate(self.stock, h.diameter/2, None, h.x, h.y)
             for existing in openings:
                 Pair((existing, opening))
             openings.append(opening)
@@ -76,13 +82,17 @@ class Design:
         """Stable numbers, independent of record and geometry indices."""
         return tuple(i for i, _ in self.groups) if self.positioned else ()
 
+    @property
+    def has_blind(self):
+        return any(type(h) is Blind for _, h in self.groups)
+
     def pocket(self, radius, depth):
         """Add one centered blind circular cut before any Hole."""
         need(self.recess is None and self.bore is None, 'Pocket requires a bare Pad')
         return replace(self, recess=Plate(self.stock, radius, depth))
 
     def without_pocket(self):
-        """Remove the centered Pocket but keep the positioned through Holes."""
+        """Remove the centered Pocket but keep the positioned Holes."""
         need(self.recess and self.positioned, 'removal requires a Pocket and positioned Holes')
         return replace(self, recess=None)
 
@@ -108,15 +118,23 @@ class Design:
         """Add a through Hole in the lowest vacant place or a specified numbered place."""
         if positioned is None:
             positioned = self.positioned or self.recess is not None or number is not None
-        if self.groups:
-            need(self.positioned and positioned is True, 'all Holes must be positioned')
         if number is None:
             number = next((i for i in range(1, 4) if i not in self.hole_slots), None)
         else:
             need(positioned is True, 'number requires a positioned Hole')
+        return self._add(number, Through(x, y, diameter), positioned)
+
+    def blind_hole(self, x, y, diameter, depth):
+        """Fill place 2 with a positioned flat-bottom Hole starting at Z = 0."""
+        need(2 not in self.hole_slots, 'blind Hole requires vacant Hole 2')
+        return self._add(2, Blind(x, y, diameter, depth), True)
+
+    def _add(self, number, bore, positioned):
+        if self.groups:
+            need(self.positioned and positioned is True, 'all Holes must be positioned')
         need(type(number) is int and 1 <= number <= 3 and number not in self.hole_slots,
              'expected an unused Hole number from 1 to 3')
-        groups = tuple(sorted((*self.groups, (number, Through(x, y, diameter)))))
+        groups = tuple(sorted((*self.groups, (number, bore))))
         return replace(self, groups=groups, positioned=positioned)
 
     def geometry(self):
@@ -125,7 +143,7 @@ class Design:
         dims = dict(width=b.width, length=b.depth, height=b.height,
                     pocket=(c.radius, c.depth) if c else None, hole=None)
         for key, h in zip(('hole', 'second', 'third'), self.holes):
-            dims[key] = (h.x, h.y, h.diameter)
+            dims[key] = (h.x, h.y, h.diameter) + ((h.depth,) if type(h) is Blind else ())
         return dims
 
     def _render(self, uid):
@@ -134,7 +152,9 @@ class Design:
         make = (partial(compose, pocket=c, positioned=True, groups=self.groups)
                 if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
-            if 3 in self.hole_slots:
+            if self.has_blind:
+                name, offset = 'M5_7', 146+60*(self.hole_slots[-1]-1)
+            elif 3 in self.hole_slots:
                 name, offset = 'M5_6', 266
             elif self.second:
                 name, offset = ('M5_2' if c else 'M5_3'), 206
@@ -181,6 +201,9 @@ class Design:
 def _positioned_layout(stream):
     """Dispatch only. A single first Hole with a Pocket retains K20's strict reader."""
     count = len(stream.rows)
+    if 'Bore_Blind_2' in stream.words:
+        # A flat floor adds a second section line and its endpoint.
+        return count in (95, 122, 134, 161, 173, 200)
     return count in (93, 132, 159, 171, 198) or (
         count == 120 and any(f'Bore_Through_{i}' in stream.words for i in (2, 3)))
 
@@ -246,14 +269,18 @@ def _positioned(raw, stream):
         init = update57.tagged(e, limit, 'Init')
         need(e.fields(limit)['Init'] == (i, 'ResultIN') and init['tag'] == 'd4'
              and init['oid'] == e.node(step.prior, 'Solid').ident, 'Hole limit predecessor')
+        blind = type(bore) is Blind
         need(table61.evidence(e, i)['thread']['state'] == 'smooth'
-             and row['length']['mm'] == height and len(row['section_points']) == 2
-             and row['section_points'][0]['xy'][0] == 12
+             and row['length']['mm'] == (bore.depth if blind else height)
+             and len(row['section_points']) == (3 if blind else 2)
+             and row['section_points'][0]['xy'][0] == (bore.depth if blind else 12)
              and row['point']['xy'] == [bore.x, bore.y] and row['diameter']['mm'] == bore.diameter,
-             'through Hole or position disagreement')
-        need(kept <= set(stage['carried']) and len(stage['replacements']) == 2,
-             'earlier walls or cap replacements missing')
-        kept.update(stage['faces'][0]['cells'])
+             'Hole extent or position disagreement')
+        need(kept <= set(stage['carried']) and len(stage['replacements']) == (1 if blind else 2)
+             and [face['role'] for face in stage['faces']] == (['floor', 'wall'] if blind else ['wall']),
+             'missing earlier surface or wrong Hole termination')
+        for face in stage['faces']:
+            kept.update(face['cells'])
     return Design(stock, cut, groups, positioned=True)
 
 

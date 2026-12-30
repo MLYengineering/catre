@@ -50,7 +50,7 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 
 Build or extend a generated plate with [the composer](M5.md).
 The Pocket constructor takes a radius. The editable diameter on
-K5.10, K19, K20, M5.2, M5.5 and M5.6 is twice that radius.
+K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
 
 | Generated layout | Available dimensions in the baseline |
 |---|---|
@@ -73,7 +73,8 @@ K5.10, K19, K20, M5.2, M5.5 and M5.6 is twice that radius.
 | [M5.3](M5.md#remove-and-restore-the-pocket) | Pad height and the same six Hole dimensions after removal of the Pocket. Reinspect the new file before selecting a driver by record number. |
 | [M5.4](M5.md#remove-one-hole) | Pad height, `hole.diameter`, `hole.offset_x` and `hole.offset_y`. Check `hole_slots` for the surviving number. |
 | [M5.5](M5.md#remove-one-hole) | M5.4 dimensions plus Pocket diameter and depth. The original Hole 2 remains. A surviving Hole 1 with a Pocket uses K20. |
-| [M5.6](M5.md#remove-the-middle-hole) | Pad height, optional Pocket diameter and depth, each active Hole's diameter and two offsets. Includes original Hole 3. |
+| [M5.6](M5.md#remove-the-middle-hole) | Pad height, optional Pocket diameter and depth, each active Hole's diameter and two offsets. Includes original Hole 3, all through. |
+| [M5.7](M5.md#edit-a-blind-middle-hole) | Same diameters, offsets and Pad and Pocket controls, plus `hole2.depth` for a blind Hole at 2. Use `hole.depth` if it stands alone. |
 
 For a single positioned Hole use `hole.*` and inspect `hole_slots` for
 its original number. For multiple Holes use the exact numbered keys from

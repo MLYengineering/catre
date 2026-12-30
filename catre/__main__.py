@@ -25,6 +25,8 @@ def main():
                         help='remove a numbered Hole from two or three in --from-part')
     build.add_argument('--hole', type=float, nargs=3, action='append', metavar=('X', 'Y', 'DIAMETER'),
                        help='repeat for up to three through Holes, filling the lowest vacant number first')
+    build.add_argument('--blind-hole', type=float, nargs=4, action=Once, metavar=('X', 'Y', 'DIAMETER', 'DEPTH'),
+                       help='reserve Hole 2 for a flat-bottom cut before filling other places with --hole')
     position = build.add_mutually_exclusive_group()
     position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     position.add_argument('--positioned-hole', action='store_true',
@@ -45,9 +47,11 @@ def main():
         from .generator import pad, reopen
         if a.expect_sha256 is not None and not a.from_part:
             build.error('--expect-sha256 requires --from-part')
-        if (a.remove_pocket or a.remove_hole) and (not a.from_part or a.hole):
+        if (a.remove_pocket or a.remove_hole) and (not a.from_part or a.hole or a.blind_hole):
             build.error('removal requires --from-part without new Holes')
-        if a.from_part and not (a.pocket or a.hole or a.remove_pocket or a.remove_hole):
+        if a.blind_hole and (a.free_hole or a.positioned_hole):
+            build.error('--blind-hole always uses positioned Holes')
+        if a.from_part and not (a.pocket or a.hole or a.blind_hole or a.remove_pocket or a.remove_hole):
             build.error('add or remove a Pocket or Hole')
         try:
             design = pad(*a.pad) if a.pad else reopen(a.from_part, expected_sha256=a.expect_sha256)
@@ -58,6 +62,8 @@ def main():
             elif a.pocket:
                 insert = design.insert_pocket if design.positioned else design.pocket
                 design = insert(*a.pocket)
+            if a.blind_hole:
+                design = design.blind_hole(*a.blind_hole)
             bores = a.hole or []
             if a.free_hole and not (len(bores) == 1 and design.recess):
                 build.error('--free-hole requires a single Hole after a Pocket')

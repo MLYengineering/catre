@@ -313,6 +313,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-162 companion](../formats/h162-blind.md) · Established offline for
+a flat-bottom Hole 2. All six recovered outer pairs matched at fixed
+identity. A Pocket edit and a Hole edit can remove exactly the same
+volume. Check the linked depth, rim location and signed centroid.
+
 [H-162](../formats/h162.md) · Established offline for three positioned
 through Holes on three plates, with and without a Pocket. After removing
 the middle group, both survivors retained all 18 tracked IDs. Open CASCADE

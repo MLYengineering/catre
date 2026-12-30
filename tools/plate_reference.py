@@ -76,13 +76,26 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
         raise ValueError('second Hole requires a first Hole')
     if third is not None and second is None:
         raise ValueError('third Hole requires a second Hole')
-    for bore in (hole, second, third):
+    blind = False
+    for index, bore in enumerate((hole, second, third)):
         if bore is None:
             continue
-        x, y, diameter = bore
+        x, y, diameter, *limit = bore
         if not dimension(diameter):
-            raise ValueError('invalid through hole')
-        stock = cut(stock, x, y, diameter/2, height+1)
+            raise ValueError('invalid hole diameter')
+        # A through tool extends out of the stock. A fourth coordinate
+        # stops a blind tool exactly on its requested floor.
+        depth = height+1
+        if limit:
+            if blind:
+                raise ValueError('at most one blind Hole')
+            if third is not None and index != 1:
+                raise ValueError('expected a blind middle Hole')
+            depth, = limit
+            if not dimension(depth) or depth >= height:
+                raise ValueError('invalid blind Hole depth')
+            blind = True
+        stock = cut(stock, x, y, diameter/2, depth)
     if stock.IsNull() or not BRepCheck_Analyzer(stock).IsValid():
         raise ValueError('invalid Open CASCADE solid')
 
@@ -102,7 +115,7 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             if not all(isclose(a, b, abs_tol=1e-7, rel_tol=0)
                        for a, b in zip(result[field], solid[field], strict=True)):
                 raise ValueError('Open CASCADE mismatch in '+field)
-        if 'rims' in solid or second is not None:
+        if 'rims' in solid or second is not None or blind:
             observed = sorted(solid['rims'])
             if len(observed) != len(result['rims']) or not all(
                     isclose(a, b, abs_tol=1e-7, rel_tol=0)

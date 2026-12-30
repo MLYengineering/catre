@@ -158,12 +158,23 @@ class Experiment:
              and 'Profile' not in self.nodes[i].refs, 'hole profile encoding')
         marker = base+data.index(token)
         members = [j for j in self.groups[position] if self.rows[j].kind not in ('SolveManager','SketchSupport')]
+        section = self.segment_chain(sk)
         extra = {}
         if len(members)==3:
             from catre.position import owner
             from tools.solver77 import Sketches
-            need(position in (55,82,94,121,133,160) and (i,sk)==(position+11,position+24)
-                 and members==[position+6,position+36,position+38],'unexpected position roster')
+            # A flat-bottom section adds one line and one point before the
+            # two offset pairs. A later Hole moves by those two records too.
+            start = 82 if self.chain[1].kind == 'Pocket' else 55
+            for step in self.chain[1:]:
+                if step.operation == i:
+                    break
+                if step.kind == 'Hole':
+                    start += 39 + 2*(len(self.segment_chain(step.sketch))-2)
+            shift = 2*(len(section)-2)
+            need(position == start and len(section) in (2, 3) and (i,sk)==(position+11,position+24)
+                 and members==[position+6,position+36+shift,position+38+shift],
+                 'unexpected position roster')
             k = members[0]
             self.node(k,'2DPoint')
             trace = Sketches(self.s,self.base).inspect(position)
@@ -181,7 +192,6 @@ class Experiment:
             extra['offsets'] = trace
         else:
             k, = members
-        section = self.segment_chain(sk)
         diameter = self.length(i, 'Diameter', 'Diameter')
         limit = self.link(i, 'StartLimit', 'HoleLimit')
         if len(section) == 2:

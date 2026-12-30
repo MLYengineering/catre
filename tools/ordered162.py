@@ -38,18 +38,29 @@ def verify_removal(source, result, removed):
     return after, report, old, new
 
 
+def expected_holes(report):
+    """Pair the physical cut sequence with its stable Hole numbers."""
+    dims = report['design_mm']
+    return list(zip(report['hole_slots'], [dims[k] for k in ('hole', 'second', 'third') if k in dims],
+                    strict=True))
+
+
 def external(exe, raw, expected, height):
     """Resolve each Hole in the same Rust design, including its two axis constraints."""
     (design, _, _), findings = reader141._read(exe, raw)
     features = design['features']
     holes = [f for f in features if f['definition']['operation']['kind'] == 'hole']
-    need(not findings and repeat158.hole_picks(design) == [[*cut, True] for _, cut in expected],
+    need(not findings and repeat158.hole_picks(design) == [[*cut[:3], True] for _, cut in expected],
          'Rust signed position or diameter owner')
-    for f, (n, (x, y, _)) in zip(holes, expected, strict=True):
-        need(f['name'] == ('Bore_Through' if n == 1 else f'Bore_Through_{n}'), 'Rust Hole alias')
+    for f, (n, cut) in zip(holes, expected, strict=True):
+        x, y, _ = cut[:3]
+        depth = cut[3] if len(cut) == 4 else None
+        alias = 'Bore_Blind' if depth is not None else 'Bore_Through'
+        need(f['name'] == (alias if n == 1 else f'{alias}_{n}'), 'Rust Hole alias')
         # H-141 accepts a single operation. Retain all sketches, constraints and parameters.
         selected = [v for v in features if v not in holes or v == f]
-        reader141._normalize(deepcopy(dict(design, features=selected)), (x, y), height, abs(y))
+        reader141._normalize(deepcopy(dict(design, features=selected)), (x, y), height, abs(y),
+                             blind_depth=depth)
 
 
 def survey(*, kernel=False, cadmpeg=None, case=None):
@@ -148,8 +159,7 @@ def main():
             if args.kernel:
                 data['ocp'] = plate_reference.check(report, **plan.geometry())['version']
             if args.cadmpeg:
-                external(args.cadmpeg, target, [(n, (h.x, h.y, h.diameter)) for n, h in plan.groups],
-                         plan.stock.height)
+                external(args.cadmpeg, target, expected_holes(report), plan.stock.height)
                 data['rust_checked'] = True
         except (ValueError, OSError, ImportError) as exc:
             parser.error(str(exc))

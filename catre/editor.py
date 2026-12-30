@@ -167,6 +167,7 @@ _LAYOUT_ERRORS = (StructError, KeyError, IndexError, TypeError, AttributeError,
 
 def _composed(raw, uid):
     """Expose canonical generator layouts without a legacy editor."""
+    from .bore56 import Blind
     from .generator import inspect, pad
 
     design, _ = inspect(raw)
@@ -180,19 +181,26 @@ def _composed(raw, uid):
         values[f'{key}.diameter'] = bore.diameter
         values[f'{key}.offset_x'] = abs(bore.x)
         values[f'{key}.offset_y'] = abs(bore.y)
+        if type(bore) is Blind:
+            values[f'{key}.depth'] = bore.depth
 
     def render(d, identity):
         result = pad(stock.width, stock.depth, d['pad.height'])
         if design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
         for number, key, bore in drivers:
-            result = result.hole(copysign(d[f'{key}.offset_x'], bore.x),
-                                 copysign(d[f'{key}.offset_y'], bore.y),
-                                 d[f'{key}.diameter'], number=number)
+            args = (copysign(d[f'{key}.offset_x'], bore.x),
+                    copysign(d[f'{key}.offset_y'], bore.y), d[f'{key}.diameter'])
+            if type(bore) is Blind:
+                result = result.blind_hole(*args, d[f'{key}.depth'])
+            else:
+                result = result.hole(*args, number=number)
         return result._render(identity)
 
     family = 'K5.10' if design.recess else 'Q2'
-    if 3 in design.hole_slots:
+    if design.has_blind:
+        family = 'M5.7'
+    elif 3 in design.hole_slots:
         family = 'M5.6'
     elif design.second:
         family = 'M5.2' if design.recess else 'M5.3'

@@ -27,6 +27,12 @@ diameter keeps ID 4328 as it moves from row 179 to 140. Reusing the
 old row would select the wrong object or no object. See the [walkthrough](docs/M5.md#remove-the-middle-hole)
 and [offline measurements](formats/h162.md).
 
+[Give Hole 2 a flat bottom](docs/M5.md#edit-a-blind-middle-hole) with
+`--blind-hole 12 -32 10 8` in place of `--hole 12 -32 10`. Editing
+`hole2.depth` to 13 leaves 7 mm of material in this 20 mm plate.
+[The offline check](formats/h162-blind.md) can distinguish a Hole edit
+from a Pocket edit that removes the same volume.
+
 [100 different plate designs](formats/h157.md) passed offline comparisons
 with independent Open CASCADE solids. These cover four operation sequences
 in five generated layouts. A [fifth sequence](formats/h158.md) adds two

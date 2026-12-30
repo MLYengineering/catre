@@ -28,6 +28,9 @@ reconstruction. Persistence across native saves remains open.
 the middle Hole with M5, verify the other two owners and the rebuilt
 geometry with M6, then compare the pending alternative from M4. Select
 Hole 3 by its alias in each revision. Its diameter row has changed.
+[The blind middle Hole](../formats/h162-blind.md) checks two routes
+to the same depth. M4 keeps the source shape while M5 moves a floor.
+M6 checks each against the dimensions appropriate to that route.
 
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from

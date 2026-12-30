@@ -22,6 +22,9 @@ For ordered groups run `python3 -m unittest tools.test_groups162 tools.test_geom
 and `python3 -m tools.ordered162 --kernel`. Use `--cadmpeg PATH` to check
 the selected sketch and offsets. Keep the default slot writer separate
 from the opt-in generator.
+For a blind middle Hole run `python3 -m unittest tools.test_blind_groups tools.test_blind_history tools.test_blind_measure tools.test_blind162`
+and `python3 -m tools.blind162 --kernel`. Verify depth via the active limit
+and check the floor against its own wall, even when two floors are equal.
 
 ## Keep the native edit test in focus
 
