@@ -2,6 +2,8 @@
 
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
+Package A · [H-150 · Can the intended edit predict pending markers from the built part alone?](H-150.md)
+
 Session 2 · [H-146 · Five tests of the second session that can fail](H-146.md)
 
 Parallel investigation · [H-145 · One macro for the second native session](H-145.md)
@@ -33,8 +35,6 @@ Parallel investigation · [H-131 · A pending radius on generated K5.13](H-131.m
 Parallel investigation · [H-124 · Score the frozen file predictions on the first native twin](H-124.md)
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
-
-Package A · [H-150 · Can the intended edit predict pending markers from the built part alone?](H-150.md)
 
 Session 2 · [H-148 · Can a report identify the first rebuild after a missing observation?](H-148.md)
 
