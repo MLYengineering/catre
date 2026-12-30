@@ -97,6 +97,13 @@ class Part:
     def value(self, i):
         return unpack_from('<d', self.spec, self.header(i).value_at)[0]
 
+    def unset(self, i):
+        """A scalar that holds no number: its value slot is one byte, E7 or E8, where a set one has E6 and
+        eight bytes. CATIA keeps such records for dimensions that a feature does not use."""
+        row = self.rows[i]
+        tail = self.spec[row.end-11:row.end]
+        return row.kind in SCALARS and tail[-3] in (0xe7, 0xe8) and tail[-2:] == b'\x81\x49' and tail[0] != 0xe6
+
     def find(self, kind, role, value=None):
         """The parameters of one kind and role, optionally with one value."""
         return [i for i, row in self.rows.items() if row.kind == kind and row.role == role

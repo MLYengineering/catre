@@ -11,6 +11,10 @@ and reverses exactly. Keep the published 31/32 verdict. The next combined
 test needs a clean save before the 16 → 22 mm edit, then Update, save
 and restart. Stop at any warning.
 
+**Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,256 public parts the object reader gets through 85, all R21. That is the limit for parts from elsewhere: the object graph for R15 to R20, the product node for R23 and later, other header forms in R21.
+
+**Feature groups, [H-155](formats/h155.md).** In native parts a feature is one appended group of 2 to 47 objects with a short interface. A graft needs a writer that changes lengths, which does not exist yet.
+
 **Next, in this order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
 
