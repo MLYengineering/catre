@@ -1,0 +1,78 @@
+{
+  "counts": {
+    "circle_controls": 5,
+    "descriptors": 3917,
+    "files": 112,
+    "instances": 11861
+  },
+  "native_trial": "untested",
+  "scope": "R21 synthetic inputs only",
+  "trials": {
+    "edited": {
+      "added_bytes": 254,
+      "byte_reversible": true,
+      "changed_streams": [
+        "CATDocumentProperty"
+      ],
+      "sha256": "0496875c060299618ab730e6ddf4a7672f1d7631719b7ffb0653f271c90db4b6"
+    },
+    "original": {
+      "added_bytes": 254,
+      "byte_reversible": true,
+      "changed_streams": [
+        "CATDocumentProperty"
+      ],
+      "sha256": "94f87c67ce19ffd71a108af81317f490d75f81f2fa09459840529c2d40199479"
+    }
+  },
+  "unresolved": {
+    "E29_edited.CATPart": [
+      {
+        "kind": "BrpRsur",
+        "serials": [
+          92
+        ],
+        "slot": 16
+      },
+      {
+        "kind": "ShortBrpLocation",
+        "serials": [
+          93
+        ],
+        "slot": 16
+      }
+    ],
+    "E29_original.CATPart": [
+      {
+        "kind": "BrpRsur",
+        "serials": [
+          92
+        ],
+        "slot": 16
+      },
+      {
+        "kind": "ShortBrpLocation",
+        "serials": [
+          93
+        ],
+        "slot": 16
+      }
+    ],
+    "M29_mixed.CATPart": [
+      {
+        "kind": "BrpRsur",
+        "serials": [
+          92
+        ],
+        "slot": 16
+      },
+      {
+        "kind": "ShortBrpLocation",
+        "serials": [
+          93
+        ],
+        "slot": 16
+      }
+    ]
+  }
+}

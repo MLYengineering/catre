@@ -43,6 +43,7 @@ jobs:
           python -S -m unittest -v tools.test_graph tools.test_assembly
           tools.test_short83 tools.test_audits83.AuditTests
           tools.test_revisions85.MarkerTests tools.test_transfer86.TransferTests
+          tools.test_catalog151.Controls
           tools.test_renewal87.SyntheticTests
           tools.test_shape88.SyntheticTests tools.test_history89.SyntheticTests
           tools.test_display90.SyntheticTests tools.test_spec91.ClockTests

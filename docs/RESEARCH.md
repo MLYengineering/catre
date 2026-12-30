@@ -326,3 +326,5 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-103](../formats/h103.md) uses this state in K24. The tool changes a Pad length in a native part and leaves the rebuild to CATIA. Its output has the same record content as CATIA's own save. [The native test](K24-TEST.md) is open.
 
 [H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.
+
+[H-151](../formats/h151.md) · Candidate for the K7 save failure. Six unresolved descriptors across 112 inputs all belong to three variants of the same two-Pad design. An additional BrepAccess symbol resolves the two types at both heights. The solid, display and cadmpeg checks cannot distinguish the two catalogs. A clean native save and edit remain open.

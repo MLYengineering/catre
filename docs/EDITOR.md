@@ -52,7 +52,7 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 |---|---|
 | K5.7 | Pad height and blind rectangular Pocket depth |
 | K5.9, K5.11, K5.12, K5.13 | Circular Pocket radius and blind depth |
-| K7 | First and second Pad heights |
+| K7 | First and second Pad heights, offline controls only. [Native save failed](NATIVE-RUN-2.md). |
 | K9 | Rectangular Pocket depth |
 | K11 | Six radii, A to F in cut order |
 | K12 | Distance to each axis for the circular Pocket |
@@ -63,6 +63,10 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 | K18 | Pad height, blind diameter and depth, through diameter |
 | K19 | Pad height, Pocket diameter and depth, through diameter |
 | K20 | K19 dimensions plus Hole distances to both axes |
+
+K7 remains outside native acceptance. The [catalog audit](../formats/h151.md)
+finds two unresolved types in the frozen two-Pad layout. The isolated
+candidate is an offline comparison and is outside canonical editor replay.
 
 See the [baseline keys and values](../state/h128.json). Each generator
 still enforces its own dimensional, clearance and encoding limits. K12

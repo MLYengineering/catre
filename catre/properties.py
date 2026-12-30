@@ -86,11 +86,14 @@ def reference_counts(stream):
     return counts
 
 
-def doc_properties(filename,stream):
+def doc_properties(filename,stream,*,include_brep=False):
     counts = reference_counts(stream)
     refs = [(symbol(0,b'CATPart',filename.encode('ascii')),0)]
     refs.extend((symbol(i,b'feat',(name+'.feat').encode()),v if v is not None else counts[i])
                 for i,(name,v) in enumerate(SYMBOLS,1))
+    # H-151. Preserve historical bytes by default, including the E29 failure.
+    if include_brep and 16 in counts:
+        refs.append((symbol(16,b'feat',b'BrepAccess.feat'),counts[16]))
     # Root document symbol is followed by the type and feature catalog locators.
     data = REGISTRATION+string(b'CATDocumentProperty')+X('800100000000220200000022')+LE(len(refs)-1)
     for i,(raw,v) in enumerate(refs):
