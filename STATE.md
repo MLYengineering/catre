@@ -21,7 +21,9 @@ product ID. All 1,067 corrected edits in 394 public parts passed the
 fixed-width byte comparison, including 620 edits in 217 R19 parts.
 The public originals have no native edit result.
 
-**Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. Next there: the edit itself, which needs to know what CATIA changes in the header of an edited parameter in this form.
+**Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. 
+
+**An edit there, [H-167](formats/h167.md).** `tools/elder167` writes a pending edit into such a part by analogy with the framed form, without touching a header number: 176 parts, 397 of 397 edits verified offline. A candidate. Whether CATIA takes marks without a new identifier is the open native question for both forms.
 
 **Names, [H-161](formats/h161.md).** The editor lists each length and angle under the name CATIA gives it, such as `Part1\PartBody\Pad_Block\FirstLimit\Length`, and takes that name for an edit. Against CATIA's own lists of the second session: 230 of 230 in native parts, 456 of 469 in generated ones.
 
