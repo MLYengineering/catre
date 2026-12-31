@@ -14,7 +14,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-from struct import pack, unpack_from
+from struct import error as struct_error, pack, unpack_from
 import sys
 
 from catre.foundation import compact
@@ -66,6 +66,31 @@ def objects(spec):
     return {r.serial: r for r in rows}, words
 
 
+def _product_id(header, words):
+    """H-165. ASMPRODUCT may carry a key and a catalogue descriptor after its counters."""
+    try:
+        return header_id(header, words)
+    except ValueError:
+        pass
+    need(header[0] in (0, 8) and header[1] in (0, 4), 'product flags')
+    kind, p = word(header, 2, words)
+    _, p = word(header, p, words)
+    need(kind == 'ASMPRODUCT' and header[p] == 0xea and header[p+5] == 0x80, 'product stamp')
+    ident, p = compact_at(header, p+11)
+    for _ in range(2):
+        _, p = compact_at(header, p)
+    need(header[p] in (0, 1, 2), 'product class')
+    p += 1
+    if header[0] == 8:
+        need(header[p] == 0x82, 'product selector')
+        _, p = word(header, p+1, words)
+    if header[p] == 0xe5:
+        need(header[p+1:p+5] == b'\x2e\0\0\0', 'product descriptor')
+        p += 5+46
+    need(p+1 == len(header) and 0x81 <= header[p] <= 0xd0, 'product extent')
+    return ident
+
+
 def product_node(product):
     """Where the product stream keeps the stale bit of the part, and the identifier of that node.
 
@@ -93,8 +118,8 @@ def product_node(product):
         return None, None
     try:
         head, body, _ = parts(product, nodes[0])
-        ident = header_id(product[head:body-6], words)
-    except (ValueError, IndexError, KeyError):
+        ident = _product_id(product[head:body-6], words)
+    except (ValueError, IndexError, KeyError, struct_error):
         ident = None
     return flag_at(nodes[0]), ident
 
@@ -293,14 +318,11 @@ def fresh_identifier(part, width):
 
     Five bytes hold any identifier. One or two bytes hold a compact one, below 80 or below 5120.
     """
-    used = set(part.ids.values()) | {part.product_ident or 0, 0, 0xffffffff}
+    demand(part.product_ident is not None, 'product_identifier')
+    used = set(part.ids.values()) | {part.product_ident, 0, 0xffffffff}
     top = max(n for n in used if n != 0xffffffff)
-    if part.product_ident is None:
-        # In R21 the product node has the identifier behind the highest of the part. Where it is not
-        # read, that one is left free.
-        used.add(top+1)
-        top += 1
     if width == 5:
+        demand(top < 0xfffffffe, 'identifier_exhausted')
         return top+1
     low, high = {1: (1, 80), 2: (80, 5120)}.get(width, (0, 0))
     for n in (*range(max(low, top+1), high), *range(low, min(high, top+1))):

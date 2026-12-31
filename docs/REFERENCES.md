@@ -17,6 +17,12 @@ This is a source map for the experiments. A linked project is not an endorsement
 * [cadmpeg, CATIA V5 format specification, counted 03 61 roster](https://github.com/cadmpeg/cadmpeg/blob/685e11ec2e7d2be3f00c48c0735a3c7bd826aa79/docs/formats/catia.md#L1275) describes the member bit positions. The [H-048 survey](../formats/h048.md#byte-evidence) separately tests the trailing ff ff bytes observed in a different family.
 * [catpart-parser dev manifest](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv) supplies provenance for [five local observations](../state/h048_rosters.json). A shared CGM digest identifies two dependent revisions. The [reader](https://github.com/MadManJohnSmith/catpart-parser/tree/231d15444908726dcb8db1e288e9b5adbe409f4b) also provides the triangle decoder for [the full plate view](k9.html).
 
+[H-165](../formats/h165.md) used the same pinned public development manifest,
+filtered to the 394 SHA-256 values recorded by H-156. The edited copies
+were regenerated in memory. Release counts come from the specification
+stream. A [synthetic product descriptor](../tools/test_crosscheck165.py)
+recreates the R20 identifier collision without any third-party part.
+
 ## Native R21 hole controls
 
 * [CAAclean fixture description](https://github.com/huanhuan233/CAAclean/blob/1df402e3dcf057fb11d3d3be1602a12e19f9b88b/3DjiexiCAA/docs/CATIA_R21_NATIVE_HOLE_FIXTURES.md) documents the creation procedure, XY plane, hole origins, diameter, counterbore, Up To Last setting and circular Pocket. We compared [H-055](../formats/h055.md) against these published observations.
