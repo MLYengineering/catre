@@ -146,6 +146,7 @@ footer .wrap{gap:8px 18px}
 #mounting h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
 #mounting .readout{flex-wrap:wrap;padding-block:10px}
 #mount-controls[hidden]{display:none}
-#mount-controls{justify-content:center}
+#mount-controls{display:grid;grid-template-columns:auto auto;justify-content:center;font:600 13px var(--mono);color:var(--muted)}
+@media(max-width:520px){#mount-controls{grid-template-columns:auto}#mount-controls span{text-align:center}}
 #mount-controls div{display:flex;flex-wrap:wrap;justify-content:center}
 #mount-controls button{padding-inline:clamp(6px,1vw,12px)}

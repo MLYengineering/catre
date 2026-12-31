@@ -81,7 +81,7 @@
   draw();
 })();
 
-// H-166. The plan is to scale. The projected section magnifies Z by 1.5.
+// H-166 and H-168. The plan is to scale. The projected section magnifies Z by 1.5.
 (() => {
   const get = id => document.getElementById(id);
   const controls = get('mount-controls');
@@ -89,7 +89,10 @@
   const revisions = [
     [20, 50, 30, 6, 8, 'The original pocket has corners at X ±25 and Y ±15 mm.'],
     [24, 50, 30, 9, 12, 'The edit moves two floors and the exit. Hole 2 stays 13 mm deep.'],
-    [24, 30, 50, 9, 12, 'Wrong cut. The corners moved to X ±15 and Y ±25 mm. The volume is unchanged.']
+    [24, 30, 50, 9, 12, 'Wrong cut. The corners moved to X ±15 and Y ±25 mm. The volume is unchanged.'],
+    [20, 50, 30, 6, 8, 'The through hole starts on the pocket floor. Its wall is 14 mm long.'],
+    [20, 50, 30, 9, 8, 'The entry moved 3 mm. The other five circular rims stayed in place.'],
+    [24, 50, 30, 9, 12, 'The plate is now 24 mm thick. Hole 3 spans 15 mm below the pocket.']
   ];
   const format = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   function draw(index) {
@@ -101,21 +104,31 @@
     rect.setAttribute('height', 2*length);
     rect.setAttribute('fill', index === 2 ? '#f0af84' : '#99b8ff');
     const y = z => 302+3*z;
-    get('mount-section').setAttribute('d',
+    const inside = index >= 3;
+    const start = inside ? depth : 0;
+    const x = inside ? 250 : 338;
+    get('mount-hole3').setAttribute('cx', x);
+    get('mount-hole3').setAttribute('cy', inside ? 136 : 108);
+    get('mount-tag3').setAttribute('x', x);
+    get('mount-tag3').setAttribute('y', inside ? 102 : 88);
+    get('mount-through').setAttribute('x', x);
+    get('mount-levelp').setAttribute('x', inside ? 208 : 230);
+    get('mount-section').setAttribute('d', inside ?
+      `M50 302H90V${y(first)}H110V302H150V341H170V302H180V${y(depth)}H240V${y(height)}H50Z M260 ${y(depth)}H280V302H410V${y(height)}H260Z` :
       `M50 302H90V${y(first)}H110V302H150V341H170V302H${230-width}V${y(depth)}H${230+width}V302H328V${y(height)}H50Z M348 302H410V${y(height)}H348Z`);
     get('mount-level1').textContent = first;
     get('mount-levelp').textContent = depth;
     get('mount-level1').setAttribute('y', y(first)+21);
     get('mount-levelp').setAttribute('y', y(depth)+21);
     get('mount-size').textContent = `${width} × ${length} × ${depth} mm`;
-    get('mount-exit').textContent = height+' mm';
-    const volume = 180*110*height-width*length*depth-25*Math.PI*(first+13+height);
+    get('mount-exit').textContent = `${start} → ${height} mm`;
+    const volume = 180*110*height-width*length*depth-25*Math.PI*(first+13+height-start);
     get('mount-volume').textContent = format.format(volume)+' mm³';
     get('mount-verdict').textContent = verdict;
-    get('mount-desc').textContent = `Plan and projected depths. The pocket measures ${width} by ${length} by ${depth} mm. Holes 1 and 2 end at ${first} and 13 mm. Hole 3 exits at ${height} mm.`;
+    get('mount-desc').textContent = `Plan and projected depths. The pocket measures ${width} by ${length} by ${depth} mm. Holes 1 and 2 end at ${first} and 13 mm. Hole 3 starts at ${start} and exits at ${height} mm.`;
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
   }
   buttons.forEach((b, i) => b.addEventListener('click', () => draw(i)));
   controls.hidden = false;
-  draw(1);
+  draw(5);
 })();
