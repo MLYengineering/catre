@@ -66,13 +66,19 @@ def _wire_matches(outline, sketch, pair):
 def _sketch_check(plan, base, left, right):
     """Optional H-182 cross-check. The host part is for sketch rows only."""
     from tools import outline182 as outline
+    from catre.links import CORNER_TYPE
 
     examples = Path(__file__).resolve().parents[1]/'examples'
     host = (examples/'features/K14_through.CATPart').read_bytes()
     donor = (examples/'native/K5_13.CATPart').read_bytes()
     out = {}
-    for name, changes, pair in (('before', {}, base), ('lower_left', {'round1.radius': 2.5}, left)):
+    for name, changes, pair in (('before', {}, base), ('lower_left', {'round1.radius': 2.5}, left),
+                                ('same_endpoints', {}, base)):
         ring = section_profile.indexed_ring((plan.edit(changes) if changes else plan).section)
+        if name == 'same_endpoints':
+            # Keep all eight junctions. Only change the point the first arc passes through.
+            arc = ring['edges'][1]
+            arc['via'] = tuple(v+.1 for v in arc['via'])
         args = ('Sketch_Block', ring['points'], ring['edges'])
         made, report = outline.outline(host, *args, donor)
         audit = outline.check(host, made, *args)
@@ -80,11 +86,24 @@ def _sketch_check(plan, base, left, right):
         doc = outline.graft172.Doc(read_regions(made)[outline.SPEC].payload)
         sketch = outline.Sketch(doc, doc.find(args[0]))
         matches = _wire_matches(outline, sketch, pair)
-        need(matches == 8, 'sketch differs from wire')
+        order, _ = outline.loop(sketch)
+        line, circle = sketch.lines[order[0]], sketch.circles[order[1]]
+        start = sketch.points[circle['start']]
+        dot = abs(sum(d*(p-c) for d, p, c in zip(line['direction'], start, circle['center'])))/circle['radius']
+        for serial, tie in sketch.constraints.items():
+            a, b = doc.links[serial]['spans']['ftype']
+            need(doc.spec[a:b] == CORNER_TYPE and
+                 [doc.objects[p]['kind'] for p in tie['names']] == ['2DPoint', '2DPoint'], 'unexpected join')
+        need(len(sketch.constraints) == 8, 'expected eight point ties')
+        if name == 'same_endpoints':
+            need(matches == 7 and dot > .17, 'missed non-tangent arc')
+        else:
+            need(matches == 8 and dot < 1e-8, 'sketch differs from wire')
+        if name == 'lower_left':
+            out['wrong_corner_matching_edges'] = _wire_matches(outline, sketch, right)
         out[name] = dict(rows_added=report['rows_added'], checks=len(audit['checks']),
-                         ties=len(sketch.constraints), matching_edges=matches)
+                         point_ties_34=len(sketch.constraints), matching_edges=matches, radial_dot=dot)
         host, donor = made, None
-    out['wrong_corner_matching_edges'] = _wire_matches(outline, sketch, right)
     need(out['wrong_corner_matching_edges'] < 8, 'accepted the other corner sketch')
     return out
 

@@ -180,16 +180,25 @@
     "before": {
       "rows_added": 20,
       "checks": 13,
-      "ties": 8,
-      "matching_edges": 8
+      "point_ties_34": 8,
+      "matching_edges": 8,
+      "radial_dot": 1.9539925233403206e-14
     },
+    "wrong_corner_matching_edges": 3,
     "lower_left": {
       "rows_added": 0,
       "checks": 13,
-      "ties": 8,
-      "matching_edges": 8
+      "point_ties_34": 8,
+      "matching_edges": 8,
+      "radial_dot": 1.0658141036401676e-14
     },
-    "wrong_corner_matching_edges": 3
+    "same_endpoints": {
+      "rows_added": 0,
+      "checks": 13,
+      "point_ties_34": 8,
+      "matching_edges": 7,
+      "radial_dot": 0.17559264205520336
+    }
   },
   "development": {
     "counts": {
