@@ -54,6 +54,13 @@ EVIDENCE = {
         writes='the value and the marks, in the form before R18. No number in the header of the parameter changes',
         offline='every changed byte is named and the marks are complete',
         native='Never shown to CATIA.'),
+    'transplant': dict(
+        writes='the rows of a feature of another part, appended to the specification and marked as pending. '
+               'Solid and display stay those of the part before',
+        offline='every row reads again, the feature means what it meant in its donor, the rows of the host are '
+                'untouched but for marks and for the lists of part and body, and the marks are complete',
+        native='Never shown to CATIA. CATIA V5R21 SP0 built a part that had no stored solid, once, and took one '
+               'pending value. Whether it builds a feature that arrived this way is not known.'),
     'new': dict(
         writes='a complete part of a generated family with its own identity',
         offline='read again and reversed by catre.editor at every step',
@@ -403,10 +410,61 @@ class Part:
         publish(path, raw)
         return report
 
+    @property
+    def features(self):
+        """What stands in the main body, in order: (name, kind). Empty where the rows do not all read."""
+        if self.form != 'framed':
+            return []
+        from tools import graft172
+        try:
+            return graft172.features(self._streams()[0])
+        except (graft172.Refused, graft172.Stop):
+            return []
+
+    def tree(self):
+        """Everything the specification says, as plain data: every object with its kind, name, owner,
+        fields, values and links. For reading a part outside CATIA. Framed parts whose rows all read."""
+        from tools import graft172
+        demand(self.form == 'framed', 'the tree is read from the framed form only')
+        try:
+            doc = graft172.Doc(self._streams()[0])
+        except (graft172.Refused, graft172.Stop) as exc:
+            raise Refused(str(exc)) from exc
+
+        def plain(found):
+            if isinstance(found, list):
+                return [plain(one) for one in found]
+            if isinstance(found, tuple):
+                return dict(of=plain(found[0]), field=found[1])
+            if isinstance(found, (bytes, bytearray)):
+                return found.hex()
+            return found
+
+        def node(serial):
+            o, link = doc.objects[serial], doc.links[serial]
+            out = dict(id=f'#{serial}', kind=o['kind'], role=o['role'])
+            if doc.alias(serial):
+                out['name'] = doc.alias(serial)
+            if o.get('magnitude'):
+                out.update(magnitude=o['magnitude'], value=o.get('value'))
+            fields = {f['name']: plain(f['value']) for f in o['fields'] if f['value'] is not None and f['name'] != 'MMAlias'}
+            if fields:
+                out['fields'] = fields
+            links = {name: plain(found) for name, found in link['links'].items()}
+            if links:
+                out['links'] = {k: (f'#{v}' if isinstance(v, int) else v) for k, v in links.items()}
+            kids = [node(k) for k in doc.kids.get(serial, ())]
+            if kids:
+                out['owns'] = kids
+            return out
+
+        return [node(s) for s in doc.objects if doc.owner[s] is None]
+
     def describe(self):
         return dict(sha256=self.sha256, bytes=len(self.raw), form=self.form, stream_version=self.version,
-                    release=self.release, family=self.family,
-                    family_is=DESCRIPTIONS.get(self.family), parameters=[p.plain() for p in self.parameters])
+                    release=self.release, family=self.family, family_is=DESCRIPTIONS.get(self.family),
+                    features=[dict(name=n, kind=k) for n, k in self.features],
+                    parameters=[p.plain() for p in self.parameters])
 
 
 def open(source, *, _split=None):
@@ -476,6 +534,29 @@ def new(family, dimensions=None, **more):
     return part
 
 
+def add(host, donor, feature, name=None):
+    """A new part: the host with one feature of the donor behind its last feature. Both stay as they are.
+
+    The feature comes with its sketch and everything it owns, and is marked as pending: CATIA has to
+    build it. A candidate. See EVIDENCE['transplant'].
+    """
+    from tools import graft172
+    host = host if isinstance(host, Part) else open(host)
+    donor = donor if isinstance(donor, Part) else open(donor)
+    demand(host.form == 'framed' and donor.form == 'framed', 'features move between parts of the framed form only')
+    rename = {feature: name} if name else None
+    try:
+        made, report = graft172.transplant(host.raw, donor.raw, feature, rename)
+        found = graft172.check(host.raw, donor.raw, made, feature, rename)
+    except (graft172.Refused, graft172.Stop) as exc:
+        raise Refused(str(exc)) from exc
+    demand(found['ok'], 'checks failed: '+', '.join(k for k, v in found['checks'].items() if not v))
+    part = Part(made)
+    part.added = dict(report, source_sha256=host.sha256, donor_sha256=donor.sha256, sha256=part.sha256,
+                      checks=found['checks'], evidence=EVIDENCE['transplant'])
+    return part
+
+
 def compose(width, length, height):
     """Start a free design in mm: a pad of any size, to which pockets and holes are added.
 
@@ -526,6 +607,14 @@ def main(argv=None):
     n.add_argument('dimension', nargs='*', help='KEY=MM, for example pocket.radius=18')
     s = sub.add_parser('show', help='what a part is and which parameters it has')
     s.add_argument('part', type=Path)
+    t = sub.add_parser('tree', help='everything the specification says, as plain data')
+    t.add_argument('part', type=Path)
+    a = sub.add_parser('add', help='add a feature of another part and write a new file')
+    a.add_argument('part', type=Path, help='the part that receives the feature')
+    a.add_argument('donor', type=Path, help='the part that has it')
+    a.add_argument('feature', help='its name in the donor, as show lists it')
+    a.add_argument('output', type=Path)
+    a.add_argument('--as', dest='name', help='another name for it in the new part')
     c = sub.add_parser('set', help='change parameters and write a new file')
     c.add_argument('part', type=Path)
     c.add_argument('output', type=Path)
@@ -544,6 +633,14 @@ def main(argv=None):
             out = dict(part.created, sha256=part.sha256, bytes=len(part.raw))
         elif args.command == 'show':
             out = open(args.part).describe()
+        elif args.command == 'tree':
+            out = open(args.part).tree()
+        elif args.command == 'add':
+            demand(not args.output.exists(), f'{args.output.name} exists. Choose a new name')
+            part = add(args.part, args.donor, args.feature, args.name)
+            from .mounting_io import publish
+            publish(args.output, part.raw)
+            out = part.added
         else:
             part = open(args.part)
             for name, value in _pairs(args.change):

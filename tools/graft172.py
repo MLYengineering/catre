@@ -1,0 +1,535 @@
+"""H-172: move a feature from one part into another, in the specification.
+
+A feature of a donor part is a group of rows: the feature object, what it
+owns, and what it needs that the host has no counterpart for, such as its
+sketch. The group is written again behind the rows of the host with new
+serials, identifiers, type tags and dictionary indices. What the group
+refers to outside itself is bound to the host: the part, the body, a
+reference plane, the result of the feature before it, or an object of the
+same kind and name.
+
+Only the specification changes. Solid and display stay those of the host.
+The new feature is marked as pending, so that CATIA would build it at
+Update. Whether CATIA does has not been tested. Every part made here is a
+candidate.
+
+A row that does not read to its last byte, or a reference that finds no
+counterpart, stops the transplant. Nothing is guessed.
+"""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+from struct import pack, pack_into, unpack_from
+
+from catre.check_document import read_regions
+from catre.synchro import STALE, SYNCED
+from tools import rows172
+from tools.older162 import Stop
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD = ROOT/'state/h172.json'
+SPEC, PRODUCT = 16, 12
+PLANES = ('xy-plane', 'yz-plane', 'zx-plane')
+BODIES = ('MechanicalTool', 'HybridBody')
+
+
+class Refused(ValueError):
+    pass
+
+
+def demand(ok, why):
+    if not ok:
+        raise Refused(why)
+
+
+def compact(n, like=None):
+    """A number in the shortest form, or in five bytes where the original stood in five."""
+    if like == 5 or n >= 5120:
+        return b'\x80'+pack('<I', n)
+    return bytes([0x81+n]) if n < 80 else bytes([0xd1+n//256, n % 256])
+
+
+def word_ref(k):
+    return bytes([0x34+k]) if k < 202 else b'\x32'+pack('<I', k+1)
+
+
+def entry(text):
+    raw = text.encode('utf8')
+    return (bytes([len(raw)+1]) if len(raw) < 255 else b'\0'+pack('<I', len(raw)))+raw
+
+
+class Doc:
+    """A specification with every row read."""
+    def __init__(self, spec):
+        try:
+            self.spec = spec
+            self.cut = rows172.Spec(spec)
+            self.rows = [self.cut.row(i) for i in range(len(self.cut.spans))]
+        except (Stop, IndexError) as exc:
+            raise Refused('a row does not read: '+getattr(exc, 'why', type(exc).__name__)) from exc
+        self.words = self.cut.words
+        self.objects = {o['serial']: o for o, _, _, _ in self.rows}
+        self.links = {o['serial']: link for o, link, _, _ in self.rows}
+        self.index = {o['serial']: i for i, (o, _, _, _) in enumerate(self.rows)}
+        demand(list(self.objects) == sorted(self.objects) and len(self.objects) == len(self.rows)
+               and max(self.objects) == self.cut.count, 'serials do not rise to the count of the part')
+        self.owner = {s: link['owner'] for s, link in self.links.items()}
+        self.kids = {}
+        for s, owner in self.owner.items():
+            self.kids.setdefault(owner, []).append(s)
+
+    def alias(self, serial):
+        for f in self.objects[serial]['fields']:
+            if f['name'] == 'MMAlias' and isinstance(f['value'], str) and f['value']:
+                return f['value']
+        return None
+
+    def called(self, serial):
+        o = self.objects[serial]
+        return self.alias(serial) or o['role']
+
+    def below(self, serial):
+        out, todo = [], [serial]
+        while todo:
+            s = todo.pop()
+            out.append(s)
+            todo.extend(self.kids.get(s, ()))
+        return out
+
+    def find(self, name):
+        found = [s for s in self.objects if self.alias(s) == name]
+        demand(len(found) == 1, f'{len(found)} objects are called {name!r}')
+        return found[0]
+
+    def part(self):
+        found = [s for s, o in self.objects.items() if o['kind'] == 'MechanicalPart']
+        demand(len(found) == 1, 'one part object is needed')
+        return found[0]
+
+    def serials(self, found):
+        """Every serial a link value names."""
+        if isinstance(found, list):
+            return [s for one in found for s in self.serials(one)]
+        if isinstance(found, tuple):
+            return self.serials(found[0])
+        return [found] if isinstance(found, int) else []
+
+
+def group(donor, feature):
+    """The serials that move with a feature, and donor serial -> what it has to be bound to in the host."""
+    body = donor.owner[feature]
+    demand(body is not None and donor.objects[body]['kind'] in BODIES, 'the feature has to stand directly in a body')
+    part = donor.part()
+    chosen, outside = set(donor.below(feature)), {body: ('body',), part: ('part',)}
+    again = True
+    while again:
+        again = False
+        for s in sorted(chosen):
+            for name, found in donor.links[s]['links'].items():
+                for t in donor.serials(found):
+                    if t in chosen or t in outside:
+                        continue
+                    o = donor.objects.get(t)
+                    demand(o is not None, f'a link of {donor.called(s)} names no object')
+                    if t == part:
+                        outside[t] = ('part',)
+                    elif t == body:
+                        outside[t] = ('body',)
+                    elif o['kind'] == 'GSMPlane' and o['role'] in PLANES:
+                        outside[t] = ('plane', o['role'])
+                    elif name == 'ResultIN' and s == feature:
+                        outside[t] = ('previous',)
+                    elif donor.owner[t] == body and o['kind'] == 'PRTSketch':
+                        # A sketch stands in the body beside its feature. It moves along.
+                        chosen.update(donor.below(t))
+                        again = True
+                    elif donor.alias(t):
+                        outside[t] = ('named', o['kind'], donor.alias(t))
+                    else:
+                        raise Refused(f'{donor.called(s)}.{name} leads to {o["kind"]} {o["role"]}, '
+                                      'which is outside the feature and has no name to find it by in the host')
+    for s in chosen:
+        owner = donor.owner[s]
+        demand(owner in chosen or owner == body, f'{donor.called(s)} is owned from outside the feature')
+    return sorted(chosen), outside
+
+
+def bind(host, outside):
+    """donor serial -> host serial for everything the group refers to outside itself."""
+    part = host.part()
+    main = host.links[part]['links'].get('MainTool')
+    current = host.links[part]['links'].get('CurrentFeature')
+    demand(isinstance(main, int) and isinstance(current, int), 'the host has no main body or no current feature')
+    out = {}
+    for t, how in outside.items():
+        if how[0] == 'part':
+            out[t] = part
+        elif how[0] == 'body':
+            out[t] = main
+        elif how[0] == 'previous':
+            out[t] = current
+        elif how[0] == 'plane':
+            found = [s for s, o in host.objects.items() if o['kind'] == 'GSMPlane' and o['role'] == how[1]]
+            demand(len(found) == 1, f'the host has no single {how[1]}')
+            out[t] = found[0]
+        else:
+            found = [s for s, o in host.objects.items() if o['kind'] == how[1] and host.alias(s) == how[2]]
+            demand(len(found) == 1, f'the host has {len(found)} objects {how[1]} called {how[2]!r}, one is needed')
+            out[t] = found[0]
+    return out, main, current
+
+
+def names(host, donor, chosen, body, rename=None):
+    """old name -> new name for what will stand directly in the body: the feature and its sketch.
+
+    A name the host already has there gets the next free number behind it, as CATIA would not allow two.
+    """
+    rename = dict(rename or {})
+    taken = {host.alias(s) for s in host.objects if host.owner[s] == body} - {None}
+    for s in chosen:
+        old = donor.alias(s)
+        if old is None or donor.objects[donor.owner[s]]['kind'] not in BODIES:
+            continue
+        new = rename.get(old, old)
+        if old in rename:
+            demand(new not in taken, f'the host already has something called {new!r}')
+        n = 2
+        while new in taken:
+            new = f'{old}_{n}'
+            n += 1
+        taken.add(new)
+        if new != old:
+            rename[old] = new
+    return rename
+
+
+def features(spec):
+    """What stands in the main body of a part, in order: (name, kind)."""
+    doc = Doc(spec)
+    body = doc.links[doc.part()]['links'].get('MainTool')
+    demand(isinstance(body, int), 'no main body')
+    listed = doc.links[body]['links'].get('_FtrList')
+    order = [s for s in (listed if isinstance(listed, list) else []) if isinstance(s, int)]
+    return [(doc.alias(s), doc.objects[s]['kind']) for s in order if doc.alias(s)]
+
+
+def rewrite(source, start, stop, tokens, frames, change, extra=()):
+    """The bytes of one row with tokens replaced. `change` gives new bytes for a token or None."""
+    pieces = [(t.start, t.end, new) for t in tokens for new in [change(t)] if new is not None]
+    pieces += list(extra)
+    pieces.sort(key=lambda piece: (piece[0], piece[1]))
+    out, at = bytearray(), start
+    for a, b, new in pieces:
+        demand(at <= a <= b <= stop, 'overlapping tokens')
+        out += source[at:a]+new
+        at = b
+    out += source[at:stop]
+    for a, b in frames:
+        before = sum(len(new)-(q-p) for p, q, new in pieces if p < a)
+        inside = sum(len(new)-(q-p) for p, q, new in pieces if a <= p < b)
+        pack_into('<I', out, a-start+before+2, b-a+inside)
+    return bytes(out)
+
+
+def framed(code, payload):
+    return bytes((0x7c, code))+pack('<I', len(payload)+6)+payload
+
+
+def transplant(host_raw, donor_raw, feature, rename=None):
+    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
+    from tools import k24, pending149
+    try:
+        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
+    except Exception as exc:
+        raise Refused('the container does not read') from exc
+    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
+    chosen, outside = group(donor, donor.find(feature))
+    bound, body, current = bind(host, outside)
+    rename = names(host, donor, chosen, body, rename)
+
+    # New numbers for everything that moves.
+    count = host.cut.count
+    serial = {s: count+1+i for i, s in enumerate(chosen)}
+    serial.update(bound)
+    try:
+        product = pending149.Part(host_raw).product_ident
+    except Exception:
+        product = None
+    demand(product is not None, 'the identifier of the product node is not read')
+    used = {o['ident'] for o in host.objects.values()} | {product, 0, 0xffffffff}
+    top = max(n for n in used if n != 0xffffffff)
+    ident, clashes = {}, Counter(o['ident'] for o in donor.objects.values())
+    for s in chosen:
+        old = donor.objects[s]['ident']
+        if old:
+            demand(clashes[old] == 1, 'an identifier of the donor is not unique')
+            top += 1
+            ident[old] = top
+    for t, h in bound.items():
+        old = donor.objects[t]['ident']
+        if old and clashes[old] == 1 and host.objects[h]['ident']:
+            ident[old] = host.objects[h]['ident']
+    # A reference through a field of a bound object, such as the result of the feature before, keeps the
+    # identifier of what that field leads to. In the host that is another object.
+    through = {}
+
+    def note(found):
+        if isinstance(found, list):
+            for one in found:
+                note(one)
+        elif isinstance(found, tuple) and isinstance(found[0], int) and found[0] in bound:
+            there, here = donor.links[found[0]]['links'].get(found[1]), host.links[bound[found[0]]]['links'].get(found[1])
+            if isinstance(there, int) and isinstance(here, int):
+                through[there] = here
+
+    for s in chosen:
+        for found in donor.links[s]['links'].values():
+            note(found)
+    for there, here in through.items():
+        old = donor.objects[there]['ident']
+        if old and clashes[old] == 1 and host.objects[here]['ident']:
+            ident[old] = host.objects[here]['ident']
+    elsewhere = {o['ident'] for s, o in donor.objects.items()
+                 if s not in serial and s not in through and o['ident'] and clashes[o['ident']] == 1}
+    stamps = [t.value for _, _, a, b in host.rows for t in a if t.kind == 'stamp']
+    stamp = max(stamps, default=0)
+
+    words, index = list(host.words), {w: i for i, w in enumerate(host.words)}
+
+    def word(text):
+        text = rename.get(text, text)
+        if text not in index:
+            index[text] = len(words)
+            words.append(text)
+        return index[text]
+
+    types, tag = list(host.cut.types), {}
+    new_objects, new_links = [], []
+    for s in chosen:
+        o, link, otokens, ltokens = donor.rows[donor.index[s]]
+        demand(not o.get('opaque'), 'a short row cannot be moved')
+        descriptor = donor.cut.types[o['tag']-1]
+        if descriptor not in types:
+            types.append(descriptor)
+        tag[o['tag']] = types.index(descriptor)+1
+
+        def change(t, s=s):
+            nonlocal stamp
+            if t.kind == 'word':
+                return word_ref(word(donor.words[t.value]))
+            if t.kind == 'serial' and t.role == 'own':
+                return pack('<I', serial[s])
+            if t.kind == 'serial':
+                demand(t.value in serial, f'{donor.called(s)} names an object that does not move and is not bound')
+                return compact(serial[t.value], t.end-t.start)
+            if t.kind == 'ident':
+                if t.role != 'own' and t.value in elsewhere:
+                    raise Refused(f'{donor.called(s)} holds the identifier of an object that does not move')
+                return compact(ident[t.value], t.end-t.start) if t.value in ident else None
+            if t.kind == 'tag':
+                return compact(tag[t.value], t.end-t.start)
+            if t.kind == 'stamp':
+                stamp += 1
+                return b'\x80'+pack('<I', stamp)
+            return None
+
+        a, b = donor.cut.spans[donor.index[s]]
+        new_objects.append(rewrite(donor.spec, a, b, otokens, o['frames'], change))
+        a, b = donor.cut.link_spans[donor.index[s]]
+        new_links.append(rewrite(donor.spec, a, b, ltokens, link['frames'], change))
+
+    # What the donor's part and body say about the group, the host's part and body have to say too.
+    edits = {}
+    for t, h in bound.items():
+        if outside[t][0] not in ('part', 'body'):
+            continue
+        dlink, hlink = donor.links[t], host.links[h]
+        for name, found in dlink['links'].items():
+            mine = [s for s in donor.serials(found) if s in chosen]
+            if not mine:
+                continue
+            demand(name in hlink['links'], f'the host has no {name} where the donor enters the feature')
+            _, _, _, ltokens = host.rows[host.index[h]]
+            a, b = hlink['spans'][name]
+            inside = [k for k in ltokens if a <= k.start < b]
+            pieces = edits.setdefault(h, [])
+            if isinstance(found, list):
+                demand(isinstance(hlink['links'][name], list) and inside and inside[0].kind == 'number',
+                       f'{name} of the host is no list')
+                pieces.append((inside[0].start, inside[0].end, compact(inside[0].value+len(mine))))
+                # Each entry is a serial and the identifier last seen there: none yet.
+                pieces.append((b, b, b''.join(compact(serial[s])+b'\x81' for s in mine)))
+            else:
+                targets = [k for k in inside if k.kind == 'serial']
+                demand(len(targets) == 1 and len(mine) == 1, f'{name} of the host is not one reference')
+                pieces.append((targets[0].start, targets[0].end, compact(serial[mine[0]], targets[0].end-targets[0].start)))
+
+    cut = host.cut
+    old_links = bytearray()
+    for i, (o, link, _, ltokens) in enumerate(host.rows):
+        a, b = cut.link_spans[i]
+        old_links += rewrite(host.spec, a, b, [], link['frames'], None, edits[o['serial']]) \
+            if o['serial'] in edits else host.spec[a:b]
+    total = count+len(chosen)
+    type_frame = framed(0x0c, compact(len(types))+b''.join(types))
+    objects = framed(4, host.spec[cut.objects_at+6:cut.objects_end-1]+b''.join(new_objects)+b'\xde')
+    links = framed(8, bytes(old_links)+b''.join(new_links))
+    visual = framed(11, host.spec[cut.visual_at+6:cut.visual_end]+b'\x81'*len(chosen))
+    extra_words = words[len(host.words):]
+    old_count = cut.directory+6
+    after = rows172.Row(host.spec, old_count, cut.dictionary_end, [])
+    rows172.older162.Reader.compact(after)
+    dictionary = framed(2, compact(len(words))+host.spec[after.p:cut.dictionary_end]+b''.join(map(entry, extra_words)))
+    head = host.spec[:cut.types_at-4]
+    middle = type_frame+compact(total, cut.count_at[1]-cut.count_at[0])+objects+links+visual+b'\xfe'
+    spec = head+pack('<I', len(head)+4+len(middle))+middle+dictionary+host.spec[cut.dictionary_end:]
+
+    made = k24.assemble(host_regions, {SPEC: spec})
+    # The feature has never been built in this part: everything that depends on its rows is pending.
+    part = pending149.Part(made)
+    new = [serial[s] for s in chosen]
+    cleared, stale = pending149.plan(part, set(new))
+    demand(part.product_flag_at is not None, 'the product node is not read')
+    out = bytearray(made)
+    for f in cleared.values():
+        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
+    from catre.synchro import flag_at
+    for i in stale:
+        out[part.spec_at+flag_at(part.rows[i])] |= STALE
+    out[part.product_at+part.product_flag_at] |= STALE
+    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=count, rows_after=total,
+                  kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
+                  bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
+                  words_added=len(extra_words), types_added=len(types)-len(cut.types),
+                  references_marked=len(cleared), objects_marked=len(stale),
+                  part_is_marked=any(part.rows[i].kind == 'MechanicalPart' for i in stale),
+                  new_serials=[new[0], new[-1]], catia_tested=False,
+                  state='the feature is pending: CATIA has to build it at Update. Not tested in CATIA.')
+    return bytes(out), report
+
+
+def normal(doc, serials, label):
+    """The rows of a group with every serial, identifier, tag and name replaced by what it means."""
+    position = {s: i for i, s in enumerate(serials)}
+    idents = {doc.objects[s]['ident']: position[s] for s in serials if doc.objects[s]['ident']}
+
+    def serial_of(s):
+        return ('row', position[s]) if s in position else ('outside', label.get(s, '?'))
+
+    def value(found):
+        if isinstance(found, list):
+            return [value(one) for one in found]
+        if isinstance(found, tuple):
+            return (value(found[0]), found[1])
+        return serial_of(found) if isinstance(found, int) else 'described'
+
+    out = []
+    for s in serials:
+        o, link = doc.objects[s], doc.links[s]
+        fields = [(f['name'], ('row', idents[f['operand']]) if f['operand'] in idents else 'x', f['marker'] | SYNCED, f['type'],
+                   f['tag'], f['value'] if not isinstance(f['value'], (bytes, bytearray)) else f['value'].hex())
+                  for f in o['fields']]
+        out.append(dict(kind=o['kind'], role=o['role'], flag=o['flag'] & ~STALE, fields=fields, value=o.get('value'),
+                        magnitude=o.get('magnitude'), kind_of_type=doc.cut.types[o['tag']-1].hex(),
+                        owner=serial_of(link['owner']) if link['owner'] is not None else None,
+                        links={k: value(v) for k, v in link['links'].items()}))
+    return out
+
+
+def check(host_raw, donor_raw, made, feature, rename=None):
+    """Checks of a transplant that read the result anew."""
+    from tools import complete169, editor156, pending149
+    host_regions, made_regions = read_regions(host_raw), read_regions(made)
+    host, donor, result = Doc(host_regions[SPEC].payload), Doc(read_regions(donor_raw)[SPEC].payload), \
+        Doc(made_regions[SPEC].payload)
+    chosen, outside = group(donor, donor.find(feature))
+    bound, body, current = bind(host, outside)
+    rename = names(host, donor, chosen, body, rename)
+    n = host.cut.count
+    new = list(range(n+1, n+1+len(chosen)))
+    checks = {}
+    checks['every_row_of_the_result_reads'] = len(result.rows) == len(host.rows)+len(chosen)
+    checks['every_other_stream_is_the_hosts'] = all(
+        made_regions[i].payload == r.payload or (i == PRODUCT and sum(a != b for a, b in zip(made_regions[i].payload, r.payload)) == 1)
+        for i, r in host_regions.items() if i != SPEC and r.kind == 2)
+    # The group in the result means what it meant in the donor.
+    label_donor = {t: outside[t] for t in bound}
+    label_result = {h: outside[t] for t, h in bound.items()}
+    a = normal(donor, chosen, label_donor)
+    b = normal(result, new, label_result)
+    for row in a:
+        for f in row['fields']:
+            pass
+    swap = lambda text: rename.get(text, text)
+    for row in a:
+        row['fields'] = [(n_, op, m, t, tag, swap(v) if isinstance(v, str) else v) for n_, op, m, t, tag, v in row['fields']]
+    checks['the_group_means_what_it_meant_in_the_donor'] = a == b
+    # The rows of the host are untouched but for marks, and for the links of part and body.
+    same = True
+    touched = []
+    for i, (o, link, _, _) in enumerate(host.rows):
+        p, q = host.cut.spans[i]
+        r_, s_ = result.cut.spans[i]
+        x, y = host.spec[p:q], result.spec[r_:s_]
+        if len(x) != len(y) or any(u != v and (u ^ v) not in (STALE, SYNCED) for u, v in zip(x, y)):
+            same = False
+        p, q = host.cut.link_spans[i]
+        r_, s_ = result.cut.link_spans[i]
+        if host.spec[p:q] != result.spec[r_:s_]:
+            touched.append(o['serial'])
+    checks['host_objects_differ_in_marks_only'] = same
+    checks['host_links_differ_only_at_part_and_body'] = set(touched) <= {host.part(), body}
+    idents = [o['ident'] for o in result.objects.values() if o['ident']]
+    old = Counter(o['ident'] for o in host.objects.values() if o['ident'])
+    fresh = [result.objects[s]['ident'] for s in new if result.objects[s]['ident']]
+    checks['new_identifiers_are_new'] = len(set(fresh)) == len(fresh) and not set(fresh) & set(old)
+    checks['every_reference_names_a_row'] = all(
+        t in result.objects for s in result.objects for found in result.links[s]['links'].values()
+        for t in result.serials(found)) and all(o is None or o in result.objects for o in result.owner.values())
+    part = pending149.Part(made)
+    checks['the_writer_of_pending_edits_reads_the_result'] = bool(part.pending)
+    listed = {p['name']: p for p in editor156.parameters(made) if p['name']}
+    there = {p['name']: p for p in editor156.parameters(donor_raw) if p['name']}
+    moved = rename.get(feature, feature)
+    # A default name such as HoleLimit.2 carries a running number that depends on the part around it.
+    plain = lambda name: re.sub(r'\.\d+', '', name.split('\\', 2)[-1])
+    mine = sorted((plain(k), v['value']) for k, v in there.items() if f'\\{feature}\\' in k)
+    got = sorted((plain(k).replace(moved, feature, 1), v['value']) for k, v in listed.items() if f'\\{moved}\\' in k)
+    checks['its_parameters_are_listed_under_the_host_with_their_values'] = mine == got
+    before = pending149.Part(host_raw)
+    for way in ('links', 'identifier'):
+        x = complete169.left(complete169.gaps(before, complete169.WAYS[way]))
+        y = complete169.left(complete169.gaps(part, complete169.WAYS[way]))
+        checks[f'no_reference_is_left_at_a_changed_object_by_{way}'] = y[0] <= x[0] and y[1] <= x[1]
+    return dict(ok=all(checks.values()), checks=checks)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('host', type=Path)
+    parser.add_argument('donor', type=Path)
+    parser.add_argument('feature', help='the name of the feature in the donor, as in the tree')
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--as', dest='new_name', help='another name for it in the host')
+    args = parser.parse_args(argv)
+    host, donor = args.host.read_bytes(), args.donor.read_bytes()
+    rename = {args.feature: args.new_name} if args.new_name else None
+    try:
+        made, report = transplant(host, donor, args.feature, rename)
+        found = check(host, donor, made, args.feature, rename)
+    except (Refused, Stop) as exc:
+        parser.exit(2, f'refused: {exc}\n')
+    report['checks'] = found['checks']
+    if not found['ok']:
+        parser.exit(2, json.dumps(report, indent=1)+'\n')
+    if args.output.exists():
+        parser.exit(2, f'refused: {args.output.name} exists\n')
+    args.output.write_bytes(made)
+    print(json.dumps(report, indent=1))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

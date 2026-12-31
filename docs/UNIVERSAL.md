@@ -108,6 +108,42 @@ is under review in [#87](https://github.com/MLYengineering/catre/pull/87).
 `universal.compose(width, length, height)` hands over to it as soon as the
 checkout holds it, and refuses until then.
 
+## Adding a feature from another part
+
+```sh
+python3 -m catre.universal show Donor.CATPart        # lists its features
+python3 -m catre.universal add Host.CATPart Donor.CATPart Pocket_Circle New.CATPart --as Pocket_2
+```
+
+```python
+part = universal.add('Host.CATPart', 'Donor.CATPart', 'Pocket_Circle', name='Pocket_2')
+print(part.features, part.added['state'])
+part.raw    # the bytes of the new part
+```
+
+The feature comes with its sketch and everything it owns and is appended
+behind the last feature of the host. Only the specification changes. The
+solid and the display stay those of the host, and the feature is marked
+as pending: CATIA has to build it. **No CATIA has been shown such a part.**
+
+From parts CATIA built, 18 of 22 features pass every offline check:
+chamfer, fillet, nine kinds of hole, mirror, pocket, rectangular pattern,
+shaft and shell ([H-172](../formats/h172.md)). It is refused where a
+feature refers to something the host has no counterpart for. Both parts
+have to be of the R21 form or later.
+
+## Reading a whole design out
+
+```sh
+python3 -m catre.universal tree Part.CATPart > tree.json
+```
+
+`tree` gives everything the specification says as plain data: every
+object with its kind, name, owner, fields, values and links. Sketches,
+limits, references between features, all of it, for use outside CATIA.
+It is a faithful dump, not yet a model that another CAD program can
+rebuild.
+
 ## What it refuses, and why
 
 | Refusal | Meaning |
