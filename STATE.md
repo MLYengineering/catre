@@ -13,6 +13,8 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
+**Sketch geometry, [H-178](formats/h178.md).** The short reals are 1, 0 and −1, and a line gives its end points from its own numbers in all 5,214 lines. `python3 -m tools.sketch178 resize` scales and moves a sketch, checked byte for byte against sketches CATIA wrote. Next: write a profile with other corners and more edges, which needs new rows.
+
 **A transplant against CATIA's own part, [H-177](formats/h177.md).** Moved into the plain plate CATIA built, a feature gives the part CATIA built with it: 1,286 of 1,286 objects in 16 designs. Two defects found and fixed. One transplant, K14 with the pocket of K5.13, is ready for the combined test with its expected volume of 169,668.408 mm³.
 
 **A table for the writer, [H-176](formats/h176.md).** The schema keyed by release, kind and role, with the designs behind every field, and a judge with three classes. On the plate imported from STEP by H-175: 19 contradictions of three sorts, none in Hole support, previous result, profile or the owned limits.
