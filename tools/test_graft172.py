@@ -56,7 +56,7 @@ class TransplantTests(TestCase):
         self.assertTrue(report['part_is_marked'])
         found = graft172.check(HOLED, PLATE, made, 'Pocket_Circle')
         self.assertTrue(found['ok'], found)
-        self.assertEqual(len(found['checks']), 11)
+        self.assertEqual(len(found['checks']), 13)
         # Only the specification and one bit of the product differ. Solid and display are the host's.
         a, b = read_regions(HOLED), read_regions(made)
         self.assertEqual([i for i in a if a[i].kind == 2 and a[i].payload != b[i].payload], [12, 16])
@@ -76,6 +76,39 @@ class TransplantTests(TestCase):
         self.assertEqual(names, ['Sketch_Block', 'Pad_Block', 'Bore_Through', 'Pocket_Circle', 'Sketch_Circle',
                                  'Bore_Counterbored', 'Bore_Blind', 'Pocket_Rect', 'Sketch_Rect'])
         self.assertEqual(rows172.measure(read_regions(raw)[16].payload)['every_row_read'], 1)
+
+    def test_a_second_feature_takes_the_result_of_the_first(self):
+        # H-177: in parts CATIA built, the current feature of the part is not the last one of the body.
+        from tools import k24
+        pocket = (ROOT/'examples/native/K5_13.CATPart').read_bytes()
+        rect = (ROOT/'examples/native/K5_7.CATPart').read_bytes()
+        first, _ = graft172.transplant(HOLED, pocket, 'Pocket_Circle')
+        regions = read_regions(first)
+        doc = graft172.Doc(regions[16].payload)
+        part = doc.part()
+        a, b = doc.links[part]['spans']['CurrentFeature']
+        token, = [t for t in doc.rows[doc.index[part]][3] if a <= t.start < b and t.kind == 'serial']
+        spec = bytearray(regions[16].payload)
+        self.assertEqual(token.end-token.start, 2)
+        spec[token.start:token.end] = bytes([0xd1, doc.find('Bore_Through')])      # the same number in two bytes
+        first = k24.assemble(regions, {16: bytes(spec)})
+        doc = graft172.Doc(read_regions(first)[16].payload)
+        self.assertEqual(doc.called(doc.links[doc.part()]['links']['CurrentFeature']), 'Bore_Through')
+
+        second, _ = graft172.transplant(first, rect, 'Pocket_Rect')
+        doc = graft172.Doc(read_regions(second)[16].payload)
+        chain = {doc.called(k): [doc.called(t) for t in v] for k, v in graft172.takers(doc).items()}
+        self.assertEqual(chain, {'Pad_Block': ['Bore_Through'], 'Bore_Through': ['Pocket_Circle'],
+                                 'Pocket_Circle': ['Pocket_Rect']})
+        self.assertTrue(graft172.check(first, rect, second, 'Pocket_Rect')['ok'])
+        keep = graft172.last_result
+        graft172.last_result = lambda doc, body: None      # the binding before H-177: the current feature
+        try:
+            wrong, _ = graft172.transplant(first, rect, 'Pocket_Rect')
+            found = graft172.check(first, rect, wrong, 'Pocket_Rect')
+        finally:
+            graft172.last_result = keep
+        self.assertEqual([k for k, v in found['checks'].items() if not v], ['no_result_is_taken_twice'])
 
     def test_a_name_the_host_has_gets_a_number(self):
         made, report = graft172.transplant(PLATE, PLATE, 'Pocket_Circle')
