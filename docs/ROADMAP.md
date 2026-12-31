@@ -1,8 +1,14 @@
 # Route to editable CATParts
 
-**Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit taken by a plain update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
+**Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit rebuilt after a save and Update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
 
-**Package A.** Check the pending writer against [H-150](../formats/h150.md) before the next combined test. An E11/E12 swap passes a header-only check. Require the exact changed field, scalar, identifier and clock, then compare marked and unmarked E27 and E32 at the same signed position checkpoints. A warning or missing measurement leaves the case open.
+**Package A.** [H-165](../formats/h165.md) checks the pending writer on
+all 32 generated [H-150](../formats/h150.md) requests and audits the
+public H-156 cohort. Reject a reused product identifier or a wrong input
+even if all header flags agree. For the next combined test, compare
+marked and unmarked copies of the same requested move at the E27 and E32
+signed position checkpoints. Keep the first Update separate from any
+save. A warning or missing measurement leaves the case open.
 
 **One complete native edit cycle on one installation.** The [first run](NATIVE-RUN-1.md) on 27 December 2026 passed all seven ladder cases. K5.13 passed all 11 acceptance steps and all three steps after the reported restart on V5R21 SP0. The earlier K5.9, K5.11 and K5.12 controls also accepted the edit. The result covers a circular pocket in one plate design. It leaves replication, other feature families and external edits to native files open.
 
@@ -37,7 +43,7 @@ each case independent and save the first failing observation.
 |---|---|---|
 | 1. M4 · Edit a native input | Prove byte-identical transport with an unchanged copy. Compare one uniquely owned Pad change with a manual pending save, then Update, edit again, save and measure after restart. | Any unexpected byte change, ambiguous owner, warning or measurement mismatch keeps that layout read-only. Count the other five separately. |
 | 2. M2 and M5 · Resolve feature dependencies | [H-151](../formats/h151.md) isolates two unresolved types in the second Pad's support. Test a catalog-only candidate at 16 mm. Check an unchanged save before editing to 22 mm. | Stop on a warning even if a file appears. Require two Pads, a fixed 10 mm boss, 32 mm height and 264,400 mm³ after restart. Replicate on another design before changing defaults. |
-| 3. M3 and M6 · Separate pending from current geometry | A6 reached R18 on ordinary Update. A7 stayed at R15. [H-149](../formats/h149.md) predicts 23/28 pending marks and 21/28 complete pending specifications. Compare another driver against its unmarked control and an independent geometry target. | Record the first change at open, Update or a later action. A stale body, missing signed position or incorrect driver blocks the corresponding claim. |
+| 3. M3 and M6 · Separate pending from current geometry | A6 reached R18 after an intervening save and Update. A7 stayed at R15. Compare Update before any save against save and restart without the later 20 mm radius edit. [H-149](../formats/h149.md) predicts 23/28 pending marks and 21/28 complete pending specifications. Compare another driver against its unmarked control and an independent geometry target. | Record the first change at open, Update or a later action. A stale body, missing signed position or incorrect driver blocks the corresponding claim. |
 
 For every feature, resolve **document catalog → type → object → driver and
 support** before relying on the stored shape. Compare the sketch and
