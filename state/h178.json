@@ -1,0 +1,155 @@
+{
+ "schema": "catre.sketch/1",
+ "hypothesis": "H-178",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested: the formulas are measured on sketches CATIA wrote, and the writer is compared with sketches CATIA V5R21 SP0 wrote in the second native session. No sketch written here was shown to CATIA.",
+ "codes": {
+  "e7": 1.0,
+  "e8": 0.0,
+  "e9": -1.0
+ },
+ "codes_evidence": "Of the 27 ways to read the three codes as 1, 0 and -1, this one gives the end points of all 5,214 lines. The next best gives 2,871.",
+ "layout": {
+  "point": "[x, y]",
+  "line": "[x, y, dx, dy, t0, t1, s]: start = (x, y) + t0 (dx, dy), end = (x, y) + t1 (dx, dy)",
+  "circle": "[x, y, turn, r, a0, a1, s]: the point at angle a is (x, y) + r (cos(a + turn), sin(a + turn))"
+ },
+ "reading": {
+  "parts": {
+   "native": 677,
+   "public": 86
+  },
+  "sketches": 2450,
+  "points": 9715,
+  "lines": {
+   "all": 5279,
+   "with_both_end_points": 5214,
+   "give_their_end_points": 5214,
+   "of_unit_direction": 5214
+  },
+  "circles": {
+   "all": 692,
+   "with_a_centre_point": 213,
+   "centre_is_that_point": 213
+  },
+  "arcs": {
+   "with_both_end_points": 150,
+   "give_their_end_points": 149
+  },
+  "elements_not_understood": 913
+ },
+ "writing": {
+  "against_sketches_catia_wrote": {
+   "the plate at twice its size": {
+    "scale": [
+     2.0,
+     2.0
+    ],
+    "elements": 13,
+    "same_numbers": 13,
+    "same_bytes": 13,
+    "passes_every_check": true
+   },
+   "the plate at 1.4 by 1.33": {
+    "scale": [
+     1.4,
+     1.3333
+    ],
+    "elements": 13,
+    "same_numbers": 13,
+    "same_bytes": 13,
+    "passes_every_check": true
+   },
+   "the plate unchanged": {
+    "scale": [
+     1.0,
+     1.0
+    ],
+    "elements": 13,
+    "same_numbers": 13,
+    "same_bytes": 13,
+    "passes_every_check": true
+   }
+  },
+  "every_sketch_tried": {
+   "native": {
+    "sketches": 56,
+    "scaled_by_one_and_a_half": 39,
+    "moved": 44,
+    "parts": 26,
+    "refused": [
+     {
+      "what": "scaled",
+      "why": "nothing that is built takes this sketch as an input, so nothing would ",
+      "sketches": 11
+     },
+     {
+      "what": "moved",
+      "why": "nothing that is built takes this sketch as an input, so nothing would ",
+      "sketches": 11
+     },
+     {
+      "what": "scaled",
+      "why": "the sketch holds a dimension of length. Change it with the editor of d",
+      "sketches": 6
+     },
+     {
+      "what": "moved",
+      "why": "a constraint names the axes of the sketch, so the geometry cannot move",
+      "sketches": 1
+     }
+    ]
+   },
+   "public": {
+    "sketches": 65,
+    "scaled_by_one_and_a_half": 12,
+    "moved": 9,
+    "parts": 6,
+    "refused": [
+     {
+      "what": "scaled",
+      "why": "the sketch holds R7Imported3DGeometry, which is not understood",
+      "sketches": 31
+     },
+     {
+      "what": "moved",
+      "why": "the sketch holds R7Imported3DGeometry, which is not understood",
+      "sketches": 31
+     },
+     {
+      "what": "moved",
+      "why": "a constraint names the axes of the sketch, so the geometry cannot move",
+      "sketches": 19
+     },
+     {
+      "what": "scaled",
+      "why": "the sketch holds a dimension of length. Change it with the editor of d",
+      "sketches": 16
+     },
+     {
+      "what": "scaled",
+      "why": "the product node is not read",
+      "sketches": 4
+     },
+     {
+      "what": "moved",
+      "why": "the product node is not read",
+      "sketches": 4
+     },
+     {
+      "what": "scaled",
+      "why": "nothing that is built takes this sketch as an input, so nothing would ",
+      "sketches": 2
+     },
+     {
+      "what": "moved",
+      "why": "nothing that is built takes this sketch as an input, so nothing would ",
+      "sketches": 2
+     }
+    ]
+   }
+  },
+  "note": "Native: the 28 parts CATIA built. Public: the 48 parts of R21 and later whose container is read for rewriting, of 86 whose rows read."
+ }
+}

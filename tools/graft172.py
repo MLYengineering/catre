@@ -259,6 +259,22 @@ def framed(code, payload):
     return bytes((0x7c, code))+pack('<I', len(payload)+6)+payload
 
 
+def mark(made, changed, never_built=()):
+    """A part with everything marked that depends on the changed objects. Returns bytes, part, references, objects."""
+    from catre.synchro import flag_at
+    from tools import pending149
+    part = pending149.Part(made)
+    cleared, stale = pending149.plan(part, set(changed), never_built=never_built)
+    demand(part.product_flag_at is not None, 'the product node is not read')
+    out = bytearray(made)
+    for f in cleared.values():
+        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
+    for i in stale:
+        out[part.spec_at+flag_at(part.rows[i])] |= STALE
+    out[part.product_at+part.product_flag_at] |= STALE
+    return out, part, cleared, stale
+
+
 def transplant(host_raw, donor_raw, feature, rename=None):
     """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
     from tools import k24, pending149
@@ -410,17 +426,8 @@ def transplant(host_raw, donor_raw, feature, rename=None):
 
     made = k24.assemble(host_regions, {SPEC: spec})
     # The feature has never been built in this part: everything that depends on its rows is pending.
-    part = pending149.Part(made)
     new = [serial[s] for s in chosen]
-    cleared, stale = pending149.plan(part, set(new), never_built={serial[donor.find(feature)]})
-    demand(part.product_flag_at is not None, 'the product node is not read')
-    out = bytearray(made)
-    for f in cleared.values():
-        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
-    from catre.synchro import flag_at
-    for i in stale:
-        out[part.spec_at+flag_at(part.rows[i])] |= STALE
-    out[part.product_at+part.product_flag_at] |= STALE
+    out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
     report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=count, rows_after=total,
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
