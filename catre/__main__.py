@@ -1,4 +1,4 @@
-"""CLI: python3 -m catre compose|inspect|edit|info|params|set|export ..."""
+"""CLI: python3 -m catre import-step|compose|inspect|edit|info|params|set|export ..."""
 import argparse
 import json
 from . import read, set_param, write, container
@@ -12,6 +12,9 @@ def main():
     p = sub.add_parser("params"); p.add_argument("file")
     p = sub.add_parser("set"); p.add_argument("file"); p.add_argument("name"); p.add_argument("value"); p.add_argument("out")
     p = sub.add_parser("export"); p.add_argument("file"); p.add_argument("out")
+    step = sub.add_parser('import-step', help='infer an editable R21 plate from one analytic STEP solid')
+    step.add_argument('source', help='STEP input in its original coordinate frame')
+    step.add_argument('out', help='new .CATPart path')
     build = sub.add_parser('compose', help='build or modify a canonical R21 plate (mm)')
     start = build.add_mutually_exclusive_group(required=True)
     start.add_argument('--pad', type=float, nargs=3, action=Once, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
@@ -48,6 +51,15 @@ def main():
                         help='apply another change in the same build, for positioned Holes')
     change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
     a = ap.parse_args()
+
+    if a.cmd == 'import-step':
+        from .step_import import convert
+        try:
+            report = convert(a.source, a.out)
+        except (ValueError, OSError, ImportError) as exc:
+            step.error(str(exc))
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
 
     if a.cmd == 'compose':
         from .generator import pad, reopen

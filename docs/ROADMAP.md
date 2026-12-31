@@ -41,6 +41,13 @@ trials never reached CATIA. No new native verdict.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
+## Import a plate from geometry
+
+[H-175](../formats/h175.md) infers five features from a synthetic STEP
+solid and reopens the CATPart with 15 dimensions. Repeat with another
+exporter before generalizing. Count wrong layouts, unsupported inputs
+and native edit outcomes separately.
+
 ## Next offline build
 
 **Next decision.** Can both ends of a Hole inside a Pocket follow

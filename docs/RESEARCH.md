@@ -335,6 +335,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-175](../formats/h175.md) · Established offline for a synthetic STEP
+plate. Five inferred operations and 15 editable dimensions survive a
+joint edit. Mirrored holes can preserve both volume and centroid.
+A second exporter and native acceptance remain open.
+
 [H-168](../formats/h168.md) · Established offline for one final through
 Hole inside the Pocket. Increasing Pocket depth alone shortens its wall
 by 3 mm. The exit and all other rims stay fixed. A one-byte history

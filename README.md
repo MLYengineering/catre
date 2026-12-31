@@ -8,6 +8,11 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Turn a STEP plate into an editable R21 CATPart](formats/h175.md).
+The offline example infers five features and 15 dimensions from one
+solid. Reopen the result and change plate thickness and pocket depth
+together. The original design history is unknown.
+
 [Drill through a moving pocket floor](docs/M5.md#drill-through-a-moving-pocket-floor).
 Deepen a rectangular pocket from 6 to 9 mm. A through hole inside it
 loses 3 mm of wall while its exit stays fixed. The [R21 offline test](formats/h168.md)
