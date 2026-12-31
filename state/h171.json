@@ -1,0 +1,73 @@
+{
+ "schema": "catre.universal/1",
+ "hypothesis": "H-171",
+ "status": "candidate",
+ "catia_tested": false,
+ "shipped": {
+  "families": 12,
+  "dimensions": 34,
+  "dimensions_with_one_named_parameter": 34,
+  "diameters_shown_as_a_radius": 2
+ },
+ "public_parts": {
+  "source": "the public parts of the population profile of H-098, local. One change per part, the first parameter with a route, addressed by id. No edited copy is kept.",
+  "framed": {
+   "opened": 977,
+   "parameters read": 903,
+   "lengths and angles": 30406,
+   "with a value": 20575,
+   "with a name": 16216,
+   "with a name that no other parameter of the part has": 10962,
+   "changeable": 8068,
+   "parts with a changeable parameter": 394,
+   "changed, checked and read back": 370,
+   "confirmed by the second reader": 370,
+   "parameters not read": 74,
+   "refused_for_a_reference_left_at_a_changed_object": 24,
+   "by_stream_version": {
+    "31": 212,
+    "36": 28,
+    "32": 65,
+    "35": 61,
+    "37": 2,
+    "38": 2
+   }
+  },
+  "older": {
+   "opened": 263,
+   "parameters read": 229,
+   "lengths and angles": 3091,
+   "with a value": 1877,
+   "with a name": 3091,
+   "with a name that no other parameter of the part has": 1067,
+   "changeable": 1111,
+   "parts with a changeable parameter": 176,
+   "changed, checked and read back": 176,
+   "parameters not read": 34,
+   "by_stream_version": {
+    "17": 35,
+    "20": 28,
+    "23": 8,
+    "11": 7,
+    "16": 11,
+    "19": 13,
+    "24": 15,
+    "22": 16,
+    "14": 8,
+    "10": 7,
+    "18": 10,
+    "15": 2,
+    "21": 8,
+    "12": 6,
+    "25": 2
+   }
+  },
+  "not_opened": 6
+ },
+ "with_pr_87": {
+  "note": "Tried on main merged with codex/m5-feature-composition in a throwaway checkout. Not part of this change.",
+  "composed": "pad 180 x 110 x 20 mm, circular pocket, one positioned hole",
+  "recognized_as": "K20",
+  "dimensions_with_one_named_parameter": 6
+ }
+}
