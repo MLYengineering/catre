@@ -28,7 +28,7 @@ jobs:
       - name: Read four specification forms and reject ambiguous measurements
         run: >-
           python -S -m unittest -v tools.test_sdk174 tools.test_older_graph
-          tools.test_link_graph tools.test_verify_graph174 tools.test_cohort174
+          tools.test_link_graph tools.test_verify_graph174 tools.test_cohort174 tools.test_compact_reals
       - name: Install the SDK wheel and read a part outside the checkout
         run: |
           python -m pip wheel --no-deps --wheel-dir dist .
@@ -36,7 +36,7 @@ jobs:
           part="$PWD/examples/native/K5_13.CATPart"
           cd "$RUNNER_TEMP"
           catre-graph "$part" --dimensions Pad
-          python -I -c 'from catre import sdk; import sys; g=sdk.read(sys.argv[1]); assert [p.scalar.value for p in g.dimensions(under="Pad")] == [16.0]' "$part"
+          python -I -c 'from catre import sdk; import sys; g=sdk.read(sys.argv[1]); assert [p.scalar.value for p in g.dimensions(under="Pad")] == [16.0]; assert [p.scalar.value for p in g.dimensions(under="Pad", include_compact=True)] == [16., 0., 1., 0.]' "$part"
       - name: Retain the checked Python wheel for review
         uses: actions/upload-artifact@v4
         with:
@@ -122,5 +122,9 @@ jobs:
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Check delivery, layout changes and pending batches
         run: python -m unittest -v tools.test_universal174
+      - name: Compare cuts derived from the H-178 specification with analytic areas
+        run: |
+          python -m pip install --only-binary=:all: cadquery-ocp==7.8.1.1.post1
+          python -m unittest -v tools.test_joint178
       - name: Open, change and create parts through one interface
         run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178

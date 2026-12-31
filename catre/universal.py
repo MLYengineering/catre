@@ -112,6 +112,7 @@ class Parameter:
     name_from: str = 'catia'  # 'catia': composed as CATIA lists it (H-161). 'stored': names kept in the file
     used_by: tuple = ()
     role: str | None = None   # what the parameter is called in the file
+    compact: bool = False     # one-byte REAL, no fixed-width payload
 
     @property
     def id(self):
@@ -125,7 +126,12 @@ class Parameter:
     def plain(self):
         return dict(id=self.id, name=self.name, role=self.role, value=self.value, unit=self.unit,
                     routes=list(self.routes), dimension=self.key, dimension_value=self.dimension_value,
-                    reason=self.reason, name_from=self.name_from)
+                    reason=self.reason, name_from=self.name_from, compact=self.compact)
+
+    @property
+    def _full_value(self):
+        """Preserve the unique full-width shorthand even when compact defaults are numeric."""
+        return self.value is not None and not self.compact
 
     @property
     def dimension_value(self):
@@ -151,7 +157,7 @@ class Feature:
         squeeze = lambda steps: re.sub(r'[^a-z0-9]', '', ''.join(steps).lower())
         exact = [p for p in self.parameters if squeeze(self._tail(p)) == want]
         last = [p for p in self.parameters if squeeze(self._tail(p)[-1:]) == want]
-        for found in (exact, last, [p for p in last if p.value is not None]):
+        for found in (exact, last, [p for p in last if p._full_value]):
             if len(found) == 1:
                 return found[0]
         choices = sorted('_'.join(self._tail(p)) for p in self.parameters)
@@ -276,7 +282,8 @@ class Part:
                 unit = 'deg' if (p.get('kind') or p.get('magnitude')) == 'ANGLE' else 'mm'
                 users = tuple(p['used_by']) if isinstance(p.get('used_by'), (list, tuple)) else ()
                 out.append(Parameter(p['name'], s, p['value'], unit, routes, key, factor, p['reason'],
-                                     'stored' if self.form == 'older' else 'catia', users, p.get('role')))
+                                     'stored' if self.form == 'older' else 'catia', users, p.get('role'),
+                                     compact=p['compact']))
             self._parameters = out
         return self._parameters
 
@@ -297,7 +304,7 @@ class Part:
         demand(len(same) < 2, f'{len(same)} parameters are called {name!r}. Use an id: '+', '.join(p.id for p in same[:8]))
         ends = [p for p in named if p.name.endswith('\\'+name)]
         for found in ([p for p in named if p.name == name], [p for p in self.parameters if p.key == name],
-                      ends, [p for p in ends if p.value is not None]):
+                      ends, [p for p in ends if p._full_value]):
             if len(found) == 1:
                 return found[0]
         demand(len(ends) < 2, f'{name!r} is the end of several names: '+'; '.join(f'{p.name} ({p.id})' for p in ends[:6]))

@@ -78,9 +78,10 @@ def survey(folder):
         parameters = model.parameters()
         found['lengths_and_angles'] += len(parameters)
         found['of_them_under_the_part'] += sum(p['under_the_part'] for p in parameters)
-        found['set_and_used_by_another_object'] += sum(p['value'] is not None and bool(p['used_by']) for p in parameters)
-        found['parts_with_a_set_and_used_length_or_angle'] += any(p['value'] is not None and p['used_by']
-                                                                  for p in parameters)
+        # Preserve the H-164 denominator. It counted used binary64 payloads.
+        used = sum(spec[p['value_at']] == 0xe6 and bool(p['used_by']) for p in parameters)
+        found['set_and_used_by_another_object'] += used
+        found['parts_with_a_set_and_used_length_or_angle'] += bool(used)
         try:
             both = marks(model, Model(product)) if product is not None else None
             found['product_read'] += product is not None

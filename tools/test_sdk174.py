@@ -21,7 +21,7 @@ class PublicReader(unittest.TestCase):
     def test_survey_counts_evidence_and_refusals_separately(self):
         raw = PLATE.read_bytes()
         dialect, counts = graph174.measure(raw)
-        self.assertEqual((dialect, counts['read'], counts['values']), ('OSMX', 1, 3))
+        self.assertEqual((dialect, counts['read'], counts['values']), ('OSMX', 1, 9))
         self.assertEqual(counts['direct_scalar_inputs_disagreed'], 0)
         self.assertEqual(graph174.measure(b'bad')[1]['refused'], 1)
         comparison = impact174.compare(raw, list(audit165.requests(raw)))
@@ -40,7 +40,10 @@ class PublicReader(unittest.TestCase):
     def test_dimensions_and_dependency_are_different(self):
         g = sdk.read(PLATE)
         self.assertEqual((g.dialect, g.version), ('OSMX', 35))
-        self.assertEqual(len(g.dimensions(include_unset=True)), 9)
+        all_values = g.dimensions(include_compact=True)
+        self.assertEqual(g.dimensions(include_unset=True), all_values)
+        self.assertEqual([n.scalar.value for n in all_values], [16, 0, 1, 0, 10, 0, 1, 0, 15])
+        self.assertEqual(g.summary()['compact_values'], 6)
         self.assertEqual([n.scalar.value for n in g.dimensions()], [16, 10, 15])
         radius, = g.dimensions(under='PRTSketch')
         depth, = g.dimensions(under='Pocket')

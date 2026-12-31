@@ -51,6 +51,12 @@ each case independent and save the first failing observation.
 | 5. Area A · Does CATIA build a feature that arrived from another part? | [H-172](../formats/h172.md) appends a feature in the specification and marks it as pending. First the one of [H-177](../formats/h177.md): K14 with the pocket of K5.13, built by one command from two shipped parts, expected volume 169,668.408 mm³ after Update against 176,736.991 mm³ before. Then one plate with a transplanted hole and one with a fillet, each beside the plate without it. And one sketch changed by [H-178](../formats/h178.md): the plate of K14 scaled to 210 × 60 mm, which CATIA has to build anew from the sketch alone, and the same plate as an L of six corners, which holds rows CATIA never wrote, expected volume 131,936.991 mm³. Expected volume 199,136.991 mm³ against 176,736.991 mm³ before. | Update before any save. Expect the feature in the tree and in the solid, with the volume of the same feature built natively. A warning, a broken feature or an unchanged solid ends this route for that kind. |
 | 4. Area A · Foreign parts | Parts we did not generate. One [public edit](../formats/h156.md) per release at hand, each beside its unmarked control. One part with a sketch that uses geometry of another, where the edit is [refused today](../formats/h169.md): written narrow and written with [`--follow`](../formats/h170.md). One [part before R18](../formats/h167.md), whose header numbers we leave alone. | Update before any save. A part that updates to the new geometry with narrow marks makes `follow` unnecessary. One that needs `follow` makes it the default. The older part tells whether marks carry an edit without a new identifier. Use only parts the tester may use. |
 
+For row 5, after the simple L succeeds, check the [combined L](SDK.md#a-combined-part-with-overlapping-cuts)
+with both Pockets. Expect 112,959.647 mm³ after Update. Confirm the
+Hole position and the cut boundaries. Stop on unchanged K14 geometry,
+a misplaced cut, a warning or a failed save. Record the result again
+after a dimension change and a fresh reopen.
+
 For every feature, resolve **document catalog → type → object → driver and
 support** before relying on the stored shape. Compare the sketch and
 constraints, CGM, display and [independent measurements](RETURNED.md#through-hole-consistency)

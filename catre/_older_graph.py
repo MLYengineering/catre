@@ -6,7 +6,7 @@ from ._older_links import LABELLED, Model
 from ._older_records import LIMIT, REFERENCES, SCALARS, VALUE_REAL
 
 
-def _scalar(obj):
+def _scalar(obj, spec):
     magnitude = obj.get('magnitude')
     if magnitude not in SCALARS:
         return None
@@ -15,8 +15,8 @@ def _scalar(obj):
     value = obj['value']
     if value is not None and not isfinite(value):
         raise ValueError('nonfinite scalar')
-    # The E6 real prefix precedes the double. E7/E8/E9 have no value bytes.
-    return Scalar(magnitude, value, None if value is None else obj['value_at'] + 1)
+    at = obj['value_at']
+    return Scalar(magnitude, value, at + 1 if spec[at] == 0xe6 else None)
 
 
 def _resolve(model, found, active, budget):
@@ -85,7 +85,7 @@ def decode(spec: bytes) -> Graph:
                 active[serial, name] = rec['links'].get(name)
         opaque = not seen.issuperset(rec['links'])
         nodes.append(Node(serial, kind, obj['role'], rec['owner'], obj['at'], obj['end'],
-                          stale, _scalar(obj), opaque))
+                          stale, _scalar(obj, spec), opaque))
     refs = []
     budget = [len(spec)]  # Bound expansion even for repeated indirect lists.
     for (serial, name), field in fields.items():

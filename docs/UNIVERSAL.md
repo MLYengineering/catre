@@ -86,6 +86,12 @@ CATIA.
 Every parameter has an **id**, `#` and the number of its object. It is
 always there and unique in a part. Use it for parts of another origin.
 
+`p.value` also reports [one-byte numbers](SDK.md#compact-real-values).
+For example, K5.13 stores 0 mm for the second Pad limit.
+`p.compact` is true for that parameter and `p.routes` is empty. A short
+name such as `Length` can still select a unique full-width value among
+several limits. Use the complete name or id to read a specific limit.
+
 Where it can, the tool also gives the **name CATIA shows**, such as
 `Part1\PartBody\Pad_Block\FirstLimit\Length`. For the parts generated here
 and the parts CATIA built in our sessions that name is right in 686 of 699
@@ -167,7 +173,7 @@ rebuild.
 
 | Refusal | Meaning |
 |---|---|
-| holds no number | the parameter is unset in the file. CATIA shows a default for it. |
+| compact real has no fixed-width edit slot | the number occupies one byte. Replacing it with a binary64 would require rebuilding the row. |
 | driven by a relation | a formula sets it. Changing the number would be undone at Update. |
 | nothing depends on it | no object uses it, so no mark would reach the part. |
 | does not reach the part | the marks stop before the part object. |

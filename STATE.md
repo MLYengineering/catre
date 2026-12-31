@@ -263,6 +263,11 @@ now block default pending edits on a second-reader disagreement. Check
 the graft's support, previous result and pending marks before requesting
 a native rebuild. A matching roster alone cannot establish geometry.
 
+The [H-178 SDK check](docs/SDK.md#compact-real-values) reads one-byte
+numbers separately from writable slots. For the combined L with a Hole
+and two overlapping Pockets the predicted final volume is 112,959.647 mm³.
+Its stored CGM and display still match K14. Native regeneration is open.
+
 [H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
 
 Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance.

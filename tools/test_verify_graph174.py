@@ -17,7 +17,8 @@ class GraphChecks(unittest.TestCase):
         counts = check(self.raw, self.graph)
         self.assertEqual(counts['references_checked'], 143)
         self.assertEqual(counts['scalars_checked'], 3)
-        self.assertEqual(counts['scalars_unverified'], 6)
+        self.assertEqual(counts['compact_scalars_checked'], 6)
+        self.assertEqual(counts['scalars_unverified'], 0)
         self.assertEqual(counts['direct_scalar_inputs_checked'], 4)
         self.assertEqual(counts['direct_scalar_inputs_unverified'], 4)
         self.assertFalse(any(k.endswith(('_disagreed', '_extra', '_errors')) for k in counts), counts)
@@ -32,6 +33,14 @@ class GraphChecks(unittest.TestCase):
             nodes[n] = replace(nodes[n], scalar=wrong)
             counts = check(self.raw, replace(self.graph, nodes=tuple(nodes)))
             self.assertEqual(counts['scalars_disagreed'], 1)
+
+    def test_invented_offset_or_dropped_compact_value(self):
+        nodes = list(self.graph.nodes)
+        n = next(i for i, x in enumerate(nodes) if x.serial == 32)
+        value = nodes[n].scalar
+        for wrong in (replace(value, offset=nodes[n].end-1), replace(value, value=None), replace(value, value=1)):
+            nodes[n] = replace(nodes[n], scalar=wrong)
+            self.assertEqual(check(self.raw, replace(self.graph, nodes=tuple(nodes)))['compact_scalars_disagreed'], 1)
 
     def test_e6_inside_binary64_does_not_move_the_slot(self):
         # The second byte inside the number could look like a scalar tag

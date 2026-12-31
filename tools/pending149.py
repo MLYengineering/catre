@@ -12,9 +12,10 @@ import argparse
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import re
-from struct import error as struct_error, pack, unpack_from
+from struct import error as struct_error, pack
 import sys
 
 from catre.foundation import compact
@@ -198,7 +199,9 @@ class Part:
             raise Refused('unsupported_scalar') from exc
 
     def value(self, i):
-        return unpack_from('<d', self.spec, self.header(i).value_at)[0]
+        row = self.rows[i]
+        demand(row.kind in SCALARS, 'not_a_scalar_parameter')
+        return self._scalar(row).value
 
     def unset(self, i):
         """Historical name for a known one-byte real without an editable double.
@@ -370,6 +373,7 @@ def apply(raw, edits, follow=False):
     demand(part.product_flag_at is not None, 'product_node')
     demand(not part.pending, 'already_pending')
     headers = {i: part.header(i) for i in edits}
+    demand(all(isfinite(value) for value in edits.values()), 'nonfinite_value')
     demand(all(abs(part.value(i)-value) > 1e-9 for i, value in edits.items()), 'same_value')
     cleared, stale = plan(part, set(edits), follow)
     demand(cleared and stale, 'nothing_depends_on_it')

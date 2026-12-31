@@ -29,7 +29,7 @@ class OpenTests(TestCase):
         # The pad height is no dimension of this family. It can only be marked as pending.
         self.assertEqual((by[PAD].routes, by[PAD].key), (('pending',), None))
         unset = by['Part1\\PartBody\\Pad_Block\\SecondLimit\\Length']
-        self.assertEqual((unset.value, unset.routes, unset.reason), (None, (), 'holds no number'))
+        self.assertEqual((unset.value, unset.routes, unset.reason), (0.0, (), 'compact real has no fixed-width edit slot'))
         self.assertEqual(part.describe()['parameters'][0]['name_from'], 'catia')
 
     def test_every_dimension_of_every_family_has_one_named_parameter(self):
@@ -48,7 +48,7 @@ class OpenTests(TestCase):
         part = universal.open(PLATE)
         self.assertIs(part.find('pocket.radius'), part.find(RADIUS))
         self.assertIs(part.find('Radius'), part.find(RADIUS))
-        # Two names end in Length. One of them holds a number.
+        # Two names end in Length. Only the first has a full-width value.
         self.assertEqual(part.find('Length').name, PAD)
         with self.assertRaises(Refused):
             part.find('ThickThin')

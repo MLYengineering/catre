@@ -37,15 +37,21 @@ def identifiers(spec, rows, words):
             if row.kind != 'CATCatalogManager' and spec[row.offset+6] != 3}
 
 
+def _real_tag(spec, row, end, words):
+    """Find the tag in a typed suffix, independently of the SDK reader."""
+    pos = end_of(spec, end, row.end, 7)
+    _, pos = compact_at(spec, pos)
+    need(pos < row.end and spec[pos] == 0x96, 'scalar suffix')
+    _, pos = compact_at(spec, pos+1)
+    kind, pos = word(spec, pos, words)
+    need(kind == row.kind and pos < row.end, 'scalar magnitude')
+    return pos
+
+
 def _value_at(spec, row, end, words):
     """Decode the typed suffix forward, so E6 inside a double cannot move the slot."""
-    pos = end_of(spec, end, row.end, 7)
-    for _ in range(3):
-        _, pos = compact_at(spec, pos)
-    need(pos + 9 <= row.end, 'scalar suffix')
-    kind, pos = word(spec, pos, words)
-    need(kind == row.kind and spec[pos] == 0xe6 and row.end-pos in (9, 11),
-         'set scalar suffix')
+    pos = _real_tag(spec, row, end, words)
+    need(spec[pos] == 0xe6 and row.end-pos in (9, 11), 'set scalar suffix')
     return pos + 1
 
 

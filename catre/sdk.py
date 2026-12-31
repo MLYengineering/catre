@@ -70,7 +70,7 @@ def main(argv=None):
         if args.graph:
             out['graph'] = asdict(g)
         if args.dimensions is not None:
-            out['dimensions'] = [asdict(n) for n in g.dimensions(under=args.dimensions or None)]
+            out['dimensions'] = [asdict(n) for n in g.dimensions(under=args.dimensions or None, include_compact=True)]
         if args.impact is not None:
             out['lineage'] = [asdict(n) for n in g.lineage(args.impact)]
             out['impact'] = asdict(g.impact(args.impact))

@@ -22,7 +22,7 @@ def legacy_kind(desc: bytes) -> str | None:
 
 @dataclass(frozen=True, slots=True)
 class Scalar:
-    """Stored magnitude. Offset addresses the first byte of a finite binary64."""
+    """A compact number has a value but no binary64 payload offset."""
     kind: str
     value: float | None
     offset: int | None
@@ -100,9 +100,12 @@ class Graph:
         return tuple(r for r in self.references if (include_stored or not r.stored_only)
                      and serial in r.targets)
 
-    def dimensions(self, *, under: str | None = None, include_unset: bool = False) -> tuple[Node, ...]:
+    def dimensions(self, *, under: str | None = None, include_compact: bool = False,
+                   include_unset: bool = False) -> tuple[Node, ...]:
         """Stored LENGTH and ANGLE objects, optionally below an exact owner kind.
 
+        The original query selects binary64 slots. Set include_compact for
+        all numbers. The old include_unset flag still includes compact slots.
         Follow ownership, not consumers. For example, a Pocket can use
         a profile whose radius belongs to a separately owned sketch.
         """
@@ -119,7 +122,7 @@ class Graph:
                         allowed.add(child)
                         queue.append(child)
         return tuple(n for n in self.nodes if n.scalar and
-                     (include_unset or n.scalar.value is not None) and
+                     (include_unset or include_compact or n.scalar.offset is not None) and
                      (allowed is None or n.serial in allowed))
 
     def impact(self, serial: int) -> Impact:
@@ -159,6 +162,8 @@ class Graph:
                     typed=sum(n.kind is not None for n in self.nodes),
                     scalars=sum(n.scalar is not None for n in self.nodes),
                     values=sum(n.scalar is not None and n.scalar.value is not None for n in self.nodes),
+                    compact_values=sum(n.scalar is not None and n.scalar.value is not None
+                                       and n.scalar.offset is None for n in self.nodes),
                     opaque=sum(n.opaque for n in self.nodes), recovered=sum(n.recovered for n in self.nodes),
                     references=len(self.references),
                     stored_only=sum(r.stored_only for r in self.references),

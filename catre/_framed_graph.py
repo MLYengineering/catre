@@ -7,6 +7,7 @@ from struct import error as StructError, unpack_from
 from . import synchro
 from ._graph_model import Graph, Node, Reference, Scalar
 from ._link_graph import recover
+from ._older_records import SHORT_REAL
 from .graph import compact_at, tables, word
 from .scope import need
 from .sections import section
@@ -26,12 +27,13 @@ def scalar(spec, row, words):
     magnitude, pos = word(body, pos, words)
     need(magnitude == row.kind and pos < len(body), 'scalar magnitude')
     tag = body[pos]
-    need(tag in (0xe6, 0xe7, 0xe8), 'scalar encoding')
+    need(tag == 0xe6 or tag in SHORT_REAL, 'scalar encoding')
     length = 8 if tag == 0xe6 else 0
+    need(pos+1+length <= len(body), 'truncated scalar')
     tail = body[pos+1+length:]
     need(not tail or (len(tail) == 2 and tail[0] == 0x81), 'scalar extent')
     if not length:
-        return Scalar(magnitude, None, None)
+        return Scalar(magnitude, SHORT_REAL[tag], None)
     value, = unpack_from('<d', body, pos+1)
     need(math.isfinite(value), 'nonfinite scalar')
     return Scalar(magnitude, value, end+pos+1)

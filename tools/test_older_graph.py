@@ -52,11 +52,11 @@ class LegacyGraph(TestCase):
             self.assertEqual(g.users(3), (ref,))
             self.assertEqual(g.impact(3).objects, (2,))
 
-    def test_null_scalar_and_empty_reference(self):
+    def test_compact_scalar_and_empty_reference(self):
         raw = whole(19).replace(b'\xe6'+pack('<d', 20.0), b'\xe7')
         raw = raw.replace(b'\xe8\xd4\x17\x01', b'\xe9\xd4\x17\x00\x01')
         g = decode(raw)
-        self.assertIsNone(g.nodes[-1].scalar.value)
+        self.assertEqual(g.nodes[-1].scalar.value, 1.0)
         self.assertIsNone(g.nodes[-1].scalar.offset)
         ref, = g.references
         self.assertTrue(ref.stored_only)

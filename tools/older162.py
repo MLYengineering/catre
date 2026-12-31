@@ -89,9 +89,12 @@ def survey(folder):
         row['read'] += 1
         row[spec[:4].decode()] += 1
         row['objects'] += len(reader.objects)
-        for item in scalars(reader):
-            row['lengths_and_angles_set' if item['value'] is not None else 'lengths_and_angles_unset'] += 1
-        row['parts_with_a_set_length_or_angle'] += any(i['value'] is not None for i in scalars(reader))
+        # Replay the original survey's "set" count of binary64 payloads.
+        items = scalars(reader)
+        for item in items:
+            key = 'lengths_and_angles_set' if spec[item['value_at']] == 0xe6 else 'lengths_and_angles_unset'
+            row[key] += 1
+        row['parts_with_a_set_length_or_angle'] += any(spec[i['value_at']] == 0xe6 for i in items)
         row.update(marks(reader))
     total = Counter()
     for row in by_version.values():

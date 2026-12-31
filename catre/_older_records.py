@@ -3,6 +3,7 @@
 Names are inline on first use and indexed thereafter. The reader stops at
 the end of the objects. The record table follows in _older_links.
 """
+from math import isfinite
 import struct
 
 
@@ -26,6 +27,8 @@ REAL, LINK, BYTES = 0x07, 0x18, 0x0a
 STRINGS = (0x12, 0x1d)
 NUMBERS = (0x1c, 0x0a, 0x0b, 0x17, 0x1a, 0x08)
 VALUE_REAL, VALUE_NUMBER, VALUE_STRING = (0x96, 0x88), (0x92, 0x9d), (0x93,)
+# H-178. Only in a typed real slot. E8/E9 also occur as field states.
+SHORT_REAL = {0xe7: 1.0, 0xe8: 0.0, 0xe9: -1.0}
 SCALARS = ('LENGTH', 'ANGLE')
 END = b'\xde\x04'
 
@@ -102,9 +105,9 @@ class Reader:
             value = struct.unpack_from('<d', self.b, self.p)[0]
             self.p += 8
             return value
-        self.p -= v not in (0xe7, 0xe8, 0xe9)
-        self.need(v in (0xe7, 0xe8, 0xe9), 'real')
-        return None
+        self.p -= v not in SHORT_REAL
+        self.need(v in SHORT_REAL, 'real')
+        return SHORT_REAL[v]
 
     def item(self, kind):
         if kind == REAL:
@@ -296,6 +299,9 @@ class Reader:
             o['value'] = self.compact()
         else:
             o['value'] = self.word()
+        if o['magnitude'] in SCALARS:
+            self.need(o['value_type'] in VALUE_REAL, 'unsupported scalar encoding')
+            self.need(isfinite(o['value']), 'nonfinite scalar')
 
     def read(self):
         self.need(self.b[:4] in MAGICS, 'not the older form')
@@ -325,7 +331,7 @@ class Reader:
 
 
 def scalars(reader):
-    """Every length and angle: serial, role, magnitude, value or None, and where the value stands."""
+    """Every length and angle, with its numeric value and the position of its tag."""
     return [dict(serial=o['serial'], role=o['role'], magnitude=o['magnitude'], value=o['value'],
                  value_at=o['value_at'], stale=bool(o['flag'] & STALE))
             for o in reader.objects if o.get('magnitude') in SCALARS]

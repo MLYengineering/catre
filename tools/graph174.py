@@ -33,7 +33,7 @@ def measure(raw):
     counts['with_conflict'] += int(bool(summary['conflicts']))
     counts['with_opaque'] += int(bool(summary['opaque']))
     counts['with_recovered_active'] += int(counts['recovered_active_fields'] > 0)
-    counts['with_owned_value'] += int(any(n.owner is not None for n in graph.dimensions()))
+    counts['with_owned_value'] += int(any(n.owner is not None for n in graph.dimensions(include_compact=True)))
     for ref in graph.references:
         if ref.resolution == 'unresolved':
             category = ('stored' if ref.stored_only else 'input' if ref.marker & 4 else
@@ -42,7 +42,7 @@ def measure(raw):
             if ref.field == 'ftype':
                 counts['unresolved_type_descriptions'] += 1
     for kind in ('Pad', 'Pocket', 'Hole', 'PRTSketch', 'ConstraintDYS'):
-        values = graph.dimensions(under=kind)
+        values = graph.dimensions(under=kind, include_compact=True)
         counts['parts_with_value_under_'+kind] += int(bool(values))
     if framed:
         try:

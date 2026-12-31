@@ -98,16 +98,26 @@ def check_spec(spec, graph):
         if row.kind in _SCALARS:
             try:
                 head = scalar165._header(spec, row)
-                pos = scalar165._value_at(spec, row, head.end(), words)
+                tag = scalar165._real_tag(spec, row, head.end(), words)
+                short = spec[tag] in (0xe7, 0xe8, 0xe9)
+                if short:
+                    tail = spec[tag+1:row.end]
+                    if tail and (len(tail) != 2 or tail[0] != 0x81):
+                        raise ValueError('compact real trailer')
+                else:
+                    pos = scalar165._value_at(spec, row, head.end(), words)
             except _UNREADABLE:
-                # Includes unset parameters, for which H-165 has no 8-byte slot.
                 counts['scalars_unverified'] += 1
             else:
-                if pos + 10 == row.end and spec[pos+1] == 0xe6:
-                    counts['scalars_with_decoy_tag'] += 1
                 value = node.scalar if node else None
-                compare('scalars', value is not None and value.kind == row.kind and value.offset == pos
-                        and value.value is not None and pack('<d', value.value) == spec[pos:pos+8])
+                if short:
+                    compare('compact_scalars', value is not None and value.kind == row.kind
+                            and value.offset is None and value.value == 0xe8-spec[tag])
+                else:
+                    if pos + 10 == row.end and spec[pos+1] == 0xe6:
+                        counts['scalars_with_decoy_tag'] += 1
+                    compare('scalars', value is not None and value.kind == row.kind and value.offset == pos
+                            and value.value is not None and pack('<d', value.value) == spec[pos:pos+8])
         try:
             refs = records165.references(spec, row, words)
         except _UNREADABLE:
