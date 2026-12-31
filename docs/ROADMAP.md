@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-166](../formats/h166.md) composes a rectangular Pocket with three true Holes and reopens every nonempty selection. | [Put a Hole inside the Pocket](#next-offline-build). Prove that the two features and their sketches remain independent. |
-| M6 · Regeneration | A joint edit matches both frozen solids. A rotated rectangular cut can preserve all three centroid coordinates. | Measure the moving intersection with the floor. Reject a wall extended through empty space. |
+| M5 · Construction | [H-168](../formats/h168.md) adds one through Hole inside a centered rectangular Pocket. Its sketch stays at Z = 0. | [Give the inside Hole a blind end](#next-offline-build) tied to its own limit. |
+| M6 · Regeneration | A 3 mm deeper Pocket moves one of six circular rims. The floor and exit have separate parents. | Hold the blind end fixed while the floor moves. Check remaining material and reject vanishing walls. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -33,21 +33,34 @@ trials never reached CATIA. No new native verdict.
 
 ## Next offline build
 
-**Next decision.** Can a through Hole cut the remaining material
-inside the rectangular recess? Keep the table below and move only Hole 3
-to (10, 4) mm, entirely inside the footprint. Its sketch stays at Z = 0.
-The visible wall should begin at Z = 6 and move to Z = 9 after the
-joint edit. Its exit should move from Z = 20 to 24. The present writer
-refuses this overlap. Keep partial intersections and tangencies refused.
+**Next decision.** Can both ends of a Hole inside a Pocket follow
+independent features? Use the same inner position (10, 4) and Ø10 as
+H-168, with a **blind limit at Z = 16 mm measured from XY**. Only
+the remaining material below the Pocket is removed. Keep the end fixed
+as the floor moves from 6 to 9. The wall shortens from 10 to 7 mm.
+The Pad height change from 20 to 24 leaves 4 and 8 mm of material
+behind the Hole.
 
-For this future case subtract only π × 25 × (height − Pocket depth)
-for Hole 3. Repeating the separate OCP construction below with the
-new center and that term gives **384,251.106428** and **458,558.407346
-mm³**. These are reference solids only. Stop if the new rim belongs to
-the stock entrance, a wall extends through empty space, either sketch
-loses its owner, the independent comparison fails or the reversal
-changes any byte. Require the correct opening in the floor on both
-CGM and display. Preserve the disjoint plate below as a control.
+These are future reference solids only. In the separate OCP construction
+below replace the last cylinder tuple with `(10, 4, 16)` and the last
+term `first+13+height` with `first+13+16-window`. The two cuts give
+**384,565.265693** and **459,186.725877 mm³**. Require both starts
+and ends to match the requested drivers. Confirm the outer exit face
+remains intact. Reverse at fixed identity and compare to the through
+case. Refuse a blind limit Z ≤ Pocket depth or Z ≥ stock height, and any
+contact with a side wall.
+
+### Completed offline · through Hole inside the Pocket
+
+[H-168](../formats/h168.md) moved Hole 3 of the table below to (10, 4).
+Its XY sketch remains at Z = 0 while the visible wall runs from 6 to
+20 mm and then from 9 to 24 mm. The independent targets were frozen
+[before implementation](https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/ROADMAP.md#next-offline-build).
+Both saved solids matched **384,251.106428** and **458,558.407346 mm³**.
+Changing the Pocket alone moves only the entrance rim of Hole 3.
+No native result for this design. In a combined test, change the edited
+Pocket depth to 11 mm, check the opening, Update, save and verify the
+[expected 455,715.49 mm³](../formats/h168.md#native-gate) after restart.
 
 ### Completed offline · disjoint mounting plate
 

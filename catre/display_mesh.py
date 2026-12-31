@@ -212,6 +212,15 @@ def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
                 line=edges[e] if dr==7 else edges[e][::-1]
                 need(coords[u]==line[0] and coords[v]==line[-1],'edge winding')
                 points.extend(line[:-1])
+            # A circular boundary borrows its samples from the wall chart.
+            # XY triangulation alone would join a stale rim at Z = 0 to a
+            # raised Pocket floor, leaving a closed but sloping surface.
+            if book[su][0]==39:
+                plane=payload(book,su,39)
+                need(len(plane)>=25,'truncated plane')
+                if plane[24]==0xee:
+                    z=f32(unpack('<3d',plane[:24]))[2]
+                    need(all(p[2]==z for p in points),'display rim outside horizontal plane')
             contours.append(points[::-1] if flip[f] else points)
         if f not in walls:faces[f]=flat(contours)
         expected=Counter()

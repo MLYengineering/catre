@@ -199,7 +199,9 @@ def _composed(raw, uid):
         for number, key, bore in drivers:
             args = (copysign(d[f'{key}.offset_x'], bore.x),
                     copysign(d[f'{key}.offset_y'], bore.y), d[f'{key}.diameter'])
-            if type(bore) is Blind:
+            if number == design.floor_slot:
+                result = result.floor_hole(*args, number=number)
+            elif type(bore) is Blind:
                 result = result.blind_hole(*args, d[f'{key}.depth'], number=number)
             else:
                 result = result.hole(*args, number=number)
@@ -207,7 +209,7 @@ def _composed(raw, uid):
 
     family = 'K5.10' if design.recess else 'Q2'
     if rectangle:
-        family = 'M5.8'
+        family = 'M5.9' if design.floor_slot else 'M5.8'
     elif design.has_blind:
         family = 'M5.7'
     elif 3 in design.hole_slots:
@@ -257,6 +259,8 @@ def _report(raw, model):
                   native_edit_verified=False)
     if model.hole_slots:
         report['hole_slots'] = list(model.hole_slots)
+    if model.family == 'M5.9':
+        report['floor_slot'] = model.hole_slots[-1]
     return report
 
 

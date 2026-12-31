@@ -313,6 +313,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-168](../formats/h168.md) · Established offline for one final through
+Hole inside the Pocket. Increasing Pocket depth alone shortens its wall
+by 3 mm. The exit and all other rims stay fixed. A one-byte history
+change redirects the floor to the stock entrance while both stored
+shapes remain identical.
+
 [H-166](../formats/h166.md) · Established offline for the rectangular
 mounting plate. Three simultaneous changes matched the predeclared solid
 and reversed byte for byte. A rotated Pocket can agree on the volume,

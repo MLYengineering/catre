@@ -30,7 +30,7 @@ def main():
     build.add_argument('--blind-hole', type=float, nargs=4, action=Once, metavar=('X', 'Y', 'DIAMETER', 'DEPTH'),
                        help='reserve Hole 2 for a flat-bottom cut before filling other places with --hole')
     build.add_argument('--bore', nargs=5, action='append', metavar=('NUMBER', 'X', 'Y', 'DIAMETER', 'END'),
-                       help='repeat for numbered Holes 1..3, END is through or a flat depth in mm')
+                       help='END is through, floor-through inside a rectangular Pocket, or a flat depth in mm')
     position = build.add_mutually_exclusive_group()
     position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     position.add_argument('--positioned-hole', action='store_true',
@@ -81,6 +81,8 @@ def main():
                 dims = float(x), float(y), float(diameter)
                 if end == 'through':
                     design = design.hole(*dims, number=int(number))
+                elif end == 'floor-through':
+                    design = design.floor_hole(*dims, number=int(number))
                 else:
                     design = design.blind_hole(*dims, float(end), number=int(number))
             bores = a.hole or []

@@ -37,8 +37,8 @@ class Rectangle(TestCase):
         for pocket in ((0, 30, 10), (140, 30, 10), (60, 80, 10), (60, 30, 16), (60, 30, True)):
             with self.subTest(pocket=pocket), self.assertRaisesRegex(ValueError, 'rectangular Pocket'):
                 plate_measure.check(b'', **dict(K57, pocket=pocket))
-        # Inside, against a wall, and tangent at the corner along a 3-4-5 triangle.
-        for hole in ((1, 2, 10), (35, 0, 10), (-33, 19, 10, 8)):
+        # Blind inside, against a wall, and tangent at the corner along a 3-4-5 triangle.
+        for hole in ((1, 2, 10, 8), (35, 0, 10), (-33, 19, 10, 8)):
             with self.subTest(hole=hole), self.assertRaisesRegex(ValueError, 'overlapping'):
                 plate_measure.check(b'', **K57, hole=hole)
 

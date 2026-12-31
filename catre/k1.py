@@ -18,8 +18,16 @@ def journal(part):
     return cut_journal(cuts)
 
 
-def cut_journal(cuts):
-    """Build the successive shells for an already checked sequence of disjoint cuts."""
+def cut_journal(cuts,*,on_floor=False):
+    """Build checked cuts. Only the final through tool may enter a rectangular floor."""
+    if on_floor:
+        from .pocket import _clear_of_window, _inside_window
+        need(2<=len(cuts)<=4,'expected one terminal through cut in floor')
+        pocket,bore=cuts[0],cuts[-1]
+        need(isinstance(pocket,Window) and not pocket.through and
+             all(isinstance(c,Plate) and c.base==pocket.base for c in cuts[1:]) and
+             all(_clear_of_window(c,pocket) for c in cuts[1:-1]) and
+             bore.through and _inside_window(bore,pocket),'expected one terminal through cut in floor')
     j=pad_journal(cuts[0].base)
     # The first result is retained in history. Only the cut result is visible.
     j.ids['base_result']=j.ids.pop('solid')
@@ -30,13 +38,15 @@ def cut_journal(cuts):
     for i,cut in enumerate(cuts):
         prefix='cut_' if not i else f'cut{i+1}_'
         last=i==len(cuts)-1
-        append_cut(j,cut,prefix,holes,caps,inherited,last)
+        floor=cuts[0].cutter.height if on_floor and last else 0.
+        append_cut(j,cut,prefix,holes,caps,inherited,last,floor=floor)
     return j
 
 
-def append_cut(j,part,prefix,holes,caps,inherited,last):
+def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.):
     # The pad and every intermediate result keep their own unchanged shell.
     mark='' if prefix=='cut_' else prefix
+    entrance='cut_top' if floor else 'supportplane'
     cut=Journal()
     support(cut,'support',0xee,step=34)
     rectangular=isinstance(part,Window)
@@ -48,7 +58,7 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
     else:
         axes(cut)
         profile(cut,part.radius,part.x,part.y)
-        cylinder_shell(cut,part.radius,part.tool().height,part.x,part.y)
+        cylinder_shell(cut,part.radius,part.tool().height,part.x,part.y,bottom=floor)
     prev=0
     for row in cut.items:
         # The cutter shares the upper plane only for a through cut.
@@ -57,17 +67,20 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
         def target(name):
             if rectangular and name=='supportplane' and (row.name.startswith('skc') or row.name in ('face4','loop4')):
                 return name
-            if (name=='top' and part.through) or (name=='supportplane' and row.name in ('bcap','bface','bloop')):
+            if name=='supportplane' and row.name in ('bcap','bface','bloop'):
+                return entrance
+            if name=='top' and part.through:
                 return name
             return prefix+name
         j.add(prefix+row.name,row.kind,[target(t) for t in row.refs],row.data,
               counted=row.counted,flags=row.flags,step=row.tag-prev)
         prev=row.tag
-    for p,surf,n in [('b','supportplane','4'),('t','top','5')]:
+    for p,surf,n in [('b',entrance,'4'),('t','top','5')]:
         if p=='t' and not part.through:
             continue
         cap=prefix+p+'cap'
-        inner=mark+p+'inner'
+        floor_entry=floor and p=='b'
+        inner=mark+('floor_inner' if floor_entry else p+'inner')
         if rectangular:
             curves='skc' if p=='b' else 'topc'
             pairs=[(prefix+curves+str(k),prefix+p+'e'+str(k)) for k in reversed(range(4))]
@@ -77,6 +90,13 @@ def append_cut(j,part,prefix,holes,caps,inherited,last):
         size=(3*len(pairs)+7)//8
         j.add(inner,98,[v for pair in pairs for v in pair]+[surf],
               bytes((128+len(pairs),0x50))+senses.to_bytes(size,'little')+bytes(2),counted=True)
+        if floor_entry:
+            # Keep the stock entry intact. Only the rectangular floor gains
+            # this rim, on its existing plane and four outer edges.
+            trim=mark+'btrim'
+            j.add(trim,95,[surf,'cut_loop5',inner],b'\1\0',counted=True)
+            inherited[inherited.index('cut_face5')]=trim
+            continue
         holes[p].append(inner)
         caps[p]=mark+p+'trim'
         j.add(caps[p],95,[surf,'loop'+n,*holes[p]],b'\1\0',counted=True)

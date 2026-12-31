@@ -66,8 +66,8 @@ open. For the circle control, retain the 140 × 80 × 16 mm plate,
 | M2 · Shared generated-part editor | [31/32 edit pairs confirmed](NATIVE-RUN-2.md). One K7 failure. | Retest the isolated catalog change. Keep K7 excluded until a clean edit cycle. |
 | M3 · Rebuild after an offline edit | A6 succeeded for one generated radius. [H-149](../formats/h149.md) predicted 23/28 marks and 21/28 full pending specifications offline. | Verify ordinary Update and persistence for another driver against its negative control. |
 | M4 · Modify a CATIA-created part | [H-156](M4.md) reports 1,067 structural checks on 394 public inputs. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
-| M5 · Generalize by feature | [Feature groups](M5.md) compose eight operation sequences in thirteen layouts, including a rectangular Pocket with up to three positioned Holes. | [Build a Hole inside the Pocket footprint](ROADMAP.md#next-offline-build) and preserve both owners. |
-| M6 · Regenerate independently | [H-166](../formats/h166.md) confirms the 9, 12, 13 and 24 mm levels and rejects six crossed representations. | Check a moving inner rim and count only material below the Pocket floor. |
+| M5 · Generalize by feature | [Feature groups](M5.md) compose eight operation sequences in fourteen layouts. A through Hole can enter through the Pocket floor. | [Give the inner Hole a blind end](ROADMAP.md#next-offline-build) with an independent depth. |
+| M6 · Regenerate independently | [H-168](../formats/h168.md) follows the moving rim and identifies a false floor parent at unchanged geometry. | Hold the inside end at Z = 16 as the floor and Pad change. Check both wall length and remaining stock. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish explicit supported states, refusal reasons and regression fixtures per feature. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
 

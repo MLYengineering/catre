@@ -1,5 +1,6 @@
 """Independent final-shell and mesh checks for generated R21 XY plates."""
 from collections import Counter
+from fractions import Fraction
 from itertools import combinations, product
 from math import atan2, cos, dist, hypot, isclose, isfinite, pi, prod, sin, tau
 from struct import error as StructError
@@ -22,10 +23,10 @@ def _moments(stock, cuts, factors, window):
     if window:
         volume -= prod(window)
         moments[2] -= prod(window)*window[2]/2
-    for (x, y, radius, depth), factor in zip(cuts, factors, strict=True):
-        removed = factor*radius**2*depth
+    for (x, y, radius, lower, upper), factor in zip(cuts, factors, strict=True):
+        removed = factor*radius**2*(upper-lower)
         volume -= removed
-        for i, value in enumerate((x, y, depth/2)):
+        for i, value in enumerate((x, y, (lower+upper)/2)):
             moments[i] -= removed*value
     need(volume > 0, 'nonpositive material')
     return dict(volume_mm3=volume, centroid_mm=[m/volume for m in moments])
@@ -56,13 +57,14 @@ def _solid(regions, stock, cuts, window):
     inside = _panels(window) if window else {}
     window_faces, vertices, links = {}, {}, {}
     wall_edges, rim_edges, floors = {}, {}, {}
+    floor_opening = None
     for face in faces:
         paths = face_cycles(book, face)
         for surface, loop in paths:
             if book[surface][0] == 40:
                 reverse = True
                 x, y, z, radius, lo, hi = cylinder(book, surface)
-                need(z == -lo == hi and len(loop) == 4, 'CGM wall')
+                need(-lo == hi and len(loop) == 4, 'CGM wall')
                 half = pi*radius
                 trims = []
                 for _, _, _, curve, _ in loop:
@@ -73,8 +75,8 @@ def _solid(regions, stock, cuts, window):
                 expected = [(1, start, lo, hi), (2, lo, 0, half),
                             (1, start+half, lo, hi), (2, hi, 0, half)]
                 need(all(dist(p, q) < 1e-8 for p, q in zip(trims, expected)), 'CGM trim')
-                walls.append((x, y, radius, hi-lo, start))
-                for edge, level in ((loop[1][0], 0), (loop[3][0], hi-lo)):
+                walls.append((x, y, radius, z, hi, start))
+                for edge, level in ((loop[1][0], z+lo), (loop[3][0], z+hi)):
                     wall_edges[edge] = ((x, y, radius, level), face)
             elif len(loop) == 2:
                 u, v, z, kind, a, b = unpack(payload(book, surface, 39), 0, '3dB2d')
@@ -88,7 +90,16 @@ def _solid(regions, stock, cuts, window):
                 for edge, *_ in loop:
                     rim_edges[edge] = (rim, face)
                 if 0 < z < stock[2]:
-                    need(len(paths) == 1 and all(e[4] == 7 for e in loop), 'CGM floor')
+                    if len(paths) == 1:
+                        need(all(e[4] == 7 for e in loop), 'CGM floor')
+                    else:
+                        # The floor now has a rectangular outer contour and
+                        # an inner opening opposite to a blind Hole's cap.
+                        need(window and z == window[2] and len(paths) == 2 and
+                             len(paths[0][1]) == 4 and paths[0][0] == surface and
+                             all(e[4] == 2 for e in loop) and floor_opening is None,
+                             'CGM floor opening')
+                        floor_opening = rim
                     floors[rim] = face
             else:
                 need(len(loop) == 4, 'CGM unexpected polygon')
@@ -110,7 +121,8 @@ def _solid(regions, stock, cuts, window):
                     # The entrance shares the stock cap. The other five faces
                     # point into the cut, opposite the box's outward normals.
                     normal = inside[side] if entry else tuple(-v for v in inside[side])
-                    need(face not in window_faces and (entry or len(paths) == 1),
+                    perforated = all(p[2] == window[2] for p in side) and len(paths) == 2
+                    need(face not in window_faces and (entry or len(paths) == 1 or perforated),
                          'CGM rectangular Pocket face')
                     window_faces[face] = (side, normal)
                     for edge, *_ in loop:
@@ -123,30 +135,43 @@ def _solid(regions, stock, cuts, window):
              'CGM rectangular Pocket entrance')
         need(len(links) == 12 and all(len(pair) == 2 for _, pair in links.values()),
              'CGM rectangular Pocket edges')
-    need(len(faces) == 6+2*len(cuts)+sum(c[3] < h for c in cuts)+(5 if window else 0),
+    through = sum(b == h for *_, b in cuts)
+    need(len(faces) == 6+3*len(cuts)-through+(5 if window else 0),
          'CGM shell coverage')
-    need(sorted(walls) == sorted((*cut, start) for cut in cuts for start in (0, pi*cut[2])),
+    need(sorted(walls) == sorted((x, y, r, (a+b)/2, (b-a)/2, angle)
+                                 for x, y, r, a, b in cuts for angle in (0, pi*r)),
          'CGM cut center, radius or height')
-    need(sorted(rims) == sorted((x, y, r, level) for x, y, r, d in cuts for level in (0, d)),
+    need(sorted(rims) == sorted((x, y, r, level) for x, y, r, a, b in cuts for level in (a, b)),
          'CGM rim mismatch')
+    expected_opening = next(((x, y, r, a) for x, y, r, a, _ in cuts if a), None)
+    need(floor_opening == expected_opening, 'CGM wrong Pocket floor opening')
+    if floor_opening:
+        face = floors[floor_opening]
+        need(face in window_faces and all(pt[2] == window[2] for pt in window_faces[face][0]),
+             'CGM wrong Pocket floor face')
     # Equal-sized openings can exchange their floor circles without changing the rim set.
     need(len(rim_edges) == 4*len(cuts) and wall_edges.keys() == rim_edges.keys(),
          'CGM wall and rim edges')
     for edge, (rim, cap) in rim_edges.items():
         other, wall = wall_edges[edge]
-        need(other == rim, 'CGM wall and rim incidence')
+        need(other[:3] == rim[:3] and isclose(other[3], rim[3], rel_tol=0, abs_tol=1e-10),
+             'CGM wall and rim incidence')
         x, y, radius, level = rim
         links[edge] = (tuple(map(single, (x, y, level, radius))), {cap, wall})
     profiles = ([4] if window else []) + [2]*len(cuts)
-    topology = shell_check(book, result.body, Block(*stock), directions,
-                           sum(d == h for _, _, _, d in cuts), len(profiles), sides=profiles)
-    measured = [list(wall[:4]) for wall in walls if wall[4] == 0]
+    topology = shell_check(book, result.body, Block(*stock), directions, through, len(profiles), sides=profiles)
+    measured = [(*wall[:3], *sorted(rim[3] for rim in rims if rim[:3] == wall[:3]))
+                for wall in walls if wall[-1] == 0]
     mass = _moments(stock, measured, [pi]*len(measured), window)
     if window:
         mass['window_corners'] = sorted(map(list, {p for side, _ in window_faces.values() for p in side}))
+    if floor_opening:
+        mass['floor_opening'] = list(floor_opening)
     axes = list(zip(*(p for side in sides for p in side)))
     bounds_mm = list(map(min, axes))+list(map(max, axes))
-    return dict(mass, faces=len(faces), cuts=measured, rims=sorted(map(list, rims)), stock_mm=list(stock),
+    # Public cut tuples retain their original format with the absolute end level.
+    endpoints = [[x, y, r, b] for x, y, r, _, b in measured]
+    return dict(mass, faces=len(faces), cuts=endpoints, rims=sorted(map(list, rims)), stock_mm=list(stock),
                 bounds_mm=bounds_mm, topology=topology), faces, result.feature, floors, links, window_faces
 
 
@@ -179,7 +204,7 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces):
             if all(pt[2] == 0 for pt in side):
                 need(expected <= actual and all(pt[2] == 0 for pt in actual),
                      'display rectangular Pocket entrance')
-            else:
+            elif face not in floor_ranks:
                 need(expected == actual and total == 4, 'display rectangular Pocket location')
         for size in sizes:
             ids = scene[p:p+size]
@@ -201,14 +226,17 @@ def _mesh_triangles(scene, end, faces, points, top, samples, window_faces):
     """Each sampled rim segment joins the matching cylindrical wall to one cap."""
     ranks = {p: i for i, p in enumerate(points)}
     boundary, by_chart, floor_ranks = set(), {}, {}
-    for chart, xy, depth, floor in samples:
+    for chart, xy, levels, floor in samples:
         by_chart[chart] = set()
-        for level in (0, single(depth)):
-            ring = [ranks[x, y, level] for x, y in xy]
+        for level in levels:
+            ring = [ranks[x, y, single(level)] for x, y in xy]
             by_chart[chart].update(ring)
             boundary.update(tuple(sorted(pair)) for pair in zip(ring, ring[1:]+ring[:1]))
-            if level and floor is not None:
+            if single(level) not in (0, top) and floor is not None:
                 floor_ranks[floor] = set(ring)
+                if floor in window_faces:
+                    side, _ = window_faces[floor]
+                    floor_ranks[floor].update(ranks[tuple(map(single, pt))] for pt in side)
     caps, walls, triangles = Counter(), Counter(), []
     for tri, chart in _triangles(scene, end, faces, points, top, floor_ranks, window_faces):
         triangles.append(tri)
@@ -237,10 +265,11 @@ def _display(regions, stock, cuts, window, roster, result, floors, solid_links, 
     need(sorted(t for t, _, _ in faces) == sorted(roster), 'display face roster')
     charts = [c for _, c, _ in faces if c]
     arcs = [a for _, a, _ in edges if a]
-    expected = [(single(x), single(y), single(d/2), 0, 0, -single(r)) for x, y, r, d in cuts]
+    expected = [(single(x), single(y), single((single(a)+single(b))/2), 0, 0, -single(r))
+                for x, y, r, a, b in cuts]
     need(sorted(charts) == sorted(expected*2), 'display wall chart')
     need(sorted(arcs) == sorted([(single(x), single(y), single(z), single(r))
-                                 for x, y, r, d in cuts for z in (0, d)]*2), 'display arc')
+                                 for x, y, r, a, b in cuts for z in (a, b)]*2), 'display arc')
     if cuts:
         points, _, end = _coordinates(scene, 187, compact=True)
     else:
@@ -259,18 +288,19 @@ def _display(regions, stock, cuts, window, roster, result, floors, solid_links, 
         rest -= window_points
     epsilon = max(1e-6, max(stock)*1e-7)
     factors, rings = [], []
-    for (x, y, r, d), chart in zip(cuts, expected, strict=True):
+    for (x, y, r, a, b), chart in zip(cuts, expected, strict=True):
         rim = {p for p in rest if abs(hypot(p[0]-x, p[1]-y)-r) < epsilon}
         xy = {p[:2] for p in rim}
         n = len(xy)
-        need(n >= 16 and n % 4 == 0 and rim == {(*v, z) for v in xy for z in (0, single(d))},
+        need(n >= 16 and n % 4 == 0 and rim == {(*v, z) for v in xy for z in (single(a), single(b))},
              'display rim pair')
         # A rounded Y on the positive X seam can move its angle just below zero.
         samples = {round(atan2(b-y, a-x)*n/tau) % n: (a, b) for a, b in xy}
         need(len(samples) == n and all(dist(v, (x+r*cos(i*tau/n), y+r*sin(i*tau/n))) < epsilon
                                        for i, v in samples.items()), 'display rim spacing')
         factors.append(n*sin(tau/n)/2)
-        rings.append((chart, [samples[i] for i in range(n)], d, floors.get((x, y, r, d))))
+        floor = floors.get((x, y, r, a or b))
+        rings.append((chart, [samples[i] for i in range(n)], (a, b), floor))
         rest -= rim
     need(not rest, 'display unexpected points')
     triangles = _mesh_triangles(scene, end, faces, points, single(stock[2]), rings, window_faces)
@@ -285,6 +315,12 @@ def _display(regions, stock, cuts, window, roster, result, floors, solid_links, 
     mesh = measure(points, triangles)
     if window:
         mesh['window_corners'] = sorted(map(list, window_points))
+        floor, = [f for f, (side, _) in window_faces.items() if all(p[2] == window[2] for p in side)]
+        lower = [arc for arc, pair in linked.values() if arc and floor in pair]
+        if lower:
+            need(len(lower) == 2 and lower[0] == lower[1], 'display Pocket floor arcs')
+            x, y, z, r = lower[0]
+            mesh['floor_opening'] = [x, y, r, z]
     predicted = _moments(stock, cuts, factors, window)
     need(isclose(mesh['volume_mm3'], predicted['volume_mm3'], rel_tol=5e-7)
          and dist(mesh['centroid_mm'], predicted['centroid_mm']) < 5*epsilon, 'display moments')
@@ -296,6 +332,7 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
 
     Append depth to each tuple that represents a flat-bottom blind Hole from Z = 0.
     A centered blind Pocket is (radius, depth) or (width, length, depth).
+    Only the last through Hole may lie fully inside a rectangular Pocket.
     """
     stock = width, length, height
     cuts = []
@@ -308,7 +345,7 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
         elif pocket is not None:
             radius, depth = pocket
             need(depth < height, 'blind depth')
-            cuts.append((0, 0, radius, depth))
+            cuts.append((0, 0, radius, 0, depth))
         need(second is None or hole is not None, 'second Hole requires a first Hole')
         need(third is None or second is not None, 'third Hole requires a second Hole')
         for bore in (hole, second, third):
@@ -320,15 +357,19 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
             if limit:
                 depth, = limit
                 need(type(depth) in (float, int) and 0 < depth < height, 'blind Hole depth')
-            cuts.append((x, y, diameter/2, depth))
+            cuts.append((x, y, diameter/2, 0, depth))
         need(all(type(v) in (float, int) and isfinite(v) and 0 < v <= 100000 for v in stock),
              'invalid stock')
-        for x, y, r, d in cuts:
+        for i, (x, y, r, _, d) in enumerate(cuts):
             need(all(type(v) in (float, int) and isfinite(v) for v in (x, y, r, d))
                  and r > 0 and d > 0 and abs(x)+r < width/2 and abs(y)+r < length/2, 'invalid cut')
-            if window:
-                need(hypot(max(0, abs(x)-window[0]/2), max(0, abs(y)-window[1]/2)) > r,
+            if window and hypot(max(0, abs(x)-window[0]/2), max(0, abs(y)-window[1]/2)) <= r:
+                # Check all four inner clearances in nominal decimal mm.
+                web = min(Fraction(str(span))/2-abs(Fraction(str(pos))) for span, pos
+                          in zip(window[:2], (x, y))) - Fraction(str(r))
+                need(i == len(cuts)-1 and d == height and web > Fraction(2, 1000),
                      'overlapping cuts')
+                cuts[i] = (x, y, r, window[2], d)
         for a, b in combinations(cuts, 2):
             need(dist(a[:2], b[:2]) > a[2]+b[2], 'overlapping cuts')
         regions = read_regions(raw)

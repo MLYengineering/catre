@@ -1,4 +1,5 @@
 """Optional M6 reference. Build a separate Open CASCADE solid from design dimensions."""
+from fractions import Fraction
 from math import hypot, isclose, isfinite, tau
 
 
@@ -86,7 +87,7 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             raise ValueError('Open CASCADE cut failed')
         return op.Shape()
 
-    def cut(shape, x, y, radius, depth):
+    def cut(shape, x, y, radius, depth, *, final=False):
         if not all(type(v) in (float, int) and isfinite(v) for v in (x, y)):
             raise ValueError('invalid center')
         if not (abs(x)+radius < width/2 and abs(y)+radius < length/2):
@@ -97,7 +98,13 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             a, b, _ = window
             u, v = min(a/2, max(x, -a/2)), min(b/2, max(y, -b/2))
             if hypot(x-u, y-v) <= radius:
-                raise ValueError('overlapping cuts')
+                # Only a final through cylinder strictly within the opening
+                # is allowed to cross the prism. Let the kernel trim it.
+                clearance = Fraction(str(radius)) + Fraction(1, 500)
+                if not (final and depth > height and
+                        abs(Fraction(str(x)))+clearance < Fraction(str(a))/2 and
+                        abs(Fraction(str(y)))+clearance < Fraction(str(b))/2):
+                    raise ValueError('overlapping cuts')
         openings.append((x, y, radius))
         # Extend past the entrance by 1 mm to avoid coincident end faces.
         axis = gp_Ax2(gp_Pnt(x, y, -1), gp_Dir(0, 0, 1))
@@ -121,9 +128,8 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
     if third is not None and second is None:
         raise ValueError('third Hole requires a second Hole')
     blind = False
-    for bore in (hole, second, third):
-        if bore is None:
-            continue
+    bores = [b for b in (hole, second, third) if b is not None]
+    for i, bore in enumerate(bores):
         x, y, diameter, *limit = bore
         if not dimension(diameter):
             raise ValueError('invalid hole diameter')
@@ -135,7 +141,7 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             if not dimension(depth) or depth >= height:
                 raise ValueError('invalid blind Hole depth')
             blind = True
-        stock = cut(stock, x, y, diameter/2, depth)
+        stock = cut(stock, x, y, diameter/2, depth, final=i == len(bores)-1)
     if stock.IsNull() or not BRepCheck_Analyzer(stock).IsValid():
         raise ValueError('invalid Open CASCADE solid')
 

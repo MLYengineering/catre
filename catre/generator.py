@@ -17,7 +17,7 @@ from .document import project
 from .feature_groups import compose, validate_groups
 from .lineage import confirmed
 from .mounting_io import MAX_BYTES, load, publish
-from .pocket import Pair, Plate, Window, _clear_of_window
+from .pocket import Pair, Plate, Window, _clear_of_window, _inside_window
 from .product import Identity
 from .scope import need
 from .spec_stream import parse
@@ -35,6 +35,7 @@ class Design:
     recess: Plate | Window | None = None
     groups: tuple[tuple[int, Through | Blind], ...] = ()
     positioned: bool = False
+    floor_slot: int | None = None
 
     def __post_init__(self):
         need(type(self.stock) is Block and type(self.positioned) is bool, 'invalid Pad or binding')
@@ -48,8 +49,12 @@ class Design:
                  and c.base == self.stock and not c.through, 'expected centered blind Pocket on this Pad')
             if type(c) is Window:
                 need(not self.groups or self.positioned, 'rectangular Pocket requires positioned Holes')
+        if self.floor_slot is not None:
+            need(type(self.floor_slot) is int and type(self.recess) is Window and self.positioned
+                 and self.floor_slot == self.groups[-1][0] and type(self.groups[-1][1]) is Through,
+                 'floor Hole must be last and through, after a rectangular Pocket')
         openings = [self.recess] if type(self.recess) is Plate else []
-        for h in self.holes:
+        for number, h in self.groups:
             if type(h) is Blind:
                 h.packets()
                 need(self.positioned and h.depth < self.stock.height, 'blind Hole must leave a floor')
@@ -57,7 +62,9 @@ class Design:
             else:
                 h.section().packets()
                 opening = Plate(self.stock, h.diameter/2, None, h.x, h.y)
-            if type(self.recess) is Window:
+            if number == self.floor_slot:
+                need(_inside_window(opening, self.recess), 'Hole must stay inside the rectangular Pocket floor')
+            elif type(self.recess) is Window:
                 need(_clear_of_window(opening, self.recess), 'Hole intersects rectangular Pocket')
             for existing in openings:
                 Pair((existing, opening))
@@ -103,6 +110,7 @@ class Design:
     def without_pocket(self):
         """Remove the centered Pocket but keep the positioned Holes."""
         need(self.recess and self.positioned, 'removal requires a Pocket and positioned Holes')
+        need(self.floor_slot is None, 'remove the floor Hole before its Pocket')
         return replace(self, recess=None)
 
     def insert_pocket(self, radius, depth):
@@ -111,10 +119,13 @@ class Design:
         return replace(self, recess=Plate(self.stock, radius, depth))
 
     def without_hole(self, number):
-        """Remove by original number, keeping at least one positioned Hole."""
-        need(type(number) is int and number in self.hole_slots and len(self.groups) > 1,
+        """Removing the only floor Hole can also restore the standalone rectangular Pocket."""
+        need(type(number) is int and number in self.hole_slots and
+             (len(self.groups) > 1 or self.floor_slot == number),
              'select a present member of a positioned Hole group')
-        return replace(self, groups=tuple(g for g in self.groups if g[0] != number))
+        groups = tuple(g for g in self.groups if g[0] != number)
+        return replace(self, groups=groups, positioned=bool(groups),
+                       floor_slot=None if number == self.floor_slot else self.floor_slot)
 
     def hole_pair(self, first, second):
         """Add two positioned Holes from (signed X, signed Y, diameter) triples."""
@@ -137,13 +148,19 @@ class Design:
         """Add a flat-bottom Hole at Z = 0. Keep the original shorthand for Hole 2."""
         return self._add(number, Blind(x, y, diameter, depth), True)
 
-    def _add(self, number, bore, positioned):
+    def floor_hole(self, x, y, diameter, *, number=3):
+        """Through the remaining stock inside a blind rectangular Pocket, sketch on XY."""
+        need(self.floor_slot is None, 'only one floor Hole supported')
+        return self._add(number, Through(x, y, diameter), True, on_floor=True)
+
+    def _add(self, number, bore, positioned, *, on_floor=False):
         if self.groups:
             need(self.positioned and positioned is True, 'all Holes must be positioned')
         need(type(number) is int and 1 <= number <= 3 and number not in self.hole_slots,
              'expected an unused Hole number from 1 to 3')
         groups = tuple(sorted((*self.groups, (number, bore))))
-        return replace(self, groups=groups, positioned=positioned)
+        return replace(self, groups=groups, positioned=positioned,
+                       floor_slot=number if on_floor else self.floor_slot)
 
     def geometry(self):
         """Geometry uses physical cut order. See hole_slots for the driver numbers."""
@@ -164,7 +181,8 @@ class Design:
                 if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
             if type(c) is Window:
-                name, offset = 'M5_8', 146+60*(self.hole_slots[-1]-1)
+                name = 'M5_9' if self.floor_slot else 'M5_8'
+                offset = 146+60*(self.hole_slots[-1]-1)
             elif self.has_blind:
                 name, offset = 'M5_7', 146+60*(self.hole_slots[-1]-1)
             elif 3 in self.hole_slots:
@@ -175,7 +193,7 @@ class Design:
                 name, offset = ('M5_5' if c else 'M5_4'), 146+60*(self.slot-1)
             else:
                 name, offset = ('K20' if self.positioned else 'K19'), 146
-            journal = mixed_geometry.journal(c or b, *self.holes)
+            journal = mixed_geometry.journal(c or b, *self.holes, on_floor=self.floor_slot is not None)
             history, modes = mixed_geometry.history, body_modes.modes
         elif h:
             name, offset = 'K14', 106
@@ -301,6 +319,7 @@ def _positioned(raw, stream):
         kept = {profile['floor'], *(wall for _, wall in profile['walls'])}
     rows = e.run()['records'][-len(holes):]
     stages = lineage70.trace(raw, after_pocket=with_pocket)['stages']
+    floor_slot = None
     for step, bore, row, stage in zip(e.chain[-len(holes):], holes, rows, stages, strict=True):
         i = step.operation
         limit = e.link(i, 'EndLimit', 'SimpleLimit')
@@ -314,12 +333,19 @@ def _positioned(raw, stream):
              and row['section_points'][0]['xy'][0] == (bore.depth if blind else 12)
              and row['point']['xy'] == [bore.x, bore.y] and row['diameter']['mm'] == bore.diameter,
              'Hole extent or position disagreement')
+        if 'floor_entry' in stage:
+            entry = stage['floor_entry']
+            need(rectangle and not blind and i == e.chain[-1].operation and entry['old'] in kept
+                 and entry['z'] == cut.cutter.height and entry['exit_z'] == height,
+                 'floor Hole predecessor')
+            kept.remove(entry['old'])
+            floor_slot = groups[-1][0]
         need(kept <= set(stage['carried']) and len(stage['replacements']) == (1 if blind else 2)
              and [face['role'] for face in stage['faces']] == (['floor', 'wall'] if blind else ['wall']),
              'missing earlier surface or wrong Hole termination')
         for face in stage['faces']:
             kept.update(face['cells'])
-    return Design(stock, cut, groups, positioned=True)
+    return Design(stock, cut, groups, positioned=True, floor_slot=floor_slot)
 
 
 def _illustrated_pad(spec, stream, uid):
@@ -371,6 +397,8 @@ def inspect(raw):
                       **result)
         if design.positioned:
             report['hole_slots'] = list(design.hole_slots)
+        if design.floor_slot is not None:
+            report['floor_slot'] = design.floor_slot
         return design, report
     except (StructError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError,
             RecursionError, AssertionError, StopIteration) as exc:

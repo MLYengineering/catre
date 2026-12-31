@@ -39,6 +39,16 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-168 · One face name changes at fixed geometry.** On the
+[synthetic R21 control](../formats/h168.md#one-byte-changes-the-parent)
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolves the through Hole's lower face to the end of the Pocket.
+Changing one history parent selects the entrance last modified by the
+second blind Hole. The Rust geometry and model agree in both cases.
+Separate cuts use OCP 7.8.1.1. The optional parser at 231d154 supplies
+the independent display triangles. The fixture is synthetic. No native
+solver result follows from these checks.
+
 **H-166 · Rectangular profile and separate Hole limits.** On the
 [synthetic mounting plate](../formats/h166.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 reads the rectangular sketch pick, dimension endpoints, opposite

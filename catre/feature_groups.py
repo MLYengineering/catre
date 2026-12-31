@@ -18,7 +18,7 @@ from .hole_fields import ROWS, WORDS, programs
 from .hole_links import remap
 from .hole_spec import _append, hide_sketches
 from .links import profile_links, references, vector
-from .pocket import Pair, Plate, Window, _clear_of_window, pocket_rows
+from .pocket import Pair, Plate, Window, _clear_of_window, _inside_window, pocket_rows
 from .position import distance, owner
 from .scope import need
 from .spec_stream import assemble, dictionary, parse, ref
@@ -110,14 +110,16 @@ def validate_groups(groups):
 
 def _validate_cuts(block, pocket, groups):
     cuts = [pocket] if pocket is not None else []
-    for _, bore in groups:
+    for number, bore in groups:
         need(type(bore.diameter) in (float, int), 'Hole diameter')
         depth = bore.depth if type(bore) is Blind else None
         opening = Plate(block, bore.diameter/2, depth, bore.x, bore.y)
         need(type(bore) is Through or not opening.through, 'blind Hole depth')
         for existing in cuts:
             if type(existing) is Window:
-                need(_clear_of_window(opening, existing), 'Hole intersects rectangular Pocket')
+                need(_clear_of_window(opening, existing) or
+                     (number == groups[-1][0] and type(bore) is Through and _inside_window(opening, existing)),
+                     'Hole intersects rectangular Pocket boundary or has an unsupported termination')
             else:
                 Pair((existing, opening))  # require separated cuts
         cuts.append(opening)

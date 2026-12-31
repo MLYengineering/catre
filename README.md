@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Drill through a moving pocket floor](docs/M5.md#drill-through-a-moving-pocket-floor).
+Deepen a rectangular pocket from 6 to 9 mm. A through hole inside it
+loses 3 mm of wall while its exit stays fixed. The [R21 offline test](formats/h168.md)
+checks which face changed, measures both rims and refuses a wall that
+extends into empty space. A native test is still open.
+
 [Build a mounting plate with a rectangular pocket and three Holes](docs/M5.md#a-mounting-plate-with-a-rectangular-pocket).
 Change the stock height, pocket depth and one blind depth together.
 The [offline check](formats/h166.md) follows each floor, the through

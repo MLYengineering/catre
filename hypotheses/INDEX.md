@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-168 · Can a through Hole start on a moving Pocket floor?](H-168.md)
+
 M5 and M6 · [H-166 · Does a rectangular Pocket survive three Hole cuts and a joint edit?](H-166.md)
 
 M5 and M6 · [H-163 · Can each Hole choose its own extent?](H-163.md)

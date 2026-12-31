@@ -29,6 +29,12 @@ def _clear_of_window(circle,window):
     return dx*dx+dy*dy > (_mm(circle.radius)+_WEB)**2
 
 
+def _inside_window(circle, window):
+    """Keep the entire circular rim inside the floor, away from all four walls."""
+    return all(abs(_mm(x)) + _mm(circle.radius) + _WEB < _mm(size)/2
+               for x, size in ((circle.x, window.cutter.width), (circle.y, window.cutter.depth)))
+
+
 @dataclass(frozen=True)
 class Plate:
     base:Block

@@ -6,7 +6,7 @@ from . import k1, k13
 from .bore56 import Blind
 from .cgm_pad import Journal
 from .construct import Block
-from .pocket import Pair, Plate, Window, _clear_of_window
+from .pocket import Pair, Plate, Window, _clear_of_window, _inside_window
 from .scope import need
 from .sketch_plane import separate_profile
 from .spec_stream import parse
@@ -33,7 +33,7 @@ def _prefix(number):
 _WIRES = ('', 'second_', 'third_')
 
 
-def journal(pocket, through, second=None, *more):
+def journal(pocket, through, second=None, *more, on_floor=False):
     """Build each Hole in physical order with its own through or blind section."""
     if type(pocket) is Block:
         block, cuts = pocket, []
@@ -47,7 +47,9 @@ def journal(pocket, through, second=None, *more):
     sections = {}
     holes = (through,) if second is None and not more else (through, second, *more)
     need(len(holes) <= len(_WIRES), 'at most three Holes')
-    for wire, hole in zip(_WIRES, holes):
+    need(type(on_floor) is bool and (not on_floor or type(pocket) is Window and type(holes[-1]) is Through),
+         'expected a terminal floor Hole')
+    for index, (wire, hole) in enumerate(zip(_WIRES, holes)):
         need(type(hole) in (Blind, Through), 'expected blind or through Hole')
         is_through = type(hole) is Through
         section = hole.section() if is_through else hole
@@ -55,7 +57,9 @@ def journal(pocket, through, second=None, *more):
         tool = Plate(block, hole.diameter/2, None if is_through else hole.depth, hole.x, hole.y)
         need(tool.through == is_through, 'blind Hole requires a floor')
         for previous in cuts:
-            if type(previous) is Window:
+            if type(previous) is Window and on_floor and index == len(holes)-1:
+                need(_inside_window(tool, previous), 'expected a Hole within the Pocket floor')
+            elif type(previous) is Window:
                 need(_clear_of_window(tool, previous), 'Hole intersects rectangular Pocket')
             else:
                 Pair((previous, tool))
@@ -67,7 +71,7 @@ def journal(pocket, through, second=None, *more):
     # own Hole section before assigning relative CGM allocation distances.
     resume = None
     previous = 0
-    for row in k1.cut_journal(cuts).items:
+    for row in k1.cut_journal(cuts, on_floor=on_floor).items:
         if row.name in sections:
             need(resume is None, 'incomplete cutter')
             _section(j, *sections.pop(row.name))
@@ -90,8 +94,9 @@ def journal(pocket, through, second=None, *more):
 
 
 def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids):
-    """Each Hole replaces the entry cap. Only a through Hole replaces the exit cap."""
+    """A through Hole replaces its entrance (stock or Pocket floor) and the exit."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
+    floor = None
     if pocket:
         # A rectangular sketch carries four edges and generates four side
         # faces. The result scope follows both the sketch and the cutter.
@@ -101,6 +106,8 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
              and len(faces) == 7+sides,
              'unexpected Pocket history')
         entry, *walls_and_floor = faces[:sides+2]
+        if rectangular:
+            floor = walls_and_floor[-1]
         exit_face, *stock_sides = faces[sides+2:]
         carried = [*walls_and_floor, *stock_sides]
         key = entry+1
@@ -146,6 +153,12 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
             carried = [tool+2, tool+3, tool+4, *carried]
             entry = result+1
         else:
+            if mark+'floor_inner' in ids:
+                # The stock entrance remains in the result. The new bottom
+                # rim belongs to the old floor and replaces just that cell.
+                need(n == count-1 and floor in carried, 'missing terminal Pocket floor')
+                carried[carried.index(floor)] = entry
+                entry = floor
             cell(tool+1, tool, prefix+'tface', parents=[exit_face])
             cell(tool+2, tool, prefix+'bface', parents=[entry])
             cell(tool+3, tool, prefix+'face1', 0, [section+1], used=True)

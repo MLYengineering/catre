@@ -52,6 +52,11 @@ and matched the OCP and cadmpeg checks. A joint edit moved three
 drivers and kept 12 fixed. The solid, display and reverse reconstruction
 passed. Rotating the Pocket preserves the volume, signed centroid and
 all six circular rims. Its corners expose the wrong cut.
+[H-168](formats/h168.md) puts the last through Hole inside the
+rectangle. Its wall spans 6–20 mm, 9–20 after an isolated depth edit
+and 9–24 after the joint edit. Both edits reversed byte for byte.
+A wrong parent can pass both saved shape checks. Verify the history
+and the face name as well as the two rims.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -256,12 +261,11 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected
 edits on 394 public inputs. Native transport still comes first.
 [M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
-in thirteen layouts. [H-166](formats/h166.md) closes the offline
-rectangular mounting plate gate. Next try [a through Hole inside
-the Pocket](docs/ROADMAP.md#next-offline-build). Its visible entrance
-must follow the moving floor. Keep both shape checks and the disjoint
-control. In a combined native test use the [54 mm width target](formats/h166.md#native-gate)
-on the disjoint design.
+in fourteen layouts. [H-168](formats/h168.md) closes the offline
+through Hole case inside a Pocket. Next check a [blind end at fixed
+Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
+In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
+and check the [moving floor](formats/h168.md#native-gate) separately.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

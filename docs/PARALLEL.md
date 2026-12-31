@@ -37,9 +37,10 @@ joint edits. [H-166](../formats/h166.md) combines a rectangular Pocket
 and three Holes. M4 independently marks the three edits one at a time
 and keeps the old shape. M5 rebuilds them together. M6 rejects crossed
 solids and displays, including a rotated Pocket with unchanged moments.
-The [next shared output](ROADMAP.md#next-offline-build) needs a Hole
-whose visible wall starts at a moving Pocket floor. Keep the existing
-rejection until the ancestry and both shape checks agree.
+[H-168](../formats/h168.md) puts one through Hole inside the Pocket.
+Its entrance follows the floor and its exit follows the Pad. One
+changed parent redirects the face name while the geometry stays fixed.
+Next compare the same cut with [a blind limit measured from XY](ROADMAP.md#next-offline-build).
 
 The [parallel H-162 reader](https://github.com/MLYengineering/catre/blob/3d1218b82f90ba2ef0804931cfcafaeac398e371/formats/h162.md)
 reports reaching the end of the objects in 245 of 263 older specifications.

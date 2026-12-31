@@ -58,6 +58,20 @@ def trims(raw):
     return list(walls.values())
 
 
+def floor_start(e, hole):
+    """Derive the entry level from the two profiles, independent of stored wall trims."""
+    if ('Pocket_Rect' not in e.w or len(hole['section_points']) != 2 or
+            hole['operation']['ea'] != e.chain[-1].operation):
+        return 0
+    from catre.feature_groups import read_window
+    window = read_window(e.s)
+    x, y = hole['point']['xy']
+    r = hole['diameter']['mm']/2
+    if abs(x)+r < window.cutter.width/2 and abs(y)+r < window.cutter.depth/2:
+        return window.cutter.height
+    return 0
+
+
 def inspect_hole(e, hole, walls):
     center = tuple(hole['point']['xy'])
     position, section = hole['position']['ea'], hole['section']['ea']
@@ -98,7 +112,7 @@ def inspect_hole(e, hole, walls):
     depth = hole['length']['mm']
     radius = hole['diameter']['mm']/2
     shoulder = hole.get('counterbore_depth',{}).get('mm',0)
-    expected = [(radius,shoulder,depth)]
+    expected = [(radius,shoulder or floor_start(e, hole),depth)]
     if shoulder:
         expected.append((hole['counterbore_diameter']['mm']/2,0,shoulder))
     found = []
