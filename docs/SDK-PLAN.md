@@ -87,6 +87,10 @@ open. For the circle control, retain the 140 × 80 × 16 mm plate,
 
 ## Milestones
 
+The [M7 reader alpha](SDK.md) is available for local installation.
+The stable milestone below still requires safe, explicit output states
+and a tested edit API. No generic writer is exposed by this release.
+
 | Step | Evidence today | Next acceptance criterion |
 |---|---|---|
 | M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second authorized installation. |
