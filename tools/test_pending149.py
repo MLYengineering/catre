@@ -8,6 +8,7 @@ from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import SkipTest, TestCase, main
 
 from catre.synchro import STALE, SYNCED, flag_at
@@ -127,6 +128,63 @@ class NativeTests(TestCase):
             raise SkipTest('CATRE_RETURN2 is not set')
         found = pending149.harvest(folder)
         self.assertEqual(found, json.loads(RECORD.read_text(encoding='ascii'))['native_harvest']['cases'])
+
+
+class ReachTests(TestCase):
+    """H-170: where the plan goes from a reference that has no link of its own."""
+    class Stub:
+        def __init__(self, links, by_ident, opaque=()):
+            self.state = SimpleNamespace(links=links, opaque=set(opaque))
+            self.by_ident, self.followed, self.found = by_ident, set(), set()
+
+        def target(self, i, field):
+            return set(self.found)
+
+    @staticmethod
+    def field(name, operand):
+        return SimpleNamespace(name=name, operand=operand)
+
+    def reach(self, stub, i, name, operand):
+        return pending149.Part.reach(stub, i, self.field(name, operand))
+
+    def test_one_other_object_holds_the_identifier(self):
+        stub = self.Stub({5: {}}, {700: [9]})
+        self.assertEqual(self.reach(stub, 5, 'ImportedGeometries', 700), {9})
+        self.assertEqual(stub.followed, {(5, 'ImportedGeometries')})
+
+    def test_not_followed(self):
+        # Two objects share the identifier.
+        self.assertEqual(self.reach(self.Stub({5: {}}, {700: [9, 11]}), 5, 'f', 700), set())
+        # The identifier is its own.
+        self.assertEqual(self.reach(self.Stub({5: {}}, {700: [5]}), 5, 'f', 700), set())
+        # The field has a link, even one that leads nowhere.
+        self.assertEqual(self.reach(self.Stub({5: {'f': []}}, {700: [9]}), 5, 'f', 700), set())
+        # The target is known.
+        stub = self.Stub({5: {}}, {700: [9]})
+        stub.found = {3}
+        self.assertEqual(self.reach(stub, 5, 'f', 700), {3})
+        self.assertEqual(stub.followed, set())
+
+    def test_the_record(self):
+        record = json.loads((pending149.ROOT/'state/h170.json').read_text(encoding='ascii'))
+        for group in record['native_pairs'].values():
+            self.assertEqual(group['exact_before'], group['exact_after'])
+            self.assertEqual(group['marks_beyond_catia_before'], group['marks_beyond_catia_after'])
+        public = record['public_edits']
+        self.assertEqual((public['pass_every_check_before'], public['pass_every_check_after']), (995, 1028))
+        self.assertEqual((public['parts_before'], public['parts_after']), (372, 383))
+        checker = record['second_checker_audit165']
+        self.assertEqual((checker['default']['not_confirmed'], checker['with_follow']['not_confirmed']), (0, 42))
+
+    def test_the_plate_needs_none(self):
+        part = pending149.Part((pending149.ROOT/'examples/native/K5_13.CATPart').read_bytes())
+        radius = [i for i, row in part.rows.items() if row.role == 'Radius' and not part.unset(i)]
+        self.assertEqual(len(radius), 1)
+        cleared, stale = pending149.plan(part, set(radius))
+        self.assertEqual((len(cleared), len(stale)), (14, 9))
+        # Asked to follow, the plan of the plate is the same: no reference of it lacks a link.
+        again = pending149.plan(part, set(radius), follow=True)
+        self.assertEqual((set(again[0]), again[1], part.followed), (set(cleared), stale, set()))
 
 
 if __name__ == '__main__':

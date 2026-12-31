@@ -40,7 +40,7 @@ Area A · [H-165 · Independent public pending edits and product ID collisions](
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
 
-Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md)
+Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md)
 
 After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
 
@@ -199,4 +199,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-164 | [Do the links of the older form give owner and users of every parameter?](H-164.md) |
 | H-167 | [Can a pending edit be written into a part before R18?](H-167.md) |
 | H-169 | [Are the marks of our public edits complete?](H-169.md) |
+| H-170 | [Does the plan complete the marks if it follows a reference without a link?](H-170.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
