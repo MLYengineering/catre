@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the STEP kernel and display triangulator
-        run: python -m pip install --only-binary=:all: cadquery-ocp==7.8.1.1.post1 scipy==1.17.0
+        run: 'python -m pip install --only-binary=:all: cadquery-ocp==7.8.1.1.post1 scipy==1.17.0'
       - name: Check both directions of the solid comparison and reject unsupported imports
         run: python -m unittest -v tools.test_step_import
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
@@ -30,6 +30,7 @@ jobs:
           python -m catre inspect plate.CATPart
           python -m catre edit plate.CATPart pad.height 23 edited.CATPart --also pocket.depth 8
           python -m catre inspect edited.CATPart
+          python -m tools.transfer175 --check plate.CATPart edited.CATPart
 
   feature-composition:
     runs-on: ubuntu-latest
