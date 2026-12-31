@@ -1,0 +1,112 @@
+{
+ "schema": "catre.graft/1",
+ "hypothesis": "H-172",
+ "status": "candidate",
+ "catia_tested": false,
+ "rows": {
+  "shipped": {
+   "parts": 12,
+   "rows": 1139,
+   "rows_read": 1139,
+   "every_row_read": 12
+  },
+  "native_session": {
+   "source": "every part of the second native session, V5R21 SP0, local",
+   "parts": 682,
+   "cut": 682,
+   "rows": 67910,
+   "rows_read": 67910,
+   "short_rows_kept_as_they_are": 0,
+   "every_row_read": 682
+  },
+  "public": {
+   "source": "the public parts of the population profile of H-098, framed form, local",
+   "parts": 977,
+   "not cut: type table": 730,
+   "cut": 230,
+   "rows": 235898,
+   "rows_read": 214083,
+   "short_rows_kept_as_they_are": 325,
+   "every_row_read": 114,
+   "row: type mark": 10533,
+   "not cut: directory": 15,
+   "row: header": 238,
+   "row: link head": 10961,
+   "row: number": 54,
+   "row: field end": 20,
+   "row: catalogue link": 6,
+   "not cut: type records": 2,
+   "row: stamp": 3,
+   "note": "not cut: the sections in front of the rows are laid out otherwise before R21. Those parts are not read by this tool yet."
+  }
+ },
+ "transplants": {
+  "from_parts_catia_built": {
+   "source": "the 28 parts CATIA built in the second native session, state built, local. Donors and results stay local.",
+   "donors_read": 27,
+   "features_tried": 22,
+   "kinds_that_pass": [
+    "Chamfer",
+    "EdgeFillet",
+    "Hole",
+    "Mirror",
+    "Pocket",
+    "RectPattern",
+    "Shaft",
+    "Shell"
+   ],
+   "features_that_pass_by_kind": {
+    "Chamfer": 1,
+    "Pocket": 3,
+    "EdgeFillet": 1,
+    "Hole": 9,
+    "Mirror": 1,
+    "RectPattern": 1,
+    "Shaft": 1,
+    "Shell": 1
+   },
+   "into_a_generated_plate": {
+    "tried": 22,
+    "pass_every_check": 18,
+    "refused": {
+     "SketchSupport holds the identifier of an object that does not move": 2,
+     "Pocket_Circle holds the identifier of an object that does not move": 1,
+     "ConstraintDYS holds the identifier of an object that does not move": 1
+    }
+   },
+   "into_a_native_plate": {
+    "tried": 22,
+    "pass_every_check": 18,
+    "refused": {
+     "SketchSupport holds the identifier of an object that does not move": 2,
+     "Pocket_Circle holds the identifier of an object that does not move": 1,
+     "ConstraintDYS holds the identifier of an object that does not move": 1
+    }
+   }
+  },
+  "between_shipped_parts": {
+   "tried": 165,
+   "pass_every_check": 154,
+   "refused": {
+    "Bore_Metric.StandardTable leads to DesignTable Metric_Thick_": 11
+   }
+  },
+  "four_in_a_row": {
+   "host": "K14",
+   "added": [
+    "Pocket_Circle of K5.13",
+    "Bore_Counterbored of K15",
+    "Bore_Blind of K13",
+    "Pocket_Rect of K5.7"
+   ],
+   "rows": [
+    87,
+    114,
+    156,
+    189,
+    229
+   ],
+   "every_step_passes": true
+  }
+ }
+}
