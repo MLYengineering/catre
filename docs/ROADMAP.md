@@ -44,9 +44,19 @@ trials never reached CATIA. No new native verdict.
 ## Import a plate from geometry
 
 [H-175](../formats/h175.md) infers five features from a synthetic STEP
-solid and reopens the CATPart with 15 dimensions. Repeat with another
-exporter before generalizing. Count wrong layouts, unsupported inputs
-and native edit outcomes separately.
+solid and reopens the CATPart with 15 dimensions. [H-178](../formats/h178.md)
+adds a verified round trip for public Inventor and SolidWorks plates.
+The fixed group yielded five complete edits in 24. A targeted group
+yielded eight in ten. The original feature order is unknown.
+
+**Next conversion milestone.** Use the same neutral plan for the
+four-Hole and 20-Hole examples. Replace the three numbered places with
+one repeated operation compiler. Check a diameter edit at the last
+Hole against its equal-sized sibling, every owner, CGM wall and mesh
+rim, and both STEP differences. Reject truncation. Keep an unseen
+exporter separate from these development inputs. In the next combined
+native run measure both Holes of a fresh two-Hole control after one
+diameter edit, Update, save and restart.
 
 ## Next offline build
 

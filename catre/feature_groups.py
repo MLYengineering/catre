@@ -40,11 +40,12 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
     # The Hole program starts at 53, and its incoming operation and solid
     # are represented by 25 and 26 in both serial and identifier operands.
     shift = len(objects)+1-53
+    skipped = ()
     need(len(objects) == len(links), 'Hole group offset')
 
     def serial(i):
         if i >= 53:
-            return i+shift
+            return i+shift-sum(j < i for j in skipped)
         return previous[0]+i-25 if i in (25, 26) else i
 
     def oid(i):
@@ -73,8 +74,11 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
         fields, edges = programs(key, oid, packets, bind_mode=positioned)
     if positioned:
         from .position20 import bind
-        bind(key, oid, rows, fields, edges)
-    if shift:
+        xy = (bore.x, bore.y)
+        first = max(rows)+1
+        skipped = tuple(first+2*j for j,v in enumerate(xy) if not v)
+        bind(key, oid, rows, fields, edges, xy)
+    if shift or skipped:
         edges = {i:(remap(b''.join(items), words, serial),) for i, items in edges.items()}
     # Type indices follow first occurrence. Read each preceding 7C06 kind
     # after its 7C05 prefix and flags. The catalog itself takes no type slot.
@@ -153,6 +157,9 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         need((rectangular and positioned or type(pocket) is Plate and pocket.x == pocket.y == 0)
              and pocket.base == block and not pocket.through, 'centered blind Pocket on this Pad required')
     _validate_cuts(block, pocket, groups)
+    if positioned and any(not h.x or not h.y for _, h in groups):
+        need(pocket is None and all(type(h) is Through for _, h in groups),
+             'axis coincidences require through Holes on a plain Pad')
 
     names = PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block')
     if pocket is not None:
@@ -365,17 +372,22 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     child(point, '2DPoint', sketch, sketch)
     xy = local_point(payload, rows[point])
     _, horizontal, vertical = links(support)['_FtrList']
-    need(links(sketch)['bloc_children'] == [vertical, point, horizontal], 'Hole axes')
+    expected_order = [vertical, point, horizontal] if xy[0] else [point, vertical, horizontal]
+    need(links(sketch)['bloc_children'] == expected_order, 'Hole axes')
     label = ref(stream.words, 'DataBloc')
     plane, _, _ = data_packet(attrs(payload, rows[support]), label+b'\xd5\x40', PLANE, 9)
     need(plane == (1, 0, 0, 0, 1, 0, 0, 0, 0), 'Hole position plane')
     for key, axis, coord in zip(constraints, (vertical, horizontal), xy, strict=True):
         child(key, 'ConstraintDYS', sketch, 2)
         d = distance(payload, rows, stream.words, nodes, key)
-        need((d['kind'], d['sketch'], d['point'], d['reference']) == (33, sketch, point, axis)
-             and d['descriptor_tail'] == 133 and d['matches'] and d['stored_mm'] == abs(coord)
-             and abs(coord) >= .01 and d['length'] == key-1, 'Hole axis binding')
-        child(d['length'], 'LENGTH', key)
+        need((d['sketch'], d['point'], d['reference']) == (sketch, point, axis)
+             and d['descriptor_tail'] == 133 and d['matches'] and d['stored_mm'] == abs(coord),
+             'Hole axis binding')
+        if coord:
+            need(d['kind'] == 33 and abs(coord) >= .01 and d['length'] == key-1, 'Hole offset')
+            child(d['length'], 'LENGTH', key)
+        else:
+            need(d['kind'] == 34 and 'length' not in d, 'Hole axis coincidence')
 
     # The blind section has an extra radial line from the foot to the corner.
     support, geometry = read_sketch(section)
@@ -416,12 +428,15 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     if depth is not None:
         exceptions[67] = None
     shift = operation-64
-    for k in range(53, last+1):
-        member = nodes[shift+k]
+    omitted = {last-3+2*j for j,v in enumerate(xy) if not v}
+    compacted = [k for k in range(53,last+1) if k not in omitted]
+    for physical, k in enumerate(compacted, 53):
+        member = nodes[shift+physical]
         need((member and member.ident) == exceptions.get(k, op.ident-100+k),
              'Hole group identifiers')
     tracked = [sketch, section, driver, *constraints]
-    need([i-shift for i in tracked] == [53, 77, 72, last-2, last], 'Hole group members')
+    need([i-shift for i in tracked] == [53, 77, 72, 53+compacted.index(last-2), 53+compacted.index(last)],
+         'Hole group members')
     return bore
 
 

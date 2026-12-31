@@ -8,6 +8,11 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Reconstruct a STEP plate, edit one Hole and export STEP again](formats/h178.md).
+The offline examples include Inventor and SolidWorks exports. The new
+tree is inferred. The R21 writer supports up to three Holes, while
+`plan-step` also recovered a 20-Hole layout for neutral editing.
+
 [Turn a STEP plate into an editable R21 CATPart](formats/h175.md).
 The offline example infers five features and 15 dimensions from one
 solid. Reopen the result and change plate thickness and pocket depth

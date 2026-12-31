@@ -185,8 +185,9 @@ def _composed(raw, uid):
                for i, bore in design.groups]
     for _, key, bore in drivers:
         values[f'{key}.diameter'] = bore.diameter
-        values[f'{key}.offset_x'] = abs(bore.x)
-        values[f'{key}.offset_y'] = abs(bore.y)
+        for axis in 'xy':
+            if value := getattr(bore, axis):
+                values[f'{key}.offset_{axis}'] = abs(value)
         if type(bore) is Blind:
             values[f'{key}.depth'] = bore.depth
 
@@ -197,12 +198,14 @@ def _composed(raw, uid):
         elif design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
         for number, key, bore in drivers:
-            args = (copysign(d[f'{key}.offset_x'], bore.x),
-                    copysign(d[f'{key}.offset_y'], bore.y), d[f'{key}.diameter'])
+            args = (copysign(d.get(f'{key}.offset_x', 0), bore.x),
+                    copysign(d.get(f'{key}.offset_y', 0), bore.y), d[f'{key}.diameter'])
             if number == design.floor_slot:
                 result = result.floor_hole(*args, number=number)
             elif type(bore) is Blind:
                 result = result.blind_hole(*args, d[f'{key}.depth'], number=number)
+            elif not bore.x or not bore.y:
+                result = result.axis_hole(*args, number=number)
             else:
                 result = result.hole(*args, number=number)
         return result._render(identity)

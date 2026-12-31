@@ -70,7 +70,10 @@ class Design:
                 Pair((existing, opening))
             openings.append(opening)
             if self.positioned:
-                need(min(abs(h.x), abs(h.y)) >= .01, 'two nonzero Hole offsets required')
+                need(all(v == 0 or abs(v) >= .01 for v in (h.x, h.y)), 'offset below 0.01 mm')
+                if not h.x or not h.y:
+                    need(self.recess is None and not self.has_blind,
+                         'axis coincidences require through Holes on a plain Pad')
 
     @property
     def holes(self):
@@ -142,7 +145,14 @@ class Design:
             number = next((i for i in range(1, 4) if i not in self.hole_slots), None)
         else:
             need(positioned is True, 'number requires a positioned Hole')
+        if positioned:
+            need(x and y, 'use axis_hole for an exact point-on-axis constraint')
         return self._add(number, Through(x, y, diameter), positioned)
+
+    def axis_hole(self, x, y, diameter, *, number=1):
+        """A through Hole with one or both coordinates constrained to zero."""
+        need(x == 0 or y == 0, 'expected a Hole on a sketch axis')
+        return self._add(number, Through(x, y, diameter), True)
 
     def blind_hole(self, x, y, diameter, depth, *, number=2):
         """Add a flat-bottom Hole at Z = 0. Keep the original shorthand for Hole 2."""
@@ -214,7 +224,7 @@ class Design:
                              graph_builder=lambda cg, spec, a: history(cg, spec, a, journal))
         return with_display(raw, variant='curved')
 
-    def build(self, *, identity=None):
+    def build(self, *, identity=None, verify_structure=False):
         """Compile and verify in memory. An explicit Identity permits controlled comparisons."""
         uid = identity if identity is not None else Identity(int(time()), 4096+randbelow(61440))
         need(type(uid) is Identity and uid == Identity(uid.epoch, uid.nonce)
@@ -223,6 +233,10 @@ class Design:
         raw = self._render(uid)
         recovered, report = inspect(raw)
         need(self == recovered, 'compiled dimensions or constraints differ')
+        if verify_structure:
+            from .structure_check import check
+            report['structure'] = check(raw)
+            need(report['structure']['operations'] == report['operations'], 'history and roster disagree')
         return raw, report
 
     def save(self, destination):
@@ -237,6 +251,10 @@ def _positioned_layout(stream):
     count = len(stream.rows)
     blind = sum(alias in stream.words for alias in ('Bore_Blind', 'Bore_Blind_2', 'Bore_Blind_3'))
     rectangle = 'Pocket_Rect' in stream.words
+    if not blind and not any(r.kind == 'Pocket' for r in stream.rows) and 'Offset' in stream.words:
+        holes = sum(r.kind == 'Hole' for r in stream.rows)
+        # A point-on-axis constraint omits the corresponding distance row.
+        return 1 <= holes <= 3 and 54+37*holes <= count <= 54+39*holes
     if blind or rectangle:
         # One radial line and endpoint per flat floor. Exact aliases and
         # depth ownership are checked separately via the feature links.

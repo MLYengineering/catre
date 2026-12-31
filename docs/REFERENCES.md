@@ -536,3 +536,31 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+## Public STEP development inputs
+
+[H-178](../formats/h178.md) used local, unmodified STEP inputs.
+The notices below identify upstream repository terms. Check the rights
+to each model separately for your use. No original files, derived CAD
+models or author metadata accompany the measurements.
+
+The fixed group used all `.stp` and `.step` files, ignoring case,
+up to 80,000 bytes under these directories at the linked revisions.
+
+| Upstream | Directory | Count | Repository notice |
+|---|---|---:|---|
+| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
+| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
+| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
+| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
+
+The separate targeted group contains ten files. Use a separate input
+directory so the two denominators stay visible.
+
+* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
+* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
+
+The [independent adapter](../tools/axis178.py) consumes the JSON from
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The R21 reference checks use the [published H-176 aggregates](../state/h176.json).

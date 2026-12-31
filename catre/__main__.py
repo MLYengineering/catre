@@ -1,4 +1,4 @@
-"""CLI: python3 -m catre import-step|compose|inspect|edit|info|params|set|export ..."""
+"""CLI: python3 -m catre import-step|export-step|plan-step|compose|inspect|edit|info|params|set|export ..."""
 import argparse
 import json
 from . import read, set_param, write, container
@@ -15,6 +15,13 @@ def main():
     step = sub.add_parser('import-step', help='infer an editable R21 plate from one analytic STEP solid')
     step.add_argument('source', help='STEP input in its original coordinate frame')
     step.add_argument('out', help='new .CATPart path')
+    step.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
+    send = sub.add_parser('export-step', help='verify and transfer a canonical catre plate to STEP')
+    send.add_argument('source', help='generated .CATPart')
+    send.add_argument('out', help='new STEP path')
+    send.add_argument('--place-like', action=Once, help='restore the pose of this reference STEP')
+    plan = sub.add_parser('plan-step', help='infer a neutral Pad and through-Hole tree, without writing CATPart')
+    plan.add_argument('source', help='one STEP plate with 1 to 64 through Holes')
     build = sub.add_parser('compose', help='build or modify a canonical R21 plate (mm)')
     start = build.add_mutually_exclusive_group(required=True)
     start.add_argument('--pad', type=float, nargs=3, action=Once, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
@@ -52,12 +59,30 @@ def main():
     change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
     a = ap.parse_args()
 
-    if a.cmd == 'import-step':
-        from .step_import import convert
+    if a.cmd in ('import-step', 'export-step', 'plan-step'):
         try:
-            report = convert(a.source, a.out)
-        except (ValueError, OSError, ImportError) as exc:
-            step.error(str(exc))
+            # OCCT's default transfer statistics would corrupt the JSON stream.
+            from OCP.Message import Message, Message_Gravity
+            printers = [(p, p.GetTraceLevel()) for p in Message.DefaultMessenger_s().Printers()]
+            try:
+                for printer, _ in printers:
+                    printer.SetTraceLevel(Message_Gravity.Message_Fail)
+                if a.cmd == 'plan-step':
+                    from . import drill_plan
+                    model, evidence = drill_plan.read(a.source)
+                    report = dict(operations_mm=model.tree(), step=evidence, catpart_written=False,
+                                  r21_hole_limit=3, native_edit_verified=False)
+                elif a.cmd == 'import-step':
+                    from .step_import import convert
+                    report = convert(a.source, a.out, normalize=a.normalize)
+                else:
+                    from .step_export import convert
+                    report = convert(a.source, a.out, place_like=a.place_like)
+            finally:
+                for printer, level in printers:
+                    printer.SetTraceLevel(level)
+        except (ValueError, OSError, ImportError, RuntimeError) as exc:
+            sub.choices[a.cmd].error(str(exc))
         print(json.dumps(report, indent=2, allow_nan=False))
         return
 

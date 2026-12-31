@@ -85,7 +85,14 @@ A wrong parent can pass both saved shape checks. Verify the history
 and the face name as well as the two rims.
 Native-source insertion and native acceptance remain open.
 
-**STEP import, [H-175](formats/h175.md).** One synthetic solid became an editable plate. The interior Hole moved from Z = 6–20 to 8–23 mm after a joint edit. Try an independent exporter with the dimensions withheld. Stop on a wrong signed center, lost driver or residual face. Native acceptance is open.
+**STEP exchange, [H-178](formats/h178.md).** Five of 24 public development
+files and eight of ten targeted ones complete a CATPart edit with STEP
+return. Nine drilled plates pass the Rust constraint check before and
+after editing. Plans with 4, 20 and 4 Holes pass only in neutral form.
+Next remove the three-slot limit and prove the last Hole moves independently.
+Stop on a wrong owner, missing driver or residual face. Native acceptance
+is open. The [H-175](formats/h175.md) five-feature synthetic control still
+needs the same complex layout from a different exporter.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

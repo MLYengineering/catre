@@ -135,6 +135,9 @@ def _infer(bounds, planes, walls):
             design = design.pocket(radius, hi)
         else:
             holes.append((x, y, 2*radius, None if through else hi))
+    if not design.recess and holes and all(depth is None for *_, depth in holes):
+        from .drill_plan import Plan
+        return Plan(width, length, height, tuple(h[:3] for h in holes)).as_design()
     need(len(holes)+len(raised) <= 3 and len(raised) <= 1, 'unsupported Hole count')
     # Stable order, independent of the order of the STEP entities.
     for number, (x, y, diameter, depth) in enumerate(holes, 1):
@@ -168,6 +171,12 @@ def _cut(a, b):
 
 def _rebuild(design):
     """Cut new primitives using only dimensions the generator accepted."""
+    dims = design.geometry()
+    return _primitives(dims, (dims[k] for k in ('hole', 'second', 'third') if dims.get(k)))
+
+
+def _primitives(dims, cuts):
+    """Make an analytic plate independently of CATPart layout and numbering limits."""
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
     from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 
@@ -178,17 +187,14 @@ def _rebuild(design):
         axis = gp_Ax2(gp_Pnt(x, y, -1), gp_Dir(0, 0, 1))
         return BRepPrimAPI_MakeCylinder(axis, radius, depth+1).Shape()
 
-    dims = design.geometry()
     shape = box(dims['width'], dims['length'], 0, dims['height'])
     pocket = dims['pocket']
     if pocket:
         cutter = (cylinder(0, 0, *pocket) if len(pocket) == 2
                   else box(pocket[0], pocket[1], -1, pocket[2]))
         shape = _cut(shape, cutter)
-    for name in ('hole', 'second', 'third'):
-        if dims.get(name):
-            x, y, diameter, *limit = dims[name]
-            shape = _cut(shape, cylinder(x, y, diameter/2, limit[0] if limit else dims['height']+1))
+    for x, y, diameter, *limit in cuts:
+        shape = _cut(shape, cylinder(x, y, diameter/2, limit[0] if limit else dims['height']+1))
     return _single(shape)
 
 
@@ -196,12 +202,21 @@ def _same(a, b):
     return all(abs(x-y) <= _MM for x, y in zip(a, b, strict=True))
 
 
-def _verify(source, design, planes, walls, faces, bounds):
-    import OCP
+def _residual(a, b):
     from OCP.TopAbs import TopAbs_FACE
     from OCP.TopExp import TopExp_Explorer
+    delta = _cut(a, b)
+    need(not TopExp_Explorer(delta, TopAbs_FACE).More(), 'STEP difference retains a boundary')
+    return abs(_volume(delta)[0])
 
-    built = _rebuild(design)
+
+def _verify(source, design, planes, walls, faces, bounds):
+    return _compare(source, _rebuild(design), planes, walls, faces, bounds)
+
+
+def _compare(source, built, planes, walls, faces, bounds):
+    import OCP
+
     targets, cylinders, _ = _faces(built)
     need(len(walls) == len(cylinders) and all(_same(a, b) for a, b in zip(walls, cylinders)),
          'cylindrical boundaries disagree')
@@ -216,13 +231,7 @@ def _verify(source, design, planes, walls, faces, bounds):
     need(isfinite(volume) and volume > 0 and abs(volume-rebuilt) <= tolerance, 'STEP volume mismatch')
     need(_same(center, centroid) and _same(bounds, _bounds(built)), 'STEP centroid or bounds mismatch')
 
-    def residual(a, b):
-        delta = _cut(a, b)
-        # Even a tiny surviving cut must be rejected, regardless of mass tolerance.
-        need(not TopExp_Explorer(delta, TopAbs_FACE).More(), 'STEP difference retains a boundary')
-        return abs(_volume(delta)[0])
-
-    removed, added = residual(source, built), residual(built, source)
+    removed, added = _residual(source, built), _residual(built, source)
     need(removed+added <= tolerance, 'STEP symmetric difference mismatch')
     return dict(engine='Open CASCADE', version=OCP.__version__, volume_mm3=volume,
                 centroid_mm=center, bounds_mm=list(bounds), faces=faces,
@@ -231,7 +240,14 @@ def _verify(source, design, planes, walls, faces, bounds):
                 history_inferred=True, native_edit_verified=False)
 
 
-def recognize(shape):
+def _local(solid):
+    bounds = _bounds(solid)
+    planes, walls, count = _faces(solid)
+    design = _infer(bounds, planes, walls)
+    return design, _verify(solid, design, planes, walls, count, bounds)
+
+
+def recognize(shape, *, normalize=False):
     """Return (Design, report) for one OCCT shape in mm. Never modifies the shape."""
     try:
         from OCP.Standard import Standard_Failure
@@ -239,26 +255,47 @@ def recognize(shape):
         raise ValueError('STEP recognition requires cadquery-ocp') from exc
     try:
         solid = _single(shape)
-        bounds = _bounds(solid)
-        planes, walls, count = _faces(solid)
-        design = _infer(bounds, planes, walls)
-        return design, _verify(solid, design, planes, walls, count, bounds)
+        from .step_frame import matrix, placements, transform
+        from OCP.gp import gp_Trsf
+        if not normalize:
+            design, report = _local(solid)
+            report.update(normalized=False, local_to_source_mm=matrix(gp_Trsf()))
+            return design, report
+        # Always apply the same ranking in this mode. A pure translation
+        # of an already centered bar must not change its inferred thickness.
+        for placement in placements(solid):
+            try:
+                design, report = _local(transform(solid, placement))
+            except ValueError:
+                continue
+            inverse = placement.Inverted()
+            restored = transform(_rebuild(design), inverse)
+            delta = _residual(restored, solid) + _residual(solid, restored)
+            need(delta <= report['volume_tolerance_mm3'], 'STEP placement mismatch')
+            moved = any(not _same(a, b) for a, b in zip(matrix(inverse), matrix(gp_Trsf())))
+            report.update(normalized=moved, local_to_source_mm=matrix(inverse),
+                          restored_difference_mm3=delta)
+            return design, report
+        raise ValueError('no supported plate in any rigid frame')
     except (Standard_Failure, RuntimeError, OverflowError) as exc:
         raise ValueError('Open CASCADE could not verify this solid') from exc
 
 
-def read(path):
-    """Read one STEP transfer root and recognize it in the document coordinate frame."""
+def _clean(checks):
+    checks.Start()
+    while checks.More():
+        need(not checks.Value().NbFails(), 'STEP model or transfer check failed')
+        checks.Next()
+
+
+def _load_step(raw):
+    """Read one complete exchange. Do not select a solid from a partial transfer."""
     try:
         from OCP.IFSelect import IFSelect_RetDone
         from OCP.STEPControl import STEPControl_Reader
         from OCP.Standard import Standard_Failure
     except ImportError as exc:
         raise ValueError('STEP import requires cadquery-ocp') from exc
-    path = Path(path)
-    need(path.is_file(), 'expected a regular STEP file')
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_BYTES+1)
     need(0 < len(raw) <= MAX_BYTES, 'expected a nonempty STEP file up to 16 MiB')
     # OCCT can stop at the first END marker and return success even when
     # the file contains a second exchange. Accept one plain Part 21 wrapper.
@@ -269,15 +306,28 @@ def read(path):
     try:
         reader = STEPControl_Reader()
         need(reader.ReadStream('part.step', BytesIO(raw)) == IFSelect_RetDone, 'invalid STEP stream')
+        _clean(reader.WS().ModelCheckList())
         reader.SetSystemLengthUnit(1.0)
         need(reader.NbRootsForTransfer() == 1 and reader.TransferRoots() == 1 and reader.NbShapes() == 1,
              'expected one transferable STEP root')
-        return recognize(reader.OneShape())
+        _clean(reader.WS().TransferReader().LastCheckList())
+        return _single(reader.OneShape())
     except (Standard_Failure, RuntimeError, OverflowError) as exc:
         raise ValueError('Open CASCADE could not read this STEP file') from exc
 
 
-def convert(source, destination):
+def read_solid(path):
+    path = Path(path)
+    need(path.is_file() and not path.is_symlink(), 'expected a regular STEP file')
+    with path.open('rb') as stream:
+        return _load_step(stream.read(MAX_BYTES+1))
+
+
+def read(path, *, normalize=False):
+    return recognize(read_solid(path), normalize=normalize)
+
+
+def convert(source, destination, *, normalize=False):
     """Recognize, compile, check the emitted solid against STEP, then publish once."""
     from . import editor
     from .mounting_io import publish
@@ -285,8 +335,8 @@ def convert(source, destination):
     out = Path(destination)
     need(out.suffix.lower() == '.catpart' and not out.exists() and not out.is_symlink(),
          'expected an unused .CATPart destination')
-    design, comparison = read(source)
-    raw, result = design.build()
+    design, comparison = read(source, normalize=normalize)
+    raw, result = design.build(verify_structure=True)
     solid = result['solid']
     need(abs(solid['volume_mm3']-comparison['volume_mm3']) <= comparison['volume_tolerance_mm3']
          and _same(solid['centroid_mm'], comparison['centroid_mm']), 'CATPart measurements disagree with STEP')
