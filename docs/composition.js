@@ -80,3 +80,42 @@
   controls.hidden = false;
   draw();
 })();
+
+// H-166. The plan is to scale. The projected section magnifies Z by 1.5.
+(() => {
+  const get = id => document.getElementById(id);
+  const controls = get('mount-controls');
+  const buttons = Array.from(controls.querySelectorAll('button'));
+  const revisions = [
+    [20, 50, 30, 6, 8, 'The original pocket has corners at X ±25 and Y ±15 mm.'],
+    [24, 50, 30, 9, 12, 'The edit moves two floors and the exit. Hole 2 stays 13 mm deep.'],
+    [24, 30, 50, 9, 12, 'Wrong cut. The corners moved to X ±15 and Y ±25 mm. The volume is unchanged.']
+  ];
+  const format = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function draw(index) {
+    const [height, width, length, depth, first, verdict] = revisions[index];
+    const rect = get('mount-cut');
+    rect.setAttribute('x', 230-width);
+    rect.setAttribute('y', 144-length);
+    rect.setAttribute('width', 2*width);
+    rect.setAttribute('height', 2*length);
+    rect.setAttribute('fill', index === 2 ? '#f0af84' : '#99b8ff');
+    const y = z => 302+3*z;
+    get('mount-section').setAttribute('d',
+      `M50 302H90V${y(first)}H110V302H150V341H170V302H${230-width}V${y(depth)}H${230+width}V302H328V${y(height)}H50Z M348 302H410V${y(height)}H348Z`);
+    get('mount-level1').textContent = first;
+    get('mount-levelp').textContent = depth;
+    get('mount-level1').setAttribute('y', y(first)+21);
+    get('mount-levelp').setAttribute('y', y(depth)+21);
+    get('mount-size').textContent = `${width} × ${length} × ${depth} mm`;
+    get('mount-exit').textContent = height+' mm';
+    const volume = 180*110*height-width*length*depth-25*Math.PI*(first+13+height);
+    get('mount-volume').textContent = format.format(volume)+' mm³';
+    get('mount-verdict').textContent = verdict;
+    get('mount-desc').textContent = `Plan and projected depths. The pocket measures ${width} by ${length} by ${depth} mm. Holes 1 and 2 end at ${first} and 13 mm. Hole 3 exits at ${height} mm.`;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  }
+  buttons.forEach((b, i) => b.addEventListener('click', () => draw(i)));
+  controls.hidden = false;
+  draw(1);
+})();

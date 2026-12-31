@@ -201,19 +201,55 @@
 <p><a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/docs/M5.md#choose-each-hole-and-edit-several-dimensions-together">Try the joint edit</a> · <a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/formats/h163.md">Evidence at 98a6eb2</a> · <a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/state/h163.json">Measurements</a></p>
 <p><a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p></div>
 </div>
+<div class="pair" id="mounting">
+<figure>
+<figcaption><strong>M5 + M6</strong><span>Mounting plate</span><small>mm</small></figcaption>
+<div class="switches" id="mount-controls" hidden>
+<div role="group" aria-label="Mounting plate revision"><button type="button" aria-pressed="false">Original</button><button type="button" aria-pressed="true">Edited</button><button type="button" aria-pressed="false">Rotated cut</button></div></div>
+<div class="drawing">
+<svg viewBox="0 0 460 398" role="img" aria-labelledby="mount-title mount-desc">
+<title id="mount-title">A rectangular pocket and three holes</title>
+<desc id="mount-desc">Plan view and cuts projected onto X. The edited plate has a 50 by 30 pocket, three floors at 12, 13 and 9 mm, and a through opening at 24 mm.</desc>
+<g stroke="#142d57" stroke-width="2">
+<rect x="50" y="34" width="360" height="220" fill="#dbe6f8"/>
+<rect id="mount-cut" x="180" y="114" width="100" height="60" fill="#99b8ff"/>
+<circle cx="100" cy="96" r="10" fill="#77d1bf"/><circle cx="160" cy="96" r="10" fill="#77d1bf"/>
+<circle cx="338" cy="108" r="10" fill="#fff"/>
+<path id="mount-section" d="M50 302H90V338H110V302H150V341H170V302H180V329H280V302H328V374H50Z M348 302H410V374H348Z" fill="#dbe6f8"/>
+</g>
+<g fill="#142d57" font-family="monospace" font-size="17" font-weight="600" text-anchor="middle">
+<text x="230" y="24">180 × 110</text>
+<text x="100" y="76">1</text><text x="160" y="76">2</text><text x="338" y="88">3</text>
+<text x="230" y="285">Projected depths from Z = 0</text>
+<text id="mount-level1" x="100" y="361">12</text><text x="160" y="357">13</text>
+<text id="mount-levelp" x="230" y="350">9</text><text x="338" y="393">Through</text></g>
+</svg></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="readout"><span>Pocket</span><strong id="mount-size">50 × 30 × 9 mm</strong></div>
+<div class="readout"><span>Exit height</span><strong id="mount-exit">24 mm</strong></div>
+<div class="readout"><span>Solid volume</span><strong id="mount-volume">457,851.55 mm³</strong></div>
+<div class="fan-key" id="mount-verdict">The edit moves two floors and the exit. Hole 2 stays 13 mm deep.</div>
+</div></figure>
+<div><div class="label">OFFLINE &nbsp; / &nbsp; H-166</div>
+<h3>Same volume, wrong pocket</h3>
+<p>Change the plate height from 20 to 24 mm, the rectangular pocket depth from 6 to 9 and the first hole depth from 8 to 12 in one edit. The other twelve dimensions stay fixed.</p>
+<p>Compare <strong>Edited</strong> with <strong>Rotated cut</strong>. Swapping width and length preserves the volume, the entire centroid and all six hole rims. The eight pocket corners tell the two designs apart.</p>
+<p>Open CASCADE matched both requested solids. cadmpeg read the rectangular sketch and hole limits. These drawings illustrate the measurements. The new design still needs a native CATIA edit, Update, save and reopen.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/M5.md#a-mounting-plate-with-a-rectangular-pocket">Build both revisions</a> · <a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/formats/h166.md">Evidence at 490c8e8</a> · <a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/state/h166.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+</div></div>
 <script src="composition.js" defer></script>
 <div class="steps">
 <div><h3>M4 · Edit native files</h3>
-<p><a href="https://github.com/MLYengineering/catre/pull/90">PR #90</a> reports 1,067 structurally verified edits on 394 public parts. Can you independently locate the pending markers on R19?</p>
-<a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/docs/M4.md">Run the scorecard</a></div>
+<p>The <a href="https://github.com/MLYengineering/catre/pull/96">independent check</a> passed on 1,067 corrected edits across 394 public parts. Can you compare a marked R19 edit to a native pending save?</p>
+<a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/M4.md">Run the scorecard</a></div>
 <div><h3>M5 · Compose features</h3>
 <p>One stale reference can hide a diameter while the mesh stays intact. Can your reader distinguish a missing target from a target of the wrong type?</p>
 <a href="https://github.com/MLYengineering/catre/blob/2c48223614c07ce22d09324148fa74e910e7cc63/formats/h159.md#stale-diameter-controls">Try both one-byte controls</a></div>
 <div><h3>M6 · Check geometry</h3>
-<p>Swap the two edge identifiers for the halves of one floor. Can your reader detect the change when all 396 triangles stay in place?</p>
-<a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/formats/h163.md#two-changed-bytes">Try the floor controls</a></div>
+<p>Can your reader spot exchanged wall references when every triangle of the mounting plate stays in place?</p>
+<a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/tools/test_window_measure.py">Try the wall and floor controls</a></div>
 </div>
-<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
+<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
 </div></section>
 
 <section id="python"><div class="wrap pair">

@@ -141,3 +141,11 @@ footer .wrap{gap:8px 18px}
 #cut-controls button:disabled{opacity:.45;cursor:not-allowed}
 #composition #cut-history,#composition #cut-bindings{font-size:clamp(13px,1.3vw,15px)}
 #composition h3,#cut-history,#cut-bindings{text-wrap:balance}
+#mounting{margin-top:54px}
+#mounting figure{min-width:0;margin:0}
+#mounting h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
+#mounting .readout{flex-wrap:wrap;padding-block:10px}
+#mount-controls[hidden]{display:none}
+#mount-controls{justify-content:center}
+#mount-controls div{display:flex;flex-wrap:wrap;justify-content:center}
+#mount-controls button{padding-inline:clamp(6px,1vw,12px)}
