@@ -325,14 +325,14 @@
    },
    "17": {
     "parts": 41,
-    "read": 40,
-    "SPEC": 40,
-    "objects": 7579,
-    "lengths_and_angles_unset": 241,
-    "lengths_and_angles_set": 335,
-    "parts_with_a_set_length_or_angle": 40,
-    "objects_with_an_open_input": 74,
-    "of_them_stale": 74
+    "read": 41,
+    "SPEC": 41,
+    "objects": 7704,
+    "lengths_and_angles_unset": 245,
+    "lengths_and_angles_set": 343,
+    "parts_with_a_set_length_or_angle": 41,
+    "objects_with_an_open_input": 75,
+    "of_them_stale": 75
    },
    "18": {
     "parts": 16,
@@ -347,15 +347,15 @@
     "not_stale_with_only_a_feature_list_open": 8
    },
    "19": {
-    "parts": 22,
-    "read": 22,
-    "SPEC": 22,
-    "objects": 2668,
-    "lengths_and_angles_unset": 152,
-    "lengths_and_angles_set": 190,
-    "parts_with_a_set_length_or_angle": 21,
-    "objects_with_an_open_input": 22,
-    "of_them_stale": 22
+    "parts": 24,
+    "read": 24,
+    "SPEC": 24,
+    "objects": 2885,
+    "lengths_and_angles_unset": 185,
+    "lengths_and_angles_set": 223,
+    "parts_with_a_set_length_or_angle": 23,
+    "objects_with_an_open_input": 26,
+    "of_them_stale": 26
    },
    "20": {
     "parts": 44,
@@ -369,16 +369,16 @@
     "of_them_stale": 36
    },
    "21": {
-    "parts": 10,
-    "read": 10,
-    "SPEC": 10,
-    "objects": 1547,
-    "parts_with_a_set_length_or_angle": 7,
-    "lengths_and_angles_set": 182,
-    "lengths_and_angles_unset": 49,
-    "objects_with_an_open_input": 25,
+    "parts": 12,
+    "read": 12,
+    "SPEC": 12,
+    "objects": 1770,
+    "parts_with_a_set_length_or_angle": 9,
+    "lengths_and_angles_set": 194,
+    "lengths_and_angles_unset": 55,
+    "objects_with_an_open_input": 61,
     "of_them_stale": 2,
-    "not_stale_with_only_a_feature_list_open": 23
+    "not_stale_with_only_a_feature_list_open": 59
    },
    "22": {
     "parts": 17,
@@ -415,7 +415,7 @@
     "OSMN": 9
    },
    "25": {
-    "parts": 8,
+    "parts": 9,
     "read": 3,
     "OSMB": 3,
     "objects": 171,
@@ -427,29 +427,26 @@
    },
    "26": {
     "parts": 2
-   },
-   "None": {
-    "parts": 5
    }
   },
   "all": {
    "parts": 263,
-   "read": 245,
-   "SPEC": 189,
-   "objects": 34920,
-   "parts_with_a_set_length_or_angle": 223,
-   "lengths_and_angles_set": 2058,
-   "lengths_and_angles_unset": 1353,
-   "objects_with_an_open_input": 652,
-   "of_them_stale": 613,
-   "not_stale_with_only_a_feature_list_open": 39,
+   "read": 250,
+   "SPEC": 194,
+   "objects": 35485,
+   "parts_with_a_set_length_or_angle": 228,
+   "lengths_and_angles_set": 2111,
+   "lengths_and_angles_unset": 1396,
+   "objects_with_an_open_input": 693,
+   "of_them_stale": 618,
+   "not_stale_with_only_a_feature_list_open": 75,
    "OSMN": 37,
    "OSMB": 19
   },
   "not_read": {
-   "number": 8,
-   "field end": 5,
+   "field end": 6,
    "name index": 2,
+   "number": 2,
    "kind": 2,
    "stamp": 1
   }

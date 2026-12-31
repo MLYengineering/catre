@@ -38,7 +38,7 @@ This directory contains the working notes for the investigations listed below ex
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
 
-Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md)
+Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md)
 
 After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
 
@@ -193,4 +193,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-160 | [Do the pending marks mean the same in other releases?](H-160.md) |
 | H-161 | [Does the editor name parameters as CATIA does?](H-161.md) |
 | H-162 | [Is the specification of older parts the same model in another form?](H-162.md) |
+| H-164 | [Do the links of the older form give owner and users of every parameter?](H-164.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |

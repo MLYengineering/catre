@@ -15,7 +15,7 @@ and restart. Stop at any warning.
 
 **Area A, universal editor, [H-156](formats/h156.md).** Milestone reached offline: 394 different public parts of R19 to R32 changed in one to three parameters each and verified structurally, 1,067 edits, after a correction of where an identifier stands. The editor knows no layout of ours. Next: the 343 parts that do not read, the product node where it is still not read, and an independent check by `crosscheck150` on some of the 394. Native confirmation is separate and open.
 
-**Parts before R18, [H-162](formats/h162.md).** 263 public parts keep their specification in an older, unframed form. Its objects now read in 245 of them, with 2,058 lengths and angles, and the stale bit is the same bit. Next there: the links, then the editor.
+**Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. Next there: the edit itself, which needs to know what CATIA changes in the header of an edited parameter in this form.
 
 **Names, [H-161](formats/h161.md).** The editor lists each length and angle under the name CATIA gives it, such as `Part1\PartBody\Pad_Block\FirstLimit\Length`, and takes that name for an edit. Against CATIA's own lists of the second session: 230 of 230 in native parts, 456 of 469 in generated ones.
 
