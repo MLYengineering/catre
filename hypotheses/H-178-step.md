@@ -18,7 +18,7 @@ difference. Rebuilding geometry cannot recover the source design intent.
 sibling designs separately. A native CATIA edit, Update, save and reopen
 on the inferred history remain open.
 
-**Result.** [Offline evidence and controls](../formats/h178.md).
+**Result.** [Offline evidence and controls](../formats/h178-step.md).
 The fixed group went from one imported and built part at H-175 to
 five complete round trips in 24, including an Inventor two-bore plate.
 The separate targeted group went from zero to eight in ten, including

@@ -1,6 +1,6 @@
 # Hypothesis index
 
-M5 and M6 · [H-178 · Can outside STEP solids survive a parametric R21 edit and a return to STEP?](H-178.md)
+M5 and M6 · [H-178 · Can outside STEP solids survive a parametric R21 edit and a return to STEP?](H-178-step.md)
 
 M5 and M6 · [H-168 · Can a through Hole start on a moving Pocket floor?](H-168.md)
 

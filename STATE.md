@@ -87,7 +87,7 @@ A wrong parent can pass both saved shape checks. Verify the history
 and the face name as well as the two rims.
 Native-source insertion and native acceptance remain open.
 
-**STEP exchange, [H-178](formats/h178.md).** Five of 24 public development
+**STEP exchange, [H-178](formats/h178-step.md).** Five of 24 public development
 files and eight of ten targeted ones complete a CATPart edit with STEP
 return. Nine drilled plates pass the Rust constraint check before and
 after editing. Plans with 4, 20 and 4 Holes pass only in neutral form.

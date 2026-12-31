@@ -7,7 +7,7 @@ original location. A separate neutral plan handles larger drill layouts.
 The source contributes geometry. The new feature order and constraints
 are hypotheses about how to build it.
 
-[Measurements](../state/h178.json) · [Inputs and repository notices](../docs/REFERENCES.md#public-step-development-inputs)
+[Measurements](../state/h178-step.json) · [Inputs and repository notices](../docs/REFERENCES.md#public-step-development-inputs)
 · [Tests](../tools/test_step_exchange.py) · [Structural controls](../tools/test_structure_check.py)
 
 ## What passed

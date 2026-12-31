@@ -539,7 +539,7 @@ whether a number was present in [catre #1](https://github.com/MLYengineering/cat
 
 ## Public STEP development inputs
 
-[H-178](../formats/h178.md) used local, unmodified STEP inputs.
+[H-178](../formats/h178-step.md) used local, unmodified STEP inputs.
 The notices below identify upstream repository terms. Check the rights
 to each model separately for your use. No original files, derived CAD
 models or author metadata accompany the measurements.

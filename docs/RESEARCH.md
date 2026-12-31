@@ -341,7 +341,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
-[H-178](../formats/h178.md) · Established offline for a subset of STEP
+[H-178](../formats/h178-step.md) · Established offline for a subset of STEP
 plates. Five of 24 public development files and eight of ten targeted
 ones pass reconstruction, one edit and geometric return to STEP.
 The Rust reader confirms the constraints on nine drilled designs.
