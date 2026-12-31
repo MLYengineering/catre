@@ -156,12 +156,34 @@ def group(donor, feature):
     return sorted(chosen), outside
 
 
+def last_result(doc, body):
+    """The feature of a body whose result nothing has taken yet: the last in its list that has one.
+
+    Not the current feature of the part. CATIA leaves that at an earlier feature in parts it built (H-177).
+    """
+    listed = doc.links[body]['links'].get('_FtrList')
+    found = [s for s in (listed if isinstance(listed, list) else []) if isinstance(s, int)
+             and 'ResultOUT' in doc.links[s]['links']]
+    return found[-1] if found else None
+
+
+def takers(doc):
+    """For every feature result: the features that take it as their input."""
+    out = {}
+    for s, link in doc.links.items():
+        found = link['links'].get('ResultIN')
+        if isinstance(found, tuple) and isinstance(found[0], int) and doc.objects[s]['kind'] != 'MechanicalPartProperties':
+            out.setdefault(found[0], []).append(s)
+    return out
+
+
 def bind(host, outside):
     """donor serial -> host serial for everything the group refers to outside itself."""
     part = host.part()
     main = host.links[part]['links'].get('MainTool')
     current = host.links[part]['links'].get('CurrentFeature')
     demand(isinstance(main, int) and isinstance(current, int), 'the host has no main body or no current feature')
+    last = last_result(host, main)
     out = {}
     for t, how in outside.items():
         if how[0] == 'part':
@@ -169,7 +191,7 @@ def bind(host, outside):
         elif how[0] == 'body':
             out[t] = main
         elif how[0] == 'previous':
-            out[t] = current
+            out[t] = last if last is not None else current
         elif how[0] == 'plane':
             found = [s for s, o in host.objects.items() if o['kind'] == 'GSMPlane' and o['role'] == how[1]]
             demand(len(found) == 1, f'the host has no single {how[1]}')
@@ -390,7 +412,7 @@ def transplant(host_raw, donor_raw, feature, rename=None):
     # The feature has never been built in this part: everything that depends on its rows is pending.
     part = pending149.Part(made)
     new = [serial[s] for s in chosen]
-    cleared, stale = pending149.plan(part, set(new))
+    cleared, stale = pending149.plan(part, set(new), never_built={serial[donor.find(feature)]})
     demand(part.product_flag_at is not None, 'the product node is not read')
     out = bytearray(made)
     for f in cleared.values():
@@ -498,6 +520,12 @@ def check(host_raw, donor_raw, made, feature, rename=None):
     mine = sorted((plain(k), v['value']) for k, v in there.items() if f'\\{feature}\\' in k)
     got = sorted((plain(k).replace(moved, feature, 1), v['value']) for k, v in listed.items() if f'\\{moved}\\' in k)
     checks['its_parameters_are_listed_under_the_host_with_their_values'] = mine == got
+    checks['no_result_is_taken_twice'] = all(len(v) == 1 for v in takers(result).values())
+    root = new[chosen.index(donor.find(feature))]
+    moved_row = result.objects[root]
+    # Its references that lead somewhere: none may claim to have seen its target.
+    checks['the_feature_itself_is_pending'] = bool(moved_row['flag'] & STALE) and not any(
+        f['marker'] & SYNCED for f in moved_row['fields'] if f['marker'] & 0x0c and f['name'] in result.links[root]['links'])
     before = pending149.Part(host_raw)
     for way in ('links', 'identifier'):
         x = complete169.left(complete169.gaps(before, complete169.WAYS[way]))
