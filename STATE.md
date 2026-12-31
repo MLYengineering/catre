@@ -226,6 +226,8 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
+**Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
+
 **Package A · [H-165](formats/h165.md).** Run the independent comparison
 on the exact copy delivered to a tester. The 32 generated R21 edits agree
 with [H-150](formats/h150.md). Seek a matched R19 pending save with an

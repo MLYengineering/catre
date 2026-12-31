@@ -1,8 +1,9 @@
 # Route to editable CATParts
 
-**Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit rebuilt after a save and Update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
+**Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit taken by a plain update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
 
-**Package A.** [H-165](../formats/h165.md) checks the pending writer on
+**Package A.** An open-state save preceded the plain Update above. The
+session cannot separate their effects. [H-165](../formats/h165.md) checks the pending writer on
 all 32 generated [H-150](../formats/h150.md) requests and audits the
 public H-156 cohort. Reject a reused product identifier or a wrong input
 even if all header flags agree. For the next combined test, compare
