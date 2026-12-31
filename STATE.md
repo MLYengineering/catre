@@ -94,8 +94,9 @@ in the three CATParts. Wrong pitches preserve mass and centroid. The
 two [H-178](formats/h178-step.md) groups now give six of 24 and nine of
 ten complete round trips. The larger group includes four plain blocks.
 Seven through Holes can fit on bare stock. The 20-Hole case cannot.
-Rounded profiles remain neutral. Next require the entire PixiePlacer
-riser with its curved external sketch and mounting grid in R21. The
+Rounded profiles remain neutral. The [riser sketch](formats/h180.md#eight-shared-points)
+has eight shared endpoints. The wrong corner gives the correct volume.
+Next require that profile and the entire mounting grid in R21. The
 lathe plate still needs native Edit, Update, save and reopen.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).

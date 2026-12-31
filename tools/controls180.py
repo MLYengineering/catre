@@ -20,7 +20,7 @@ def volume(*, outer_r=5, inner_r=7, pocket_depth=14, wall_d=6):
     return stock - pocket - bolts - wall
 
 
-def _rounded_box(width, length, bottom, top, radius):
+def _rounded_box(width, length, bottom, top, radius, *, corner_radii=None):
     from OCP.BRepAdaptor import BRepAdaptor_Curve
     from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
@@ -38,8 +38,11 @@ def _rounded_box(width, length, bottom, top, radius):
     fillet = BRepFilletAPI_MakeFillet(shape)
     for i in range(1, edges.Extent()+1):
         edge = TopoDS.Edge_s(edges.FindKey(i))
-        if abs(BRepAdaptor_Curve(edge).Line().Direction().Z()) == 1:
-            fillet.Add(radius, edge)
+        line = BRepAdaptor_Curve(edge).Line()
+        if abs(line.Direction().Z()) == 1:
+            point = line.Location()
+            corner = (-1 if point.X() < 0 else 1, -1 if point.Y() < 0 else 1)
+            fillet.Add((corner_radii or {}).get(corner, radius), edge)
     fillet.Build()
     if not fillet.IsDone():
         raise ValueError('control fillet failed')

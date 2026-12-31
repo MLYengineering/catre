@@ -62,6 +62,30 @@ def outline(section):
             yield start, mid, stop
 
 
+def indexed_ring(section):
+    """Local mm, one shared point per junction, in traversal order.
+
+    Indices are local to this ring. Three ordered points fix the arc
+    and its direction. There is no assumption about CATIA object IDs.
+    """
+    # STEP may start a wire at any edge. Anchor it to the lexicographically
+    # first untrimmed corner so a radius edit keeps the shared indices.
+    need(len(section) >= 3, 'short profile')
+    first = min(range(len(section)), key=lambda i: section[i].xy)
+    segments = list(outline(section[first:] + section[:first]))
+    points = [start for start, _, _ in segments]
+    need(len(points) >= 3 and len(set(points)) == len(points), 'ambiguous profile junction')
+    edges = []
+    for i, (_, mid, end) in enumerate(segments):
+        j = (i+1) % len(points)
+        need(points[j] == end, 'open profile')
+        edge = dict(start=i, end=j, kind='line' if mid is None else 'arc')
+        if mid is not None:
+            edge['via'] = mid
+        edges.append(edge)
+    return dict(points=points, edges=edges)
+
+
 def capsule(a, b, radius):
     u = _unit(a, b)
     n = (-u[1], u[0])

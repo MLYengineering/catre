@@ -12,6 +12,32 @@ from tools.transfer175 import _prism, _bore, _cut, write_step
 
 @skipUnless(find_spec('OCP'), 'requires the STEP kernel')
 class Mechanical(TestCase):
+    def test_riser_shared_endpoints_and_correct_corner(self):
+        from catre.section_profile import Corner, indexed_ring
+        from tools import riser180
+        plan, _ = section_reader.recognize(riser180.control(2.))
+        ring = indexed_ring(plan.section)
+        self.assertEqual(indexed_ring(plan.section[1:]+plan.section[:1]), ring)
+        self.assertEqual([(e['start'], e['end']) for e in ring['edges']],
+                         [(i, (i+1) % 8) for i in range(8)])
+        self.assertEqual([e['kind'] for e in ring['edges']], ['line', 'arc']*4)
+        straight = indexed_ring(tuple(Corner(c.xy) for c in plan.section))
+        self.assertEqual([e['kind'] for e in straight['edges']], ['line']*4)
+        result = riser180.check()
+        a, b = result['before'], result['after']
+        self.assertEqual(a['profile'], ring)
+        self.assertEqual(a['through_x_y_d_mm'], b['through_x_y_d_mm'])
+        self.assertEqual(sum(p != q for p, q in zip(ring['points'], b['profile']['points'], strict=True)), 2)
+        self.assertAlmostEqual(b['comparison']['volume_mm3'], 6099.681646, delta=1e-6)
+        self.assertAlmostEqual(b['comparison']['centroid_mm'][0], .008261051, delta=1e-9)
+        self.assertLess(result['wrong_corner_centroid_mm'][0], 0)
+        for residual in result['wrong_corner_residuals_mm3']:
+            self.assertAlmostEqual(residual, 2.897125, delta=1e-6)
+        self.assertFalse(result['catpart_written'] or result['native_edit_verified'])
+        # A radius edit at the other lower corner keeps volume and stock.
+        with self.assertRaisesRegex(ValueError, 'centroid'):
+            machining.compare(plan.edit({'round3.radius': 2.5}).local(), riser180.control(2.5))
+
     def test_rounds_side_bore_and_floor_as_one_part(self):
         stock = controls180.block()
         plan, measured = section_reader.recognize(stock)

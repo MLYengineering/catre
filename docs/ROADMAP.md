@@ -56,8 +56,8 @@ display limit control. Avoid optimizing for counts of simple blocks.
 
 **Next conversion milestone.** Reconstruct the PixiePlacer Z-axis riser
 from its public STEP as a real R21 Pad profile with four tangent corners
-and the entire mounting grid. Join the numerical profile with the sketch
-writer. Require connected segments, the expected constraints, matching
+and the entire mounting grid. Feed the [indexed ring](../formats/h180.md#eight-shared-points)
+to the sketch writer. Require connected segments, the expected constraints, matching
 saved wires, CGM and display. Change a radius without moving the mounting
 centers. Reject any residual face or lost reference. The current neutral
 STEP result stays outside the CATPart count. Test a new exporter separately.
