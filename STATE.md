@@ -27,12 +27,12 @@ identical bytes at fixed identity. Both paths use the same six plates.
 All 24 pair restorations and 72 reverse edits matched at fixed identity.
 Replacing the surviving Hole with a new one at exactly the same point
 can leave CGM, history and display byte-identical.
-[H-162](formats/h162.md) stores an ordered collection of up to three
+[H-162-holes](formats/h162-holes.md) stores an ordered collection of up to three
 positioned Holes. After deleting 2, the reopened file still exposes
 `hole1.*` and `hole3.*`. Widening 3 before or after removal agreed
 byte for byte at fixed identity in six cases. The separate kernel
 matched 24 states and cadmpeg resolved all 60 Hole occurrences.
-[H-162 companion](formats/h162-blind.md) adds an independent depth to
+[H-162-blind](formats/h162-blind.md) adds an independent depth to
 a flat-bottom Hole 2. Open CASCADE matched 18 states and cadmpeg read
 48 Hole occurrences. All six depth reversals and all six restorations
 of the outer pair recovered the original bytes at fixed identity.

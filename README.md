@@ -31,7 +31,7 @@ python3 -m catre compose --from-part wide.CATPart --hole 12 -32 10 restored.CATP
 The two-hole revision should list `hole_slots` as `[1, 3]`. The third
 diameter keeps ID 4328 as it moves from row 179 to 140. Reusing the
 old row would select the wrong object or no object. See the [walkthrough](docs/M5.md#remove-the-middle-hole)
-and [offline measurements](formats/h162.md).
+and [offline measurements](formats/h162-holes.md).
 
 [Give Hole 2 a flat bottom](docs/M5.md#edit-a-blind-middle-hole) with
 `--blind-hole 12 -32 10 8` in place of `--hole 12 -32 10`. Editing
@@ -46,7 +46,7 @@ independently positioned Holes. Widening the wrong one preserves volume
 but moves the centroid. [Removing the Pocket](formats/h159.md) gives
 a sixth sequence. Both Holes keep their own dimensions and positions.
 [Removing either Hole](docs/M5.md#remove-one-hole) preserves the other's
-sketch and driving dimensions. [H-162](formats/h162.md) adds two
+sketch and driving dimensions. [H-162-holes](formats/h162-holes.md) adds two
 three-Hole sequences, with and without a centered Pocket. The composer
 rebuilds canonical documents.
 Acceptance in CATIA and feature insertion into foreign files remain open.

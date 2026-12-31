@@ -2,9 +2,12 @@
 
 M5 and M6 · [H-163 · Can each Hole choose its own extent?](H-163.md)
 
-M5 and M6 · [H-162 companion · Can the middle Hole end inside the stock?](H-162-blind.md)
+The Hole studies use the suffixes `-holes` and `-blind` to distinguish
+them from the parallel H-162 reader for pre-frame specifications.
 
-M5 and M6 · [H-162 · Can an ordered set of three Holes lose its middle member?](H-162.md)
+M5 and M6 · [H-162-blind · Can the middle Hole end inside the stock?](H-162-blind.md)
+
+M5 and M6 · [H-162-holes · Can an ordered set of three Holes lose its middle member?](H-162-holes.md)
 
 M5 and M6 · [H-159 companion · Which of two equal Holes survived?](H-159-survivor.md)
 

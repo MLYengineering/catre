@@ -1,4 +1,4 @@
-"""H-162 and H-163 · Measure positioned flat-bottom Holes in a generated plate."""
+"""H-162-holes and H-163 · Measure positioned flat-bottom Holes in a generated plate."""
 from importlib.util import find_spec
 from math import pi
 import os

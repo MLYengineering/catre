@@ -1,6 +1,6 @@
-# H-162 · Delete the middle Hole and edit the last one
+# H-162-holes · Delete the middle Hole and edit the last one
 
-[Prediction](../hypotheses/H-162.md) · [Walkthrough](../docs/M5.md#remove-the-middle-hole) · [Measurement](../state/h162.json) · [Runner](../tools/ordered162.py)
+[Prediction](../hypotheses/H-162-holes.md) · [Walkthrough](../docs/M5.md#remove-the-middle-hole) · [Measurement](../state/h162-holes.json) · [Runner](../tools/ordered162.py)
 
 **Established offline for these generated R21 layouts.** Three sets of
 dimensions, each with and without a centered Pocket, gave six starting

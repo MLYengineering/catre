@@ -321,12 +321,12 @@ depths instead gives the same shape. Read the owner and signed position
 on each revision. Two exchanged display edge tags can leave every
 triangle intact.
 
-[H-162 companion](../formats/h162-blind.md) · Established offline for
+[H-162-blind](../formats/h162-blind.md) · Established offline for
 a flat-bottom Hole 2. All six recovered outer pairs matched at fixed
 identity. A Pocket edit and a Hole edit can remove exactly the same
 volume. Check the linked depth, rim location and signed centroid.
 
-[H-162](../formats/h162.md) · Established offline for three positioned
+[H-162-holes](../formats/h162-holes.md) · Established offline for three positioned
 through Holes on three plates, with and without a Pocket. After removing
 the middle group, both survivors retained all 18 tracked IDs. Open CASCADE
 and cadmpeg agreed with the 24 requested states. A dense replacement

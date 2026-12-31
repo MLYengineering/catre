@@ -49,7 +49,7 @@ points and 396 triangles. Compare the incident wall and floor, even
 for two arcs of the same radius and center. This tests an additional
 consistency rule on our own generated layout. Native behavior is open.
 
-**H-162 companion · Choosing the active limit.** On [18 generated R21
+**H-162-blind · Choosing the active limit.** On [18 generated R21
 states](../formats/h162-blind.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 resolved all 48 Hole occurrences, including 12 blind cuts. Follow the
 limit link when two depth literals agree. In the example the active
@@ -57,8 +57,8 @@ depth is row 136 and the detached default is row 130. The Rust check
 covers interpretation of the saved specification. It establishes no
 native update behavior.
 
-**H-162 · Selecting by owner after middle removal.** On [24 generated
-R21 states](../formats/h162.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+**H-162-holes · Selecting by owner after middle removal.** On [24 generated
+R21 states](../formats/h162-holes.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 resolved all 60 Hole positions, diameter owners and offset pairs. A
 synthetic Pocket example uses `32 CC 00 00 00` for `VPGlobal` before
 removal and `FD` after. This is a reproducible writer control for the

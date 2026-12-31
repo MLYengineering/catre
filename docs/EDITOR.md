@@ -96,7 +96,7 @@ its original number. For multiple Holes use the exact numbered keys from
 `inspect`. After removing Hole 2 from a triple, `hole3.diameter` remains
 editable. The editor rejects `hole2.diameter` even though a second
 physical opening exists. A record number alone cannot select a driver
-across revisions. In the [optional name comparison](../formats/h162.md#parameter-names-across-revisions)
+across revisions. In the [optional name comparison](../formats/h162-holes.md#parameter-names-across-revisions)
 the path to the third diameter stayed fixed, while both offset paths
 changed. The CLI uses the keys from `inspect`.
 

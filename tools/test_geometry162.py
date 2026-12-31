@@ -1,4 +1,4 @@
-"""H-162 · Third wire, inherited shells, and signed checks on the saved display."""
+"""H-162-holes · Third wire, inherited shells, and signed checks on the saved display."""
 from dataclasses import replace
 from importlib.util import find_spec
 from math import pi

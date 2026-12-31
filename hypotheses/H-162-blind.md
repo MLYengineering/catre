@@ -1,4 +1,4 @@
-# H-162 companion · Can the middle Hole end inside the stock?
+# H-162-blind · Can the middle Hole end inside the stock?
 
 **Prediction.** Insert a positioned flat-bottom blind Hole into the
 vacant place of a generated R21 pair numbered 1 and 3. Reopen, deepen

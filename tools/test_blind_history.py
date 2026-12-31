@@ -1,4 +1,4 @@
-"""H-162 companion · Track a flat blind floor through surviving Hole groups."""
+"""H-162-blind · Track a flat blind floor through surviving Hole groups."""
 from dataclasses import replace
 from struct import unpack_from
 from unittest import TestCase

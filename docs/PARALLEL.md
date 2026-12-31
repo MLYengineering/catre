@@ -24,7 +24,7 @@ Pocket, moving their records from 101 and 140 to 74 and 113.
 the second at the first one's old record. Re-read parameter ownership
 before making a pending M4 edit. Local identifiers survived this controlled
 reconstruction. Persistence across native saves remains open.
-[H-162](../formats/h162.md) links all three routes. Build and remove
+[H-162-holes](../formats/h162-holes.md) links all three routes. Build and remove
 the middle Hole with M5, verify the other two owners and the rebuilt
 geometry with M6, then compare the pending alternative from M4. Select
 Hole 3 by its alias in each revision. Its diameter row has changed.
@@ -38,6 +38,12 @@ M5 owns the rectangular profile and Hole composition. M6 compares the
 requested dimensions, the independent solid and the display. M4 can
 use the same input for a separate pending check. Keep native transport
 and persistence as distinct gates.
+
+The [parallel H-162 reader](https://github.com/MLYengineering/catre/blob/3d1218b82f90ba2ef0804931cfcafaeac398e371/formats/h162.md)
+reports reaching the end of the objects in 245 of 263 older specifications.
+Object links and owners remain open there. Keep those read-only results
+separate from M5. The `-holes` and `-blind` suffixes identify the two
+earlier R21 generator notes.
 
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from

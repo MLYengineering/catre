@@ -1,4 +1,4 @@
-# H-162 companion · Edit a blind Hole between two through Holes
+# H-162-blind · Edit a blind Hole between two through Holes
 
 [Prediction](../hypotheses/H-162-blind.md) · [Walkthrough](../docs/M5.md#edit-a-blind-middle-hole) · [Measurements](../state/h162-blind.json) · [Runner](../tools/blind162.py)
 

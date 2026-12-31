@@ -1,4 +1,4 @@
-# H-162 · Can an ordered set of three Holes lose its middle member?
+# H-162-holes · Can an ordered set of three Holes lose its middle member?
 
 **Prediction.** Build three positioned through Holes on a rectangular
 Pad, with and without a centered Pocket. Remove 2, reopen the saved
@@ -19,6 +19,6 @@ display separately and compare the selected diameter, owner and position
 through a pinned Rust reader. Record any limits separately. No native
 Edit, Update, Save or Reopen is implied.
 
-**Result.** [Established within the stated offline bounds](../formats/h162.md).
+**Result.** [Established within the stated offline bounds](../formats/h162-holes.md).
 All six pairs of edit orders agreed. All six renumbered controls failed
-owner verification. [Measurements](../state/h162.json).
+owner verification. [Measurements](../state/h162-holes.json).

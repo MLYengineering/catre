@@ -1,4 +1,4 @@
-"""H-162 companion. Prove what changes when a positioned middle Hole gets deeper."""
+"""H-162-blind. Prove what changes when a positioned middle Hole gets deeper."""
 import json
 from importlib.util import find_spec
 from math import pi

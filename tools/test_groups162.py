@@ -1,4 +1,4 @@
-"""H-162 · Hole ownership and selector widths, without a CGM or display dependency."""
+"""H-162-holes · Hole ownership and selector widths, without a CGM or display dependency."""
 from itertools import combinations
 from unittest import TestCase
 

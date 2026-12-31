@@ -15,7 +15,7 @@ from tools.mixed55 import Experiment
 from tools.reorder159 import bindings
 
 
-# Reuse H-162's three independent sets of dimensions, including the fractional stock.
+# Reuse the three designs from H-162-holes, including the fractional stock.
 # Add the blind floor levels in mm. The second case deliberately moves toward the entry.
 DEPTHS = ((8, 13), (15, 9), (6.25, 12.5))
 

@@ -137,7 +137,7 @@ plate family. Free K14 points remain free. Removal of the last Hole,
 arbitrary native sources and unconstrained feature order are outside
 this change. Actual saves receive fresh document identities.
 
-The follow-up [H-162](h162.md) uses an ordered collection of groups with stable identifiers.
+The follow-up [H-162-holes](h162-holes.md) uses an ordered collection of groups with stable identifiers.
 Generate three Holes, remove the middle one and edit the last after
 reopening. Require both remaining identities, four signed rims, correct
 cap ancestry and exact pair restoration on reversal. Stop if the last

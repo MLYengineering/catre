@@ -1,4 +1,4 @@
-"""H-162. Verify a Hole removal across two complete generated R21 documents."""
+"""H-162-holes. Verify a Hole removal across two complete generated R21 documents."""
 import argparse
 from copy import deepcopy
 import json
