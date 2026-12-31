@@ -23,7 +23,7 @@ The public originals have no native edit result.
 
 **Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. 
 
-**Complete marks, [H-169](formats/h169.md).** No part that CATIA saved with an edit pending leaves a synchronized reference at a changed object. 72 of our 1,067 public edits did, where a sketch imports geometry from the edited one. The editor refuses them now: 995 edits in 372 parts. Next: read the targets of `ImportedGeometries` so that the plan follows them.
+**Complete marks, [H-169](formats/h169.md).** No part that CATIA saved with an edit pending leaves a synchronized reference at a changed object. 72 of our 1,067 public edits did, where a sketch imports geometry from the edited one. The editor refuses them now: 995 edits in 372 parts. With `--follow` the plan goes through such a reference by its identifier and 31 of the 72 pass ([H-170](formats/h170.md)). Off by default: the second checker does not see those references. A native test of one such part decides.
 
 **An edit there, [H-167](formats/h167.md).** `tools/elder167` writes a pending edit into such a part by analogy with the framed form, without touching a header number: 176 parts, 397 of 397 edits verified offline. A candidate. Whether CATIA takes marks without a new identifier is the open native question for both forms.
 

@@ -144,6 +144,7 @@ class Part:
                 continue
         self.by_ident = {}
         self.by_identifier = set()
+        self.followed = set()
         for i, ident in self.ids.items():
             self.by_ident.setdefault(ident, []).append(i)
         # The product node carries the stale bit of the part. Where it cannot be read the mark can still
@@ -242,8 +243,26 @@ class Part:
             return set(found)
         return set()
 
+    def reach(self, i, field):
+        """Where the plan goes from a reference field when asked to follow: its target, and H-170.
 
-def plan(part, starts):
+        Not the default. The independent check of H-165 does not see these references and cannot
+        confirm a mask that includes them.
+
+        A filled reference without a link of its own, such as the imported geometry of a sketch, leads to
+        the one other object whose identifier it holds. Without that the marks stop in front of an object
+        that uses the changed one. `self.followed` counts these.
+        """
+        found = self.target(i, field)
+        if not found and (i in self.state.opaque or field.name not in self.state.links.get(i, {})):
+            other = self.by_ident.get(field.operand, ())
+            if len(other) == 1 and other[0] != i:
+                self.followed.add((i, field.name))
+                return set(other)
+        return found
+
+
+def plan(part, starts, follow=False):
     """Cleared references and stale objects once the objects in `starts` have changed.
 
     The rule of H-102: an object with a synchronized input that leads to a changed object becomes
@@ -259,7 +278,7 @@ def plan(part, starts):
                 if key in cleared or f.empty or f.type not in REFERENCES or not f.marker & SYNCED \
                         or not f.marker & (INPUT | OUTPUT):
                     continue
-                target = part.target(i, f)
+                target = part.reach(i, f) if follow else part.target(i, f)
                 if f.marker & INPUT:
                     if not target & changed:
                         continue
@@ -331,7 +350,7 @@ def fresh_identifier(part, width):
     raise Refused('no_identifier_of_that_width')
 
 
-def apply(raw, edits):
+def apply(raw, edits, follow=False):
     """A copy of the part with each parameter set to a new value and marked as pending.
 
     edits: object number -> value. Only bits and bytes at fixed places change: value, identifier and
@@ -343,7 +362,7 @@ def apply(raw, edits):
     demand(not part.pending, 'already_pending')
     headers = {i: part.header(i) for i in edits}
     demand(all(abs(part.value(i)-value) > 1e-9 for i, value in edits.items()), 'same_value')
-    cleared, stale = plan(part, set(edits))
+    cleared, stale = plan(part, set(edits), follow)
     demand(cleared and stale, 'nothing_depends_on_it')
     demand(not any(part.state.stale(i) for i in stale), 'already_stale')
     out = bytearray(raw)
