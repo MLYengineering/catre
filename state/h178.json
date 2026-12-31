@@ -150,6 +150,76 @@
     ]
    }
   },
-  "note": "Native: the 28 parts CATIA built. Public: the 48 parts of R21 and later whose container is read for rewriting, of 86 whose rows read."
+  "note": "Native: the 28 parts CATIA built. Public: the 48 parts of R21 and later whose container is read for rewriting, of 86 whose rows read.",
+  "lines_as_the_writer_would_write_them": {
+   "native": [
+    3872,
+    3872
+   ],
+   "public": [
+    462,
+    1342
+   ],
+   "public_others": {
+    "another_point_of_the_line": 753,
+    "second_distance_below_the_first": 125,
+    "no_length": 2
+   }
+  }
+ },
+ "parameters": {
+  "source": "the lists of lengths and angles that CATIA wrote for 227 saved states in the second native session, matched to our names",
+  "written_with_e8": 514,
+  "listed_by_catia_as_0": 514,
+  "written_with_e7": 356,
+  "listed_by_catia_as_1": 356,
+  "written_with_e9": 0,
+  "written_long": 1958,
+  "note": "A scalar that earlier notes call unset holds 0 or 1. Examples: the length of a second limit is 0 mm, a thin wall thickness 1 mm."
+ },
+ "new_edges": {
+  "what": "a profile that is one ring of lines, each with two points of its own, closed by ties, gets other corners and more edges. A new edge is a copy of four rows: line, two points, tie.",
+  "shipped_plate": {
+   "corners": [
+    5,
+    6,
+    8
+   ],
+   "pass_every_check": 3,
+   "checks": 10
+  },
+  "plain_rings_in_the_parts": {
+   "by_edges": {
+    "4": 480
+   },
+   "not_a_plain_ring": [
+    {
+     "why": "a line of the profile names no end points",
+     "sketches": 884
+    },
+    {
+     "why": "the profile holds more than lines",
+     "sketches": 686
+    },
+    {
+     "why": "the sketch holds a constraint that does not tie tw",
+     "sketches": 327
+    },
+    {
+     "why": "the profile is not closed by ties from end to star",
+     "sketches": 73
+    }
+   ]
+  },
+  "rings_of_catia_written_anew": {
+   "source": "the eight distinct four-edge rings, written from the plate CATIA built with their corners",
+   "rings": 8,
+   "pass_every_check": 8,
+   "lines": 32,
+   "lines_with_the_same_numbers": 32,
+   "same_count_of_each_kind": 7,
+   "same_fields_in_every_row": 5
+  },
+  "limit": "No ring of this plain form with more than four edges exists in the parts read. A profile with new edges has nothing native to be compared with."
  }
 }

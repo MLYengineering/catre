@@ -195,8 +195,9 @@ class Part:
         return unpack_from('<d', self.spec, self.header(i).value_at)[0]
 
     def unset(self, i):
-        """A scalar that holds no number: its value slot is one byte, E7 or E8, where a set one has E6 and
-        eight bytes. CATIA keeps such records for dimensions that a feature does not use. R21 closes the
+        """A scalar whose value slot is one byte, E7 or E8, where others have E6 and eight bytes. Since H-178
+        these are known to be the numbers 1 and 0, the defaults of dimensions that a feature does not use.
+        They count as unset here because a fixed-width edit cannot give them another value. R21 closes the
         record with 81 49 behind the slot, R19 ends it with the slot."""
         row = self.rows[i]
         if row.kind not in SCALARS:

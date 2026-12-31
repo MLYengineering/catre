@@ -11,6 +11,7 @@ points follow from the list:
 
     measure    how many lines and circles of a part agree with their points
     resize     scale and move the geometry of one sketch, and mark what depends on it
+    polygon    give a profile of lines other corners and more edges
 
 Writing changes the specification only. The solid and the display stay
 as they were, and what depends on the sketch is marked for CATIA to
@@ -198,40 +199,213 @@ def resize(raw, name, scale=(1.0, 1.0), shift=(0.0, 0.0)):
         new[s] = list(move(p))
     for s, line in sketch.lines.items():
         a, b = (move(p) for p in sketch.end_points(s))
-        length = math.hypot(b[0]-a[0], b[1]-a[1])
-        demand(length > CLOSE, 'a line would lose its length')
-        d = ((b[0]-a[0])/length, (b[1]-a[1])/length)
         if abs(line['t'][1]-line['t'][0]) < CLOSE:
             raise Refused('a line without length is not understood')
-        if line['t'][1] < line['t'][0]:
-            d = (-d[0], -d[1])
-        # The point of the line nearest the origin, and the two ends as distances from it.
-        along = lambda p: p[0]*d[0]+p[1]*d[1]
-        foot = (a[0]-along(a)*d[0], a[1]-along(a)*d[1])
-        new[s] = [clean(foot[0]), clean(foot[1]), clean(d[0]), clean(d[1]), clean(along(a)), clean(along(b)), line['sense']]
+        new[s] = line_values(a, b, line['sense'], backwards=line['t'][1] < line['t'][0])
     for s, c in sketch.circles.items():
         x, y = move(c['center'])
         new[s] = [x, y, c['turn'], c['radius']*sx, c['angle'][0], c['angle'][1], c['sense']]
 
-    rows = {}
-    for s, values in new.items():
-        place = dict(zip(sketch.places[s], values))
-        i = doc.index[s]
-        o, _, tokens, _ = doc.rows[i]
-        a, b = doc.cut.spans[i]
-        rows[i] = graft172.rewrite(doc.spec, a, b, tokens, o['frames'],
-                                   lambda t, place=place: encode(place[t.start]) if t.kind == 'real' and t.start in place else None)
-    made = k24.assemble(regions, {graft172.SPEC: replace_rows(doc, rows)})
+    made = k24.assemble(regions, {graft172.SPEC: write_rows(doc, sketch, new)})
     # Nothing in a sketch says that its geometry was changed by hand. The sketch itself is marked as never
     # built, and the marks spread from it the way they do from a changed dimension.
     out, _, cleared, stale = graft172.mark(made, set(new), never_built={sketch.serial})
     after = graft172.Doc(read_regions(bytes(out))[graft172.SPEC].payload)
     demand(built_on(after, sketch.serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     report = dict(sketch=name, scale=list(scale), shift=list(shift), points=len(sketch.points), lines=len(sketch.lines),
-                  circles=len(sketch.circles), constraints=len(sketch.constraints), rows_written=len(rows),
+                  circles=len(sketch.circles), constraints=len(sketch.constraints), rows_written=len(new),
                   references_marked=len(cleared), objects_marked=len(stale), catia_tested=False,
                   state='what depends on the sketch is pending: CATIA has to build it at Update. Not tested in CATIA.')
     return bytes(out), report
+
+
+def line_values(a, b, sense, backwards=False):
+    """The seven numbers of the line from a to b: the point nearest the origin, the direction, two distances."""
+    length = math.hypot(b[0]-a[0], b[1]-a[1])
+    demand(length > CLOSE, 'a line would have no length')
+    d = ((b[0]-a[0])/length, (b[1]-a[1])/length)
+    if backwards:
+        d = (-d[0], -d[1])
+    along = lambda p: p[0]*d[0]+p[1]*d[1]
+    foot = (a[0]-along(a)*d[0], a[1]-along(a)*d[1])
+    return [clean(foot[0]), clean(foot[1]), clean(d[0]), clean(d[1]), clean(along(a)), clean(along(b)), sense]
+
+
+def write_rows(doc, sketch, new, pieces=None):
+    """Object rows of a sketch with new numbers: serial -> values. pieces: serial -> other replacements."""
+    rows = {}
+    for s in set(new) | set(pieces or {}):
+        place = dict(zip(sketch.places[s], new[s])) if s in new else {}
+        i = doc.index[s]
+        o, _, tokens, _ = doc.rows[i]
+        a, b = doc.cut.spans[i]
+        rows[i] = graft172.rewrite(doc.spec, a, b, tokens, o['frames'],
+                                   lambda t, place=place: encode(place[t.start]) if t.kind == 'real' and t.start in place else None,
+                                   (pieces or {}).get(s, ()))
+    return replace_rows(doc, rows)
+
+
+def ring(sketch):
+    """The lines of a closed profile in order, and point -> (the point it is tied to, the constraint)."""
+    demand(not sketch.circles and not sketch.other, 'the profile holds more than lines')
+    demand(len(sketch.lines) >= 3 and all(x['start'] in sketch.points and x['end'] in sketch.points for x in sketch.lines.values()),
+           'a line of the profile names no end points')
+    ties = {}
+    for c, x in sketch.constraints.items():
+        demand(len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names']),
+               'the sketch holds a constraint that does not tie two points')
+        p, q = x['names']
+        demand(p not in ties and q not in ties, 'a point is tied twice')
+        ties[p], ties[q] = (q, c), (p, c)
+    start_of = {x['start']: s for s, x in sketch.lines.items()}
+    order = [min(sketch.lines)]
+    while True:
+        end = sketch.lines[order[-1]]['end']
+        demand(end in ties and ties[end][0] in start_of, 'the profile is not closed by ties from end to start')
+        following = start_of[ties[end][0]]
+        if following == order[0]:
+            break
+        demand(following not in order, 'the profile crosses itself in its ties')
+        order.append(following)
+    demand(len(order) == len(sketch.lines), 'the lines form more than one ring')
+    return order, ties
+
+
+def compact_piece(spec, at, value):
+    """The replacement of the number that stands at a position."""
+    size = 5 if spec[at] == 0x80 else 2 if spec[at] >= 0xd1 else 1
+    return at, at+size, graft172.compact(value)
+
+
+def report_numbers(doc, sketch):
+    """serial -> (position, number) for every element of a sketch that carries one report number."""
+    out = {}
+    for s in doc.below(sketch):
+        for f in doc.objects[s]['fields']:
+            if f['name'] == 'ReportName' and isinstance(f['value'], list) and len(f['value']) == 1 and isinstance(f['value'][0], int):
+                out[s] = (f['places'][0], f['value'][0])
+    return out
+
+
+def polygon(raw, name, vertices):
+    """Give a closed profile of lines these corners, with as many more edges as they need. Returns bytes and a report.
+
+    The sketch has to be one ring of lines, each with its own two points, closed by ties between an end
+    and the next start, and nothing else. A new edge is a copy of the rows of the last one: the line, its
+    two points and its tie. Taking edges out is not written.
+    """
+    from tools import k24
+    vertices = [(float(x), float(y)) for x, y in vertices]
+    doc = graft172.Doc(read_regions(raw)[graft172.SPEC].payload)
+    serial = find(doc, name)
+    sketch = Sketch(doc, serial)
+    order, ties = ring(sketch)
+    more = len(vertices)-len(order)
+    demand(len(vertices) >= 3, 'a profile needs three corners')
+    demand(more >= 0, 'fewer corners than the profile has edges: taking rows out is not written')
+    solve = doc.links[serial]['links'].get('SolveManager')
+    demand(isinstance(solve, int), 'the sketch has no solve manager')
+    last, first_start = order[-1], sketch.lines[order[0]]['start']
+    start, end = sketch.lines[last]['start'], sketch.lines[last]['end']
+    tie = ties[end][1]
+    chosen = sorted((last, start, end, tie))
+    head, added, current = first_start, [], raw
+    for j in range(more):
+        regions = read_regions(current)
+        doc = graft172.Doc(regions[graft172.SPEC].payload)
+        bound = {serial: serial, solve: solve}
+        for s in chosen:
+            for found in doc.links[s]['links'].values():
+                for t in doc.serials(found):
+                    if t not in chosen:
+                        bound[t] = t
+        bound[first_start] = head       # the copy of the tie leads to the edge made before it
+        relink = {(tie, first_start): start} if j == more-1 else None
+        current, numbers, _ = graft172.append(current, regions, doc, doc, chosen, bound, {}, {serial: serial, solve: solve}, relink)
+        head = numbers[start]
+        added.append(numbers[last])
+    regions = read_regions(current)
+    doc = graft172.Doc(regions[graft172.SPEC].payload)
+    sketch = Sketch(doc, serial)
+    order, _ = ring(sketch)
+    demand(len(order) == len(vertices), 'the ring did not grow as planned')
+    new = {}
+    for i, line in enumerate(order):
+        a, b = vertices[i], vertices[(i+1) % len(vertices)]
+        new[sketch.lines[line]['start']], new[sketch.lines[line]['end']] = list(a), list(b)
+        new[line] = line_values(a, b, sketch.lines[line]['sense'])
+    # Every element keeps a report number of its own.
+    numbers, pieces, seen = report_numbers(doc, serial), {}, set()
+    top = max([n for _, n in numbers.values()], default=0)
+    for s in sorted(numbers):
+        at, n = numbers[s]
+        if n in seen:
+            top += 1
+            pieces[s] = [compact_piece(doc.spec, at, top)]
+        seen.add(n)
+    for f in doc.objects[serial]['fields']:
+        if f['name'] == 'LastReportName' and isinstance(f['value'], int) and pieces:
+            pieces[serial] = [compact_piece(doc.spec, f['places'][0], top)]
+    sketch.places.setdefault(serial, [])
+    made = k24.assemble(regions, {graft172.SPEC: write_rows(doc, sketch, new, pieces)})
+    fresh = [s for s in doc.below(serial) if s > max(graft172.Doc(read_regions(raw)[graft172.SPEC].payload).objects)]
+    out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
+    after = graft172.Doc(read_regions(bytes(out))[graft172.SPEC].payload)
+    demand(built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    report = dict(sketch=name, corners=len(vertices), edges_added=more, rows_added=4*more, references_marked=len(cleared),
+                  objects_marked=len(stale), catia_tested=False,
+                  state='what depends on the sketch is pending: CATIA has to build it at Update. Not tested in CATIA.')
+    return bytes(out), report
+
+
+def check_polygon(raw, made, name, vertices):
+    """Checks of a profile with new corners that read the result anew."""
+    vertices = [(float(x), float(y)) for x, y in vertices]
+    before, after = read_regions(raw), read_regions(made)
+    a, b = graft172.Doc(before[graft172.SPEC].payload), graft172.Doc(after[graft172.SPEC].payload)
+    old, new = Sketch(a, find(a, name)), Sketch(b, find(b, name))
+    serial = find(b, name)
+    checks = {}
+    grown = len(vertices)-len(old.lines)
+    checks['four_rows_for_each_new_edge'] = len(b.objects) == len(a.objects)+4*grown and len(new.lines) == len(vertices)
+    checks['every_other_stream_is_unchanged'] = all(
+        after[i].payload == r.payload or (i == graft172.PRODUCT and sum(x != y for x, y in zip(after[i].payload, r.payload)) == 1)
+        for i, r in before.items() if i != graft172.SPEC and r.kind == 2)
+    try:
+        order, ties = ring(new)
+    except Refused:
+        order, ties = [], {}
+    edges = [(new.points[new.lines[s]['start']], new.points[new.lines[s]['end']]) for s in order]
+    wanted = [(vertices[i], vertices[(i+1) % len(vertices)]) for i in range(len(vertices))]
+    checks['one_closed_ring_through_the_corners_in_order'] = len(edges) == len(wanted) and all(
+        near(e[0], w[0]) and near(e[1], w[1]) for e, w in zip(edges, wanted))
+    checks['every_line_gives_its_end_points'] = all(
+        near(new.end_points(s)[0], new.points[x['start']]) and near(new.end_points(s)[1], new.points[x['end']])
+        for s, x in new.lines.items())
+    checks['every_tie_joins_two_points_at_one_place'] = bool(ties) and all(near(new.points[p], new.points[q]) for p, (q, _) in ties.items())
+    numbers = [n for _, n in report_numbers(b, serial).values()]
+    checks['every_report_number_is_its_own'] = len(numbers) == len(set(numbers))
+    link = b.links[serial]['links']
+    listed = lambda owner, field: set(b.serials(b.links[owner]['links'].get(field) or []))
+    kids = set(b.kids.get(serial, ()))
+    solve = link.get('SolveManager')
+    checks['the_lists_of_the_sketch_name_every_new_row'] = kids <= listed(serial, '_FtrList')         and set(new.points) <= listed(serial, 'bloc_children') and set(new.constraints) <= listed(solve, 'Constraints')
+    idents = [o['ident'] for o in b.objects.values() if o['ident']]
+    was = [o['ident'] for o in a.objects.values() if o['ident']]
+    checks['new_identifiers_are_new'] = len(idents)-len(set(idents)) == len(was)-len(set(was))
+    inside = set(a.below(find(a, name)))
+    same = True
+    for s in a.objects:
+        if s in inside:
+            continue
+        p, q = a.cut.spans[a.index[s]]
+        r, t = b.cut.spans[b.index[s]]
+        x, y = a.spec[p:q], b.spec[r:t]
+        same = same and len(x) == len(y) and all(u == v or (u ^ v) in (graft172.STALE, graft172.SYNCED) for u, v in zip(x, y))
+    checks['objects_outside_the_sketch_differ_in_marks_only'] = same
+    pending = lambda s: bool(b.objects[s]['flag'] & graft172.STALE)
+    checks['the_sketch_and_what_is_built_on_it_are_pending'] = pending(serial) and pending(b.part()) and bool(built_on(b, serial))
+    return dict(ok=all(checks.values()), checks=checks)
 
 
 def clean(x):
@@ -284,6 +458,11 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     a = sub.add_parser('measure', help='lines and circles of a part against their points')
     a.add_argument('part', type=Path)
+    c = sub.add_parser('polygon', help='give a profile of lines other corners and more edges')
+    c.add_argument('part', type=Path)
+    c.add_argument('sketch')
+    c.add_argument('output', type=Path)
+    c.add_argument('corners', nargs='+', help='X,Y for each corner, in order')
     b = sub.add_parser('resize', help='scale and move the geometry of one sketch')
     b.add_argument('part', type=Path)
     b.add_argument('sketch')
@@ -296,6 +475,13 @@ def main(argv=None):
         print(json.dumps(measure(read_regions(raw)[graft172.SPEC].payload), indent=1))
         return 0
     demand(not args.output.exists(), 'the output exists')
+    if args.command == 'polygon':
+        corners = [tuple(float(x) for x in corner.split(',')) for corner in args.corners]
+        made, report = polygon(raw, args.sketch, corners)
+        report['checks'] = check_polygon(raw, made, args.sketch, corners)
+        args.output.write_bytes(made)
+        print(json.dumps(report, indent=1))
+        return 0 if report['checks']['ok'] else 1
     made, report = resize(raw, args.sketch, tuple(args.scale), tuple(args.shift))
     report['checks'] = check(raw, made, args.sketch, tuple(args.scale), tuple(args.shift))
     args.output.write_bytes(made)

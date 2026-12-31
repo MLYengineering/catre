@@ -79,6 +79,50 @@ class WriteTests(TestCase):
             self.assertIn(why, str(caught.exception))
 
 
+class PolygonTests(TestCase):
+    SHAPES = {'five': [(-70, -40), (70, -40), (90, 0), (70, 40), (-70, 40)],
+              'an L of six': [(-70, -40), (70, -40), (70, 0), (0, 0), (0, 40), (-70, 40)],
+              'eight': [(-70, -20), (-50, -40), (50, -40), (70, -20), (70, 20), (50, 40), (-50, 40), (-70, 20)]}
+
+    def test_a_rectangle_becomes_other_shapes(self):
+        for label, corners in self.SHAPES.items():
+            made, report = sketch178.polygon(HOLED, 'Sketch_Block', corners)
+            found = sketch178.check_polygon(HOLED, made, 'Sketch_Block', corners)
+            self.assertTrue(found['ok'], (label, found))
+            self.assertEqual((len(found['checks']), report['rows_added']), (10, 4*(len(corners)-4)), label)
+            doc = graft172.Doc(spec_of(made))
+            sketch = sketch178.Sketch(doc, doc.find('Sketch_Block'))
+            order, ties = sketch178.ring(sketch)
+            self.assertEqual([sketch.points[sketch.lines[s]['start']] for s in order], [(float(x), float(y)) for x, y in corners])
+            self.assertEqual((len(sketch.points), len(sketch.constraints), len(ties)), (2*len(corners),)+(len(corners), 2*len(corners)))
+            self.assertEqual(graft172.rows172.measure(spec_of(made))['every_row_read'], 1)
+            self.assertTrue(doc.objects[doc.find('Pad_Block')]['flag'] & graft172.STALE)
+
+    def test_the_same_corners_leave_the_numbers_as_they_were(self):
+        corners = [(-70, -40), (70, -40), (70, 40), (-70, 40)]
+        made, report = sketch178.polygon(HOLED, 'Sketch_Block', corners)
+        a, b = graft172.Doc(spec_of(HOLED)), graft172.Doc(spec_of(made))
+        for s in a.below(a.find('Sketch_Block')):
+            self.assertEqual(sketch178.bloc(a, s)[0], sketch178.bloc(b, s)[0])
+        self.assertEqual((report['rows_added'], len(spec_of(made))), (0, len(spec_of(HOLED))))
+
+    def test_another_shape_than_asked_for_is_seen(self):
+        made, _ = sketch178.polygon(HOLED, 'Sketch_Block', self.SHAPES['five'])
+        other = list(self.SHAPES['five'])
+        other[2] = (95, 0)
+        found = sketch178.check_polygon(HOLED, made, 'Sketch_Block', other)
+        self.assertEqual([k for k, v in found['checks'].items() if not v], ['one_closed_ring_through_the_corners_in_order'])
+
+    def test_what_is_no_plain_ring_is_refused(self):
+        for raw, name, corners, why in ((POCKET, 'Sketch_Circle', self.SHAPES['five'], 'more than lines'),
+                                        (RECT, 'Sketch_Rect', self.SHAPES['five'], 'does not tie two points'),
+                                        (HOLED, 'Sketch_Block', self.SHAPES['five'][:3], 'fewer corners'),
+                                        (HOLED, 'Sketch_Block', [(0, 0), (1, 0), (1, 0), (0, 1), (0, 2)], 'no length')):
+            with self.assertRaises(graft172.Refused) as caught:
+                sketch178.polygon(raw, name, corners)
+            self.assertIn(why, str(caught.exception))
+
+
 class RecordTests(TestCase):
     def test_the_record(self):
         record = json.loads(sketch178.RECORD.read_text(encoding='ascii'))
@@ -86,6 +130,12 @@ class RecordTests(TestCase):
         self.assertEqual((lines['with_both_end_points'], lines['give_their_end_points']), (5214, 5214))
         self.assertEqual(record['reading']['arcs'], dict(with_both_end_points=150, give_their_end_points=149))
         self.assertEqual(record['codes'], {'e7': 1.0, 'e8': 0.0, 'e9': -1.0})
+        p = record['parameters']
+        self.assertEqual((p['written_with_e8'], p['listed_by_catia_as_0'], p['written_with_e7'], p['listed_by_catia_as_1']),
+                         (514, 514, 356, 356))
+        edges = record['new_edges']
+        self.assertEqual((edges['rings_of_catia_written_anew']['lines'], edges['rings_of_catia_written_anew']['lines_with_the_same_numbers']), (32, 32))
+        self.assertEqual(record['writing']['lines_as_the_writer_would_write_them']['native'], [3872, 3872])
         native = record['writing']['against_sketches_catia_wrote']
         self.assertEqual({k: (v['elements'], v['same_numbers'], v['same_bytes']) for k, v in native.items()},
                          {'the plate at twice its size': (13, 13, 13), 'the plate at 1.4 by 1.33': (13, 13, 13),
