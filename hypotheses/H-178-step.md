@@ -1,4 +1,4 @@
-# H-178 · Can outside STEP solids survive a parametric R21 edit and a return to STEP?
+# H-178-step · Can outside STEP solids survive a parametric R21 edit and a return to STEP?
 
 **Prediction.** On a fixed development selection of 24 public STEP files,
 keeping exact sketch-axis coincidences and solving for a rigid placement

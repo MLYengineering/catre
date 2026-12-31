@@ -44,7 +44,7 @@ trials never reached CATIA. No new native verdict.
 ## Import a plate from geometry
 
 [H-175](../formats/h175.md) infers five features from a synthetic STEP
-solid and reopens the CATPart with 15 dimensions. [H-178](../formats/h178-step.md)
+solid and reopens the CATPart with 15 dimensions. [H-178-step](../formats/h178-step.md)
 adds a verified round trip for public Inventor and SolidWorks plates.
 The fixed group yielded five complete edits in 24. A targeted group
 yielded eight in ten. The original feature order is unknown.

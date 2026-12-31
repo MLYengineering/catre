@@ -1,4 +1,4 @@
-"""H-178. Real byte counterexamples in synthetic generated parts only."""
+"""H-178-step. Real byte counterexamples in synthetic generated parts only."""
 from importlib.util import find_spec
 import json
 from unittest import TestCase, skipUnless

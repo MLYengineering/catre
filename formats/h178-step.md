@@ -1,4 +1,4 @@
-# H-178 · From a public STEP solid to a new editable CATPart and back
+# H-178-step · From a public STEP solid to a new editable CATPart and back
 
 **Offline result.** The R21 generator now accepts a through Hole on
 one or both sketch axes. The STEP reader can infer a rigid local frame,
@@ -12,7 +12,7 @@ are hypotheses about how to build it.
 
 ## What passed
 
-| Development group | Inputs | H-175 read and build | H-178 complete with edit | Refused |
+| Development group | Inputs | H-175 read and build | H-178-step complete with edit | Refused |
 |---|---:|---:|---:|---:|
 | Fixed size and directory selection from four repositories | 24 | 1 | 5 | 19 |
 | Targeted selection of drilled parts from three repositories | 10 | 0 | 8 | 2 |

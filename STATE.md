@@ -91,7 +91,7 @@ Native-source insertion and native acceptance remain open.
 from FreeCAD survived a last-diameter edit and a separate 13-dimension
 mounting change offline. The second reader matched all twelve positions
 in the three CATParts. Wrong pitches preserve mass and centroid. The
-two [H-178](formats/h178-step.md) groups now give six of 24 and nine of
+two [H-178-step](formats/h178-step.md) groups now give six of 24 and nine of
 ten complete round trips. The larger group includes four plain blocks.
 Seven through Holes can fit on bare stock. The 20-Hole case cannot.
 The lathe plate still needs native Edit, Update, save and reopen.

@@ -539,7 +539,7 @@ whether a number was present in [catre #1](https://github.com/MLYengineering/cat
 
 ## Public STEP development inputs
 
-[H-178](../formats/h178-step.md) used local, unmodified STEP inputs.
+[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
 The notices below identify upstream repository terms. Check the rights
 to each model separately for your use. No original files, derived CAD
 models or author metadata accompany the measurements.
@@ -571,7 +571,7 @@ Local geometry comparisons only. Links identify the inputs and repository
 notices. The sample was selected during development. No original or rebuilt
 third-party models are included here.
 
-* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178 groups.
+* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
 * [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
 * [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. Separate sketch, CGM and display checks only.
 * [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
