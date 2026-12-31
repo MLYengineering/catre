@@ -6,9 +6,9 @@
 
 | Route | Current measurement | Next decision |
 |---|---|---|
-| M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. Pending comparisons after Hole removal cover synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
-| M5 · Construction | [H-163](../formats/h163.md) lets each numbered Hole be blind or through. The editor can exchange positions even when either single move collides. | [Build one mounting plate](#next-offline-build) with a dimensioned rectangular Pocket and a mix of blind and through Holes. |
-| M6 · Regeneration | Two different edits can produce [the same physical shape](../formats/h163.md#same-shape-different-edit). A source comparison distinguishes their owners. | Check rectangular walls and corners, blind floors, through rims and unchanged drivers after a joint edit. Reject a stale layer in isolation. |
+| M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
+| M5 · Construction | [H-166](../formats/h166.md) composes a rectangular Pocket with three true Holes and reopens every nonempty selection. | [Put a Hole inside the Pocket](#next-offline-build). Prove that the two features and their sketches remain independent. |
+| M6 · Regeneration | A joint edit matches both frozen solids. A rotated rectangular cut can preserve all three centroid coordinates. | Measure the moving intersection with the floor. Reject a wall extended through empty space. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -33,11 +33,26 @@ trials never reached CATIA. No new native verdict.
 
 ## Next offline build
 
-**Decision.** Move from combinations on one circular profile to a complete
-mounting plate built from two sketch families. Use the existing rectangular
-controls in [K5.7](EDITOR.md) and [K9](../formats/h048.md)
-as references. Keep true Hole features and their two driving offsets.
-An extruded circle with the same radius would lose the Hole parameters.
+**Next decision.** Can a through Hole cut the remaining material
+inside the rectangular recess? Keep the table below and move only Hole 3
+to (10, 4) mm, entirely inside the footprint. Its sketch stays at Z = 0.
+The visible wall should begin at Z = 6 and move to Z = 9 after the
+joint edit. Its exit should move from Z = 20 to 24. The present writer
+refuses this overlap. Keep partial intersections and tangencies refused.
+
+For this future case subtract only π × 25 × (height − Pocket depth)
+for Hole 3. Repeating the separate OCP construction below with the
+new center and that term gives **384,251.106428** and **458,558.407346
+mm³**. These are reference solids only. Stop if the new rim belongs to
+the stock entrance, a wall extends through empty space, either sketch
+loses its owner, the independent comparison fails or the reversal
+changes any byte. Require the correct opening in the floor on both
+CGM and display. Preserve the disjoint plate below as a control.
+
+### Completed offline · disjoint mounting plate
+
+[H-166](../formats/h166.md) combines the centered rectangular profile
+with three independent Hole operations. The original targets follow.
 
 | Feature | Initial request in mm | Joint edit in mm |
 |---|---|---|
@@ -52,8 +67,8 @@ The volume predictions subtract a rectangular prism and three disjoint
 cylinders from the Pad. Independent Open CASCADE 7.8.1.1 cuts agreed
 within 0.000001 mm³. The signed centroids in mm were (−0.02148805,
 −0.17681595, 10.18329120) and (−0.01046393, −0.17702919, 12.24575753).
-These are **reference solids only**. The mixed Hole generator currently
-accepts a circular Pocket. The rectangular version is still to be built.
+Both [saved revisions](../state/h166.json) match these targets. The
+new plate still needs an independent native edit.
 
 <details>
 <summary>Reproduce the two geometry targets with the OCP Python bindings</summary>
@@ -93,10 +108,11 @@ for height, window, first in [(20, 6, 8), (24, 9, 12)]:
    floors at 12 and 13, and the through exit at 24. The 12 mm floor is
    deliberately distinct from the 13 mm neighbor. Reverse all three
    dimensions at fixed identity and require the source bytes.
-3. Refuse an old rectangle floor or an old exit rim even if other layers
-   agree. Only then carry one build into a combined native trial. A second
-   edit in CATIA, Update, Save and remeasurement after restart remain the
-   acceptance gate. The [M4 native transfer](#next-combined-test) retains
+3. Refuse an old rectangle floor or an old stock and exit even if other
+   layers agree. In the next combined trial change the rectangle width
+   from 50 to 54 on the edited plate. Require X corners ±27 and
+   [456,771.55 mm³](../formats/h166.md#native-gate) after Update,
+   save and restart. The [M4 native transfer](#next-combined-test) retains
    priority in the next authorized session.
 
 ## Next combined test

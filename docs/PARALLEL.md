@@ -33,11 +33,13 @@ to the same depth. M4 keeps the source shape while M5 moves a floor.
 M6 checks each against the dimensions appropriate to that route.
 
 [H-163](../formats/h163.md) supports independently chosen extents and
-joint edits. The next shared output is [one mounting plate](ROADMAP.md#next-offline-build).
-M5 owns the rectangular profile and Hole composition. M6 compares the
-requested dimensions, the independent solid and the display. M4 can
-use the same input for a separate pending check. Keep native transport
-and persistence as distinct gates.
+joint edits. [H-166](../formats/h166.md) combines a rectangular Pocket
+and three Holes. M4 independently marks the three edits one at a time
+and keeps the old shape. M5 rebuilds them together. M6 rejects crossed
+solids and displays, including a rotated Pocket with unchanged moments.
+The [next shared output](ROADMAP.md#next-offline-build) needs a Hole
+whose visible wall starts at a moving Pocket floor. Keep the existing
+rejection until the ancestry and both shape checks agree.
 
 The [parallel H-162 reader](https://github.com/MLYengineering/catre/blob/3d1218b82f90ba2ef0804931cfcafaeac398e371/formats/h162.md)
 reports reaching the end of the objects in 245 of 263 older specifications.
@@ -71,7 +73,7 @@ compare to the **requested** shape immediately.
 ## Shared evidence
 
 Start with the centered XY plate in millimetres. Positive Z is Pad height.
-The circular Pocket enters at Z = 0. Hole coordinates are signed in the
+Either Pocket profile enters at Z = 0. Hole coordinates are signed in the
 plate frame. Each route owns a separate verdict.
 
 | Layer | Require | Stop or withhold the claim |

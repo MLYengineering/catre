@@ -90,6 +90,7 @@ K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
 | [M5.5](M5.md#remove-one-hole) | M5.4 dimensions plus Pocket diameter and depth. The original Hole 2 remains. A surviving Hole 1 with a Pocket uses K20. |
 | [M5.6](M5.md#remove-the-middle-hole) | Pad height, optional Pocket diameter and depth, each active Hole's diameter and two offsets. Includes original Hole 3, all through. |
 | [M5.7](M5.md#choose-each-hole-and-edit-several-dimensions-together) | Same diameters, offsets and Pad and Pocket controls, plus an independent depth for each blind Hole. Use `hole.depth` for one Hole. |
+| [M5.8](M5.md#a-mounting-plate-with-a-rectangular-pocket) | `pad.height`, `pocket.width`, `pocket.length`, `pocket.depth` and the positioned Hole dimensions from M5.7. The rectangular Pocket has no diameter. |
 
 For a single positioned Hole use `hole.*` and inspect `hole_slots` for
 its original number. For multiple Holes use the exact numbered keys from

@@ -165,7 +165,13 @@ class Experiment:
             from tools.solver77 import Sketches
             # A flat-bottom section adds one line and one point before the
             # two offset pairs. A later Hole moves by those two records too.
-            start = 82 if self.chain[1].kind == 'Pocket' else 55
+            start = 55
+            if self.chain[1].kind == 'Pocket':
+                # The centered rectangle has a second four-line sketch and
+                # eight constraints. The circle has a single radius driver.
+                profile = self.groups[self.chain[1].sketch]
+                lines = [j for j in profile if self.rows[j].kind == '2DLine']
+                start = 95 if len(lines) == 4 else 82
             for step in self.chain[1:]:
                 if step.operation == i:
                     break

@@ -61,6 +61,7 @@ def external(exe, raw, expected, height):
         selected = [v for v in features if v not in holes or v == f]
         reader141._normalize(deepcopy(dict(design, features=selected)), (x, y), height, abs(y),
                              blind_depth=depth)
+    return design
 
 
 def survey(*, kernel=False, cadmpeg=None, case=None):

@@ -313,6 +313,11 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-166](../formats/h166.md) · Established offline for the rectangular
+mounting plate. Three simultaneous changes matched the predeclared solid
+and reversed byte for byte. A rotated Pocket can agree on the volume,
+centroid and all six circular rims. Compare its eight corners as well.
+
 [H-163](../formats/h163.md) · Established offline on a numbered Hole
 collection. All 52 selections reopened and 54 independent depth
 edits reversed. Open CASCADE matched 106 states. A joint swap

@@ -46,6 +46,12 @@ original bytes after reinsertion at fixed identity. The kernel matched
 positions and exchanging their depths yield the same shape in the
 control. The intended owners differ. A two-byte display swap also
 escapes a triangle comparison.
+[H-166](formats/h166.md) adds a centered rectangular Pocket with
+positioned Holes. All 26 nonempty selections on one plate reopened
+and matched the OCP and cadmpeg checks. A joint edit moved three
+drivers and kept 12 fixed. The solid, display and reverse reconstruction
+passed. Rotating the Pocket preserves the volume, signed centroid and
+all six circular rims. Its corners expose the wrong cut.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -247,19 +253,15 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and
-records the first refusal. [PR #90](https://github.com/MLYengineering/catre/pull/90)
-corrected the parameter ID check and reports 1,067 structurally verified
-edits in 394 distinct public files. The [pending control](formats/h159-survivor.md#pending-edits)
-checks synthetic R21 only. An independent R19 flag and marker comparison
-remains open.
-[M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs
-and eight operation sequences in eleven layouts. The next offline
-build is [a mounting plate with a rectangular Pocket and three true
-Holes](docs/ROADMAP.md#next-offline-build). Require a joint edit of
-Pad height, Pocket depth and one blind depth. Compare both revisions
-to the fixed reference solids. Stop on lost corners, wrong owners,
-unexpected exit levels or a stale display. Keep native transport and
-acceptance as separate gates.
+records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected
+edits on 394 public inputs. Native transport still comes first.
+[M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
+in thirteen layouts. [H-166](formats/h166.md) closes the offline
+rectangular mounting plate gate. Next try [a through Hole inside
+the Pocket](docs/ROADMAP.md#next-offline-build). Its visible entrance
+must follow the moving floor. Keep both shape checks and the disjoint
+control. In a combined native test use the [54 mm width target](formats/h166.md#native-gate)
+on the disjoint design.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

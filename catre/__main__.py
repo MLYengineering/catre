@@ -19,6 +19,8 @@ def main():
     pocket = build.add_mutually_exclusive_group()
     pocket.add_argument('--pocket', type=float, nargs=2, action=Once, metavar=('RADIUS', 'DEPTH'),
                         help='cut the Pad or insert a Pocket before positioned Holes')
+    pocket.add_argument('--rect-pocket', type=float, nargs=3, action=Once, metavar=('WIDTH', 'LENGTH', 'DEPTH'),
+                        help='centered rectangular Pocket before any positioned Holes')
     pocket.add_argument('--remove-pocket', action='store_true',
                         help='remove a Pocket ahead of positioned Holes in --from-part')
     pocket.add_argument('--remove-hole', type=int, choices=(1, 2, 3), action=Once,
@@ -57,7 +59,8 @@ def main():
             build.error('removal requires --from-part without new Holes')
         if a.blind_hole and (a.free_hole or a.positioned_hole):
             build.error('--blind-hole always uses positioned Holes')
-        if a.from_part and not (a.pocket or a.hole or a.blind_hole or a.bore or a.remove_pocket or a.remove_hole):
+        if a.from_part and not (a.pocket or a.rect_pocket or a.hole or a.blind_hole or a.bore
+                                or a.remove_pocket or a.remove_hole):
             build.error('add or remove a Pocket or Hole')
         try:
             design = pad(*a.pad) if a.pad else reopen(a.from_part, expected_sha256=a.expect_sha256)
@@ -68,6 +71,8 @@ def main():
             elif a.pocket:
                 insert = design.insert_pocket if design.positioned else design.pocket
                 design = insert(*a.pocket)
+            elif a.rect_pocket:
+                design = design.rectangular_pocket(*a.rect_pocket)
             if a.blind_hole:
                 design = design.blind_hole(*a.blind_hole)
             for number, x, y, diameter, end in a.bore or ():

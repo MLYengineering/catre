@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-166 · Does a rectangular Pocket survive three Hole cuts and a joint edit?](H-166.md)
+
 M5 and M6 · [H-163 · Can each Hole choose its own extent?](H-163.md)
 
 The Hole studies use the suffixes `-holes` and `-blind` to distinguish

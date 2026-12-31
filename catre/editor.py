@@ -169,11 +169,17 @@ def _composed(raw, uid):
     """Expose canonical generator layouts without a legacy editor."""
     from .bore56 import Blind
     from .generator import inspect, pad
+    from .pocket import Window
 
     design, _ = inspect(raw)
     stock = design.stock
     values = {'pad.height': stock.height}
-    if design.recess:
+    rectangle = isinstance(design.recess, Window)
+    if rectangle:
+        cut = design.recess.cutter
+        values.update({'pocket.width': cut.width, 'pocket.length': cut.depth,
+                       'pocket.depth': cut.height})
+    elif design.recess:
         values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
     drivers = [(i, f'hole{i}' if len(design.groups) > 1 else 'hole', bore)
                for i, bore in design.groups]
@@ -186,7 +192,9 @@ def _composed(raw, uid):
 
     def render(d, identity):
         result = pad(stock.width, stock.depth, d['pad.height'])
-        if design.recess:
+        if rectangle:
+            result = result.rectangular_pocket(d['pocket.width'], d['pocket.length'], d['pocket.depth'])
+        elif design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
         for number, key, bore in drivers:
             args = (copysign(d[f'{key}.offset_x'], bore.x),
@@ -198,7 +206,9 @@ def _composed(raw, uid):
         return result._render(identity)
 
     family = 'K5.10' if design.recess else 'Q2'
-    if design.has_blind:
+    if rectangle:
+        family = 'M5.8'
+    elif design.has_blind:
         family = 'M5.7'
     elif 3 in design.hole_slots:
         family = 'M5.6'

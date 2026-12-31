@@ -30,8 +30,37 @@ def _rims(shape):
     return sorted(rims)
 
 
+def _window_corners(shape, width, length):
+    """Measure vertices of vertical interior planes, excluding cylindrical seams."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_Plane
+    from OCP.TopAbs import TopAbs_VERTEX, TopAbs_FACE
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS
+
+    corners = set()
+    faces = TopExp_Explorer(shape, TopAbs_FACE)
+    while faces.More():
+        face = TopoDS.Face_s(faces.Current())
+        faces.Next()
+        surface = BRepAdaptor_Surface(face)
+        if surface.GetType() != GeomAbs_Plane or surface.Plane().Axis().Direction().Z() != 0:
+            continue
+        vertices = TopExp_Explorer(face, TopAbs_VERTEX)
+        while vertices.More():
+            vertex = TopoDS.Vertex_s(vertices.Current())
+            vertices.Next()
+            x, y, z = BRep_Tool.Pnt_s(vertex).Coord()
+            if abs(x) < width/2 and abs(y) < length/2:
+                corners.add((x, y, z))
+    if len(corners) != 8:
+        raise ValueError('Open CASCADE rectangular Pocket corner count')
+    return sorted(map(list, corners))
+
+
 def check(measured, *, width, length, height, pocket=None, hole=None, second=None, third=None):
-    """Compare final volume, signed centroid, bounds and available rims with an independent B-rep."""
+    """Compare volume, signed centroid, bounds, rectangular corners and rims with a B-rep."""
     import OCP
     from OCP.Bnd import Bnd_Box
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
@@ -49,7 +78,13 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
         raise ValueError('invalid stock')
     stock = BRepPrimAPI_MakeBox(gp_Pnt(-width/2, -length/2, 0), width, length, height).Shape()
 
-    openings = []
+    openings, window = [], None
+
+    def subtract(shape, tool):
+        op = BRepAlgoAPI_Cut(shape, tool)
+        if not op.IsDone():
+            raise ValueError('Open CASCADE cut failed')
+        return op.Shape()
 
     def cut(shape, x, y, radius, depth):
         if not all(type(v) in (float, int) and isfinite(v) for v in (x, y)):
@@ -58,16 +93,25 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             raise ValueError('cut reaches edge')
         if any(hypot(x-u, y-v) <= r+radius for u, v, r in openings):
             raise ValueError('overlapping cuts')
+        if window:
+            a, b, _ = window
+            u, v = min(a/2, max(x, -a/2)), min(b/2, max(y, -b/2))
+            if hypot(x-u, y-v) <= radius:
+                raise ValueError('overlapping cuts')
         openings.append((x, y, radius))
         # Extend past the entrance by 1 mm to avoid coincident end faces.
         axis = gp_Ax2(gp_Pnt(x, y, -1), gp_Dir(0, 0, 1))
         tool = BRepPrimAPI_MakeCylinder(axis, radius, depth+1).Shape()
-        op = BRepAlgoAPI_Cut(shape, tool)
-        if not op.IsDone():
-            raise ValueError('Open CASCADE cut failed')
-        return op.Shape()
+        return subtract(shape, tool)
 
-    if pocket is not None:
+    if pocket is not None and len(pocket) == 3:
+        window = pocket
+        a, b, depth = window
+        if not (all(map(dimension, window)) and a < width and b < length and depth < height):
+            raise ValueError('invalid rectangular Pocket')
+        tool = BRepPrimAPI_MakeBox(gp_Pnt(-a/2, -b/2, -1), a, b, depth+1).Shape()
+        stock = subtract(stock, tool)
+    elif pocket is not None:
         radius, depth = pocket
         if not (dimension(radius) and dimension(depth) and depth < height):
             raise ValueError('invalid blind pocket')
@@ -103,6 +147,8 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
                   rims=_rims(stock))
     if len(result['rims']) != 2*len(openings):
         raise ValueError('Open CASCADE rim count')
+    if window:
+        result['window_corners'] = _window_corners(stock, width, length)
     try:
         solid = measured['solid']
         if not isclose(result['volume_mm3'], solid['volume_mm3'], abs_tol=1e-6, rel_tol=1e-10):
@@ -111,13 +157,17 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             if not all(isclose(a, b, abs_tol=1e-7, rel_tol=0)
                        for a, b in zip(result[field], solid[field], strict=True)):
                 raise ValueError('Open CASCADE mismatch in '+field)
-        if 'rims' in solid or second is not None or blind:
-            observed = sorted(solid['rims'])
-            if len(observed) != len(result['rims']) or not all(
+        fields = ['window_corners'] if window else []
+        if 'rims' in solid or second is not None or blind or window:
+            fields.append('rims')
+        for field in fields:
+            observed = sorted(solid[field])
+            if len(observed) != len(result[field]) or not all(
                     isclose(a, b, abs_tol=1e-7, rel_tol=0)
-                    for expected, actual in zip(result['rims'], observed)
+                    for expected, actual in zip(result[field], observed)
                     for a, b in zip(expected, actual, strict=True)):
-                raise ValueError('Open CASCADE rim mismatch')
+                label = 'rim' if field == 'rims' else 'rectangular Pocket corner'
+                raise ValueError('Open CASCADE '+label+' mismatch')
     except (KeyError, TypeError, OverflowError) as exc:
         raise ValueError('incomplete solid measurement') from exc
     return result

@@ -210,11 +210,13 @@ def with_display(raw,*,variant="original"):
         if 'Hole' in kinds:
             # Preserve 48-point reference rims where the rank budget allows.
             sag = SAG
-            cuts = kinds.count('Hole') + kinds.count('Pocket')
-            # Each cut has four half circles. Use even segment counts for
-            # extrema and reserve eight corner ranks. The sag guard can ask
+            windows = sum(kind == 'Pocket' and kinds[i-1] == '2DLine'
+                          for i, kind in enumerate(kinds))
+            cuts = kinds.count('Hole') + kinds.count('Pocket') - windows
+            # Each round cut has four half circles. Use even segment counts for
+            # extrema and reserve eight ranks per box. The sag guard can ask
             # for more samples. Never truncate a mesh to fit a byte index.
-            minimum = min(resolution, 2*((254-8)//(8*cuts)))
+            minimum = min(resolution, 2*((254-8*(1+windows))//(8*cuts)))
         elif kinds.count('2DCircle')>2:
             sag = SAG
     mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)

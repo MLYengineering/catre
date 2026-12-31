@@ -6,8 +6,9 @@ from . import k1, k13
 from .bore56 import Blind
 from .cgm_pad import Journal
 from .construct import Block
-from .pocket import Pair, Plate
+from .pocket import Pair, Plate, Window, _clear_of_window
 from .scope import need
+from .sketch_plane import separate_profile
 from .spec_stream import parse
 from .through63 import Through
 
@@ -36,6 +37,9 @@ def journal(pocket, through, second=None, *more):
     """Build each Hole in physical order with its own through or blind section."""
     if type(pocket) is Block:
         block, cuts = pocket, []
+    elif type(pocket) is Window:
+        need(not pocket.through, 'expected blind rectangular Pocket')
+        block, cuts = pocket.base, [pocket]
     else:
         need(type(pocket) is Plate and not pocket.through and pocket.x == pocket.y == 0,
              'expected centered blind Pocket')
@@ -51,7 +55,10 @@ def journal(pocket, through, second=None, *more):
         tool = Plate(block, hole.diameter/2, None if is_through else hole.depth, hole.x, hole.y)
         need(tool.through == is_through, 'blind Hole requires a floor')
         for previous in cuts:
-            Pair((previous, tool))
+            if type(previous) is Window:
+                need(_clear_of_window(tool, previous), 'Hole intersects rectangular Pocket')
+            else:
+                Pair((previous, tool))
         cuts.append(tool)
         sections[_prefix(len(cuts))+'circle'] = (section, wire, is_through)
 
@@ -76,6 +83,9 @@ def journal(pocket, through, second=None, *more):
                   flags=row.flags, step=row.tag-previous)
         previous = row.tag
     need(not sections and resume is None, 'missing Hole section')
+    if type(pocket) is Window:
+        # Preserve the K5.7 separation of sketch edges and stock-plane trims.
+        return separate_profile(j, pocket.cutter)
     return j
 
 
@@ -83,10 +93,16 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
     """Each Hole replaces the entry cap. Only a through Hole replaces the exit cap."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     if pocket:
-        need(ops[:2] == [(25, 'Pad'), (62, 'Pocket')] and previous == 85 and len(faces) == 9,
+        # A rectangular sketch carries four edges and generates four side
+        # faces. The result scope follows both the sketch and the cutter.
+        rectangular = 'cut_skc0' in ids
+        sides, op = (4, 65) if rectangular else (2, 62)
+        need(ops[:2] == [(25, 'Pad'), (op, 'Pocket')] and previous == 81+2*sides
+             and len(faces) == 7+sides,
              'unexpected Pocket history')
-        entry, wall1, wall2, floor, exit_face, *sides = faces
-        carried = [wall1, wall2, floor, *sides]
+        entry, *walls_and_floor = faces[:sides+2]
+        exit_face, *stock_sides = faces[sides+2:]
+        carried = [*walls_and_floor, *stock_sides]
         key = entry+1
     else:
         need(ops[0] == (25, 'Pad') and previous == 54 and len(faces) == 6, 'unexpected Pad history')
@@ -144,7 +160,12 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
 
 
 def history(cgm, spec, identity, j):
-    pocket = 'cut_circle' in j.ids
-    need(sum(r.kind == 'Pocket' for r in parse(spec).rows) == int(pocket), 'Pocket history count')
-    after = partial(_holes, pocket=pocket, ids=j.ids)
+    shapes = sum(name in j.ids for name in ('cut_circle', 'cut_skc0'))
+    kinds = {r.serial:r.kind for r in parse(spec).rows}
+    pockets = [n for n, k in kinds.items() if k == 'Pocket']
+    need(shapes <= 1 and len(pockets) == shapes, 'Pocket history count')
+    if pockets:
+        profile = '2DLine' if 'cut_skc0' in j.ids else '2DCircle'
+        need(kinds.get(pockets[0]-1) == profile, 'Pocket profile shape')
+    after = partial(_holes, pocket=bool(pockets), ids=j.ids)
     return k1.graph(cgm, spec, identity, j, after_pockets=after)

@@ -39,6 +39,14 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-166 · Rectangular profile and separate Hole limits.** On the
+[synthetic mounting plate](../formats/h166.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+reads the rectangular sketch pick, dimension endpoints, opposite
+edges and three positioned Hole extents. The optional parser at
+231d154 independently decodes both meshes. OCP 7.8.1.1 uses separately
+constructed cuts to compare the solid, corners and rims. None of these
+readers establishes that CATIA will solve the edited sketch.
+
 **H-163 · Matching an arc to its neighbors.** The [two-byte control](../formats/h163.md#two-changed-bytes)
 exchanges the two edge identifiers of one flat floor in a synthetic
 R21 plate. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)

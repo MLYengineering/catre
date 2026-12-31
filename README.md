@@ -8,6 +8,13 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Build a mounting plate with a rectangular pocket and three Holes](docs/M5.md#a-mounting-plate-with-a-rectangular-pocket).
+Change the stock height, pocket depth and one blind depth together.
+The [offline check](formats/h166.md) follows each floor, the through
+exit and the sketch dimensions. Turning the rectangle through 90°
+preserves the volume and centroid. The corner check catches the error.
+This design still needs a native edit cycle.
+
 [Choose the depth of each Hole and edit several dimensions together](docs/M5.md#choose-each-hole-and-edit-several-dimensions-together).
 The example exchanges two Hole positions in one regeneration. Either
 single move would put one cutter on top of the other. The

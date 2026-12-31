@@ -17,7 +17,7 @@ from .document import project
 from .feature_groups import compose, validate_groups
 from .lineage import confirmed
 from .mounting_io import MAX_BYTES, load, publish
-from .pocket import Pair, Plate
+from .pocket import Pair, Plate, Window, _clear_of_window
 from .product import Identity
 from .scope import need
 from .spec_stream import parse
@@ -32,7 +32,7 @@ def pad(width, length, height):
 @dataclass(frozen=True)
 class Design:
     stock: Block
-    recess: Plate | None = None
+    recess: Plate | Window | None = None
     groups: tuple[tuple[int, Through | Blind], ...] = ()
     positioned: bool = False
 
@@ -44,9 +44,11 @@ class Design:
             need(self.positioned or self.groups[-1][0] == 1, 'only one free Hole supported')
         if self.recess is not None:
             c = self.recess
-            need(type(c) is Plate and c.base == self.stock and not c.through and c.x == c.y == 0,
-                 'expected centered blind Pocket on this Pad')
-        openings = [self.recess] if self.recess else []
+            need((type(c) is Window or type(c) is Plate and c.x == c.y == 0)
+                 and c.base == self.stock and not c.through, 'expected centered blind Pocket on this Pad')
+            if type(c) is Window:
+                need(not self.groups or self.positioned, 'rectangular Pocket requires positioned Holes')
+        openings = [self.recess] if type(self.recess) is Plate else []
         for h in self.holes:
             if type(h) is Blind:
                 h.packets()
@@ -55,6 +57,8 @@ class Design:
             else:
                 h.section().packets()
                 opening = Plate(self.stock, h.diameter/2, None, h.x, h.y)
+            if type(self.recess) is Window:
+                need(_clear_of_window(opening, self.recess), 'Hole intersects rectangular Pocket')
             for existing in openings:
                 Pair((existing, opening))
             openings.append(opening)
@@ -90,6 +94,11 @@ class Design:
         """Add one centered blind circular cut before any Hole."""
         need(self.recess is None and self.bore is None, 'Pocket requires a bare Pad')
         return replace(self, recess=Plate(self.stock, radius, depth))
+
+    def rectangular_pocket(self, width, length, depth):
+        """Insert a centered, dimensioned blind rectangle before any positioned Holes."""
+        need(self.recess is None, 'Pad already has a Pocket')
+        return replace(self, recess=Window(self.stock, Block(width, length, depth)))
 
     def without_pocket(self):
         """Remove the centered Pocket but keep the positioned Holes."""
@@ -139,8 +148,11 @@ class Design:
     def geometry(self):
         """Geometry uses physical cut order. See hole_slots for the driver numbers."""
         b, c = self.stock, self.recess
-        dims = dict(width=b.width, length=b.depth, height=b.height,
-                    pocket=(c.radius, c.depth) if c else None, hole=None)
+        if type(c) is Window:
+            pocket = c.cutter.width, c.cutter.depth, c.cutter.height
+        else:
+            pocket = (c.radius, c.depth) if c else None
+        dims = dict(width=b.width, length=b.depth, height=b.height, pocket=pocket, hole=None)
         for key, h in zip(('hole', 'second', 'third'), self.holes):
             dims[key] = (h.x, h.y, h.diameter) + ((h.depth,) if type(h) is Blind else ())
         return dims
@@ -151,7 +163,9 @@ class Design:
         make = (partial(compose, pocket=c, positioned=True, groups=self.groups)
                 if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
-            if self.has_blind:
+            if type(c) is Window:
+                name, offset = 'M5_8', 146+60*(self.hole_slots[-1]-1)
+            elif self.has_blind:
                 name, offset = 'M5_7', 146+60*(self.hole_slots[-1]-1)
             elif 3 in self.hole_slots:
                 name, offset = 'M5_6', 266
@@ -167,6 +181,9 @@ class Design:
             name, offset = 'K14', 106
             journal = k13.journal(b, h.section(), through=True)
             history, modes = k13.history, hole_spec.modes
+        elif type(c) is Window:
+            from tools import k57
+            return k57.build([b.width, b.depth, b.height], list(self.geometry()['pocket']), uid)[0]
         elif c:
             name, offset, journal = 'K2', 87, k1.journal(c)
             history, modes = k1.graph, k1.modes
@@ -201,12 +218,13 @@ def _positioned_layout(stream):
     """Dispatch only. A single first Hole with a Pocket retains K20's strict reader."""
     count = len(stream.rows)
     blind = sum(alias in stream.words for alias in ('Bore_Blind', 'Bore_Blind_2', 'Bore_Blind_3'))
-    if blind:
+    rectangle = 'Pocket_Rect' in stream.words
+    if blind or rectangle:
         # One radial line and endpoint per flat floor. Exact aliases and
         # depth ownership are checked separately via the feature links.
         holes = sum(row.kind == 'Hole' for row in stream.rows)
         prefix = 81 if any(row.kind == 'Pocket' for row in stream.rows) else 54
-        return blind <= holes <= 3 and count == prefix + 39*holes + 2*blind
+        return max(1, blind) <= holes <= 3 and count == (94 if rectangle else prefix) + 39*holes + 2*blind
     return count in (93, 132, 159, 171, 198) or (
         count == 120 and any(f'Bore_Through_{i}' in stream.words for i in (2, 3)))
 
@@ -225,6 +243,10 @@ def _recover(raw, stream):
     if count == 87:
         seen = k14.check(raw)
         return pad(*seen['stock_mm']).hole(**seen['bore_mm'])
+    if count == 94:
+        from .k5 import read_window
+        window = read_window(read_regions(raw)[16].payload)
+        return Design(window.base, window)
     if _positioned_layout(stream):
         return _positioned(raw, stream)
     need(count in (116, 120), 'unsupported plate layout')
@@ -234,14 +256,14 @@ def _recover(raw, stream):
 
 def _positioned(raw, stream):
     """Bind each driver to its own sketches, prior solid and history walls."""
-    from .feature_groups import read_groups
+    from .feature_groups import read_chain
     from .radius import verify_radius
     from .sketch_dimension import verify_dimensions
     from tools import key80, lineage70, pocket73, solver77, table61, update57
     from tools.mixed55 import Experiment
 
     e = Experiment(raw)
-    groups = read_groups(e.s)
+    groups, window = read_chain(e.s)
     holes = [h for _, h in groups]
     with_pocket = any(row.kind == 'Pocket' for row in stream.rows)
     expected = ['Pad'] + (['Pocket'] if with_pocket else []) + ['Hole'] * len(holes)
@@ -250,14 +272,27 @@ def _positioned(raw, stream):
     centered._root_refs(e.s, e.chain[-1].operation)
     need(body_modes.modes(e.s) == read_regions(raw)[30].payload, 'body mode disagreement')
     key80.bindings(e.s)
-    constraints = 8 + int(with_pocket) + 2*len(holes)
+    rectangle = window is not None
+    constraints = 8 + (8 if rectangle else int(with_pocket)) + 2*len(holes)
     need([n for _, n, _, _ in solver77.ordinals(e)] == list(range(1, constraints+1)),
          'constraint ordinals')
     width, length = verify_dimensions(e.s, e.rows, e.w, pad_step.sketch, centered=True)
     height = e.length(e.link(pad_step.operation, 'EndLimit', 'Limit'), 'Length', 'Length')['mm']
     stock = Block(e.node(width-1, 'LENGTH').value, e.node(length-1, 'LENGTH').value, height)
     cut, kept = None, set()
-    if with_pocket:
+    if rectangle:
+        from .cgm_check import objects
+        from .k5 import rectangle_history
+        from .scope import read_graph
+
+        cut = window
+        need(cut.base == stock, 'rectangle stock disagreement')
+        regions = read_regions(raw)
+        scopes, cells, _ = read_graph(regions[23].payload)
+        cgm = regions[20].payload
+        _, _, kept = rectangle_history(cgm, objects(cgm), {s.feature: s for s in scopes.values()},
+                                       cells, e.chain[1].sketch, cut, require_local_plane=True)
+    elif with_pocket:
         profile = pocket73.trace(raw)
         radius = verify_radius(e.s, stream, e.nodes, sk=e.chain[1].sketch)
         need(radius['stored'] == profile['radius_mm'] and profile['center_mm'] == [0, 0],

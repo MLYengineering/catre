@@ -12,7 +12,7 @@ from tools import plate_reference, reader141, repeat158
 from tools.mixed55 import Experiment
 
 
-def bindings(raw, *, count=2):
+def bindings(raw, *, count=2, include_limit=False):
     """Recover serials and persistent object IDs along actual operation links."""
     e = Experiment(raw)
     holes = []
@@ -25,8 +25,20 @@ def bindings(raw, *, count=2):
         values = [relationship(e.rows[i].data, e.w)['values'][0] for i in axis]
         members = [op, step.result, sketch, step.sketch, e.link(op, 'Diameter', 'LENGTH'),
                    *axis, *values]
+        if include_limit:
+            limit = e.link(op, 'StartLimit', 'HoleLimit')
+            # The through limit has no live Length ID. Its owned depth
+            # record only tracks the stock height in the serial roster.
+            if 'Length' in e.nodes[limit].refs:
+                depth = e.link(limit, 'Length', 'LENGTH')
+            else:
+                _, details = e.hole(op, step.sketch)
+                need(details['length'].get('evidence') == 'roster only', 'missing depth link')
+                depth = e.fields(limit)['Length']
+            members.extend((limit, depth))
         holes.append(dict(serials=members, ids=[e.key(i)['oid'] for i in members]))
-    need(len(holes) == count and len({k for h in holes for k in h['ids']}) == 9*count,
+    size = 11 if include_limit else 9
+    need(len(holes) == count and len({k for h in holes for k in h['ids']}) == size*count,
          'missing or shared Hole member')
     return holes
 

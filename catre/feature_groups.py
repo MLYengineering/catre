@@ -6,6 +6,7 @@ predecessor. Relocate those numbers after the preceding groups are known.
 """
 from collections import Counter
 from dataclasses import replace
+from struct import error as StructError
 
 from .assembly import indexed
 from .bore56 import Blind, LINE, PLANE, SECTION, data_packet
@@ -16,8 +17,8 @@ from .graph import compact_at, decode, word
 from .hole_fields import ROWS, WORDS, programs
 from .hole_links import remap
 from .hole_spec import _append, hide_sketches
-from .links import references, vector
-from .pocket import Pair, Plate, pocket_rows
+from .links import profile_links, references, vector
+from .pocket import Pair, Plate, Window, _clear_of_window, pocket_rows
 from .position import distance, owner
 from .scope import need
 from .spec_stream import assemble, dictionary, parse, ref
@@ -25,6 +26,7 @@ from .synchro import links as targets, parts
 from .through63 import Through, through_programs
 
 
+_RECT = ('Sketch_Rect', 'Pocket', 'Pocket_Rect', 'Depth')
 _CIRCLE = ('Sketch_Circle', '2DCircle', 'Circle', 'Pocket', 'Pocket_Circle', 'Depth',
            'Center', 'Radius', 'CstAttr_Dimension', 'CstAttr_DimensionAxis')
 
@@ -106,9 +108,24 @@ def validate_groups(groups):
         previous = number
 
 
+def _validate_cuts(block, pocket, groups):
+    cuts = [pocket] if pocket is not None else []
+    for _, bore in groups:
+        need(type(bore.diameter) in (float, int), 'Hole diameter')
+        depth = bore.depth if type(bore) is Blind else None
+        opening = Plate(block, bore.diameter/2, depth, bore.x, bore.y)
+        need(type(bore) is Through or not opening.through, 'blind Hole depth')
+        for existing in cuts:
+            if type(existing) is Window:
+                need(_clear_of_window(opening, existing), 'Hole intersects rectangular Pocket')
+            else:
+                Pair((existing, opening))  # require separated cuts
+        cuts.append(opening)
+
+
 def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1,
             groups=None):
-    """Build CATPrtCont from a Block, optional centered Plate and up to three Holes.
+    """Build CATPrtCont from a Block, optional centered Pocket and up to three Holes.
 
     Pass Identity.sketch as identity. For positioned groups, each pair
     supplies the original Hole number and its dimensions. The number
@@ -129,22 +146,15 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
              'expected positioned groups without legacy Hole arguments')
         validate_groups(groups)
     centered = pocket is not None or positioned
+    rectangular = type(pocket) is Window
     if pocket is not None:
-        need(type(pocket) is Plate and pocket.base == block and not pocket.through
-             and pocket.x == pocket.y == 0, 'centered blind Pocket on this Pad required')
-    cuts = [pocket] if pocket is not None else []
-    for _, bore in groups:
-        need(type(bore.diameter) in (float, int), 'Hole diameter')
-        depth = bore.depth if type(bore) is Blind else None
-        opening = Plate(block, bore.diameter/2, depth, bore.x, bore.y)
-        need(type(bore) is Through or not opening.through, 'blind Hole depth')
-        for existing in cuts:
-            Pair((existing, opening))  # require separated cuts
-        cuts.append(opening)
+        need((rectangular and positioned or type(pocket) is Plate and pocket.x == pocket.y == 0)
+             and pocket.base == block and not pocket.through, 'centered blind Pocket on this Pad required')
+    _validate_cuts(block, pocket, groups)
 
     names = PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block')
     if pocket is not None:
-        names += _CIRCLE
+        names += _RECT if rectangular else _CIRCLE
     if positioned:
         names += ('Offset',)
     if groups:
@@ -171,16 +181,30 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     members = [(15, base.ident+39), previous]
     count = 1
     extra_links = []
-    if pocket is not None:
+    context = base
+    if rectangular:
+        # Keep the Pad and numbered Holes at their existing IDs. The 50-slot
+        # rectangle interval ends before the plane IDs, which start at -16.
+        context = replace(base, serial=14+len(objects)+7, ident=base.ident-70,
+                          stamp=base.stamp+90)
+        options = dict(shared=True, axis_constraints=True, dimensions=True, centered=True)
+        objects.extend(specification(pocket.cutter, context, 'Sketch_Rect', 'Pocket_Rect',
+                                     context.stamp-13, context.group, previous=base,
+                                     plane_id=root.plane_base, **options).values())
+        extra_links = profile_links(context, previous=previous[0], **options)
+        previous = (context.serial+4, context.ident+48)
+        members.extend(((context.serial-6, context.ident+39), previous))
+        count += 1
+    elif pocket is not None:
         first = 14+len(objects)+1  # prefix, then Pad group
-        circle = replace(base, serial=first+6, ident=base.ident+34, stamp=base.stamp+90)
-        sketch = (first, circle.ident+39)
-        objects.extend(specification(pocket.tool(), circle, 'Sketch_Circle', 'Pocket_Circle',
-                                     circle.stamp-13, circle.group, previous=base,
+        context = replace(base, serial=first+6, ident=base.ident+34, stamp=base.stamp+90)
+        sketch = (first, context.ident+39)
+        objects.extend(specification(pocket.tool(), context, 'Sketch_Circle', 'Pocket_Circle',
+                                     context.stamp-13, context.group, previous=base,
                                      plane_id=root.plane_base, radial=True,
                                      radial_ordinal=9 if positioned else 5).values())
-        extra_links = pocket_rows(circle, previous=previous[0], radial=True)
-        previous = (circle.serial+1, circle.ident+48)
+        extra_links = pocket_rows(context, previous=previous[0], radial=True)
+        previous = (context.serial+1, context.ident+48)
         members.extend((sketch, previous) if groups else (previous, sketch))
         count += 1
     # Reserve the prefix for type allocation. The final roster and references
@@ -193,7 +217,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         # Each span leaves room for local IDs 53 through 93 below the operation.
         index = number-1
         ident = base.ident+(140 if centered else 100)+60*index
-        previous, hidden = _hole(objects, links, words, circle if pocket is not None else base,
+        previous, hidden = _hole(objects, links, words, context,
                                  root, block, bore, previous, ident, positioned, index)
         members.append(previous)
         private.extend(hidden)
@@ -206,8 +230,9 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
                        frame(8, b''.join(links))+dictionary(words))
     if private:
         payload = hide_sketches(payload, private)
-    recovered = _check_bindings(payload, members, positioned=positioned)
+    recovered, window = _check_bindings(payload, members, positioned=positioned)
     need(not positioned or recovered == groups, 'positioned Hole group disagreement')
+    need(not rectangular or window == pocket, 'rectangular Pocket disagreement')
     return payload
 
 
@@ -398,6 +423,49 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     return bore
 
 
+def _window(payload, stream, rows, nodes, roster, groups):
+    """Check both active limits and owners as well as the shared K5 sketch checks."""
+    from .k5 import read_hole_prefix
+
+    sizes = [41 if type(bore) is Blind else 39 for _, bore in groups]
+    window = read_hole_prefix(payload, sizes)
+    need(not window.through and [i for i, _ in roster[:4]] == [15, 25, 55, 65],
+         'expected centered blind rectangular Pocket')
+    for sk, sketch, name in ((15, 'Sketch_Block', 'Pad_Block'), (55, 'Sketch_Rect', 'Pocket_Rect')):
+        op = sk+10
+        need(nodes[sk].alias == sketch and nodes[op].alias == name, 'rectangle aliases')
+        # The K5 reader checks IDs. Also require the active serial reference
+        # and its roster to select this Length, not the opposite limit.
+        limit = targets(rows[op+2], stream.words)
+        need(nodes[op+2].alias == 'FirstLimit'
+             and limit == {'_FtrList': [op+3, op+4], 'Length': op+4, 'Type': op+3},
+             'rectangle limit driver')
+        need(nodes[op].refs['Direction'] == nodes[op+9].ident
+             and targets(rows[op], stream.words)['Direction'] == op+9
+             and nodes[op+9].refs['Direction'] == nodes[op+8].ident
+             and targets(rows[op+9], stream.words)['Direction'] == op+8, 'rectangle direction')
+        for i in (sk, op):
+            owner(payload, stream, rows[i], (3, 2))
+        for i in (op+2, op+5, op+8, op+9, sk+38, sk+39):
+            owner(payload, stream, rows[i], (op, 2))
+        for i in (op+1, op+10, sk+36, sk+37):
+            owner(payload, stream, rows[i], (op,))
+        owner(payload, stream, rows[op+11], (op+10,))
+        for limit in (op+2, op+5):
+            for i in (limit+1, limit+2):
+                owner(payload, stream, rows[i], (limit,))
+        for i in range(sk+3, sk+6):
+            owner(payload, stream, rows[i], (sk+2, sk+2))
+            need(targets(rows[i], stream.words)['PlanarSupport'] == sk+2 and
+                 nodes[i].refs['PlanarSupport'] == nodes[sk+2].ident, 'rectangle axis support')
+        for i in (sk+1, sk+2, *range(sk+6, sk+10), *range(sk+22, sk+26)):
+            owner(payload, stream, rows[i], (sk, sk))
+        for i in range(sk+26, sk+32):
+            owner(payload, stream, rows[i], (sk, 2))
+    _validate_cuts(window.base, window, groups)
+    return window
+
+
 def _check_bindings(payload, members=None, *, positioned=False):
     """Check serial links and the separate object-ID operands on each group boundary."""
     stream = parse(payload)
@@ -468,17 +536,32 @@ def _check_bindings(payload, members=None, *, positioned=False):
     need(links(2)['CurrentFeature'] == prior and links(3)['ResultOUT'] == (prior, 'ResultOUT')
          and node(3).refs['ResultOUT'] == node(5).refs['ResultIN'] == solid, 'final result')
     result = tuple(groups)
+    window = None
     if positioned:
         validate_groups(result)
-    return result
+        if middle and ('Pocket_Rect' in stream.words or rows[61].kind != '2DCircle'):
+            window = _window(payload, stream, rows, nodes, roster, result)
+    return result, window
+
+
+def read_chain(payload):
+    """Read numbered positioned Holes and, when present, their rectangular Pocket."""
+    try:
+        return _check_bindings(payload, positioned=True)
+    except (KeyError, IndexError, TypeError, AttributeError, StructError) as exc:
+        raise ValueError('incomplete Hole binding') from exc
 
 
 def read_groups(payload):
     """Read positioned Holes with their original numbers in body order."""
-    try:
-        return _check_bindings(payload, positioned=True)
-    except (KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise ValueError('incomplete Hole binding') from exc
+    return read_chain(payload)[0]
+
+
+def read_window(payload):
+    """Recover the centered blind rectangular Pocket preceding positioned Holes."""
+    _, window = read_chain(payload)
+    need(window is not None, 'expected rectangular Pocket with positioned Holes')
+    return window
 
 
 def read_positioned(payload):
