@@ -133,7 +133,25 @@
         88,
         261
       ],
-      "stock_entry_carried": true
+      "stock_entry_carried": true,
+      "hole_limits": {
+        "start_lengths_mm": [
+          9.0,
+          10.0,
+          20.0
+        ],
+        "ownerless_lengths_mm": [
+          9.0,
+          10.0,
+          20.0
+        ],
+        "fields_missing_only_without_owner": [
+          "Init",
+          "NewBottomAngle",
+          "NewLength",
+          "NewType"
+        ]
+      }
     },
     {
       "design_mm": {
@@ -263,7 +281,25 @@
         88,
         261
       ],
-      "stock_entry_carried": true
+      "stock_entry_carried": true,
+      "hole_limits": {
+        "start_lengths_mm": [
+          9.0,
+          10.0,
+          23.0
+        ],
+        "ownerless_lengths_mm": [
+          9.0,
+          10.0,
+          23.0
+        ],
+        "fields_missing_only_without_owner": [
+          "Init",
+          "NewBottomAngle",
+          "NewLength",
+          "NewType"
+        ]
+      }
     }
   ]
 }

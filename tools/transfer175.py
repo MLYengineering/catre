@@ -58,6 +58,43 @@ def _moments(shape):
     return props.Mass(), props.CentreOfMass().Coord()
 
 
+def limit_roles(raw):
+    """Audit the example's Hole limits by ownership and links, never by depth."""
+    from tools import editor156, rows172
+    from catre.scope import need
+
+    doc = rows172.Spec(rows172.specification(raw))
+    rows = {}
+    for i in range(len(doc.spans)):
+        obj, links, _, _ = doc.row(i)
+        serial = obj['serial']
+        need(serial not in rows and not obj.get('opaque'), 'ambiguous example row')
+        rows[serial] = obj, links
+    values = {p['serial']: p['value'] for p in editor156.parameters(raw)}
+    holes = {i: link['links'] for i, (obj, link) in rows.items() if obj['kind'] == 'Hole'}
+    required = {'Init', 'NewType', 'NewLength', 'NewBottomAngle'}
+    owned, ownerless = {}, []
+    for serial, (obj, link) in rows.items():
+        if obj['kind'] != 'HoleLimit':
+            continue
+        depth = link['links']['Length']
+        need(rows[depth][0]['kind'] == 'LENGTH' and rows[depth][1]['owner'] == serial
+             and depth in link['links']['_FtrList'], 'wrong length owner')
+        missing = required - {field['name'] for field in obj['fields']}
+        owner = link['owner']
+        starts = [i for i, links in holes.items() if links['StartLimit'] == serial]
+        members = [i for i, links in holes.items() if serial in links['_FtrList']]
+        if owner is None:
+            need(not starts and not members and missing == required, 'unexpected ownerless limit')
+            ownerless.append(values[depth])
+        else:
+            need(starts == members == [owner] and owner not in owned and not missing, 'wrong start limit')
+            owned[owner] = values[depth]
+    need(len(ownerless) == len(owned) == len(holes) == 3, 'expected three pairs of limits')
+    return dict(start_lengths_mm=[owned[i] for i in holes], ownerless_lengths_mm=sorted(ownerless),
+                fields_missing_only_without_owner=sorted(required))
+
+
 def measure_pair(original, edited, *, cadmpeg=None):
     """Check only the two published synthetic requests. Never include a path or a digest."""
     import OCP
@@ -68,7 +105,9 @@ def measure_pair(original, edited, *, cadmpeg=None):
         expected = dict(width=180, length=110, height=height, pocket=(52, 32, recess),
                         hole=(-56, 24, 8, 9), second=(53, -23, 12, 10), third=(10, 4, 10))
         target = _moments(sample(height=height, recess=recess))
-        row = floor168.compare(path.read_bytes(), expected, target, True, cadmpeg)
+        raw = path.read_bytes()
+        row = floor168.compare(raw, expected, target, True, cadmpeg)
+        row['hole_limits'] = limit_roles(raw)
         result['states'].append(row)
     return result
 

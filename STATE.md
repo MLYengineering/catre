@@ -13,8 +13,6 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
-**STEP import, [H-175](formats/h175.md).** One synthetic solid became an editable plate. The interior Hole moved from Z = 6–20 to 8–23 mm after a joint edit. Try an independent exporter with the dimensions withheld. Stop on a wrong signed center, lost driver or residual face. Native acceptance is open.
-
 **Moving features, [H-172](formats/h172.md).** Every row of an R21 specification reads to its last byte, and a feature can be appended to another part from it: `python3 -m catre.universal add HOST DONOR FEATURE OUT`. 18 of 22 features from parts CATIA built pass every offline check, eight kinds. Solid and display stay the host's, the feature is pending. Whether CATIA builds it is the native question that decides this route. `tree` gives everything a specification says as plain data, the first step of taking a design out of CATIA.
 
 **One tool, [H-171](formats/h171.md).** [`catre.universal`](docs/UNIVERSAL.md) opens a part of either form, lists its lengths and angles, changes them by the strongest route that exists and creates parts of the 12 generated families. Regenerated where `catre.editor` knows the part, pending elsewhere, and each report says which and how far CATIA has confirmed that route. 546 public parts changed, checked and read back through it. Free composition joins when [#87](https://github.com/MLYengineering/catre/pull/87) is in.
@@ -82,6 +80,8 @@ and 9–24 after the joint edit. Both edits reversed byte for byte.
 A wrong parent can pass both saved shape checks. Verify the history
 and the face name as well as the two rims.
 Native-source insertion and native acceptance remain open.
+
+**STEP import, [H-175](formats/h175.md).** One synthetic solid became an editable plate. The interior Hole moved from Z = 6–20 to 8–23 mm after a joint edit. Try an independent exporter with the dimensions withheld. Stop on a wrong signed center, lost driver or residual face. Native acceptance is open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

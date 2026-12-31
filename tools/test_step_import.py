@@ -7,7 +7,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from catre import editor, generator, step_import
-from tools.transfer175 import _prism, _bore, _cut, _moments, sample, write_step
+from tools.transfer175 import _prism, _bore, _cut, _moments, sample, write_step, limit_roles
 
 
 @skipUnless(find_spec('OCP'), 'requires the Open CASCADE STEP reader')
@@ -34,7 +34,12 @@ class ImportTests(TestCase):
             path = Path(folder)/'out.CATPart'
             first = design.save(path)
             self.assertEqual(generator.reopen(path), design)
-            other = editor.edit_many(path.read_bytes(), {'pocket.depth': 8, 'pad.height': 23})
+            original = path.read_bytes()
+            other = editor.edit_many(original, {'pocket.depth': 8, 'pad.height': 23})
+        for raw, height in ((original, 20), (other, 23)):
+            limits = limit_roles(raw)
+            self.assertEqual(limits['start_lengths_mm'], [9, 10, height])
+            self.assertEqual(limits['ownerless_lengths_mm'], [9, 10, height])
         _, second = generator.inspect(other)
         for observed, reference, depth in ((first, baseline, 6), (second, sample(height=23, recess=8), 8)):
             self.assertEqual(observed['operations'], ['Pad', 'Pocket', 'Hole', 'Hole', 'Hole'])
