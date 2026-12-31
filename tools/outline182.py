@@ -1,0 +1,451 @@
+"""H-182: a profile of lines and arcs, written into a sketch.
+
+An arc is a row of the kind of a circle with two more fields, a start
+point and an end point, the way a line has them. Its numbers are those of
+the circle, `[x, y, turn, r, a0, a1, s]`: the start is the point at angle
+a0, the end the point at a1, and `s` says which way round: 1 against the
+clock, -1 with it.
+
+    measure    the arcs of a part against that reading
+    outline    give a sketch a closed profile of lines and arcs
+
+A new edge is made of rows that exist: a line with its two points and
+its tie from the sketch itself, a circle with its centre from a part
+that has one. The circle becomes an arc by two fields and two links that
+are copied from a line. Edges can be added, not taken out.
+
+Only the specification changes. What is built on the sketch is marked
+for CATIA to build. Whether CATIA does has not been tested.
+"""
+import argparse
+from collections import Counter
+import json
+import math
+from pathlib import Path
+from struct import pack
+
+from catre.check_document import read_regions
+from tools import graft172, sketch178
+from tools.graft172 import Refused, demand
+from tools.sketch178 import CLOSE, Sketch, clean, find, near
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD = ROOT/'state/h182.json'
+TURN = 2*math.pi
+SPEC = graft172.SPEC
+
+
+def is_arc(sketch, s):
+    c = sketch.circles[s]
+    return c['start'] in sketch.points and c['end'] in sketch.points
+
+
+def edges_of(sketch):
+    """serial -> ('line' | 'arc', start point, end point) for what can stand in a profile."""
+    out = {s: ('line', x['start'], x['end']) for s, x in sketch.lines.items()}
+    out.update({s: ('arc', sketch.circles[s]['start'], sketch.circles[s]['end']) for s in sketch.circles if is_arc(sketch, s)})
+    return out
+
+
+def loop(sketch):
+    """The edges of a closed profile in order, and point -> (the point it is tied to, the constraint).
+
+    Every edge has two points of its own. A tie joins the end of an edge to the start of the next.
+    Beside the edges the sketch may hold the centre points of its arcs and nothing else.
+    """
+    demand(not sketch.other, 'the profile holds an element that is not read')
+    edges = edges_of(sketch)
+    demand(len(edges) == len(sketch.lines)+len(sketch.circles), 'the profile holds a full circle')
+    demand(len(edges) >= 2 and all(a in sketch.points and b in sketch.points for _, a, b in edges.values()),
+           'an edge of the profile names no end points')
+    ties = {}
+    for c, x in sketch.constraints.items():
+        demand(len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names']),
+               'the sketch holds a constraint that does not tie two points')
+        p, q = x['names']
+        demand(p not in ties and q not in ties, 'a point is tied twice')
+        ties[p], ties[q] = (q, c), (p, c)
+    start_of = {a: s for s, (_, a, _) in edges.items()}
+    demand(sketch.lines, 'the profile has no line to start from')
+    order = [min(sketch.lines)]
+    while True:
+        end = edges[order[-1]][2]
+        demand(end in ties and ties[end][0] in start_of, 'the profile is not closed by ties from end to start')
+        following = start_of[ties[end][0]]
+        if following == order[0]:
+            break
+        demand(following not in order, 'the profile crosses itself in its ties')
+        order.append(following)
+    demand(len(order) == len(edges), 'the edges form more than one ring')
+    return order, ties
+
+
+def arc_values(start, via, end):
+    """The seven numbers of the arc from start to end that passes through via."""
+    (ax, ay), (bx, by), (cx, cy) = start, via, end
+    d = 2*(ax*(by-cy)+bx*(cy-ay)+cx*(ay-by))
+    demand(abs(d) > CLOSE, 'the three points of an arc lie on a line')
+    ux = ((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/d
+    uy = ((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/d
+    r = math.hypot(ax-ux, ay-uy)
+    a0 = math.atan2(ay-uy, ax-ux) % TURN
+    if TURN-a0 < 1e-12:
+        a0 = 0.0                                # and starts one at zero, not at a full turn
+    a1 = math.atan2(cy-uy, cx-ux) % TURN
+    if a1 < 1e-12:
+        a1 = TURN                               # CATIA ends an arc at a full turn, not at zero
+    against_the_clock = (bx-ax)*(cy-by)-(by-ay)*(cx-bx) > 0
+    return [clean(ux), clean(uy), 0.0, r, clean(a0), clean(a1), 1.0 if against_the_clock else -1.0]
+
+
+def on_arc(c, p):
+    """Does a point lie on the arc, between its ends on the side its sense says?"""
+    if abs(math.hypot(p[0]-c['center'][0], p[1]-c['center'][1])-c['radius']) > CLOSE:
+        return False
+    a = (math.atan2(p[1]-c['center'][1], p[0]-c['center'][0])-c['turn']) % TURN
+    a0, a1 = c['angle']
+    swept = (a1-a0) % TURN if c['sense'] > 0 else (a0-a1) % TURN
+    gone = (a-a0) % TURN if c['sense'] > 0 else (a0-a) % TURN
+    return gone <= swept+CLOSE
+
+
+def middle(c):
+    """A point halfway along an arc."""
+    a0, a1 = c['angle']
+    swept = (a1-a0) % TURN if c['sense'] > 0 else -((a0-a1) % TURN)
+    a = a0+swept/2+c['turn']
+    return (c['center'][0]+c['radius']*math.cos(a), c['center'][1]+c['radius']*math.sin(a))
+
+
+def measure(spec):
+    """Counts for one part: arcs, and how many carry the numbers the writer gives an arc through the same points."""
+    doc = graft172.Doc(spec)
+    out = Counter()
+    for serial in sketch178.sketches(doc):
+        sketch = Sketch(doc, serial)
+        for s, c in sketch.circles.items():
+            if not is_arc(sketch, s):
+                continue
+            out['arcs'] += 1
+            a, b = sketch.points[c['start']], sketch.points[c['end']]
+            reads = near(a, (c['center'][0]+c['radius']*math.cos(c['angle'][0]+c['turn']),
+                             c['center'][1]+c['radius']*math.sin(c['angle'][0]+c['turn'])))
+            out['arcs that start at their first angle'] += reads
+            out['arcs with sense 1' if c['sense'] > 0 else 'arcs with sense -1'] += 1
+            swept = (c['angle'][1]-c['angle'][0]) % TURN if c['sense'] > 0 else (c['angle'][0]-c['angle'][1]) % TURN
+            out['arcs of half a turn or less by their sense'] += swept <= math.pi+CLOSE
+            out['arcs of half a turn or less against their sense'] += (TURN-swept) <= math.pi+CLOSE
+            if c['turn'] != 0 or near(a, b):
+                continue
+            out['arcs without a turn'] += 1
+            try:
+                mine = arc_values(a, middle(c), b)
+            except Refused:
+                continue
+            have = [*c['center'], c['turn'], c['radius'], *c['angle'], c['sense']]
+            out['arcs as the writer would write them'] += all(abs(x-y) < 1e-6 for x, y in zip(mine, have))
+    return dict(out)
+
+
+def rebuild(doc, objects=None, links=None):
+    """A specification with some object rows and link rows written anew: index of the row -> bytes."""
+    cut, spec = doc.cut, doc.spec
+
+    def section(at, end, spans, rows, code):
+        payload, p = bytearray(), at+6
+        for i in sorted(rows or {}):
+            a, b = spans[i]
+            payload += spec[p:a]+rows[i]
+            p = b
+        payload += spec[p:end]
+        return graft172.framed(code, bytes(payload))
+
+    first = section(cut.objects_at, cut.objects_end, cut.spans, objects, 4)
+    second = section(cut.links_at, cut.links_end, cut.link_spans, links, 8)
+    grown = len(first)+len(second)-(cut.links_end-cut.objects_at)
+    return spec[:cut.types_at-4]+pack('<I', cut.directory+grown)+spec[cut.types_at:cut.objects_at]+first+second+spec[cut.links_end:]
+
+
+def field_bytes(doc, serial, name):
+    """A field of a row as it stands: from its name to the field behind it."""
+    fields = doc.objects[serial]['fields']
+    i = next(k for k, f in enumerate(fields) if f['name'] == name)
+    demand(i+1 < len(fields), f'{name} is the last field of its row')
+    return doc.spec[fields[i]['at']:fields[i+1]['at']]
+
+
+def name_token(doc, serial, name):
+    """The word that names a link in a link row."""
+    _, link, _, tokens = doc.rows[doc.index[serial]]
+    a, _ = link['spans'][name]
+    return max((t for t in tokens if t.kind == 'word' and t.end <= a), key=lambda t: t.end)
+
+
+def as_arc(doc, circle, start, end, line):
+    """A circle row and its link row with a start and an end point, copied from a line. Returns the two rows."""
+    o, link, tokens, ltokens = doc.rows[doc.index[circle]]
+    at = {f['name']: f['at'] for f in o['fields']}
+    demand('Center' in at and 'Sense' in at and 'StartPoint' not in at and 'Center' in link['links'],
+           'the circle to make an arc of has no centre point, or is an arc already')
+    a, b = doc.cut.spans[doc.index[circle]]
+    row = graft172.rewrite(doc.spec, a, b, [], o['frames'], None,
+                           [(at['Center'], at['Center'], field_bytes(doc, line, 'StartPoint')),
+                            (at['Sense'], at['Sense'], field_bytes(doc, line, 'EndPoint'))])
+    word = lambda name: (lambda t: doc.spec[t.start:t.end])(name_token(doc, line, name))
+    centre = name_token(doc, circle, 'Center')
+    a, b = doc.cut.link_spans[doc.index[circle]]
+    behind = link['spans']['Center'][1]
+    links = graft172.rewrite(doc.spec, a, b, [], link['frames'], None,
+                             [(centre.start, centre.start, word('StartPoint')+graft172.compact(start)),
+                              (behind, behind, word('EndPoint')+graft172.compact(end))])
+    return row, links
+
+
+def insert(raw, serial, after, kind, donor=None):
+    """One more edge behind an edge of the profile. Returns the part and the serial of the new edge."""
+    from tools import k24
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    sketch = Sketch(doc, serial)
+    order, ties = loop(sketch)
+    edges = edges_of(sketch)
+    solve = doc.links[serial]['links'].get('SolveManager')
+    demand(isinstance(solve, int), 'the sketch has no solve manager')
+    line = min(sketch.lines)
+    last = edges[after][2]
+    following, tie = ties[last]
+    # A copy of the tie joins the end of the new edge to what followed. The tie itself is led to its start.
+    if kind == 'line':
+        # The line to copy: the edge before if it is one, else any line that does not touch what follows.
+        fit = [s for s in sorted(sketch.lines) if following not in (sketch.lines[s]['start'], sketch.lines[s]['end'])]
+        demand(fit, 'the profile has no line to copy')
+        line = after if after in sketch.lines else fit[0]
+        begin, finish = sketch.lines[line]['start'], sketch.lines[line]['end']
+        chosen = {line, begin, finish, tie}
+        centre = None
+    else:
+        # Three points to copy: the end before becomes the new end, two others the new start and the centre.
+        spare = [p for p in sorted(sketch.points) if p not in (last, following)]
+        demand(len(spare) >= 2, 'the profile is too short to copy points from')
+        begin, centre, finish = spare[0], spare[1], last
+        chosen = {begin, centre, finish, tie}
+    bound = {serial: serial, solve: solve, following: following}
+    for s in chosen:
+        for found in doc.links[s]['links'].values():
+            for t in doc.serials(found):
+                if t not in chosen:
+                    bound[t] = t
+    made, numbers, _ = graft172.append(raw, regions, doc, doc, sorted(chosen), bound, {}, {serial: serial, solve: solve},
+                                       {(tie, following): begin})
+    if finish != last:
+        # The copy of the tie still names the end of the edge before. It has to name the end of the new one.
+        regions = read_regions(made)
+        doc = graft172.Doc(regions[SPEC].payload)
+        i = doc.index[numbers[tie]]
+        _, link, _, tokens = doc.rows[i]
+        a, b = doc.cut.link_spans[i]
+        found = [(t.start, t.end, graft172.compact(numbers[finish])) for t in tokens
+                 if t.kind == 'serial' and t.role == 'target' and t.value == last]
+        demand(found, 'the copy of the tie does not name the end it was copied with')
+        made = k24.assemble(regions, {SPEC: rebuild(doc, links={i: graft172.rewrite(doc.spec, a, b, [], link['frames'], None, found)})})
+    if kind == 'line':
+        return made, numbers[line]
+    new_start, new_centre, new_end = numbers[begin], numbers[centre], numbers[finish]
+    # The circle comes from a part that has one. Its centre is led to the new point.
+    demand(donor is not None, 'an arc needs a part to take a circle from')
+    regions = read_regions(made)
+    doc = graft172.Doc(regions[SPEC].payload)
+    other = graft172.Doc(read_regions(donor)[SPEC].payload)
+    found = [s for s, o in other.objects.items() if o['kind'] == '2DCircle' and isinstance(other.links[s]['links'].get('Center'), int)
+             and list(other.links[s]['links']) == ['Center'] and other.objects[other.owner[s]]['kind'] == 'PRTSketch']
+    demand(found, 'the other part has no full circle that leads to its centre and to nothing else')
+    circle = found[0]
+    home = other.owner[circle]
+    made, numbers, _ = graft172.append(made, regions, doc, other, [circle],
+                                       {home: serial, other.links[circle]['links']['Center']: new_centre}, {}, {home: serial})
+    regions = read_regions(made)
+    doc = graft172.Doc(regions[SPEC].payload)
+    row, links = as_arc(doc, numbers[circle], new_start, new_end, min(Sketch(doc, serial).lines))
+    i = doc.index[numbers[circle]]
+    return k24.assemble(regions, {SPEC: rebuild(doc, {i: row}, {i: links})}), numbers[circle]
+
+
+def outline(raw, name, points, edges, donor=None):
+    """Give a sketch the closed profile through these points. Returns bytes and a report.
+
+    points: (x, y) for each junction. edges: for each edge in order `start` and `end` as indices of
+    points, `kind` 'line' or 'arc', and for an arc `via`, a point it passes through. The last edge ends
+    where the first starts. Every junction becomes two points with a tie, the end of one edge and the
+    start of the next.
+    """
+    from tools import k24
+    points = [(float(x), float(y)) for x, y in points]
+    demand(len(edges) >= 2 and all(e['kind'] in ('line', 'arc') for e in edges), 'an edge is a line or an arc')
+    demand(all(edges[i]['end'] == edges[(i+1) % len(edges)]['start'] for i in range(len(edges))), 'the edges do not form one ring')
+    doc = graft172.Doc(read_regions(raw)[SPEC].payload)
+    serial = find(doc, name)
+    rows_before = set(doc.objects)
+    sketch = Sketch(doc, serial)
+    order, _ = loop(sketch)
+    have = [edges_of(sketch)[s][0] for s in order]
+    demand(have[0] == edges[0]['kind'], 'the profile has to start with the kind of edge the sketch starts with')
+    # Which edges the sketch has, and which have to be made: behind the edge before them.
+    current, i, placed = raw, 0, []
+    for k, e in enumerate(edges):
+        if i < len(order) and have[i] == e['kind']:
+            placed.append(order[i])
+            i += 1
+            continue
+        current, new = insert(current, serial, placed[-1], e['kind'], donor)
+        placed.append(new)
+    demand(i == len(order), 'the sketch has more edges than the profile: taking rows out is not written')
+
+    regions = read_regions(current)
+    doc = graft172.Doc(regions[SPEC].payload)
+    sketch = Sketch(doc, serial)
+    order, _ = loop(sketch)
+    at = order.index(placed[0])
+    demand(order[at:]+order[:at] == placed, 'the ring did not grow as planned')
+    new = {}
+    for s, e in zip(placed, edges):
+        a, b = points[e['start']], points[e['end']]
+        _, start, end = edges_of(sketch)[s]
+        new[start], new[end] = list(a), list(b)
+        if e['kind'] == 'line':
+            new[s] = sketch178.line_values(a, b, sketch.lines[s]['sense'])
+        else:
+            new[s] = arc_values(a, tuple(map(float, e['via'])), b)
+            new[sketch.circles[s]['point']] = new[s][:2]
+    numbers, pieces, seen = sketch178.report_numbers(doc, serial), {}, set()
+    top = max([n for _, n in numbers.values()], default=0)
+    for s in sorted(numbers):
+        place, n = numbers[s]
+        if n in seen:
+            top += 1
+            pieces[s] = [sketch178.compact_piece(doc.spec, place, top)]
+        seen.add(n)
+    for f in doc.objects[serial]['fields']:
+        if f['name'] == 'LastReportName' and isinstance(f['value'], int) and pieces:
+            pieces[serial] = [sketch178.compact_piece(doc.spec, f['places'][0], top)]
+    sketch.places.setdefault(serial, [])
+    made = k24.assemble(regions, {SPEC: sketch178.write_rows(doc, sketch, new, pieces)})
+    fresh = [s for s in doc.below(serial) if s not in rows_before]
+    out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
+    after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
+    demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    report = dict(sketch=name, edges=len(edges), lines=sum(e['kind'] == 'line' for e in edges),
+                  arcs=sum(e['kind'] == 'arc' for e in edges), rows_added=len(fresh), references_marked=len(cleared),
+                  objects_marked=len(stale), catia_tested=False,
+                  state='what depends on the sketch is pending: CATIA has to build it at Update. Not tested in CATIA.')
+    return bytes(out), report
+
+
+def check(raw, made, name, points, edges):
+    """Checks of a written profile that read the result anew."""
+    points = [(float(x), float(y)) for x, y in points]
+    before, after = read_regions(raw), read_regions(made)
+    a, b = graft172.Doc(before[SPEC].payload), graft172.Doc(after[SPEC].payload)
+    serial = find(b, name)
+    old, new = Sketch(a, find(a, name)), Sketch(b, serial)
+    checks = {}
+    checks['every_other_stream_is_unchanged'] = all(
+        after[i].payload == r.payload or (i == graft172.PRODUCT and sum(x != y for x, y in zip(after[i].payload, r.payload)) == 1)
+        for i, r in before.items() if i != SPEC and r.kind == 2)
+    try:
+        order, ties = loop(new)
+    except Refused:
+        order, ties = [], {}
+    found = edges_of(new)
+    start = [k for k, s in enumerate(order) if near(new.points[found[s][1]], points[edges[0]['start']]) and found[s][0] == edges[0]['kind']]
+    order = order[start[0]:]+order[:start[0]] if start else order
+    checks['one_closed_ring_of_these_edges_in_order'] = len(order) == len(edges) and all(
+        found[s][0] == e['kind'] and near(new.points[found[s][1]], points[e['start']]) and near(new.points[found[s][2]], points[e['end']])
+        for s, e in zip(order, edges))
+    checks['every_line_gives_its_end_points'] = all(
+        near(new.end_points(s)[0], new.points[x['start']]) and near(new.end_points(s)[1], new.points[x['end']])
+        for s, x in new.lines.items())
+    arcs = [s for s in new.circles if is_arc(new, s)]
+    checks['every_arc_gives_its_end_points'] = all(
+        near(new.at_angle(s, new.circles[s]['angle'][0]), new.points[new.circles[s]['start']])
+        and near(new.at_angle(s, new.circles[s]['angle'][1]), new.points[new.circles[s]['end']]) for s in arcs)
+    wanted = {s: e for s, e in zip(order, edges) if e['kind'] == 'arc'} if checks['one_closed_ring_of_these_edges_in_order'] else None
+    checks['every_arc_passes_where_it_was_told_to'] = wanted is not None and all(
+        on_arc(new.circles[s], tuple(map(float, e['via']))) for s, e in wanted.items())
+    checks['every_arc_has_its_centre_point_at_its_centre'] = all(
+        new.circles[s]['point'] in new.points and near(new.circles[s]['center'], new.points[new.circles[s]['point']]) for s in arcs)
+    checks['every_tie_joins_two_points_at_one_place'] = bool(ties) and all(near(new.points[p], new.points[q]) for p, (q, _) in ties.items())
+    numbers = [n for _, n in sketch178.report_numbers(b, serial).values()]
+    checks['every_report_number_is_its_own'] = len(numbers) == len(set(numbers))
+    listed = lambda owner, field: set(b.serials(b.links[owner]['links'].get(field) or []))
+    solve = b.links[serial]['links'].get('SolveManager')
+    checks['the_lists_of_the_sketch_name_every_new_row'] = set(b.kids.get(serial, ())) <= listed(serial, '_FtrList') \
+        and set(new.constraints) <= listed(solve, 'Constraints') \
+        and {p for _, p, q in found.values()} | {q for _, p, q in found.values()} <= listed(serial, 'bloc_children')
+    idents = [o['ident'] for o in b.objects.values() if o['ident']]
+    was = [o['ident'] for o in a.objects.values() if o['ident']]
+    checks['new_identifiers_are_new'] = len(idents)-len(set(idents)) == len(was)-len(set(was))
+    # An arc row holds what the commonest arc row of CATIA holds, in that order.
+    shape = ['_FtrList', 'StartPoint', 'Center', 'DataBloc', 'EndPoint', 'Sense', 'ReportName']
+    checks['every_arc_row_has_the_fields_of_an_arc'] = all(
+        [f['name'] for f in b.objects[s]['fields']] == shape and list(b.links[s]['links']) == ['StartPoint', 'Center', 'EndPoint']
+        for s in arcs)
+    inside = set(a.below(find(a, name)))
+    same = True
+    for s in a.objects:
+        if s in inside:
+            continue
+        p, q = a.cut.spans[a.index[s]]
+        r, t = b.cut.spans[b.index[s]]
+        x, y = a.spec[p:q], b.spec[r:t]
+        same = same and len(x) == len(y) and all(u == v or (u ^ v) in (graft172.STALE, graft172.SYNCED) for u, v in zip(x, y))
+    checks['objects_outside_the_sketch_differ_in_marks_only'] = same
+    pending = lambda s: bool(b.objects[s]['flag'] & graft172.STALE)
+    checks['the_sketch_and_what_is_built_on_it_are_pending'] = pending(serial) and pending(b.part()) \
+        and bool(sketch178.built_on(b, serial))
+    return dict(ok=all(checks.values()), checks=checks)
+
+
+def rounded(width, height, radius):
+    """Points and edges of a rectangle about the origin with four equal round corners, against the clock."""
+    w, h, r = width/2, height/2, radius
+    demand(0 < r < min(w, h), 'the radius does not fit')
+    k = r*(1-math.sqrt(0.5))
+    points = [(-w, h-r), (-w, -h+r), (-w+r, -h), (w-r, -h), (w, -h+r), (w, h-r), (w-r, h), (-w+r, h)]
+    via = [(-w+k, -h+k), (w-k, -h+k), (w-k, h-k), (-w+k, h-k)]
+    edges = []
+    for i in range(8):
+        e = dict(start=i, end=(i+1) % 8, kind='line' if i % 2 == 0 else 'arc')
+        if i % 2:
+            e['via'] = via[i//2]
+        edges.append(e)
+    return points, edges
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest='command', required=True)
+    a = sub.add_parser('measure', help='the arcs of a part')
+    a.add_argument('part', type=Path)
+    b = sub.add_parser('outline', help='give a sketch a profile from a file with points and edges')
+    b.add_argument('part', type=Path)
+    b.add_argument('sketch')
+    b.add_argument('profile', type=Path, help='JSON with "points" and "edges"')
+    b.add_argument('output', type=Path)
+    b.add_argument('--circle-from', type=Path, help='a part with a full circle that has a centre point')
+    args = parser.parse_args(argv)
+    raw = args.part.read_bytes()
+    if args.command == 'measure':
+        print(json.dumps(measure(read_regions(raw)[SPEC].payload), indent=1))
+        return 0
+    demand(not args.output.exists(), 'the output exists')
+    profile = json.loads(args.profile.read_text())
+    donor = args.circle_from.read_bytes() if args.circle_from else None
+    made, report = outline(raw, args.sketch, profile['points'], profile['edges'], donor)
+    report['checks'] = check(raw, made, args.sketch, profile['points'], profile['edges'])
+    args.output.write_bytes(made)
+    print(json.dumps(report, indent=1))
+    return 0 if report['checks']['ok'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
