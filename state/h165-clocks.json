@@ -1,0 +1,15 @@
+{
+  "harvest": {
+    "id_changed": 25,
+    "later": 25,
+    "other_driver": 3,
+    "scalars": 25
+  },
+  "pairs": {
+    "earlier": 28,
+    "id_changed": 32,
+    "later": 4,
+    "opened_clock_matches_input": 32,
+    "scalars": 32
+  }
+}

@@ -9,7 +9,10 @@ public H-156 cohort. Reject a reused product identifier or a wrong input
 even if all header flags agree. For the next combined test, compare
 marked and unmarked copies of the same requested move at the E27 and E32
 signed position checkpoints. Keep the first Update separate from any
-save. A warning or missing measurement leaves the case open.
+save. The [R21 clock comparison](../formats/h165.md#does-catia-require-a-later-second)
+found 28 lower values on 32 generated inputs. Use the same marked edit
+with and without each header change, then omit both. Vary the product
+bit separately. A warning or missing measurement leaves the case open.
 
 **One complete native edit cycle on one installation.** The [first run](NATIVE-RUN-1.md) on 27 December 2026 passed all seven ladder cases. K5.13 passed all 11 acceptance steps and all three steps after the reported restart on V5R21 SP0. The earlier K5.9, K5.11 and K5.12 controls also accepted the edit. The result covers a circular pocket in one plate design. It leaves replication, other feature families and external edits to native files open.
 

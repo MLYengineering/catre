@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 from catre.check_document import read_regions
 from catre.graph import tables, uint
-from tools import audit165, crosscheck150, editor156, pending149
+from tools import audit165, clocks165, crosscheck150, editor156, pending149
 from tools.crosscheck165 import Source, main, targets
 from tools.k24 import assemble
 from tools.session2 import PAIRS, SHIPPED, BUNDLE
@@ -80,6 +80,16 @@ class Product(TestCase):
 
 
 class Controls(TestCase):
+    def test_a6_and_a7_do_not_isolate_the_id_or_clock(self):
+        with ZipFile(SHIPPED/BUNDLE) as inputs:
+            a, b = [crosscheck150.Source(inputs.read(key)) for key in
+                    ('A6_pending.CATPart', 'A7_number_only.CATPart')]
+        driver, = [i for i, row in a.rows.items() if (row.kind, row.role) == ('LENGTH', 'Radius')]
+        first, second = (clocks165.pair(part, driver) for part in (a, b))
+        self.assertNotEqual(first[0], second[0])
+        self.assertEqual(first[1], second[1]+1)
+        self.assertEqual(a.node(driver).value, b.node(driver).value)
+
     def test_delivery_cli_needs_both_bytes_and_the_original_request(self):
         driver, = pending149.Part(PLATE).find('LENGTH', 'Radius', 15)
         with TemporaryDirectory() as d:
