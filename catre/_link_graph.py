@@ -1,4 +1,4 @@
-"""Read typed local link rows missed by the synchronization reader (H-170).
+"""Read typed local link rows missed by the synchronization reader (H-174).
 
 The field metadata selects the grammar. Never look for a plausible serial
 by scanning ahead, substituting the header ID or guessing a field name.

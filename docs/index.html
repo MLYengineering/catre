@@ -148,7 +148,7 @@
 <h2>Which features use this dimension?</h2>
 <p>On the example plate, the sketch owns the radius. The pocket uses it. Follow the links from the 15 mm radius to the features affected by a change.</p>
 <p>The SDK read specification graphs in <strong>866 of 933</strong> verified development files. It found values with owners in 722. This measures reading. Native editing still needs a separate test.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/docs/SDK.md">Try the SDK at 799fa2b</a> · <a href="#graph170">See the limits</a> · <a href="https://github.com/MLYengineering/catre/pull/98">PR #98, open at review</a></p>
+<p><a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/docs/SDK.md">Try the SDK at 799fa2b</a> · <a href="#graph174">See the limits</a> · <a href="https://github.com/MLYengineering/catre/pull/98">PR #98, open at review</a></p>
 </div>
 <div class="terminal"><div>TERMINAL <button id="copy" hidden>Copy commands</button></div>
 <pre><code id="commands">git clone https://github.com/MLYengineering/catre.git
@@ -202,7 +202,7 @@ catre-graph examples/native/K5_13.CATPart --impact 76</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
-<details id="graph170"><summary>H-170 · Can we trace changes across four specification formats?</summary>
+<details id="graph174"><summary>H-174 · Can we trace changes across four specification formats?</summary>
 <p>The Python SDK reads SPEC, OSMN, OSMB and OSMX. Across ten public source repositories it recovered 23,306 previously unreadable link records. Coverage varies by release. The reader returned a graph for 12 of 42 R17 files, 6 of 22 R18 files and 162 of 164 R21 files.</p>
 <p>For 1,064 offline changes we compared every predicted marker and stale flag with an earlier editor check. Using explicit links alone, exact matches rose from 657 to 1,001. In 33 cases the SDK followed extra dependencies through a list. In 30 it missed sites. Three more requests had an ambiguous source.</p>
 <p><strong>Help test one list.</strong> Can a non-final input change a dependent feature? Compare a synthetic part before and after a pending edit. Share only redacted field counts and the release. Keep originals and identifying details local.</p>

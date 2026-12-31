@@ -31,7 +31,7 @@ height, = graph.dimensions(under="Pad")
 print(height.scalar.value, graph.impact(height.serial).objects)
 ```
 
-The [development survey](formats/h170.md) returned a graph for 866 of
+The [development survey](formats/h174.md) returned a graph for 866 of
 933 verified inputs across ten repositories. The graph is read-only.
 Ownership, dependency, geometry and native acceptance have separate
 tests. See the [next SDK milestones](docs/ROADMAP.md#next-sdk-milestones).

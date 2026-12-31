@@ -61,7 +61,7 @@ def fields(data, row, words, *, retry_invalid=False):
         try:
             name, _ = word(m['key'], 0, words)
         except ValueError:
-            # H-170. A false 32 + uint32 key can straddle the FE
+            # H-174. A false 32 + uint32 key can straddle the FE
             # separator and hide the next valid compact key.
             if retry_invalid:
                 pos = m.start()+1

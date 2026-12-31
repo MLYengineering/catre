@@ -6,7 +6,7 @@ values, owners and reference fields. It needs no CATIA, CAD kernel,
 third-party parser, network or sidecar. The wheel includes the Python
 package. Use a checkout for the separate generation and editing experiments.
 
-[Evidence and limits](../formats/h170.md) · [Roadmap](SDK-PLAN.md) ·
+[Evidence and limits](../formats/h174.md) · [Roadmap](SDK-PLAN.md) ·
 [Native evidence](NATIVE-RUN-2.md) · [Generated-part editor](EDITOR.md)
 
 ## Install from a checkout
@@ -99,7 +99,7 @@ pending marks, byte-preserving writes and native Update are separate
 capabilities. The alpha exposes no write method. The existing
 `catre.read`, `catre.set_param` and `catre.write` API is unchanged.
 The read-only SDK does not authorize an edit, even when the predicted
-dependency chain reaches the part. On the [development replay](../formats/h170.md#predicting-change)
+dependency chain reaches the part. On the [development replay](../formats/h174.md#predicting-change)
 33 predictions added sites and 30 omitted sites relative to the current
 offline reference. A second source of evidence is required before that
 difference can change what we write.

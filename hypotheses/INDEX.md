@@ -4,7 +4,7 @@
 
 Package A · [H-150 · Can the intended edit predict pending markers from the built part alone?](H-150.md)
 
-SDK · [H-170 · Can one dependency reader span four specification headers?](H-170.md)
+SDK · [H-174 · Can one dependency reader span four specification headers?](H-174.md)
 
 Session 2 · [H-146 · Five tests of the second session that can fail](H-146.md)
 

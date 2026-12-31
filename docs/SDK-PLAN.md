@@ -23,7 +23,7 @@ on the same layout does not count as another supported design.
 
 | Stage | Acceptance test | Stop or narrow the claim |
 |---|---|---|
-| 1. Read a common graph | [H-170](../formats/h170.md) reads 866/933 files, finds 16,314 values in 722 files and recovers 23,306 previously opaque link rows. | Keep unknown types, unresolved references and unverified owners visible. R17 and R18 remain weak. |
+| 1. Read a common graph | [H-174](../formats/h174.md) reads 866/933 files, finds 16,314 values in 722 files and recovers 23,306 previously opaque link rows. | Keep unknown types, unresolved references and unverified owners visible. R17 and R18 remain weak. |
 | 2. Predict updates by dependency | Explain all 63 discrepancies against the current offline masks. Start with the 33 cases involving additional list members. Compare each changed field, flag and owner to independent paired saves. | Refuse an edit when a required edge is unresolved, conflicting or demonstrably missing. Never use root reach alone. |
 | 3. Generate from the same model | Lower Pad, Pocket, profile, constraint and Hole nodes to one ordered operation sequence. Use a blind Hole in a moving Pocket as a two-limit test of the compiler. Also recover equivalent operations from a design outside the writer family. | Stop if a new object needs fixed serials, a source file, an unresolved support or a special case keyed to the fixture. |
 | 4. Declare the output state | Explicitly distinguish a pending copy from a regenerated object. Reopen without sidecars. Require independent shape, topology and display agreement for a regenerated result. | Keep unsupported regions read-only. Preserve unrelated bytes on an external edit. |
@@ -35,7 +35,7 @@ siblings by source repository and design family before holding a whole
 producer out of grammar fitting within the authorized development set.
 Compare the same links across releases, list failures by grammar and
 publish only aggregate counts plus synthetic counterexamples. Keep
-the original H-170 population fixed as a regression suite. Expand to
+the original H-174 population fixed as a regression suite. Expand to
 larger, independently sourced designs in a separate denominator. Public
 files can establish invariants. A controlled pair with an isolated edit
 is needed for cause and effect.

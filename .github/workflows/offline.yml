@@ -27,8 +27,8 @@ jobs:
         run: python -S -m unittest -v tools.test_crosscheck165 tools.test_records165 tools.test_scalar165
       - name: Read four specification forms and reject ambiguous measurements
         run: >-
-          python -S -m unittest -v tools.test_sdk170 tools.test_older_graph
-          tools.test_link_graph tools.test_verify_graph170
+          python -S -m unittest -v tools.test_sdk174 tools.test_older_graph
+          tools.test_link_graph tools.test_verify_graph174
       - name: Install the SDK wheel and read a part outside the checkout
         run: |
           python -m pip wheel --no-deps --wheel-dir dist .

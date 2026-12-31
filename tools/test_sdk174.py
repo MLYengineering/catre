@@ -1,4 +1,4 @@
-"""H-170 public interface, malformed controls and the wrong-slot editor regression."""
+"""H-174 public interface, malformed controls and the wrong-slot editor regression."""
 from contextlib import redirect_stdout
 from dataclasses import FrozenInstanceError, replace
 from io import StringIO
@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from catre import sdk, synchro
 from catre._framed_graph import _owner, _resolve
-from tools import audit165, crosscheck165, editor156, graph170, impact170, pending149
+from tools import audit165, crosscheck165, editor156, graph174, impact174, pending149
 from tools.test_records165 import record
 
 PLATE = Path(__file__).resolve().parents[1]/'examples/native/K5_13.CATPart'
@@ -20,11 +20,11 @@ PLATE = Path(__file__).resolve().parents[1]/'examples/native/K5_13.CATPart'
 class PublicReader(unittest.TestCase):
     def test_survey_counts_evidence_and_refusals_separately(self):
         raw = PLATE.read_bytes()
-        dialect, counts = graph170.measure(raw)
+        dialect, counts = graph174.measure(raw)
         self.assertEqual((dialect, counts['read'], counts['values']), ('OSMX', 1, 3))
         self.assertEqual(counts['direct_scalar_inputs_disagreed'], 0)
-        self.assertEqual(graph170.measure(b'bad')[1]['refused'], 1)
-        comparison = impact170.compare(raw, list(audit165.requests(raw)))
+        self.assertEqual(graph174.measure(b'bad')[1]['refused'], 1)
+        comparison = impact174.compare(raw, list(audit165.requests(raw)))
         self.assertEqual((comparison['sdk_exact'], comparison['prior_exact']), (3, 3))
         self.assertEqual(comparison['with_extra'] + comparison['with_missing'], 0)
 

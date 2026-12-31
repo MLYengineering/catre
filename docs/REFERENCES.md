@@ -14,10 +14,10 @@ This is a source map for the experiments. A linked project is not an endorsement
 
 ## Cross-release graph comparison
 
-[H-170](../formats/h170.md) uses the development rows of the pinned
+[H-174](../formats/h174.md) uses the development rows of the pinned
 [public manifest](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv)
 and the existing H-165 selection. Only aggregate observations are
-published. The [one-byte binding control](../formats/h170.md#a-one-byte-change-of-owner)
+published. The [one-byte binding control](../formats/h174.md#a-one-byte-change-of-owner)
 uses our own CC0 K5.13 and cadmpeg 1fed334 offline. The typed-value
 counterexample concerns the original catre selector in H-149.
 

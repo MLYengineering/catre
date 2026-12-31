@@ -1,4 +1,4 @@
-"""H-170 legacy graph checks using only synthetic specification streams."""
+"""H-174 legacy graph checks using only synthetic specification streams."""
 from struct import pack
 from unittest import TestCase
 

@@ -1,4 +1,4 @@
-"""H-170. Offline, digest-checked survey of authorized development inputs only."""
+"""H-174. Offline, digest-checked survey of authorized development inputs only."""
 import argparse
 from collections import Counter, defaultdict
 from gzip import open as gzopen
@@ -8,7 +8,7 @@ from pathlib import Path
 from struct import error as StructError
 
 from catre import sdk, _framed_graph
-from tools import profile98, verify_graph170
+from tools import profile98, verify_graph174
 
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = (ValueError, KeyError, IndexError, StructError, RecursionError, OverflowError)
@@ -47,7 +47,7 @@ def measure(raw):
         counts['parts_with_value_under_'+kind] += int(bool(values))
     if framed:
         try:
-            counts.update(verify_graph170.check_spec(spec, graph))
+            counts.update(verify_graph174.check_spec(spec, graph))
         except ERRORS:
             counts['unverified_graphs'] += 1
     else:
@@ -103,7 +103,7 @@ def survey(manifest, folders):
             block.setdefault(dialect, Counter()).update(row_counts)
     for name, count in groups.items():
         count.update(repositories=len(sources[name]), repositories_read=len(successful[name]))
-    return dict(schema='catre.graph-survey/1', hypothesis='H-170', native_edit_verified=False,
+    return dict(schema='catre.graph-survey/1', hypothesis='H-174', native_edit_verified=False,
                 manifest_commit='231d15444908726dcb8db1e288e9b5adbe409f4b',
                 development_only=True, population=groups, manifest_releases=releases,
                 repositories_read=len(set().union(*successful.values())), results=result)

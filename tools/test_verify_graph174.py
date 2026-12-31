@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from catre.sdk import decode
-from tools.verify_graph170 import check, check_spec
+from tools.verify_graph174 import check, check_spec
 
 
 class GraphChecks(unittest.TestCase):

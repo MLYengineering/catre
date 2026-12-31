@@ -1,4 +1,4 @@
-"""Synthetic OSMX link rows for H-170. Offsets in these tests are payload-relative."""
+"""Synthetic OSMX link rows for H-174. Offsets in these tests are payload-relative."""
 from types import SimpleNamespace
 import unittest
 

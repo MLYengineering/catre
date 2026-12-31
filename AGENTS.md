@@ -30,8 +30,8 @@ Before repeating a result, identify what new evidence could change the conclusio
 
 ## Shared specification reader
 
-Run `python3 -S -m unittest tools.test_sdk170 tools.test_link_graph tools.test_older_graph tools.test_verify_graph170`.
-For format changes compare [H-170](formats/h170.md) by stream header,
+Run `python3 -S -m unittest tools.test_sdk174 tools.test_link_graph tools.test_older_graph tools.test_verify_graph174`.
+For format changes compare [H-174](formats/h174.md) by stream header,
 owner, scalar and resolved dependency. Keep the native gate separate.
 Treat new graph edges as read-only until their effect is verified.
 

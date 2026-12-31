@@ -1,4 +1,4 @@
-"""H-170. Project H-162 objects and H-164 records into a read-only graph."""
+"""H-174. Project H-162 objects and H-164 records into a read-only graph."""
 from math import isfinite
 
 from ._graph_model import Graph, Node, Reference, Scalar, legacy_kind

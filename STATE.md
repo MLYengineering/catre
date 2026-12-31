@@ -237,10 +237,10 @@ opaque or indirect dependency. Reject any unexplained field. In the next
 combined R21 run isolate Update before any save from saving the pending
 copy and restarting without a second edit.
 
-**M7 · [shared reader](docs/SDK.md).** H-170 reads 866 of 933
+**M7 · [shared reader](docs/SDK.md).** H-174 reads 866 of 933
 development parts. Compare the 33 additional and 30 incomplete
 dependency chains with saved pending states before changing propagation.
-The [typed slot fix](formats/h170.md#a-value-byte-can-look-like-a-tag)
+The [typed slot fix](formats/h174.md#a-value-byte-can-look-like-a-tag)
 passed the 1,067-request offline replay. Review the older name resolver
 against the 7C09 owner before relying on its R19 paths. Keep the native
 M4 test first. See the [SDK milestones](docs/ROADMAP.md#next-sdk-milestones).

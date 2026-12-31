@@ -6,7 +6,7 @@ Each ID records a question. A positive count applies only to the cited sample. S
 
 ## SDK and cross-release decoding
 
-[H-170](../formats/h170.md) connects SPEC, OSMN, OSMB and OSMX to
+[H-174](../formats/h174.md) connects SPEC, OSMN, OSMB and OSMX to
 [one reader](SDK.md). 866/933 development files yielded a graph.
 Typed lists resolve 23,306 previously opaque rows. Explicit paths
 match 1,001/1,064 comparable H-165 predictions, up from 657 with
