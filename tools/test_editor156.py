@@ -206,17 +206,19 @@ class RecordTests(TestCase):
         record = json.loads(editor156.RECORD.read_text(encoding='ascii'))
         survey = record['survey']
         self.assertTrue(record['milestone']['reached'])
-        self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 394))
-        self.assertEqual((survey['edits_tried'], survey['edits_verified'], survey['failed_checks']), (1067, 1067, {}))
+        self.assertEqual((survey['distinct_parts'], survey['read'], survey['parts_with_a_verified_edit']), (1246, 903, 372))
+        # H-169: 72 edits leave a reference at a changed object and are no longer accepted.
+        self.assertEqual((survey['edits_tried'], survey['edits_verified']), (1067, 995))
+        self.assertEqual(survey['failed_checks'], {'no_reference_is_left_at_a_changed_object_by_identifier': 72})
         self.assertEqual(survey['refused'], {})
         # Edits that needed a reference resolved by its identifier are counted apart.
-        self.assertEqual(survey['of_them_only_with_a_target_found_by_identifier'], 28)
+        self.assertEqual(survey['of_them_only_with_a_target_found_by_identifier'], 27)
         self.assertEqual(record['correction']['counts_before']['parts'], 353)
         digests = survey['sha256_of_the_originals_with_a_verified_edit']
-        self.assertEqual((len(digests), len(set(digests))), (394, 394))
+        self.assertEqual((len(digests), len(set(digests))), (372, 372))
         # Five releases with at least one part, and most parts are not R21.
         by = {k: v.get('verified_parts', 0) for k, v in survey['by_release'].items()}
-        self.assertEqual(by, {'R19': 217, 'R20': 66, 'R21': 79, 'R23': 7, 'R24': 20, 'R25': 1, 'R26': 2, 'R28': 1, 'R32': 1})
+        self.assertEqual(by, {'R19': 213, 'R20': 65, 'R21': 62, 'R23': 7, 'R24': 20, 'R25': 1, 'R26': 2, 'R28': 1, 'R32': 1})
         self.assertIs(record['catia_tested'], False)
 
 
