@@ -59,7 +59,7 @@ def _solid(regions, stock, cuts):
                 need(all(dist(p, q) < 1e-8 for p, q in zip(trims, expected)), 'CGM trim')
                 walls.append((x, y, radius, hi-lo, start))
                 for edge, level in ((loop[1][0], 0), (loop[3][0], hi-lo)):
-                    wall_edges[edge] = (x, y, radius, level)
+                    wall_edges[edge] = ((x, y, radius, level), face)
             elif len(loop) == 2:
                 u, v, z, kind, a, b = unpack(payload(book, surface, 39), 0, '3dB2d')
                 left, right = [circle(book, curve) for _, _, _, curve, _ in loop]
@@ -70,7 +70,7 @@ def _solid(regions, stock, cuts):
                 rim = (u+x, v+y, radius, z)
                 rims.append(rim)
                 for edge, *_ in loop:
-                    rim_edges[edge] = rim
+                    rim_edges[edge] = (rim, face)
                 if 0 < z < stock[2]:
                     need(len(paths) == 1 and all(e[4] == 7 for e in loop), 'CGM floor')
                     floors[rim] = face
@@ -96,7 +96,14 @@ def _solid(regions, stock, cuts):
     need(sorted(rims) == sorted((x, y, r, level) for x, y, r, d in cuts for level in (0, d)),
          'CGM rim mismatch')
     # Equal-sized openings can exchange their floor circles without changing the rim set.
-    need(wall_edges == rim_edges, 'CGM wall and rim incidence')
+    need(len(rim_edges) == 4*len(cuts) and wall_edges.keys() == rim_edges.keys(),
+         'CGM wall and rim edges')
+    arcs = {}
+    for edge, (rim, cap) in rim_edges.items():
+        other, wall = wall_edges[edge]
+        need(other == rim, 'CGM wall and rim incidence')
+        x, y, radius, level = rim
+        arcs[edge] = (tuple(map(single, (x, y, level, radius))), {cap, wall})
     topology = shell_check(book, result.body, Block(*stock), directions,
                            sum(d == h for _, _, _, d in cuts), len(cuts))
     measured = [list(wall[:4]) for wall in walls if wall[4] == 0]
@@ -104,7 +111,7 @@ def _solid(regions, stock, cuts):
     axes = list(zip(*(p for side in sides for p in side)))
     bounds_mm = list(map(min, axes))+list(map(max, axes))
     return dict(mass, faces=len(faces), cuts=measured, rims=sorted(map(list, rims)), stock_mm=list(stock),
-                bounds_mm=bounds_mm, topology=topology), faces, result.feature, floors
+                bounds_mm=bounds_mm, topology=topology), faces, result.feature, floors, arcs
 
 
 def _triangles(scene, p, faces, points, top, floor_ranks):
@@ -172,7 +179,7 @@ def _mesh_triangles(scene, end, faces, points, top, samples):
     return triangles
 
 
-def _display(regions, stock, cuts, roster, result, floors):
+def _display(regions, stock, cuts, roster, result, floors, solid_arcs):
     from examples.interop.mesh_centroid import measure
     from tools.display90 import _coordinates
 
@@ -214,6 +221,14 @@ def _display(regions, stock, cuts, roster, result, floors):
         rest -= rim
     need(not rest, 'display unexpected points')
     triangles = _mesh_triangles(scene, end, faces, points, single(stock[2]), rings)
+    # A display arc names a CGM edge and indexes both incident display faces.
+    # Even the two equal half arcs of a single rim must follow their own wall.
+    linked = {}
+    for edge, arc, pair in edges:
+        if arc:
+            need(edge not in linked and max(pair) < len(faces), 'display arc reference')
+            linked[edge] = (arc, {faces[i][0] for i in pair})
+    need(linked == solid_arcs, 'display arc incidence')
     mesh = measure(points, triangles)
     predicted = _moments(stock, cuts, factors)
     need(isclose(mesh['volume_mm3'], predicted['volume_mm3'], rel_tol=5e-7)
@@ -224,7 +239,7 @@ def _display(regions, stock, cuts, roster, result, floors):
 def check(raw, *, width, length, height, pocket=None, hole=None, second=None, third=None):
     """Check up to three (x, y, diameter) cuts in mm, in physical order.
 
-    Append depth to one tuple for a flat-bottom blind Hole from Z = 0.
+    Append depth to each tuple that represents a flat-bottom blind Hole from Z = 0.
     """
     stock = width, length, height
     cuts = []
@@ -235,19 +250,15 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
             cuts.append((0, 0, radius, depth))
         need(second is None or hole is not None, 'second Hole requires a first Hole')
         need(third is None or second is not None, 'third Hole requires a second Hole')
-        blind = False
-        for index, bore in enumerate((hole, second, third)):
+        for bore in (hole, second, third):
             if bore is None:
                 continue
             x, y, diameter, *limit = bore
             need(type(diameter) in (float, int), 'hole diameter')
             depth = height
             if limit:
-                need(not blind, 'at most one blind Hole')
-                need(third is None or index == 1, 'expected a blind middle Hole')
                 depth, = limit
                 need(type(depth) in (float, int) and 0 < depth < height, 'blind Hole depth')
-                blind = True
             cuts.append((x, y, diameter/2, depth))
         need(all(type(v) in (float, int) and isfinite(v) and 0 < v <= 100000 for v in stock),
              'invalid stock')
@@ -257,9 +268,9 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
         for a, b in combinations(cuts, 2):
             need(dist(a[:2], b[:2]) > a[2]+b[2], 'overlapping cuts')
         regions = read_regions(raw)
-        solid, faces, result, floors = _solid(regions, stock, cuts)
+        solid, faces, result, floors, arcs = _solid(regions, stock, cuts)
         need(36 in regions and regions[36].payload.startswith(b'V5_CFV2\0'), 'missing display')
-        display = _display(regions, stock, cuts, faces, result, floors)
+        display = _display(regions, stock, cuts, faces, result, floors, arcs)
         return dict(solid=solid, display=display, native_edit_verified=False)
     except (IndexError, KeyError, TypeError, StructError, OverflowError) as exc:
         raise ValueError('unsupported plate record or dimensions') from exc

@@ -113,8 +113,8 @@ class BlindHistory(TestCase):
                 self.assertEqual(unpack_from('<d', payload(book, plane, 39), 16)[0], depth)
 
     def test_reject_stale_mode_and_floor_breakthrough(self):
-        for holes in ((B, A, C), (A, C, B), (B, replace(B, x=45))):
-            with self.assertRaisesRegex(ValueError, 'place 2'):
+        for holes in ((B, A, B), (A, B, replace(B, x=15)), (B, B)):
+            with self.assertRaisesRegex(ValueError, 'intersecting or tangent tools'):
                 mixed_geometry.journal(POCKET, *holes)
         through = Through(B.x, B.y, B.diameter)
         for hole, wrong in ((B, through), (through, B)):

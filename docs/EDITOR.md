@@ -30,6 +30,21 @@ axis and moves from (−55, −25) to (−50, −25) mm. The centered Pocket sta
 fixed. K19 has the same initial solid and lacks these two distance drivers.
 Requesting the same move on K19 fails.
 
+## Change several dimensions together
+
+On generated plates with positioned Holes, append `--also DIMENSION MM`
+for each additional change. In Python pass a dictionary to
+`editor.edit_many(raw, changes, expected_sha256=revision)`. The editor
+validates one final design, so two colliding intermediate moves can
+be made together when the final cuts are separate. See the
+[complete position exchange](M5.md#choose-each-hole-and-edit-several-dimensions-together).
+
+Every key must exist in the source and request a different value.
+Repeated CLI keys, a stale digest and invalid final dimensions are
+refused. The ordinal in `hole3.depth` is the original Hole number.
+For a single survivor use `hole.depth`. Through Holes follow the stock
+height and expose no separate depth.
+
 ## Python
 
 ```python
@@ -74,7 +89,7 @@ K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
 | [M5.4](M5.md#remove-one-hole) | Pad height, `hole.diameter`, `hole.offset_x` and `hole.offset_y`. Check `hole_slots` for the surviving number. |
 | [M5.5](M5.md#remove-one-hole) | M5.4 dimensions plus Pocket diameter and depth. The original Hole 2 remains. A surviving Hole 1 with a Pocket uses K20. |
 | [M5.6](M5.md#remove-the-middle-hole) | Pad height, optional Pocket diameter and depth, each active Hole's diameter and two offsets. Includes original Hole 3, all through. |
-| [M5.7](M5.md#edit-a-blind-middle-hole) | Same diameters, offsets and Pad and Pocket controls, plus `hole2.depth` for a blind Hole at 2. Use `hole.depth` if it stands alone. |
+| [M5.7](M5.md#choose-each-hole-and-edit-several-dimensions-together) | Same diameters, offsets and Pad and Pocket controls, plus an independent depth for each blind Hole. Use `hole.depth` for one Hole. |
 
 For a single positioned Hole use `hole.*` and inspect `hole_slots` for
 its original number. For multiple Holes use the exact numbered keys from

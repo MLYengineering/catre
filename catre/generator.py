@@ -124,10 +124,9 @@ class Design:
             need(positioned is True, 'number requires a positioned Hole')
         return self._add(number, Through(x, y, diameter), positioned)
 
-    def blind_hole(self, x, y, diameter, depth):
-        """Fill place 2 with a positioned flat-bottom Hole starting at Z = 0."""
-        need(2 not in self.hole_slots, 'blind Hole requires vacant Hole 2')
-        return self._add(2, Blind(x, y, diameter, depth), True)
+    def blind_hole(self, x, y, diameter, depth, *, number=2):
+        """Add a flat-bottom Hole at Z = 0. Keep the original shorthand for Hole 2."""
+        return self._add(number, Blind(x, y, diameter, depth), True)
 
     def _add(self, number, bore, positioned):
         if self.groups:
@@ -201,9 +200,13 @@ class Design:
 def _positioned_layout(stream):
     """Dispatch only. A single first Hole with a Pocket retains K20's strict reader."""
     count = len(stream.rows)
-    if 'Bore_Blind_2' in stream.words:
-        # A flat floor adds a second section line and its endpoint.
-        return count in (95, 122, 134, 161, 173, 200)
+    blind = sum(alias in stream.words for alias in ('Bore_Blind', 'Bore_Blind_2', 'Bore_Blind_3'))
+    if blind:
+        # One radial line and endpoint per flat floor. Exact aliases and
+        # depth ownership are checked separately via the feature links.
+        holes = sum(row.kind == 'Hole' for row in stream.rows)
+        prefix = 81 if any(row.kind == 'Pocket' for row in stream.rows) else 54
+        return blind <= holes <= 3 and count == prefix + 39*holes + 2*blind
     return count in (93, 132, 159, 171, 198) or (
         count == 120 and any(f'Bore_Through_{i}' in stream.words for i in (2, 3)))
 

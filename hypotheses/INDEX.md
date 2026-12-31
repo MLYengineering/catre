@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-163 · Can each Hole choose its own extent?](H-163.md)
+
 M5 and M6 · [H-162 companion · Can the middle Hole end inside the stock?](H-162-blind.md)
 
 M5 and M6 · [H-162 · Can an ordered set of three Holes lose its middle member?](H-162.md)

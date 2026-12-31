@@ -119,9 +119,9 @@ class BlindGroups(TestCase):
         with self.assertRaisesRegex(ValueError, 'operation predecessor'):
             read_groups(mutate(op+41, integer(uid+201), integer(uid+141)))
 
-    def test_blind_requires_number_two_valid_depth_and_both_offsets(self):
+    def test_blind_requires_valid_number_depth_and_both_offsets(self):
         bore = self.b[1]
-        for number in (1, 3):
+        for number in (0, 4, True):
             with self.assertRaises(ValueError):
                 self.build(((number, bore),))
         for depth in (0, None, -1, True, 19.999, 20, 21, float('nan')):

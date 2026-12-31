@@ -33,7 +33,7 @@ _WIRES = ('', 'second_', 'third_')
 
 
 def journal(pocket, through, second=None, *more):
-    """Build up to three Holes on bare stock or after a centered blind Pocket."""
+    """Build each Hole in physical order with its own through or blind section."""
     if type(pocket) is Block:
         block, cuts = pocket, []
     else:
@@ -43,14 +43,9 @@ def journal(pocket, through, second=None, *more):
     sections = {}
     holes = (through,) if second is None and not more else (through, second, *more)
     need(len(holes) <= len(_WIRES), 'at most three Holes')
-    blind_index = None
-    for index, (wire, hole) in enumerate(zip(_WIRES, holes)):
+    for wire, hole in zip(_WIRES, holes):
         need(type(hole) in (Blind, Through), 'expected blind or through Hole')
         is_through = type(hole) is Through
-        if not is_through:
-            need(blind_index is None and (len(holes) < 3 or index == 1),
-                 'blind Hole must fit original place 2')
-            blind_index = index
         section = hole.section() if is_through else hole
         section.packets()
         tool = Plate(block, hole.diameter/2, None if is_through else hole.depth, hole.x, hole.y)

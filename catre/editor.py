@@ -1,7 +1,7 @@
 """Opt-in regeneration for canonical, synthetic R21 CATParts from this checkout.
 
-Unlike the slot API, each edit builds a new document and proves that reversing
-the named dimension at the old identity restores the complete input.
+Each edit builds a new document and verifies that reversing the requested
+changes at the old identity restores the complete input.
 """
 from dataclasses import dataclass, replace
 from hashlib import sha256
@@ -192,7 +192,7 @@ def _composed(raw, uid):
             args = (copysign(d[f'{key}.offset_x'], bore.x),
                     copysign(d[f'{key}.offset_y'], bore.y), d[f'{key}.diameter'])
             if type(bore) is Blind:
-                result = result.blind_hole(*args, d[f'{key}.depth'])
+                result = result.blind_hole(*args, d[f'{key}.depth'], number=number)
             else:
                 result = result.hole(*args, number=number)
         return result._render(identity)
@@ -256,13 +256,24 @@ def inspect(raw: bytes) -> dict:
 
 
 def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
+    return _regenerate(raw, [(name, mm)], expected_sha256=expected_sha256, family=family, uid=uid)
+
+
+def _regenerate(raw, changes, *, expected_sha256=None, family=None, uid=None):
+    """Resolve all keys against one source and build only the final geometry."""
     if expected_sha256 is not None:
         need(sha256(raw).hexdigest() == expected_sha256, 'source revision changed')
     model = _decode(raw)
     need(family is None or model.family == family, 'wrong generated family')
-    need(type(name) is str and name in model.values, 'unknown or non-driving dimension')
-    need(type(mm) in (float, int) and .01 <= mm <= 100000, 'invalid millimetre value')
-    need(mm != model.values[name], 'dimension unchanged')
+    need(len(changes) >= 1, 'provide a dimension to change')
+    need(len(changes) == 1 or model.hole_slots, 'joint edits require positioned Holes')
+    targets = {}
+    for name, mm in changes:
+        need(type(name) is str and name in model.values, 'unknown or non-driving dimension')
+        need(name not in targets, 'duplicate dimension')
+        need(type(mm) in (float, int) and .01 <= mm <= 100000, 'invalid millimetre value')
+        need(mm != model.values[name], 'dimension unchanged')
+        targets[name] = mm
     if uid is None:
         # Avoid reusing the source identity even within the same clock second.
         nonce = 4096 + randbelow(61440)
@@ -270,7 +281,7 @@ def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
             nonce = 4096 + (nonce-4096+1) % 61440
         uid = replace(model.uid, epoch=int(time()), nonce=nonce)
     need(uid.uid(59) != model.uid.uid(59), 'new document identity required')
-    wanted = {**model.values, name: mm}
+    wanted = {**model.values, **targets}
     try:
         result = model.render(wanted, uid)
         after = _decode(result)
@@ -288,6 +299,12 @@ def edit(raw: bytes, name: str, mm: float, *, expected_sha256=None) -> bytes:
     return _change(raw, name, mm, expected_sha256=expected_sha256)[0]
 
 
+def edit_many(raw: bytes, changes: dict[str, float], *, expected_sha256=None) -> bytes:
+    """Apply a set of dimensions together on a generated plate with positioned Holes."""
+    need(type(changes) is dict, 'expected a dictionary of dimensions in mm')
+    return _regenerate(raw, list(changes.items()), expected_sha256=expected_sha256)[0]
+
+
 def _load(path):
     path = Path(path)
     need(not path.is_symlink(), 'use a regular input')
@@ -298,8 +315,8 @@ def inspect_file(path) -> dict:
     return inspect(_load(path))
 
 
-def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None) -> dict:
+def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None, also=()) -> dict:
     """Publish only a verified new document. Never replace the source or another file."""
-    raw, model = _change(_load(source), name, mm, expected_sha256=expected_sha256)
+    raw, model = _regenerate(_load(source), [(name, mm), *also], expected_sha256=expected_sha256)
     publish(Path(destination), raw)
     return _report(raw, model)

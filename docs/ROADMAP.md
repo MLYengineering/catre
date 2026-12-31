@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [PR #90](https://github.com/MLYengineering/catre/pull/90) reports 1,067 structurally verified edits across 394 public inputs. Pending comparisons after Hole removal cover synthetic R21 only. | Check marker and flag locations independently on R19. Stop if the reader cannot locate the frame without R21 assumptions. |
-| M5 · Construction | [100 designs](../formats/h157.md) plus four sequences with independent Holes. [M5.7](../formats/h162-blind.md) adds a blind Hole 2 and restores both outer Holes byte for byte in 6/6 cases at fixed identity. | Make the extent independent of the number. Use the same compiler to place one blind Hole first, second or last and edit its depth after reopening. |
-| M6 · Regeneration | [18 states](../state/h162-blind.json) agree with separate solids. Editing the wrong floor can remove exactly the same volume. | For each placement require the correct wall and floor, unchanged through rims and the same surviving owners after removal. Stop on any crossed reference, even if the shape matches. |
+| M5 · Construction | [H-163](../formats/h163.md) lets each numbered Hole be blind or through. The editor can exchange positions even when either single move collides. | [Build one mounting plate](#next-offline-build) with a dimensioned rectangular Pocket and a mix of blind and through Holes. |
+| M6 · Regeneration | Two different edits can produce [the same physical shape](../formats/h163.md#same-shape-different-edit). A source comparison distinguishes their owners. | Check rectangular walls and corners, blind floors, through rims and unchanged drivers after a joint edit. Reject a stale layer in isolation. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -30,6 +30,74 @@ actual delivery path. Start with the 16 → 20 mm twin Pad, then test
 trials never reached CATIA. No new native verdict.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
+
+## Next offline build
+
+**Decision.** Move from combinations on one circular profile to a complete
+mounting plate built from two sketch families. Use the existing rectangular
+controls in [K5.7](EDITOR.md) and [K9](../formats/h048.md)
+as references. Keep true Hole features and their two driving offsets.
+An extruded circle with the same radius would lose the Hole parameters.
+
+| Feature | Initial request in mm | Joint edit in mm |
+|---|---|---|
+| Centered XY Pad | 180 × 110 × 20 | Height 24 |
+| Centered rectangular Pocket | 50 × 30, depth 6 | Depth 9 |
+| Ø10 Hole 1 at (−65, 24) | Depth 8 | Depth 12 |
+| Ø10 Hole 2 at (−35, 24) | Depth 13 | Unchanged |
+| Ø10 Hole 3 at (54, 18) | Through | Still through |
+| Predicted volume | 383,779.87 mm³ | 457,851.55 mm³ |
+
+The volume predictions subtract a rectangular prism and three disjoint
+cylinders from the Pad. Independent Open CASCADE 7.8.1.1 cuts agreed
+within 0.000001 mm³. The signed centroids in mm were (−0.02148805,
+−0.17681595, 10.18329120) and (−0.01046393, −0.17702919, 12.24575753).
+These are **reference solids only**. The mixed Hole generator currently
+accepts a circular Pocket. The rectangular version is still to be built.
+
+<details>
+<summary>Reproduce the two geometry targets with the OCP Python bindings</summary>
+
+```python
+from math import pi, isclose
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepGProp import BRepGProp
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+from OCP.GProp import GProp_GProps
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+
+for height, window, first in [(20, 6, 8), (24, 9, 12)]:
+    stock = BRepPrimAPI_MakeBox(gp_Pnt(-90, -55, 0), 180, 110, height).Shape()
+    tools = [BRepPrimAPI_MakeBox(gp_Pnt(-25, -15, -1), 50, 30, window+1).Shape()]
+    for x, y, depth in [(-65, 24, first), (-35, 24, 13), (54, 18, height+1)]:
+        axis = gp_Ax2(gp_Pnt(x, y, -1), gp_Dir(0, 0, 1))
+        tools.append(BRepPrimAPI_MakeCylinder(axis, 5, depth+1).Shape())
+    for cutter in tools:
+        stock = BRepAlgoAPI_Cut(stock, cutter).Shape()
+        assert BRepCheck_Analyzer(stock).IsValid()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(stock, props, True, False, False)
+    predicted = 180*110*height - 50*30*window - 25*pi*(first+13+height)
+    assert isclose(props.Mass(), predicted, abs_tol=1e-6, rel_tol=0)
+    print(round(props.Mass(),6), [round(v,8) for v in props.CentreOfMass().Coord()])
+```
+
+</details>
+
+1. Reopen from the CATPart alone. Resolve the rectangle's four corners
+   and profile owner, the three Hole positions and the two depth links.
+   Stop if any selection depends on a coincident value or a saved row number.
+2. Apply the three changes in one regeneration. Compare with an independent
+   solid and the displayed mesh. Require the rectangle floor at 9, blind
+   floors at 12 and 13, and the through exit at 24. The 12 mm floor is
+   deliberately distinct from the 13 mm neighbor. Reverse all three
+   dimensions at fixed identity and require the source bytes.
+3. Refuse an old rectangle floor or an old exit rim even if other layers
+   agree. Only then carry one build into a combined native trial. A second
+   edit in CATIA, Update, Save and remeasurement after restart remain the
+   acceptance gate. The [M4 native transfer](#next-combined-test) retains
+   priority in the next authorized session.
 
 ## Next combined test
 

@@ -20,29 +20,32 @@ from tools.reorder159 import bindings
 DEPTHS = ((8, 13), (15, 9), (6.25, 12.5))
 
 
-def driver(raw):
+def driver(raw, number=2):
     """Use the active StartLimit and its linked LENGTH, never the equal detached default."""
+    need(type(number) is int and number in (1, 2, 3), 'expected a Hole number')
+    alias = 'Bore_Blind' if number == 1 else f'Bore_Blind_{number}'
     e = Experiment(raw)
     op, = [s.operation for s in e.chain if s.kind == 'Hole'
-           and e.node(s.operation, 'Hole').alias == 'Bore_Blind_2']
+           and e.node(s.operation, 'Hole').alias == alias]
     limit = e.link(op, 'StartLimit', 'HoleLimit')
     serial = e.link(limit, 'Length', 'LENGTH')
     return dict(row=serial, local_id=e.key(serial)['oid'], depth_mm=e.length(limit, 'Length', 'Depth')['mm'])
 
 
-def verify_depth(source, result, depth):
+def verify_depth(source, result, depth, *, number=2):
     """Check two canonical revisions without calling the editor or using its parameter map."""
     before, initial = generator.inspect(source)
     after, report = generator.inspect(result)
-    bore = dict(before.groups).get(2)
+    need(type(number) is int and number in (1, 2, 3), 'expected a Hole number')
+    bore = dict(before.groups).get(number)
     need(type(bore) is Blind and type(depth) in (float, int)
          and 0 < depth < before.stock.height and depth != bore.depth, 'expected a changed blind depth')
-    expected = tuple((n, Blind(h.x, h.y, h.diameter, depth) if n == 2 else h) for n, h in before.groups)
+    expected = tuple((n, Blind(h.x, h.y, h.diameter, depth) if n == number else h) for n, h in before.groups)
     need(before.stock == after.stock and before.recess == after.recess and after.groups == expected,
          'wrong depth, extent or unrelated edit')
     count = len(expected)
     need(bindings(source, count=count) == bindings(result, count=count), 'Hole ownership changed')
-    old, new = driver(source), driver(result)
+    old, new = driver(source, number), driver(result, number)
     need(old['depth_mm'] == bore.depth and new == dict(old, depth_mm=depth), 'wrong active depth driver')
     first, last = initial['solid'], report['solid']
     x, y, radius = bore.x, bore.y, bore.diameter/2
@@ -120,10 +123,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compare', type=Path, nargs=2, action=Once, metavar=('BEFORE', 'AFTER'))
     parser.add_argument('--depth', type=float, action=Once, help='requested depth after the edit, in mm')
+    parser.add_argument('--number', type=int, action=Once, choices=(1, 2, 3),
+                        help='original Hole number for --compare (default 2)')
     parser.add_argument('--case', type=int, choices=range(1, len(DEPTHS)+1), action=Once)
     parser.add_argument('--kernel', action='store_true', help='check separate Open CASCADE solids')
     parser.add_argument('--cadmpeg', action=Once, help='path to the optional Rust reader')
     args = parser.parse_args()
+    if args.number is not None and not args.compare:
+        parser.error('use --number with --compare')
     if bool(args.compare) != (args.depth is not None) or (args.compare and args.case):
         parser.error('use --compare with --depth, separately from --case')
     try:
@@ -132,7 +139,7 @@ def main():
         else:
             need(not any(p.is_symlink() for p in args.compare), 'use regular inputs')
             source, result = map(load, args.compare)
-            report, data = verify_depth(source, result, args.depth)
+            report, data = verify_depth(source, result, args.depth, number=args.number or 2)
             dims = report['design_mm']
             if args.kernel:
                 data['ocp'] = plate_reference.check(report, **dims)['version']

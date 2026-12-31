@@ -27,6 +27,8 @@ def main():
                        help='repeat for up to three through Holes, filling the lowest vacant number first')
     build.add_argument('--blind-hole', type=float, nargs=4, action=Once, metavar=('X', 'Y', 'DIAMETER', 'DEPTH'),
                        help='reserve Hole 2 for a flat-bottom cut before filling other places with --hole')
+    build.add_argument('--bore', nargs=5, action='append', metavar=('NUMBER', 'X', 'Y', 'DIAMETER', 'END'),
+                       help='repeat for numbered Holes 1..3, END is through or a flat depth in mm')
     position = build.add_mutually_exclusive_group()
     position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     position.add_argument('--positioned-hole', action='store_true',
@@ -35,11 +37,13 @@ def main():
     build.add_argument('out', help='new .CATPart path')
     view = sub.add_parser('inspect', help='list verified dimensions of a generated R21 part')
     view.add_argument('file')
-    change = sub.add_parser('edit', help='regenerate one dimension of a generated R21 part')
+    change = sub.add_parser('edit', help='regenerate dimensions of a generated R21 part')
     change.add_argument('file')
     change.add_argument('dimension', help='exact key from the inspect command')
     change.add_argument('mm', type=float, help='new value in millimetres')
     change.add_argument('out', help='new .CATPart path')
+    change.add_argument('--also', nargs=2, action='append', metavar=('DIMENSION', 'MM'),
+                        help='apply another change in the same build, for positioned Holes')
     change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
     a = ap.parse_args()
 
@@ -47,11 +51,13 @@ def main():
         from .generator import pad, reopen
         if a.expect_sha256 is not None and not a.from_part:
             build.error('--expect-sha256 requires --from-part')
-        if (a.remove_pocket or a.remove_hole) and (not a.from_part or a.hole or a.blind_hole):
+        if a.bore and (a.hole or a.blind_hole or a.free_hole or a.positioned_hole):
+            build.error('use --bore separately from the other Hole options')
+        if (a.remove_pocket or a.remove_hole) and (not a.from_part or a.hole or a.blind_hole or a.bore):
             build.error('removal requires --from-part without new Holes')
         if a.blind_hole and (a.free_hole or a.positioned_hole):
             build.error('--blind-hole always uses positioned Holes')
-        if a.from_part and not (a.pocket or a.hole or a.blind_hole or a.remove_pocket or a.remove_hole):
+        if a.from_part and not (a.pocket or a.hole or a.blind_hole or a.bore or a.remove_pocket or a.remove_hole):
             build.error('add or remove a Pocket or Hole')
         try:
             design = pad(*a.pad) if a.pad else reopen(a.from_part, expected_sha256=a.expect_sha256)
@@ -64,6 +70,14 @@ def main():
                 design = insert(*a.pocket)
             if a.blind_hole:
                 design = design.blind_hole(*a.blind_hole)
+            for number, x, y, diameter, end in a.bore or ():
+                if number not in ('1', '2', '3'):
+                    build.error('expected Hole number 1, 2 or 3')
+                dims = float(x), float(y), float(diameter)
+                if end == 'through':
+                    design = design.hole(*dims, number=int(number))
+                else:
+                    design = design.blind_hole(*dims, float(end), number=int(number))
             bores = a.hole or []
             if a.free_hole and not (len(bores) == 1 and design.recess):
                 build.error('--free-hole requires a single Hole after a Pocket')
@@ -90,6 +104,7 @@ def main():
                 report = editor.inspect_file(a.file)
             else:
                 report = editor.edit_file(a.file, a.dimension, a.mm, a.out,
+                                          also=[(key, float(mm)) for key, mm in a.also or ()],
                                           expected_sha256=a.expect_sha256)
         except (ValueError, OSError, ImportError) as exc:
             ap.error(str(exc))

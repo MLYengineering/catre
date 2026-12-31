@@ -37,6 +37,15 @@ a flat-bottom Hole 2. Open CASCADE matched 18 states and cadmpeg read
 48 Hole occurrences. All six depth reversals and all six restorations
 of the outer pair recovered the original bytes at fixed identity.
 Changing the wrong floor can remove exactly the requested volume.
+[H-163](formats/h163.md) decouples extent from number. Use `--bore`
+for each numbered cut and `edit --also` or `editor.edit_many` for
+a single rebuild from several named dimensions. All 52 selections
+reopened, all 54 depth edits reversed and 96 removals recovered the
+original bytes after reinsertion at fixed identity. The kernel matched
+106 states. cadmpeg resolved 234 Hole occurrences. Exchanging two Hole
+positions and exchanging their depths yield the same shape in the
+control. The intended owners differ. A two-byte display swap also
+escapes a triangle comparison.
 Native-source insertion and native acceptance remain open.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
@@ -244,11 +253,13 @@ edits in 394 distinct public files. The [pending control](formats/h159-survivor.
 checks synthetic R21 only. An independent R19 flag and marker comparison
 remains open.
 [M5](docs/M5.md) and [M6](docs/M6.md) now cover the original 100 designs
-and eight operation sequences in eleven layouts. Next decouple the
-extent from the Hole number. Use the same ordered compiler for one
-flat-bottom cut at any of the three positions. Change its depth,
-reopen and remove it. Reject changes to a through rim or an unrelated
-owner, even at equal volume. Keep native acceptance open.
+and eight operation sequences in eleven layouts. The next offline
+build is [a mounting plate with a rectangular Pocket and three true
+Holes](docs/ROADMAP.md#next-offline-build). Require a joint edit of
+Pad height, Pocket depth and one blind depth. Compare both revisions
+to the fixed reference solids. Stop on lost corners, wrong owners,
+unexpected exit levels or a stale display. Keep native transport and
+acceptance as separate gates.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

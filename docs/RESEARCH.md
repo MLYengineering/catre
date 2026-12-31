@@ -313,6 +313,14 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-163](../formats/h163.md) · Established offline on a numbered Hole
+collection. All 52 selections reopened and 54 independent depth
+edits reversed. Open CASCADE matched 106 states. A joint swap
+of two positions works when both individual moves intersect. Swapping
+depths instead gives the same shape. Read the owner and signed position
+on each revision. Two exchanged display edge tags can leave every
+triangle intact.
+
 [H-162 companion](../formats/h162-blind.md) · Established offline for
 a flat-bottom Hole 2. All six recovered outer pairs matched at fixed
 identity. A Pocket edit and a Hole edit can remove exactly the same

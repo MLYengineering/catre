@@ -39,6 +39,16 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-163 · Matching an arc to its neighbors.** The [two-byte control](../formats/h163.md#two-changed-bytes)
+exchanges the two edge identifiers of one flat floor in a synthetic
+R21 plate. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+retains the two changed source references. The remainder of the
+compared design, geometry and model agrees and `check --json` has no
+findings. The pinned catpart-parser 231d154 returns the original 200
+points and 396 triangles. Compare the incident wall and floor, even
+for two arcs of the same radius and center. This tests an additional
+consistency rule on our own generated layout. Native behavior is open.
+
 **H-162 companion · Choosing the active limit.** On [18 generated R21
 states](../formats/h162-blind.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 resolved all 48 Hole occurrences, including 12 blind cuts. Follow the

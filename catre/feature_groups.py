@@ -12,7 +12,7 @@ from .bore56 import Blind, LINE, PLANE, SECTION, data_packet
 from .centering import attrs, local_point
 from .construct import Block, frame, specification, vocabulary
 from .foundation import PREFIX, prefix
-from .graph import decode, word
+from .graph import compact_at, decode, word
 from .hole_fields import ROWS, WORDS, programs
 from .hole_links import remap
 from .hole_spec import _append, hide_sketches
@@ -95,15 +95,14 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
 
 
 def validate_groups(groups):
-    """Require immutable, ordered Hole pairs. Only number 2 can be blind."""
+    """Require immutable, ordered Hole pairs with independently chosen extents."""
     need(type(groups) is tuple and 1 <= len(groups) <= 3, 'expected one to three Hole groups')
     previous = 0
     for pair in groups:
         need(type(pair) is tuple and len(pair) == 2, 'expected a numbered Hole')
         number, bore = pair
         need(type(number) is int and previous < number <= 3, 'Hole numbers must increase within 1..3')
-        need(type(bore) is Through or (number == 2 and type(bore) is Blind),
-             'expected a through Hole or a blind Hole at number 2')
+        need(type(bore) in (Through, Blind), 'expected a through or blind Hole')
         previous = number
 
 
@@ -149,7 +148,10 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     if positioned:
         names += ('Offset',)
     if groups:
-        names += tuple('Bore_Through' if w == 'Bore_Blind' else w for w in WORDS)
+        # Only Hole 1 has an unsuffixed alias. Preserve the through dictionary
+        # slot on sparse layouts where Hole 1 is absent.
+        first = _bore_name(groups[0][1]) if groups[0][0] == 1 else 'Bore_Through'
+        names += tuple(first if w == 'Bore_Blind' else w for w in WORDS)
     for number, bore in groups:
         if number > 1:
             names += (f'{_bore_name(bore)}_{number}', f'Position_Bore_{number}')
@@ -209,12 +211,24 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
     return payload
 
 
-def _read_depth(payload, stream, rows, nodes, operation, limit, height):
+def _read_depth(payload, stream, rows, nodes, operation, limit, height, ordinal):
     """Distinguish the active limit from the detached default preceding this Hole."""
     words = stream.words
     tag = ref(words, 'HoleLimitType')
     default_type = b'\x81\x92\x81'+tag+b'\x81\x81\x49'
     through_type = b'\x81\x92\x82'+tag+b'\x84\x81\x49'
+
+    def check_ordinal(key, expected):
+        # Skip the EA tag, four-byte serial and six-byte generated R21 stamp.
+        _, p = word(payload, rows[key].offset+15, words)
+        _, p = word(payload, p, words)
+        need(payload[rows[key].offset+14] == (12 if expected == 0xffffffff else 8)
+             and payload[p+5] == 0x80 and compact_at(payload, p+11)[0] == expected,
+             'Hole or limit ordinal')
+
+    check_ordinal(operation, ordinal)
+    check_ordinal(limit, ordinal)
+    check_ordinal(operation-4, 0xffffffff)
 
     def read(key):
         fields = targets(rows[key], words)
@@ -226,6 +240,8 @@ def _read_depth(payload, stream, rows, nodes, operation, limit, height):
         for i, kind in ((mode, 'HoleLimitType'), (length, 'LENGTH'), (angle, 'ANGLE')):
             need(rows[i].kind == kind, 'Hole depth member')
             owner(payload, stream, rows[i], (key,))
+        if key == limit:
+            need(nodes[key].refs['BottomAngle'] == nodes[angle].ident, 'Hole bottom angle owner')
         row = rows[mode]
         tail = payload[parts(payload, row)[2]:row.end]
         need(tail == default_type or (key == limit and tail == through_type), 'Hole limit type')
@@ -248,7 +264,7 @@ def _read_depth(payload, stream, rows, nodes, operation, limit, height):
     return depth.value
 
 
-def _read_hole(payload, stream, rows, nodes, operation, height):
+def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     """Resolve the private sketches and their drivers through this Hole's links."""
     def links(i):
         return targets(rows[i], stream.words)
@@ -279,7 +295,7 @@ def _read_hole(payload, stream, rows, nodes, operation, height):
     for key, kind in (('StartLimit', 'HoleLimit'), ('EndLimit', 'SimpleLimit')):
         child(fields[key], kind, operation, 2)
         need(fields[key] in children and op.refs[key] == nodes[fields[key]].ident, 'Hole limit owner')
-    depth = _read_depth(payload, stream, rows, nodes, operation, fields['StartLimit'], height)
+    depth = _read_depth(payload, stream, rows, nodes, operation, fields['StartLimit'], height, ordinal)
     child(driver, 'LENGTH', operation)
     dim = nodes[driver]
     need(dim.role == 'Diameter' and dim.value is not None and dim.value > 0 and
@@ -433,7 +449,7 @@ def _check_bindings(payload, members=None, *, positioned=False):
                 need(remainder == 0 and 0 <= index < 3, 'Hole operation identifiers')
                 number = index+1
                 suffix = f'_{number}' if index else ''
-                bore = _read_hole(payload, stream, rows, nodes, i, length.value)
+                bore = _read_hole(payload, stream, rows, nodes, i, length.value, len(groups)+1)
                 need(op.alias == _bore_name(bore)+suffix and
                      node(sketch).alias == 'Position_Bore'+suffix, 'Hole aliases')
                 groups.append((number, bore))

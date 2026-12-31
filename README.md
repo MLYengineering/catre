@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Choose the depth of each Hole and edit several dimensions together](docs/M5.md#choose-each-hole-and-edit-several-dimensions-together).
+The example exchanges two Hole positions in one regeneration. Either
+single move would put one cutter on top of the other. The
+[offline comparison](formats/h163.md) checks which Hole owns each
+depth even when two edits give the same physical shape.
+
 From a checkout with SciPy, build three Ø10 holes. Remove the middle
 one, check that the original owners survived, then widen Hole 3 to
 Ø14. Each command reads a saved file without a sidecar. Use new file

@@ -25,6 +25,9 @@ from the opt-in generator.
 For a blind middle Hole run `python3 -m unittest tools.test_blind_groups tools.test_blind_history tools.test_blind_measure tools.test_blind162`
 and `python3 -m tools.blind162 --kernel`. Verify depth via the active limit
 and check the floor against its own wall, even when two floors are equal.
+For mixtures and joint edits run `python3 -m unittest tools.test_extent_groups tools.test_extent_history tools.test_extent163`
+and `python3 -m tools.extent163 --kernel`. Use `--exchange-only` for
+the colliding single moves and their legal joint change.
 
 ## Keep the native edit test in focus
 

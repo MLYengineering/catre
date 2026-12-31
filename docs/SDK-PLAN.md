@@ -66,8 +66,8 @@ open. For the circle control, retain the 140 × 80 × 16 mm plate,
 | M2 · Shared generated-part editor | [31/32 edit pairs confirmed](NATIVE-RUN-2.md). One K7 failure. | Retest the isolated catalog change. Keep K7 excluded until a clean edit cycle. |
 | M3 · Rebuild after an offline edit | A6 succeeded for one generated radius. [H-149](../formats/h149.md) predicted 23/28 marks and 21/28 full pending specifications offline. | Verify ordinary Update and persistence for another driver against its negative control. |
 | M4 · Modify a CATIA-created part | [H-156](M4.md) reports 1,067 structural checks on 394 public inputs. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
-| M5 · Generalize by feature | [Feature groups](M5.md) compose eight sequences in eleven layouts. A blind Hole 2 has an independent depth. | Separate extent from number so the same type can occupy any position. |
-| M6 · Regenerate independently | [Mixed extents](../formats/h162-blind.md) matched 18 separate solids. The verifier rejects edits to the wrong floor at equal volume. | Check all three placements against the requested floor position, through rims and retained owners. |
+| M5 · Generalize by feature | [Feature groups](M5.md) compose eight operation sequences in eleven layouts. Each occupied position chooses its own extent. | [Build the mounting plate](ROADMAP.md#next-offline-build) with a rectangular Pocket and independent Hole features. |
+| M6 · Regenerate independently | [H-163](../formats/h163.md) checks joint edits and distinguishes two ways to get the same shape. | After the joint change verify one rectangular floor, two blind floors and a through exit at four distinct levels. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish explicit supported states, refusal reasons and regression fixtures per feature. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
 
@@ -181,9 +181,12 @@ part.feature("Hole.1").diameter = 12
 part.save("MountingPlate-edited.CATPart")
 ```
 
-First validate each change separately. A multi-feature save needs an
-explicit dependency order, stable feature identities and a clear distinction
-between a pending output and a fully regenerated file.
+[The experimental editor](EDITOR.md#change-several-dimensions-together)
+now accepts a dictionary of simultaneous dimensions on canonical
+generated plates with positioned Holes. It resolves all targets on
+one input and rebuilds in history order. A joint position exchange
+shows why requiring each intermediate geometry to work would reject
+a valid final design. Generalization to native inputs remains open.
 
 ## Cooperation and reuse
 

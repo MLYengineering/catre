@@ -77,7 +77,7 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
     if third is not None and second is None:
         raise ValueError('third Hole requires a second Hole')
     blind = False
-    for index, bore in enumerate((hole, second, third)):
+    for bore in (hole, second, third):
         if bore is None:
             continue
         x, y, diameter, *limit = bore
@@ -87,10 +87,6 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
         # stops a blind tool exactly on its requested floor.
         depth = height+1
         if limit:
-            if blind:
-                raise ValueError('at most one blind Hole')
-            if third is not None and index != 1:
-                raise ValueError('expected a blind middle Hole')
             depth, = limit
             if not dimension(depth) or depth >= height:
                 raise ValueError('invalid blind Hole depth')

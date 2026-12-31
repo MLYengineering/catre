@@ -1,6 +1,7 @@
-"""H-162 companion · Measure a positioned flat-bottom Hole in a generated plate."""
+"""H-162 and H-163 · Measure positioned flat-bottom Holes in a generated plate."""
 from importlib.util import find_spec
 from math import pi
+import os
 from struct import pack
 from unittest import TestCase, skipUnless
 
@@ -18,6 +19,26 @@ A, B, C = (-55, 24, 10), (12, -32, 10, 8), (54, 18, 10)
 BASE = generator.pad(**STOCK)
 PAIR = BASE.pocket(15, 10).hole(*A, number=1).hole(*C, number=3)
 FULL = dict(STOCK, pocket=(15, 10), hole=A, second=B, third=C)
+BLIND_PAIR = BASE.blind_hole(*A, 8, number=1).blind_hole(*C, 8, number=3)
+
+
+def swapped_floor_arcs(raw):
+    """Exchange SurfacicReps edge IDs across cuts and between halves on one floor."""
+    display = read_regions(read_regions(raw)[36].payload)
+    _, edges, *_ = records(display[13].payload)
+    arcs = [(tag, circle) for tag, circle, _ in edges if circle and circle[2] == 8]
+    if len(arcs) != 4:
+        raise ValueError('expected two split floor rims')
+    tag, circle = arcs[0]
+    for same_floor in (False, True):
+        other = next(uid for uid, arc in arcs[1:] if (arc == circle) == same_floor)
+        a, b = [pack('<BIH2s', 96, uid, 18, b'37') for uid in (tag, other)]
+        if raw.count(a) != 1 or raw.count(b) != 1:
+            raise ValueError('ambiguous edge tags')
+        i, j = raw.index(a), raw.index(b)
+        changed = bytearray(raw)
+        changed[i:i+len(a)], changed[j:j+len(b)] = b, a
+        yield tag, other, bytes(changed)
 
 
 class Limits(TestCase):
@@ -25,11 +46,11 @@ class Limits(TestCase):
         for depth in (0, -1, True, float('nan'), 20, 21):
             with self.subTest(depth=depth), self.assertRaisesRegex(ValueError, 'blind Hole depth'):
                 plate_measure.check(b'', **STOCK, hole=(*B[:3], depth))
-        with self.assertRaisesRegex(ValueError, 'one blind Hole'):
-            plate_measure.check(b'', **STOCK, hole=(*A, 10), second=B)
-        for first, last in ((B, C), (C, B)):
-            with self.assertRaisesRegex(ValueError, 'middle Hole'):
-                plate_measure.check(b'', **STOCK, hole=first, second=A, third=last)
+            for name in ('hole', 'second', 'third'):
+                cuts = dict(hole=(*A, 8), second=B, third=(*C, 13))
+                cuts[name] = (*cuts[name][:3], depth)
+                with self.subTest(depth=depth, name=name), self.assertRaisesRegex(ValueError, 'blind Hole depth'):
+                    plate_measure.check(b'', **STOCK, **cuts)
 
     @skipUnless(find_spec('OCP'), 'optional Open CASCADE bindings')
     def test_reference_rejects_through_conversion(self):
@@ -40,6 +61,40 @@ class Limits(TestCase):
 
 @skipUnless(find_spec('scipy'), 'optional triangulator')
 class BlindMeasure(TestCase):
+    def test_equal_floors_keep_their_own_arc_references(self):
+        for design, dims in ((BLIND_PAIR, dict(STOCK, hole=(*A, 8), second=(*C, 8))),
+                             (BASE.pocket(5, 8).blind_hole(*B), dict(STOCK, pocket=(5, 8), hole=B))):
+            raw = design._render(UID)
+            measured = plate_measure.check(raw, **dims)
+            self.assertEqual(measured['display']['triangles'], 396)
+            display = read_regions(read_regions(raw)[36].payload)
+            for _, _, swapped in swapped_floor_arcs(raw):
+                scene = read_regions(read_regions(swapped)[36].payload)[12].payload
+                self.assertEqual(scene, display[12].payload)
+                with self.assertRaisesRegex(ValueError, 'display arc incidence'):
+                    plate_measure.check(swapped, **dims)
+
+    def test_equal_volume_depth_swap_on_two_blind_holes(self):
+        # Mirrored locations also preserve the rounded mesh's volume and Z centroid.
+        left = (-C[0], -C[1], C[2])
+
+        def part(d1, d3):
+            plan = BASE.pocket(15, 10).blind_hole(*left, d1, number=1).blind_hole(*B)
+            raw = plan.blind_hole(*C, d3, number=3)._render(UID)
+            dims = dict(FULL, hole=(*left, d1), third=(*C, d3))
+            return raw, dims, plate_measure.check(raw, **dims)
+
+        wanted, dims, report = part(13, 8)
+        wrong, _, other = part(8, 13)
+        for layer in ('solid', 'display'):
+            self.assertAlmostEqual(report[layer]['volume_mm3'], other[layer]['volume_mm3'])
+            self.assertAlmostEqual(report[layer]['centroid_mm'][2], other[layer]['centroid_mm'][2])
+            self.assertGreater(report[layer]['centroid_mm'][0], other[layer]['centroid_mm'][0])
+        for slot, reason in ((20, 'CGM cut center'), (36, 'display wall chart')):
+            stale = k24.assemble(read_regions(wanted), {slot: read_regions(wrong)[slot].payload})
+            with self.assertRaisesRegex(ValueError, reason):
+                plate_measure.check(stale, **dims)
+
     def test_physical_position_with_and_without_pocket(self):
         for pocket in (None, (15, 10)):
             base = BASE.pocket(*pocket) if pocket else BASE
@@ -124,3 +179,35 @@ class BlindMeasure(TestCase):
         rims[rims.index([12, -32, 5, 8])][3] = 9
         with self.assertRaisesRegex(ValueError, 'rim mismatch'):
             plate_reference.check(measured, **FULL)
+
+
+@skipUnless(find_spec('scipy'), 'optional triangulator')
+class ArcReaders(TestCase):
+    @skipUnless(find_spec('catpart'), 'optional pinned catpart-parser 231d154')
+    def test_swaps_keep_points_and_triangles(self):
+        from catpart.geometry.export import export_mesh_with_faces
+        raw = BLIND_PAIR._render(UID)
+        points, triangles = export_mesh_with_faces(raw)[1:3]
+        self.assertEqual((len(points), len(triangles)), (200, 396))
+        for _, _, swapped in swapped_floor_arcs(raw):
+            self.assertEqual((points, triangles), tuple(export_mesh_with_faces(swapped)[1:3]))
+
+    @skipUnless(os.getenv('CATRE_CADMPEG141'), 'optional cadmpeg 1fed334')
+    def test_swaps_change_only_the_source_edge_ids(self):
+        from tools.reader141 import _read
+        exe = os.environ['CATRE_CADMPEG141']
+        raw = BLIND_PAIR._render(UID)
+        original, findings = _read(exe, raw)
+        self.assertFalse(findings)
+        for a, b, swapped in swapped_floor_arcs(raw):
+            observed, findings = _read(exe, swapped)
+            self.assertFalse(findings)
+            # Undo precisely the observed exchange, then compare the entire
+            # design, geometry and model returned by the reader.
+            ids = [f'cgm-edge-support:{tag:06x}' for tag in (a, b)]
+            refs = [c['source_object'] for c in observed[1]['curves']
+                    if (c.get('source_object') or {}).get('object_id') in ids]
+            self.assertCountEqual([ref['object_id'] for ref in refs], ids)
+            self.assertNotEqual(observed, original)
+            refs[0]['object_id'], refs[1]['object_id'] = refs[1]['object_id'], refs[0]['object_id']
+            self.assertEqual(observed, original)

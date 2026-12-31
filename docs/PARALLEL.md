@@ -32,6 +32,13 @@ Hole 3 by its alias in each revision. Its diameter row has changed.
 to the same depth. M4 keeps the source shape while M5 moves a floor.
 M6 checks each against the dimensions appropriate to that route.
 
+[H-163](../formats/h163.md) supports independently chosen extents and
+joint edits. The next shared output is [one mounting plate](ROADMAP.md#next-offline-build).
+M5 owns the rectangular profile and Hole composition. M6 compares the
+requested dimensions, the independent solid and the display. M4 can
+use the same input for a separate pending check. Keep native transport
+and persistence as distinct gates.
+
 M4 can advance without a complete shape generator. M5 can grow on synthetic
 designs while the reader learns additional releases. M6 tests outputs from
 both. A pending M4 file may deliberately retain the old shape. Compare it
