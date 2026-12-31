@@ -306,6 +306,15 @@ def verify(raw, made, serial, value):
     except (ValueError, KeyError, IndexError, TypeError, struct_error, profile98.Unreadable):
         # The profile was made for R21. Where it cannot read a part, this check is not made.
         checks['population_rules_unchanged'] = None
+    # H-169. In every state CATIA saved, no synchronized input points at an object with an open input and
+    # no output of such an object is synchronized. Asked by the links alone and by identifiers alone,
+    # neither of which the writer decides with. An edit may leave no more of them than its original has.
+    from tools import complete169
+    edited = Part(made)
+    for way in ('links', 'identifier'):
+        before = complete169.left(complete169.gaps(part, complete169.WAYS[way]))
+        after = complete169.left(complete169.gaps(edited, complete169.WAYS[way]))
+        checks[f'no_reference_is_left_at_a_changed_object_by_{way}'] = after[0] <= before[0] and after[1] <= before[1]
     return dict(ok=all(v for v in checks.values() if v is not None), checks=checks,
                 changed_bytes=len(differing)+1, markers=len(want['markers']), flags=len(want['flags']))
 

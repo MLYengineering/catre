@@ -1,0 +1,209 @@
+{
+ "schema": "catre.complete/1",
+ "hypothesis": "H-169",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested refers to the states CATIA V5R21 SP0 saved in the second native session. No edit of ours on a public part was shown to CATIA.",
+ "native_session": {
+  "not_pending": {
+   "links": {
+    "parts": 617,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 1458,
+    "synchronized_inputs": 41610,
+    "resolved": 38017,
+    "at_an_object_with_an_open_input": 0,
+    "outputs_of_objects_with_an_open_input": 1080,
+    "of_them_synchronized": 0
+   },
+   "identifier": {
+    "parts": 617,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 1458,
+    "synchronized_inputs": 41610,
+    "resolved": 33190,
+    "at_an_object_with_an_open_input": 0,
+    "outputs_of_objects_with_an_open_input": 1080,
+    "of_them_synchronized": 0
+   },
+   "writer": {
+    "parts": 617,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 1458,
+    "synchronized_inputs": 41610,
+    "resolved": 38025,
+    "at_an_object_with_an_open_input": 0,
+    "outputs_of_objects_with_an_open_input": 1080,
+    "of_them_synchronized": 0
+   }
+  },
+  "pending": {
+   "links": {
+    "parts": 65,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 556,
+    "outputs_of_objects_with_an_open_input": 443,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 3528,
+    "resolved": 3209,
+    "at_an_object_with_an_open_input": 0
+   },
+   "identifier": {
+    "parts": 65,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 556,
+    "outputs_of_objects_with_an_open_input": 443,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 3528,
+    "resolved": 2753,
+    "at_an_object_with_an_open_input": 0
+   },
+   "writer": {
+    "parts": 65,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 556,
+    "outputs_of_objects_with_an_open_input": 443,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 3528,
+    "resolved": 3209,
+    "at_an_object_with_an_open_input": 0
+   }
+  }
+ },
+ "public_originals": {
+  "not_pending": {
+   "links": {
+    "parts": 662,
+    "parts_with_a_gap": 12,
+    "objects_with_an_open_input": 7999,
+    "synchronized_inputs": 130070,
+    "resolved": 94394,
+    "at_an_object_with_an_open_input": 109,
+    "outputs_of_objects_with_an_open_input": 1545,
+    "of_them_synchronized": 11
+   },
+   "identifier": {
+    "parts": 662,
+    "parts_with_a_gap": 11,
+    "objects_with_an_open_input": 7999,
+    "synchronized_inputs": 130070,
+    "resolved": 92005,
+    "at_an_object_with_an_open_input": 105,
+    "outputs_of_objects_with_an_open_input": 1545,
+    "of_them_synchronized": 11
+   },
+   "writer": {
+    "parts": 662,
+    "parts_with_a_gap": 12,
+    "objects_with_an_open_input": 7999,
+    "synchronized_inputs": 130070,
+    "resolved": 101234,
+    "at_an_object_with_an_open_input": 109,
+    "outputs_of_objects_with_an_open_input": 1545,
+    "of_them_synchronized": 11
+   }
+  },
+  "pending": {
+   "links": {
+    "parts": 11,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 232,
+    "outputs_of_objects_with_an_open_input": 55,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 952,
+    "resolved": 736,
+    "at_an_object_with_an_open_input": 0
+   },
+   "identifier": {
+    "parts": 11,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 232,
+    "outputs_of_objects_with_an_open_input": 55,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 952,
+    "resolved": 699,
+    "at_an_object_with_an_open_input": 0
+   },
+   "writer": {
+    "parts": 11,
+    "parts_with_a_gap": 0,
+    "objects_with_an_open_input": 232,
+    "outputs_of_objects_with_an_open_input": 55,
+    "of_them_synchronized": 0,
+    "synchronized_inputs": 952,
+    "resolved": 811,
+    "at_an_object_with_an_open_input": 0
+   }
+  }
+ },
+ "our_edits_before_the_check": {
+  "edits": {
+   "links": {
+    "parts": 1067,
+    "parts_with_a_gap": 33,
+    "objects_with_an_open_input": 69079,
+    "outputs_of_objects_with_an_open_input": 23190,
+    "of_them_synchronized": 30,
+    "synchronized_inputs": 289868,
+    "resolved": 188751,
+    "at_an_object_with_an_open_input": 324,
+    "inputs_left_beyond_the_original": 0,
+    "outputs_left_beyond_the_original": 0
+   },
+   "identifier": {
+    "parts": 1067,
+    "parts_with_a_gap": 99,
+    "objects_with_an_open_input": 69079,
+    "outputs_of_objects_with_an_open_input": 23190,
+    "of_them_synchronized": 30,
+    "synchronized_inputs": 289868,
+    "resolved": 177896,
+    "at_an_object_with_an_open_input": 784,
+    "inputs_left_beyond_the_original": 472,
+    "outputs_left_beyond_the_original": 0
+   },
+   "writer": {
+    "parts": 1067,
+    "parts_with_a_gap": 33,
+    "objects_with_an_open_input": 69079,
+    "outputs_of_objects_with_an_open_input": 23190,
+    "of_them_synchronized": 30,
+    "synchronized_inputs": 289868,
+    "resolved": 204180,
+    "at_an_object_with_an_open_input": 324,
+    "inputs_left_beyond_the_original": 0,
+    "outputs_left_beyond_the_original": 0
+   }
+  },
+  "edits_with_more_left_than_their_original": {
+   "links": 0,
+   "identifier": 72,
+   "writer": 0
+  }
+ },
+ "editor_with_the_check": {
+  "edits_tried": 1067,
+  "edits_verified": 995,
+  "failed_checks": {
+   "no_reference_is_left_at_a_changed_object_by_identifier": 72
+  },
+  "parts_with_a_verified_edit": 372,
+  "by_release": {
+   "R19": 213,
+   "R20": 65,
+   "R21": 62,
+   "R23": 7,
+   "R24": 20,
+   "R25": 1,
+   "R26": 2,
+   "R28": 1,
+   "R32": 1
+  }
+ },
+ "what_the_72_leave": {
+  "source": "counted over the first tried edit of each of the 25 parts",
+  "no_link_read_for_the_field": 102,
+  "link_leads_to_an_object_with_another_identifier": 59,
+  "most_frequent": "SolveManager.ImportedGeometries holding the identifier of an element of another sketch"
+ }
+}
