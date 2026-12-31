@@ -230,11 +230,16 @@ class Part:
         """
         from . import editor
         known = _DRIVERS.get(self.family)
-        if known is not None:
-            # Found before for this family. Accepted only if every name and value fits this part as well.
-            by_name = {p['name']: s for s, p in listed.items() if p['name']}
-            out = {key: (by_name[name], factor) for key, (name, factor) in known.items() if name in by_name}
-            if set(out) == set(known) and all(listed[s]['value'] is not None
+        if known is not None and known.keys() == self._dimensions.keys():
+            # One family can hold different Hole layouts. Reuse only a complete,
+            # unambiguous binding for the exact dimension set in this document.
+            by_name = {}
+            for serial, item in listed.items():
+                name = item['name']
+                if name:
+                    by_name[name] = serial if name not in by_name else None
+            out = {key: (by_name[name], factor) for key, (name, factor) in known.items() if by_name.get(name) is not None}
+            if set(out) == set(known) and all(listed[s]['editable'] and listed[s]['value'] is not None
                                               and abs(listed[s]['value']-f*self._dimensions[k]) < 1e-9
                                               for k, (s, f) in out.items()):
                 return out
@@ -524,6 +529,14 @@ def _apply_dimensions(raw, targets):
     """Try each change on a private copy. A later change may make a refused one feasible."""
     from . import editor
     todo = dict(targets)
+    if len(todo) > 1 and hasattr(editor, 'edit_many') and editor.inspect(raw).get('hole_slots'):
+        # A legal exchange can collide in both intermediate layouts.
+        # Give positioned Holes to the final-state compiler as one request.
+        try:
+            raw = editor.edit_many(raw, todo)
+        except ValueError as exc:
+            raise Refused(str(exc)) from exc
+        todo.clear()
     while todo:
         progress, last = False, None
         for key in list(todo):

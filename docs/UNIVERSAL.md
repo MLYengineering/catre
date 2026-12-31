@@ -53,9 +53,11 @@ fresh.save('New.CATPart')
 and the parameter is one of its dimensions. Otherwise it takes `pending`.
 Ask for `route='pending'`, or `--pending`, to mark an edit although the
 part could be regenerated. Both routes can be mixed in one save.
-The editor retries a refused dimension after another change succeeds.
-For K5.7 a 17 mm Pocket needs the 19 mm Pad first, even if requested
-last. A set of changes with no valid first step still fails. Nothing
+With the M5 generator installed, a positioned Hole layout can be edited
+as one final design. Two blind Holes can exchange positions even when
+both single moves collide. Other layouts retry a refused dimension
+after another change succeeds. For K5.7 a 17 mm Pocket needs the 19 mm
+Pad first, even if requested last. Nothing
 is written until all checks pass. An unchanged input cannot be saved
 as an edit. A new part can be saved immediately. A graft stays pending.
 
@@ -98,6 +100,9 @@ that parameter by CATIA name or id gives a radius of 10 mm on reopening.
 `part.find('pocket.diameter')` returns the parameter, with the radius
 in `.value` and the diameter in `.dimension_value`. Reports preserve the
 requested key and value separately from the stored parameter change.
+One family can have several layouts. For instance, M5.8 uses
+`hole.diameter` for one Hole and `hole1.diameter`, `hole2.diameter`
+for a pair. The cached mapping must cover exactly the current keys.
 
 ## Creating parts
 

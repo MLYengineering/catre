@@ -1,8 +1,9 @@
 """H-174. Cross-check the public Python calls, not just generated scalar slots."""
+from importlib.util import find_spec
 from pathlib import Path
 from struct import unpack_from
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from catre import editor, sdk, universal
@@ -15,6 +16,38 @@ HOST = (ROOT / universal.TEMPLATES['K14']).read_bytes()
 
 
 class Delivery(TestCase):
+    def test_driver_cache_needs_all_dimensions_and_a_unique_name(self):
+        part = universal.open(PLATE)
+        name = 'Part1\\PartBody\\Pocket_Circle\\FirstLimit\\Depth'
+        with patch.dict(universal._DRIVERS, {part.family: {'pocket.depth': (name, 1)}}):
+            # A partial map used to hide a valid dimension on the next part.
+            self.assertEqual({p.key for p in part.parameters if p.key}, set(part._dimensions))
+            listed = part._listed(part.raw)
+            listed[999] = dict(listed[64])
+            with patch.object(editor, 'edit', side_effect=ValueError('no independent binding')):
+                self.assertEqual(part._drivers(listed), {})
+
+    @skipUnless(find_spec('catre.generator'), 'requires the M5 positioned-hole generator')
+    def test_same_family_changes_layout_then_swaps_two_holes(self):
+        from catre import generator
+        single = (generator.pad(180, 110, 20).rectangular_pocket(52, 32, 6)
+                  .blind_hole(-56, 24, 8, 9, number=1))
+        pair = single.blind_hole(-35, 24, 8, 13, number=2)
+        one, two = universal.built(single), universal.built(pair)
+        self.assertEqual((one.family, two.family), ('M5.8', 'M5.8'))
+        with patch.dict(universal._DRIVERS, clear=True):
+            self.assertEqual(one['hole.diameter'], 8)
+            self.assertEqual({p.key for p in two.parameters if p.key}, set(two._dimensions))
+            for key, value in [('hole1.offset_x', 35), ('hole2.offset_x', 56)]:
+                with self.assertRaises(ValueError):
+                    editor.edit(two.raw, key, value)
+                two[key] = value
+            raw, report = two.to_bytes()
+        self.assertEqual([c['route'] for c in report['changes']], ['regenerate']*2)
+        design, _ = generator.inspect(raw)
+        self.assertEqual(design.geometry()['hole'], (-35, 24, 8, 9))
+        self.assertEqual(design.geometry()['second'], (-56, 24, 8, 13))
+
     def test_literal_diameter_key_and_parameter_have_different_units(self):
         for family in ('K19', 'K20'):
             with self.subTest(family=family):
