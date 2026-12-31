@@ -26,10 +26,13 @@ def shape(part, i):
     and role, and per reference field its name, how many objects it leads to and whether it is filled."""
     row = part.rows[i]
     fields = []
+    readable = i not in part.state.opaque
     for f in part.state.fields.get(i, ()):
         if f.type in pending149.REFERENCES:
-            fields.append((f.name, f.empty, len(part.target(i, f))))
-    return row.kind, row.role, tuple(sorted(fields))
+            # Where the links of an object are not read, a target is found by a number that two parts can
+            # share by chance. Its count says nothing about the shape.
+            fields.append((f.name, f.empty, len(part.target(i, f)) if readable else None))
+    return row.kind, row.role, tuple(sorted(fields, key=str))
 
 
 def split(base, donor):

@@ -57,7 +57,11 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+Area A · [H-165 · Independent public pending edits and product ID collisions](H-165.md)
+
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
+
+Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md) · [H-171 · One tool](H-171.md) · [H-172 · Moving features](H-172.md)
 
 After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
 
@@ -208,4 +212,15 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-149 | [The mark of a pending edit, for any parameter of any feature](H-149.md) |
 | H-154 | [For how many scalars can the pending mark be planned and written?](H-154.md) |
 | H-155 | [What does a feature group touch outside itself?](H-155.md) |
+| H-156 | [Can one parameter of any public CATPart be changed and the change verified?](H-156.md) |
+| H-165 | [Do public edits mark the right inputs and reserve the product identifier?](H-165.md) |
+| H-160 | [Do the pending marks mean the same in other releases?](H-160.md) |
+| H-161 | [Does the editor name parameters as CATIA does?](H-161.md) |
+| H-162 | [Is the specification of older parts the same model in another form?](H-162.md) |
+| H-164 | [Do the links of the older form give owner and users of every parameter?](H-164.md) |
+| H-167 | [Can a pending edit be written into a part before R18?](H-167.md) |
+| H-169 | [Are the marks of our public edits complete?](H-169.md) |
+| H-170 | [Does the plan complete the marks if it follows a reference without a link?](H-170.md) |
+| H-171 | [Can one interface open, change and create parts across everything we have?](H-171.md) |
+| H-172 | [Can a feature be moved from one part into another?](H-172.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |

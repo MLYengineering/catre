@@ -14,11 +14,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-from struct import pack, unpack_from
+from struct import error as struct_error, pack, unpack_from
 import sys
 
 from catre.foundation import compact
-from catre.graph import compact_at, tables, uint, word
+from catre.graph import compact_at, header_id, tables, uint, word
 from catre.scope import need
 from catre.synchro import INPUT, OUTPUT, STALE, SYNCED, State, flag_at, parts
 from catre.sections import section
@@ -66,6 +66,64 @@ def objects(spec):
     return {r.serial: r for r in rows}, words
 
 
+def _product_id(header, words):
+    """H-165. ASMPRODUCT may carry a key and a catalogue descriptor after its counters."""
+    try:
+        return header_id(header, words)
+    except ValueError:
+        pass
+    need(header[0] in (0, 8) and header[1] in (0, 4), 'product flags')
+    kind, p = word(header, 2, words)
+    _, p = word(header, p, words)
+    need(kind == 'ASMPRODUCT' and header[p] == 0xea and header[p+5] == 0x80, 'product stamp')
+    ident, p = compact_at(header, p+11)
+    for _ in range(2):
+        _, p = compact_at(header, p)
+    need(header[p] in (0, 1, 2), 'product class')
+    p += 1
+    if header[0] == 8:
+        need(header[p] == 0x82, 'product selector')
+        _, p = word(header, p+1, words)
+    if header[p] == 0xe5:
+        need(header[p+1:p+5] == b'\x2e\0\0\0', 'product descriptor')
+        p += 5+46
+    need(p+1 == len(header) and 0x81 <= header[p] <= 0xd0, 'product extent')
+    return ident
+
+
+def product_node(product):
+    """Where the product stream keeps the stale bit of the part, and the identifier of that node.
+
+    k24.product_node expects the R21 header and one fixed frame. Other releases have neither, but the
+    same object section with one ASMPRODUCT object. The identifier is None where its header is not read.
+    """
+    try:
+        row, ident = k24.product_node(product)
+        return flag_at(row), ident
+    except (ValueError, IndexError, KeyError):
+        pass
+    try:
+        found = list(tables(product))
+        if len(found) != 1:
+            return None, None
+        _, stop, words = found[0]
+        starts = [m.start() for m in OBJECTS.finditer(product[:stop])]
+        if len(starts) != 1:
+            return None, None
+        rows, _ = section(product, starts[0], stop, words)
+    except (ValueError, IndexError, KeyError):
+        return None, None
+    nodes = [r for r in rows if r.kind == 'ASMPRODUCT']
+    if len(nodes) != 1:
+        return None, None
+    try:
+        head, body, _ = parts(product, nodes[0])
+        ident = _product_id(product[head:body-6], words)
+    except (ValueError, IndexError, KeyError, struct_error):
+        ident = None
+    return flag_at(nodes[0]), ident
+
+
 class Part:
     """The specification of one part as objects, with the place of both streams in the file."""
 
@@ -85,28 +143,40 @@ class Part:
             except (ValueError, IndexError):
                 continue
         self.by_ident = {}
+        self.by_identifier = set()
+        self.followed = set()
         for i, ident in self.ids.items():
             self.by_ident.setdefault(ident, []).append(i)
         # The product node carries the stale bit of the part. Where it cannot be read the mark can still
         # be planned, but not written.
-        try:
-            row, self.product_ident = k24.product_node(self.product)
-            self.product_flag_at = flag_at(row)
-        except (ValueError, IndexError, KeyError):
-            self.product_ident = self.product_flag_at = None
+        self.product_flag_at, self.product_ident = product_node(self.product)
 
     @property
     def pending(self):
         return self.product_flag_at is not None and bool(self.product[self.product_flag_at] & STALE)
 
     def header_ident(self, i):
-        """Identifier of an object and where it stands: behind kind, role and eleven fixed bytes."""
+        """Identifier of an object and where it stands, as catre.graph reads a header, with positions.
+
+        Behind kind and role: EA and four bytes, then a stamp. The stamp is 80, four bytes and a closing
+        byte, or FE F6 and sixteen bytes in many public parts. An object whose flag byte has bit 8 holds
+        one more number before its identifier.
+        """
         row = self.rows[i]
         head, body, _ = parts(self.spec, row)
         p = head+2
         for _ in range(2):
             _, p = word(self.spec, p, self.words)
-        p += 11
+        need(self.spec[p] == 0xea, 'header')
+        p += 5
+        if self.spec[p] == 0x80:
+            p += 6
+        elif self.spec[p:p+2] == b'\xfe\xf6':
+            p += 18
+        else:
+            raise ValueError('stamp')
+        if self.spec[head+1] & 8:
+            _, p = compact_at(self.spec, p)
         ident, q = compact_at(self.spec, p)
         need(q <= body, 'header')
         return ident, p, q
@@ -126,10 +196,24 @@ class Part:
 
     def unset(self, i):
         """A scalar that holds no number: its value slot is one byte, E7 or E8, where a set one has E6 and
-        eight bytes. CATIA keeps such records for dimensions that a feature does not use."""
+        eight bytes. CATIA keeps such records for dimensions that a feature does not use. R21 closes the
+        record with 81 49 behind the slot, R19 ends it with the slot."""
         row = self.rows[i]
+        if row.kind not in SCALARS:
+            return False
         tail = self.spec[row.end-11:row.end]
-        return row.kind in SCALARS and tail[-3] in (0xe7, 0xe8) and tail[-2:] == b'\x81\x49' and tail[0] != 0xe6
+        if tail[-2:] == b'\x81\x49':
+            return tail[-3] in (0xe7, 0xe8) and tail[0] != 0xe6
+        return tail[-1] in (0xe7, 0xe8) and tail[-9] != 0xe6 and tail[-4] == 0x96
+
+    def driver(self, i):
+        """The relation that sets this parameter, or None. A driven parameter keeps a filled reference
+        named Valby. Changing its number would be undone by the relation at the next update."""
+        for f in self.state.fields.get(i, ()):
+            if f.name == 'Valby' and not f.empty and f.type in REFERENCES:
+                found = self.by_ident.get(f.operand, ())
+                return self.rows[found[0]].kind if len(found) == 1 else 'relation'
+        return None
 
     def find(self, kind, role, value=None):
         """The parameters of one kind and role, optionally with one value."""
@@ -139,19 +223,46 @@ class Part:
     def target(self, i, field):
         """The objects a reference field leads to.
 
-        By its link where the links of the object can be read. A relation keeps its links in a form that
-        is not read yet. There the identifier in the field decides, on either side of the reference.
+        By its link where the links of the object can be read. Otherwise by the identifier that the field
+        holds: a synchronized reference keeps the identifier it last saw on its target, and an edit gives
+        the changed object a new one. That is used for relations, whose links are not read, and for a link
+        that leads through an object without the named result. `self.by_identifier` counts the latter.
         """
         links = self.state.links.get(i, {})
+        failed = False
         if i not in self.state.opaque and field.name in links:
-            return self.state.targets(links[field.name])
+            try:
+                return self.state.targets(links[field.name])
+            except ValueError:
+                failed = True
         found = self.by_ident.get(field.operand, ())
+        if failed:
+            self.by_identifier.add((i, field.name))
+            return set(found)
         if len(found) == 1 and (i in self.state.opaque or found[0] in self.state.opaque):
             return set(found)
         return set()
 
+    def reach(self, i, field):
+        """Where the plan goes from a reference field when asked to follow: its target, and H-170.
 
-def plan(part, starts):
+        Not the default. The independent check of H-165 does not see these references and cannot
+        confirm a mask that includes them.
+
+        A filled reference without a link of its own, such as the imported geometry of a sketch, leads to
+        the one other object whose identifier it holds. Without that the marks stop in front of an object
+        that uses the changed one. `self.followed` counts these.
+        """
+        found = self.target(i, field)
+        if not found and (i in self.state.opaque or field.name not in self.state.links.get(i, {})):
+            other = self.by_ident.get(field.operand, ())
+            if len(other) == 1 and other[0] != i:
+                self.followed.add((i, field.name))
+                return set(other)
+        return found
+
+
+def plan(part, starts, follow=False):
     """Cleared references and stale objects once the objects in `starts` have changed.
 
     The rule of H-102: an object with a synchronized input that leads to a changed object becomes
@@ -167,7 +278,7 @@ def plan(part, starts):
                 if key in cleared or f.empty or f.type not in REFERENCES or not f.marker & SYNCED \
                         or not f.marker & (INPUT | OUTPUT):
                     continue
-                target = part.target(i, f)
+                target = part.reach(i, f) if follow else part.target(i, f)
                 if f.marker & INPUT:
                     if not target & changed:
                         continue
@@ -226,9 +337,11 @@ def fresh_identifier(part, width):
 
     Five bytes hold any identifier. One or two bytes hold a compact one, below 80 or below 5120.
     """
-    used = set(part.ids.values()) | {part.product_ident or 0, 0, 0xffffffff}
+    demand(part.product_ident is not None, 'product_identifier')
+    used = set(part.ids.values()) | {part.product_ident, 0, 0xffffffff}
     top = max(n for n in used if n != 0xffffffff)
     if width == 5:
+        demand(top < 0xfffffffe, 'identifier_exhausted')
         return top+1
     low, high = {1: (1, 80), 2: (80, 5120)}.get(width, (0, 0))
     for n in (*range(max(low, top+1), high), *range(low, min(high, top+1))):
@@ -237,7 +350,7 @@ def fresh_identifier(part, width):
     raise Refused('no_identifier_of_that_width')
 
 
-def apply(raw, edits):
+def apply(raw, edits, follow=False):
     """A copy of the part with each parameter set to a new value and marked as pending.
 
     edits: object number -> value. Only bits and bytes at fixed places change: value, identifier and
@@ -249,7 +362,7 @@ def apply(raw, edits):
     demand(not part.pending, 'already_pending')
     headers = {i: part.header(i) for i in edits}
     demand(all(abs(part.value(i)-value) > 1e-9 for i, value in edits.items()), 'same_value')
-    cleared, stale = plan(part, set(edits))
+    cleared, stale = plan(part, set(edits), follow)
     demand(cleared and stale, 'nothing_depends_on_it')
     demand(not any(part.state.stale(i) for i in stale), 'already_stale')
     out = bytearray(raw)

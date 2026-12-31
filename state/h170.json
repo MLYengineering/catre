@@ -1,0 +1,63 @@
+{
+ "schema": "catre.follow/1",
+ "hypothesis": "H-170",
+ "status": "candidate, off by default",
+ "catia_tested": true,
+ "note": "catia_tested refers to the 60 native pairs of the second session. No public edit was shown to CATIA.",
+ "native_pairs": {
+  "harvest": {
+   "pairs": 28,
+   "exact_before": 23,
+   "exact_after": 23,
+   "marks_beyond_catia_before": 1,
+   "marks_beyond_catia_after": 1
+  },
+  "opened_originals": {
+   "pairs": 32,
+   "exact_before": 32,
+   "exact_after": 32,
+   "marks_beyond_catia_before": 0,
+   "marks_beyond_catia_after": 0
+  }
+ },
+ "public_edits": {
+  "tried": 1067,
+  "pass_every_check_before": 995,
+  "pass_every_check_after": 1026,
+  "still_refused": {
+   "no_reference_is_left_at_a_changed_object_by_identifier": 39
+  },
+  "parts_before": 372,
+  "parts_after": 383,
+  "by_release": {
+   "R19": 215,
+   "R20": 65,
+   "R21": 71,
+   "R23": 7,
+   "R24": 20,
+   "R25": 1,
+   "R26": 2,
+   "R28": 1,
+   "R32": 1
+  },
+  "refused_by_the_writer_after": {
+   "something on the wider way is already stale": 2
+  }
+ },
+ "second_checker_audit165": {
+  "default": {
+   "parts": 372,
+   "edits_replayed": 1001,
+   "confirmed": 1001,
+   "not_confirmed": 0,
+   "note": "It replays every picked edit of the 372 parts. Six of them are refused by H-169, so its count is 1,001 and not 995, and its own comparison with the cohort reports a mismatch."
+  },
+  "with_follow": {
+   "parts": 383,
+   "edits_replayed": 1034,
+   "confirmed": 992,
+   "not_confirmed": 42,
+   "note": "Measured with a build in which the plan always followed. There the selection held two other parameters and 1,028 edits passed."
+  }
+ }
+}

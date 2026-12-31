@@ -1,0 +1,351 @@
+{
+ "schema": "catre.names/1",
+ "hypothesis": "H-161",
+ "status": "candidate",
+ "catia_tested": true,
+ "ground_truth": "the parameter lists that CATIA V5R21 SP0 wrote in the second native session, state/native/2026-12-29-r21sp0-session2/session2_report.txt",
+ "native_parts": {
+  "source": "28 parts built by CATIA, state built, local",
+  "total": {
+   "catia": 230,
+   "same_name": 230,
+   "same_value": 115,
+   "unset_where_catia_shows_a_default": 115,
+   "other_value": 0
+  },
+  "cases": {
+   "pad_len": {
+    "catia": 4,
+    "same_name": 4,
+    "ours_only": [],
+    "same_value": 1,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "pad_second": {
+    "catia": 4,
+    "same_name": 4,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 2
+   },
+   "pad_sym": {
+    "catia": 4,
+    "same_name": 4,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 2
+   },
+   "twin_pad": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "pocket_depth": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "pocket_through": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "circle_radius": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "plate_big": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "hole_blind": {
+    "catia": 10,
+    "same_name": 10,
+    "ours_only": [],
+    "same_value": 6,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_depth": {
+    "catia": 10,
+    "same_name": 10,
+    "ours_only": [],
+    "same_value": 6,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_v": {
+    "catia": 10,
+    "same_name": 10,
+    "ours_only": [],
+    "same_value": 6,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_through": {
+    "catia": 9,
+    "same_name": 9,
+    "ours_only": [
+     "Part1\\PartBody\\Hole_Test\\HoleLimit.1\\Depth"
+    ],
+    "same_value": 5,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_cbore": {
+    "catia": 12,
+    "same_name": 12,
+    "ours_only": [],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_csink": {
+    "catia": 13,
+    "same_name": 13,
+    "ours_only": [],
+    "same_value": 9,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_cdrill": {
+    "catia": 13,
+    "same_name": 13,
+    "ours_only": [],
+    "same_value": 9,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_taper": {
+    "catia": 11,
+    "same_name": 11,
+    "ours_only": [],
+    "same_value": 7,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "hole_thread": {
+    "catia": 10,
+    "same_name": 10,
+    "ours_only": [],
+    "same_value": 7,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "hole_moved": {
+    "catia": 10,
+    "same_name": 10,
+    "ours_only": [],
+    "same_value": 6,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "shaft": {
+    "catia": 4,
+    "same_name": 4,
+    "ours_only": [],
+    "same_value": 1,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "pattern_rect": {
+    "catia": 13,
+    "same_name": 13,
+    "ours_only": [],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 5
+   },
+   "mirror": {
+    "catia": 4,
+    "same_name": 4,
+    "ours_only": [],
+    "same_value": 1,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "boolean_add": {
+    "catia": 8,
+    "same_name": 8,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "boolean_remove": {
+    "catia": 8,
+    "same_name": 8,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 6
+   },
+   "fillet": {
+    "catia": 5,
+    "same_name": 5,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "chamfer": {
+    "catia": 6,
+    "same_name": 6,
+    "ours_only": [
+     "Part1\\PartBody\\Chamfer_Test\\ChamferRibbon.1\\Length2"
+    ],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "shell": {
+    "catia": 6,
+    "same_name": 6,
+    "ours_only": [
+     "Part1\\PartBody\\Shell_Test\\MaxDeviation"
+    ],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 4
+   },
+   "sketch_cst": {
+    "catia": 6,
+    "same_name": 6,
+    "ours_only": [],
+    "same_value": 3,
+    "unset_where_catia_shows_a_default": 3
+   },
+   "formula": {
+    "catia": 5,
+    "same_name": 5,
+    "ours_only": [],
+    "same_value": 2,
+    "unset_where_catia_shows_a_default": 3
+   }
+  }
+ },
+ "generated_parts": {
+  "source": "the originals of H-144 from the shipped archive, as CATIA opened them",
+  "total": {
+   "catia": 469,
+   "same_name": 456,
+   "same_value": 253,
+   "unset_where_catia_shows_a_default": 203,
+   "other_value": 0
+  },
+  "exact": [
+   "E01",
+   "E02",
+   "E03",
+   "E04",
+   "E05",
+   "E06",
+   "E07",
+   "E08",
+   "E09",
+   "E10",
+   "E11",
+   "E12",
+   "E13",
+   "E14",
+   "E15",
+   "E16",
+   "E17",
+   "E18",
+   "E23",
+   "E24",
+   "E25",
+   "E26",
+   "E27",
+   "E28",
+   "E29",
+   "E30"
+  ],
+  "cases": {
+   "E19": {
+    "catia": 16,
+    "same_name": 15,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Bore_Through\\HoleLimit.1\\Depth",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.9\\Radius"
+    ],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 7
+   },
+   "E20": {
+    "catia": 16,
+    "same_name": 15,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Bore_Through\\HoleLimit.1\\Depth",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.9\\Radius"
+    ],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 7
+   },
+   "E21": {
+    "catia": 16,
+    "same_name": 15,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Bore_Through\\HoleLimit.1\\Depth",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.9\\Radius"
+    ],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 7
+   },
+   "E22": {
+    "catia": 16,
+    "same_name": 15,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Bore_Through\\HoleLimit.1\\Depth",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.9\\Radius"
+    ],
+    "same_value": 8,
+    "unset_where_catia_shows_a_default": 7
+   },
+   "E31": {
+    "catia": 42,
+    "same_name": 36,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_2\\Radius.5\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_3\\Radius.5\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_4\\Radius.5\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_5\\Radius.5\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_6\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Radius.17\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_2\\Radius.18\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_3\\Radius.19\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_4\\Radius.20\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_5\\Radius.21\\Radius",
+     "Part1\\PartBody\\Sketch_Circle_6\\Radius.22\\Radius"
+    ],
+    "same_value": 12,
+    "unset_where_catia_shows_a_default": 24
+   },
+   "E32": {
+    "catia": 19,
+    "same_name": 16,
+    "catia_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Offset.6\\Offset",
+     "Part1\\PartBody\\Sketch_Circle\\Offset.7\\Offset",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.5\\Radius"
+    ],
+    "ours_only": [
+     "Part1\\PartBody\\Sketch_Circle\\Offset.18\\Offset",
+     "Part1\\PartBody\\Sketch_Circle\\Offset.19\\Offset",
+     "Part1\\PartBody\\Sketch_Circle\\Radius.17\\Radius"
+    ],
+    "same_value": 7,
+    "unset_where_catia_shows_a_default": 9
+   }
+  }
+ }
+}

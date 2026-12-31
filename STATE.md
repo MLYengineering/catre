@@ -13,6 +13,28 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
+**Moving features, [H-172](formats/h172.md).** Every row of an R21 specification reads to its last byte, and a feature can be appended to another part from it: `python3 -m catre.universal add HOST DONOR FEATURE OUT`. 18 of 22 features from parts CATIA built pass every offline check, eight kinds. Solid and display stay the host's, the feature is pending. Whether CATIA builds it is the native question that decides this route. `tree` gives everything a specification says as plain data, the first step of taking a design out of CATIA.
+
+**One tool, [H-171](formats/h171.md).** [`catre.universal`](docs/UNIVERSAL.md) opens a part of either form, lists its lengths and angles, changes them by the strongest route that exists and creates parts of the 12 generated families. Regenerated where `catre.editor` knows the part, pending elsewhere, and each report says which and how far CATIA has confirmed that route. 546 public parts changed, checked and read back through it. Free composition joins when [#87](https://github.com/MLYengineering/catre/pull/87) is in.
+
+**Area A, [H-156](formats/h156.md) and [H-165](formats/h165.md).**
+An independent check found seven edits across five R20 parts that reused
+the product ID. The original verifier accepted them. The editor now
+reserves the ID in described product records and refuses an unknown
+product ID. All 1,067 corrected edits in 394 public parts passed the
+fixed-width byte comparison, including 620 edits in 217 R19 parts.
+The public originals have no native edit result.
+
+**Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. 
+
+**Complete marks, [H-169](formats/h169.md).** No part that CATIA saved with an edit pending leaves a synchronized reference at a changed object. 72 of our 1,067 public edits did, where a sketch imports geometry from the edited one. The editor refuses them now: 995 edits in 372 parts. With `--follow` the plan goes through such a reference by its identifier and 31 of the 72 pass ([H-170](formats/h170.md)). Off by default: the second checker does not see those references. A native test of one such part decides.
+
+**An edit there, [H-167](formats/h167.md).** `tools/elder167` writes a pending edit into such a part by analogy with the framed form, without touching a header number: 176 parts, 397 of 397 edits verified offline. A candidate. Whether CATIA takes marks without a new identifier is the open native question for both forms.
+
+**Names, [H-161](formats/h161.md).** The editor lists each length and angle under the name CATIA gives it, such as `Part1\PartBody\Pad_Block\FirstLimit\Length`, and takes that name for an edit. Against CATIA's own lists of the second session: 230 of 230 in native parts, 456 of 469 in generated ones.
+
+**The marks in other releases, [H-160](formats/h160.md).** Two consequences of the R21 rule hold in every public part that reads, R19 to R32: the product node is stale exactly when the part object is (673 of 673, 11 of them saved pending), and an object with an open input is stale (10,355 of 10,357). Both are now checks of the editor. A gap in its identifier check that [H-158](https://github.com/MLYengineering/catre/blob/2c48223614c07ce22d09324148fa74e910e7cc63/formats/h158.md#pending-edits) found is closed.
+
 **Feature groups, [H-155](formats/h155.md).** In native parts a feature is one appended group of 2 to 47 objects with a short interface. A graft needs a writer that changes lengths, which does not exist yet.
 
 **Generated groups.** [H-157](formats/h157.md) composes
@@ -268,6 +290,13 @@ In a combined native test keep the [disjoint control](formats/h166.md#native-gat
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
+
+**Package A · [H-165](formats/h165.md).** Run the independent comparison
+on the exact copy delivered to a tester. The 32 generated R21 edits agree
+with [H-150](formats/h150.md). Seek a matched R19 pending save with an
+opaque or indirect dependency. Reject any unexplained field. In the next
+combined R21 run isolate Update before any save from saving the pending
+copy and restarting without a second edit.
 
 [H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
 
