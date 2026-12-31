@@ -8,9 +8,8 @@ from pathlib import Path
 from struct import error as StructError
 
 from catre import sdk, _framed_graph
-from tools import profile98, verify_graph174
+from tools import audit165, profile98, verify_graph174
 
-ROOT = Path(__file__).resolve().parents[1]
 ERRORS = (ValueError, KeyError, IndexError, StructError, RecursionError, OverflowError)
 
 
@@ -58,12 +57,14 @@ def measure(raw):
     return graph.dialect, counts
 
 
-def inputs(manifest):
-    known = json.loads((ROOT/'state/h156.json').read_text())['survey']['sha256_of_the_originals_with_a_verified_edit']
+def inputs(manifest, cohort_path=None):
+    known = audit165.cohort_digests(cohort_path)
     ranks = {d: i for i, d in enumerate(sorted(known))}
     rows = profile98.manifest_rows(Path(manifest).read_text(encoding='utf-8'))
     if len(rows) != len({r['sha256'] for r in rows}):
         raise ValueError('duplicate digest')
+    if not ranks.keys() <= {r['sha256'] for r in rows}:
+        raise ValueError('cohort missing from development manifest')
     for row in sorted(rows, key=lambda x: x['sha256']):
         d = row['sha256']
         if len(d) != 64 or any(c not in '0123456789abcdef' for c in d):
@@ -74,11 +75,11 @@ def inputs(manifest):
             yield 'additional', row
 
 
-def survey(manifest, folders):
+def survey(manifest, folders, cohort_path=None):
     result = {}
     groups, sources, successful = defaultdict(Counter), defaultdict(set), defaultdict(set)
     releases = defaultdict(Counter)
-    for cohort, row in inputs(manifest):
+    for cohort, row in inputs(manifest, cohort_path):
         groups[cohort]['selected'] += 1
         sources[cohort].add(row['repo'])
         d = row['sha256']
@@ -113,8 +114,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('folders', type=Path, nargs='+', help='local digest-named development files')
+    parser.add_argument('--cohort', type=Path, help=audit165.COHORT_HELP)
     args = parser.parse_args()
-    print(json.dumps(survey(args.manifest, args.folders), sort_keys=True, indent=2))
+    print(json.dumps(survey(args.manifest, args.folders, args.cohort), sort_keys=True, indent=2))
 
 
 if __name__ == '__main__':

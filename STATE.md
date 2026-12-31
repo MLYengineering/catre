@@ -250,6 +250,10 @@ The [typed slot fix](formats/h174.md#a-value-byte-can-look-like-a-tag)
 passed the 1,067-request offline replay. Review the older name resolver
 against the 7C09 owner before relying on its R19 paths. Keep the native
 M4 test first. See the [SDK milestones](docs/ROADMAP.md#next-sdk-milestones).
+The [delivery tests](formats/h174.md#delivery-through-the-universal-editor)
+now block default pending edits on a second-reader disagreement. Check
+the graft's support, previous result and pending marks before requesting
+a native rebuild. A matching roster alone cannot establish geometry.
 
 [H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
 

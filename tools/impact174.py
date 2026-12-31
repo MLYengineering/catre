@@ -57,15 +57,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path, help='local H-165 development inputs by digest')
     parser.add_argument('--selection', type=Path, help='local H-165 frozen [digest, requests] JSON lines')
+    parser.add_argument('--cohort', type=Path, help=audit165.COHORT_HELP)
     args = parser.parse_args()
-    survey = json.loads(audit165.editor156.RECORD.read_text())['survey']
+    digests = audit165.cohort_digests(args.cohort)
     counts = Counter()
     cached = None
     if args.selection:
-        cached = dict(json.loads(line) for line in args.selection.read_text().splitlines())
-        if set(cached) != set(survey['sha256_of_the_originals_with_a_verified_edit']):
+        rows = [json.loads(line) for line in args.selection.read_text().splitlines()]
+        cached = dict(rows)
+        if len(cached) != len(rows) or set(cached) != set(digests):
             raise ValueError('unexpected selection')
-    for digest in survey['sha256_of_the_originals_with_a_verified_edit']:
+    for digest in digests:
         raw = audit165.original(args.folder, digest)
         requests = cached[digest] if cached is not None else list(audit165.requests(raw))
         counts.update(compare(raw, requests))
