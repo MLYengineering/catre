@@ -287,3 +287,172 @@ The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.
 * [cadmpeg #3938, maintainer response](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7842472074) identifies shared sketches, sub-selection, other bodies and replacement as ambiguity cases. The new [incidence tests](../tools/test_bridge49.py) exercise graph analogues. No native fixture or cadmpeg run is implied.
 * [cadmpeg, CATIA V5 format specification, section 7.4](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia.md#74-7c0b-visualization-value-blocks) documents the group grammar and the value packets of the `7C0B` value block, licensed CC BY 4.0. [H-100](../formats/h100.md) walks 913 public parts with it, adds four inline markers and a counted list, and counts the ordinal base that its [open item DI-30](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia-open-items.md) asks for.
+
+### Same display, different solid
+
+**31 December 2026 · offline comparison with one reported V5R21 SP0 session.**
+The [four synthetic inputs](../formats/h129.md) give two pairs of identical
+displays. The [native measurements](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts)
+separate them at different steps. Here “body radius” means the radius inferred
+from the reported volume of this 140 × 80 × 16 mm plate with one centered,
+10 mm deep circular cut. It is not a direct measurement of the cylinder.
+
+| Input | Display radius, mm | Dimension / circle on open, mm | Body radius on open → after Update, mm | Sketch and Pocket current on open |
+|---|---:|---|---|---|
+| A1 display | 18 | 15 / 15 | 15 → 15 | yes |
+| A3 ahead | 18 | 15 / 15 | 18 → 18 | yes |
+| A6 pending | 15 | 18 / 15 | 15 → 18 | no |
+| A7 number | 15 | 18 / 15 | 15 → 15 | yes |
+
+A1 and A3 differ in 211 bytes of the solid stream. A6 and A7 differ in
+25 specification bytes and one product byte. The latter pair tests the
+[whole pending edit](../formats/h131.md), not the necessity of a particular bit.
+The [macro](../examples/session2/K_session2.CATScript#L674-L716) measured and saved
+the opened state before calling Update. These observations cannot isolate what
+the intervening save did. The later restart measured **R20** on all four
+after a separate edit. It did not retest the original R15/R18 discrepancy.
+
+#### Reproduce from public inputs and the report
+
+At [5f5d8d7](https://github.com/MLYengineering/catre/tree/5f5d8d7f7ce97106264d2eb9d893dd98653800b4)
+use the reader pinned in requirements.txt. This reads four ZIP entries as
+bytes and the [published text](../state/native/2026-12-29-r21sp0-session2/session2_report.txt).
+No macro runs. Each equality covers vertices, triangles and face groups.
+
+```python
+from math import hypot, pi
+from pathlib import Path
+from zipfile import ZipFile
+from catpart.geometry.export import export_mesh_with_faces
+from tools.ablate129 import RUNGS
+from tools.identity117 import read_regions
+
+report = Path('state/native/2026-12-29-r21sp0-session2/session2_report.txt')
+obs = dict(row.split('=', 1) for row in report.read_text().splitlines() if '=' in row)
+with ZipFile('examples/session2/catre_session2.zip') as archive:
+    parts = {i: archive.read(RUNGS[i].file) for i in (1, 3, 6, 7)}
+display = {i: export_mesh_with_faces(data)[1:] for i, data in parts.items()}
+for i, j in ((1, 3), (6, 7)):
+    assert display[i] == display[j]
+    a, b = read_regions(parts[i]), read_regions(parts[j])
+    assert a.keys() == b.keys()
+    print({k: sum(x != y for x, y in zip(a[k].payload, b[k].payload, strict=True))
+           for k in a if a[k].payload != b[k].payload})
+for i, (vertices, triangles, groups) in display.items():
+    rim = [hypot(x, y) for x, y, z in vertices if abs(z) < 1e-5 and 1 < hypot(x, y) < 40]
+    assert len(rim) == 48
+    key = 'a_' + RUNGS[i].key
+    for stage in (key+'.opened', key+'.updated', 'f_'+key+'.fresh'):
+        volume = float(obs[stage+'.volume']) * 1e9
+        radius = ((179200 - volume) / (10*pi)) ** 0.5
+        print(i, round(sum(rim)/len(rim), 4), stage, round(radius, 4))
+```
+
+**Offline cross-check on private returns.** We compared the four input files
+with their returned originals byte for byte and matched the text report after
+normalizing line endings. On the four opened and four updated saves, the
+stored mesh radius agreed with the volume-derived body radius in 8/8 cases.
+A6 and A7 still had identical display tuples in the opened saves. They differed
+in the updated saves. The returned files are private, so the snippet above
+checks only the public evidence.
+
+**Counterexample to a fixed mesh-volume threshold.** The unchanged K5.13
+control kept R15. The input used 48 rim segments and the opened save used 20.
+Their mesh volumes were 172,151.59 and 172,247.12 mm³ while the reported
+body measured 172,131.42 mm³. For a regular polygon with n sides and
+circumradius r, the expected plate volume is
+`179200 - 5*n*r²*sin(2π/n)` mm³. This predicts both mesh volumes within
+0.001 mm³. Use this check only for an evenly sampled circular cut of these
+dimensions. An independent reader can repeat the four input comparisons and
+report the rim counts and radii in [catre #1](https://github.com/MLYengineering/catre/issues/1)
+without sending CAD files.
+
+### FTC-07 report numbers
+
+**Offline control, 30 December 2026.** [cadmpeg #6123](https://github.com/cadmpeg/cadmpeg/pull/6123)
+indexes projected elements alongside stored ones. Its [numbered lookup](https://github.com/cadmpeg/cadmpeg/blob/5d266f92b57d609ea31d1978d54f78b5353d59c8/crates/cadmpeg-codec-catia/src/design_v11/names.rs)
+uses the sketch and the last ReportName integer. The [R29 SP3 FTC-07 input](../formats/h054.md)
+illustrates why the sketch matters. Numbers 5 and 6 occur in both sketches.
+A global index would see nine different numbers for eleven entries.
+With the sketch serial included, all eleven keys are unique and each agrees
+with the ordinal recorded for that element in CATBRepModeContainer.
+
+None of the four projected sets or their four imported children contains
+the ReportName key in its attribute payload. The owner chains are
+1756 → 1755 → 1730, 2128 → 2119 → 2110, 2198 → 2197 → 1730 and
+2221 → 2220 → 1730. FTC-07 cannot demonstrate successful numbered lookup
+of a projected element. Its Fill boundary remains outside the Pad/Pocket
+profile test. No Rust execution or CATIA regeneration is claimed.
+
+**Counterexample.** Swap the single bytes at absolute decimal offsets
+227198 and 227494 (83 and 84 hex). Lines 2141 and 2143 still have distinct
+numbers but now disagree with their mode ordinals. Changing only 227198
+to 84 instead duplicates number 3 in sketch 2110. The stored display
+remains unchanged in both controls.
+
+The following checks all 31 within-sketch exchanges on the pinned input.
+Use [catre 0c35e89](https://github.com/MLYengineering/catre/tree/0c35e89758f53c3f8b242614cb85251015754ed3)
+with the reader in requirements.txt and set CATRE_NIST_FTC07 to the local file.
+The absolute base and single-byte encoding are specific to this input.
+
+```python
+from hashlib import sha256
+from itertools import combinations
+from os import environ
+from pathlib import Path
+from catpart.geometry.export import export_mesh_with_faces as mesh
+from examples.interop import ftc60
+from tools import dependencies113 as d, di54, loops116
+
+raw = Path(environ['CATRE_NIST_FTC07']).read_bytes()
+assert sha256(raw).hexdigest() == ftc60.SOURCE
+
+def inspect(data):
+    streams = d.streams(data)
+    book = d.solver77.Sketches(streams['CATPrtCont'], 0)
+    modes = d.audit84.vectors(streams['CATBRepModeContainer'])
+    fields = {}
+    for ea, rank in zip(modes['geometry'], modes['ordinals'], strict=True):
+        byte, pos = d._field(book, ea, 'ReportName', bytes.fromhex('e8e01c378281'))
+        assert data[129570 + pos] == byte
+        fields[ea] = (book.owners[ea], byte - 129, rank, 129570 + pos)
+    return fields, streams, book
+
+fields, streams, book = inspect(raw)
+assert len(fields) == 11 and all(n == rank for _, n, rank, _ in fields.values())
+for child in (1756, 2128, 2198, 2221):
+    for ea in (child, book.owners[child]):
+        assert d.ref(book.w, 'ReportName') not in d.attrs(book.data, book.rows[ea])
+baseline = ftc60.inspect(raw), di54.observe(raw)['comparison'], mesh(raw)[1:]
+assert not baseline[1]['triples']
+plan = loops116.predict(book, 2110)
+counts = {}
+for a, b in combinations(fields.values(), 2):
+    if a[0] != b[0]:
+        continue
+    trial = bytearray(raw)
+    i, j = a[3], b[3]
+    trial[i], trial[j] = trial[j], trial[i]
+    data = bytes(trial)
+    rows, st, graph = inspect(data)
+    assert len({v[:2] for v in rows.values()}) == 11
+    assert sum(n != rank for _, n, rank, _ in rows.values()) == 2
+    assert (ftc60.inspect(data), di54.observe(data)['comparison'], mesh(data)[1:]) == baseline
+    assert loops116.predict(graph, 2110) == plan
+    result = 'matched'
+    try:
+        loops116.match(graph, plan, st['CATMFBRP'], st['CGMGeom'])
+    except ValueError as exc:
+        result = str(exc)
+    counts[result] = counts.get(result, 0) + 1
+assert counts == {'wire order': 15, 'missing line rank': 12, 'matched': 4}
+```
+
+All 31 swaps preserve the mesh and both earlier boundary checks.
+The sketch 2110 wire check catches 15 line swaps and 12 point/line swaps.
+The remaining four swaps touch no line in that sketch. Comparing the mode
+ordinals catches all 31 here. A simultaneous rewrite of both copies
+requires [another independent check](../formats/h097.md).
+A useful next control is a numbered projection in an independently
+authored sketch. Share only the release, element class, owner chain and
+whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).

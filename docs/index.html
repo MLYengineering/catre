@@ -219,6 +219,15 @@ python3 -S -m tools.tour</code></pre>
 <p>The editor lists each dimension under the name CATIA shows for it, for example <code>Part1\PartBody\Pad_Block\FirstLimit\Length</code>. Compared with the parameter lists that CATIA wrote in our second session, all 230 names in the parts CATIA built agree, and 456 of 469 in parts we generated.</p>
 <p>This is a structural result. No CATIA session has opened one of these parts. That CATIA rebuilds such a part at an update is confirmed for one parameter of one of our own plates. The public parts and the edited copies are not redistributed.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/formats/h156.md">Checks, counts by release and limits ↗</a></details>
+<details id="ftc-numbers"><summary>FTC-07 · Can two sketch elements trade numbers without changing the display?</summary>
+<p>Yes. We swapped pairs of report numbers within two sketches of one R29 part. All 31 swaps kept the mesh unchanged and the numbers unique within each sketch. Comparing each number with the element’s stored ordinal caught all 31.</p>
+<p>The four imported elements have no report number. We still need an independent example with a numbered projection to test that part of <a href="https://github.com/cadmpeg/cadmpeg/pull/6123">cadmpeg #6123</a>. This was an offline Python comparison.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#ftc-07-report-numbers">Reproduce the swaps and see the limits ↗</a></details>
+<details id="same-display"><summary>Same display, different solid · When does the difference appear?</summary>
+<p>Two generated plates have identical display meshes and both sketches read 15 mm. Yet on opening them, one CATIA installation measured volumes corresponding to pocket radii of 15 and 18 mm.</p>
+<p>A second pair looked identical even in the first saved meshes. Both dimensions read 18 mm over a 15 mm circle. After Update only the plate marked for recomputation reached 18 mm. The later restart tested a separate 20 mm edit.</p>
+<p>Offline mesh comparison against the reported R21 SP0 run. The two pairs cannot identify a single decisive flag.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#same-display-different-solid">Check the four inputs and the volume calculation ↗</a></details>
 <details id="run2"><summary>Second native session · 31 of 32 offline edits confirmed in CATIA</summary>
 <p>On 29 December 2026 one tester ran a single macro in CATIA V5R21 SP0, in two runs with a restart between them. 250 of 264 cases completed and CATIA did not crash.</p>
 <p>For 31 of 32 dimensions, CATIA made the same edit as our offline editor and also accepted the part the editor had written: Pad heights, Pocket depths and radii, Hole diameters, depths, counterbores and positions. One layout with a second Pad fails. CATIA reports invalid data when it saves it.</p>
