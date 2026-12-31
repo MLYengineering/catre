@@ -1,0 +1,7950 @@
+{
+ "schema": "catre.schema/1",
+ "hypothesis": "H-173",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested: the schema is learned from parts CATIA V5R21 SP0 built in the second native session, and one design of the 32 is known to have failed there. No deviation was shown to CATIA on its own.",
+ "learned_from": {
+  "source": "the 28 parts CATIA built in the second native session, five states each, local",
+  "specimens": 28,
+  "parts": 140,
+  "kinds": 65,
+  "rows": 10592
+ },
+ "leave_one_specimen_out": {
+  "rows": 10592,
+  "deviations": 748,
+  "by_check": {
+   "a link leads to a kind it never led to": 260,
+   "owner of a kind never seen": 235,
+   "kind never seen": 135,
+   "field never seen": 55,
+   "this set or order of fields was never seen": 28,
+   "a field that is always there is missing": 15,
+   "a link that is always there is missing": 10,
+   "marker of a field never seen": 5,
+   "link never seen": 5
+  }
+ },
+ "generated_shipped_parts": {
+  "parts": 12,
+  "rows": 1139,
+  "deviations": 333,
+  "by_check": {
+   "this set or order of fields was never seen": 146,
+   "owner of a kind never seen": 56,
+   "a link leads to a kind it never led to": 56,
+   "a field that is always there is missing": 40,
+   "kind never seen": 14,
+   "field never seen": 10,
+   "head of the link row never seen": 8,
+   "link never seen": 3
+  },
+  "detail": [
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "ConstraintDYS",
+    "what": "",
+    "rows": 76
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "Solid",
+    "what": "",
+    "rows": 27
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "PRTSketch",
+    "what": "MechanicalTool",
+    "rows": 19
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "MechanicalPart",
+    "what": "_FtrList -> MechanicalTool",
+    "rows": 12
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "MechanicalPart",
+    "what": "MainTool -> MechanicalTool",
+    "rows": 12
+   },
+   {
+    "check": "kind never seen",
+    "kind": "MechanicalTool",
+    "what": "",
+    "rows": 12
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "MechanicalPartProperties",
+    "what": "ResultIN -> field ResultOUT of another object",
+    "rows": 12
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "Pad",
+    "what": "MechanicalTool",
+    "rows": 12
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "Pad",
+    "what": "",
+    "rows": 12
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "ConstraintDYS",
+    "what": "elts -> 2DAxis_Origin",
+    "rows": 8
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "ConstraintDYS",
+    "what": "blocs -> 2DAxis_Origin",
+    "rows": 8
+   },
+   {
+    "check": "a field that is always there is missing",
+    "kind": "PRTSketch",
+    "what": "LastReportName",
+    "rows": 8
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "PRTSketch",
+    "what": "",
+    "rows": 8
+   },
+   {
+    "check": "head of the link row never seen",
+    "kind": "HoleLimit",
+    "what": "04",
+    "rows": 8
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "HoleLimit",
+    "what": "no owner",
+    "rows": 8
+   },
+   {
+    "check": "a field that is always there is missing",
+    "kind": "HoleLimit",
+    "what": "NewBottomAngle",
+    "rows": 8
+   },
+   {
+    "check": "a field that is always there is missing",
+    "kind": "HoleLimit",
+    "what": "NewType",
+    "rows": 8
+   },
+   {
+    "check": "a field that is always there is missing",
+    "kind": "HoleLimit",
+    "what": "Init",
+    "rows": 8
+   },
+   {
+    "check": "a field that is always there is missing",
+    "kind": "HoleLimit",
+    "what": "NewLength",
+    "rows": 8
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "HoleLimit",
+    "what": "",
+    "rows": 8
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "Hole",
+    "what": "MechanicalTool",
+    "rows": 8
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "Hole",
+    "what": "",
+    "rows": 8
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "Pocket",
+    "what": "MechanicalTool",
+    "rows": 7
+   },
+   {
+    "check": "this set or order of fields was never seen",
+    "kind": "Pocket",
+    "what": "",
+    "rows": 7
+   },
+   {
+    "check": "a link leads to a kind it never led to",
+    "kind": "PRTSketch",
+    "what": "bloc_children -> 2DAxis_Origin",
+    "rows": 4
+   },
+   {
+    "check": "field never seen",
+    "kind": "DefaultValuesBag",
+    "what": "Prism_EndLimit_Length",
+    "rows": 2
+   },
+   {
+    "check": "field never seen",
+    "kind": "DefaultValuesBag",
+    "what": "Prism_ThickThin1",
+    "rows": 2
+   },
+   {
+    "check": "field never seen",
+    "kind": "DefaultValuesBag",
+    "what": "Prism_ThickThin2",
+    "rows": 2
+   },
+   {
+    "check": "field never seen",
+    "kind": "DefaultValuesBag",
+    "what": "Hole_ListDTable",
+    "rows": 1
+   },
+   {
+    "check": "field never seen",
+    "kind": "DefaultValuesBag",
+    "what": "ListStdTar",
+    "rows": 1
+   },
+   {
+    "check": "link never seen",
+    "kind": "DefaultValuesBag",
+    "what": "Hole_ListDTable",
+    "rows": 1
+   },
+   {
+    "check": "link never seen",
+    "kind": "DefaultValuesBag",
+    "what": "ListStdTar",
+    "rows": 1
+   },
+   {
+    "check": "link never seen",
+    "kind": "Hole",
+    "what": "StandardTable",
+    "rows": 1
+   },
+   {
+    "check": "field never seen",
+    "kind": "String",
+    "what": "ListOfValues",
+    "rows": 1
+   },
+   {
+    "check": "kind never seen",
+    "kind": "DesignTable",
+    "what": "",
+    "rows": 1
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "Integer",
+    "what": "DesignTable",
+    "rows": 1
+   },
+   {
+    "check": "field never seen",
+    "kind": "Integer",
+    "what": "Range",
+    "rows": 1
+   },
+   {
+    "check": "owner of a kind never seen",
+    "kind": "Boolean",
+    "what": "DesignTable",
+    "rows": 1
+   },
+   {
+    "check": "kind never seen",
+    "kind": "DTTextSheet",
+    "what": "",
+    "rows": 1
+   }
+  ]
+ },
+ "the_32_designs_of_the_session": {
+  "shared_by_all": 9,
+  "failed_natively": [
+   "E29"
+  ],
+  "note": "Counted here: a kind, a field, a link, a type or marker of a field, or a type record that CATIA never wrote for that kind in the parts it built, and that not all 32 designs share. Not counted: orders, owners and targets, which vary with the feature.",
+  "with_something_never_seen_at_all_that_not_every_design_has": {
+   "E01": [
+    "field never seen: DefaultValuesBag Prism_EndLimit_Length",
+    "field never seen: DefaultValuesBag Prism_ThickThin1",
+    "field never seen: DefaultValuesBag Prism_ThickThin2"
+   ],
+   "E02": [
+    "field never seen: DefaultValuesBag Prism_EndLimit_Length",
+    "field never seen: DefaultValuesBag Prism_ThickThin1",
+    "field never seen: DefaultValuesBag Prism_ThickThin2"
+   ],
+   "E13": [
+    "field never seen: DefaultValuesBag Hole_ListDTable",
+    "field never seen: DefaultValuesBag ListStdTar",
+    "field never seen: Integer Range",
+    "field never seen: String ListOfValues",
+    "kind never seen: DTTextSheet",
+    "kind never seen: DesignTable",
+    "link never seen: DefaultValuesBag Hole_ListDTable",
+    "link never seen: DefaultValuesBag ListStdTar",
+    "link never seen: Hole StandardTable"
+   ],
+   "E14": [
+    "field never seen: DefaultValuesBag Hole_ListDTable",
+    "field never seen: DefaultValuesBag ListStdTar",
+    "field never seen: Integer Range",
+    "field never seen: String ListOfValues",
+    "kind never seen: DTTextSheet",
+    "kind never seen: DesignTable",
+    "link never seen: DefaultValuesBag Hole_ListDTable",
+    "link never seen: DefaultValuesBag ListStdTar",
+    "link never seen: Hole StandardTable"
+   ],
+   "E29": [
+    "kind never seen: FeatureFSUR",
+    "link never seen: Pad ResultIN"
+   ],
+   "E30": [
+    "a link that is always there is missing: 2DCircle Center"
+   ],
+   "E31": [
+    "a link that is always there is missing: 2DCircle Center"
+   ]
+  }
+ },
+ "kinds": {
+  "2DAxis_HDirection": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "SketchSupport": 285
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "PlanarSupport": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "PlanarSupport": {
+     "always": true,
+     "leads_to": {
+      "SketchSupport": 285
+     }
+    }
+   }
+  },
+  "2DAxis_Origin": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "SketchSupport": 285
+   },
+   "fields": {
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "PlanarSupport": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "PlanarSupport": {
+     "always": true,
+     "leads_to": {
+      "SketchSupport": 285
+     }
+    }
+   }
+  },
+  "2DAxis_VDirection": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "SketchSupport": 285
+   },
+   "fields": {
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "PlanarSupport": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "PlanarSupport": {
+     "always": true,
+     "leads_to": {
+      "SketchSupport": 285
+     }
+    }
+   }
+  },
+  "2DCircle": {
+   "rows": 25,
+   "parts": 25,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 25
+   },
+   "owned_by": {
+    "PRTSketch": 25
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Center": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 25
+    },
+    "Sense": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 25
+    },
+    "ReportName": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 25
+    }
+   },
+   "links": {
+    "Center": {
+     "always": true,
+     "leads_to": {
+      "2DAxis_Origin": 25
+     }
+    }
+   }
+  },
+  "2DLine": {
+   "rows": 735,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 3,
+   "behind_the_fields": {
+    "stamp": 735
+   },
+   "owned_by": {
+    "PRTSketch": 735
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "StartPoint": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 735
+    },
+    "EndPoint": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sense": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 600
+    },
+    "ReportName": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 730
+    },
+    "MngFlgs": {
+     "always": false,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "StartPoint": {
+     "always": false,
+     "leads_to": {
+      "2DPoint": 730
+     }
+    },
+    "EndPoint": {
+     "always": false,
+     "leads_to": {
+      "2DPoint": 730
+     }
+    }
+   }
+  },
+  "2DPoint": {
+   "rows": 1440,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 3,
+   "behind_the_fields": {
+    "stamp": 1440
+   },
+   "owned_by": {
+    "PRTSketch": 1440
+   },
+   "fields": {
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 1440
+    },
+    "MngFlgs": {
+     "always": false,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 55
+    },
+    "ReportName": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 165
+    }
+   },
+   "links": {}
+  },
+  "ANGLE": {
+   "rows": 90,
+   "parts": 65,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 96 ANGLE": 90
+   },
+   "owned_by": {
+    "HoleLimit": 55,
+    "Shaft": 10,
+    "ChamferRibbon": 5,
+    "HoleCounterDrilledType": 5
+   },
+   "fields": {},
+   "links": {}
+  },
+  "AREA": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 96 AREA": 140
+   },
+   "owned_by": {
+    "MechanicalPartProperties": 140
+   },
+   "fields": {},
+   "links": {}
+  },
+  "Add": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "Context": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FirstOperand": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SecondOperand": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ToolList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5,
+      "HybridBody": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ToolList": {
+     "always": true,
+     "leads_to": {
+      "HybridBody": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    }
+   }
+  },
+  "Axis1": {
+   "rows": 170,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 170
+   },
+   "owned_by": {
+    "Pad": 145,
+    "Pocket": 25
+   },
+   "fields": {
+    "Direction": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OX": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OY": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OZ": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 170
+    },
+    "Rev": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 170
+    }
+   },
+   "links": {
+    "Direction": {
+     "always": true,
+     "leads_to": {
+      "Profile": 170
+     }
+    }
+   }
+  },
+  "Boolean": {
+   "rows": 175,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 Boolean": 175
+   },
+   "owned_by": {
+    "RelationSymetric": 170,
+    "RelationExpFct": 5
+   },
+   "fields": {},
+   "links": {}
+  },
+  "BrpRsur": {
+   "rows": 15,
+   "parts": 15,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 15
+   },
+   "owned_by": {
+    "FeatureRSUR": 15
+   },
+   "fields": {
+    "_Algo": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "_Support": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_Strategy": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "_Limits": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_Support": {
+     "always": true,
+     "leads_to": {
+      "ShortBrpLocation": 15
+     }
+    }
+   }
+  },
+  "CATCatalogManager": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 140
+   },
+   "owned_by": {
+    "no owner": 140
+   },
+   "fields": {
+    "catalogLinks": {
+     "always": true,
+     "type": [
+      "18"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 140
+    }
+   },
+   "links": {}
+  },
+  "Chamfer": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "ChamferContext": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RibbonList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ChamferSupport": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Extremities": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "TrimSupportMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "CornerCapMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5,
+      "ChamferRibbon": 5,
+      "MFparameter": 5
+     }
+    },
+    "RibbonList": {
+     "always": true,
+     "leads_to": {
+      "ChamferRibbon": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    }
+   }
+  },
+  "ChamferRibbon": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "Chamfer": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Angle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Length1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Length2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Mode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ObjectList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Propagation": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ReferenceFace": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ChordalLength": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Height": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SymmetricExtent": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 10,
+      "ANGLE": 5,
+      "FeatureRSUR": 5
+     }
+    },
+    "Angle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "Length1": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "Length2": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "ObjectList": {
+     "always": true,
+     "leads_to": {
+      "FeatureRSUR": 5
+     }
+    }
+   }
+  },
+  "ConstraintDYS": {
+   "rows": 650,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 4,
+   "behind_the_fields": {
+    "stamp": 650
+   },
+   "owned_by": {
+    "PRTSketch": 650
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ftype": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "elts": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "mode": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "blocs": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "father": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "values": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "mode_integer": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 650
+    },
+    "activity_boolean": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 650
+    },
+    "pos_rotx": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "pos_roty": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "pos_rotz": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "pos_x": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "pos_y": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "pos_z": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "CstAttr_Dimension": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "CstAttr_DimensionAxis": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "display_parameter_mode": {
+     "always": false,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 35
+    }
+   },
+   "links": {
+    "ftype": {
+     "always": true,
+     "leads_to": {
+      "described": 650
+     }
+    },
+    "elts": {
+     "always": true,
+     "leads_to": {
+      "2DPoint": 1200,
+      "2DLine": 35,
+      "2DCircle": 25,
+      "2DAxis_HDirection": 5
+     }
+    },
+    "blocs": {
+     "always": true,
+     "leads_to": {
+      "2DPoint": 1200,
+      "2DLine": 35,
+      "2DCircle": 25,
+      "2DAxis_HDirection": 5
+     }
+    },
+    "father": {
+     "always": true,
+     "leads_to": {
+      "PRTSketch": 620,
+      "2DCircle": 25,
+      "2DLine": 5
+     }
+    },
+    "_FtrList": {
+     "always": false,
+     "leads_to": {
+      "LENGTH": 35,
+      "CstAttr_Dimension": 25,
+      "CstAttr_DimensionAxis": 25
+     }
+    },
+    "CstAttr_Dimension": {
+     "always": false,
+     "leads_to": {
+      "CstAttr_Dimension": 25
+     }
+    },
+    "CstAttr_DimensionAxis": {
+     "always": false,
+     "leads_to": {
+      "CstAttr_DimensionAxis": 25
+     }
+    },
+    "values": {
+     "always": false,
+     "leads_to": {
+      "LENGTH": 35
+     }
+    }
+   }
+  },
+  "CstAttr_Dimension": {
+   "rows": 25,
+   "parts": 25,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 CstAttr_Dimension": 25
+   },
+   "owned_by": {
+    "ConstraintDYS": 25
+   },
+   "fields": {},
+   "links": {}
+  },
+  "CstAttr_DimensionAxis": {
+   "rows": 25,
+   "parts": 25,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 CstAttr_DimensionAxis": 25
+   },
+   "owned_by": {
+    "ConstraintDYS": 25
+   },
+   "fields": {},
+   "links": {}
+  },
+  "CstEdgeRibbon": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "EdgeFillet": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FilletType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "KeepEdgeList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "NewRadius": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Mode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Radius": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ObjectList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Propagation": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "RibbonSpine": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5,
+      "FeatureRSUR": 5
+     }
+    },
+    "Radius": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "ObjectList": {
+     "always": true,
+     "leads_to": {
+      "FeatureRSUR": 5
+     }
+    }
+   }
+  },
+  "DefaultValuesBag": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 8,
+   "behind_the_fields": {
+    "stamp": 140
+   },
+   "owned_by": {
+    "no owner": 140
+   },
+   "fields": {
+    "CreationRelease": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EdgeFillet_SharpEdgeRemoval": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EdgeFillet_CMode": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EdgeFillet_CParm": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Hole_Type": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_BottomType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_LimitType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_ThreadType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_AnchorType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_Diameter": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_Depth": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_BottomAngle": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Hole_THDepth": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_StandardTable": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Hole_DiameterThread": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_Pas": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Hole_THDescription": {
+     "always": false,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_SensThread": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Hole_CBDiameter": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "Hole_CBDepth": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "Hole_CSAngle": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "Hole_CSMode": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "RectPattern_DesignIntent": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RectPattern_Nb1": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RectPattern_Nb2": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RectPattern_Step1": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RectPattern_Step2": {
+     "always": false,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {}
+  },
+  "EdgeFillet": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "BitangencyType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "BlendVertexList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "BoundariesRelimitationMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "BrepIntersection": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FilletLimitingElementList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ChordalMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "CliffEdgeMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "TransitionalCornerMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "FilletWorkShop": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ConicMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "LimitingList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ConicRatio": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OrientationList": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "TrimSupportMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Parting": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RibbonList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "SharpEdgeRemoval": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "TrimRibbonMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5,
+      "CstEdgeRibbon": 5,
+      "Real": 5,
+      "MFparameter": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    },
+    "ConicRatio": {
+     "always": true,
+     "leads_to": {
+      "Real": 5
+     }
+    },
+    "RibbonList": {
+     "always": true,
+     "leads_to": {
+      "CstEdgeRibbon": 5
+     }
+    }
+   }
+  },
+  "FeatureRSUR": {
+   "rows": 15,
+   "parts": 15,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 15
+   },
+   "owned_by": {
+    "ChamferRibbon": 5,
+    "CstEdgeRibbon": 5,
+    "Shell": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 15
+    },
+    "Label": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Support": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "AdjacentsLabels": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "BRepType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "CurrentResolveScopeInfo": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 15
+    },
+    "SuperBRep": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "IntersectionBRepShape1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "IntersectionBRepShape2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Label": {
+     "always": true,
+     "leads_to": {
+      "BrpRsur": 15
+     }
+    },
+    "Support": {
+     "always": true,
+     "leads_to": {
+      "field ResultIN of another object": 15
+     }
+    }
+   }
+  },
+  "Formula": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "RelationExpFct": 5
+   },
+   "fields": {
+    "comment": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "body": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ParserVersion": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "param": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {}
+  },
+  "GSMInternal": {
+   "rows": 420,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 420
+   },
+   "owned_by": {
+    "GSMPlane": 420
+   },
+   "fields": {
+    "Component": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {}
+  },
+  "GSMPlane": {
+   "rows": 420,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 420
+   },
+   "owned_by": {
+    "MechanicalPart": 420
+   },
+   "fields": {
+    "fixed": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 420
+    },
+    "Type": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 420
+    },
+    "NO_MODIFY": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "TypeObject": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Position": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Activity2": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 420
+    },
+    "NewTMLayDownTolerance": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "GSMApproximation": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "TypeObject": {
+     "always": true,
+     "leads_to": {
+      "GSMInternal": 420
+     }
+    }
+   }
+  },
+  "Hole": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 55
+   },
+   "owned_by": {
+    "HybridBody": 55
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 55
+    },
+    "AnchorType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "BottomType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Context": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Diameter": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "DiameterThread": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Direction": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EndLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDiameter": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDiameterThread": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewThreadDepth": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Pas": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Profile": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "RefPlane": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Rev": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "SensThread": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Sketch": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StandardTable": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StartLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Support": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThdBottomLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThdBottomType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "ThreadDepth": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThreadDescription": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThreadType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "Type": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "TypeObject": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 220,
+      "MFparameter": 165,
+      "PRTSketch": 110,
+      "Solid": 55
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 55
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 55
+     }
+    },
+    "Diameter": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 55
+     }
+    },
+    "DiameterThread": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 55
+     }
+    },
+    "EndLimit": {
+     "always": true,
+     "leads_to": {
+      "SimpleLimit": 55
+     }
+    },
+    "Pas": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 55
+     }
+    },
+    "Profile": {
+     "always": true,
+     "leads_to": {
+      "PRTSketch": 55
+     }
+    },
+    "Sketch": {
+     "always": true,
+     "leads_to": {
+      "PRTSketch": 55
+     }
+    },
+    "StartLimit": {
+     "always": true,
+     "leads_to": {
+      "HoleLimit": 55
+     }
+    },
+    "ThreadDepth": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 55
+     }
+    },
+    "ThreadDescription": {
+     "always": true,
+     "leads_to": {
+      "String": 55
+     }
+    },
+    "TypeObject": {
+     "always": false,
+     "leads_to": {
+      "HoleCounterBoredType": 5,
+      "HoleCounterDrilledType": 5,
+      "HoleCounterSunkType": 5,
+      "HoleTaperedType": 5
+     }
+    }
+   }
+  },
+  "HoleCounterBoredType": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "Hole": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Depth": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Diameter": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDepth": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDiameter": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 10
+     }
+    },
+    "Depth": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "Diameter": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "HoleCounterDrilledType": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "Hole": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Angle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Depth": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Diameter": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewAngle": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDepth": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDiameter": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 10,
+      "ANGLE": 5
+     }
+    },
+    "Angle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "Depth": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "Diameter": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "HoleCounterSunkType": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "Hole": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Angle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Depth": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Diameter": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Mode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "NewAngle": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDepth": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewDiameter": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 10,
+      "ANGLE": 5
+     }
+    },
+    "Angle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "Depth": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "Diameter": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "HoleLimit": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 55
+   },
+   "owned_by": {
+    "Hole": 55
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Init": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Length": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0",
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "BottomAngle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewLength": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewBottomAngle": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Type": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "HoleLimitType": 55,
+      "LENGTH": 55,
+      "ANGLE": 55
+     }
+    },
+    "Length": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 55
+     }
+    },
+    "BottomAngle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 55
+     }
+    },
+    "Type": {
+     "always": true,
+     "leads_to": {
+      "HoleLimitType": 55
+     }
+    }
+   }
+  },
+  "HoleLimitType": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 HoleLimitType": 55
+   },
+   "owned_by": {
+    "HoleLimit": 55
+   },
+   "fields": {},
+   "links": {}
+  },
+  "HoleTaperedType": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "Hole": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Angle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewAngle": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "Angle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    }
+   }
+  },
+  "HybridBody": {
+   "rows": 150,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 150
+   },
+   "owned_by": {
+    "MechanicalPart": 140,
+    "Add": 5,
+    "Remove": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ShowNoShowStamp": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 150
+    },
+    "MMAlias": {
+     "always": false,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 10
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Pad": 145,
+      "Hole": 55,
+      "Pocket": 25,
+      "Add": 5
+     }
+    }
+   }
+  },
+  "Integer": {
+   "rows": 30,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 9d Integer": 30
+   },
+   "owned_by": {
+    "RectPattern": 30
+   },
+   "fields": {},
+   "links": {}
+  },
+  "LENGTH": {
+   "rows": 1075,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "value 96 LENGTH": 1075
+   },
+   "owned_by": {
+    "Limit": 340,
+    "Pad": 290,
+    "Hole": 220,
+    "HoleLimit": 55
+   },
+   "fields": {
+    "Valby": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Valby": {
+     "always": false,
+     "leads_to": {
+      "RelationExpFct": 5,
+      "RelationSymetric": 5
+     }
+    }
+   }
+  },
+  "Limit": {
+   "rows": 340,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 340
+   },
+   "owned_by": {
+    "Pad": 290,
+    "Pocket": 50
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Init": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Length": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewLength": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Type": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 340
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "PrismLimitType": 340,
+      "LENGTH": 340
+     }
+    },
+    "Length": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 340
+     }
+    },
+    "Type": {
+     "always": true,
+     "leads_to": {
+      "PrismLimitType": 340
+     }
+    }
+   }
+  },
+  "MASS": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 96 MASS": 140
+   },
+   "owned_by": {
+    "MechanicalPartProperties": 140
+   },
+   "fields": {},
+   "links": {}
+  },
+  "MFparameter": {
+   "rows": 527,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 527
+   },
+   "owned_by": {
+    "Pad": 285,
+    "Hole": 165,
+    "Pocket": 47,
+    "Shaft": 10
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "MAvalue": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "display_parameter_mode": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 527
+    }
+   },
+   "links": {
+    "MAvalue": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 497,
+      "ANGLE": 30
+     }
+    }
+   }
+  },
+  "MechanicalPart": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 140
+   },
+   "owned_by": {
+    "no owner": 140
+   },
+   "fields": {
+    "_PartProperties": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ShowNoShowStamp": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 140
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "_DefaultValuesObject": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_ReferencePlanes": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "CurrentFeature": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MainTool": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ExternalPartInputs": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "_UpdateRegister": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_PartProperties": {
+     "always": true,
+     "leads_to": {
+      "MechanicalPartProperties": 140
+     }
+    },
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "GSMPlane": 420,
+      "HybridBody": 140,
+      "MechanicalPartProperties": 140,
+      "ParameterSet": 5
+     }
+    },
+    "_DefaultValuesObject": {
+     "always": true,
+     "leads_to": {
+      "DefaultValuesBag": 140
+     }
+    },
+    "_ReferencePlanes": {
+     "always": true,
+     "leads_to": {
+      "GSMPlane": 420
+     }
+    },
+    "CurrentFeature": {
+     "always": true,
+     "leads_to": {
+      "Hole": 50,
+      "Pocket": 25,
+      "Pad": 25,
+      "Add": 5
+     }
+    },
+    "MainTool": {
+     "always": true,
+     "leads_to": {
+      "HybridBody": 140
+     }
+    }
+   }
+  },
+  "MechanicalPartProperties": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 140
+   },
+   "owned_by": {
+    "MechanicalPart": 140
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "WetArea": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Volume": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Density": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Mass": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "VOLUME": 140,
+      "MASS": 140,
+      "AREA": 140
+     }
+    },
+    "WetArea": {
+     "always": true,
+     "leads_to": {
+      "AREA": 140
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "HybridBody": 140
+     }
+    },
+    "Volume": {
+     "always": true,
+     "leads_to": {
+      "VOLUME": 140
+     }
+    },
+    "Mass": {
+     "always": true,
+     "leads_to": {
+      "MASS": 140
+     }
+    }
+   }
+  },
+  "MechanicalShapeFeature": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "RectPattern": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    }
+   }
+  },
+  "Mirror": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ListSpec": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SymPlane": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "SymPlane": {
+     "always": true,
+     "leads_to": {
+      "GSMPlane": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    }
+   }
+  },
+  "PRTSketch": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 6,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "Pad": 145,
+    "Hole": 110,
+    "Pocket": 25,
+    "Shaft": 5
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "SolveManager": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "bloc_children": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "AbsoluteAxis": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": false,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 175
+    },
+    "LastReportName": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "ContourList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Geometries": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Version": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "OutputManager": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OutputGeometries": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "CurrentAxis": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MngFlgs": {
+     "always": false,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 55
+    },
+    "HoleType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "HoleLimitType": {
+     "always": false,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 55
+    },
+    "CurrentCenterLine": {
+     "always": false,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "2DPoint": 1440,
+      "2DLine": 735,
+      "ConstraintDYS": 650,
+      "SolveManager": 285
+     }
+    },
+    "SolveManager": {
+     "always": true,
+     "leads_to": {
+      "SolveManager": 285
+     }
+    },
+    "bloc_children": {
+     "always": false,
+     "leads_to": {
+      "2DPoint": 1200,
+      "2DCircle": 25,
+      "2DLine": 15,
+      "2DAxis_HDirection": 5
+     }
+    },
+    "AbsoluteAxis": {
+     "always": true,
+     "leads_to": {
+      "SketchSupport": 285
+     }
+    },
+    "Geometries": {
+     "always": true,
+     "leads_to": {
+      "field OutputGeoms of another object": 285
+     }
+    },
+    "CurrentAxis": {
+     "always": false,
+     "leads_to": {
+      "SketchSupport": 30
+     }
+    },
+    "CurrentCenterLine": {
+     "always": false,
+     "leads_to": {
+      "2DLine": 5
+     }
+    }
+   }
+  },
+  "Pad": {
+   "rows": 145,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 145
+   },
+   "owned_by": {
+    "HybridBody": 145
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 145
+    },
+    "Direction": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 145
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EndLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MergeThin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NeutralFiber": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 145
+    },
+    "NewThickThin1": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 145
+    },
+    "NewThickThin2": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Profile": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sketch": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StartLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sym": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 145
+    },
+    "SymRel": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Thin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Direction": {
+     "always": true,
+     "leads_to": {
+      "Axis1": 145
+     }
+    },
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Limit": 290,
+      "LENGTH": 290,
+      "MFparameter": 285,
+      "Solid": 145
+     }
+    },
+    "EndLimit": {
+     "always": true,
+     "leads_to": {
+      "Limit": 145
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 145
+     }
+    },
+    "Profile": {
+     "always": true,
+     "leads_to": {
+      "Profile": 145
+     }
+    },
+    "StartLimit": {
+     "always": true,
+     "leads_to": {
+      "Limit": 145
+     }
+    },
+    "SymRel": {
+     "always": true,
+     "leads_to": {
+      "RelationSymetric": 145
+     }
+    },
+    "ThickThin1": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 145
+     }
+    },
+    "ThickThin2": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 145
+     }
+    }
+   }
+  },
+  "ParameterSet": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "MechanicalPart": 5
+   },
+   "fields": {
+    "Components": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e1"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Components": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "Pocket": {
+   "rows": 25,
+   "parts": 25,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 25
+   },
+   "owned_by": {
+    "HybridBody": 25
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 25
+    },
+    "Direction": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 25
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EndLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MergeThin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NeutralFiber": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 25
+    },
+    "NewThickThin1": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 25
+    },
+    "NewThickThin2": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Profile": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sketch": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StartLimit": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sym": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 25
+    },
+    "SymRel": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Thin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Direction": {
+     "always": true,
+     "leads_to": {
+      "Axis1": 25
+     }
+    },
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Limit": 50,
+      "LENGTH": 50,
+      "MFparameter": 47,
+      "Solid": 25
+     }
+    },
+    "EndLimit": {
+     "always": true,
+     "leads_to": {
+      "Limit": 25
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 25
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 25
+     }
+    },
+    "Profile": {
+     "always": true,
+     "leads_to": {
+      "Profile": 25
+     }
+    },
+    "StartLimit": {
+     "always": true,
+     "leads_to": {
+      "Limit": 25
+     }
+    },
+    "SymRel": {
+     "always": true,
+     "leads_to": {
+      "RelationSymetric": 25
+     }
+    },
+    "ThickThin1": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 25
+     }
+    },
+    "ThickThin2": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 25
+     }
+    }
+   }
+  },
+  "PrismLimitType": {
+   "rows": 340,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 PrismLimitType": 340
+   },
+   "owned_by": {
+    "Limit": 340
+   },
+   "fields": {},
+   "links": {}
+  },
+  "Profile": {
+   "rows": 175,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 175
+   },
+   "owned_by": {
+    "Pad": 145,
+    "Pocket": 25,
+    "Shaft": 5
+   },
+   "fields": {
+    "ProfileList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "ProfileList": {
+     "always": true,
+     "leads_to": {
+      "PRTSketch": 175
+     }
+    }
+   }
+  },
+  "Real": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 88 Real": 5
+   },
+   "owned_by": {
+    "EdgeFillet": 5
+   },
+   "fields": {},
+   "links": {}
+  },
+  "RectPattern": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "AngleXY": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Ctxt": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "DesignIntent": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "InstanceSpacingList1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "InstanceSpacingList2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Item": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Line1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Line2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ListSpec": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Nb1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Nb2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewAngleXY": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewNb1": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewNb2": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewNu": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewNv": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewStep1": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewStep2": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Nu": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Nv": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Sens1": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Sens2": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Shape": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SimpleGeom": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Site": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Step1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Step2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "i": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "j": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StaggerStep": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StaggerChoice": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StaggerPatt": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "AngleXY": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Integer": 30,
+      "LENGTH": 10,
+      "Solid": 5,
+      "ANGLE": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    },
+    "Item": {
+     "always": true,
+     "leads_to": {
+      "Hole": 5
+     }
+    },
+    "Line1": {
+     "always": true,
+     "leads_to": {
+      "GSMPlane": 5
+     }
+    },
+    "Line2": {
+     "always": true,
+     "leads_to": {
+      "GSMPlane": 5
+     }
+    },
+    "Nb1": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    },
+    "Nb2": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    },
+    "Nu": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    },
+    "Nv": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    },
+    "Shape": {
+     "always": true,
+     "leads_to": {
+      "MechanicalShapeFeature": 5
+     }
+    },
+    "Site": {
+     "always": true,
+     "leads_to": {
+      "Site": 5
+     }
+    },
+    "Step1": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "Step2": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "i": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    },
+    "j": {
+     "always": true,
+     "leads_to": {
+      "Integer": 5
+     }
+    }
+   }
+  },
+  "RelationExpFct": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "RelationSet": 5
+   },
+   "fields": {
+    "paramin": {
+     "always": true,
+     "type": [
+      "0b"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "intermede": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "active": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "expression": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Components": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "synchrone": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "paramout": {
+     "always": true,
+     "type": [
+      "0b"
+     ],
+     "marker": [
+      "e8"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "comment": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "paramin": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "active": {
+     "always": true,
+     "leads_to": {
+      "Boolean": 5
+     }
+    },
+    "expression": {
+     "always": true,
+     "leads_to": {
+      "Formula": 5
+     }
+    },
+    "Components": {
+     "always": true,
+     "leads_to": {
+      "Boolean": 5
+     }
+    },
+    "paramout": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "RelationSet": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "MechanicalPart": 5
+   },
+   "fields": {
+    "Components": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e1"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Components": {
+     "always": true,
+     "leads_to": {
+      "RelationExpFct": 5
+     }
+    }
+   }
+  },
+  "RelationSymetric": {
+   "rows": 170,
+   "parts": 135,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 170
+   },
+   "owned_by": {
+    "Pad": 145,
+    "Pocket": 25
+   },
+   "fields": {
+    "paramin": {
+     "always": true,
+     "type": [
+      "0b"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "a": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Rrights": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 170
+    },
+    "active": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "b": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Components": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "synchrone": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 170
+    },
+    "paramout": {
+     "always": true,
+     "type": [
+      "0b"
+     ],
+     "marker": [
+      "e8"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "comment": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 170
+    }
+   },
+   "links": {
+    "paramin": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 170
+     }
+    },
+    "active": {
+     "always": true,
+     "leads_to": {
+      "Boolean": 170
+     }
+    },
+    "Components": {
+     "always": true,
+     "leads_to": {
+      "Boolean": 170
+     }
+    },
+    "paramout": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 170
+     }
+    }
+   }
+  },
+  "Remove": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "Context": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FirstOperand": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SecondOperand": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ToolList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5,
+      "HybridBody": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    },
+    "ToolList": {
+     "always": true,
+     "leads_to": {
+      "HybridBody": 5
+     }
+    }
+   }
+  },
+  "Shaft": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "Axis": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "EndAngle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MergeThin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NeutralFiber": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Profile": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Sketch": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "StartAngle": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin1": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ThickThin2": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Thin": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 10,
+      "LENGTH": 10,
+      "MFparameter": 10,
+      "Solid": 5
+     }
+    },
+    "EndAngle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "Profile": {
+     "always": true,
+     "leads_to": {
+      "Profile": 5
+     }
+    },
+    "StartAngle": {
+     "always": true,
+     "leads_to": {
+      "ANGLE": 5
+     }
+    },
+    "ThickThin1": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "ThickThin2": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "Shell": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 2,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "HybridBody": 5
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 5
+    },
+    "ConstantThickness": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ExtOffset": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "ResultOUT": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c8"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FaceList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ResultIN": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "IntOffset": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "MMAlias": {
+     "always": true,
+     "type": [
+      "12"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "MaxDeviation": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FeatureKeep": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "NonOffsetIn": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "NonOffsetOut": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ShellSkin": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Smoothing": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    },
+    "TanProp": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 5
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 15,
+      "MFparameter": 10,
+      "Solid": 5,
+      "FeatureRSUR": 5
+     }
+    },
+    "ExtOffset": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "ResultOUT": {
+     "always": true,
+     "leads_to": {
+      "Solid": 5
+     }
+    },
+    "FaceList": {
+     "always": true,
+     "leads_to": {
+      "FeatureRSUR": 5
+     }
+    },
+    "ResultIN": {
+     "always": true,
+     "leads_to": {
+      "field ResultOUT of another object": 5
+     }
+    },
+    "IntOffset": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    },
+    "MaxDeviation": {
+     "always": true,
+     "leads_to": {
+      "LENGTH": 5
+     }
+    }
+   }
+  },
+  "ShortBrpLocation": {
+   "rows": 15,
+   "parts": 15,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 15
+   },
+   "owned_by": {
+    "BrpRsur": 15
+   },
+   "fields": {
+    "_Label": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 15
+    },
+    "_SpecList": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_SpecList": {
+     "always": true,
+     "leads_to": {
+      "Pad": 15
+     }
+    }
+   }
+  },
+  "SimpleLimit": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 55
+   },
+   "owned_by": {
+    "Hole": 55
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Init": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewType": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "Type": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "SweepLimitType": 55
+     }
+    },
+    "Init": {
+     "always": true,
+     "leads_to": {
+      "field ResultIN of another object": 55
+     }
+    },
+    "Type": {
+     "always": true,
+     "leads_to": {
+      "SweepLimitType": 55
+     }
+    }
+   }
+  },
+  "Site": {
+   "rows": 5,
+   "parts": 5,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 5
+   },
+   "owned_by": {
+    "RectPattern": 5
+   },
+   "fields": {
+    "Posi": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Posj": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {}
+  },
+  "SketchSupport": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "PRTSketch": 285
+   },
+   "fields": {
+    "_FtrList": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "GenerElts": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c0",
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "DataBloc": {
+     "always": true,
+     "type": [
+      "07"
+     ],
+     "marker": [
+      "e0",
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 285
+    },
+    "GenerSense": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "Version": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "PlanarSupport": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "SupportElts": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0",
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "SupportMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "OriginElts": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0",
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "OriginMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0",
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 230
+    },
+    "OrientElts": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e0",
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "OrientMode": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0",
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 230
+    },
+    "OrientDirection": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0",
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "InvOrientElts": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "e0",
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "_FtrList": {
+     "always": true,
+     "leads_to": {
+      "2DAxis_Origin": 285,
+      "2DAxis_HDirection": 285,
+      "2DAxis_VDirection": 285
+     }
+    },
+    "GenerElts": {
+     "always": false,
+     "leads_to": {
+      "GSMPlane": 230
+     }
+    }
+   }
+  },
+  "Solid": {
+   "rows": 270,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 270
+   },
+   "owned_by": {
+    "Pad": 145,
+    "Hole": 55,
+    "Pocket": 25,
+    "Add": 5
+   },
+   "fields": {
+    "Activity": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "FromExternalSpecification": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "NewActivity": {
+     "always": true,
+     "type": [
+      "08"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {}
+  },
+  "SolveManager": {
+   "rows": 285,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "stamp": 285
+   },
+   "owned_by": {
+    "PRTSketch": 285
+   },
+   "fields": {
+    "_AlgorithmConfiguration": {
+     "always": true,
+     "type": [
+      "0a"
+     ],
+     "marker": [
+      "e0"
+     ],
+     "list": true,
+     "with_a_value": 285
+    },
+    "Constraints": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "OutputGeoms": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e8"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "ImportedGeometries": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "Version": {
+     "always": true,
+     "type": [
+      "1c"
+     ],
+     "marker": [
+      "c0"
+     ],
+     "list": false,
+     "with_a_value": 285
+    },
+    "AbsoluteAxis": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    },
+    "OperBReps": {
+     "always": true,
+     "type": [
+      "17"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "SolveUnits": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "e4"
+     ],
+     "list": true,
+     "with_a_value": 0
+    },
+    "SolveUnitBase": {
+     "always": true,
+     "type": [
+      "1a"
+     ],
+     "marker": [
+      "c4"
+     ],
+     "list": false,
+     "with_a_value": 0
+    }
+   },
+   "links": {
+    "Constraints": {
+     "always": false,
+     "leads_to": {
+      "ConstraintDYS": 650
+     }
+    },
+    "OutputGeoms": {
+     "always": true,
+     "leads_to": {
+      "2DAxis_Origin": 285,
+      "2DAxis_HDirection": 285,
+      "2DAxis_VDirection": 285
+     }
+    },
+    "AbsoluteAxis": {
+     "always": true,
+     "leads_to": {
+      "SketchSupport": 285
+     }
+    }
+   }
+  },
+  "String": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 93 String": 55
+   },
+   "owned_by": {
+    "Hole": 55
+   },
+   "fields": {},
+   "links": {}
+  },
+  "SweepLimitType": {
+   "rows": 55,
+   "parts": 55,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 92 SweepLimitType": 55
+   },
+   "owned_by": {
+    "SimpleLimit": 55
+   },
+   "fields": {},
+   "links": {}
+  },
+  "VOLUME": {
+   "rows": 140,
+   "parts": 140,
+   "type_records": 1,
+   "field_sets": 1,
+   "behind_the_fields": {
+    "value 96 VOLUME": 140
+   },
+   "owned_by": {
+    "MechanicalPartProperties": 140
+   },
+   "fields": {},
+   "links": {}
+  }
+ }
+}
