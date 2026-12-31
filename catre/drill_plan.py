@@ -32,12 +32,7 @@ class Plan:
 
     def as_design(self):
         """Enter the R21 writer only if the entire plan fits. Never drop a Hole."""
-        need(len(self.holes) <= 3, 'R21 writer limited to three Holes')
-        plan = generator.pad(self.width, self.length, self.height)
-        for n, (x, y, d) in enumerate(self.holes, 1):
-            add = plan.hole if x and y else plan.axis_hole
-            plan = add(x, y, d, number=n)
-        return plan
+        return generator.pad(self.width, self.length, self.height).through_pattern(self.holes)
 
     def _solid(self):
         return step._primitives(dict(width=self.width, length=self.length, height=self.height, pocket=None),

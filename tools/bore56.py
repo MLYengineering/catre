@@ -60,7 +60,7 @@ def trims(raw):
 
 def floor_start(e, hole):
     """Derive the entry level from the two profiles, independent of stored wall trims."""
-    if ('Pocket_Rect' not in e.w or len(hole['section_points']) != 2 or
+    if ('Pocket_Rect' not in e.w or len(hole['section_points']) not in (2, 3) or
             hole['operation']['ea'] != e.chain[-1].operation):
         return 0
     from catre.feature_groups import read_window

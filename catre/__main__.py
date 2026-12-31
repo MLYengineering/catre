@@ -1,4 +1,4 @@
-"""CLI: python3 -m catre import-step|export-step|plan-step|compose|inspect|edit|info|params|set|export ..."""
+"""CLI: python3 -m catre import-step|export-step|plan-step|machine-step|compose|inspect|edit|info|params|set|export ..."""
 import argparse
 import json
 from . import read, set_param, write, container
@@ -22,6 +22,11 @@ def main():
     send.add_argument('--place-like', action=Once, help='restore the pose of this reference STEP')
     plan = sub.add_parser('plan-step', help='infer a neutral Pad and through-Hole tree, without writing CATPart')
     plan.add_argument('source', help='one STEP plate with 1 to 64 through Holes')
+    machine = sub.add_parser('machine-step', help='recover and edit a mechanical STEP part in its source pose')
+    machine.add_argument('source', help='one prismatic STEP solid')
+    machine.add_argument('--set', nargs=2, metavar=('DRIVER', 'MM'), action='append',
+                         help='repeat to change several dimensions in one edit')
+    machine.add_argument('--out', action=Once, help='new STEP path, omit for JSON only')
     build = sub.add_parser('compose', help='build or modify a canonical R21 plate (mm)')
     start = build.add_mutually_exclusive_group(required=True)
     start.add_argument('--pad', type=float, nargs=3, action=Once, metavar=('WIDTH', 'LENGTH', 'HEIGHT'))
@@ -40,7 +45,7 @@ def main():
     build.add_argument('--blind-hole', type=float, nargs=4, action=Once, metavar=('X', 'Y', 'DIAMETER', 'DEPTH'),
                        help='reserve Hole 2 for a flat-bottom cut before filling other places with --hole')
     build.add_argument('--bore', nargs=5, action='append', metavar=('NUMBER', 'X', 'Y', 'DIAMETER', 'END'),
-                       help='END is through, floor-through inside a rectangular Pocket, or a flat depth in mm')
+                       help='END is through, floor-through, floor:Z, or a blind end Z in mm from XY')
     position = build.add_mutually_exclusive_group()
     position.add_argument('--free-hole', action='store_true', help='omit the two Hole offsets after a Pocket')
     position.add_argument('--positioned-hole', action='store_true',
@@ -59,7 +64,7 @@ def main():
     change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
     a = ap.parse_args()
 
-    if a.cmd in ('import-step', 'export-step', 'plan-step'):
+    if a.cmd in ('import-step', 'export-step', 'plan-step', 'machine-step'):
         try:
             # OCCT's default transfer statistics would corrupt the JSON stream.
             from OCP.Message import Message, Message_Gravity
@@ -67,11 +72,18 @@ def main():
             try:
                 for printer, _ in printers:
                     printer.SetTraceLevel(Message_Gravity.Message_Fail)
-                if a.cmd == 'plan-step':
+                if a.cmd == 'machine-step':
+                    from . import machining
+                    from .mounting_io import number
+                    changes = {key: number(value) for key, value in a.set or ()}
+                    if len(changes) != len(a.set or ()):
+                        machine.error('duplicate dimension')
+                    report = machining.convert(a.source, a.out, changes=changes)
+                elif a.cmd == 'plan-step':
                     from . import drill_plan
                     model, evidence = drill_plan.read(a.source)
                     report = dict(operations_mm=model.tree(), step=evidence, catpart_written=False,
-                                  r21_hole_limit=3, native_edit_verified=False)
+                                  r21_hole_limit=7, native_edit_verified=False)
                 elif a.cmd == 'import-step':
                     from .step_import import convert
                     report = convert(a.source, a.out, normalize=a.normalize)
@@ -120,6 +132,8 @@ def main():
                     design = design.hole(*dims, number=int(number))
                 elif end == 'floor-through':
                     design = design.floor_hole(*dims, number=int(number))
+                elif end.startswith('floor:'):
+                    design = design.floor_blind_hole(*dims, float(end[6:]), number=int(number))
                 else:
                     design = design.blind_hole(*dims, float(end), number=int(number))
             bores = a.hole or []

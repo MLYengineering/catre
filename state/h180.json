@@ -1,0 +1,331 @@
+{
+  "hypothesis": "H-180",
+  "native_edit_verified": false,
+  "history_inferred": true,
+  "reader": "cadmpeg 1fed334",
+  "fixed_178": {
+    "kernel": "7.8.1.1",
+    "inputs": 24,
+    "complete": 6,
+    "refused": {
+      "import/extra_shapes": 8,
+      "import/multiple_axes": 2,
+      "import/oblique_planes": 1,
+      "import/other_surfaces": 1,
+      "import/unsupported_layout": 6
+    },
+    "layouts": {
+      "Pad": 4,
+      "Pad Hole Hole Hole Hole": 1,
+      "Pad Hole Hole": 1
+    },
+    "edits": {
+      "pad.height": 4,
+      "hole1.diameter": 2
+    },
+    "normalized": 6,
+    "checked_rows": 1092,
+    "h176_references_checked": 144,
+    "cadmpeg": {
+      "holes": 12,
+      "distances": 16,
+      "coincidences": 8,
+      "files": 4
+    },
+    "h176_observations": 84,
+    "h176_affected_rows": 36,
+    "max_difference_mm3": 0.0,
+    "max_volume_error_mm3": 3.725290298461914e-09,
+    "native_edit_verified": false
+  },
+  "targeted_178": {
+    "kernel": "7.8.1.1",
+    "inputs": 10,
+    "complete": 9,
+    "refused": {
+      "import/invalid_transfer": 1
+    },
+    "layouts": {
+      "Pad Hole": 3,
+      "Pad Hole Hole": 4,
+      "Pad Hole Hole Hole Hole": 1,
+      "Pad Hole Hole Hole": 1
+    },
+    "edits": {
+      "hole.diameter": 3,
+      "hole1.diameter": 6
+    },
+    "normalized": 2,
+    "checked_rows": 2346,
+    "h176_references_checked": 324,
+    "cadmpeg": {
+      "holes": 36,
+      "distances": 42,
+      "coincidences": 30,
+      "files": 18
+    },
+    "h176_observations": 234,
+    "h176_affected_rows": 90,
+    "max_difference_mm3": 0.0,
+    "max_volume_error_mm3": 1.8189894035458565e-11,
+    "native_edit_verified": false
+  },
+  "independent_source_cuts": {
+    "lathe": {
+      "operations": [
+        "Pad",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "dimension": "hole4.diameter",
+      "before_mm": 10.2,
+      "after_mm": 10.7,
+      "before_mm3": 244731.48700320564,
+      "predicted_mm3": 244649.4128951306,
+      "after_mm3": 244649.4128951309,
+      "equal_volume_sibling_rejected": true,
+      "source_round_trip_mm3": 0.0,
+      "edited_difference_mm3": 0.0,
+      "rows": [
+        210,
+        210
+      ],
+      "cadmpeg": {
+        "holes": 8,
+        "distances": 16,
+        "coincidences": 0
+      },
+      "history_inferred": true,
+      "native_edit_verified": false
+    },
+    "flat_bar": {
+      "operations": [
+        "Pad",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "dimension": "hole4.diameter",
+      "before_mm": 17.294,
+      "after_mm": 17.794,
+      "before_mm3": 8916075.355096182,
+      "predicted_mm3": 8915524.194081036,
+      "after_mm3": 8915524.194081029,
+      "equal_volume_sibling_rejected": true,
+      "source_round_trip_mm3": 0.0,
+      "edited_difference_mm3": 0.0,
+      "rows": [
+        208,
+        208
+      ],
+      "cadmpeg": {
+        "holes": 8,
+        "distances": 12,
+        "coincidences": 4
+      },
+      "history_inferred": true,
+      "native_edit_verified": false
+    },
+    "four_hole": {
+      "operations": [
+        "Pad",
+        "Hole",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "dimension": "hole4.diameter",
+      "before_mm": 6.0,
+      "after_mm": 6.5,
+      "before_mm3": 22869.026644707665,
+      "predicted_mm3": 22819.939259495324,
+      "after_mm3": 22819.939259495306,
+      "equal_volume_sibling_rejected": true,
+      "source_round_trip_mm3": 0.0,
+      "edited_difference_mm3": 0.0,
+      "rows": [
+        210,
+        210
+      ],
+      "cadmpeg": {
+        "holes": 8,
+        "distances": 16,
+        "coincidences": 0
+      },
+      "history_inferred": true,
+      "native_edit_verified": false
+    },
+    "joining_strip": {
+      "operations": [
+        "Pad",
+        "Hole",
+        "Hole",
+        "Hole"
+      ],
+      "dimension": "hole3.diameter",
+      "before_mm": 5.1,
+      "after_mm": 5.6,
+      "before_mm3": 4074.8615252403883,
+      "predicted_mm3": 4058.054004543683,
+      "after_mm3": 4058.054004543673,
+      "equal_volume_sibling_rejected": true,
+      "source_round_trip_mm3": 0.0,
+      "edited_difference_mm3": 0.0,
+      "rows": [
+        167,
+        167
+      ],
+      "cadmpeg": {
+        "holes": 6,
+        "distances": 4,
+        "coincidences": 8
+      },
+      "history_inferred": true,
+      "native_edit_verified": false
+    }
+  },
+  "lathe_joint_edit": {
+    "original": {
+      "columns": 2,
+      "rows": 2,
+      "pitch_x": 110.0,
+      "pitch_y": 105.0,
+      "diameter": 10.2,
+      "thickness": 10.0
+    },
+    "requested": {
+      "pitch_x": 112,
+      "pitch_y": 103,
+      "diameter": 10.5,
+      "thickness": 12
+    },
+    "changed": 13,
+    "checked_rows": 210,
+    "cadmpeg": {
+      "holes": 4,
+      "distances": 8,
+      "coincidences": 0
+    },
+    "predicted_mm3": 293443.67291930073,
+    "difference_mm3": 0.0,
+    "stale_pitch_differences_mm3": [
+      710.6027410873705,
+      710.6027410872426
+    ],
+    "native_edit_verified": false
+  },
+  "neutral_only": {
+    "channel_with_holes": {
+      "before_mm3": 805884.6404347763,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 6,
+        "bore2.diameter": 15.5
+      },
+      "after_mm3": 803352.560048488,
+      "step_reload_difference_mm3": 0.0,
+      "predicted_mm3": 803352.560048488,
+      "predicted_y_mm": -0.06635803878857899,
+      "y_mm": -0.06635803878852313,
+      "r21_import_refused": true
+    },
+    "i_beam": {
+      "before_mm3": 6053851.85956008,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 16
+      },
+      "after_mm3": 6061336.098611595,
+      "step_reload_difference_mm3": 0.0,
+      "predicted_mm3": 6061336.098611598,
+      "r21_import_refused": true
+    },
+    "lipped_channel": {
+      "before_mm3": 27083.415082493993,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 3.3
+      },
+      "after_mm3": 26885.98139281966,
+      "step_reload_difference_mm3": 0.0,
+      "predicted_mm3": 26885.98139281966,
+      "r21_import_refused": true
+    },
+    "square_hollow_section": {
+      "before_mm3": 4464226.500014777,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 5
+      },
+      "after_mm3": 4457702.604182062,
+      "step_reload_difference_mm3": 0.0,
+      "predicted_mm3": 4457702.604182061,
+      "r21_import_refused": true
+    },
+    "base_interface_AP203": {
+      "before_mm3": 1257991.5256268496,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "crown1.radius": 320.336190401
+      },
+      "after_mm3": 1265723.230069135,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    },
+    "base_interface_AP214": {
+      "before_mm3": 1257991.5256268496,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "crown1.radius": 320.336190401
+      },
+      "after_mm3": 1265723.230069135,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    },
+    "riser_block": {
+      "before_mm3": 6102.578771049515,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5
+      },
+      "after_mm3": 6090.20974440489,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    },
+    "rotor_arm_connector": {
+      "before_mm3": 23294.814210510747,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "slot1.width": 9
+      },
+      "after_mm3": 23233.758904177474,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    },
+    "wall_hole": {
+      "before_mm3": 43869.402800120355,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "bore1.diameter": 6,
+        "pocket1.depth": 13
+      },
+      "after_mm3": 41649.83423172196,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    },
+    "replay_plate": {
+      "before_mm3": 9297.94249588269,
+      "comparison_mm3": 0.0,
+      "changes_mm": {
+        "round1.radius": 4
+      },
+      "after_mm3": 9282.920367320512,
+      "step_reload_difference_mm3": 0.0,
+      "r21_import_refused": true
+    }
+  }
+}

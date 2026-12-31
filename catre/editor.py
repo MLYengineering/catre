@@ -197,10 +197,15 @@ def _composed(raw, uid):
             result = result.rectangular_pocket(d['pocket.width'], d['pocket.length'], d['pocket.depth'])
         elif design.recess:
             result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
+        pattern = []
         for number, key, bore in drivers:
             args = (copysign(d.get(f'{key}.offset_x', 0), bore.x),
                     copysign(d.get(f'{key}.offset_y', 0), bore.y), d[f'{key}.diameter'])
-            if number == design.floor_slot:
+            if len(drivers) > 3:
+                pattern.append(args)
+            elif number == design.floor_slot and type(bore) is Blind:
+                result = result.floor_blind_hole(*args, d[f'{key}.depth'], number=number)
+            elif number == design.floor_slot:
                 result = result.floor_hole(*args, number=number)
             elif type(bore) is Blind:
                 result = result.blind_hole(*args, d[f'{key}.depth'], number=number)
@@ -208,11 +213,15 @@ def _composed(raw, uid):
                 result = result.axis_hole(*args, number=number)
             else:
                 result = result.hole(*args, number=number)
+        if pattern:
+            result = result.through_pattern(pattern)
         return result._render(identity)
 
     family = 'K5.10' if design.recess else 'Q2'
     if rectangle:
         family = 'M5.9' if design.floor_slot else 'M5.8'
+    elif len(drivers) > 3:
+        family = 'M5.10'
     elif design.has_blind:
         family = 'M5.7'
     elif 3 in design.hole_slots:

@@ -14,7 +14,7 @@ from .check_document import read_regions
 from .construct import Block
 from .display import with_display
 from .document import project
-from .feature_groups import compose, validate_groups
+from .feature_groups import MAX_THROUGH, compose, validate_groups
 from .lineage import confirmed
 from .mounting_io import MAX_BYTES, load, publish
 from .pocket import Pair, Plate, Window, _clear_of_window, _inside_window
@@ -42,6 +42,7 @@ class Design:
         need(type(self.groups) is tuple, 'expected immutable Hole groups')
         if self.positioned or self.groups:
             validate_groups(self.groups)
+            need(len(self.groups) <= 3 or self.recess is None, 'extended drilling requires a plain Pad')
             need(self.positioned or self.groups[-1][0] == 1, 'only one free Hole supported')
         if self.recess is not None:
             c = self.recess
@@ -51,8 +52,8 @@ class Design:
                 need(not self.groups or self.positioned, 'rectangular Pocket requires positioned Holes')
         if self.floor_slot is not None:
             need(type(self.floor_slot) is int and type(self.recess) is Window and self.positioned
-                 and self.floor_slot == self.groups[-1][0] and type(self.groups[-1][1]) is Through,
-                 'floor Hole must be last and through, after a rectangular Pocket')
+                 and self.floor_slot == self.groups[-1][0],
+                 'floor Hole must be last, after a rectangular Pocket')
         openings = [self.recess] if type(self.recess) is Plate else []
         for number, h in self.groups:
             if type(h) is Blind:
@@ -149,6 +150,18 @@ class Design:
             need(x and y, 'use axis_hole for an exact point-on-axis constraint')
         return self._add(number, Through(x, y, diameter), positioned)
 
+    def through_pattern(self, holes):
+        """Install an ordered list of independent (x, y, diameter) through Holes on bare stock."""
+        need(not self.groups and self.recess is None, 'expected a bare Pad')
+        need(type(holes) in (tuple, list) and 1 <= len(holes) <= MAX_THROUGH,
+             'R21 writer limited to seven Holes')
+        groups = []
+        for number, bore in enumerate(holes, 1):
+            need(type(bore) in (tuple, list) and len(bore) == 3, 'expected X, Y and diameter')
+            x, y, d = bore
+            groups.append((number, Through(x, y, d)))
+        return replace(self, groups=tuple(groups), positioned=True)
+
     def axis_hole(self, x, y, diameter, *, number=1):
         """A through Hole with one or both coordinates constrained to zero."""
         need(x == 0 or y == 0, 'expected a Hole on a sketch axis')
@@ -162,6 +175,11 @@ class Design:
         """Through the remaining stock inside a blind rectangular Pocket, sketch on XY."""
         need(self.floor_slot is None, 'only one floor Hole supported')
         return self._add(number, Through(x, y, diameter), True, on_floor=True)
+
+    def floor_blind_hole(self, x, y, diameter, depth, *, number=3):
+        """Terminal flat-bottom cut. Depth is the end Z measured from the XY sketch plane."""
+        need(self.floor_slot is None, 'only one floor Hole supported')
+        return self._add(number, Blind(x, y, diameter, depth), True, on_floor=True)
 
     def _add(self, number, bore, positioned, *, on_floor=False):
         if self.groups:
@@ -182,6 +200,8 @@ class Design:
         dims = dict(width=b.width, length=b.depth, height=b.height, pocket=pocket, hole=None)
         for key, h in zip(('hole', 'second', 'third'), self.holes):
             dims[key] = (h.x, h.y, h.diameter) + ((h.depth,) if type(h) is Blind else ())
+        if len(self.groups) > 3:
+            dims['extra_holes'] = tuple((h.x, h.y, h.diameter) for h in self.holes[3:])
         return dims
 
     def _render(self, uid):
@@ -190,7 +210,9 @@ class Design:
         make = (partial(compose, pocket=c, positioned=True, groups=self.groups)
                 if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
-            if type(c) is Window:
+            if len(self.groups) > 3:
+                name, offset = 'M5_10', 146+60*(len(self.groups)-1)
+            elif type(c) is Window:
                 name = 'M5_9' if self.floor_slot else 'M5_8'
                 offset = 146+60*(self.hole_slots[-1]-1)
             elif self.has_blind:
@@ -254,7 +276,7 @@ def _positioned_layout(stream):
     if not blind and not any(r.kind == 'Pocket' for r in stream.rows) and 'Offset' in stream.words:
         holes = sum(r.kind == 'Hole' for r in stream.rows)
         # A point-on-axis constraint omits the corresponding distance row.
-        return 1 <= holes <= 3 and 54+37*holes <= count <= 54+39*holes
+        return 1 <= holes <= MAX_THROUGH and 54+37*holes <= count <= 54+39*holes
     if blind or rectangle:
         # One radial line and endpoint per flat floor. Exact aliases and
         # depth ownership are checked separately via the feature links.
@@ -353,8 +375,9 @@ def _positioned(raw, stream):
              'Hole extent or position disagreement')
         if 'floor_entry' in stage:
             entry = stage['floor_entry']
-            need(rectangle and not blind and i == e.chain[-1].operation and entry['old'] in kept
-                 and entry['z'] == cut.cutter.height and entry['exit_z'] == height,
+            need(rectangle and i == e.chain[-1].operation and entry['old'] in kept
+                 and entry['z'] == cut.cutter.height
+                 and (entry['end_z'] == bore.depth if blind else entry['exit_z'] == height),
                  'floor Hole predecessor')
             kept.remove(entry['old'])
             floor_slot = groups[-1][0]

@@ -226,9 +226,9 @@ def _mesh_triangles(scene, end, faces, points, top, samples, window_faces):
     """Each sampled rim segment joins the matching cylindrical wall to one cap."""
     ranks = {p: i for i, p in enumerate(points)}
     boundary, by_chart, floor_ranks = set(), {}, {}
-    for chart, xy, levels, floor in samples:
+    for chart, xy, levels, caps in samples:
         by_chart[chart] = set()
-        for level in levels:
+        for level, floor in zip(levels, caps, strict=True):
             ring = [ranks[x, y, single(level)] for x, y in xy]
             by_chart[chart].update(ring)
             boundary.update(tuple(sorted(pair)) for pair in zip(ring, ring[1:]+ring[:1]))
@@ -299,8 +299,9 @@ def _display(regions, stock, cuts, window, roster, result, floors, solid_links, 
         need(len(samples) == n and all(dist(v, (x+r*cos(i*tau/n), y+r*sin(i*tau/n))) < epsilon
                                        for i, v in samples.items()), 'display rim spacing')
         factors.append(n*sin(tau/n)/2)
-        floor = floors.get((x, y, r, a or b))
-        rings.append((chart, [samples[i] for i in range(n)], (a, b), floor))
+        # A blind Hole inside the Pocket has two distinct interior caps.
+        caps = [floors.get((x, y, r, z)) for z in (a, b)]
+        rings.append((chart, [samples[i] for i in range(n)], (a, b), caps))
         rest -= rim
     need(not rest, 'display unexpected points')
     triangles = _mesh_triangles(scene, end, faces, points, single(stock[2]), rings, window_faces)
@@ -327,12 +328,12 @@ def _display(regions, stock, cuts, window, roster, result, floors, solid_links, 
     return dict(mesh, faces=len(faces), triangles=len(triangles), points=len(points))
 
 
-def check(raw, *, width, length, height, pocket=None, hole=None, second=None, third=None):
-    """Check up to three (x, y, diameter) cuts in mm, in physical order.
+def check(raw, *, width, length, height, pocket=None, hole=None, second=None, third=None, extra_holes=()):
+    """Check up to seven (x, y, diameter) cuts in mm, in physical order.
 
     Append depth to each tuple that represents a flat-bottom blind Hole from Z = 0.
     A centered blind Pocket is (radius, depth) or (width, length, depth).
-    Only the last through Hole may lie fully inside a rectangular Pocket.
+    Only the last Hole may lie fully inside a rectangular Pocket.
     """
     stock = width, length, height
     cuts = []
@@ -348,7 +349,12 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
             cuts.append((0, 0, radius, 0, depth))
         need(second is None or hole is not None, 'second Hole requires a first Hole')
         need(third is None or second is not None, 'third Hole requires a second Hole')
-        for bore in (hole, second, third):
+        need(type(extra_holes) is tuple and len(extra_holes) <= 4, 'expected at most four extra Holes')
+        bores = (hole, second, third, *extra_holes)
+        if extra_holes:
+            need(pocket is None and all(type(b) in (tuple, list) and len(b) == 3 for b in bores),
+                 'extended drilling requires through Holes on a plain Pad')
+        for bore in bores:
             if bore is None:
                 continue
             x, y, diameter, *limit = bore
@@ -367,7 +373,8 @@ def check(raw, *, width, length, height, pocket=None, hole=None, second=None, th
                 # Check all four inner clearances in nominal decimal mm.
                 web = min(Fraction(str(span))/2-abs(Fraction(str(pos))) for span, pos
                           in zip(window[:2], (x, y))) - Fraction(str(r))
-                need(i == len(cuts)-1 and d == height and web > Fraction(2, 1000),
+                wall = Fraction(str(d))-Fraction(str(window[2]))
+                need(i == len(cuts)-1 and wall >= Fraction(1, 100) and web > Fraction(2, 1000),
                      'overlapping cuts')
                 cuts[i] = (x, y, r, window[2], d)
         for a, b in combinations(cuts, 2):

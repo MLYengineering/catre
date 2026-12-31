@@ -19,15 +19,15 @@ def journal(part):
 
 
 def cut_journal(cuts,*,on_floor=False):
-    """Build checked cuts. Only the final through tool may enter a rectangular floor."""
+    """Build checked cuts. Only the final circular tool may enter a rectangular floor."""
     if on_floor:
         from .pocket import _clear_of_window, _inside_window
-        need(2<=len(cuts)<=4,'expected one terminal through cut in floor')
+        need(2<=len(cuts)<=4,'expected one terminal cut in floor')
         pocket,bore=cuts[0],cuts[-1]
         need(isinstance(pocket,Window) and not pocket.through and
              all(isinstance(c,Plate) and c.base==pocket.base for c in cuts[1:]) and
              all(_clear_of_window(c,pocket) for c in cuts[1:-1]) and
-             bore.through and _inside_window(bore,pocket),'expected one terminal through cut in floor')
+             _inside_window(bore,pocket),'expected one terminal cut in floor')
     j=pad_journal(cuts[0].base)
     # The first result is retained in history. Only the cut result is visible.
     j.ids['base_result']=j.ids.pop('solid')

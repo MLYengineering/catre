@@ -87,14 +87,16 @@ A wrong parent can pass both saved shape checks. Verify the history
 and the face name as well as the two rims.
 Native-source insertion and native acceptance remain open.
 
-**STEP exchange, [H-178](formats/h178-step.md).** Five of 24 public development
-files and eight of ten targeted ones complete a CATPart edit with STEP
-return. Nine drilled plates pass the Rust constraint check before and
-after editing. Plans with 4, 20 and 4 Holes pass only in neutral form.
-Next remove the three-slot limit and prove the last Hole moves independently.
-Stop on a wrong owner, missing driver or residual face. Native acceptance
-is open. The [H-175](formats/h175.md) five-feature synthetic control still
-needs the same complex layout from a different exporter.
+**Whole parts, [H-180](formats/h180.md).** The Modulathe head plate
+from FreeCAD survived a last-diameter edit and a separate 13-dimension
+mounting change offline. The second reader matched all twelve positions
+in the three CATParts. Wrong pitches preserve mass and centroid. The
+two [H-178](formats/h178-step.md) groups now give six of 24 and nine of
+ten complete round trips. The larger group includes four plain blocks.
+Seven through Holes can fit on bare stock. The 20-Hole case cannot.
+Rounded profiles remain neutral. Next require the entire PixiePlacer
+riser with its curved external sketch and mounting grid in R21. The
+lathe plate still needs native Edit, Update, save and reopen.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

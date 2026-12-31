@@ -18,7 +18,7 @@ def change(report):
         key = 'hole1.diameter' if 'second' in dims else 'hole.diameter'
         hole = dims['hole']
         depth = hole[3] if len(hole) == 4 else dims['height']
-        if report.get('floor_slot') == 1:
+        if report.get('floor_slot') is not None and 'second' not in dims:
             depth -= dims['pocket'][2]
     elif dims['pocket'] and len(dims['pocket']) == 2:
         key, depth = 'pocket.diameter', dims['pocket'][1]

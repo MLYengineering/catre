@@ -20,9 +20,9 @@ TARGET = dict(DEEPER, height=24, hole=(-65, 24, 10, 12))
 
 
 class Limits(TestCase):
-    def test_only_a_final_through_circle_strictly_inside_the_floor(self):
+    def test_only_a_final_circle_strictly_inside_and_deeper_than_the_floor(self):
         base = dict(width=180, length=110, height=20, pocket=(50, 30, 6))
-        for request in (dict(hole=(10, 4, 10, 12)), dict(hole=(10, 4, 10), second=(-65, 24, 10)),
+        for request in (dict(hole=(10, 4, 10, 6)), dict(hole=(10, 4, 10), second=(-65, 24, 10)),
                         dict(hole=(20, 4, 10)), dict(hole=(19.998, 4, 10)), dict(hole=(10, -10, 10)),
                         dict(hole=(-27, 4, 10)), dict(hole=(10, 12, 10))):
             with self.subTest(request=request):

@@ -1,4 +1,4 @@
-"""Compose fresh R21 specification groups for one Pad, a Pocket and up to three Holes.
+"""Compose fresh R21 specification groups for one Pad, a Pocket and numbered Holes.
 
 The rectangular and circular sketch constructors already accept contexts.
 The Hole program has local object numbers, including a placeholder for its
@@ -25,6 +25,9 @@ from .spec_stream import assemble, dictionary, parse, ref
 from .synchro import links as targets, parts
 from .through63 import Through, through_programs
 
+
+# One byte per display index, eight stock corners and at least 32 points per bore.
+MAX_THROUGH = 7
 
 _RECT = ('Sketch_Rect', 'Pocket', 'Pocket_Rect', 'Depth')
 _CIRCLE = ('Sketch_Circle', '2DCircle', 'Circle', 'Pocket', 'Pocket_Circle', 'Depth',
@@ -102,12 +105,14 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
 
 def validate_groups(groups):
     """Require immutable, ordered Hole pairs with independently chosen extents."""
-    need(type(groups) is tuple and 1 <= len(groups) <= 3, 'expected one to three Hole groups')
+    need(type(groups) is tuple and 1 <= len(groups) <= MAX_THROUGH, 'expected one to seven Hole groups')
     previous = 0
     for pair in groups:
         need(type(pair) is tuple and len(pair) == 2, 'expected a numbered Hole')
         number, bore = pair
-        need(type(number) is int and previous < number <= 3, 'Hole numbers must increase within 1..3')
+        if len(groups) > 3:
+            need(type(bore) is Through and number == previous+1, 'expected consecutive through Holes')
+        need(type(number) is int and previous < number <= max(3, len(groups)), 'invalid Hole number')
         need(type(bore) in (Through, Blind), 'expected a through or blind Hole')
         previous = number
 
@@ -122,7 +127,7 @@ def _validate_cuts(block, pocket, groups):
         for existing in cuts:
             if type(existing) is Window:
                 need(_clear_of_window(opening, existing) or
-                     (number == groups[-1][0] and type(bore) is Through and _inside_window(opening, existing)),
+                     (number == groups[-1][0] and _inside_window(opening, existing)),
                      'Hole intersects rectangular Pocket boundary or has an unsupported termination')
             else:
                 Pair((existing, opening))  # require separated cuts
@@ -131,7 +136,7 @@ def _validate_cuts(block, pocket, groups):
 
 def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1,
             groups=None):
-    """Build CATPrtCont from a Block, optional centered Pocket and up to three Holes.
+    """Build CATPrtCont from a Block, optional centered Pocket and numbered Holes.
 
     Pass Identity.sketch as identity. For positioned groups, each pair
     supplies the original Hole number and its dimensions. The number
@@ -151,6 +156,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         need(positioned and hole is None and second is None and slot == 1,
              'expected positioned groups without legacy Hole arguments')
         validate_groups(groups)
+        need(len(groups) <= 3 or pocket is None, 'extended drilling requires a plain Pad')
     centered = pocket is not None or positioned
     rectangular = type(pocket) is Window
     if pocket is not None:
@@ -508,7 +514,7 @@ def _check_bindings(payload, members=None, *, positioned=False):
         count = sum(row.kind == 'Hole' for row in stream.rows)
         middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
         expected = ['PRTSketch', 'Pad', *middle] + ['Hole']*count
-        need(1 <= count <= 3 and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
+        need(1 <= count <= (3 if middle else MAX_THROUGH) and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
         # Relative to the Pad operation, identify the original Hole number
         # even when one or two of the original groups are absent.
         pad_id = roster[1][1]
@@ -531,7 +537,7 @@ def _check_bindings(payload, members=None, *, positioned=False):
             need(op.refs['Sketch'] == node(sketch).ident, 'position sketch')
             if positioned:
                 index, remainder = divmod(op.ident-pad_id-92, 60)
-                need(remainder == 0 and 0 <= index < 3, 'Hole operation identifiers')
+                need(remainder == 0 and 0 <= index < MAX_THROUGH, 'Hole operation identifiers')
                 number = index+1
                 suffix = f'_{number}' if index else ''
                 bore = _read_hole(payload, stream, rows, nodes, i, length.value, len(groups)+1)

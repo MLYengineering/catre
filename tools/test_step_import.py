@@ -79,12 +79,12 @@ class ImportTests(TestCase):
         from OCP.gp import gp_Pnt
 
         stock = _prism(0, 0, 0, 100, 80, 16)
-        four = [_bore(x, 12, 3, 17) for x in (-40, -20, 20, 40)]
+        eight = [_bore(x, y, 3, 17) for y in (-12, 12) for x in (-40, -20, 20, 40)]
         for label, part in (
                 ('off-center Pocket', _cut(stock, _prism(5, 0, -1, 20, 10, 6))),
                 ('opposite side', _cut(stock, _prism(0, 0, 12, 20, 10, 6))),
                 ('spherical seat', _cut(stock, BRepPrimAPI_MakeSphere(gp_Pnt(0, 0, 0), 5).Shape())),
-                ('unsupported fourth hole', _cut(stock, *four))):
+                ('unsupported eighth hole', _cut(stock, *eight))):
             with self.subTest(case=label), self.assertRaises(ValueError):
                 step_import.recognize(part)
 

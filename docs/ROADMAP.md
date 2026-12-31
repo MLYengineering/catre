@@ -49,14 +49,23 @@ adds a verified round trip for public Inventor and SolidWorks plates.
 The fixed group yielded five complete edits in 24. A targeted group
 yielded eight in ten. The original feature order is unknown.
 
-**Next conversion milestone.** Use the same neutral plan for the
-four-Hole and 20-Hole examples. Replace the three numbered places with
-one repeated operation compiler. Check a diameter edit at the last
-Hole against its equal-sized sibling, every owner, CGM wall and mesh
-rim, and both STEP differences. Reject truncation. Keep an unseen
-exporter separate from these development inputs. In the next combined
-native run measure both Holes of a fresh two-Hole control after one
-diameter edit, Update, save and restart.
+[H-180](../formats/h180.md) raises those counts to six and nine.
+A separate FreeCAD lathe head plate passed a 13-dimension edit offline.
+The complete part is the unit of success. Keep the 20-Hole strip as a
+display limit control. Avoid optimizing for counts of simple blocks.
+
+**Next conversion milestone.** Reconstruct the PixiePlacer Z-axis riser
+from its public STEP as a real R21 Pad profile with four tangent corners
+and the entire mounting grid. Join the numerical profile with the sketch
+writer. Require connected segments, the expected constraints, matching
+saved wires, CGM and display. Change a radius without moving the mounting
+centers. Reject any residual face or lost reference. The current neutral
+STEP result stays outside the CATPart count. Test a new exporter separately.
+
+**Next native decision.** On an authorized installation open the lathe
+reconstruction, change only its last diameter from 10.2 to 10.7 mm,
+Update, save, restart and measure all four holes. Require three unchanged
+diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 

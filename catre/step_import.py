@@ -46,9 +46,13 @@ def _single(shape):
     while shape.ShapeType() == TopAbs_COMPOUND:
         children = TopoDS_Iterator(shape)
         need(children.More(), 'empty STEP compound')
-        shape = children.Value()
+        # The iterator borrows the compound's child list. Keep the parent
+        # alive until Next(), and take a shape handle independent of Value().
+        value = children.Value()
+        child = value.Oriented(value.Orientation())
         children.Next()
         need(not children.More(), 'expected one solid without other shapes')
+        shape = child
     need(shape.ShapeType() == TopAbs_SOLID and BRepCheck_Analyzer(shape).IsValid(),
          'expected one valid solid')
     return shape
@@ -129,8 +133,8 @@ def _infer(bounds, planes, walls):
     for x, y, radius, lo, hi in walls:
         through = abs(hi-height) <= _MM
         if abs(lo) > _MM:
-            need(floor is not None and abs(lo-floor) <= _MM and through, 'unsupported Hole entry')
-            raised.append((x, y, 2*radius))
+            need(floor is not None and abs(lo-floor) <= _MM, 'unsupported Hole entry')
+            raised.append((x, y, 2*radius, None if through else hi))
         elif abs(x) <= _MM and abs(y) <= _MM and not through:
             design = design.pocket(radius, hi)
         else:
@@ -146,7 +150,11 @@ def _infer(bounds, planes, walls):
         else:
             design = design.blind_hole(x, y, diameter, depth, number=number)
     if raised:
-        design = design.floor_hole(*raised[0], number=len(holes)+1)
+        x, y, diameter, end = raised[0]
+        if end is None:
+            design = design.floor_hole(x, y, diameter, number=len(holes)+1)
+        else:
+            design = design.floor_blind_hole(x, y, diameter, end, number=len(holes)+1)
     return design
 
 
@@ -172,7 +180,8 @@ def _cut(a, b):
 def _rebuild(design):
     """Cut new primitives using only dimensions the generator accepted."""
     dims = design.geometry()
-    return _primitives(dims, (dims[k] for k in ('hole', 'second', 'third') if dims.get(k)))
+    cuts = tuple(dims[k] for k in ('hole', 'second', 'third') if dims.get(k))
+    return _primitives(dims, cuts + dims.get('extra_holes', ()))
 
 
 def _primitives(dims, cuts):

@@ -74,9 +74,19 @@ def convert(source, destination, *, place_like=None):
     """Emit a new file only after re-reading and checking the STEP transfer."""
     source, destination = Path(source), Path(destination)
     need(not source.is_symlink(), 'use a regular input')
+    check_destination(destination)
+    data, report = _prepare(load(source), place_like)
+    publish(destination, data)
+    return report
+
+
+def check_destination(destination):
     need(destination.suffix.lower() in ('.step', '.stp') and not destination.exists()
          and not destination.is_symlink(), 'expected an unused STEP destination')
-    data, report = _prepare(load(source), place_like)
+
+
+def publish(destination, data):
+    check_destination(destination)
     temp = NamedTemporaryFile(dir=destination.parent, prefix='.catre-', delete=False)
     try:
         with temp:
@@ -87,4 +97,3 @@ def convert(source, destination, *, place_like=None):
         os.link(temp.name, destination)
     finally:
         os.unlink(temp.name)
-    return report

@@ -30,7 +30,9 @@ def _clear_of_window(circle,window):
 
 
 def _inside_window(circle, window):
-    """Keep the entire circular rim inside the floor, away from all four walls."""
+    """Keep the rim inside the floor and material to cut below the opening."""
+    if not circle.through and _mm(circle.depth)-_mm(window.cutter.height) < _ROOF:
+        return False
     return all(abs(_mm(x)) + _mm(circle.radius) + _WEB < _mm(size)/2
                for x, size in ((circle.x, window.cutter.width), (circle.y, window.cutter.depth)))
 

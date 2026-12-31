@@ -76,7 +76,7 @@ class Exchange(TestCase):
             self.assertEqual(larger.holes[1:], plan.holes[1:])
             _, result = larger.step_bytes()
             self.assertAlmostEqual(check['volume_mm3']-result['volume_mm3'], 18*pi, delta=1e-6)
-            with self.assertRaisesRegex(ValueError, 'three Holes'):
+            with self.assertRaisesRegex(ValueError, 'seven Holes'):
                 plan.as_design()
             out = Path(folder)/'truncated.CATPart'
             with self.assertRaises(ValueError):

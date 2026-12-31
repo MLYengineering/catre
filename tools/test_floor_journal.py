@@ -73,12 +73,12 @@ class FloorJournal(TestCase):
                 self.assertEqual(unpack('<dIdI', data), (v, 1, v, 1))
         self.assertEqual(unpack_from('<d', payload(book, ids[prefix+'supportplane'], 39), 16)[0], 0.)
 
-    def test_no_blind_contact_or_multiple_floor_openings(self):
+    def test_no_contact_or_multiple_floor_openings(self):
         base = Block(180, 110, 20)
         pocket = Window(base, Block(50, 30, 6))
         hole = Plate(base, 5, None, 10, 4)
-        for cuts in ((pocket, replace(hole, depth=14)), (pocket, replace(hole, x=20)),
+        for cuts in ((pocket, replace(hole, depth=6)), (pocket, replace(hole, x=20)),
                      (pocket, replace(hole, x=21)), (pocket, replace(hole, x=45)),
                      (pocket, replace(hole, x=-10), hole), (hole,)):
-            with self.assertRaisesRegex(ValueError, 'through cut in floor'):
+            with self.assertRaisesRegex(ValueError, 'terminal cut in floor'):
                 cut_journal(cuts, on_floor=True)

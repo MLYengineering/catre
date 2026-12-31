@@ -564,3 +564,16 @@ directory so the two denominators stay visible.
 The [independent adapter](../tools/axis178.py) consumes the JSON from
 [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
 The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
+
+### Whole component checks for H-180
+
+Local geometry comparisons only. Links identify the inputs and repository
+notices. The sample was selected during development. No original or rebuilt
+third-party models are included here.
+
+* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178 groups.
+* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
+* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Both are neutral reconstructions only.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
+
+The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).

@@ -139,7 +139,7 @@ def trace(raw, *, after_pocket=False):
         entry = floor_start(e, rec)
         floor = {}
         if entry:
-            need(after_pocket and step == e.chain[-1] and len(edges) == 1, 'expected terminal floor Hole')
+            need(after_pocket and step == e.chain[-1] and len(edges) in (1, 2), 'expected terminal floor Hole')
             pocket = by_feature[e.chain[1].operation]
             floor_id = pocket.nodes[-1]
             need(len(pocket.nodes) == 6 and floor_id in old-new, 'Pocket floor must be replaced')
@@ -148,12 +148,20 @@ def trace(raw, *, after_pocket=False):
             level, kind = unpack_from('<dB', payload(book, surface, 39), 16)
             need(kind == 0xee and level == entry and list(map(len, outline.values())) == [4],
                  'wrong Pocket floor plane')
-            # The stock entrance survives unchanged. Only the exit and floor gain rims.
-            exit_id, = old-new-{floor_id}
-            exit_plane, _ = loops(exit_id)
-            top, kind = unpack_from('<dB', payload(book, exit_plane, 39), 16)
-            need(kind == 0xee and top == rec['length']['mm'] > entry, 'wrong floor Hole exit')
-            floor = dict(floor_entry=dict(old=floor_id, new=replacement['new'], z=level, exit_z=top))
+            raised = dict(old=floor_id, new=replacement['new'], z=level)
+            if len(edges) == 1:
+                exit_id, = old-new-{floor_id}
+                end_plane, _ = loops(exit_id)
+            else:
+                # Both stock caps must survive. The radial section edge makes
+                # a new end face instead of trimming the opposite stock face.
+                need(old-new == {floor_id}, 'blind floor Hole changed a stock face')
+                end_id, = [i for i in created if parent(i) == generators[0]]
+                end_plane, _ = loops(end_id)
+            top, kind = unpack_from('<dB', payload(book, end_plane, 39), 16)
+            need(kind == 0xee and top == rec['length']['mm'] > entry, 'wrong floor Hole end')
+            raised['exit_z' if len(edges) == 1 else 'end_z'] = top
+            floor = dict(floor_entry=raised)
         rows = []
         points = [p['xy'] for p in rec['section_points']]
         for j,g in enumerate(generators):
@@ -167,7 +175,7 @@ def trace(raw, *, after_pocket=False):
                 wall = walls[surface]
                 need(sorted(f['tag'] for f in wall['faces'])==sorted(map(tag,group)),
                      'wrong half walls')
-                limits = [entry,rec['length']['mm']] if len(edges)==1 else sorted([a[0],b[0]])
+                limits = [entry,rec['length']['mm']] if entry or len(edges)==1 else sorted([a[0],b[0]])
                 need(dist(wall['xy'],rec['point']['xy'])<1e-8 and
                      abs(wall['radius']-a[1])<1e-8 and dist(wall['trim_z'],limits)<1e-8,
                      'wall dimensions')

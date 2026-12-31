@@ -30,7 +30,7 @@ def _prefix(number):
 
 # Internal CGM names follow physical cut order, independent of the retained
 # specification numbers. A new second cut may still be Hole 3 in the editor.
-_WIRES = ('', 'second_', 'third_')
+_WIRES = ('', 'second_', 'third_', 'fourth_', 'fifth_', 'sixth_', 'seventh_')
 
 
 def journal(pocket, through, second=None, *more, on_floor=False):
@@ -46,8 +46,10 @@ def journal(pocket, through, second=None, *more, on_floor=False):
         block, cuts = pocket.base, [replace(pocket, x=0., y=0.)]
     sections = {}
     holes = (through,) if second is None and not more else (through, second, *more)
-    need(len(holes) <= len(_WIRES), 'at most three Holes')
-    need(type(on_floor) is bool and (not on_floor or type(pocket) is Window and type(holes[-1]) is Through),
+    need(len(holes) <= 3 or (len(holes) <= len(_WIRES) and type(pocket) is Block
+                             and all(type(h) is Through for h in holes)),
+         'extended drilling requires through Holes on a plain Pad')
+    need(type(on_floor) is bool and (not on_floor or type(pocket) is Window),
          'expected a terminal floor Hole')
     for index, (wire, hole) in enumerate(zip(_WIRES, holes)):
         need(type(hole) in (Blind, Through), 'expected blind or through Hole')
@@ -141,6 +143,12 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
             cell(section+i, section, wire+name, i)
         scope(tool, op, prefix+'pad', range(tool+1, result), [previous, section])
         body = 'solid' if n+1 == count else prefix+'result'
+        if mark+'floor_inner' in ids:
+            # Replace only the old Pocket floor at entry. The stock entrance
+            # stays intact for both blind and through termination.
+            need(n == count-1 and floor in carried, 'missing terminal Pocket floor')
+            carried[carried.index(floor)] = entry
+            entry = floor
         if blind:
             # K13's radial edge generates the floor, its axial edge both half walls.
             cell(tool+1, tool, prefix+'bface', parents=[entry])
@@ -153,12 +161,6 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
             carried = [tool+2, tool+3, tool+4, *carried]
             entry = result+1
         else:
-            if mark+'floor_inner' in ids:
-                # The stock entrance remains in the result. The new bottom
-                # rim belongs to the old floor and replaces just that cell.
-                need(n == count-1 and floor in carried, 'missing terminal Pocket floor')
-                carried[carried.index(floor)] = entry
-                entry = floor
             cell(tool+1, tool, prefix+'tface', parents=[exit_face])
             cell(tool+2, tool, prefix+'bface', parents=[entry])
             cell(tool+3, tool, prefix+'face1', 0, [section+1], used=True)

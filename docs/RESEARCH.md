@@ -341,6 +341,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-180](../formats/h180.md) · The FreeCAD Modulathe head plate
+survives a 13-dimension edit offline. The wrong pitch retains volume and
+centroid but differs by 710.603 mm³ in each direction. Four independently
+checked rounded sections are STEP only. The next R21 target is a riser
+with both tangent corners and mounting Holes.
+
 [H-178](../formats/h178-step.md) · Established offline for a subset of STEP
 plates. Five of 24 public development files and eight of ten targeted
 ones pass reconstruction, one edit and geometric return to STEP.

@@ -60,7 +60,7 @@ def _window_corners(shape, width, length):
     return sorted(map(list, corners))
 
 
-def check(measured, *, width, length, height, pocket=None, hole=None, second=None, third=None):
+def check(measured, *, width, length, height, pocket=None, hole=None, second=None, third=None, extra_holes=()):
     """Compare volume, signed centroid, bounds, rectangular corners and rims with a B-rep."""
     import OCP
     from OCP.Bnd import Bnd_Box
@@ -98,10 +98,10 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
             a, b, _ = window
             u, v = min(a/2, max(x, -a/2)), min(b/2, max(y, -b/2))
             if hypot(x-u, y-v) <= radius:
-                # Only a final through cylinder strictly within the opening
+                # Only a final cylinder strictly within the opening
                 # is allowed to cross the prism. Let the kernel trim it.
                 clearance = Fraction(str(radius)) + Fraction(1, 500)
-                if not (final and depth > height and
+                if not (final and depth > window[2] and
                         abs(Fraction(str(x)))+clearance < Fraction(str(a))/2 and
                         abs(Fraction(str(y)))+clearance < Fraction(str(b))/2):
                     raise ValueError('overlapping cuts')
@@ -129,6 +129,10 @@ def check(measured, *, width, length, height, pocket=None, hole=None, second=Non
         raise ValueError('third Hole requires a second Hole')
     blind = False
     bores = [b for b in (hole, second, third) if b is not None]
+    if extra_holes:
+        if pocket is not None or len(bores) != 3 or any(len(b) != 3 for b in (*bores, *extra_holes)):
+            raise ValueError('expected a plain through-drilled Pad')
+        bores.extend(extra_holes)
     for i, bore in enumerate(bores):
         x, y, diameter, *limit = bore
         if not dimension(diameter):
