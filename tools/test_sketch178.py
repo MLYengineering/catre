@@ -86,6 +86,9 @@ class RecordTests(TestCase):
         self.assertEqual((lines['with_both_end_points'], lines['give_their_end_points']), (5214, 5214))
         self.assertEqual(record['reading']['arcs'], dict(with_both_end_points=150, give_their_end_points=149))
         self.assertEqual(record['codes'], {'e7': 1.0, 'e8': 0.0, 'e9': -1.0})
+        p = record['parameters']
+        self.assertEqual((p['written_with_e8'], p['listed_by_catia_as_0'], p['written_with_e7'], p['listed_by_catia_as_1']),
+                         (514, 514, 356, 356))
         native = record['writing']['against_sketches_catia_wrote']
         self.assertEqual({k: (v['elements'], v['same_numbers'], v['same_bytes']) for k, v in native.items()},
                          {'the plate at twice its size': (13, 13, 13), 'the plate at 1.4 by 1.33': (13, 13, 13),
