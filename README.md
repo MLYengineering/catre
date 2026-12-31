@@ -205,7 +205,7 @@ For the next coordinated session, start from the [precautions](docs/CATIA-TESTIN
 
 ## Edit a generated CATPart without CATIA
 
-Use the [offline editor](docs/EDITOR.md) from a checkout with SciPy 1.17.0.
+Use [one tool to open, change and create parts](docs/UNIVERSAL.md), or the [offline editor](docs/EDITOR.md) underneath it, from a checkout with SciPy 1.17.0.
 It reads the file to find supported dimensions. Each edit writes a new file.
 
 ```sh
