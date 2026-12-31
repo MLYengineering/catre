@@ -148,16 +148,16 @@
 <h2>Which features use this dimension?</h2>
 <p>On the example plate, the sketch owns the radius. The pocket uses it. Follow the links from the 15 mm radius to the features affected by a change.</p>
 <p>The SDK read specification graphs in <strong>866 of 933</strong> verified development files. It found values with owners in 722. This measures reading. Native editing still needs a separate test.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/docs/SDK.md">Try the SDK at 799fa2b</a> · <a href="#graph174">See the limits</a> · <a href="https://github.com/MLYengineering/catre/pull/98">PR #98, open at review</a></p>
+<p><a href="https://github.com/MLYengineering/catre/blob/fe4b149f7ea6bd2b5572a9b9267838cd9d3abaf9/docs/SDK.md">Try the SDK at fe4b149</a> · <a href="#graph174">See the limits</a> · <a href="https://github.com/MLYengineering/catre/pull/98">PR #98, open at review</a></p>
 </div>
 <div class="terminal"><div>TERMINAL <button id="copy" hidden>Copy commands</button></div>
 <pre><code id="commands">git clone https://github.com/MLYengineering/catre.git
 cd catre
-git checkout --detach 799fa2bc220fc93af93bab43c96cf1cd3cc69281
+git checkout --detach fe4b149f7ea6bd2b5572a9b9267838cd9d3abaf9
 python3 -m pip install .
 catre-graph examples/native/K5_13.CATPart --impact 76</code></pre>
 <p>Run in a fresh directory with Python 3.11+ and a virtual environment. Serial 76 is specific to this example.</p>
-<a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/docs/SDK.md#find-dimensions-by-owner">Find dimensions by owner ↗</a></div>
+<a href="https://github.com/MLYengineering/catre/blob/fe4b149f7ea6bd2b5572a9b9267838cd9d3abaf9/docs/SDK.md#find-dimensions-by-owner">Find dimensions by owner ↗</a></div>
 </div></section>
 <section id="research"><div class="wrap">
 <div class="label">05 &nbsp; / &nbsp; RESEARCH NOTES</div>
@@ -205,8 +205,9 @@ catre-graph examples/native/K5_13.CATPart --impact 76</code></pre>
 <details id="graph174"><summary>H-174 · Can we trace changes across four specification formats?</summary>
 <p>The Python SDK reads SPEC, OSMN, OSMB and OSMX. Across ten public source repositories it recovered 23,306 previously unreadable link records. Coverage varies by release. The reader returned a graph for 12 of 42 R17 files, 6 of 22 R18 files and 162 of 164 R21 files.</p>
 <p>For 1,064 offline changes we compared every predicted marker and stale flag with an earlier editor check. Using explicit links alone, exact matches rose from 657 to 1,001. In 33 cases the SDK followed extra dependencies through a list. In 30 it missed sites. Three more requests had an ambiguous source.</p>
+<p><strong>Editor check.</strong> In K19 and K20, requesting a pocket diameter of 20 mm now stores a 10 mm radius. The default framed pending route requires a second reader to account for every changed byte, including edits to several dimensions. Experimental propagation checks only the scalar records on that second path. Neither check establishes a native rebuild.</p>
 <p><strong>Help test one list.</strong> Can a non-final input change a dependent feature? Compare a synthetic part before and after a pending edit. Share only redacted field counts and the release. Keep originals and identifying details local.</p>
-<a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/formats/h170.md">Read the controls</a> · <a href="https://github.com/MLYengineering/catre/blob/799fa2bc220fc93af93bab43c96cf1cd3cc69281/state/h170.json">Check the counts</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Contribute a measurement</a></details>
+<a href="https://github.com/MLYengineering/catre/blob/fe4b149f7ea6bd2b5572a9b9267838cd9d3abaf9/formats/h174.md">Read the controls</a> · <a href="https://github.com/MLYengineering/catre/blob/fe4b149f7ea6bd2b5572a9b9267838cd9d3abaf9/state/h174.json">Check the counts</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Contribute a measurement</a></details>
 <details id="transfer152"><summary>H-152 · Which of two 10 mm holes did we edit?</summary>
 <p>The blind hole and the through hole have the same diameter. The first 10 mm value belongs to the blind hole. To widen the through hole we had to follow its own diameter link to the third occurrence.</p>
 <p>Across 21 generated R21 edits, replacing the first equal number would change the wrong field seven times. The new offline check selects the owner and verifies every byte in a temporary copy. It checks a number-only change and a pending edit separately.</p>
