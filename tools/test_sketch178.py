@@ -113,6 +113,27 @@ class PolygonTests(TestCase):
         found = sketch178.check_polygon(HOLED, made, 'Sketch_Block', other)
         self.assertEqual([k for k, v in found['checks'].items() if not v], ['one_closed_ring_through_the_corners_in_order'])
 
+    def test_one_part_from_all_of_it(self):
+        # An L with its hole, a round pocket moved in and across, and a rectangular pocket behind it.
+        corners = self.SHAPES['an L of six']
+        shaped, _ = sketch178.polygon(HOLED, 'Sketch_Block', corners)
+        first, _ = graft172.transplant(shaped, POCKET, 'Pocket_Circle')
+        self.assertTrue(graft172.check(shaped, POCKET, first, 'Pocket_Circle')['ok'])
+        moved, _ = sketch178.resize(first, 'Sketch_Circle', shift=(35.0, -20.0))
+        self.assertTrue(sketch178.check(first, moved, 'Sketch_Circle', shift=(35.0, -20.0))['ok'])
+        made, _ = graft172.transplant(moved, RECT, 'Pocket_Rect')
+        self.assertTrue(graft172.check(moved, RECT, made, 'Pocket_Rect')['ok'])
+        doc = graft172.Doc(spec_of(made))
+        self.assertEqual([n for n, _ in graft172.features(doc.spec)],
+                         ['Sketch_Block', 'Pad_Block', 'Bore_Through', 'Pocket_Circle', 'Sketch_Circle', 'Pocket_Rect', 'Sketch_Rect'])
+        self.assertEqual({doc.called(k): [doc.called(x) for x in v] for k, v in graft172.takers(doc).items()},
+                         {'Pad_Block': ['Bore_Through'], 'Bore_Through': ['Pocket_Circle'], 'Pocket_Circle': ['Pocket_Rect']})
+        sketch = sketch178.Sketch(doc, doc.find('Sketch_Block'))
+        self.assertEqual(len(sketch178.ring(sketch)[0]), 6)
+        circle, = sketch178.Sketch(doc, doc.find('Sketch_Circle')).circles.values()
+        self.assertEqual(circle['center'], (35.0, -20.0))
+        self.assertEqual((len(doc.objects), graft172.rows172.measure(doc.spec)['every_row_read']), (162, 1))
+
     def test_what_is_no_plain_ring_is_refused(self):
         for raw, name, corners, why in ((POCKET, 'Sketch_Circle', self.SHAPES['five'], 'more than lines'),
                                         (RECT, 'Sketch_Rect', self.SHAPES['five'], 'does not tie two points'),
