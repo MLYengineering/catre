@@ -187,11 +187,11 @@ def find(raw, name):
     return found[0]
 
 
-def edit(raw, serial, value):
+def edit(raw, serial, value, follow=False):
     """serial: the number of the parameter object, or its full name as CATIA lists it."""
     if isinstance(serial, str):
         serial = find(raw, serial)
-    return apply(raw, {serial: value})
+    return apply(raw, {serial: value}, follow)
 
 
 def listed_by_catia(report, prefix):
@@ -223,9 +223,9 @@ def compare_names(raw, wanted):
                 ours_only=sorted(set(back)-set(wanted)), **values)
 
 
-def expected(part, serial):
+def expected(part, serial, follow=False):
     """The places in the specification that an edit of this parameter may change, from the original alone."""
-    cleared, stale = plan(part, {serial})
+    cleared, stale = plan(part, {serial}, follow)
     h = part.header(serial)
     return dict(markers=sorted(f.offset for f in cleared.values()),
                 flags=sorted(flag_at(part.rows[i]) for i in stale),
@@ -233,7 +233,7 @@ def expected(part, serial):
                 value=(h.value_at, h.value_at+8))
 
 
-def verify(raw, made, serial, value):
+def verify(raw, made, serial, value, follow=False):
     """Each check is True, False, or None where it could not be made. `ok` needs every made check True."""
     checks = {}
     a = {e['type']: e['payload'] for e in profile98.catalog(raw)[0]}
@@ -244,7 +244,7 @@ def verify(raw, made, serial, value):
         return dict(ok=False, checks=checks)
     checks['only_specification_and_product_differ'] = {k for k in a if a[k] != b[k]} == {'CATPrtCont', 'CATProdCont'}
     part = Part(raw)
-    want = expected(part, serial)
+    want = expected(part, serial, follow)
     x, y = a['CATPrtCont'], b['CATPrtCont']
     allowed = set(want['markers']) | set(want['flags'])
     for start, stop in (want['identifier'], want['second'], want['value']):
@@ -306,6 +306,15 @@ def verify(raw, made, serial, value):
     except (ValueError, KeyError, IndexError, TypeError, struct_error, profile98.Unreadable):
         # The profile was made for R21. Where it cannot read a part, this check is not made.
         checks['population_rules_unchanged'] = None
+    # H-169. In every state CATIA saved, no synchronized input points at an object with an open input and
+    # no output of such an object is synchronized. Asked by the links alone and by identifiers alone,
+    # neither of which the writer decides with. An edit may leave no more of them than its original has.
+    from tools import complete169
+    edited = Part(made)
+    for way in ('links', 'identifier'):
+        before = complete169.left(complete169.gaps(part, complete169.WAYS[way]))
+        after = complete169.left(complete169.gaps(edited, complete169.WAYS[way]))
+        checks[f'no_reference_is_left_at_a_changed_object_by_{way}'] = after[0] <= before[0] and after[1] <= before[1]
     return dict(ok=all(v for v in checks.values() if v is not None), checks=checks,
                 changed_bytes=len(differing)+1, markers=len(want['markers']), flags=len(want['flags']))
 
@@ -327,7 +336,7 @@ def new_value(value):
     return round(value*1.25+1.0, 6) if abs(value) < 1e6 else value/2
 
 
-def try_part(raw, count=3):
+def try_part(raw, count=3, follow=False):
     """Edit up to `count` parameters of one part, each in its own copy, and verify each."""
     try:
         items = parameters(raw)
@@ -342,8 +351,8 @@ def try_part(raw, count=3):
         row = dict(serial=p['serial'], kind=p['kind'], role=p['role'], used_by=p['used_by'], old=p['value'], new=value,
                    by_identifier=p['by_identifier'])
         try:
-            made = edit(raw, p['serial'], value)
-            row.update(verify(raw, made, p['serial'], value))
+            made = edit(raw, p['serial'], value, follow)
+            row.update(verify(raw, made, p['serial'], value, follow))
         except ERRORS as exc:
             row.update(ok=False, refused=str(exc)[:50])
         out['edits'].append(row)
@@ -352,7 +361,7 @@ def try_part(raw, count=3):
     return out
 
 
-def survey(folder, count=3, limit=None):
+def survey(folder, count=3, limit=None, follow=False):
     folder = Path(folder)
     paths = sorted(p for p in folder.rglob('*') if p.is_file() and p.suffix.lower() == '.catpart')
     if limit:
@@ -371,7 +380,7 @@ def survey(folder, count=3, limit=None):
             continue
         seen.add(digest)
         parts += 1
-        row = try_part(raw, count)
+        row = try_part(raw, count, follow)
         if not row['read']:
             reasons['part not read: '+row['reason']] += 1
             continue
@@ -417,6 +426,8 @@ def main(argv=None):
     e.add_argument('serial', help='the number of the parameter object, or its full name')
     e.add_argument('value', type=float)
     e.add_argument('output', type=Path)
+    e.add_argument('--follow', action='store_true',
+                   help='H-170: also mark through a reference that has no link of its own. A candidate.')
     s = sub.add_parser('survey', help='edit and verify up to three parameters of every part of a folder')
     s.add_argument('folder', type=Path)
     s.add_argument('--count', type=int, default=3)
@@ -428,8 +439,8 @@ def main(argv=None):
         elif args.command == 'edit':
             raw = args.part.read_bytes()
             serial = int(args.serial) if args.serial.isdigit() else find(raw, args.serial)
-            made = edit(raw, serial, args.value)
-            found = verify(raw, made, serial, args.value)
+            made = edit(raw, serial, args.value, args.follow)
+            found = verify(raw, made, serial, args.value, args.follow)
             if not found['ok']:
                 cli.error('the edit did not pass its verification: '+json.dumps(found['checks']))
             with open(args.output, 'xb') as out:

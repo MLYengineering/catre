@@ -204,6 +204,10 @@ the exact binding, evidence, output state and grounds for refusal.
 
 This is proposed syntax for a future supported part. The current public
 slot API and [generated-file editor](EDITOR.md) remain separate.
+[`catre.universal`](UNIVERSAL.md) now offers this shape as a research
+interface: `universal.open`, `part.feature("Pad_Block").length = 25`,
+`part.save`. It tells a pending output from a regenerated one in every
+report. It is not the supported SDK of M7.
 
 ```python
 # Design sketch only. These calls are not implemented.

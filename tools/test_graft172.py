@@ -1,0 +1,168 @@
+"""H-172: rows read to their last byte, and a feature moved between parts. Shipped parts only."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+from unittest import TestCase, main
+
+from catre import universal
+from catre.check_document import read_regions
+from tools import graft172, rows172
+from tools.graft172 import Refused
+
+ROOT = Path(__file__).resolve().parents[1]
+PLATE = (ROOT/'examples/native/K5_13.CATPart').read_bytes()
+HOLED = (ROOT/'examples/features/K14_through.CATPart').read_bytes()
+SUNK = (ROOT/'examples/features/K15_counterbore.CATPart').read_bytes()
+THREAD = (ROOT/'examples/features/K16_thread.CATPart').read_bytes()
+
+
+class RowTests(TestCase):
+    def test_every_row_of_every_shipped_part_reads_to_its_end(self):
+        rows = 0
+        for relative in universal.TEMPLATES.values():
+            found = rows172.measure(rows172.specification((ROOT/relative).read_bytes()))
+            self.assertEqual((found['rows'], found['every_row_read']), (found['rows_read'], 1), relative)
+            rows += found['rows']
+        self.assertEqual(rows, 1139)
+
+    def test_tokens_cover_what_a_row_refers_to(self):
+        doc = rows172.Spec(rows172.specification(PLATE))
+        o, link, tokens, link_tokens = doc.row(59)           # the pocket
+        self.assertEqual((o['kind'], o['serial'], link['owner']), ('Pocket', 60, 3))
+        self.assertEqual(link['links']['ResultIN'], (25, 'ResultOUT'))
+        self.assertEqual(sorted({t.kind for t in tokens}), ['ident', 'number', 'serial', 'stamp', 'tag', 'word'])
+        self.assertEqual([t.value for t in link_tokens if t.role == 'owner'], [3])
+        # A length keeps its number where the reader says.
+        o, _, _, _ = doc.row(63)
+        self.assertEqual((o['magnitude'], o['value']), ('LENGTH', 10.0))
+
+    def test_a_damaged_row_does_not_read(self):
+        spec = bytearray(rows172.specification(PLATE))
+        doc = rows172.Spec(bytes(spec))
+        a, b = doc.spans[59]
+        spec[a+2] += 1                                      # the frame claims one byte more
+        with self.assertRaises(rows172.Stop):
+            rows172.Spec(bytes(spec)).row(59)
+
+
+class TransplantTests(TestCase):
+    def test_a_pocket_into_a_plate_with_a_hole(self):
+        made, report = graft172.transplant(HOLED, PLATE, 'Pocket_Circle')
+        self.assertEqual((report['rows_moved'], report['rows_before'], report['rows_after']), (27, 87, 114))
+        self.assertEqual(report['bound'], {'PartBody': 'body', 'Part1': 'part', 'Pad_Block': 'previous',
+                                           'xy-plane': 'plane xy-plane'})
+        self.assertTrue(report['part_is_marked'])
+        found = graft172.check(HOLED, PLATE, made, 'Pocket_Circle')
+        self.assertTrue(found['ok'], found)
+        self.assertEqual(len(found['checks']), 11)
+        # Only the specification and one bit of the product differ. Solid and display are the host's.
+        a, b = read_regions(HOLED), read_regions(made)
+        self.assertEqual([i for i in a if a[i].kind == 2 and a[i].payload != b[i].payload], [12, 16])
+        self.assertEqual(graft172.features(b[16].payload)[-2:], [('Pocket_Circle', 'Pocket'), ('Sketch_Circle', 'PRTSketch')])
+
+    def test_four_features_in_a_row(self):
+        raw = HOLED
+        for relative, feature in (('examples/native/K5_13.CATPart', 'Pocket_Circle'),
+                                  ('examples/features/K15_counterbore.CATPart', 'Bore_Counterbored'),
+                                  ('examples/features/K13_blind.CATPart', 'Bore_Blind'),
+                                  ('examples/native/K5_7.CATPart', 'Pocket_Rect')):
+            donor = (ROOT/relative).read_bytes()
+            made, _ = graft172.transplant(raw, donor, feature)
+            self.assertTrue(graft172.check(raw, donor, made, feature)['ok'], feature)
+            raw = made
+        names = [n for n, _ in graft172.features(read_regions(raw)[16].payload)]
+        self.assertEqual(names, ['Sketch_Block', 'Pad_Block', 'Bore_Through', 'Pocket_Circle', 'Sketch_Circle',
+                                 'Bore_Counterbored', 'Bore_Blind', 'Pocket_Rect', 'Sketch_Rect'])
+        self.assertEqual(rows172.measure(read_regions(raw)[16].payload)['every_row_read'], 1)
+
+    def test_a_name_the_host_has_gets_a_number(self):
+        made, report = graft172.transplant(PLATE, PLATE, 'Pocket_Circle')
+        self.assertEqual(report['renamed'], {'Pocket_Circle': 'Pocket_Circle_2', 'Sketch_Circle': 'Sketch_Circle_2'})
+        self.assertTrue(graft172.check(PLATE, PLATE, made, 'Pocket_Circle')['ok'])
+        made, report = graft172.transplant(PLATE, PLATE, 'Pocket_Circle', {'Pocket_Circle': 'Second'})
+        self.assertEqual(report['feature'], 'Second')
+        with self.assertRaises(Refused):
+            graft172.transplant(PLATE, PLATE, 'Pocket_Circle', {'Pocket_Circle': 'Pad_Block'})
+
+    def test_refusals(self):
+        with self.assertRaises(Refused) as caught:
+            graft172.transplant(PLATE, THREAD, 'Bore_Metric')
+        self.assertIn('DesignTable', str(caught.exception))      # a table the host has no counterpart for
+        for feature in ('Nothing', 'FirstLimit'):                # not there, and not standing in the body
+            with self.assertRaises(Refused):
+                graft172.transplant(PLATE, HOLED, feature)
+        with self.assertRaises(Refused):
+            graft172.transplant(b'not a part', PLATE, 'Pocket_Circle')
+
+    def test_the_checks_notice_a_wrong_row(self):
+        made, _ = graft172.transplant(HOLED, PLATE, 'Pocket_Circle')
+        regions = read_regions(made)
+        doc = graft172.Doc(regions[16].payload)
+        # One link of the moved pocket is pointed at another row.
+        o, link, _, tokens = doc.rows[doc.index[95]]
+        self.assertEqual(o['kind'], 'Pocket')
+        target = next(t for t in tokens if t.role == 'target')
+        spec = bytearray(regions[16].payload)
+        spec[target.end-1] ^= 1
+        from tools import k24
+        wrong = k24.assemble(regions, {16: bytes(spec)})
+        found = graft172.check(HOLED, PLATE, wrong, 'Pocket_Circle')
+        self.assertFalse(found['checks']['the_group_means_what_it_meant_in_the_donor'])
+
+
+class UniversalTests(TestCase):
+    def test_add(self):
+        host = universal.open(HOLED)
+        self.assertEqual(host.features, [('Sketch_Block', 'PRTSketch'), ('Pad_Block', 'Pad'), ('Bore_Through', 'Hole')])
+        part = universal.add(host, universal.open(SUNK), 'Bore_Counterbored', name='Senkung')
+        self.assertEqual(part.features[-1], ('Senkung', 'Hole'))
+        self.assertEqual(part.find('Senkung\\HoleCounterBoredType.1\\Diameter').value, 18.0)
+        self.assertIn('Never shown to CATIA', part.added['evidence']['native'])
+        self.assertTrue(all(part.added['checks'].values()))
+        self.assertEqual(host.raw, HOLED)
+        with self.assertRaises(universal.Refused):
+            universal.add(host, universal.open(THREAD), 'Bore_Metric')
+
+    def test_the_tree_as_plain_data(self):
+        tree = universal.open(PLATE).tree()
+        json.dumps(tree)
+        part, = [n for n in tree if n['kind'] == 'MechanicalPart']
+        body, = [n for n in part['owns'] if n['kind'] == 'MechanicalTool']
+        self.assertEqual([n.get('name') for n in body['owns']], ['Sketch_Block', 'Pad_Block', 'Sketch_Circle', 'Pocket_Circle'])
+        pocket = body['owns'][3]
+        self.assertEqual(pocket['links']['Profile'][0], '#')
+        depth = [n for limit in pocket['owns'] if limit.get('name') == 'FirstLimit' for n in limit['owns'] if n.get('magnitude') == 'LENGTH']
+        self.assertEqual((depth[0]['magnitude'], depth[0]['value']), ('LENGTH', 10.0))
+
+    def test_command_line(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)/'Both.CATPart'
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = universal.main(['add', str(ROOT/'examples/features/K14_through.CATPart'),
+                                       str(ROOT/'examples/native/K5_13.CATPart'), 'Pocket_Circle', str(target)])
+            report = json.loads(out.getvalue())
+            self.assertEqual((code, report['rows_after']), (0, 114))
+            self.assertEqual([f for f, _ in universal.open(target).features][-2:], ['Pocket_Circle', 'Sketch_Circle'])
+
+
+class RecordTests(TestCase):
+    def test_the_record(self):
+        record = json.loads(graft172.RECORD.read_text(encoding='ascii'))
+        native = record['rows']['native_session']
+        self.assertEqual((native['parts'], native['rows'], native['rows_read'], native['every_row_read']),
+                         (682, 67910, 67910, 682))
+        moved = record['transplants']['from_parts_catia_built']
+        self.assertEqual(moved['features_tried'], 22)
+        self.assertEqual((moved['into_a_generated_plate']['pass_every_check'], moved['into_a_native_plate']['pass_every_check']),
+                         (18, 18))
+        self.assertEqual(sorted(moved['kinds_that_pass']),
+                         ['Chamfer', 'EdgeFillet', 'Hole', 'Mirror', 'Pocket', 'RectPattern', 'Shaft', 'Shell'])
+        shipped = record['transplants']['between_shipped_parts']
+        self.assertEqual((shipped['tried'], shipped['pass_every_check']), (165, 154))
+
+
+if __name__ == '__main__':
+    main()

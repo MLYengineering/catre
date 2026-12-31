@@ -13,6 +13,10 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
+**Moving features, [H-172](formats/h172.md).** Every row of an R21 specification reads to its last byte, and a feature can be appended to another part from it: `python3 -m catre.universal add HOST DONOR FEATURE OUT`. 18 of 22 features from parts CATIA built pass every offline check, eight kinds. Solid and display stay the host's, the feature is pending. Whether CATIA builds it is the native question that decides this route. `tree` gives everything a specification says as plain data, the first step of taking a design out of CATIA.
+
+**One tool, [H-171](formats/h171.md).** [`catre.universal`](docs/UNIVERSAL.md) opens a part of either form, lists its lengths and angles, changes them by the strongest route that exists and creates parts of the 12 generated families. Regenerated where `catre.editor` knows the part, pending elsewhere, and each report says which and how far CATIA has confirmed that route. 546 public parts changed, checked and read back through it. Free composition joins when [#87](https://github.com/MLYengineering/catre/pull/87) is in.
+
 **Area A, [H-156](formats/h156.md) and [H-165](formats/h165.md).**
 An independent check found seven edits across five R20 parts that reused
 the product ID. The original verifier accepted them. The editor now
@@ -22,6 +26,8 @@ fixed-width byte comparison, including 620 edits in 217 R19 parts.
 The public originals have no native edit result.
 
 **Parts before R18, [H-162](formats/h162.md) and [H-164](formats/h164.md).** 263 public parts keep their specification in an older, unframed form. Objects read in 250 of them and links in 242: owner, path from the part and users of every length and angle. The stale bit is the same bit, and the product node follows the part object in 213 of 220. 
+
+**Complete marks, [H-169](formats/h169.md).** No part that CATIA saved with an edit pending leaves a synchronized reference at a changed object. 72 of our 1,067 public edits did, where a sketch imports geometry from the edited one. The editor refuses them now: 995 edits in 372 parts. With `--follow` the plan goes through such a reference by its identifier and 31 of the 72 pass ([H-170](formats/h170.md)). Off by default: the second checker does not see those references. A native test of one such part decides.
 
 **An edit there, [H-167](formats/h167.md).** `tools/elder167` writes a pending edit into such a part by analogy with the framed form, without touching a header number: 176 parts, 397 of 397 edits verified offline. A candidate. Whether CATIA takes marks without a new identifier is the open native question for both forms.
 
