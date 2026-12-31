@@ -15,6 +15,8 @@ and restart. Stop at any warning.
 
 **Area A, universal editor, [H-156](formats/h156.md).** Milestone reached offline: 394 different public parts of R19 to R32 changed in one to three parameters each and verified structurally, 1,067 edits, after a correction of where an identifier stands. The editor knows no layout of ours. Next: the 343 parts that do not read, the product node where it is still not read, and an independent check by `crosscheck150` on some of the 394. Native confirmation is separate and open.
 
+**Parts before R18, [H-162](formats/h162.md).** 263 public parts keep their specification in an older, unframed form. Its objects now read in 245 of them, with 2,058 lengths and angles, and the stale bit is the same bit. Next there: the links, then the editor.
+
 **Names, [H-161](formats/h161.md).** The editor lists each length and angle under the name CATIA gives it, such as `Part1\PartBody\Pad_Block\FirstLimit\Length`, and takes that name for an edit. Against CATIA's own lists of the second session: 230 of 230 in native parts, 456 of 469 in generated ones.
 
 **The marks in other releases, [H-160](formats/h160.md).** Two consequences of the R21 rule hold in every public part that reads, R19 to R32: the product node is stale exactly when the part object is (673 of 673, 11 of them saved pending), and an object with an open input is stale (10,355 of 10,357). Both are now checks of the editor. A gap in its identifier check that [H-158](https://github.com/MLYengineering/catre/blob/2c48223614c07ce22d09324148fa74e910e7cc63/formats/h158.md#pending-edits) found is closed.

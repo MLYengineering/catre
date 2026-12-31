@@ -1,0 +1,457 @@
+{
+ "schema": "catre.older/1",
+ "hypothesis": "H-162",
+ "status": "candidate",
+ "catia_tested": false,
+ "source": "the public parts of the population profile of H-098, local",
+ "switches": {
+  "NAMES_FROM": 10,
+  "CLOSED_FROM": 12,
+  "UNIT_FROM": 13,
+  "THREE_FROM": 14,
+  "RAW_FROM": 16,
+  "WIDE_FROM": 19
+ },
+ "version_by_form_and_release": [
+  [
+   "OSMB",
+   24,
+   "R15",
+   5
+  ],
+  [
+   "OSMB",
+   24,
+   "R16",
+   11
+  ],
+  [
+   "OSMB",
+   25,
+   "R16",
+   5
+  ],
+  [
+   "OSMB",
+   25,
+   "R17",
+   4
+  ],
+  [
+   "OSMB",
+   26,
+   "R17",
+   2
+  ],
+  [
+   "OSMN",
+   22,
+   "-",
+   17
+  ],
+  [
+   "OSMN",
+   23,
+   "-",
+   12
+  ],
+  [
+   "OSMN",
+   24,
+   "R15",
+   8
+  ],
+  [
+   "OSMN",
+   24,
+   "R16",
+   1
+  ],
+  [
+   "OSMX",
+   28,
+   "R17",
+   31
+  ],
+  [
+   "OSMX",
+   28,
+   "R18",
+   7
+  ],
+  [
+   "OSMX",
+   30,
+   "R18",
+   18
+  ],
+  [
+   "OSMX",
+   30,
+   "R19",
+   3
+  ],
+  [
+   "OSMX",
+   31,
+   "R19",
+   583
+  ],
+  [
+   "OSMX",
+   32,
+   "R20",
+   102
+  ],
+  [
+   "OSMX",
+   35,
+   "R21",
+   188
+  ],
+  [
+   "OSMX",
+   36,
+   "R23",
+   14
+  ],
+  [
+   "OSMX",
+   36,
+   "R24",
+   26
+  ],
+  [
+   "OSMX",
+   36,
+   "R25",
+   1
+  ],
+  [
+   "OSMX",
+   37,
+   "R26",
+   2
+  ],
+  [
+   "OSMX",
+   38,
+   "R28",
+   1
+  ],
+  [
+   "OSMX",
+   38,
+   "R32",
+   1
+  ],
+  [
+   "SPEC",
+   8,
+   "-",
+   5
+  ],
+  [
+   "SPEC",
+   9,
+   "-",
+   1
+  ],
+  [
+   "SPEC",
+   10,
+   "-",
+   7
+  ],
+  [
+   "SPEC",
+   11,
+   "-",
+   7
+  ],
+  [
+   "SPEC",
+   12,
+   "-",
+   11
+  ],
+  [
+   "SPEC",
+   13,
+   "-",
+   2
+  ],
+  [
+   "SPEC",
+   14,
+   "-",
+   10
+  ],
+  [
+   "SPEC",
+   15,
+   "-",
+   3
+  ],
+  [
+   "SPEC",
+   16,
+   "-",
+   15
+  ],
+  [
+   "SPEC",
+   17,
+   "-",
+   41
+  ],
+  [
+   "SPEC",
+   18,
+   "-",
+   16
+  ],
+  [
+   "SPEC",
+   19,
+   "-",
+   24
+  ],
+  [
+   "SPEC",
+   20,
+   "-",
+   44
+  ],
+  [
+   "SPEC",
+   21,
+   "-",
+   12
+  ]
+ ],
+ "survey": {
+  "by_version": {
+   "8": {
+    "parts": 5,
+    "read": 5,
+    "SPEC": 5,
+    "objects": 457,
+    "lengths_and_angles_set": 13,
+    "lengths_and_angles_unset": 7,
+    "parts_with_a_set_length_or_angle": 5,
+    "objects_with_an_open_input": 7,
+    "of_them_stale": 7
+   },
+   "9": {
+    "parts": 1,
+    "read": 1,
+    "SPEC": 1,
+    "objects": 407,
+    "lengths_and_angles_set": 24,
+    "lengths_and_angles_unset": 2,
+    "parts_with_a_set_length_or_angle": 1,
+    "objects_with_an_open_input": 68,
+    "of_them_stale": 68
+   },
+   "10": {
+    "parts": 7,
+    "read": 7,
+    "SPEC": 7,
+    "objects": 541,
+    "lengths_and_angles_set": 24,
+    "lengths_and_angles_unset": 21,
+    "parts_with_a_set_length_or_angle": 7,
+    "objects_with_an_open_input": 10,
+    "of_them_stale": 10
+   },
+   "11": {
+    "parts": 7,
+    "read": 7,
+    "SPEC": 7,
+    "objects": 363,
+    "lengths_and_angles_set": 9,
+    "lengths_and_angles_unset": 6,
+    "parts_with_a_set_length_or_angle": 7,
+    "objects_with_an_open_input": 8,
+    "not_stale_with_only_a_feature_list_open": 8
+   },
+   "12": {
+    "parts": 11,
+    "read": 11,
+    "SPEC": 11,
+    "objects": 2691,
+    "lengths_and_angles_set": 119,
+    "lengths_and_angles_unset": 63,
+    "parts_with_a_set_length_or_angle": 10,
+    "objects_with_an_open_input": 29,
+    "of_them_stale": 29
+   },
+   "13": {
+    "parts": 2
+   },
+   "14": {
+    "parts": 10,
+    "read": 10,
+    "SPEC": 10,
+    "objects": 1129,
+    "lengths_and_angles_set": 73,
+    "lengths_and_angles_unset": 45,
+    "parts_with_a_set_length_or_angle": 10,
+    "objects_with_an_open_input": 71,
+    "of_them_stale": 71
+   },
+   "15": {
+    "parts": 3,
+    "read": 2,
+    "SPEC": 2,
+    "objects": 394,
+    "lengths_and_angles_set": 23,
+    "lengths_and_angles_unset": 8,
+    "parts_with_a_set_length_or_angle": 2,
+    "objects_with_an_open_input": 3,
+    "of_them_stale": 3
+   },
+   "16": {
+    "parts": 15,
+    "read": 14,
+    "SPEC": 14,
+    "objects": 1228,
+    "lengths_and_angles_set": 122,
+    "lengths_and_angles_unset": 79,
+    "parts_with_a_set_length_or_angle": 14,
+    "objects_with_an_open_input": 87,
+    "of_them_stale": 87
+   },
+   "17": {
+    "parts": 41,
+    "read": 40,
+    "SPEC": 40,
+    "objects": 7579,
+    "lengths_and_angles_unset": 241,
+    "lengths_and_angles_set": 335,
+    "parts_with_a_set_length_or_angle": 40,
+    "objects_with_an_open_input": 74,
+    "of_them_stale": 74
+   },
+   "18": {
+    "parts": 16,
+    "read": 16,
+    "SPEC": 16,
+    "objects": 2106,
+    "parts_with_a_set_length_or_angle": 15,
+    "lengths_and_angles_set": 174,
+    "lengths_and_angles_unset": 154,
+    "objects_with_an_open_input": 55,
+    "of_them_stale": 47,
+    "not_stale_with_only_a_feature_list_open": 8
+   },
+   "19": {
+    "parts": 22,
+    "read": 22,
+    "SPEC": 22,
+    "objects": 2668,
+    "lengths_and_angles_unset": 152,
+    "lengths_and_angles_set": 190,
+    "parts_with_a_set_length_or_angle": 21,
+    "objects_with_an_open_input": 22,
+    "of_them_stale": 22
+   },
+   "20": {
+    "parts": 44,
+    "read": 44,
+    "SPEC": 44,
+    "objects": 3870,
+    "lengths_and_angles_set": 214,
+    "lengths_and_angles_unset": 192,
+    "parts_with_a_set_length_or_angle": 36,
+    "objects_with_an_open_input": 36,
+    "of_them_stale": 36
+   },
+   "21": {
+    "parts": 10,
+    "read": 10,
+    "SPEC": 10,
+    "objects": 1547,
+    "parts_with_a_set_length_or_angle": 7,
+    "lengths_and_angles_set": 182,
+    "lengths_and_angles_unset": 49,
+    "objects_with_an_open_input": 25,
+    "of_them_stale": 2,
+    "not_stale_with_only_a_feature_list_open": 23
+   },
+   "22": {
+    "parts": 17,
+    "read": 17,
+    "OSMN": 17,
+    "objects": 3723,
+    "lengths_and_angles_set": 217,
+    "lengths_and_angles_unset": 121,
+    "parts_with_a_set_length_or_angle": 17,
+    "objects_with_an_open_input": 39,
+    "of_them_stale": 39
+   },
+   "23": {
+    "parts": 12,
+    "read": 11,
+    "OSMN": 11,
+    "objects": 2685,
+    "lengths_and_angles_unset": 66,
+    "lengths_and_angles_set": 207,
+    "parts_with_a_set_length_or_angle": 11,
+    "objects_with_an_open_input": 76,
+    "of_them_stale": 76
+   },
+   "24": {
+    "parts": 25,
+    "read": 25,
+    "OSMB": 16,
+    "objects": 3361,
+    "lengths_and_angles_set": 119,
+    "lengths_and_angles_unset": 128,
+    "parts_with_a_set_length_or_angle": 17,
+    "objects_with_an_open_input": 40,
+    "of_them_stale": 40,
+    "OSMN": 9
+   },
+   "25": {
+    "parts": 8,
+    "read": 3,
+    "OSMB": 3,
+    "objects": 171,
+    "lengths_and_angles_unset": 19,
+    "lengths_and_angles_set": 13,
+    "parts_with_a_set_length_or_angle": 3,
+    "objects_with_an_open_input": 2,
+    "of_them_stale": 2
+   },
+   "26": {
+    "parts": 2
+   },
+   "None": {
+    "parts": 5
+   }
+  },
+  "all": {
+   "parts": 263,
+   "read": 245,
+   "SPEC": 189,
+   "objects": 34920,
+   "parts_with_a_set_length_or_angle": 223,
+   "lengths_and_angles_set": 2058,
+   "lengths_and_angles_unset": 1353,
+   "objects_with_an_open_input": 652,
+   "of_them_stale": 613,
+   "not_stale_with_only_a_feature_list_open": 39,
+   "OSMN": 37,
+   "OSMB": 19
+  },
+  "not_read": {
+   "number": 8,
+   "field end": 5,
+   "name index": 2,
+   "kind": 2,
+   "stamp": 1
+  }
+ }
+}
