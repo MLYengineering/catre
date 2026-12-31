@@ -123,4 +123,4 @@ jobs:
       - name: Check delivery, layout changes and pending batches
         run: python -m unittest -v tools.test_universal174
       - name: Open, change and create parts through one interface
-        run: python -m unittest -v tools.test_universal171 tools.test_graft172
+        run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178

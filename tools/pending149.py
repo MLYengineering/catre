@@ -201,7 +201,10 @@ class Part:
         return unpack_from('<d', self.spec, self.header(i).value_at)[0]
 
     def unset(self, i):
-        """Unknown encodings are refused by header(), never reported as known empty slots."""
+        """Historical name for a known one-byte real without an editable double.
+
+        H-178 identifies these as numbers. Unknown encodings still fail header().
+        """
         row = self.rows[i]
         try:
             return row.kind in SCALARS and self._scalar(row).offset is None
@@ -264,13 +267,17 @@ class Part:
         return found
 
 
-def plan(part, starts, follow=False):
+def plan(part, starts, follow=False, never_built=()):
     """Cleared references and stale objects once the objects in `starts` have changed.
 
     The rule of H-102: an object with a synchronized input that leads to a changed object becomes
     stale and counts as changed, and the outputs of a stale object count as changed.
+
+    never_built: objects that are stale whatever they lead to, with every input open. A feature that
+    arrived from another part has seen none of its inputs here (H-177).
     """
-    changed, cleared, stale = set(starts), {}, set()
+    never_built = set(never_built)
+    changed, cleared, stale = set(starts) | never_built, {}, set(never_built)
     again = True
     while again:
         again = False
@@ -282,7 +289,7 @@ def plan(part, starts, follow=False):
                     continue
                 target = part.reach(i, f) if follow else part.target(i, f)
                 if f.marker & INPUT:
-                    if not target & changed:
+                    if not target & changed and i not in never_built:
                         continue
                     stale.add(i)
                     changed.add(i)

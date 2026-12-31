@@ -156,12 +156,34 @@ def group(donor, feature):
     return sorted(chosen), outside
 
 
+def last_result(doc, body):
+    """The feature of a body whose result nothing has taken yet: the last in its list that has one.
+
+    Not the current feature of the part. CATIA leaves that at an earlier feature in parts it built (H-177).
+    """
+    listed = doc.links[body]['links'].get('_FtrList')
+    found = [s for s in (listed if isinstance(listed, list) else []) if isinstance(s, int)
+             and 'ResultOUT' in doc.links[s]['links']]
+    return found[-1] if found else None
+
+
+def takers(doc):
+    """For every feature result: the features that take it as their input."""
+    out = {}
+    for s, link in doc.links.items():
+        found = link['links'].get('ResultIN')
+        if isinstance(found, tuple) and isinstance(found[0], int) and doc.objects[s]['kind'] != 'MechanicalPartProperties':
+            out.setdefault(found[0], []).append(s)
+    return out
+
+
 def bind(host, outside):
     """donor serial -> host serial for everything the group refers to outside itself."""
     part = host.part()
     main = host.links[part]['links'].get('MainTool')
     current = host.links[part]['links'].get('CurrentFeature')
     demand(isinstance(main, int) and isinstance(current, int), 'the host has no main body or no current feature')
+    last = last_result(host, main)
     out = {}
     for t, how in outside.items():
         if how[0] == 'part':
@@ -169,7 +191,7 @@ def bind(host, outside):
         elif how[0] == 'body':
             out[t] = main
         elif how[0] == 'previous':
-            out[t] = current
+            out[t] = last if last is not None else current
         elif how[0] == 'plane':
             found = [s for s, o in host.objects.items() if o['kind'] == 'GSMPlane' and o['role'] == how[1]]
             demand(len(found) == 1, f'the host has no single {how[1]}')
@@ -237,18 +259,32 @@ def framed(code, payload):
     return bytes((0x7c, code))+pack('<I', len(payload)+6)+payload
 
 
-def transplant(host_raw, donor_raw, feature, rename=None):
-    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
-    from tools import k24, pending149
-    try:
-        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
-    except Exception as exc:
-        raise Refused('the container does not read') from exc
-    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
-    chosen, outside = group(donor, donor.find(feature))
-    bound, body, current = bind(host, outside)
-    rename = names(host, donor, chosen, body, rename)
+def mark(made, changed, never_built=()):
+    """A part with everything marked that depends on the changed objects. Returns bytes, part, references, objects."""
+    from catre.synchro import flag_at
+    from tools import pending149
+    part = pending149.Part(made)
+    cleared, stale = pending149.plan(part, set(changed), never_built=never_built)
+    demand(part.product_flag_at is not None, 'the product node is not read')
+    out = bytearray(made)
+    for f in cleared.values():
+        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
+    for i in stale:
+        out[part.spec_at+flag_at(part.rows[i])] |= STALE
+    out[part.product_at+part.product_flag_at] |= STALE
+    return out, part, cleared, stale
 
+
+def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, relink=None):
+    """The host with rows of the donor written behind its own. Nothing is marked.
+
+    chosen: the donor rows that move. bound: donor serial -> host serial for what they refer to outside.
+    speak: donor serial -> host serial of objects whose lists name the moved rows, so that the host's
+    lists name them too. relink: (host row, old target) -> donor row, for a link of the host that has to
+    lead to a moved row instead.
+    Returns the bytes, donor serial -> new serial, and counts.
+    """
+    from tools import k24, pending149
     # New numbers for everything that moves.
     count = host.cut.count
     serial = {s: count+1+i for i, s in enumerate(chosen)}
@@ -342,9 +378,12 @@ def transplant(host_raw, donor_raw, feature, rename=None):
 
     # What the donor's part and body say about the group, the host's part and body have to say too.
     edits = {}
-    for t, h in bound.items():
-        if outside[t][0] not in ('part', 'body'):
-            continue
+    for (row, old), fresh in (relink or {}).items():
+        _, _, _, ltokens = host.rows[host.index[row]]
+        found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old]
+        demand(found, 'a link that was to lead elsewhere is not there')
+        edits.setdefault(row, []).extend((k.start, k.end, compact(serial[fresh])) for k in found)
+    for t, h in speak.items():
         dlink, hlink = donor.links[t], host.links[h]
         for name, found in dlink['links'].items():
             mine = [s for s in donor.serials(found) if s in chosen]
@@ -387,22 +426,31 @@ def transplant(host_raw, donor_raw, feature, rename=None):
     spec = head+pack('<I', len(head)+4+len(middle))+middle+dictionary+host.spec[cut.dictionary_end:]
 
     made = k24.assemble(host_regions, {SPEC: spec})
+    return made, serial, dict(rows_before=count, rows_after=total, words_added=len(extra_words),
+                              types_added=len(types)-len(cut.types))
+
+
+def transplant(host_raw, donor_raw, feature, rename=None):
+    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
+    from tools import k24, pending149
+    try:
+        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
+    except Exception as exc:
+        raise Refused('the container does not read') from exc
+    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
+    chosen, outside = group(donor, donor.find(feature))
+    bound, body, current = bind(host, outside)
+    rename = names(host, donor, chosen, body, rename)
+
+    made, serial, counts = append(host_raw, host_regions, host, donor, chosen, bound, rename,
+                                  {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')})
     # The feature has never been built in this part: everything that depends on its rows is pending.
-    part = pending149.Part(made)
     new = [serial[s] for s in chosen]
-    cleared, stale = pending149.plan(part, set(new))
-    demand(part.product_flag_at is not None, 'the product node is not read')
-    out = bytearray(made)
-    for f in cleared.values():
-        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
-    from catre.synchro import flag_at
-    for i in stale:
-        out[part.spec_at+flag_at(part.rows[i])] |= STALE
-    out[part.product_at+part.product_flag_at] |= STALE
-    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=count, rows_after=total,
+    out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
+    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
-                  words_added=len(extra_words), types_added=len(types)-len(cut.types),
+                  words_added=counts['words_added'], types_added=counts['types_added'],
                   references_marked=len(cleared), objects_marked=len(stale),
                   part_is_marked=any(part.rows[i].kind == 'MechanicalPart' for i in stale),
                   new_serials=[new[0], new[-1]], catia_tested=False,
@@ -498,6 +546,12 @@ def check(host_raw, donor_raw, made, feature, rename=None):
     mine = sorted((plain(k), v['value']) for k, v in there.items() if f'\\{feature}\\' in k)
     got = sorted((plain(k).replace(moved, feature, 1), v['value']) for k, v in listed.items() if f'\\{moved}\\' in k)
     checks['its_parameters_are_listed_under_the_host_with_their_values'] = mine == got
+    checks['no_result_is_taken_twice'] = all(len(v) == 1 for v in takers(result).values())
+    root = new[chosen.index(donor.find(feature))]
+    moved_row = result.objects[root]
+    # Its references that lead somewhere: none may claim to have seen its target.
+    checks['the_feature_itself_is_pending'] = bool(moved_row['flag'] & STALE) and not any(
+        f['marker'] & SYNCED for f in moved_row['fields'] if f['marker'] & 0x0c and f['name'] in result.links[root]['links'])
     before = pending149.Part(host_raw)
     for way in ('links', 'identifier'):
         x = complete169.left(complete169.gaps(before, complete169.WAYS[way]))

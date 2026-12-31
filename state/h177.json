@@ -1,0 +1,377 @@
+{
+ "schema": "catre.same/1",
+ "hypothesis": "H-177",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested: the parts compared against were built by CATIA V5R21 SP0 in the second native session. No transplant was shown to CATIA.",
+ "against_what_catia_wrote": {
+  "host": "the plain plate CATIA built",
+  "designs": 16,
+  "objects_matched": 1286,
+  "objects_only_in_one": 0,
+  "objects_that_differ_in_structure": 11,
+  "differences": [
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 14 only in the native part",
+    "designs": 4
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 3 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 16 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 17 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 18 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 15 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "DefaultValuesBag",
+    "what": "fields, 19 only in the native part",
+    "designs": 1
+   },
+   {
+    "kind": "GSMPlane",
+    "what": "fields",
+    "designs": 1
+   }
+  ],
+  "pass_every_check": 16,
+  "checks": 13,
+  "per_design": {
+   "chamfer": {
+    "moved": [
+     "Chamfer_Test"
+    ],
+    "objects": 62,
+    "structure": [],
+    "values": []
+   },
+   "circle_radius": {
+    "moved": [
+     "Pocket_Circle"
+    ],
+    "objects": 79,
+    "structure": [],
+    "values": [
+     [
+      "LENGTH",
+      "value",
+      1
+     ]
+    ]
+   },
+   "fillet": {
+    "moved": [
+     "Fillet_Test"
+    ],
+    "objects": 61,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 3 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_cbore": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 94,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 16 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_cdrill": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 96,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 17 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_csink": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 93,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 18 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_depth": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 85,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 14 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_moved": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 85,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 14 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_taper": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 88,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 15 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_thread": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 87,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 14 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "hole_through": {
+    "moved": [
+     "Hole_Test"
+    ],
+    "objects": 83,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 14 only in the native part",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "mirror": {
+    "moved": [
+     "Mirror_Test"
+    ],
+    "objects": 54,
+    "structure": [],
+    "values": []
+   },
+   "pattern_rect": {
+    "moved": [
+     "Hole_Test",
+     "Pattern_Test"
+    ],
+    "objects": 99,
+    "structure": [
+     [
+      "DefaultValuesBag",
+      "fields, 19 only in the native part",
+      1
+     ],
+     [
+      "GSMPlane",
+      "fields",
+      1
+     ]
+    ],
+    "values": []
+   },
+   "pocket_depth": {
+    "moved": [
+     "Pocket_Circle"
+    ],
+    "objects": 79,
+    "structure": [],
+    "values": [
+     [
+      "LENGTH",
+      "value",
+      1
+     ]
+    ]
+   },
+   "pocket_through": {
+    "moved": [
+     "Pocket_Circle"
+    ],
+    "objects": 79,
+    "structure": [],
+    "values": [
+     [
+      "LENGTH",
+      "value",
+      1
+     ]
+    ]
+   },
+   "shell": {
+    "moved": [
+     "Shell_Test"
+    ],
+    "objects": 62,
+    "structure": [],
+    "values": []
+   }
+  },
+  "refused": {
+   "hole_blind": "SketchSupport holds the identifier of an object that does not move",
+   "hole_v": "SketchSupport holds the identifier of an object that does not move",
+   "pad_sym": "serials do not rise to the count of the part",
+   "plate_big": "Pocket_Circle holds the identifier of an object that does not move",
+   "twin_pad": "ConstraintDYS holds the identifier of an object that does not move"
+  },
+  "not_comparable": {
+   "boolean_add": "no feature of the body that the plain plate lacks",
+   "boolean_remove": "no feature of the body that the plain plate lacks",
+   "formula": "no feature of the body that the plain plate lacks",
+   "pad_second": "no feature of the body that the plain plate lacks",
+   "shaft": "another base: 38 rows only here, 0 only in the native part",
+   "sketch_cst": "no feature of the body that the plain plate lacks"
+  }
+ },
+ "against_catias_pending_saves": {
+  "objects CATIA marked": 462,
+  "of them marked here": 460,
+  "references CATIA opened": 446,
+  "of them open here": 441,
+  "note": "CATIA changed one dimension in each design and saved before Update. Counted are its marks on objects that the made part also holds. The five references and two objects not marked here belong to the plate, which CATIA had changed and the transplant had not."
+ },
+ "defects_found_and_fixed": [
+  {
+   "check": "no_result_is_taken_twice",
+   "what": "the second feature moved into a part took the result of the current feature of the part. In parts CATIA built, that is not the last feature. It now takes the result nothing has taken yet.",
+   "found_by": "the pattern of holes, compared with the native part"
+  },
+  {
+   "check": "the_feature_itself_is_pending",
+   "what": "a feature without a dimension or sketch of its own, such as a mirror, was moved without a mark. It is now always marked, with its references open.",
+   "found_by": "the marks of CATIA's pending save of the mirror"
+  }
+ ],
+ "known_difference": {
+  "what": "the default values bag of the part. Where CATIA made a hole or a fillet, the bag holds 3 to 19 fields with the values of the last one made. The plain plate lacks them and the transplant does not add them.",
+  "designs": 10
+ },
+ "proposed_for_the_combined_test": {
+  "build": "python3 -m tools.graft172 examples/features/K14_through.CATPart examples/native/K5_13.CATPart Pocket_Circle G1.CATPart",
+  "sha256": "89a6b7d54724e28aef8f506f77bd898dacbadec0608478a512d9c7c5533d7c08",
+  "bytes": 68311,
+  "rows": [
+   87,
+   114
+  ],
+  "passes_every_check": true,
+  "host": "K14: plate 140 x 80 x 16 mm with a through hole of 14 mm at (-22, 13)",
+  "feature": "the circular pocket of K5.13: radius 15 mm, depth 10 mm, about the origin",
+  "stored_solid": "the host solid, without the pocket",
+  "expected_after_update": {
+   "volume_mm3": 169668.408,
+   "volume_before_update_mm3": 176736.991,
+   "distance_of_the_axes_mm": 25.554,
+   "sum_of_the_radii_mm": 22,
+   "tree": [
+    "Pad_Block",
+    "Bore_Through",
+    "Pocket_Circle"
+   ],
+   "parameters": {
+    "Pocket_Circle depth": 10.0,
+    "Sketch_Circle radius": 15.0,
+    "Bore_Through diameter": 14.0,
+    "Pad_Block length": 16.0
+   }
+  },
+  "findings_against_the_table_of_h176": {
+   "graft": {
+    "unknown": 8,
+    "contradiction": 7
+   },
+   "host": {
+    "unknown": 6,
+    "contradiction": 7
+   },
+   "donor": {
+    "unknown": 10,
+    "contradiction": 1
+   }
+  },
+  "findings_only_the_graft_has": [],
+  "population_rules_of_h098": {
+   "left_by_the_graft": 36,
+   "by_the_host": 31,
+   "by_the_donor": 18,
+   "left_only_by_the_graft": [
+    [
+     "conditional",
+     "lacks part.word:Prism_EndLimit_Length, present in every native with part.kind:Pocket",
+     73
+    ],
+    [
+     "conditional",
+     "lacks part.word:VPLine, present in every native with part.kind:Pocket",
+     73
+    ],
+    [
+     "conditional",
+     "lacks part.word:VPPoint, present in every native with part.kind:Pocket",
+     73
+    ]
+   ]
+  }
+ }
+}
