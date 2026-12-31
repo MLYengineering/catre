@@ -54,13 +54,18 @@ A separate FreeCAD lathe head plate passed a 13-dimension edit offline.
 The complete part is the unit of success. Keep the 20-Hole strip as a
 display limit control. Avoid optimizing for counts of simple blocks.
 
-**Next conversion milestone.** Reconstruct the PixiePlacer Z-axis riser
-from its public STEP as a real R21 Pad profile with four tangent corners
-and the entire mounting grid. Feed the [indexed ring](../formats/h180.md#eight-shared-points)
-to the sketch writer. Require connected segments, the expected constraints, matching
-saved wires, CGM and display. Change a radius without moving the mounting
-centers. Reject any residual face or lost reference. The current neutral
-STEP result stays outside the CATPart count. Test a new exporter separately.
+[H-181](../formats/h181.md) recovers and edits a curved riser from its
+saved CGM and display. The separate H-182 sketch matches the wire on
+eight edges before and after an edit. These are separate streams.
+
+**Next conversion milestone.** Build one R21 document for the PixiePlacer
+Z-axis riser. Bind the [indexed ring](../formats/h180.md#eight-shared-points),
+Pad and four through Holes to the saved bodies and display. Require driving
+constraints. Reopen without STEP, change the lower left radius to 2.5 mm,
+then widen the Hole at (−10, −10) to 3.5 mm. Keep all four centers fixed.
+Require 6,099.681646 and 6,090.209744 mm³ respectively. Reject the
+equal-volume wrong corner, any residual face or lost reference. Keep
+the riser outside the CATPart count until the entire document passes.
 
 **Next native decision.** On an authorized installation open the lathe
 reconstruction, change only its last diameter from 10.2 to 10.7 mm,

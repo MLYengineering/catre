@@ -27,6 +27,10 @@ jobs:
         run: >-
           python -m unittest -v tools.test_through_pattern tools.test_floor_blind180
           tools.test_machining180 tools.test_crown180
+      - name: Read and edit the saved geometry of a rounded four-bore plate
+        run: >-
+          python -m unittest -v tools.test_section_wire181 tools.test_section_solid181
+          tools.test_section_display181 tools.test_section_result181 tools.test_arcs181
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
         run: |
           python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"

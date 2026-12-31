@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-181 · Can a curved plate be recovered from its saved geometry alone?](H-181.md)
+
 M5 and M6 · [H-180 · Can a whole STEP part become an editable CATPart and survive a mounting change?](H-180.md)
 
 M5 and M6 · [H-178 · Can outside STEP solids survive a parametric R21 edit and a return to STEP?](H-178-step.md)

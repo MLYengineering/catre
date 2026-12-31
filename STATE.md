@@ -94,10 +94,14 @@ in the three CATParts. Wrong pitches preserve mass and centroid. The
 two [H-178](formats/h178-step.md) groups now give six of 24 and nine of
 ten complete round trips. The larger group includes four plain blocks.
 Seven through Holes can fit on bare stock. The 20-Hole case cannot.
-Rounded profiles remain neutral. The [riser sketch](formats/h180.md#eight-shared-points)
-has eight shared endpoints. The wrong corner gives the correct volume.
-Next require that profile and the entire mounting grid in R21. The
-lathe plate still needs native Edit, Update, save and reopen.
+The lathe plate still needs native Edit, Update, save and reopen.
+
+**Curved riser, [H-181](formats/h181.md).** Reopen the saved CGM and
+display and edit a corner and a bore without STEP. All three inverse
+edits are byte exact. The H-182 sketch in a separate host matches the
+wire on eight edges, versus three with the wrong corner. Next bind the
+profile, Pad and four Holes in one R21 document with driving constraints.
+The riser remains outside the complete CATPart count.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

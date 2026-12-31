@@ -1,0 +1,229 @@
+{
+  "hypothesis": "H-181",
+  "kernel": "7.8.1.1",
+  "display_reader": "catpart-parser 231d154",
+  "sketch_writer": "7fad7e334586b68a252fd66fe8cf189bc7f2d04c",
+  "part": "PixiePlacer Z-axis riser",
+  "common": {
+    "cgm_bytes": 27770,
+    "allocations": 1167,
+    "body_spans": [
+      [
+        11210,
+        11249
+      ],
+      [
+        15299,
+        15337
+      ],
+      [
+        19401,
+        19439
+      ],
+      [
+        23515,
+        23553
+      ],
+      [
+        27641,
+        27679
+      ]
+    ],
+    "sketch_span": [
+      3969,
+      4007
+    ],
+    "body": {
+      "vertices": 32,
+      "edges": 48,
+      "faces": 18
+    }
+  },
+  "input": "STEP",
+  "source_pose": {
+    "volume_mm3": 6102.578771049515,
+    "centroid_mm": [
+      9.0,
+      0.0,
+      65.0
+    ],
+    "symmetric_difference_mm3": 0.0,
+    "volume_tolerance_mm3": 1e-06
+  },
+  "states": {
+    "before": {
+      "display_bytes": 10725,
+      "material": {
+        "volume_mm3": 6102.578771049599,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "display": {
+        "volume_mm3": 6103.917602609035,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "samples": 248,
+        "triangles": 508,
+        "faces": 18,
+        "edges": 48,
+        "vertices": 32,
+        "normals": 248,
+        "max_sag_mm": 0.017110509982
+      },
+      "checked_normals": 248
+    },
+    "lower_left": {
+      "display_bytes": 10764,
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          0.008261050971,
+          0.006527435004,
+          3.0
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "display": {
+        "volume_mm3": 6100.899771805343,
+        "centroid_mm": [
+          0.008594037369,
+          0.00678855107,
+          3.0
+        ],
+        "samples": 248,
+        "triangles": 508,
+        "faces": 18,
+        "edges": 48,
+        "vertices": 32,
+        "normals": 248,
+        "max_sag_mm": 0.021388104261
+      },
+      "checked_normals": 248
+    },
+    "lower_right": {
+      "display_bytes": 10746,
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          -0.008261050971,
+          0.006527435004,
+          3.0
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "display": {
+        "volume_mm3": 6100.899771805343,
+        "centroid_mm": [
+          -0.008594037369,
+          0.00678855107,
+          3.0
+        ],
+        "samples": 248,
+        "triangles": 508,
+        "faces": 18,
+        "edges": 48,
+        "vertices": 32,
+        "normals": 248,
+        "max_sag_mm": 0.021388104261
+      },
+      "checked_normals": 248
+    },
+    "corner_and_bore": {
+      "display_bytes": 10815,
+      "material": {
+        "volume_mm3": 6090.20974440489,
+        "centroid_mm": [
+          0.023826568474,
+          0.022090256271,
+          3.0
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "display": {
+        "volume_mm3": 6091.535691766934,
+        "centroid_mm": [
+          0.023979529694,
+          0.022171267951,
+          3.0
+        ],
+        "samples": 248,
+        "triangles": 508,
+        "faces": 18,
+        "edges": 48,
+        "vertices": 32,
+        "normals": 248,
+        "max_sag_mm": 0.021388104261
+      },
+      "checked_normals": 248
+    }
+  },
+  "byte_exact_reversals": 3,
+  "wrong_corner_residuals_mm3": [
+    2.897124794134,
+    2.897124794134
+  ],
+  "wrong_display_rejected": true,
+  "catpart_written": false,
+  "native_edit_verified": false,
+  "sketch_only": {
+    "before": {
+      "rows_added": 20,
+      "checks": 13,
+      "ties": 8,
+      "matching_edges": 8
+    },
+    "lower_left": {
+      "rows_added": 0,
+      "checks": 13,
+      "ties": 8,
+      "matching_edges": 8
+    },
+    "wrong_corner_matching_edges": 3
+  },
+  "development": {
+    "counts": {
+      "R21": {
+        "cylinder_match": 454,
+        "face_centered": 137,
+        "face_cylinder": 137,
+        "half_match": 12081,
+        "half_shift_by_quarter": 143,
+        "planar_half": 12224,
+        "planar_quarter": 1158,
+        "quarter_cylinder": 454,
+        "quarter_match": 1158,
+        "quarter_outside_one_turn": 151,
+        "unavailable": 3,
+        "with_planar_quarter": 26,
+        "with_records": 59
+      },
+      "other": {
+        "cylinder_match": 5,
+        "face_centered": 5,
+        "face_cylinder": 5,
+        "half_match": 91,
+        "planar_half": 91,
+        "planar_quarter": 72,
+        "quarter_cylinder": 5,
+        "quarter_match": 72,
+        "quarter_outside_one_turn": 0,
+        "unavailable": 284,
+        "with_planar_quarter": 3,
+        "with_records": 26
+      }
+    },
+    "parts": 372,
+    "quarter_sources": 5
+  }
+}

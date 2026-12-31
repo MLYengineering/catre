@@ -68,12 +68,20 @@ def journal(pocket, through, second=None, *more, on_floor=False):
         cuts.append(tool)
         sections[_prefix(len(cuts))+'circle'] = (section, wire, is_through)
 
+    j = _with_sections(k1.cut_journal(cuts, on_floor=on_floor), sections)
+    if type(pocket) is Window:
+        # Preserve the K5.7 separation of sketch edges and stock-plane trims.
+        return separate_profile(j, pocket.cutter)
+    return j
+
+
+def _with_sections(source, sections):
     j = Journal()
     # Keep the Pocket sketch. Replace each temporary circular sketch with its
     # own Hole section before assigning relative CGM allocation distances.
     resume = None
     previous = 0
-    for row in k1.cut_journal(cuts, on_floor=on_floor).items:
+    for row in source.items:
         if row.name in sections:
             need(resume is None, 'incomplete cutter')
             _section(j, *sections.pop(row.name))
@@ -89,9 +97,6 @@ def journal(pocket, through, second=None, *more, on_floor=False):
                   flags=row.flags, step=row.tag-previous)
         previous = row.tag
     need(not sections and resume is None, 'missing Hole section')
-    if type(pocket) is Window:
-        # Preserve the K5.7 separation of sketch edges and stock-plane trims.
-        return separate_profile(j, pocket.cutter)
     return j
 
 

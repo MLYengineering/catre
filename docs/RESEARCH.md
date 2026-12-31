@@ -341,6 +341,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-181](../formats/h181.md) · Saved CGM and display of the PixiePlacer
+riser support a combined radius and diameter edit without the STEP file.
+The separate H-182 sketch matches eight of eight edges and three of eight
+for an equally heavy wrong corner. Public parts support the quarter-turn
+chart but show 143 exceptions to the half-turn formula. Document binding
+and native acceptance remain open.
+
 [H-180](../formats/h180.md) · The FreeCAD Modulathe head plate
 survives a 13-dimension edit offline. The wrong pitch retains volume and
 centroid but differs by 710.603 mm³ in each direction. Four independently

@@ -72,7 +72,9 @@ def indexed_ring(section):
     # first untrimmed corner so a radius edit keeps the shared indices.
     need(len(section) >= 3, 'short profile')
     first = min(range(len(section)), key=lambda i: section[i].xy)
-    segments = list(outline(section[first:] + section[:first]))
+    ordered = section[first:] + section[:first]
+    segments = list(outline(ordered))
+    radii = iter(c.radius for c in ordered if c.radius)
     points = [start for start, _, _ in segments]
     need(len(points) >= 3 and len(set(points)) == len(points), 'ambiguous profile junction')
     edges = []
@@ -82,6 +84,9 @@ def indexed_ring(section):
         edge = dict(start=i, end=j, kind='line' if mid is None else 'arc')
         if mid is not None:
             edge['via'] = mid
+            # Keep the actual driver. Differencing two far-away junctions
+            # can lose low bits, even for an ordinary 2.2 mm corner.
+            edge['radius'] = next(radii)
         edges.append(edge)
     return dict(points=points, edges=edges)
 

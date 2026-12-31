@@ -43,7 +43,8 @@ def cut_journal(cuts,*,on_floor=False):
     return j
 
 
-def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.):
+def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.,
+               perimeter=('face0','face1','face2','face3')):
     # The pad and every intermediate result keep their own unchanged shell.
     mark='' if prefix=='cut_' else prefix
     entrance='cut_top' if floor else 'supportplane'
@@ -100,7 +101,7 @@ def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.):
         holes[p].append(inner)
         caps[p]=mark+p+'trim'
         j.add(caps[p],95,[surf,'loop'+n,*holes[p]],b'\1\0',counted=True)
-    faces=[prefix+'face0',caps['t'],prefix+'face1','face0','face1','face2','face3',caps['b']]
+    faces=[prefix+'face0',caps['t'],prefix+'face1',*perimeter,caps['b']]
     added=[prefix+'face0',prefix+'face1']
     if rectangular:
         extra=[prefix+'face2',prefix+'face3']
