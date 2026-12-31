@@ -40,7 +40,7 @@ Area A · [H-165 · Independent public pending edits and product ID collisions](
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
 
-Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md) · [H-171 · One tool](H-171.md) · [H-172 · Moving features](H-172.md) · [H-173 · What CATIA writes](H-173.md) · [H-176 · A table for the writer](H-176.md) · [H-177 · A transplant against CATIA's own part](H-177.md) · [H-178 · Sketch geometry](H-178.md)
+Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md) · [H-171 · One tool](H-171.md) · [H-172 · Moving features](H-172.md) · [H-173 · What CATIA writes](H-173.md) · [H-176 · A table for the writer](H-176.md) · [H-177 · A transplant against CATIA's own part](H-177.md) · [H-178 · Sketch geometry](H-178.md) · [H-182 · Arcs in a profile](H-182.md)
 
 After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
 
@@ -206,4 +206,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-176 | [Can the schema tell a contradiction from something it does not know?](H-176.md) |
 | H-177 | [Does a transplant give what CATIA writes when it adds the feature itself?](H-177.md) |
 | H-178 | [Do the numbers of a sketch follow from its geometry, so that a sketch can be written?](H-178.md) |
+| H-182 | [Can an arc be written into a profile from the rows of a line and a circle?](H-182.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
