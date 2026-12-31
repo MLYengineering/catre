@@ -246,8 +246,9 @@
 <summary>Can a STEP plate become an editable CATPart?</summary>
 <p><strong>Offline · H-175</strong> A synthetic STEP solid became a Pad, a Pocket and three Holes with 15 editable dimensions. After reopening the CATPart, changing thickness and pocket depth together moved the inside wall from 6–20 to 8–23 mm in both the solid and the display.</p>
 <p>Mirroring two holes can preserve both volume and centroid. The importer caught the swapped layout by checking signed positions. The history is inferred. This example still needs a second STEP exporter and a native CATIA edit cycle.</p>
+<p><strong>Which length belongs to the through hole?</strong> Two stored values move from 20 to 23 mm. The actual wall grows from 14 to 15 mm. Only one limit is named by both the Hole and its member list. <a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/formats/h175.md#two-lengths-can-track-one-change">Trace the two links</a>.</p>
 <p>Try the same plate in another CAD system. Which dimensions and hole positions survive? Share counts and discrepancies without source files.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/5206f79354e77552126f1e2f521fe05fd71d45ad/formats/h175.md">Reproduce at 5206f79</a> · <a href="https://github.com/MLYengineering/catre/blob/5206f79354e77552126f1e2f521fe05fd71d45ad/state/h175.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+<p><a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/formats/h175.md">Reproduce at 67b0188</a> · <a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/state/h175.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
 </details>
 <div class="steps">
 <div><h3>M4 · Edit native files</h3>
