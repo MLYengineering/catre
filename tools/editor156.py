@@ -168,6 +168,8 @@ def parameters(raw):
                     item['reason'] = 'does not reach the part'
                 elif part.product_flag_at is None:
                     item['reason'] = 'product node not read'
+                elif part.product_ident is None:
+                    item['reason'] = 'product identifier not read'
                 elif any(part.state.stale(j) for j in stale):
                     item['reason'] = 'something on the way is already stale'
                 else:
@@ -260,7 +262,8 @@ def verify(raw, made, serial, value):
     taken = set(part.ids.values()) | {0, 0xffffffff}
     if part.product_ident is not None:
         taken.add(part.product_ident)
-    checks['identifier_is_new_in_the_part'] = new != x[want['identifier'][0]:want['identifier'][1]] and \
+    checks['identifier_is_new_in_the_part'] = part.product_ident is not None and \
+        new != x[want['identifier'][0]:want['identifier'][1]] and \
         pending149.compact_at(new, 0)[0] not in taken
     # The identifier once more, by the header decoder of catre.graph, which shares no code with the one
     # that placed the edit. It has to see the old identifier in the original and the new one in the copy.
