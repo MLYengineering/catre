@@ -42,7 +42,7 @@ def stream(version, open_input=False, stale=False, end=True):
             + name('Points')+number(0)+b'\xe8\xe4\x07\x01'+number(2)+b'\x81\xe6'+struct.pack('<d', 1.5)+b'\xe8'+close
             + b'\xfe')
     unit = number(1) if version >= older162.UNIT_FROM else b''
-    out += (header(2, b'\x39', 0, 3)+b'\xfd'+number(2)+b'\xfe'
+    out += (header(2, b'\x39', 0, 3)+b'\xfd'+number(1)+b'\xfe'
             + number(3)+b'\x96'+unit+name('LENGTH')+b'\xe6'+struct.pack('<d', 20.0))
     return out+(older162.END if end else b'')
 
@@ -100,12 +100,12 @@ class RecordTests(TestCase):
 
     def test_the_survey(self):
         found = self.record['survey']['all']
-        self.assertEqual((found['parts'], found['read'], found['objects']), (263, 245, 34920))
-        self.assertEqual((found['lengths_and_angles_set'], found['parts_with_a_set_length_or_angle']), (2058, 223))
+        self.assertEqual((found['parts'], found['read'], found['objects']), (263, 250, 35485))
+        self.assertEqual((found['lengths_and_angles_set'], found['parts_with_a_set_length_or_angle']), (2111, 228))
         self.assertEqual((found['objects_with_an_open_input'], found['of_them_stale'],
-                          found['not_stale_with_only_a_feature_list_open']), (652, 613, 39))
+                          found['not_stale_with_only_a_feature_list_open']), (693, 618, 75))
         self.assertNotIn('not_stale_otherwise', found)
-        self.assertEqual(sum(self.record['survey']['not_read'].values()), 263-245)
+        self.assertEqual(sum(self.record['survey']['not_read'].values()), 263-250)
 
     def test_one_counter_runs_through_all_forms(self):
         rows = self.record['version_by_form_and_release']

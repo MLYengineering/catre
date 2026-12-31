@@ -38,7 +38,8 @@ INPUT, SYNCED, LIST = 0x04, 0x10, 0x20
 STALE = 0x04
 EXTRA = 0x01
 REFERENCES = (0x17, 0x1a)
-REAL, STRING, LINK, BYTES = 0x07, 0x12, 0x18, 0x0a
+REAL, LINK, BYTES = 0x07, 0x18, 0x0a
+STRINGS = (0x12, 0x1d)
 NUMBERS = (0x1c, 0x0a, 0x0b, 0x17, 0x1a, 0x08)
 VALUE_REAL, VALUE_NUMBER, VALUE_STRING = (0x96, 0x88), (0x92, 0x9d), (0x93,)
 SCALARS = ('LENGTH', 'ANGLE')
@@ -54,7 +55,7 @@ class Stop(ValueError):
 class Reader:
     def __init__(self, data):
         self.b, self.p = bytes(data), 4
-        self.words, self.objects, self.kinds, self.head = [], [], [], []
+        self.words, self.objects, self.kinds, self.head = [], [], [None], []
         self.version = self.count = None
         self.complete = False
 
@@ -126,7 +127,7 @@ class Reader:
             return self.real()
         if kind in NUMBERS:
             return self.compact()
-        if kind == STRING:
+        if kind in STRINGS:
             return self.word()
         if kind == LINK:
             number = self.compact()
@@ -142,23 +143,25 @@ class Reader:
             return number, name
         raise Stop(f'type {kind:02x}', self.p)
 
-    def described(self):
-        """A field that carries the description of its own values. Kept as bytes."""
-        start = self.p
+    def described(self, kind):
+        """A field that carries the description of its own values behind its value. Kept as bytes."""
+        value = None
         if self.peek() == 0xfe:
             self.p += 1
         else:
-            self.compact()
+            value = self.item(kind)
+        start = self.p
         self.need(self.byte() == 0x88, 'description')
         for _ in range(4):
             self.compact()
-        if self.compact() == 0xfffffffe:
-            self.need(self.byte() == 1, 'description')
-            self.word()
+        names = self.compact()
+        if names >= 0xfffffff0:
+            for _ in range(0x100000000-names):
+                self.word()
         for _ in range(self.compact()):
             self.real()
         self.compact()
-        return self.b[start:self.p]
+        return value, self.b[start:self.p]
 
     def field(self, closed):
         at = self.p
@@ -170,7 +173,7 @@ class Reader:
         tag = self.word()
         description = value = None
         if mode is not None and mode & 1:
-            description = self.described()
+            value, description = self.described(kind)
             if not closed:
                 self.need(self.byte() == 0xfe, 'field')
         elif self.peek() == 0xfe:
@@ -261,15 +264,15 @@ class Reader:
             o['kind'] = self.b[self.p:self.p+46]
             self.p += 46
             self.kinds.append(o['kind'])
+            o['kind_index'] = len(self.kinds)-1
             o['kind_number'] = self.compact()
         elif v == 0xfd:
             self.p += 1
-            k = self.compact()
-            self.need(1 <= k <= len(self.kinds), 'kind index')
-            o['kind'] = self.kinds[k-1]
+            o['kind_index'] = self.compact()
+            self.need(1 <= o['kind_index'] < len(self.kinds), 'kind index')
+            o['kind'] = self.kinds[o['kind_index']]
         else:
-            o['kind'] = None
-            self.kinds.append(None)
+            o['kind'], o['kind_index'] = None, 0
             self.p += v == 0x81
         # The fields of the first object, the catalogue manager, are never closed.
         closed = self.version >= CLOSED_FROM and bool(self.objects)
@@ -317,12 +320,18 @@ class Reader:
             if v == 0xfe:
                 self.p += 1
                 self.head.append(None)
+            elif v == 0xe5:
+                self.p += 1
+                size = self.uint()
+                self.need(self.p+size <= len(self.b), 'end')
+                self.head.append(self.b[self.p:self.p+size])
+                self.p += size
             elif v < 0x32:
                 self.head.append(self.word())
             else:
                 self.head.append(self.compact())
         numbers = [v for v in self.head if isinstance(v, int)]
-        self.need(len(numbers) >= 2 and isinstance(self.head[-1], int), 'head')
+        self.need(len(numbers) >= 2, 'head')
         self.version, self.count = numbers[0], numbers[-1]
         while self.p < len(self.b) and self.b[self.p] in (0, 2, 3):
             self.objects.append(self.object())
