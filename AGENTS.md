@@ -28,6 +28,13 @@ Before repeating a result, identify what new evidence could change the conclusio
 3. For a first offline check run `python3 -m unittest discover -s tools -p 'test_spec_stream.py' -v`. Count skipped tests separately. See [the self-contained example](docs/METHOD.md#reproduce-one-result).
 4. For a research iteration select one falsifiable question at the lowest unmet gate. Start with [the index](hypotheses/INDEX.md). Preserve all existing IDs in the index. Use a fresh ID and a short English hypothesis note. Documentation-only changes need no new hypothesis.
 
+## Shared specification reader
+
+Run `python3 -S -m unittest tools.test_sdk170 tools.test_link_graph tools.test_older_graph tools.test_verify_graph170`.
+For format changes compare [H-170](formats/h170.md) by stream header,
+owner, scalar and resolved dependency. Keep the native gate separate.
+Treat new graph edges as read-only until their effect is verified.
+
 ## Constraints
 
 * Keep the public API stable. `catre.read(path)` returns a Part. `catre.set_param(part, name, value)` may only edit supported slots. `catre.write(part, path)` must preserve unmodified data. Do not silently promote a research detector into the public patcher.

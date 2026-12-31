@@ -17,6 +17,25 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ![K5.9 plate viewed from below. The centered pocket grows from 30 to 36 mm in diameter. A section shows the unchanged 10 mm depth and 6 mm roof.](docs/k59.svg)
 
+## Read an existing part with the Python SDK
+
+The [experimental SDK](docs/SDK.md) reads four specification formats
+with Python 3.11+. From a checkout run `python3 -m pip install .`,
+then try `catre-graph examples/native/K5_13.CATPart --dimensions Pad`.
+
+```python
+from catre import sdk
+
+graph = sdk.read("examples/native/K5_13.CATPart")
+height, = graph.dimensions(under="Pad")
+print(height.scalar.value, graph.impact(height.serial).objects)
+```
+
+The [development survey](formats/h170.md) returned a graph for 866 of
+933 verified inputs across ten repositories. The graph is read-only.
+Ownership, dependency, geometry and native acceptance have separate
+tests. See the [next SDK milestones](docs/ROADMAP.md#next-sdk-milestones).
+
 ## Can the radius drive a sketch edit?
 
 The [offline sketch checker](formats/h095.md) reads point references, constraint targets and solver membership. In [55 native CAAclean circles](formats/h094.md) it found no radius binding. K5.11 adds one. Its R18 edit predicts 22 mm minimum clearance if the center stays fixed. The [first ladder](docs/NATIVE-RUN-1.md) confirmed the radius edit on K5.11 as well as K5.9, K5.12 and K5.13. Only K5.13 went through the separate restart test.

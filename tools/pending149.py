@@ -185,25 +185,27 @@ class Part:
         demand(row.kind in SCALARS, 'not_a_scalar_parameter')
         ident, p, q = self.header_ident(i)
         demand(self.spec[q] == 0x80, 'clock')
-        for back in (9, 11):
-            if self.spec[row.end-back] == 0xe6:
-                return Header(ident, p, q, row.end-back+1)
-        raise Refused('value_not_found')
+        slot = self._scalar(row)
+        demand(slot.offset is not None, 'value_not_found')
+        return Header(ident, p, q, slot.offset)
+
+    def _scalar(self, row):
+        from catre._framed_graph import scalar
+        try:
+            return scalar(self.spec, row, self.words)
+        except (ValueError, IndexError, struct_error) as exc:
+            raise Refused('unsupported_scalar') from exc
 
     def value(self, i):
         return unpack_from('<d', self.spec, self.header(i).value_at)[0]
 
     def unset(self, i):
-        """A scalar that holds no number: its value slot is one byte, E7 or E8, where a set one has E6 and
-        eight bytes. CATIA keeps such records for dimensions that a feature does not use. R21 closes the
-        record with 81 49 behind the slot, R19 ends it with the slot."""
+        """Unknown encodings are refused by header(), never reported as known empty slots."""
         row = self.rows[i]
-        if row.kind not in SCALARS:
+        try:
+            return row.kind in SCALARS and self._scalar(row).offset is None
+        except Refused:
             return False
-        tail = self.spec[row.end-11:row.end]
-        if tail[-2:] == b'\x81\x49':
-            return tail[-3] in (0xe7, 0xe8) and tail[0] != 0xe6
-        return tail[-1] in (0xe7, 0xe8) and tail[-9] != 0xe6 and tail[-4] == 0x96
 
     def driver(self, i):
         """The relation that sets this parameter, or None. A driven parameter keeps a filled reference

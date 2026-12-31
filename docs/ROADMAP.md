@@ -60,6 +60,26 @@ Use an authorized empty session outside PLM. Stop at a warning or
 unexpected behavior. Review [returns locally](RETURNED.md) and share
 redacted measurements only. The stand-in verifies the test procedure.
 
+## Next SDK milestones
+
+Use the [shared graph](SDK.md) and [cross-format plan](SDK-PLAN.md#sdk-path-from-public-inputs-to-verified-output)
+as the default offline track. The native transfer above remains first
+when an authorized installation is available.
+
+1. **Resolve the 63 disagreement cases.** Reuse the same 1,064
+   comparisons. Trace each additional or missing site by dependency and
+   compare against independently saved pending edits. Do not copy the
+   33 extra chains into the writer until the extra inputs are explained.
+2. **Close the release gap.** The 47 framed refusals split into 37
+   dictionary and 10 object-header failures. Freeze the 933 verified
+   inputs, measure R17 and R18 separately and require exact preservation
+   of known owner and value checks. Stop on any new confirmed mismatch.
+3. **Compile from the graph.** Turn externally read and generated
+   Pad, profile, Pocket and Hole operations into the same representation.
+   Test two independent end conditions on the moving floor, and require
+   a separate design not built by catre. Rebuild and compare constraints,
+   signed positions, boundary faces and display individually.
+
 ## Weekly review · 21–27 December 2026
 
 **Historical snapshot before the return, through `08ee078`.** The review and the experiment order below describe the evidence available then. The [current plan](#next-combined-test) supersedes that order. At the cutoff both native confirmations were missing. The [earlier K5.1 report](../formats/h038.md) described the correct tree and stored shape, followed by a sketch self-intersection warning on edit. Its cause remains open.

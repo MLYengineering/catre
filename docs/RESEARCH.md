@@ -4,6 +4,14 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+## SDK and cross-release decoding
+
+[H-170](../formats/h170.md) connects SPEC, OSMN, OSMB and OSMX to
+[one reader](SDK.md). 866/933 development files yielded a graph.
+Typed lists resolve 23,306 previously opaque rows. Explicit paths
+match 1,001/1,064 comparable H-165 predictions, up from 657 with
+the old explicit links. Explain the 63 differences before writing.
+
 ## Reading parameters and associating geometry
 
 | ID | Test and observation | Remaining question |

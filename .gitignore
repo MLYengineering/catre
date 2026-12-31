@@ -55,3 +55,8 @@ catia-runs/
 !examples/ablate/catre_ablate.zip
 # The archive of the second session, H-145 and H-146. Its digest is in state/h145.json.
 !examples/session2/catre_session2.zip
+
+# Local SDK build output
+/build/
+/dist/
+/*.egg-info/

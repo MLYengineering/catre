@@ -228,6 +228,14 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
+**M7 · [shared reader](docs/SDK.md).** H-170 reads 866 of 933
+development parts. Compare the 33 additional and 30 incomplete
+dependency chains with saved pending states before changing propagation.
+The [typed slot fix](formats/h170.md#a-value-byte-can-look-like-a-tag)
+passed the 1,067-request offline replay. Review the older name resolver
+against the 7C09 owner before relying on its R19 paths. Keep the native
+M4 test first. See the [SDK milestones](docs/ROADMAP.md#next-sdk-milestones).
+
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 
 **Package A · [H-165](formats/h165.md).** Run the independent comparison

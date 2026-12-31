@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catre"
+version = "0.1.0a1"
+description = "Experimental read-only Python SDK for CATIA V5 CATPart specifications"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/MLYengineering/catre"
+
+[project.scripts]
+catre-graph = "catre.sdk:main"
+
+[tool.setuptools]
+packages = ["catre"]
+include-package-data = false

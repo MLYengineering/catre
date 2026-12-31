@@ -13,6 +13,33 @@ and saves parametric CATParts without a CATIA installation. Start with a
 documented R21 subset. Expand support for parts from other producers, complex
 feature trees and releases as each passes its own tests.
 
+## SDK path from public inputs to verified output
+
+The [first installable reader](SDK.md) separates four specification
+formats from the application interface. The next engineering unit is a
+**dependency shared by many designs**. A feature-specific generator
+supplies a control for that dependency. A new combination of dimensions
+on the same layout does not count as another supported design.
+
+| Stage | Acceptance test | Stop or narrow the claim |
+|---|---|---|
+| 1. Read a common graph | [H-170](../formats/h170.md) reads 866/933 files, finds 16,314 values in 722 files and recovers 23,306 previously opaque link rows. | Keep unknown types, unresolved references and unverified owners visible. R17 and R18 remain weak. |
+| 2. Predict updates by dependency | Explain all 63 discrepancies against the current offline masks. Start with the 33 cases involving additional list members. Compare each changed field, flag and owner to independent paired saves. | Refuse an edit when a required edge is unresolved, conflicting or demonstrably missing. Never use root reach alone. |
+| 3. Generate from the same model | Lower Pad, Pocket, profile, constraint and Hole nodes to one ordered operation sequence. Use a blind Hole in a moving Pocket as a two-limit test of the compiler. Also recover equivalent operations from a design outside the writer family. | Stop if a new object needs fixed serials, a source file, an unresolved support or a special case keyed to the fixture. |
+| 4. Declare the output state | Explicitly distinguish a pending copy from a regenerated object. Reopen without sidecars. Require independent shape, topology and display agreement for a regenerated result. | Keep unsupported regions read-only. Preserve unrelated bytes on an external edit. |
+| 5. Verify native acceptance | Run the existing combined transfer, Update, second edit, save and fresh-session protocol. Repeat on another authorized installation. | No native credit from the corpus, a kernel comparison or a self-check. |
+
+**How to scale the public evidence.** Freeze each proposed grammar on
+a documented discovery sample. Count distinct file digests, then group
+siblings by source repository and design family before holding a whole
+producer out of grammar fitting within the authorized development set.
+Compare the same links across releases, list failures by grammar and
+publish only aggregate counts plus synthetic counterexamples. Keep
+the original H-170 population fixed as a regression suite. Expand to
+larger, independently sourced designs in a separate denominator. Public
+files can establish invariants. A controlled pair with an isolated edit
+is needed for cause and effect.
+
 ## Handoff for the combined test
 
 [Session 2](NATIVE-RUN-2.md) confirmed 31 generated edit pairs and a
@@ -160,6 +187,14 @@ which attributes and results to recompute for each feature. Require a native com
 negative control for every new template. A successful pending route can
 reduce what the writer must compute for an assisted workflow. Retain the
 complete path for offline consumers.
+
+## Available Python interface
+
+Use [catre.sdk](SDK.md) to read a specification, select dimensions by
+ancestor kind and trace the effect of a change. The graph is immutable.
+Classifying an object by name and finding an input that actually drives
+it are separate operations. Each future write operation must declare
+the exact binding, evidence, output state and grounds for refusal.
 
 ## Python interface under consideration
 
