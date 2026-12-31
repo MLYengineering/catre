@@ -171,7 +171,7 @@ class ReachTests(TestCase):
             self.assertEqual(group['exact_before'], group['exact_after'])
             self.assertEqual(group['marks_beyond_catia_before'], group['marks_beyond_catia_after'])
         public = record['public_edits']
-        self.assertEqual((public['pass_every_check_before'], public['pass_every_check_after']), (995, 1028))
+        self.assertEqual((public['pass_every_check_before'], public['pass_every_check_after']), (995, 1026))
         self.assertEqual((public['parts_before'], public['parts_after']), (372, 383))
         checker = record['second_checker_audit165']
         self.assertEqual((checker['default']['not_confirmed'], checker['with_follow']['not_confirmed']), (0, 42))

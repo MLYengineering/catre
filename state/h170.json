@@ -23,7 +23,7 @@
  "public_edits": {
   "tried": 1067,
   "pass_every_check_before": 995,
-  "pass_every_check_after": 1028,
+  "pass_every_check_after": 1026,
   "still_refused": {
    "no_reference_is_left_at_a_changed_object_by_identifier": 39
   },
@@ -39,6 +39,9 @@
    "R26": 2,
    "R28": 1,
    "R32": 1
+  },
+  "refused_by_the_writer_after": {
+   "something on the wider way is already stale": 2
   }
  },
  "second_checker_audit165": {
@@ -53,7 +56,8 @@
    "parts": 383,
    "edits_replayed": 1034,
    "confirmed": 992,
-   "not_confirmed": 42
+   "not_confirmed": 42,
+   "note": "Measured with a build in which the plan always followed. There the selection held two other parameters and 1,028 edits passed."
   }
  }
 }
