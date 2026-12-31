@@ -275,18 +275,16 @@ def mark(made, changed, never_built=()):
     return out, part, cleared, stale
 
 
-def transplant(host_raw, donor_raw, feature, rename=None):
-    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
-    from tools import k24, pending149
-    try:
-        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
-    except Exception as exc:
-        raise Refused('the container does not read') from exc
-    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
-    chosen, outside = group(donor, donor.find(feature))
-    bound, body, current = bind(host, outside)
-    rename = names(host, donor, chosen, body, rename)
+def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, relink=None):
+    """The host with rows of the donor written behind its own. Nothing is marked.
 
+    chosen: the donor rows that move. bound: donor serial -> host serial for what they refer to outside.
+    speak: donor serial -> host serial of objects whose lists name the moved rows, so that the host's
+    lists name them too. relink: (host row, old target) -> donor row, for a link of the host that has to
+    lead to a moved row instead.
+    Returns the bytes, donor serial -> new serial, and counts.
+    """
+    from tools import k24, pending149
     # New numbers for everything that moves.
     count = host.cut.count
     serial = {s: count+1+i for i, s in enumerate(chosen)}
@@ -380,9 +378,12 @@ def transplant(host_raw, donor_raw, feature, rename=None):
 
     # What the donor's part and body say about the group, the host's part and body have to say too.
     edits = {}
-    for t, h in bound.items():
-        if outside[t][0] not in ('part', 'body'):
-            continue
+    for (row, old), fresh in (relink or {}).items():
+        _, _, _, ltokens = host.rows[host.index[row]]
+        found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old]
+        demand(found, 'a link that was to lead elsewhere is not there')
+        edits.setdefault(row, []).extend((k.start, k.end, compact(serial[fresh])) for k in found)
+    for t, h in speak.items():
         dlink, hlink = donor.links[t], host.links[h]
         for name, found in dlink['links'].items():
             mine = [s for s in donor.serials(found) if s in chosen]
@@ -425,13 +426,31 @@ def transplant(host_raw, donor_raw, feature, rename=None):
     spec = head+pack('<I', len(head)+4+len(middle))+middle+dictionary+host.spec[cut.dictionary_end:]
 
     made = k24.assemble(host_regions, {SPEC: spec})
+    return made, serial, dict(rows_before=count, rows_after=total, words_added=len(extra_words),
+                              types_added=len(types)-len(cut.types))
+
+
+def transplant(host_raw, donor_raw, feature, rename=None):
+    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
+    from tools import k24, pending149
+    try:
+        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
+    except Exception as exc:
+        raise Refused('the container does not read') from exc
+    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
+    chosen, outside = group(donor, donor.find(feature))
+    bound, body, current = bind(host, outside)
+    rename = names(host, donor, chosen, body, rename)
+
+    made, serial, counts = append(host_raw, host_regions, host, donor, chosen, bound, rename,
+                                  {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')})
     # The feature has never been built in this part: everything that depends on its rows is pending.
     new = [serial[s] for s in chosen]
     out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
-    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=count, rows_after=total,
+    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
-                  words_added=len(extra_words), types_added=len(types)-len(cut.types),
+                  words_added=counts['words_added'], types_added=counts['types_added'],
                   references_marked=len(cleared), objects_marked=len(stale),
                   part_is_marked=any(part.rows[i].kind == 'MechanicalPart' for i in stale),
                   new_serials=[new[0], new[-1]], catia_tested=False,

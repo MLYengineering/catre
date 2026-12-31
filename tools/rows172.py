@@ -149,6 +149,7 @@ class Row(older162.Reader):
                     places.append(self.p)       # where each entry stands, for a caller that needs its bytes
                     value.append(self.item(kind))
         else:
+            places.append(self.p)
             value = self.item(kind)
         if self.closed:
             self.need(self.byte() == 0xfe, 'field end')
