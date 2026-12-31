@@ -1,0 +1,141 @@
+{
+ "schema": "catre.elder/1",
+ "hypothesis": "H-167",
+ "status": "candidate",
+ "catia_tested": false,
+ "source": "the public parts of the population profile of H-098, local. No edited copy is kept or published.",
+ "survey": {
+  "all": {
+   "parts": 263,
+   "read": 229,
+   "edits_tried": 397,
+   "edits_verified": 397,
+   "parts_with_a_verified_edit": 176
+  },
+  "by_version": {
+   "8": {
+    "read": 5
+   },
+   "9": {
+    "read": 1
+   },
+   "10": {
+    "read": 7,
+    "parts_with_a_verified_edit": 7,
+    "edits_verified": 11
+   },
+   "11": {
+    "read": 7,
+    "parts_with_a_verified_edit": 7,
+    "edits_verified": 9
+   },
+   "12": {
+    "read": 11,
+    "parts_with_a_verified_edit": 6,
+    "edits_verified": 12
+   },
+   "14": {
+    "read": 10,
+    "parts_with_a_verified_edit": 8,
+    "edits_verified": 15
+   },
+   "15": {
+    "read": 2,
+    "parts_with_a_verified_edit": 2,
+    "edits_verified": 5
+   },
+   "16": {
+    "read": 14,
+    "parts_with_a_verified_edit": 11,
+    "edits_verified": 30
+   },
+   "17": {
+    "read": 38,
+    "parts_with_a_verified_edit": 35,
+    "edits_verified": 89
+   },
+   "18": {
+    "read": 16,
+    "parts_with_a_verified_edit": 10,
+    "edits_verified": 22
+   },
+   "19": {
+    "read": 21,
+    "parts_with_a_verified_edit": 13,
+    "edits_verified": 25
+   },
+   "20": {
+    "read": 37,
+    "parts_with_a_verified_edit": 28,
+    "edits_verified": 53
+   },
+   "21": {
+    "read": 11,
+    "parts_with_a_verified_edit": 8,
+    "edits_verified": 24
+   },
+   "22": {
+    "read": 16,
+    "parts_with_a_verified_edit": 16,
+    "edits_verified": 42
+   },
+   "23": {
+    "read": 8,
+    "parts_with_a_verified_edit": 8,
+    "edits_verified": 22
+   },
+   "24": {
+    "read": 23,
+    "parts_with_a_verified_edit": 15,
+    "edits_verified": 33
+   },
+   "25": {
+    "read": 2,
+    "parts_with_a_verified_edit": 2,
+    "edits_verified": 5
+   }
+  },
+  "main_reason_of_parts_without_an_edit": {
+   "no length or angle": 19,
+   "product node not found": 13,
+   "holds no number": 10,
+   "part is already pending": 9,
+   "nothing depends on it": 1,
+   "driven by a relation": 1
+  },
+  "parameters_not_edited": {
+   "holds no number": 1214,
+   "a link on the way is not resolved": 211,
+   "part is already pending": 167,
+   "driven by a relation": 150,
+   "product node not found": 96,
+   "nothing depends on it": 92,
+   "something on the way is already stale": 41,
+   "part not read: field end": 13,
+   "does not reach the part": 9,
+   "part not read: number": 6,
+   "part not read: streams": 5,
+   "part not read: named kind": 3,
+   "part not read: name index": 2,
+   "part not read: kind": 2,
+   "part not read: no end of the objects": 1,
+   "part not read: kind of the record": 1,
+   "part not read: stamp": 1
+  },
+  "failed_checks": {},
+  "states_catia_saved": {
+   "pending_parts": 16,
+   "pending_parts: synchronized_inputs": 705,
+   "pending_parts: of_them_at_an_object_with_an_open_input": 0,
+   "pending_parts: outputs_of_objects_with_an_open_input": 46,
+   "pending_parts: of_them_synchronized": 0,
+   "pending_parts: objects_with_an_open_input": 246,
+   "other_parts_with_an_open_input": 80,
+   "other_parts_with_an_open_input: synchronized_inputs": 7532,
+   "other_parts_with_an_open_input: of_them_at_an_object_with_an_open_input": 3,
+   "other_parts_with_an_open_input: objects_with_an_open_input": 253,
+   "other_parts_with_an_open_input: outputs_of_objects_with_an_open_input": 54,
+   "other_parts_with_an_open_input: of_them_synchronized": 1
+  }
+ }
+}
