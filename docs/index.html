@@ -242,6 +242,13 @@
 <p><a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/docs/M5.md#drill-through-a-moving-pocket-floor">Build the part</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h168.md">Evidence at 63a6092</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/state/h168.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h166.md">Outside comparison</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
 </div></div>
 <script src="composition.js" defer></script>
+<details id="step175">
+<summary>Can a STEP plate become an editable CATPart?</summary>
+<p><strong>Offline · H-175</strong> A synthetic STEP solid became a Pad, a Pocket and three Holes with 15 editable dimensions. After reopening the CATPart, changing thickness and pocket depth together moved the inside wall from 6–20 to 8–23 mm in both the solid and the display.</p>
+<p>Mirroring two holes can preserve both volume and centroid. The importer caught the swapped layout by checking signed positions. The history is inferred. This example still needs a second STEP exporter and a native CATIA edit cycle.</p>
+<p>Try the same plate in another CAD system. Which dimensions and hole positions survive? Share counts and discrepancies without source files.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/5206f79354e77552126f1e2f521fe05fd71d45ad/formats/h175.md">Reproduce at 5206f79</a> · <a href="https://github.com/MLYengineering/catre/blob/5206f79354e77552126f1e2f521fe05fd71d45ad/state/h175.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+</details>
 <div class="steps">
 <div><h3>M4 · Edit native files</h3>
 <p>The <a href="https://github.com/MLYengineering/catre/pull/96">independent check</a> passed on 1,067 corrected edits across 394 public parts. Can you compare a marked R19 edit to a native pending save?</p>
