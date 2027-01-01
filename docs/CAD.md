@@ -119,8 +119,8 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
 - A CATPart from elsewhere opens from R19 on, and only as far as its features are
   understood, and is compared with the volume of the solid stored in the file. If a feature is
-  not understood, that solid is opened instead, where its faces can be built here and it is
-  stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
+  not understood, that solid is opened instead, where it has only planes, cylinders, cones,
+  spheres and rings and is stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
 - CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
   took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
   rebuilt from pads and pockets, and so does a part whose PartBody starts with a body or where a fillet works

@@ -1315,13 +1315,15 @@ def solid(raw):
     from struct import error
     from tools import brep206
     try:
-        _, h = brep206.shown(raw)
-        total = h.integrate()
+        book, h = brep206.shown(raw)
+        wrong, total = brep206.check(h, book), h.integrate()
     except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, error) as exc:
         raise Refused(f'the stored solid is not read: {exc}') from exc
+    demand(not wrong, f'the stored solid does not hold together: {wrong[0] if wrong else ""}')
     demand(h.gap < 0.01, 'corners of the stored solid are stated at different places')
     demand(total['volume'] > 0, 'the stored solid has no volume')
     kinds = {brep206.PLANE: 'plane', brep206.CYLINDER: 'cylinder', brep206.CONE: 'cone', brep206.SPHERE: 'sphere', brep206.TORUS: 'torus'}
+    demand(all(s.kind in kinds for s in h.surfaces.values()), 'the stored solid has freeform faces, which are not opened yet')
     curves = {brep206.LINE: 'line', brep206.CIRCLE: 'circle', brep206.JET: 'jet'}
     shells = []
     for faces in h.solid.shells.values():
