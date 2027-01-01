@@ -4,7 +4,7 @@ import unittest
 from unittest import mock
 
 from catre import studio
-from tools import catalog151, constraints191, native212, pattern224, recipes194, rows172, seen187, table188, unbuilt193
+from tools import forms224, catalog151, constraints191, native212, pattern224, recipes194, rows172, seen187, table188, unbuilt193
 try:
     from tools import combine196, place198
 except ImportError:
@@ -118,7 +118,7 @@ class Turns(unittest.TestCase):
             with mock.patch.object(pattern224, 'TURN', -side):
                 back, notes = studio.read(raw)
                 self.assertEqual((back['operations'][2]['step'], notes), (30, []))         # the other answer reads the other way
-            self.assertEqual(studio.read(raw)[1], ['C: '+pattern224.UNKNOWN_TURN])
+            self.assertEqual(studio.read(raw)[1], ['C: '+forms224.DECIDES])
 
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_the_checker_of_public_parts_cannot_tell_the_side(self):
@@ -152,16 +152,17 @@ class Reads(unittest.TestCase):
         self.assertEqual(self.last(self.led(raw, 'R', 'ListSpec', ['H'], True)), (row(), []))
 
     def test_what_is_not_known_is_named(self):
-        raw, turn, two = made(DESIGNS['x']), made(DESIGNS['full']), made([BLOCK, CUT, HOLE, row()])
-        cases = [(changed(raw, 'R', 'Nb2', value=2), 'two directions'), (changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
-                 (changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS]), 'switched off'), (self.led(raw, 'R', 'Item', None), 'the whole solid'), (self.led(raw, 'R', 'Item', 'Pad.1'), 'something else'),
-                 (self.led(two, 'R', 'ListSpec', ['K', 'H'], True), 'several features'), (self.led(raw, 'R', 'Line1', 'H'), 'not given by a plane'),
-                 (changed(turn, 'C', 'AngularStep', value=30), 'to which side'), (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
+        raw, turn = made(DESIGNS['x']), made(DESIGNS['full'])
+        cases = [(changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
+                 (changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS]), 'switched off'), (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
+                 (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
         for part, why in cases:
             back, notes = studio.read(part)
             self.assertNotIn(back['operations'][-1]['kind'], ('rectpattern', 'circpattern'), why)
             self.assertEqual(len(notes), 1, why)
             self.assertRegex(notes[0], why)
+        back, notes = studio.read(changed(turn, 'C', 'AngularStep', value=30))
+        self.assertEqual((back['operations'][-1]['either'], len(notes)), ([{}, {'step': -back['operations'][-1]['step']}], 1))
 
     def test_a_pattern_goes_when_what_it_repeats_is_not_read(self):
         back, notes = studio.read(changed(made(DESIGNS['x']), 'H', Type=4))

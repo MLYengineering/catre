@@ -1,6 +1,7 @@
 // Runs the modeller beside the page.
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
+import { settle } from './settle.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
 import { loose } from './planes.js';
 import * as freecad from './freecad.js';
@@ -57,11 +58,11 @@ const calls = {
   freecad() { solids(K.build(doc)); return freecad.write(K, doc, n => K.build(doc, n)); },
   importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
   solidcraft() { const more = apartFrom('A SolidCraft file from here', K.build(doc)); if (more) throw new Error(more); return solidcraft.write(K, doc, n => K.build(doc, n)); },
-  importPlan({ plan }) {
-    let features, main;
-    // A sketch whose face has another name here stands in its own place instead.
-    for (const p of [plan, loose(plan)]) { const all = new Kernel(K.oc), { state, errors } = all.build({ features: features = toFeatures(p), parameters: [] }); main = all.solids(state).find(([id]) => id === 'main'); if (!Object.keys(errors).length) break; }
-    return { features, volume: main ? K.volume(main[1].shape) : 0 };
+  importPlan({ plan, data }) {
+    const k = new Kernel(K.oc); let solid = null;
+    if (data) try { solid = k.fromFaces(data); } catch { /* it was said where it was opened */ }
+    const r = settle(k, plan, solid, loose);
+    return { features: r.features, volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, errors: Object.keys(r.errors).length };
   },
 };
 

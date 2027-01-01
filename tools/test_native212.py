@@ -130,10 +130,11 @@ class Reads(unittest.TestCase):
         again = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=1))
         self.assertEqual((again[1], studio.agrees(studio.read(raw)[0], again[0])), ([], []))
         for kind in (2, 4, 5):
+            why = 'a limit that depends on other geometry' if kind == 2 else 'a limit that names no plane and no face'
             back, notes = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=kind))
-            self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1', 'Hole.1'], ['Pocket.1: a limit that depends on other geometry']))
+            self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1', 'Hole.1'], [f'Pocket.1: {why}']))
             back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=kind))
-            self.assertEqual(notes, ['Hole.1: its depth depends on other geometry'])
+            self.assertEqual(notes, ['Hole.1: its depth depends on other geometry' if kind == 2 else f'Hole.1: {why}'])
         back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=6))
         self.assertIsNone(back['operations'][2]['depth'])
         self.assertEqual((back['operations'][2]['next'], notes), (True, []))
@@ -152,6 +153,8 @@ class Reads(unittest.TestCase):
         self.assertEqual(studio.read(changed(bolt, 'Thread.1', SensThread=1))[1], ['Thread.1: a thread with another sense'])
         ring = studio.write(plan(DESIGNS['ring'][:3]))[0]
         back, notes = studio.read(changed(ring, 'Hole.1', Type=4))
+        self.assertEqual((len(back['operations'][1]['counterdrill']), notes), (3, []))
+        back, notes = studio.read(changed(ring, 'Hole.1', Type=1))            # a tapered one, which is not read
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
         rounded = studio.write(plan(DESIGNS['fillet']))[0]
         back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))
@@ -312,9 +315,9 @@ class Opens(unittest.TestCase):
         real = studio._ring
         try:
             studio._ring = lambda *a: [dict(big), dict(hole), dict(other)]
-            self.assertEqual([(o['kind'], o['name']) for o in studio._read_prism(doc, pad_, 'pad', 'P')], [('pad', 'P'), ('pad', 'P_2'), ('pocket', 'P_3')])
-            with self.assertRaisesRegex(studio.Refused, 'an island in an opening'):
-                studio._read_prism(doc, pocket, 'pocket', 'K')
+            self.assertEqual([(o['kind'], o['name']) for o in studio._read_prism(doc, pad_, 'pad', 'P')], [('pad', 'P'), ('pad', 'P_2')])
+            self.assertEqual(studio._read_prism(doc, pad_, 'pad', 'P')[0]['inner'], [hole])
+            self.assertEqual([len(o.get('inner', [])) for o in studio._read_prism(doc, pocket, 'pocket', 'K')], [1, 0])
             studio._ring = lambda *a: [dict(hole), dict(other)]
             self.assertEqual(len(studio._read_prism(doc, pocket, 'pocket', 'K')), 2)
         finally:
@@ -390,7 +393,7 @@ class Plans(unittest.TestCase):
     def test_nothing_is_dropped_in_silence(self):
         edge = [[cap('Pad.1'), CORNER[0]]]
         long = {'points': [[0, 0], [10, 0], [10, 10], [0, 10]], 'edges': [['line'], ['arc', 20, 5], ['line'], ['line']]}
-        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'length2 cannot'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features cannot')):
+        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'length2 cannot'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features. is read, not written')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, op]))
         for ops, why in (([BLOCK, dict(BLOCK), dict(kind='fillet', radius=1, edges=edge)], 'more than one feature'), ([BLOCK, 5], 'operation is an object'), ([dict(DESIGNS['shaft'][0], angles=[90])], 'second angle'),
