@@ -72,6 +72,15 @@ CATIA is so here. The dialog says how many came along and how many did not. Elli
 freedom as the drawing. Equal lengths and radii are not written, and a complete plate keeps the constraints of its generator. The dialog after saving
 says where the file holds fewer. No CATIA has solved a sketch made this way.
 
+## Parameters and formulas
+
+A dimension that was typed as a formula, such as `Width/2 + 3`, drives its dimension in the CATPart too. [tools.params224](../tools/params224.py) writes the
+parameters and one relation for each formula, in the form of 12,005 public ones. CATIA computes in metres, so every number beside a length gets
+its unit. Where the kinds do not fit, as in a length times a length, the text makes plain numbers first and gives what the program gives. Each
+formula is worked out again by a reader made from public parts ([tools.formulas246](../tools/formulas246.py)), and one that gives another number is left out
+and named. `round`, `floor` and `ceil` stay numbers. A complete plate holds the numbers alone. Its dialog offers the tree with formulas as a second file. No
+CATIA has built a part with formulas made this way. Those of an opened part are counted and not taken over yet.
+
 ## Change a number and keep the file
 
 An opened CATPart can keep everything it holds. **File, Change dimensions in the opened CATPart** lists its lengths and angles by

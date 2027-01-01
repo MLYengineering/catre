@@ -120,7 +120,7 @@ def _sketch(rows, sketch, op):
         rows.drop(s)
     found = _elements(rows, sketch, op)
     _listed(rows, sketch)
-    for kind, *refs in op['ties']:
+    for n, (kind, *refs) in enumerate(op['ties']):
         value = refs.pop() if kind in VALUED else None
         refs += {'horizontal': ['H'], 'vertical': ['V']}.get(kind, [])
         on = [found(r) for r in refs]
@@ -133,7 +133,9 @@ def _sketch(rows, sketch, op):
             demand(ways, f'{name}: an angle is not what its lines are at')
             owned = [('CstAttr_Orientation', ways[0][0]), ('CstAttr_Side', ways[0][1])]
         _true(called, drawn, value, [v for _, v in owned], name)
-        _row(rows, sketch, NUMBER[called], called, on, value, owned)
+        made = _row(rows, sketch, NUMBER[called], called, on, value, owned)
+        if value is not None:                       # for a formula that drives it, see tools.params224
+            rows.tied = {**getattr(rows, 'tied', {}), (name, n): rows.link(made, 'values')[0]}
     _listed(rows, sketch)
 
 

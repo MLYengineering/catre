@@ -3,6 +3,7 @@
 import { add, sub, mul, dot, dist, cross, unit, PLANES, to3, to2, frameFor, arc3 } from './geom.js';
 import { regions, chains, curve, nested, reversed, ovalAt, table } from './profile.js';
 import { ties } from './ties.js';
+import { formulated } from './formulas.js';
 import { RESERVED, alone, frameOf, lies, planeOp } from './planes.js';
 
 const AXES = [['XY', 2], ['ZX', 1], ['YZ', 0]];
@@ -119,6 +120,9 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   const { state, scope } = built, rows = {}, left = [], asleep = [], taken = new Set(), held = { main: [] }, lives = {}, how = {}, every = [];
   // With several bodies no hole counts on where the part begins: each gets a frame of its own.
   const box = doc.features.some(f => f.type === 'body' && !f.suppressed) ? [[0, 0, -Infinity]] : K.box(state.body.shape);
+  // What was typed for a dimension of an operation, where that is more than a number. `is` is what the part will hold there: only
+  // where both agree the text says the same there.
+  const said = [], say = (op, dimension, text, kind, is) => { if (typeof text === 'string' && is !== undefined && is !== null && Math.abs(V(text) - is) < 1e-6) said.push({ op, dimension, text, kind }); };
   let home = 'main', sleeps = false;                  // behind a body that is switched off
   const planes = new Map(), stands = new Map(), by = () => new Map(every.map(o => [o.name, o])), final = Object.values({ ...state.bodies, [state.at]: state.body }).flatMap(b => b?.names || []);
   // Where a sketch stands, settled when it is first used: what follows may change a face.
@@ -203,7 +207,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     if (f.type === 'plane') {
       const op = follow && !built.errors[f.id] ? planeOp(f, planes, V) : null; if (!op || !lies(op, by())) continue;
       let n = op.name, k = 2; while (taken.has(n) || RESERVED.has(n)) n = `${op.name}_${k++}`;
-      op.name = n; taken.add(n); planes.set(f.id, n); every.push(op); continue;
+      op.name = n; taken.add(n); planes.set(f.id, n); every.push(op); say(op, 'offset', f.offset, 'LENGTH', op.offset); continue;
     }
     let seen = state.seen[f.id]; const off = !!f.suppressed; if (f.type === 'body') sleeps = off;
     if (off) {
@@ -226,12 +230,17 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
-        regions(sk.sketch, sk.name).forEach((r, i) => Object.assign(made[i], ties(sk.sketch, [r.outer, ...r.holes], stand(f.sketch).map, V)));
+        regions(sk.sketch, sk.name).forEach((r, i) => Object.assign(made[i], ties(sk.sketch, [r.outer, ...r.holes], stand(f.sketch).map, V, (n, ...t) => say(made[i], `tie${n}`, ...t))));
         // As long to both sides of its sketch: one length, and the other follows it.
         if (limits) for (const op of made) ending(op, f, seen, stand(f.sketch));
         if (f.outside) { if (made.length !== 1) throw new Error('what lies outside several outlines cannot be written as one pocket'); made[0].outside = true; }
         if (f.thin) { if (made.length !== 1 || made[0].inner || f.outside) throw new Error('a thin wall is written along one outline'); if (made[0].next || made[0].upto || seen.shaped) throw new Error('a thin wall is written between two lengths'); made[0].thin = [clean(V(f.thin1 ?? 1)), clean(V(f.thin2 ?? 0))]; }
         if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
+        const sense = f.type === 'pad' ? 1 : -1, ahead = (f.reverse ? -sense : sense) * stand(f.sketch).way > 0, typed = l => (l?.mode || 'dim') === 'dim' ? l?.value : null;
+        for (const op of made) {
+          const at = { to: op.to, from: -op.from }; if (f.symmetric) say(op, 'to', typed(f.limit1), 'LENGTH', op.to); else for (const [k, l] of [[ahead ? 'to' : 'from', f.limit1], [ahead ? 'from' : 'to', f.limit2]]) say(op, k, typed(l), 'LENGTH', at[k]);
+          if (op.thin) [f.thin1, f.thin2].forEach((t, i) => say(op, `thin${i}`, t, 'LENGTH', op.thin[i]));
+        }
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last' || !!seen.alone, next = f.limit?.mode === 'next';
         if (seen.shaped) throw new Error('a hole up to next that ends on no flat face cannot be written yet');
@@ -253,10 +262,11 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         if (parts.length !== 1 || parts[0].holes.length) throw new Error('only one outline without openings can be turned');
         let where = onto(own), axis = 'V';
         if (where.name !== 'frame') { const m = where.map([0, 0]), q = where.map([0, 1]); if (where.at || Math.hypot(...m) > 1e-9) where = { name: 'frame', map: p => p, frame: framed(own) }; else axis = Math.abs(q[1]) > 0.5 ? 'V' : 'H'; }
-        let turn = q => where.map(to2(own, to3(sk.frame, ...q))), angles = seen.angles;
+        const turnedTies = []; let turn = q => where.map(to2(own, to3(sk.frame, ...q))), angles = seen.angles;
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
-        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V) }];
+        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V, (n, ...t) => turnedTies.push([`tie${n}`, ...t])) }];
+        for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
       } else if (f.type === 'rib' || f.type === 'slot') {
         // An outline and the one curve of a second sketch, each in its own plane.
         if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');
@@ -291,7 +301,13 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         // A later feature can repeat the copies, so they are kept too where the file gets a pattern.
         rows[f.id] = placeByPlace(f.features.map(id => rows[id] || []), moves, (list, T, i) => shifted(list, T, i + 2));
         made = patterns(f, seen) || rows[f.id]; }
+        for (const op of made) if (op.kind === 'rectpattern' && !op.dir2) { say(op, 'step', f.step1, 'LENGTH', op.step); say(op, 'count', f.count1, 'Integer', op.count); }
+          else if (op.kind === 'circpattern') { say(op, 'count', f.count, 'Integer', op.count); if (op.step !== undefined) say(op, 'step', f.angle, 'ANGLE', op.step); else if (typeof f.count === 'string') say(op, 'step', `360/(${f.count})`, 'ANGLE', 360 / op.count); }
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
+      for (const op of made) {
+        if (f.type === 'hole') { say(op, 'diameter', f.diameter, 'LENGTH', op.diameter); if ((f.limit?.mode || 'dim') === 'dim') say(op, 'depth', f.limit?.value, 'LENGTH', op.depth); if (op.counterbore) [f.headDiameter, f.headDepth].forEach((t, i) => say(op, `head${i}`, t, 'LENGTH', op.counterbore[i])); }
+        if (op.kind === 'fillet') say(op, 'radius', f.radius, 'LENGTH', op.radius); if (op.kind === 'chamfer') say(op, 'length', f.length, 'LENGTH', op.length);
+      }
       if (!rows[f.id]) rows[f.id] = made;
       // Names are settled here, because later features refer to them.
       for (const op of made) { if (off) op.off = true; let n = op.name, k = 2; while (taken.has(n)) n = `${op.name}_${k++}`; op.name = n; taken.add(n); }
@@ -303,7 +319,8 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
   if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
+  const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
