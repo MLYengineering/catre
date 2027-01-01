@@ -434,7 +434,7 @@ def standing(raw, doc, ops, homes, owner):
                         # A face that is off is not there, and one that was moved with the solid lies elsewhere now.
                         if not body224.sure(other) and not op.get('off') or any(map(body224.shifts, out[out.index(other)+1:])):
                             continue
-                        if other['kind'] in ('pad', 'pocket') and owner.get(id(other), other['name']) == ref['feature']:
+                        if other['kind'] in ('pad', 'pocket') and not ('thin' in other and ref['face'] == 'side') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
                                 tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])))
                             except S.Refused:

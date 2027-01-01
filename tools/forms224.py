@@ -5,12 +5,13 @@
     Draft, Thickness, Split, UserPattern
     limits up to a plane or a flat face (types 4 and 5)
     the two directions of a RectPattern
+    thin walls of Pad, Pocket, Shaft, Groove, Rib and Slot, and a Shaft, Groove or Pocket whose outline is open
 
 Some fields say to which side something goes, and no record shows which value means which side. There the operation
 holds `either`: the possible readings as changes to it, the likelier first. A note says so, and who has the solid that
 CATIA stored beside the tree takes the reading that gives this solid (docs/cad/js/settle.js). No reading is chosen here.
 """
-from math import hypot
+from math import atan2, cos, hypot, pi, sin
 
 from tools.native212 import Refused, demand
 
@@ -20,6 +21,8 @@ DOUBTED = 'no record shows that CATIA builds it as it is built here. The stored 
 MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
 ACTIVE = 'its rows leave open whether it is switched off. The stored solid decides'
 PART = 'its rows leave open whether it is a part of the body or a copy beside it. The stored solid decides'
+SIDES = 'no record shows which thickness of its wall lies on which side. The stored solid decides'
+ENDS = 'its outline is open, and no record shows how it is closed. The stored solid decides'
 REPEATS = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')       # what a list of a pattern or mirror may hold
 AT_NEXT, AT_LAST, TO_PLANE, TO_SURFACE, THROUGH = 2, 3, 4, 5, 6
 
@@ -42,6 +45,228 @@ def regions(rings):
     rings = sorted(rings, key=area, reverse=True)
     depth = [sum(S._inside(r, q) for q in rings[:n]) for n, r in enumerate(rings)]
     return [(r, [q for q, e in zip(rings, depth) if e == d+1 and S._inside(q, r)]) for r, d in zip(rings, depth) if d % 2 == 0]
+
+
+def twins(part, home):
+    """Curves of a sketch that lie on top of an earlier one, such as an edge taken from the solid and a line drawn over it."""
+    from tools import sketch197 as K
+    near, held, out = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < K.CLOSE, [], []
+    for e in K.profile(part, home):
+        c = part.curve(e)
+        if c is None or c.kind == 'polyline':
+            continue
+        if c.kind in ('circle', 'ellipse') and K.whole(c.numbers):
+            # Seen from any start: the middle, and how far the curve reaches along four directions.
+            x, y, turn, a, b = [*c.numbers[:3], *(c.numbers[3:5] if c.kind == 'ellipse' else [c.numbers[3]]*2)]
+            mark = [(x, y), *((hypot(a*cos(turn-w), b*sin(turn-w)), 0) for w in (0, pi/4, pi/2, 3*pi/4))]
+            ways = [mark]
+        else:
+            run = K.drawn(c.kind, c.numbers, 4)
+            mark = [run[0], run[len(run)//4], run[len(run)//2], run[3*len(run)//4 if len(run) > 3 else -1], run[-1]]
+            ways = [mark, mark[::-1]] if c.kind != 'line' else [[run[0], run[1]], [run[1], run[0]]]
+            mark = ways[0]
+        if any(len(m) == len(mark) and all(map(near, m, w)) for m in held for w in ways):
+            out.append(e)
+        else:
+            held.append(mark)
+    return out
+
+
+def untied(part, found):
+    """Outlines that touch each other in single points, as loops of their own. A curve that ends free or crosses stays what it was."""
+    from tools import sketch197 as K
+    nodes, at, meet = [], {}, {}
+
+    def node(q):
+        n = next((i for i, w in enumerate(nodes) if hypot(q[0]-w[0], q[1]-w[1]) < K.CLOSE), len(nodes))
+        nodes.extend([q] if n == len(nodes) else [])
+        return n
+    whole = [loop for loop in found['loops'] if len(loop['elements']) == 1]
+    for e, _ in [t for ring in [*(loop['elements'] for loop in found['loops'] if len(loop['elements']) > 1), *found['open']] for t in ring]:
+        c = part.curve(e)
+        at[e] = node(c.start), node(c.end)
+        for n in at[e]:
+            meet.setdefault(n, []).append(e)
+    if any(len(w) % 2 for w in meet.values()):
+        return found
+    left, rings = dict.fromkeys(at), []
+    while left:
+        path, trail = [], [at[next(iter(left))][0]]
+        while True:
+            n = trail[-1]
+            if n in trail[:-1]:
+                i = trail.index(n)
+                rings.append(path[i:])
+                del path[i:], trail[i+1:]
+            e = next((e for e in meet[n] if e in left), None)
+            if e is None:
+                break
+            del left[e]
+            way = 1 if at[e][0] == n else -1
+            path.append((e, way))
+            trail.append(at[e][1 if way == 1 else 0])
+    shape = lambda ring: [q for e, way in ring for c in [part.curve(e)] for q in K.drawn(c.kind, c.numbers)[::way][:-1]]
+    on = [({n for e, _ in ring for n in at[e]}, shape(ring)) for ring in rings]
+    if any(len(a & c) > 1 or K.crossing(b, d) for i, (a, b) in enumerate(on) for c, d in on[:i]):
+        return found
+    return dict(found, loops=whole+[dict(elements=ring) for ring in rings], open=[], branch=[])
+
+
+# ---------------------------------------------------------------- thin walls and open outlines
+
+def wall(doc, s):
+    """The two thicknesses of a thin wall, or None (H-194). Those of a feature that is no wall stand there all the same."""
+    from catre import studio as S
+    flag = lambda field: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == field), None)
+    if not flag('Thin'):
+        return None
+    demand(not flag('MergeThin'), 'the ends of its thin wall run on into the material')
+    demand(not flag('NeutralFiber'), 'its thin wall lies evenly about its outline')
+    sizes = [S._length(doc, doc.links[s]['links'].get(k)) for k in ('ThickThin1', 'ThickThin2')]
+    demand(None not in sizes and min(sizes) >= 0 and sum(sizes) > 1e-6, 'the thicknesses of its thin wall are not read')
+    return sizes
+
+
+def either(op, ways):
+    """The operation with further readings. Those it has already go with each."""
+    return dict(op, either=[{**a, **b} for a in op.get('either', [{}]) for b in ways])
+
+
+def walls(op, rings, sizes):
+    """One operation for the wall along each outline. `thin`: how thick inside a closed outline, or to the left of an open one, and on the other side."""
+    return [either(dict(op, name=op['name'] if n == 0 else f'{op["name"]}_{n+1}', profile=ring, thin=sizes), [dict(thin=w) for w in ([sizes] if sizes[0] == sizes[1] else [sizes, sizes[::-1]])])
+            for n, ring in enumerate(rings)]
+
+
+def strand(doc, home, name):
+    """The one open outline that a sketch holds and nothing else, or None."""
+    from catre import studio as S
+    found = S._curves(doc, home)
+    return None if found['unread'] or found['branch'] or found['loops'] or len(found['open']) != 1 else S._strand(doc, found['open'][0], name)
+
+
+def heading(path, last):
+    """The direction an open outline leaves its last point in, or its first one, seen outwards. None for a spline."""
+    from catre import studio as S
+    i = -1 if last else 0
+    e, p, q = path['edges'][i], *(path['points'][-2:] if last else path['points'][:2])
+    if e[0] == 'line':
+        d = [q[0]-p[0], q[1]-p[1]]
+    elif e[0] == 'arc':
+        x, y, _, _, sweep = S.arc(p, e[1:], q)
+        a = q if last else p
+        d = [y-a[1], a[0]-x] if sweep > 0 else [a[1]-y, x-a[0]]
+    elif e[0] == 'ellipse':
+        held, a0, sweep = S.oval(p, e, q)
+        t = a0+sweep if last else a0
+        d = [(S._on(held, t+pi/2)[k]-held[0][k])*(1 if sweep > 0 else -1) for k in (0, 1)]
+    else:
+        return None
+    n = hypot(*d)*(1 if last else -1)
+    return [d[0]/n, d[1]/n]
+
+
+def plain(outline):
+    """Whether a closed outline does not cut itself."""
+    from catre import studio as S
+    ring = S.traced(outline, 8)
+    side = lambda a, b, c: (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+    parts = list(zip(ring, ring[1:]+ring[:1]))
+    for i, (a, b) in enumerate(parts):
+        for c, d in parts[i+2:len(parts)-(i == 0)]:
+            if side(a, b, c)*side(a, b, d) < 0 and side(c, d, a)*side(c, d, b) < 0:
+                return False
+    return abs(sum(a[0]*b[1]-a[1]*b[0] for a, b in parts)) > 1e-6
+
+
+def joined(path, before=(), after=(), edge=('line',)):
+    """An open outline run on through further points and closed, the last time by `edge`."""
+    points = [*before, *path['points'], *after]
+    return dict(points=[list(map(float, q)) for q in points], edges=[['line']]*len(before)+path['edges']+[['line']]*len(after)+[list(edge)])
+
+
+def beyond(op, path):
+    """A Pocket with an open outline takes away all that lies on one side of it. The outline runs on at both ends, far beyond the part."""
+    from catre import studio as S
+    a, b, c, d = S.bounds(dict(path, open=True))
+    mid, far = ((a+c)/2, (b+d)/2), hypot(c-a, d-b)+1000
+    ends = []
+    for q, u in ((path['points'][0], heading(path, False)), (path['points'][-1], heading(path, True))):
+        demand(u, 'its outline is open and ends in a spline')
+        w = [q[0]-mid[0], q[1]-mid[1]]
+        k = w[0]*u[0]+w[1]*u[1]
+        t = -k+(k*k-w[0]**2-w[1]**2+far*far)**.5
+        ends.append([q[0]+t*u[0], q[1]+t*u[1]])
+    one, two = (atan2(q[1]-mid[1], q[0]-mid[0]) for q in ends)
+    sweep = (one-two) % (2*pi)
+    out = [joined(path, [ends[0]], [ends[1]], ['arc', mid[0]+far*cos(two+w/2), mid[1]+far*sin(two+w/2)]) for w in (sweep, sweep-2*pi)]
+    demand(all(map(plain, out)), 'its outline is open, and its ends run into each other')
+    return [either(dict(op, profile=out[0]), [dict(profile=p) for p in out])]
+
+
+def shut(path, k, groove):
+    """Closed outlines that an open one of a Shaft or Groove can mean. Coordinate `k` is the distance from the axis.
+
+    Where both ends lie on the axis, the piece of the axis between them closes it: 80 of 85 open ones (H-197). Else no
+    record shows more, and the ends go to the axis at right angles or in their own direction, or in a Groove away from it."""
+    from tools.sketch197 import CLOSE
+    points = [list(map(float, q)) for q in path['points']]
+    path, ends = dict(points=points, edges=path['edges']), (points[0], points[-1])
+    off = [abs(q[k]) >= CLOSE for q in ends]
+    for q, o, e in zip(ends, off, (path['edges'][0], path['edges'][-1])):
+        if not o and e[0] in ('line', 'arc'):
+            q[k] = 0.0
+    if not any(off):
+        found = [joined(path)]
+    else:
+        foot = lambda q: [q[0], 0.0] if k else [0.0, q[1]]
+        ways = [[foot(q) if o else None for q, o in zip(ends, off)]]
+        run = []
+        for q, o, u in zip(ends, off, (heading(path, False), heading(path, True))):
+            t = -q[k]/u[k] if o and u and abs(u[k]) > 1e-9 else -1
+            run.append([q[0]+t*u[0], q[1]+t*u[1]] if t > 0 else None)
+        if all(r or not o for r, o in zip(run, off)) and any(r and hypot(r[0]-w[0], r[1]-w[1]) > CLOSE for r, w in zip(run, ways[0])):
+            ways.append(run)
+        found = [joined(path, [a] if a else [], [b] if b else []) for a, b in ways]
+        if groove and all(off):
+            far = max(abs(q[k]) for q in points)+1000
+            out = [[q[0], far*(1 if q[1] > 0 else -1)] if k else [far*(1 if q[0] > 0 else -1), q[1]] for q in ends]
+            found.insert(0, joined(path, [out[0]], [out[1]]))
+    from catre import studio as S
+    spread = lambda p: [q[k] for q in S.traced(p, 24)]
+    found = [p for p in found if plain(p) and min(max(spread(p)), -min(spread(p))) < CLOSE]
+    demand(found, 'its outline is open and does not end on its axis' if any(off) else 'its outline is open and crosses its axis')
+    return found, any(off)
+
+
+def turned(doc, s, op, name):
+    """A Shaft or Groove with its outlines: (operations, how a point of the sketch gets into their frame)."""
+    from catre import studio as S
+    from tools import sketch197
+    home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
+    demand(len(home) == 1 and doc.objects[home[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
+    home, sizes, groove = home[0], wall(doc, s), op['kind'] == 'groove'
+    op, to = S._turning(op, S._frame(doc, home), name)
+    k = 1 if op['axis'] == 'H' else 0
+    if sizes:
+        return walls(op, [S.led(p, to) for p in S._ring(doc, home, name, True)], sizes), to
+    found, leave = S._curves(doc, home), []
+    if found['open'] or found['branch']:
+        # A line along the axis makes nothing when it is turned. Without it the rest is closed by the axis.
+        flat = lambda c: c and c.kind == 'line' and all(abs(to(q)[k]) < sketch197.CLOSE for q in (c.start, c.end))
+        leave = [e for e in sketch197.profile(doc.curves, home) if flat(doc.curves.curve(e))]
+        found = S._curves(doc, home, leave)
+    if not found['open']:
+        rings = [S.led(p, to) for p in S._ring(doc, home, name)] if not leave else [S.led(p, to) for p, _ in S._loops(doc, home, name, leave=leave)]
+        return prisms(op.pop('kind'), op.pop('name'), {}, regions(rings), op), to
+    drawn = [S.led(p, to) for p, _ in S._loops(doc, home, name, open_=True, leave=leave)]
+    ways = [shut(p, k, groove) if p.get('open') else ([p], False) for p in drawn]
+    demand(len(drawn) == 1 or not any(loose for _, loose in ways), 'one of its outlines is open and does not end on its axis')
+    (found, loose), base = ways[0], dict(op)
+    kind = base.pop('kind'), base.pop('name')
+    if not loose:
+        return prisms(*kind, {}, regions([p for (p, *_), _ in ways]), base), to
+    return [either(dict(op, profile=found[0]), [dict(profile=p) for p in found])], to
 
 
 def prisms(kind, name, place, found, rest):
@@ -180,16 +405,17 @@ def sketch_in(doc, row, field):
 def swept(doc, rows, s, kind, name):
     """A Rib or Slot: an outline and the curve it is carried along."""
     from catre import studio as S
-    demand(not own(rows, s, 'Thin'), 'it is a thin wall along its outline')
+    sizes = wall(doc, s)
     demand(not own(rows, s, 'MoveProfileToPath'), 'its outline is moved to the path first')
     demand(not any(rows.link(s, k) for k in ('ReferenceCurve', 'Support', 'NeutralFiber')), 'its outline follows a surface or another curve')
     demand(not rows.link(rows.link(s, 'Direction'), 'Direction'), 'its outline keeps a pulling direction')
     for end in ('EndLimit', 'StartLimit'):
         demand(not rows.rows[rows.link(rows.link(s, end), 'Type')].get('value'), 'it ends at other geometry')
     shape, path = sketch_in(doc, rows.link(s, 'ExtendedProfile'), 'ProfileList'), sketch_in(doc, rows.link(s, 'ExtendedCenterCurve'), 'Item')
-    found = regions(S._ring(doc, shape, name))
-    demand(len(found) == 1 and not found[0][1], 'its sketch holds several outlines')
-    return [dict(kind=kind, name=name, **S._frame(doc, shape), profile=found[0][0], path=dict(S._frame(doc, path), **S._path(doc, path, name)))]
+    place, rest = S._frame(doc, shape), dict(path=dict(S._frame(doc, path), **S._path(doc, path, name)))
+    if sizes:
+        return walls(dict(kind=kind, name=name, **place, **rest), S._ring(doc, shape, name, True), sizes)
+    return prisms(kind, name, place, regions(S._ring(doc, shape, name)), rest)
 
 
 def lean(doc, rows, s, name, place):
@@ -274,4 +500,5 @@ def along(rows, line, sense, second, place):
 
 def told(ops):
     """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {(PART if op["kind"] in MOVED else ACTIVE) if any("off" in way for way in op["either"]) else DECIDES if len(op["either"]) > 1 else DOUBTED}' for op in ops if 'either' in op]
+    why = lambda op, ways: (PART if op['kind'] in MOVED else ACTIVE) if any('off' in way for way in ways) else DOUBTED if len(ways) < 2 else SIDES if 'thin' in op else ENDS if 'profile' in ways[0] else DECIDES
+    return [f'{op["name"]}: {why(op, op["either"])}' for op in ops if 'either' in op]

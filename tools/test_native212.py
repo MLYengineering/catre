@@ -146,7 +146,7 @@ class Reads(unittest.TestCase):
             self.assertEqual((op.get('next'), op['through'], abs(op[up]), notes), (up, True, studio.LIMIT, []))
         both = changed(changed(raw, 'Pocket.1', 'EndLimit', 'Type', value=6), 'Pocket.1', 'StartLimit', 'Type', value=6)
         self.assertIn('up through next', studio.read(both)[1][0])
-        self.assertEqual(studio.read(changed(raw, 'Pad.1', Thin=1))[1], ['Pad.1: it is a thin wall along its outline'])
+        self.assertEqual(studio.read(changed(raw, 'Pad.1', Thin=1, MergeThin=1))[1], ['Pad.1: the ends of its thin wall run on into the material'])
 
     def test_what_a_dress_up_works_on_has_to_be_read(self):
         bolt = studio.write(plan(DESIGNS['bolt']))[0]
@@ -157,8 +157,8 @@ class Reads(unittest.TestCase):
         back, notes = studio.read(changed(ring, 'Hole.1', Type=1))            # a tapered one, which is not read
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
         rounded = studio.write(plan(DESIGNS['fillet']))[0]
-        back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))
-        self.assertEqual((back['operations'], len(notes)), ([], 2))
+        back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))          # which of its walls a side means is not known
+        self.assertEqual(([o['thin'] for o in back['operations']], len(notes)), ([[1, 0]], 2))
 
 
 class Opens(unittest.TestCase):
@@ -239,11 +239,9 @@ class Opens(unittest.TestCase):
             self.assertGreater(studio.bounds(ring)[2], 32)
             with self.assertRaisesRegex(studio.Refused, 'read, not written'):
                 studio.write(plan([pad('P', ring, 5)]))
-        # An edge that was taken from the solid, and an ellipse.
+        # An edge that was taken from the solid.
         taken = [(40, 'R7ProjectedGeometrySet', 1, {}, dict(_FtrList=[41])), (41, 'R7Imported3DGeometry', 40, dict(DataBloc=[30., 0., 0., 1., 0., 20., 1.], DataType=2), {})]
         self.assertEqual([len(r['points']) for r in self.outline(box[0], *box[2:], *taken)], [4])
-        with self.assertRaisesRegex(studio.Refused, 'an ellipse'):
-            self.outline((50, '2DEllipse', 1, dict(DataBloc=[0., 0., 0., 9., 5., 0., 2*pi, 1.]), {}))
 
     def test_features_of_one_name_or_of_none_stay_apart(self):
         """Corpus: 30 public parts went round in a circle here. A fillet went to the first feature of its name."""

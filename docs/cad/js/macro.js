@@ -40,7 +40,7 @@ export function macroFor(K, doc, built) {
     for (const e of E) if (e.type === 'point' && ends.has(e.id)) { const q = `P${ids.size}`; ids.set(e.id, q); say(`Set ${q} = Draw.CreatePoint(${n(e.x)}, ${n(e.y)})`); if (e.construction || !used.has(e.id)) say(`${q}.Construction = True`); }
     for (const e of E) {
       if (e.type === 'point') continue;
-      const c = curve(e, t), q = `E${ids.size}`; ids.set(e.id, q);
+      const c = curve(e, t), q = `E${ids.size}`; ids.set(e.id, q); if (c.kind === 'ellipse') throw new Error(`${name}: an ellipse is not written to a macro yet`);
       if (c.kind === 'line') say(`Set ${q} = Draw.CreateLine(${[...c.a, ...c.b].map(n).join(', ')})`);
       if (c.kind === 'circle') say(`Set ${q} = Draw.CreateClosedCircle(${[...c.c, c.r].map(n).join(', ')})`);
       if (c.kind === 'arc') say(`Set ${q} = Draw.CreateCircle(${[...c.c, c.r, c.a0, c.a0 + c.sweep].map(n).join(', ')})`);
@@ -74,6 +74,7 @@ export function macroFor(K, doc, built) {
   // One feature that stands on a sketch. `move` makes the copies CATIA's patterns cannot.
   const base = (f, v, move, tag) => {
     if (f.type === 'solid') throw new Error(`${f.name}: an imported solid has no steps that a macro could repeat`);
+    if (f.thin) throw new Error(`${f.name}: a thin wall is not written to a macro yet`);
     const sk = state.sketches[f.sketch], seen = state.seen[f.id], name = tag ? `${sk.name}.${tag}` : sk.name;
     if (f.type === 'pad' || f.type === 'pocket') {
       if (seen.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to a macro yet`);

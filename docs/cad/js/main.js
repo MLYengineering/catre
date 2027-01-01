@@ -268,7 +268,7 @@ function field(q, f) {
   const picker = (text, on = editing.field?.key === q.key) => el('button', { type: 'button', class: `pick ${on ? 'on' : ''}`, 'data-pick': q.key, onclick: () => { editing.field = on ? null : q; panel(); scenery(); marks(); } }, text);
   const before = doc.features.slice(0, doc.features.indexOf(f)), datum = [['XY', 'xy plane'], ['YZ', 'yz plane'], ['ZX', 'zx plane'], ...before.filter(g => g.type === 'plane').map(g => [g.id, g.name])];
   switch (q.kind) {
-    case 'num': return row(numberInput(() => f[q.key], v => { f[q.key] = v; }, q.unit, q.label));
+    case 'num': return row(numberInput(() => f[q.key] ?? q.start, v => { f[q.key] = v; }, q.unit, q.label));
     case 'bool': return el('div', { class: 'row checks' }, el('span'), el('label', {}, el('input', { type: 'checkbox', checked: !!f[q.key], onchange: e => redo(e.target.checked) }), q.label));
     case 'choice': return row(choose(f[q.key] || q.options[0][0], q.options, v => { if (f.type === 'plane' && v === 'fixed' && !f.at && built.planes[f.id]) { const p = built.planes[f.id]; f.at = [...p.o]; f.normal = [...p.n]; } redo(v); }));
     case 'sketch': return row(choose(f[q.key], [['', 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
@@ -324,7 +324,7 @@ function sketchPanel() {
   if (!active) return;
   const st = sk.state || {}, c = sk.closed(), offers = sk.offers(), one = sk.picked.length === 1 && sk.ents.find(e => e.id === sk.picked[0]);
   const line = st.ok === false ? el('p', { class: 'error' }, `Not solved: ${st.why}`) : st.free === 0 && active.entities.length ? el('p', { class: 'good' }, 'Fully constrained') : el('p', { class: 'note' }, active.entities.length ? `${st.free} degrees of freedom left` : 'Draw an outline, then set its dimensions.');
-  const label = r => r === 'O' ? 'origin' : r === 'H' ? 'H axis' : r === 'V' ? 'V axis' : ({ point: 'point', line: 'line', circle: 'circle', arc: 'arc', spline: 'spline' })[sk.ents.find(e => e.id === r)?.type] || '?';
+  const label = r => r === 'O' ? 'origin' : r === 'H' ? 'H axis' : r === 'V' ? 'V axis' : ({ point: 'point', line: 'line', circle: 'circle', arc: 'arc', spline: 'spline', ellipse: 'ellipse' })[sk.ents.find(e => e.id === r)?.type] || '?';
   $('panel').hidden = false; $('panel').replaceChildren(...[el('h2', {}, active.name), line,
     c.branch ? el('p', { class: 'note' }, 'More than two curves meet at one point.') : c.open ? el('p', { class: 'note' }, `${c.open === 1 ? 'One outline is' : `${c.open} outlines are`} still open.`) : c.loops ? el('p', { class: 'note' }, `${c.loops} closed outline${c.loops > 1 ? 's' : ''}`) : null,
     sk.picked.length ? el('div', {}, el('h3', {}, 'Constraints for the selection'), offers.length ? el('div', { class: 'kinds' }, offers.map(t => el('button', { 'data-constraint': t, onclick: () => { const k = sk.constrain(t); if (k && wordOf(k).dim) app.askValue(k, sk.dimPlace(k)); } }, wordOf({ type: t }).label))) : el('p', { class: 'note' }, 'Nothing fits this selection.'),

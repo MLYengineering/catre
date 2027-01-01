@@ -1,7 +1,7 @@
 // The solid modeller: features of a document in, a named boundary representation out. Runs in a worker or in node.
 import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 } from './geom.js';
 import { evaluate, scopeOf } from './expr.js';
-import { regions, table, curve, chains, sampled, jets, beziers, splineAt } from './profile.js';
+import { regions, table, curve, chains, sampled, jets, beziers, splineAt, walls, whole, ovalAt, ovalOff } from './profile.js';
 
 export class Kernel {
   constructor(oc) {
@@ -210,6 +210,7 @@ export class Kernel {
   edgeOf(c, frame, vertex) {
     const oc = this.oc, P = q => this.pnt(to3(frame, q[0], q[1]));
     if (c.kind === 'circle') return new oc.BRepBuilderAPI_MakeEdge(new oc.gp_Circ(this.ax2(to3(frame, ...c.c), frame.n, frame.h), c.r)).Edge();
+    if (c.kind === 'ellipse') return this.oval(c, frame, vertex);
     const a = vertex(c.a), b = vertex(c.b);
     if (c.kind === 'line') return new oc.BRepBuilderAPI_MakeEdge(a, b).Edge();
     if (c.kind === 'arc') {
@@ -217,6 +218,15 @@ export class Kernel {
       return new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfCircle(P(c.a), P(m), P(c.b)).Value(), a, b).Edge();
     }
     const g = this.spline(c.pts, P); return new oc.BRepBuilderAPI_MakeEdge(g, a, b, g.FirstParameter(), g.LastParameter()).Edge();
+  }
+  // The kernel wants the larger radius first and runs against the clock, so the second axis and the back of the plane are used too.
+  oval(c, frame, vertex) {
+    const oc = this.oc, far = c.r1 >= c.r2, back = c.sweep < 0, x = far ? 0 : Math.PI / 2, d = ovalAt({ ...c, c: [0, 0], r1: 1, r2: 1 }, x), axis = add(mul(frame.h, d[0]), mul(frame.v, d[1]));
+    const g = new oc.gp_Elips(this.ax2(to3(frame, ...c.c), mul(frame.n, back ? -1 : 1), axis), Math.max(c.r1, c.r2), Math.min(c.r1, c.r2));
+    if (!c.a) return new oc.BRepBuilderAPI_MakeEdge(g).Edge();
+    const from = (c.a0 - x) * (back ? -1 : 1), made = new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfEllipse(g, from, from + Math.abs(c.sweep), true).Value(), vertex(c.a), vertex(c.b));
+    if (!made.IsDone()) throw new Error('an end of the arc does not lie on its ellipse');
+    return made.Edge();
   }
   // The exact curve of a spline as one B-spline of degree 5 over the chord lengths. It is put together from its pieces.
   // Then the knots between them go down to one each, which changes nothing, because the pieces meet so smoothly.
@@ -254,7 +264,8 @@ export class Kernel {
     for (const c of curves) {
       let d;
       if (c.kind === 'circle') d = Math.abs(Math.hypot(p2[0] - c.c[0], p2[1] - c.c[1]) - c.r);
-      else if (c.kind === 'arc') d = Math.hypot(p2[0] - c.via[0], p2[1] - c.via[1]);
+      else if (whole(c)) d = ovalOff(c, p2);
+      else if (c.via) d = Math.hypot(p2[0] - c.via[0], p2[1] - c.via[1]);
       else if (c.kind === 'line') d = Math.hypot(p2[0] - (c.a[0] + c.b[0]) / 2, p2[1] - (c.a[1] + c.b[1]) / 2);
       else { const q = splineAt(c.pts, 0.5); d = Math.hypot(p2[0] - q[0], p2[1] - q[1]); }
       if (d < d0) { d0 = d; best = c; }
@@ -265,8 +276,8 @@ export class Kernel {
   // ------------------------------------------------------------ sweeps
   // One solid per region of a sketch. `make` turns a face into a sweep.
   swept(f, sk, make, prefix) {
-    const t = table(sk.sketch), curves = sk.sketch.entities.map(e => curve(e, t)).filter(Boolean);
-    return regions(sk.sketch, sk.name).map((region, r) => {
+    const t = table(sk.sketch), curves = sk.parts ? sk.parts.flatMap(p => [p.outer, ...p.holes].flat()) : sk.sketch.entities.map(e => curve(e, t)).filter(Boolean);
+    return (sk.parts || regions(sk.sketch, sk.name)).map((region, r) => {
       const face = this.face(region, sk.frame), op = make(face), shape = op.Shape();
       const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
       for (const e of this.edges(face)) {
@@ -289,6 +300,8 @@ export class Kernel {
       return { shape, names };
     });
   }
+  // The sketch of a feature, with the regions of its thin wall where it has one.
+  walled(f, sk, V) { return f.thin ? { ...sk, parts: walls(sk.sketch, sk.name, V(f.thin1 ?? 1, 'thickness 1'), V(f.thin2 ?? 0, 'thickness 2')) } : sk; }
   prism(f, sk, a, b) {
     if (b - a < 1e-6) throw new Error('the limits leave no thickness');
     const base = { ...sk, frame: { ...sk.frame, o: to3(sk.frame, 0, 0, a) } };
@@ -316,7 +329,7 @@ export class Kernel {
         if (Math.abs(Math.abs(dot(p.n, sk.frame.n)) - 1) > 1e-9) {
           // A plane at a slant: as far as it can matter, then cut off at the plane.
           if (Math.abs(dot(p.n, sk.frame.n)) < 0.02) throw new Error('the limiting plane runs along the direction');
-          const o = add(p.o, mul(p.n, off)), T = table(sk.sketch), at = sk.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, T)).filter(Boolean).flatMap(c => sampled(c));
+          const o = add(p.o, mul(p.n, off)), T = table(sk.sketch), at = (sk.parts ? sk.parts.flatMap(p => p.outer) : sk.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, T)).filter(Boolean)).flatMap(c => sampled(c));
           const hit = at.map(q => dot(sub(o, to3(sk.frame, ...q)), p.n) / dot(p.n, sk.frame.n) * d), spread = Math.max(...hit) - Math.min(...hit);
           (slant ||= []).push({ o, n: mul(p.n, Math.sign(dot(p.n, sk.frame.n)) * d) }); this.slant = slant;
           return Math.max(...hit) + spread + 1;
@@ -501,7 +514,7 @@ export class Kernel {
         return;
       }
       case 'pad': case 'pocket': {
-        const sign = f.type === 'pad' ? 1 : -1, sk = sketchOf(f.sketch), [a, b] = this.range(f, sk, state, V, sign);
+        const sign = f.type === 'pad' ? 1 : -1, sk = this.walled(f, sketchOf(f.sketch), V), [a, b] = this.range(f, sk, state, V, sign);
         const slant = this.slant, next = f.limit1?.mode === 'next' ? ((f.reverse ? -sign : sign) > 0 ? b : a) : 0;
         if (next) { need(state.body, 'there is no solid yet to reach'); need(!f.symmetric && (f.limit2?.mode || 'dim') === 'dim', 'up to next goes with a dimension as the second limit'); }
         let tools = this.prism(f, sk, a, b), range = [a, b], shaped = false;
@@ -515,7 +528,7 @@ export class Kernel {
         return;
       }
       case 'shaft': case 'groove': {
-        const sk = sketchOf(f.sketch), x = this.sketchAxis(f, sk), one = V(f.angle1 ?? 360, 'angle'), two = V(f.angle2 ?? 0, 'angle'), all = one + two;
+        const sk = this.walled(f, sketchOf(f.sketch), V), x = this.sketchAxis(f, sk), one = V(f.angle1 ?? 360, 'angle'), two = V(f.angle2 ?? 0, 'angle'), all = one + two;
         need(all > 0 && all <= 360 + 1e-9, 'the angles add up to more than a full turn');
         const ax = new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), T = new this.oc.gp_Trsf();
         T.SetRotation(ax, -two * Math.PI / 180);
@@ -554,22 +567,25 @@ export class Kernel {
         return;
       }
       case 'rib': case 'slot': {
-        const sk = sketchOf(f.sketch), path = sketchOf(f.path), t = table(path.sketch);
+        const sk = this.walled(f, sketchOf(f.sketch), V), path = sketchOf(f.path), t = table(path.sketch);
         const curves = path.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, t)).filter(Boolean);
         const { loops, open } = chains(curves), all = [...loops, ...open];
         need(all.length === 1, 'the path has to be one connected curve');
         const spine = this.wire(all[0], path.frame, false);
-        const tools = regions(sk.sketch, sk.name).map(r => {
-          need(!r.holes.length, 'the profile of a rib holds one outline without openings');
+        const carried = loop => {
           const op = new this.oc.BRepOffsetAPI_MakePipeShell(spine);
           op.SetMode(this.dir(path.frame.n));
           op.SetTransitionMode(this.oc.BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RightCorner);
-          op.Add(this.wire(r.outer, sk.frame), false, false);
+          op.Add(this.wire(loop, sk.frame), false, false);
           op.Build();
           need(op.MakeSolid(), 'the sweep does not close to a solid');
           let shape = op.Shape();
           if (this.volume(shape) < 0) shape = shape.Reversed();
-          return { shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) };
+          return shape;
+        };
+        let n = 0; const tools = (sk.parts || regions(sk.sketch, sk.name)).map(r => {
+          const named = shape => ({ shape, names: this.faces(shape).map(() => `${f.id}:${n++}`) }), full = named(carried(r.outer));
+          return r.holes.length ? this.boolean('Cut', full, r.holes.map(h => named(carried(h))), f.id) : full;
         });
         keep(tools, f.type === 'rib' ? 1 : -1);
         return;

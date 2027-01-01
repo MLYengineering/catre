@@ -197,7 +197,7 @@ class Reads(unittest.TestCase):
     def test_what_is_not_read_has_a_reason(self):
         self.assertEqual(kinds(self.changed('Remove.1', NewActivity=0)), ('pad body pad remove', []))
         self.assertEqual(kinds(self.changed('Remove.1', 'Assemble')), ('pad body pad add', []))
-        self.assertEqual(kinds(self.changed('Pad.2', Thin=1)), ('pad', ['Pad.2: it is a thin wall along its outline', 'Body.2: none of its features is read']))
+        self.assertEqual(kinds(self.changed('Pad.2', Thin=1, MergeThin=1)), ('pad', ['Pad.2: the ends of its thin wall run on into the material', 'Body.2: none of its features is read']))
 
     def test_a_loose_solid(self):
         rows = native212.Rows(self.cut)

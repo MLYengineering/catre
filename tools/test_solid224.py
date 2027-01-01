@@ -258,7 +258,7 @@ class Imported(unittest.TestCase):
         rows, s = bare(part('features/K18_two_holes'), 1)
         rows.put(rows.body, '_FtrList', LIST, 0xe4, '', 'link E8', [('to', k) for k in [rows.features()[-1], s]])
         back, notes = studio.read(rows.raw())
-        self.assertEqual(([o['kind'] for o in back['operations']], notes), (["hole"], ['Solid.1: a solid without features that stands behind others, which is not read']))
+        self.assertEqual(([o['kind'] for o in back['operations']], notes), (['hole'], ['Bore_Through: it does not take the solid of the feature before it', 'Solid.1: a solid without features that stands behind others, which is not read']))
 
     def test_damaged_faces_give_a_note(self):
         rows, s = bare(part('native/K5_13'))

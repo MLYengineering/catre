@@ -6,13 +6,15 @@ const limits = first => [
   { key: 'reverse', kind: 'bool', label: 'Reverse direction' },
 ];
 const num = (key, label, unit = 'mm', more = {}) => ({ key, kind: 'num', label, unit, ...more });
+// A wall along the outline instead of what the outline fills. The first thickness lies inside a closed outline, or to the left of an open one.
+const thin = [{ key: 'thin', kind: 'bool', label: 'Thick' }, num('thin1', 'Thickness 1, inside', 'mm', { when: f => f.thin, start: 1 }), num('thin2', 'Thickness 2, outside', 'mm', { when: f => f.thin, start: 0 })];
 
 const blind = f => !['last', 'next'].includes(f.limit?.mode);
 export const FEATURES = {
-  pad: { label: 'Pad', make: () => ({ limit1: { mode: 'dim', value: 20 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('First limit')] },
-  pocket: { label: 'Pocket', make: () => ({ limit1: { mode: 'dim', value: 10 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('Depth')] },
-  shaft: { label: 'Shaft', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°')] },
-  groove: { label: 'Groove', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°')] },
+  pad: { label: 'Pad', make: () => ({ limit1: { mode: 'dim', value: 20 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('First limit'), ...thin] },
+  pocket: { label: 'Pocket', make: () => ({ limit1: { mode: 'dim', value: 10 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('Depth'), ...thin] },
+  shaft: { label: 'Shaft', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°'), ...thin] },
+  groove: { label: 'Groove', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°'), ...thin] },
   hole: {
     label: 'Hole', make: () => ({ holeType: 'simple', diameter: 10, limit: { mode: 'dim', value: 15 }, bottom: 'flat', bottomAngle: 120, headDiameter: 18, headDepth: 5, headAngle: 90 }),
     fields: [
@@ -27,8 +29,8 @@ export const FEATURES = {
       { key: 'thread', kind: 'thread', label: 'Thread' }, { key: 'reverse', kind: 'bool', label: 'Reverse direction' },
     ],
   },
-  rib: { label: 'Rib', make: () => ({}), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'path', kind: 'sketch', label: 'Center curve' }] },
-  slot: { label: 'Slot', make: () => ({}), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'path', kind: 'sketch', label: 'Center curve' }] },
+  rib: { label: 'Rib', make: () => ({}), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'path', kind: 'sketch', label: 'Center curve' }, ...thin] },
+  slot: { label: 'Slot', make: () => ({}), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'path', kind: 'sketch', label: 'Center curve' }, ...thin] },
   loft: { label: 'Multi-sections solid', make: () => ({ sketches: [] }), fields: [{ key: 'sketches', kind: 'sketches', label: 'Sections in order' }, { key: 'ruled', kind: 'bool', label: 'Ruled' }] },
   removedloft: { label: 'Removed multi-sections', make: () => ({ sketches: [] }), fields: [{ key: 'sketches', kind: 'sketches', label: 'Sections in order' }, { key: 'ruled', kind: 'bool', label: 'Ruled' }] },
   fillet: { label: 'Edge fillet', short: 'EdgeFillet', make: () => ({ edges: [], radius: 3, radius2: 5 }), fields: [{ key: 'edges', kind: 'refs', label: 'Edges or faces', want: { edge: true, face: true } }, num('radius', 'Radius'), { key: 'variable', kind: 'bool', label: 'Variable radius' }, num('radius2', 'Radius at the other end', 'mm', { when: f => f.variable }), { key: 'flip', kind: 'bool', label: 'Swap ends', when: f => f.variable }] },
