@@ -331,13 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
-**[H-217](formats/h217.md).** Downstream links account for 73 of
-74 Pad cells in the seven chains with a next feature. A Shaft tool
-holds the remaining face through two shells. The eighth Pad is the
-owner output. To test whether the absent Solid rows are intentional,
-compare a matched first Pad and a missing-row Pad across a no-op save
-or a revision with changed first feature. Preserve the refusal until
-the Solid result itself can be established.
+**[H-219](formats/h219.md).** The eight [H-217](formats/h217.md)
+Pads have a single group pointing to their volume. In the nine-face
+case a related R20 design has two groups over one volume, with the
+same number of cells. Their save order is unknown. A controlled
+no-op save and separate rebuild would test whether the second group
+appears on save or only on recomputation. Keep this in the combined
+test plan and leave the missing Solid result open.
 
 **[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
 visibility-only edit with a no-op save to separate the two post-ID
