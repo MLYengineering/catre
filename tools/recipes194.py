@@ -51,10 +51,8 @@ Field = namedtuple('Field', 'name marker type tag value')
 
 
 def rows_of(spec):
-    """{serial: Row} of a specification of R19 or later. Rows that do not read are left out, and counted."""
+    """{serial: Row} of a specification of R17 or later. Rows that do not read are left out, and counted."""
     doc = rows187.Spec(spec)
-    if doc.early:
-        raise Stop('before R19', 0)
     out, unread = {}, 0
     for i in range(len(doc.spans)):
         try:
