@@ -448,7 +448,10 @@ licence of every contributed file. No model or derivative is included.
 
 [H-238](../formats/h238.md) uses A27 and A18 from
 [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
-under the same repository notice. The next control is A19. Only the
+under the same repository notice. [H-242](../formats/h242.md) uses A19
+from that commit, a SolidWorks 2014 STEP export. Its five states share
+one source. The [synthetic controls](../tools/test_stand_part242.py)
+use different dimensions, positions and slot directions. Only the
 digests, aggregate results and independent synthetic tests are shared.
 [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 reads each distinct profile. The 231d154 display reader exposed a

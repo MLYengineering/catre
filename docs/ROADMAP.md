@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-238](../formats/h238.md) transfers two whole plates with five and four slots. | [Combine polygonal stock with eleven Holes and five slots](#next-offline-build). |
-| M6 · Regeneration | On A15 the wrong corner pair preserves volume, centroid and bounds. Comparing occupied material detects the error. | Check both rims and each center after native Update, save and fresh reopen. |
+| M5 · Construction | [A19](../formats/h242.md) combines six straight sides, eleven Holes and five slots. | [Test one allocation scheme across complete parts](#next-offline-build). |
+| M6 · Regeneration | On A19, swapping diagonal slot pairs preserves volume, centroid and bounds. The two cuts differ by 84.111288 mm³ each way. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -83,20 +83,31 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Move from rectangular stock to the A19 NEMA 23 reduction stand-off
-plate in the [same sample](../state/h221.json). The neutral reader
-finds a six-sided profile, eleven through Holes and five slots including
-a central 38.2 mm opening. The [slot route](M5.md#plates-with-through-slots)
-still assumes four corners and at most seven drillings.
+Use the [H-221](../state/h221.json) A20 Open Rail gantry plate to test
+one allocator for both slotted and unslotted stock. Its rounded Pad
+has thirteen through Holes. The old seven-Hole layout and the new
+slotted polygon layout reserve different ID ranges. Compute disjoint
+ranges from the requested operations and their private sketches before
+emitting any row. Keep existing documents readable and reversible.
 
-Reuse the ordered H-231 outline and H-238 slot operation. Replace the
-fixed seven Hole allocation with per-occurrence references and check
-the display budget before accepting the design. Require all 17 stored
-stages. Narrow the central opening from 38.2 to 37.2 mm using only
-the CATPart. Compare with a separately plugged and recut source in
-its original pose. Stop on a changed earlier drilling, lost tangent,
-unreadable cap, missing feature or any residual face. Keep A27 and
-A18 as regression controls.
+Require 14 stored stages on A20. Edit a middle diameter and the last
+diameter separately from the CATPart. Compare each against a fresh
+plug and recut on the STEP source. Exchange two equal-diameter picks
+as the negative control. Reject any shared private row, lost pick,
+changed prefix or nonempty material difference. Recheck A19, A18 and
+A27 with the same commands before admitting a larger design.
+
+### Completed offline · a middle cut on a NEMA 23 stand-off
+
+[H-242](../formats/h242.md) transfers A19 and takes the targeted sample
+to **18 of 61** whole STEP inputs. A 38.2 → 37.2 mm third slot changes
+the last three results by 403.314129 mm³ each. All 85 stages across
+five states and the five placed exports match separate constructions.
+The previous [prediction](https://github.com/MLYengineering/catre/blob/924745fa51f3baf843aace75b11034103ef49851/docs/ROADMAP.md#next-offline-build)
+covered the single width edit. The joint edit and the two wrong-pair
+controls add coverage on the same input. A native run must still
+confirm the two radius constraints, all tangent joins and both subsequent
+cuts after Update, save and fresh reopen.
 
 ### Completed offline · through slots
 
@@ -105,7 +116,7 @@ with five slots and the A18 motor mount with seven Holes and four
 diagonal slots. All 36 original and edited stages and four placed
 exports agree with separate solids. A wrong diagonal slot yields
 the expected volume but changes 7.352445 mm³ each way. The cumulative
-targeted result is 17 of 61. In the combined native run, check both
+targeted result then reached 17 of 61. In the combined native run, check both
 arc radii, all tangent joins and the two centres after Update, save
 and fresh reopen. No native result for this family.
 

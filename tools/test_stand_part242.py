@@ -1,14 +1,16 @@
 """H-242. Full slotted polygon documents, synthetic designs only."""
 from dataclasses import replace
 from importlib.util import find_spec
+from math import pi
 from struct import pack
 from unittest import TestCase, skipUnless
 
-from catre import editor, slot_history, slot_part, slot_spec
+from catre import editor, slot_history, slot_part, slot_reference, slot_spec
 from catre.check_document import read_regions
 from catre.lineage import confirmed
+from catre.machining import Slot
 from catre.scope import read_graph
-from tools import series228
+from tools import brep206, series228, stand242
 from tools.test_stand_spec242 import _stand, _UID
 
 
@@ -29,6 +31,22 @@ class StandPart(TestCase):
         history = slot_history.verify(*(regions[i].payload for i in (20, 16, 23)), recovered)
         self.assertEqual(history['face_counts'], [*range(8, 31, 2), 34, 38, 42, 46, 50])
         self.assertGreater(series228._prefix(self.raw, changed, history['result_bodies'][:15]), 0)
+
+    def test_diagonal_swap_keeps_mass_and_centre_but_moves_material(self):
+        def stored(pair):
+            slots = tuple(Slot((x, y), (x, y+5.), 3.5 if i in pair else 4.) for i, (x, y) in
+                          enumerate(((-20., 0.), (-20., 16.), (20., 0.), (20., 16.))))
+            plan = replace(self.plan, slots=slots)
+            regions = read_regions(slot_part._render(plan, _UID))
+            history = slot_history.verify(*(regions[i].payload for i in (20, 16, 23)), plan)
+            return slot_reference.stored(brep206.walk(regions[20].payload), history['result_bodies'][-1])
+
+        first, other = stored((0, 3)), stored((1, 2))
+        expected = 2*self.plan.length*(5.*.5+pi*(4**2-3.5**2)/4)
+        for volume in stand242._wrong(first, other)['one_way_mm3']:
+            self.assertAlmostEqual(volume, expected, places=6)
+        with self.assertRaisesRegex(ValueError, 'same material'):
+            stand242._wrong(first, first)
 
     def test_rotated_reversed_outline_and_signed_zero(self):
         p = self.plan
