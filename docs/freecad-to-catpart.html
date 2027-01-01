@@ -47,7 +47,7 @@
 <tr><td>revolution_groove_polar</td><td>shaft, groove, pocket, circular pattern</td><td>the same</td><td>31,466.98 mm³</td></tr>
 <tr><td>slot_box_pocket</td><td>a solid and a pocket</td><td>refused</td><td>2,977.95 mm³</td></tr>
 </tbody></table></div>
-<p>Each CATPart was read back and holds the same design. A rectangular pattern becomes separate features, because the direction flags of a native one are not known yet.</p>
+<p>Each CATPart was read back and holds the same design. The pattern in the first file repeats two features, so it becomes separate ones. A row of one feature along X or Y stays a rectangular pattern.</p>
 <h2>When a feature is not known</h2>
 <p>The last file starts with an additive box, which is not read. The part up to there arrives as one solid, and the pocket after it stays editable. The macro refuses a tree with such a solid. A CATPart is possible only where the whole shape can be rebuilt from pads, pockets and holes. In this file it cannot. STEP still works.</p>
 <h2>What changes on the way</h2>
@@ -55,7 +55,7 @@
 <li>One Part Design body keeps its features. Further bodies arrive as solids. There are no assemblies.</li>
 <li>In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes become driving constraints in the CATPart. The others, and sketches of shafts and grooves, hold only by the numbers of the geometry.</li>
 <li>Formulas become numbers.</li>
-<li>A sketch on a face stands at its place and does not follow the face.</li>
+<li>A sketch keeps its place. It follows a plane or a face of a pad or pocket only where the program knows it stands on one.</li>
 </ul>
 <h2>The other way, CATPart to FreeCAD</h2>
 <p>Open a CATPart and choose <strong>Export FreeCAD</strong>. Only features that are understood go along, and the sketches have no constraints. Eight designs written by the program were recomputed in FreeCAD 26.3. Seven had the same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses which side is which.</p>

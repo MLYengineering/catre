@@ -33,7 +33,7 @@ test('a pattern of several features goes place by place', () => {
 });
 test('the plan and the macro write the copies in the same order', () => {
   const b = good(...windows, row), r = planFor(b.K, b.doc, b); assert.equal(r.how, 'features'); assert.ok(r.proof.ok);
-  assert.deepEqual(r.plan.operations.map(o => o.name), ['base', 'boss', 'window', 'boss_2', 'window_2', 'boss_3', 'window_3']);
+  assert.deepEqual(r.plan.operations.filter(o => o.kind !== 'plane').map(o => o.name), ['base', 'boss', 'window', 'boss_2', 'window_2', 'boss_3', 'window_3']);
   const made = macroFor(b.K, b.doc, b).match(/Set F9_\w+ = Solid\.AddNew\w+/g); assert.deepEqual(made.map(t => t.replace(/ = Solid\.AddNew/, ' ')), ['Set F9_F5_1 Pad', 'Set F9_F8_1 Pocket', 'Set F9_F5_2 Pad', 'Set F9_F8_2 Pocket']);
 });
 test('FreeCAD and SolidCraft repeat one feature after the other, and that is not hidden', async () => {
