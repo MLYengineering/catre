@@ -218,6 +218,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | what is carried to each point | the centre of a Hole, else the centre of gravity of the tool | do not write it yet | **counted** | not counted apart | [H-199](../formats/h199.md) |
+| VertexList, each with Label and _Support | names every point the pattern goes to by the last number of its ReportName, without the point of the feature itself. The sketch may hold more points, in 28 designs it does | one entry for each place. NbCopy is their number and one, in 732 of 734 | **counted** | 35 | [H-194](../formats/h194.md) `names190.Part.places` |
 
 ### any
 

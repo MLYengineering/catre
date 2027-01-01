@@ -737,6 +737,19 @@
    "source": "h199"
   },
   {
+   "id": "user-places",
+   "operation": "userpattern",
+   "field": "VertexList, each with Label and _Support",
+   "reads": "names every point the pattern goes to by the last number of its ReportName, without the point of the feature itself. The sketch may hold more points, in 28 designs it does",
+   "writes": "one entry for each place. NbCopy is their number and one, in 732 of 734",
+   "level": "counted",
+   "designs": 35,
+   "producers": 8,
+   "against": 0,
+   "source": "h194",
+   "call": "names190.Part.places"
+  },
+  {
    "id": "body-chain",
    "operation": "any",
    "field": "ResultIN",

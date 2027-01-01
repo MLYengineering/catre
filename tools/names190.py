@@ -256,6 +256,22 @@ class Part:
         sides = listed(self.link(label, '_Supports')) or [self.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
         return [self.stored(self.link(s, '_Support')) for s in sides]
 
+    def places(self, pattern):
+        """The 2DPoint rows a UserPattern goes to, in its own order, without the point of the feature itself.
+
+        VertexList names each of them: the last number of the ReportName of the point stands in the stored name. So a
+        sketch may hold more points than the pattern uses. 734 such patterns in 35 public designs name them so."""
+        demand(self.kind(pattern) == 'UserPattern', 'not a UserPattern')
+        home = [s for s in listed(self.link(pattern, 'ListSpec')) if self.kind(s) == 'PRTSketch']
+        demand(len(home) == 1, 'its places are not in one sketch')
+        known, out = {(self.value(q, 'ReportName') or [None])[-1]: q for q in self.owned.get(home[0], ()) if self.kind(q) == '2DPoint'}, []
+        for v in listed(self.link(pattern, 'VertexList')):
+            tree = self.stored(self.link(self.link(v, 'Label'), '_Support'))
+            demand(tree[1] == home[0] and str(tree[2]).isdigit() and int(tree[2]) in known, 'a place is no point of its sketch')
+            out.append(known[int(tree[2])])
+        demand(out, 'it names no place')
+        return out
+
     # names from sketch and feature rows alone
 
     def sketch_of(self, feature):

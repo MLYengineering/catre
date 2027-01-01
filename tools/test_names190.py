@@ -109,6 +109,30 @@ class Plate(unittest.TestCase):
 
 
 @unittest.skipUnless(SESSION.exists(), 'the session package is not here')
+class Places(unittest.TestCase):
+    """A UserPattern over two of three points of its sketch 20. Made rows, in the form of the public ones."""
+
+    @staticmethod
+    def part(labels=(b'2(E,9)', b'2(E,7)')):
+        def row(s, kind, owner=None, links=None, **fields):
+            return dict(serial=s, kind=kind, fields=[dict(name=k, value=v) for k, v in fields.items()]), dict(owner=owner, links=links or {})
+        rows = [row(20, 'PRTSketch'), row(30, 'Hole'), row(40, 'UserPattern', links=dict(ListSpec=[30, 20], VertexList=[50, 60]))]
+        rows += [row(20+n, '2DPoint', 20, ReportName=[1, n]) for n in (7, 8, 9)]
+        for s, label in zip((50, 60), labels):
+            rows += [row(s, 'FeatureFVTX', 40, dict(Label=s+1)), row(s+1, 'BrpVertex', s, dict(_Support=s+2)),
+                     row(s+2, 'ShortBrpLocation', s+1, dict(_SpecList=20), _Label=label)]
+        return Part(rows)
+
+    def test_the_named_points_in_the_order_of_the_pattern(self):
+        self.assertEqual(self.part().places(40), [29, 27])
+
+    def test_refused(self):
+        with self.assertRaises(ValueError):
+            self.part((b'2(E,5)', b'2(E,7)')).places(40)            # no such point
+        with self.assertRaises(ValueError):
+            self.part().places(30)
+
+
 class TwoPads(unittest.TestCase):
     """The generated design with a second Pad on the top of the first, which failed in CATIA (H-151)."""
     @classmethod
