@@ -840,7 +840,7 @@ def check(view, h, group):
     """What a mesh says that its stored body does not. `h` is the volume as brep206 placed it, `group` its group.
 
     Names first: a mesh with the tags of another body ends here. Then the shape: each corner of a triangle on the
-    surface of its face, each triangle turned outwards, a closed skin, and the volume."""
+    surface of its face, each triangle turned outwards, a closed skin, and the volume. Last what the rows say besides."""
     tags, m, bad = view.tags, view.mesh, []
     members = {f.tag: f for fs in h.solid.shells.values() for f in fs}
     if tags.group != group:
@@ -888,7 +888,43 @@ def check(view, h, group):
         bad.append(f'{torn} sides of triangles without a partner')
     elif abs(inside-size['volume']) > 1.5*m.sag*size['area']+1e-6*size['volume']:
         bad.append('another volume')
-    return bad
+    return bad+besides(view, h)
+
+
+def besides(view, h):
+    """Numbers that a mesh repeats: spheres, boxes, normals, axes and radii. Native parts never leave these rules (h232.md).
+
+    Spheres and boxes are only asked to hold their points. Most native ones are wider than they have to be."""
+    q, x, bad = decode_block(view.block), decode_reps(view.reps), []
+    far = max(map(abs, (v for p in q['points'] for v in p)), default=0.)
+    close = .001+2e-5*max(1., far)
+    if any(dist(p, q['ball'][2:]) > q['ball'][0]+close for p in q['points']):
+        bad.append('the sphere of the mesh does not hold it')
+    boxed = inward = round_ = 0
+    for f, row, (tag, code, values, held, _) in zip(view.mesh.faces, q['faces'], x['faces']):
+        points, s = [q['points'][i] for i in row['ranks']], h.surfaces.get(tag)
+        boxed += any(abs(p[k]-held[k]) > held[3+k]+close for p in points for k in range(3)) or any(dist(p, held[6:9]) > held[9]+close for p in points)
+        wall = code == CYLINDER and s and s.kind == brep206.CYLINDER
+        wide = wall and s.radius > 20*close                     # the places are float32, and say no direction on a smaller one
+        if code != PLANE:
+            ways = []
+            for t in f.triangles:
+                a, b, c = (p for p, _ in t)
+                n = cross(add(b, a, -1), add(c, a, -1))
+                if sqrt(dot(n, n)) > .001*max(dist(a, b), dist(b, c), dist(c, a)) and all(v for _, v in t):
+                    ways += [dot(n, v) >= 0 and (not wide or abs(dot(v, _unit(_up(s, p)))) > .99) for p, v in t]
+            # One in 78 leans the other way on a small native cylinder, half of them near the tip of a cone.
+            inward += len(ways)-sum(ways) > len(ways)/4 if code == CYLINDER else bool(ways) and not any(ways)
+        if wall:
+            w = add(values[:3], s.origin, -1)
+            up = dot(w, s.z)
+            round_ += abs(abs(values[5])-s.radius) > close or sqrt(max(0., dot(w, w)-up*up)) > 3*close
+    for n, what in ((boxed, 'outside of their stated box or sphere'), (inward, 'with normals that do not point outwards'),
+                    (round_, 'on a cylinder with another stated radius or axis')):
+        bad += [f'{n} faces {what}']*(n > 0)
+    off = sum(code == CIRCLE and any(abs(dist(p, values[:3])-values[3]) > 2*close for p in line.points)
+              for line, (_, code, values, _) in zip(view.mesh.lines.values(), x['edges']))
+    return bad+[f'{off} edges beside their stated circle']*(off > 0)
 
 
 def _far(s, p):

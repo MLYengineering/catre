@@ -240,6 +240,14 @@ Pockets and Holes, uneven chamfers, directions of patterns.
 [Counts and the designs against](../formats/h199.md). The rules by operation,
 for whoever writes parts, stand in [one table](FOR-CAD.md).
 
+## Parameters and formulas · H-246
+
+`python3 -m tools.formulas246 PART` computes each formula and says what does not agree.
+CATIA computes in metres and radians: 45,523 of 45,529 give the stored number.
+A bare number beside a length is in metres, so always write `5mm`. A formula that
+is on is named by its result in `Valby`, one that is off never.
+[Rows, texts and states](../formats/h246.md).
+
 ## Coming
 
 Names of faces on Holes, Shafts and Grooves (H-213), and whole files with

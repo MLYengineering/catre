@@ -6,7 +6,7 @@ import unittest
 from tools import body232, brep206, built226, profile98
 from tools.combine196 import scene
 from tools.display232 import (LINE, PLANE, Open, Tags, View, again, alike, around, balls, check, container, decode_block, decode_reps, direction, ears,
-                              encode_block, mesh, normal, read, spans, tags_of, unpacked, volume, write)
+                              encode_block, encode_reps, mesh, normal, read, spans, tags_of, unpacked, volume, write)
 from tools.test_body232 import MADE, link, moved, ring
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,6 +246,28 @@ class Controls(unittest.TestCase):
         bare = [tuple((p, None) for p, _ in t) for t in self.mesh.faces[5].triangles]
         with self.assertRaisesRegex(Open, 'without normals'):
             write([(self.patch(5, triangles=bare), self.tags, PATH)])
+
+    def test_numbers_that_a_mesh_repeats(self):
+        """Spheres, boxes, normals, radii, circles. Each is stored beside the points and the body, and native parts keep to both."""
+        (view,), _ = read(write([(self.mesh, self.tags, PATH)]))
+        q, x = decode_block(view.block), decode_reps(view.reps)
+        wall = next(k for k, f in enumerate(x['faces']) if f[1] == 0x33)
+        arc = next(k for k, e in enumerate(x['edges']) if e[1] == 0x37)
+        faces, edges = list(x['faces']), list(x['edges'])
+
+        def other(block=None, face=None, k=wall, edge=None):
+            rows = dict(x, faces=faces[:k]+[face]+faces[k+1:] if face else faces, edges=edges[:arc]+[edge]+edges[arc+1:] if edge else edges)
+            return check(view._replace(block=encode_block(dict(q, **(block or {}))), reps=encode_reps(rows)), self.shape, self.tags.group)
+        self.assertEqual(other(), [])
+        f, e = faces[wall], edges[arc]
+        self.assertEqual(other(dict(ball=(1., *q['ball'][1:]))), ['the sphere of the mesh does not hold it'])
+        self.assertEqual(other(face=(*f[:3], (999.,)*10, f[4])), ['1 faces outside of their stated box or sphere'])
+        self.assertEqual(other(face=(*f[:2], (*f[2][:5], f[2][5]+1), *f[3:])), ['1 faces on a cylinder with another stated radius or axis'])
+        self.assertEqual(other(face=(*f[:2], (f[2][0]+1, *f[2][1:]), *f[3:])), ['1 faces on a cylinder with another stated radius or axis'])
+        self.assertEqual(other(edge=(*e[:2], (*e[2][:3], e[2][3]+1), e[3])), ['1 edges beside their stated circle'])
+        inward = [f._replace(triangles=[tuple((p, v and tuple(-c for c in v)) for p, v in t) for t in f.triangles]) for f in self.mesh.faces]
+        round_ = sum(f.code != 0x32 for f in self.mesh.faces)
+        self.assertEqual(self.findings(self.mesh._replace(faces=inward)), [f'{round_} faces with normals that do not point outwards'])
 
     def test_cut_bytes(self):
         streams = write([(self.mesh, self.tags, PATH)])

@@ -2,10 +2,11 @@
 
 No corpus, no SciPy, nothing of CATIA."""
 from pathlib import Path
+import struct
 import unittest
 
 from catre.check_document import read_regions
-from tools import body232, brep206, built226, swap232
+from tools import body232, brep206, built226, display232, judge232, swap232
 from tools.swap232 import STREAMS, check, compare, containers, forms, geometry, repack, renumber, write
 
 EXAMPLES = Path(__file__).resolve().parents[1]/'examples'
@@ -157,6 +158,90 @@ class Broken(unittest.TestCase):
         self.finds(self.part(turned, 'CATCGRCont'), 'display232')
 
 
+class Planted(unittest.TestCase):
+    """One wrong statement in a written part, which only the part before or the second reader shows."""
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = write(L1)
+        cls.held = {r[0] if r[0] in ('CATPreview', 'CATDocumentProperty', 'GesToler') else s: (s, r[3]) for s, r in swap232.layout(cls.raw).items()}
+        cls.own = containers(cls.raw)
+
+    def finds(self, seq, blob, *who):
+        bad = check(repack(self.raw, {seq: bytes(blob)}), L1)['bad']
+        self.assertLessEqual(set(who), {x.split(':')[0] for x in bad}, bad)
+
+    def solid(self):
+        cgm = bytearray(self.own['CGMGeom'][1])
+        return cgm, judge232.walk(bytes(cgm))[0]
+
+    def test_an_edge_byte_and_a_curve_cut_short(self):
+        cgm, book = self.solid()
+        edge = [r for r in book.values() if r.kind == judge232.EDGE][-1]
+        cgm[edge.at] ^= 3
+        self.finds(self.own['CGMGeom'][0], cgm, 'judge232')
+        cgm, book = self.solid()
+        line = [r for r in book.values() if r.kind == judge232.LINE][-1]
+        cgm[line.at+18:line.at+26] = struct.pack('<d', struct.unpack_from('<d', line.rest, 10)[0]+1)
+        self.finds(self.own['CGMGeom'][0], cgm, 'leads')
+
+    def test_boxes(self):
+        for by in (-10, 10):
+            cgm, book = self.solid()
+            box = [r for r in book.values() if r.kind == judge232.GROUP and len(r.rest) == 31][-1]
+            cgm[box.at+5:box.at+9] = struct.pack('<f', struct.unpack_from('<f', box.rest, 5)[0]+by)
+            self.finds(self.own['CGMGeom'][0], cgm, 'box')
+
+    def test_foot(self):
+        cgm = bytes(self.own['CGMGeom'][1])
+        at = cgm.rindex(struct.pack('<2d', .001, 1e6))
+        self.finds(self.own['CGMGeom'][0], cgm[:at]+struct.pack('<d', 1.)+cgm[at+8:], 'judge232', 'before')
+
+    def test_streams_that_are_not_touched(self):
+        for name in ('CATPreview', 'CATDocumentProperty', 'GesToler'):
+            seq, blob = self.held[name]
+            with self.subTest(name):
+                self.finds(seq, blob[:300]+bytes([blob[300] ^ 255])+blob[301:], 'before')
+
+    def test_history(self):
+        seq, blob = self.own['CATMFBRP']
+        key = max(v['key'] for all_ in built226.results(blob)[0].values() for v in all_)
+        at = blob.index(b'\2\0'+struct.pack('<I', key))
+        for place, n in ((15, 5), (11, struct.unpack_from('<I', blob, at+11)[0]+9)):
+            self.finds(seq, blob[:at+place]+struct.pack('<I', n)+blob[at+place+4:], 'history', 'before')
+
+    def test_display(self):
+        seq, blob = self.own['CATCGRCont']
+        streams = display232.unpacked(blob)
+        _, a, b = display232.spans(streams['scene'])[0]
+        q = display232.decode_block(streams['scene'][a:b])
+        new = display232.encode_block(dict(q, ball=(1., *q['ball'][1:])))
+        self.assertEqual(blob.count(streams['scene'][a:b]), 1)
+        self.finds(seq, blob.replace(streams['scene'][a:b], new), 'display232', 'before')
+
+
+class Identity(unittest.TestCase):
+    """L1, L1_body and L1_tags are one document for CATIA, unless each gets a name of its own."""
+    def test_own(self):
+        one, two = write(L1, apart=True), write(L1, anew=False, apart=True)
+        self.assertEqual(one, write(L1, apart=True))
+        self.assertEqual(len({*map(tuple, map(swap232.identities, (L1, one, two)))}), 3)
+        self.assertEqual((len(one), swap232.identities(write(L1))), (len(write(L1)), swap232.identities(L1)))
+        self.assertEqual(check(one, L1)['bad'], [])
+        self.assertEqual(check(two, L1), check(L1))
+        for raw in (one, two):
+            for pair in swap232.identities(L1):
+                self.assertFalse([x for x in swap232.spellings(pair) if x in raw])
+        read_regions(one)
+
+    def test_a_place_that_was_forgotten(self):
+        raw = write(L1, apart=True)
+        (new,), (old,) = swap232.identities(raw), swap232.identities(L1)
+        x, y = (swap232.spellings(p)[0] for p in (new, old))
+        self.assertGreater(raw.count(x), 10)
+        for at in (raw.index(x), raw.rindex(x)):
+            self.assertIn('before: identity: one of the document before is left', check(raw[:at]+y+raw[at+len(x):], L1)['bad'])
+
+
 class File(unittest.TestCase):
     def test_no_change_gives_the_same_bytes(self):
         for raw in (L1, L2):
@@ -166,6 +251,15 @@ class File(unittest.TestCase):
         for raw in ((EXAMPLES/'ablate'/'A8_no_solid.CATPart').read_bytes(), L1[:-3000], b'V5_CFV2', b''):
             with self.assertRaises(brep206.Open):
                 write(raw)
+
+    def test_a_corner_that_stays_may_not_list_an_edge_that_goes(self):
+        book = brep206.walk(containers(L1)['CGMGeom'][1])
+        edge = [t for t, r in book.records.items() if r.kind == brep206.EDGE][-1]
+        ends = swap232.links(book.get(edge))[0][:2]
+        rest = {t for v in ends for t in swap232.links(book.get(v))[0]}
+        swap232.stale(book, {edge, *ends, *rest})
+        with self.assertRaisesRegex(brep206.Open, 'lists the station of an edge that goes'):
+            swap232.stale(book, {edge, ends[0]})
 
 
 if __name__ == '__main__':

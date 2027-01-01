@@ -4,6 +4,7 @@ No corpus and no SciPy. One class needs Open CASCADE and catpart-parser, one the
 from collections import Counter
 from importlib.util import find_spec
 from pathlib import Path
+import re
 import struct
 import sys
 import unittest
@@ -13,7 +14,7 @@ from catre import studio
 from catre.archive import LE, SHORT
 from catre.check_document import read_regions
 import tools
-from tools import body232, brep206, built226, display232, empty192, ring232, unbuilt193
+from tools import body232, brep206, built226, display232, empty192, judge232, ring232, unbuilt193
 from tools.ring232 import check, document, form, given, own, parts, volume, write
 
 FORMULA = {(20, 12, 30): 24_127.43, (20, 12, 35): 28_148.67, (20, 10, 35): 32_986.72}
@@ -191,7 +192,8 @@ class Order(unittest.TestCase):
             at = s['CATMFBRP'].index(LE(serial), s['CATMFBRP'].index(SHORT(2)+LE(60)))
             second = struct.unpack_from('<I', s['CATMFBRP'], at-10)[0]
             s['CATMFBRP'] = put(s['CATMFBRP'], at-10, LE(second-1))
-        self.assertEqual(found(spoiled(older)), {'closing': ['the Solid and its result are of two seconds']})
+        self.assertEqual(found(spoiled(older)), {'closing': ['the Solid and its result are of two seconds'],
+                                                 'history': ['the last result is older than one before it']})
         self.assertEqual(ring232.graph(parts(20, 12, 30)['CATMFBRP'], ring232.rows(20, 12, 30))['solid']['second'], 'of its row')
 
 
@@ -374,6 +376,18 @@ class Links(unittest.TestCase):
                 self.assertEqual(body232.frame(cgm), [])
 
 
+class Broken(unittest.TestCase):
+    def test_a_turned_step_is_a_finding_and_no_error(self):
+        """A record under another number leaves a reference without a target. Every reader stops somewhere else."""
+        raw = write()
+        cgm = brep206.extents(raw)[0]
+        at, points = raw.index(cgm), [r for r in brep206.walk(cgm).records.values() if r.kind == 0x64]
+        self.assertTrue(points)
+        for r in points[:3]:
+            p = at+r.end-len(r.data)-1
+            self.assertTrue(any(check(raw[:p]+bytes([raw[p] ^ 0x80])+raw[p+1:]).values()))
+
+
 class Found(unittest.TestCase):
     """Counterexamples. Each has to be found, and the reader that finds it is named."""
     def test_a_tag_of_the_display_that_no_face_has(self):
@@ -445,6 +459,85 @@ class Found(unittest.TestCase):
         doc = empty192.read(parts(20, 12, 30)['CATPrtCont'])
         label = ring232.names(doc)
         return next(o['ident'] for o in doc['rows'] if label.get(o['serial']) == name)
+
+
+class Planted(unittest.TestCase):
+    """What an independent check planted and no reader named. Each is one change, and the reader that finds it is named."""
+    def finds(self, change, *names, **more):
+        bad = found(spoiled(change, **more))
+        self.assertLessEqual(set(names), set(bad), bad)
+        return bad
+
+    def test_one_loop_bit_is_reported_and_no_error(self):
+        def bit(s):
+            book, _, _ = judge232.walk(s['CGMGeom'])
+            loop = next(r for t, r in book.items() if r.kind == judge232.LOOP and t > max(x for x, y in book.items() if y.kind == judge232.SHELL))
+            s['CGMGeom'] = put(s['CGMGeom'], loop.at+2, bytes([s['CGMGeom'][loop.at+2] ^ 1]))
+
+        def side(s):
+            book, _, _ = judge232.walk(s['CGMGeom'])
+            face = next(r for t, r in book.items() if r.kind == judge232.FACE and t > max(x for x, y in book.items() if y.kind == judge232.SHELL))
+            s['CGMGeom'] = put(s['CGMGeom'], face.at, b'\xff\xff')
+        for change in (bit, side):
+            bad = self.finds(change, 'brep206', 'judge232', 'frame')
+            self.assertIn('the box of the body is not compared', bad['frame'][0])
+
+    def test_an_edge_byte(self):
+        def change(s):
+            book, _, _ = judge232.walk(s['CGMGeom'])
+            edge = [r for r in book.values() if r.kind == judge232.EDGE][-1]
+            s['CGMGeom'] = put(s['CGMGeom'], edge.at, bytes([edge.rest[0] ^ 3]))
+        self.assertEqual(list(self.finds(change, 'judge232')), ['judge232'])
+
+    def test_an_outline_that_does_not_read(self):
+        def change(s):
+            wire = [r for r in brep206.walk(s['CGMGeom']).records.values() if r.kind == ring232.WIRE][-1]
+            s['CGMGeom'] = put(s['CGMGeom'], wire.start+2, b'\x37')         # another class
+        self.assertIn('the stored outline is not read', self.finds(change, 'sizes')['sizes'][0])
+
+    def test_history(self):
+        def count(s):
+            at = s['CATMFBRP'].index(SHORT(2)+LE(60))+15
+            s['CATMFBRP'] = put(s['CATMFBRP'], at, LE(5))
+
+        def late(s):
+            at = s['CATMFBRP'].index(SHORT(2)+LE(60))+11
+            s['CATMFBRP'] = put(s['CATMFBRP'], at, LE(struct.unpack_from('<I', s['CATMFBRP'], at)[0]+9))
+        self.assertEqual(self.finds(count, 'history'), {'history': ['the last result is older than one before it']})
+        self.assertEqual(self.finds(late, 'history')['history'], ['a result is younger than every row'])
+
+    def test_modes(self):
+        def change(s):
+            s['CATBRepModeContainer'] = put(s['CATBRepModeContainer'], 40, s['CATBRepModeContainer'][16:20])
+        self.assertEqual(self.finds(change, 'modes'), {'modes': ['HybridBody 3 is paired with Pad 31 and not with its solid']})
+
+    def test_catalogue(self):
+        blob = parts(20, 12, 30)['CATDocumentProperty']
+        counts = [m.end() for m in re.finditer(re.escape(bytes.fromhex('9f2200000000220000000023')), blob)]
+        self.assertEqual(len(counts), 16)
+        for k, at in enumerate(counts):
+            for n in (99, 0) if k else (99,):
+                with self.subTest(place=k, count=n):
+                    self.finds(lambda s: s.update(CATDocumentProperty=put(blob, at, LE(n))), 'leads' if k else 'catalogue')
+        for k, (low, high) in enumerate(zip(counts, counts[1:]), 1):
+            letter = [low+m.start()+2 for m in re.finditer(rb';\x01[A-Za-z]', blob[low:high])][-6]
+            with self.subTest(place=k):
+                bad = found(spoiled(lambda s: s.update(CATDocumentProperty=put(blob, letter, b'Q'))))
+                self.assertIn(list(bad), (['catalogue'], ['leads']))
+
+    def test_preview_and_tail(self):
+        self.finds(lambda s: s.update(CATPreview=put(s['CATPreview'], 300, bytes([s['CATPreview'][300] ^ 255]))), 'preview')
+        raw = bytearray(write())
+        raw[int.from_bytes(raw[8:12], 'big')+30] ^= 1
+        self.assertEqual(found(bytes(raw)), {'file': ['the tail says another sum of the streams']})
+
+    def test_parts_that_catia_took(self):
+        for name in ('ladder/L1_block', 'ladder/L2_through', 'native/K5_13', 'ablate/A5_all_off', 'ablate/A8_no_solid'):
+            held = {k: v[0] for k, v in built226.streams((ROOT/'examples'/(name+'.CATPart')).read_bytes()).items()}
+            doc = empty192.read(held['CATPrtCont'], loose=True)
+            with self.subTest(name):
+                self.assertEqual(ring232.paired(held['CATBRepModeContainer'], doc)+ring232.ages(held['CATMFBRP'], doc)+ring232.pictured(held['CATPreview']), [])
+                self.assertEqual(ring232.catalogued(held['CATDocumentProperty'], held['CATProdCont']), ([], []))
 
 
 class Mesh(unittest.TestCase):
