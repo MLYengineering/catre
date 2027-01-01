@@ -958,7 +958,7 @@
    ],
    "forecast": {
     "walls_as_named": true,
-    "corner_error_mm": 0.0,
+    "corner_error_mm": 2.7e-15,
     "volume_error_mm3": 7.8e-11,
     "centroid_error_mm": 1.5e-12
    },
@@ -970,6 +970,46 @@
     [
      19.5,
      18.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "part of 51 faces, one axis, two bores": {
+   "same_boundary": true,
+   "faces": 51,
+   "corners": 86,
+   "radius_changed": 4,
+   "carrier_moved": 0,
+   "only_trim_changed": 4,
+   "untouched": 43,
+   "planes_turned": 0,
+   "corners_moved": 8,
+   "volume_mm3": [
+    48903.847666326,
+    49291.771527191
+   ],
+   "centroid_mm": [
+    [
+     -232.808958488,
+     -2.1e-13,
+     12.489621048
+    ],
+    [
+     -232.959745413,
+     -2.1e-13,
+     12.48970273
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 8.9e-15,
+    "volume_error_mm3": 7.3e-12,
+    "centroid_error_mm": 5.3e-15
+   },
+   "radius_mm": [
+    [
+     4.2,
+     3.15
     ]
    ],
    "forecast_refused": null
@@ -1055,6 +1095,20 @@
     0.0,
     0.0
    ]
+  },
+  "part of 51 faces, one axis, two bores": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    0.0,
+    387.923860865
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
   }
  },
  "public_pairs": {
@@ -1062,39 +1116,35 @@
   "paths": 807,
   "counts": {
    "another boundary": {
-    "all": 115
+    "all": 221
    },
    "not matched": {
-    "edge with other than two uses": 19,
+    "edge with other than two uses": 36,
     "too many symmetries": 2
    },
    "not placed": {
-    "catalog: signature": 20,
+    "catalog: signature": 21,
     "catalog: trailer": 3,
-    "circle form": 11,
-    "corner that no station places": 226,
-    "curve is not one of the edge": 5,
-    "cylinder form": 15,
+    "curve is not one of the edge": 3,
+    "ellipse form": 1,
     "great circle form": 1,
     "history: body link": 3,
     "history: scope version": 112,
     "no allocation run, an older object stream": 596,
-    "no shown volumes": 581,
+    "no shown volumes": 583,
     "reference width": 36,
-    "several shown volumes": 402,
+    "several shown volumes": 403,
     "shell bits": 21,
-    "surface class 39": 1,
-    "surface class 3d": 3,
-    "turn of a chart curve": 1
+    "surface class 3d": 3
    },
    "same boundary": {
-    "both or only a trim": 18,
-    "only carriers that moved": 113,
-    "only radii": 4,
-    "same body": 492
+    "both or only a trim": 23,
+    "only carriers that moved": 140,
+    "only radii": 5,
+    "same body": 577
    },
    "same stream": {
-    "all": 55
+    "all": 65
    }
   }
  }
