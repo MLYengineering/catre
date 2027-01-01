@@ -23,6 +23,20 @@ class PolygonPart(TestCase):
         plan = _plate(4)
         cls.raw, cls.report = polygon_part.build(replace(plan, section=plan.section[::-1]), identity=cls.uid)
 
+    def test_two_blind_holes_are_not_two_more_pad_edges(self):
+        from catre.check_document import read_regions
+        from catre.spec_stream import parse
+        from tools import extent163
+
+        for order in ('BBT', 'BTB', 'TBB'):
+            with self.subTest(order=order):
+                plan = extent163.build(False, extent163.cuts(order))
+                raw = plan._render(extent163.UID)
+                stream = parse(read_regions(raw)[16].payload)
+                self.assertEqual(sum(r.kind == '2DLine' for r in stream.rows), 9)
+                self.assertFalse(polygon_part.matches(stream))
+                self.assertNotEqual(editor.inspect(raw)['family'], 'M5.13')
+
     def test_six_generators_and_all_five_stored_solids(self):
         r = self.report
         self.assertEqual(r['history']['face_counts'], (8, 10, 12, 14, 16))

@@ -507,5 +507,23 @@
         }
       }
     }
+  },
+  "h206_recheck": {
+    "commit": "431a4820b249024ac76ee1b9a45fae3c0ad13957",
+    "method": "brep206.check(h, book)",
+    "h221_visible_bodies": 16,
+    "h222_stages": 24,
+    "findings": 0,
+    "strict_results_changed": 0
+  },
+  "dispatch_control": {
+    "rectangular_pad_with_two_blind_and_one_through": [
+      "BBT",
+      "BTB",
+      "TBB"
+    ],
+    "total_lines": 9,
+    "pad_lines": 4,
+    "incorrect_polygon_matches": 0
   }
 }

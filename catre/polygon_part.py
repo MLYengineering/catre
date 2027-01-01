@@ -14,11 +14,15 @@ from .scope import need
 
 
 def matches(stream):
-    """Dispatch only. Each Hole has one additional line in its own section."""
+    """Dispatch only. Two blind Holes also add two lines to a rectangle."""
     kinds = [row.kind for row in stream.rows]
+    if 'Hole' not in kinds:
+        return False
+    first = kinds.index('Hole')
     return ('Sketch_Block' in stream.words and kinds.count('Pad') == 1 and
-            '2DCircle' not in kinds and 'Pocket' not in kinds and 'Hole' in kinds and
-            kinds.count('2DLine') == 6+kinds.count('Hole'))
+            '2DCircle' not in kinds and 'Pocket' not in kinds and
+            kinds[:first].count('2DLine') == 6 and
+            kinds[first:].count('2DLine') == kinds.count('Hole'))
 
 
 def _points(plan):
