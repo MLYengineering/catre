@@ -258,3 +258,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-217 | [Where do the eight Pads with missing Solid results lead?](H-217.md) |
 | H-219 | [Does a first Pad need a separate volume for its Solid?](H-219.md) |
 | H-220 | [When can a separate Solid group first be observed?](H-220.md) |
+| H-227 | [Which bytes of a first Solid can the feature predict?](H-227.md) |

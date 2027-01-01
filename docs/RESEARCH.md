@@ -359,6 +359,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-220](../formats/h220.md) · Open for native causality. Measured cap spacing matches both length settings combined on 8/8 single-group Pads. All six adjacent pairs change CGM bytes while the initial Pad spacing and paths stay fixed. The related nine-face parts differ in 14 of 16 sketch elements. A controlled comparison is ready.
 
+[H-227](../formats/h227.md) · A first feature predicts both Solid records with feature metadata on 67/419 controls. With explicit destination metadata 419/419 agree byte for byte. Planar geometry predicts 40 target-only R21 boxes. All 17 missing results remain absent.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
