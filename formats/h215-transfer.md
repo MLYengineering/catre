@@ -82,10 +82,24 @@ endpoints and arc midpoints with the nominal plan.
 
 These are three states of one design. [H-191](h191.md) measures local
 rank on the Pad, with no claim about the full CATIA solver or auxiliary
-Hole sketches. All eight radius rows still lack the Tolerance and Range
-attributes predicted by one public population rule. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+Hole sketches. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 agreed on ordered operands at physical record offsets. Its reader did
 not regenerate the part. No new byte encoding is proposed.
+
+### What changed with Studio #125
+
+At [bd30212](https://github.com/MLYengineering/catre/commit/bd30212747c7f73bfbd25a558f70b4434ea50cdc)
+the H-191 population check flagged all eight radius rows. After
+[Studio #125](https://github.com/MLYengineering/catre/pull/125) the
+same three states have zero such exceptions. The measured volumes,
+rank, contacts and the strict revision failure are unchanged.
+
+The survey uses Range as a proxy for both fields. The transfer check
+now reads Tolerance and Range separately on each stored driving radius
+with CstAttr_Dimension 1. Require one E0 marker each, an empty tolerance
+and four zeros for the range. Removing only Tolerance in a decoded row
+leaves the proxy intact and fails the direct check. This result is for
+the Studio specification route. H-214 uses a different writer.
 
 ## A known reverse revision, with two different comparison results
 

@@ -43,13 +43,12 @@
     "smooth_pairs": 16,
     "checked_pad_relations": 40,
     "geometric_fits": 24,
-    "exceptions": {
-      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
-    },
+    "exceptions": {},
     "cadmpeg_ordered_pairs": 16,
     "nominal_readback_mm3": 26629.756887259562,
     "nominal_difference_mm3": 0.0,
-    "holes": 4
+    "holes": 4,
+    "radius_field_pairs": 8
   },
   "corner_edit": {
     "changes_mm": {
@@ -72,13 +71,12 @@
     "smooth_pairs": 16,
     "checked_pad_relations": 40,
     "geometric_fits": 24,
-    "exceptions": {
-      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
-    },
+    "exceptions": {},
     "cadmpeg_ordered_pairs": 16,
     "nominal_readback_mm3": 26639.413969906676,
     "nominal_difference_mm3": 0.0,
-    "holes": 4
+    "holes": 4,
+    "radius_field_pairs": 8
   },
   "bore_edit": {
     "changes_mm": {
@@ -104,13 +102,12 @@
     "smooth_pairs": 16,
     "checked_pad_relations": 40,
     "geometric_fits": 24,
-    "exceptions": {
-      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
-    },
+    "exceptions": {},
     "cadmpeg_ordered_pairs": 16,
     "nominal_readback_mm3": 26456.969291312133,
     "nominal_difference_mm3": 0.0,
-    "holes": 4
+    "holes": 4,
+    "radius_field_pairs": 8
   },
   "revision": {
     "predicted_removal_mm3": 172.78759594743863,
@@ -131,5 +128,9 @@
     "recut_minus_reference_mm3": 2.8534195735119283e-06,
     "recut_tolerance_mm3": 2.6456967838447525e-06,
     "strict_recut_match": false
+  },
+  "before_studio_125": {
+    "commit": "bd30212747c7f73bfbd25a558f70b4434ea50cdc",
+    "radius_exceptions_each_state": 8
   }
 }

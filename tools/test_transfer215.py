@@ -70,6 +70,14 @@ class Transfer(TestCase):
         self.assertTrue(fit['exact_source_match'])
         raw, initial = bridge.write(plan)
         self.assertEqual(initial['checked_pad_relations'], 20)
+        self.assertEqual(initial['radius_field_pairs'], 4)
+        part = bridge.constraints191.Part(bridge.constraints191.specification(raw))
+        owner = bridge.tangent185.specification(raw).find('Sketch.Pad.1')
+        radius = next(row for row in part.rows.values() if row['role'] == 'Radius')
+        # Range is still present, so the population rule alone would pass.
+        radius['fields'] = [f for f in radius['fields'] if f['name'] != 'Tolerance']
+        with self.assertRaisesRegex(ValueError, 'radius Tolerance'):
+            bridge._radius_defaults(part, owner)
         made, after = bridge.edit(raw, {'bore1.diameter': 5.})
         changed, _ = bridge._read(made)
         self.assertEqual(after['outline']['free'], 0)

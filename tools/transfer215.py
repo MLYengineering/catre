@@ -146,6 +146,25 @@ def _design(plan):
     return dict(schema=studio.SCHEMA, name='Transfer', operations=[pad, *holes])
 
 
+def _radius_defaults(part, owner):
+    """Check both fields. The H-191 population rule uses Range as a proxy."""
+    count = 0
+    for serial in part.constraints(owner):
+        if part.rows[serial].get('number') != 0x2c:
+            continue
+        shown = part.links(serial, 'CstAttr_Dimension')
+        held = part.links(serial, 'values')
+        need(len(shown) == len(held) == 1 and part.rows[shown[0]]['value'] == 1
+             and part.rows[held[0]]['role'] == 'Radius', 'unsupported radius mode')
+        for field in ('Tolerance', 'Range'):
+            markers = [f['marker'] for f in part.rows[held[0]]['fields'] if f['name'] == field]
+            need(markers == [0xe0], 'missing or repeated radius '+field)
+        need(part.value(held[0], 'Tolerance') is None and part.value(held[0], 'Range') == [0.]*4,
+             'unexpected radius defaults')
+        count += 1
+    return count
+
+
 def _audit(raw, n, cadmpeg=None):
     """Measure the serialized constraints. Do not infer success from the request."""
     doc = tangent185.specification(raw)
@@ -164,8 +183,8 @@ def _audit(raw, n, cadmpeg=None):
         residuals = constraints191.fit(part, serial)
         need(part.value(serial, 'mode_integer') == constraints191.DRIVING and residuals
              and max(map(abs, residuals)) < 1e-6, 'unverified driving constraint')
-    need(all(not failures or key.startswith('a radius with CstAttr_Dimension')
-             for key, (_, _, failures) in rules.items()), 'broken constraint references')
+    need(_radius_defaults(part, owner) == n, 'radius coverage')
+    need(all(not failures for _, _, failures in rules.values()), 'broken constraint references')
     fit_count, total, _ = rules['the geometry fits the constraint']
     need(not rank['free'] and fit_count == total and len(part.constraints(owner)) == 5*n,
          'constraint fit or outline rank')
@@ -173,7 +192,7 @@ def _audit(raw, n, cadmpeg=None):
     need(counts == Counter(tangency=2*n, radius=n, distance=n, vertical=n//2, horizontal=n//2),
          'lost a driving relation')
     result = dict(outline=rank, constraints=dict(counts), smooth_pairs=len(hits),
-                  checked_pad_relations=len(part.constraints(owner)),
+                  checked_pad_relations=len(part.constraints(owner)), radius_field_pairs=n,
                   geometric_fits=fit_count, exceptions={k: len(v[2]) for k, v in rules.items() if v[2]})
     if cadmpeg:
         (design, _, _), findings = reader141._read(cadmpeg, raw)
