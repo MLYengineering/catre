@@ -329,7 +329,7 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 ## Built features and a judge of rebuilt solids
 
 * [H-226](formats/h226.md) says what each stream holds once a feature is built. `tools/built226.py` finds the gap in every catre CAD part and in E29, and none in K5.13, L1, K14, K18 and K20. Of 1,576 up-to-date public parts it flags 81.
-* The smallest next native case is L1 with only its stored solid written by `tools/body232.py`, then a disc, then a ring. None of them is made yet.
+* The smallest next native case is made: L1 and L2 with only their stored solids written by `tools/body232.py` ([note](formats/h232-l1.md), `python3 -m tools.swap232 write IN OUT`). CATIA opened, updated and saved the plain L1 and L2 in the first session and kept their solids. It did not edit them there, so plain L1 and its height edit belong in the same session. The [ring](formats/h232.md) is written and being mended after its check.
 * [H-234](formats/h234.md) compares a rebuilt solid with the displayed mesh by its corners. At e030bcc catre CAD opened 169 of 823 public designs completely. 139 have the right solid, 25 a wrong one, 5 no verdict.
 * A feature is switched off in two ways, `NewActivity` 0 or the own `Activity` at 1 ([H-193](formats/h193.md#another-reading)).
 
