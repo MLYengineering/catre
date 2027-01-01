@@ -1,0 +1,699 @@
+// The solid modeller: features of a document in, a named boundary representation out. Runs in a worker or in node.
+import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 } from './geom.js';
+import { evaluate, scopeOf } from './expr.js';
+import { regions, table, curve, chains } from './profile.js';
+
+export class Kernel {
+  constructor(oc) {
+    this.oc = oc;
+    this.cache = [];
+    this.T = oc.TopAbs_ShapeEnum;
+  }
+
+  // ------------------------------------------------------------ small tools
+  pnt(p) { return new this.oc.gp_Pnt(p[0], p[1], p[2]); }
+  dir(p) { return new this.oc.gp_Dir(p[0], p[1], p[2]); }
+  vec(p) { return new this.oc.gp_Vec(p[0], p[1], p[2]); }
+  ax2(o, n, x) { return x ? new this.oc.gp_Ax2(this.pnt(o), this.dir(n), this.dir(x)) : new this.oc.gp_Ax2(this.pnt(o), this.dir(n)); }
+  xyz(p) { return [p.X(), p.Y(), p.Z()]; }
+  explore(shape, kind) {
+    // Each face or edge once, in the order of the shape.
+    const seen = this.index([]), out = [];
+    for (const e = new this.oc.TopExp_Explorer(shape, this.T[`TopAbs_${kind}`]); e.More(); e.Next()) {
+      const s = e.Current();
+      if (seen.add(s)) out.push(s);
+    }
+    return out;
+  }
+  faces(shape) { return this.explore(shape, 'FACE').map(f => this.oc.TopoDS.Face(f)); }
+  edges(shape) { return this.explore(shape, 'EDGE').map(f => this.oc.TopoDS.Edge(f)).filter(e => !this.oc.BRep_Tool.Degenerated(e)); }
+  // The place of a shape in a list, whatever its orientation.
+  index(shapes) {
+    const at = new Map(), hash = s => this.oc.ReplicadShapeHasher.HashCode(s, 2147483647);
+    let n = 0;
+    const of = s => at.get(hash(s))?.find(([t]) => t.IsSame(s))?.[1] ?? -1;
+    const add = s => { if (of(s) >= 0) return false; const h = hash(s); if (!at.has(h)) at.set(h, []); at.get(h).push([s, n++]); return true; };
+    shapes.forEach(s => { if (!add(s)) n++; });
+    return { of, add, free: () => at.clear() };
+  }
+  list(shapes) { const l = new this.oc.NCollection_List_TopoDS_Shape(); shapes.forEach(s => l.Append(s)); return l; }
+  items(l) { const out = []; while (l.Size()) { out.push(l.First()); l.RemoveFirst(); } return out; }
+  why(e) {
+    try {
+      if (e instanceof WebAssembly.Exception || typeof e === 'number') {
+        const m = this.oc.getExceptionMessage?.(e);
+        return [].concat(m).filter(Boolean).join(': ') || 'the geometry kernel failed';
+      }
+    } catch { /* fall through */ }
+    return e?.message || String(e);
+  }
+
+  value(x, scope) { return evaluate(x, scope); }
+  props(shape) {
+    const g = new this.oc.GProp_GProps(), a = new this.oc.GProp_GProps();
+    this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false);
+    this.oc.BRepGProp.SurfaceProperties(shape, a, false, false);
+    const volume = g.Mass(), cog = volume ? this.xyz(g.CentreOfMass()) : [0, 0, 0];
+    const inertia = volume ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(d => g.MomentOfInertia(new this.oc.gp_Ax1(this.pnt(cog), this.dir(d)))) : [0, 0, 0];
+    return { volume, area: a.Mass(), cog, inertia, box: this.box(shape) };
+  }
+  volume(shape) { const g = new this.oc.GProp_GProps(); this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false); return g.Mass(); }
+  box(shape) {
+    const b = new this.oc.Bnd_Box();
+    this.oc.BRepBndLib.AddOptimal(shape, b, false, false);
+    if (b.IsVoid()) return null;
+    const g = 1e-7, near = x => Math.round(x * 1e6) / 1e6 + 0;
+    return [[b.GetXMin() + g, b.GetYMin() + g, b.GetZMin() + g], [b.GetXMax() - g, b.GetYMax() - g, b.GetZMax() - g]].map(p => p.map(near));
+  }
+
+  faceInfo(face) {
+    const s = new this.oc.BRepAdaptor_Surface(face, true), T = this.oc.GeomAbs_SurfaceType, kind = s.GetType();
+    const u = (s.FirstUParameter() + s.LastUParameter()) / 2, v = (s.FirstVParameter() + s.LastVParameter()) / 2;
+    const ok = Number.isFinite(u) && Math.abs(u) < 1e50 && Number.isFinite(v) && Math.abs(v) < 1e50;
+    const back = face.Orientation() === this.oc.TopAbs_Orientation.TopAbs_REVERSED ? -1 : 1;
+    const g = new this.oc.GProp_GProps();
+    this.oc.BRepGProp.SurfaceProperties(face, g, false, false);
+    const at = this.xyz(g.CentreOfMass()), info = { kind: 'surface', at, area: g.Mass() };
+    if (kind === T.GeomAbs_Plane) {
+      const q = s.Plane(), n = this.xyz(q.Axis().Direction());
+      info.kind = 'plane';
+      info.n = mul(n, q.Direct() ? back : -back);
+    } else if (kind === T.GeomAbs_Cylinder) {
+      const q = s.Cylinder(), a = q.Axis();
+      Object.assign(info, { kind: 'cylinder', r: q.Radius(), o: this.xyz(a.Location()), d: this.xyz(a.Direction()) });
+      if (ok) {
+        const p = this.xyz(s.Value(u, v)), w = sub(p, info.o);
+        info.out = unit(sub(w, mul(info.d, dot(w, info.d))));
+        info.hollow = (q.Position().Direct() ? back : -back) < 0;
+        info.on = p;
+      }
+    } else if (kind === T.GeomAbs_Cone) info.kind = 'cone';
+    else if (kind === T.GeomAbs_Sphere) info.kind = 'sphere';
+    else if (kind === T.GeomAbs_Torus) info.kind = 'torus';
+    return info;
+  }
+  edgeInfo(edge) {
+    const c = new this.oc.BRepAdaptor_Curve(edge), T = this.oc.GeomAbs_CurveType, a = c.FirstParameter(), b = c.LastParameter();
+    const at = t => this.xyz(c.Value(t)), info = { kind: 'curve', p1: at(a), p2: at(b), at: at((a + b) / 2) };
+    const g = new this.oc.GProp_GProps();
+    this.oc.BRepGProp.LinearProperties(edge, g, false, false);
+    info.length = g.Mass();
+    if (c.GetType() === T.GeomAbs_Line) { info.kind = 'line'; info.d = unit(sub(info.p2, info.p1)); }
+    else if (c.GetType() === T.GeomAbs_Circle) {
+      const q = c.Circle(), x = q.Axis();
+      Object.assign(info, { kind: 'circle', r: q.Radius(), c: this.xyz(q.Location()), d: this.xyz(x.Direction()), full: b - a > 2 * Math.PI - 1e-6 });
+    }
+    return info;
+  }
+
+  // ------------------------------------------------------------ names
+  // A body is { shape, names }: one name per face in the order of the shape.
+  // A face keeps its name through every later feature, so an edge is found again by its two faces.
+  named(maker, shape, sources, prefix, generated) {
+    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null);
+    for (const { shape: f, name } of sources) {
+      const now = this.items(maker.Modified(f));
+      const kept = now.length ? now : (maker.IsDeleted(f) ? [] : [f]);
+      for (const k of kept) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = name; }
+      if (generated) for (const k of this.items(maker.Generated(f))) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = `${prefix}:${generated}:${name}`; }
+    }
+    let n = 0;
+    for (let i = 0; i < names.length; i++) if (!names[i]) names[i] = `${prefix}:${++n}`;
+    ix.free();
+    return { shape, names };
+  }
+  sources(body) { return this.faces(body.shape).map((shape, i) => ({ shape, name: body.names[i] })); }
+
+  boolean(kind, body, tools, prefix) {
+    const Op = this.oc[`BRepAlgoAPI_${kind}`];
+    const op = new Op();
+    op.SetArguments(this.list([body.shape]));
+    op.SetTools(this.list(tools.map(t => t.shape)));
+    op.SetRunParallel(false);
+    op.Build();
+    if (op.HasErrors()) throw new Error('the solids cannot be combined');
+    op.SimplifyResult(true, true, 1e-7);
+    const shape = op.Shape();
+    if (!this.explore(shape, 'SOLID').length) throw new Error(kind === 'Fuse' ? 'nothing was added' : 'nothing of the part is left');
+    return this.named(op, shape, [...this.sources(body), ...tools.flatMap(t => this.sources(t))], prefix);
+  }
+
+  moved(body, trsf, tag) {
+    const op = new this.oc.BRepBuilderAPI_Transform(body.shape, trsf, true, false), shape = op.Shape();
+    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
+    this.sources(body).forEach(({ shape: f, name }) => { const i = ix.of(op.ModifiedShape(f)); if (i >= 0) names[i] = `${name}@${tag}`; });
+    for (let i = 0; i < names.length; i++) names[i] ??= `${tag}:${i}`;
+    ix.free();
+    return { shape, names };
+  }
+
+  // ------------------------------------------------------------ references to faces and edges
+  topology(body) {
+    if (body.topo) return body.topo;
+    const faces = this.faces(body.shape), edges = this.edges(body.shape), ix = this.index(edges);
+    const sides = edges.map(() => []);
+    faces.forEach((f, i) => this.edges(f).forEach(e => { const k = ix.of(e); if (k >= 0 && !sides[k].includes(i)) sides[k].push(i); }));
+    ix.free();
+    return body.topo = { faces, edges, sides, faceInfo: faces.map(f => this.faceInfo(f)), edgeInfo: edges.map(e => this.edgeInfo(e)) };
+  }
+  edgeNames(body, k) { const t = this.topology(body); return t.sides[k].map(i => body.names[i]).sort(); }
+  findFace(body, ref) {
+    const t = this.topology(body);
+    let found = body.names.map((n, i) => [n, i]).filter(([n]) => n === ref.f).map(([, i]) => i);
+    if (!found.length && ref.at) {
+      found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
+    }
+    if (!found.length) throw new Error('a face that was selected is no longer there');
+    return ref.at ? found.sort((a, b) => dist(t.faceInfo[a].at, ref.at) - dist(t.faceInfo[b].at, ref.at))[0] : found[0];
+  }
+  findEdge(body, ref) {
+    const t = this.topology(body), key = [...(ref.f || [])].sort().join('|');
+    let found = t.edges.map((_, k) => k).filter(k => key && this.edgeNames(body, k).join('|') === key);
+    if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
+    if (!found.length) throw new Error('an edge that was selected is no longer there');
+    return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at))[0] : found[0];
+  }
+  // Selected edges, with every edge of a selected face.
+  pickedEdges(body, refs) {
+    const t = this.topology(body), out = new Set();
+    for (const r of refs || []) {
+      if (r.k === 'face') { const i = this.findFace(body, r); t.sides.forEach((s, k) => s.includes(i) && out.add(k)); }
+      else out.add(this.findEdge(body, r));
+    }
+    if (!out.size) throw new Error('no edge is selected');
+    return [...out];
+  }
+
+  // ------------------------------------------------------------ sketches
+  edgeOf(c, frame, vertex) {
+    const oc = this.oc, P = q => this.pnt(to3(frame, q[0], q[1]));
+    if (c.kind === 'circle') return new oc.BRepBuilderAPI_MakeEdge(new oc.gp_Circ(this.ax2(to3(frame, ...c.c), frame.n, frame.h), c.r)).Edge();
+    const a = vertex(c.a), b = vertex(c.b);
+    if (c.kind === 'line') return new oc.BRepBuilderAPI_MakeEdge(a, b).Edge();
+    if (c.kind === 'arc') {
+      const m = [c.c[0] + c.r * Math.cos(c.a0 + c.sweep / 2), c.c[1] + c.r * Math.sin(c.a0 + c.sweep / 2)];
+      return new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfCircle(P(c.a), P(m), P(c.b)).Value(), a, b).Edge();
+    }
+    const pts = new oc.NCollection_HArray1_gp_Pnt(1, c.pts.length);
+    c.pts.forEach((q, i) => pts.SetValue(i + 1, P(q)));
+    const g = new oc.GeomAPI_Interpolate(pts, false, 1e-6);
+    g.Perform();
+    return new oc.BRepBuilderAPI_MakeEdge(g.Curve(), a, b).Edge();
+  }
+  wire(loop, frame, closed = true) {
+    const made = [], vertex = p => {
+      const old = made.find(([q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-5);
+      if (old) return old[1];
+      const v = new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(to3(frame, ...p))).Vertex();
+      made.push([p, v]);
+      return v;
+    };
+    const w = new this.oc.BRepBuilderAPI_MakeWire();
+    for (const c of loop) w.Add(this.edgeOf(c, frame, vertex));
+    if (!w.IsDone()) throw new Error(closed ? 'the profile does not close' : 'the path is broken');
+    return w.Wire();
+  }
+  face(region, frame) {
+    const plane = new this.oc.gp_Pln(this.pnt(frame.o), this.dir(frame.n));
+    const f = new this.oc.BRepBuilderAPI_MakeFace(plane, this.wire(region.outer, frame), true);
+    for (const h of region.holes) f.Add(this.oc.TopoDS.Wire(this.wire(h, frame).Reversed()));
+    if (!f.IsDone()) throw new Error('the profile cannot be filled');
+    return f.Face();
+  }
+  // Which curve of the sketch an edge of a face came from.
+  entityAt(p2, curves) {
+    let best = null, d0 = 1e-3;
+    for (const c of curves) {
+      let d;
+      if (c.kind === 'circle') d = Math.abs(Math.hypot(p2[0] - c.c[0], p2[1] - c.c[1]) - c.r);
+      else if (c.kind === 'arc') d = Math.hypot(p2[0] - c.via[0], p2[1] - c.via[1]);
+      else if (c.kind === 'line') d = Math.hypot(p2[0] - (c.a[0] + c.b[0]) / 2, p2[1] - (c.a[1] + c.b[1]) / 2);
+      else d = Math.min(...c.pts.map(q => Math.hypot(p2[0] - q[0], p2[1] - q[1]))) * 1e-3;
+      if (d < d0) { d0 = d; best = c; }
+    }
+    return best?.id;
+  }
+
+  // ------------------------------------------------------------ sweeps
+  // One solid per region of a sketch. `make` turns a face into a sweep.
+  swept(f, sk, make, prefix) {
+    const t = table(sk.sketch), curves = sk.sketch.entities.map(e => curve(e, t)).filter(Boolean);
+    return regions(sk.sketch, sk.name).map((region, r) => {
+      const face = this.face(region, sk.frame), op = make(face), shape = op.Shape();
+      const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
+      for (const e of this.edges(face)) {
+        const id = this.entityAt(to2(sk.frame, this.edgeInfo(e).at), curves);
+        for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0) names[i] = `${prefix}:side:${id}`; }
+      }
+      // A full turn does not report the flat faces. They hold the edge they came from.
+      if (make.full) for (let i = 0; i < faces.length; i++) if (!names[i]) {
+        for (const e of this.edges(face)) {
+          const m = this.edgeInfo(e).at, v = new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(m)).Vertex(), d = new this.oc.BRepExtrema_DistShapeShape();
+          d.LoadS1(v); d.LoadS2(faces[i]); d.Perform(new this.oc.Message_ProgressRange());
+          if (d.Value() < 1e-6) { names[i] = `${prefix}:side:${this.entityAt(to2(sk.frame, m), curves)}`; break; }
+        }
+      }
+      for (let i = 0; i < faces.length; i++) if (!names[i]) {
+        const info = this.faceInfo(faces[i]), low = Math.abs(dot(sub(info.at, sk.frame.o), sk.frame.n) - (make.from ?? 0)) < 1e-6;
+        names[i] = `${prefix}:${low ? 'start' : 'end'}${r ? r + 1 : ''}`;
+      }
+      ix.free();
+      return { shape, names };
+    });
+  }
+  prism(f, sk, a, b) {
+    if (b - a < 1e-6) throw new Error('the limits leave no thickness');
+    const base = { ...sk, frame: { ...sk.frame, o: to3(sk.frame, 0, 0, a) } };
+    const make = face => new this.oc.BRepPrimAPI_MakePrism(face, this.vec(mul(sk.frame.n, b - a)), false, true);
+    make.from = 0;
+    return this.swept(f, base, make, f.id);
+  }
+
+  // The range of a pad or pocket along the normal of its sketch.
+  range(f, sk, state, V, sign) {
+    const far = () => {
+      if (!state.body) throw new Error('there is no solid yet to reach through');
+      const b = this.box(state.body.shape), c = [];
+      for (let i = 0; i < 8; i++) c.push(dot(sub([b[i & 1][0], b[i >> 1 & 1][1], b[i >> 2 & 1][2]], sk.frame.o), sk.frame.n));
+      return [Math.min(...c), Math.max(...c)];
+    };
+    const reach = (limit, d) => {
+      const mode = limit?.mode || 'dim';
+      if (mode === 'dim') return V(limit?.value ?? 0, 'length');
+      if (mode === 'last') { const [lo, hi] = far(); return Math.max(0, d > 0 ? hi : -lo); }
+      if (mode === 'plane') {
+        const p = this.plane(limit.ref, state), off = V(limit.value ?? 0, 'offset');
+        if (Math.abs(Math.abs(dot(p.n, sk.frame.n)) - 1) > 1e-9) throw new Error('the limiting plane is not parallel to the sketch');
+        return d * dot(sub(p.o, sk.frame.o), sk.frame.n) + off;
+      }
+      throw new Error(`unknown limit ${mode}`);
+    };
+    const d = f.reverse ? -sign : sign;
+    const one = reach(f.limit1, d), two = f.symmetric ? one : reach(f.limit2 || { value: 0 }, -d);
+    return d > 0 ? [-two, one] : [-one, two];
+  }
+
+  plane(ref, state) {
+    if (typeof ref === 'string' && PLANES[ref]) return PLANES[ref];
+    if (typeof ref === 'string') { const p = state.planes[ref]; if (!p) throw new Error('the plane is not there'); return p; }
+    if (ref?.k === 'face') {
+      if (!state.body) throw new Error('the face is not there');
+      const info = this.topology(state.body).faceInfo[this.findFace(state.body, ref)];
+      if (info.kind !== 'plane') throw new Error('the selected face is not flat');
+      return frameFor(info.at, info.n);
+    }
+    throw new Error('no plane is selected');
+  }
+  // An axis for a pattern or a shaft: an origin axis, the normal of a plane, a straight edge or a round face.
+  axis(ref, state) {
+    const A = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
+    if (typeof ref === 'string' && A[ref]) return { o: [0, 0, 0], d: A[ref] };
+    if (ref?.k === 'edge') {
+      const e = this.topology(state.body).edgeInfo[this.findEdge(state.body, ref)];
+      if (e.kind === 'line') return { o: e.p1, d: e.d };
+      if (e.kind === 'circle') return { o: e.c, d: e.d };
+      throw new Error('the selected edge has no direction');
+    }
+    if (ref?.k === 'face') {
+      const i = this.topology(state.body).faceInfo[this.findFace(state.body, ref)];
+      if (i.kind === 'cylinder') return { o: i.o, d: i.d };
+      if (i.kind === 'plane') return { o: i.at, d: i.n };
+      throw new Error('the selected face has no axis');
+    }
+    const p = this.plane(ref, state);
+    return { o: p.o, d: p.n };
+  }
+  sketchAxis(f, sk) {
+    if (f.axis === 'H' || f.axis === 'V') return { o: sk.frame.o, d: f.axis === 'H' ? sk.frame.h : sk.frame.v };
+    const t = table(sk.sketch), e = sk.sketch.entities.find(e => e.type === 'line' && (f.axis ? e.id === f.axis : e.axis));
+    if (!e) throw new Error('the sketch has no axis. Draw one, or take H or V');
+    const a = to3(sk.frame, ...t.xy(e.p1)), b = to3(sk.frame, ...t.xy(e.p2));
+    return { o: a, d: unit(sub(b, a)) };
+  }
+
+  // The cutter of a hole, turned about its axis. Lengths follow CATIA: the depth reaches the shoulder of a pointed
+  // bottom, and the cone of a countersunk head ends at the bore at the head depth.
+  holeProfile(f, depth, V) {
+    const r = V(f.diameter, 'diameter') / 2, rad = a => a * Math.PI / 360, pts = [];
+    if (!(r > 0)) throw new Error('the diameter has to be positive');
+    if (!(depth > 0)) throw new Error('the depth has to be positive');
+    const hd = f.headDepth === undefined ? 0 : V(f.headDepth, 'head depth'), type = f.holeType || 'simple';
+    let names = [];
+    if (type === 'simple') { pts.push([0, 0], [r, 0]); names = ['top']; }
+    if (type === 'tapered') { pts.push([0, 0], [r + depth * Math.tan(rad(V(f.headAngle, 'angle'))), 0]); names = ['top']; }
+    if (type === 'counterbored') {
+      const R = V(f.headDiameter, 'head diameter') / 2;
+      if (R <= r || hd >= depth || !(hd > 0)) throw new Error('the head has to be wider and shorter than the hole');
+      pts.push([0, 0], [R, 0], [R, hd], [r, hd]); names = ['top', 'head', 'seat'];
+    }
+    if (type === 'countersunk') {
+      const a = Math.tan(rad(V(f.headAngle, 'head angle')));
+      if (!(hd > 0) || hd >= depth) throw new Error('the head has to be shorter than the hole');
+      pts.push([0, 0], [r + hd * a, 0], [r, hd]); names = ['top', 'sink'];
+    }
+    if (type === 'counterdrilled') {
+      const R = V(f.headDiameter, 'head diameter') / 2, h = (R - r) / Math.tan(rad(V(f.headAngle, 'head angle')));
+      if (R <= r || hd + h >= depth || !(hd > 0)) throw new Error('the head has to be wider and shorter than the hole');
+      pts.push([0, 0], [R, 0], [R, hd], [r, hd + h]); names = ['top', 'head', 'sink'];
+    }
+    pts.push([r, depth]); names.push('wall');
+    const v = f.bottom === 'v' && f.limit?.mode !== 'last' ? V(f.bottomAngle ?? 120, 'bottom angle') : 0;
+    pts.push([0, depth + (v ? r / Math.tan(rad(v)) : 0)]); names.push('bottom');
+    return { pts, names };
+  }
+  holeTool(f, at, d, depth, V, tag) {
+    const { pts, names } = this.holeProfile(f, depth, V);
+    const x = unit(cross(d, Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+    const P = ([r, z]) => this.pnt(add(add(at, mul(x, r)), mul(d, z)));
+    const w = new this.oc.BRepBuilderAPI_MakeWire(), edges = [];
+    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; const e = new this.oc.BRepBuilderAPI_MakeEdge(P(p), P(q)).Edge(); edges.push(e); w.Add(e); });
+    const face = new this.oc.BRepBuilderAPI_MakeFace(w.Wire(), true).Face();
+    const op = new this.oc.BRepPrimAPI_MakeRevol(face, new this.oc.gp_Ax1(this.pnt(at), this.dir(d)), false), shape = op.Shape();
+    const faces = this.faces(shape), ix = this.index(faces), out = faces.map((_, i) => `${f.id}:${tag}:${i}`);
+    const mids = pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
+    for (const e of this.edges(face)) {
+      const m = sub(this.edgeInfo(e).at, at), rz = [dot(m, x), dot(m, d)];
+      const k = mids.findIndex(q => Math.hypot(q[0] - rz[0], q[1] - rz[1]) < 1e-5);
+      for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && names[k]) out[i] = `${f.id}:${names[k]}:${tag}`; }
+    }
+    ix.free();
+    return { shape, names: out };
+  }
+
+  // ------------------------------------------------------------ features
+  apply(f, state, V) {
+    const need = (ok, why) => { if (!ok) throw new Error(why); };
+    const sketchOf = id => { const s = state.sketches[id]; need(s, 'its sketch is not there'); return s; };
+    const body = () => { need(state.body, 'there is no solid yet'); return state.body; };
+    const put = (tools, sign) => {
+      if (sign > 0) return state.body ? this.boolean('Fuse', state.body, tools, f.id)
+        : tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
+      return this.boolean('Cut', body(), tools, f.id);
+    };
+    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
+    const note = more => { state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; };
+
+    switch (f.type) {
+      case 'plane': {
+        if (f.mode === 'angle') {
+          const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
+          const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
+          state.planes[f.id] = frameFor(x.o, turn(p.n));
+        } else {
+          const p = this.plane(f.ref, state), d = V(f.offset ?? 0, 'offset') * (f.reverse ? -1 : 1);
+          state.planes[f.id] = { ...p, o: add(p.o, mul(p.n, d)) };
+        }
+        note({ frame: state.planes[f.id] });
+        return;
+      }
+      case 'sketch': {
+        const frame = this.plane(f.support, state);
+        state.sketches[f.id] = { id: f.id, name: f.name, frame, sketch: f };
+        note({ frame });
+        return;
+      }
+      case 'pad': case 'pocket': {
+        const sign = f.type === 'pad' ? 1 : -1, sk = sketchOf(f.sketch), [a, b] = this.range(f, sk, state, V, sign);
+        keep(this.prism(f, sk, a, b), sign, { range: [a, b], frame: sk.frame });
+        return;
+      }
+      case 'shaft': case 'groove': {
+        const sk = sketchOf(f.sketch), x = this.sketchAxis(f, sk), one = V(f.angle1 ?? 360, 'angle'), two = V(f.angle2 ?? 0, 'angle'), all = one + two;
+        need(all > 0 && all <= 360 + 1e-9, 'the angles add up to more than a full turn');
+        const ax = new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), T = new this.oc.gp_Trsf();
+        T.SetRotation(ax, -two * Math.PI / 180);
+        const make = face => {
+          const start = two ? this.oc.TopoDS.Face(new this.oc.BRepBuilderAPI_Transform(face, T, true, false).Shape()) : face;
+          const op = all >= 360 - 1e-9 ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
+          return two ? { Shape: () => op.Shape(), Generated: () => new this.oc.NCollection_List_TopoDS_Shape() } : op;
+        };
+        make.full = all >= 360 - 1e-9;
+        const tools = this.swept(f, sk, make, f.id);
+        for (const t of tools) if (this.volume(t.shape) < 0) t.shape = t.shape.Reversed();
+        keep(tools, f.type === 'shaft' ? 1 : -1, { axis: x, frame: sk.frame, angles: [one, two] });
+        return;
+      }
+      case 'hole': {
+        const sk = sketchOf(f.sketch), t = table(sk.sketch), d = mul(sk.frame.n, f.reverse ? 1 : -1);
+        const centres = sk.sketch.entities.filter(e => !e.construction && (e.type === 'circle' || (e.type === 'point' && e.hole))).map(e => e.type === 'circle' ? t.xy(e.c) : [e.x, e.y]);
+        need(centres.length, 'the sketch of a hole needs at least one point');
+        let depth;
+        if (f.limit?.mode === 'last') {
+          const b = this.box(body().shape);
+          depth = 1;
+          for (let i = 0; i < 8; i++) depth = Math.max(depth, dot(sub([b[i & 1][0], b[i >> 1 & 1][1], b[i >> 2 & 1][2]], sk.frame.o), d) + 1);
+        } else depth = V(f.limit?.value, 'depth');
+        const at = centres.map(c => to3(sk.frame, ...c));
+        keep(at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), -1, { at, d, depth, frame: sk.frame, centres });
+        return;
+      }
+      case 'rib': case 'slot': {
+        const sk = sketchOf(f.sketch), path = sketchOf(f.path), t = table(path.sketch);
+        const curves = path.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, t)).filter(Boolean);
+        const { loops, open } = chains(curves), all = [...loops, ...open];
+        need(all.length === 1, 'the path has to be one connected curve');
+        const spine = this.wire(all[0], path.frame, false);
+        const tools = regions(sk.sketch, sk.name).map(r => {
+          need(!r.holes.length, 'the profile of a rib holds one outline without openings');
+          const op = new this.oc.BRepOffsetAPI_MakePipeShell(spine);
+          op.SetMode(this.dir(path.frame.n));
+          op.SetTransitionMode(this.oc.BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RightCorner);
+          op.Add(this.wire(r.outer, sk.frame), false, false);
+          op.Build();
+          need(op.MakeSolid(), 'the sweep does not close to a solid');
+          let shape = op.Shape();
+          if (this.volume(shape) < 0) shape = shape.Reversed();
+          return { shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) };
+        });
+        keep(tools, f.type === 'rib' ? 1 : -1);
+        return;
+      }
+      case 'loft': case 'removedloft': {
+        need((f.sketches || []).length >= 2, 'at least two sections are needed');
+        const op = new this.oc.BRepOffsetAPI_ThruSections(true, !!f.ruled, 1e-6);
+        for (const id of f.sketches) {
+          const s = sketchOf(id), r = regions(s.sketch, s.name);
+          need(r.length === 1 && !r[0].holes.length, `${s.name}: a section is one closed outline`);
+          op.AddWire(this.wire(r[0].outer, s.frame));
+        }
+        op.CheckCompatibility(true);
+        op.Build();
+        let shape = op.Shape();
+        if (this.volume(shape) < 0) shape = shape.Reversed();
+        keep([{ shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) }], f.type === 'loft' ? 1 : -1);
+        return;
+      }
+      case 'fillet': {
+        const b = body(), r = V(f.radius, 'radius'), picked = this.pickedEdges(b, f.edges), t = this.topology(b);
+        need(r > 0, 'the radius has to be positive');
+        const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
+        for (const k of picked) op.Add(r, t.edges[k]);
+        this.finish(op, 'the radius does not fit on these edges');
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])) });
+        state.body = this.dressed(op, b, picked, f.id);
+        return;
+      }
+      case 'chamfer': {
+        const b = body(), picked = this.pickedEdges(b, f.edges), t = this.topology(b), one = V(f.length, 'length');
+        const two = f.mode === 'lengths' ? V(f.length2, 'length 2') : one * Math.tan(V(f.angle ?? 45, 'angle') * Math.PI / 180);
+        need(one > 0 && two > 0, 'the lengths have to be positive');
+        const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
+        for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
+        this.finish(op, 'the chamfer does not fit on these edges');
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two] });
+        state.body = this.dressed(op, b, picked, f.id);
+        return;
+      }
+      case 'shell': {
+        const b = body(), t = this.topology(b), s = V(f.thickness, 'thickness'), out = V(f.outside ?? 0, 'outside thickness');
+        need(s >= 0 && out >= 0 && s + out > 0, 'the wall needs a thickness');
+        const open = (f.faces || []).map(r => this.findFace(b, r));
+        need(open.length, 'at least one face to open is needed');
+        const skin = (base, offset) => {
+          const q = this.topology(base), list = this.list(open.map(i => q.faces[i])), op = new this.oc.BRepOffsetAPI_MakeThickSolid();
+          op.MakeThickSolidByJoin(base.shape, list, offset, 1e-4, this.oc.BRepOffset_Mode.BRepOffset_Skin, false, false, this.oc.GeomAbs_JoinType.GeomAbs_Intersection, false);
+          this.finish(op, 'the wall is too thick for this shape');
+          let shape = op.Shape();
+          if (this.volume(shape) < 0) shape = shape.Reversed();
+          return this.named(op, shape, this.sources(base), f.id, 'wall');
+        };
+        let made = s ? skin(b, -s) : null;
+        if (out) { const o = skin(b, out); made = made ? this.boolean('Fuse', made, [o], f.id) : o; }
+        need(this.volume(made.shape) > 0, 'the wall is too thick for this shape');
+        note({ open: open.map(i => t.faceInfo[i]) });
+        state.body = made;
+        return;
+      }
+      case 'draft': {
+        const b = body(), t = this.topology(b), p = this.plane(f.neutral, state), a = V(f.angle, 'angle') * Math.PI / 180;
+        need((f.faces || []).length, 'no face is selected');
+        const op = new this.oc.BRepOffsetAPI_DraftAngle(b.shape), picked = f.faces.map(r => this.findFace(b, r));
+        for (const i of picked) { op.Add(t.faces[i], this.dir(p.n), f.reverse ? -a : a, new this.oc.gp_Pln(this.pnt(p.o), this.dir(p.n)), true); need(op.AddDone(), 'this face cannot be drafted from that plane'); }
+        this.finish(op, 'the draft does not fit');
+        const shape = op.Shape(), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
+        this.sources(b).forEach(({ shape: x, name }) => { const i = ix.of(op.ModifiedShape(x)); if (i >= 0) names[i] = name; });
+        for (let i = 0; i < names.length; i++) names[i] ??= `${f.id}:${i}`;
+        note({ faces: picked.map(i => t.faceInfo[i]), neutral: p });
+        state.body = { shape, names };
+        return;
+      }
+      case 'thickness': {
+        const b = body(), t = this.topology(b), d = V(f.thickness, 'thickness');
+        need((f.faces || []).length && d, 'a face and a thickness are needed');
+        const tools = f.faces.map((r, k) => {
+          const i = this.findFace(b, r), info = t.faceInfo[i];
+          need(info.kind === 'plane', 'only flat faces can be thickened');
+          const shape = new this.oc.BRepPrimAPI_MakePrism(t.faces[i], this.vec(mul(info.n, d)), true, true).Shape();
+          return { shape, names: this.faces(shape).map((_, j) => `${f.id}:${k}:${j}`) };
+        });
+        note({ faces: f.faces.map(r => t.faceInfo[this.findFace(b, r)]) });
+        for (const q of tools) if (this.volume(q.shape) < 0) q.shape = q.shape.Reversed();
+        state.body = this.boolean(d > 0 ? 'Fuse' : 'Cut', b, tools, f.id);
+        return;
+      }
+      case 'mirror': {
+        const p = this.plane(f.plane, state), T = new this.oc.gp_Trsf();
+        T.SetMirror(this.ax2(p.o, p.n));
+        note({ plane: p });
+        if (!(f.features || []).length) { state.body = this.boolean('Fuse', body(), [this.moved(state.body, T, f.id)], f.id); return; }
+        this.repeat(f, state, [T]);
+        return;
+      }
+      case 'rectpattern': {
+        const dirs = [[f.dir1, f.count1, f.step1, f.flip1], [f.dir2, f.count2, f.step2, f.flip2]].filter(([d, n]) => d && n !== undefined)
+          .map(([d, n, s, flip]) => ({ d: mul(this.axis(d, state).d, flip ? -1 : 1), n: Math.round(V(n, 'count')), s: V(s, 'spacing') }));
+        need(dirs.length, 'a direction is needed');
+        dirs.forEach(d => need(d.n >= 1 && d.n <= 200, 'between 1 and 200 instances fit in one direction'));
+        const shifts = [];
+        for (let j = 0; j < (dirs[1]?.n ?? 1); j++) for (let i = 0; i < dirs[0].n; i++) if (i || j) shifts.push(add(mul(dirs[0].d, i * dirs[0].s), dirs[1] ? mul(dirs[1].d, j * dirs[1].s) : [0, 0, 0]));
+        need(shifts.length <= 400, 'more than 400 instances');
+        note({ dirs, shifts });
+        this.repeat(f, state, shifts.map(s => { const T = new this.oc.gp_Trsf(); T.SetTranslation(this.vec(s)); return T; }));
+        return;
+      }
+      case 'circpattern': {
+        const x = this.axis(f.axis, state), n = Math.round(V(f.count, 'count'));
+        need(n >= 2 && n <= 200, 'between 2 and 200 instances');
+        const step = f.mode === 'step' ? V(f.angle, 'angle') : V(f.angle ?? 360, 'angle') / (Math.abs(V(f.angle ?? 360, 'angle')) >= 360 - 1e-9 ? n : n - 1);
+        const turns = Array.from({ length: n - 1 }, (_, i) => (i + 1) * step);
+        note({ axis: x, step, turns });
+        this.repeat(f, state, turns.map(a => { const T = new this.oc.gp_Trsf(); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); return T; }));
+        return;
+      }
+      case 'solid': {
+        const shape = this.oc.BRepToolsWrapper.Read(f.brep), made = { shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) };
+        need(!shape.IsNull(), 'the imported solid does not read');
+        const how = f.operation || 'add';
+        if (how === 'intersect') state.body = this.boolean('Common', body(), [made], f.id);
+        else keep([made], how === 'remove' ? -1 : 1);
+        return;
+      }
+      default: throw new Error(`unknown feature ${f.type}`);
+    }
+  }
+  finish(op, why) { try { op.Build(); } catch { throw new Error(why); } if (!op.IsDone()) throw new Error(why); }
+  dressed(op, b, picked, id) {
+    const shape = op.Shape(), t = this.topology(b), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null);
+    if (!this.explore(shape, 'SOLID').length || !(this.volume(shape) > 0)) throw new Error('the result is not a solid');
+    for (const { shape: f, name } of this.sources(b)) {
+      const now = this.items(op.Modified(f));
+      for (const k of now.length ? now : op.IsDeleted(f) ? [] : [f]) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = name; }
+    }
+    t.edges.forEach((e, k) => { for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && !names[i]) names[i] = `${id}:(${this.edgeNames(b, k).join('|')})`; } });
+    let n = 0;
+    for (let i = 0; i < names.length; i++) names[i] ??= `${id}:${++n}`;
+    ix.free();
+    return { shape, names };
+  }
+  repeat(f, state, transforms) {
+    const ids = f.features || [];
+    if (!ids.length) {
+      const all = transforms.map((T, i) => this.moved(state.body, T, `${f.id}.${i + 1}`));
+      state.body = this.boolean('Fuse', state.body, all, f.id);
+      return;
+    }
+    const made = { tools: [], sign: 0 };
+    for (const id of ids) {
+      const t = state.tools[id];
+      if (!t) throw new Error('only features with a sketch of their own can be repeated');
+      const copies = transforms.flatMap((T, i) => t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)));
+      state.body = this.boolean(t.sign > 0 ? 'Fuse' : 'Cut', state.body, copies, f.id);
+      made.tools.push(...copies); made.sign = t.sign;
+    }
+    if (ids.length === 1) state.tools[f.id] = made;
+  }
+
+  // ------------------------------------------------------------ the document
+  // Builds the features in order, starting behind the last one that did not change.
+  build(doc, upto = doc.features.length) {
+    const { scope, errors: wrong } = scopeOf(doc.parameters), errors = {};
+    const V = (x, what) => { if (x === undefined || x === null || x === '') throw new Error(`${what} is missing`); return evaluate(x, scope); };
+    const keyOf = f => JSON.stringify([f, f.type === 'sketch' ? 0 : scope]);
+    let state = { body: null, sketches: {}, planes: {}, tools: {}, seen: {} }, k = 0;
+    while (k < this.cache.length && k < upto && this.cache[k].key === keyOf(doc.features[k])) { state = this.cache[k].state; if (this.cache[k].error) errors[doc.features[k].id] = this.cache[k].error; k++; }
+    this.cache.length = k;
+    for (; k < upto; k++) {
+      const f = doc.features[k], next = { body: state.body, sketches: { ...state.sketches }, planes: { ...state.planes }, tools: { ...state.tools }, seen: { ...state.seen } };
+      let error = null;
+      if (!f.suppressed) {
+        try { this.apply(f, next, V); state = next; }
+        catch (e) { error = errors[f.id] = this.why(e); }
+      }
+      this.cache.push({ key: keyOf(f), state, error });
+    }
+    return { state, errors, parameterErrors: wrong, scope };
+  }
+
+  // ------------------------------------------------------------ display
+  mesh(body, tol) {
+    if (!body) return null;
+    if (body.mesh && body.mesh.tol === tol) return body.mesh;
+    const oc = this.oc, s = body.shape, t = this.topology(body), box = this.box(s), size = Math.max(0.01, dist(box[0], box[1]));
+    const d = tol ?? Math.min(0.2, size / 900), m = oc.ReplicadMeshExtractor.extract(s, d, 0.25, false), mem = oc.wasmMemory.buffer;
+    const take = (T, p, n) => new T(mem.slice(p, p + 4 * n));
+    const positions = take(Float32Array, m.getVerticesPtr(), m.getVerticesSize()), normals = take(Float32Array, m.getNormalsPtr(), m.getNormalsSize());
+    const indices = take(Uint32Array, m.getTrianglesPtr(), m.getTrianglesSize()), groups = take(Int32Array, m.getFaceGroupsPtr(), m.getFaceGroupsSize());
+    m.delete();
+    const hash = f => oc.ReplicadShapeHasher.HashCode(f, 2147483647), byHash = new Map(t.faces.map((f, i) => [hash(f), i])), faces = [];
+    for (let i = 0; i < groups.length; i += 3) { const k = byHash.get(groups[i + 2]) ?? i / 3; faces.push({ start: groups[i], count: groups[i + 1], name: body.names[k], ...t.faceInfo[k] }); }
+    const edges = [], points = [];
+    t.edges.forEach((e, k) => {
+      const c = new oc.BRepAdaptor_Curve(e), info = t.edgeInfo[k], a = c.FirstParameter(), b = c.LastParameter();
+      const n = info.kind === 'line' ? 1 : info.kind === 'circle' ? Math.max(4, Math.ceil(Math.abs(b - a) / 0.13)) : 24, start = points.length / 3;
+      for (let i = 0; i <= n; i++) points.push(...this.xyz(c.Value(a + (b - a) * i / n)));
+      edges.push({ start, count: n + 1, f: this.edgeNames(body, k), smooth: t.sides[k].length === 2 && this.smooth(t, k), ...info });
+      c.delete();
+    });
+    return body.mesh = { tol, positions, normals, indices, faces, edges, points: new Float32Array(points) };
+  }
+  smooth(t, k) {
+    const [a, b] = t.sides[k].map(i => t.faceInfo[i]);
+    if (a.kind === 'plane' && b.kind === 'plane') return false;
+    try { return this.oc.BRep_Tool.Continuity(t.edges[k], t.faces[t.sides[k][0]], t.faces[t.sides[k][1]]) !== this.oc.GeomAbs_Shape.GeomAbs_C0; } catch { return false; }
+  }
+
+  // ------------------------------------------------------------ files
+  step(shape, name = 'Part') {
+    const oc = this.oc, w = new oc.STEPControl_Writer(), M = oc.STEPControl_StepModelType;
+    try { oc.Interface_Static.SetCVal('write.step.product.name', name); } catch { /* older kernels */ }
+    w.Transfer(shape, M.STEPControl_AsIs, true, new oc.Message_ProgressRange());
+    if (w.Write('out.step') !== oc.IFSelect_ReturnStatus.IFSelect_RetDone) throw new Error('the STEP file was not written');
+    const text = oc.FS.readFile('out.step', { encoding: 'utf8' });
+    oc.FS.unlink('out.step');
+    return text;
+  }
+  fromStep(bytes) {
+    const oc = this.oc;
+    oc.FS.writeFile('in.step', bytes);
+    const r = new oc.STEPControl_Reader();
+    try {
+      if (r.ReadFile('in.step') !== oc.IFSelect_ReturnStatus.IFSelect_RetDone) throw new Error('this is not a STEP file that can be read');
+      r.TransferRoots(new oc.Message_ProgressRange());
+      const shape = r.OneShape();
+      if (shape.IsNull() || !this.explore(shape, 'SOLID').length) throw new Error('the STEP file holds no solid');
+      return shape;
+    } finally { oc.FS.unlink('in.step'); }
+  }
+  brep(shape) { return this.oc.BRepToolsWrapper.Write(shape); }
+  fromBrep(text) { return this.oc.BRepToolsWrapper.Read(text); }
+}

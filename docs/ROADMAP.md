@@ -1,5 +1,18 @@
 # Route to editable CATParts
 
+## Current offline work
+
+[Three parallel routes and ownership](PARALLEL.md) · [M4 scorecard](M4.md) · [M5 generator](M5.md) · [M6 geometry](M6.md)
+
+| Route | Current measurement | Next decision |
+|---|---|---|
+| M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
+| M5 · Construction | [H-168](../formats/h168.md) adds one through Hole inside a centered rectangular Pocket. Its sketch stays at Z = 0. | [Give the inside Hole a blind end](#next-offline-build) tied to its own limit. |
+| M6 · Regeneration | A 3 mm deeper Pocket moves one of six circular rims. The floor and exit have separate parents. | Hold the blind end fixed while the floor moves. Check remaining material and reject vanishing walls. |
+
+The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
+Keep the native gates below separate from this offline phase.
+
 **Second native session, 29 December 2026.** [31 of 32 offline edits confirmed, 28 native features harvested, and a marked pending edit taken by a plain update](NATIVE-RUN-2.md), still on one installation. The next package follows its [work packages](NATIVE-RUN-2.md#work-packages).
 
 **Package A.** An open-state save preceded the plain Update above. The
@@ -28,6 +41,140 @@ trials never reached CATIA. No new native verdict.
 
 [Current evidence](../STATE.md) · [Research questions](RESEARCH.md) · [K5.9 control](CATIA-TESTING.md) · [K15 shoulder](K15-TEST.md) · [K16 thread](K16-TEST.md)
 
+## Import a plate from geometry
+
+[H-175](../formats/h175.md) infers five features from a synthetic STEP
+solid and reopens the CATPart with 15 dimensions. [H-178-step](../formats/h178-step.md)
+adds a verified round trip for public Inventor and SolidWorks plates.
+The fixed group yielded five complete edits in 24. A targeted group
+yielded eight in ten. The original feature order is unknown.
+
+[H-180](../formats/h180.md) raises those counts to six and nine.
+A separate FreeCAD lathe head plate passed a 13-dimension edit offline.
+The complete part is the unit of success. Keep the 20-Hole strip as a
+display limit control. Avoid optimizing for counts of simple blocks.
+
+[H-181](../formats/h181.md) recovers and edits a curved riser from its
+saved CGM and display. The separate H-182 sketch matches the wire on
+eight edges before and after an edit. These are separate streams.
+
+[H-184](../formats/h184.md) joins the PixiePlacer riser in one R21
+document. A Pad and four Holes survive the two planned edits offline.
+All 17 dimensions return through STEP. This is one additional component
+outside both surveys. Its four radius constraints and eight point ties
+leave the tangent transitions under the control of the offline writer.
+
+**Next conversion milestone.** Preserve those transitions through a
+solver edit. Identify a line–arc tangent relation in a known R21
+sketch and reject the closed, kinked H-181 control. In the next combined
+authorized run, change only the lower left radius to 2.5 mm, then widen
+the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744
+mm³ respectively, unchanged centers and eight tangent joins after Update,
+save and fresh-session reopen. Stop on any warning, kink or displaced
+corner even if the volume is right.
+
+**Next native decision.** On an authorized installation open the lathe
+reconstruction, change only its last diameter from 10.2 to 10.7 mm,
+Update, save, restart and measure all four holes. Require three unchanged
+diameters, unchanged centers and 244,649.413 mm³. Record any warning.
+
+## Next offline build
+
+**Next decision.** Can both ends of a Hole inside a Pocket follow
+independent features? Use the same inner position (10, 4) and Ø10 as
+H-168, with a **blind limit at Z = 16 mm measured from XY**. Only
+the remaining material below the Pocket is removed. Keep the end fixed
+as the floor moves from 6 to 9. The wall shortens from 10 to 7 mm.
+The Pad height change from 20 to 24 leaves 4 and 8 mm of material
+behind the Hole.
+
+These are future reference solids only. In the separate OCP construction
+below replace the last cylinder tuple with `(10, 4, 16)` and the last
+term `first+13+height` with `first+13+16-window`. The two cuts give
+**384,565.265693** and **459,186.725877 mm³**. Require both starts
+and ends to match the requested drivers. Confirm the outer exit face
+remains intact. Reverse at fixed identity and compare to the through
+case. Refuse a blind limit Z ≤ Pocket depth or Z ≥ stock height, and any
+contact with a side wall.
+
+### Completed offline · through Hole inside the Pocket
+
+[H-168](../formats/h168.md) moved Hole 3 of the table below to (10, 4).
+Its XY sketch remains at Z = 0 while the visible wall runs from 6 to
+20 mm and then from 9 to 24 mm. The independent targets were frozen
+[before implementation](https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/ROADMAP.md#next-offline-build).
+Both saved solids matched **384,251.106428** and **458,558.407346 mm³**.
+Changing the Pocket alone moves only the entrance rim of Hole 3.
+No native result for this design. In a combined test, change the edited
+Pocket depth to 11 mm, check the opening, Update, save and verify the
+[expected 455,715.49 mm³](../formats/h168.md#native-gate) after restart.
+
+### Completed offline · disjoint mounting plate
+
+[H-166](../formats/h166.md) combines the centered rectangular profile
+with three independent Hole operations. The original targets follow.
+
+| Feature | Initial request in mm | Joint edit in mm |
+|---|---|---|
+| Centered XY Pad | 180 × 110 × 20 | Height 24 |
+| Centered rectangular Pocket | 50 × 30, depth 6 | Depth 9 |
+| Ø10 Hole 1 at (−65, 24) | Depth 8 | Depth 12 |
+| Ø10 Hole 2 at (−35, 24) | Depth 13 | Unchanged |
+| Ø10 Hole 3 at (54, 18) | Through | Still through |
+| Predicted volume | 383,779.87 mm³ | 457,851.55 mm³ |
+
+The volume predictions subtract a rectangular prism and three disjoint
+cylinders from the Pad. Independent Open CASCADE 7.8.1.1 cuts agreed
+within 0.000001 mm³. The signed centroids in mm were (−0.02148805,
+−0.17681595, 10.18329120) and (−0.01046393, −0.17702919, 12.24575753).
+Both [saved revisions](../state/h166.json) match these targets. The
+new plate still needs an independent native edit.
+
+<details>
+<summary>Reproduce the two geometry targets with the OCP Python bindings</summary>
+
+```python
+from math import pi, isclose
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepGProp import BRepGProp
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
+from OCP.GProp import GProp_GProps
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+
+for height, window, first in [(20, 6, 8), (24, 9, 12)]:
+    stock = BRepPrimAPI_MakeBox(gp_Pnt(-90, -55, 0), 180, 110, height).Shape()
+    tools = [BRepPrimAPI_MakeBox(gp_Pnt(-25, -15, -1), 50, 30, window+1).Shape()]
+    for x, y, depth in [(-65, 24, first), (-35, 24, 13), (54, 18, height+1)]:
+        axis = gp_Ax2(gp_Pnt(x, y, -1), gp_Dir(0, 0, 1))
+        tools.append(BRepPrimAPI_MakeCylinder(axis, 5, depth+1).Shape())
+    for cutter in tools:
+        stock = BRepAlgoAPI_Cut(stock, cutter).Shape()
+        assert BRepCheck_Analyzer(stock).IsValid()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(stock, props, True, False, False)
+    predicted = 180*110*height - 50*30*window - 25*pi*(first+13+height)
+    assert isclose(props.Mass(), predicted, abs_tol=1e-6, rel_tol=0)
+    print(round(props.Mass(),6), [round(v,8) for v in props.CentreOfMass().Coord()])
+```
+
+</details>
+
+1. Reopen from the CATPart alone. Resolve the rectangle's four corners
+   and profile owner, the three Hole positions and the two depth links.
+   Stop if any selection depends on a coincident value or a saved row number.
+2. Apply the three changes in one regeneration. Compare with an independent
+   solid and the displayed mesh. Require the rectangle floor at 9, blind
+   floors at 12 and 13, and the through exit at 24. The 12 mm floor is
+   deliberately distinct from the 13 mm neighbor. Reverse all three
+   dimensions at fixed identity and require the source bytes.
+3. Refuse an old rectangle floor or an old stock and exit even if other
+   layers agree. In the next combined trial change the rectangle width
+   from 50 to 54 on the edited plate. Require X corners ±27 and
+   [456,771.55 mm³](../formats/h166.md#native-gate) after Update,
+   save and restart. The [M4 native transfer](#next-combined-test) retains
+   priority in the next authorized session.
+
 ## Next combined test
 
 [Current work](../STATE.md#next-work) · [Offer a second installation](https://github.com/MLYengineering/catre/issues/1) · [Contribute without CATIA](../CONTRIBUTING.md#compare-two-hole-sketches)
@@ -48,7 +195,7 @@ each case independent and save the first failing observation.
 | 1. M4 · Edit a native input | Prove byte-identical transport with an unchanged copy. Compare one uniquely owned Pad change with a manual pending save, then Update, edit again, save and measure after restart. | Any unexpected byte change, ambiguous owner, warning or measurement mismatch keeps that layout read-only. Count the other five separately. |
 | 2. M2 and M5 · Resolve feature dependencies | [H-151](../formats/h151.md) isolates two unresolved types in the second Pad's support. Test a catalog-only candidate at 16 mm. Check an unchanged save before editing to 22 mm. | Stop on a warning even if a file appears. Require two Pads, a fixed 10 mm boss, 32 mm height and 264,400 mm³ after restart. Replicate on another design before changing defaults. |
 | 3. M3 and M6 · Separate pending from current geometry | A6 reached R18 after an intervening save and Update. A7 stayed at R15. Compare Update before any save against save and restart without the later 20 mm radius edit. [H-149](../formats/h149.md) predicts 23/28 pending marks and 21/28 complete pending specifications. Compare another driver against its unmarked control and an independent geometry target. | Record the first change at open, Update or a later action. A stale body, missing signed position or incorrect driver blocks the corresponding claim. |
-| 5. Area A · Does CATIA build a feature that arrived from another part? | [H-172](../formats/h172.md) appends a feature in the specification and marks it as pending. First the one of [H-177](../formats/h177.md): K14 with the pocket of K5.13, built by one command from two shipped parts, expected volume 169,668.408 mm³ after Update against 176,736.991 mm³ before. Then one plate with a transplanted hole and one with a fillet, each beside the plate without it. And one sketch changed by [H-178](../formats/h178.md): the plate of K14 scaled to 210 × 60 mm, which CATIA has to build anew from the sketch alone, and the same plate as an L of six corners, which holds rows CATIA never wrote, expected volume 131,936.991 mm³. After it the combined L of the tests, with the round pocket moved in and across and the rectangular pocket behind it: 124,868.408 and then 112,959.647 mm³ by Astra's independent solids, with the places of the cuts to be checked too. And K14 with four round corners of 10 mm from [H-182](../formats/h182.md), which holds arcs made of circle rows, expected volume 175,363.540 mm³. Expected volume 199,136.991 mm³ against 176,736.991 mm³ before. | Update before any save. Expect the feature in the tree and in the solid, with the volume of the same feature built natively. A warning, a broken feature or an unchanged solid ends this route for that kind. |
+| 5. Area A · Does CATIA build a feature that arrived from another part? | [H-172](../formats/h172.md) appends a feature in the specification and marks it as pending. First the one of [H-177](../formats/h177.md): K14 with the pocket of K5.13, built by one command from two shipped parts, expected volume 169,668.408 mm³ after Update against 176,736.991 mm³ before. Then one plate with a transplanted hole and one with a fillet, each beside the plate without it. And one sketch changed by [H-178](../formats/h178.md): the plate of K14 scaled to 210 × 60 mm, which CATIA has to build anew from the sketch alone, and the same plate as an L of six corners, which holds rows CATIA never wrote, expected volume 131,936.991 mm³. After it the combined L of the tests, with the round pocket moved in and across and the rectangular pocket behind it: 124,868.408 and then 112,959.647 mm³ by Astra's independent solids, with the places of the cuts to be checked too. And from [H-185](../formats/h185.md) K14 with a slot-shaped pocket: the rectangular pocket of K5.7 moved in, stripped of its dimensions and given a slot with four tangencies, which tests tangency, removal and a free outline at once. Beside it the same pocket driven by a radius, a length and two distances from [H-186](../formats/h186.md), with the radius changed from 8 to 9.5 mm and not updated: CATIA has to solve the sketch and move the slot. And K14 with four round corners of 10 mm from [H-182](../formats/h182.md), which holds arcs made of circle rows, expected volume 175,363.540 mm³. Expected volume 199,136.991 mm³ against 176,736.991 mm³ before. | Update before any save. Expect the feature in the tree and in the solid, with the volume of the same feature built natively. A warning, a broken feature or an unchanged solid ends this route for that kind. |
 | 4. Area A · Foreign parts | Parts we did not generate. One [public edit](../formats/h156.md) per release at hand, each beside its unmarked control. One part with a sketch that uses geometry of another, where the edit is [refused today](../formats/h169.md): written narrow and written with [`--follow`](../formats/h170.md). One [part before R18](../formats/h167.md), whose header numbers we leave alone. | Update before any save. A part that updates to the new geometry with narrow marks makes `follow` unnecessary. One that needs `follow` makes it the default. The older part tells whether marks carry an edit without a new identifier. Use only parts the tester may use. |
 
 For every feature, resolve **document catalog → type → object → driver and

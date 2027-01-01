@@ -1,0 +1,375 @@
+{
+  "summary": {
+    "states": 96,
+    "kernel_states": 96,
+    "rust_states": 96,
+    "reversed_edits": 72,
+    "restored_pairs": 24,
+    "equal_volume_controls": 12,
+    "same_rust_feature_id": 12,
+    "ocp": "7.8.1.1",
+    "native_edit_verified": false
+  },
+  "controls": [
+    {
+      "case": 1,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 170874.779468,
+          "centroid_mm": [
+            0.323582163,
+            -0.154436941,
+            8.124101114
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 170874.779468,
+          "centroid_mm": [
+            -0.279457322,
+            0.117666241,
+            8.124101114
+          ]
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 177943.362939,
+          "centroid_mm": [
+            0.310728255,
+            -0.148302122,
+            8.0
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 177943.362939,
+          "centroid_mm": [
+            -0.26835622,
+            0.112992093,
+            8.0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 440967.921121,
+          "centroid_mm": [
+            0.244898194,
+            0.111317361,
+            12.62022275
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 440967.921121,
+          "centroid_mm": [
+            -0.191465861,
+            -0.093506583,
+            12.62022275
+          ]
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 448036.504592,
+          "centroid_mm": [
+            0.241034483,
+            0.109561129,
+            12.5
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 448036.504592,
+          "centroid_mm": [
+            -0.188445142,
+            -0.092031348,
+            12.5
+          ]
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 319115.044649,
+          "centroid_mm": [
+            -0.142078745,
+            0.07277204,
+            11.07938768
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 319115.044649,
+          "centroid_mm": [
+            0.176732098,
+            -0.090098717,
+            11.07938768
+          ]
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 322734.159386,
+          "centroid_mm": [
+            -0.140485486,
+            0.071955981,
+            11.0
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 322734.159386,
+          "centroid_mm": [
+            0.174750238,
+            -0.089088357,
+            11.0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 232978.717207,
+          "centroid_mm": [
+            -0.155341002,
+            -0.077670501,
+            9.087736652
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 232978.717207,
+          "centroid_mm": [
+            0.155341002,
+            0.077670501,
+            9.087736652
+          ]
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 236695.221316,
+          "centroid_mm": [
+            -0.152901893,
+            -0.076450946,
+            9.0
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 236695.221316,
+          "centroid_mm": [
+            0.152901893,
+            0.076450946,
+            9.0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 5,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 320066.54921,
+          "centroid_mm": [
+            0.332154346,
+            -0.155476502,
+            10.069964426
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 320066.54921,
+          "centroid_mm": [
+            0.332154346,
+            0.155476502,
+            10.069964426
+          ]
+        }
+      ]
+    },
+    {
+      "case": 5,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 324138.053289,
+          "centroid_mm": [
+            0.327982149,
+            -0.153523559,
+            10.0
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 324138.053289,
+          "centroid_mm": [
+            0.327982149,
+            0.153523559,
+            10.0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 6,
+      "pocket": true,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 93,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 194248.645153,
+          "centroid_mm": [
+            -0.20776049,
+            -0.094566844,
+            8.805721204
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 93,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 194248.645153,
+          "centroid_mm": [
+            -0.20776049,
+            0.077372872,
+            8.805721204
+          ]
+        }
+      ]
+    },
+    {
+      "case": 6,
+      "pocket": false,
+      "survivors": [
+        {
+          "slot": 1,
+          "operation": 66,
+          "local_id": 4236,
+          "diameter_id": 4208,
+          "volume_mm3": 195980.448103,
+          "centroid_mm": [
+            -0.205924592,
+            -0.093731193,
+            8.75
+          ]
+        },
+        {
+          "slot": 2,
+          "operation": 66,
+          "local_id": 4296,
+          "diameter_id": 4268,
+          "volume_mm3": 195980.448103,
+          "centroid_mm": [
+            -0.205924592,
+            0.076689158,
+            8.75
+          ]
+        }
+      ]
+    }
+  ]
+}

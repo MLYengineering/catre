@@ -1,5 +1,36 @@
 # Hypothesis index
 
+M5 and M6 · [H-184 · Will a rounded four-Hole plate survive two edits as one document?](H-184.md)
+
+M5 and M6 · [H-181 · Can a curved plate be recovered from its saved geometry alone?](H-181.md)
+
+M5 and M6 · [H-180 · Can a whole STEP part become an editable CATPart and survive a mounting change?](H-180.md)
+
+M5 and M6 · [H-178-step · Can outside STEP solids survive a parametric R21 edit and a return to STEP?](H-178-step.md)
+
+M5 and M6 · [H-168 · Can a through Hole start on a moving Pocket floor?](H-168.md)
+
+M5 and M6 · [H-175 · Can a STEP solid drive a new editable feature tree?](H-175.md)
+
+M5 and M6 · [H-166 · Does a rectangular Pocket survive three Hole cuts and a joint edit?](H-166.md)
+
+M5 and M6 · [H-163 · Can each Hole choose its own extent?](H-163.md)
+
+The Hole studies use the suffixes `-holes` and `-blind` to distinguish
+them from the parallel H-162 reader for pre-frame specifications.
+
+M5 and M6 · [H-162-blind · Can the middle Hole end inside the stock?](H-162-blind.md)
+
+M5 and M6 · [H-162-holes · Can an ordered set of three Holes lose its middle member?](H-162-holes.md)
+
+M5 and M6 · [H-159 companion · Which of two equal Holes survived?](H-159-survivor.md)
+
+M5 and M6 · [H-159 · Can both Holes survive removal and reinsertion of the Pocket?](H-159.md)
+
+M5 and M6 · [H-158 · Can two through Holes reuse a group without sharing their driver?](H-158.md)
+
+M5 · [H-157 · Can a saved generated plate accept a second kind of cut?](H-157.md)
+
 [English research register](../docs/RESEARCH.md) · [How to record new evidence](../docs/METHOD.md) · [Current status](../STATE.md)
 
 Package A · [H-150 · Can the intended edit predict pending markers from the built part alone?](H-150.md)
@@ -40,7 +71,7 @@ Area A · [H-165 · Independent public pending edits and product ID collisions](
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)
 
-Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md) · [H-171 · One tool](H-171.md) · [H-172 · Moving features](H-172.md) · [H-173 · What CATIA writes](H-173.md) · [H-176 · A table for the writer](H-176.md) · [H-177 · A transplant against CATIA's own part](H-177.md) · [H-178 · Sketch geometry](H-178.md) · [H-182 · Arcs in a profile](H-182.md) · [H-183 · Taking rows out](H-183.md)
+Area A · [H-156 · One parameter of any public CATPart, changed and verified](H-156.md) · [H-160 · The marks in other releases](H-160.md) · [H-161 · CATIA's names](H-161.md) · [H-162 · Parts before R18](H-162.md) · [H-164 · Their links](H-164.md) · [H-167 · An edit there](H-167.md) · [H-169 · Complete marks](H-169.md) · [H-170 · Following a reference](H-170.md) · [H-171 · One tool](H-171.md) · [H-172 · Moving features](H-172.md) · [H-173 · What CATIA writes](H-173.md) · [H-176 · A table for the writer](H-176.md) · [H-177 · A transplant against CATIA's own part](H-177.md) · [H-178 · Sketch geometry](H-178.md) · [H-182 · Arcs in a profile](H-182.md) · [H-183 · Taking rows out](H-183.md) · [H-185 · Constraint kinds and tangency](H-185.md) · [H-186 · Dimensions written](H-186.md)
 
 After session 2 · [H-154 · Reach of the pending mark](H-154.md) · [H-155 · The interface of a feature group](H-155.md)
 
@@ -208,4 +239,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-178 | [Do the numbers of a sketch follow from its geometry, so that a sketch can be written?](H-178.md) |
 | H-182 | [Can an arc be written into a profile from the rows of a line and a circle?](H-182.md) |
 | H-183 | [How does CATIA take rows out of a part, and can a writer do the same?](H-183.md) |
+| H-185 | [What says the kind of a sketch constraint, and can tangency be written?](H-185.md) |
+| H-186 | [Can horizontal, vertical and dimensions be written, so that a written sketch is driven again?](H-186.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
+| H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |

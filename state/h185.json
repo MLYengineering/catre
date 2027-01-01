@@ -1,0 +1,462 @@
+{
+ "schema": "catre.constraint/1",
+ "hypothesis": "H-185",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "Measured on constraints in parts CATIA wrote. Nothing written here was shown to CATIA.",
+ "kind": {
+  "where": "byte 30 of the description of 52 bytes that the link `ftype` of a ConstraintDYS leads to",
+  "values": {
+   "22": "coincidence",
+   "24": "tangency",
+   "31": "horizontal",
+   "32": "vertical",
+   "25": "length",
+   "21": "distance",
+   "2c": "radius",
+   "26": "angle",
+   "2d": "symmetry about a line",
+   "2e": "equidistance from a point"
+  },
+  "constraints": 9292,
+  "with_a_description_of_52_bytes": 8945,
+  "of_another_form": 347,
+  "the_other_51_bytes_are_the_same": [
+   8945,
+   8945
+  ]
+ },
+ "by_kind": {
+  "coincidence": {
+   "constraints": 3372,
+   "names": [
+    {
+     "elements": [
+      "point",
+      "point"
+     ],
+     "values": [],
+     "constraints": 2387
+    },
+    {
+     "elements": [
+      "circle",
+      "point"
+     ],
+     "values": [],
+     "constraints": 222
+    },
+    {
+     "elements": [
+      "axis vdirection",
+      "point"
+     ],
+     "values": [],
+     "constraints": 212
+    },
+    {
+     "elements": [
+      "line",
+      "point"
+     ],
+     "values": [],
+     "constraints": 174
+    }
+   ]
+  },
+  "horizontal": {
+   "constraints": 1060,
+   "names": [
+    {
+     "elements": [
+      "axis hdirection",
+      "line"
+     ],
+     "values": [],
+     "constraints": 1060
+    }
+   ]
+  },
+  "vertical": {
+   "constraints": 998,
+   "names": [
+    {
+     "elements": [
+      "axis vdirection",
+      "line"
+     ],
+     "values": [],
+     "constraints": 998
+    }
+   ]
+  },
+  "length": {
+   "constraints": 835,
+   "names": [
+    {
+     "elements": [
+      "line"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 832
+    },
+    {
+     "elements": [
+      "r7imported3dgeometry"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 3
+    }
+   ]
+  },
+  "symmetry about a line": {
+   "constraints": 630,
+   "names": [
+    {
+     "elements": [
+      "axis vdirection",
+      "point",
+      "point"
+     ],
+     "values": [],
+     "constraints": 113
+    },
+    {
+     "elements": [
+      "line",
+      "point",
+      "point"
+     ],
+     "values": [],
+     "constraints": 88
+    },
+    {
+     "elements": [
+      "axis vdirection",
+      "line",
+      "line"
+     ],
+     "values": [],
+     "constraints": 82
+    },
+    {
+     "elements": [
+      "axis hdirection",
+      "point",
+      "point"
+     ],
+     "values": [],
+     "constraints": 78
+    }
+   ]
+  },
+  "equidistance from a point": {
+   "constraints": 625,
+   "names": [
+    {
+     "elements": [
+      "axis origin",
+      "line",
+      "line"
+     ],
+     "values": [],
+     "constraints": 578
+    },
+    {
+     "elements": [
+      "line",
+      "line",
+      "point"
+     ],
+     "values": [],
+     "constraints": 26
+    },
+    {
+     "elements": [
+      "point",
+      "r7imported3dgeometry",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 19
+    },
+    {
+     "elements": [
+      "line",
+      "line",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 2
+    }
+   ]
+  },
+  "distance": {
+   "constraints": 578,
+   "names": [
+    {
+     "elements": [
+      "line",
+      "line"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 120
+    },
+    {
+     "elements": [
+      "axis vdirection",
+      "point"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 105
+    },
+    {
+     "elements": [
+      "axis hdirection",
+      "point"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 101
+    },
+    {
+     "elements": [
+      "point",
+      "r7imported3dgeometry"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 89
+    }
+   ]
+  },
+  "radius": {
+   "constraints": 514,
+   "names": [
+    {
+     "elements": [
+      "circle"
+     ],
+     "values": [
+      "LENGTH"
+     ],
+     "constraints": 514
+    }
+   ]
+  },
+  "tangency": {
+   "constraints": 102,
+   "names": [
+    {
+     "elements": [
+      "circle",
+      "line"
+     ],
+     "values": [],
+     "constraints": 69
+    },
+    {
+     "elements": [
+      "circle",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 17
+    },
+    {
+     "elements": [
+      "circle",
+      "circle"
+     ],
+     "values": [],
+     "constraints": 12
+    },
+    {
+     "elements": [
+      "line",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 4
+    }
+   ]
+  },
+  "angle": {
+   "constraints": 72,
+   "names": [
+    {
+     "elements": [
+      "line",
+      "line"
+     ],
+     "values": [
+      "ANGLE"
+     ],
+     "constraints": 50
+    },
+    {
+     "elements": [
+      "axis hdirection",
+      "line"
+     ],
+     "values": [
+      "ANGLE"
+     ],
+     "constraints": 11
+    },
+    {
+     "elements": [
+      "axis vdirection",
+      "line"
+     ],
+     "values": [
+      "ANGLE"
+     ],
+     "constraints": 8
+    },
+    {
+     "elements": [
+      "line",
+      "r7imported3dgeometry"
+     ],
+     "values": [
+      "ANGLE"
+     ],
+     "constraints": 3
+    }
+   ]
+  },
+  "33": {
+   "constraints": 61,
+   "names": [
+    {
+     "elements": [
+      "line",
+      "point"
+     ],
+     "values": [],
+     "constraints": 45
+    },
+    {
+     "elements": [
+      "axis origin",
+      "line"
+     ],
+     "values": [],
+     "constraints": 11
+    },
+    {
+     "elements": [
+      "point",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 5
+    }
+   ]
+  },
+  "23": {
+   "constraints": 38,
+   "names": [
+    {
+     "elements": [
+      "point",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 20
+    },
+    {
+     "elements": [
+      "circle",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 11
+    },
+    {
+     "elements": [
+      "circle",
+      "circle"
+     ],
+     "values": [],
+     "constraints": 7
+    }
+   ]
+  },
+  "28": {
+   "constraints": 37,
+   "names": [
+    {
+     "elements": [
+      "line",
+      "line"
+     ],
+     "values": [],
+     "constraints": 34
+    },
+    {
+     "elements": [
+      "line",
+      "r7imported3dgeometry"
+     ],
+     "values": [],
+     "constraints": 3
+    }
+   ]
+  },
+  "2a": {
+   "constraints": 23,
+   "names": [
+    {
+     "elements": [
+      "line",
+      "line"
+     ],
+     "values": [],
+     "constraints": 23
+    }
+   ]
+  }
+ },
+ "tangency": {
+  "native": 102,
+  "between_a_circle_and_a_line": 69,
+  "rows_with_exactly_the_fields_written_here": 23,
+  "rows_with_these_fields_in_any_order": 72,
+  "written": "the row of a coincidence of two points, with the kind byte 24 and the arc and the line in place of the two points"
+ },
+ "the_number_in_front_of_a_field": {
+  "update_references": "the identifier last seen on the target, as in H-102: 199 of 199 synchronized lists in the 28 parts CATIA built",
+  "plain_fields": "a stamp unrelated to the content",
+  "start_point_of_a_line_in_the_session_parts": {
+   "1091": 3892
+  },
+  "conclusion": "Nothing for a writer to keep in step when it adds or removes entries. This closes the open point of H-183."
+ },
+ "written": {
+  "rounded_plate": {
+   "tangencies": 8
+  },
+  "free_form_pockets": {
+   "host": "K14 with the rectangular pocket of K5.7 moved in and its eight constraints taken out",
+   "shapes": [
+    "slot with 4 tangencies",
+    "rounded rectangle with 8 tangencies",
+    "hexagon",
+    "triangle"
+   ],
+   "pass_every_check": 4
+  }
+ }
+}

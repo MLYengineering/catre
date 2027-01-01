@@ -1,0 +1,114 @@
+{
+ "schema": "catre.constrain/1",
+ "hypothesis": "H-186",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested: the rules are measured on constraints in parts CATIA wrote, the session parts of V5R21 SP0 among them. No constraint written here was shown to CATIA.",
+ "measured": {
+  "constraints": 8786,
+  "blocs_name_what_elts_name": 8786,
+  "father_is_the_sketch": 7440,
+  "father_is_an_element_it_names": 1346,
+  "father_is_something_else": 0,
+  "dimensions": 1927,
+  "dimensions_with_one_value_that_the_constraint_owns": 1927,
+  "value_is_what_the_geometry_measures": {
+   "length": {
+    "agree": 823,
+    "of": 824,
+    "native": [
+     564,
+     565
+    ],
+    "public": [
+     259,
+     259
+    ]
+   },
+   "radius": {
+    "agree": 495,
+    "of": 508,
+    "native": [
+     373,
+     386
+    ],
+    "public": [
+     122,
+     122
+    ]
+   },
+   "distance": {
+    "agree": 406,
+    "of": 409,
+    "native": [
+     198,
+     201
+    ],
+    "public": [
+     208,
+     208
+    ]
+   }
+  },
+  "the_17_that_disagree": "all in session parts: saves with a dimension changed and no Update, such as a radius of 18 on a circle of 15"
+ },
+ "written": {
+  "how": "a row of the kind is copied with the parameter it owns from a part that has one and led to the elements. A dimension gets the value the geometry measures.",
+  "kinds": [
+   "horizontal",
+   "vertical",
+   "length",
+   "radius",
+   "distance"
+  ],
+  "copied_from": {
+   "horizontal": "K5.7",
+   "vertical": "K5.7",
+   "length": "K5.7",
+   "radius": "K5.13",
+   "distance": "K20"
+  },
+  "on_the_shipped_plate": {
+   "kinds_tried": 5,
+   "pass_every_check": 5,
+   "checks": 11
+  },
+  "driven_slot_pocket": {
+   "constraints": {
+    "tangency": 4,
+    "horizontal": 2,
+    "radius": 1,
+    "length": 1,
+    "distance": 2
+   },
+   "parameters_listed_by_the_editor": [
+    "Radius 8",
+    "Length 30",
+    "Offset 45",
+    "Offset 15"
+   ],
+   "another_radius": "9.5 in the parameter, 8 in the geometry: the state of a save without Update"
+  }
+ },
+ "limits": [
+  "Angle and the kinds of three elements are not written.",
+  "A part that is pending cannot take an edit through the editor of dimensions, which asks for a part that is up to date. `drive` writes the number directly.",
+  "Nothing checks whether a set of constraints leaves the sketch under- or over-constrained."
+ ],
+ "solver_of_a_sketch": {
+  "raised_by": "Astra and Codex (the old identifier stays in front of SolveManager.Constraints), Corpus (an up-to-date list holds the highest identifier it names, H-187)",
+  "catia_with_a_sketch_dimension_changed_and_no_update": {
+   "parts": [
+    "the circle with a changed radius",
+    "the sketch with a changed constraint"
+   ],
+   "sketch": "marked",
+   "solver": "marked",
+   "reference_to_the_constraints": "open, with the identifier it held before"
+  },
+  "catia_after_update": "synchronized, the highest identifier in front, which in one of the two is not that of the last entry",
+  "written_here_before": "sketch marked, solver not marked, reference synchronized with an old identifier",
+  "written_here_now": "sketch and solver marked, reference open, the old identifier kept. The other references of the solver stay synchronized.",
+  "independent_readback": "catre.sketch_dimension.inspect_dimension reads a written length as line, parameter, 140 mm and match once the one open mark on `values` is set as in an up-to-date part. On the pending part it stops at that mark."
+ }
+}

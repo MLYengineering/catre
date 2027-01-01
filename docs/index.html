@@ -20,7 +20,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
-<a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+<a href="cad/">CAD program</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
 </nav></header>
 <main id="main">
 <div class="hero wrap">
@@ -28,7 +28,7 @@
 <div class="label"><i></i> OPEN RESEARCH &nbsp; / &nbsp; CATIA V5 R21</div>
 <h1>Native CATParts,<br>written in <em>Python.</em></h1>
 <p>Python built this plate from dimensions alone. On one V5R21 SP0 installation, CATIA rebuilt the pocket after a sketch edit and kept the change after a restart.</p>
-<div class="actions"><a class="primary" href="#test">See the evidence <span>↓</span></a><a href="#contribute">Contribute <span>↓</span></a></div>
+<div class="actions"><a class="primary" href="cad/">Design a part <span>→</span></a><a href="#test">See the evidence <span>↓</span></a><a href="#contribute">Contribute <span>↓</span></a></div>
 </div>
 
 <figure id="model">
@@ -126,21 +126,167 @@
 </div></section>
 
 <section id="contribute"><div class="wrap">
-<div class="label">03 &nbsp; / &nbsp; CALL FOR CONTRIBUTORS</div>
-<h2>Help us test the next claim.</h2>
-<p class="lead">Eight more examples cover a rectangular pocket and seven Hole cases. They have only been checked offline. We are preparing one coordinated test session with edits, native controls and a second set of plate dimensions.</p>
-<div class="steps">
-<div><h3>CATIA users</h3>
-<p>Can you help repeat the result on another authorized installation? Tell us the release and service pack, ideally a different release. Please wait for the combined package.</p>
-<a href="https://github.com/MLYengineering/catre/issues/1">Register interest in issue #1 ↗</a></div>
-<div><h3>Reader developers</h3>
-<p>K19 and K20 have the same solid. Only K20 records two positioning distances. Can your reader find both and tell which axis each controls?</p>
-<a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md#compare-two-hole-sketches">Compare both sketches ↗</a></div>
-<div><h3>CAD engineers</h3>
-<p>A pending edit can leave the old wall in place. Help distinguish the dimension, sketch and stored solid with a synthetic example or a second measurement method.</p>
-<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#collaboration-questions">Explore five project discussions ↗</a></div>
+<div class="label">03 &nbsp; / &nbsp; THREE PARALLEL ROUTES</div>
+<h2>Choose the depth of each hole</h2>
+<p class="lead">Build a plate, set each hole to blind or through, and use the command below to make the same CATPart from a checkout.</p>
+<div class="pair" id="composition">
+<figure>
+<figcaption><strong>M5</strong> <span>180 × 110 × 20 plate</span><small>mm</small></figcaption>
+<div class="drawing">
+<svg viewBox="0 0 480 410" role="img" aria-labelledby="cuts-title cuts-desc">
+<title id="cuts-title">Three flat-bottom holes and a centered pocket</title>
+<desc id="cuts-desc">Three Ø10 holes start at (−55, 24), (12, −32) and (54, 18). Each is 8 mm deep. Local sections show all three floors.</desc>
+<g stroke="#142d57" stroke-width="2">
+<rect x="28" y="18" width="270" height="165" rx="1" fill="#d2e2f9"/>
+<circle id="pocket-opening" cx="163" cy="100.5" r="22.5" fill="#839fdf"/>
+<path d="M28 100.5H298M163 18V183" stroke="#425d85" stroke-dasharray="7 4 2 4" stroke-width="1.2"/>
+<g id="diameter-hole" stroke="#214be0">
+<circle id="diameter-opening" cx="80.5" cy="64.5" r="7.5" fill="#839fdf" stroke-width="3"/>
+<path d="M80.5 64.5 112 36H315" fill="none" stroke-width="1.5"/></g>
+<g id="third-hole" stroke="#963e0e">
+<circle id="third-opening" cx="244" cy="73.5" r="7.5" fill="#f0af84" stroke-width="3"/>
+<path d="M244 73.5H315" fill="none" stroke-width="1.5"/></g>
+<path id="pocket-radius" d="M185.5 100.5 205 112H315" fill="none" stroke="#214be0" stroke-width="1.5"/>
+<g id="second-hole" stroke="#07695d">
+<circle id="second-opening" cx="181" cy="148.5" r="7.5" fill="#70c8b7" stroke-width="3"/>
+<path d="M181 148.5H315" fill="none" stroke-width="1.5"/></g>
+<path id="end1-section" transform="translate(88 310)" stroke="#193991" fill="#d2e2f9" d="M-60 0H60V60H7.5V36H-7.5V60H-60Z"/>
+<path id="end2-section" transform="translate(238 310)" stroke="#07695d" fill="#d2e2f9" d="M-60 0H60V60H7.5V36H-7.5V60H-60Z"/>
+<path id="end3-section" transform="translate(388 310)" stroke="#963e0e" fill="#d2e2f9" d="M-60 0H60V60H7.5V36H-7.5V60H-60Z"/>
+<path id="pocket-floor" fill="#d2e2f9" d="M28 208H298V268H185.5V238H140.5V268H28Z"/>
+<path id="pocket-mouth" d="M140.5 268H185.5" stroke="#425d85" stroke-dasharray="4 4"/>
+<path id="pocket-leader" d="M163 238H315" fill="none" stroke="#214be0" stroke-width="1.5"/>
+</g>
+<g font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#193991">
+<text id="diameter-size" x="323" y="42">Hole 1 · Ø10</text>
+<text id="third-size" x="323" y="80" fill="#963e0e">Hole 3 · Ø10</text>
+<text id="pocket-label" x="323" y="118">R15 pocket</text>
+<text id="second-size" x="323" y="155" fill="#07695d">Hole 2 · Ø10</text>
+<text id="pocket-size" x="323" y="244">10 deep</text>
+<text x="28" y="299" font-size="17" fill="#41546c">Pocket · Y = 0 · Z enlarged</text>
+<text id="end1-size" x="88" y="397" text-anchor="middle" font-size="17" fill="#193991">Hole 1 · 8 mm</text>
+<text id="end2-size" x="238" y="397" text-anchor="middle" font-size="17" fill="#07695d">Hole 2 · 8 mm</text>
+<text id="end3-size" x="388" y="397" text-anchor="middle" font-size="17" fill="#963e0e">Hole 3 · 8 mm</text>
+</g></svg></div>
+<div class="switches" id="cut-controls" hidden>
+<span class="bore1">Hole 1</span><div role="group" aria-label="Hole 1 diameter in millimetres">
+<button type="button" data-diameter="0" aria-pressed="false">Off</button><button type="button" data-diameter="10" aria-pressed="true">Ø10</button><button type="button" data-diameter="14" aria-pressed="false">Ø14</button></div>
+<span class="bore1">Depth 1</span><div role="group" aria-label="Hole 1 depth in millimetres">
+<button type="button" data-end1="8" aria-pressed="true">8</button><button type="button" data-end1="13" aria-pressed="false">13</button><button type="button" data-end1="0" aria-pressed="false">Through</button></div>
+<span class="bore2">Hole 2</span><div role="group" aria-label="Hole 2 diameter in millimetres">
+<button type="button" data-second="0" aria-pressed="false">Off</button><button type="button" data-second="10" aria-pressed="true">Ø10</button><button type="button" data-second="14" aria-pressed="false">Ø14</button></div>
+<span class="bore2">Depth 2</span><div role="group" aria-label="Hole 2 depth in millimetres">
+<button type="button" data-end2="8" aria-pressed="true">8</button><button type="button" data-end2="13" aria-pressed="false">13</button><button type="button" data-end2="0" aria-pressed="false">Through</button></div>
+<span class="bore3">Hole 3</span><div role="group" aria-label="Hole 3 diameter in millimetres">
+<button type="button" data-third="0" aria-pressed="false">Off</button><button type="button" data-third="10" aria-pressed="true">Ø10</button><button type="button" data-third="14" aria-pressed="false">Ø14</button></div>
+<span class="bore3">Depth 3</span><div role="group" aria-label="Hole 3 depth in millimetres">
+<button type="button" data-end3="8" aria-pressed="true">8</button><button type="button" data-end3="13" aria-pressed="false">13</button><button type="button" data-end3="0" aria-pressed="false">Through</button></div>
+<span>Pocket depth</span><div role="group" aria-label="Pocket depth in millimetres">
+<button type="button" data-depth="0" aria-pressed="false">Off</button><button type="button" data-depth="10" aria-pressed="true">10</button><button type="button" data-depth="12" aria-pressed="false">12</button></div></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="readout"><span>History</span><strong id="cut-history">Pad → Pocket → Hole 1 (blind) → Hole 2 (blind) → Hole 3 (blind)</strong></div>
+<div class="readout"><span>Diameter ID → row</span><strong id="cut-bindings">4208 → 101 · 4268 → 142 · 4328 → 183</strong></div>
+<div class="readout"><span>Design volume</span><strong id="cut-volume">387,046.46 mm³</strong></div>
+<div class="readout"><span>Centroid X, Y</span><strong id="cut-center">−0.018, −0.016 mm</strong></div></div>
+</figure>
+<div><div class="label">OFFLINE &nbsp; / &nbsp; H-163</div>
+<h3>Which floor moved?</h3>
+<p>Start with three Ø10 holes, each 8 mm deep. Change one to 13 mm. Put it back and deepen another. Both choices remove 392.70 mm³. Watch the centroid to see where the material came from.</p>
+<h3>Build this plate</h3>
+<p>Use Python and SciPy in the <a href="https://github.com/MLYengineering/catre/pull/87">PR #87 checkout</a>. Choose a new filename for each run. Each numbered hole ends at its specified depth or passes through the stock.</p>
+<code id="cut-command">python3 -m catre compose --pad 180 110 20 --pocket 15 10 --bore 1 -55 24 10 8 --bore 2 12 -32 10 8 --bore 3 54 18 10 8 plate.CATPart</code>
+<h3>When two moves must happen together</h3>
+<p>In a separate example, moving either hole onto its neighbor would make the cutters overlap. The editor exchanges both positions in one build. Exchanging only the depths creates the same shape. Reading the feature owners distinguishes the two edits.</p>
+<p>The drawing shows calculated dimensions. For 52 selections at Ø10 with the pocket off or 10 mm deep, Open CASCADE matched 106 states and cadmpeg resolved 234 hole occurrences. The other control values let you explore the design. Native CATIA acceptance is open.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/docs/M5.md#choose-each-hole-and-edit-several-dimensions-together">Try the joint edit</a> · <a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/formats/h163.md">Evidence at 98a6eb2</a> · <a href="https://github.com/MLYengineering/catre/blob/98a6eb230d9ffb6654631d6fd48306bb03859a78/state/h163.json">Measurements</a></p>
+<p><a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p></div>
 </div>
-<p>Share redacted observations or synthetic tests only. Keep original files, images, identifiers and private reports local. <a href="https://github.com/MLYengineering/catre/blob/main/docs/ROADMAP.md#next-combined-test">See the test plan ↗</a></p>
+<div class="pair" id="mounting">
+<figure>
+<figcaption><strong>M5 + M6</strong><span>Mounting plate</span><small>mm</small></figcaption>
+<div class="switches" id="mount-controls" hidden>
+<span>Hole 3 outside</span>
+<div role="group" aria-label="Hole 3 outside the pocket"><button type="button" aria-pressed="false">Original</button><button type="button" aria-pressed="false">Edited</button><button type="button" aria-pressed="false">Rotated cut</button></div>
+<span>Hole 3 inside</span>
+<div role="group" aria-label="Hole 3 inside the pocket"><button type="button" aria-pressed="false">Floor 6</button><button type="button" aria-pressed="false">Floor 9</button><button type="button" aria-pressed="true">Joint edit</button></div>
+</div>
+<div class="drawing">
+<svg viewBox="0 0 460 398" role="img" aria-labelledby="mount-title mount-desc">
+<title id="mount-title">A rectangular pocket and three holes</title>
+<desc id="mount-desc">Plan view and cuts projected onto X. The edited plate has a 50 by 30 pocket. The through opening starts at the 9 mm floor and exits at 24 mm.</desc>
+<g stroke="#142d57" stroke-width="2">
+<rect x="50" y="34" width="360" height="220" fill="#dbe6f8"/>
+<rect id="mount-cut" x="180" y="114" width="100" height="60" fill="#99b8ff"/>
+<circle cx="100" cy="96" r="10" fill="#77d1bf"/><circle cx="160" cy="96" r="10" fill="#77d1bf"/>
+<circle id="mount-hole3" cx="250" cy="136" r="10" fill="#fff"/>
+<path id="mount-section" d="M50 302H90V338H110V302H150V341H170V302H180V329H240V374H50Z M260 329H280V302H410V374H260Z" fill="#dbe6f8"/>
+</g>
+<g fill="#142d57" font-family="monospace" font-size="17" font-weight="600" text-anchor="middle">
+<text x="230" y="24">180 × 110</text>
+<text x="100" y="76">1</text><text x="160" y="76">2</text><text id="mount-tag3" x="250" y="102">3</text>
+<text x="230" y="285">Projected depths from Z = 0</text>
+<text id="mount-level1" x="100" y="361">12</text><text x="160" y="357">13</text>
+<text id="mount-levelp" x="208" y="350">9</text><text id="mount-through" x="250" y="393">Through</text></g>
+</svg></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="readout"><span>Pocket</span><strong id="mount-size">50 × 30 × 9 mm</strong></div>
+<div class="readout"><span>Hole 3 entry → exit</span><strong id="mount-exit">9 → 24 mm</strong></div>
+<div class="readout"><span>Solid volume</span><strong id="mount-volume">458,558.41 mm³</strong></div>
+<div class="fan-key" id="mount-verdict">The plate is now 24 mm thick. Hole 3 spans 15 mm below the pocket.</div>
+</div></figure>
+<div><div class="label">OFFLINE &nbsp; / &nbsp; H-168 + H-166</div>
+<h3>What moves when a pocket gets deeper?</h3>
+<p>With hole 3 inside the pocket, switch from <strong>Floor 6</strong> to <strong>Floor 9</strong>. One of six circular rims moves. The wall shortens by 3 mm and its exit stays at 20 mm. The cut removes 4,264.38 mm³ because the hole is already empty.</p>
+<p><strong>Joint edit</strong> also increases plate thickness and the depth of hole 1. Open CASCADE matched all three solids. A native CATIA edit, Update, save and reopen are still open for this design.</p>
+<p>Try a second check outside the pocket. <strong>Edited</strong> and <strong>Rotated cut</strong> have the same volume, centroid and hole rims. Only the pocket corners reveal the swapped dimensions.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/docs/M5.md#drill-through-a-moving-pocket-floor">Build the part</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h168.md">Evidence at 63a6092</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/state/h168.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h166.md">Outside comparison</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+</div></div>
+<script src="composition.js" defer></script>
+<details id="machine180" open>
+<summary>Can a real machine part return from STEP as an editable CATPart?</summary>
+<p><strong>Offline · H-184 · <a href="https://github.com/MLYengineering/catre/pull/87">Open PR #87</a></strong> We rebuilt the PixiePlacer Z-axis riser as one R21 CATPart. The inferred tree contains a rounded Pad and four positioned Holes. Without the source file, we changed the lower left corner from R2 to R2.5 and widened one Hole from 3.2 to 3.5 mm. All four centers stayed fixed.</p>
+<p>The saved solid matched a separately filleted and drilled block at each step. After export and reimport through STEP, all 17 dimensions agreed. Rounding the wrong corner gives the same volume but moves 2.897 mm³ of material. Our reader also rejects a display that shows the opposite corner.</p>
+<p><strong>Still open in CATIA.</strong> The writer computes the tangent points. The sketch has four radius constraints and eight point ties. We need a way to verify that an edited arc stays tangent to both lines. A reproducible line–arc example with known constraints would help. Please share construction steps and measurements only.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/6b56cc447113395d46d37d85bab4ebb82a4a8586/formats/h184.md">Reproduce H-184 at 6b56cc4</a> · <a href="https://github.com/MLYengineering/catre/blob/6b56cc447113395d46d37d85bab4ebb82a4a8586/state/h184.json">Solid and reader checks</a> · <a href="https://github.com/MLYengineering/catre/blob/6b56cc447113395d46d37d85bab4ebb82a4a8586/docs/REFERENCES.md#whole-component-checks-for-h-180">Source projects</a></p>
+<p><strong>H-180 · Lathe plate.</strong> A FreeCAD head plate from the Modulathe project became a Pad and four positioned Holes. The new CATPart exposes 13 dimensions. The tree is inferred from the STEP solid.</p>
+<p>First we enlarged only the fourth Hole from 10.2 to 10.7 mm. The exported result matched a new cut on the original part. In a separate edit we changed both pitches, all four diameters and the thickness together. The Rust reader matched all twelve positions across three files.</p>
+<p><strong>Why measure location?</strong> Leaving the old pitches in place gives the right volume and centroid. Subtract the bodies and 710.603 mm³ remains on each side.</p>
+<p>Six of 24 public files now complete the round trip, including four plain blocks. A separate drilling set yields nine of ten. The lathe plate is outside both groups. The slotted rotor connector remains STEP only.</p>
+<p><strong>H-181 · Which corner changed?</strong> On the PixiePlacer riser, four lines and four arcs share <a href="https://github.com/MLYengineering/catre/blob/b26f17d6cc47e45ffa660b3e34e636163e45644f/formats/h180.md#eight-shared-points">eight endpoints</a>. We reopened the saved solid and display without STEP, changed one radius from 2 to 2.5 mm and enlarged one bore. Reversing the edit restored both streams byte for byte.</p>
+<p>A separate sketch matched all eight edges before and after the radius change. Changing the wrong corner gives the same volume, yet only three edges match. This earlier experiment tested the streams separately.</p>
+<p><strong>Does a closed sketch stay tangent?</strong> Moving the intermediate point of the first arc by 0.1 mm in each coordinate kept all eight joins closed. The line and arc now meet at a kink. The eight point constraints alone cannot preserve tangency.</p>
+<p>All 1,158 sampled R21 quarter arcs fit the same formula for the last number in the curve record. Extending it to half circles fails 143 times. <a href="https://github.com/MLYengineering/catre/blob/e92f6705bec1393d7d6bc1fd30f31f0b329f0a8f/formats/h181.md">Reproduce H-181 at e92f670</a> · <a href="https://github.com/MLYengineering/catre/blob/e92f6705bec1393d7d6bc1fd30f31f0b329f0a8f/state/h181.json">Measurements</a></p>
+<p><strong>Native check wanted.</strong> On an authorized CATIA installation change only the last diameter, Update, save and reopen after restart. Check all four centers and the three untouched diameters. Please report the release, dimensions and any warning without uploading CAD files.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/formats/h180.md">Reproduce at 02e11ed</a> · <a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/state/h180.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/docs/REFERENCES.md#whole-component-checks-for-h-180">Source projects</a></p>
+</details>
+<details id="step178">
+<summary>Can an Inventor or SolidWorks plate become an editable CATPart?</summary>
+<p><strong>Offline · H-178-step</strong> An Inventor plate became a Pad and two Holes. Increasing just the first diameter from 6.647 to 7.647 mm removed 112.265 mm³. Two SolidWorks strips with two and three Holes also survived a single edit and a return to STEP in the original pose.</p>
+<p>Five of 24 public STEP inputs completed the round trip, including four plain blocks. A separate set chosen for drilled parts yielded eight of ten. The Rust reader matched 30 distances and 34 axis coincidences across both states of nine drilled plates.</p>
+<p><strong>Earlier limit at H-178-step</strong> A 20-Hole strip can be edited in the neutral plan and exported as STEP. H-180 raises the R21 limit from three to seven through Holes on plain stock within the display budget. Native acceptance remains open.</p>
+<p>Try a plate from a different exporter. Compare the signed centers and diameters after changing one Hole. Please share only the exporter version, counts and first discrepancy.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/formats/h178.md">Reproduce at c4234b8</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/state/h178.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/docs/REFERENCES.md#public-step-development-inputs">Input selection</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+</details>
+<details id="step175">
+<summary>Can a STEP plate become an editable CATPart?</summary>
+<p><strong>Offline · H-175</strong> A synthetic STEP solid became a Pad, a Pocket and three Holes with 15 editable dimensions. After reopening the CATPart, changing thickness and pocket depth together moved the inside wall from 6–20 to 8–23 mm in both the solid and the display.</p>
+<p>Mirroring two holes can preserve both volume and centroid. The importer caught the swapped layout by checking signed positions. The history is inferred. This example still needs a second STEP exporter and a native CATIA edit cycle.</p>
+<p><strong>Which length belongs to the through hole?</strong> Two stored values move from 20 to 23 mm. The actual wall grows from 14 to 15 mm. Only one limit is named by both the Hole and its member list. <a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/formats/h175.md#two-lengths-can-track-one-change">Trace the two links</a>.</p>
+<p>Try the same plate in another CAD system. Which dimensions and hole positions survive? Share counts and discrepancies without source files.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/formats/h175.md">Reproduce at 67b0188</a> · <a href="https://github.com/MLYengineering/catre/blob/67b018810cdffb9ad03a0853ccba72ddc32c9c5c/state/h175.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
+</details>
+<div class="steps">
+<div><h3>M4 · Edit native files</h3>
+<p>The <a href="https://github.com/MLYengineering/catre/pull/96">independent check</a> passed on 1,067 corrected edits across 394 public parts. Can you compare a marked R19 edit to a native pending save?</p>
+<a href="https://github.com/MLYengineering/catre/blob/490c8e8edd569970790877a2519f8a1879fde30c/docs/M4.md">Run the scorecard</a></div>
+<div><h3>M5 · Compose features</h3>
+<p>One stale reference can hide a diameter while the mesh stays intact. Can your reader distinguish a missing target from a target of the wrong type?</p>
+<a href="https://github.com/MLYengineering/catre/blob/2c48223614c07ce22d09324148fa74e910e7cc63/formats/h159.md#stale-diameter-controls">Try both one-byte controls</a></div>
+<div><h3>M6 · Check geometry</h3>
+<p>One byte changes the parent of the pocket floor while the stored shapes stay identical. Can your reader flag the wrong face?</p>
+<a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h168.md#one-byte-changes-the-parent">Try the one-byte control</a></div>
+</div>
+<p>Share redacted observations or synthetic tests only. <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/docs/PARALLEL.md">Read the plan</a> · <a href="https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744">cadmpeg comparison</a> · <a href="https://github.com/MLYengineering/catre/issues/1">Future native replication</a></p>
 </div></section>
 
 <section id="python"><div class="wrap pair">
@@ -202,7 +348,7 @@ python3 -S -m tools.tour</code></pre>
 <p>The blind hole and the through hole have the same diameter. The first 10 mm value belongs to the blind hole. To widen the through hole we had to follow its own diameter link to the third occurrence.</p>
 <p>Across 21 generated R21 edits, replacing the first equal number would change the wrong field seven times. The new offline check selects the owner and verifies every byte in a temporary copy. It checks a number-only change and a pending edit separately.</p>
 <p>Native acceptance remains open. Can your reader distinguish the radius change from the same edit with one extra status bit? The example uses a synthetic CC0 plate and runs without CATIA.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/2446f30f3c3d2e5cd708b5e65398b6dd85f47e68/formats/h152.md">Reproduce at 2446f30</a> · <a href="https://github.com/MLYengineering/catre/pull/83">PR #83, open at review</a> · <a href="https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8223561393">Cardis comparison</a></p></details>
+<p><a href="https://github.com/MLYengineering/catre/blob/2446f30f3c3d2e5cd708b5e65398b6dd85f47e68/formats/h152.md">Reproduce at 2446f30</a> · <a href="https://github.com/MLYengineering/catre/pull/83">Merged PR #83</a> · <a href="https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8223561393">Cardis comparison</a></p></details>
 <details id="split147"><summary>H-147 · Which edits can reveal a stale solid?</summary>
 <p>We put the edited specification over the old body and display in 32 generated R21 parts. The specification fit all 32 originals, even in the 11 cases where a fresh display would change size.</p>
 <p>Volume separates 28 edits. Three moves need the signed center of mass. The remaining edit changes the M10 thread depth from 10 to 12 mm in a single byte. Its solid and display stay identical, so it can test parameter readback only.</p>
@@ -225,6 +371,8 @@ python3 -S -m tools.tour</code></pre>
 <p><strong>Sketches.</strong> A line in a sketch stores a point, a direction and two distances. Three one-byte codes that readers took for “no value” are the numbers 1, 0 and −1. With that, all 5,214 lines we can read give their end points, and a sketch can be scaled and moved. Scaled to another size, the sketch of the plate CATIA built is byte for byte the one CATIA wrote at that size. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h178.md">The layout and the measurements ↗</a></p>
 <p><strong>Round corners.</strong> An arc turned out to be a circle with a start and an end point, and one number that says which way round it runs. We can now give a sketch a closed outline of lines and arcs: a plate with round corners, or an L with a round inner corner. Of the arcs CATIA wrote in public parts, 98 of 106 carry exactly the numbers our writer gives. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h182.md">How an arc is stored and written ↗</a></p>
 <p><strong>Taking things out.</strong> CATIA does not renumber a part when it removes something: the numbers of the remaining rows stay and the gaps stay open. We found that in 158 of the 682 parts from our session, and it means a writer can drop rows without touching the rest. Removing what CATIA removed between two of its own saves gives the lists CATIA wrote, in 44 of 44 cases. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h183.md">The rule and the comparison ↗</a></p>
+<p><strong>Any outline, anywhere.</strong> One byte says whether a sketch constraint is a coincidence, a tangency, a dimension or one of seven other kinds. With that we can write tangency at round corners and take the dimensions out of a sketch. A pocket moved in from another part then takes any outline of lines and arcs at any place: a slot, a rounded rectangle, a hexagon. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h185.md">The kinds and the free outlines ↗</a></p>
+<p><strong>Driven by dimensions.</strong> A dimension in a sketch stores one number, and it is what the geometry measures: in 1,724 of 1,741 cases, the rest being files saved with a change waiting. So we can write dimensions too. A pocket with a slot outline now carries a radius, a length and two distances that our editor lists by name, and changing the radius leaves CATIA a sketch to solve. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h186.md">What a dimension stores and how one is written ↗</a></p>
 <p>Only the feature tree changes. The solid stays as it was and the feature is marked for CATIA to build. No CATIA has opened such a part yet, so this is a candidate and the next thing to test.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/formats/h172.md">What moves, what is refused and what is not known ↗</a></details>
 <details id="editor156"><summary>394 public parts · Why seven edits needed a new identifier</summary>
@@ -260,7 +408,7 @@ python3 -S -m tools.tour</code></pre>
 <p>On the same generated R21 part, both edits mark the same five objects for an update. Each changes seven field markers. Checking the names reveals the difference. Swapping the requests gives one wrong attribute block in the counterbore head.</p>
 <p>The offline checker selects the driver for 32 generated edits. On the radius control it reproduces all 23 status changes in the specification and one in the product. A separate check of the stored lengths catches twelve extra writes in eight cases when the editor copies every value from a full rebuild. New identifiers and clocks still need checking. No new CATIA run.</p>
 <p>Try a synthetic example where two inputs mark the same objects. Can your reader distinguish the changed field?</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/1183e5b9aa314f3d6875c90ccb8b29bde455f690/formats/h150.md">Reproduce the check at 1183e5b</a> · <a href="https://github.com/MLYengineering/catre/pull/80">PR #80, open at review</a></p></details>
+<p><a href="https://github.com/MLYengineering/catre/blob/1183e5b9aa314f3d6875c90ccb8b29bde455f690/formats/h150.md">Reproduce the check at 1183e5b</a> · <a href="https://github.com/MLYengineering/catre/pull/80">Merged PR #80</a></p></details>
 <details id="rebuild148"><summary>H-148 · Did Update move the hole, or did the next step do it?</summary>
 <p>Moving the hole by 5 mm leaves the volume unchanged. If the center of mass is missing just after Update, a match after setting the dimension again fits two histories. Either step could have moved the hole.</p>
 <p>We replayed 81 measurement patterns for each of 31 generated edits. The previous reader gave 992 unsupported answers about when the solid changed. The correction leaves all 1,240 ambiguous cases open and preserves all 1,271 definite answers.</p>

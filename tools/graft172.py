@@ -378,7 +378,7 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
         new_links.append(rewrite(donor.spec, a, b, ltokens, link['frames'], change))
 
     # What the donor's part and body say about the group, the host's part and body have to say too.
-    edits = {}
+    edits, object_edits = {}, {}
     for (row, old), fresh in (relink or {}).items():
         _, _, _, ltokens = host.rows[host.index[row]]
         found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old]
@@ -390,8 +390,27 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
             mine = [s for s in donor.serials(found) if s in chosen]
             if not mine:
                 continue
-            demand(name in hlink['links'], f'the host has no {name} where the donor enters the feature')
             _, _, _, ltokens = host.rows[host.index[h]]
+            if name not in hlink['links'] and isinstance(found, list):
+                # The list of the host is empty: it is not in the link row, and its field says so (H-183).
+                fields = host.objects[h]['fields']
+                at = next((k for k, f in enumerate(fields) if f['name'] == name), None)
+                demand(at is not None and len(hlink['frames']) == 2, f'the host has no {name} where the donor enters the feature')
+                later = [hlink['spans'][f['name']][0] for f in fields[at+1:] if f['name'] in hlink['spans']]
+                a, b = host.cut.link_spans[host.index[h]]
+                demand(host.spec[b-1] == 0xfe, 'a link row does not end as expected')
+                if later:
+                    place = max((k for k in ltokens if k.kind == 'word' and k.end <= min(later)), key=lambda k: k.end).start
+                else:
+                    place = b-1
+                edits.setdefault(h, []).append((place, place, word_ref(word(name))+compact(len(mine))+b'\x81'
+                                                + b''.join(compact(serial[s])+b'\x81' for s in mine)))
+                f = fields[at]
+                if f['mode'] == 4:
+                    demand(host.spec[f['marker_at']-1] == 0xe9 and host.spec[f['marker_at']+2] == 4, 'the field of an empty list is not in its plain form')
+                    object_edits.setdefault(h, []).extend([(f['marker_at']-1, f['marker_at'], b'\xe8'), (f['marker_at']+2, f['marker_at']+3, b'')])
+                continue
+            demand(name in hlink['links'], f'the host has no {name} where the donor enters the feature')
             a, b = hlink['spans'][name]
             inside = [k for k in ltokens if a <= k.start < b]
             pieces = edits.setdefault(h, [])
@@ -414,7 +433,13 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
             if o['serial'] in edits else host.spec[a:b]
     total = count+len(chosen)
     type_frame = framed(0x0c, compact(len(types))+b''.join(types))
-    objects = framed(4, host.spec[cut.objects_at+6:cut.objects_end-1]+b''.join(new_objects)+b'\xde')
+    old_objects, at = bytearray(), cut.objects_at+6
+    for h in sorted(object_edits):
+        a, b = cut.spans[host.index[h]]
+        old_objects += host.spec[at:a]+rewrite(host.spec, a, b, [], host.objects[h]['frames'], None, object_edits[h])
+        at = b
+    old_objects += host.spec[at:cut.objects_end-1]
+    objects = framed(4, bytes(old_objects)+b''.join(new_objects)+b'\xde')
     links = framed(8, bytes(old_links)+b''.join(new_links))
     visual = framed(11, host.spec[cut.visual_at+6:cut.visual_end]+b'\x81'*len(chosen))
     extra_words = words[len(host.words):]

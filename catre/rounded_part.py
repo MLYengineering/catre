@@ -1,0 +1,130 @@
+"""Opt-in R21 Pad with four tangent corners and one to four positioned through Holes.
+
+A CATPart carries its own local geometry. No STEP file or dimension sidecar is
+needed to inspect or edit. The writer regenerates the tangent transitions.
+CATIA solver behavior remains untested.
+"""
+from dataclasses import replace
+from functools import partial
+from hashlib import sha256
+from math import copysign
+from secrets import randbelow
+from struct import error as StructError, unpack
+from time import time
+
+from . import body_modes, cgm_check, display, q2, radius, rounded_check, rounded_history
+from . import rounded_spec, section_cgm, section_display, section_result, section_wire, structure_check
+from .check_document import read_regions
+from .document import project
+from .lineage import confirmed
+from .machining import Plan
+from .mounting_io import MAX_BYTES
+from .product import Identity
+from .scope import need
+from .section_profile import Corner
+from .spec_stream import parse
+
+
+def _render(plan, identity):
+    block = section_cgm._stock(plan)
+    need(1 <= len(plan.bores) <= 4, 'expected one to four through Holes')
+    journal = section_cgm.journal(plan)
+    counter = 146+60*(len(plan.bores)-1)
+    entries = project(identity, 'M5_11.CATPart', block, check=parse,
+                      make=partial(rounded_spec.compose, plan=plan), product_id=identity.line_id+counter)
+    raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
+                         graph_builder=lambda cg, spec, a: rounded_history.history(cg, spec, a, journal))
+    return display.with_display(raw, variant='rounded')
+
+
+def dimensions(plan):
+    """Use the neutral plan's stable radius and bore names, plus signed-side offsets."""
+    values = {'pad.height': plan.length, **plan.drivers()}
+    for i, bore in enumerate(plan.bores, 1):
+        for axis, value in zip('xy', bore.center, strict=True):
+            if value:
+                values[f'bore{i}.offset_{axis}'] = abs(value)
+    return values
+
+
+def _with_values(plan, values):
+    """Preserve quadrant and bore order. All dimensions change together."""
+    ordered = sorted(plan.section, key=lambda c: c.xy)
+    corners = {c.xy: values[f'round{i}.radius'] for i, c in enumerate(ordered, 1)}
+    section = tuple(replace(c, radius=corners[c.xy]) for c in plan.section)
+    bores = []
+    for i, b in enumerate(plan.bores, 1):
+        center = tuple(copysign(values.get(f'bore{i}.offset_{a}', 0.), v)
+                       for a, v in zip('xy', b.center, strict=True))
+        bores.append(replace(b, center=center, diameter=values[f'bore{i}.diameter']))
+    result = replace(plan, length=values['pad.height'], section=section, bores=tuple(bores))
+    need(dimensions(result) == values, 'changed dimension binding')
+    return result
+
+
+def matches(stream):
+    """Dispatch only. A complete read and byte-exact replay must follow."""
+    return (sum(row.kind == '2DCircle' for row in stream.rows) == 4 and
+            'Hole' in stream.kinds and 'Pocket' not in stream.kinds and 'Radius' in stream.words)
+
+
+def _read(raw, regions):
+    spec, cgm, graph = (regions[i].payload for i in (16, 20, 23))
+    need(len(regions) == 40 and regions[30].payload == body_modes.modes(spec), 'missing display or mode mismatch')
+    plan, body, stages, sketch = section_result._read_stages(cgm)
+    history = rounded_history.verify(cgm, spec, graph)
+    need(history['sketch_body'] == sketch and history['result_bodies'] == stages, 'result binding')
+    wire = section_wire.read_wire(cgm_check.objects(cgm), sketch)
+    profile = rounded_check.check(raw, plan, wire)
+    lengths = radius.observations(spec)
+    need(len(lengths) == 4 and all(r['matches'] and r['stored'] == r['radius'] for r in lengths),
+         'stale corner radius')
+    chain = confirmed(spec, graph)
+    mesh = section_display._measure(regions[36].payload, stages[-1], chain[-1].result)
+    need(all(mesh[k] == body[k] for k in ('vertices', 'edges', 'faces')), 'display topology')
+    structure = structure_check.check(raw)
+    need(structure['operations'] == [c.kind for c in chain], 'feature order')
+    return plan, dict(operations=structure['operations'], editable_mm=dimensions(plan), profile=profile,
+                      history=history, topology={k:body[k] for k in ('vertices', 'edges', 'faces')},
+                      display=mesh, structure=structure, sha256=sha256(raw).hexdigest(),
+                      native_edit_verified=False, tangent_constraint_verified=False)
+
+
+def inspect(raw):
+    """Recover a canonical file from its own geometry. Reject a mixed or unknown archive."""
+    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected small generated part')
+    try:
+        regions = read_regions(raw)
+        host, nonce, epoch, slot = unpack('<4I', bytes.fromhex(regions[2].name[1:]))
+        need((host, slot) == (0x56c00008, 0x3b), 'unsupported document family')
+        identity = Identity(epoch, nonce)
+        plan, report = _read(raw, regions)
+        need(_render(plan, identity) == raw, 'stale display or noncanonical document')
+        return plan, report
+    except (StructError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError,
+            RecursionError, AssertionError, StopIteration) as exc:
+        raise ValueError('unsupported rounded plate') from exc
+
+
+def build(plan, *, identity=None):
+    """Compile and verify the whole file in the local Pad frame."""
+    uid = identity if identity is not None else Identity(int(time()), 4096+randbelow(61440))
+    need(type(uid) is Identity and uid == Identity(uid.epoch, uid.nonce)
+         and all(type(n) is int and 0 < n < 0xffffffff for n in (uid.epoch, uid.nonce)), 'document identity')
+    # STEP may present either end of the prism first. Reverse traversal
+    # only, keeping every radius attached to its own virtual corner.
+    need(isinstance(plan, Plan) and isinstance(plan.section, tuple) and len(plan.section) == 4
+         and all(isinstance(c, Corner) and isinstance(c.xy, tuple) and len(c.xy) == 2
+                 and all(type(v) in (float, int) for v in c.xy) for c in plan.section),
+         'expected four rounded corners')
+    corners = plan.section
+    area = sum(a.xy[0]*b.xy[1]-a.xy[1]*b.xy[0]
+               for a, b in zip(corners, corners[1:]+corners[:1]))
+    if area < 0:
+        plan = replace(plan, section=corners[::-1])
+    raw = _render(plan, uid)
+    recovered, report = inspect(raw)
+    need(dimensions(plan) == dimensions(recovered) and plan.bores == recovered.bores
+         and sorted(plan.section, key=lambda c:c.xy) == sorted(recovered.section, key=lambda c:c.xy),
+         'round trip changed the design')
+    return raw, report

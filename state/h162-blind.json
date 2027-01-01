@@ -1,0 +1,362 @@
+{
+  "summary": {
+    "states": 18,
+    "kernel_states": 18,
+    "rust_states": 18,
+    "rust_holes": 48,
+    "ocp": "7.8.1.1",
+    "depth_reversals": 6,
+    "restored_pairs": 6,
+    "native_edit_verified": false
+  },
+  "cases": [
+    {
+      "case": 1,
+      "pocket": false,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        "original_depth_mm": 8.0,
+        "fixed_rims": 5,
+        "volume_removed_mm3": 392.699082,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 132,
+          "volume_mm3": 392858.407346,
+          "centroid_mm": [
+            0.0039984,
+            -0.1679319,
+            10.0
+          ],
+          "faces": 10,
+          "triangles": 404
+        },
+        {
+          "depth_mm": 8,
+          "rows": 173,
+          "volume_mm3": 392230.088816,
+          "centroid_mm": [
+            -0.0152182,
+            -0.1169397,
+            10.0096115
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 13,
+          "rows": 173,
+          "volume_mm3": 391837.389734,
+          "centroid_mm": [
+            -0.0272598,
+            -0.0849865,
+            10.00912
+          ],
+          "faces": 13,
+          "triangles": 500
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "pocket": true,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        "original_depth_mm": 8.0,
+        "fixed_rims": 7,
+        "volume_removed_mm3": 392.699082,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 159,
+          "volume_mm3": 385789.823876,
+          "centroid_mm": [
+            0.0040716,
+            -0.1710088,
+            10.0916118
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 8,
+          "rows": 200,
+          "volume_mm3": 385161.505345,
+          "centroid_mm": [
+            -0.0154975,
+            -0.1190858,
+            10.1015492
+          ],
+          "faces": 16,
+          "triangles": 468
+        },
+        {
+          "depth_mm": 13,
+          "rows": 200,
+          "volume_mm3": 384768.806263,
+          "centroid_mm": [
+            -0.0277606,
+            -0.0865478,
+            10.1011425
+          ],
+          "faces": 16,
+          "triangles": 468
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": false,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 9.0
+        },
+        "original_depth_mm": 15.0,
+        "fixed_rims": 5,
+        "volume_removed_mm3": -301.592895,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 132,
+          "volume_mm3": 321628.318772,
+          "centroid_mm": [
+            0.0343826,
+            0.1444068,
+            11.0
+          ],
+          "faces": 10,
+          "triangles": 404
+        },
+        {
+          "depth_mm": 15,
+          "rows": 173,
+          "volume_mm3": 320874.336535,
+          "centroid_mm": [
+            0.1543018,
+            0.083652,
+            11.0082242
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 9,
+          "rows": 173,
+          "volume_mm3": 321175.92943,
+          "centroid_mm": [
+            0.1062666,
+            0.1079881,
+            11.0091555
+          ],
+          "faces": 13,
+          "triangles": 500
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "pocket": true,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 9.0
+        },
+        "original_depth_mm": 15.0,
+        "fixed_rims": 7,
+        "volume_removed_mm3": -301.592895,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 159,
+          "volume_mm3": 318009.204035,
+          "centroid_mm": [
+            0.0347739,
+            0.1460502,
+            11.0796637
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 15,
+          "rows": 200,
+          "volume_mm3": 317255.221798,
+          "centroid_mm": [
+            0.156062,
+            0.0846062,
+            11.0881711
+          ],
+          "faces": 16,
+          "triangles": 468
+        },
+        {
+          "depth_mm": 9,
+          "rows": 200,
+          "volume_mm3": 317556.814693,
+          "centroid_mm": [
+            0.1074777,
+            0.1092188,
+            11.0890371
+          ],
+          "faces": 16,
+          "triangles": 468
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": false,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 12.5
+        },
+        "original_depth_mm": 6.25,
+        "fixed_rims": 5,
+        "volume_removed_mm3": 397.60782,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 132,
+          "volume_mm3": 194867.146207,
+          "centroid_mm": [
+            0.0,
+            -0.1885334,
+            8.75
+          ],
+          "faces": 10,
+          "triangles": 404
+        },
+        {
+          "depth_mm": 6.25,
+          "rows": 173,
+          "volume_mm3": 194469.538387,
+          "centroid_mm": [
+            -0.0741159,
+            -0.1613171,
+            8.7615007
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 12.5,
+          "rows": 173,
+          "volume_mm3": 194071.930566,
+          "centroid_mm": [
+            -0.1485355,
+            -0.1339892,
+            8.7602438
+          ],
+          "faces": 13,
+          "triangles": 500
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "pocket": true,
+      "depth_check": {
+        "hole_slots": [
+          1,
+          2,
+          3
+        ],
+        "driver": {
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 12.5
+        },
+        "original_depth_mm": 6.25,
+        "fixed_rims": 7,
+        "volume_removed_mm3": 397.60782,
+        "native_edit_verified": false
+      },
+      "states": [
+        {
+          "depth_mm": null,
+          "rows": 159,
+          "volume_mm3": 193135.343256,
+          "centroid_mm": [
+            0.0,
+            -0.1902239,
+            8.8060424
+          ],
+          "faces": 13,
+          "triangles": 500
+        },
+        {
+          "depth_mm": 6.25,
+          "rows": 200,
+          "volume_mm3": 192737.735436,
+          "centroid_mm": [
+            -0.0747818,
+            -0.1627666,
+            8.8177621
+          ],
+          "faces": 16,
+          "triangles": 468
+        },
+        {
+          "depth_mm": 12.5,
+          "rows": 200,
+          "volume_mm3": 192340.127616,
+          "centroid_mm": [
+            -0.1498729,
+            -0.1351957,
+            8.8166102
+          ],
+          "faces": 16,
+          "triangles": 468
+        }
+      ]
+    }
+  ]
+}

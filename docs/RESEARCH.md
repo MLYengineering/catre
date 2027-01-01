@@ -337,6 +337,10 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-183](../formats/h183.md) · Candidate. CATIA does not renumber when it removes rows: 158 of 682 session parts hold gaps in their serials, serials always rise, the count stays at the highest serial, and no link leads to a missing row. In 44 pairs of saves CATIA removed 236 rows. Removing them from the earlier save gives the lists CATIA wrote in 44 of 44. An empty list of references is written `E9 4`. A display attribute says its own length, which lets the reader cut the display section of 677 parts, from 621. With it a slot, a triangle and corners with one shared point are written. The number in front of a list field is a stamp that the writers leave alone.
 
+[H-185](../formats/h185.md) · Candidate. The kind of a sketch constraint is byte 30 of the 52-byte description behind `ftype`: the other 51 bytes are the same in 8,945 of 8,945 constraints. Coincidence `22`, tangency `24`, horizontal `31`, vertical `32`, length `25`, distance `21`, radius `2c`, angle `26`. A tangency is written as a coincidence row with another kind. A sketch can be stripped of its dimensions, and a pocket moved in from another part takes a slot, a rounded rectangle, a hexagon or a triangle. Rows can enter an empty list. The number in front of a plain field is a stamp unrelated to its content, which closes the open point of H-183.
+
+[H-186](../formats/h186.md) · Candidate. A dimension stores a kind, what it names and one value, and the value is what the geometry measures: length 823 of 824, radius 495 of 508, distance 406 of 409, the 17 others being saves with a dimension changed and no Update. `blocs` is `elts` in 8,786 of 8,786. Horizontal, vertical, length, radius and distance are written by copying a row of the kind with its parameter. A slot pocket is driven by a radius, a length and two distances, which the editor lists by name. `drive` changes a dimension and leaves the geometry for CATIA to solve.
+
 [H-128](../formats/h128.md) · Offline. One [editor](EDITOR.md) identifies 16 generated R21 layouts from the file and regenerates 45 individual dimension changes. K19 and K20 have the same initial solid. Only K20 exposes axis distances. Reopening in this reader does not establish CATIA acceptance.
 
 [H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.
@@ -344,6 +348,93 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
+
+## Feature composition and regeneration
+
+[H-184](../formats/h184.md) · One generated R21 riser joins the sketch,
+five saved solids, history and display. The STEP return preserves 17
+dimensions after a radius and a diameter edit. A wrong corner preserves
+volume and moves 2.897125 mm³ each way. Native tangent behavior is open.
+
+[H-181](../formats/h181.md) · Saved CGM and display of the PixiePlacer
+riser support a combined radius and diameter edit without the STEP file.
+The separate H-182 sketch matches eight of eight edges and three of eight
+for an equally heavy wrong corner. Public parts support the quarter-turn
+chart but show 143 exceptions to the half-turn formula. H-184 adds the
+document binding.
+
+[H-180](../formats/h180.md) · The FreeCAD Modulathe head plate
+survives a 13-dimension edit offline. The wrong pitch retains volume and
+centroid but differs by 710.603 mm³ in each direction. Four independently
+checked rounded sections are STEP only. The next R21 target is a riser
+with both tangent corners and mounting Holes.
+
+[H-178-step](../formats/h178-step.md) · Established offline for a subset of STEP
+plates. Five of 24 public development files and eight of ten targeted
+ones pass reconstruction, one edit and geometric return to STEP.
+The Rust reader confirms the constraints on nine drilled designs.
+Three larger layouts remain neutral plans. Native acceptance is open.
+
+[H-175](../formats/h175.md) · Established offline for a synthetic STEP
+plate. Five inferred operations and 15 editable dimensions survive a
+joint edit. Mirrored holes can preserve both volume and centroid.
+A second exporter and native acceptance remain open.
+
+[H-168](../formats/h168.md) · Established offline for one final through
+Hole inside the Pocket. Increasing Pocket depth alone shortens its wall
+by 3 mm. The exit and all other rims stay fixed. A one-byte history
+change redirects the floor to the stock entrance while both stored
+shapes remain identical.
+
+[H-166](../formats/h166.md) · Established offline for the rectangular
+mounting plate. Three simultaneous changes matched the predeclared solid
+and reversed byte for byte. A rotated Pocket can agree on the volume,
+centroid and all six circular rims. Compare its eight corners as well.
+
+[H-163](../formats/h163.md) · Established offline on a numbered Hole
+collection. All 52 selections reopened and 54 independent depth
+edits reversed. Open CASCADE matched 106 states. A joint swap
+of two positions works when both individual moves intersect. Swapping
+depths instead gives the same shape. Read the owner and signed position
+on each revision. Two exchanged display edge tags can leave every
+triangle intact.
+
+[H-162-blind](../formats/h162-blind.md) · Established offline for
+a flat-bottom Hole 2. All six recovered outer pairs matched at fixed
+identity. A Pocket edit and a Hole edit can remove exactly the same
+volume. Check the linked depth, rim location and signed centroid.
+
+[H-162-holes](../formats/h162-holes.md) · Established offline for three positioned
+through Holes on three plates, with and without a Pocket. After removing
+the middle group, both survivors retained all 18 tracked IDs. Open CASCADE
+and cadmpeg agreed with the 24 requested states. A dense replacement
+passed shape comparison but failed owner comparison in all six cases.
+[Compare two revisions](M5.md#remove-the-middle-hole).
+
+[H-159 companion](../formats/h159-survivor.md) · Established offline for either single
+survivor of a positioned pair. All 24 pairs were restored at fixed
+identity. The 72 individual edits reversed exactly. The alternative
+owner at the same point had identical CGM, history and display in
+12/12 controls. See the [source comparison](M5.md#remove-one-hole).
+
+[H-159](../formats/h159.md) · Established offline for the six generated
+two-Hole plates. Removing and reinserting a preceding Pocket preserved
+the 18 tracked Hole object IDs. Editing Hole 2 before or after removal
+gave identical bytes at fixed identity. The pinned Rust reader dropped
+its diameter on two stale references with no finding.
+
+[H-158](../formats/h158.md) · Established offline for two positioned
+Holes after a Pocket. Six equal-volume swaps all moved the centroid.
+The second Hole retained its own driver and both openings through a
+thickness edit. A one-byte disagreement redirected the pinned Rust
+reader's parameter to the first Hole without changing its mesh.
+
+[H-157](../formats/h157.md) · Established offline for the five generated
+layouts. Rebinding the Hole after a Pocket shifts both private sketches
+and changes the limit predecessor. All 100 varied designs agreed with
+independent Open CASCADE volume, signed centroid and bounds. Six corrupted
+predecessors escaped the pinned Rust comparison and failed catre readback.
+Insertion into a native source remains open.
 
 ## Synchronization state and K24
 
@@ -374,3 +465,5 @@ Acceptance of a native-source edit remains open.
 [H-104](../formats/h104.md) lists what still separates K5.11 from native files. It also records four exceptions to the face order of H-089.
 
 [H-151](../formats/h151.md) · Candidate for the K7 save failure. Six unresolved descriptors across 112 inputs all belong to three variants of the same two-Pad design. An additional BrepAccess symbol resolves the two types at both heights. The solid, display and cadmpeg checks cannot distinguish the two catalogs. A clean native save and edit remain open.
+
+[H-201](../formats/h201.md) · Candidate for writing a whole design. [catre CAD](CAD.md) compiles pads, pockets and holes with free outlines on three planes into one R21 specification and reads the same design back. Its modeller matches 36 of 36 native volumes. Native acceptance of the written tree is open.

@@ -18,7 +18,7 @@ def _read(exe, raw):
         (f['severity'], f['rule']) for f in report['check_report']['findings']]
 
 
-def _normalize(design, xy, height, y_distance):
+def _normalize(design, xy, height, y_distance, *, blind_depth=None):
     """Match the sketch via the Hole pick, and both dimensions via their targets."""
     ops = [(f['id'], f['definition']['operation']) for f in design['features']]
     pad, = [i for i, t in ops if t['kind'] == 'extrude'
@@ -28,7 +28,13 @@ def _normalize(design, xy, height, y_distance):
     sketch = pick['target']['value']
     owner, = [i for i, t in ops if t == {'kind': 'sketch', 'value': sketch}]
     selected, = [s for s in design['sketches'] if s['id'] == sketch]
-    need(op['extent'] == {'kind': 'last'} and selected['solve']['status'] == 'current',
+    depth = height if blind_depth is None else blind_depth
+    expected_extent = {'kind': 'last'}
+    if blind_depth is not None:
+        driver, = [p for p in design['parameters'] if p['name'] == 'Depth' and
+                   p['owner'] == {'kind': 'feature', 'value': hole}]
+        expected_extent = {'kind': 'amount', 'value': {'kind': 'parameter', 'value': driver['id']}}
+    need(op['extent'] == expected_extent and selected['solve']['status'] == 'current',
          'Hole extent or sketch status')
     pt, = [p for p in design['sketch_entities'] if p['sketch'] == sketch]
     need(pt['definition']['value'] == {'kind': 'point', 'value': {'u': xy[0], 'v': xy[1]}},
@@ -36,7 +42,7 @@ def _normalize(design, xy, height, y_distance):
     distances = [c['relation'] for c in design['sketch_constraints'] if c['sketch'] == sketch]
     need(len(distances) == 2, 'constraint count')
     offset_ids = {}
-    for parent, key, mm in ((pad, 'Length', height), (hole, 'Depth', height),
+    for parent, key, mm in ((pad, 'Length', height), (hole, 'Depth', depth),
                             (owner, 'Offset', abs(xy[0])), (owner, 'Offset#1', y_distance)):
         p, = [p for p in design['parameters'] if p['name'] == key and
               p['owner'] == {'kind': 'feature', 'value': parent}]

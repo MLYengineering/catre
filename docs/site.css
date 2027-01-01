@@ -124,3 +124,29 @@ td,th{font-size:13px;padding:9px 3px}
 footer .wrap{gap:8px 18px}
 }
 @media(max-width:365px){nav{gap:9px;font-size:12px}.brand img{display:none}.switches button{padding-inline:5px}.actions{gap:10px}.readout{flex-wrap:wrap}}
+#composition{margin-top:32px}
+#composition h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
+#composition figure{margin:0;min-width:0}
+#cut-controls:not([hidden]){display:grid;grid-template-columns:1fr auto;justify-items:end;gap:6px}
+#cut-controls span{justify-self:start;color:var(--ink);font-weight:600;font-size:14px}
+#cut-controls .bore1{color:#193991}
+#cut-controls .bore2{color:#07695d}
+#cut-controls [data-second][aria-pressed=true],#cut-controls [data-end2][aria-pressed=true]{background:#07695d}
+#cut-controls .bore3{color:#963e0e}
+#cut-controls [data-third][aria-pressed=true],#cut-controls [data-end3][aria-pressed=true]{background:#963e0e}
+#cut-controls span:nth-of-type(even){font-size:13px;font-weight:500}
+#cut-command{display:block;background:#102558;color:#f0f5fa;border-radius:8px;padding:16px 18px;font:14px/1.6 var(--mono);white-space:normal;overflow-wrap:anywhere;user-select:all;margin-bottom:26px}
+#composition .readout{flex-wrap:wrap;padding-block:10px}
+#cut-controls button{padding-inline:clamp(5px,.8vw,12px)}
+#cut-controls button:disabled{opacity:.45;cursor:not-allowed}
+#composition #cut-history,#composition #cut-bindings{font-size:clamp(13px,1.3vw,15px)}
+#composition h3,#cut-history,#cut-bindings{text-wrap:balance}
+#mounting{margin-top:54px}
+#mounting figure{min-width:0;margin:0}
+#mounting h3{margin-top:12px;font-size:clamp(23px,2.1vw,32px);line-height:1.2}
+#mounting .readout{flex-wrap:wrap;padding-block:10px}
+#mount-controls[hidden]{display:none}
+#mount-controls{display:grid;grid-template-columns:auto auto;justify-content:center;font:600 13px var(--mono);color:var(--muted)}
+@media(max-width:520px){#mount-controls{grid-template-columns:auto}#mount-controls span{text-align:center}}
+#mount-controls div{display:flex;flex-wrap:wrap;justify-content:center}
+#mount-controls button{padding-inline:clamp(6px,1vw,12px)}

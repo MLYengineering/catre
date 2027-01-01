@@ -1,0 +1,89 @@
+# catre CAD
+
+[**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
+
+catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
+outline, give it constraints, build features, and save the part as a native CATIA
+V5R21 CATPart, as STEP or as STL. Nothing is installed and nothing is uploaded: the
+modeller and the CATPart writer of this repository both run in the page.
+
+**No CATIA has opened a part from the general route below.** Keep these files out
+of production and PLM. Follow the [precautions](CATIA-TESTING.md#before-opening-a-file).
+
+## First part
+
+1. Choose **Sketch**, then the xy plane.
+2. Choose **Centered**, click the origin and a corner. Choose **Constraint**, click
+   a side, click beside it and type its length.
+3. **Exit sketch**, then **Pad**.
+4. Click the top face, choose **Sketch**, set points, exit, and choose **Hole**.
+5. **Save CATPart**.
+
+Right button turns the view, middle button moves it, the wheel zooms. Holding the
+middle and then another button turns as in CATIA. The File menu holds examples.
+
+## What it does
+
+| | |
+|---|---|
+| Sketcher | profile with smooth arcs, rectangle, centered rectangle, elongated hole, hexagon, circle, three point arc, spline, line, axis, point, corner, quick trim, projected edges |
+| Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry, fix, length, distance, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
+| From sketches | pad, pocket, shaft, groove, rib, slot, multi-sections solid and its removal |
+| Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
+| Dress-up | edge fillet, chamfer, draft angle, shell, thickness |
+| Transformation | mirror, rectangular and circular pattern |
+| Reference | offset and angled planes, origin planes and axes |
+| Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
+| Opens | its own designs, CATPart (pads, pockets, holes), STEP |
+| Saves | its own designs, CATPart, STEP, STL, picture |
+
+## Two routes to a CATPart
+
+The program first turns the design into a **plan**: pads, pockets and holes with
+outlines of lines and arcs, on planes parallel to the origin planes. It builds the
+plan again and compares both solids in both directions. Only an equal solid goes on.
+
+| Route | When | What the file holds | What CATIA has confirmed |
+|---|---|---|---|
+| complete | a centered plate with a centered pocket and holes | features, solid and display that agree | parts of these families were opened, edited and saved on [one installation](NATIVE-RUN-2.md) |
+| specification | any other plan | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+
+Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
+solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
+switched on, and a plain Update took a marked pending edit. Whether it builds a whole tree that was never built is open.
+
+If a feature has no counterpart, such as a fillet on a vertical edge, the plan is read
+from the solid instead: layers along an axis, each with its outlines. A slanted or
+rounded top cannot be expressed that way. The program then says so and offers STEP.
+
+## Limits
+
+- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs, splines or
+  slanted planes. A thread is written with its
+  sizes on a Hole that starts on the xy plane or runs through. A pattern arrives as separate features.
+- Most outlines are written without driving dimensions. Centered rectangles and
+  circles keep theirs.
+- A CATPart from elsewhere opens only as far as its pads, pockets and holes are
+  understood. What is missing is listed.
+- One body per part. No assemblies and no drawings.
+
+## From the command line
+
+```sh
+python3 -m catre.studio write plan.json New.CATPart
+python3 -m catre.studio read New.CATPart
+```
+
+Python 3.11 or later with SciPy. The same module runs in the page.
+
+## For developers
+
+The page is plain JavaScript in [docs/cad/js](cad/js), without a build step. After a
+change in `catre/` or `tools/` renew its copy of the Python code.
+
+```sh
+python3 -m tools.cad_bundle
+python3 -m unittest tools.test_studio
+node --test tools/cad/*.test.mjs
+python3 -m http.server --directory docs     # then open /cad/
+```

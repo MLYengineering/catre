@@ -9,6 +9,81 @@ permissions:
   contents: read
 
 jobs:
+  step-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the STEP kernel and display triangulator
+        run: 'python -m pip install --only-binary=:all: cadquery-ocp==7.8.1.1.post1 scipy==1.17.0'
+      - name: Check both directions of the solid comparison and reject unsupported imports
+        run: python -m unittest -v tools.test_step_import tools.test_structure_check tools.test_step_exchange
+      - name: Check complete drilled parts, blind ends and neutral section recovery
+        run: >-
+          python -m unittest -v tools.test_through_pattern tools.test_floor_blind180
+          tools.test_machining180 tools.test_crown180
+      - name: Read and edit the saved geometry of a rounded four-bore plate
+        run: >-
+          python -m unittest -v tools.test_section_wire181 tools.test_section_solid181
+          tools.test_section_display181 tools.test_section_result181 tools.test_arcs181
+      - name: Rebuild a rounded Pad and positioned Holes as one R21 document
+        run: >-
+          python -m unittest -v tools.test_rounded_sketch184 tools.test_rounded_history184
+          tools.test_rounded_check184 tools.test_rounded_part184
+      - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
+        run: |
+          python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"
+          python -m catre import-step "$RUNNER_TEMP/fixture.step" plate.CATPart
+          python -m catre inspect plate.CATPart
+          python -m catre edit plate.CATPart pad.height 23 edited.CATPart --also pocket.depth 8
+          python -m catre inspect edited.CATPart
+          python -m tools.transfer175 --check plate.CATPart edited.CATPart
+          python -m catre export-step edited.CATPart "$RUNNER_TEMP/changed.step" --place-like "$RUNNER_TEMP/fixture.step" > report.json
+          python -m json.tool report.json
+          python -m catre import-step "$RUNNER_TEMP/changed.step" rebuilt.CATPart --normalize
+
+  feature-composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the M4 baseline, feature bindings and saved geometry
+        run: >-
+          python -S -m unittest -v tools.test_m4_baseline tools.test_feature_groups
+          tools.test_mixed_geometry158 tools.test_mixed_geometry159 tools.test_mixed_geometry_survivor159
+          tools.test_plate_measure.Controls tools.test_groups162 tools.test_geometry162.ThirdHistory
+          tools.test_blind_history tools.test_blind_groups tools.test_blind_measure.Limits tools.test_blind162.Selection
+          tools.test_extent_groups tools.test_extent_history tools.test_extent163.Selection
+          tools.test_window_groups tools.test_window_measure.Rectangle tools.test_mounting166.Selection
+          tools.test_floor_journal tools.test_floor_measure.Limits tools.test_floor168.Selection
+      - name: Install the display triangulator
+        run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
+      - name: Reopen and edit completed stages, then check the full design sweep
+        run: |
+          python -m unittest -v tools.test_compose157.Composition tools.test_plate_measure.Generated tools.test_repeat158.Repeated
+          python -m unittest -v tools.test_reorder159.Reorder tools.test_survivor159 tools.test_display_survivor159
+          python -m unittest -v tools.test_ordered162 tools.test_geometry162.ThirdDisplay
+          python -m unittest -v tools.test_blind162.Reopen tools.test_blind162.Pending tools.test_blind_measure.BlindMeasure
+          python -m unittest -v tools.test_extent163.Reopen tools.test_extent163.Pending
+          python -m unittest -v tools.test_window_history tools.test_window_measure.MixedWindow tools.test_mounting166.Reopen tools.test_mounting166.Pending
+          python -m unittest -v tools.test_floor_mesh tools.test_floor_measure.Measured tools.test_floor168.Reopen
+          python -m tools.compose157
+          python -m tools.repeat158
+          python -m tools.reorder159
+          python -m tools.survivor159 --case 1
+          python -m tools.ordered162 --case 1
+          python -m tools.blind162 --case 1
+
   matched-edits:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -103,4 +178,21 @@ jobs:
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Open, change and create parts through one interface
-        run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178 tools.test_outline182 tools.test_remove183
+        run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178 tools.test_outline182 tools.test_remove183 tools.test_constraint185 tools.test_constrain186
+
+  cad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the display triangulator
+        run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
+      - name: Write whole designs as CATParts, read them back and check the archive of the page
+        run: python -m unittest -v tools.test_studio
+      - name: Compare the modeller with the volumes CATIA measured, solve sketches and plan parts
+        run: node --test tools/cad/*.test.mjs

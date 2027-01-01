@@ -1,0 +1,9 @@
+{
+ "hypothesis": "H-201",
+ "status": "candidate",
+ "catia_tested": false,
+ "native_volumes": {"source": "state/native/2026-12-29-r21sp0-session2/session2_report.txt", "specimens": 18, "states": 36, "agree_within_1e-7": 36},
+ "random_designs": {"seeds": [1, 2, 3], "designs": 289, "read_back_equal": 288, "refused": 1, "refusal": "dimensions must be finite mm between 0.01 and 100000, a pad that ends below its plane"},
+ "population_rules_h098": {"samples": 5, "left_by_no_shipped_part": 6, "about": "counterbored Hole"},
+ "assumptions_without_a_native_example_here": ["second Pad on an origin plane", "negative second limit", "sketch directions on ZX and YZ", "update of a tree that was never built"]
+}

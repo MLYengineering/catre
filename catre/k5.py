@@ -48,12 +48,21 @@ def read_mounting_prefix(data, *, radial_chain=False, positioned=False):
     return _rectangle_layout(data, pad_only=False, mounting=True, radial_chain=radial_chain, positioned=positioned)
 
 
-def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False, positioned=False):
+def read_hole_prefix(data, group_sizes):
+    """Check both centered rectangles in front of validated positioned Hole groups."""
+    need(1<=len(group_sizes)<=3 and all(n in (39,41) for n in group_sizes), 'Hole sizes')
+    return _rectangle_layout(data, pad_only=False, mounting=True, hole_groups=group_sizes)
+
+
+def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False, positioned=False,
+                      hole_groups=()):
     s=parse(data)
     if pad_only:
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
-    if positioned:
+    if hole_groups:
+        need(len(s.rows)==94+sum(hole_groups), 'expected positioned Hole fragments')
+    elif positioned:
         starts=[i for i,r in enumerate(s.rows[94:],94) if r.kind=='PRTSketch']
         need(mounting and radial_chain and 1<=len(starts)<=6 and starts[0]==94 and
              all(b-a in (30,31,32) for a,b in zip(starts,starts[1:]+[len(s.rows)])),
@@ -72,8 +81,18 @@ def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False, pos
     need(s.start==0 and s.end==len(data) and (mounting or pad_only or len(s.rows) in (82,86,90,92,94))
          and [r.serial for r in s.rows]==list(range(1,len(s.rows)+1)),
          'K5 spec extent')
-    need(len(s.kinds)==(32 if pad_only or radial_chain else 30 if mounting else 29) and [descriptor(k) for k in s.kinds]==s.types and
-         s.attrs==[attributes(r.kind,s.words) for r in s.rows],'descriptors')
+    expected_attrs=[attributes(r.kind,s.words) for r in s.rows]
+    if hole_groups:
+        # Only the Hole's two private sketches are hidden.
+        first=94
+        for size in hole_groups:
+            for i in (first,first+24):
+                need(s.rows[i].kind=='PRTSketch', 'private Hole sketch')
+                expected_attrs[i]=compact(1)+ref(s.words,'VPGlobal')+bytes.fromhex('8eea84c4ff00')
+            first+=size
+    kind_count=36 if hole_groups else 32 if pad_only or radial_chain else 30 if mounting else 29
+    need(len(s.kinds)==kind_count and [descriptor(k) for k in s.kinds]==s.types and
+         s.attrs==expected_attrs,'descriptors')
     rows={r.serial:r for r in s.rows}
     nodes={i:decode(data,r.offset,r.end,s.words) for i,r in rows.items()}
     ids=[v.ident for v in nodes.values() if v]
@@ -230,6 +249,24 @@ def verify_k5(buf,*,require_local_plane=False,require_shared=False,require_axes=
     pad=first_pad(cgm,g,{r.serial:r.kind for r in s.rows})
     need(pad['stored_mm']==[base.width,base.depth,base.height],'base dimensions')
     book=objects(cgm)
+    topo,loops,_=rectangle_history(cgm,book,by,cells,cut,part,
+        require_local_plane=require_local_plane or len(s.rows) in (82,86) or has_dimensions(s))
+    b=part.cutter
+    return dict(sha256=sha256(buf).hexdigest(),bytes=len(buf),spec_objects=len(s.rows),
+                cgm_records=len(book),scopes=len(scopes),cells=len(cells),regions=len(regions),
+                ranges={i:[s.offset,s.offset+len(s.payload)] for i,s in regions.items()
+                        if i in (12,16,20,23,26,30,33)},
+                dimensions_mm=pad['stored_mm'],cut_mm=[b.width,b.depth,b.height],through=part.through,
+                topology=topo,face_loops=loops,catia_tested=False,display_cache=cached)
+
+
+def rectangle_history(cgm,book,by,cells,cut,part,*,require_local_plane):
+    """Check the two prisms and the first cut, including any later Hole chain.
+
+    Return the inherited Pocket cells so later cuts must keep each wall
+    and the blind floor. The identifiers come from the tool scope.
+    """
+    base=part.base
     def tag(i):
         return int.from_bytes(cells[i].details[-5:-1],'little')
     def tags(scope):
@@ -250,7 +287,7 @@ def verify_k5(buf,*,require_local_plane=False,require_shared=False,require_axes=
     prev,tool,result=by[26],by[cut+10],by[cut+11]
     box(by[15],prev,part.base)
     box(by[cut],tool,part.cutter)
-    if require_local_plane or len(s.rows) in (82,86) or has_dimensions(s):
+    if require_local_plane:
         from .sketch_plane import require_local
         for sk in (15,cut):require_local(book,by[sk+2].body,by[sk].body)
     need(tool.inputs==(prev.serial,by[cut].serial) and result.inputs==(tool.serial,prev.serial),
@@ -283,10 +320,4 @@ def verify_k5(buf,*,require_local_plane=False,require_shared=False,require_axes=
                 points.append(a if sense==7 else b)
             contours.append(points[::-1] if reverse else points)
         loops.append(contours)
-    b=part.cutter
-    return dict(sha256=sha256(buf).hexdigest(),bytes=len(buf),spec_objects=len(s.rows),
-                cgm_records=len(book),scopes=len(scopes),cells=len(cells),regions=len(regions),
-                ranges={i:[s.offset,s.offset+len(s.payload)] for i,s in regions.items()
-                        if i in (12,16,20,23,26,30,33)},
-                dimensions_mm=pad['stored_mm'],cut_mm=[b.width,b.depth,b.height],through=part.through,
-                topology=topo,face_loops=loops,catia_tested=False,display_cache=cached)
+    return topo,loops,set(added)

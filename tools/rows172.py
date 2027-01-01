@@ -202,6 +202,7 @@ class Row(older162.Reader):
             o['magnitude'] = self.word('magnitude')
         o['value_at'] = self.p
         if o['value_type'] in older162.VALUE_REAL:
+            o['value_at'] = self.p                 # where the number of a parameter stands
             o['value'] = self.real()
         elif o['value_type'] in older162.VALUE_NUMBER:
             o['value'] = self.compact()

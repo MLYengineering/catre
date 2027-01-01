@@ -1,7 +1,7 @@
 """Opt-in regeneration for canonical, synthetic R21 CATParts from this checkout.
 
-Unlike the slot API, each edit builds a new document and proves that reversing
-the named dimension at the old identity restores the complete input.
+Each edit builds a new document and verifies that reversing the requested
+changes at the old identity restores the complete input.
 """
 from dataclasses import dataclass, replace
 from hashlib import sha256
@@ -25,6 +25,7 @@ class _Model:
     uid: Identity
     values: dict[str, float]
     render: Callable[[dict[str, float], Identity], bytes]
+    hole_slots: tuple[int, ...] = ()
 
 
 def _circle(regions, stream, uid):
@@ -157,14 +158,85 @@ def _holes(raw, stream, uid):
             updated[i][field] = copysign(d[name], plan[i][field])
         return synthesize(updated, identity)[0]
 
-    return _Model(family, uid, values, render)
+    return _Model(family, uid, values, render, (1,) if family == 'K20' else ())
 
 
 _LAYOUT_ERRORS = (StructError, KeyError, IndexError, TypeError, AttributeError,
                   ArithmeticError, RecursionError, AssertionError, StopIteration)
 
 
+def _composed(raw, uid):
+    """Expose canonical generator layouts without a legacy editor."""
+    from .bore56 import Blind
+    from .generator import inspect, pad
+    from .pocket import Window
+
+    design, _ = inspect(raw)
+    stock = design.stock
+    values = {'pad.height': stock.height}
+    rectangle = isinstance(design.recess, Window)
+    if rectangle:
+        cut = design.recess.cutter
+        values.update({'pocket.width': cut.width, 'pocket.length': cut.depth,
+                       'pocket.depth': cut.height})
+    elif design.recess:
+        values.update({'pocket.diameter': 2*design.recess.radius, 'pocket.depth': design.recess.depth})
+    drivers = [(i, f'hole{i}' if len(design.groups) > 1 else 'hole', bore)
+               for i, bore in design.groups]
+    for _, key, bore in drivers:
+        values[f'{key}.diameter'] = bore.diameter
+        for axis in 'xy':
+            if value := getattr(bore, axis):
+                values[f'{key}.offset_{axis}'] = abs(value)
+        if type(bore) is Blind:
+            values[f'{key}.depth'] = bore.depth
+
+    def render(d, identity):
+        result = pad(stock.width, stock.depth, d['pad.height'])
+        if rectangle:
+            result = result.rectangular_pocket(d['pocket.width'], d['pocket.length'], d['pocket.depth'])
+        elif design.recess:
+            result = result.pocket(d['pocket.diameter']/2, d['pocket.depth'])
+        pattern = []
+        for number, key, bore in drivers:
+            args = (copysign(d.get(f'{key}.offset_x', 0), bore.x),
+                    copysign(d.get(f'{key}.offset_y', 0), bore.y), d[f'{key}.diameter'])
+            if len(drivers) > 3:
+                pattern.append(args)
+            elif number == design.floor_slot and type(bore) is Blind:
+                result = result.floor_blind_hole(*args, d[f'{key}.depth'], number=number)
+            elif number == design.floor_slot:
+                result = result.floor_hole(*args, number=number)
+            elif type(bore) is Blind:
+                result = result.blind_hole(*args, d[f'{key}.depth'], number=number)
+            elif not bore.x or not bore.y:
+                result = result.axis_hole(*args, number=number)
+            else:
+                result = result.hole(*args, number=number)
+        if pattern:
+            result = result.through_pattern(pattern)
+        return result._render(identity)
+
+    family = 'K5.10' if design.recess else 'Q2'
+    if rectangle:
+        family = 'M5.9' if design.floor_slot else 'M5.8'
+    elif len(drivers) > 3:
+        family = 'M5.10'
+    elif design.has_blind:
+        family = 'M5.7'
+    elif 3 in design.hole_slots:
+        family = 'M5.6'
+    elif design.second:
+        family = 'M5.2' if design.recess else 'M5.3'
+    elif design.bore:
+        family = 'M5.5' if design.recess else 'M5.4'
+    return _Model(family, uid, values, render, design.hole_slots)
+
+
 def _decode(raw):
+    from .generator import _positioned_layout
+    from . import rounded_part
+
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
         regions = read_regions(raw)
@@ -173,7 +245,18 @@ def _decode(raw):
         uid = Identity(epoch, nonce)
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
-        if 'Hole' in kinds:
+        if rounded_part.matches(stream):
+            plan, report = rounded_part._read(raw, regions)
+
+            def render(values, identity):
+                return rounded_part._render(rounded_part._with_values(plan, values), identity)
+
+            model = _Model('M5.11', uid, report['editable_mm'], render, tuple(range(1, len(plan.bores)+1)))
+        elif (kinds == ['Pad'] and len(stream.rows) == 52 or
+                kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
+                'Hole' in kinds and _positioned_layout(stream)):
+            model = _composed(raw, uid)
+        elif 'Hole' in kinds:
             model = _holes(raw, stream, uid)
         elif kinds == ['Pad', 'Pad']:
             model = _boss(raw, uid)
@@ -192,8 +275,15 @@ def _decode(raw):
 
 
 def _report(raw, model):
-    return dict(family=model.family, editable_mm=dict(model.values), sha256=sha256(raw).hexdigest(),
-                native_edit_verified=False)
+    report = dict(family=model.family, editable_mm=dict(model.values), sha256=sha256(raw).hexdigest(),
+                  native_edit_verified=False)
+    if model.hole_slots:
+        report['hole_slots'] = list(model.hole_slots)
+    if model.family == 'M5.9':
+        report['floor_slot'] = model.hole_slots[-1]
+    if model.family == 'M5.11':
+        report['tangent_constraint_verified'] = False
+    return report
 
 
 def inspect(raw: bytes) -> dict:
@@ -202,13 +292,24 @@ def inspect(raw: bytes) -> dict:
 
 
 def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
+    return _regenerate(raw, [(name, mm)], expected_sha256=expected_sha256, family=family, uid=uid)
+
+
+def _regenerate(raw, changes, *, expected_sha256=None, family=None, uid=None):
+    """Resolve all keys against one source and build only the final geometry."""
     if expected_sha256 is not None:
         need(sha256(raw).hexdigest() == expected_sha256, 'source revision changed')
     model = _decode(raw)
     need(family is None or model.family == family, 'wrong generated family')
-    need(type(name) is str and name in model.values, 'unknown or non-driving dimension')
-    need(type(mm) in (float, int) and .01 <= mm <= 100000, 'invalid millimetre value')
-    need(mm != model.values[name], 'dimension unchanged')
+    need(len(changes) >= 1, 'provide a dimension to change')
+    need(len(changes) == 1 or model.hole_slots, 'joint edits require positioned Holes')
+    targets = {}
+    for name, mm in changes:
+        need(type(name) is str and name in model.values, 'unknown or non-driving dimension')
+        need(name not in targets, 'duplicate dimension')
+        need(type(mm) in (float, int) and .01 <= mm <= 100000, 'invalid millimetre value')
+        need(mm != model.values[name], 'dimension unchanged')
+        targets[name] = mm
     if uid is None:
         # Avoid reusing the source identity even within the same clock second.
         nonce = 4096 + randbelow(61440)
@@ -216,12 +317,13 @@ def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
             nonce = 4096 + (nonce-4096+1) % 61440
         uid = replace(model.uid, epoch=int(time()), nonce=nonce)
     need(uid.uid(59) != model.uid.uid(59), 'new document identity required')
-    wanted = {**model.values, name: mm}
+    wanted = {**model.values, **targets}
     try:
         result = model.render(wanted, uid)
         after = _decode(result)
         need(after.family == model.family and after.uid == uid and after.values == wanted,
              'unexpected family or dimension change')
+        need(after.hole_slots == model.hole_slots, 'Hole ownership changed')
         need(after.render(model.values, model.uid) == raw, 'edit changed unrelated data')
     except _LAYOUT_ERRORS as exc:
         raise ValueError('unsupported change') from exc
@@ -231,6 +333,12 @@ def _change(raw, name, mm, *, expected_sha256=None, family=None, uid=None):
 def edit(raw: bytes, name: str, mm: float, *, expected_sha256=None) -> bytes:
     """Regenerate one named dimension, then re-read and reverse-check in memory."""
     return _change(raw, name, mm, expected_sha256=expected_sha256)[0]
+
+
+def edit_many(raw: bytes, changes: dict[str, float], *, expected_sha256=None) -> bytes:
+    """Apply a set of dimensions together on a generated plate with positioned Holes."""
+    need(type(changes) is dict, 'expected a dictionary of dimensions in mm')
+    return _regenerate(raw, list(changes.items()), expected_sha256=expected_sha256)[0]
 
 
 def _load(path):
@@ -243,8 +351,8 @@ def inspect_file(path) -> dict:
     return inspect(_load(path))
 
 
-def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None) -> dict:
+def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None, also=()) -> dict:
     """Publish only a verified new document. Never replace the source or another file."""
-    raw, model = _change(_load(source), name, mm, expected_sha256=expected_sha256)
+    raw, model = _regenerate(_load(source), [(name, mm), *also], expected_sha256=expected_sha256)
     publish(Path(destination), raw)
     return _report(raw, model)
