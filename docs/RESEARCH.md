@@ -366,6 +366,82 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-242](../formats/h242.md) · The A19 reduction stand-off combines a
+six-line Pad with eleven Holes and five through Pockets. All 85 stored
+results across five states and all five placed exports match separate
+constructions. Narrowing a different pair of slots changes the material
+while preserving volume, centre and bounds. One additional STEP input
+brings the targeted sample to 18 of 61. Native editing remains open.
+
+[H-238](../formats/h238.md) · Offline candidate. Two more whole STEP
+transfers reach 17 of 61 selected inputs. Nine four-edge slot sketches
+drive independent through Pockets. All 36 saved stages in the last-slot
+experiment agree with separate solids. Choosing the wrong slot preserves
+volume on both plates. Exact cylindrical trims remove a sewing error
+without relaxing the thresholds. Native behavior remains open.
+
+[H-231](../formats/h231.md) · Offline candidate. Two more whole STEP
+plates support last-Hole and flat-end edits. The writer now counts sharp
+sides from five through eight. Exchanging equal-coordinate point handles
+can leave every constraint satisfied. On the cross plate, swapping the
+trimmed diagonal preserves volume, centroid and bounds. Each output
+has 160 mm³ outside the other. Native regeneration remains open.
+
+[H-228](../formats/h228.md) · Offline candidate. Two rounded plates
+and a six-sided T plate transfer from STEP and support last-Hole edits
+without the source. Forty stored stages agree with separate solids.
+The chart reader also agrees in material and fails 38 strict bounds
+checks. Redirecting one Y target preserves 42 geometric fits. The
+binding check catches it. No new native session.
+
+[H-222](../formats/h222.md) · Offline candidate. Two selected
+H-221 refusals now yield six straight sketch lines and through Holes.
+Separate diameter and contour edits agree with cuts on the input.
+The opposite contour edit preserves volume on both parts. Its centroid
+fails. H-206 agrees on material for 24 stages and fails 11 strict box
+checks. Native regeneration remains open.
+
+[H-221](../formats/h221.md) · Offline candidate. Eight complete
+conversions with edits, one in the initial 51 and seven in a separate
+directed search of ten. Both new signed transfers belong to one
+project. A 10⁻⁷ mm box expansion begins on the straight spline of an
+inward quarter before sewing. Empty Boolean differences coexist with
+14 strict failures in 16 additional comparisons.
+
+[H-218](../formats/h218.md) · Offline candidate. Recompile a nominal
+six- or eight-turn specification into a driven R21 part. All five
+saved stages of the back plate match a filleted control in four
+states. The inside and outside edits change material in opposite
+directions. The independent H-206 reconstruction sews, but its
+optimal box fails a strict comparison to the local STEP.
+
+[H-215-transfer](../formats/h215-transfer.md) · Negative for complete
+conversion of the SuperAntennaz back plate. A separate nominal
+specification retains 16 ordered tangencies with local Pad rank 88/88
+through a corner change and a separate four-Hole change. The two
+released revisions differ by 55π mm³. Empty Boolean differences coexist
+with a strict volume failure. No verified stored solid or native edit.
+
+[H-214](../formats/h214.md) · Four directions and four point-to-support
+distances close the eight remaining local motions of the riser profile.
+Rank 60/60 in five saved states. A duplicated width in a square gives
+59/60 with all 36 geometric checks satisfied. Two span edits keep the
+plate centered offline. CATIA behavior remains open.
+
+[H-200](../formats/h200.md) · On the complete rounded riser, 32/32
+ordered line–arc pairs agree with cadmpeg across four generated states.
+Eight smooth declarations can cover only seven distinct joins. A second
+control preserves the largest ID but breaks roster order. The stored
+solid, display and STEP checks pass offline. The outline still has
+[eight local freedoms](../formats/h200.md#eight-remaining-freedoms).
+Native solver response is open.
+
+[H-185](../formats/h185-tangency.md) · The H-183 reader expands the comparison
+from 39 type 36 line–arc pairs in 12 parts to 67 in 19. Only 51
+give smooth endpoint joins. A one-byte operand conflict and a shortened
+line separate declaration, contact and profile continuity. Native
+solver behavior is open.
+
 [H-184](../formats/h184.md) · One generated R21 riser joins the sketch,
 five saved solids, history and display. The STEP return preserves 17
 dimensions after a radius and a diameter edit. A wrong corner preserves

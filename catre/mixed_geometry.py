@@ -31,6 +31,9 @@ def _prefix(number):
 # Internal CGM names follow physical cut order, independent of the retained
 # specification numbers. A new second cut may still be Hole 3 in the editor.
 _WIRES = ('', 'second_', 'third_', 'fourth_', 'fifth_', 'sixth_', 'seventh_')
+# H-242. Keep the seven-Hole limits of the older standalone routes.
+MAX_POLYGON_HOLES = 11
+_SLOT_WIRES = _WIRES + tuple(f'drill{i}_' for i in range(len(_WIRES)+1, MAX_POLYGON_HOLES+1))
 
 
 def journal(pocket, through, second=None, *more, on_floor=False):
@@ -100,7 +103,7 @@ def _with_sections(source, sections):
     return j
 
 
-def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4):
+def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4, then=None):
     """A through Hole replaces its entrance (stock or Pocket floor) and the exit."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     floor = None
@@ -124,12 +127,15 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         exit_face, entry, *carried = faces
         key = previous+1
     holes = ops[1+int(pocket):]
-    count = sum(wire+'section' in ids for wire in _WIRES)
-    need(len(holes) == count and all(k == 'Hole' for _, k in holes), 'Hole history count')
+    allowed = _SLOT_WIRES if then is not None and not pocket else _WIRES
+    wires = tuple(w for w in _SLOT_WIRES if w+'section' in ids)
+    count = len(wires)
+    need(wires == allowed[:count] and len(holes) == count and all(k == 'Hole' for _, k in holes),
+         'Hole history count')
     for n, (op, _) in enumerate(holes):
         prefix = _prefix(n+1+int(pocket))
         mark = '' if prefix == 'cut_' else prefix
-        wire = _WIRES[n]
+        wire = wires[n]
         need(features.get(op+1) == 'Solid' and features.get(op+13) == 'PRTSketch'
              and all(features.get(i) == 'SketchSupport' for i in (op-9, op+15)),
              'unexpected Hole supports')
@@ -148,7 +154,7 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         for i, name in enumerate(members, 1):
             cell(section+i, section, wire+name, i)
         scope(tool, op, prefix+'pad', range(tool+1, result), [previous, section])
-        body = 'solid' if n+1 == count else prefix+'result'
+        body = 'solid' if n+1 == count and then is None else prefix+'result'
         if mark+'floor_inner' in ids:
             # Replace only the old Pocket floor at entry. The stock entrance
             # stays intact for both blind and through termination.
@@ -173,10 +179,13 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
             cell(tool+4, tool, prefix+'face0', 0, [section+1], used=True)
             carried = [tool+3, tool+4, *carried]
             scope(result, op+1, body, [result+1, result+2, *carried], [tool, previous])
-            cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=True)
+            cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=then is None)
             cell(result+2, result, mark+'btrim', parents=[entry], modified=True)
             exit_face, entry = result+1, result+2
         previous, key = result, entry+1
+    if then is not None:
+        need(not pocket and len(carried) == profile_edges+2*count, 'expected only through Holes')
+        return then(key, previous, [exit_face, entry, *carried])
     return key
 
 

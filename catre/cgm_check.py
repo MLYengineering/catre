@@ -85,6 +85,10 @@ def face_cycles(book,face):
 def lift(book,surface,curve):
     plane=payload(book,surface,0x27)
     x,y,z,kind,su,sv=unpack(plane,0,'3dB2d')
+    if kind==0x5c:
+        # Bounded vertical plane with U=(ux,uy,0) and V=(0,0,1).
+        ux,uy,sv=unpack(plane,25,'3d')
+        need(len(plane)==81 and ux and uy and abs(ux*ux+uy*uy-1)<1e-12 and sv==1,'oblique plane axes')
     (support,),line=decode_targets(curve,payload(book,curve,0x18),1)
     need(support==surface,'curve on wrong plane')
     mode=unpack(line,0,'H')[0]
@@ -96,6 +100,9 @@ def lift(book,surface,curve):
         u,v,du,dv=(value,0,0,1) if mode==1 else (0,value,1,0)
     need(start<end and all(isfinite(a) for a in (start,end,u,v,du,dv)),'line domain')
     def xyz(t):
+        if kind==0x5c:
+            a=u+du*t
+            return (x+ux*a,y+uy*a,z+v+dv*t)
         a,b=su*(u+du*t),sv*(v+dv*t)
         if kind==0xee:
             return (x+a,y+b,z)

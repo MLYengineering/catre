@@ -1,0 +1,470 @@
+{
+  "hypothesis": "H-200",
+  "release": "R21",
+  "native_edit_verified": false,
+  "source_sha256": "77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212",
+  "placement": {
+    "volume_mm3": 6102.578771049515,
+    "centroid_mm": [
+      8.999999999999996,
+      2.1358212770562978e-13,
+      64.99999999999977
+    ],
+    "symmetric_difference_mm3": 0.0,
+    "volume_tolerance_mm3": 1e-06
+  },
+  "initial_bytes": 119416,
+  "specification": [
+    5127,
+    50394
+  ],
+  "pairs": [
+    [
+      22,
+      21
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      24,
+      23
+    ],
+    [
+      24,
+      53
+    ],
+    [
+      54,
+      53
+    ],
+    [
+      54,
+      55
+    ],
+    [
+      56,
+      55
+    ],
+    [
+      56,
+      21
+    ]
+  ],
+  "signed_centers": [
+    [
+      -10.0,
+      -10.0
+    ],
+    [
+      -10.0,
+      10.0
+    ],
+    [
+      10.0,
+      -10.0
+    ],
+    [
+      10.0,
+      10.0
+    ]
+  ],
+  "drivers": 17,
+  "states": {
+    "before": {
+      "changed": {},
+      "material": {
+        "volume_mm3": 6102.578771049599,
+        "centroid_mm": [
+          4.191594971082055e-16,
+          2.794396647388037e-16,
+          2.9999999999999987
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "matched_pending_pairs": 8,
+      "display": {
+        "volume_mm3": 6103.917602609035,
+        "prediction_error_mm3": 0.00017680730343272444,
+        "sag_mm": 0.017110509981934863,
+        "triangles": 508,
+        "normal_matches": 248
+      },
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "ordered_tangent_matches": 8,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      }
+    },
+    "lower_left": {
+      "changed": {
+        "round1.radius": 2.5
+      },
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          0.008261050971389482,
+          0.006527435003894028,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "matched_pending_pairs": 8,
+      "display": {
+        "volume_mm3": 6100.899771805343,
+        "prediction_error_mm3": 0.00017893764652399113,
+        "sag_mm": 0.0213881042607027,
+        "triangles": 508,
+        "normal_matches": 248
+      },
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "ordered_tangent_matches": 8,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      }
+    },
+    "corner_and_bore": {
+      "changed": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5
+      },
+      "material": {
+        "volume_mm3": 6090.20974440489,
+        "centroid_mm": [
+          0.023826568473773253,
+          0.022090256270682236,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "matched_pending_pairs": 8,
+      "display": {
+        "volume_mm3": 6091.535691766934,
+        "prediction_error_mm3": 0.0001859242465798161,
+        "sag_mm": 0.0213881042607027,
+        "triangles": 508,
+        "normal_matches": 248
+      },
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "ordered_tangent_matches": 8,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      }
+    },
+    "other_corner": {
+      "changed": {
+        "round3.radius": 2.5
+      },
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          -0.008261050971390675,
+          0.0065274350038945035,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "matched_pending_pairs": 8,
+      "display": {
+        "volume_mm3": 6100.899771805343,
+        "prediction_error_mm3": 0.00017893764652399113,
+        "sag_mm": 0.0213881042607027,
+        "triangles": 508,
+        "normal_matches": 248
+      },
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "ordered_tangent_matches": 8,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      }
+    }
+  },
+  "shared_solver_summary": {
+    "marker": 244,
+    "synced_bit": true,
+    "solver_stale": false,
+    "stale_members": [],
+    "ordered_pairs": [
+      [
+        45,
+        4126
+      ],
+      [
+        46,
+        4127
+      ],
+      [
+        47,
+        4128
+      ],
+      [
+        48,
+        4129
+      ],
+      [
+        69,
+        4162
+      ],
+      [
+        70,
+        4163
+      ],
+      [
+        71,
+        4164
+      ],
+      [
+        72,
+        4165
+      ],
+      [
+        74,
+        4167
+      ],
+      [
+        78,
+        4171
+      ],
+      [
+        82,
+        4175
+      ],
+      [
+        86,
+        4179
+      ],
+      [
+        89,
+        4181
+      ],
+      [
+        90,
+        4182
+      ],
+      [
+        91,
+        4183
+      ],
+      [
+        92,
+        4184
+      ],
+      [
+        93,
+        4185
+      ],
+      [
+        94,
+        4186
+      ],
+      [
+        95,
+        4187
+      ],
+      [
+        96,
+        4188
+      ]
+    ],
+    "header_ids": [
+      4126,
+      4127,
+      4128,
+      4129,
+      4162,
+      4163,
+      4164,
+      4165,
+      4167,
+      4171,
+      4175,
+      4179,
+      4181,
+      4182,
+      4183,
+      4184,
+      4185,
+      4186,
+      4187,
+      4188
+    ],
+    "roster_order": true,
+    "first_id": 4126,
+    "last_id": 4188,
+    "maximum_id": 4188,
+    "operand": 4188,
+    "operand_in_list": true,
+    "operand_in_part": true
+  },
+  "reversed": 3,
+  "step_difference_mm3": 0.0,
+  "controls": {
+    "wrong_corner_residual_mm3": [
+      2.8971247941344433,
+      2.8971247941344664
+    ],
+    "same_display_identity": true,
+    "stale_display": "stale display or noncanonical document",
+    "maximum_first": {
+      "marker": 244,
+      "synced_bit": true,
+      "solver_stale": false,
+      "stale_members": [],
+      "ordered_pairs": [
+        [
+          96,
+          4188
+        ],
+        [
+          45,
+          4126
+        ],
+        [
+          46,
+          4127
+        ],
+        [
+          47,
+          4128
+        ],
+        [
+          48,
+          4129
+        ],
+        [
+          69,
+          4162
+        ],
+        [
+          70,
+          4163
+        ],
+        [
+          71,
+          4164
+        ],
+        [
+          72,
+          4165
+        ],
+        [
+          74,
+          4167
+        ],
+        [
+          78,
+          4171
+        ],
+        [
+          82,
+          4175
+        ],
+        [
+          86,
+          4179
+        ],
+        [
+          89,
+          4181
+        ],
+        [
+          90,
+          4182
+        ],
+        [
+          91,
+          4183
+        ],
+        [
+          92,
+          4184
+        ],
+        [
+          93,
+          4185
+        ],
+        [
+          94,
+          4186
+        ],
+        [
+          95,
+          4187
+        ]
+      ],
+      "header_ids": [
+        4188,
+        4126,
+        4127,
+        4128,
+        4129,
+        4162,
+        4163,
+        4164,
+        4165,
+        4167,
+        4171,
+        4175,
+        4179,
+        4181,
+        4182,
+        4183,
+        4184,
+        4185,
+        4186,
+        4187
+      ],
+      "roster_order": false,
+      "first_id": 4188,
+      "last_id": 4187,
+      "maximum_id": 4188,
+      "operand": 4188,
+      "operand_in_list": true,
+      "operand_in_part": true
+    },
+    "rejected_reorder": "solver membership",
+    "duplicate_pair": "tangent targets do not follow the eight junctions",
+    "changed_bytes": [
+      41836,
+      41843
+    ],
+    "duplicate_findings": []
+  }
+}

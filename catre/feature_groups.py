@@ -103,9 +103,10 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
     return (serial(64), ident), (serial(53), serial(77))
 
 
-def validate_groups(groups):
+def validate_groups(groups, *, max_through=MAX_THROUGH):
     """Require immutable, ordered Hole pairs with independently chosen extents."""
-    need(type(groups) is tuple and 1 <= len(groups) <= MAX_THROUGH, 'expected one to seven Hole groups')
+    bound = 'seven' if max_through == MAX_THROUGH else str(max_through)
+    need(type(groups) is tuple and 1 <= len(groups) <= max_through, f'expected one to {bound} Hole groups')
     previous = 0
     for pair in groups:
         need(type(pair) is tuple and len(pair) == 2, 'expected a numbered Hole')

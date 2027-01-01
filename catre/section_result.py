@@ -4,7 +4,7 @@ Only the bounded, deterministic section writer is supported. A successful
 round trip says nothing about feature history or CATIA's constraint solver.
 """
 from dataclasses import dataclass
-from math import dist
+from math import cos, dist, sin
 
 from . import cgm_check, section_cgm, section_display, section_solid, section_wire
 from .machining import Bore, Plan
@@ -34,17 +34,19 @@ def _bodies(book):
         if len(tail) != 31:
             continue
         child, data = book[root]
-        if child == 0x5c and len(cgm_check.counted(root, data)[0]) == 8:
+        if child == 0x5c and len(cgm_check.counted(root, data)[0]) in section_wire.EDGE_COUNTS:
             sketches.append(tag)
         if child == 0x65:
             solids.append(tag)
-    need(len(sketches) == 1 and 1 <= len(solids) <= 5, 'ambiguous section bodies')
+    need(len(sketches) == 1 and 1 <= len(solids) <= 8, 'ambiguous section bodies')
     return sketches[0], tuple(solids)
 
 
 def _corners(wire, ring):
-    """Intersect the stored straight tangents to recover each virtual corner."""
+    """Keep sharp vertices or intersect the tangents at each round."""
+    need(len(wire) == len(ring['edges']), 'wire and solid edge counts disagree')
     corners = []
+    polygon = all(s.center is None for s in wire)
     for i, segment in enumerate(wire):
         edge = ring['edges'][i]
         a = ring['points'][edge['start']]
@@ -53,10 +55,16 @@ def _corners(wire, ring):
              'wire and solid disagree')
         if segment.center is None:
             need(edge['kind'] == 'line', 'missing straight side')
+            if polygon:
+                corners.append(Corner(segment.start))
         else:
             before, after = wire[i-1], wire[(i+1) % len(wire)]
             x, y = (before.end, after.start) if before.direction[0] == 0 else (after.start, before.end)
-            need(edge['kind'] == 'arc' and edge['radius'] == segment.radius, 'missing or stale arc')
+            cx, cy = segment.center
+            angle = (segment.lo+segment.hi)/(2*segment.radius)
+            mid = cx+segment.radius*cos(angle), cy+segment.radius*sin(angle)
+            need(edge['kind'] == 'arc' and edge['radius'] == segment.radius
+                 and dist(edge['via'], mid) < 1e-8, 'missing or stale arc')
             corners.append(Corner((x[0], y[1]), segment.radius))
     return tuple(corners)
 

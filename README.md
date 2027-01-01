@@ -24,11 +24,21 @@ Start with [two holes at the same coordinates](examples/interop/README.md#hole-p
 
 ## Compose a plate without CATIA
 
-[Convert a rounded machine part from STEP](formats/h184.md). The
+[Build a slotted plate from STEP](docs/M5.md#plates-with-through-slots).
+The experimental `--slots` route reconstructs a limit switch plate,
+a motor mount and a [NEMA 23 stand-off](formats/h242.md). The last
+has six straight sides, eleven Holes and five independent Pockets.
+Edit the middle slot from the CATPart alone and compare the placed
+STEP export with a separate cut. Native verification remains open.
+
+[Convert a rounded machine part from STEP](formats/h214.md). The
 PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
 and four positioned Holes. Reopen it without STEP, change one corner
-and one diameter, then export and reimport the solid. All 17 dimensions
-agree offline. Native tangency and regeneration remain open.
+and one diameter, then export and reimport the solid. With
+`--rounded --constrain-outline` all 19 editable dimensions agree
+offline. The Pad sketch has zero local freedoms in the rank check.
+The older `--tangencies` option preserves 17 dimensions and leaves
+eight freedoms. Native regeneration of this design remains open.
 
 [Rebuild a real lathe head plate from STEP](formats/h180.md). The
 generated R21 CATPart has a Pad, four positioned Holes and 13 editable

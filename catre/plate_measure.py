@@ -3,7 +3,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product
 from math import atan2, cos, dist, hypot, isclose, isfinite, pi, prod, sin, tau
-from struct import error as StructError
+from struct import error as StructError, unpack_from
 
 from .centered import scene_links
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
@@ -175,16 +175,46 @@ def _solid(regions, stock, cuts, window):
                 bounds_mm=bounds_mm, topology=topology), faces, result.feature, floors, links, window_faces
 
 
-def _triangles(scene, p, faces, points, top, floor_ranks, window_faces):
-    """Decode the single-byte strip and fan runs emitted by these small layouts."""
+def _facet_normal(a, b, c, normal, chart):
+    """Compare triangle winding with the stored plane normal or signed Z cylinder."""
+    u, v, w = (j-i for i, j in zip(a, b))
+    x, y, z = (j-i for i, j in zip(a, c))
+    cross = (v*z-w*y, w*x-u*z, u*y-v*x)
+    if chart:
+        cx, cy, _, _, _, r = chart
+        need(cross[2] == 0 and all(r*((s-cx)*cross[0]+(t-cy)*cross[1]) > 0
+                                   for s, t, _ in (a, b, c)), 'display inverted wall')
+    else:
+        length = hypot(*cross)
+        need(length > 0 and dist(normal, [d/length for d in cross]) < 1e-6,
+             'display plane normal')
+
+
+def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False,
+               reversed_planes=(), mixed_caps=False):
+    """Decode byte-sized run lengths with u8 or big-endian u16 point ranks."""
+    width = 2 if len(points) >= 255 else 1
     need(scene[p+4:p+8] in (bytes.fromhex('00 03 02 0a'), bytes.fromhex('00 04 02 0a')) and scene[p+8] == len(faces),
          'display face count')
     p += 9
     for face, chart, direction in faces:
         lead, kind, runs, flag = unpack(scene, p, '4B')
-        need((lead, flag) == (1, 255) and runs and kind in (66, 74, 76)
+        singles = 0
+        if kind == 0x4b:
+            singles, runs, flag = runs, flag, unpack(scene, p+4, 'B')[0]
+            need(mixed_caps and width == 2 and 0 < singles < 255 and 0 < runs <= 64,
+                 'display mixed counts')
+            p += 1
+        need((lead, flag) == (1, 255) and runs and kind in (66, 74, 75, 76)
              and (kind == 66) == bool(chart), 'display facet')
         total = count(scene, p+4)
+        if check_normals:
+            normal = None if chart else unpack(scene, p+8, '3f')
+            sign = chart[-1] if chart else normal[2]
+            if face in reversed_planes:
+                need(not chart and normal[2] == 0., 'expected vertical slot wall')
+                sign = -1
+            need(direction == (255 if sign < 0 else 1), 'display face direction')
         if face in floor_ranks:
             need(not chart and direction == 255 and unpack(scene, p+8, '3f') == (0, 0, -1),
                  'display floor direction')
@@ -192,24 +222,27 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces):
             side, normal = window_faces[face]
             need(not chart and unpack(scene, p+8, '3f') == normal, 'display rectangular Pocket normal')
         p += 8 if chart else 20
-        sizes = scene[p:p+runs]
-        need(len(sizes) == runs and min(sizes) >= 3 and sum(sizes) == total
-             and p+runs+total <= len(scene), 'display strip lengths')
+        sizes = bytes([3])*singles+scene[p:p+runs]
+        need(len(sizes) == singles+runs and min(sizes) >= 3 and max(sizes) < 255 and sum(sizes) == total
+             and p+runs+width*total <= len(scene), 'display strip lengths')
         p += runs
+        refs = unpack_from(f'>{total}H', scene, p) if width == 2 else scene[p:p+total]
+        p += width*total
+        need(max(refs) < len(points), 'display index')
         if face in floor_ranks:
-            need(set(scene[p:p+total]) == floor_ranks[face], 'display floor location')
+            need(set(refs) == floor_ranks[face], 'display floor location')
         if face in window_faces:
             expected = {tuple(map(single, pt)) for pt in side}
-            actual = {points[i] for i in scene[p:p+total]}
+            actual = {points[i] for i in refs}
             if all(pt[2] == 0 for pt in side):
                 need(expected <= actual and all(pt[2] == 0 for pt in actual),
                      'display rectangular Pocket entrance')
             elif face not in floor_ranks:
                 need(expected == actual and total == 4, 'display rectangular Pocket location')
+        offset = 0
         for size in sizes:
-            ids = scene[p:p+size]
-            p += size
-            need(max(ids) < len(points), 'display index')
+            ids = refs[offset:offset+size]
+            offset += size
             for i in range(2, size):
                 tri = (ids[0] if kind == 76 else ids[i-2], ids[i-1], ids[i])
                 if kind != 76 and i % 2:
@@ -219,6 +252,8 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces):
                     if a[2] == b[2] == c[2]:
                         area = (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
                         need((area if a[2] == top else -area) > 0, 'display inverted cap')
+                    if check_normals:
+                        _facet_normal(a, b, c, normal, chart)
                     yield tri, chart
 
 

@@ -1,0 +1,574 @@
+{
+  "ocp": "7.8.1.1",
+  "confusion_mm": 1e-07,
+  "designs": 1,
+  "states": 4,
+  "patches": 8,
+  "unchanged_trim_uses": 96,
+  "max_endpoint_shift_mm": 1.9539925233402755e-14,
+  "patch_measurements": [
+    {
+      "state": "nominal",
+      "quarter": 1,
+      "radius_mm": 20.0,
+      "face_tags": [
+        597,
+        621,
+        645
+      ],
+      "quarter_uv": [
+        0.0,
+        1.5707963267948966,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 8.881784197001252e-16,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000000227883277e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000000227883277e-07,
+          1.0000000116860974e-07
+        ]
+      }
+    },
+    {
+      "state": "nominal",
+      "quarter": 2,
+      "radius_mm": 20.0,
+      "face_tags": [
+        645,
+        669,
+        693
+      ],
+      "quarter_uv": [
+        4.71238898038469,
+        6.283185307179586,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 3.552713678800501e-15,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000008998645171e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000008643373803e-07,
+          1.0000000205678816e-07
+        ]
+      }
+    },
+    {
+      "state": "outside_R4",
+      "quarter": 1,
+      "radius_mm": 20.0,
+      "face_tags": [
+        597,
+        621,
+        645
+      ],
+      "quarter_uv": [
+        0.0,
+        1.5707963267948966,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 8.881784197001252e-16,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000000227883277e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000000227883277e-07,
+          1.0000000116860974e-07
+        ]
+      }
+    },
+    {
+      "state": "outside_R4",
+      "quarter": 2,
+      "radius_mm": 20.0,
+      "face_tags": [
+        645,
+        669,
+        693
+      ],
+      "quarter_uv": [
+        4.71238898038469,
+        6.283185307179586,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 3.552713678800501e-15,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000008998645171e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000008643373803e-07,
+          1.0000000205678816e-07
+        ]
+      }
+    },
+    {
+      "state": "inside_R18",
+      "quarter": 1,
+      "radius_mm": 20.0,
+      "face_tags": [
+        597,
+        621,
+        645
+      ],
+      "quarter_uv": [
+        0.0,
+        1.5707963267948966,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 8.881784197001252e-16,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000000227883277e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000000227883277e-07,
+          1.0000000116860974e-07
+        ]
+      }
+    },
+    {
+      "state": "inside_R18",
+      "quarter": 2,
+      "radius_mm": 18.0,
+      "face_tags": [
+        645,
+        669,
+        693
+      ],
+      "quarter_uv": [
+        4.712388980384689,
+        6.283185307179586,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 1.9539925233402755e-14,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000005445931492e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000005090660125e-07,
+          1.0000001005039394e-07
+        ]
+      }
+    },
+    {
+      "state": "bores_D6",
+      "quarter": 1,
+      "radius_mm": 20.0,
+      "face_tags": [
+        597,
+        621,
+        645
+      ],
+      "quarter_uv": [
+        0.0,
+        1.5707963267948966,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 8.881784197001252e-16,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000000227883277e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000000227883277e-07,
+          1.0000000116860974e-07
+        ]
+      }
+    },
+    {
+      "state": "bores_D6",
+      "quarter": 2,
+      "radius_mm": 20.0,
+      "face_tags": [
+        645,
+        669,
+        693
+      ],
+      "quarter_uv": [
+        4.71238898038469,
+        6.283185307179586,
+        -2.5,
+        2.5
+      ],
+      "unchanged_trim_uses": 12,
+      "max_endpoint_shift_mm": 3.552713678800501e-15,
+      "max_box_minus_vertex_abs_mm": {
+        "before": [
+          0.0,
+          1.0000008998645171e-07,
+          0.0
+        ],
+        "after": [
+          0.0,
+          1.0000008643373803e-07,
+          1.0000000205678816e-07
+        ]
+      }
+    }
+  ],
+  "first_discrepancy": {
+    "state": "nominal",
+    "quarter": 1,
+    "edge_tag": 628,
+    "requested_curve_tolerance_mm": 0.0,
+    "before": {
+      "cylinder": {
+        "kind": "GeomAbs_BSplineCurve",
+        "limits_3d": [
+          -2.5,
+          2.5
+        ],
+        "xyz_mm": [
+          [
+            24.0,
+            2.0,
+            0.0
+          ],
+          [
+            24.0,
+            2.0,
+            5.0
+          ]
+        ],
+        "curve_gap_mm": 1e-07,
+        "curve_box_mm": [
+          23.9999999,
+          1.9999999,
+          -1e-07,
+          24.0000001,
+          2.0000001,
+          5.0000001
+        ],
+        "edge_box_mm": [
+          23.9999999,
+          1.9999999,
+          -1e-07,
+          24.0000001,
+          2.0000001,
+          5.0000001
+        ],
+        "degree": 1,
+        "rational": false,
+        "poles_mm": [
+          [
+            24.0,
+            2.0,
+            0.0
+          ],
+          [
+            24.0,
+            2.0,
+            5.0
+          ]
+        ],
+        "limits_2d": [
+          -2.5,
+          2.5
+        ],
+        "uv": [
+          [
+            0.0,
+            -2.5
+          ],
+          [
+            0.0,
+            2.5
+          ]
+        ]
+      },
+      "plane": {
+        "kind": "GeomAbs_Line",
+        "limits_3d": [
+          -2.5,
+          2.5
+        ],
+        "xyz_mm": [
+          [
+            24.0,
+            2.0,
+            0.0
+          ],
+          [
+            24.0,
+            2.0,
+            5.0
+          ]
+        ],
+        "curve_gap_mm": 0.0,
+        "curve_box_mm": [
+          24.0,
+          2.0,
+          0.0,
+          24.0,
+          2.0,
+          5.0
+        ],
+        "edge_box_mm": [
+          24.0,
+          2.0,
+          0.0,
+          24.0,
+          2.0,
+          5.0
+        ],
+        "limits_2d": [
+          -2.5,
+          2.5
+        ],
+        "uv": [
+          [
+            0.0,
+            -2.5
+          ],
+          [
+            0.0,
+            2.5
+          ]
+        ]
+      }
+    },
+    "after_both_seam_uses": "GeomAbs_BSplineCurve",
+    "face_extrema": [
+      {
+        "tag": 597,
+        "before": {
+          "vertices_mm": [
+            2.0,
+            22.0,
+            0.0,
+            4.0,
+            22.0,
+            5.0
+          ],
+          "optimal_mm": [
+            2.0,
+            22.0,
+            0.0,
+            4.0,
+            22.0,
+            5.0
+          ]
+        },
+        "after": {
+          "vertices_mm": [
+            2.0,
+            22.0,
+            0.0,
+            4.0,
+            22.0,
+            5.0
+          ],
+          "optimal_mm": [
+            2.0,
+            22.0,
+            0.0,
+            4.0,
+            22.0,
+            5.0
+          ]
+        }
+      },
+      {
+        "tag": 621,
+        "before": {
+          "vertices_mm": [
+            4.000000000000001,
+            2.0,
+            0.0,
+            24.0,
+            22.0,
+            5.0
+          ],
+          "optimal_mm": [
+            3.999999900000001,
+            1.9999998999999977,
+            -1e-07,
+            24.0000001,
+            22.0000001,
+            5.000000100000001
+          ]
+        },
+        "after": {
+          "vertices_mm": [
+            4.0,
+            2.0,
+            0.0,
+            24.0,
+            22.0,
+            5.0
+          ],
+          "optimal_mm": [
+            3.9999999,
+            1.9999998999999977,
+            -1e-07,
+            24.0000001,
+            22.0000001,
+            5.000000100000001
+          ]
+        }
+      },
+      {
+        "tag": 645,
+        "before": {
+          "vertices_mm": [
+            24.0,
+            -22.0,
+            0.0,
+            24.0,
+            2.0,
+            5.0
+          ],
+          "optimal_mm": [
+            24.0,
+            -22.0,
+            0.0,
+            24.0,
+            2.0,
+            5.0
+          ]
+        },
+        "after": {
+          "vertices_mm": [
+            24.0,
+            -22.0,
+            0.0,
+            24.0,
+            2.0,
+            5.0
+          ],
+          "optimal_mm": [
+            23.9999999,
+            -22.0000001,
+            -1e-07,
+            24.0000001,
+            2.0000001,
+            5.0000001
+          ]
+        }
+      }
+    ]
+  },
+  "full_solid_comparisons": {
+    "states": [
+      "nominal",
+      "outside_R4",
+      "inside_R18",
+      "bores_D6"
+    ],
+    "strict_failures": 4,
+    "same_result_for_all": {
+      "h206": {
+        "optimal_mm": [
+          -34.0000001,
+          -79.0000001,
+          -1e-07,
+          34.0000001,
+          79.0000001,
+          5.000000100000001
+        ],
+        "vertices_mm": [
+          -34.0,
+          -79.0,
+          0.0,
+          34.0,
+          79.0,
+          5.0
+        ]
+      },
+      "step": {
+        "optimal_mm": [
+          -34.0,
+          -79.0,
+          0.0,
+          34.0,
+          79.0,
+          5.0
+        ],
+        "vertices_mm": [
+          -34.0,
+          -79.0,
+          0.0,
+          34.0,
+          79.0,
+          5.0
+        ]
+      },
+      "strict": "centroid or stock mismatch",
+      "max_box_delta_mm": 1.0000000116860974e-07,
+      "max_vertex_delta_mm": 0.0,
+      "h206_minus_step_mm3": 0.0,
+      "step_minus_h206_mm3": 0.0
+    },
+    "residual_faces_h206_minus_step": 0,
+    "residual_faces_step_minus_h206": 0
+  },
+  "analytic_vs_nurbs_controls": [
+    {
+      "box_mm": [
+        10.0,
+        10.0,
+        3.0
+      ],
+      "xmax_delta_mm": 9.99999993922529e-08,
+      "strict": "passed",
+      "max_vertex_delta_mm": 0.0,
+      "spline_minus_analytic_mm3": 0.0,
+      "analytic_minus_spline_mm3": 0.0
+    },
+    {
+      "box_mm": [
+        16.0,
+        10.0,
+        3.0
+      ],
+      "xmax_delta_mm": 1.0000000116860974e-07,
+      "strict": "centroid or stock mismatch",
+      "max_vertex_delta_mm": 0.0,
+      "spline_minus_analytic_mm3": 0.0,
+      "analytic_minus_spline_mm3": 0.0
+    }
+  ],
+  "equal_mass_centered_2x4_vs_4x2_cut": "STEP difference retains a boundary"
+}

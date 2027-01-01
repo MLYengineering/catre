@@ -1,0 +1,350 @@
+{
+  "hypothesis": "H-214",
+  "native_edit_verified": false,
+  "source_sha256": "77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212",
+  "initial_sha256": "f0e6501e0a75d39a2776c1ca5de8bf546d2dc0729d7d8e7cddb3ba9000074d28",
+  "placement": {
+    "volume_mm3": 6102.578771049515,
+    "centroid_mm": [
+      8.999999999999996,
+      2.1358212770562978e-13,
+      64.99999999999977
+    ],
+    "symmetric_difference_mm3": 0.0,
+    "volume_tolerance_mm3": 1e-06
+  },
+  "previous_layout": {
+    "outline": {
+      "unknowns": 60,
+      "equations": 60,
+      "rank": 52,
+      "free": 8,
+      "solving_status": null
+    },
+    "members": 20,
+    "verified_inputs": 138,
+    "zero_target_owners": [
+      25,
+      27,
+      30,
+      30,
+      74,
+      78,
+      82,
+      86
+    ],
+    "fitting": 28,
+    "total": 28,
+    "exceptions": {
+      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+        74,
+        78,
+        82,
+        86
+      ]
+    }
+  },
+  "states": {
+    "initial": {
+      "changes": {},
+      "volume_mm3": 6102.578771049599,
+      "symmetric_difference_mm3": 0.0,
+      "mesh_error_mm3": 0.00017680730343272444,
+      "audit": {
+        "outline": {
+          "unknowns": 60,
+          "equations": 68,
+          "rank": 60,
+          "free": 0,
+          "solving_status": null
+        },
+        "members": 28,
+        "verified_inputs": 142,
+        "zero_target_owners": [
+          25,
+          27,
+          30,
+          30,
+          74,
+          78,
+          82,
+          86
+        ],
+        "fitting": 36,
+        "total": 36,
+        "exceptions": {
+          "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+            74,
+            78,
+            82,
+            86
+          ]
+        }
+      },
+      "cadmpeg": {
+        "tangents": 8,
+        "directions": 4,
+        "distances": 4,
+        "findings": 0
+      }
+    },
+    "corner": {
+      "changes": {
+        "round1.radius": 2.5
+      },
+      "volume_mm3": 6099.681646255464,
+      "symmetric_difference_mm3": 0.0,
+      "mesh_error_mm3": 0.00017893764652399113,
+      "audit": {
+        "outline": {
+          "unknowns": 60,
+          "equations": 68,
+          "rank": 60,
+          "free": 0,
+          "solving_status": null
+        },
+        "members": 28,
+        "verified_inputs": 142,
+        "zero_target_owners": [
+          25,
+          27,
+          30,
+          30,
+          74,
+          78,
+          82,
+          86
+        ],
+        "fitting": 36,
+        "total": 36,
+        "exceptions": {
+          "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+            74,
+            78,
+            82,
+            86
+          ]
+        }
+      },
+      "cadmpeg": {
+        "tangents": 8,
+        "directions": 4,
+        "distances": 4,
+        "findings": 0
+      }
+    },
+    "bore": {
+      "changes": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5
+      },
+      "volume_mm3": 6090.20974440489,
+      "symmetric_difference_mm3": 0.0,
+      "mesh_error_mm3": 0.0001859242465798161,
+      "audit": {
+        "outline": {
+          "unknowns": 60,
+          "equations": 68,
+          "rank": 60,
+          "free": 0,
+          "solving_status": null
+        },
+        "members": 28,
+        "verified_inputs": 142,
+        "zero_target_owners": [
+          25,
+          27,
+          30,
+          30,
+          74,
+          78,
+          82,
+          86
+        ],
+        "fitting": 36,
+        "total": 36,
+        "exceptions": {
+          "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+            74,
+            78,
+            82,
+            86
+          ]
+        }
+      },
+      "cadmpeg": {
+        "tangents": 8,
+        "directions": 4,
+        "distances": 4,
+        "findings": 0
+      }
+    },
+    "width": {
+      "changes": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5,
+        "pad.width": 40.0
+      },
+      "volume_mm3": 6734.0097444048915,
+      "symmetric_difference_mm3": 0.0,
+      "mesh_error_mm3": 7.31631635062513e-05,
+      "audit": {
+        "outline": {
+          "unknowns": 60,
+          "equations": 68,
+          "rank": 60,
+          "free": 0,
+          "solving_status": null
+        },
+        "members": 28,
+        "verified_inputs": 142,
+        "zero_target_owners": [
+          25,
+          27,
+          30,
+          30,
+          74,
+          78,
+          82,
+          86
+        ],
+        "fitting": 36,
+        "total": 36,
+        "exceptions": {
+          "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+            74,
+            78,
+            82,
+            86
+          ]
+        }
+      },
+      "cadmpeg": {
+        "tangents": 8,
+        "directions": 4,
+        "distances": 4,
+        "findings": 0
+      }
+    },
+    "length": {
+      "changes": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5,
+        "pad.width": 40.0,
+        "pad.length": 32.0
+      },
+      "volume_mm3": 7454.009744404892,
+      "symmetric_difference_mm3": 0.0,
+      "mesh_error_mm3": 7.31631635062513e-05,
+      "audit": {
+        "outline": {
+          "unknowns": 60,
+          "equations": 68,
+          "rank": 60,
+          "free": 0,
+          "solving_status": null
+        },
+        "members": 28,
+        "verified_inputs": 142,
+        "zero_target_owners": [
+          25,
+          27,
+          30,
+          30,
+          74,
+          78,
+          82,
+          86
+        ],
+        "fitting": 36,
+        "total": 36,
+        "exceptions": {
+          "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+            74,
+            78,
+            82,
+            86
+          ]
+        }
+      },
+      "cadmpeg": {
+        "tangents": 8,
+        "directions": 4,
+        "distances": 4,
+        "findings": 0
+      }
+    }
+  },
+  "square_control": {
+    "before": {
+      "outline": {
+        "unknowns": 60,
+        "equations": 68,
+        "rank": 60,
+        "free": 0,
+        "solving_status": null
+      },
+      "members": 28,
+      "verified_inputs": 142,
+      "zero_target_owners": [
+        25,
+        27,
+        30,
+        30,
+        74,
+        78,
+        82,
+        86
+      ],
+      "fitting": 36,
+      "total": 36,
+      "exceptions": {
+        "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+          74,
+          78,
+          82,
+          86
+        ]
+      }
+    },
+    "after": {
+      "outline": {
+        "unknowns": 60,
+        "equations": 68,
+        "rank": 59,
+        "free": 1,
+        "solving_status": null
+      },
+      "members": 28,
+      "verified_inputs": 142,
+      "zero_target_owners": [
+        25,
+        27,
+        30,
+        30,
+        74,
+        78,
+        82,
+        86
+      ],
+      "fitting": 36,
+      "total": 36,
+      "exceptions": {
+        "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": [
+          74,
+          78,
+          82,
+          86
+        ]
+      }
+    },
+    "changed_file_bytes": [
+      44738,
+      44740,
+      44745,
+      44747
+    ]
+  },
+  "step_dimensions": 19,
+  "step_difference_mm3": 0.0
+}
