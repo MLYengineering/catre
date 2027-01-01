@@ -441,7 +441,12 @@ def one(job):
         count['without finding', not bad] += 1
         for kind in {''.join(c for c in text if c.isalpha() or c == ' ').strip()[:40] for text in bad}:
             count['finding', kind] += 1
-        count['volume positive', h.integrate()['volume'] > 0] += 1
+        size = h.integrate()
+        # A body thinner than 0.001 mm everywhere is a scrap. Its volume has no sign that means anything.
+        count['volume positive', 'scrap' if abs(size['volume']) <= .001*size['area'] else size['volume'] > 0] += 1
+        count['with a cavity'] += bool(s.inner)
+        worst = max(h.gap, h.slack)
+        count['corners apart', 'below 0.001 mm' if worst <= .001 else 'below 0.01 mm' if worst <= .01 else 'below 0.1 mm' if worst <= .1 else 'more'] += 1
         for m in mine:
             count[m, 'placed'] += 1
             count[m, 'without finding'] += not bad

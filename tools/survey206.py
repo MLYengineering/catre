@@ -167,6 +167,7 @@ def volume(book, tag, count, shown, seen, memo):
     for shell, v in h.integrate()['shells'].items():
         count['shell volume positive', v > 0] += 1
     count['findings', bool(bad)] += 1
+    count['with a cavity'] += bool(s.inner)
     count['volume positive', h.integrate()['volume'] > 0] += 1
     if shown:
         count['shown', 'placed'] += 1

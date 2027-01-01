@@ -278,7 +278,7 @@ class Development(unittest.TestCase):
         counts = o.survey(os.environ['CATRE_DEV206'], os.environ['CATRE_MANIFEST206'])['counts']
         for c in (counts['A8/B5'], counts['E5']):
             self.assertEqual(c['as often one way as the other'], {'True': c['graphs']})
-            self.assertEqual(c['volume positive'], {'True': c['placed']})
+            self.assertNotIn('False', c['volume positive'])
         self.assertEqual(counts['A8/B5']['without finding'], {'True': counts['A8/B5']['placed']})
 
 
