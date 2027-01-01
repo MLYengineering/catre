@@ -1,11 +1,14 @@
 """H-232. Bodies from plain data: shipped plates, a ring, a tilted link, a drilled tip and a round edge, each with a
 volume known by formula, and one control for each statement that can be wrong. Standard library only but for one class."""
+from dataclasses import replace
 from math import cos, pi, sin, tan
+import struct
 from pathlib import Path
 import unittest
 
 from tools import brep206
-from tools.body232 import (Arc, Body, Edge, Open, arc, cone, cylinder, findings, neutral, plane, read, same, stream, torus, write)
+from tools.body232 import (Arc, Body, Edge, Open, arc, boxes, cone, count, cylinder, findings, frame, neutral, plane, read, same, stream, torus,
+                           write)
 
 ROOT = Path(__file__).resolve().parents[1]
 UP, DOWN = (0., 0., 1.), (0., 0., -1.)
@@ -141,6 +144,44 @@ def moved(body, a=.7, b=.4, by=(11., -7., 3.)):
                 [(s._replace(at=at(s.at), axis=way(s.axis)), q) for s, q in body.faces])
 
 
+def prism(outline, *holes, height=10.):
+    """A plate over an outline of corners against the clock, with through holes: corners with the clock, or (x, y, radius)."""
+    b = Build()
+    ends = dict(a=0., b=height)
+    loops = dict(a=[], b=[])
+    for n, ring in enumerate((outline, *holes)):
+        if isinstance(ring, tuple):
+            x, y, r = ring
+            for k, z in ends.items():
+                b.ring(f'{n}{k}', x, y, z, r)
+                loops[k].append(back(along(f'{n}{k}')))
+            b.wall(cylinder((x, y, 0.), UP, r, False), f'{n}a', f'{n}b', False)
+            continue
+        m = len(ring)
+        for i, (x, y) in enumerate(ring):
+            b.points |= {(k, n, i): (float(x), float(y), z) for k, z in ends.items()}
+        for i, (x, y) in enumerate(ring):
+            j = (i+1) % m
+            for k in ends:
+                b.line((k, 'e', n, i), (k, n, i), (k, n, j))
+            b.line(('up', n, i), ('a', n, i), ('b', n, i))
+            b.face(plane(b.points['a', n, i], (ring[j][1]-y, x-ring[j][0], 0.)),
+                   [(('a', 'e', n, i), True), (('up', n, j), True), (('b', 'e', n, i), False), (('up', n, i), False)])
+        for k in ends:
+            loops[k].append([((k, 'e', n, i), True) for i in range(m)])
+    b.face(plane((0., 0., 0.), DOWN), *(back(q) for q in loops['a']))
+    b.face(plane((0., 0., height), UP), *loops['b'])
+    return b.body()
+
+
+SQUARE = [(0, 0), (10, 0), (10, 10), (0, 10)]
+
+
+def window(x, y, half=1.):
+    """A square hole around a point."""
+    return [(x-half, y-half), (x-half, y+half), (x+half, y+half), (x+half, y-half)]
+
+
 MADE = dict(ring=ring, link=link, drilled=drilled, rounded=rounded)
 
 
@@ -245,6 +286,58 @@ class Bodies(unittest.TestCase):
         self.assertAlmostEqual(read(made)[1].integrate()['volume'], n/2*50*50*sin(2*pi/n)*5, 6)
 
 
+class Maps(unittest.TestCase):
+    def forms(self, made):
+        """[(form, the factor and shift it states)] of the relation between the two chart curves of each edge."""
+        out = []
+        for r in read(made)[0].records.values():
+            if r.kind == 0x24:
+                data = r.data[brep206.refs(r)[1]:]
+                out.append((data[1], struct.unpack_from('<2d', data, 43) if data[1] == 3 else (1., 0.)))
+        return out
+
+    def test_one_parameter_is_form_1(self):
+        """Native parts write form 3 with factor 1 and shift 0 in a few designs, and between two lines only."""
+        for name, make in MADE.items():
+            with self.subTest(name):
+                got = self.forms(write(make()[0]))
+                self.assertNotIn((3, (1., 0.)), got)
+                self.assertIn((1, (1., 0.)), got)
+        self.assertEqual([f for f, _ in self.forms(write(ring()[0]))].count(1), 8)             # its eight half circles
+        self.assertTrue([f for f, _ in self.forms(write(link()[0])) if f == 3])
+
+
+class Frame(unittest.TestCase):
+    """Head, foot and box of the whole stream, for any part."""
+    def test_parts_that_catia_took(self):
+        for name in ('ladder/L1_block', 'native/K5_13', 'ablate/A8_no_solid'):
+            cgm, _, _ = brep206.extents((ROOT/'examples'/(name+'.CATPart')).read_bytes())
+            self.assertEqual(frame(cgm), [])
+            last = max(brep206.walk(cgm).records)
+            at = brep206.walk(cgm).end
+            # The foot of A8 is above its last record, as where something was deleted.
+            self.assertGreaterEqual(int.from_bytes(cgm[at+2:at+4], 'little'), last)
+            low = cgm[:at+2]+(last-1).to_bytes(2, 'little')+cgm[at+4:]
+            self.assertEqual(frame(low), [f'the foot says {last-1} is the last tag, and {last} is there'])
+
+    def test_box(self):
+        for make in MADE.values():
+            made = write(make()[0])
+            book, h = read(made)
+            self.assertEqual(boxes(book, h, close=True), [])
+            r = book.records[made.group+1]
+            data = bytearray(r.data)
+            at = brep206.refs(r)[1]+5
+            box = struct.unpack_from('<6f', data, at)
+            for numbers, words in (([x+1000 for x in box], 'elsewhere'), ([2*x for x in box], 'is not that of its faces')):
+                struct.pack_into('<6f', data, at, *numbers)
+                book.records[made.group+1] = r._replace(data=bytes(data)) if hasattr(r, '_replace') else replace(r, data=bytes(data))
+                self.assertIn(words, boxes(book, h, close=True)[0])
+
+    def test_count_leaves_a_zero_byte_out(self):
+        self.assertEqual((count(512), count(300), count(127), count(0x10000)), (b'\x10\2', b'\x18\x2c\1', b'\xff', b'\x20\1'))
+
+
 class Refused(unittest.TestCase):
     """One wrong statement each. The writer says which."""
     def refuse(self, body, why):
@@ -258,6 +351,47 @@ class Refused(unittest.TestCase):
         faces = list(body.faces)
         faces[i] = surface(s) if surface else s, loops(q) if loops else q
         return body._replace(faces=faces)
+
+    def test_loops_that_cross_or_touch(self):
+        """A hole beside its block passed every test here: closed, sound, with the volume of a good part."""
+        for name, body, why in (
+                ('half outside', prism(SQUARE, window(10, 5)), 'two loops cross or touch'),
+                ('larger than the block', prism(SQUARE, window(5, 5, 6)), 'do not run as its side says'),
+                ('outside', prism(SQUARE, window(50, 5)), 'a hole lies outside the outline'),
+                ('on the outline', prism(SQUARE, window(9, 5)), 'two loops cross or touch'),
+                ('a tenth of a micrometre inside', prism(SQUARE, window(8.9999, 5)), 'two loops cross or touch'),
+                ('two that overlap', prism(SQUARE, window(4, 5), window(5, 6)), 'two loops cross or touch'),
+                ('one in the other', prism(SQUARE, window(5, 5, 3), window(5, 5)), 'two holes lie in each other'),
+                ('round, across the edge', prism(SQUARE, (9., 5., 2.)), 'two loops cross or touch'),
+                ('round, outside', prism(SQUARE, (20., 5., 2.)), 'a hole lies outside the outline'),
+                ('round, touching a line', prism(SQUARE, (8., 5., 2.)), 'two loops cross or touch'),
+                ('round, touching each other', prism(SQUARE, (3., 5., 2.), (7., 5., 2.)), 'two loops cross or touch'),
+                ('round, in each other', prism(SQUARE, (5., 5., 2.), (5., 5., 1.)), 'two holes lie in each other'),
+                ('round, across', prism(SQUARE, (4., 5., 2.), (6., 5., 2.)), 'two loops cross or touch'),
+                ('crossing itself', prism([(0, 0), (10, 0), (10, 10), (4, -3), (0, 10)]), 'a loop crosses or touches itself'),
+                ('a slit', prism([(0, 0), (10, 0), (10, 10), (5, 10), (5, 2), (5.0000001, 10), (0, 10)]), 'a loop crosses or touches itself'),
+                ('a corner on a far edge', prism([(0, 0), (10, 0), (10, 10), (5, 0), (0, 10)]), 'a loop crosses or touches itself')):
+            with self.subTest(name):
+                self.refuse(body, why)
+
+    def test_loops_that_do_not(self):
+        """Near, beside a corner, with a corner in the middle of an edge, and with a hole in the round part of an outline."""
+        for name, body, area in (
+                ('no hole', prism(SQUARE), 100), ('a corner on an edge', prism([(0, 0), (5, 0), (10, 0), (10, 10), (0, 10)]), 100),
+                ('near', prism(SQUARE, window(8.99, 5)), 96), ('four', prism(SQUARE, *(window(x, y) for x in (3, 7) for y in (3, 7))), 84),
+                ('round and near', prism(SQUARE, (7.99, 5., 2.), (3.98, 5., 2.)), 100-8*pi),
+                ('a narrow angle', prism([(0, 0), (10, 0), (10, .05)]), .25),
+                ('a narrow slit', prism([(0, 0), (10, 0), (10, 10), (5.01, 10), (5, 2), (4.99, 10), (0, 10)]), 99.92)):
+            with self.subTest(name):
+                self.assertAlmostEqual(read(write(body))[1].integrate()['volume'], 10*area, 6)
+
+    def test_a_bore_that_leaves_the_ring(self):
+        """Its walls lie apart from the outer ones. Top and bottom say it."""
+        body, _ = ring()
+        points = {k: (p[0]+(8. if k[0] in 'cd' else 0.), *p[1:]) for k, p in body.points.items()}
+        edges = {k: e._replace(arc=e.arc._replace(centre=(8., *e.arc.centre[1:]))) if e.arc and k[0] in 'cd' else e for k, e in body.edges.items()}
+        faces = [(s._replace(at=(8., 0., 0.)) if s.kind == 'cylinder' and not s.outside else s, q) for s, q in body.faces]
+        self.refuse(Body(points, edges, faces), 'two loops cross or touch')
 
     def test_one_turned_wall(self):
         for make, i in ((ring, 4), (ring, 2), (link, 5), (drilled, 9), (rounded, 4)):

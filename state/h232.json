@@ -4,35 +4,40 @@
  "catia_tested": false,
  "files": {
   "ring": {
-   "bytes": 54301,
+   "bytes": 54299,
    "findings_of_all_readers": 0,
    "volume_mm3": 24127.43
   },
   "ring_native_layout": {
-   "bytes": 52745,
+   "bytes": 53029,
    "findings_of_all_readers": 0,
    "volume_mm3": 24127.43
   },
   "pending": {
-   "bytes": 45495,
+   "bytes": 45784,
+   "findings_of_all_readers": 0,
+   "volume_mm3": null
+  },
+  "off": {
+   "bytes": 45764,
    "findings_of_all_readers": 0,
    "volume_mm3": null
   },
   "height_35": {
-   "bytes": 54185,
+   "bytes": 54183,
    "findings_of_all_readers": 0,
    "volume_mm3": 28148.67
   },
   "height_35_inner_10": {
-   "bytes": 54179,
+   "bytes": 54177,
    "findings_of_all_readers": 0,
    "volume_mm3": 32986.72
   }
  },
  "streams": {
-  "CATProdCont": 1219,
-  "CATPrtCont": 10098,
-  "CGMGeom": 7963,
+  "CATProdCont": 1218,
+  "CATPrtCont": 10097,
+  "CGMGeom": 7707,
   "CATMFBRP": 2135,
   "CATSeeBodyCont": 24,
   "CATBRepModeContainer": 292,
@@ -45,8 +50,8 @@
   "CATPreview": 2198
  },
  "streams_pending": {
-  "CATProdCont": 1219,
-  "CATPrtCont": 10098,
+  "CATProdCont": 1225,
+  "CATPrtCont": 10104,
   "CGMGeom": 4135,
   "CATMFBRP": 1693,
   "CATSeeBodyCont": 20,
@@ -56,7 +61,7 @@
   "GesToler": 1540,
   "Indexe": 440,
   "Data": 992,
-  "CATDocumentProperty": 4065,
+  "CATDocumentProperty": 4086,
   "CATPreview": 880
  },
  "solid_records": {
@@ -89,11 +94,15 @@
     ".constraint.display.center_offset": 5,
     ".constraint.display.vertical_offset": 5,
     ".part.fields.ShowNoShowStamp.seen": 4,
+    ".sketch.closes": 3,
+    ".symmetry.opens": 3,
     ".yz.order": 3,
     ".zx.order": 3,
+    ".part.closes": 4,
     ".circle 2.fields.DataBloc.seen": 4,
     ".constraint 2.display.center_offset": 4,
     ".constraint 2.display.vertical_offset": 4,
+    ".part.opens": 3,
     ".circle.fields.DataBloc.seen": 3,
     ".part.fields.CurrentFeature.seen": 4,
     ".bag.fields.Prism_EndLimit_Length.seen": 4,
@@ -121,13 +130,16 @@
     ".solid.attributes": 3,
     ".pad.sources": 2,
     ".solid.sources": 2,
+    ".support.second": 2,
+    ".yz.second": 1,
+    ".zx.second": 1,
     ".xy.marks": 2,
     ".xy.shown": 2,
     ".yz.marks": 2,
     ".yz.shown": 2,
     ".zx.marks": 2,
     ".zx.shown": 2,
-    "the same": 1
+    ".pad.second": 1
    },
    "CATBRepModeContainer": {
     "the same": 3,
@@ -216,7 +228,7 @@
    }
   },
   "nearest_ring_values_that_differ": {
-   "CATPrtCont": 16,
+   "CATPrtCont": 21,
    "CATMFBRP": 4,
    "CATBRepModeContainer": 0,
    "CATDocumentProperty": 10,
@@ -226,6 +238,10 @@
    "CATSeeBodyCont": 0,
    "streams": 1,
    "CGMGeom": 2
+  },
+  "nearest_ring_records_of_the_solid": {
+   "same": 268,
+   "of": 274
   }
  },
  "attribute_row": {
@@ -240,5 +256,140 @@
  "product_identifier_is_that_of_the_part_plus_one": [
   27,
   27
- ]
+ ],
+ "streams_off": {
+  "CATProdCont": 1221,
+  "CATPrtCont": 10100,
+  "CGMGeom": 4135,
+  "CATMFBRP": 1693,
+  "CATSeeBodyCont": 20,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 3219,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4074,
+  "CATPreview": 880
+ },
+ "corrected_after_an_independent_check": {
+  "rows_that_close_against_the_order_of_their_identifiers": {
+   "before": 9,
+   "now": 0,
+   "L1": 0,
+   "rings_of_R21": [
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "K5.13": 1,
+   "note": "after one another by identifier, see tools.ring232.tree"
+  },
+  "result_of_the_solid_in_the_second_of_its_row": [
+   27,
+   27
+  ],
+  "nodes_with_the_sphere_of_the_single_mesh_below": {
+   "r21_planes_hidden": [
+    147,
+    147
+   ],
+   "all_releases_in_a_draw": [
+    88,
+    90
+   ]
+  },
+  "node_over_several_meshes_from_sphere_to_sphere": [
+   16,
+   21
+  ],
+  "relation_of_one_parameter": {
+   "sample_designs": 144,
+   "producers": 17,
+   "form_1": 6510,
+   "form_3_with_factor_1_and_shift_0": 734,
+   "designs_with_the_latter": 36,
+   "between": "two lines only"
+  },
+  "loops": {
+   "designs": 571,
+   "bodies_that_give_plain_data": 834,
+   "written_before": 833,
+   "written_now": 833,
+   "refused_for_their_loops": 0,
+   "faces": 28390
+  },
+  "single_wrong_links": {
+   "tried_by_the_check": 22,
+   "passed_before": 12,
+   "pass_now": 0,
+   "in_the_pending_file_passed_before": 2,
+   "pass_now_pending": 0
+  }
+ },
+ "rules_for_any_part_r21": {
+  "designs": 598,
+  "producers": 18,
+  "links": {
+   "read": 576,
+   "identifier_in_Data": 0,
+   "product_names_another_container": 0,
+   "attribute_with_the_serial_of_another_row": 0,
+   "head_is_no_shown_solid": {
+    "designs": 13,
+    "producers": 5
+   },
+   "product_not_behind_the_part": {
+    "designs": 38,
+    "producers": 2
+   },
+   "properties_of_the_camera": {
+    "designs": 28,
+    "producers": 1
+   }
+  },
+  "frame": {
+   "read": 563,
+   "count_or_last_tag": 0,
+   "shows_a_body_that_is_not_there": {
+    "designs": 12,
+    "producers": 4
+   }
+  },
+  "boxes": {
+   "bodies": 1441,
+   "elsewhere": 0
+  },
+  "marks": {
+   "read": 598,
+   "open_in_a_row_that_does_not_wait": {
+    "designs": 1,
+    "producers": 1
+   },
+   "open_without_a_reason": {
+    "designs": 6,
+    "producers": 3
+   },
+   "closed_over_what_waits": {
+    "designs": 2,
+    "producers": 1
+   }
+  }
+ },
+ "sizes_mm": {
+  "smallest": 0.01,
+  "largest": 10000,
+  "seconds_to_write_the_largest_at_most": 7
+ },
+ "schema173": {
+  "public_saves_of_r21": 1503,
+  "deviations": {
+   "general": 0,
+   "native layout": 0,
+   "pending": 0,
+   "off": 0
+  }
+ }
 }

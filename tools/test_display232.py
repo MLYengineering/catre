@@ -5,7 +5,7 @@ import unittest
 
 from tools import body232, brep206, built226, profile98
 from tools.combine196 import scene
-from tools.display232 import (LINE, PLANE, Open, Tags, View, again, alike, check, container, decode_block, decode_reps, direction, ears,
+from tools.display232 import (LINE, PLANE, Open, Tags, View, again, alike, around, balls, check, container, decode_block, decode_reps, direction, ears,
                               encode_block, mesh, normal, read, spans, tags_of, unpacked, volume, write)
 from tools.test_body232 import MADE, link, moved, ring
 
@@ -99,6 +99,33 @@ class Written(unittest.TestCase):
         views, shut = read(unpacked(payload))
         self.assertEqual((shut, [v.tags.group for v in views]), ([], [tags.group, more.group]))
         self.assertGreater(decode_block(views[1].block)['reps'], 255)    # the second place takes five bytes
+
+    def test_every_node_has_the_sphere_of_the_mesh(self):
+        """As in L1, in K5.13 and in public parts. It was the one of the corners alone, without the round of the walls."""
+        def spheres(scene):
+            nodes = []
+            a, b = spans(scene, nodes)[0][1:]
+            return {ball for _, ball in nodes} | {decode_block(scene[a:b])['ball']}, len(nodes)
+        for name, make in MADE.items():
+            scene = write([(*made(make()[0]), PATH)])['scene']
+            self.assertEqual(len(spheres(scene)[0]), 1, name)
+            self.assertEqual((spheres(scene)[1], balls(scene)), (3, []))
+        for name in ('ladder/L1_block', 'native/K5_13'):
+            self.assertEqual(balls(unpacked(display(raw(name)))['scene']), [])
+            self.assertEqual(len(spheres(unpacked(display(raw(name)))['scene'])[0]), 1)
+
+    def test_one_sphere_around_two(self):
+        self.assertEqual(around((2., 0., 0., 0., 0.), (1., 0., 5., 0., 0.)), (4., 0., 2., 0., 0.))
+        self.assertEqual(around((1., 0., 1., 0., 0.), (9., 0., 0., 0., 0.)), (9., 0., 0., 0., 0.))
+        a, b = made(ring()[0]), made(moved(ring()[0]), last=500)
+        nodes = []
+        spans(write([(*a, (2, 3, 25)), (*b, (2, 4, 26))])['scene'], nodes)
+        of = dict(nodes)
+        self.assertGreater(of[2,][0], max(of[2, 3][0], of[2, 4][0]))
+
+    def test_plane_faces_left_to_the_caller(self):
+        m = mesh(ring()[0], flat=False)
+        self.assertEqual([bool(f.triangles) for f in m.faces], [f.code != PLANE for f in m.faces])
 
     def test_a_mesh_from_elsewhere(self):
         """Any triangles do. Here those of a body that was written and read, with edges under other names."""

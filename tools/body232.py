@@ -338,6 +338,166 @@ def area(row):
     return fsum(parts)
 
 
+# Loops against each other --------------------------------------------------------------------
+
+Piece = namedtuple('Piece', 'start end p q arc')           # the corners by name and by place, and (centre, radius, from, to) or None
+
+
+def _piece(edge, place, c, a, b):
+    """`place` gives each corner of a flat face one place. Two edges would else disagree on it in the last digits.
+
+    On a wall a corner can stand at both ends of a whole turn, and there the curve says where."""
+    lo, hi = sorted((a, b))
+    return Piece(edge.start, edge.end, place.get(edge.start, c.at(a)), place.get(edge.end, c.at(b)), (c.a, c.radius, lo/c.radius, hi/c.radius) if c.kind == CIRCLE else None)
+
+
+def _holds(arc, w):
+    """Is the angle w on the arc? A billionth beyond its ends counts."""
+    return (w-arc[2]+1e-9) % tau <= arc[3]-arc[2]+2e-9
+
+
+def _on(arc, w):
+    return arc[0][0]+arc[1]*cos(w), arc[0][1]+arc[1]*sin(w)
+
+
+def _middle(x):
+    return _on(x.arc, (x.arc[2]+x.arc[3])/2) if x.arc else ((x.p[0]+x.q[0])/2, (x.p[1]+x.q[1])/2)
+
+
+def _between(x, s, t):
+    """A point on x half way between two of its points."""
+    if not x.arc:
+        return (s[0]+t[0])/2, (s[1]+t[1])/2
+    a, b = ((atan2(p[1]-x.arc[0][1], p[0]-x.arc[0][0])-x.arc[2]+1e-9) % tau for p in (s, t))
+    return _on(x.arc, x.arc[2]+(a+b)/2)
+
+
+def _near(x, p):
+    """Distance of a point from a line or an arc of a chart."""
+    if x.arc:
+        (a, b), r = x.arc[:2]
+        if (p[0], p[1]) != (a, b) and _holds(x.arc, atan2(p[1]-b, p[0]-a)):
+            return abs(hypot(p[0]-a, p[1]-b)-r)
+        return min(dist(p, x.p), dist(p, x.q))
+    a, b = x.q[0]-x.p[0], x.q[1]-x.p[1]
+    t = min(1., max(0., ((p[0]-x.p[0])*a+(p[1]-x.p[1])*b)/(a*a+b*b)))
+    return hypot(p[0]-x.p[0]-t*a, p[1]-x.p[1]-t*b)
+
+
+def _hits(x, y):
+    """Where two of them cross. Parts that lie on each other give nothing here."""
+    if x.arc and not y.arc:
+        return _hits(y, x)
+    if not x.arc:
+        (a, b), (c, d) = x.p, (x.q[0]-x.p[0], x.q[1]-x.p[1])
+        if not y.arc:
+            e, f = y.q[0]-y.p[0], y.q[1]-y.p[1]
+            n = c*f-d*e
+            if abs(n) < 1e-12*hypot(c, d)*hypot(e, f):
+                return []
+            s, t = ((y.p[0]-a)*f-(y.p[1]-b)*e)/n, ((y.p[0]-a)*d-(y.p[1]-b)*c)/n
+            return [(a+s*c, b+s*d)] if 0 <= s <= 1 and 0 <= t <= 1 else []
+        (u, v), r = y.arc[:2]
+        size = hypot(c, d)
+        c, d = c/size, d/size
+        foot, away = (u-a)*c+(v-b)*d, (u-a)*d-(v-b)*c
+        if abs(away) > r:
+            return []
+        half = sqrt(r*r-away*away)
+        found = [(a+t*c, b+t*d) for t in (foot-half, foot+half) if 0 <= t <= size]
+        return [p for p in found if _holds(y.arc, atan2(p[1]-v, p[0]-u))]
+    (a, b), r = x.arc[:2]
+    (c, d), s = y.arc[:2]
+    far = hypot(c-a, d-b)
+    if far < 1e-9 or far > r+s or far < abs(r-s):
+        return []
+    t = (far*far+r*r-s*s)/(2*far)
+    half, c_, d_ = sqrt(max(0., r*r-t*t)), (c-a)/far, (d-b)/far
+    found = [(a+t*c_-k*d_, b+t*d_+k*c_) for k in (half, -half)]
+    return [p for p in found if _holds(x.arc, atan2(p[1]-b, p[0]-a)) and _holds(y.arc, atan2(p[1]-d, p[0]-c))]
+
+
+def _gap(x, y):
+    """The least distance of two of them."""
+    if _hits(x, y):
+        return 0.
+    spots = [(y, x.p), (y, x.q), (x, y.p), (x, y.q)]
+    for one, other in ((x, y), (y, x)):
+        if one.arc:                         # the two points of a circle next to a line or to another circle
+            (a, b), _, lo, _ = one.arc
+            w = atan2(other.arc[0][1]-b, other.arc[0][0]-a) if other.arc else atan2(other.p[0]-other.q[0], other.q[1]-other.p[1])
+            spots += [(other, _on(one.arc, v)) for v in (w, w+pi) if _holds(one.arc, v)]
+    return min(_near(z, p) for z, p in spots)
+
+
+def _meet(x, y):
+    """Do two edges of a face cross, touch or lie on each other, apart from the corners that they share?"""
+    common = {x.start, x.end} & {y.start, y.end}
+    if not common:
+        return _gap(x, y) < TOLERANCE
+    at = [p for v, p in ((x.start, x.p), (x.end, x.q)) if v in common]
+    for p in _hits(x, y):
+        c = min(at, key=lambda q: dist(p, q))
+        # Behind a corner where both run on in one direction a second crossing can follow at once. Less than the
+        # tolerance lies between them there, so it says nothing.
+        if dist(p, c) > TOLERANCE and _near(y, _between(x, c, p)) > TOLERANCE:
+            return True
+    ends = [(y, p, x) for v, p in ((x.start, x.p), (x.end, x.q)) if v not in common]
+    ends += [(x, p, y) for v, p in ((y.start, y.p), (y.end, y.q)) if v not in common]
+    ends = ends or [(y, _middle(x), x), (x, _middle(y), y)]
+    return any(_near(z, p) < min(TOLERANCE, .01*dist(own.p, own.q)) for z, p, own in ends)
+
+
+def _inside(ring, p):
+    """Is p inside a loop? Lines and arcs are met by the ray to +u."""
+    n = 0
+    for x in ring:
+        if not x.arc:
+            (a, b), (c, d) = x.p, x.q
+            n += (b > p[1]) != (d > p[1]) and a+(p[1]-b)*(c-a)/(d-b) > p[0]
+            continue
+        (a, b), r, lo, hi = x.arc
+        k, cuts = ceil((lo-pi/2)/pi), [lo]
+        while pi/2+k*pi < hi:
+            cuts += [pi/2+k*pi]*(pi/2+k*pi > lo)
+            k += 1
+        cuts.append(hi)
+        first, last = (x.p, x.q) if dist(x.p, _on(x.arc, lo)) < dist(x.q, _on(x.arc, lo)) else (x.q, x.p)
+        high = [first[1], *(_on(x.arc, w)[1] for w in cuts[1:-1]), last[1]]
+        for s, t, c, d in zip(cuts, cuts[1:], high, high[1:]):
+            if (c > p[1]) != (d > p[1]):
+                half = sqrt(max(0., r*r-(p[1]-b)**2))
+                n += a+(half if cos((s+t)/2) > 0 else -half) > p[0]
+    return n % 2 == 1
+
+
+def crossing(body, chart, loops):
+    """What is wrong with the loops of one face among themselves, or None.
+
+    Two loops may share a corner, as in some native parts. Nothing else may touch. Each hole lies in the outline and in
+    no other hole. Asked in the chart of the face, a wall unrolled. Two walls that cut each other away from their edges
+    are not looked for."""
+    place = {v: chart.to(body.points[v]) for row in loops for e, *_ in row for v in body.edges[e][:2]} if chart.kind == brep206.PLANE else {}
+    rings = [[_piece(body.edges[e], place, c, a, b) for e, _, c, a, b in row] for row in loops]
+    flat_ = [(k, x, tuple(f(p[i] for p in (x.p, x.q, *((x.arc[0][0]+s*x.arc[1], x.arc[0][1]+s*x.arc[1]) for s in (1, -1) if x.arc)))
+                          for f in (min, max) for i in (0, 1))) for k, ring in enumerate(rings) for x in ring]
+    flat_.sort(key=lambda q: q[2][0])
+    for n, (k, x, a) in enumerate(flat_):
+        for m in range(n+1, len(flat_)):
+            j, y, b = flat_[m]
+            if b[0] > a[2]+TOLERANCE:
+                break
+            if b[1] <= a[3]+TOLERANCE and a[1] <= b[3]+TOLERANCE and _meet(x, y):
+                return 'a loop crosses or touches itself' if k == j else 'two loops cross or touch'
+    spot = [_middle(ring[0]) for ring in rings]
+    for k in range(1, len(rings)):
+        if not _inside(rings[0], spot[k]):
+            return 'a hole lies outside the outline'
+        if any(_inside(rings[j], spot[k]) for j in range(1, len(rings)) if j != k):
+            return 'two holes lie in each other'
+    return None
+
+
 # Writer --------------------------------------------------------------------------------------
 
 def check(body):
@@ -452,6 +612,9 @@ def write(body, terminal=TERMINAL):
     need(len(terminal) == 2, 'terminal')
     check(body)
     charts = [face(body, i) for i in range(len(faces))]
+    for i, (chart, loops) in enumerate(charts):
+        wrong = crossing(body, chart, loops)
+        need(not wrong, f'face {i}: {wrong}')
     uses = defaultdict(list)
     for i, (chart, loops) in enumerate(charts):
         for k, row in enumerate(loops):
@@ -479,8 +642,9 @@ def write(body, terminal=TERMINAL):
         need(max(dist(w, x) for w, pair in zip(want, back) for x in pair) < TOLERANCE, f'edge {e} does not lie on both its faces')
         slack = max(dist(*pair) for pair in back)
         lo, hi = sorted((a, b))
-        row = doubles(lo, hi, slack, *sorted((p, q)), k, shift, lo, hi)
-        maps[e] = [one, two], struct.pack('<BH', 10, 3)+row+doubles(slack) if slack else struct.pack('<BH', 11, 3)+row, a, b
+        # Form 1 where both curves have one parameter, form 3 with factor and shift where they do not.
+        form, row = (1, doubles(lo, hi, slack, lo, hi)) if k == 1 and shift == 0 else (3, doubles(lo, hi, slack, *sorted((p, q)), k, shift, lo, hi))
+        maps[e] = [one, two], struct.pack('<BH', 10 if slack else 11, form)+row+(doubles(slack) if slack else b''), a, b
         roster[edges[e].start].append(f'station {e} a')
         roster[edges[e].end].append(f'station {e} b')
     for i, (_, loops) in enumerate(charts):
@@ -722,6 +886,73 @@ def part(raw):
         except Open as why:
             out.append((kinds, None, dict(open=str(why)), None))
     return out
+
+
+def counted(blob, at):
+    """What `count` wrote, and the place behind it."""
+    lead, at, n = blob[at], at+1, 0
+    if lead >= 128:
+        return lead-128, at
+    need(lead and lead & 7 == 0 and lead <= 0x38, 'count')
+    for k in range(3):
+        if lead >> 3+k & 1:
+            n, at = n | blob[at] << 8*k, at+1
+    return n, at
+
+
+def frame(cgm, book=None):
+    """What stands around the records of any compact stream, against the records. Empty where nothing is found.
+
+    Asked: does the head count them, are the shown bodies groups that are there, and is the last tag of the foot not
+    below the last record. It may be above: a deleted record leaves its tag behind."""
+    book = book or brep206.walk(cgm)
+    need(cgm[book.end:book.end+1] == b'\x80', 'the records do not read to their end')
+    at, bad = 5, []
+    for _ in range(2):                          # one or two texts of the version
+        at += 4+struct.unpack_from('<I', cgm, at)[0]
+        try:
+            n, p = counted(cgm, at+2)
+            many, p = counted(cgm, p)
+            need(many <= len(cgm)-p, 'list of shown bodies')
+            shown = []
+            for _ in range(many):
+                tag, p = counted(cgm, p)
+                shown.append(tag)
+        except (Open, IndexError):
+            continue
+        if cgm[p:p+1] == b'\x17' and cgm[p+1] in (0, 1):
+            break
+    else:
+        raise Open('head of the stream')
+    if n != len(book.records):
+        bad.append(f'the head counts {n} records, there are {len(book.records)}')
+    if any(t not in book.records or book.records[t].kind != brep206.BODY for t in shown):
+        bad.append('the head shows a body that is not there')
+    last, _ = counted(cgm, book.end+1)
+    if last < max(book.records):
+        bad.append(f'the foot says {last} is the last tag, and {max(book.records)} is there')
+    return bad
+
+
+def held_box(r):
+    """The six numbers of the box of a group, or None."""
+    d = r.data[brep206.refs(r)[1]:]
+    return struct.unpack_from('<6f', d, 5) if r.kind == brep206.BODY and len(d) == 31 and d[4] == 1 else None
+
+
+def boxes(book, h, close=False):
+    """Groups of a placed volume whose box does not hold all its corners. That holds for any part. `close`: the box has to
+    be that of the faces and a margin, as in six of seven public bodies of lines and arcs. The others are wider."""
+    bad, body = [], neutral(h) if close else None
+    want = body and extent(body, [face(body, i) for i in range(len(body.faces))])
+    for r in book.records.values():
+        box = held_box(r) if r.kind == brep206.BODY and brep206.refs(r)[0] == [h.solid.tag] else None
+        slack = .002+1e-6*max(map(abs, box)) if box else 0.
+        if box and any(not box[2*k]-slack <= p[k] <= box[2*k+1]+slack for p in h.places.values() for k in range(3)):
+            bad.append(f'the box of body {r.tag} lies elsewhere')
+        elif box and close and any(abs(x-y) > slack for k, (lo, hi) in enumerate(want) for x, y in zip(box[2*k:], (lo-MARGIN, hi+MARGIN))):
+            bad.append(f'the box of body {r.tag} is not that of its faces')
+    return bad
 
 
 def _box(book, h):
