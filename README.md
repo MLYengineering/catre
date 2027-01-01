@@ -4,6 +4,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 **A generated part passed a native edit, Update, save and reopen after restart.** On 27 December 2026 a tester changed the existing driving radius in K5.13 from 15 to 18 mm. CATIA V5R21 SP0 rebuilt the pocket and kept the new geometry on one installation.
 
+## Design a part in the browser
+
+[**Open catre CAD**](https://mlyengineering.github.io/catre/cad/) · [What it does and what CATIA has confirmed](docs/CAD.md)
+
+Sketch with constraints, build pads, pockets, holes, fillets and patterns, and save a native V5R21 CATPart, STEP or STL. Nothing is installed or uploaded. Plates of the tested families are written complete. Other parts are written as a feature tree that CATIA has to build with Update. **No CATIA has opened a part of that second kind yet.**
+
+## The research behind it
+
 [**Explore the plate**](https://mlyengineering.github.io/catre/) · [**Read the native evidence**](docs/NATIVE-RUN-2.md) · [**Start with Python**](#inspect-two-catpart-files-without-catia) · [**SDK plan**](docs/SDK-PLAN.md) · [**Contribute**](CONTRIBUTING.md#first-contributions)
 
 ## Compose a plate without CATIA

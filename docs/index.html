@@ -20,7 +20,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
-<a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+<a href="cad/">CAD program</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
 </nav></header>
 <main id="main">
 <div class="hero wrap">
@@ -28,7 +28,7 @@
 <div class="label"><i></i> OPEN RESEARCH &nbsp; / &nbsp; CATIA V5 R21</div>
 <h1>Native CATParts,<br>written in <em>Python.</em></h1>
 <p>Python built this plate from dimensions alone. On one V5R21 SP0 installation, CATIA rebuilt the pocket after a sketch edit and kept the change after a restart.</p>
-<div class="actions"><a class="primary" href="#test">See the evidence <span>↓</span></a><a href="#contribute">Contribute <span>↓</span></a></div>
+<div class="actions"><a class="primary" href="cad/">Design a part <span>→</span></a><a href="#test">See the evidence <span>↓</span></a><a href="#contribute">Contribute <span>↓</span></a></div>
 </div>
 
 <figure id="model">
@@ -373,6 +373,11 @@ python3 -S -m tools.tour</code></pre>
 <p>Writing every feature by hand does not scale beyond a few plates. Every CATPart that exists holds features CATIA wrote. We can now take one out of a part and append it to another: the feature, its sketch and everything it owns, renumbered and bound to the new part.</p>
 <p>From parts CATIA built in our session, 18 of 22 features pass every offline check in a new host: chamfer, fillet, nine kinds of hole, mirror, pocket, rectangular pattern, shaft and shell. It rests on reading every row of a part to its last byte, which holds for all 67,910 rows of the 682 parts of that session.</p>
 <p><strong>Checked against CATIA’s own parts.</strong> CATIA built a plain plate, and the same plate with one more feature. Moving that feature into the plain plate gives the second part: in 16 designs all 1,286 objects match, and 1,275 are the same in every field and link. The comparison also found two mistakes in our tool, now fixed. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h177.md">The comparison and the two fixes ↗</a></p>
+<p><strong>Sketches.</strong> A line in a sketch stores a point, a direction and two distances. Three one-byte codes that readers took for “no value” are the numbers 1, 0 and −1. With that, all 5,214 lines we can read give their end points, and a sketch can be scaled and moved. Scaled to another size, the sketch of the plate CATIA built is byte for byte the one CATIA wrote at that size. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h178.md">The layout and the measurements ↗</a></p>
+<p><strong>Round corners.</strong> An arc turned out to be a circle with a start and an end point, and one number that says which way round it runs. We can now give a sketch a closed outline of lines and arcs: a plate with round corners, or an L with a round inner corner. Of the arcs CATIA wrote in public parts, 98 of 106 carry exactly the numbers our writer gives. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h182.md">How an arc is stored and written ↗</a></p>
+<p><strong>Taking things out.</strong> CATIA does not renumber a part when it removes something: the numbers of the remaining rows stay and the gaps stay open. We found that in 158 of the 682 parts from our session, and it means a writer can drop rows without touching the rest. Removing what CATIA removed between two of its own saves gives the lists CATIA wrote, in 44 of 44 cases. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h183.md">The rule and the comparison ↗</a></p>
+<p><strong>Any outline, anywhere.</strong> One byte says whether a sketch constraint is a coincidence, a tangency, a dimension or one of seven other kinds. With that we can write tangency at round corners and take the dimensions out of a sketch. A pocket moved in from another part then takes any outline of lines and arcs at any place: a slot, a rounded rectangle, a hexagon. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h185.md">The kinds and the free outlines ↗</a></p>
+<p><strong>Driven by dimensions.</strong> A dimension in a sketch stores one number, and it is what the geometry measures: in 1,724 of 1,741 cases, the rest being files saved with a change waiting. So we can write dimensions too. A pocket with a slot outline now carries a radius, a length and two distances that our editor lists by name, and changing the radius leaves CATIA a sketch to solve. <a href="https://github.com/MLYengineering/catre/blob/main/formats/h186.md">What a dimension stores and how one is written ↗</a></p>
 <p>Only the feature tree changes. The solid stays as it was and the feature is marked for CATIA to build. No CATIA has opened such a part yet, so this is a candidate and the next thing to test.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/formats/h172.md">What moves, what is refused and what is not known ↗</a></details>
 <details id="editor156"><summary>394 public parts · Why seven edits needed a new identifier</summary>

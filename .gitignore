@@ -55,3 +55,8 @@ catia-runs/
 !examples/ablate/catre_ablate.zip
 # The archive of the second session, H-145 and H-146. Its digest is in state/h145.json.
 !examples/session2/catre_session2.zip
+
+# The program archive and the runtime that catre CAD loads in the browser.
+!docs/cad/py/catre.zip
+!docs/cad/vendor/pyodide/python_stdlib.zip
+!docs/cad/vendor/pyodide/scipy-delaunay.zip

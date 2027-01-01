@@ -1,0 +1,63 @@
+{
+ "schema": "catre.outline/1",
+ "hypothesis": "H-182",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "The arcs measured are in public parts that CATIA wrote. Nothing written here was shown to CATIA.",
+ "layout": {
+  "arc": "a row of kind 2DCircle with the fields _FtrList, StartPoint, Center, DataBloc, EndPoint, Sense, ReportName and the links StartPoint, Center, EndPoint",
+  "numbers": "[x, y, turn, r, a0, a1, s]: the start is the point at angle a0, the end the point at a1. s = 1: from a0 to a1 against the clock. s = -1: with the clock."
+ },
+ "arcs_catia_wrote": {
+  "parts": 24,
+  "arcs": 150,
+  "start_at_their_first_angle": 150,
+  "sense_1": 79,
+  "sense_minus_1": 71,
+  "half_a_turn_or_less_read_by_their_sense": 139,
+  "half_a_turn_or_less_read_against_it": 30,
+  "without_a_turn": 106,
+  "as_the_writer_would_write_them": 98,
+  "rows_with_exactly_the_fields_written_here": 41,
+  "rows_with_these_fields_in_any_order": 89,
+  "link_rows_in_the_order_written_here": 92,
+  "with_a_centre_point": 138,
+  "both_ends_shared_with_a_neighbour": 123,
+  "both_ends_their_own": 17
+ },
+ "written": {
+  "host": "K14, the shipped plate with a through hole",
+  "circle_from": "K5.13",
+  "rounded_plate": {
+   "profile": "140 x 80 mm, four corners of 10 mm",
+   "rows_added": 20,
+   "checks": 13,
+   "pass_every_check": true,
+   "expected_volume_after_update_mm3": 175363.54,
+   "volume_before_mm3": 176736.991
+  },
+  "riser_profile_of_h180": {
+   "profile": "36.3 x 29 mm, four corners of 2 mm, as handed over by Astra",
+   "rows_added": 20,
+   "pass_every_check": true,
+   "one_corner_to_2_5": {
+    "rows_added": 0,
+    "bytes_added": 0,
+    "points_moved": 5,
+    "pass_every_check": true
+   },
+   "note": "A check of the sketch alone. On K14 this profile leaves the hole outside the plate, so it is no part to build."
+  },
+  "l_with_a_round_inner_corner": {
+   "rows_added": 13,
+   "arc_sense": -1,
+   "pass_every_check": true
+  }
+ },
+ "limits": [
+  "Every junction is two points with a tie, as in the plates CATIA built from a macro. Most arcs in public parts share one point with their neighbour.",
+  "Edges can be added, not taken out.",
+  "No tangency or other constraint is written. CATIA keeps a tangent corner tangent only while nothing moves it.",
+  "No profile with an arc was written by CATIA in the session, so no arc here has a native row beside it from the same release and installation."
+ ]
+}
