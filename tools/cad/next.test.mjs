@@ -1,0 +1,53 @@
+// node --test tools/cad/next.test.mjs
+// Holes, pockets and pads that end at the next face, as most holes of public parts do (limit type 6 of H-194).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { oc, Kernel, lib, rect, circle, spot, sketch } from './load.mjs';
+
+const { planFor, toFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
+const run = f => { const K = new Kernel(oc), doc = { name: 'T', features: f, parameters: [] }, b = K.build(doc); return { K, doc, b, v: b.state.body && K.volume(b.state.body.shape) }; }, build = f => { const m = run(f); assert.deepEqual(m.b.errors, {}); return m; };
+const dim = value => ({ mode: 'dim', value }), next = { mode: 'next' };
+// A bracket in the form of a U: two shelves 60 x 40 x 10 with 20 between them, on a wall of 10. Each shelf is 50 x 40 free.
+const U = [sketch('S1', rect(0, 0, 60, 40)), { id: 'P', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: dim(40) }, sketch('S2', rect(-70, 10, -10, 30), 'ZX'), { id: 'K', type: 'pocket', name: 'Pocket.1', sketch: 'S2', symmetric: true, limit1: dim(90) }], solid = 60 * 40 * 40 - 50 * 20 * 40;
+const top = { k: 'face', f: 'P:end' }, hole = more => [sketch('S3', spot(35, 20), top), { id: 'H', type: 'hole', name: 'Hole.1', sketch: 'S3', holeType: 'simple', diameter: 8, limit: next, bottom: 'flat', ...more }];
+
+test('a hole through the next wall leaves the one behind it', () => {
+  const U0 = build(U).v; near(U0, solid); const m = build([...U, ...hole()]), all = build([...U, ...hole({ limit: { mode: 'last' } })]); near(U0 - m.v, 16 * PI * 10); near(U0 - all.v, 16 * PI * 20);
+  assert.deepEqual([m.b.state.seen.H.depth, m.b.state.seen.H.alone, m.b.state.seen.H.shaped], [10, undefined, undefined]);
+  // Nothing in a file says which wall is meant but its depth, so the plan has the depth.
+  const r = planFor(m.K, m.doc, m.b); assert.equal(r.how, 'features', r.because); assert.equal(r.plan.operations.at(-1).depth, 10); near(build(toFeatures(r.plan)).v, m.v);
+});
+test('with one wall it is a hole through everything', async () => {
+  const f = [...U.slice(0, 2), ...hole({ holeType: 'counterbored', headDiameter: 14, headDepth: 4 })], m = build(f); assert.equal(m.b.state.seen.H.alone, true); near(m.v, 96000 - 16 * PI * 36 - 49 * PI * 4);
+  assert.equal(planFor(m.K, m.doc, m.b).plan.operations.at(-1).depth, null); assert.match(macroFor(m.K, m.doc, m.b), /BottomLimit\.LimitMode = 1/);
+  const file = await fc.write(m.K, m.doc, n => m.K.build(m.doc, n)), back = await fc.read(new Kernel(oc), file.bytes, 't'); near(build(back.features).v, m.v);
+  const other = await sc.write(m.K, m.doc, n => m.K.build(m.doc, n)); near(build((await sc.read(new Kernel(oc), other.bytes)).features).v, m.v);
+});
+test('two holes of one sketch each end at their own wall', () => {
+  const step = [...U.slice(0, 2), sketch('S4', rect(-1, -1, 30, 41), top), { id: 'T', type: 'pocket', name: 'Pocket.2', sketch: 'S4', limit1: dim(15) }], m = build([...step, sketch('S3', [...spot(10, 10), ...spot(45, 10)], 'XY'), { id: 'H', type: 'hole', name: 'H', sketch: 'S3', holeType: 'simple', diameter: 6, limit: next, reverse: true, bottom: 'flat' }]);
+  near(build(step).v - m.v, 9 * PI * (25 + 40)); assert.equal(planFor(m.K, m.doc, m.b).how, 'features');
+});
+test('a hole beside the part says so', () => { assert.match(run([...U, sketch('S3', spot(200, 20), top), { id: 'H', type: 'hole', name: 'H', sketch: 'S3', diameter: 8, limit: next }]).b.errors.H, /meets no material/); });
+test('what Python reads from a part comes back with its limits', () => {
+  const outline = (x, y, w, h) => ({ points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], edges: [['line'], ['line'], ['line'], ['line']] }), far = 10000;
+  const base = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: outline(0, 0, 60, 40) }, { kind: 'pad', name: 'B', plane: 'XY', from: 30, to: 40, profile: outline(0, 0, 60, 40) }, { kind: 'pad', name: 'W', plane: 'XY', from: 0, to: 40, profile: outline(-10, 0, 10, 40) }], V = 2 * 24000 + 16000;
+  const v = op => build(toFeatures({ name: 'T', operations: [...base, op] })).v, ring = { circle: [30, 20, 5] };
+  near(v({ kind: 'hole', name: 'H', plane: 'XY', x: 30, y: 20, diameter: 10, depth: null, next: true }), V - 25 * PI * 10);
+  near(v({ kind: 'pocket', name: 'K', plane: 'XY', from: 0, to: far, through: true, next: 'to', profile: ring }), V - 25 * PI * 10);
+  const frame = [[0, 0, 40], [1, 0, 0], [0, 1, 0]]; near(v({ kind: 'pocket', name: 'K', plane: 'frame', frame, from: -far, to: 0, through: true, next: 'from', profile: ring }), V - 25 * PI * 10);
+  // A post from the top of the lower shelf to the upper one, and from the middle plane to both by one length and the next face.
+  near(v({ kind: 'pad', name: 'P', plane: 'frame', frame: [[0, 0, 10], [1, 0, 0], [0, 1, 0]], from: 0, to: far, through: true, next: 'to', profile: ring }), V + 25 * PI * 20);
+  near(v({ kind: 'pad', name: 'P', plane: 'frame', frame: [[0, 0, 20], [1, 0, 0], [0, 1, 0]], from: -far, to: 4, through: true, next: 'from', profile: ring }), V + 25 * PI * 14);
+});
+test('an outline with a spline that Python read', () => {
+  const pts = [[30, 0], [38, 6], [26, 13], [30, 20]], op = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [30, 0], [30, 20], [0, 20]], edges: [['line'], ['spline', [38, 6], [26, 13]], ['line'], ['line']] } };
+  const drawn = [sketch('S', [['a', 0, 0], ['b', 30, 0], ['m', 38, 6], ['n', 26, 13], ['c', 30, 20], ['d', 0, 20]].map(([id, x, y]) => ({ id, type: 'point', x, y })).concat([{ id: 'ab', type: 'line', p1: 'a', p2: 'b' }, { id: 's', type: 'spline', pts: ['b', 'm', 'n', 'c'] }, { id: 'cd', type: 'line', p1: 'c', p2: 'd' }, { id: 'da', type: 'line', p1: 'd', p2: 'a' }])), { id: 'P', type: 'pad', name: 'P', sketch: 'S', limit1: dim(10) }];
+  const v = build(drawn).v; near(build(toFeatures({ name: 'T', operations: [op] })).v, v); assert.ok(Math.abs(v - 6000) > 50);
+  // The same on another plane, whose directions differ from those of the plan, and its bent side rounded.
+  near(build(toFeatures({ name: 'T', operations: [{ ...op, plane: 'ZX' }] })).v, v); const r = build(toFeatures({ name: 'T', operations: [op, { kind: 'chamfer', name: 'C', length: 1, edges: [[{ feature: 'P', face: 'end' }, { feature: 'P', face: 'side', at: [[30, 20], [30, 0]] }]] }] })); const q = splinePoints(pts, 200), length = q.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - q[i][0], p[1] - q[i][1]), 0); assert.ok(Math.abs((v - r.v) / (length / 2) - 1) < 0.05, `${v - r.v} ${length / 2}`);
+});
+test('a mirror at any plane and a ring about a wall that Python read', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [60, 0], [60, 40], [0, 40]], edges: [['line'], ['line'], ['line'], ['line']] } }, V = 24000;
+  const ring = [box, { kind: 'hole', name: 'H', plane: 'XY', x: 40, y: 20, diameter: 4, depth: null }, { kind: 'circpattern', name: 'R', count: 5, line: [[30, 20, 0], [0, 0, 1]] }], m = build(toFeatures({ name: 'T', operations: ring })); near(m.v, V - 5 * 4 * PI * 10); m.K.props(m.b.state.body.shape).cog.forEach((x, i) => near(x, [30, 20, 5][i]));
+  const two = build(toFeatures({ name: 'T', operations: [box, { kind: 'mirror', name: 'M', plane: 'frame', frame: [[-5, 0, 0], [0, 1, 0], [0, 0, 1]] }] })); near(two.v, 2 * V); near(two.K.props(two.b.state.body.shape).cog[0], -5);
+});

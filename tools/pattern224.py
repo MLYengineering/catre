@@ -105,7 +105,20 @@ def turned(rows, op, after):
     return at
 
 
-def read(rows, s, name):
+def _round(rows, about, place):
+    """The axis of a round wall, which is the most common axis of a ring: [point, direction]."""
+    from tools import names190
+    demand(place and about in rows.rows and rows.kind(about) in ('FeatureFSUR', 'FeatureRSUR'), 'it stands on no plane of the origin and no round wall')
+    spot, *more = native212._stated(rows, about)
+    demand(not more, 'its axis is that of no round wall')
+    tree = names190.parse(bytes.fromhex(rows.field(spot, '_Label')['value']['hex']), rows.link(spot, '_SpecList'))
+    while tree[0] == 'S' and len(tree) > 3:
+        tree = tree[3]
+    demand(tree[0] == 'E' and tree[2] == '0' and len(tree) == 4 and tree[3][0] == 'E' and tree[3][2], 'its axis is that of no round wall')
+    return place().round_of(tree[3][1], int(tree[3][2]))
+
+
+def read(rows, s, name, place=None):
     """A pattern of any public part as an operation, or a refusal that says what it holds besides."""
     own = lambda row, field: (rows.field(row, field) or {}).get('value')
     size = lambda *path: native212._size(rows, s, path)
@@ -134,10 +147,14 @@ def read(rows, s, name):
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
     demand(not rows.link(s, 'OriginPoint'), 'its axis goes through a point of its own')
-    axis = {'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[native212._named_plane(rows, rows.link(s, 'Direction'))]
+    about, line = rows.link(s, 'Direction'), None
+    try:
+        axis = {'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[native212._named_plane(rows, about)]
+    except native212.Refused:
+        axis, line = None, _round(rows, about, place)
     count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
     demand(count > 1, 'it has one place only')
-    new = dict(kind='circpattern', name=name, axis=axis, count=count)
+    new = dict(kind='circpattern', name=name, count=count, **(dict(line=line) if line else dict(axis=axis)))
     if abs(abs(count*step)-360) < ROUND:
         return new
     demand(TURN, UNKNOWN_TURN)
