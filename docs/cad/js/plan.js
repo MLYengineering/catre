@@ -90,14 +90,15 @@ export function fromFeatures(K, doc, built) {
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
   });
   for (const f of doc.features) {
-    if (f.suppressed || f.type === 'sketch' || f.type === 'plane') continue;
+    // A thread on a face changes no geometry. It is named as missing.
+    if (f.suppressed || f.type === 'sketch' || f.type === 'plane' || f.type === 'thread') continue;
     const seen = state.seen[f.id];
     try {
       if (built.errors[f.id]) throw new Error('it was not built');
       let made;
       if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
-        let [a, b] = seen.range;
+        let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), onto(sk.frame), a, b, sk.sketch);
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last';
@@ -105,9 +106,9 @@ export function fromFeatures(K, doc, built) {
         const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last ? clean(V(f.bottomAngle ?? 120)) : null,
           thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) } : null };
         made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box));
-      } else if (f.type === 'rectpattern' || f.type === 'circpattern' || (f.type === 'mirror' && f.features?.length)) {
+      } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
-        const moves = f.type === 'rectpattern' ? seen.shifts.map(s => p => add(p, s))
+        const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
           : f.type === 'circpattern' ? seen.turns.map(a => turn(seen.axis, a)) : [p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))];
         made = f.features.flatMap(id => moves.flatMap((T, i) => shifted(rows[id] || [], T, i + 2)));
         rows[f.id] = made;

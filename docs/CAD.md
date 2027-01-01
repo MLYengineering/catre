@@ -28,14 +28,15 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 |---|---|
 | Sketcher | profile with smooth arcs, rectangle, centered rectangle, elongated hole, hexagon, circle, three point arc, spline, line, axis, point, corner, quick trim, projected edges |
 | Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry, fix, length, distance, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
-| From sketches | pad, pocket, shaft, groove, rib, slot, multi-sections solid and its removal |
+| From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one |
 | Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
-| Dress-up | edge fillet, chamfer, draft angle, shell, thickness |
-| Transformation | mirror, rectangular and circular pattern |
+| Dress-up | edge fillet with one radius or two, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
+| Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
+| Bodies | further bodies, add, remove, intersect, split at a plane |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, STEP |
-| Saves | its own designs, CATPart, CATIA macro, FreeCAD, STEP, STL, picture |
+| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, SolidCraft, STEP |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
 
 ## Two routes to a CATPart
 
@@ -66,7 +67,7 @@ macro compares the volume with the program. Edges and faces are found by their p
 Many of its calls ran in CATIA V5R21 in the [harvest macro](HARVEST.md). The macro as a
 whole has not run there. The tests check its structure and that every member it calls exists in
 the automation interfaces as listed by pycatia 0.11.1. Patterns of a whole body and of holes
-with several positions are refused.
+with several positions, fillets with two radii and limits that are not flat are refused.
 
 ## FreeCAD
 
@@ -80,6 +81,19 @@ Eight designs written here were opened there and recomputed from scratch. Seven 
 same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses the side.
 Sketches arrive at their place but do not follow a face. Threads and formulas are not written.
 
+## SolidCraft
+
+Designs of [SolidCraft](https://github.com/tangency-labs/solidcraft) (`.sc`, `.solidcraft`) are
+read with their parameters, sketches and features: extrude, revolve, box, cylinder, hole, fillet, chamfer,
+shell, mirror and patterns. Reading stops at the first feature it does not know and says
+which one. Further bodies join the part. Writing gives the same kinds of feature. A tapered hole, a
+draft, a rib or a partial turn is refused.
+
+The format was read from the public source at `6ee5891`. Of about 300 test designs there that
+use only these features, 123 open completely. Most of the others are made to be difficult for a modeller.
+The four examples go out and back with the same volume. SolidCraft itself has not opened a file
+written here yet.
+
 ## Limits
 
 - CATPart: no shafts, fillets along a top edge, drafts, shells, ribs or splines, and
@@ -91,7 +105,10 @@ Sketches arrive at their place but do not follow a face. Threads and formulas ar
   constraints. Other constraints hold by the numbers of the geometry.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
   understood. What is missing is listed.
-- One body per part. No assemblies and no drawings.
+- CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
+  where that shape can be rebuilt from pads and pockets. A thread on a face is missing in
+  the CATPart and stands in the macro. Threads are drawn as a line, the solid stays smooth.
+- No assemblies and no drawings.
 
 ## From the command line
 
