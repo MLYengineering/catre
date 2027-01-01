@@ -54,6 +54,47 @@ the current identifiers have to match it. [Template, streams, counts](../formats
 5. The number in front of a type record is the place of the catalogue in `CATDocumentProperty`. Before the first sketch or pad its catalogue has to be added there.
 6. Smallest part for geometry without a history, such as an import: the empty part and one `Solid` owned by the body.
 
+## Adding a feature to a part · H-189, rules 1 and 2 checked
+
+From 2,425 pairs of saves in which a designer changed a public part.
+`python3 -m tools.revisions189 -h`. [Counts](../formats/h189.md).
+
+1. Look at the main body first. There are two forms and they do not mix:
+
+| | `MechanicalTool` | `HybridBody` |
+|---|---|---|
+| `ResultOUT` of the body | leads to (last solid feature, `ResultOUT`) | does not exist |
+| the sketch belongs to | the body, which lists it | the feature, which lists it |
+| `ResultIN` of the properties | (body, `ResultOUT`) | the body |
+
+2. So in a `MechanicalTool` a new last feature also takes over `ResultOUT` of the body. The transplant leaves it on the earlier feature when the donor did not name it.
+3. `ResultIN` of the new feature leads to (feature before, `ResultOUT`), also if it came first in its donor. Inserted in the middle, the one behind is led to the new one.
+4. `CurrentFeature` of the part leads to the new feature: 203 of 216.
+5. New and changed rows get identifiers above all others and a second no earlier than the latest in the part. Serials go on from the count.
+6. Switching a feature off is `NewActivity` 0 and nothing else. Removing one leads the feature behind it to the result before.
+7. Display entries exist for sketch rows, not for features, parameters, limits or solids.
+
+## Names of faces and edges: fillet, chamfer, sketch on a face · H-190, grammar checked
+
+`python3 -m tools.names190 faces PART` lists the faces a Pad or Pocket has and
+what they are called, `name` prints the rows for a use. [Counts](../formats/h190.md).
+
+A name does not describe geometry. It says which feature made the face and
+from which sketch element.
+
+| Face | Text | Made by |
+|---|---|---|
+| end of a Pad or Pocket, at `EndLimit` | `2(E,2)` | the feature |
+| start, at `StartLimit` | `2(E,1)` | the feature |
+| side face of a sketch element | `2(E,0(E,n))` | the feature, then its sketch. n is the last number of the element's `ReportName` |
+
+1. Rows for a face: `FeatureRSUR` or `FeatureFSUR`, then `BrpRsur`, then `ShortBrpLocation` with the text and the makers. For an edge: `FeatureREDGE`, then `BrpIRedge`, then one such chain for the face on the left and one for the face on the right. Each row is owned by the one above.
+2. A side face is only found while its sketch element keeps its report number. Keep these numbers when a sketch is edited, or every fillet on it loses its edge.
+3. A sketch on a face: `FeatureFSUR`, named by `GenerElts` of the `SketchSupport`, `SupportMode` 4, and the sketch plane at the height of the limit.
+4. The name is older than what uses it. Its identifier is below that of the sketch support in 10,313 of 10,315. E29, the one design that failed in CATIA, has it the other way round. The missing catalogue of H-151 is the other candidate. A corrected part should fix both.
+5. `CurrentResolveScopeInfo` is the number of the support's newest result in the history, so the host needs that result. What to write for a feature without one is open.
+6. Not predicted yet: faces of holes, shafts and ribs, and faces that were split or merged.
+
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
 `python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
@@ -99,7 +140,5 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 
 ## Coming
 
-What changes when a feature arrives (H-189), names of
-faces and edges (H-190), recipes for Shaft, patterns,
-dress-ups and bodies (H-194), then combinations, sketch content, placement and
-the rebuild of public parts (H-196 to H-199).
+Recipes for Shaft, patterns, dress-ups and bodies (H-194), then combinations,
+sketch content, placement and the rebuild of public parts (H-196 to H-199).

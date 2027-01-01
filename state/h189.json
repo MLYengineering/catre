@@ -1,0 +1,2366 @@
+{
+ "schema": "catre.revisions/1",
+ "hypothesis": "H-189",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "Saves written by CATIA, compared offline. Nothing here was opened in CATIA. A list of three numbers is rows or pairs, designs, producers. Rules carry kept, asked, designs, producers.",
+ "base": "public revision pairs and public parts of R19 to R34, framed form, specifications up to 600,000 bytes",
+ "pairs": {
+  "pairs": 2483,
+  "read": [
+   2425,
+   663,
+   37
+  ],
+  "classes": {
+   "nothing": [
+    513,
+    319,
+    16
+   ],
+   "values": [
+    403,
+    50,
+    12
+   ],
+   "sketch rows": [
+    393,
+    87,
+    14
+   ],
+   "view": [
+    317,
+    217,
+    19
+   ],
+   "features added": [
+    174,
+    119,
+    22
+   ],
+   "other fields": [
+    119,
+    108,
+    17
+   ],
+   "derived rows": [
+    117,
+    16,
+    4
+   ],
+   "other rows": [
+    92,
+    59,
+    9
+   ],
+   "switched": [
+    91,
+    10,
+    3
+   ],
+   "features added and removed": [
+    78,
+    57,
+    17
+   ],
+   "sketch geometry": [
+    52,
+    40,
+    16
+   ],
+   "features removed": [
+    30,
+    26,
+    11
+   ],
+   "another line": [
+    28,
+    25,
+    9
+   ],
+   "update state": [
+    18,
+    12,
+    4
+   ]
+  },
+  "sorts": {
+   "values": [
+    963,
+    183,
+    24
+   ],
+   "derived rows": [
+    950,
+    225,
+    28
+   ],
+   "two or more of these at once": [
+    852,
+    246,
+    29
+   ],
+   "view": [
+    815,
+    389,
+    31
+   ],
+   "sketch geometry": [
+    598,
+    153,
+    24
+   ],
+   "sketch rows": [
+    558,
+    122,
+    20
+   ],
+   "other fields": [
+    550,
+    271,
+    31
+   ],
+   "other rows": [
+    296,
+    156,
+    26
+   ],
+   "features added": [
+    252,
+    151,
+    24
+   ],
+   "update state": [
+    223,
+    83,
+    16
+   ],
+   "features removed": [
+    108,
+    80,
+    20
+   ],
+   "switched": [
+    103,
+    14,
+    5
+   ],
+   "another line": [
+    28,
+    25,
+    9
+   ],
+   "reordered": [
+    2,
+    2,
+    1
+   ]
+  },
+  "words": {
+   "fields of some row in another order": [
+    2007,
+    628,
+    34
+   ],
+   "another order": [
+    1513,
+    546,
+    30
+   ],
+   "other words": [
+    553,
+    269,
+    28
+   ],
+   "same": [
+    331,
+    78,
+    12
+   ]
+  },
+  "by_release": {
+   "R19": {
+    "nothing": 94,
+    "view": 23,
+    "features added and removed": 3,
+    "features added": 8,
+    "other fields": 9,
+    "sketch rows": 8,
+    "features removed": 8,
+    "values": 2,
+    "sketch geometry": 9,
+    "other rows": 2
+   },
+   "R20": {
+    "sketch rows": 9,
+    "other fields": 46,
+    "features added": 40,
+    "nothing": 58,
+    "sketch geometry": 4,
+    "view": 58,
+    "another line": 2,
+    "features added and removed": 17,
+    "other rows": 5,
+    "values": 2,
+    "features removed": 2,
+    "update state": 1
+   },
+   "R21": {
+    "other fields": 41,
+    "values": 397,
+    "sketch rows": 374,
+    "view": 214,
+    "switched": 91,
+    "features added": 110,
+    "nothing": 351,
+    "derived rows": 115,
+    "other rows": 79,
+    "features added and removed": 54,
+    "sketch geometry": 30,
+    "update state": 17,
+    "another line": 23,
+    "features removed": 19
+   },
+   "R27": {
+    "features added": 7,
+    "view": 1,
+    "values": 1,
+    "features removed": 1
+   },
+   "R28": {
+    "other rows": 6,
+    "features added": 7,
+    "view": 3,
+    "sketch geometry": 1,
+    "other fields": 2,
+    "features added and removed": 3,
+    "sketch rows": 2,
+    "derived rows": 2
+   },
+   "R29": {
+    "features added": 1
+   },
+   "R30": {
+    "nothing": 3,
+    "other fields": 14,
+    "features added and removed": 1,
+    "features added": 1
+   },
+   "R31": {
+    "nothing": 2,
+    "values": 1,
+    "view": 1
+   },
+   "R32": {
+    "sketch geometry": 8,
+    "view": 17,
+    "another line": 3,
+    "nothing": 1
+   },
+   "R33": {
+    "other fields": 7,
+    "nothing": 4
+   }
+  },
+  "numbers_of_documents_kept": [
+   14261,
+   14261
+  ],
+  "stamps": {
+   "changed rows with a new identifier": 168229,
+   "changed rows with one above all earlier": 167759,
+   "changed rows dated no earlier than the save before": 168116,
+   "parameters with a new value": 6854,
+   "of them with a new identifier and second": 6812,
+   "new rows with a new identifier": 56214,
+   "new rows with one above all earlier": 56055,
+   "new rows dated no earlier than the save before": 56199
+  },
+  "stamps_values_only": {
+   "changed rows with a new identifier": [
+    3065,
+    50,
+    12
+   ],
+   "changed rows dated no earlier than the save before": [
+    3065,
+    50,
+    12
+   ],
+   "changed rows with one above all earlier": [
+    3064,
+    50,
+    12
+   ],
+   "parameters with a new value": [
+    1074,
+    50,
+    12
+   ],
+   "of them with a new identifier and second": [
+    1074,
+    50,
+    12
+   ],
+   "new rows with a new identifier": [
+    6,
+    1,
+    1
+   ],
+   "new rows with one above all earlier": [
+    6,
+    1,
+    1
+   ],
+   "new rows dated no earlier than the save before": [
+    6,
+    1,
+    1
+   ]
+  },
+  "kinds": {
+   "added · Pad": [
+    86,
+    63,
+    18
+   ],
+   "added · Pocket": [
+    81,
+    61,
+    20
+   ],
+   "added · PRTSketch": [
+    79,
+    66,
+    18
+   ],
+   "added · Hole": [
+    60,
+    42,
+    12
+   ],
+   "added · GSMPlane": [
+    44,
+    36,
+    12
+   ],
+   "added · Chamfer": [
+    42,
+    35,
+    10
+   ],
+   "added · EdgeFillet": [
+    36,
+    27,
+    10
+   ],
+   "removed · Pad": [
+    35,
+    30,
+    14
+   ],
+   "removed · Pocket": [
+    28,
+    23,
+    11
+   ],
+   "added · RectPattern": [
+    27,
+    14,
+    4
+   ],
+   "removed · PRTSketch": [
+    25,
+    23,
+    11
+   ],
+   "added · GSMMonoDim": [
+    22,
+    19,
+    11
+   ],
+   "removed · Hole": [
+    22,
+    18,
+    6
+   ],
+   "removed · EdgeFillet": [
+    20,
+    17,
+    7
+   ],
+   "added · MechanicalTool": [
+    19,
+    14,
+    4
+   ],
+   "removed · Chamfer": [
+    18,
+    18,
+    9
+   ],
+   "added · Mirror": [
+    16,
+    13,
+    6
+   ],
+   "added · GSMBiDim": [
+    16,
+    14,
+    6
+   ],
+   "removed · CircPattern": [
+    16,
+    15,
+    6
+   ],
+   "added · CircPattern": [
+    13,
+    9,
+    7
+   ],
+   "added · GSMLine": [
+    13,
+    12,
+    6
+   ],
+   "added · GSMTool": [
+    12,
+    11,
+    4
+   ],
+   "added · UserPattern": [
+    10,
+    9,
+    5
+   ],
+   "removed · Mirror": [
+    8,
+    7,
+    4
+   ],
+   "removed · RectPattern": [
+    7,
+    7,
+    3
+   ],
+   "added · GSMPoint": [
+    7,
+    7,
+    3
+   ],
+   "added · Solid": [
+    6,
+    5,
+    3
+   ],
+   "added · Split": [
+    5,
+    4,
+    3
+   ],
+   "removed · GSMTool": [
+    5,
+    5,
+    3
+   ],
+   "removed · GSMPlane": [
+    5,
+    5,
+    3
+   ],
+   "removed · Shaft": [
+    4,
+    4,
+    3
+   ],
+   "added · Add": [
+    3,
+    3,
+    3
+   ],
+   "added · CloseSurface": [
+    3,
+    3,
+    3
+   ],
+   "added · Shaft": [
+    3,
+    3,
+    3
+   ]
+  },
+  "facts": {
+   "features switched on or off": [
+    501,
+    14,
+    5
+   ],
+   "switched, and no other field or link of the row": [
+    483,
+    13,
+    4
+   ],
+   "solid features removed": [
+    304,
+    65,
+    18
+   ],
+   "lists with a new solid feature": [
+    256,
+    131,
+    23
+   ],
+   "pairs with a new solid feature": [
+    216,
+    131,
+    23
+   ],
+   "the new ones stand last among the solid features": [
+    210,
+    121,
+    23
+   ],
+   "CurrentFeature is a new feature": [
+    203,
+    128,
+    23
+   ],
+   "there was a solid feature before": [
+    201,
+    111,
+    18
+   ],
+   "serials left out among the new": [
+    199,
+    123,
+    23
+   ],
+   "the first new one takes the ResultOUT of the one before": [
+    198,
+    110,
+    18
+   ],
+   "CurrentFeature is the last new solid feature of a list": [
+    192,
+    121,
+    23
+   ],
+   "count is the highest serial": [
+    172,
+    112,
+    23
+   ],
+   "the first new serial is the old count and one": [
+    112,
+    85,
+    19
+   ],
+   "new last feature in a MechanicalTool": [
+    89,
+    53,
+    10
+   ],
+   "ResultOUT of the body led to its result": [
+    89,
+    53,
+    10
+   ],
+   "features behind a removed one": [
+    50,
+    34,
+    11
+   ],
+   "of them now on the result before it": [
+    44,
+    30,
+    9
+   ],
+   "the body is new too": [
+    31,
+    15,
+    5
+   ],
+   "sketches of features removed from a MechanicalTool": [
+    26,
+    9,
+    5
+   ],
+   "of them gone too": [
+    23,
+    8,
+    5
+   ],
+   "inserted in front of an old feature": [
+    13,
+    9,
+    6
+   ],
+   "that one now takes the result of the new one": [
+    12,
+    9,
+    6
+   ]
+  },
+  "clean_pairs": [
+   69,
+   53,
+   15
+  ],
+  "outside": {
+   "part · second": [
+    69,
+    53,
+    15
+   ],
+   "part · number CurrentFeature": [
+    69,
+    53,
+    15
+   ],
+   "part · ident": [
+    66,
+    51,
+    15
+   ],
+   "part · seen _FtrList": [
+    66,
+    51,
+    15
+   ],
+   "part · number _FtrList": [
+    65,
+    50,
+    15
+   ],
+   "list it came into · second": [
+    64,
+    49,
+    14
+   ],
+   "list it came into · seen _FtrList": [
+    64,
+    49,
+    14
+   ],
+   "list it came into · link _FtrList": [
+    64,
+    49,
+    14
+   ],
+   "list it came into · number _FtrList": [
+    63,
+    48,
+    14
+   ],
+   "default values · second": [
+    62,
+    48,
+    13
+   ],
+   "default values · number any field": [
+    61,
+    47,
+    13
+   ],
+   "list it came into · ident": [
+    61,
+    46,
+    14
+   ],
+   "part · link CurrentFeature": [
+    59,
+    47,
+    15
+   ],
+   "part · field ShowNoShowStamp": [
+    56,
+    45,
+    14
+   ],
+   "part · number ShowNoShowStamp": [
+    56,
+    45,
+    14
+   ],
+   "default values · field any field": [
+    52,
+    43,
+    12
+   ],
+   "properties · second": [
+    48,
+    36,
+    13
+   ],
+   "properties · ident": [
+    48,
+    36,
+    13
+   ],
+   "properties · number ResultIN": [
+    46,
+    35,
+    13
+   ],
+   "default values · marker any field": [
+    31,
+    29,
+    10
+   ],
+   "default values · type any field": [
+    31,
+    29,
+    10
+   ],
+   "list it came into · number ShowNoShowStamp": [
+    23,
+    19,
+    7
+   ],
+   "list it came into · field ShowNoShowStamp": [
+    23,
+    19,
+    7
+   ],
+   "list it came into · number ResultOUT": [
+    19,
+    18,
+    7
+   ],
+   "list it came into · link ResultOUT": [
+    19,
+    18,
+    7
+   ],
+   "another feature · second": [
+    19,
+    18,
+    11
+   ],
+   "another feature · number any field": [
+    19,
+    18,
+    11
+   ],
+   "another row · field any field": [
+    15,
+    15,
+    8
+   ],
+   "another row · seen any field": [
+    11,
+    11,
+    6
+   ],
+   "another body or set · second": [
+    11,
+    10,
+    5
+   ],
+   "another feature · marker any field": [
+    11,
+    11,
+    9
+   ],
+   "another feature · field any field": [
+    10,
+    10,
+    8
+   ],
+   "part · link _FtrList": [
+    9,
+    9,
+    5
+   ],
+   "list it came into · marker ShowNoShowStamp": [
+    9,
+    9,
+    4
+   ],
+   "list it came into · type ShowNoShowStamp": [
+    9,
+    9,
+    4
+   ],
+   "another feature · type any field": [
+    9,
+    9,
+    8
+   ],
+   "another row · second": [
+    9,
+    9,
+    8
+   ],
+   "list it came into · type _FtrList": [
+    8,
+    8,
+    3
+   ],
+   "another row · link ImportedGeometries": [
+    7,
+    7,
+    4
+   ],
+   "list it came into · number VisuGraph": [
+    7,
+    7,
+    4
+   ],
+   "properties · flag": [
+    7,
+    6,
+    4
+   ],
+   "properties · marker ResultIN": [
+    7,
+    6,
+    4
+   ],
+   "another feature · seen any field": [
+    7,
+    7,
+    4
+   ],
+   "another row · number any field": [
+    7,
+    7,
+    7
+   ],
+   "part · seen ExternalPartInputs": [
+    6,
+    5,
+    4
+   ],
+   "part · number ExternalPartInputs": [
+    6,
+    5,
+    4
+   ],
+   "list it came into · marker VisuGraph": [
+    6,
+    6,
+    3
+   ],
+   "list it came into · field VisuGraph": [
+    6,
+    6,
+    3
+   ],
+   "list it came into · type VisuGraph": [
+    6,
+    6,
+    3
+   ],
+   "another body or set · number ShowNoShowStamp": [
+    6,
+    6,
+    4
+   ],
+   "another body or set · field ShowNoShowStamp": [
+    6,
+    6,
+    4
+   ],
+   "another body or set · ident": [
+    6,
+    5,
+    3
+   ],
+   "another feature · ident": [
+    6,
+    6,
+    5
+   ],
+   "another row · ident": [
+    6,
+    6,
+    5
+   ],
+   "part · marker _FtrList": [
+    6,
+    5,
+    3
+   ],
+   "part · flag": [
+    6,
+    5,
+    3
+   ],
+   "another feature · link _FtrList": [
+    5,
+    5,
+    3
+   ],
+   "another body or set · seen _FtrList": [
+    5,
+    5,
+    4
+   ],
+   "list it came into · marker _FtrList": [
+    5,
+    5,
+    3
+   ],
+   "list it came into · flag": [
+    5,
+    5,
+    3
+   ],
+   "part · type ExternalPartInputs": [
+    4,
+    4,
+    3
+   ],
+   "part · link ExternalPartInputs": [
+    4,
+    4,
+    3
+   ],
+   "another body or set · number ResultOUT": [
+    4,
+    4,
+    3
+   ],
+   "another body or set · number _FtrList": [
+    4,
+    4,
+    3
+   ],
+   "another row · marker any field": [
+    3,
+    3,
+    3
+   ]
+  }
+ },
+ "single_saves": {
+  "rules": {
+   "producers of odd number": {
+    "the type table is in the order of first use": [
+     679,
+     679,
+     679,
+     26
+    ],
+    "a document has one number, and no catalogue has it": [
+     679,
+     679,
+     679,
+     26
+    ],
+    "HybridBody: no ResultOUT": [
+     377,
+     377,
+     300,
+     23
+    ],
+    "HybridBody: the feature owns its sketch": [
+     811,
+     868,
+     246,
+     22
+    ],
+    "HybridBody: the properties read the body": [
+     407,
+     407,
+     407,
+     23
+    ],
+    "MechanicalTool: ResultOUT leads to the ResultOUT of the last feature": [
+     279,
+     280,
+     207,
+     9
+    ],
+    "MechanicalTool: the body owns the sketch": [
+     664,
+     717,
+     184,
+     9
+    ],
+    "MechanicalTool: the properties read ResultOUT of the body": [
+     271,
+     271,
+     271,
+     9
+    ],
+    "a later feature takes the ResultOUT of the one before": [
+     2243,
+     2252,
+     367,
+     24
+    ],
+    "the dictionary is in the order of first use": [
+     569,
+     569,
+     569,
+     26
+    ]
+   },
+   "producers of even number": {
+    "the type table is in the order of first use": [
+     892,
+     892,
+     892,
+     22
+    ],
+    "a document has one number, and no catalogue has it": [
+     892,
+     892,
+     892,
+     22
+    ],
+    "the dictionary is in the order of first use": [
+     876,
+     876,
+     876,
+     22
+    ],
+    "HybridBody: no ResultOUT": [
+     371,
+     371,
+     316,
+     17
+    ],
+    "HybridBody: the feature owns its sketch": [
+     1037,
+     1089,
+     286,
+     16
+    ],
+    "HybridBody: the properties read the body": [
+     526,
+     526,
+     526,
+     17
+    ],
+    "MechanicalTool: ResultOUT leads to the ResultOUT of the last feature": [
+     274,
+     284,
+     173,
+     11
+    ],
+    "MechanicalTool: the body owns the sketch": [
+     433,
+     452,
+     163,
+     10
+    ],
+    "MechanicalTool: the properties read ResultOUT of the body": [
+     364,
+     364,
+     364,
+     12
+    ],
+    "a later feature takes the ResultOUT of the one before": [
+     2538,
+     2579,
+     389,
+     19
+    ]
+   }
+  },
+  "order": {
+   "R19, R20 · display_read": [
+    888,
+    888,
+    19
+   ],
+   "R19, R20 · link rows with two or more": [
+    88515,
+    888,
+    19
+   ],
+   "R19, R20 · links in the order of the fields": [
+    64902,
+    696,
+    19
+   ],
+   "R19, R20 · numbers_apart_from_catalogues": [
+    888,
+    888,
+    19
+   ],
+   "R19, R20 · one_number_per_document": [
+    888,
+    888,
+    19
+   ],
+   "R19, R20 · parts": [
+    888,
+    888,
+    19
+   ],
+   "R19, R20 · types_in_order": [
+    888,
+    888,
+    19
+   ],
+   "R19, R20 · words out of order without a short row": [
+    0,
+    0,
+    0
+   ],
+   "R19, R20 · words_in_order": [
+    815,
+    815,
+    19
+   ],
+   "R21 and later · display_read": [
+    683,
+    683,
+    33
+   ],
+   "R21 and later · link rows with two or more": [
+    88694,
+    683,
+    33
+   ],
+   "R21 and later · links in the order of the fields": [
+    88694,
+    683,
+    33
+   ],
+   "R21 and later · numbers_apart_from_catalogues": [
+    683,
+    683,
+    33
+   ],
+   "R21 and later · one_number_per_document": [
+    683,
+    683,
+    33
+   ],
+   "R21 and later · parts": [
+    683,
+    683,
+    33
+   ],
+   "R21 and later · types_in_order": [
+    683,
+    683,
+    33
+   ],
+   "R21 and later · words out of order without a short row": [
+    0,
+    0,
+    0
+   ],
+   "R21 and later · words_in_order": [
+    632,
+    632,
+    33
+   ]
+  },
+  "forms": {
+   "HybridBody · ResultIN is the ResultOUT of the feature before": [
+    2921,
+    441,
+    36
+   ],
+   "HybridBody · ResultOUT leads to · nothing": [
+    748,
+    616,
+    40
+   ],
+   "HybridBody · bodies with solids": [
+    748,
+    616,
+    40
+   ],
+   "HybridBody · later features": [
+    2961,
+    441,
+    36
+   ],
+   "HybridBody · properties read · the body": [
+    933,
+    933,
+    40
+   ],
+   "HybridBody · sketch in the list of the body · before": [
+    37,
+    26,
+    14
+   ],
+   "HybridBody · sketch in the list of the body · behind": [
+    30,
+    7,
+    1
+   ],
+   "HybridBody · sketch in the list of the body · directly before": [
+    2,
+    2,
+    2
+   ],
+   "HybridBody · sketch owned by · another": [
+    40,
+    35,
+    13
+   ],
+   "HybridBody · sketch owned by · its feature": [
+    1848,
+    525,
+    38
+   ],
+   "HybridBody · sketch owned by · the body": [
+    69,
+    34,
+    15
+   ],
+   "HybridBody · sketches of features": [
+    1957,
+    532,
+    38
+   ],
+   "MechanicalTool · ResultIN is the ResultOUT of the feature before": [
+    1860,
+    315,
+    19
+   ],
+   "MechanicalTool · ResultOUT leads to · nothing": [
+    1,
+    1,
+    1
+   ],
+   "MechanicalTool · ResultOUT leads to · something else": [
+    10,
+    3,
+    2
+   ],
+   "MechanicalTool · ResultOUT leads to · the ResultOUT of the last feature": [
+    553,
+    377,
+    20
+   ],
+   "MechanicalTool · bodies with solids": [
+    564,
+    380,
+    20
+   ],
+   "MechanicalTool · later features": [
+    1870,
+    315,
+    19
+   ],
+   "MechanicalTool · properties read · ResultOUT of the body": [
+    635,
+    635,
+    21
+   ],
+   "MechanicalTool · sketch in the list of the body · before": [
+    3,
+    3,
+    2
+   ],
+   "MechanicalTool · sketch in the list of the body · behind": [
+    629,
+    194,
+    16
+   ],
+   "MechanicalTool · sketch in the list of the body · directly before": [
+    465,
+    284,
+    18
+   ],
+   "MechanicalTool · sketch owned by · another": [
+    71,
+    61,
+    9
+   ],
+   "MechanicalTool · sketch owned by · its feature": [
+    1,
+    1,
+    1
+   ],
+   "MechanicalTool · sketch owned by · the body": [
+    1097,
+    323,
+    19
+   ],
+   "MechanicalTool · sketches of features": [
+    1169,
+    347,
+    19
+   ]
+  },
+  "two_designs_number_a_common_document_differently": [
+   154250,
+   232903
+  ],
+  "numbers": {
+   "09dc64110000011e35dc47a100000001": {
+    "4": 1394,
+    "5": 93,
+    "6": 84
+   },
+   "809be8250000584b36fa40d80008119e": {
+    "8": 1389,
+    "7": 93,
+    "6": 52,
+    "9": 37
+   },
+   "8086f01c00006ef135daebc0000b71b7": {
+    "6": 1305,
+    "9": 131,
+    "10": 83,
+    "7": 37,
+    "8": 11,
+    "11": 4
+   },
+   "09dc64110000010335dc485300000001": {
+    "13": 384,
+    "12": 279,
+    "14": 92,
+    "15": 91,
+    "11": 55,
+    "20": 36
+   },
+   "09dc6411000000eb35dc480000000001": {
+    "14": 386,
+    "13": 279,
+    "16": 131,
+    "15": 92,
+    "12": 58,
+    "17": 26
+   },
+   "808998c700004e46364c066900098f57": {
+    "16": 279,
+    "17": 175,
+    "14": 104,
+    "10": 88,
+    "19": 76,
+    "13": 70
+   },
+   "09dc6411000000e935dc497800000001": {
+    "15": 344,
+    "14": 210,
+    "16": 97,
+    "17": 94,
+    "18": 85,
+    "13": 49
+   }
+  }
+ },
+ "transplant": {
+  "tried": [
+   36,
+   30,
+   8
+  ],
+  "refused": {
+   "an identifier of the donor is not unique": [
+    1,
+    1,
+    1
+   ]
+  },
+  "rows": {
+   "rows of the host": 12648,
+   "rows of the host as CATIA wrote them": 12301,
+   "rows of the host CATIA changed": 391,
+   "of them as CATIA wrote them here": 44,
+   "rows of the host only the transplant changed": 0,
+   "moved rows": 2441,
+   "moved rows as CATIA wrote them": 2441,
+   "new rows that belong to no new feature": 9
+  },
+  "nothing_left": [
+   5,
+   4,
+   3
+  ],
+  "left": {
+   "rows of the host: default values last used": [
+    22,
+    21,
+    6
+   ],
+   "rows of the host: the field VisuGraph, a mark of the display": [
+    11,
+    11,
+    5
+   ],
+   "rows of the host: the list of catalogues in the first row": [
+    7,
+    7,
+    3
+   ],
+   "rows of the host: MechanicalPart ExternalPartInputs": [
+    4,
+    4,
+    3
+   ]
+  },
+  "left_rows": {
+   "rows of the host: default values last used": 22,
+   "rows of the host: the field VisuGraph, a mark of the display": 284,
+   "rows of the host: the list of catalogues in the first row": 7,
+   "rows of the host: MechanicalPart ExternalPartInputs": 4
+  },
+  "left_rows_of_other_sorts": 51,
+  "left_sorts_of_fewer_than_three_producers": 28,
+  "done": {
+   "MechanicalPart CurrentFeature": [
+    26,
+    24,
+    8
+   ],
+   "MechanicalTool ResultOUT": [
+    13,
+    12,
+    4
+   ],
+   "MechanicalTool _FtrList, entries": [
+    11,
+    10,
+    5
+   ],
+   "MechanicalPart _FtrList, entries": [
+    6,
+    6,
+    4
+   ],
+   "HybridBody _FtrList, entries": [
+    6,
+    6,
+    4
+   ],
+   "GSMTool _FtrList, entries": [
+    6,
+    4,
+    3
+   ]
+  },
+  "graft172_as_it_stands": {
+   "has no name of its own, and apart from that: does not read": [
+    9,
+    8,
+    4
+   ],
+   "has no name of its own, and apart from that: has no name to find it by": [
+    2,
+    2,
+    2
+   ],
+   "has no name of its own, and apart from that: made": [
+    1,
+    1,
+    1
+   ]
+  },
+  "display_entries": {
+   "old rows with the same display": 11969,
+   "old rows": 12648,
+   "moved rows with CATIA's display": 1812,
+   "moved rows": 2441
+  },
+  "display_of_new_rows": {
+   "ShortBrpLocation · nothing": [
+    267,
+    24,
+    8
+   ],
+   "BrpRsur · nothing": [
+    247,
+    22,
+    7
+   ],
+   "LENGTH · nothing": [
+    243,
+    25,
+    7
+   ],
+   "ConstraintDYS · nothing": [
+    214,
+    11,
+    8
+   ],
+   "MFparameter · nothing": [
+    92,
+    23,
+    6
+   ],
+   "2DPoint · VPGlobal=8eea84c4ff00 VPPoint=8eec84058c8c8c08": [
+    80,
+    7,
+    6
+   ],
+   "BrpIRedge · nothing": [
+    67,
+    15,
+    7
+   ],
+   "2DLine · VPGlobal=8eea84e6ff00 VPLine=8eed8419ffffff0102": [
+    62,
+    7,
+    5
+   ],
+   "Real · nothing": [
+    61,
+    12,
+    6
+   ],
+   "Solid · nothing": [
+    60,
+    18,
+    6
+   ],
+   "2DPoint · VPGlobal=8eea84e6ff00 VPPoint=8eec84058c8c8c08": [
+    60,
+    7,
+    5
+   ],
+   "FeatureRSUR · nothing": [
+    54,
+    8,
+    4
+   ],
+   "FeatureREDGE · nothing": [
+    44,
+    12,
+    5
+   ],
+   "Limit · nothing": [
+    42,
+    10,
+    5
+   ],
+   "PrismLimitType · nothing": [
+    42,
+    10,
+    5
+   ],
+   "FeatureFSUR · nothing": [
+    37,
+    11,
+    6
+   ],
+   "R7Imported3DGeometry · FromArtToShape=8382 VPGlobal=8eea84c4ff00": [
+    37,
+    8,
+    6
+   ],
+   "R7ProjectedGeometrySet · VPGlobal=8eea84c4ff00": [
+    35,
+    7,
+    6
+   ],
+   "2DLine · VPGlobal=8eea84c4ff00 VPLine=8eed8419ffffff0102": [
+    27,
+    6,
+    5
+   ],
+   "SolveManager · nothing": [
+    25,
+    14,
+    8
+   ],
+   "2DAxis_Origin · FromArtToShape=8382 VPGlobal=8eea84c4ff00": [
+    25,
+    14,
+    8
+   ],
+   "2DAxis_HDirection · FromArtToShape=8382 VPGlobal=8eea84c4ff00": [
+    25,
+    14,
+    8
+   ],
+   "2DAxis_VDirection · FromArtToShape=8382 VPGlobal=8eea84c4ff00": [
+    25,
+    14,
+    8
+   ],
+   "ChamferRibbon · nothing": [
+    25,
+    6,
+    3
+   ],
+   "SketchSupport · FromArtToShape=8382 VPGlobal=8eea84c4ff00": [
+    24,
+    13,
+    8
+   ],
+   "FeatureFEDGE · nothing": [
+    23,
+    6,
+    6
+   ],
+   "Profile · nothing": [
+    21,
+    10,
+    5
+   ],
+   "Axis1 · nothing": [
+    21,
+    10,
+    5
+   ],
+   "RelationSymetric · nothing": [
+    21,
+    10,
+    5
+   ],
+   "Boolean · nothing": [
+    21,
+    10,
+    5
+   ],
+   "ANGLE · nothing": [
+    20,
+    8,
+    5
+   ],
+   "Chamfer · nothing": [
+    13,
+    6,
+    3
+   ],
+   "FeatureWIREREDGE · nothing": [
+    12,
+    4,
+    4
+   ],
+   "BrpWire · nothing": [
+    12,
+    4,
+    4
+   ],
+   "Pad · nothing": [
+    10,
+    7,
+    4
+   ],
+   "Pocket · nothing": [
+    10,
+    4,
+    3
+   ],
+   "R7Imported3DGeometry · FromArtToShape=8382 VPGlobal=8eea84c4ff00 VPLine=8eef843dffff0008030100": [
+    9,
+    3,
+    3
+   ],
+   "PRTSketch · VPGlobal=8eea84cdff00": [
+    7,
+    6,
+    4
+   ],
+   "GSMInternal · nothing": [
+    5,
+    4,
+    4
+   ],
+   "EdgeFillet · nothing": [
+    4,
+    4,
+    3
+   ],
+   "CstEdgeRibbon · nothing": [
+    4,
+    4,
+    3
+   ],
+   "GSMTool · VPGlobal=8eea84c4ff00": [
+    4,
+    3,
+    3
+   ]
+  }
+ },
+ "graft172_into_a_shipped_plate": {
+  "donor body MechanicalTool": {
+   "breaks: MechanicalTool: ResultOUT leads to the ResultOUT of the last feature": [
+    12,
+    6,
+    2
+   ],
+   "breaks: a document has one number, and no catalogue has it": [
+    7,
+    3,
+    2
+   ],
+   "breaks: a later feature takes the ResultOUT of the one before": [
+    3,
+    3,
+    1
+   ],
+   "breaks: the dictionary is in the order of first use": [
+    12,
+    6,
+    2
+   ],
+   "features": [
+    524,
+    170,
+    8
+   ],
+   "made": [
+    12,
+    6,
+    2
+   ],
+   "refused: does not read": [
+    407,
+    131,
+    7
+   ],
+   "refused: has no name to find it by": [
+    86,
+    35,
+    4
+   ],
+   "refused: holds the identifier": [
+    1,
+    1,
+    1
+   ],
+   "refused: one is needed": [
+    18,
+    9,
+    2
+   ]
+  },
+  "donor body HybridBody": {
+   "breaks: MechanicalTool: ResultOUT leads to the ResultOUT of the last feature": [
+    41,
+    31,
+    7
+   ],
+   "breaks: MechanicalTool: the body owns the sketch": [
+    39,
+    31,
+    7
+   ],
+   "breaks: a document has one number, and no catalogue has it": [
+    13,
+    9,
+    5
+   ],
+   "breaks: a later feature takes the ResultOUT of the one before": [
+    30,
+    30,
+    6
+   ],
+   "breaks: the dictionary is in the order of first use": [
+    41,
+    31,
+    7
+   ],
+   "features": [
+    352,
+    118,
+    15
+   ],
+   "made": [
+    41,
+    31,
+    7
+   ],
+   "refused: Refused": [
+    1,
+    1,
+    1
+   ],
+   "refused: does not read": [
+    204,
+    68,
+    12
+   ],
+   "refused: has no name to find it by": [
+    104,
+    42,
+    12
+   ],
+   "refused: holds the identifier": [
+    1,
+    1,
+    1
+   ],
+   "refused: one is needed": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "other_streams": {
+  "values": {
+   "CATBRepModeContainer": {
+    "same length": [
+     276,
+     36,
+     10
+    ],
+    "same": [
+     127,
+     23,
+     4
+    ]
+   },
+   "CATCGRCont": {
+    "changed": [
+     139,
+     38,
+     12
+    ],
+    "same length": [
+     264,
+     28,
+     3
+    ]
+   },
+   "CATMFBRP": {
+    "same": [
+     254,
+     26,
+     5
+    ],
+    "same length": [
+     79,
+     17,
+     4
+    ],
+    "changed": [
+     70,
+     21,
+     9
+    ]
+   },
+   "CATMaterialCont": {
+    "same": [
+     44,
+     8,
+     3
+    ],
+    "changed": [
+     8,
+     7,
+     3
+    ],
+    "same length": [
+     15,
+     5,
+     1
+    ]
+   },
+   "CATProdCont": {
+    "same length": [
+     336,
+     47,
+     12
+    ],
+    "changed": [
+     18,
+     9,
+     3
+    ],
+    "same": [
+     49,
+     12,
+     2
+    ]
+   },
+   "CATPrtCont": {
+    "same length": [
+     289,
+     29,
+     3
+    ],
+    "changed": [
+     114,
+     35,
+     11
+    ]
+   },
+   "CATSeeBodyCont": {
+    "same": [
+     288,
+     34,
+     5
+    ],
+    "same length": [
+     109,
+     18,
+     9
+    ],
+    "changed": [
+     6,
+     6,
+     3
+    ]
+   },
+   "CATStdCont": {
+    "same": [
+     398,
+     47,
+     11
+    ],
+    "same length": [
+     3,
+     3,
+     3
+    ]
+   },
+   "CATXDocLinkCont": {
+    "changed": [
+     109,
+     15,
+     3
+    ],
+    "same length": [
+     91,
+     12,
+     2
+    ],
+    "same": [
+     151,
+     19,
+     3
+    ]
+   },
+   "CGMGeom": {
+    "same": [
+     247,
+     21,
+     3
+    ],
+    "same length": [
+     45,
+     19,
+     5
+    ],
+    "changed": [
+     111,
+     23,
+     10
+    ]
+   },
+   "CameraStartupContainer": {
+    "same": [
+     274,
+     26,
+     5
+    ],
+    "same length": [
+     30,
+     22,
+     6
+    ],
+    "new": [
+     1,
+     1,
+     1
+    ],
+    "changed": [
+     4,
+     4,
+     4
+    ]
+   },
+   "contmeasure": {
+    "same": [
+     13,
+     9,
+     6
+    ],
+    "new": [
+     1,
+     1,
+     1
+    ]
+   },
+   "pairs": {
+    "": [
+     403,
+     50,
+     12
+    ]
+   }
+  },
+  "nothing": {
+   "CATBRepModeContainer": {
+    "same": [
+     414,
+     299,
+     14
+    ],
+    "same length": [
+     99,
+     31,
+     6
+    ]
+   },
+   "CATCGRCont": {
+    "changed": [
+     297,
+     233,
+     15
+    ],
+    "same length": [
+     216,
+     137,
+     9
+    ]
+   },
+   "CATMFBRP": {
+    "changed": [
+     147,
+     107,
+     14
+    ],
+    "same": [
+     303,
+     202,
+     11
+    ],
+    "same length": [
+     63,
+     47,
+     7
+    ]
+   },
+   "CATMaterialCont": {
+    "same": [
+     47,
+     25,
+     5
+    ],
+    "same length": [
+     12,
+     9,
+     3
+    ],
+    "changed": [
+     2,
+     2,
+     1
+    ]
+   },
+   "CATMechProdCont": {
+    "same length": [
+     6,
+     6,
+     1
+    ],
+    "changed": [
+     1,
+     1,
+     1
+    ],
+    "same": [
+     14,
+     10,
+     3
+    ],
+    "new": [
+     3,
+     3,
+     1
+    ]
+   },
+   "CATProdCont": {
+    "same length": [
+     339,
+     237,
+     13
+    ],
+    "same": [
+     95,
+     75,
+     8
+    ],
+    "changed": [
+     79,
+     77,
+     8
+    ]
+   },
+   "CATPrtCont": {
+    "same length": [
+     449,
+     305,
+     15
+    ],
+    "changed": [
+     64,
+     55,
+     11
+    ]
+   },
+   "CATSeeBodyCont": {
+    "same": [
+     472,
+     304,
+     15
+    ],
+    "same length": [
+     33,
+     15,
+     3
+    ],
+    "changed": [
+     8,
+     8,
+     3
+    ]
+   },
+   "CATStdCont": {
+    "same": [
+     377,
+     210,
+     16
+    ],
+    "same length": [
+     85,
+     85,
+     7
+    ]
+   },
+   "CATTTRSCont": {
+    "same": [
+     32,
+     30,
+     6
+    ]
+   },
+   "CATXDocLinkCont": {
+    "same": [
+     104,
+     58,
+     4
+    ],
+    "changed": [
+     34,
+     12,
+     2
+    ],
+    "same length": [
+     33,
+     9,
+     2
+    ]
+   },
+   "CGMGeom": {
+    "same length": [
+     306,
+     231,
+     13
+    ],
+    "same": [
+     175,
+     81,
+     8
+    ],
+    "changed": [
+     32,
+     25,
+     6
+    ]
+   },
+   "CameraStartupContainer": {
+    "same length": [
+     83,
+     79,
+     7
+    ],
+    "same": [
+     242,
+     150,
+     12
+    ],
+    "changed": [
+     51,
+     51,
+     8
+    ]
+   },
+   "contmeasure": {
+    "same": [
+     84,
+     70,
+     9
+    ],
+    "same length": [
+     11,
+     7,
+     5
+    ],
+    "changed": [
+     1,
+     1,
+     1
+    ],
+    "new": [
+     2,
+     2,
+     2
+    ]
+   },
+   "pairs": {
+    "": [
+     513,
+     319,
+     16
+    ]
+   }
+  },
+  "features added, clean": {
+   "CATBRepModeContainer": {
+    "changed": [
+     69,
+     53,
+     15
+    ]
+   },
+   "CATCGRCont": {
+    "changed": [
+     69,
+     53,
+     15
+    ]
+   },
+   "CATMFBRP": {
+    "changed": [
+     69,
+     53,
+     15
+    ]
+   },
+   "CATProdCont": {
+    "same length": [
+     48,
+     37,
+     14
+    ],
+    "changed": [
+     21,
+     20,
+     8
+    ]
+   },
+   "CATPrtCont": {
+    "changed": [
+     69,
+     53,
+     15
+    ]
+   },
+   "CATSeeBodyCont": {
+    "same length": [
+     37,
+     30,
+     10
+    ],
+    "changed": [
+     30,
+     28,
+     12
+    ],
+    "same": [
+     2,
+     2,
+     2
+    ]
+   },
+   "CATStdCont": {
+    "changed": [
+     6,
+     6,
+     2
+    ],
+    "same": [
+     55,
+     41,
+     13
+    ],
+    "same length": [
+     8,
+     8,
+     5
+    ]
+   },
+   "CGMGeom": {
+    "changed": [
+     69,
+     53,
+     15
+    ]
+   },
+   "CameraStartupContainer": {
+    "new": [
+     4,
+     4,
+     3
+    ],
+    "changed": [
+     10,
+     9,
+     4
+    ],
+    "same": [
+     17,
+     13,
+     10
+    ],
+    "same length": [
+     27,
+     24,
+     11
+    ]
+   },
+   "contmeasure": {
+    "same": [
+     18,
+     14,
+     6
+    ],
+    "same length": [
+     2,
+     2,
+     2
+    ],
+    "new": [
+     7,
+     7,
+     5
+    ],
+    "changed": [
+     3,
+     3,
+     2
+    ]
+   },
+   "pairs": {
+    "": [
+     69,
+     53,
+     15
+    ]
+   }
+  }
+ },
+ "second_route": {
+  "how": "R21, one save per design. Numbers of documents by a byte pattern in the whole type frame, without the row reader. Bodies with the older reader catre.sections and catre.synchro.",
+  "parts": 589,
+  "one_number_per_document": 589,
+  "two_designs_differ": [
+   111241,
+   173166
+  ],
+  "mechanical_tool_with_ResultOUT": [
+   303,
+   303,
+   202,
+   8
+  ],
+  "hybrid_body_without_ResultOUT": [
+   216,
+   216,
+   174,
+   16
+  ]
+ }
+}
