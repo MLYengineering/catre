@@ -130,9 +130,10 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
   [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
-- CATPart: a pattern of the one feature right before it stays a pattern if it is a row along X or Y,
+- CATPart: a pattern of a feature, of several or of the whole body stays a pattern if it is a row along X or Y,
   also with a second direction along Y or Z, or a full or partial turn about an axis of the origin
-  ([H-224](../formats/h224.md)). A row along Z alone and patterns of several features arrive as separate features, all of one place and then the next.
+  ([H-224](../formats/h224.md)). Several features get a pattern each. A row along Z alone
+  arrives as separate features, and so do a pad and a pocket that overlap from place to place, all of one place and then the next.
 - CATPart: a pad, pocket or hole that ends at the last or next face, at a plane or at a flat face says so in the file, as far as
   public parts show that form. What is switched off goes along switched off. A hole that no dimension holds stays free.
 - Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.

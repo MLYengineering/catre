@@ -29,7 +29,7 @@ test('a second direction goes along, whichever of the two comes first', () => {
 });
 test('what the writer does not know goes out as separate features', () => {
   for (const [more, n] of [[{ dir1: 'Z', count1: 2, step1: 5 }, 2], [{ dir1: { k: 'edge', at: [60, 40, 10] }, count1: 2, step1: 5 }, 2]]) { const q = plan([...plate(-45, 10), row(more)]); assert.equal(kinds(q.ops), `pad${' hole'.repeat(n)}`); }
-  const later = plan([...plate(-45, 10), sketch('S3', rect(-5, -5, 5, 5), top), { id: 'K', type: 'pocket', name: 'K', sketch: 'S3', limit1: { value: 4 } }, row()]); assert.equal(kinds(later.ops), 'pad hole pocket hole hole hole');
+  const later = plan([...plate(-45, 10), sketch('S3', rect(-5, -5, 5, 5), top), { id: 'K', type: 'pocket', name: 'K', sketch: 'S3', limit1: { value: 4 } }, row()]); assert.equal(kinds(later.ops), 'pad hole pocket rectpattern'); assert.deepEqual(later.ops.at(-1).features, [later.ops[1].name]); near(later.v, PLATE - 400 - 4 * bore);
   const two = of([...plate(-45, 10), ring({ count: 4, mode: 'full', angle: 360 }), ring({ id: 'D', name: 'D', features: ['C'], axis: 'Z', count: 2, mode: 'full', angle: 360 })]); assert.equal(kinds(fromFeatures(two.K, two.doc, two.b).operations), 'pad hole circpattern hole hole hole');
 });
 test('a full turn stays a pattern, a partial one only where its side is known', () => {
@@ -46,11 +46,12 @@ test('a full turn stays a pattern, a partial one only where its side is known', 
     SHOWN.turn = false; assert.equal(kinds(plan([...plate(25, 0), ring()]).ops), 'pad hole hole hole');
   } finally { SHOWN.turn = true; }
 });
-test('a pattern of several features goes place by place', () => {
+test('a pattern of several features becomes one for each, where the order makes no difference', () => {
   assert.deepEqual(placeByPlace([['a', 'b'], ['c']], [1, 2], (list, T, i) => list.map(x => x + T + i)), ['a10', 'b10', 'c10', 'a21', 'b21', 'c21']);
   const boss = [sketch('S3', rect(-50, -5, -40, 5), top), { id: 'B', type: 'pad', name: 'Boss', sketch: 'S3', limit1: { value: 10 } }, sketch('S4', rect(-48, -3, -42, 3), { k: 'face', f: 'B:end' }), { id: 'K', type: 'pocket', name: 'Cut', sketch: 'S4', limit1: { value: 10 } }];
   const names = features => { const q = of(features); return fromFeatures(q.K, q.doc, q.b); }, p = names([...plate(50, 30).slice(0, 2), ...boss, row({ features: ['B', 'K'], count1: 3, step1: 20 })]);
-  assert.deepEqual(p.operations.map(o => o.name), ['Pad.1', 'Boss', 'Cut', 'Boss_2', 'Cut_2', 'Boss_3', 'Cut_3']);
+  assert.deepEqual(p.operations.map(o => [o.name, ...(o.features || [])].join(' of ')), ['Pad.1', 'Boss', 'Cut', 'R of Boss', 'R_2 of Cut']);
+  const again = new Kernel(oc), made = again.build({ features: toFeatures(p), parameters: [] }); assert.deepEqual(made.errors, {}); near(again.volume(made.state.body.shape), PLATE + 3 * (1000 - 360));
   // Bosses that overlap, 15 x 10 together: the second fills half of the first opening, 3 x 6 of it stay beside the second with 6 x 6.
   const close = names([...plate(50, 30).slice(0, 2), ...boss, row({ features: ['B', 'K'], count1: 2, step1: 5 })]), volume = p => { const b = new Kernel(oc).build({ features: toFeatures(p), parameters: [] }); assert.deepEqual(b.errors, {}); return new Kernel(oc).volume(b.state.body.shape); };
   near(volume(close), PLATE + 10 * (150 - 18 - 36));
@@ -61,4 +62,7 @@ test('a plan with patterns comes back as patterns of the document', () => {
     const q = plan(features), again = toFeatures(q.plan), f = again.at(-1), hole = again.find(g => g.type === 'hole'), r = plan(again);
     assert.deepEqual(f.features, [hole.id]); assert.equal(kinds(r.ops), kinds(q.ops)); assert.deepEqual(r.ops.at(-1), q.ops.at(-1)); near(r.v, q.v);
   }
+});
+test('a pattern of the whole body stays one', () => {
+  for (const [f, n] of [[row({ features: [], count1: 2, step1: 200 }), 2], [row({ features: [], dir1: 'Y', flip1: true, count1: 3, step1: 300 }), 3]]) { const q = plan([...plate(-45, 10), f]), o = q.ops.at(-1); assert.equal(kinds(q.ops), 'pad hole rectpattern'); assert.deepEqual(o.features, []); near(q.v, n * (PLATE - bore)); }
 });

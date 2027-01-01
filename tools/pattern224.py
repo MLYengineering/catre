@@ -20,17 +20,25 @@ ACROSS = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}          # the plane whose normal is 
 TURN = 1                                            # 1 if AxialSens 1 turns to the right about the normal of a plane, -1 if to the left
 SEEDS = ('pad', 'pocket', 'hole', 'shaft', 'groove')
 ROUND = 1e-6                                        # degrees. Closer than this to a full turn is a full turn, in a plan and in a part
+NOTHING = -1                                        # neither `Item` nor `ListSpec`: the solid so far
 MINUS = 0xffffffff                                  # a place of Site.Posj
 UNKNOWN_TURN = 'it is a partial turn, and no record shows to which side AxialSens turns'
 
 
-def checked(op, name, before):
+def checked(op, name, before, called=None):
     """The plain form of a rectpattern or circpattern of a plan, or a refusal."""
     from catre.studio import _number, demand
     count = op.get('count')
     demand(type(count) is int and 2 <= count <= 200, f'{name}: 2 to 200 instances')
-    demand(before[-1]['kind'] in SEEDS, f'{name}: it repeats the feature before it')
-    new = dict(kind=op['kind'], name=name, axis=op.get('axis'), count=count)
+    seed, more = before[-1], {}
+    if op.get('features') == []:                    # the solid so far, in 36 public designs (H-196)
+        seed, more = None, dict(features=[])
+    elif 'features' in op:                          # one that stands further back, as in 15 public designs (H-196)
+        seed = (called or {}).get(op['features'][0])
+        demand(seed is not None and any(seed is o for o in before), f'{name}: what it repeats does not stand before it in its body')
+        more = {} if seed is before[-1] else dict(features=[seed['name']])
+    demand(seed is None or seed['kind'] in SEEDS and not seed.get('off'), f'{name}: it repeats a pad, pocket, hole, shaft or groove')
+    new = dict(kind=op['kind'], name=name, **more, axis=op.get('axis'), count=count)
     if op['kind'] == 'rectpattern':
         demand(op.get('axis') in tuple(ALONG), f'{name}: the direction is X or Y')
         demand(op.get('sense') in (1, -1), f'{name}: the sense is 1 or -1')
@@ -63,7 +71,9 @@ def spread(plan):
         if op['kind'] not in ('rectpattern', 'circpattern'):
             out.append(op)
             continue
-        seed, rect = out[-1], op['kind'] == 'rectpattern'
+        if op.get('features') == []:
+            return None
+        seed, rect = next(o for o in out if o['name'] == op['features'][0]) if 'features' in op else out[-1], op['kind'] == 'rectpattern'
         if seed['kind'] != 'hole' or 'plane' in seed or 'dir2' in op or not rect and (op['axis'] != 'Z' or 'step' in op):
             return None
         for k in range(1, op['count']):
@@ -88,15 +98,15 @@ def simpler(plan):
 
 
 def write(rows, op, after):
-    """A pattern of the feature `after`, behind it."""
-    return (straight if op['kind'] == 'rectpattern' else turned)(rows, op, after)
+    """A pattern behind the feature `after`, of that one or of the one it names."""
+    return (straight if op['kind'] == 'rectpattern' else turned)(rows, op, after, **({'seed': rows.find(op['features'][0]) if op['features'] else NOTHING} if 'features' in op else {}))
 
 
-def straight(rows, op, after):
+def straight(rows, op, after, seed=None):
     n, plane, way, more = op['count'], ALONG[op['axis']], op.get('dir2'), op.get('count2', 1)
     features = rows.features()
     sizes = {'.Nb1': n, '.Nb2': more, '.Step1': op['step'], '.Step2': op.get('step2', 20), '.Nu': 1, '.Nv': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
-    at = rows.make('RectPattern', op['name'], {('the feature', 'Item'): ('to', after), ('the feature', 'Line1'): ('to', native212._plane(rows, plane)), ('the feature', 'Line2'): ('to', native212._plane(rows, 'XY' if way[1] else 'YZ')) if way else None,
+    at = rows.make('RectPattern', op['name'], {('the feature', 'Item'): None if seed == NOTHING else ('to', seed or after), ('the feature', 'Line1'): ('to', native212._plane(rows, plane)), ('the feature', 'Line2'): ('to', native212._plane(rows, 'XY' if way[1] else 'YZ')) if way else None,
                                                ('the feature', 'Sens1'): int(op['sense'] == 1), ('the feature', 'Sens2'): int(not way or sum(way) > 0), ('.Site', 'Posj'): [n, more]+[MINUS]*(n*more-1)}, sizes, ['.Step1']+['.Step2']*bool(way))
     head = at['the feature']
     features.insert(features.index(after)+1, head)
@@ -104,9 +114,9 @@ def straight(rows, op, after):
     return at
 
 
-def turned(rows, op, after):
+def turned(rows, op, after, seed=None):
     """The ring of H-212. A step makes it a partial turn."""
-    at = native212.turned(rows, op, after)
+    at = native212.turned(rows, op, after, seed)
     if 'step' in op:
         demand(TURN, UNKNOWN_TURN)
         rows.rows[at['.AngularStep']]['parameter']['value'] = abs(op['step'])

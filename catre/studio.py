@@ -271,7 +271,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
 
 KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
-            mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
+            mirror=('plane',), rectpattern=('features', 'axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('features', 'axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
 def _native(op, name, before, called):
@@ -328,7 +328,7 @@ def _native(op, name, before, called):
         return dict(kind=kind, name=name, plane=at if at in FRAMES else made['name'])
     if kind in ('rectpattern', 'circpattern'):
         from tools import pattern224
-        return pattern224.checked(op, name, before)
+        return pattern224.checked(op, name, before, called)
     if kind == 'shell':
         faces = op.get('faces')
         demand(type(faces) is list and 1 <= len(faces) <= 50, f'{name}: a shell opens at least one face')
@@ -366,7 +366,7 @@ def checked(plan):
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
         for k in ('either', 'check', 'features', 'counterdrill', 'into', 'thin'):
-            demand(k not in op, f'operation {n}: {k!r} is read, not written')
+            demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
         demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]

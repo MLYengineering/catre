@@ -239,7 +239,7 @@ class Plans(unittest.TestCase):
                          ([*ROD, add], 'first operation has to be'), ([BLOCK, take('add', 'A', 'Pad.1')], 'no further body'), ([BLOCK, *ROD, take('add', 'A', 'B')], 'no further body'), ([BLOCK, *ROD, add, take('remove', 'R', 'Body.2')], 'was taken before'),
                          ([BLOCK, *ROD, dict(add, keep=1)], 'keep cannot be written'), ([BLOCK, dict(body('B'), color=1)], 'color cannot be written'), ([BLOCK, *ROD, *other, round_(top('Pad.2'), side('Pad.2'))], 'stands in another body'),
                          ([BLOCK, *ROD, take('remove', 'R', 'Body.2'), round_(top('Pad.1'), side('Pad.2'))], 'in a body that was taken away'), ([BLOCK, *ROD, *ROD, add], 'more than one feature'),
-                         ([BLOCK, *ROD, add, dict(kind='circpattern', axis='Z', count=3)], 'repeats the feature before')):
+                         ([BLOCK, *ROD, add, dict(kind='circpattern', axis='Z', count=3)], 'repeats a pad, pocket, hole')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))
 
