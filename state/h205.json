@@ -1,0 +1,432 @@
+{
+ "hypothesis": "H-205",
+ "status": "negative",
+ "source": "Session 2 R21 SP0 harvest, published report, derived counts and ablation controls",
+ "new_catia_run": false,
+ "fixed_width": 22,
+ "output_count_exceptions": [
+  "boolean_add",
+  "boolean_remove"
+ ],
+ "header_count_matches": 0,
+ "built_and_reopened": {
+  "boolean_add": [
+   "30.000mm",
+   "35.000mm"
+  ],
+  "boolean_remove": [
+   "10.000mm",
+   "15.000mm"
+  ],
+  "pattern_rect": [
+   "3",
+   "4"
+  ],
+  "hole_thread": [
+   "8.000mm",
+   "9.000mm"
+  ]
+ },
+ "inferred_hole_translation_mm": [
+  20.0,
+  10.0,
+  0.0
+ ],
+ "ablation": {
+  "A6_pending": {
+   "outputs": {
+    "MechanicalTool": {
+     "offset": 7328,
+     "marker": "c8"
+    },
+    "Pad": {
+     "offset": 10099,
+     "marker": "d8"
+    },
+    "Pocket": {
+     "offset": 14312,
+     "marker": "c8"
+    }
+   },
+   "opened": {
+    "stale": [
+     "pocket",
+     "sketch"
+    ],
+    "dimension_mm": 18.0,
+    "radius_mm": 15.0
+   },
+   "updated": {
+    "stale": [],
+    "dimension_mm": 18.0,
+    "radius_mm": 18.0
+   }
+  },
+  "A7_number_only": {
+   "outputs": {
+    "MechanicalTool": {
+     "offset": 7328,
+     "marker": "d8"
+    },
+    "Pad": {
+     "offset": 10099,
+     "marker": "d8"
+    },
+    "Pocket": {
+     "offset": 14312,
+     "marker": "d8"
+    }
+   },
+   "opened": {
+    "stale": [],
+    "dimension_mm": 18.0,
+    "radius_mm": 15.0
+   },
+   "updated": {
+    "stale": [],
+    "dimension_mm": 18.0,
+    "radius_mm": 15.0
+   }
+  }
+ },
+ "cases": {
+  "boolean_add": {
+   "pending_stale": [
+    "Add.1"
+   ],
+   "d8_to_c8": 2,
+   "header_flags": 7,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "boolean_remove": {
+   "pending_stale": [
+    "Remove.1"
+   ],
+   "d8_to_c8": 2,
+   "header_flags": 7,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "chamfer": {
+   "pending_stale": [
+    "Chamfer_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "circle_radius": {
+   "pending_stale": [
+    "Pocket_Circle"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 9,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "fillet": {
+   "pending_stale": [
+    "Fillet_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "formula": {
+   "pending_stale": [
+    "Pad_Block"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 7,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_blind": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_cbore": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_cdrill": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_csink": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_depth": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_moved": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "centroid_only",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_taper": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_thread": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "indistinguishable",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_through": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "hole_v": {
+   "pending_stale": [
+    "Hole_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "mirror": {
+   "pending_stale": [
+    "Mirror_Test",
+    "Pad_Block"
+   ],
+   "d8_to_c8": 2,
+   "header_flags": 6,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pad_len": {
+   "pending_stale": [
+    "Pad_Block"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pad_second": {
+   "pending_stale": [
+    "Pad_Block"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pad_sym": {
+   "pending_stale": [
+    "Pad_Block"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 8,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pattern_rect": {
+   "pending_stale": [
+    "Pattern_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "indistinguishable",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "plate_big": {
+   "pending_stale": [
+    "Pocket_Circle"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 9,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pocket_depth": {
+   "pending_stale": [
+    "Pocket_Circle"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "pocket_through": {
+   "pending_stale": [
+    "Pocket_Circle"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 5,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "shaft": {
+   "pending_stale": [
+    "Shaft_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "shell": {
+   "pending_stale": [
+    "Shell_Test"
+   ],
+   "d8_to_c8": 1,
+   "header_flags": 4,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "sketch_cst": {
+   "pending_stale": [
+    "Pad_Block"
+   ],
+   "d8_to_c8": null,
+   "header_flags": 9,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  },
+  "twin_pad": {
+   "pending_stale": [
+    "Pad_Block",
+    "Pocket_Circle"
+   ],
+   "d8_to_c8": 2,
+   "header_flags": 6,
+   "updated_current": true,
+   "reopened_current": true,
+   "built_to_pending": "indistinguishable",
+   "pending_to_updated": "volume",
+   "updated_to_reopened": "indistinguishable"
+  }
+ }
+}
