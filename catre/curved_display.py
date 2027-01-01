@@ -34,7 +34,40 @@ def positions(points,radials):
     return raw+count(2*n)+values+codes
 
 
-def components(mesh,*,section=False):
+def _strips(tris, limit):
+    """Fit a perforated cap in 64 runs without degenerate joining triangles.
+
+    Follow the next directed edge with alternating winding. At every step
+    pick the longest strip available over all starting triangles and edges.
+    """
+    steps = {(t[j-2], t[j-1]): (t[j], i) for i, t in enumerate(tris) for j in range(3)}
+    need(len(steps) == 3*len(tris), 'repeated directed cap edge')
+    pending = set(range(len(tris)))
+    result = []
+    while pending:
+        if len(result) >= limit:
+            return []
+        chosen = set()
+        for i in sorted(pending):
+            t = tris[i]
+            for j in range(3):
+                path = [t[j-2], t[j-1]]
+                used = set()
+                while len(path) < 254:
+                    a, b = path[-2:]
+                    c, k = steps.get((b, a) if len(path)%2 else (a, b), (None, None))
+                    if k not in pending or k in used or c in path:
+                        break
+                    path.append(c)
+                    used.add(k)
+                if len(used) > len(chosen):
+                    best, chosen = path, used
+        result.append(best)
+        pending -= chosen
+    return result
+
+
+def components(mesh,*,section=False,slotted=False):
     solid,vertices,edges,uses,faces,radials,walls=mesh
     need(walls and radials,'requires curved surface')
     need(len(faces)<255,'small models only')
@@ -78,15 +111,21 @@ def components(mesh,*,section=False):
         if planar and len(runs)==1 and len(runs[0])>4:
             actual=list(triangles(runs[0]))
             if len(actual)<len(runs[0])-2:runs=actual
+        # A cap around several obrounds and bores can exceed 64 fans.
         fans=as_fans(runs,limit=64) if len(runs)>1 else []
-        need(fans or len(runs)==1,'cap representation')
-        groups=fans or runs
+        # A fan and a strip each cost two extra indices per run. Pick the
+        # shorter encoding on wide slotted caps, retaining fans for ties.
+        strips=[]
+        if slotted and wide and len(runs)>1:
+            strips=_strips(runs,len(fans)-1 if fans else 64)
+        need(strips or fans or len(runs)==1,'cap representation')
+        groups=strips or fans or runs
         strip=[p for seq in groups for p in seq]
         _,_,ctr,half,r=box(strip)
         reps.extend(LE(tag))
         if planar:
             reps.extend(X('02003332'))
-            prefix=bytes((1,76 if fans else 74,len(groups),255))+LE(len(strip))+floats(*normal(*strip[:3]))
+            prefix=bytes((1,76 if fans and not strips else 74,len(groups),255))+LE(len(strip))+floats(*normal(*strip[:3]))
         else:
             x,y,rad=walls[tag]
             reps.extend(X('1a003333')+pack('>6f',x,y,ctr[2],0.,0.,signs[tag]*rad))

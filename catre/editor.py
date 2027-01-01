@@ -237,7 +237,7 @@ def _composed(raw, uid):
 
 def _decode(raw):
     from .generator import _positioned_layout
-    from . import polygon_part, rounded_part, signed_part
+    from . import polygon_part, rounded_part, signed_part, slot_spec
 
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
@@ -247,7 +247,17 @@ def _decode(raw):
         uid = Identity(epoch, nonce)
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
-        if polygon_part.matches(stream):
+        if slot_spec.matches(stream):
+            from . import slot_part
+            plan, report = slot_part.inspect(raw)
+
+            def render(values, identity):
+                changes = {k: v for k, v in values.items() if v != report['editable_mm'][k]}
+                changed = plan.edit(changes) if changes else plan
+                return slot_part._render(changed, replace(identity, line_id=5120))
+
+            model = _Model('M5.14', uid, report['editable_mm'], render, tuple(range(1, len(plan.bores)+1)))
+        elif polygon_part.matches(stream):
             plan, report = polygon_part.inspect(raw)
 
             def render(values, identity):
@@ -329,7 +339,8 @@ def _regenerate(raw, changes, *, expected_sha256=None, family=None, uid=None):
     model = _decode(raw)
     need(family is None or model.family == family, 'wrong generated family')
     need(len(changes) >= 1, 'provide a dimension to change')
-    need(len(changes) == 1 or model.hole_slots, 'joint edits require positioned Holes')
+    need(len(changes) == 1 or model.hole_slots or model.family == 'M5.14',
+         'joint edits require positioned Holes or slots')
     targets = {}
     for name, mm in changes:
         need(type(name) is str and name in model.values, 'unknown or non-driving dimension')

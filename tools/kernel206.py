@@ -135,7 +135,22 @@ def spline(c, scale):
     return Geom2d_BSplineCurve(grid, knots, times, 5, False)
 
 
-def face(h, f):
+def _cylinder_edge(edge, surface, curve):
+    """Lift canonical isoparametric lines without approximating a circle by a spline."""
+    need(isinstance(curve, Geom2d_Line), 'expected a cylindrical isoparametric line')
+    u, v = curve.Location().Coord()
+    direction = curve.Direction().Coord()
+    # The 2D and 3D parameter origins, scale and orientation must coincide.
+    if direction == (1, 0) and u == 0:
+        exact = surface.VIso(v)
+    elif direction == (0, 1) and v == 0:
+        exact = surface.UIso(u)
+    else:
+        raise Open('noncanonical cylindrical trim')
+    BRep_Builder().UpdateEdge(edge, exact, 1e-9)
+
+
+def face(h, f, *, exact_cylinders=False):
     """Trim the carrier with the stored loops. Loops are handed over in the direction the body runs them."""
     surface, scale = carrier(h.surfaces[f.tag])
     wires = []
@@ -149,6 +164,9 @@ def face(h, f):
             e = BRepBuilderAPI_MakeEdge(curve, surface, lo, hi)
             need(e.IsDone(), 'edge refused')
             e = e.Edge()
+            if exact_cylinders and h.surfaces[f.tag].kind == CYLINDER:
+                _cylinder_edge(e, surface, curve)
+            # BuildCurves3d only fits missing curves, preserving an exact isocurve above.
             BRepLib.BuildCurves3d_s(e)
             if (b > a) != (f.sign > 0):
                 e = TopoDS.Edge_s(e.Reversed())
@@ -163,13 +181,14 @@ def face(h, f):
     return TopoDS.Face_s(made.Reversed()) if f.member < 0 else made
 
 
-def body(h, tolerance=TOLERANCE):
+def body(h, tolerance=TOLERANCE, *, exact_cylinders=False):
+    """Sew the stored faces. Exact mode requires canonical axis lines on cylinders."""
     need(len(h.solid.shells) == 1, 'one shell only')
     need(not h.poles, 'pole of a chart')
     faces = [f for fs in h.solid.shells.values() for f in fs]
     sewing = BRepBuilderAPI_Sewing(tolerance)
     for f in faces:
-        sewing.Add(face(h, f))
+        sewing.Add(face(h, f, exact_cylinders=exact_cylinders))
     sewing.Perform()
     need(sewing.NbFreeEdges() == 0 and sewing.NbMultipleEdges() == 0,
          f'{sewing.NbFreeEdges()} free and {sewing.NbMultipleEdges()} shared edges after sewing')

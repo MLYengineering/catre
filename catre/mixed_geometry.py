@@ -100,7 +100,7 @@ def _with_sections(source, sections):
     return j
 
 
-def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4):
+def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4, then=None):
     """A through Hole replaces its entrance (stock or Pocket floor) and the exit."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     floor = None
@@ -148,7 +148,7 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         for i, name in enumerate(members, 1):
             cell(section+i, section, wire+name, i)
         scope(tool, op, prefix+'pad', range(tool+1, result), [previous, section])
-        body = 'solid' if n+1 == count else prefix+'result'
+        body = 'solid' if n+1 == count and then is None else prefix+'result'
         if mark+'floor_inner' in ids:
             # Replace only the old Pocket floor at entry. The stock entrance
             # stays intact for both blind and through termination.
@@ -173,10 +173,13 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
             cell(tool+4, tool, prefix+'face0', 0, [section+1], used=True)
             carried = [tool+3, tool+4, *carried]
             scope(result, op+1, body, [result+1, result+2, *carried], [tool, previous])
-            cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=True)
+            cell(result+1, result, mark+'ttrim', parents=[exit_face], modified=True, used=then is None)
             cell(result+2, result, mark+'btrim', parents=[entry], modified=True)
             exit_face, entry = result+1, result+2
         previous, key = result, entry+1
+    if then is not None:
+        need(not pocket and len(carried) == profile_edges+2*count, 'expected only through Holes')
+        return then(key, previous, [exit_face, entry, *carried])
     return key
 
 

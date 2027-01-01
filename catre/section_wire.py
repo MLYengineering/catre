@@ -140,11 +140,16 @@ def _box(parts):
 def add_wire(j, ring):
     """Append the axes and directed profile to a base journal."""
     parts = segments(ring)
+    return write_wire(j, parts, _box(parts))
+
+
+def write_wire(j, parts, bbox):
+    """Emit the directed sketch graph for bounded XY segments."""
     n = len(parts)
     axes(j)
     for i, s in enumerate(parts):
         curve(j, f'skc{i}', 'supportplane', s)
-    body(j, 'sketch', 'wire', bbox=_box(parts), terminal=b'\xff\xff')
+    body(j, 'sketch', 'wire', bbox=bbox, terminal=b'\xff\xff')
     j.add('wire', 0x5c, [f'ske{i}' for i in range(n)],
           bytes([128+n])+pack('<H', 1)*(2*n+1)+pack('<H', 3), counted=True)
     for i, s in enumerate(parts):
@@ -196,12 +201,12 @@ def _read_edge(book, chart, plane, a, b, reverse, *, polygon=False):
     return Segment(endpoint(p), endpoint(q), a, b, center=(x, y), radius=r, reverse=reverse)
 
 
-def read_wire(book, sketch_tag, support=None):
-    """Follow a sketch body in cgm_check.objects without trusting writer IDs or point order."""
+def read_trims(book, sketch_tag, counts):
+    """Check all topological joins, incidence copies and chart links before reading geometry."""
     (wire,), bbox = counted(sketch_tag, payload(book, sketch_tag, 0x5b))
     edges, flags = counted(wire, payload(book, wire, 0x5c))
     n = len(edges)
-    need(n in EDGE_COUNTS and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
+    need(n in counts and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
          and unpack(flags, 1, f'{2*n+2}H') == (1,)*(2*n+1)+(3,), 'wire roster')
     links, reversed_edges = [], set()
     for i, edge in enumerate(edges):
@@ -233,9 +238,16 @@ def read_wire(book, sketch_tag, support=None):
         curves.add(chart)
         trims.append((chart, a, b))
 
+    return bbox, trims, reversed_edges
+
+
+def read_wire(book, sketch_tag, support=None):
+    """Follow a sketch body in cgm_check.objects without trusting writer IDs or point order."""
+    bbox, trims, reversed_edges = read_trims(book, sketch_tag, EDGE_COUNTS)
+    n = len(trims)
     # Classify the complete wire by its carriers, before accepting any
     # oblique plane chart. One replaced arc cannot turn it into a polygon.
-    polygon = n in SHARP_SIDES and all(k in book and book[k][0] == 0x18 for k in curves)
+    polygon = n in SHARP_SIDES and all(k in book and book[k][0] == 0x18 for k, _, _ in trims)
     need(polygon or n in ROUNDED_EDGES, 'invalid wire curve types')
     parts = []
     for i, (chart, a, b) in enumerate(trims):

@@ -337,7 +337,7 @@ def read(path, *, normalize=False):
 
 
 def convert(source, destination, *, normalize=False, rounded=False, tangencies=False, constrain_outline=False,
-            polygon=False):
+            polygon=False, slots=False):
     """Recognize, compile, check the emitted solid against STEP, then publish once."""
     from . import editor
     from .mounting_io import publish
@@ -347,6 +347,10 @@ def convert(source, destination, *, normalize=False, rounded=False, tangencies=F
          'expected an unused .CATPart destination')
     need(not tangencies or rounded, 'tangencies require a rounded import')
     need(not constrain_outline or rounded, 'outline constraints require a rounded import')
+    if slots:
+        from . import slot_step
+        need(not (polygon or rounded or normalize), 'slot import fits its own placement and stock')
+        return slot_step.convert(source, out)
     if polygon or rounded:
         from . import rounded_step
         need(not (polygon and rounded), 'select only one section family')

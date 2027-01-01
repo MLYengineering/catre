@@ -28,7 +28,7 @@ def _prepare(raw, place_like):
     except ImportError as exc:
         raise ValueError('STEP export requires cadquery-ocp') from exc
 
-    from . import machining, polygon_part, rounded_part, signed_part
+    from . import machining, polygon_part, rounded_part, signed_part, slot_spec
     from .check_document import read_regions
     from .spec_stream import parse
 
@@ -37,6 +37,9 @@ def _prepare(raw, place_like):
         if 16 in regions:
             from . import rounded_step
             stream = parse(regions[16].payload)
+            if slot_spec.matches(stream):
+                from . import slot_step
+                return slot_step.export(raw, place_like)
             if polygon_part.matches(stream):
                 return rounded_step.export(raw, place_like, polygon=True)
             if signed_part.matches(stream):

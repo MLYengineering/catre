@@ -175,14 +175,15 @@ def _sharp_anchors(book, nodes, sides):
     return starts
 
 
-def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_sides=0,wide=False):
-    """Tessellate planar faces, half-turn bores and optional quarter-turn trims."""
+def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_sides=0,wide=False,
+                slotted=False):
+    """Tessellate planar faces, bores and optional quarter- and half-turn trims."""
     book=objects(cgm)
     root=result.body
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
     roster,bits=counted(root,payload(book,root,97))
-    need(bits[-2:]==b'\xff\xff' and len(roster)<=26 and
+    need(bits[-2:]==b'\xff\xff' and len(roster)<=(44 if slotted else 26) and
          len(bits)==(len(roster)+11)//8+2, 'unsupported shell')
     mask=int.from_bytes(bits[:-2],'little')
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
@@ -197,12 +198,15 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         line=pts if dr==7 else pts[::-1]
         need(edges.setdefault(e,line)==line,'inconsistent edge samples')
     concave=False
+    ends=0
     for f,paths in nodes.items():
         surface,loop=paths[0]
         blend=book[surface][0]==55
-        # A reversed quadrant and a bore both face inwards. Only the quadrant
-        # has the bounded chart with the additional phase double.
-        quarter=rounded_section and book[surface][0]==40 and len(book[surface][1])==90
+        # Bores have unbounded charts. In the slotted family only the
+        # inward slot ends have a bounded chart, alongside outward rounds.
+        bounded=rounded_section and book[surface][0]==40 and len(book[surface][1])==90
+        slot_end=slotted and bounded and flip[f]
+        quarter=bounded and not slot_end
         if blend:
             links,desc=counted(surface,payload(book,surface,55))
             chart,pa,pb,ca,cb=links
@@ -211,7 +215,11 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
                  and unpack('<HHdhhdHH',desc)[2]==r,'blend cylinder')
             for plane,c in ((pa,ca),(pb,cb)):lift(book,plane,c)
         elif book[surface][0]==40:
-            if quarter:
+            if slot_end:
+                from .slot_cgm import half_cylinder
+                x,y,z,r,lo,hi,u0,u1=half_cylinder(book,surface)
+                ends+=1
+            elif quarter:
                 from .section_solid import quarter_cylinder
                 x,y,z,r,lo,hi,u0,u1=quarter_cylinder(book,surface)
                 concave=concave or bool(flip[f])
@@ -222,15 +230,16 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         start=payload(book,loop[0][3],24)
         (su,),line=decode_targets(loop[0][3],start,1)
         mode,u,_,_=unpack('<H3d',line)
-        if quarter:
+        if bounded:
             need(not blend and mode==1 and su==surface and u==u0,'section cylinder')
             half=round(4*u/(tau*r))
-            need(0<=half<4,'section quadrant')
+            need(slot_end or 0<=half<4,'section quadrant')
             for i,k in ((0,half),(2,half+1)):
                 ref=loop[i][3]
                 (owner,),raw=decode_targets(ref,payload(book,ref,24),1)
                 kind,t,a,b=unpack('<H3d',raw)
-                need(owner==surface and kind==1 and t==(u1 if i else u0) and abs(t-k*tau*r/4)<1e-8
+                need(owner==surface and kind==1 and t==(u1 if i else u0)
+                     and (slot_end or abs(t-k*tau*r/4)<1e-8)
                      and (a,b)==(lo,hi),'section wall trim')
         elif blend:
             need(abs(u-u0)<1e-8,'blend seam')
@@ -238,7 +247,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
             need(0<=half<4,'quadrant')
         else:
             half=round(u/(tau*r/2))
-        need(mode==1 and su==surface and (blend or quarter or half in (0,1)),'wall seam')
+        need(mode==1 and su==surface and (blend or bounded or half in (0,1)),'wall seam')
         need(half_steps in (16,24),'display resolution')
         n=max(min_steps,steps_for_sag(r,sag)) if sag is not None else half_steps
         if quarter:n//=2
@@ -246,9 +255,21 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         def row(h):
             out=[]
             for j in range(n+1):
-                t=(half*n+j)%sides
-                a=t*tau/sides
-                dx,dy=(cos(a),sin(a)) if t%n else (round(cos(a)),round(sin(a)))
+                if slot_end:
+                    a=(u0+(u1-u0)*j/n)/r
+                    dx,dy=cos(a),sin(a)
+                    if j in (0,n):
+                        # The adjacent oblique plane can evaluate to zero
+                        # where trig leaves a residual. Use the same vertex
+                        # on both charts after comparing both as doubles.
+                        left,right=loop[0],loop[2]
+                        tags=(left[2],right[1]) if h==lo else (left[1],right[2])
+                        tag=tags[0] if j==0 else tags[1]
+                        anchors[tag]=(x+r*dx,y+r*dy,z+h)
+                else:
+                    t=(half*n+j)%sides
+                    a=t*tau/sides
+                    dx,dy=(cos(a),sin(a)) if t%n else (round(cos(a)),round(sin(a)))
                 p=f32((x+r*dx,y+r*dy,z+h))
                 sign=-1 if flip[f] else 1
                 radials[p]=(sign*dx,sign*dy)
@@ -261,6 +282,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         strip=[v for pair in zip(bottom,top) for v in (pair if flip[f] else pair[::-1])]
         walls[f]=(x,y,r)
         faces[f]=[strip]
+    if slotted:need(ends and ends%2==0,'missing slot ends')
     if (rounded_section or sharp_sides) and not wide:
         need(len(radials)+len(anchors)<255,'8-bit display rank limit')
     for f,paths in nodes.items():
@@ -272,7 +294,11 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
                 if book[su][0]==39 and book[c][0]==24:
                     pts=lift(book,su,c)
                     if dr!=7:pts=pts[::-1]
-                    if anchors:
+                    if slotted:
+                        joined=anchors.get(u,pts[0]),anchors.get(v,pts[1])
+                        need(all(dist(a,b)<1e-8 for a,b in zip(pts,joined)),'slot tangent chart mismatch')
+                        pts=joined
+                    elif anchors:
                         need(u in anchors and v in anchors and dist(anchors[u],pts[0])<1e-8
                              and dist(anchors[v],pts[1])<1e-8,'sharp section chart mismatch')
                         pts=anchors[u],anchors[v]

@@ -74,8 +74,10 @@ def _numbers(segment):
     return *segment.center, 0, segment.radius, q*pi/2, (q+1)*pi/2, 1
 
 
-def _curve(segment, rank):
-    values = b''.join(byte(232-int(x)) if x in (-1, 0, 1) else scalar(x) for x in _numbers(segment))
+def _curve(segment, rank, *, numbers=None):
+    if numbers is None:
+        numbers = _numbers(segment)
+    values = b''.join(byte(232-int(x)) if x in (-1, 0, 1) else scalar(x) for x in numbers)
     attrs = [('_FtrList', '81e8e01a37fe'), ('StartPoint', 'd543e8c01737fe')]
     if segment.center is not None:
         attrs.append(('Center', 'd547e8c01737fe'))

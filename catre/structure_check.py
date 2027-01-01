@@ -74,7 +74,7 @@ def _observations(objects, links, table):
                 h176_observations=sum(missing.values())+indirect+spare, h176_distinct_rows=len(affected))
 
 
-def _bindings(objects, links):
+def _bindings(objects, links, *, slotted=False):
     kinds = {s: o['kind'] for s, o in objects.items()}
     fields = {s: {f['name']: f for f in o['fields']} for s, o in objects.items()}
 
@@ -107,8 +107,13 @@ def _bindings(objects, links):
         member(body, i, kinds[i])
     chain = [i for i in roster if kinds[i] in _OPERATIONS]
     operations = [kinds[i] for i in chain]
-    need(set(chain) == {i for i in kinds if kinds[i] in _OPERATIONS}
-         and operations == ['Pad'] + ['Pocket']*int('Pocket' in operations) + ['Hole']*operations.count('Hole'),
+    holes = ['Hole']*operations.count('Hole')
+    if slotted:
+        need(1 <= operations.count('Pocket') <= 5 and len(holes) <= 7, 'unsupported slotted chain')
+        expected = ['Pad'] + holes + ['Pocket']*operations.count('Pocket')
+    else:
+        expected = ['Pad'] + ['Pocket']*int('Pocket' in operations) + holes
+    need(set(chain) == {i for i in kinds if kinds[i] in _OPERATIONS} and operations == expected,
          'incomplete or unordered feature roster')
     previous, solid = None, 0
     starts = set()
@@ -146,7 +151,7 @@ def _bindings(objects, links):
     return dict(operations=operations, owned_hole_limits=len(starts), ownerless_hole_limits=len(limits-starts))
 
 
-def check(raw: bytes) -> dict:
+def check(raw: bytes, *, slotted=False) -> dict:
     """Fail closed on unread rows or inconsistent bindings. Return aggregate evidence only."""
     try:
         spec = read_regions(raw)[16].payload
@@ -165,7 +170,7 @@ def check(raw: bytes) -> dict:
         record = json.loads(_TABLE.read_text(encoding='utf8'))
         return dict(rows_expected=doc.count, rows_checked=len(objects), skipped_rows=0, opaque_rows=0,
                     native_edit_verified=False, h176_references_checked=_encodings(objects, record),
-                    **_bindings(objects, links), **_observations(objects, links, record['table']['R21']))
+                    **_bindings(objects, links, slotted=slotted), **_observations(objects, links, record['table']['R21']))
     except (rows172.Stop, IndexError, KeyError, TypeError, AttributeError, struct.error,
             RecursionError, OverflowError, OSError) as exc:
         raise ValueError('incomplete R21 structure or missing binding') from exc

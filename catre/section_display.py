@@ -47,7 +47,7 @@ def _encode(cgm, solid, feature):
     return pack_components(components(mesh(cgm, solid, feature), section=True), uid, ticks)
 
 
-def _samples(scene):
+def _samples(scene, *, slotted=False):
     """Cylinder samples have per-point normals. Sharp corners use the face normals."""
     def length(p):
         need(p < len(scene), 'truncated section count')
@@ -58,7 +58,8 @@ def _samples(scene):
     m, p = length(p)
     # Sharp sections leave one sample per corner on each cap outside
     # the radial normal prefix. On rounded sections all samples are smooth.
-    need(0 < m <= n <= 65535 and (n == m or n-m in (2*s for s in SHARP_SIDES))
+    allowed = (4,) if slotted else SHARP_SIDES
+    need(0 < m <= n <= 65535 and (n == m or n-m in (2*s for s in allowed))
          and scene[p:p+4] == bytes(4),
          'section normal coverage')
     table = p+4
@@ -92,7 +93,7 @@ def _samples(scene):
     return points, normals, masks+(m+1)//2
 
 
-def _topology(faces, edges, points, triangles, smooth):
+def _topology(faces, edges, points, triangles, smooth, *, slotted=False):
     """A bore has two joined half walls. An inside bend joins two planes."""
     walls = {i: chart for i, (_, chart, _) in enumerate(faces) if chart}
     seams, rims = Counter(), {i: [] for i in walls}
@@ -115,17 +116,29 @@ def _topology(faces, edges, points, triangles, smooth):
     halves = {i for pair in seams for i in pair}
     need(len(halves) == 2*len(seams) and all(v == 2 for v in seams.values()),
          'section display bore halves')
+    if slotted:
+        from .slot_display import _slots
+        ends = {i: c for i, c in walls.items() if i not in halves and c[-1] < 0}
+        slots = _slots(ends, edges)
+        halves.update(ends)
+    else:
+        slots = []
     quarters = sorted([c[0], c[1], c[-1]] for i, c in walls.items() if i not in halves)
     bores = sorted([walls[i][0], walls[i][1], -2*walls[i][-1]] for i, _ in seams)
     # A closed triangulation uses each edge twice, so E = 3F/2.
     euler = len(points) - len(triangles)//2
-    need(euler == 2-2*len(bores), 'section display topology')
+    need(euler == 2-2*(len(bores)+len(slots)), 'section display topology')
     result = dict(signed_quarters=quarters, bores=bores, euler_characteristic=euler)
+    if slotted:
+        result['slots'] = slots
+        n = (4 if len(points) != smooth else 8)+2*len(bores)+4*len(slots)
+        need(len(faces) == n+2 and len(edges) == 3*n, 'slotted display topology')
     if len(points) != smooth:
         low, high = (sorted([x, y] for x, y, z in points[smooth:] if z == h) for h in levels)
         sides = len(low)
-        walls_count = sides+2*len(bores)
-        need(not quarters and sides in SHARP_SIDES and low == high and len(faces) == walls_count+2
+        walls_count = sides+2*len(bores)+4*len(slots)
+        need(not quarters and (sides == 4 if slotted else sides in SHARP_SIDES)
+             and low == high and len(faces) == walls_count+2
              and len(edges) == 3*walls_count, 'sharp section display topology')
         result['sharp_corners'] = low
     else:
@@ -133,7 +146,7 @@ def _topology(faces, edges, points, triangles, smooth):
     return result
 
 
-def _measure(data, solid, feature):
+def _measure(data, solid, feature, *, slotted=False):
     """Read back ordered triangles and signed wall normals from the nested bytes."""
     from examples.interop.mesh_centroid import measure
 
@@ -141,7 +154,7 @@ def _measure(data, solid, feature):
     header, scene, reps = (nested[i].payload for i in (9, 12, 13))
     need((count(scene, 131), count(scene, 183)) == (feature, solid), 'section display reference')
     faces, edges, vertices, _ = records(reps)
-    points, normals, p = _samples(scene)
+    points, normals, p = _samples(scene, slotted=slotted)
     bounds = tuple(min(a) for a in zip(*points)) + tuple(max(a) for a in zip(*points))
     need(unpack(header, 27, '6f') == bounds, 'section display bounds')
     smooth, triangles = set(), []
@@ -163,8 +176,11 @@ def _measure(data, solid, feature):
                     maximum = max(maximum, abs(r)-hypot((x+u)/2-cx, (y+v)/2-cy))
     need(smooth == set(range(len(normals))) and 0 < maximum <= SAG, 'section sag or normal coverage')
     material = measure(points, triangles)
-    topology = _topology(faces, edges, points, triangles, len(normals))
-    if 'sharp_corners' in topology:
+    topology = _topology(faces, edges, points, triangles, len(normals), slotted=slotted)
+    if slotted:
+        need(len(vertices) == 2*(len(faces)-2), 'slotted display vertices')
+        material.update(topology, bounds_mm=list(bounds))
+    elif 'sharp_corners' in topology:
         need(len(vertices) == 2*len(topology['sharp_corners'])+4*len(topology['bores']),
              'sharp section display vertices')
         material.update(topology)

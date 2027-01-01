@@ -126,14 +126,15 @@ def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.,
          bbox=bounds(b.width/2,b.depth/2,b.height,.1))
 
 
-def graph(cgm,spec,identity,j,*,after_pockets=None,profile_edges=4):
+def graph(cgm,spec,identity,j,*,after_pockets=None,profile_edges=4,after_stock=None):
     """Emit stock and Pocket history, optionally continuing from the last result."""
     frames=list(allocations(cgm))
     ids=j.ids
     need(frames[-1].tag==ids['solid'],'allocation mismatch')
     features={e.serial:e.kind for e in parse(spec).rows}
     boss='fsur_body' in ids
-    pockets=[n for n,kind in features.items() if kind=='Pocket' or (boss and kind=='Pad' and n!=25)]
+    need(after_stock is None or after_pockets is None,'conflicting history extensions')
+    pockets=[] if after_stock else [n for n,kind in features.items() if kind=='Pocket' or (boss and kind=='Pad' and n!=25)]
     def stamp(i):
         return identity.epoch+int(i>=3),10000+1000*i
     # Each edge adds a sketch cell and one wall cell to the Pad.
@@ -220,9 +221,12 @@ def graph(cgm,spec,identity,j,*,after_pockets=None,profile_edges=4):
         key+=1+len(replaced)
     if after_pockets is not None:
         key=after_pockets(scope,cell,sketch_support,features,previous,old_faces)
+    # Retain the legacy high-water mark. The new stock continuation
+    # returns the actual terminal result scope for the history header.
+    head=key-1 if after_stock is None else after_stock(scope,cell,sketch_support,features,previous,old_faces)
     group=SHORT(1)+SHORT(4)+LE(14)+LE(1)+SHORT(1)+b'0'
     suffix=LE(0)+LE(1)+SHORT(5)+LE(1)+blob(group)+SHORT(1)+LE(1)+LE(0)
-    return SHORT(13)+b'\1'+LE(key-1)+LE(nscopes)+scopes+LE(count)+cells+suffix
+    return SHORT(13)+b'\1'+LE(head)+LE(nscopes)+scopes+LE(count)+cells+suffix
 
 
 def create_k1(part,identity):

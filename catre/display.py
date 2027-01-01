@@ -200,7 +200,7 @@ def with_display(raw,*,variant="original"):
     defs=BASE+[(name,'CATContainer',slot) for name,slot in EXTRA]
     ct=[Container(n,p,a.uid(k)) for n,p,k in defs]
     need(records(ct)==(r[6].payload,r[7].payload),'unknown container table')
-    need(variant in ('original','fans','compact','curved','rounded'),'unknown graphics encoding')
+    need(variant in ('original','fans','compact','curved','rounded','slotted'),'unknown graphics encoding')
     resolution = 16 if variant=='compact' else 24
     sag = None
     minimum = 0
@@ -219,19 +219,23 @@ def with_display(raw,*,variant="original"):
             minimum = min(resolution, 2*((254-8*(1+windows))//(8*cuts)))
         elif kinds.count('2DCircle')>2:
             sag = SAG
-    if variant=='rounded':
+    if variant in ('rounded','slotted'):
         from .scope import read_graph
-        from .section_display import mesh as rounded_mesh
+        if variant=='slotted':
+            from .slot_display import mesh as section_mesh
+        else:
+            from .section_display import mesh as section_mesh
         scopes,_,_=read_graph(r[23].payload)
         visible=[s for s in scopes.values() if s.flag]
         need(visible, 'missing result scope')
         final=visible[-1]
-        mesh=rounded_mesh(r[20].payload,final.body,final.feature)
+        mesh=section_mesh(r[20].payload,final.body,final.feature)
     else:
         mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)
-    if variant in ('curved','rounded'):
+    if variant in ('curved','rounded','slotted'):
         from .curved_display import components
-        data=pack_components(components(mesh,section=variant=='rounded'),a,ticks)
+        streams=components(mesh,section=variant!='curved',slotted=variant=='slotted')
+        data=pack_components(streams,a,ticks)
     else:
         data=nested(mesh,a,ticks,split=variant!='original')
     uid=Identity(epoch+a.elapsed,nonce)
@@ -274,7 +278,7 @@ def uncached(regions):
 def validate_cache(raw,regions):
     if len(regions)==37:return False
     original=uncached(regions)
-    variants = ['original','curved','fans','compact','rounded']
+    variants = ['original','curved','fans','compact','rounded','slotted']
     for variant in variants:
         try:
             candidate = with_display(original,variant=variant)

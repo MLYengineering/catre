@@ -12,7 +12,7 @@ from .spec_stream import assemble, dictionary
 from .through63 import Through
 
 
-def _dimension(base, objects, links, arc, value, index, length_id, *, defaults=False):
+def _dimension(base, objects, links, arc, value, index, length_id, *, defaults=False, sketch=15):
     """Emit the K5.9 radius layout with this sketch's own type numbers and references."""
     word = base.ref
     length = len(objects)+1
@@ -40,7 +40,7 @@ def _dimension(base, objects, links, arc, value, index, length_id, *, defaults=F
              ('elts', vector(arc)), ('blocs', vector(arc)), ('values', indexed([(length, length_id)])),
              ('father', compact(arc)), (radius.DIM, compact(key+1)), (radius.AXIS, compact(key+2)))
     append('ConstraintDYS', 'ConstraintDYS', compact(9+index)+integer(length_id+1)+integer(base.group)*2,
-           8, fields(base, radius_fields(word, length_id)), stamp(tick+3), (84, 15, 2),
+           8, fields(base, radius_fields(word, length_id)), stamp(tick+3), (84, sketch, 2),
            b''.join(word(k)+v for k, v in items))
     append(radius.DIM, radius.DIM, owned(2), 0, b'\xfe', b'\x81\x92\x82'+word(radius.DIM)+b'\x82\x81I',
            (28, 0xffffffff, key))
@@ -79,9 +79,10 @@ def _outline(base, objects, links, drivers):
         links.append(_link(base, 28, (15, 2), items))
 
 
-def _start(block, identity, plan, extra=(), *, long_series=False):
+def _start(block, identity, plan, extra=(), *, long_series=False, allow_empty=False):
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
-    feature_groups.validate_groups(groups)
+    if groups or not allow_empty:
+        feature_groups.validate_groups(groups)
     # validate_groups checks the common one-to-seven bound. The signed
     # re-entrant outline still reserves IDs for only four Hole groups.
     need(long_series or len(groups) <= 4, 'expected one to four through Holes')
@@ -98,16 +99,18 @@ def _start(block, identity, plan, extra=(), *, long_series=False):
     return groups, words, base, root
 
 
-def compose(block, *, identity, plan, tangencies=False, constrain_outline=False):
+def compose(block, *, identity, plan, tangencies=False, constrain_outline=False,
+            extra=(), allow_empty=False):
     from . import rounded_sketch
 
-    groups, words, base, root = _start(block, identity, plan, long_series=True)
+    groups, words, base, root = _start(block, identity, plan, extra, long_series=True,
+                                            allow_empty=allow_empty)
     dimensions = [(74+4*i, base.ident+71+4*i) for i in range(4)]
     tangents = ()
     if tangencies:
         # Resolve the actual point ties and line/arc operands before adding
         # the new rows. Only the specification is built twice.
-        draft = compose(block, identity=identity, plan=plan)
+        draft = compose(block, identity=identity, plan=plan, extra=extra, allow_empty=allow_empty)
         tangents = tuple(rounded_sketch.tangent_rows(draft, base))
     drivers = rounded_sketch.outline_drivers(block, plan.section) if constrain_outline else ()
     profile, relations = rounded_sketch.rows(block, base, plan.section, constraints=dimensions,
@@ -117,7 +120,8 @@ def compose(block, *, identity, plan, tangencies=False, constrain_outline=False)
     arcs = [e for e in section_profile.indexed_ring(plan.section)['edges'] if e['kind'] == 'arc']
     for i, (arc, edge, (key, oid)) in enumerate(zip(rounded_sketch.ARC_SERIALS, arcs, dimensions, strict=True)):
         need(len(objects)+2 == key, 'radius group offset')
-        _dimension(base, objects, links, arc, edge['radius'], i, oid-1)
+        _dimension(base, objects, links, arc, edge['radius'], i, oid-1,
+                   defaults={'Tolerance', 'Range'}.issubset(extra))
     for (serial, _), _, row, link in tangents:
         need(serial == len(objects)+1, 'tangent group offset')
         objects.append(row)

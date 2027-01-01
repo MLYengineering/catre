@@ -54,6 +54,10 @@ jobs:
         run: >-
           python -m unittest -v tools.test_sides_spec231 tools.test_sides_cgm231
           tools.test_sides_display231 tools.test_sides_part231
+      - name: Compose isolated through slots with axial Holes and check every saved stage
+        run: >-
+          python -m unittest -v tools.test_slot_spec238 tools.test_slot_cgm238
+          tools.test_slot_display238 tools.test_slot_part238
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
         run: |
           python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"
