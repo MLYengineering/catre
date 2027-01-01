@@ -228,6 +228,19 @@ class Opens(unittest.TestCase):
         with self.assertRaisesRegex(studio.Refused, 'several features share'):
             studio.write(back)
 
+    def test_places_that_were_found_again_are_no_part_of_a_name(self):
+        raw = studio.write(plan(DESIGNS['fillet']))[0]
+        rows = native212.Rows(raw)
+        wrapper = rows.link(rows.link(rows.find('EdgeFillet.1'), 'RibbonList')[0], 'ObjectList')[0]
+        self.assertEqual(rows.kind(wrapper), 'FeatureIntersectionEdge')
+        spot = native212._below(rows, wrapper, 'ShortBrpLocation')[0]
+        again = rows.add('ShortBrpLocation', wrapper, flag=12)
+        for name in ('_Label', '_SpecList'):
+            f = rows.field(spot, name)
+            rows.put(again, name, f['type'], 0xe4 if name == '_SpecList' else f['marker'], '', 'link E8', [('to', s) for s in rows.link(spot, name)] if name == '_SpecList' else f['value'])
+        self.assertEqual(len(native212._below(rows, wrapper, 'ShortBrpLocation')), 3)
+        self.assertEqual(studio.read(rows.raw()), studio.read(raw))
+
     def test_a_ribbon_that_holds_only_the_size(self):
         raw = studio.write(plan(DESIGNS['fillet']))[0]
         rows = native212.Rows(raw)

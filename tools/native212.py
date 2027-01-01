@@ -798,8 +798,22 @@ def _below(rows, s, kind):
     return [q for q in rows.group(s) if rows.kind(q) == kind]
 
 
+def _stated(rows, s):
+    """The names a selection states: of one face, or of the two beside an edge (H-190). Once CATIA has found an edge
+    again it also keeps the places it found, below the same rows. Those are no part of the name."""
+    one = lambda s, name: next(iter(found), None) if isinstance(found := rows.link(s, name), list) else found
+    if rows.kind(s) == 'FeatureIntersectionEdge':
+        s = one(s, 'AreteInit')
+    label = one(s, 'Label') if s in rows.rows else None
+    demand(label in rows.rows and rows.kind(label) in ('BrpRsur', 'BrpIRedge'), 'a name of neither an edge nor a face')
+    sides = [label] if rows.kind(label) == 'BrpRsur' else rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
+    found = [one(q, '_Support') for q in sides if q in rows.rows]
+    demand(len(found) == len(sides) and len(found) in (1, 2) and all(q in rows.rows and rows.kind(q) == 'ShortBrpLocation' for q in found), 'a name of neither an edge nor a face')
+    return found
+
+
 def _face(rows, s, name):
-    found = _below(rows, s, 'ShortBrpLocation')
+    found = _stated(rows, s)
     demand(len(found) == 1, 'a face with no single name')
     return _located(rows, found[0], name)
 
@@ -808,8 +822,7 @@ def _edges(rows, ribbon, name):
     """What a ribbon works on: edges as their two faces, and whole faces, which stand for every edge around them."""
     out = []
     for s in rows.link(ribbon, 'ObjectList') or []:
-        found = _below(rows, s, 'ShortBrpLocation')
-        demand(len(found) in (1, 2), 'a name of neither an edge nor a face')
+        found = _stated(rows, s)
         out.append(sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at')))))
     return out
 
