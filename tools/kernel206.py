@@ -190,8 +190,8 @@ def body(h, tolerance=TOLERANCE):
 def volume(shape, free=False):
     """Three ways of the kernel. The plain one was off by 2.7 percent on faces with many knots, so it is not used.
 
-    The adaptive one is right there, but on an extruded spline it moved away from the area times the
-    height of a plate as its tolerance went down. For freeform faces it is Gauss-Kronrod, which is slow.
+    The adaptive one is right there, but on an extruded spline it does not converge: against the area times
+    the height of a plate 1.16 percent above at 1e-3 and 0.68 below at 1e-9. For freeform faces it is Gauss-Kronrod, which is slow.
     """
     p = GProp_GProps()
     if free:
