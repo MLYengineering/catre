@@ -1,6 +1,6 @@
 """H-232. A ring as a whole CATPart: one Pad from two circles, with every result stored, or with none of the Pad.
 
-    python3 -m tools.ring232 write OUT [--outer 20 --inner 12 --height 30] [--pending] [--layout native]
+    python3 -m tools.ring232 write OUT [--outer 20 --inner 12 --height 30] [--layout native | --pending | --off]
     python3 -m tools.ring232 check PART        what every reader here says of a ring, and what does not agree
     python3 -m tools.ring232 natives           the public rings, stream by stream, needs the index of tools.corpus187
 
@@ -13,7 +13,8 @@ from tools.display232. layout='native' writes the same solid in the order and wi
 public rings of R21 have. It is the control for the general writer: same faces, same history, other records.
 
 built=False is the same tree. Its sketch is solved and its outline is stored, the Pad waits for an update, and no
-stream knows a result of the Pad. That is as close as an active Pad gets to A8 of H-132, which CATIA built.
+stream knows a result of the Pad. off=True is its control: the same streams without a result, nothing waits, and the
+Pad is switched off. That is the state of A8 of H-132, which CATIA took and built once the features were switched on.
 
 Nothing here was opened in CATIA.
 """
@@ -21,25 +22,29 @@ import argparse
 from collections import Counter
 from dataclasses import replace
 import json
-from math import atan2, pi, sin, tau
+from math import atan2, hypot, pi, sin, tau
 from pathlib import Path
 import re
 import struct
+from zlib import crc32
 
 from catre.archive import LE, SHORT, Entry, pack
 from catre.cgm_pad import Journal, axes, body as group, doubles, scalar, support
 from catre.product import Identity, product
 from catre.properties import FIN, REGISTRATION, SYMBOLS, X, blob, project_options, storage, string, summary, symbol
-from catre.results import compact, layers, see_flags
-from tools import body232, brep206, display232, empty192
+from catre.results import layers, see_flags
+from catre.spec_stream import dictionary
+from tools import body232, brep206, display232, empty192, place198
 
 CIRCLE, WIRE, MAP, STATION, POINT, VERTEX, EDGE = 0x19, 0x5c, 0x24, 6, 5, 0x5d, 0x5e
-LARGEST = 1e5                      # mm. Half of the square that CATIA draws for a plane is 10 km
+LARGEST, SMALLEST = 1e4, .01       # mm, for the radii, the height and the wall, whoever writes the solid
+FORMS = dict(general='Ring', native='RingNative', pending='RingPending', off='RingOff')       # with the name each part gets
 MARGIN = .001                      # of the box of an outline
 HIDDEN = ('VPGlobal', '840900')    # a row that is not shown
 UP = (0., 0., 1.)
 SKETCH = ('circle', 'radius', 'constraint', 'shown', 'axis')
 AFTER = tuple(f'{name} 2' for name in SKETCH)
+CHAIN = ('pad', 'solid', 'body', 'properties', 'part')       # these close in this order
 # Identifiers in the order in which two public rings got them.
 LATE = ('circle', 'shown', 'circle 2', 'shown 2', 'radius', 'radius 2', 'constraint', 'constraint 2', 'support', 'solver', 'origin', 'h', 'v',
         'sketch', 'thin1', 'profile', 'handle1', 'handle2', 'first.length', 'symmetry.active', 'second.length', 'direction', 'first', 'symmetry',
@@ -49,6 +54,9 @@ LATE = ('circle', 'shown', 'circle 2', 'shown 2', 'radius', 'radius 2', 'constra
 COUNTS = {('part', 'ShowNoShowStamp'): 7, ('body', 'ShowNoShowStamp'): 3, ('part', 'CurrentFeature'): 7, ('part', '_FtrList'): '$i:properties',
           ('sketch', '_FtrList'): 6, ('sketch', 'bloc_children'): 2, ('sketch', 'LastReportName'): 621, ('sketch', 'InEdition'): 3941,
           ('support', 'fixed'): 2, ('support', 'ReportNote'): 1087}
+# Rows that are written once and never again: they close and open in one go. All others close after all they hold.
+ONCE = ('bag', 'circle', 'circle 2', 'handle1', 'handle2')
+SECOND = 1_000_000                 # of the count of events, which grows by this from one second to the next, and by one with each event
 ORDER = ('catalog', 'part', 'body', 'bag', 'properties', 'volume', 'area', 'mass', 'xy', 'xy.inner', 'yz', 'yz.inner', 'zx', 'zx.inner',
          *empty192.SKETCH, *SKETCH, *AFTER, *empty192.PAD)
 TYPES = dict(ConstraintDYS='110309dc64110000011e35dc47a100000001070000000500091e000000000c0000000000000000000004d3a00e39',
@@ -120,12 +128,36 @@ def radius(k, circle, drawn):
     return {at('radius'): value, at('constraint'): constraint, at('shown'): marks[0], at('axis'): marks[1]}
 
 
-def rows(outer, inner, height, identity=None, name='Part1'):
-    """The whole specification as rows of tools.empty192, up to date, with its planes hidden."""
+def events(identity, offsets, made):
+    """({row: when it opened}, {row: when it closed}), as CATIA counts them.
+
+    The empty part is made in the second of its origin, and the numbers of its rows are those of the template. Sketch and
+    Pad come in the second of the save. Each row opens when it is made. At the end it closes again, in the order of the
+    identifiers: contents first, then Pad, Solid, body, properties and part."""
+    first, late = 1_000_000_000, 1_000_000_000+SECOND*identity.elapsed
+    opened = {x: first+(offsets[x][1] or 0) for x in empty192.BASE if x in offsets}
+    closed = {x: first+offsets[x][2] for x in empty192.BASE if x in offsets and offsets[x][2] is not None}
+    n = late+100
+    for label in ORDER:
+        if label not in empty192.BASE and label not in ('handle1', 'handle2'):
+            if made[label].get('closing'):
+                closed[label], n = n, n+1
+            opened[label], n = n, n+1
+    for label in LATE:
+        if made[label].get('closing') and label not in ('circle', 'circle 2'):
+            closed[label], n = n, n+1
+            if label in ONCE:
+                opened[label], n = n, n+1
+    demand(n-late < SECOND and n < 1 << 32, 'too many events')
+    return opened, closed
+
+
+def rows(outer, inner, height, identity=None, name='Ring', active=True):
+    """The whole specification as rows of tools.empty192, up to date, with its planes hidden. `active`: is the Pad switched on."""
     identity = identity or given()
     t = empty192.template()
     _, made = empty192.assemble(t, 'xy', True, True, 'HybridBody', False)
-    now, base, event = identity.epoch, 20000, 1000000000
+    now, base = identity.epoch+identity.elapsed, 20000
     made['circle 2'] = json.loads(json.dumps(made['circle']).replace('$s:circle', '$s:circle 2').replace('$i:circle', '$i:circle 2')
                                   .replace(':circle"', ':circle 2"'))
     made['circle 2'].update(extra=2)
@@ -162,16 +194,18 @@ def rows(outer, inner, height, identity=None, name='Part1'):
         fields.insert(at[0], fields.pop(at[1]))
     for (label, field), n in COUNTS.items():
         next(f for f in made[label]['fields'] if f['name'] == field)['seen'] = n
+    if not active:                          # as in A8: the switch is at 0 and was set once more. Nothing waits for an update
+        switch = next(f for f in made['pad']['fields'] if f['name'] == 'NewActivity')
+        switch.update(value=0, seen=int(switch['seen'].removeprefix('$n:'))+1)
     values = {'$name': name, '$g': [0, 73], '$c': now, '$c:?': now, '$v:LastReportName': 2, '$v:Rev': 0, '$v:first.length': plain_number(height),
               '$v:second.length': 0}
     late = {label: base+21+n for n, label in enumerate(x for x in LATE if made[x]['ident'])}
+    opened, closed = events(identity, t['offsets'], made)
     for i, label in enumerate(ORDER):
-        ident, first, last = t['offsets'].get(label) or [None]*3
-        early = label in empty192.BASE
-        values.update({'$s:'+label: i+1, '$i:'+label: late.get(label, base+(ident or 0)), '$c:'+label: now, '$m:'+label: now,
-                       '$t:'+label: [event+(first or 0) if early else event+100+2*i, 0],
-                       '$u:'+label: [event+last if early and last is not None else event+101+2*i, 0]})
-    values.update({'$t:catalog': identity.uid(0x52).hex(), '$u:catalog': [event, 0]})
+        ident, early = (t['offsets'].get(label) or [None])[0], label in empty192.BASE
+        values.update({'$s:'+label: i+1, '$i:'+label: late.get(label, base+(ident or 0)), '$c:'+label: now, '$m:'+label: identity.epoch if early else now,
+                       '$t:'+label: [opened[label], 0], '$u:'+label: [closed.get(label, 0), 0]})
+    values.update({'$c:catalog': identity.epoch, '$t:catalog': identity.uid(0x52).hex()})
     slots = dict(t['slots']['pad'])
     values['$v:catalogLinks'] = [[n, 0] for n in slots.pop('links')]
     out = []
@@ -192,6 +226,17 @@ def rows(outer, inner, height, identity=None, name='Part1'):
 def given(epoch=1600000000, nonce=0x1232):
     """One fixed origin, so that the same call gives the same bytes."""
     return Identity(epoch, nonce)
+
+
+def form(built=True, layout='general', off=False):
+    """Which of the files it is."""
+    demand(layout in ('general', 'native'), 'no such layout')
+    return 'off' if off else layout if built else 'pending'
+
+
+def own(outer, inner, height, kind='general'):
+    """An origin for each file, from its form and its sizes. CATIA takes two files of one origin for one document."""
+    return given(nonce=crc32(f'H232 {kind} {float(outer)} {float(inner)} {float(height)}'.encode()))
 
 
 # ---------------------------------------------------------------- the solid
@@ -336,6 +381,7 @@ def native(j, outer, inner, height, first='outer', apart=False):
 
 def envelope(records, number, last, shown, epoch, uid):
     """The stream around the records: version, their number, the shown bodies, the last tag, the tolerances."""
+    compact = body232.count            # leaves out a zero byte, as the references of the records do
     foot = b'\x80'+compact(last)+LE(epoch)+struct.pack('<6d', .001, 1e6, .001, 1e7, .0087266463, .0001)
     foot += b'\x95\x95'+uid+compact(4074)+SHORT(0)+(b'\1'+LE(1)+b'\x80')*2
     head = blob(b'2011Spring@3ds.com')*2+b'\xb5\x77'+compact(number)+compact(len(shown))+b''.join(map(compact, shown))
@@ -433,8 +479,8 @@ def modes(serial, ident):
 
 
 def drawn(outer, inner, height):
-    """The mesh of display232, with top and bottom as a band from rim to rim. The cut by ears there is long and thin."""
-    mesh = display232.mesh(ring(outer, inner, height))
+    """The mesh of display232, with top and bottom as a band from rim to rim. The cut by ears there is long, thin and slow."""
+    mesh = display232.mesh(ring(outer, inner, height), flat=False)
     faces = list(mesh.faces)
     for k, (end, z) in enumerate((('low', 0.), ('high', float(height))), 4):
         angle = lambda p: round(atan2(p[1], p[0]) % tau, 6) % round(tau, 6)
@@ -456,12 +502,13 @@ def strips(f):
     """The same face with its triangles in strips. Flat public faces have at most a few single ones, and a second reader
     of this repository, catpart-parser, passes over flat faces that have many."""
     left, runs, row, single = {}, [], [], []
+    rest = len(f['ranks'])//3
     for t in (f['ranks'][i:i+3] for i in range(0, len(f['ranks']), 3)):
         for i in range(3):
             left[t[i], t[(i+1) % 3]] = t[(i+2) % 3]
 
     def walk(a, b):
-        out, used = [a, b], []
+        out, used = [a, b], set()
         while True:
             edge = (out[-2], out[-1]) if len(out) % 2 == 0 else (out[-1], out[-2])
             c = left.get(edge)
@@ -469,9 +516,16 @@ def strips(f):
             if c is None or tri in used:
                 return out, used
             out.append(c)
-            used.append(tri)
+            used.add(tri)
     while left:
-        best, used = max((walk(a, b) for a, b in sorted(left)), key=lambda x: len(x[0]))
+        best, used = [], set()
+        for a, b in sorted(left):
+            found = walk(a, b)
+            if len(found[0]) > len(best):
+                best, used = found
+            if len(used) == rest:           # one strip holds all that is left
+                break
+        rest -= len(used)
         left = {e: c for e, c in left.items() if frozenset((*e, c)) not in used}
         if len(best) > 3:
             runs.append((2, len(best)))
@@ -583,17 +637,31 @@ def document(streams, identity):
     return pack(out, root, (stamp+11644473600)*10_000_000)
 
 
-def parts(outer, inner, height, built=True, layout='general', identity=None, name='Ring'):
-    """Every stream of the part by its name."""
+def named(stream, name):
+    """The product node with the number of this part in place of `Part1`. Its words stand at the end of the stream."""
+    from catre.product import WORDS
+    old = dictionary(list(WORDS))
+    demand(stream.endswith(old) and WORDS.count('Part1') == 1, 'words of the product')
+    return stream[:-len(old)]+dictionary([name if w == 'Part1' else w for w in WORDS])
+
+
+def sized(outer, inner, height):
+    """One rule for every form, so that the files of one size exist together or not at all."""
     for x in (outer, inner, height):
-        demand(type(x) in (int, float) and 0 < x <= LARGEST, 'a size in mm above zero')
-    demand(outer-inner >= .01, 'the inner radius has to be smaller')
-    demand(layout in ('general', 'native'), 'no such layout')
-    identity = identity or given()
-    doc = rows(outer, inner, height, identity)
+        demand(type(x) in (int, float) and SMALLEST <= x <= LARGEST, f'a size from {SMALLEST:g} to {LARGEST:g} mm')
+    demand(outer-inner >= SMALLEST*(1-1e-9), f'the inner radius has to be smaller by {SMALLEST:g} mm')
+
+
+def parts(outer, inner, height, built=True, layout='general', identity=None, name=None, off=False):
+    """Every stream of the part by its name."""
+    sized(outer, inner, height)
+    kind = form(built, layout, off)
+    built, name = built and not off, name or FORMS[kind]
+    identity = identity or own(outer, inner, height, kind)
+    doc = rows(outer, inner, height, identity, name, not off)
     serial = {label: n for n, label in enumerate(ORDER, 1)}
     part = next(o['ident'] for o in doc['rows'] if o['kind'] == 'MechanicalPart')
-    out = dict(CATPrtCont=empty192.write(doc), CATProdCont=product(identity, product_id=part+1), CATStdCont=layers(alternate=True))
+    out = dict(CATPrtCont=empty192.write(doc), CATProdCont=named(product(identity, product_id=part+1), name), CATStdCont=layers(alternate=True))
 
     def fill(now):
         ident = {o['serial']: o['ident'] for o in doc['rows']}
@@ -602,27 +670,30 @@ def parts(outer, inner, height, built=True, layout='general', identity=None, nam
                    CATSeeBodyCont=(LE(1)+LE(tags['solid']) if now else LE(0))+bytes(16), CATCGRCont=display(made, outer, inner, height, serial, identity),
                    CATDocumentProperty=catalogue(name+'.CATPart', doc), CATPreview=picture(outer, inner, height, now))
         return out
+    if built or off:
+        return fill(built)
     fill(True)
-    if built:
-        return out
-    out.update(pending(outer, inner, height, identity, out, serial['first.length']))
+    out.update(pending(outer, inner, height, identity, out, serial['first.length'], name))
     doc = empty192.read(out['CATPrtCont'])
     return fill(False)
 
 
-def write(outer=20, inner=12, height=30, built=True, *, layout='general', identity=None, name='Ring'):
-    """A whole CATPart. Two calls with the same arguments give the same bytes."""
-    demand(name.isascii() and name.replace('_', '').isalnum(), 'a plain name')
-    identity = identity or given()
-    return document(parts(outer, inner, height, built, layout, identity, name), identity)
+def write(outer=20, inner=12, height=30, built=True, *, layout='general', identity=None, name=None, off=False):
+    """A whole CATPart. Two calls with the same arguments give the same bytes, two forms or sizes give two documents.
+
+    built=False: the Pad waits for an update. off=True: the Pad is switched off, and nothing waits. Neither has a solid."""
+    demand(name is None or name.isascii() and name.replace('_', '').isalnum(), 'a plain name')
+    sized(outer, inner, height)
+    identity = identity or own(outer, inner, height, form(built, layout, off))
+    return document(parts(outer, inner, height, built, layout, identity, name, off), identity)
 
 
-def pending(outer, inner, height, identity, streams, length):
+def pending(outer, inner, height, identity, streams, length, name):
     """Specification and product of the same tree, marked as CATIA marks them once the length of the Pad has changed (H-149).
 
     So every mark has a reason: the limit has not seen the length, the Pad not the limit, the body not the Pad."""
     from tools import pending149
-    before = dict(streams, CATPrtCont=empty192.write(rows(outer, inner, height+1, identity)))
+    before = dict(streams, CATPrtCont=empty192.write(rows(outer, inner, height+1, identity, name)))
     part = pending149.Part(pending149.apply(document(before, identity), {length: float(height)}))
     doc = empty192.read(part.spec)
     for o in doc['rows']:
@@ -680,6 +751,137 @@ def outlines(cgm, body):
     return out
 
 
+# ---------------------------------------------------------------- what any part has to say of itself
+
+def containers(raw):
+    """[(type, identifier by the name of its directory, identifiers in its CATStorageProperty, stream)] of the file."""
+    from collections import defaultdict
+    from tools import profile98
+    inside, out = defaultdict(list), []
+    for name, _, data, _, parent in profile98.entries(raw):
+        inside[parent].append((name, data))
+    for held in inside.values():
+        body, about = [x for x in held if x[0].startswith('Cont_')], [d for n, d in held if n == 'CATStorageProperty']
+        if body and about:
+            uid = b''.join(int(x, 16).to_bytes(4, 'big') for x in body[0][0][5:].split('_'))
+            out.append((profile98.storage_type(about[0]), uid, re.findall(rb';\x10(.{16})', about[0], re.S), body[0][1]))
+    return out
+
+
+def directory(data):
+    """{identifier: type} of every container in the stream Data."""
+    out, p = {}, 0
+    while p < len(data):
+        size, text = struct.unpack_from('<I', data, p+4)[0], struct.unpack_from('<I', data, p+36)[0]
+        at = p+40+8*(text-1)
+        demand(size > 0 and p+8*size <= len(data) and at+24 <= p+8*size, 'Data does not read')
+        out[data[at+8:at+24]] = data[p+40:at].split(b'\0')[0].decode('latin1')
+        p += 8*size
+    return out
+
+
+def attributes(blob):
+    """({cell: numbers of its attributes}, {number: text}) of CATMFBRP. A text is None in rows of the other kind.
+
+    The second is None where a table of imported names stands before those rows, which is not read."""
+    from tools import built226
+    of, cells, _, _, made_from, spots = built226.results(blob)
+    u = lambda p, n: int.from_bytes(blob[p:p+n], 'little')
+    on, text, wide, p = {}, {}, 1+(u(0, 2) >= 15), 11 if u(0, 2) >= 16 else 7
+    for n in cells:
+        q = spots['sources', n]+4*len(made_from[n][1])+1
+        for _ in (0, 1):
+            q += 2+u(q, 2)
+        on[n] = struct.unpack_from(f'<{u(q+wide, 2)}I', blob, q+wide+2)
+    for _ in (2, 3):
+        count, p = u(p, 4), p+4
+        for _ in range(count):
+            p += 10+u(p+6, 4)
+    if not u(p, 4):
+        count, p = u(p+4, 4), p+8
+        for _ in range(count):
+            row = blob[p+10:p+10+u(p+6, 4)]
+            said = row[14:] if row[:12] == SHORT(1)+SHORT(4)+LE(3)+LE(1) and len(row) == 14+int.from_bytes(row[12:14], 'little') else None
+            text[u(p+2, 4)] = said.decode('latin1') if said is not None else None
+            p += 10+u(p+6, 4)
+        return on, text
+    return on, None
+
+
+def links(raw):
+    """What the streams around specification and solid say of each other, for any part. Empty where nothing is found.
+
+    The identifiers in Data, the container that the product names and the serial in an attribute hold in every public part of
+    R21 that was read. How many parts of CATIA leave the others stands in formats/h232.md."""
+    from tools import built226, pending149
+    held, bad = containers(raw), []
+    streams = {k: v[0] for k, v in built226.streams(raw).items()}
+    kinds = {uid: kind for kind, uid, _, _ in held}
+    known = directory(streams['Data'])
+    bad += [f'Data has no {kind} with the identifier of its directory' for kind, uid, _, _ in held if known.get(uid) != kind]
+    spec = [uid for uid, kind in kinds.items() if kind == 'CATPrtCont']
+    if not any(uid in streams['CATProdCont'] for uid in spec):
+        bad.append('the product names another container than the specification')
+    bad += [f'the properties of {kind} hold another identifier' for kind, uid, said, _ in held if uid not in said]
+    found = empty192.read(streams['CATPrtCont'], loose=True)['rows']
+    part = next(o['ident'] for o in found if o['kind'] == 'MechanicalPart')
+    _, node = pending149.product_node(streams['CATProdCont'])
+    if node is not None and node != (part+1) % (1 << 32):
+        bad.append('the product node has not the identifier behind that of the part')
+    of, _, _, head, made_from, _ = built226.results(streams['CATMFBRP'])
+    kind, owner = {o['serial']: o['kind'] for o in found}, {v['key']: s for s, all_ in of.items() for v in all_}
+    shown = [v['key'] for all_ in of.values() for v in all_ if v['shown'] and kind.get(owner[v['key']]) == 'Solid']
+    if head in owner and head not in shown:     # one that names nothing at all stands in K5.13, and CATIA took it
+        bad.append('the head of the history is no shown solid')
+    on, text = attributes(streams['CATMFBRP'])
+    for n, said in (text or {}).items():
+        rows_ = {owner.get(made_from[c][0]) for c, all_ in on.items() if n in all_}
+        # Cells of a Solid keep the attribute of the feature that made them. So where a Solid is the only one, nothing follows.
+        if said is not None and {kind.get(x) for x in rows_}-{'Solid'} and said not in map(str, rows_):
+            bad.append('an attribute of faces holds the serial of another row')
+    if text is not None and any(n not in text for all_ in on.values() for n in all_):
+        bad.append('a face leads to an attribute that is not there')
+    return bad
+
+
+def marks(state):
+    """The marks of waiting, for any part. `state` is that of unbuilt193. Empty where each has a reason.
+
+    An open input makes its row stale, and has a reason: another identifier, or something stale behind it. In a part that
+    waits no input is closed over something stale."""
+    from tools.unbuilt193 import INPUT, MANY, ONE, SYNCED
+    bad = []
+    for s, o in state.objects.items():
+        for f in o['fields']:
+            if f['type'] not in (ONE, MANY) or f['mode'] is not None or not f['marker'] & INPUT or state.target(s, f['name'])[0] is None:
+                continue
+            why, what = state.reason(s, f['name']), f"{o['kind']} {s} {f['name']}"
+            if f['marker'] & SYNCED:
+                if state.pending and why == 'the target is stale':
+                    bad.append(what+' has seen something that waits')
+            elif not state.stale(s):
+                bad.append(what+' is open in a row that does not wait')
+            elif why is None:
+                bad.append(what+' is open without a reason')
+    return bad
+
+
+def at_once(number):
+    """A count of events as one number, or None for a unique name."""
+    return number[0]+(number[1] << 32) if isinstance(number, list) else None
+
+
+def closing(doc, label):
+    """Rows that closed in one second and in another order than contents, Pad, Solid, body, properties, part.
+
+    The count starts again with each session of CATIA, so rows of two seconds are not compared."""
+    when = {label[o['serial']]: (o['changed'], at_once(o.get('closing'))) for o in doc['rows'] if o['serial'] in label}
+    order = [(x, 'pad') for x in ('profile', 'direction', 'first', 'second')]
+    order += [(a, b) for n, a in enumerate(CHAIN) for b in CHAIN[n+1:]]
+    pairs = [(a, b, when[a], when[b]) for a, b in order if a in when and b in when and when[a][1] is not None and when[b][1] is not None]
+    return [f'{b} closes before {a}' for a, b, (s, m), (t, n) in pairs if s == t and n < m]
+
+
 def volume(outer, inner, height):
     return pi*(outer*outer-inner*inner)*height
 
@@ -689,8 +891,12 @@ def check(raw):
 
     {reader: [findings]}. The sizes are asked for in the circles, their dimensions, the stored outline, the solid and
     the mesh. built226 compares names and never asks that."""
-    from tools import built226, combine196, place198, recipes194, seen187, table188
+    from tools import built226, combine196, recipes194, seen187, table188, unbuilt229
     held, out = {k: v[0] for k, v in built226.streams(raw).items()}, {}
+    try:
+        brep206.walk(held['CGMGeom'])
+    except brep206.Open as why:                 # a stream that does not count its records. Nothing else can be asked
+        return {'frame': [f'the solid stream is not read: {why}']}
     doc = empty192.read(held['CATPrtCont'])
     circles, asked, height = sizes(doc)
     label = names(doc)
@@ -705,35 +911,72 @@ def check(raw):
     size = out['sizes'] = []
     if any(r is not None and r != c for c, r in zip(circles, asked)):
         size.append(f'circles of {circles} under radii of {asked}')
+    centres = []
+    for o in doc['rows']:
+        if label.get(o['serial']) in ('circle', 'circle 2'):
+            centres.append(tuple(next(f['value'][:2] for f in o['fields'] if f['name'] == 'DataBloc')))
+        elif label.get(o['serial']) in ('constraint', 'constraint 2'):
+            to = empty192.links_of(o)
+            if {e['to'] for x in ('elts', 'blocs') for e in to[x]['entries']} != {to['father']}:
+                size.append(f"{label[o['serial']]} acts on another circle than its own")
     sketch = part.history[row['sketch']][-1]
     stored = outlines(held['CGMGeom'], sketch['body'])
-    if [(0., 0., r) for r in circles] != [c for c, _ in stored]:
-        size.append(f'the stored outline holds {[c for c, _ in stored]}')
+    if [(*c, r) for c, r in zip(centres, circles)] != [c for c, _ in stored]:
+        size.append(f'the stored outline holds {[c for c, _ in stored]}, the rows {[(*c, r) for c, r in zip(centres, circles)]}')
     if part.history.get(row['pad']) and len(stored) == 2:
         try:
             out['walls'] = walls(raw, part, row, stored)
         except (brep206.Open, KeyError) as why:
             out['walls'] = [f'not read: {why}']
-    out['brep206'], out['display232'] = solid_and_mesh(raw, held, None if waits else volume(max(circles), min(circles), height))
+    bare = waits or part.state.active(row['pad']) == 0 and not part.head
+    out['brep206'], out['display232'] = solid_and_mesh(raw, held, None if bare else volume(max(circles), min(circles), height))
+    out['frame'] = framed(held['CGMGeom'], sketch['body'], stored, place198.frame(place198.Part.read(raw), row['sketch']), raw if not bare else None)
+    out['links'], out['marks'], out['closing'] = links(raw), marks(part.state), closing(doc, label)
+    if part.head and part.head not in part.results:
+        out['links'].append('the head of the history names no result')
+    solid_ = part.history.get(row['solid'])
+    if solid_ and solid_[-1]['second'] != next(o['changed'] for o in doc['rows'] if o['serial'] == row['solid']):
+        out['closing'].append('the Solid and its result are of two seconds')
     out['recipes194'] = [str(x) for _, _, found in recipes194.check(raw) for x in found]
     out['table188'] = [str(x) for x in table188.judge(held['CATPrtCont'], table188.recorded()['table'])[0]]
     out['seen187'] = [f"{o['kind']} {o['serial']} {name}" for o, name, number, idents, _ in seen187.inputs(seen187.read(held['CATPrtCont']))
                       if seen187.verdict(number, idents) in ('later', 'earlier')]
     out['combine196'] = [str(x) for x in combine196.check_part(raw)]
     out['place198'] = [f'{s} {what}' for s, what, r, _ in place198.judge(place198.Part.read(raw)) if r is not None and r > place198.CLOSE]
-    try:
-        from tools import unbuilt229
-        out['unbuilt229'] = list(unbuilt229.check(raw)[0])
-    except ImportError:
-        pass
+    out['unbuilt229'] = list(unbuilt229.check(raw)[0])
     return out
+
+
+def framed(cgm, sketch, stored, plane, raw=None):
+    """Head and foot of the solid stream, the box of the outline, and with `raw` that of the shown body."""
+    book = brep206.walk(cgm)
+    try:
+        bad = body232.frame(cgm, book)
+    except brep206.Open as why:
+        bad = [f'not read: {why}']
+    r = book.records[sketch]
+    data = r.data[brep206.refs(r)[1]:]
+    box = struct.unpack_from('<6f', data, 5) if len(data) == 31 else None
+    o, h, v, _ = plane
+    far = []
+    for k in range(3):                      # a circle reaches as far along an axis as its plane leans that way
+        at = [(o[k]+x*h[k]+y*v[k], r*hypot(h[k], v[k])) for (x, y, r), _ in stored]
+        far += [min(m-r for m, r in at)-MARGIN, max(m+r for m, r in at)+MARGIN]
+    if box and any(abs(x-y) > .0005+1e-6*abs(y) for x, y in zip(box, far)):
+        bad.append('the box of the outline is not that of its circles')
+    if raw:
+        try:
+            _, h = brep206.shown(raw)
+        except brep206.Open:
+            return bad                          # the reader of the solid says so
+        bad += body232.boxes(book, h, close=True)
+    return bad
 
 
 def walls(raw, part, row, stored):
     """Each side face of the Pad comes from a half circle of its own radius, and stands over that half."""
-    from tools import place198
     _, shape = brep206.shown(raw)
-    o, _, up, _ = place198.frame(place198.Part.read(raw), row['sketch'])
+    o, h, up, n_ = place198.frame(place198.Part.read(raw), row['sketch'])
     of, bad = {t: (k, i) for k, (_, halves) in enumerate(stored) for i, t in enumerate(halves)}, []
     faces = {f.tag: f for fs in shape.solid.shells.values() for f in fs}
     for n in part.history[row['pad']][-1]['nodes']:
@@ -754,6 +997,11 @@ def walls(raw, part, row, stored):
                 p = surface.at(*shape.curves[u.curve].at((a+b)/2))
                 high.append(sum((x-y)*z for x, y, z in zip(p, o, up)))
         circle, half = source[0]
+        x, y, _ = stored[circle][0]
+        away = brep206.add(surface.origin, tuple(a+x*b+y*c for a, b, c in zip(o, h, up)), -1)
+        away = brep206.add(away, n_, -brep206.dot(away, n_))
+        if hypot(*away) > 1e-6:
+            bad.append('a wall stands around another point than its circle')
         if abs(stored[circle][0][2]-surface.radius) > 1e-6:
             bad.append('a wall comes from the other circle')
         elif (max(high, key=abs) < 0) != bool(half):
@@ -778,7 +1026,7 @@ def solid_and_mesh(raw, held, wanted):
     got = shape.integrate()['volume']
     if abs(got/wanted-1) > 1e-9:
         solid_.append(f'{got:.4f} mm3 in place of {wanted:.4f}')
-    mesh = [f'not read: {why}' for _, why in shut]+['no mesh']*(not views)
+    mesh = [f'not read: {why}' for _, why in shut]+['no mesh']*(not views)+(display232.balls(streams['scene']) if views else [])
     groups = [r.tag for r in book.records.values() if r.kind == brep206.BODY and brep206.refs(r)[0] == [shape.solid.tag]]
     for v in views:
         mesh += [str(x) for x in display232.check(v, shape, v.tags.group)]
@@ -795,6 +1043,21 @@ def tree(doc):
     ident = {o['ident']: label.get(o['serial'], '?') for o in doc['rows'] if o['ident']}
     to = lambda x: label.get(x, '?') if isinstance(x, int) else [to(x[0]), x[1]] if isinstance(x, list) else 'described' if 'described' in x else x
     seen = lambda n: '@'+ident[n] if n in ident else 'an identifier that is gone' if n >= empty192.FIRST_ID else n
+    turn = sorted((o['ident'], at_once(o['closing']), label.get(o['serial'], '?')) for o in doc['rows'] if o['ident'] and isinstance(o.get('closing'), list))
+
+    def closes(o):
+        """In the turn of its identifier, or before or behind which row. Most public rows close in turn."""
+        now = at_once(o.get('closing'))
+        if now is None:
+            return 'a unique name' if o.get('closing') else None
+        early = [x for n, t, x in turn if n < o['ident'] and t > now]
+        late_ = [x for n, t, x in turn if n > o['ident'] and t < now]
+        return 'before '+early[0] if early else 'behind '+late_[-1] if late_ else 'in turn'
+
+    def opens(o):
+        """Once, in one go with its closing, or earlier."""
+        a, b = at_once(o['stamp']), at_once(o.get('closing'))
+        return 'a unique name' if a is None else None if b is None else 'once' if a == b+1 else 'before it closes' if a < b else 'behind'
     for o in doc['rows']:
         links = {n: dict(t, entries=[e and dict(e, to=to(e['to']), seen=seen(e['seen'])) for e in t['entries']]) if isinstance(t, dict) and 'entries' in t
                  else to(t) for n, t in o['link']['links']}
@@ -804,7 +1067,7 @@ def tree(doc):
         place = {k: to(v) for k, v in o['link'].items() if k in ('owner', 'position', 'model')}
         kind = doc['types'][o['tag']-1][1] if doc['types'] and 0 < o['tag'] <= len(doc['types']) else None
         out[label.get(o['serial'], '? '+o['kind'])] = dict(row, type=kind, fields=fields, links=links, place=place, value=value, head=o['link']['head'],
-                                                           display={d[0]: d[1:] for d in o['display']}, order=[f['name'] for f in o['fields']])
+                                                           display={d[0]: d[1:] for d in o['display']}, closes=closes(o), opens=opens(o), order=[f['name'] for f in o['fields']])
     return out
 
 
@@ -827,6 +1090,9 @@ def graph(blob, spec):
     of, cells, marks, head, made_from, spots = results(blob)
     found = sorted((v for all_ in of.values() for v in all_), key=lambda v: v['key'])
     owner = {v['key']: label.get(s, '?') for s, all_ in of.items() for v in all_}
+    changed = {o['serial']: o['changed'] for o in spec['rows']}
+    age = lambda s, v: 'of its row' if v['second'] == changed.get(s) else 'older than its row' if v['second'] < changed.get(s, 0) else 'younger'
+    ages = {v['key']: age(s, v) for s, all_ in of.items() for v in all_}
     place = {n: (owner[made_from[n][0]], i) for v in found for i, n in enumerate(v['nodes']) if made_from[n][0] == v['key']}
 
     def called(n):
@@ -836,7 +1102,7 @@ def graph(blob, spec):
         q += 2+two(q)+(2 if two(0) >= 15 else 1)
         return blob[p+2:p+2+two(p)].hex(), two(q)
     return dict(head=owner.get(head), **{owner[v['key']]: dict(
-        shown=v['shown'], cells=[place[n] for n in v['nodes']], made_from=[owner[k] for k in v['inputs']], marks=[marks[n] for n in v['nodes']],
+        second=ages[v['key']], shown=v['shown'], cells=[place[n] for n in v['nodes']], made_from=[owner[k] for k in v['inputs']], marks=[marks[n] for n in v['nodes']],
         sources=[[place[c] for c in made_from[n][1]] for n in v['nodes']], names=[called(n)[0] for n in v['nodes']],
         attributes=[called(n)[1] for n in v['nodes']]) for v in found})
 
@@ -937,7 +1203,7 @@ def _drawn(payload, doc):
     label = names(doc)
     views, shut = display232.read(display232.unpacked(payload))
     demand(not shut, 'a mesh that is not read')
-    return dict(meshes=len(views), **{' '.join(label.get(s, '?') for s in v.path): dict(
+    return dict(meshes=len(views), spheres=display232.balls(display232.unpacked(payload)['scene']), **{' '.join(label.get(s, '?') for s in v.path): dict(
         codes=[f.code for f in v.mesh.faces], sides=v.tags.sides, edges=sorted((line.faces, line.smooth) for line in v.mesh.lines.values()),
         corners=len(v.mesh.corners), sag=round(v.mesh.sag, 3)) for v in views})
 
@@ -988,7 +1254,8 @@ def main(argv=None):
     w.add_argument('out', type=Path)
     for name, size in (('outer', 20.), ('inner', 12.), ('height', 30.)):
         w.add_argument('--'+name, type=float, default=size)
-    w.add_argument('--pending', action='store_true', help='the same tree, and no result of the Pad')
+    w.add_argument('--pending', action='store_true', help='the same tree, and no result of the Pad, which waits for an update')
+    w.add_argument('--off', action='store_true', help='the same tree, and the Pad is switched off. The control for --pending')
     w.add_argument('--layout', choices=('general', 'native'), default='general', help='who writes the solid')
     sub.add_parser('check', help='what each reader finds').add_argument('part', type=Path)
     sub.add_parser('beside', help='what a public ring holds and ours does not').add_argument('part', type=Path)
@@ -1003,11 +1270,13 @@ def main(argv=None):
 
 def _run(args):
     if args.command == 'write':
-        raw = write(args.outer, args.inner, args.height, not args.pending, layout=args.layout, name=args.out.stem)
+        demand(not (args.pending and args.off), 'either waiting or switched off')
+        raw = write(args.outer, args.inner, args.height, not args.pending, layout=args.layout, name=args.out.stem, off=args.off)
         with args.out.open('xb') as f:
             f.write(raw)
-        print(json.dumps(dict(bytes=len(raw), volume_mm3=None if args.pending else volume(args.outer, args.inner, args.height),
-                              after_an_update_mm3=volume(args.outer, args.inner, args.height), catia_tested=False)))
+        once = 'after_switching_on_mm3' if args.off else 'after_an_update_mm3'
+        print(json.dumps({'bytes': len(raw), 'volume_mm3': None if args.pending or args.off else volume(args.outer, args.inner, args.height),
+                          once: volume(args.outer, args.inner, args.height), 'catia_tested': False}))
     elif args.command == 'check':
         found = check(args.part.read_bytes())
         print(json.dumps(dict(found, catia_tested=False), indent=1))

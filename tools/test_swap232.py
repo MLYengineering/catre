@@ -37,7 +37,7 @@ class Block(unittest.TestCase):
 
     def test_the_solid(self):
         cgm = self.what['CGMGeom']
-        self.assertEqual(cgm['size'], (7556, 7658))
+        self.assertEqual(cgm['size'], (7556, 7594))
         self.assertEqual((cgm['versions']['same'], cgm['head']['rest_same'], cgm['foot']['rest_same']), (True, True, True))
         self.assertEqual(cgm['head']['shown'], ((2, 35, 68, 354), (2, 35, 68, 465)))
         self.assertEqual(cgm['foot']['limit'], (354, 465))
@@ -57,7 +57,8 @@ class Block(unittest.TestCase):
         self.assertEqual(self.what['CGMGeom']['bodies']['same_but_for_references'], 53)
         old, new = forms(L1), forms(self.raw)
         self.assertEqual(old['tie of an edge with factor 1, range 10 km']+old['tie of an edge with one number, range 10 km'], 12)
-        self.assertEqual(new['tie of an edge with factor 1, range of the edge']+new['tie of an edge with factor -1, range of the edge'], 12)
+        self.assertEqual(new['tie of an edge with factor 1, range of the edge']+new['tie of an edge with factor -1, range of the edge'], 10)
+        self.assertEqual(new['tie of an edge with one number, range of the edge'], 2)          # both charts run alike
         self.assertEqual((old['plane with a range'], new['plane with a range'], new['plane without a range']), (4, 0, 6))
         self.assertEqual((old['edge 22'], new['edge 22']), (0, 5))
 
