@@ -24,6 +24,21 @@ class Designs(unittest.TestCase):
                     self.assertEqual((notes, studio.agrees(studio.checked(designs225.plan(name)), back)), ([], []))
                     self.assertEqual((combine196.check(combine196.Tree.read(raw)), built226.check(raw)['between_the_streams']), ([], {}))
 
+    def test_a_picture_goes_into_the_file_and_changes_nothing_else(self):
+        from catre import preview
+        from catre.check_document import read_regions
+        block = dict(schema=studio.SCHEMA, name='Block', operations=[designs225.pad('Pad.1', designs225.rect(-30, -20, 60, 40), 10)])
+        for plan, route in ((designs225.plan('D4_last'), 'specification'), (block, None)):
+            raw, report = studio.write(plan, route)
+            made, told = studio.pictured(raw, report, bytes((190, 190, 228))*(preview.WIDTH*preview.HEIGHT))
+            old, new = ([(r.name, r.payload) for r in read_regions(x).values() if r.kind == 2] for x in (raw, made))
+            added, = [r for r in new if r not in old]
+            self.assertEqual((added[0], added[1][:6], len(new), told['picture'], told['bytes']), ('CATPreview', b'\0\0\0\0\xff\xd8', len(old)+1, True, len(made)))
+            self.assertEqual([r for r in new if r != added], old)
+            self.assertEqual(studio.read(made), studio.read(raw))
+            # No picture, half a one, or a file that has one: it stays as it is.
+            self.assertEqual([studio.pictured(x, report, p)[0] == x for x, p in ((raw, b''), (raw, bytes(300)), (made, bytes(3*preview.WIDTH*preview.HEIGHT)))], [True]*3)
+
     def test_the_sketch_is_fixed_and_says_nothing_twice(self):
         raw = studio.write(designs225.plan('D2_held'), 'specification')[0]
         part = constraints191.Part(constraints191.specification(raw))

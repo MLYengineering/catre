@@ -19,9 +19,9 @@ const ready = (async () => {
 })();
 
 const calls = {
-  write({ plan, route }) {
-    py.globals.set('_in', JSON.stringify([plan, route || null]));
-    const report = JSON.parse(py.runPython("raw, report = studio.saved(*json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+  write({ plan, route, picture }) {
+    py.globals.set('_in', JSON.stringify([plan, route || null])); py.FS.writeFile('/tmp/picture', picture || new Uint8Array());
+    const report = JSON.parse(py.runPython("raw, report = studio.pictured(*studio.saved(*json.loads(_in)), open('/tmp/picture', 'rb').read()); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
     return { bytes: py.FS.readFile('/tmp/out'), report };
   },
   complete({ plan }) {
