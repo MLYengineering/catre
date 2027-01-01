@@ -19,12 +19,12 @@ from .through63 import Through
 def _stock(plan, *, signed=False, polygon=False):
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
          and len(plan.bores) <= len(mixed_geometry._WIRES), 'expected a Pad with up to seven bores only')
-    counts = (6,) if polygon else (4, 6, 8) if signed else (4,)
+    counts = section_profile.SHARP_SIDES if polygon else (4, 6, 8) if signed else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
              all(type(t) in (float, int) and isfinite(t) for t in (*c.xy, c.radius))
              and (c.radius == 0 if polygon else c.radius > .01) for c in plan.section),
-         'expected sharp hexagon' if polygon else 'expected rounded corners')
+         'expected sharp convex polygon' if polygon else 'expected rounded corners')
     points = [c.xy for c in plan.section]
     xs, ys = zip(*points)
     need(min(xs) == -max(xs) and min(ys) == -max(ys) and len(set(points)) == len(points),
@@ -134,7 +134,8 @@ def _wall(j, i, edges, height):
 
 def journal(plan):
     """Build the stock and retain the result of each physical cut."""
-    polygon = (isinstance(plan, Plan) and isinstance(plan.section, tuple) and len(plan.section) == 6
+    polygon = (isinstance(plan, Plan) and isinstance(plan.section, tuple)
+               and len(plan.section) in section_profile.SHARP_SIDES
                and all(isinstance(c, section_profile.Corner) and c.radius == 0 for c in plan.section))
     block = _stock(plan, signed=True, polygon=polygon)
     j = pad.base_journal()

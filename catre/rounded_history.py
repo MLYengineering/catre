@@ -13,9 +13,13 @@ def history(cgm, spec, identity, j):
     return _history(cgm, spec, identity, j, 8)
 
 
-def _history(cgm, spec, identity, j, profile_edges):
+def _history(cgm, spec, identity, j, profile_edges, *, polygon=False):
     need(f'outer{profile_edges-1}' in j.ids and 'base_result' in j.ids and 'section' in j.ids,
          'expected a rounded Pad with through Holes')
+    # An octagon and a rounded rectangle both have eight sketch edges.
+    carriers = [row.kind for row in j.items if row.name.startswith('skc')]
+    expected = [0x18]*profile_edges if polygon else [0x18, 0x19]*(profile_edges//2)
+    need(carriers == expected, 'wrong Pad profile carriers')
     holes = partial(mixed_geometry._holes, pocket=False, ids=j.ids, profile_edges=profile_edges)
     return k1.graph(cgm, spec, identity, j, after_pockets=holes, profile_edges=profile_edges)
 
@@ -26,7 +30,7 @@ def verify(cgm, spec, graph):
     return report
 
 
-def _verify(book, spec, graph, allowed_sizes):
+def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
     chain = confirmed(spec, graph)
     need(2 <= len(chain) <= 1+len(mixed_geometry._WIRES) and chain[0].kind == 'Pad'
          and all(s.kind == 'Hole' for s in chain[1:]), 'rounded feature chain')
@@ -60,7 +64,7 @@ def _verify(book, spec, graph, allowed_sizes):
     profile, pad, stock = (by_feature[k] for k in (first.sketch, first.operation, first.result))
     profile_edges = len(profile.nodes)
     need(profile_edges in allowed_sizes, 'unexpected rounded profile size')
-    need(profile_edges in (6, 8) or len(chain) <= 5, 'too many Holes on a stepped Pad')
+    need(polygon or profile_edges == 8 or len(chain) <= 5, 'too many Holes on a stepped Pad')
     # Each through Hole adds two four-body supports, its section, tool
     # and result. Include the supports, which the solid chain alone skips.
     cuts = len(chain)-1
@@ -89,6 +93,7 @@ def _verify(book, spec, graph, allowed_sizes):
              and digits.isdigit() and digits[0] != 48 and int(digits) == label, 'profile label')
         (_, _, a, b), _ = decode_targets(edge, payload(book, edge, 94), 4)
         need(all(children(k, 6)[1:] == [trim[3]] for k in (a, b)), 'Pad rim carrier')
+        need(book[trim[3]][0] == (0x18 if polygon or label % 2 else 0x19), 'wrong Pad profile carrier')
         edge_parents[trim[0]] = node
     parents = []
     for wall in walls:

@@ -4,6 +4,7 @@ No source modification or CAD output. Use catre import-step for the document.
 """
 import argparse
 import json
+from contextlib import contextmanager
 from math import dist
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def measure(source):
     plan, _ = section_reader.recognize(source)
     n = len(plan.bores)
     need(5 <= n <= 7 and isinstance(plan.section, tuple), 'expected five to seven bores')
-    if len(plan.section) == 6:
+    if all(c.radius == 0 for c in plan.section):
         reader = polygon_part
         raw, _ = reader.build(plan)
         route = 'polygon'
@@ -88,20 +89,27 @@ def measure(source):
                 wrong_hole=_other(source, pose, plan, target, world), native_edit_verified=False)
 
 
+@contextmanager
+def quiet_step():
+    """Keep the CLI JSON free of the kernel's STEP transfer statistics."""
+    from OCP.Message import Message, Message_Gravity
+    printers = [(p, p.GetTraceLevel()) for p in Message.DefaultMessenger_s().Printers()]
+    try:
+        for printer, _ in printers:
+            printer.SetTraceLevel(Message_Gravity.Message_Fail)
+        yield
+    finally:
+        for printer, level in printers:
+            printer.SetTraceLevel(level)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     args = parser.parse_args()
     try:
-        from OCP.Message import Message, Message_Gravity
-        printers = [(p, p.GetTraceLevel()) for p in Message.DefaultMessenger_s().Printers()]
-        try:
-            for printer, _ in printers:
-                printer.SetTraceLevel(Message_Gravity.Message_Fail)
+        with quiet_step():
             result = measure(step.read_solid(args.source))
-        finally:
-            for printer, level in printers:
-                printer.SetTraceLevel(level)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, ImportError) as exc:
         parser.error(str(exc))

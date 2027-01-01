@@ -446,6 +446,13 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-231](../formats/h231.md) uses A14 and A15 with A16 as the earlier
+control from [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43).
+The repository carries a CERN-OHL-W-2.0 notice. Compare each STEP
+digest with [the manifest](../state/h221.json). The
+[equal-moment test](../tools/test_sides_part231.py) uses a separate
+synthetic octagon. The source parts stay local.
+
 [H-228](../formats/h228.md) reuses A29, A28 and A16 from
 [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
 (CERN-OHL-W-2.0 repository notice). Check the three STEP digests

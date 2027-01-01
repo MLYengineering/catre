@@ -1,6 +1,6 @@
-"""M5.13. Six straight Pad sides, fixed local stock bounds and positioned through Holes.
+"""M5.13. Five to eight straight Pad sides, fixed local stock bounds and positioned through Holes.
 
-The input STEP supplies geometry only. Retain all six line directions, even
+The input STEP supplies geometry only. Retain all line directions, even
 where the point offsets of two apparently symmetric bevels differ slightly.
 """
 from dataclasses import replace
@@ -22,7 +22,7 @@ def matches(stream):
     first = kinds.index('Hole')
     return ('Sketch_Block' in stream.words and kinds.count('Pad') == 1 and
             '2DCircle' not in kinds and 'Pocket' not in kinds and
-            kinds[:first].count('2DLine') == 6 and
+            kinds[:first].count('2DLine') in section_profile.SHARP_SIDES and
             kinds[first:].count('2DLine') == kinds.count('Hole'))
 
 
@@ -81,9 +81,9 @@ def inspect(raw):
 def build(plan, *, identity=None):
     """Compile and reread the entire document. The stored frame is local XY."""
     need(isinstance(plan, machining.Plan) and isinstance(plan.section, tuple)
-         and len(plan.section) == 6 and all(isinstance(c, section_profile.Corner) and
+         and len(plan.section) in section_profile.SHARP_SIDES and all(isinstance(c, section_profile.Corner) and
          c.radius == 0 for c in plan.section) and 1 <= len(plan.bores) <= MAX_THROUGH,
-         'expected six sharp corners and one to seven through Holes')
+         'expected five to eight sharp corners and one to seven through Holes')
     # STEP frame rotations can introduce -0.0. The stored wire reader
     # returns +0.0 at an axis. Use the same representation from the start.
     def coordinates(pair):

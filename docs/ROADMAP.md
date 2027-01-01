@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-228](../formats/h228.md) reaches seven through Holes on rounded or six-sided Pads. | [Drive sharp contours of different sizes](#next-offline-build). |
-| M6 · Regeneration | Three parts pass separate first- and last-Hole edits. The wrong center keeps the volume and fails the centroid check. | Check both rims and each center after native Update, save and fresh reopen. |
+| M5 · Construction | [H-231](../formats/h231.md) supports five to eight straight sides with up to seven through Holes. | [Drive multiple slots on a complete part](#next-offline-build). |
+| M6 · Regeneration | On A15 the wrong corner pair preserves volume, centroid and bounds. Comparing occupied material detects the error. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -83,14 +83,32 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Use one ordered sketch builder for convex five-, six- and eight-sided
-Pads. In the [H-221 sample](../state/h221.json) A14 has five sides
-and five through Holes, A15 has eight and seven. Keep A16 as the
-six-side control. Generate stable line, point, constraint and parent
-references from the edge count. Require full rank and all 14 initial
-and 14 edited stages on A14 and A15. Change the last diameter by 10%
-without the STEP. Refuse missing edges, reused IDs, displaced cuts,
-any residual face or lost rim. Retain the wrong-sketch control.
+Start with the complete micro limit switch plate A27 in the
+[H-221 manifest](../state/h221.json). The neutral reader recovers
+five obround slots, two vertical and three horizontal, and no bores.
+Build a Pad and five through cuts with explicit tangent endpoints.
+A slot is a single profile. Do not approximate it with overlapping
+Holes. Edit the widest slot from 5.6 to 5.0 mm using the CATPart
+alone. Keep the two end centers fixed. Verify the six stored stages
+before and after, both rims and a separate swept cut on the source.
+A wrong slot of equal width must fail a location check even if mass
+agrees. Stop at a lost tangent, misplaced opening or residual face.
+
+Then transfer the same operation to A18, the motor mount with four
+diagonal slots and seven bores. Keep its curved outer corners. Count
+a whole part only when the last edit and placed export pass. Reserve
+a native verdict for an authorized edit, Update, save and reopen.
+
+### Completed offline · variable sharp sides
+
+[H-231](../formats/h231.md) completes A14 and A15, with A16 as a
+six-side control. The 14 original and 14 edited stages on the new
+parts agree with separate construction. Two different contour edits
+on A15 retain the same scalar measurements but differ by 160 mm³ in
+each direction. Across all three parts the separate sewn-shell check
+misses the strict bounds on 34/40 stages. The cumulative targeted
+result is 15 of 61. This is separate from the native CATPart reader
+survey. No native verdict.
 
 ### Completed offline · longer Hole series
 

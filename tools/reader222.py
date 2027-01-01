@@ -51,7 +51,8 @@ def compare(exe, raw):
     entities = index('sketch_entities')
     by_ref = index('sketch_entities', 'native_ref')
     max_delta = 0.
-    for s, edge in zip(polygon_spec._EDGES, polygon_spec._path(plan), strict=True):
+    edges = [s for s in doc.links[15]['links']['_FtrList'] if doc.objects[s]['kind'] == '2DLine']
+    for s, edge in zip(edges, polygon_spec._path(plan), strict=True):
         line = by_ref[ref(s)]
         need(line['sketch'] == sketches[15] and not line['construction']
              and line['definition']['value']['kind'] == 'line', 'cadmpeg Pad line')
@@ -87,7 +88,8 @@ def compare(exe, raw):
                 length, = part.links(serial, 'values')
                 p = params[relation['value']['value']['value']]
                 need(p['native_ref'] == ref(length), 'cadmpeg distance binding')
-    need(len(constraints) == 18+2*len(plan.bores), 'cadmpeg constraint count')
+    pad_relations = 3*len(edges)
+    need(len(constraints) == pad_relations+2*len(plan.bores), 'cadmpeg constraint count')
 
     ops = [(f['id'], f['definition']['operation']) for f in design['features']]
     pad, = [op['value'] for _, op in ops if op['kind'] == 'extrude']
@@ -112,8 +114,9 @@ def compare(exe, raw):
         depth, = [p for p in params.values() if p['name'] == 'Depth' and p['owner']['value'] == key]
         need(diameter['native_ref'] == ref(fields['Diameter']) and diameter['value']['value'] == bore.diameter
              and depth['value']['value'] == plan.length, 'cadmpeg Hole parameters')
-    return dict(pad_limits=2, profile_edges=6, max_endpoint_delta_mm=max_delta, pad_relations=18,
-                hole_relations=len(constraints)-18, parameters=len(params), holes=len(holes),
+    return dict(pad_limits=2, profile_edges=len(edges), max_endpoint_delta_mm=max_delta,
+                pad_relations=pad_relations, hole_relations=len(constraints)-pad_relations,
+                parameters=len(params), holes=len(holes),
                 findings=findings, native_edit_verified=False)
 
 

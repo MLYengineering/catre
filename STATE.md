@@ -140,6 +140,14 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Variable sharp profiles, [H-231](formats/h231.md).** The same M5.13
+writer now handles convex Pads with five to eight straight sides and
+one to seven through Holes. A14 and A15 take the selected STEP sample
+to 15/61 whole offline transfers. A16 is a repeat. On A15 choosing
+the wrong diagonal changes 320 mm³ in total even when mass, centroid
+and bounds match. The separate sewn-shell check still fails strict
+bounds on 34/40 stages. No native run for these parts.
+
 **Longer Hole series, [H-228](formats/h228.md).** A29, A28 and A16
 keep five, seven and five through Holes respectively. All three pass
 separate first- and last-bore edits offline. The last edit preserves
@@ -418,8 +426,8 @@ eight-turn plate and its display. [H-221](formats/h221.md) isolates
 the box effect and transfers that writer to two more mounts.
 [H-222](formats/h222.md) adds two oblique parts.
 [H-228](formats/h228.md) extends both routes to seven Holes.
-Next vary the number of sharp edges and verify
-[the five- and eight-sided plates](docs/ROADMAP.md#next-offline-build).
+[H-231](formats/h231.md) varies the number of sharp sides.
+Next preserve [several obround slots on a whole plate](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

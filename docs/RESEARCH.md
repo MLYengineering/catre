@@ -366,6 +366,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-231](../formats/h231.md) · Offline candidate. Two more whole STEP
+plates support last-Hole and flat-end edits. The writer now counts sharp
+sides from five through eight. Exchanging equal-coordinate point handles
+can leave every constraint satisfied. On the cross plate, swapping the
+trimmed diagonal preserves volume, centroid and bounds. Each output
+has 160 mm³ outside the other. Native regeneration remains open.
+
 [H-228](../formats/h228.md) · Offline candidate. Two rounded plates
 and a six-sided T plate transfer from STEP and support last-Hole edits
 without the source. Forty stored stages agree with separate solids.

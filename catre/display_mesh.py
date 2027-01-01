@@ -157,7 +157,7 @@ def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
     return _tessellate(cgm,result,half_steps,sag,min_steps)
 
 
-def _sharp_anchors(book, nodes):
+def _sharp_anchors(book, nodes, sides):
     """Use one sample per vertex on both walls of a sharp oblique corner.
 
     Re-evaluating the incoming line at its upper limit can give a tiny
@@ -167,15 +167,15 @@ def _sharp_anchors(book, nodes):
     starts = {}
     for paths in nodes.values():
         plane, loop = paths[0]
-        if len(loop) == 6:
+        if len(loop) == sides:
             for _, vertex, _, curve, sense in loop:
-                need(sense == 7 and vertex not in starts, 'sharp corner ordering')
+                need(book[curve][0] == 24 and sense == 7 and vertex not in starts, 'sharp corner ordering')
                 starts[vertex] = lift(book, plane, curve)[0]
-    need(len(starts) == 12, 'sharp section corners')
+    need(len(starts) == 2*sides, 'sharp section corners')
     return starts
 
 
-def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_section=False,wide=False):
+def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_sides=0,wide=False):
     """Tessellate planar faces, half-turn bores and optional quarter-turn trims."""
     book=objects(cgm)
     root=result.body
@@ -188,7 +188,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
     flip={tag:(mask>>(4+i))&1 for i,tag in enumerate(roster)}
     nodes={f:face_cycles(book,f) for f in sorted(roster)}
-    anchors=_sharp_anchors(book,nodes) if sharp_section else {}
+    anchors=_sharp_anchors(book,nodes,sharp_sides) if sharp_sides else {}
     coords,edges,faces,radials,walls={},{},{},{},{}
     uses=defaultdict(list)
     def edge(e,u,v,dr,pts):
@@ -261,7 +261,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         strip=[v for pair in zip(bottom,top) for v in (pair if flip[f] else pair[::-1])]
         walls[f]=(x,y,r)
         faces[f]=[strip]
-    if (rounded_section or sharp_section) and not wide:
+    if (rounded_section or sharp_sides) and not wide:
         need(len(radials)+len(anchors)<255,'8-bit display rank limit')
     for f,paths in nodes.items():
         contours=[]

@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-231 · Can the driven outline follow the number of straight sides?](H-231.md)
+
 M5 and M6 · [H-228 · Does the last Hole still drive the result after the display outgrows one-byte indices?](H-228.md)
 
 M5 and M6 · [H-222 · Can a sharp oblique sketch drive the complete drilled part?](H-222.md)

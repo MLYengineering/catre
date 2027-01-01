@@ -34,7 +34,7 @@ def _bodies(book):
         if len(tail) != 31:
             continue
         child, data = book[root]
-        if child == 0x5c and len(cgm_check.counted(root, data)[0]) in (6, 8, 12, 16):
+        if child == 0x5c and len(cgm_check.counted(root, data)[0]) in section_wire.EDGE_COUNTS:
             sketches.append(tag)
         if child == 0x65:
             solids.append(tag)
@@ -43,9 +43,10 @@ def _bodies(book):
 
 
 def _corners(wire, ring):
-    """Intersect the stored straight tangents to recover each virtual corner."""
+    """Keep sharp vertices or intersect the tangents at each round."""
     need(len(wire) == len(ring['edges']), 'wire and solid edge counts disagree')
     corners = []
+    polygon = all(s.center is None for s in wire)
     for i, segment in enumerate(wire):
         edge = ring['edges'][i]
         a = ring['points'][edge['start']]
@@ -54,7 +55,7 @@ def _corners(wire, ring):
              'wire and solid disagree')
         if segment.center is None:
             need(edge['kind'] == 'line', 'missing straight side')
-            if len(wire) == 6:
+            if polygon:
                 corners.append(Corner(segment.start))
         else:
             before, after = wire[i-1], wire[(i+1) % len(wire)]

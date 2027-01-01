@@ -1,4 +1,4 @@
-"""H-218. Bind a six- or eight-turn Pad to its directed sketch and through Holes."""
+"""H-218. Bind a stepped or sharp convex Pad to its directed sketch and through Holes."""
 from math import dist
 
 from . import rounded_history, section_wire
@@ -7,6 +7,7 @@ from .centering import attrs, local_point
 from .cgm_check import objects
 from .lineage import serial_fields
 from .scope import need
+from .section_profile import SHARP_SIDES
 from .sections import compact_at
 from .spec_stream import parse, ref
 
@@ -18,8 +19,8 @@ _TOL = 1e-8
 def history(cgm, spec, identity, j, *, polygon=False):
     """Keep the per-cut scopes and allocate one parent cell per Pad wall."""
     n = sum(name.startswith('outer') for name in j.ids)
-    need(n in ((6,) if polygon else _SIZES), 'unexpected Pad perimeter')
-    return rounded_history._history(cgm, spec, identity, j, n)
+    need(n in (SHARP_SIDES if polygon else _SIZES), 'unexpected Pad perimeter')
+    return rounded_history._history(cgm, spec, identity, j, n, polygon=polygon)
 
 
 def _check_profile(spec, sketch, wire):
@@ -82,7 +83,8 @@ def _check_profile(spec, sketch, wire):
 def verify(cgm, spec, graph, *, polygon=False):
     """Trace saved scopes, cell labels, profile carriers and all intermediate shells."""
     book = objects(cgm)
-    result, profile = rounded_history._verify(book, spec, graph, (6,) if polygon else _SIZES)
+    sizes = SHARP_SIDES if polygon else _SIZES
+    result, profile = rounded_history._verify(book, spec, graph, sizes, polygon=polygon)
     wire = section_wire.read_wire(book, profile.body)
     result['profile_serials'] = _check_profile(spec, profile.feature, wire)
     result['reentrant_labels'] = tuple(i for i, edge in enumerate(wire, 1) if edge.reverse)

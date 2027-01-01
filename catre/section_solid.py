@@ -1,4 +1,4 @@
-"""Read a drilled rounded or six-sided R21 extrusion from the selected CGM shell.
+"""Read a drilled rounded or polygonal R21 extrusion from the selected CGM shell.
 
 The only inputs are the stream and a body tag. This checks the saved
 geometry independently of the sketch, journal, display and specification.
@@ -10,6 +10,7 @@ from math import copysign, cos, dist, isfinite, pi, sin, sqrt, tau
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
 from .circle_check import cylinder
 from .scope import need, unpack
+from .section_profile import SHARP_SIDES
 
 
 _TOL = 1e-8
@@ -93,17 +94,22 @@ def _rim(book, plane, entry, bore, *, polygon=False):
 def _cap(book, plane, paths):
     """Recover directed rims from one horizontal face."""
     rims, holes = {}, []
+    # Inspect the outer loop only. A polygon may also have circular
+    # openings, and a rounded rectangle has as many trims as an octagon.
+    outer = paths[0][1]
+    polygon = all(book[item[3]][0] == 24 for item in outer)
+    need(len(outer) in (SHARP_SIDES if polygon else (8, 12, 16)), 'cap loop size')
     for i, (_, loop) in enumerate(paths):
-        need(len(loop) in ((2,) if i else (6, 8, 12, 16)), 'cap loop size')
+        need(not i or len(loop) == 2, 'cap loop size')
         for item in loop:
             need(item[0] not in rims, 'reused cap edge')
-            rims[item[0]] = _rim(book, plane, item, i != 0, polygon=len(loop) == 6)
+            rims[item[0]] = _rim(book, plane, item, i != 0, polygon=not i and polygon)
         if i:
             a, b = (rims[item[0]] for item in loop)
             need(loop[0][3] == loop[1][3] and a.span != b.span, 'incomplete bore')
             x, y, r = a.circle
             holes.append((x, y, 2*r))
-    need(len(holes) <= (7 if len(paths[0][1]) in (6, 8) else 4), 'too many through bores')
+    need(len(holes) <= (7 if polygon or len(outer) == 8 else 4), 'too many through bores')
     return rims, sorted(holes)
 
 
@@ -115,15 +121,15 @@ def check_clearance(points, circles, holes):
     for counting crossings through a shared junction.
     """
     spans = list(zip(points, points[1:]+points[:1], circles, strict=True))
-    if len(points) == 6:
+    if not any(circles):
         # Convex half-spaces give distances to oblique sides without
         # approximating the bevel by its axis-aligned bounding box.
-        need(not any(circles), 'expected six straight sides')
+        need(len(points) in SHARP_SIDES, 'unsupported polygon size')
         for i, ((x, y), (a, b), _) in enumerate(spans):
             dx, dy = a-x, b-y
             length = dist((x, y), (a, b))
             need(length > .001 and all(dx*(v-y)-dy*(u-x) > length*_TOL
-                 for j, (u, v) in enumerate(points) if j not in (i, (i+1) % 6)), 'polygon winding')
+                 for j, (u, v) in enumerate(points) if j not in (i, (i+1) % len(points))), 'polygon winding')
             need(all(dx*(v-y)-dy*(u-x) > length*(d/2+.001) for u, v, d in holes),
                  'bore reaches polygon side')
         for i, (x, y, d) in enumerate(holes):
@@ -163,9 +169,10 @@ def check_clearance(points, circles, holes):
 def _profile(rows, holes):
     """Build the indexed ring and check tangency and hole clearance."""
     points, edges = [], []
+    polygon = all(row.circle is None for row in rows)
     for i, row in enumerate(rows):
         prev, nxt = rows[i-1], rows[(i+1) % len(rows)]
-        need((len(rows) == 6 or bool(row.circle) != bool(prev.circle)) and dist(row.start, prev.end) < _TOL,
+        need((polygon or bool(row.circle) != bool(prev.circle)) and dist(row.start, prev.end) < _TOL,
              'profile junction')
         edge = dict(start=i, end=(i+1) % len(rows), kind='arc' if row.circle else 'line')
         # Use the straight endpoint to avoid a residual sin(pi) in an axial coordinate.
@@ -181,7 +188,7 @@ def _profile(rows, holes):
                 length = sign*dist(line.start, line.end)
                 need(dist((dx, dy), (-sin(u/r)*length, cos(u/r)*length)) < _TOL, 'arc tangent')
         edges.append(edge)
-    if len(rows) != 6:
+    if not polygon:
         need(sum(-1 if row.reverse else 1 for row in rows if row.circle) == 4, 'profile winding')
     check_clearance(points, [row.circle for row in rows], holes)
     return dict(points=points, edges=edges)
@@ -258,7 +265,7 @@ def read(cgm, solid):
     for kind in (91, 101, 96):
         (shell,), _ = counted(shell, payload(book, shell, kind))
     faces, flags = counted(shell, payload(book, shell, 97))
-    need(len(faces) == len(set(faces)) and 8 <= len(faces) <= 26, 'face count')
+    need(len(faces) == len(set(faces)) and 7 <= len(faces) <= 26, 'face count')
     mask = int.from_bytes(flags[:-2], 'little')
     need(flags[-2:] == b'\xff\xff' and len(flags) == (len(faces)+11)//8+2 and
          mask & 15 == 1 and mask >> (4+len(faces)) == 0, 'shell flags')

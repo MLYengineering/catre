@@ -15,6 +15,7 @@ from .display_mesh import _tessellate
 from .plate_measure import _triangles
 from .product import Identity
 from .scope import count, need, unpack
+from .section_profile import SHARP_SIDES
 from .section_solid import read as read_solid
 
 
@@ -27,10 +28,12 @@ def mesh(cgm, solid, feature):
     report = read_solid(cgm, solid)
     result = SimpleNamespace(body=solid, feature=feature)
     wide = 5 <= len(report['holes']) <= 7
-    if len(report['ring']['edges']) == 6:
-        need(report['holes'], 'sharp section display requires a bore')
-        return _tessellate(cgm, result, 24, SAG, 12, sharp_section=True, wide=wide)
-    if len(report['ring']['edges']) > 8:
+    # Eight trims can describe an octagon or four tangent rounds.
+    edges = report['ring']['edges']
+    if all(e['kind'] == 'line' for e in edges):
+        need(len(edges) in SHARP_SIDES and report['holes'], 'sharp section display requires a bore')
+        return _tessellate(cgm, result, 24, SAG, 12, sharp_sides=len(edges), wide=wide)
+    if len(edges) > 8:
         # With more bends choose chords by sag, keeping every quadrant
         # extremum. Refuse overflow rather than increasing the sag to fit.
         return _tessellate(cgm, result, 24, _CONCAVE_SAG, 8, rounded_section=True)
@@ -53,7 +56,10 @@ def _samples(scene):
     need(scene[187:192] == bytes.fromhex('ffff020001'), 'section point table')
     n, p = length(192)
     m, p = length(p)
-    need(0 < m <= n <= 65535 and n-m in (0, 12) and scene[p:p+4] == bytes(4),
+    # Sharp sections leave one sample per corner on each cap outside
+    # the radial normal prefix. On rounded sections all samples are smooth.
+    need(0 < m <= n <= 65535 and (n == m or n-m in (2*s for s in SHARP_SIDES))
+         and scene[p:p+4] == bytes(4),
          'section normal coverage')
     table = p+4
     words, p = length(table+(n+3)//4)
@@ -117,8 +123,10 @@ def _topology(faces, edges, points, triangles, smooth):
     result = dict(signed_quarters=quarters, bores=bores, euler_characteristic=euler)
     if len(points) != smooth:
         low, high = (sorted([x, y] for x, y, z in points[smooth:] if z == h) for h in levels)
-        need(not quarters and len(low) == 6 and low == high and len(faces) == 8+2*len(bores)
-             and len(edges) == 18+6*len(bores), 'sharp section display topology')
+        sides = len(low)
+        walls_count = sides+2*len(bores)
+        need(not quarters and sides in SHARP_SIDES and low == high and len(faces) == walls_count+2
+             and len(edges) == 3*walls_count, 'sharp section display topology')
         result['sharp_corners'] = low
     else:
         need(sum(1 if r > 0 else -1 for _, _, r in quarters) == 4, 'section display topology')
@@ -157,7 +165,8 @@ def _measure(data, solid, feature):
     material = measure(points, triangles)
     topology = _topology(faces, edges, points, triangles, len(normals))
     if 'sharp_corners' in topology:
-        need(len(vertices) == 12+4*len(topology['bores']), 'sharp section display vertices')
+        need(len(vertices) == 2*len(topology['sharp_corners'])+4*len(topology['bores']),
+             'sharp section display vertices')
         material.update(topology)
     elif len(topology['signed_quarters']) > 4:
         need(maximum <= _CONCAVE_SAG, 'section display sag')

@@ -18,7 +18,7 @@ def main():
     shape = step.add_mutually_exclusive_group()
     shape.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
     shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–7 through Holes')
-    shape.add_argument('--polygon', action='store_true', help='fit a convex six-line Pad and 1–7 through Holes')
+    shape.add_argument('--polygon', action='store_true', help='fit a convex 5–8 sided Pad and 1–7 through Holes')
     step.add_argument('--tangencies', action='store_true', help='add eight line–arc constraints with --rounded')
     step.add_argument('--constrain-outline', action='store_true',
                       help='with --rounded, add tangencies, side directions, spans and center offsets')

@@ -1,4 +1,4 @@
-"""R21 CGM candidate for a rounded orthogonal or six-sided convex XY section.
+"""R21 CGM candidate for a rounded orthogonal or straight convex XY section.
 
 Parameters on the circles are positive arc lengths, measured from +X. The
 trim always increases. A right turn uses the high end of its chart first.
@@ -10,6 +10,10 @@ from struct import pack
 from .cgm_check import counted, decode_targets, lift, payload
 from .cgm_pad import axes, body, incidence
 from .scope import need, unpack
+from .section_profile import SHARP_SIDES
+
+ROUNDED_EDGES = (8, 12, 16)
+EDGE_COUNTS = frozenset(SHARP_SIDES + ROUNDED_EDGES)
 
 _AXES = ((1., 0.), (0., 1.), (-1., 0.), (0., -1.))
 _EPS = 1e-8
@@ -43,7 +47,7 @@ def polygon_lines(points):
     Require each other vertex strictly left of every directed side. A
     positive turn at each join alone would allow a self-crossing star.
     """
-    need(len(points) == 6, 'expected six sharp corners')
+    need(len(points) in SHARP_SIDES, 'expected five to eight sharp corners')
     lines = []
     for i, a in enumerate(points):
         b = points[(i+1) % len(points)]
@@ -92,14 +96,17 @@ def segments(ring):
     points = [_xy(p) for p in ring['points']]
     edges = ring['edges']
     n = len(edges)
-    need(n == len(points) == len(set(points)) and n in (6, 8, 12, 16), 'invalid junction count')
+    need(n == len(points) == len(set(points)) and n in EDGE_COUNTS, 'invalid junction count')
+    # Both a sharp octagon and a four-round plate have eight edges.
+    polygon = n in SHARP_SIDES and all(isinstance(e, dict) and e.get('kind') == 'line' for e in edges)
+    need(polygon or n in ROUNDED_EDGES, 'invalid section edge types')
     for i, edge in enumerate(edges):
-        arc = n != 6 and i % 2
+        arc = not polygon and i % 2
         need(isinstance(edge, dict) and edge.get('kind') == ('arc' if arc else 'line') and
              (arc or edge.get('via') is None) and
              type(edge.get('start')) is type(edge.get('end')) is int and
              (edge['start'], edge['end']) == (i, (i+1) % n), 'invalid indexed ring')
-    if n == 6:
+    if polygon:
         return polygon_lines(points)
     lines = [_line(points[i], points[i+1]) for i in range(0, n, 2)]
     result = []
@@ -194,7 +201,7 @@ def read_wire(book, sketch_tag, support=None):
     (wire,), bbox = counted(sketch_tag, payload(book, sketch_tag, 0x5b))
     edges, flags = counted(wire, payload(book, wire, 0x5c))
     n = len(edges)
-    need(n in (6, 8, 12, 16) and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
+    need(n in EDGE_COUNTS and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
          and unpack(flags, 1, f'{2*n+2}H') == (1,)*(2*n+1)+(3,), 'wire roster')
     links, reversed_edges = [], set()
     for i, edge in enumerate(edges):
@@ -202,13 +209,13 @@ def read_wire(book, sketch_tag, support=None):
         need(trailer == b'\1', 'sketch edge sense')
         # Straight edges anchor the direction. At each arc, topology alone
         # determines whether its high-parameter vertex comes first.
-        if n != 6 and i % 2 and row[1] == links[-1][1]:
+        if n in ROUNDED_EDGES and i % 2 and row[1] == links[-1][1]:
             reversed_edges.add(i)
             row = [row[1], row[0], row[3], row[2]]
         links.append(row)
     need(len({row[0] for row in links}) == n, 'reused vertex')
 
-    parts, curves = [], set()
+    trims, curves = [], set()
     for i, (start, end, left, right) in enumerate(links):
         need(end == links[(i+1) % n][0], 'disconnected wire')
         (point,), flag = decode_targets(start, payload(book, start, 0x5d), 1)
@@ -224,17 +231,25 @@ def read_wire(book, sketch_tag, support=None):
              len(domain) == 17 and domain[0] == 15 and unpack(domain, 1, '2d') == (a, b),
              'curve mapping')
         curves.add(chart)
-        payload(book, chart, 0x19 if n != 6 and i % 2 else 0x18)
+        trims.append((chart, a, b))
+
+    # Classify the complete wire by its carriers, before accepting any
+    # oblique plane chart. One replaced arc cannot turn it into a polygon.
+    polygon = n in SHARP_SIDES and all(k in book and book[k][0] == 0x18 for k in curves)
+    need(polygon or n in ROUNDED_EDGES, 'invalid wire curve types')
+    parts = []
+    for i, (chart, a, b) in enumerate(trims):
+        payload(book, chart, 0x19 if not polygon and i % 2 else 0x18)
         if i == 0:
             if support is None:
                 (support,), _ = decode_targets(chart, book[chart][1], 1)
             plane = payload(book, support, 0x27)
             need(len(plane) == 41 and unpack(plane, 0, '3dB2d') == (0, 0, 0, 238, 1, 1),
                  'wire requires unit XY')
-        parts.append(_read_edge(book, chart, support, a, b, i in reversed_edges, polygon=n == 6))
+        parts.append(_read_edge(book, chart, support, a, b, i in reversed_edges, polygon=polygon))
 
     need(bbox == pack('<IB', 1, 1)+_box(parts)+b'\xff\xff', 'wire bounds')
-    if n == 6:
+    if polygon:
         lines = polygon_lines([s.start for s in parts])
         for s, expected in zip(parts, lines, strict=True):
             need(s.direction == expected.direction and (s.lo, s.hi) == (expected.lo, expected.hi)

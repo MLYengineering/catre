@@ -150,7 +150,7 @@ def run(path, *, fit_mm=None, polygon=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--polygon', action='store_true', help='also test the sharp six-line Pad')
+    parser.add_argument('--polygon', action='store_true', help='also test a convex Pad with 5–8 straight sides')
     parser.add_argument('--fit-mm', type=float, help='allow a separate nominal signed comparison')
     parser.add_argument('--out', type=Path, help='unused .CATPart path for one exact original')
     args = parser.parse_args()

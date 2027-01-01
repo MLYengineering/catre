@@ -1,4 +1,4 @@
-"""Opt-in conversion of a rounded or six-sided prism in the local Pad frame."""
+"""Opt-in conversion of a rounded or straight-sided prism in the local Pad frame."""
 from . import machining, polygon_part, rounded_part, section_reader, section_solid
 from . import step_export, step_frame, step_import
 from .check_document import read_regions

@@ -167,7 +167,8 @@ def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circula
     intermediate solid. The gap before the support is a fitted counter.
     Stamps are administrative inputs, one pair for each of the ten scopes.
     """
-    need(profile_edges in (4,6,8,12,16) and (not circular or profile_edges==4), 'unsupported Pad profile')
+    from .section_profile import SHARP_SIDES
+    need(profile_edges in (4,*SHARP_SIDES,12,16) and (not circular or profile_edges==4), 'unsupported Pad profile')
     bodies=[]
     for f in frames:
         if f.kind==0x5b:
