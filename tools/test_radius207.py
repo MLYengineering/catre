@@ -1,4 +1,5 @@
 """H-207. Forecast and match, with swapped orientation and equal volume as controls. Standard library only."""
+from dataclasses import replace
 import json
 from math import dist
 import os
@@ -71,6 +72,8 @@ class Controls(unittest.TestCase):
         self.assertAlmostEqual(*out['volume_mm3'], 7)
         self.assertTrue(out['same_boundary'])
         self.assertEqual((out['radius_changed'], out['carrier_moved'], out['corners_moved']), (0, 2, 4))
+        # Top and bottom keep their area, yet their hole is elsewhere.
+        self.assertEqual((out['only_trim_changed'], out['untouched']), (2, 7))
         self.assertGreater(dist(*out['centroid_mm']), .02)
 
     def test_other_boundary_is_refused(self):
@@ -94,10 +97,56 @@ class Controls(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv('CATRE_DEV206'), 'no development parts')
 class Native(unittest.TestCase):
+    def test_shaft_that_ends_in_a_cone(self):
+        """A rim of this shaft lies on a cone. Its points would not move straight out."""
+        from pathlib import Path
+        path, = Path(os.environ['CATRE_DEV206']).glob('4c2b107bdc1b*')
+        with self.assertRaisesRegex(brep206.Open, 'not cut square'):
+            r.forecast(brep206.shown(path.read_bytes())[1], 1.5, 1.8)
+
     def test_height_pair(self):
         out = r.native(os.environ['CATRE_DEV206'])
         self.assertEqual([out[k] for k in ('same_boundary', 'faces', 'radius_changed', 'carrier_moved', 'only_trim_changed',
                                            'untouched', 'corners_moved', 'planes_turned')], [True, 23, 0, 1, 6, 16, 6, 0])
+
+
+class Reviewed(unittest.TestCase):
+    """Counterexamples of the review of #121, each of which an earlier version got wrong."""
+    def test_another_edge_in_the_way(self):
+        """The bore of K15 grown past its own head, and the head shrunk below the bore."""
+        h = part('features/K15_counterbore.CATPart')
+        for radius, target in ((5, 10), (9, 4)):
+            with self.assertRaisesRegex(brep206.Open, 'another edge is in the way'):
+                r.forecast(h, radius, target)
+        self.assertEqual(len(r.forecasts(h, [(5, 10, None), (9, 12, None)]).faces), 4)
+
+    def test_two_shells_match(self):
+        """The same body twice, 1000 mm apart, in one volume."""
+        h = part('features/K13_blind.CATPart')
+        s, = h.solid.shells.values()
+        move = lambda p: (p[0]+1000, p[1], p[2])
+        shift = 10**6
+        loops = lambda f: tuple(replace(q, tag=q.tag+shift, uses=tuple(replace(u, edge=u.edge+shift) for u in q.uses)) for q in f.loops)
+        faces = [replace(f, tag=f.tag+shift, loops=loops(f)) for f in s]
+        edges = {k+shift: replace(e, tag=k+shift, start=e.start+shift, end=e.end+shift) for k, e in h.solid.edges.items()}
+        solid = replace(h.solid, shells={**h.solid.shells, shift: faces}, edges={**h.solid.edges, **edges})
+        two = replace(h, solid=solid, total=None,
+                      surfaces={**h.surfaces, **{k+shift: replace(v, origin=move(v.origin)) for k, v in h.surfaces.items()}},
+                      limits={**h.limits, **{(k+shift, n): v for (k, n), v in h.limits.items()}},
+                      places={**h.places, **{k+shift: move(v) for k, v in h.places.items()}})
+        self.assertEqual(brep206.check(two), [])
+        out = r.compare(two, two)
+        self.assertEqual((out['same_boundary'], out['faces'], out['untouched']), (True, 18, 18))
+
+    def test_carriers(self):
+        from math import cos, sin
+        cone = brep206.Surface(1, brep206.CONE, (0., 0., 0.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.), 10., angle=1.)
+        self.assertFalse(r.same_carrier(cone, replace(cone, z=(0., 0., -1.))))
+        self.assertTrue(r.same_carrier(cone, replace(cone, origin=(0., 0., 5*sin(1)), radius=10+5*cos(1))))
+        ball = brep206.Surface(1, brep206.SPHERE, (1., 2., 3.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.), 0., 4.)
+        self.assertTrue(r.same_carrier(ball, replace(ball, z=(1., 0., 0.), x=(0., 1., 0.), y=(0., 0., 1.))))
+        plane = brep206.Surface(1, brep206.PLANE, (0., 0., 0.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.))
+        self.assertFalse(r.same_carrier(plane, replace(plane, z=(4e-4, 0., 1.))))
 
 
 class Together(unittest.TestCase):

@@ -254,3 +254,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
 | H-206 | [Do the stored signs fix the orientation of a body without a choice?](H-206.md) |
 | H-207 | [What does a change of one radius change in the stored body?](H-207.md) |
+| H-216 | [Do the sign rules hold where the faces are freeform?](H-216.md) |

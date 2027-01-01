@@ -95,13 +95,17 @@ class Reader(unittest.TestCase):
     def test_table_points_at_the_bytes(self):
         bench = Bench()
         rows = b.table(bench.book, bench.shape())
+        self.assertEqual(rows['solid_bytes'], [10288, 10293, 10301])
         for face in rows['faces']:
-            lo, hi = face['face_bytes']
+            lo, start, hi = face['face_bytes']
+            self.assertTrue(lo < start < hi)
             self.assertEqual(bench.stream[lo+2], b.FACE)
             for q in face['loops']:
                 self.assertEqual(bench.stream[q['bytes'][0]+2], b.LOOP)
                 for u in q['uses']:
-                    self.assertEqual(bench.stream[u['edge_bytes'][0]+2], b.EDGE)
+                    edge = rows['edges'][str(u['edge'])]
+                    self.assertEqual(bench.stream[edge['bytes'][0]+2], b.EDGE)
+                    self.assertEqual([bench.stream[x['bytes'][0]+2] for x in edge['stations']], [b.STATION]*2)
         self.assertEqual(len(rows['vertices']), 12)
         json.dumps(rows)
 
@@ -233,23 +237,74 @@ class Controls(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<d', self.bench.data, at)[0], 15)
         struct.pack_into('<d', self.bench.data, at, 18.)
         bad = self.findings()
-        self.assertTrue(any(x.startswith('corners apart') for x in bad), bad)
+        self.assertTrue(any(x.startswith('corners apart by 18 mm') for x in bad), bad)      # the angle moves too
 
-    def test_edge_named_by_one_face_only(self):
-        """Give a wall the seam of nobody: lead one use to another edge between the same classes."""
+    def test_use_led_to_another_edge(self):
+        """One byte leads a use one allocation further back. The edge it names is no neighbour."""
         loop = self.bench.book.records[self.wall.loops[0].tag]
         first = self.wall.loops[0].uses[0].edge
-        bench = self.bench
         i = 1
-        names, _ = b.refs(loop)
-        for k, name in enumerate(names):
+        for name in b.refs(loop)[0]:
             _, j = b.token(loop.tag, loop.data, i)
             if name == first and j-i == 1:
-                bench.data[loop.body+i] += 4                      # one allocation further back
+                self.bench.data[loop.body+i] += 4
                 break
             i = j
+        book = b.walk(bytes(self.bench.data))
+        runs = b.circulation(b.solid(book, self.bench.tag))
+        self.assertEqual(sorted(len(v) for v in runs.values()).count(1), 1)          # the edge that lost its use
+        with self.assertRaisesRegex(b.Open, 'curve is not one of the edge'):
+            self.bench.shape()
+
+    def test_bits_one_and_two(self):
+        """They move no corner here. Only the comparison with the stored parameters sees them."""
+        for which in (1, 2):
+            bench = Bench()
+            bench.bit(self.wall.loops[0].tag, 1, which)
+            book = b.walk(bytes(bench.data))
+            bad = b.check(bench.shape(), book)
+            self.assertEqual(len(bad), 1)
+            self.assertIn(f'against bit {which}', bad[0])
+
+    def test_other_half_of_a_circle(self):
+        """Both halves share their ends. Corners, graph and pairs agree, the quarters of the edge do not."""
+        h = self.bench.shape()
+        q = next(q for q in self.ring.loops if not q.outer)
+        lo, hi, how = h.limits[q.tag, 0]
+        turn = 2*pi*h.curves[q.uses[0].curve].radius
+        h.limits[q.tag, 0] = lo, hi-turn if hi > lo else hi+turn, how
+        bad = b.check(h)
+        self.assertTrue(any(x.startswith(f'edge {q.uses[0].edge} is stated 21.2') for x in bad), bad)
+
+    def test_numbers_that_are_none(self):
+        """Not a number, infinite and out of range end in Open, also in a list without members."""
+        from struct import pack_into
+        r = self.bench.book.records[self.wall.surface]
+        for value in (float('nan'), float('inf'), 1e300):
+            bench = Bench()
+            pack_into('<d', bench.data, r.body, value)
+            with self.assertRaises(b.Open):
+                bench.shape()
+        face = self.bench.book.records[self.wall.tag]
+        self.bench.data[face.body] = 0x80
         with self.assertRaises(b.Open):
-            bench.shape()
+            self.bench.shape()
+
+    def test_single_bytes_never_escape(self):
+        """Every 23rd byte of the last body, set to three values. Anything but Open is an error of the reader."""
+        first = self.bench.book.records[self.faces[0].tag].start-400
+        read = 0
+        for at in range(first, self.bench.book.end, 23):
+            for value in (0, 0x80, 0xff):
+                data = bytearray(self.bench.stream)
+                data[at] = value
+                try:
+                    book = b.walk(bytes(data))
+                    b.check(b.shape(book, b.solid(book, self.bench.tag)), book)
+                    read += 1
+                except b.Open:
+                    continue
+        self.assertGreater(read, 20)
 
     def test_older_stream_is_refused(self):
         with self.assertRaises(b.Open):

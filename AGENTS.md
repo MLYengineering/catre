@@ -38,7 +38,7 @@ For one through Hole inside the rectangle run `python3 -m unittest tools.test_fl
 Use `python3 -m tools.floor168 --kernel` and optionally `--cadmpeg PATH`.
 Compare the lower rim, its parent and the unchanged stock entrance separately.
 
-For the stored body read from CGM alone run `python3 -S -m unittest tools.test_brep206 tools.test_radius207`.
+For the stored body read from CGM alone run `python3 -S -m unittest tools.test_brep206 tools.test_radius207 tools.test_freeform216 tools.test_torus_sense`.
 With CadQuery add `python3 -m unittest tools.test_kernel206`. Use `python3 -S -m tools.brep206 PART` and
 `python3 -S -m tools.radius207 BEFORE AFTER` before trusting equal volume or equal topology. See [H-206](formats/h206.md).
 

@@ -1048,7 +1048,7 @@
     true
    ],
    "old_to_new_mm3": [
-    23577.652865191,
+    23577.652865192,
     11117.311002891
    ],
    "forecast_to_new_mm3": [
@@ -1062,43 +1062,39 @@
   "paths": 807,
   "counts": {
    "another boundary": {
-    "all": 80
+    "all": 115
    },
    "not matched": {
     "edge with other than two uses": 19,
-    "too many symmetries": 61
+    "too many symmetries": 2
    },
    "not placed": {
     "catalog: signature": 20,
     "catalog: trailer": 3,
     "circle form": 11,
-    "corner that no station places": 184,
-    "curve class 1d": 17,
-    "curve is not one of the edge": 4,
-    "cylinder form": 14,
+    "corner that no station places": 226,
+    "curve is not one of the edge": 5,
+    "cylinder form": 15,
+    "great circle form": 1,
     "history: body link": 3,
     "history: scope version": 112,
-    "no allocation run, an older object stream": 595,
-    "no shown volumes": 576,
+    "no allocation run, an older object stream": 596,
+    "no shown volumes": 581,
     "reference width": 36,
-    "several shown volumes": 399,
+    "several shown volumes": 402,
     "shell bits": 21,
-    "surface class 2c": 13,
-    "surface class 2d": 2,
-    "surface class 32": 19,
-    "surface class 34": 35,
     "surface class 39": 1,
     "surface class 3d": 3,
-    "turn of a chart curve": 163
+    "turn of a chart curve": 1
    },
    "same boundary": {
-    "both or only a trim": 13,
-    "only carriers that moved": 65,
+    "both or only a trim": 18,
+    "only carriers that moved": 113,
     "only radii": 4,
-    "same body": 337
+    "same body": 492
    },
    "same stream": {
-    "all": 45
+    "all": 55
    }
   }
  }

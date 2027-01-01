@@ -17,6 +17,7 @@ from math import dist, log10
 from multiprocessing import Pool
 from pathlib import Path
 import re
+from struct import unpack_from
 
 from tools import brep206
 from tools.brep206 import NAMES, Open, WRAPPER
@@ -44,7 +45,7 @@ def bits(book, h, count):
                     count['bit1', (1 if u.bits & 2 else -1) == grows*space] += 1
 
 
-def slack(book, h, count):
+def slack(book, h, count, seen):
     """The two curves of an edge, lifted through their own surfaces, against the distance the edge allows itself."""
     cache = {}
 
@@ -63,14 +64,19 @@ def slack(book, h, count):
                 far = max(dist(lift(link.first, a), lift(link.second, b)) for a, b in link.samples)
             except Open:
                 continue
-            count['sampled edge within its own tolerance', far <= link.slack*1.01+1e-9] += 1
-            if link.slack > 1e-3:
-                count['sampled edge with a tolerance above 0.001 mm'] += 1
-            if far > link.slack/2:
-                count['sampled edge uses more than half of it'] += 1
+            count['sampled edge', 'within its tolerance'] += far <= link.slack+1e-12
+            count['sampled edge', 'within 1 percent and 1e-9 mm more'] += far <= link.slack*1.01+1e-9
+            count['sampled edge', 'all'] += 1
+            if w not in seen:
+                seen.add(w)
+                count['distinct sampled edge', 'within its tolerance'] += far <= link.slack+1e-12
+                count['distinct sampled edge', 'within 1 percent and 1e-9 mm more'] += far <= link.slack*1.01+1e-9
+                count['distinct sampled edge', 'all'] += 1
+                r = book.get(w)
+                count['distinct sampled edge', 'stored with a minus sign first'] += unpack_from('<d', r.data, brep206.refs(r)[1]+19)[0] < 0
 
 
-def volume(book, tag, count, shown):
+def volume(book, tag, count, shown, seen, memo):
     count['volumes'] += 1
     try:
         s = brep206.solid(book, tag)
@@ -106,30 +112,41 @@ def volume(book, tag, count, shown):
     if shown:
         count['shown', 'graphs'] += 1
     try:
-        h = brep206.shape(book, s)
+        h = brep206.shape(book, s, memo=memo)
     except Open as why:
         count['place open', str(why)] += 1
         return
     count['placed'] += 1
     bits(book, h, count)
-    slack(book, h, count)
+    slack(book, h, count, seen)
     for f in (f for fs in s.shells.values() for f in fs):
         count['face', NAMES[h.surfaces[f.tag].kind]] += 1
+        if shown:
+            count['shown face', NAMES[h.surfaces[f.tag].kind]] += 1
         for q in f.loops:
             size = brep206._ring_area(h, q)
             count['loop area has the face sign' if q.outer else 'inner loop area has the other sign',
                   (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
+            if h.surfaces[f.tag].kind in brep206.FREE:
+                count['loop of a freeform face has its sign', (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
     for source, n in h.how.items():
         count['limits from', source] += n
-    count['poles'] += h.poles
+    for f in (f for fs in s.shells.values() for f in fs):
+        for q in f.loops:
+            count['pole', NAMES[h.surfaces[f.tag].kind]] += len(h.jumps[q.tag])
     for name, far in (('corner gap', h.gap), ('chart gap', h.slack)):
         count[name+' below 1e', max(-9, int(log10(far))) if far > 0 else -9] += 1
-    bad = brep206.check(h)
+    bad = brep206.check(h, book)
+    for shell, v in h.integrate()['shells'].items():
+        count['shell volume positive', v > 0] += 1
     count['findings', bool(bad)] += 1
     count['volume positive', h.integrate()['volume'] > 0] += 1
     if shown:
         count['shown', 'placed'] += 1
         count['shown', 'without finding'] += not bad
+        if any(x.kind in brep206.FREE for x in h.surfaces.values()):
+            count['shown', 'with freeform faces'] += 1
+            count['shown', 'with freeform faces, without finding'] += not bad
 
 
 def one(job):
@@ -153,8 +170,10 @@ def one(job):
     except Open as why:
         visible = []
         count['history', str(why)] += 1
+    seen, memo = set(), {}
     for tag in brep206.solids(book):
-        volume(book, tag, count, tag in visible)
+        volume(book, tag, count, tag in visible, seen, memo)
+    count['files with a visible body placed'] += count['shown', 'placed'] > 0
     return count, sha256(stream).hexdigest()
 
 
@@ -180,6 +199,7 @@ def survey(folder, manifest, workers=4):
         node[str(key[-1])] = n
     return dict(hypothesis='H-206', catia_tested=False,
                 input=dict(opened=len(jobs), not_listed_left_closed=len(files)-len(jobs),
+                           listed_parts_not_in_the_folder=len(set(listed)-{p.name for p in files}),
                            distinct_streams=len(streams), producers=len({r['repo'].split('/')[0].lower() for r in used}),
                            paths=len({(r['repo'], r['path']) for r in used})),
                 counts=json.loads(json.dumps(tree, sort_keys=True)))

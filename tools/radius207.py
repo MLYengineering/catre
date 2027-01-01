@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 import io
 import json
-from math import dist, fsum, pi
+from math import dist, fsum, pi, tan
 from pathlib import Path
 import re
 import zipfile
@@ -65,10 +65,11 @@ def _size(m, dart):
 
 
 def matches(a, b, far, limit=5000):
-    """One way per first dart to lay the first boundary on the second with its orientation. Darts to darts.
+    """At most one way per first dart to lay the first boundary on the second with its orientation. Darts to darts.
 
     Equal holes can change places in n! ways. The nearest loop is tried first and the first
     complete match of a start is taken, so positions order the search and never forbid a match.
+    Open is raised only if no start gives a match and one of them ran out of steps.
     """
     if (len(a.ring), sorted(a.kind.values())) != (len(b.ring), sorted(b.kind.values())):
         return
@@ -89,47 +90,73 @@ def matches(a, b, far, limit=5000):
             todo += [(a.ring[x], b.ring[y]), (a.twin[x], b.twin[y])]
         return True
 
-    budget = [limit]
+    class Spent(Exception):
+        pass
 
-    def extend(table, back):
+    def extend(table, back, budget):
         budget[0] -= 1
-        need(budget[0] > 0, 'too many symmetries')
+        if budget[0] < 0:
+            raise Spent
         faces = {}
         for x, y in table.items():
             if faces.setdefault(x[0], y[0]) != y[0]:
-                return
+                return None
         if len(set(faces.values())) != len(faces):
-            return
-        # Loops that no edge connects hang together through their face.
-        rest = [x for f in faces for x in a.loops[f] if x not in table]
-        if not rest:
-            if len(table) == len(a.ring):
-                yield table
-            return
-        x = rest[0]
-        for y in sorted((d for d in b.ring if d[0] == faces[x[0]] and d not in back), key=lambda d: far(x, d)):
+            return None
+        # Loops that no edge connects hang together through their face, shells through nothing.
+        x = next((x for f in faces for x in a.loops[f] if x not in table), None)
+        if x is not None:
+            choice = [d for d in b.ring if d[0] == faces[x[0]] and d not in back]
+        else:
+            x = next((x for x in a.ring if x not in table), None)
+            if x is None:
+                return table
+            choice = [d for d in b.ring if d not in back and other[d] == sides[x]]
+        for y in sorted(choice, key=lambda d: far(x, d)):
             t, r = dict(table), dict(back)
             if spread(t, r, (x, y)):
-                yield from extend(t, r)
+                found = extend(t, r, budget)
+                if found:
+                    return found
+        return None
 
     first = min(a.ring, key=lambda d: (sum(v == sides[d] for v in sides.values()), d))
-    for y in b.ring:
+    spent = found = False
+    for y in sorted((d for d in b.ring if other[d] == sides[first]), key=lambda d: far(first, d)):
         table, back = {}, {}
         if spread(table, back, (first, y)):
-            found = next(extend(table, back), None)
-            if found:
-                yield found
+            try:
+                match = extend(table, back, [limit])
+            except Spent:
+                spent = True
+                continue
+            if match:
+                found = True
+                yield match
+    need(found or not spent, 'too many symmetries')
 
 
 def align(before, after):
-    """The match that moves the corners least. None when the boundaries differ."""
+    """The best of the matches found, None when the boundaries differ.
+
+    First a bore stays a bore and an outer loop an outer loop, then the corners move least. A tube
+    whose two radii shrink alike needs the first rule: inside and outside exchanged move as far.
+    """
     a, b = boundary(before), boundary(after)
+    old, new = ({f.tag: f for fs in h.solid.shells.values() for f in fs} for h in (before, after))
+    outer = [{(f, q.tag): q.outer for f, face in faces.items() for q in face.loops} for faces in (old, new)]
+    inside = [{t: hollow(h, f) for t, f in faces.items() if h.surfaces[t].kind == CYLINDER}
+              for h, faces in ((before, old), (after, new))]
     best = None
     for table in matches(a, b, lambda x, y: dist(before.places[a.start[x]], after.places[b.start[y]])):
         corner = {a.start[x]: b.start[y] for x, y in table.items()}
-        far = fsum(dist(before.places[v], after.places[w]) for v, w in corner.items())
-        if best is None or far < best[0]:
-            best = far, {x[0]: y[0] for x, y in table.items()}, corner
+        faces = {x[0]: y[0] for x, y in table.items()}
+        loops = {x[:2]: y[:2] for x, y in table.items()}
+        turned = (sum(inside[0][x] != inside[1][y] for x, y in faces.items() if x in inside[0])
+                  + sum(outer[0][x] != outer[1][y] for x, y in loops.items()))
+        cost = turned, fsum(dist(before.places[v], after.places[w]) for v, w in corner.items())
+        if best is None or cost < best[0]:
+            best = cost, faces, corner
     return best and dict(faces=best[1], corners=best[2])
 
 
@@ -139,15 +166,35 @@ def _axis(s, p):
     return foot, dist(foot, p)
 
 
+def _parallel(a, b):
+    """1, -1 or 0: same direction, opposite, neither. Linear in the angle, unlike a test of the cosine."""
+    c = brep206.cross(a, b)
+    return 0 if dot(c, c)**.5 > 1e-8 else 1 if dot(a, b) > 0 else -1
+
+
 def same_carrier(s, t):
     """Two carriers cover the same set of points, whatever their chart."""
-    if s.kind != t.kind or abs(abs(dot(s.z, t.z))-1) > EPS:
+    if s.kind != t.kind:
+        return False
+    if s.kind in brep206.FREE:          # only the same chart is recognised, a moved one counts as another surface
+        if dist(s.domain, t.domain) > EPS:
+            return False
+        lo, hi, bottom, top = s.domain
+        grid = [(lo+(hi-lo)*i/6, bottom+(top-bottom)*j/4) for i in range(7) for j in range(5)]
+        return all(dist(s.at(*p), t.at(*p)) < EPS for p in grid)
+    if s.kind == brep206.SPHERE:
+        return dist(s.origin, t.origin) < EPS and abs(s.minor-t.minor) < EPS
+    way = _parallel(s.z, t.z)
+    if not way:
         return False
     if s.kind == PLANE:
         return abs(dot(add(t.origin, s.origin, -1), s.z)) < EPS
     if s.kind == CYLINDER:
         return _axis(s, t.origin)[1] < EPS and abs(s.radius-t.radius) < EPS
-    return dist(s.origin, t.origin) < EPS and max(abs(s.radius-t.radius), abs(s.minor-t.minor), abs(s.angle-t.angle)) < EPS
+    if s.kind == brep206.CONE:
+        tips = [add(q.origin, q.z, -q.radius*tan(q.angle)) for q in (s, t)]
+        return way == 1 and dist(*tips) < EPS and abs(s.angle-t.angle) < 1e-9
+    return dist(s.origin, t.origin) < EPS and max(abs(s.radius-t.radius), abs(s.minor-t.minor)) < EPS
 
 
 def outward(h, face):
@@ -204,29 +251,71 @@ def forecast(h, radius, target, near=None):
 
 
 def forecasts(h, changes):
-    """Only the named cylinders take a new radius and their corners move out from the axis."""
+    """Only the named cylinders take a new radius and their corners move out from the axis.
+
+    Refuses what would not stay so simple: a wall that ends on anything but planes square to its
+    axis, and a wall that on its way meets another edge of the body. It does not see a face that
+    lies in the way with all its edges elsewhere.
+    """
     turn = h.integrate()
-    places, sizes, gains = dict(h.places), {}, []
-    for radius, target, near in changes:
-        for faces in stretches(h, walls(h, radius, near)):
-            s, height = h.surfaces[faces[0].tag], []
-            for f in faces:
-                sizes[f.tag] = target
-                for u in (u for q in f.loops for u in q.uses):
-                    e = h.solid.edges[u.edge]
-                    for v in (e.start, e.end):
-                        foot, r = _axis(s, h.places[v])
-                        need(abs(r-radius) < EPS, 'corner off its wall')
-                        places[v] = add(foot, add(h.places[v], foot, -1), target/radius)
-                        height.append(dot(add(foot, s.origin, -1), s.z))
-            lo, hi = min(height), max(height)
-            # A straight wall: full turn, rims at two heights only.
-            need(all(min(abs(z-lo), abs(z-hi)) < EPS for z in height), 'wall is not cut square')
-            need(abs(fsum(turn['faces'][f.tag] for f in faces)-2*pi*radius*(hi-lo)) < 1e-6, 'wall is not a full turn')
-            gains.append(((-1 if hollow(h, faces[0]) else 1)*pi*(target**2-radius**2)*(hi-lo), add(s.origin, s.z, (lo+hi)/2)))
+    faces = {f.tag: f for fs in h.solid.shells.values() for f in fs}
+    owner = {}
+    for f in faces.values():
+        for u in (u for q in f.loops for u in q.uses):
+            owner.setdefault(u.edge, []).append(f.tag)
+    groups = [(r, t, g) for r, t, near in changes for g in stretches(h, walls(h, r, near))]
+    moving = {f.tag: (h.surfaces[f.tag], r, t) for r, t, g in groups for f in g}
+    need(len(moving) == sum(len(g) for *_, g in groups), 'wall named twice')
+    places, gains = dict(h.places), []
+    line = {e: _points(h, faces, e) for e in owner}
+
+    def moved(e, p):
+        for tag in owner[e]:
+            if tag in moving:
+                s, r, t = moving[tag]
+                foot, _ = _axis(s, p)
+                return add(foot, add(p, foot, -1), t/r)
+        return p
+    for radius, target, group in groups:
+        s, height, tags = h.surfaces[group[0].tag], [], {f.tag for f in group}
+        for f in group:
+            for u in (u for q in f.loops for u in q.uses):
+                e = h.solid.edges[u.edge]
+                others = [t for t in owner[u.edge] if t not in tags]
+                if others:
+                    end = h.surfaces[others[0]]
+                    need(end.kind == PLANE and _parallel(end.z, s.z), 'wall is not cut square')
+                for v in (e.start, e.end):
+                    foot, r = _axis(s, h.places[v])
+                    need(abs(r-radius) < EPS, 'corner off its wall')
+                    places[v] = add(foot, add(h.places[v], foot, -1), target/radius)
+                    height.append(dot(add(foot, s.origin, -1), s.z))
+        lo, hi = min(height), max(height)
+        need(all(min(abs(z-lo), abs(z-hi)) < EPS for z in height), 'wall is not cut square')
+        need(abs(fsum(turn['faces'][f.tag] for f in group)-2*pi*radius*(hi-lo)) < 1e-6, 'wall is not a full turn')
+        for e, points in line.items():
+            if tags & set(owner[e]):
+                continue
+            for p in points:
+                foot, r = _axis(s, p)
+                if lo-EPS <= dot(add(foot, s.origin, -1), s.z) <= hi+EPS:
+                    q = _axis(s, moved(e, p))[1]
+                    need((r-radius)*(q-target) > 0, 'another edge is in the way')
+        gains.append(((-1 if hollow(h, group[0]) else 1)*pi*(target**2-radius**2)*(hi-lo), add(s.origin, s.z, (lo+hi)/2)))
     volume = fsum([turn['volume'], *(g for g, _ in gains)])
+    need(volume > 0, 'nothing would be left')
     centroid = tuple(fsum([turn['volume']*turn['centroid'][i], *(g*m[i] for g, m in gains)])/volume for i in range(3))
-    return Forecast(tuple(sizes), sizes, places, volume, centroid)
+    return Forecast(tuple(moving), {f: t for f, (_, _, t) in moving.items()}, places, volume, centroid)
+
+
+def _points(h, faces, edge):
+    """Nine points along an edge."""
+    for f in faces.values():
+        for q in f.loops:
+            for k, u in enumerate(q.uses):
+                if u.edge == edge:
+                    a, b, _ = h.limits[q.tag, k]
+                    return [h.surfaces[f.tag].at(*h.curves[u.curve].at(a+(b-a)*i/8)) for i in range(9)]
 
 
 def compare(before, after, plan=None):
@@ -235,6 +324,7 @@ def compare(before, after, plan=None):
     if link is None:
         return dict(same_boundary=False)
     moved, resized, turned, regions = [], [], 0, []
+    shifted = {v for v, w in link['corners'].items() if dist(before.places[v], after.places[w]) > EPS}
     old = {f.tag: f for fs in before.solid.shells.values() for f in fs}
     new = {f.tag: f for fs in after.solid.shells.values() for f in fs}
     sizes, later = before.integrate(), after.integrate()
@@ -242,14 +332,16 @@ def compare(before, after, plan=None):
         s, t = before.surfaces[a], after.surfaces[b]
         if not same_carrier(s, t):
             (resized if s.kind == t.kind == CYLINDER and same_carrier(replace(s, radius=t.radius), t) else moved).append(a)
-        elif abs(sizes['faces'][a]-later['faces'][b]) > EPS:
+        elif abs(sizes['faces'][a]-later['faces'][b]) > EPS or any(
+                v in shifted for q in old[a].loops for u in q.uses
+                for v in (before.solid.edges[u.edge].start, before.solid.edges[u.edge].end)):
             regions.append(a)
         if s.kind == PLANE:
-            turned += dot(outward(before, old[a]), outward(after, new[b])) < 1-1e-6
+            turned += _parallel(outward(before, old[a]), outward(after, new[b])) != 1
     out = dict(same_boundary=True, faces=len(link['faces']), corners=len(link['corners']),
                radius_changed=len(resized), carrier_moved=len(moved), only_trim_changed=len(regions),
                untouched=len(link['faces'])-len(resized)-len(moved)-len(regions), planes_turned=turned,
-               corners_moved=sum(dist(before.places[v], after.places[w]) > EPS for v, w in link['corners'].items()),
+               corners_moved=len(shifted),
                volume_mm3=[sizes['volume'], later['volume']],
                centroid_mm=[list(sizes['centroid']), list(later['centroid'])])
     if plan:

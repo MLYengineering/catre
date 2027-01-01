@@ -438,9 +438,11 @@ Insertion into a native source remains open.
 
 ## The stored body
 
-[H-206](../formats/h206.md) · Candidate for the compact CGM stream, R21 and some later parts. The sense bit of an edge use, the sign of a face and the bit its shell holds for it fix the orientation: 2,933 of 2,933 volumes use every edge of a shell once each way, and 1,687 of 1,687 placed volumes are positive without a chosen sign. Volume and centroid agree with CATIA on 64 shipped bodies and with one body CATIA wrote. 1,246 volumes are not placed, mostly for freeform surfaces.
+[H-206](../formats/h206.md) · Candidate for the compact CGM stream, R21 and some later parts. The sense bit of an edge use, the sign of a face and the bit its shell holds for it fix the orientation: 2,933 of 2,933 volumes, intermediate results included, use every edge of a shell once each way, and 2,220 of 2,220 placed volumes are positive without a chosen sign. Volume and centroid agree with CATIA on 64 parts of our own, 39 distinct bodies, and the volume on one plate CATIA wrote.
 
-[H-207](../formats/h207.md) · Candidate. A radius edit at a fixed centre resizes two walls, moves four corners and trims two neighbours anew. Forecast from the old body alone, 12 of 12 agree with the edited body and with CATIA after its own Update and after restart. In 3 of 3 public pairs of saves by CATIA it gives every corner and the volume of the later body. It does not hold for a rounded corner, where the axis moves, and refuses a bore through a round wall.
+[H-207](../formats/h207.md) · Candidate. A radius edit at a fixed centre resizes two walls, moves four corners and trims two neighbours anew. Forecast from the old body, 12 of 12 edits, ten distinct changes, agree with the edited body and with CATIA after its own Update and after restart. In three of the four public pairs of saves by CATIA where only radii changed it gives every corner and the volume of the later body. The fourth, a bore through a round wall, is refused. It does not hold for a rounded corner, where the axis moves.
+
+[H-216](../formats/h216.md) · Candidate. With rolling ball fillets, spline patches, extrusions and revolutions read from their records 299 of 360 visible native bodies with a readable boundary are placed. No face needed another sign rule. Exchanged rails, a doubled width, a turned pole grid and a turned direction fail at the corners. 61 visible bodies remain, mostly for edges that name no corner we can read.
 
 ## Synchronization state and K24
 
