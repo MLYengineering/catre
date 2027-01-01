@@ -383,6 +383,9 @@ def checked(plan):
             new = {'kind': kind, 'name': name, **_place(op, name), 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
             if op.get('inner'):
                 new['inner'] = _openings(op['inner'], new['profile'], name)
+            if op.get('outside'):
+                demand(kind == 'pocket', f'{name}: only a pocket takes away what lies outside its outline')
+                new['outside'] = True
             if op.get('mirrored'):
                 demand(abs(a+b) < CLOSE, f'{name}: a mirrored extent is as long to both sides')
                 new['mirrored'] = True
@@ -557,6 +560,13 @@ def _opened(raw):
     found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
     demand(len(found) == 1, 'it holds no specification of a part')
     doc = graft172.Doc(bytes(found[0]), rows187.Spec)
+    from tools import early_names                   # names of faces in the short rows of parts first written long ago (H-190)
+    for o, link in early_names.rows([r[:2] for r in doc.rows if r[0].get('opaque')], doc.spec):
+        s = o['serial']
+        doc.objects[s].pop('opaque')
+        doc.objects[s].update(kind=o['kind'], role=o['role'], fields=o['fields'])
+        doc.links[s].update(links=link['links'], owner=link['owner'])
+        doc.owner[s] = link['owner']
     # Two features of a part can have one name, or none. A plan needs one for each, or a face is taken from the wrong one.
     names, used = {}, {}
     for s, o in doc.objects.items():
@@ -1480,11 +1490,16 @@ def _side(ref, op, turned=(), to=None):
             if 'circle' in ref and near(outline['circle'], ref['circle']) and abs(outline['circle'][2]-ref['circle'][2]) < CLOSE:
                 found.append(dict(feature=op['name'], face='side', **({'circle': outline['circle']} if len(outlines) > 1 else {})))
         elif 'at' in ref:
-            a, b = ref['at']
-            held = [(p, e, q) for p, e, q in zip(outline['points'], outline['edges'], outline['points'][1:]+outline['points'][:1]) if near(p, a) and near(q, b) or near(p, b) and near(q, a)]
+            # Two curves of a sketch meet within 0.001 mm (H-197), and the outline holds one point for both.
+            (a, b), meet = ref['at'], lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < 2e-3
+            held = [(p, e, q) for p, e, q in zip(outline['points'], outline['edges'], outline['points'][1:]+outline['points'][:1]) if meet(p, a) and meet(q, b) or meet(p, b) and meet(q, a)]
+            sharp = [(p, e, q) for p, e, q in held if near(p, a) and near(q, b) or near(p, b) and near(q, a)]
+            held = sharp or held
+            if held and not sharp:
+                a, b = held[0][::2] if meet(held[0][0], a) else held[0][::-2]
             new = dict(feature=op['name'], face='side', at=[list(a), list(b)])
             # An arc and the line between its ends, or two halves of a circle, are told apart by a point on the way.
-            found += [new]*len(held) if len(held) < 2 else [dict(new, via=list(ref['via'])) for t in held for m in [_middle(*t)] if m and 'via' in ref and near(m, ref['via'])]
+            found += [new]*len(held) if len(held) < 2 else [dict(new, via=list(ref['via'])) for t in held for m in [_middle(*t)] if m and 'via' in ref and meet(m, ref['via'])]
     return found[0] if len(found) == 1 else None
 
 
@@ -1608,14 +1623,21 @@ def _read_prism(doc, s, kind, name):
         from tools import wire224
         return wire224.prism(doc, s, kind, name, homes[0])
     place, wall = _frame(doc, homes[0]), forms224.wall(doc, s)
+    # "Reverse side", in 17 public designs: what lies outside the outline goes, and not what lies in it (H-199).
+    beyond = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'Outer'), None) == 1
+    demand(not beyond or not wall, 'it takes away what lies outside a thin wall')
     if wall:
         rings = _ring(doc, homes[0], name, True)
         return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall)
-    path = forms224.strand(doc, homes[0], name) if kind == 'pocket' else None
+    path = forms224.strand(doc, homes[0], name) if kind == 'pocket' and not beyond else None
     if path:
         return forms224.beyond(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, [path])), path)
     rings = _ring(doc, homes[0], name)
-    return forms224.prisms(kind, name, place, forms224.regions(rings), forms224.prism(doc, s, kind, name, place, rings))
+    made = forms224.prisms(kind, name, place, forms224.regions(rings), forms224.prism(doc, s, kind, name, place, rings))
+    if beyond:
+        demand(kind == 'pocket' and len(made) == 1, 'it takes away what lies outside several outlines')
+        made[0]['outside'] = True
+    return made
 
 
 def _inside(inner, outer):
@@ -1838,6 +1860,8 @@ def agrees(plan, other):
                 out.append(f'{a["name"]}: limits')
             if not _same(a['profile'], b['profile']):
                 out.append(f'{a["name"]}: profile')
+            if bool(a.get('outside')) != bool(b.get('outside')):
+                out.append(f'{a["name"]}: side of the outline')
             p, q = a.get('inner', []), b.get('inner', [])
             if len(p) != len(q) or not all(any(_same(u, v) for v in q) for u in p):
                 out.append(f'{a["name"]}: openings')
@@ -1873,8 +1897,8 @@ def shown(raw):
 def _complete(plan):
     """The bytes of a part with its solid and display, or None and what stands against it."""
     from tools import curve224
-    if any(op.get('inner') for op in plan['operations']):
-        return None, 'outlines within another go the other way'
+    if any(op.get('inner') or op.get('outside') for op in plan['operations']):
+        return None, 'outlines within another, and what lies outside one, go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
     try:

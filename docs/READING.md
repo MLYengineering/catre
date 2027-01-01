@@ -29,10 +29,17 @@ in CATIA either.
 **The other 399** at 1448ef2: 180 open in part, 95 are read but the modeller reports an error, 101 have no feature that is read, 7 are
 refused, 16 gave no answer within 90 seconds on a busy machine.
 
-**The 11 that are not the same.** Five are wrong by more than a rounding: a Pad and Pocket with an island (3,922 for 7,834 mm³), a Shaft
-with Pocket, pattern, chamfer and fillet (2,443 for 2,411), a Pad with three Pockets (3,038 for 2,979), and two that open only now (907,183
-for 910,816 and 15,230 for 15,245). One is off by 1.3 parts in 10,000, four by less than 3 in 100,000. One is judged by its mesh.
-None is explained yet.
+**The 11 that are not the same.** Corpus found the cause of the five that are off by more than a rounding:
+
+| Built, stored, mm³ | Cause | Where it stands |
+|---|---|---|
+| 3,038 / 2,979 | two Pockets take away what lies *outside* their circle (`Outer` 1, in 17 public designs) | **done**, read, built and written |
+| 907,183 / 910,816 | two fillets on faces of arcs whose ends the sketch states 0.001 mm apart from its corners | **done**, and a face without a name is a note now where the solid does not agree |
+| 3,922 / 7,834 | a second solid, a ThickSurface in a set of the body | a note now. It is not read |
+| 15,230 / 15,245 | a Rib along a line, a spline and a line | open |
+| 2,443 / 2,411 | | right since #145 |
+
+Of the other six, one is right now and five are off by 1.3 parts in 10,000 or less.
 
 **Done since this count,** by test and not by count: the loops of older solids in [#145](https://github.com/MLYengineering/catre/pull/145).
 
@@ -45,7 +52,7 @@ the next count.
 | Message | Designs | Alone | Where it stands |
 |---|---:|---:|---|
 | a loop of the stored solid is refused | 66 | 57 | **done** in #145. Two edges of a face state their corner up to 0.01 mm apart in older parts. The modeller closed a loop within 0.0000001 mm only. Now it goes as far as the part itself says |
-| it holds a short row, which is not read | 30 | 29 | Corpus works on it |
+| it holds a short row, which is not read | 30 | 29 | **done** in #145 with [#146](https://github.com/MLYengineering/catre/pull/146): 2,352 of 2,466 such rows are names of faces in an old form |
 | no answer within 90 s, on a busy machine | 16 | 16 | open |
 | no record shows to which side. The stored solid decides | 44 | 15 | **done** in part, [#143](https://github.com/MLYengineering/catre/pull/143): rings, uneven chamfers and rows along an edge of one Pad have a counted rule ([H-199](../formats/h199.md)) |
 | a solid without features: station form | 11 | 7 | **done** with [#142](https://github.com/MLYengineering/catre/pull/142), [H-240](../formats/h240.md) |

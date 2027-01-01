@@ -10,6 +10,7 @@ Nothing here ran in CATIA.
 import json
 from pathlib import Path
 import re
+from struct import error as struct_error
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,10 +112,30 @@ class Rows:
         self.spec = graft172.SPEC
         self.doc = empty192.read(spec or self.regions[self.spec].payload, bool(spec))
         self.rows = {o['serial']: o for o in self.doc['rows']}
+        if spec:
+            self._early(spec)
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
         self.event = max((s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list)), default=0)
         self.body = next(s for s, o in self.rows.items() if s == self.link(2, 'MainTool'))
+
+    def _early(self, spec):
+        """Names of faces in the short rows of parts first written long ago, in the form of the others. For reading alone."""
+        if not any('opaque' in o for o in self.rows.values()):
+            return
+        from tools import early_names, rows187
+        doc = rows187.Spec(bytes(spec))
+        found = []
+        for i in range(len(doc.spans)):
+            try:
+                found.append(doc.row(i)[:2])
+            except (ValueError, KeyError, IndexError, struct_error):
+                pass
+        for o, link in early_names.rows([r for r in found if r[0].get('opaque')], doc.data):
+            row = self.rows[o['serial']]
+            row.pop('opaque', None)
+            row.update(kind=o['kind'], role=o['role'], fields=[dict(name='_Label', seen=0, marker=0xe0, type=10, tag='', value=dict(hex=o['fields'][0]['value'].hex()))])
+            row['link'].update(owner=link['owner'], links=[['_SpecList', dict(place=0, entries=[dict(to=s, seen=0) for s in link['links']['_SpecList']])]])
 
     def raw(self):
         from tools import empty192, k24
@@ -761,6 +782,9 @@ def extend(raw, ops, more=None):
             if op.get('inner'):
                 from tools import curve224
                 curve224.joined(rows, op)
+            if op.get('outside'):
+                s = before
+                rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
             if op.get('countersink'):
                 sunk(rows, op)
             if op.get('mirrored'):

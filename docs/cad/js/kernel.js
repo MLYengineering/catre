@@ -115,6 +115,10 @@ export class Kernel {
       const q = c.Circle(), x = q.Axis();
       Object.assign(info, { kind: 'circle', r: q.Radius(), c: this.xyz(q.Location()), d: this.xyz(x.Direction()), full: b - a > 2 * Math.PI - 1e-6 });
     }
+    else {
+      // The integral of the kernel is off by up to 1.5 % on a smooth curve of many pieces. Chords of two widths tell the length better.
+      const along = n => { let l = 0, p = info.p1; for (let i = 1; i <= n; i++) { const q = at(a + (b - a) * i / n); l += dist(p, q); p = q; } return l; }, one = along(96), two = along(192); info.length = two + (two - one) / 3;
+    }
     return info;
   }
 
@@ -575,6 +579,13 @@ export class Kernel {
           const ends = tools.map(t => this.along(t.shape, sk.frame)); range = [Math.min(...ends.map(e => e[0])), Math.max(...ends.map(e => e[1]))].map(z => Math.round(z * 1e6) / 1e6 + 0);
           // Where both ends are flat the feature is the same as one with dimensions.
           const plain = this.prism(f, sk, ...range).reduce((v, t) => v + this.volume(t.shape), 0), real = tools.reduce((v, t) => v + this.volume(t.shape), 0); shaped = Math.abs(plain - real) > 1e-6 * plain;
+        }
+        if (f.outside) {
+          // What lies outside the outline goes: a block around everything less what the outline holds.
+          need(sign < 0, 'only a pocket takes away what lies outside'); need(!shaped, 'what lies outside ends at a flat limit'); const far = 2 * this.reach(state.body ? this.box(state.body.shape) : [], [sk.frame.o], ...tools.map(t => this.box(t.shape))) + 1, P = (i, x, y) => ({ id: i, type: 'point', x, y }), L = (i, p1, p2) => ({ id: i, type: 'line', p1, p2 });
+          const [block] = this.prism({ id: `${f.id}:around` }, { ...sk, parts: undefined, sketch: { entities: [P('a', -far, -far), P('b', far, -far), P('c', far, far), P('d', -far, far), L('1', 'a', 'b'), L('2', 'b', 'c'), L('3', 'c', 'd'), L('4', 'd', 'a')] } }, ...range);
+          // Its two ends are those of the pocket.
+          tools = [this.boolean('Cut', { ...block, names: block.names.map(n => n.replace(':around:', ':')) }, tools, f.id)];
         }
         keep(tools, sign, { range, frame: sk.frame, ...(shaped ? { shaped } : {}) });
         return;

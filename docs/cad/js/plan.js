@@ -200,6 +200,7 @@ export function fromFeatures(K, doc, built, follow = true) {
         let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
         // As long to both sides of its sketch: one length, and the other follows it.
+        if (f.outside) { if (made.length !== 1) throw new Error('what lies outside several outlines cannot be written as one pocket'); made[0].outside = true; }
         if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last' || !!seen.alone, next = f.limit?.mode === 'next';
@@ -529,16 +530,16 @@ export function toFeatures(plan) {
       const t = op.path, w = frameOf(t, by), own = frameFor(w.o, w.n), on = PLANES[t.plane] ? t.plane : fixed(w.o, w.n), to = PLANES[t.plane] ? q => q : q => to2(own, to3(w, ...q)).map(tidy), path = fresh('s');
       out.push({ id: path, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support: on, entities: sketchOf(led(t, to)), constraints: [] }, { id, type: op.kind, name: op.name, sketch: s, path, ...thin }); return;
     }
-    const pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
+    const side = op.outside ? { outside: true } : {}, pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
     // Up to next on one side of the sketch, a length on the other.
-    if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
+    if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
     // Up to a face that has a name here, or to a plane that is fixed where that face lay.
     if (op.upto) {
       const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; const names = u.face ? every(u.face) : []; return { mode: 'plane', ref: names.length ? { k: 'face', f: names[0], ...(names.length > 1 ? { or: names.slice(1) } : {}) } : fixed(...u.at), value: 0 }; };
-      const limit1 = end('to', one), limit2 = end('from', two); out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: !pad, limit1, limit2 }); return;
+      const limit1 = end('to', one), limit2 = end('from', two); out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: !pad, limit1, limit2 }); return;
     }
-    if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
-    out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
+    if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
+    out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });
   };
   // What is switched off in the part is so here. Its sketches and planes stay.

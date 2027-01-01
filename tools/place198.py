@@ -382,7 +382,7 @@ class Part(names190.Part):
 
     @classmethod
     def of_spec(cls, spec, past=None, geometry=None):
-        doc, rows, unread = rows187.Spec(spec), [], 0
+        doc, rows, unread, early = rows187.Spec(spec), [], 0, []
         for i in range(len(doc.spans)):
             try:
                 o, link, _, _ = doc.row(i)
@@ -390,6 +390,7 @@ class Part(names190.Part):
                 unread += 1
                 continue
             if o.get('opaque'):
+                early.append((o, link))
                 continue
             names190.exact(o, doc.data)
             for f in o['fields']:
@@ -398,6 +399,8 @@ class Part(names190.Part):
             if o.get('value') is None and 'value_at' in o:
                 o['value'] = SHORT.get(doc.data[o['value_at']])
             rows.append((o, link))
+        from tools import early_names
+        rows += early_names.rows(early, doc.data)
         history = results = cells = kernel = None
         if past and geometry:
             try:

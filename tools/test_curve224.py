@@ -200,6 +200,19 @@ class Openings(unittest.TestCase):
                     [drawn('pad', 'P', PLATE, inner=[round_(-40, 0, 5), round_(40, 0, 5)]), dict(kind='chamfer', name='F', length=1, edges=[[dict(feature='P', face='side', circle=[40, 0, 5]), top]])]):
             self.good(ops)
 
+    def test_a_pocket_that_takes_away_what_lies_outside(self):
+        """`Outer` 1, in 17 public designs. Before it was read, the outline itself was cut, without a note."""
+        op = drawn('pocket', 'K', round_(0, 0, 9), 5, 20, outside=True)
+        raw, back = self.good([BLOCK, op])
+        rows = native212.Rows(raw)
+        self.assertEqual((rows.field(rows.find('K'), 'Outer')['value'], back['operations'][1]['outside']), (1, True))
+        rows.field(rows.find('K'), 'Outer')['value'] = 0
+        other = studio.read(rows.raw())[0]
+        self.assertNotIn('outside', other['operations'][1])
+        self.assertEqual(studio.agrees(back, other), ['K: side of the outline'])
+        with self.assertRaisesRegex(studio.Refused, 'only a pocket'):
+            studio.write(plan([drawn('pad', 'P', PLATE, outside=True)]))
+
     def test_another_opening_is_another_design(self):
         a = studio.checked(plan([drawn('pad', 'P', PLATE, inner=[round_(0, 0, 8), WINDOW | dict(points=[[30, 0], [40, 0], [40, 9], [30, 9]])])]))
         for change in (lambda q: q.pop(), lambda q: q[0]['circle'].__setitem__(2, 8.1), lambda q: q[1]['points'][0].__setitem__(0, 29)):

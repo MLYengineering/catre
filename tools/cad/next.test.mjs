@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oc, Kernel, lib, rect, circle, spot, sketch } from './load.mjs';
 
-const { planFor, toFeatures, fromFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
+const { planFor, toFeatures, fromFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b, t = 1e-6) => assert.ok(Math.abs(a - b) < t * Math.abs(b), `${a} against ${b}`);
 const run = f => { const K = new Kernel(oc), doc = { name: 'T', features: f, parameters: [] }, b = K.build(doc); return { K, doc, b, v: b.state.body && K.volume(b.state.body.shape) }; }, build = f => { const m = run(f); assert.deepEqual(m.b.errors, {}); return m; };
 const dim = value => ({ mode: 'dim', value }), next = { mode: 'next' };
 // A bracket in the form of a U: two shelves 60 x 40 x 10 with 20 between them, on a wall of 10. Each shelf is 50 x 40 free.
@@ -110,4 +110,18 @@ test('a pattern and a mirror take a chamfer and a fillet along', () => {
   const single = build(toFeatures({ name: 'T', operations: [box, bore, { kind: 'fillet', name: 'F', radius: 1, edges: rim }] })).v, m = with_({ kind: 'fillet', name: 'F', radius: 1, edges: rim }, { kind: 'mirror', plane: 'YZ' }); assert.deepEqual(m.b.errors, {}); near(m.v, 192000 - 2 * (192000 - single));
   // Without the hole there is no edge at the other places.
   const alone = new Kernel(oc).build({ features: toFeatures({ name: 'T', operations: [box, bore, { kind: 'chamfer', name: 'C', length: 1, edges: rim }, { name: 'R', ...row, features: ['C'] }] }), parameters: [] }); assert.match(Object.values(alone.errors)[0], /an edge of the chamfer is not there at each place/);
+});
+test('a pocket that takes away what lies outside its outline, there and back', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { points: [[-10, -10], [10, -10], [10, 10], [-10, 10]], edges: [['line'], ['line'], ['line'], ['line']] } }, pin = { kind: 'pocket', name: 'K', plane: 'XY', from: 5, to: 20, profile: { circle: [0, 0, 6] }, outside: true };
+  for (const [op, v] of [[pin, 400 * 5 + 36 * PI * 15], [{ ...pin, inner: [{ circle: [0, 0, 2] }] }, 400 * 5 + 32 * PI * 15], [{ ...pin, through: true, from: 5, to: 1e4 }, 400 * 5 + 36 * PI * 15]]) {
+    const features = toFeatures({ name: 'T', operations: [box, op] }), r = build(features); near(r.v, v); if (op.through) continue;
+    const p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried)); assert.equal(p.plan.operations[1].outside, true); near(build(toFeatures(p.plan)).v, v);
+  }
+  // Its round side and its floor have the names of any pocket.
+  const round = build(toFeatures({ name: 'T', operations: [box, pin, { kind: 'fillet', name: 'F', radius: 1, edges: [[{ feature: 'K', face: 'side' }, { feature: 'A', face: 'end' }]] }] })); assert.ok(round.v < 2000 + 540 * PI && round.v > 2000 + 540 * PI - 20);
+  const features = toFeatures({ name: 'T', operations: [box, pin] }), r = build(features); assert.throws(() => macroFor(r.K, { name: 'T', features, parameters: [] }, r.b), /what lies outside/);
+});
+test('the length of a smooth curve', () => {
+  const K = new Kernel(oc), pts = [[0, 0], [14, 33], [20, 2], [45, 38], [50, 5], [77, 30], [80, 1], [101, 39]], e = new oc.BRepBuilderAPI_MakeEdge(K.spline(pts, p => K.pnt([...p, 0]))).Edge(), q = splinePoints(pts, 3000);
+  near(K.edgeInfo(e).length / q.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - q[i][0], p[1] - q[i][1]), 0), 1, 1e-5);
 });

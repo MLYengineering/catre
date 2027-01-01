@@ -19,6 +19,7 @@ Nothing here was opened in CATIA. CATIA ignored a wrong mesh in the one case it 
 import argparse
 from bisect import bisect_left
 from collections import Counter, defaultdict, namedtuple
+from functools import reduce
 import json
 from math import atan2, ceil, copysign, cos, dist, fsum, pi, sin, sqrt
 from pathlib import Path
@@ -332,9 +333,7 @@ def rows(mesh, tags, place=0, colour=COLOUR):
             groups.append((g, held))
     corners = sorted(mesh.corners, key=lambda v: tags.points[v])
     groups.append((6, [f32(mesh.corners[v]) for v in corners]))
-    middle, half = box(points)
-    ball = sqrt(sum((h+mesh.sag/2)**2 for h in half))
-    block = dict(head=bytes.fromhex('00300404fdff00000001'), ball=(ball, 0., *middle), tag=tags.group, mode=0, points=points,
+    block = dict(head=bytes.fromhex('00300404fdff00000001'), ball=sphere(points, mesh.sag), tag=tags.group, mode=0, points=points,
                  codes=[z for _, (z, _) in bent], normals=[v for _, (_, v) in bent if v], sag=mesh.sag,
                  form=bytes((0, 4 if len(groups) > 2 or groups[0][0] == 2 else 3, 2, 10)), faces=out,
                  looks=[b'\x30\4\4\xff\xff'+bytes(colour[::-1])]*len(out), groups=groups, reps=place)
@@ -343,6 +342,23 @@ def rows(mesh, tags, place=0, colour=COLOUR):
         middle, half = box(list(t))
         shapes.append((tags.faces[i], f.code, f.values, (*middle, *half, *middle, max(dist(middle, p) for p in t)), tags.sides[i]))
     return block, dict(head=REPS, faces=shapes, edges=edges, corners=[tags.points[v] for v in corners])
+
+
+def sphere(points, sag):
+    """Radius, zero and centre of a mesh: around its box, half a sag wider."""
+    middle, half = box(points)
+    return (sqrt(sum((h+sag/2)**2 for h in half)), 0., *middle)
+
+
+def around(a, b):
+    """The least sphere around two. A node over one mesh has the sphere of the mesh, 147 of 147 public parts of R21 whose
+    planes are hidden. Over several it goes on from one to the next, 16 of 21."""
+    far = dist(a[2:], b[2:])
+    for one, other in ((a, b), (b, a)):
+        if far+other[0] <= one[0]:
+            return one
+    r = (a[0]+b[0]+far)/2
+    return (r, 0., *(p+(r-a[0])/far*(q-p) for p, q in zip(a[2:], b[2:])))
 
 
 def _size(a, b, c):
@@ -406,7 +422,7 @@ def write(bodies):
     the part, the body and the feature whose solid is shown."""
     need(bodies and len({path[0] for _, _, path in bodies}) == 1, 'bodies of one part')
     need(all(mesh.sag == bodies[0][0].sag for mesh, _, _ in bodies), 'one sag for all bodies')
-    reps, tree, balls, every = b'', {}, {}, []
+    reps, tree, every = b'', {}, []
     for mesh, tags, path in bodies:
         block, shapes = rows(mesh, tags, len(reps))
         reps += encode_reps(shapes)
@@ -414,18 +430,18 @@ def write(bodies):
         for s in path:
             at = at.setdefault(s, {})
         need(not at, 'two meshes on one feature')
-        at[None] = encode_block(block)
+        at[None] = encode_block(block), block['ball']
         every += block['points']
-        for k in range(1, len(path)+1):
-            balls.setdefault(path[:k], []).extend(block['points'])
+
+    def ball(below):
+        return reduce(around, (more[1] if s is None else ball(more) for s, more in below.items()))
 
     def node(path, below):
-        middle, _ = box(balls[path])
-        ball = max(dist(middle, p) for p in balls[path])
-        out = bytes([48*(len(path) > 1)])+bytes.fromhex('0404fdff0000000100')+pack('<5f', ball, 0., *middle)+word(path[-1])
+        out = bytes([48*(len(path) > 1)])+bytes.fromhex('0404fdff0000000100')+pack('<5f', *ball(below))+word(path[-1])
         out += bytes.fromhex('ff03010000ff')+word(len(below))
         for s, more in below.items():
             if s is None:
+                more = more[0]
                 size = len(more)+4-4*(more[-5] == 255 and _wide(more))
                 out += b'\0\x95\xff'+word(size)+more
             else:
@@ -449,8 +465,8 @@ def container(streams, identity, ticks):
     return pack_components((streams['box'], streams['scene'], streams['reps']), identity, ticks)
 
 
-def spans(b):
-    """[(path, place, end)] of every mesh in a scene."""
+def spans(b, nodes=None):
+    """[(path, place, end)] of every mesh in a scene. A list `nodes` gets (path, sphere) of every node above them."""
     out = []
 
     def lead(p):
@@ -460,6 +476,8 @@ def spans(b):
         at = next((q for q in range(p, p+6) if b[q:q+3] in ALLOC), None)
         need(at is not None and at+42 <= len(b), 'node of the scene')
         many, path, p = unpack_from('<I', b, at+38)[0], (*path, unpack_from('<I', b, at+28)[0]), at+42
+        if nodes is not None:
+            nodes.append((path, unpack_from('<5f', b, at+8)))
         if b[at+35] == 1:
             q = at+38
             while True:
@@ -492,6 +510,17 @@ def spans(b):
     need(b[:2] == b'\xa3\xff', 'scene')
     node(6, ())
     return out
+
+
+def balls(scene):
+    """What the nodes above a single mesh say that the mesh does not. Nothing is asked where symbols of planes hang beside it."""
+    nodes = []
+    found = spans(scene, nodes)
+    if len(found) != 1 or any(path != found[0][0][:len(path)] for path, _ in nodes):
+        return []
+    want = decode_block(scene[slice(*found[0][1:])])['ball']
+    off = sum(max(abs(a-b) for a, b in zip(ball, want)) > 1e-3*want[0] for _, ball in nodes)
+    return [f'{off} nodes with another sphere than the mesh below them']*(off > 0)
 
 
 def unpacked(payload):
@@ -534,8 +563,10 @@ def read(streams):
 
 # Triangles of a plain body -----------------------------------------------------------------------
 
-def mesh(body, sag=SAG):
-    """Triangles for a body of tools.body232. Arcs that bound one wall get their points at the same angles."""
+def mesh(body, sag=SAG, flat=True):
+    """Triangles for a body of tools.body232. Arcs that bound one wall get their points at the same angles.
+
+    flat=False leaves the plane faces empty, for a caller with triangles of its own. Cutting a large one is slow."""
     charts = [body232.face(body, i) for i in range(len(body.faces))]
     whole = {e: body232.sweep(body, edge) for e, edge in body.edges.items() if edge.arc}
     cuts = {e: _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
@@ -548,7 +579,9 @@ def mesh(body, sag=SAG):
         for e in (u[0] for row in loops for u in row):
             where[e].append(i)
         s = chart.s
-        if chart.kind == brep206.PLANE:
+        if chart.kind == brep206.PLANE and not flat:
+            found = []
+        elif chart.kind == brep206.PLANE:
             # Parted in double precision. Far from the origin two points can be one in the 32 bits that are stored.
             rings = [[p for e, w, *_ in row for p in (true[e] if w else true[e][::-1])[:-1]] for row in loops]
             points = [f32(p) for ring in rings for p in ring]

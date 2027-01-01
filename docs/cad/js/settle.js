@@ -84,5 +84,7 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     const { right: fits, ...rest } = r; r = rest; if (fits) return { ...r, same: true, by, judged, tried: ways.length, doubts };
     if (!first || r.count < first.count) first = r;
   }
-  return { ...first, same: false, by, judged, tried: ways.length, doubts };
+  // Without a name only the place was left to find a face by, and the solid does not bear it out.
+  const blind = by ? plan.operations.filter(op => !op.off && [...(op.edges || []), ...(op.faces ? op.faces.map(t => [t]) : [])].some(e => !e.length || e.some(t => !t.feature))).map(op => `${op.name}: a face or edge it works on has no name that is known here`) : [];
+  return { ...first, same: false, by, judged, tried: ways.length, doubts: [...doubts, ...blind] };
 }
