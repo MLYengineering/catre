@@ -168,7 +168,7 @@ class Reads(unittest.TestCase):
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
         rounded = studio.write(plan(DESIGNS['fillet']))[0]
         back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))          # which of its walls a side means is not known
-        self.assertEqual(([o['thin'] for o in back['operations']], len(notes)), ([[1, 0]], 2))
+        self.assertEqual(([o['thin'] for o in back['operations']], len(notes)), ([[1, 0]], 1))
 
 
 class Opens(unittest.TestCase):

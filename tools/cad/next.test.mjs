@@ -151,3 +151,11 @@ test('a hole keeps its two distances, and one without stays free', () => {
   const [held, a] = back({ ...hole, held: true }); assert.deepEqual(held.constraints.map(c => [c.type, c.refs[1], c.value]), [['distance', 'V', 25], ['distance', 'H', 10]]); assert.equal(a.free, undefined);
   const [free, b] = back({ ...hole, free: true }); assert.deepEqual([free.constraints, b.free], [[], true]);
 });
+test('a thin wall goes into the plan as one', () => {
+  const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: { points: [[-40, -40], [40, -40], [40, 40], [-40, 40]], edges: [['line'], ['line'], ['line'], ['line']] } }, { kind: 'pad', name: 'W', plane: 'XY', from: 5, to: 30, profile: { points: [[-20, -15], [20, -15], [20, 15], [-20, 15]], edges: [['line'], ['line'], ['line'], ['line']] }, thin: [2, 1] }];
+  const features = toFeatures({ name: 'T', operations: ops }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried)); assert.deepEqual(p.plan.operations[1].thin, [2, 1]);
+  near(r.K.volume(r.b.state.body.shape), 80 * 80 * 5 + 25 * (42 * 32 - 36 * 26)); near(p.proof.volume, p.proof.planned);
+  // Turned round it is another part.
+  const other = build(toFeatures({ name: 'T', operations: [ops[0], { ...ops[1], thin: [1, 2] }] })); assert.ok(Math.abs(other.K.volume(other.b.state.body.shape) - r.K.volume(r.b.state.body.shape)) > 1);
+  const shaft = [...features.map(f => f.id === features.at(-1).id ? { ...f, outside: true, type: 'pocket' } : f)], q = build(shaft); const n = planFor(q.K, { name: 'T', features: shaft, parameters: [] }, q.b); assert.notEqual(n.how, 'features');
+});

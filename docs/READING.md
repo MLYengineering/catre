@@ -30,6 +30,9 @@ and all three were wrong.
 **The other 314** at fcd3bad: 145 open in part, 68 are read but the modeller reports an error, 84 have no feature that is read,
 empty parts and bare wireframe included, 17 are refused or gave no answer on a busy machine.
 
+**Counted since:** at 92de8f0 ([#148](https://github.com/MLYengineering/catre/pull/148)) 280 of the 295 are right and 7 are not the same. In #150 the 16 with a long
+thread are complete and right, the full count is running.
+
 **What came after this count, and is not in it:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
 constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148) and [#150](https://github.com/MLYengineering/catre/pull/150).
 
@@ -39,7 +42,7 @@ constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148
 |---|---|---|
 | 4,896.9 / 4,851.4 and 17,310.7 / 17,143.4 | a body of a Hole and its copies is taken away, and only the first was | **done** in #148 |
 | 94,464.2 / 94,214.1 | four circles cut up to next. A rib stands in front of a part of two of them | **done** in #150 |
-| 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | most likely the comparison, which takes the wrong one of the two |
+| 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | **done**: the import is built from its own faces, so the other body is held against what is shown |
 | 62,601.8 / 62,647.7 | a CircPattern of a threaded Hole | open |
 | 15,229.8 / 15,244.7 | a Rib along CATIA's spline | open |
 | 7,417.50 / 7,417.58 | a corner where three chamfers meet | open |
@@ -58,9 +61,9 @@ the next count.
 | no solid and no feature, only wireframe or surfaces | 17 | 17 | nothing to open as a solid |
 | the face is only so many mm long | 16 | 16 | **done** in #150. A thread states up to 3 mm more than its wall is long. In all 16 the solid is the stored one |
 | no solid and no feature, empty | 15 | 15 | nothing to open |
-| edges of the stored solid do not close | 16 | 12 | open |
+| edges of the stored solid do not close | 16 | 12 | **done** for six: gaps of up to 0.0055 mm that the part does not state are sewn at a second try, and volume and area are checked as before. Five with spline edges under 1 mm close at no width, one needs 0.1 mm |
 | no answer: time or crash, on a busy machine | 10 | 10 | open |
-| the radius does not fit on these edges | 9 | 8 | open, the modeller |
+| the radius does not fit on these edges | 9 | 8 | open, the modeller. In 14 designs no order of the edges gave the stored volume. The message stays |
 | no record shows to which side. The stored solid decides | 25 | 7 | in part, by rules of H-199 |
 | no solid and no feature, only sketches | 7 | 7 | nothing to open |
 | the place of what it refers to is not known: face of another feature | 14 | 6 | open |

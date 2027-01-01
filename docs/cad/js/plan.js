@@ -136,6 +136,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
   const face = name => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');
     if (!made || (f.type !== 'pad' && f.type !== 'pocket')) throw new Error('one of its faces has no name that the writer knows');
     if (lives[m[1]] !== home && how[lives[m[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away');
     const where = stand(f.sketch);
@@ -212,7 +213,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     }
     try {
       if (built.errors[f.id]) throw new Error('it was not built');
-      if (f.thin) throw new Error('a thin wall cannot be written to a CATPart yet');
+      if (f.thin && f.type !== 'pad' && f.type !== 'pocket') throw new Error('a thin wall along a turn or a path cannot be written to a CATPart yet');
       let made;
       // The work goes on in a body that is there already.
       if (f.type === 'body' && f.body) { home = f.body; continue; }
@@ -229,6 +230,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         // As long to both sides of its sketch: one length, and the other follows it.
         if (limits) for (const op of made) ending(op, f, seen, stand(f.sketch));
         if (f.outside) { if (made.length !== 1) throw new Error('what lies outside several outlines cannot be written as one pocket'); made[0].outside = true; }
+        if (f.thin) { if (made.length !== 1 || made[0].inner || f.outside) throw new Error('a thin wall is written along one outline'); if (made[0].next || made[0].upto || seen.shaped) throw new Error('a thin wall is written between two lengths'); made[0].thin = [clean(V(f.thin1 ?? 1)), clean(V(f.thin2 ?? 0))]; }
         if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last' || !!seen.alone, next = f.limit?.mode === 'next';

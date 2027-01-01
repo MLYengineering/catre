@@ -35,6 +35,12 @@ const cube = () => { const side = (origin, x, y) => patch({ origin, x, y, z: [x[
 test('six faces close to a cube, five do not, and a wrong volume is noticed', () => {
   near(K.volume(K.fromFaces(cube())), 1000); const open = cube(); open.shells[0].pop(); assert.throws(() => K.fromFaces(open), /do not close/); assert.throws(() => K.fromFaces({ ...cube(), volume: 1001 }), /instead of/);
 });
+test('faces a few thousandths apart are sewn at the second try, and measured as strictly as the others', () => {
+  const shifted = (by, k) => { const c = cube(); c.shells[0][1].origin = c.shells[0][1].origin.map((x, i) => x + (i === k) * by); return c; };
+  near(K.volume(K.fromFaces(shifted(4e-3, 0))), 1000, 1e-4); assert.throws(() => K.fromFaces(shifted(4e-2, 0)), /do not close/);
+  // Lifted by as much the cube has another volume than the one that is stored.
+  assert.throws(() => K.fromFaces(shifted(4e-3, 2)), /do not close/);
+});
 // ------------------------------------------------------------ solids as operations of a plan
 const { settle, imported } = await lib('settle'), { planFor } = await lib('plan'), { macroFor } = await lib('macro');
 // A block with its corner at p, whose faces have the records t + 1 to t + 6: low and high along x, y, z. `way` -1 makes the wall of a cavity.
@@ -68,6 +74,11 @@ test('solids in bodies of their own, and what takes them', () => {
   // The only body need not be the PartBody. Two side by side are compared together.
   gives([body, T], 3000, K.fromFaces(T.solid)); const both = K.together([S, T].map(o => ({ shape: K.fromFaces(o.solid) })));
   assert.equal(run([S, body, T], both, 2).same, true); assert.equal(run([S, body, T], K.fromFaces(S.solid), 2).same, false); assert.equal(run([S, body, T], K.fromFaces(S.solid)).same, true);
+  // The import stands unseen beside a body that was drawn again, and that one is stored as what is shown. A public design.
+  const drawn = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 30, profile: { points: [[15, 16], [25, 16], [25, 26], [15, 26]], edges: [['line'], ['line'], ['line'], ['line']] } };
+  assert.equal(run([S, body, drawn], K.fromFaces(T.solid)).same, true); assert.equal(run([S, body, { ...drawn, to: 29 }], K.fromFaces(T.solid)).same, false);
+  // Where the PartBody has features of its own the shown solid has to be theirs.
+  assert.equal(run([S, { ...drawn, name: 'Q', to: 40 }, body, drawn], K.fromFaces(T.solid)).same, false);
 });
 test('two parts with the same records and the same volume stay two', () => {
   // The program keeps one modeller for all files it opens. A plate turned by 90 degrees, or with its hole moved, has equal records, volume and area.

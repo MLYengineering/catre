@@ -138,8 +138,11 @@ def either(op, ways):
     return dict(op, either=[{**a, **b} for a in op.get('either', [{}]) for b in ways])
 
 
-def walls(op, rings, sizes):
+def walls(op, rings, sizes, pad=False):
     """One operation for the wall along each outline. `thin`: how thick inside a closed outline, or to the left of an open one, and on the other side."""
+    if pad and not any(ring.get('open') for ring in rings):
+        # The first lies inside, in 7 public designs (H-199). That is a rule, and the other way is tried where the solid is another one.
+        return [dict(op, name=op['name'] if n == 0 else f'{op["name"]}_{n+1}', profile=ring, thin=sizes, **({'check': [{}, dict(thin=sizes[::-1])]} if sizes[0] != sizes[1] else {})) for n, ring in enumerate(rings)]
     return [either(dict(op, name=op['name'] if n == 0 else f'{op["name"]}_{n+1}', profile=ring, thin=sizes), [dict(thin=w) for w in ([sizes] if sizes[0] == sizes[1] else [sizes, sizes[::-1]])])
             for n, ring in enumerate(rings)]
 

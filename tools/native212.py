@@ -648,6 +648,23 @@ def driven(rows, feature, size):
     return q
 
 
+def thinned(rows, s, sizes):
+    """A Pad or Pocket becomes a wall along its outline. Both thicknesses are in force then, in 11,808 of 11,808 features (H-194).
+
+    The first lies inside the outline, in 7 public designs. One has a second, outside (H-199)."""
+    rows.put(s, 'Thin', 0x1c, 0xc4, '', 'value E8', 1)
+    made = []
+    for name, value in zip(('ThickThin1', 'ThickThin2'), sizes):
+        size = rows.link(s, name)
+        demand(isinstance(size, int), 'the feature has no row for its wall')
+        rows.rows[size]['parameter'].update(value=value, number=1)
+        if not rows.ident(size):
+            rows.rows[size].update(ident=rows.number(), changed=rows.now)
+        rows.put(s, name, LINK, 0xc4, '', 'link E8', ('to', size))
+        made.append(driven(rows, s, size))
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+made])
+
+
 def native(rows):
     """Points in which the generated Holes and radius dimensions differ from every public one (H-188, H-191, H-194)."""
     for s, o in rows.rows.items():
@@ -799,6 +816,8 @@ def extend(raw, ops, more=None):
             if op.get('outside'):
                 s = before
                 rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
+            if op.get('thin'):
+                thinned(rows, before, op['thin'])
             if op.get('countersink'):
                 sunk(rows, op)
             if op.get('free') and kind == 'hole':

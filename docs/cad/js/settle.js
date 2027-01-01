@@ -64,6 +64,7 @@ export function embodied(K, plan) {
 // Solids alone, which are no features in CATIA either.
 export const imported = plan => plan.operations.length > 0 && plan.operations.every(op => op.kind === 'solid' || op.kind === 'body');
 
+const plainly = ({ other, ...r }) => r;
 // { plan, features, shape, errors, same, tried, doubts, upto }. `solid` is the stored solid, or null where it does not read. `bodies` says of
 // how many bodies it is. One is that of the PartBody, or of the only body there is. Several are compared together.
 // Where the work object stands before later features, a part stores the solid up to there. `upto` counts the features of
@@ -79,11 +80,14 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   let first = null;
   const build = (p, whole = true) => {
     const plain = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? plain.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, shown = features => { const { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
-    return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
-    const r = shown(plain); if (by && r.shape && !r.count && right(r.shape)) return { ...r, right: true };
+    // A PartBody that holds an imported solid alone can stand unseen beside the body that is shown. Its own faces built it, so there is
+    // nothing about it that the shown solid could decide.
+    const main = p.operations.slice(0, Math.max(0, p.operations.findIndex(o => o.kind === 'body'))), other = by === 'solid' && bodies === 1 && all.length === 2 && one?.[0] === 'main' && main.length && main.every(o => o.kind === 'solid') && !p.operations.some(o => o.body && !o.into) ? all.find(([id]) => id !== 'main')[1].shape : null;
+    return { plan: p, features, shape, other, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
+    const { other, ...r } = shown(plain); if (by && r.shape && !r.count) { if (right(r.shape)) return { ...r, right: true }; if (other && right(other)) return { ...r, shape: other, right: true }; }
     if (!plain.some(runs)) return r;
-    let q = r; const turned = ahead(K, plain, upto); if (turned) { q = shown(turned); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
-    const closed = by && ahead(K, plain, upto, true); if (closed) { const c = shown(closed); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }
+    let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
+    const closed = by && ahead(K, plain, upto, true); if (closed) { const c = plainly(shown(closed)); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }
     return q;
   };
   // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
