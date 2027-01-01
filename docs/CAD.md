@@ -117,7 +117,7 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   was divided. Any other sketch stands there by its position.
 - In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
   arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
-- A CATPart from elsewhere opens only as far as its pads, pockets and holes are
+- A CATPart from elsewhere opens from R19 on, and only as far as its features are
   understood. What is missing is listed. The stored solid is not compared with them.
 - CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
   took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
