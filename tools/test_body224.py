@@ -195,7 +195,7 @@ class Reads(unittest.TestCase):
     def test_what_is_not_read_has_a_reason(self):
         self.assertEqual(kinds(self.changed('Remove.1', NewActivity=0)), ('pad body pad', ['Remove.1: switched off in the part, left out']))
         self.assertEqual(kinds(self.changed('Remove.1', 'Assemble')), ('pad body pad', ['Remove.1: Assemble is not read yet']))
-        self.assertEqual(kinds(self.changed('Pad.2', Thin=1)), ('pad', ['Pad.2: it is a thin wall along its outline', 'Body.2: none of its features is read']))
+        self.assertEqual(kinds(self.changed('Pad.2', Thin=1, MergeThin=1)), ('pad', ['Pad.2: the ends of its thin wall run on into the material', 'Body.2: none of its features is read']))
 
     def test_a_boolean_inside_a_further_body_and_a_loose_solid(self):
         rows = native212.Rows(studio.write(plan([BLOCK, *ROD, take('remove', 'Remove.1', 'Body.2'), body('Body.3'), pad('Pad.3', rect(0, 0, 9, 9), 0, 9)]))[0])

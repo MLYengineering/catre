@@ -430,7 +430,7 @@ def standing(raw, doc, ops, homes, owner):
                     ref = N._face(rows, to, doc.called)
                     tries = []
                     for other in out:
-                        if other['kind'] in ('pad', 'pocket') and owner.get(id(other), other['name']) == ref['feature']:
+                        if other['kind'] in ('pad', 'pocket') and not ('thin' in other and ref['face'] == 'side') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
                                 tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])))
                             except S.Refused:

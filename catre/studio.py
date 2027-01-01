@@ -103,6 +103,7 @@ def _constraints(found, n, what):
 
 def _profile(p, what):
     demand(type(p) is dict, f'{what}: no profile')
+    demand('ellipse' not in p and all(e[0] != 'ellipse' for e in p.get('edges') or ()), f'{what}: an ellipse is read, not written')
     if 'circle' in p:
         demand(len(p['circle']) == 3, f'{what}: a circle is x, y and radius')
         x, y, r = (_number(v, what) for v in p['circle'])
@@ -239,7 +240,7 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('inner', 'upto', 'either', 'features', 'counterdrill'):
+        for k in ('inner', 'upto', 'either', 'features', 'counterdrill', 'thin'):
             demand(k not in op, f'operation {n}: {k!r} is read, not written')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -309,12 +310,21 @@ def bounds(profile):
     if 'circle' in profile:
         x, y, r = profile['circle']
         return x-r, y-r, x+r, y+r
+    if 'ellipse' in profile:
+        (x, y), *ends = profile['ellipse']
+        w, h = (hypot(*(q[i]-c for q in ends)) for i, c in enumerate((x, y)))
+        return x-w, y-h, x+w, y+h
     xs, ys = zip(*traced(profile, 24))
     return min(xs), min(ys), max(xs), max(ys)
 
 
 def traced(profile, n=16):
-    """Points along an outline: its corners, and n for each arc and each piece of a spline."""
+    """Points along an outline: its corners, and n for each arc and each piece of a spline. An open one ends with its last point."""
+    if 'circle' in profile:
+        x, y, r = profile['circle']
+        return [(x+r*cos(pi*k/n), y+r*sin(pi*k/n)) for k in range(2*n)]
+    if 'ellipse' in profile:
+        return [_on(profile['ellipse'], pi*k/n) for k in range(2*n)]
     out = []
     for i, e in enumerate(profile['edges']):
         a, b = profile['points'][i], profile['points'][(i+1) % len(profile['points'])]
@@ -325,7 +335,36 @@ def traced(profile, n=16):
         elif e[0] == 'spline':
             from tools import sketch197
             out += [tuple(sketch197.along(z, k/n)) for z in sketch197.beziers([tuple(a), *map(tuple, e[1:]), tuple(b)]) for k in range(n)][1:]
-    return out
+        elif e[0] == 'ellipse':
+            held, a0, sweep = oval(a, e, b)
+            out += [_on(held, a0+sweep*k/n) for k in range(1, n)]
+    return out+([tuple(profile['points'][-1])] if profile.get('open') else [])
+
+
+def _on(held, t):
+    """The point of an ellipse at the angle t. It is held by its middle and the ends of its two half axes."""
+    (x, y), (a, b), (c, d) = held
+    return x+(a-x)*cos(t)+(c-x)*sin(t), y+(b-y)*cos(t)+(d-y)*sin(t)
+
+
+def oval(a, edge, b):
+    """The ellipse of an edge ['ellipse', point on the way, middle, end, end], the angle it starts at and its signed sweep."""
+    via, *held = edge[1:]
+    (x, y), *ends = held
+    at = lambda q: atan2(*reversed([((q[0]-x)*(p[0]-x)+(q[1]-y)*(p[1]-y))/((p[0]-x)**2+(p[1]-y)**2) for p in ends]))
+    a0, am, a1 = map(at, (a, via, b))
+    sweep = (a1-a0) % (2*pi)
+    return held, a0, sweep-2*pi if (am-a0) % (2*pi) > sweep else sweep
+
+
+def led(profile, to):
+    """An outline with each of its points taken elsewhere by `to`, which keeps lengths and may mirror."""
+    if 'circle' in profile:
+        return dict(circle=[*to(profile['circle']), profile['circle'][2]])
+    if 'ellipse' in profile:
+        return dict(ellipse=[to(q) for q in profile['ellipse']])
+    return dict(points=[to(q) for q in profile['points']], edges=[['arc', *to(e[1:])] if e[0] == 'arc' else [e[0], *map(to, e[1:])] for e in profile['edges']],
+                **({'open': True} if profile.get('open') else {}))
 
 
 def arc(a, via, b):
@@ -1004,7 +1043,7 @@ def read(raw):
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count, taken = [], {doc.called(s) for s in chain}
+    count, taken, moves = [], {doc.called(s) for s in chain}, {}
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1025,11 +1064,8 @@ def read(raw):
                 if 'items' in (new[0] if isinstance(new, list) else new):
                     new = _repeated(new[0] if isinstance(new, list) else new, out, homes, chain.index(s) and chain[chain.index(s)-1])
                 if kind in ('Shaft', 'Groove'):
-                    home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
-                    demand(len(home) == 1, 'its profile is not one sketch')
-                    rings = _ring(doc, home[0], name)
-                    found = forms224.regions(rings)
-                    new = [_about(dict(new, name=name if n == 0 else f'{name}_{n+1}'), _frame(doc, home[0]), outer, name, inner) for n, (outer, inner) in enumerate(found)]
+                    new, to = forms224.turned(doc, s, new, name)
+                    moves.update({id(op): to for op in new})
                 out += new if isinstance(new, list) else [new]
             else:
                 notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
@@ -1049,7 +1085,7 @@ def read(raw):
             count.append((s, len(out)-before))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
-    out, lost = _related(out, owner)
+    out, lost = _related(out, owner, moves)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+forms224.told(out)+lost+empty
 
@@ -1073,20 +1109,25 @@ def _repeated(op, out, homes, before):
 
 def _about(op, place, profile, name, inner=()):
     """A Shaft or Groove with its sketch. About a line, the sketch gets a frame whose vertical axis is that line."""
+    op, to = _turning(op, place, name)
+    return dict(op, profile=led(profile, to), **({'inner': [led(q, to) for q in inner]} if inner else {}))
+
+
+def _turning(op, place, name):
+    """The feature in the frame that its axis gives it, and how a point of the sketch gets there."""
     if 'line' not in op:
-        return dict(op, **place, profile=profile, **({'inner': inner} if inner else {}))
+        return dict(op, **place), lambda q: list(q[:2])
     o, h, v = place.get('frame') or [[0.0]*3, *map(list, FRAMES[place['plane']])]
     n, (p, d) = _cross(h, v), op['line']
     dot = lambda a, b: sum(x*y for x, y in zip(a, b))
     demand(abs(dot(d, n)) < 1e-6 and abs(dot([a-b for a, b in zip(p, o)], n)) < 1e-4, f'{name}: its axis does not lie in its sketch')
     t = dot([a-b for a, b in zip(o, p)], d)
     at, side = [a+t*b for a, b in zip(p, d)], _cross(d, n)
-    def led(q):
+
+    def to(q):
         w = [o[k]+q[0]*h[k]+q[1]*v[k]-at[k] for k in range(3)]
         return [dot(w, side), dot(w, d)]
-    moved = lambda profile: dict(circle=[*led(profile['circle']), profile['circle'][2]]) if 'circle' in profile else dict(
-        points=[led(q) for q in profile['points']], edges=[['arc', *led(e[1:])] if e[0] == 'arc' else ['spline', *map(led, e[1:])] if e[0] == 'spline' else e for e in profile['edges']])
-    return dict({k: x for k, x in op.items() if k != 'line'}, plane='frame', frame=[at, side, list(d)], axis='V', profile=moved(profile), **({'inner': [moved(q) for q in inner]} if inner else {}))
+    return dict({k: x for k, x in op.items() if k != 'line'}, plane='frame', frame=[at, side, list(d)], axis='V'), to
 
 
 def _next(doc, s):
@@ -1094,8 +1135,10 @@ def _next(doc, s):
     return any((doc.objects[doc.links[own[k]]['links']['Type']].get('value') or 0) == 6 for k in ('EndLimit', 'StartLimit') if isinstance(own.get(k), int) and isinstance(doc.links[own[k]]['links'].get('Type'), int) and doc.objects[own[k]]['kind'] in ('Limit', 'HoleLimit'))
 
 
-def _related(ops, owner):
-    """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one of them."""
+def _related(ops, owner, moves=()):
+    """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one of them.
+    moves: id of a Shaft or Groove -> how a point of its sketch gets into its frame, for the names of its sides."""
+    there = lambda ref, op: dict(ref, **{k: f(ref[k]) for k, f in (('at', lambda v: [*map(moves[id(op)], v)]), ('circle', lambda v: [*moves[id(op)](v), *v[2:]]), ('ellipse', moves[id(op)])) if k in ref}) if id(op) in moves else ref
     out, called, lost = [], {}, []
     for op in ops:
         def led(ref):
@@ -1108,7 +1151,7 @@ def _related(ops, owner):
                     except Refused:
                         pass
                     continue
-                found += [t for t in (_side(one, other) for other in out if owner.get(id(other)) == one['feature']) if t][:1]
+                found += [t for t in (_side(there(one, other), other) for other in out if owner.get(id(other)) == one['feature']) if t][:1]
             if found:
                 return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
             raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is not read')
@@ -1147,9 +1190,15 @@ def _side(ref, op):
         return dict(feature=op['name'], face=face) if kind in ('pad', 'pocket') else None
     if face != 'side' or kind not in ('pad', 'pocket', 'shaft', 'groove'):
         return None
+    if 'thin' in op:                                # which of its two walls is meant has no record
+        return None
     near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
     outlines = [op['profile'], *op.get('inner', ())]
     for outline in outlines:
+        if 'ellipse' in outline:
+            if 'ellipse' in ref and near(outline['ellipse'][0], ref['ellipse']):
+                return dict(feature=op['name'], face='side', ellipse=outline['ellipse'][0])
+            continue
         if 'circle' in outline:
             if 'circle' in ref and near(outline['circle'], ref['circle']):
                 return dict(feature=op['name'], face='side', **({'circle': outline['circle']} if len(outlines) > 1 else {}))
@@ -1170,27 +1219,32 @@ def _length(doc, serial):
     return o['value'] if o['value'] is not None else SHORT.get(doc.spec[o['value_at']])
 
 
-def _ring(doc, home, name):
-    """The closed outlines of a sketch: lines, arcs, circles and splines, also those taken from the solid (H-197)."""
-    return [ring for ring, _ in _loops(doc, home, name)]
+def _ring(doc, home, name, open_=False):
+    """The closed outlines of a sketch: lines, arcs, circles, ellipses and splines, also those taken from the solid (H-197).
+    `open_` takes outlines too that do not close. They hold a point more than edges, and `open`."""
+    return [ring for ring, _ in _loops(doc, home, name, open_=open_)]
 
 
-def _curves(doc, home):
-    """What a sketch offers a feature, as tools.sketch197 finds it. The rows of the sketches are read once."""
-    from tools import sketch197
+def _curves(doc, home, leave=()):
+    """What a sketch offers a feature, as tools.sketch197 finds it. The rows of the sketches are read once.
+
+    Of two curves that lie on top of each other one counts. Outlines that meet in single points are taken apart there."""
+    from tools import forms224, sketch197
     if 'curves' not in doc.__dict__:
         doc.curves = sketch197.Part(doc.spec)
-    return sketch197.outlines(doc.curves, home)
+    leave = {*leave, *forms224.twins(doc.curves, home)}
+    found = sketch197.outlines(doc.curves, home, leave)
+    return forms224.untied(doc.curves, found) if found['branch'] else found
 
 
-def _loops(doc, home, name, any_=False):
-    """[(outline, serials of its elements)]. `any_` takes a sketch without an outline too."""
-    found = _curves(doc, home)
+def _loops(doc, home, name, any_=False, open_=False, leave=()):
+    """[(outline, serials of its elements)]. `any_` takes a sketch without an outline too, `open_` one that does not close."""
+    found = _curves(doc, home, leave)
     if any_ and not found['loops']:
         return []
     demand(not found['unread'], f'{name}: the sketch holds curves that are not read')
-    demand(found['loops'] and not found['open'] and not found['branch'], f'{name}: the profile is open or branches')
-    return [(_drawn(doc, loop['elements'], name), [s for s, _ in loop['elements']]) for loop in found['loops']]
+    demand((found['loops'] or open_ and found['open']) and (open_ or not found['open']) and not found['branch'], f'{name}: the profile is open or branches')
+    return [(_drawn(doc, loop['elements'], name), [s for s, _ in loop['elements']]) for loop in found['loops']]+[(_strand(doc, chain, name), [s for s, _ in chain]) for chain in found['open']]
 
 
 def _path(doc, home, name):
@@ -1198,32 +1252,48 @@ def _path(doc, home, name):
     found = _curves(doc, home)
     demand(not found['unread'], f'{name}: the path holds curves that are not read')
     demand(len(found['loops'])+len(found['open']) == 1 and not found['branch'], f'{name}: the path is not one connected curve')
-    if found['loops']:
-        return _drawn(doc, found['loops'][0]['elements'], name)
-    path = _drawn(doc, found['open'][0], name)
-    s, way = found['open'][0][-1]
+    return _drawn(doc, found['loops'][0]['elements'], name) if found['loops'] else _strand(doc, found['open'][0], name)
+
+
+def _strand(doc, chain, name):
+    """A chain that does not close: a point more than edges, and `open`."""
+    s, way = chain[-1]
     c = doc.curves.curve(s)
+    path = _drawn(doc, chain, name)
     return dict(path, points=path['points']+[list(c.end if way == 1 else c.start)], open=True)
 
 
 def _drawn(doc, elements, name):
     """Elements one behind the other as an outline of a plan."""
     from tools import sketch197
-    points, edges = [], []
+    points, edges, last = [], [], None
     for s, way in elements:
         c = doc.curves.curve(s)
-        demand(c.kind != 'ellipse', f'{name}: an ellipse is not read yet')
         if c.kind == 'circle' and sketch197.whole(c.numbers):
             return dict(circle=[*c.numbers[:2], c.numbers[3]])
+        if c.kind == 'ellipse':
+            x, y, turn, a, b = c.numbers[:5]
+            demand(min(a, b) > 1e-6, f'{name}: an ellipse without width')
+            held = [[x, y], [x+a*cos(turn), y+a*sin(turn)], [x-b*sin(turn), y+b*cos(turn)]]
+            if sketch197.whole(c.numbers):
+                return dict(ellipse=held)
         if c.kind == 'polyline':
             run = [*c.numbers, c.end] if c.end != c.numbers[-1] else list(c.numbers)
             run = run[::way]
             points += [list(p) for p in run[:-1]]
             edges += [['line']]*(len(run)-1)
+            last = None
             continue
-        points.append(list(c.start if way == 1 else c.end))
+        # Where two curves meet within the tolerance, an ellipse says where. The others go through any two ends.
+        points.append(list(last or (c.start if way == 1 else c.end)))
+        last = (c.end if way == 1 else c.start) if c.kind == 'ellipse' else None
+        if c.kind == 'ellipse':
+            points[-1] = list(c.start if way == 1 else c.end)
         edges.append(['line'] if c.kind == 'line' else ['arc', *sketch197.drawn(c.kind, c.numbers, 2)[1]] if c.kind == 'circle'
+                     else ['ellipse', list(sketch197.drawn(c.kind, c.numbers, 2)[1]), *held] if c.kind == 'ellipse'
                      else ['spline', *(list(p) for p in c.numbers[1:-1][::way])])
+    if last and len(points) > 1 and edges[0][0] != 'ellipse':
+        points[0] = list(last) if hypot(points[0][0]-last[0], points[0][1]-last[1]) < sketch197.CLOSE else points[0]
     return dict(points=points, edges=edges)
 
 
@@ -1243,18 +1313,25 @@ def _read_prism(doc, s, kind, name):
     from tools import forms224
     homes = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
     demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
-    demand(not next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'Thin'), None), 'it is a thin wall along its outline')
-    rings, place = _ring(doc, homes[0], name), _frame(doc, homes[0])
+    place, wall = _frame(doc, homes[0]), forms224.wall(doc, s)
+    if wall:
+        rings = _ring(doc, homes[0], name, True)
+        return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall)
+    path = forms224.strand(doc, homes[0], name) if kind == 'pocket' else None
+    if path:
+        return forms224.beyond(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, [path])), path)
+    rings = _ring(doc, homes[0], name)
     return forms224.prisms(kind, name, place, forms224.regions(rings), forms224.prism(doc, s, kind, name, place, rings))
 
 
 def _inside(inner, outer):
-    """A point of one outline lies within another. Outlines of a sketch do not cross."""
-    x, y = (inner['circle'][0]+inner['circle'][2], inner['circle'][1]) if 'circle' in inner else inner['points'][0]
-    if 'circle' in outer:
-        return hypot(x-outer['circle'][0], y-outer['circle'][1]) < outer['circle'][2]
-    ring = traced(outer, 32)
-    return sum((p[1] > y) != (q[1] > y) and x < p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]) for p, q in zip(ring, ring[1:]+ring[:1])) % 2 == 1
+    """Most of an outline lies within another. Outlines of a sketch do not cross, but they can touch."""
+    ring, along = [] if 'circle' in outer else traced(outer, 32), traced(inner, 4)
+    within = lambda x, y: hypot(x-outer['circle'][0], y-outer['circle'][1]) < outer['circle'][2] if 'circle' in outer else \
+        sum((p[1] > y) != (q[1] > y) and x < p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]) for p, q in zip(ring, ring[1:]+ring[:1])) % 2 == 1
+    spots = along[::max(1, len(along)//7)]
+    spots += [((a[0]+b[0])/2, (a[1]+b[1])/2) for a, b in zip(along, along[1:]+along[:1])][::max(1, len(along)//7)]
+    return 2*sum(within(*q) for q in spots) > len(spots)
 
 
 def _read_hole(doc, s, name, head=None):

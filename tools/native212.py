@@ -1003,18 +1003,21 @@ def _made(rows, tree, name):
             continue
         kind, v = rows.kind(e), (rows.field(e, 'DataBloc') or {}).get('value')
         if 'mported' in kind:
-            kind = {2: '2DLine', 20: '2DCircle'}.get((rows.field(e, 'DataType') or {}).get('value'))
+            kind = {2: '2DLine', 20: '2DCircle', 21: '2DEllipse'}.get((rows.field(e, 'DataType') or {}).get('value'))
         if kind == '2DSplineCurve':
             points = [(rows.field(k, 'DataBloc') or {}).get('value') for k in rows.link(e, '_FtrList') or [] if rows.kind(k) == '2DCstPoint']
             demand(len(points) > 1 and points[0] and points[-1], 'the side of a spline without points')
             return dict(feature=name(maker), face='side', at=[list(points[0]), list(points[-1])])
-        demand(kind in ('2DLine', '2DCircle'), 'the side of a curve that is not read')
+        demand(kind in ('2DLine', '2DCircle', '2DEllipse'), 'the side of a curve that is not read')
         demand(v, 'the side of a sketch element without numbers of its own')
         if what == 'Hole':
             return dict(feature=name(maker), face=_bore(rows, maker, kind, v))
         if kind == '2DLine':
             return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
         from math import cos, pi, sin
+        if kind == '2DEllipse':
+            from tools import sketch197
+            return dict(feature=name(maker), face='side', **({'ellipse': list(v[:2])} if sketch197.whole(v) else {'at': [list(sketch197.place('ellipse', v, t)) for t in v[5:7]]}))
         if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
             return dict(feature=name(maker), face='side', circle=[v[0], v[1], v[3]])
         return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])

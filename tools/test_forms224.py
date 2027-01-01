@@ -1,4 +1,5 @@
 """H-224: features that are read and not written. Rows of parts written here, led to other planes, faces and kinds."""
+from math import cos, pi, sin
 import unittest
 
 from catre import studio
@@ -78,9 +79,11 @@ class Kinds(unittest.TestCase):
         rows.rows[end]['link']['links'] = [('Type', rows.add('SweepLimitType', end))]
         op, = self.as_(doc, rows, s, 'Rib', ExtendedProfile=profile, ExtendedCenterCurve=path, EndLimit=end, StartLimit=end)
         self.assertEqual((op['kind'], len(op['profile']['points']), len(op['path']['points']), op['path']['plane']), ('rib', 4, 4, 'XY'))
-        with self.assertRaisesRegex(native212.Refused, 'thin wall'):
-            self.as_(doc, rows, s, 'Rib', dict(Thin=1))
         self.assertTrue(one and two)
+        row = doc.objects[s]
+        row['fields'] = [f for f in row['fields'] if f['name'] != 'Thin']+[dict(name='Thin', value=1)]
+        thin, = self.as_(doc, rows, s, 'Rib')
+        self.assertEqual((thin['thin'], thin['either'], thin['profile']), ([1, 0], [dict(thin=[1, 0]), dict(thin=[0, 1])], op['profile']))
 
 
 class Domains(unittest.TestCase):
@@ -110,6 +113,196 @@ class Domains(unittest.TestCase):
     def test_what_outlines_fill_together(self):
         big, hole, island, other = rect(0, 0, 40, 40), dict(circle=[20, 20, 9]), dict(circle=[20, 20, 3]), dict(circle=[60, 10, 3])
         self.assertEqual(forms224.regions([island, other, hole, big]), [(big, [hole]), (island, []), (other, [])])
+
+
+CURVES = dict(line='2DLine', circle='2DCircle', ellipse='2DEllipse')
+
+
+def curve(s, kind, *numbers, flags=None):
+    """One element of a sketch by its numbers, as the rows of H-197 hold them."""
+    fields = dict(DataBloc=[float(x) for x in numbers], **({'MngFlgs': bytes([flags])} if flags else {}))
+    return lambda home: sketch197.Row(s, CURVES[kind], home, 0, None, None, fields, {}, {}, None)
+
+
+def line(s, a, b, **more):
+    return curve(s, 'line', *a, *((q-p)/20 for p, q in zip(a, b)), 0, 20, 1, **more)
+
+
+def chain(*points, first=10, **more):
+    return [line(first+i, a, b, **more) for i, (a, b) in enumerate(zip(points, points[1:]))]
+
+
+class Drawn(unittest.TestCase):
+    """Whole parts whose one feature gets another sketch, element by element."""
+    SHAFT = dict(kind='shaft', name='N', plane='YZ', profile=rect(5, 0, 20, 40), axis='V', angles=[360, 0])
+
+    def opened(self, op, *elements, before=(), change=None):
+        raw = studio.write(plan([*before, op]))[0]
+        raw = change(raw) if change else raw
+        real = studio._opened
+
+        def opened(given):
+            doc = real(given)
+            s = doc.find('N')
+            home, = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links']['ProfileList'])
+            made, old = sketch197.Part.made([e(home) for e in elements]), sketch197.Part(doc.spec)
+            made.rows = {**{k: v for k, v in old.rows.items() if k not in old.owned.get(home, ())}, **made.rows}
+            made.owned = {**old.owned, **made.owned}
+            doc.curves = made
+            return doc
+        studio._opened = opened
+        try:
+            back, notes = studio.read(raw)
+        finally:
+            studio._opened = real
+        return [o for o in back['operations'] if o['name'].startswith('N')], notes
+
+    def area(self, outline):
+        ring = studio.traced(outline, 200)
+        return abs(sum(a[0]*b[1]-a[1]*b[0] for a, b in zip(ring, ring[1:]+ring[:1])))/2
+
+    def test_an_outline_that_ends_on_its_axis(self):
+        """80 of 85 open outlines of public Shafts and Grooves end on their centre line (H-197)."""
+        side = [(0, 0), (20, 0), (12, 30), (0, 30)]
+        for order in (side, side[::-1]):
+            (op,), notes = self.opened(self.SHAFT, *chain(*order))
+            self.assertEqual((notes, 'either' in op, len(op['profile']['points']), self.area(op['profile'])), ([], False, 4, 480))
+            studio.write(plan([op]))
+        # The axis drawn as a side and marked as the centre line, and as an ordinary line that runs further than the outline.
+        for extra in ([line(30, (0, 30), (0, 0), flags=1)], [line(30, (0, 50), (0, -9))], [line(30, (0, 30), (0, 12)), line(31, (0, 12), (0, 0))], [line(30, (0, 30), (0, 40)), line(31, (0, 40), (0, -5))]):
+            (op,), notes = self.opened(self.SHAFT, *chain(*side), *extra)
+            self.assertEqual((notes, self.area(op['profile'])), ([], 480))
+        # Within the tolerance of CATIA the ends count as on the axis, and are put there.
+        (op,), notes = self.opened(self.SHAFT, *chain((4e-4, 0), *side[1:3], (-3e-4, 30)))
+        self.assertEqual((notes, [q[0] for q in op['profile']['points']]), ([], [0, 20, 12, 0]))
+        # Two outlines on one axis, and about H instead of V.
+        ops, notes = self.opened(self.SHAFT, *chain(*side), *chain((0, 50), (9, 50), (9, 60), (0, 60), first=20))
+        self.assertEqual((notes, [round(self.area(o['profile'])) for o in ops]), ([], [480, 90]))
+        (op,), notes = self.opened(dict(self.SHAFT, axis='H', profile=rect(0, 5, 40, 20)), *chain(*((y, x) for x, y in side)))
+        self.assertEqual((notes, self.area(op['profile'])), ([], 480))
+
+    def test_an_arc_that_ends_on_its_axis(self):
+        (op,), notes = self.opened(self.SHAFT, curve(10, 'circle', 0, 9, 0, 6, -pi/2, pi/2, 1))
+        self.assertEqual((notes, [e[0] for e in op['profile']['edges']]), ([], ['arc', 'line']))
+        self.assertAlmostEqual(self.area(op['profile']), 18*pi, 2)
+        (op,), notes = self.opened(self.SHAFT, curve(10, 'ellipse', 0, 9, pi/2, 8, 3, 0, pi, -1))
+        self.assertEqual((notes, [e[0] for e in op['profile']['edges']]), ([], ['ellipse', 'line']))
+        self.assertAlmostEqual(self.area(op['profile']), 12*pi, 2)
+        self.assertGreater(op['profile']['edges'][0][1][0], 2.9)         # with the clock from the lower end: on the other side it would be below zero
+
+    def test_an_outline_that_ends_beside_its_axis(self):
+        """No record shows how it is closed, so each way is a reading and a note stays."""
+        (op,), notes = self.opened(self.SHAFT, *chain((5, 0), (20, 0), (20, 30), (5, 40)))
+        self.assertEqual(notes, [f'N: {forms224.ENDS}'])
+        self.assertEqual([round(self.area(w['profile'])) for w in op['either']], [725, 733])
+        groove = dict(self.SHAFT, kind='groove', profile=rect(12, 10, 20, 5))
+        (op,), notes = self.opened(groove, *chain((20, 10), (15, 10), (15, 16), (20, 16)), before=[dict(self.SHAFT, name='B', profile=rect(0, 0, 18, 40))])
+        self.assertEqual((len(notes), [round(self.area(w['profile'])) for w in op['either']]), (1, [6*1005, 90]))
+        for wrong, why in ((chain((0, 0), (20, 0), (-9, 20), (0, 30)), 'crosses its axis'), (chain((5, 0), (-20, 0), (-20, 30), (5, 30)), 'does not end on its axis')):
+            self.assertRegex(self.opened(self.SHAFT, *wrong)[1][0], why)
+        two = chain((5, 0), (20, 0), (20, 30), (5, 30))+chain((0, 50), (9, 50), (9, 60), (0, 60), first=20)
+        self.assertRegex(self.opened(self.SHAFT, *two)[1][0], 'one of its outlines is open')
+
+    def test_both_kinds_of_reading_go_together(self):
+        (op,), notes = self.opened(dict(self.SHAFT, angles=[90, 30]), *chain((5, 0), (20, 0), (20, 30), (5, 40)))
+        self.assertEqual((op['angles'], len(op['either'])), ([90, 30], 2))
+        self.assertEqual(forms224.either(dict(either=[{}, dict(angles=[30, 90])]), [dict(profile=1), dict(profile=2)])['either'],
+                         [dict(profile=1), dict(profile=2), dict(angles=[30, 90], profile=1), dict(angles=[30, 90], profile=2)])
+
+    def test_ellipses(self):
+        block = pad('N', rect(0, 0, 9, 9), 10)
+        (op,), notes = self.opened(block, curve(10, 'ellipse', 4, -3, .5, 9, 5, 0, 2*pi, 1))
+        self.assertEqual((notes, list(op['profile'])), ([], ['ellipse']))
+        self.assertAlmostEqual(self.area(op['profile']), 45*pi, 1)
+        w, h = (sum(x*x for x in v)**.5 for v in ((9*cos(.5), 5*sin(.5)), (9*sin(.5), 5*cos(.5))))
+        for a, b in zip(studio.bounds(op['profile']), (4-w, -3-h, 4+w, -3+h)):
+            self.assertAlmostEqual(a, b, 9)
+        # A hole in it, and one around it.
+        (op,), _ = self.opened(block, curve(10, 'ellipse', 0, 0, 0, 9, 5, 0, 2*pi, 1), curve(11, 'circle', 0, 0, 0, 3, 0, 2*pi, 1))
+        self.assertEqual((list(op['profile']), op['inner']), (['ellipse'], [dict(circle=[0, 0, 3])]))
+        (op,), _ = self.opened(block, curve(10, 'ellipse', 0, 0, 0, 9, 5, 0, 2*pi, 1), curve(11, 'circle', 0, 0, 0, 12, 0, 2*pi, 1))
+        self.assertEqual((list(op['profile']), list(op['inner'][0])), (['circle'], ['ellipse']))
+        # An arc of one with a chord, run through either way.
+        at = lambda t: (9*cos(t), 5*sin(t))
+        for a, b, s in ((.3, 2.3, 1), (.3, 2.3, -1), (2.3, .3, 1), (2.3, .3, -1)):
+            (op,), notes = self.opened(block, curve(10, 'ellipse', 0, 0, 0, 9, 5, a, b, s), line(11, at(a), at(b)))
+            sweep = (b-a)*s % (2*pi)
+            self.assertEqual(notes, [])
+            self.assertAlmostEqual(self.area(op['profile']), 22.5*(sweep-sin(sweep)), 1)
+            with self.assertRaisesRegex(studio.Refused, 'an ellipse is read, not written'):
+                studio.write(plan([op]))
+        self.assertRegex(self.opened(block, curve(10, 'ellipse', 4, -3, .5, 9, 0, 0, 2*pi, 1))[1][0], 'without width')
+
+    def test_led_keeps_an_ellipse(self):
+        """Turned over and moved, an outline covers as much, and its points lie where they were led."""
+        turn = lambda q: [7-.6*q[0]+.8*q[1], 2+.8*q[0]+.6*q[1]]          # a mirror
+        part = dict(points=[[9*cos(.3), 5*sin(.3)], [9*cos(2.3), 5*sin(2.3)]], edges=[['ellipse', [9*cos(1.3), 5*sin(1.3)], [0, 0], [9, 0], [0, 5]], ['line']])
+        for p, q in zip(studio.traced(part, 9), studio.traced(studio.led(part, turn), 9)):
+            for a, b in zip(turn(p), q):
+                self.assertAlmostEqual(a, b, 9)
+
+    def test_curves_on_top_of_each_other_count_once(self):
+        block, box = pad('N', rect(0, 0, 9, 9), 10), [(0, 0), (30, 0), (30, 20), (0, 20), (0, 0)]
+        for extra in (line(20, (30, 0), (0, 0)), line(20, (30, 4e-4), (30, 20))):
+            (op,), notes = self.opened(block, *chain(*box), extra)
+            self.assertEqual((notes, round(self.area(op['profile']), 3)), ([], 600))
+        ring = curve(20, 'circle', 9, 9, 0, 3, 0, 2*pi, 1)
+        (op,), notes = self.opened(block, *chain(*box), ring, curve(21, 'circle', 9, 9, .7, 3, 1, 1+2*pi, -1))
+        self.assertEqual((notes, op['inner']), ([], [dict(circle=[9, 9, 3])]))
+        # Counterexamples: a part of a side drawn again, a side across, an arc over a side.
+        for extra in (line(20, (30, 0), (10, 0)), line(20, (0, 0), (30, 20)), curve(20, 'circle', 15, 0, 0, 15, pi, 2*pi, 1)):
+            self.assertEqual(self.opened(block, *chain(*box), extra)[1], ['N: N: the profile is open or branches'])
+
+    def test_outlines_that_touch_in_one_point(self):
+        block = pad('N', rect(0, 0, 9, 9), 10)
+        ops, notes = self.opened(block, *chain((0, 0), (10, 0), (10, 10), (0, 0)), *chain((0, 0), (-9, 0), (-9, -10), (0, 0), first=20))
+        self.assertEqual((notes, sorted(round(self.area(o['profile'])) for o in ops)), ([], [45, 50]))
+        (op,), notes = self.opened(block, *chain((0, 0), (20, 0), (20, 20), (0, 20), (0, 0)), *chain((0, 0), (10, 4), (4, 10), (0, 0), first=20))
+        self.assertEqual((notes, self.area(op['profile']), [self.area(p) for p in op['inner']]), ([], 400, [42]))
+        # Counterexamples: two that meet twice, and a pair that touches and cuts.
+        for other in (chain((0, 0), (20, 20), (9, 30), (0, 0), first=20), chain((0, 0), (30, 8), (4, 30), (0, 0), first=20)):
+            self.assertEqual(len(self.opened(block, *chain((0, 0), (20, 0), (20, 20), (0, 20), (0, 0)), *other)[1]), 1)
+
+    def test_thin_walls(self):
+        block, thin = pad('N', rect(0, 0, 9, 9), 10), lambda **more: lambda raw: changed(changed(raw, 'N', Thin=1, **more), 'N', 'ThickThin2', value=2.5)
+        (op,), notes = self.opened(block, *chain((0, 0), (30, 0), (30, 20)), change=thin())
+        self.assertEqual((notes, op['thin'], op['profile']['open'], len(op['profile']['points'])), ([f'N: {forms224.SIDES}'], [1, 2.5], True, 3))
+        self.assertEqual(op['either'], [dict(thin=[1, 2.5]), dict(thin=[2.5, 1])])
+        ops, notes = self.opened(block, *chain((0, 0), (30, 0), (30, 20), (0, 0)), curve(20, 'circle', 20, 6, 0, 2, 0, 2*pi, 1), change=thin())
+        self.assertEqual((len(notes), ['inner' in o for o in ops], [o['name'] for o in ops]), (2, [False, False], ['N', 'N_2']))
+        with self.assertRaisesRegex(studio.Refused, "'either' is read|'thin' is read"):
+            studio.write(plan([op]))
+        for field, why in (('MergeThin', 'run on into'), ('NeutralFiber', 'lies evenly')):
+            self.assertRegex(self.opened(block, *chain((0, 0), (30, 0)), change=thin(**{field: 1}))[1][0], why)
+        (op,), notes = self.opened(self.SHAFT, *chain((5, 0), (5, 30)), change=thin())
+        self.assertEqual((op['thin'], op['profile']['open'], len(op['either'])), ([1, 2.5], True, 2))
+        # Without the mark the two sizes mean nothing (H-194).
+        self.assertEqual(self.opened(block, *chain((0, 0), (30, 0), (30, 20), (0, 0)))[1], [])
+
+    def test_a_pocket_with_an_open_outline_takes_one_side(self):
+        cut = dict(POCKET, name='N')
+        (op,), notes = self.opened(cut, *chain((0, 0), (10, 0), (10, 9)), before=[BLOCK])
+        self.assertEqual(notes, [f'N: {forms224.ENDS}'])
+        one, two = (self.area(w['profile']) for w in op['either'])
+        far = ((10**2+9**2)**.5+1000)**2*pi
+        self.assertAlmostEqual((one+two)/far, 1, 3)
+        self.assertLess(min(one, two)/far, .26)
+        within = [studio._inside(dict(circle=[*q, .01]), w['profile']) for w in op['either'] for q in ((5, 5), (15, -5))]
+        self.assertEqual(sorted((within[:2], within[2:])), [[False, True], [True, False]])
+        # Ends that would run into each other, and a Pad, which has nothing to cut.
+        self.assertRegex(self.opened(cut, *chain((0, 0), (10, 9), (-10, 9), (-1, 0)), before=[BLOCK])[1][0], 'run into each other')
+        self.assertEqual(self.opened(pad('N', rect(0, 0, 9, 9), 10), *chain((0, 0), (10, 0), (10, 9)))[1], ['N: N: the profile is open or branches'])
+
+    def test_sides_of_a_shaft_about_a_line(self):
+        """The sketch of such a shaft is moved onto its axis, and so are the names of its sides."""
+        op = dict(kind='shaft', name='S', profile=rect(1, 2, 5, 6))
+        ref = dict(feature='S', face='side', at=[[11, 2], [16, 2]])
+        fillet = dict(kind='fillet', name='F', radius=1, edges=[[ref]])
+        owner, move = {id(op): 'S', id(fillet): 'F'}, lambda q: [q[0]-10, q[1]]
+        out, lost = studio._related([op, fillet], owner, {id(op): move})
+        self.assertEqual((out[1]['edges'][0][0]['at'], lost), ([[1, 2], [6, 2]], []))
+        self.assertEqual(len(studio._related([op, fillet], owner, {})[1]), 1)
+        self.assertIsNone(studio._side(dict(ref, at=[[1, 2], [6, 2]]), dict(op, thin=[1, 0])))
 
 
 class Limits(unittest.TestCase):
