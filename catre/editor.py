@@ -235,6 +235,7 @@ def _composed(raw, uid):
 
 def _decode(raw):
     from .generator import _positioned_layout
+    from . import rounded_part
 
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
@@ -244,7 +245,14 @@ def _decode(raw):
         uid = Identity(epoch, nonce)
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
-        if (kinds == ['Pad'] and len(stream.rows) == 52 or
+        if rounded_part.matches(stream):
+            plan, report = rounded_part._read(raw, regions)
+
+            def render(values, identity):
+                return rounded_part._render(rounded_part._with_values(plan, values), identity)
+
+            model = _Model('M5.11', uid, report['editable_mm'], render, tuple(range(1, len(plan.bores)+1)))
+        elif (kinds == ['Pad'] and len(stream.rows) == 52 or
                 kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
                 'Hole' in kinds and _positioned_layout(stream)):
             model = _composed(raw, uid)
@@ -273,6 +281,8 @@ def _report(raw, model):
         report['hole_slots'] = list(model.hole_slots)
     if model.family == 'M5.9':
         report['floor_slot'] = model.hole_slots[-1]
+    if model.family == 'M5.11':
+        report['tangent_constraint_verified'] = False
     return report
 
 

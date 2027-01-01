@@ -28,6 +28,17 @@ def _prepare(raw, place_like):
     except ImportError as exc:
         raise ValueError('STEP export requires cadquery-ocp') from exc
 
+    from . import rounded_part
+    from .check_document import read_regions
+    from .spec_stream import parse
+
+    try:
+        regions = read_regions(raw)
+        if 16 in regions and b'2DCircle' in regions[16].payload and rounded_part.matches(parse(regions[16].payload)):
+            from . import rounded_step
+            return rounded_step.export(raw, place_like)
+    except (Standard_Failure, RuntimeError, OverflowError, KeyError, IndexError) as exc:
+        raise ValueError('could not verify STEP export') from exc
     design, measured = generator.inspect(raw)
     structure = structure_check.check(raw)
     placement = gp_Trsf()

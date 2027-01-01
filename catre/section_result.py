@@ -61,7 +61,7 @@ def _corners(wire, ring):
     return tuple(corners)
 
 
-def _recover(cgm):
+def _read_stages(cgm):
     """Read each intermediate shell and infer the physical bore order by set difference."""
     book = cgm_check.objects(cgm)
     sketch, tags = _bodies(book)
@@ -80,6 +80,11 @@ def _recover(cgm):
         (x, y, d), = holes-previous
         bores.append(Bore(2, (x, y), d))
     plan = Plan(stock['height'], corners, (), tuple(bores), (), _LOCAL)
+    return plan, current, tags, sketch
+
+
+def _recover(cgm):
+    plan, current, tags, sketch = _read_stages(cgm)
     # Refuse unknown records, stale construction geometry and different
     # administrative envelopes before offering any edit on this narrow path.
     need(section_cgm.build(plan) == (cgm, tags[-1], sketch), 'unrecognized section stream')

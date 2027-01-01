@@ -100,7 +100,7 @@ def _with_sections(source, sections):
     return j
 
 
-def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids):
+def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4):
     """A through Hole replaces its entrance (stock or Pocket floor) and the exit."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     floor = None
@@ -119,7 +119,8 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         carried = [*walls_and_floor, *stock_sides]
         key = entry+1
     else:
-        need(ops[0] == (25, 'Pad') and previous == 54 and len(faces) == 6, 'unexpected Pad history')
+        need(ops[0] == (25, 'Pad') and previous == 46+2*profile_edges
+             and len(faces) == 2+profile_edges, 'unexpected Pad history')
         exit_face, entry, *carried = faces
         key = previous+1
     holes = ops[1+int(pocket):]

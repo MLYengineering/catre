@@ -99,9 +99,15 @@ The lathe plate still needs native Edit, Update, save and reopen.
 **Curved riser, [H-181](formats/h181.md).** Reopen the saved CGM and
 display and edit a corner and a bore without STEP. All three inverse
 edits are byte exact. The H-182 sketch in a separate host matches the
-wire on eight edges, versus three with the wrong corner. Next bind the
-profile, Pad and four Holes in one R21 document with driving constraints.
-The riser remains outside the complete CATPart count.
+wire on eight edges, versus three with the wrong corner.
+
+**One rounded CATPart, [H-184](formats/h184.md).** The riser now has a
+Pad, four positioned Holes and 17 offline dimensions. It survives the
+two predicted edits and a return through STEP. It is separate from the
+two STEP groups. Next distinguish a true line–arc tangent constraint
+from eight coincident point pairs using the kinked control. The writer
+recomputes tangent points. CATIA edit, Update, save and fresh-session
+reopen remain open for this design.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

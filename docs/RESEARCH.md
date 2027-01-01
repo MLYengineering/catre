@@ -341,12 +341,17 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-184](../formats/h184.md) · One generated R21 riser joins the sketch,
+five saved solids, history and display. The STEP return preserves 17
+dimensions after a radius and a diameter edit. A wrong corner preserves
+volume and moves 2.897125 mm³ each way. Native tangent behavior is open.
+
 [H-181](../formats/h181.md) · Saved CGM and display of the PixiePlacer
 riser support a combined radius and diameter edit without the STEP file.
 The separate H-182 sketch matches eight of eight edges and three of eight
 for an equally heavy wrong corner. Public parts support the quarter-turn
-chart but show 143 exceptions to the half-turn formula. Document binding
-and native acceptance remain open.
+chart but show 143 exceptions to the half-turn formula. H-184 adds the
+document binding.
 
 [H-180](../formats/h180.md) · The FreeCAD Modulathe head plate
 survives a 13-dimension edit offline. The wrong pitch retains volume and

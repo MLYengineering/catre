@@ -15,7 +15,9 @@ def main():
     step = sub.add_parser('import-step', help='infer an editable R21 plate from one analytic STEP solid')
     step.add_argument('source', help='STEP input in its original coordinate frame')
     step.add_argument('out', help='new .CATPart path')
-    step.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
+    shape = step.add_mutually_exclusive_group()
+    shape.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
+    shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–4 through Holes')
     send = sub.add_parser('export-step', help='verify and transfer a canonical catre plate to STEP')
     send.add_argument('source', help='generated .CATPart')
     send.add_argument('out', help='new STEP path')
@@ -86,7 +88,7 @@ def main():
                                   r21_hole_limit=7, native_edit_verified=False)
                 elif a.cmd == 'import-step':
                     from .step_import import convert
-                    report = convert(a.source, a.out, normalize=a.normalize)
+                    report = convert(a.source, a.out, normalize=a.normalize, rounded=a.rounded)
                 else:
                     from .step_export import convert
                     report = convert(a.source, a.out, place_like=a.place_like)

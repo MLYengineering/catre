@@ -17,17 +17,20 @@ from .scope import count, need, unpack
 from .section_solid import read as read_solid
 
 
-def _encode(cgm, solid, feature):
+def mesh(cgm, solid, feature):
     # A sampled vertex on a cylinder must also lie on the cap's trim.
     # Validate that second embedding even where the mesh borrows wall points.
     read_solid(cgm, solid)
     # Twelve chords per half-turn and six per quarter-turn use 248 of 254
     # available ranks on a four-bore riser. Increase for sag or refuse.
     result = SimpleNamespace(body=solid, feature=feature)
-    mesh = _tessellate(cgm, result, 24, SAG, 12, rounded_section=True)
+    return _tessellate(cgm, result, 24, SAG, 12, rounded_section=True)
+
+
+def _encode(cgm, solid, feature):
     uid = Identity(1600000000, 181)
     ticks = (uid.epoch + uid.elapsed + 11644473600)*10_000_000
-    return pack_components(components(mesh), uid, ticks)
+    return pack_components(components(mesh(cgm, solid, feature)), uid, ticks)
 
 
 def _samples(scene):

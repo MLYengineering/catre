@@ -58,14 +58,20 @@ display limit control. Avoid optimizing for counts of simple blocks.
 saved CGM and display. The separate H-182 sketch matches the wire on
 eight edges before and after an edit. These are separate streams.
 
-**Next conversion milestone.** Build one R21 document for the PixiePlacer
-Z-axis riser. Bind the [indexed ring](../formats/h180.md#eight-shared-points),
-Pad and four through Holes to the saved bodies and display. Require driving
-constraints. Reopen without STEP, change the lower left radius to 2.5 mm,
-then widen the Hole at (−10, −10) to 3.5 mm. Keep all four centers fixed.
-Require 6,099.681646 and 6,090.209744 mm³ respectively. Reject the
-equal-volume wrong corner, any residual face or lost reference. Keep
-the riser outside the CATPart count until the entire document passes.
+[H-184](../formats/h184.md) joins the PixiePlacer riser in one R21
+document. A Pad and four Holes survive the two planned edits offline.
+All 17 dimensions return through STEP. This is one additional component
+outside both surveys. Its four radius constraints and eight point ties
+leave the tangent transitions under the control of the offline writer.
+
+**Next conversion milestone.** Preserve those transitions through a
+solver edit. Identify a line–arc tangent relation in a known R21
+sketch and reject the closed, kinked H-181 control. In the next combined
+authorized run, change only the lower left radius to 2.5 mm, then widen
+the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744
+mm³ respectively, unchanged centers and eight tangent joins after Update,
+save and fresh-session reopen. Stop on any warning, kink or displaced
+corner even if the volume is right.
 
 **Next native decision.** On an authorized installation open the lathe
 reconstruction, change only its last diameter from 10.2 to 10.7 mm,

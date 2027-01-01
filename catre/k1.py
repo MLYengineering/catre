@@ -126,7 +126,7 @@ def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.,
          bbox=bounds(b.width/2,b.depth/2,b.height,.1))
 
 
-def graph(cgm,spec,identity,j,*,after_pockets=None):
+def graph(cgm,spec,identity,j,*,after_pockets=None,profile_edges=4):
     """Emit stock and Pocket history, optionally continuing from the last result."""
     frames=list(allocations(cgm))
     ids=j.ids
@@ -136,8 +136,10 @@ def graph(cgm,spec,identity,j,*,after_pockets=None):
     pockets=[n for n,kind in features.items() if kind=='Pocket' or (boss and kind=='Pad' and n!=25)]
     def stamp(i):
         return identity.epoch+int(i>=3),10000+1000*i
-    nscopes,count=10,37
-    scopes,cells=rect_links(frames,features,[stamp(i) for i in range(nscopes)])
+    # Each edge adds a sketch cell and one wall cell to the Pad.
+    nscopes,count=10,29+2*profile_edges
+    scopes,cells=rect_links(frames,features,[stamp(i) for i in range(nscopes)],
+                            profile_edges=profile_edges)
     def wrap(kind,key,data):
         return pack('<HII',kind,key,len(data))+data
     def numbers(ns):
@@ -173,10 +175,10 @@ def graph(cgm,spec,identity,j,*,after_pockets=None):
             cell(key+3,key,p+'vertexb',3)
             key+=4
         return key
-    key=61
-    previous=54
-    old_faces=[48,49,50,51,52,53]
-    bottom,top=49,48
+    previous=count+17
+    key=previous+7
+    old_faces=list(range(previous-profile_edges-2,previous))
+    top,bottom=old_faces[:2]
     if boss:
         scope(key,91,'fsur_body',[top,*range(key+1,key+5)])
         for k in range(4):cell(key+1+k,key,'te'+str(k))

@@ -159,13 +159,15 @@ def read_planes(data):
     return block
 
 
-def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circular=False):
+def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circular=False,
+               profile_edges=4):
     """Reconstruct scope and node records, given observed CGM allocations.
 
     Layout family: three reference planes, support, axes, sketch, pad,
     intermediate solid. The gap before the support is a fitted counter.
     Stamps are administrative inputs, one pair for each of the ten scopes.
     """
+    need(profile_edges in (4,8) and (not circular or profile_edges==4), 'unsupported Pad profile')
     bodies=[]
     for f in frames:
         if f.kind==0x5b:
@@ -204,9 +206,9 @@ def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circula
             need(len(edges)==1 and len(vertices)==2,'axis cells')
             tags,labels=edges+vertices,[None,2,3]
         elif j==7:
-            tags,labels=edges,([1,1] if circular else [1,2,3,4])
+            tags,labels=edges,([1,1] if circular else range(1,profile_edges+1))
         elif j==8:
-            tags,labels=faces[::-1],([2,1,0,0] if circular else [2,1,0,0,0,0])
+            tags,labels=faces[::-1],[2,1]+[0]*(2 if circular else profile_edges)
         if j<9:
             need(len(tags)==len(labels),'cell count')
             links=tuple(range(key+1,key+1+len(tags)))

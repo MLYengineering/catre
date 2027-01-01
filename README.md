@@ -8,6 +8,12 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 ## Compose a plate without CATIA
 
+[Convert a rounded machine part from STEP](formats/h184.md). The
+PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
+and four positioned Holes. Reopen it without STEP, change one corner
+and one diameter, then export and reimport the solid. All 17 dimensions
+agree offline. Native tangency and regeneration remain open.
+
 [Rebuild a real lathe head plate from STEP](formats/h180.md). The
 generated R21 CATPart has a Pad, four positioned Holes and 13 editable
 dimensions. Change both mounting pitches, thickness and diameter in
@@ -16,7 +22,8 @@ offline. Native CATIA acceptance is open for this part.
 
 [STEP import and export](formats/h178-step.md) infer a new tree. Plain
 plates support up to seven through Holes within the mesh budget. The
-20-Hole strip and curved profiles remain neutral STEP results.
+20-Hole strip remains a neutral STEP result. Use `--rounded` explicitly
+for the four-corner family.
 
 [Turn a STEP plate into an editable R21 CATPart](formats/h175.md).
 The offline example infers five features and 15 dimensions from one

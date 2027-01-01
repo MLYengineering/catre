@@ -294,13 +294,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
     if not circle and (not shared or axis_constraints):
         common=add_constraints(out,W,X,obj,first=20 if shared else 24)
     if radial:
-        mode='display_parameter_mode'
-        common=constraint_fields(W,X)
-        attrs=[('_FtrList','85e8e01a37fe'),common[1],('elts','84e8e01737fe'),common[3],
-               ('blocs','82e8e01737fe'),('values',target(24,'f4')),
-               (mode,X('d7d4e9c008013781888181818180feffffff37')+W(mode)+X('82e881')),
-               common[6],('Activity','d49ee8d41737fe'),('CstAttr_Dimension',target(26)),
-               ('CstAttr_DimensionAxis','d4ace8d41737fe'),*common[8:]]
+        attrs=radius_fields(W,ctx.ident+24)
         out['radius']=parameter('LENGTH','Radius',32,36,owner(24),0x96,'849682',scalar(block.radius).hex())
         out['radial']=obj('ConstraintDYS',33,38,25,0x9c,41,attrs,radial_ordinal-1)
         for j,k in enumerate(('CstAttr_Dimension','CstAttr_DimensionAxis')):
@@ -359,6 +353,18 @@ def constraint_fields(W,X):
         unit=W('ANGLE' if i<3 else 'LENGTH')
         constraints.append(('pos_'+axis,bytes((0xd2,0x86+4*i))+X('e9d40704')+unit+byte(254)))
     return constraints
+
+
+def radius_fields(W,length_id):
+    """Radius LENGTH, constraint and dimension IDs are consecutive."""
+    X=bytes.fromhex
+    mode='display_parameter_mode'
+    common=constraint_fields(W,X)
+    return [('_FtrList','85e8e01a37fe'),common[1],('elts','84e8e01737fe'),common[3],
+            ('blocs','82e8e01737fe'),('values',integer(length_id)+X('e8f41737fe')),
+            (mode,X('d7d4e9c008013781888181818180feffffff37')+W(mode)+X('82e881')),
+            common[6],('Activity','d49ee8d41737fe'),('CstAttr_Dimension',integer(length_id+2)+X('e8d41737fe')),
+            ('CstAttr_DimensionAxis','d4ace8d41737fe'),*common[8:]]
 
 
 def offset_fields(W,length_id):

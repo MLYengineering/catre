@@ -13,6 +13,11 @@ def compare(exe, raw):
     need(plan.positioned and not plan.recess and not plan.has_blind, 'expected a plate with through Holes')
     (design, _, _), issues = _read(exe, raw)
     need(not issues, 'cadmpeg finding')
+    return check_holes(design, plan.holes)
+
+
+def check_holes(design, expected_holes):
+    """Compare the Rust neutral design with an ordered list of through Holes."""
     params = {p['id']: p for p in design['parameters']}
     picks, counts = set(), dict(holes=0, distances=0, coincidences=0)
 
@@ -24,8 +29,8 @@ def compare(exe, raw):
 
     features = [(f['id'], f['definition']['operation']) for f in design['features']]
     holes = [(i, f['value']) for i, f in features if f['kind'] == 'hole']
-    need(len(holes) == len(plan.holes), 'Hole count')
-    for (owner, op), bore in zip(holes, plan.holes, strict=True):
+    need(len(holes) == len(expected_holes), 'Hole count')
+    for (owner, op), bore in zip(holes, expected_holes, strict=True):
         need(op['extent']['kind'] == 'last', 'through limit')
         p = verify(op['shape']['diameter'], bore.diameter)
         need(p['owner'] == {'kind': 'feature', 'value': owner}, 'wrong diameter owner')
