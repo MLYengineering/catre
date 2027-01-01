@@ -43,14 +43,14 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 ## Two routes to a CATPart
 
 The program first turns the design into a **plan**: pads, pockets, holes, shafts and
-grooves with outlines of lines and arcs on any plane, and the fillets, chamfers, mirrors, rings and
-threads on them. It builds the
-plan again and compares both solids in both directions. Only an equal solid goes on.
+grooves with outlines of lines and arcs on any plane, the fillets, chamfers, mirrors, rings and
+threads on them, and [further bodies](../formats/h224.md#bodies) that are added, taken away or stand beside the part. It builds the
+plan again and compares the solids in both directions, body by body. Only equal solids go on.
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
 | complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations were not |
-| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -107,19 +107,25 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
   Shells open faces of pads and pockets.
   Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
-  sides. A rectangular pattern arrives as separate features. Threads have their sizes but no
+  sides. Threads have their sizes but no
   designation from a table of standards.
-- A sketch on a face, an offset or a slanted plane stands in the CATPart by its
-  position. It does not follow the face when that moves.
+- CATPart: a pattern of the one feature right before it stays a pattern if it is one row along X or Y, or
+  a full turn about an axis of the origin ([H-224](../formats/h224.md)). A partial turn, a second direction, the Z
+  direction and patterns of several features arrive as separate features, all of one place and then the next.
+- Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.
+  So does a sketch on a flat face of a pad or pocket, unless another face lies in the same plane or the face
+  was divided. Any other sketch stands there by its position.
 - In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
   arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
-- A CATPart from elsewhere opens only as far as its pads, pockets and holes are
+- A CATPart from elsewhere opens from R19 on, and only as far as its features are
   understood. What is missing is listed. The stored solid is not compared with them.
-- CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
-  where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
+- CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
+  took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
+  rebuilt from pads and pockets, and so does a part whose PartBody starts with a body or where a fillet works
+  on a face of a removed body. A body inside a further body is not read. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
-- Bodies that no operation took stay apart in STEP, FreeCAD and the macro. SolidCraft and the
-  CATPart writer refuse them.
+- Bodies that no operation took stay apart in STEP, FreeCAD and the macro. A SolidCraft
+  file from here holds one body, so they are refused there.
 - A spline is the curve public CATIA parts hold for the same points: degree 5 over the chord lengths,
   [measured on stored solids](https://github.com/MLYengineering/catre/blob/bbbb39763db0e4255a801c4ccd53d85e84d907c3/formats/h197.md#the-spline).
   One that is closed has a corner at its first point.

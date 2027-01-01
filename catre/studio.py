@@ -19,6 +19,7 @@ from hashlib import sha256
 from math import atan2, cos, hypot, isfinite, pi, sin
 import json
 import re
+from struct import error as StructError
 
 SCHEMA = 'catre.plan/1'
 SPEC = 16
@@ -122,11 +123,27 @@ def _profile(p, what):
             out.append(['arc', _number(e[1], what), _number(e[2], what)])
     demand(len(points) > 2 or any(e[0] == 'arc' for e in out), f'{what}: two lines enclose nothing')
     kept = _constraints(p.get('constraints'), len(points), what)
-    return dict(points=points, edges=out, **({'constraints': kept} if kept else {}))
+    return _against_the_clock(dict(points=points, edges=out, **({'constraints': kept} if kept else {})))
+
+
+def _against_the_clock(p):
+    """The outline as CATIA runs through it: against the clock, 6,526 of 6,588 in public parts (H-197)."""
+    ring = []
+    for i, (a, e) in enumerate(zip(p['points'], p['edges'])):
+        ring.append(a)
+        if e[0] == 'arc':
+            b = p['points'][(i+1) % len(p['points'])]
+            cx, cy, r, a0, sweep = arc(a, e[1:], b)
+            ring += [[cx+r*cos(a0+sweep*k/16), cy+r*sin(a0+sweep*k/16)] for k in range(1, 16)]
+    if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(ring, ring[1:]+ring[:1])) >= 0:
+        return p
+    n = len(p['points'])
+    edge = lambda r: n-1-r if type(r) is int else f'p{-int(r[1:]) % n}' if r[0] == 'p' else f'c{n-1-int(r[1:])}' if r[0] == 'c' else r
+    return dict(p, points=[p['points'][-i % n] for i in range(n)], edges=p['edges'][::-1], **({'constraints': [[c[0], *map(edge, c[1:])] for c in p['constraints']]} if 'constraints' in p else {}))
 
 
 # Features added row by row after the recipes of H-194 (tools.native212).
-NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'circpattern', 'thread', 'shell')
+NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'rectpattern', 'circpattern', 'thread', 'shell')
 
 
 def _wall(ref, called, what, words=('end', 'start', 'side')):
@@ -161,7 +178,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
 
 KEYS = dict(shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'edges'),
-            mirror=('plane',), circpattern=('axis', 'count'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
+            mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
 def _native(op, name, before, called):
@@ -192,11 +209,9 @@ def _native(op, name, before, called):
     if kind == 'mirror':
         demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
         return dict(kind=kind, name=name, plane=op['plane'])
-    if kind == 'circpattern':
-        demand(op.get('axis') in ('X', 'Y', 'Z'), f'{name}: the axis is X, Y or Z')
-        demand(type(op.get('count')) is int and 2 <= op['count'] <= 200, f'{name}: 2 to 200 instances')
-        demand(before[-1]['kind'] in ('pad', 'pocket', 'hole', 'shaft', 'groove'), f'{name}: it repeats the feature before it')
-        return dict(kind=kind, name=name, axis=op['axis'], count=op['count'])
+    if kind in ('rectpattern', 'circpattern'):
+        from tools import pattern224
+        return pattern224.checked(op, name, before)
     if kind == 'shell':
         faces = op.get('faces')
         demand(type(faces) is list and 1 <= len(faces) <= 50, f'{name}: a shell opens at least one face')
@@ -218,21 +233,31 @@ def _native(op, name, before, called):
 def checked(plan):
     """The plan in its plain form, or a refusal that says what is wrong with it."""
     demand(type(plan) is dict and plan.get('schema') == SCHEMA, f'expected a plan with schema {SCHEMA}')
+    from tools import plane224
     ops = plan.get('operations')
     demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
-    demand(ops[0].get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
+    first = next((op for op in ops if op.get('kind') != 'plane'), {})
+    demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
+    from tools import body224
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        demand(kind in ('pad', 'pocket', 'hole', *NATIVE), f'operation {n}: {kind!r} cannot be written')
+        demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
         base, k = name, 2
         while name in used or 'Sketch.'+name in used or name in TAKEN:
             name, k = f'{base}_{k}', k+1
         used |= {name, 'Sketch.'+name}
-        if kind in NATIVE:
-            new = _native(op, name, out, called)
+        given = str(op.get('name') or name)
+        before = [o for o in body224.reach(op, name, out, called) if o['kind'] != 'plane']
+        op, stand = plane224.stands(op, name, called)
+        if kind in body224.KINDS:
+            new = body224.step(op, name, out, called)
+        elif kind == 'plane':
+            new = plane224.checked(op, name, called)
+        elif kind in NATIVE:
+            new = _native(op, name, before, called)
         elif kind == 'hole':
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
@@ -261,9 +286,13 @@ def checked(plan):
             a, b = _number(op.get('from', 0), name), _number(op.get('to'), name)
             demand(b-a >= 0.001, f'{name}: it has no thickness')
             new = {'kind': kind, 'name': name, **_place(op, name), 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
+            if op.get('mirrored'):
+                demand(abs(a+b) < CLOSE, f'{name}: a mirrored extent is as long to both sides')
+                new['mirrored'] = True
+        new.update(stand)
         out.append(new)
-        given = str(op.get('name') or name)
         called[given] = None if given in called else new
+    body224.finished(out)
     return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out)
 
 
@@ -335,6 +364,7 @@ def _design(plan):
     from . import generator
     pad, *rest = plan['operations']
     demand(pad['kind'] == 'pad', 'the part does not start with a pad')
+    demand(not any(op['kind'] == 'body' for op in rest), 'a further body')
     demand(pad['plane'] == 'XY' and pad['from'] == 0, 'the plate does not start on XY')
     demand(all(op.get('plane', 'XY') == 'XY' for op in rest), 'a feature from another side')
     size = centred(pad['profile'])
@@ -374,6 +404,14 @@ def _doc(raw):
     from tools import graft172
     from .check_document import read_regions
     return graft172.Doc(read_regions(raw)[SPEC].payload)
+
+
+def _opened(raw):
+    """A part that is only read: also one that was saved many times and has gaps, and the rows of R19 to R34 (H-187)."""
+    from tools import graft172, profile98, rows187
+    found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
+    demand(len(found) == 1, 'it holds no specification of a part')
+    return graft172.Doc(bytes(found[0]), rows187.Spec)
 
 
 def _value(doc, serial, value, ident):
@@ -889,12 +927,13 @@ def _with_words(spec, words):
 
 def _specification(plan):
     from tools import graft172
-    from tools import native212
-    whole = plan['operations']
+    from tools import body224, native212, plane224
+    # Sketches on planes and faces of the plan are written on XY and led there at the end.
+    whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
     stand = lambda op: dict(kind='pad' if op['kind'] == 'shaft' else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
-    ops = [stand(op) if op['kind'] in ('shaft', 'groove') else op for op in whole if op['kind'] not in NATIVE or op['kind'] in ('shaft', 'groove')]
-    top = max([1.0]+[op['to'] for op in ops if op['kind'] != 'hole' and op['plane'] == 'XY'])
+    ops = [stand(op) if op['kind'] in ('shaft', 'groove') else op for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in ('shaft', 'groove')]
+    top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
     try:
         # Plain running names while building: the checks of a transplant compare names without their numbers.
@@ -903,6 +942,10 @@ def _specification(plan):
         names = {'Pad_Block': ops[0]['name'], 'Profile_1': 'Sketch.'+ops[0]['name']}
         for n, op in enumerate(ops[1:], 2):
             step = op['name']
+            if op['kind'] == 'body':
+                raw = body224.begin(raw, f'Body_{n}')
+                names[f'Body_{n}'] = op['name']
+                continue
             donor, feature, sketch = _feature(op, top)
             raw = _moved(raw, donor, feature, {feature: f'Step_{n}', **({sketch: f'Profile_{n}'} if sketch else {})})
             names[f'Step_{n}'] = op['name']
@@ -910,7 +953,7 @@ def _specification(plan):
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, whole)
+        raw = native212.extend(raw, placed, lambda rows: plane224.add(rows, plan['operations']))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -922,23 +965,26 @@ def read(raw):
     """The plan of a part, and what of it could not be expressed: (plan, notes)."""
     from tools import graft172
     try:
-        doc = _doc(raw)
-    except ValueError as exc:
+        doc = _opened(raw)
+    except (ValueError, KeyError, IndexError, StructError) as exc:
         raise Refused(f'this part does not read: {exc}') from exc
     main = doc.links[doc.part()]['links'].get('MainTool')
     demand(isinstance(main, int), 'the part has no main body')
-    named = doc.links[main]['links'].get('_FtrList')
-    chain = [s for s in (named if isinstance(named, list) else []) if 'ResultOUT' in doc.links[s]['links']]
-    out, notes = [], []
-    extra, why, owner = {}, {}, {}
-    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain):
+    from tools import body224, plane224
+    chain, marks, bodies, notes = body224.layout(doc, main)
+    out = []
+    extra, why, owner, homes = {}, {}, {}, {}
+    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
         try:
             from tools import native212
-            extra, why = native212.read(raw)
-        except (ValueError, KeyError, StopIteration) as exc:
+            extra, why = native212.read(raw, bodies, doc.spec)
+        except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
     count = []
     for s in chain:
+        if s in marks:
+            out.append(marks[s])
+            continue
         before = len(out)
         kind, name = doc.objects[s]['kind'], doc.called(s)
         active = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity'), 1)
@@ -952,7 +998,7 @@ def read(raw):
                 out += _read_hole(doc, s, name, extra.get(s))
             elif s in extra:
                 new = extra[s]
-                if kind == 'CircPattern':
+                if kind in ('RectPattern', 'CircPattern'):
                     demand(len(count) and count[-1] == (chain[chain.index(s)-1], 1), 'what it repeats is not read as one feature')
                 if kind in ('Shaft', 'Groove'):
                     home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
@@ -970,8 +1016,10 @@ def read(raw):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
             count.append((s, len(out)-before))
             owner.update({id(op): name for op in out[before:]})
+            homes.update({id(op): s for op in out[before:]})
     out, lost = _related(out, owner)
-    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+lost
+    out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
+    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+lost+empty
 
 
 def _next(doc, s):
@@ -1023,17 +1071,21 @@ def _ring(doc, home, name):
     """The closed outlines of a sketch."""
     from tools import outline182, sketch178
     sketch = sketch178.Sketch(doc, home)
-    if not sketch.lines and len(sketch.circles) >= 1 and not any(outline182.is_arc(sketch, s) for s in sketch.circles):
-        return [dict(circle=[*c['center'], c['radius']]) for c in sketch.circles.values()]
+    # Construction elements and centre lines are no part of the outline (H-197).
+    for found in (sketch.lines, sketch.circles, sketch.other):
+        for s in [s for s in found if (next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'MngFlgs' and isinstance(f['value'], bytes)), b'') or b'\0')[0] & 3]:
+            del found[s]
+    whole = [s for s in sketch.circles if not outline182.is_arc(sketch, s)]
+    rings = [dict(circle=[*sketch.circles[s]['center'], sketch.circles[s]['radius']]) for s in whole]
     ends = {}
     for s in sketch.lines:
         ends[s] = (*sketch.end_points(s), ['line'])
     for s, c in sketch.circles.items():
-        demand(outline182.is_arc(sketch, s), f'{name}: circles and lines in one sketch')
+        if s in whole:
+            continue
         ends[s] = (sketch.at_angle(s, c['angle'][0]), sketch.at_angle(s, c['angle'][1]), ['arc', *outline182.middle(c)])
-    demand(ends and not sketch.other, f'{name}: the sketch holds curves that are not read')
+    demand((ends or rings) and not sketch.other, f'{name}: the sketch holds curves that are not read')
     near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < 1e-4
-    rings = []
     while ends:
         s, (start, at, how) = ends.popitem()
         points, edges = [start], [how]
@@ -1076,7 +1128,9 @@ def _read_prism(doc, s, kind, name):
             demand(kind == 'pocket' and mode in (3, 6), 'a limit that depends on other geometry')
             through = True
             size.append(LIMIT)
-    if flag(s, 'Sym') == 1:
+    second = doc.links[doc.links[own['StartLimit']]['links']['Length']]['links'].get('Valby')
+    mirrored = not through and (flag(s, 'Sym') == 1 or second is not None and second == own.get('SymRel'))
+    if mirrored:
         size[1] = size[0]
     a, b = -size[1], size[0]
     axis = own.get('Direction')
@@ -1085,14 +1139,28 @@ def _read_prism(doc, s, kind, name):
     rings = _ring(doc, homes[0], name)
     place = _frame(doc, homes[0])
     op = lambda k, ring, n: {'kind': k, 'name': name if n == 0 else f'{name}_{n+1}', **place, 'from': a, 'to': b, 'profile': ring,
-                             **({'through': True} if through else {})}
+                             **({'through': True} if through else {}), **({'mirrored': True} if mirrored else {})}
     area = lambda r: (lambda q: (q[2]-q[0])*(q[3]-q[1]))(bounds(r))
     rings.sort(key=area, reverse=True)
-    if kind == 'pad' and len(rings) > 1:
-        x0, y0, x1, y1 = bounds(rings[0])
-        demand(all(x0 <= q[0] and y0 <= q[1] and x1 >= q[2] and y1 >= q[3] for q in map(bounds, rings[1:])), 'a pad of several islands')
-        return [op('pad', rings[0], 0)]+[op('pocket', r, n) for n, r in enumerate(rings[1:], 1)]
-    return [op(kind, r, n) for n, r in enumerate(rings)]
+    depth = [sum(_inside(r, q) for q in rings[:n]) for n, r in enumerate(rings)]
+    demand(max(depth) == 0 or kind == 'pad' and max(depth) == 1, 'an island in an opening')
+    outer, inner = ([r for r, d in zip(rings, depth) if d == k] for k in (0, 1))
+    return [op(k, r, n) for n, (k, r) in enumerate([(kind, r) for r in outer]+[('pocket', r) for r in inner])]
+
+
+def _inside(inner, outer):
+    """A point of one outline lies within another. Outlines of a sketch do not cross."""
+    x, y = (inner['circle'][0]+inner['circle'][2], inner['circle'][1]) if 'circle' in inner else inner['points'][0]
+    if 'circle' in outer:
+        return hypot(x-outer['circle'][0], y-outer['circle'][1]) < outer['circle'][2]
+    ring = []
+    for i, e in enumerate(outer['edges']):
+        a, b = outer['points'][i], outer['points'][(i+1) % len(outer['points'])]
+        ring.append(a)
+        if e[0] == 'arc':
+            cx, cy, r, a0, sweep = arc(a, e[1:], b)
+            ring += [[cx+r*cos(a0+sweep*k/32), cy+r*sin(a0+sweep*k/32)] for k in range(1, 32)]
+    return sum((p[1] > y) != (q[1] > y) and x < p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]) for p, q in zip(ring, ring[1:]+ring[:1])) % 2 == 1
 
 
 def _read_hole(doc, s, name, head=None):
@@ -1113,6 +1181,9 @@ def _read_hole(doc, s, name, head=None):
     (x, y), = spot.points.values()
     place = _frame(doc, own['Sketch'])
     o, h, v = place.get('frame') or [[0.0]*3, *map(list, FRAMES[place['plane']])]
+    if flag('Rev') == 1:                            # it drills against the normal of its sketch
+        v, y = [0.0-c for c in v], -y
+        place = dict(plane='frame', frame=[list(o), list(h), v])
     at, n = [o[k]+x*h[k]+y*v[k] for k in range(3)], _cross(h, v)
     demand(max(abs(a-b) for a, b in zip([*at, *n], [*values[6:], *values[:3]])) < 1e-6, 'its section does not stand on its point')
     op = dict(kind='hole', name=name, x=x, y=y, diameter=diameter, depth=None if mode in (3, 6) else _length(doc, limit['Length']))
@@ -1156,8 +1227,9 @@ def _same(a, b):
 
 def _level(a, b):
     """Both sketches lie in one frame."""
+    from tools import plane224
     p, q = a.get('plane', 'XY'), b.get('plane', 'XY')
-    return p == q and (p != 'frame' or max(abs(x-y) for u, v in zip(a['frame'], b['frame']) for x, y in zip(u, v)) < CLOSE)
+    return p == q and plane224.level(a, b) and (p != 'frame' or max(abs(x-y) for u, v in zip(a['frame'], b['frame']) for x, y in zip(u, v)) < CLOSE)
 
 
 def _faces(refs):
@@ -1168,19 +1240,20 @@ def _faces(refs):
 
 def agrees(plan, other):
     """The differences between two plans. Nothing is left out: an empty list means one design."""
-    mine, theirs = plan['operations'], other['operations']
+    from tools import body224, plane224
+    mine, theirs = (body224.canonical(p['operations']) for p in (plan, other))
     if len(mine) != len(theirs):
         return [f'{len(mine)} operations against {len(theirs)}']
-    out = []
+    out = plane224.differences(plan['operations'], other['operations'])
     for a, b in zip(mine, theirs):
         if a['kind'] != b['kind']:
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
-        elif a['kind'] in NATIVE:
+        elif a['kind'] in (*NATIVE, *body224.KINDS):
             flat = lambda v: sum(map(flat, v), []) if isinstance(v, (list, tuple)) else flat([v[k] for k in sorted(v)]) if isinstance(v, dict) else [v]
             for k in sorted(set(a) | set(b)):
                 if k == 'profile':
                     same = _same(a[k], b[k])
-                elif k in ('plane', 'frame') and a['kind'] in ('shaft', 'groove'):
+                elif k in ('plane', 'frame', 'on') and a['kind'] in ('shaft', 'groove'):
                     same = _level(a, b)
                 elif k == 'edges':
                     same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))
@@ -1236,6 +1309,9 @@ def write(plan, route=None):
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
     if why:
         report['not_complete_because'] = why
+        from tools import pattern224
+        if pattern224.simpler(plan):
+            report['complete_with_single_holes'] = True
     return raw, report
 
 
