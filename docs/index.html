@@ -433,6 +433,12 @@ python3 -S -m tools.tour</code></pre>
 <p>In a separate comparison the four Shaft boxes extend beyond even a full sphere with the usual 0.1 mm allowance. No single margin around the measured surfaces explains any of eleven Rib boxes.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/bac0b3955fa08d859a572e0de719eecd473c5a47/formats/h235.md">Check the feature and the bounds at bac0b39</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="owners239"><summary>How many bodies does the last group miss?</summary>
+<p>In 147 files with several shown volumes, taking the last nonempty group would miss 915 volume IDs across 118 files. Following each result in the naming report finds the same volumes as reading the full list at the start of the geometry stream.</p>
+<p>The integrated reader traces 2,022 volumes in 839 files to their owners. Four of 144,241 face paths lack a matching cell. Another 46 files have no shown volumes by either test. These are offline checks of stored references.</p>
+<p>A fitted allowance for spherical caps reproduced four Shaft boxes. The follow-up repeated the same cap geometry. A separate test on twelve Ribs, including two clipped spline patches, ruled out a common margin for each box.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/166a56460485aa706ed0a85c652e1841bea7e065/formats/h239.md">Trace the results at 166a564</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

@@ -386,6 +386,12 @@ These are open questions we raised with other projects. A link records a questio
   reports the [17-volume counterexample](../formats/h235.md)
   and [the comparison with Geometry](https://github.com/MLYengineering/catre/issues/18#issuecomment-8285647539)
   at [1e4bc2a](https://github.com/MLYengineering/catre/commit/1e4bc2a373cbaa22195b8eef79c5b80bdb86b8b5).
+* [H-239 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286837665)
+  traces the [owner of each shown volume](../formats/h239.md).
+  The [compact record comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286666592)
+  and [directory fallback](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286771499)
+  cover previously refused inputs. The [cap fit](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286814532)
+  still needs a new geometry.
 
 ## Source material for reading and writing
 
