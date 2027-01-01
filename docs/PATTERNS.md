@@ -95,6 +95,41 @@ from which sketch element.
 5. `CurrentResolveScopeInfo` is the number of the support's newest result in the history, so the host needs that result. What to write for a feature without one is open.
 6. Not predicted yet: faces of holes, shafts and ribs, and faces that were split or merged.
 
+## Recipes per feature kind · H-194, rules 1 and 2 checked
+
+`python3 -m tools.recipes194 show Shaft` prints the rows a feature owns, with
+fields, markers, defaults and references. `check PART` compares a part. 25
+kinds: Pad, Pocket, EdgeFillet, Chamfer, Hole, Shaft, CircPattern, Mirror,
+RectPattern, Thread, Remove, MultiPad, Rib, Add, Split, CloseSurface,
+Intersect, UserPattern, Groove, Shell, Slot, Assemble, ThickSurface,
+Thickness, Draft. [Counts, and how well each carries over](../formats/h194.md).
+The last seven rest on few designs. ThickSurface and Thickness did not
+carry over to other producers.
+
+1. **A dimension in force has a driving row:** an `MFparameter` owned by the feature, with `MAvalue` at the dimension. One that only stands there has none. 10,865 of 10,865 pads and pockets.
+2. **Limits of Pad and Pocket:**
+
+| `Type` | | Driving row | `Init` | `OffsetFromSurface` |
+|---:|---|---|---|---|
+| 0, 1 | dimension | yes | unset | not needed |
+| 2 | up to next | no | unset | 0 mm |
+| 3 | up to last | no | unset | 0 mm |
+| 4 | up to plane | no | the plane or flat face | 0 mm or an offset |
+| 5 | up to surface | no | the face | 0 mm |
+| 6 | up through next | no | unset | 0 mm |
+
+   The rows do not tell 2, 3 and 6 apart. Those names are cadmpeg's. Changing the type byte alone leaves a part CATIA never wrote.
+3. `Rev` 0 grows the first limit to the side of the sketch normal, 1 to the other: 271 of 275 against the stored solid. Mirrored extent: `SymRel` holds 2, the second length names it in `Valby` and has no driving row. `Sym` stays 0.
+4. **Shaft, Groove:** first angle 360, second 0, both driven. `Axis` is unset only if the sketch has a centre line.
+5. **EdgeFillet, Chamfer:** the first ribbon holds the size, each ribbon names one edge. Chamfer `Mode` 1 is length and angle, 0 two lengths.
+6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the first, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
+7. **Bodies:** a boolean holds one body in `ToolList`. In a `HybridBody` the boolean owns that body, in a `MechanicalTool` the part keeps it.
+8. **Hole:** `StartLimit.OffsetFromSurface` is always there, 3,315 of 3,315, and missing in our eight. `BottomType` is 2 when the hole ends at something.
+
+With these kinds 926 of 1,028 public designs are covered by kind, with Pad,
+Pocket and Hole 278. Only 152 of them name no face, edge or corner, so the
+names of H-190 are needed for nearly everything.
+
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
 `python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
@@ -140,5 +175,6 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 
 ## Coming
 
-Recipes for Shaft, patterns, dress-ups and bodies (H-194), then combinations,
-sketch content, placement and the rebuild of public parts (H-196 to H-199).
+Combinations and bodies (H-196), sketch content (H-197), placement (H-198),
+and the test of all of it: public parts rebuilt from their feature tree alone
+and compared with the geometry CATIA stored in them (H-199).
