@@ -370,7 +370,9 @@ export function toFeatures(plan) {
     if (!t.face) throw new Error('a face without a name');
     if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${m.swapped ? { start: 'end', end: 'start' }[t.face] : t.face}`;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
-    const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? q.type === 'circle' && (!t.circle || near(P(q.c), m.map(t.circle))) : q.type !== 'circle' && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)))); return `${m.id}:side:${e.id}`;
+    // Two curves between the same ends are told apart by their middle.
+    const middle = q => { const a = P(q.p1), b = P(q.p2); if (q.type !== 'arc') return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const c = P(q.c), g = p => Math.atan2(p[1] - c[1], p[0] - c[0]), s = g(a), w = s + ((g(b) - s + 4 * Math.PI) % (2 * Math.PI)) / 2, r = Math.hypot(a[0] - c[0], a[1] - c[1]); return [c[0] + r * Math.cos(w), c[1] + r * Math.sin(w)]; };
+    const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? q.type === 'circle' && (!t.circle || near(P(q.c), m.map(t.circle))) : q.type !== 'circle' && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)) && (!t.via || near(middle(q), m.map(t.via))))); return `${m.id}:side:${e.id}`;
   };
   plan.operations.forEach((op, n) => {
     const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => {

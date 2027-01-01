@@ -53,6 +53,12 @@ test('copies in a list keep the names of what they copy', () => {
   const rim = [{ ...cap('P'), copy: ['R', 2] }, { feature: 'P', face: 'side', copy: ['R', 2] }], r = gives([BLOCK, pin, row, chamfer([rim], 1)], V + 3 * 45 * PI - .5 * 2 * PI * (3 - 1 / 3));
   near(r.K.props(r.shape).box[1][2], 15); fails(/no longer there/, [BLOCK, pin, { ...row, count2: 2, step2: 15, dir2: [0, 1, 0] }, chamfer([rim], 1)], V + 6 * 45 * PI);
 });
+test('an arc and the line between its ends are two sides', () => {
+  const half = { ...BLOCK, profile: { points: [[0, -10], [0, 10]], edges: [['line'], ['arc', -10, 0]] } }, edge = via => [cap('A'), { ...side([0, 10], [0, -10]), via }], v = 50 * PI * 10;
+  // Along the line a wedge that the round wall clips, along the arc half a turn of a triangle whose middle is 1/3 from the wall.
+  const wedge = 2 * (.5 * Math.sqrt(99) + 50 * Math.asin(.1) - (1000 - 99 ** 1.5) / 3);
+  gives([half, chamfer([edge([0, 0])], 1)], v - wedge); gives([half, chamfer([edge([-10, 0])], 1)], v - .5 * PI * (10 - 1 / 3));
+});
 test('the two ends of a partial turn', () => {
   // A quarter of a tube of 5 and 25, 40 high, from 30 degrees before its sketch. The round edge at 20 high of its end stands on a straight line.
   const tube = { kind: 'shaft', name: 'A', plane: 'YZ', axis: 'V', angles: [60, 30], profile: box(5, 0, 25, 40) }, v = PI * 600 * 40 / 4, wall = side([25, 40], [5, 40]), ends = ['end', 'start'].map(w => built([tube, chamfer([[cap('A', w), wall]])]));

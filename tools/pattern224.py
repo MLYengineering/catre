@@ -129,8 +129,8 @@ def _round(rows, about, place):
                 return [line], True
             spots += through
         on = where.carrier_of(about)
-        if on and on[0] not in ('plane', None):
-            return [on[1:3]], True
+        if on and on[0] in native212.ROUND:
+            return [[list(map(float, w)) for w in on[1:3]]], True
         spots = (on[3] if on else [])+spots
     o, h, v = where.frame_of(about)                 # o: the origin of the part, seen along the normal
     n, lines = list(place198.cross(h, v)), []
@@ -227,12 +227,15 @@ def read(rows, s, name, place=None):
         return dict(new, **({'either': either} if len(either) > 1 else {}))
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
-    demand(not rows.link(s, 'OriginPoint'), 'its axis goes through a point of its own')
-    about, lines, sure = rows.link(s, 'Direction'), None, True
+    about, through, lines, sure = rows.link(s, 'Direction'), rows.link(s, 'OriginPoint'), None, True
     try:
         axis = {'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[native212._named_plane(rows, about)]
     except native212.Refused:
         lines, sure = _round(rows, about, place)
+    if through:                                     # a point that was chosen for the axis, which keeps its direction
+        demand(place, 'its axis goes through a point of its own')
+        along = lines[0][1] if lines else [float(c == axis) for c in 'XYZ']
+        lines, sure = [[place().point_of(through), along]], False     # two public rings have one, too few to go by the name of the field
     count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
     demand(count > 1, 'it has one place only')
     new = dict(kind='circpattern', name=name, items=items, count=count, **(dict(line=lines[0]) if lines else dict(axis=axis)))

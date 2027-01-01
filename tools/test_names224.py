@@ -55,11 +55,24 @@ class Ends(unittest.TestCase):
         self.assertEqual(studio._side(side('S', [0, 0], [40, 0]), shaft, moved=moved), side('S', [5, 0], [5, 40]))
         self.assertIsNone(studio._side(side('S', [0, 1], [40, 0]), shaft, moved=moved))
 
+    def test_an_arc_and_the_line_between_its_ends(self):
+        half = dict(kind='pad', name='P', profile=dict(points=[[0, -10], [0, 10]], edges=[['line'], ['arc', -10, 0]]))
+        ends = side('P', [0, 10], [0, -10])
+        for via in ([0, 0], [-10, 0]):
+            self.assertEqual(studio._side(dict(ends, via=via), half), dict(ends, via=via))
+        self.assertIsNone(studio._side(dict(ends, via=[10, 0]), half))
+        self.assertIsNone(studio._side(ends, half))
+        # One side alone needs no more than its ends, and the plan says no more.
+        self.assertEqual(studio._side(dict(side('Pad.1', [-30, -30], [30, -30]), via=[0, -30]), BLOCK), CORNER[0])
+
     def test_a_copy_in_a_list(self):
         rows = type('R', (), dict(rows={1: dict(kind='Pad', link=dict()), 2: dict(kind='Pad', link=dict(owner=9, model=1)), 3: dict(kind='Pad', link=dict(owner=9, model=1)), 9: dict(kind='GenerativeTool', link=dict(owner=8))},
                                   kind=lambda self, s: self.rows[s]['kind'], link=lambda self, s, n: [2, 3]))()
         self.assertEqual(native212._made(rows, ('E', 3, '2'), str), dict(feature='1', face='end', copy=['8', 2]))
         self.assertEqual(native212._made(rows, ('E', 1, '1'), str), dict(feature='1', face='start'))
+        for more in (dict(copy=['R', 1]), dict(more=True)):
+            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+                studio.checked(plan([BLOCK, dict(kind='fillet', name='F', radius=1, edges=[[CORNER[0], dict(CORNER[1], **more)]])]))
 
 
 class Traces(unittest.TestCase):
@@ -109,6 +122,9 @@ class Traces(unittest.TestCase):
         label = native212._first(rows, native212._first(rows, s, 'AreteInit') or s, 'Label')
         rows.put(label, '_BeginLimits', native212.LINK, 0xc4, '', 'link E8', ('to', label))
         self.assertTrue(native212._limited(rows, s))
+        for place in (None, dict(one=True)):
+            back = dict(plan([BLOCK, dict(kind='fillet', name='F', radius=1, edges=[CORNER])]), places={'F': [place]})
+            self.assertEqual(len(studio.checked(back)['operations']), 2) if place is None else self.assertRaisesRegex(studio.Refused, 'one piece', studio.checked, back)
 
     def test_a_flat_face_of_any_feature(self):
         part = place198.Part.read(self.raw)

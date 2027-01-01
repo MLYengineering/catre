@@ -151,7 +151,8 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
     demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
-    demand(not ref.get('also'), f'{what}: a face that several features share has a name that is read, not written')
+    demand(not ref.get('also') and not ref.get('more'), f'{what}: a face that several features share has a name that is read, not written')
+    demand('copy' not in ref, f'{what}: a face of a copy has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
     if ref['face'] == 'side':
         outline = made['profile']
@@ -235,6 +236,7 @@ def checked(plan):
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
+    demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
     from tools import body224
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
@@ -1198,7 +1200,7 @@ def _side(ref, op, turned=(), moved=None):
         return None
     if moved and op['name'] in moved:
         led = moved[op['name']]
-        ref = dict(ref, circle=[*led(ref['circle']), *ref['circle'][2:]]) if 'circle' in ref else dict(ref, at=[led(q) for q in ref['at']])
+        ref = dict(ref, circle=[*led(ref['circle']), *ref['circle'][2:]]) if 'circle' in ref else dict(ref, at=[led(q) for q in ref['at']], **({'via': led(ref['via'])} if 'via' in ref else {}))
     near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
     outlines = [op['profile'], *op.get('inner', ())]
     for outline in outlines:
@@ -1207,10 +1209,20 @@ def _side(ref, op, turned=(), moved=None):
                 return dict(feature=op['name'], face='side', **({'circle': outline['circle']} if len(outlines) > 1 else {}))
         elif 'at' in ref:
             a, b = ref['at']
-            for p, q in zip(outline['points'], outline['points'][1:]+outline['points'][:1]):
-                if near(p, a) and near(q, b) or near(p, b) and near(q, a):
-                    return dict(feature=op['name'], face='side', at=[list(a), list(b)])
+            found = [(p, e, q) for p, e, q in zip(outline['points'], outline['edges'], outline['points'][1:]+outline['points'][:1]) if near(p, a) and near(q, b) or near(p, b) and near(q, a)]
+            if len(found) == 1:
+                return dict(feature=op['name'], face='side', at=[list(a), list(b)])
+            # An arc and the line between its ends, or two halves of a circle.
+            if 'via' in ref and any(near(_middle(*t), ref['via']) for t in found):
+                return dict(feature=op['name'], face='side', at=[list(a), list(b)], via=list(ref['via']))
     return None
+
+
+def _middle(a, edge, b):
+    if edge[0] != 'arc':
+        return [(p+q)/2 for p, q in zip(a, b)]
+    x, y, r, start, sweep, *_ = arc(a, edge[1:], b)
+    return [x+r*cos(start+sweep/2), y+r*sin(start+sweep/2)]
 
 
 def _length(doc, serial):

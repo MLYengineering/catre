@@ -841,6 +841,9 @@ def _dressed(rows, kind, ribbons, called, name, size, place=None, user=None):
     return out[0] if len(out) == 1 else out
 
 
+ROUND = ('cylinder', 'cone', 'torus')
+
+
 class Places:
     """Where planes, faces and lines of a part lie, after H-198. The part is read for it only where something asks."""
     def __init__(self, raw, spec=None):
@@ -918,9 +921,22 @@ class Places:
             demand(all(max(map(abs, place198.cross(to(a, p), line.d))) < 1e-4 for q in found for p in q), 'an edge that is no line')
         return [list(map(float, line.p)), list(map(float, line.d))]
 
+    def point_of(self, s):
+        return list(map(float, self._ask(lambda m: m.point(self.part, s))))
+
     def axis_of(self, s):
         """A point and the direction of the line a Shaft or Groove turns about."""
-        line = self._ask(lambda m: m.turns(self.part, s))
+        from tools import place198
+        try:
+            line = self._ask(lambda m: m.turns(self.part, s))
+        except Refused:
+            to = self.part.link(self.part.link(s, 'Axis'), 'Direction')
+            if self.part.kind(to) in place198.EDGE:
+                return self.line_of(to)
+            on = self.carrier_of(to) if self.part.kind(to) in place198.FACE else None
+            if not on or on[0] not in ROUND:
+                raise
+            return [list(map(float, w)) for w in on[1:3]]
         return [list(map(float, line.p)), list(map(float, line.d))]
 
 
@@ -1100,12 +1116,14 @@ def _made(rows, tree, name):
         demand(v, 'the side of a sketch element without numbers of its own')
         if what == 'Hole':
             return dict(feature=name(maker), face=_bore(rows, maker, kind, v))
+        middle = (v[4]+v[5])/2                      # `via`, which tells an arc from the line between its ends
         if kind == '2DLine':
-            return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
+            return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]], via=[v[0]+middle*v[2], v[1]+middle*v[3]])
         from math import cos, pi, sin
         if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
             return dict(feature=name(maker), face='side', circle=[v[0], v[1], v[3]])
-        return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+        middle += pi*(v[5] < v[4])                  # the second angle can stand below the first (H-197)
+        return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]], via=[v[0]+v[3]*cos(v[2]+middle), v[1]+v[3]*sin(v[2]+middle)])
     raise Refused('the side of a sketch element that is gone')
 
 
