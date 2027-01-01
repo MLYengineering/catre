@@ -1,0 +1,759 @@
+"""H-212: features CATIA has and the older writers did not, added to a specification row by row.
+
+The rows come from the recipes of H-194, the state of each field from the table of H-188, the names of
+edges from H-190. A feature is written as one that was never built. CATIA has to choose Update.
+
+    python3 -m tools.native212 learn        cut what the writer needs out of the three records
+
+Nothing here ran in CATIA.
+"""
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD = ROOT/'state/h212.json'
+KINDS = ('Pad', 'Pocket', 'Shaft', 'Groove', 'EdgeFillet', 'Chamfer', 'CircPattern', 'RectPattern', 'Mirror', 'Hole', 'Thread', 'Shell', 'Draft', 'Rib', 'Slot')
+SYNCED, INPUT, OUTPUT, MANY = 0x10, 4, 8, 0x20
+LINK, LIST = 0x17, 0x1a
+BREP = '808998c700004e46364c066900098f57'
+CONTAINER = 2                                       # the part, in which features, limits and sketches are counted
+SIZES = {'LENGTH': (3, 150), 'ANGLE': (3, 150), 'Real': (3, 136), 'Integer': (3, 157), 'String': (3, 147)}
+
+
+class Refused(ValueError):
+    """A feature or a request outside what is understood."""
+
+
+def demand(ok, why):
+    if not ok:
+        raise Refused(why)
+
+
+# ---------------------------------------------------------------- what the writer needs
+
+def learn():
+    """The R21 rows of each kind: {kind: {row: {kind, role, flag, position, fields}}}, and the type records."""
+    h194 = json.loads((ROOT/'state/h194.json').read_text())
+    states = json.loads((ROOT/'state/h188.json').read_text())['table']['R21']
+    most = lambda d: max(d, key=lambda k: d[k][0]) if isinstance(d, dict) else d
+    yes = lambda f: most(f.get('present', 'yes')) == 'yes'
+    out, types = {}, {}
+    for kind in KINDS:
+        r = h194['recipes'][kind]
+        rows = {}
+        for path, row in r['rows'].items():
+            if not row['always'] and row['seen'][0] < 0.4*r['seen'][0] and not path.startswith(('drives', '.TypeObject', '.Axis', '.EndLimit.Off', '.StartLimit.Off')):
+                continue
+            k, role = row['kind'][0], row['role'][0]
+            known = states.get(f'{k}|{role}') or states.get(k) or states.get(f'{k}|*') or {}
+            fields = []
+            for name, f in row['fields'].items():
+                s = known.get('fields', {}).get(name)
+                if s is None or not yes(s):
+                    continue
+                holds = max(f['holds'], key=lambda h: f['holds'][h][1], default='unset')
+                fields.append([name, int(f['type'][0], 16), int(most(s['marker']), 16), f['tag'], most(s['state']) if most(s['state']) != 'rare' else 'empty E9 04', holds])
+            position = known.get('position', 'no')
+            rows[path] = dict(kind=k, role=role, flag=row['flag'], position=most(position) == 'yes', fields=fields)
+            record = h194['type_records'].get(k, {}).get('R21')
+            if record:
+                types[k] = record['record']
+        out[kind] = dict(rows=rows, order=r['order_of_rows']['rows'], listed=r['order_of_list']['rows'], octets=r['algorithm'].get('R21', {}).get('octets'))
+    names = json.loads((ROOT/'state/h190.json').read_text())['table']
+    for row in names['rows'].values():
+        known = states.get(row['kind']) or states.get(row['kind']+'|*')
+        if known:
+            types[row['kind']] = most(known['record'])
+    return dict(schema='catre.h212/1', hypothesis='H-212', status='candidate', catia_tested=False, source=['H-188', 'H-190', 'H-194'], release='R21', kinds=out, types=types, names=names)
+
+
+_data = None
+def data():
+    global _data
+    if _data is None:
+        _data = json.loads(RECORD.read_text())
+    return _data
+
+
+def catalogued(old, types, rows):
+    """The list of catalogues with the number of uses of each (H-018), and the one names of faces need (H-151)."""
+    from catre import properties as P
+    from tools.catalog151 import locators
+    packets = [s.packet for s in locators(old)]
+    uses = {}
+    for o in rows[1:]:
+        n = types[o['tag']-1][0]
+        uses[n] = uses.get(n, 0)+2+(o['kind'] == 'ConstraintDYS')
+    if 16 in uses and len(packets) == 16:
+        raw = P.symbol(16, b'feat', b'BrepAccess.feat')
+        packets.append(P.X('e002000000002202000000')+P.X('e0030000000022')+P.LE(len(raw))+b''.join(b';\x01'+P.byte(u) for u in raw)
+                       + P.X('9f2200000000220000000023')+P.LE(uses[16])+b'!'+P.SHORT(0)+b'!\0\0\x9f')
+    demand(max(uses) < len(packets), 'a catalogue is missing')
+    for n, k in uses.items():
+        packets[n] = packets[n][:-11]+P.LE(k)+packets[n][-7:]
+    at = old.index(packets[0][:11])
+    head = old[:at]
+    k = head.rindex(P.LE(len(locators(old))-1))
+    return head[:k]+P.LE(len(packets)-1)+head[k+4:]+b''.join(packets)+b''.join(b'$'+P.LE(i) for i in range(1, len(packets)))+P.FIN
+
+
+# ---------------------------------------------------------------- rows
+
+class Rows:
+    """A specification as plain rows, to which features can be added."""
+    def __init__(self, raw):
+        from catre.check_document import read_regions
+        from tools import empty192, graft172
+        self.regions = read_regions(raw)
+        self.spec = graft172.SPEC
+        self.doc = empty192.read(self.regions[self.spec].payload)
+        self.rows = {o['serial']: o for o in self.doc['rows']}
+        self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
+        self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
+        self.event = max(s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list))
+        self.body = next(s for s, o in self.rows.items() if s == self.link(2, 'MainTool'))
+
+    def raw(self):
+        from tools import empty192, k24
+        # The dictionary is written in the order of first use, as CATIA does. Words nobody uses any more are dropped.
+        self.doc['rows'] = [self.rows[s] for s in self.rows]
+        self.doc.pop('spare', None)
+        used = {o['tag'] for o in self.doc['rows'] if o['tag'] not in (0, 0xffffffff)}
+        new = {t: i+1 for i, t in enumerate(sorted(used))}
+        types = [self.doc['types'][t-1] for t in sorted(used)]
+        rows = []
+        for o in self.doc['rows']:
+            o = json.loads(json.dumps(o))
+            if o['tag'] in new:
+                o['tag'] = new[o['tag']]
+            if o['link'].get('tag') in new:
+                o['link']['tag'] = new[o['link']['tag']]
+            rows.append(o)
+        spec = empty192.write(dict(self.doc, types=types, rows=rows))
+        place = next(k for k, r in self.regions.items() if r.name == 'CATDocumentProperty')
+        return k24.assemble(self.regions, {self.spec: spec, place: catalogued(self.regions[place].payload, types, rows)})
+
+    def field(self, s, name):
+        return next((f for f in self.rows[s]['fields'] if f['name'] == name), None)
+
+    def link(self, s, name):
+        """The serial a field leads to, a list of them, or nothing."""
+        to = next((t for n, t in self.rows[s]['link']['links'] if n == name), None)
+        if isinstance(to, dict):
+            return [e['to'] if not isinstance(e['to'], list) else e['to'][0] for e in to['entries']]
+        return to[0] if isinstance(to, list) else to
+
+    def kind(self, s):
+        return self.rows[s]['kind']
+
+    def find(self, name):
+        """A feature, a sketch or a body by its name in the tree."""
+        found = [s for s, o in self.rows.items() if any(f['name'] == 'MMAlias' and f.get('value') == name for f in o['fields']) and s != 2]
+        demand(len(found) == 1, f'{name}: {len(found)} such features')
+        return found[0]
+
+    def ident(self, s):
+        return self.rows[s]['ident']
+
+    def number(self):
+        self.top += 1
+        return self.top
+
+    def stamp(self):
+        self.event += 1
+        return [self.event, 0]
+
+    def type(self, kind):
+        same = next((o['tag'] for o in self.rows.values() if o['kind'] == kind and o['tag'] not in (0, 0xffffffff)), None)
+        if same:
+            return same
+        record = data()['types'].get(kind)
+        demand(record, f'no type of {kind} in the record')
+        for i, t in enumerate(self.doc['types']):
+            if t[1] == record:
+                return i+1
+        # A type belongs to a catalogue. Its number is that of the other types of the same family.
+        family = next((t[0] for t in self.doc['types'] if t[1][4:36] == record[4:36]), None)
+        if family is None and record[4:36] == BREP:
+            family = 16                             # the catalogue H-151 found missing in E29. properties() brings it
+        demand(family is not None, f'the catalogue of {kind} is not in the part')
+        self.doc['types'].append([family, record])
+        return len(self.doc['types'])
+
+    def count(self, kind, inside):
+        """Rows of a kind are counted in what holds them: features, limits and sketches in the part, lines in their sketch."""
+        return 1+max((o.get('extra', 0) for o in self.rows.values() if o['kind'] == kind and o['link'].get('position') == inside and o.get('extra', 0) < 1 << 31), default=0)
+
+    def add(self, kind, owner, role=None, flag=8, position=CONTAINER):
+        s = self.doc['count'] = self.doc['count']+1
+        head = (0x54 if position else 0x14)
+        o = dict(lead=0, first=0, flag=flag, kind=kind, role=role or kind, serial=s, stamp=self.stamp())
+        if flag & 8:
+            o['extra'] = self.count(kind, position) if position else 1
+        tag = self.type(kind)
+        o.update(ident=self.number(), changed=self.now, made=self.now, mark=3, tag=tag, fields=[], closing=self.stamp(),
+                 link=dict(head=head, tag=tag, owner=owner, **(dict(position=position) if position else {}), links=[]), display=[])
+        self.rows[s] = o
+        return s
+
+    def size(self, magnitude, owner, role, value, live=True):
+        """A dimension or a choice. One that was never changed has no identifier."""
+        s = self.doc['count'] = self.doc['count']+1
+        tag = self.type(magnitude)
+        flag, kind = SIZES.get(magnitude, (0, 146))
+        like = next((o['parameter'] for o in self.rows.values() if o['kind'] == magnitude and 'parameter' in o), None)
+        if like:
+            flag, kind = like['flag'], like['type']
+        self.rows[s] = dict(lead=2, first=0, flag=0, kind=magnitude, role=role, serial=s, stamp=self.stamp(), ident=self.number() if live else 0,
+                            changed=self.now if live else 0, made=0, mark=3, tag=tag, fields=[],
+                            parameter=dict(flag=flag, type=kind, number=int(live), magnitude=magnitude, value=value, closing=[0, 73]),
+                            link=dict(head=20, tag=tag, owner=owner, links=[]), display=[])
+        return s
+
+    def put(self, s, name, kind, marker, tag, state, value):
+        """One field. `value` is None, a plain value, a serial as ('to', s), a field of it as ('to', s, name), or a list of these."""
+        o = self.rows[s]
+        f = dict(name=name, seen=0, marker=marker, type=kind, tag=tag)
+        old = next((i for i, g in enumerate(o['fields']) if g['name'] == name), None)
+        links = [l for l in o['link']['links'] if l[0] != name]
+        seen = lambda t: self.result(t[1])[0] if len(t) == 3 else self.ident(t[1])
+        mode = re.search(r'E9 (\d\d)', state)
+        if value is None:
+            if mode or state != 'empty E8':
+                f['mode'] = int(mode[1], 16) if mode else 4
+            f['marker'] |= SYNCED if marker & (INPUT | OUTPUT) else 0
+        elif isinstance(value, tuple) and value and value[0] == 'to':
+            f['seen'] = (seen(value) or 1) if marker & (INPUT | OUTPUT) else 1
+            f['marker'] |= SYNCED if marker & (INPUT | OUTPUT) else 0
+            links.append([name, value[1] if len(value) == 2 else [value[1], value[2]]])
+        elif isinstance(value, list) and value and isinstance(value[0], tuple):
+            live = marker & (INPUT | OUTPUT)
+            f['seen'] = max(map(seen, value)) if live else len(value)
+            f['marker'] |= SYNCED if live else 0
+            links.append([name, dict(place=0, entries=[dict(to=t[1] if len(t) == 2 else [t[1], t[2]], seen=seen(t) if live else 0) for t in value])])
+        else:
+            f['marker'] |= SYNCED if marker & (INPUT | OUTPUT) else 0
+            if mode:
+                f['mode'] = int(mode[1], 16)
+            f['value'] = value
+            if f.get('mode') == 1:
+                f['about'] = next(g['about'] for r in self.rows.values() for g in r['fields'] if g['name'] == name and 'about' in g)
+            f['seen'] = next((g['seen'] for r in self.rows.values() for g in r['fields'] if g['name'] == name and g['seen'] and 'value' in g), 0)
+        if old is None:
+            o['fields'].append(f)
+        else:
+            o['fields'][old] = f
+        o['link']['links'] = links
+        return f
+
+    def result(self, s):
+        """(identifier, serial) of the solid a feature leads to."""
+        solid = self.link(s, 'ResultOUT')
+        return self.ident(solid), solid
+
+    # ------------------------------------------------------------ features
+    def make(self, kind, name, values, sizes, drives, skip=()):
+        """The rows of a recipe. values: {(row, field): value}, sizes: {row: value}, drives: the dimensions in force.
+
+        Returns {row: serial}. A field that is not given holds what most public parts hold there.
+        """
+        recipe = data()['kinds'][kind]
+        rows, at = recipe['rows'], {}
+        alive = set(drives)
+        paths = [p for p in recipe['order'] if p in rows and p not in skip]
+        paths += [p for p in rows if p not in paths and p in sizes]
+        paths = [p for p in paths if not p.startswith('drives')]+[f'drives {d}' for d in drives]
+        for path in paths:
+            r = rows.get(path) or data()['kinds']['Pad']['rows']['drives .EndLimit.Length']
+            if path == 'the feature':
+                at[path] = self.add(kind, self.body)
+            elif path.startswith('drives '):
+                at[path] = self.add('MFparameter', at['the feature'])
+            else:
+                parent = at.get(path.rpartition('.')[0]) if path.count('.') > 1 else at['the feature']
+                demand(parent, f'{kind}: {path} has no owner')
+                role = path.rpartition('.')[2].removesuffix('[]')
+                if r['kind'] in SIZES or not r['fields'] and r['kind'] != 'Solid':
+                    demand(path in sizes, f'{kind}: no value for {path}')
+                    at[path] = self.size(r['kind'], parent, r['role'] if r['role'] not in ('', 'Limit') else role, sizes[path], path in alive)
+                else:
+                    at[path] = self.add(r['kind'], parent, r['role'], r['flag'], CONTAINER if r['position'] else None)
+        for path, s in at.items():
+            r = rows.get(path) or (data()['kinds']['Pad']['rows']['drives .EndLimit.Length'] if path.startswith('drives') else None)
+            for name_, type_, marker, tag, state, holds in r['fields']:
+                if (path, name_) in values:
+                    value = values[path, name_]
+                elif name_ == '_FtrList':
+                    continue
+                elif path.startswith('drives') and name_ == 'MAvalue':
+                    value = ('to', at[path[7:]])
+                elif holds.startswith('@.'):
+                    value = ('to', at[holds[1:]]) if holds[1:] in at else None
+                    if value and marker & MANY:
+                        value = [value]
+                elif holds == 'octets':
+                    value = dict(hex=recipe['octets'])
+                elif holds in ('unset', 'the rows it owns') or holds.startswith('<'):
+                    value = None
+                elif holds == 'numbers' or holds == 'reals':
+                    demand(False, f'{kind}: {path} {name_} needs a value')
+                elif holds == 'a real':
+                    value = 0
+                else:
+                    value = int(holds) if re.fullmatch(r'-?\d+', holds) else holds
+                self.put(s, name_, type_, marker, tag, state, value)
+        head = at['the feature']
+        self.put(head, 'MMAlias', 18, 0xc0, '', 'value E8', name)
+        self.own(at, recipe, head)
+        return at
+
+    def own(self, at, recipe, head):
+        """The list of what each row owns, in the order CATIA mostly has."""
+        rank = {p: i for i, p in enumerate(recipe['listed'])}
+        path_of = {s: p for p, s in at.items()}
+        for s in at.values():
+            if 'parameter' in self.rows[s]:
+                continue
+            kids = [k for k, o in self.rows.items() if o['link'].get('owner') == s]
+            kids.sort(key=lambda k: rank.get(path_of.get(k, '<own PRTSketch>' if self.kind(k) == 'PRTSketch' else ''), 99))
+            kids = [k for k in kids if path_of.get(k) not in ('.Shape', '.GenerTool', '.link')]
+            r = next((r for p, r in recipe['rows'].items() if p == path_of[s]), None)
+            listed = r is None or any(f[0] == '_FtrList' for f in r['fields'])
+            if kids or listed and s != head:
+                self.put(s, '_FtrList', LIST, 0xe0, '', 'link E8' if kids else 'empty E8', [('to', k) for k in kids] or None)
+
+    def group(self, s):
+        """A feature and every row it owns, sketches and what they hold left out."""
+        out, todo = [], [s]
+        while todo:
+            q = todo.pop()
+            out.append(q)
+            todo += [k for k, o in self.rows.items() if o['link'].get('owner') == q and o['kind'] != 'PRTSketch']
+        return out
+
+    def features(self):
+        """The features of the body, in their order."""
+        return [s for s in self.link(self.body, '_FtrList') if self.kind(s) != 'PRTSketch']
+
+    def order(self, features):
+        """The body holds these features. Each takes in the result of the one before, the last gives that of the body."""
+        keep = {e['to']: e for n, t in self.rows[self.body]['link']['links'] if n == '_FtrList' for e in t['entries']}
+        sketches = [s for s in keep if s in self.rows and self.kind(s) == 'PRTSketch']
+        listed = []
+        for s in features:
+            listed += [k for k in sketches if k in self.uses(s) and k not in listed]
+            listed.append(s)
+        listed += [k for k in sketches if k not in listed]
+        entries = [dict(to=s, seen=self.ident(s)) for s in listed]
+        for l in self.rows[self.body]['link']['links']:
+            if l[0] == '_FtrList':
+                l[1] = dict(place=0, entries=entries)
+        f = self.field(self.body, '_FtrList')
+        f['seen'] = max(e['seen'] for e in entries)
+        for before, s in zip([None]+features, features):
+            self.put(s, 'ResultIN', LINK, 0xc4, '', 'link E8' if before else 'empty E9 04', ('to', before, 'ResultOUT') if before else None)
+        self.put(self.body, 'ResultOUT', LINK, self.field(self.body, 'ResultOUT')['marker'] & ~SYNCED, '', 'link E8', ('to', features[-1], 'ResultOUT'))['marker'] &= ~SYNCED
+        for l in self.rows[2]['link']['links']:
+            if l[0] == 'CurrentFeature':
+                l[1] = features[-1]
+
+    def uses(self, s):
+        profile = self.link(s, 'Profile')
+        found = self.link(profile, 'ProfileList') if isinstance(profile, int) and self.kind(profile) == 'Profile' else profile
+        return found if isinstance(found, list) else [found]
+
+    def drop(self, s):
+        for q in self.group(s):
+            del self.rows[q]
+
+
+# ---------------------------------------------------------------- the features
+
+def _axis(rows, sketch, which):
+    support = next(s for s, o in rows.rows.items() if o['kind'] == 'SketchSupport' and o['link']['owner'] == sketch)
+    return next(s for s, o in rows.rows.items() if o['kind'] == f'2DAxis_{which}Direction' and o['link']['owner'] == support)
+
+
+def revolved(rows, op, stand_in):
+    """A Shaft or Groove in place of the Pad or Pocket that carries its sketch."""
+    kind = {'shaft': 'Shaft', 'groove': 'Groove'}[op['kind']]
+    sketch, = rows.uses(stand_in)
+    features = rows.features()
+    first, second = op.get('angles', (360, 0))
+    at = rows.make(kind, op['name'], {
+        ('.Profile', 'ProfileList'): [('to', sketch)], ('.Axis', 'Direction'): ('to', _axis(rows, sketch, op.get('axis', 'V'))), ('.Axis', 'Rev'): 0,
+        ('the feature', 'ResultIN'): None,
+    }, {'.EndAngle': first, '.StartAngle': second, '.ThickThin1': 1, '.ThickThin2': 0}, ['.StartAngle', '.EndAngle'])
+    made = at['the feature']
+    if rows.rows[sketch]['link']['owner'] == stand_in:
+        rows.rows[sketch]['link']['owner'] = made
+    features[features.index(stand_in)] = made
+    rows.drop(stand_in)
+    rows.order(features)
+    return at
+
+
+FACES = {'end': '2', 'start': '1'}
+
+
+def _tree(part, rows, ref):
+    """The name of a face: who made it, and as what. A side is given by the outline point it starts at."""
+    s = rows.find(ref['feature'])
+    if ref['face'] in FACES:
+        return part.end(s) if ref['face'] == 'end' else part.start(s)
+    demand(rows.kind(s) in ('Pad', 'Pocket'), f'{ref["feature"]}: faces of a {rows.kind(s)} have no known names')
+    sketch, = rows.uses(s)
+    near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
+    found = []
+    for number, e in part.elements(sketch).items():
+        points = part._points(e)
+        if 'at' not in ref:
+            found.append(number)
+        elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
+            found.append(number)
+    demand(len(found) == 1, f'{ref["feature"]}: {len(found)} sides at that place')
+    return part.side(s, found[0])
+
+
+def _sided(part, rows, refs):
+    """The two faces of an edge, left and right as H-190 orders them.
+
+    That rule reads one sketch. An edge where the wall of a Pocket opens into an older face stands where the
+    Pocket has its own cap, and the wall of a Pad on an older face where the Pad starts. So the older face takes
+    the place of that cap. This step goes beyond what H-190 measured.
+    """
+    faces = [_tree(part, rows, t) for t in refs]
+    if len(faces) == 1:
+        return faces
+    a, b = refs
+    if a['feature'] == b['feature']:
+        return list(part.sides(*faces))
+    walls = [i for i, t in enumerate(refs) if t['face'] not in FACES]
+    demand(walls, 'an edge between two flat faces of different features')
+    order = rows.features()
+    late = max(walls, key=lambda i: order.index(rows.find(refs[i]['feature'])))
+    cap = refs[1-late]['face']
+    demand(cap in FACES, 'an edge between the walls of two features')
+    own = rows.find(refs[late]['feature'])
+    word = cap if rows.kind(own) == 'Pocket' else {'end': 'start', 'start': 'end'}[cap]
+    own_cap = part.end(own) if word == 'end' else part.start(own)
+    return [faces[1-late] if t == own_cap else t for t in part.sides(own_cap, faces[late])]
+
+
+def _named(rows, use, owner, trees, support):
+    """The rows that name a face or an edge for a dress-up. Returns the first of them."""
+    from tools import names190
+    part = names190.Part.read(rows.raw())
+    table = data()['names']
+    faces, keep = _sided(part, rows, trees), len(trees) == 2
+    made = part.name(use, *faces, inside=owner, takes=support, table=table, keep=keep)
+    top, serials = rows.top, []
+    for m in made:
+        up = owner if m['owner'] == 'owner' else serials[int(m['owner'][1:])]
+        s = rows.add(m['kind'], up, flag=m['flag'] & ~4, position=m['position'])
+        rows.rows[s]['extra'] = rows.rows[s]['extra'] if m['position'] else m['extra']
+        rows.rows[s]['ident'] = top+m['identifier']
+        serials.append(s)
+    rows.top = top+max(m['identifier'] for m in made)
+    for m, s in zip(made, serials):
+        for f in m['fields']:
+            one = lambda t: ('to', serials[int(t[1:])]) if isinstance(t, str) else ('to', *t) if isinstance(t, tuple) else ('to', t)
+            if 'target' in f:
+                value = [one(t) for t in f['target']] if isinstance(f['target'], list) else one(f['target'])
+            else:
+                # The place in the history of a solid that was never built. What CATIA writes there is not known.
+                value = 0 if f['name'] == 'CurrentResolveScopeInfo' and f['value'] is None else f['value']
+                if isinstance(value, (bytes, bytearray, str)) and f['type'] == 10:
+                    value = dict(hex=(value.encode('ascii') if isinstance(value, str) else bytes(value)).hex())
+            put = rows.put(s, f['name'], f['type'], f['marker'] & ~SYNCED, f['tag'], '' if value is None else 'E8', value)
+            if isinstance(f['operand'], int):
+                put['seen'] = f['operand']
+            if f['mode'] is not None:
+                put['mode'] = f['mode']
+            else:
+                put.pop('mode', None)
+    return serials
+
+
+def dressed(rows, op, after):
+    """An EdgeFillet or a Chamfer behind the feature `after`."""
+    fillet = op['kind'] == 'fillet'
+    features = rows.features()
+    if fillet:
+        kind, sizes, drives, use = 'EdgeFillet', {'.RibbonList[].Radius': op['radius'], '.ConicRatio': 0.5}, ['.RibbonList[].Radius'], 'fillet edge'
+        values = {}
+    else:
+        kind, use, drives = 'Chamfer', 'chamfer', ['.RibbonList[].Length1']
+        two = op.get('length2')
+        sizes = {'.RibbonList[].Length1': op['length'], '.RibbonList[].Angle': 45 if two else op.get('angle', 45), '.RibbonList[].Length2': two or 1}
+        values = {('.RibbonList[]', 'Mode'): 0 if two else 1}
+    at = rows.make(kind, op['name'], values, sizes, drives)
+    head = at['the feature']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    ribbon = at['.RibbonList[]']
+    ribbons = []
+    for i, edge in enumerate(op['edges']):
+        if i:
+            # Each further edge has a ribbon of its own, without a size.
+            r = data()['kinds'][kind]['rows']['.RibbonList[]']
+            ribbon = rows.add(r['kind'], head, r['role'], r['flag'])
+            for name, type_, marker, tag, state, holds in r['fields']:
+                rows.put(ribbon, name, type_, marker, tag, state if re.fullmatch(r'-?\d+', holds) else 'empty E9 04', int(holds) if re.fullmatch(r'-?\d+', holds) else None)
+        ribbons.append(ribbon)
+        named = _named(rows, use, head, edge, after)
+        rows.rows[named[0]]['link']['owner'] = ribbon
+        rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
+    rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
+    at['ribbons'] = ribbons
+    for r in ribbons:
+        rows.put(r, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k, o in rows.rows.items() if o['link'].get('owner') == r])
+    listed = [s for s in rows.link(head, '_FtrList') if s not in ribbons]
+    rows.put(head, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in listed[:1]+ribbons+listed[1:]])
+    return at
+
+
+def _plane(rows, name):
+    role = name.lower()+'-plane'
+    return next(s for s, o in rows.rows.items() if o['kind'] == 'GSMPlane' and o['role'] == role)
+
+
+def mirrored(rows, op, after):
+    """The solid so far and its image in a plane of the origin."""
+    features = rows.features()
+    at = rows.make('Mirror', op['name'], {('the feature', 'SymPlane'): ('to', _plane(rows, op['plane'])), ('the feature', 'GenerTool'): None, ('the feature', 'ListSpec'): None},
+                   {}, [], skip=('.GenerTool',))
+    head = at['the feature']
+    rows.rows[head]['fields'] = [f for f in rows.rows[head]['fields'] if f['name'] != 'GenerTool']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    return at
+
+
+def turned(rows, op, after):
+    """A CircPattern of the feature in front of it, evenly over a full turn about an axis of the origin."""
+    n = op['count']
+    features = rows.features()
+    plane = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}[op['axis']]
+    numbers = {'.RadialNumber': 1, '.AngularNumber': n, '.RadialStep': 20, '.AngularStep': 360/n, '.RadialPosition': 1, '.AngularPosition': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
+    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): ('to', after), ('the feature', 'link'): None,
+                                               ('.Site', 'Posj'): [1, n]+[0xffffffff]*(n-1)}, numbers, ['.AngularStep'])
+    head = at['the feature']
+    # The step stands as a number. The relation CATIA adds for a complete crown is left out together with its field.
+    rows.rows[head]['fields'] = [f for f in rows.rows[head]['fields'] if f['name'] != 'link']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    return at
+
+
+def threaded(rows, op, after):
+    """A Thread on the wall of a round Pad or Pocket. It changes no geometry."""
+    features = rows.features()
+    inside = rows.kind(rows.find(op['face']['feature'])) == 'Pocket'
+    at = rows.make('Thread', op['name'], {('the feature', 'TypeThread'): int(inside), ('the feature', 'StandardTable'): None}, {
+        '.Diameter': op['diameter'], '.Depth': op['depth'], '.Pitch': op['pitch'], '.SupportDiameter': op['support'], '.SupportDepth': op['length'],
+        '.ThreadDescription': op.get('description', ''), '.InternalDiameter': 0, '.RotationSide': 1, '.StandardType': ''}, ['.Diameter', '.Depth'])
+    head = at['the feature']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    faces = []
+    for use, field, ref in (('thread', 'FaceSupport', op['face']), ('thread limit', 'FaceLimit', op['limit'])):
+        s = _named(rows, use, head, [ref], after)[0]
+        rows.put(head, field, LINK, 0xc4, '', 'link E8', ('to', s))
+        faces.append(s)
+    listed = rows.link(head, '_FtrList')
+    k = next((i for i, s in enumerate(listed) if rows.kind(s) == 'MFparameter'), len(listed))
+    rows.put(head, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', s) for s in listed[:k]+faces+listed[k:]])
+    return at
+
+
+def driven(rows, feature, size):
+    """The row that puts a dimension of a feature in force."""
+    q = rows.add('MFparameter', feature)
+    for name, type_, marker, tag, state, holds in data()['kinds']['Pad']['rows']['drives .EndLimit.Length']['fields']:
+        rows.put(q, name, type_, marker, tag, state, ('to', size) if name == 'MAvalue' else 0 if name == 'display_parameter_mode' else None)
+    return q
+
+
+def holes(rows):
+    """Points in which the generated Holes differ from every public one (H-188, H-194)."""
+    for s in [s for s, o in rows.rows.items() if o['kind'] == 'Hole']:
+        limit = rows.link(s, 'StartLimit')
+        mode = rows.rows[rows.link(limit, 'Type')]['parameter']['value']
+        if not isinstance(rows.link(limit, 'OffsetFromSurface'), int):
+            size = rows.size('LENGTH', limit, 'OffsetFromSurface', 0, False)
+            rows.put(limit, 'OffsetFromSurface', LINK, 0xc4, '', 'link E8', ('to', size))
+            rows.put(limit, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(limit, '_FtrList')+[size]])
+        rows.put(limit, 'Length', LINK, 0xc4 if mode in (0, 1) else 0xc0, '', 'link E8', ('to', rows.link(limit, 'Length')))
+        angle = rows.link(limit, 'BottomAngle')
+        if mode in (0, 1) and rows.field(s, 'BottomType').get('value') == 1 and not any(o['kind'] == 'MFparameter' and rows.link(q, 'MAvalue') == angle for q, o in rows.rows.items()):
+            if not rows.ident(angle):
+                rows.rows[angle].update(ident=rows.number(), changed=rows.now)
+                rows.rows[angle]['parameter']['number'] = 1
+                rows.put(limit, 'BottomAngle', LINK, 0xc4, '', 'link E8', ('to', angle))
+            rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[driven(rows, s, angle)]])
+        if mode in (2, 3, 6):
+            # Cut off by what the hole ends at. The depth is left over and no input.
+            f = rows.field(s, 'BottomType')
+            f.pop('mode', None)
+            f['value'] = 2
+    for s, o in rows.rows.items():
+        if o['kind'] == 'String' and o['role'] == 'ThreadDescription' and not o['fields']:
+            rows.put(s, 'ListOfValues', 0x12, 0xe0, '', 'empty E8', None)
+    # A second HoleLimit that nothing owns, with its rows.
+    for s in [s for s, o in rows.rows.items() if o['kind'] == 'HoleLimit' and o['link'].get('owner') is None]:
+        demand(not any(s in (rows.link(q, n) if isinstance(rows.link(q, n), list) else [rows.link(q, n)]) for q in rows.rows for n, _ in rows.rows[q]['link']['links'] if q != s), 'the spare limit is in use')
+        rows.drop(s)
+
+
+def sunk(rows, op):
+    """A simple Hole gets a countersunk head, given by depth and angle."""
+    s = rows.find(op['name'])
+    depth, angle = op['countersink']
+    recipe = data()['kinds']['Hole']['rows']
+    head = rows.add('HoleCounterSunkType', s, flag=recipe['.TypeObject']['flag'])
+    from math import radians, tan
+    wide = op['diameter']+2*depth*tan(radians(angle/2))
+    size = {'Angle': rows.size('ANGLE', head, 'Angle', angle), 'Depth': rows.size('LENGTH', head, 'Depth', depth), 'Diameter': rows.size('LENGTH', head, 'Diameter', wide, False)}
+    for name, type_, marker, tag, state, holds in recipe['.TypeObject']['fields']:
+        value = [('to', k) for k in size.values()] if name == '_FtrList' else ('to', size[name]) if name in size else 0 if name == 'Mode' else None
+        rows.put(head, name, type_, marker, tag, state, value)
+    drives = [driven(rows, s, size[k]) for k in ('Depth', 'Angle')]
+    f = rows.field(s, 'Type')
+    f.pop('mode', None)
+    f['value'] = 3
+    rows.put(s, 'TypeObject', LINK, 0xc4, '', 'link E8', ('to', head))
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
+
+
+NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded)
+
+
+def extend(raw, ops):
+    """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
+
+    `raw` holds every Pad, Pocket and Hole of `ops`, and a Pad or Pocket in place of each Shaft and Groove.
+    """
+    from tools import unbuilt193
+    rows = Rows(raw)
+    before = None
+    for op in ops:
+        kind = op['kind']
+        if kind in ('shaft', 'groove'):
+            before = revolved(rows, op, rows.find(op['name']))['the feature']
+        elif kind in NATIVE:
+            before = NATIVE[kind](rows, op, before)['the feature']
+        else:
+            before = rows.find(op['name'])
+            if op.get('countersink'):
+                sunk(rows, op)
+    holes(rows)
+    made = rows.raw()
+    first = min(rows.features()+[s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch'])
+    return unbuilt193.settle(made, first)
+
+
+def read(raw):
+    """{serial: operation} of the features only this module writes, and the heads of holes."""
+    rows = Rows(raw)
+    out, notes = {}, {}
+    name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
+    size = lambda s, *path: _size(rows, s, path)
+    for s in rows.features():
+        kind = rows.kind(s)
+        try:
+            if kind in ('Shaft', 'Groove'):
+                axis = rows.link(s, 'Axis')
+                demand(axis, 'it turns about the centre line of its sketch')
+                way = rows.kind(rows.link(axis, 'Direction'))
+                demand(way in ('2DAxis_VDirection', '2DAxis_HDirection'), 'its axis is no axis of the sketch')
+                out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=[size(s, 'EndAngle'), size(s, 'StartAngle')])
+            elif kind in ('EdgeFillet', 'Chamfer'):
+                ribbons = rows.link(s, 'RibbonList')
+                edges = [_edge(rows, r, name) for r in ribbons]
+                if kind == 'EdgeFillet':
+                    out[s] = dict(kind='fillet', name=name(s), radius=size(ribbons[0], 'Radius'), edges=edges)
+                else:
+                    mode = rows.field(ribbons[0], 'Mode').get('value')
+                    demand(mode == 1 and abs(size(ribbons[0], 'Angle')-45) < 1e-9, 'a chamfer that is not at 45 degrees')
+                    out[s] = dict(kind='chamfer', name=name(s), length=size(ribbons[0], 'Length1'), edges=edges)
+            elif kind == 'Mirror':
+                demand(not rows.link(s, 'ListSpec'), 'it mirrors single features')
+                out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, rows.link(s, 'SymPlane')))
+            elif kind == 'CircPattern':
+                features = rows.features()
+                demand(features.index(s) and rows.link(s, 'Item') == features[features.index(s)-1], 'it repeats something else than the feature before')
+                n, step = size(s, 'AngularNumber'), size(s, 'AngularStep')
+                demand(size(s, 'RadialNumber') == 1 and abs(abs(n*step)-360) < 1e-6, 'it is not one even ring')
+                out[s] = dict(kind='circpattern', name=name(s), axis={'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[_named_plane(rows, rows.link(s, 'Direction'))], count=n)
+            elif kind == 'Thread':
+                out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
+                              face=_face(rows, rows.link(s, 'FaceSupport'), name), limit=_face(rows, rows.link(s, 'FaceLimit'), name))
+                demand(not rows.field(s, 'SensThread').get('value'), 'a thread with another sense')
+            elif kind == 'Hole' and rows.field(s, 'Type').get('value') == 3:
+                head = rows.link(s, 'TypeObject')
+                demand((rows.field(head, 'Mode').get('value') or 0) == 0, 'a countersink given by its diameter')
+                out[s] = dict(countersink=[size(head, 'Depth'), size(head, 'Angle')])
+        except (Refused, StopIteration, KeyError, TypeError, IndexError) as exc:
+            notes[s] = str(exc) if isinstance(exc, Refused) else 'its rows are not read'
+    return out, notes
+
+
+def _size(rows, s, path):
+    for name in path:
+        s = rows.link(s, name)
+    return rows.rows[s]['parameter']['value']
+
+
+def _named_plane(rows, s):
+    demand(s in rows.rows and rows.kind(s) == 'GSMPlane' and rows.rows[s]['role'][:2] in ('xy', 'yz', 'zx'), 'it stands on no plane of the origin')
+    return rows.rows[s]['role'][:2].upper()
+
+
+def _below(rows, s, kind):
+    return [q for q in rows.group(s) if rows.kind(q) == kind]
+
+
+def _face(rows, s, name):
+    found = _below(rows, s, 'ShortBrpLocation')
+    demand(len(found) == 1, 'a face with no single name')
+    return _located(rows, found[0], name)
+
+
+def _edge(rows, ribbon, name):
+    found = _below(rows, rows.link(ribbon, 'ObjectList')[0], 'ShortBrpLocation')
+    demand(len(found) == 2, 'it rounds more than single edges')
+    return sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at'))))
+
+
+def _located(rows, s, name):
+    """A face by its name: the feature, and its start, its end or the ends of a side in the sketch."""
+    from tools import names190, sketch178
+    label = bytes.fromhex(rows.field(s, '_Label')['value']['hex']).decode('ascii')
+    makers = rows.link(s, '_SpecList')
+    found = re.fullmatch(r'2\(E,([12])\)', label)
+    if found:
+        return dict(feature=name(makers[0]), face={'2': 'end', '1': 'start'}[found[1]])
+    found = re.fullmatch(r'2\(E,0\(E,(\d+)\)\)', label)
+    demand(found and len(makers) == 2, f'the face {label} is not understood')
+    for e in rows.link(makers[1], '_FtrList'):
+        report = rows.field(e, 'ReportName')
+        if report and report.get('value') and report['value'][-1] == int(found[1]) and rows.kind(e) in ('2DLine', '2DCircle'):
+            v = rows.field(e, 'DataBloc')['value']
+            if rows.kind(e) == '2DLine':
+                return dict(feature=name(makers[0]), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
+            from math import cos, pi, sin
+            if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
+                return dict(feature=name(makers[0]), face='side')
+            return dict(feature=name(makers[0]), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+    raise Refused('the side of a sketch element that is gone')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['learn']:
+        RECORD.write_text(json.dumps(learn(), separators=(',', ':'))+'\n')
+        print(RECORD.relative_to(ROOT), RECORD.stat().st_size, 'bytes')
+    else:
+        print(__doc__)
