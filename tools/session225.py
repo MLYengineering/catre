@@ -184,9 +184,9 @@ def checks(case, raw):
     from catre import studio
     from tools import recipes194, rows172, seen187
     back, notes = studio.read(raw)
-    found = dict(reads_back=not notes and studio.agrees(studio.checked(dict(schema=studio.SCHEMA, name=case.block,
-                 operations=[dict(o) for o in case.operations])), back) == [] if case.form != 'off' else
-                 [n for n in notes if 'switched off' in n] == notes and bool(notes))
+    # A feature that is off stays in the plan, off. All else has to agree, for this form too.
+    apart = studio.agrees(studio.checked(dict(schema=studio.SCHEMA, name=case.block, operations=[dict(o) for o in case.operations])), back)
+    found = dict(reads_back=not notes and apart == ([f'{case.switched}: switched off in one of them'] if case.form == 'off' else []))
     found['recipes'] = sorted({str(f) for _, _, fs in recipes194.check(raw) for f in fs})
     rows = seen187.read(rows172.specification(raw))
     found['inputs_off_the_rule'] = sum(seen187.verdict(n, i) in ('later', 'earlier') for _, _, n, i, _ in seen187.inputs(rows))

@@ -6,13 +6,23 @@ boolean names its body in ToolList alone. An Intersect is known from public part
 SecondOperand, and is read but not written.
 
 In a plan {kind: body} starts a further body and the operations after it belong to it. {kind: add, body: NAME} takes
-that body and leads back to the PartBody. Nothing here ran in CATIA.
+that body and leads back to the PartBody, or to the body it names in `into`, which is read and not written.
+
+Read only, too: features that are switched off (`off`), and what moves the solid of a body as a whole: translate,
+rotate, symmetry and scaling. Nothing here ran in CATIA.
 """
 from catre.studio import demand
 
 KINDS = {'body': 'MechanicalTool', 'add': 'Add', 'remove': 'Remove', 'intersect': 'Intersect'}
 BOXES = ('MechanicalTool', 'HybridBody')
 BOOLEANS = ('Add', 'Remove', 'Intersect', 'Assemble', 'Trim')
+# Surface operations that change the solid of a body. They have no ResultOUT: the next feature names them themselves.
+MOVES = ('GSMTranslate', 'GSMRotate', 'GSMSymmetry', 'GSMScaling', 'GSMAffinity', 'GSMAxisToAxis')
+MOVED = ('translate', 'rotate', 'symmetry', 'scaling')
+DRAWN = ('PRTSketch', 'Sketch')
+LOOKS = ('GSMIntersect', 'GSMProject', 'GSMExtract', 'GSMMultiExtract', 'GSMBoundary', 'GSMExtremum')      # they take a curve or a point from a solid
+PLACES = ('GSMPlane', 'GSMPoint', 'GSMLine', 'GSMAxis', 'GSMCircle', 'GSMCurve', 'GSMSpline', 'GSMTool', 'AxisSystem')      # how kinds begin that give a place or a curve, or hold such
+CUTS = ('pocket', 'hole', 'groove', 'slot', 'split', 'remove', 'intersect')
 # R21 rows of a boolean in its newer form (H-194, H-188): field, type, marker, tag, state, what it holds.
 FIELDS = [
     ['_FtrList', 0x1a, 0xe0, '', 'link E8', 'the rows it owns'], ['FromExternalSpecification', 0x1a, 0xc4, '', 'empty E9 04', 'unset'],
@@ -39,7 +49,7 @@ def split(ops):
             at = op['name']
             held[at] = []
             continue
-        at = '' if op['kind'] in KINDS else at
+        at = op.get('into', '') if op['kind'] in KINDS else at
         held[at].append(op)
     return at, held
 
@@ -188,16 +198,85 @@ def close(rows, last):
 
 # ---------------------------------------------------------------- reading
 
+def off(doc, s):
+    """True where a feature is switched off and passes the solid before it through (H-193), else False. 'off?' and 'on?' where
+    its rows do not say for sure."""
+    if doc.objects[s]['kind'] == 'Solid':
+        return False                                # no feature, nothing to switch
+    given = [f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity']
+    flag = given[0] if given else None
+    out = _first(doc, s, 'ResultOUT')
+    if flag == 0:
+        return True
+    if out in doc.objects and doc.owner[out] != s:  # the result of its input: nothing is done. Any other is not known
+        of, came, seen = lambda q: doc.owner[q] if q in doc.objects and doc.objects[q]['kind'] == 'Solid' else q, _first(doc, s, 'ResultIN'), set()
+        while came in doc.objects and came not in seen:
+            seen.add(came)
+            if of(came) == of(out):
+                return True
+            came = _first(doc, of(came), 'ResultOUT') if of(came) in doc.objects else None
+        return 'off?'
+    # Where NewActivity is there but unset, a row of its own decides: 1 is off, 0 and 2 are on (24 features). 120 of 120
+    # features with a 1 hold _MechModInactiveResultOUT, and none of 56 such pads is in the mesh CATIA stored. The values 1
+    # and 2 are known from one producer.
+    if flag is not None:
+        return False
+    row = doc.links[s]['links'].get('Activity')
+    if not isinstance(row, int) or row not in doc.objects:
+        return 'on?' if given else False
+    from catre import studio
+    value = doc.objects[row].get('value')
+    return {0: False, 1: True, 2: False}.get(studio._length(doc, row) if value is None else value, 'on?')
+
+
+def idle(op, sure):
+    """The operation of a feature that is off, or that may be: then the stored solid decides."""
+    if sure is True:
+        return dict({k: v for k, v in op.items() if k != 'either'}, off=True)
+    on, no = op.get('either', [{}]), [dict(off=True)]
+    return dict(op, either=no+on if sure == 'off?' else on+no)
+
+
+def sure(op):
+    """The operation is there and is done: nothing leaves open whether it is on."""
+    return not any('off' in way for way in (op, *op.get('either', ())))
+
+
+def shifts(op):
+    """The operation moves the solid of its body, or may."""
+    return op['kind'] in MOVED and not op.get('off')
+
+
+def behind(op):
+    """An operation behind one that moved the solid. Where it depends on a face, an edge or an earlier feature, those
+    were moved too, and no record shows how CATIA takes them then. The stored solid has to confirm it."""
+    safe = op['kind'] in (*MOVED, 'pad', 'pocket', 'hole', 'fillet', 'chamfer', 'shell', 'thread', 'rib', 'slot') and not op.get('upto')
+    return op if safe or 'either' in op else dict(op, either=[{}])
+
+
+def _first(doc, s, name):
+    return next(iter(doc.serials(doc.links[s]['links'].get(name) or [])), None)
+
+
+def _makes(doc, s):
+    """A row that gives the body a solid of its own."""
+    kind = doc.objects[s]['kind']
+    if kind in (*BOXES, *DRAWN):
+        return False
+    return doc.links[s]['links'].get('ResultOUT') is not None or not kind.startswith('GSM') and any(doc.objects[k]['kind'] == 'Solid' for k in doc.kids.get(s, ()))
+
+
 def layout(doc, main):
-    """What stands in the bodies of a part, in the order of a plan: (serials, {serial: body or boolean}, bodies, notes).
+    """What stands in the bodies of a part, in the order of a plan: (serials, {serial: body or boolean}, bodies, notes, last).
 
     Reads all three forms of H-196: a boolean in a MechanicalTool or a HybridBody names its body in ToolList, an older
-    one names the result of the body in SecondOperand.
+    one names the result of the body in SecondOperand. Each feature has to take the solid of the one before it, and each
+    row counts once. `last` is the feature the work object stands at, where more of the PartBody follows.
     """
     kind = lambda s: doc.objects[s]['kind']
     link = lambda s, name: doc.links[s]['links'].get(name)
     notes, marks, names = [], {}, {}
-    listed = lambda s: [x for x in doc.serials(link(s, '_FtrList') or []) if x in doc.objects]
+    listed = lambda s: list(dict.fromkeys(x for x in doc.serials(link(s, '_FtrList') or []) if x in doc.objects))
     bodies = [s for s in doc.objects if kind(s) in BOXES]
     used = {doc.alias(s) for s in doc.objects}
     for s in bodies:
@@ -207,31 +286,74 @@ def layout(doc, main):
                 name = next(f'Body.{k}' for k in range(2, len(used)+4) if f'Body.{k}' not in used)
             used.add(name)
             names[s] = name
-    held = {}
+    held, heads, seen, last = {}, set(), set(), None
+    def chain(b):
+        """The features of a body, each on the solid of the one before. What breaks the chain or is not known gets a note."""
+        rows, out, before, solid = listed(b), [], None, None
+        fed = {_first(doc, s, 'ResultIN') for s in rows} | {_first(doc, b, 'ResultOUT')}
+        for s in reversed(rows):
+            if s in fed and kind(s) in MOVES:
+                fed.add(_first(doc, s, 'ToTransfor'))
+        ends = max((i for i, s in enumerate(rows) if _makes(doc, s)), default=-1)
+        for i, s in enumerate(rows):
+            name, k = doc.called(s), kind(s)
+            takes = _first(doc, s, 'ToTransfor') if k in MOVES else None
+            # Moving a solid counts where something takes the result up. A body of the kind HybridBody does not say what
+            # its solid is, so there what stands at its end can be it.
+            free = i > ends and kind(b) == 'HybridBody'
+            moves = takes in doc.objects and (s in fed or free) and (kind(takes) in (*BOXES, 'Solid') or _makes(doc, takes) or takes == before)
+            tail = free and before is not None and k not in (*LOOKS, *MOVES, *BOXES, *DRAWN) and not k.startswith(PLACES) and (
+                doc.objects[s].get('opaque') or {before, solid} & {q for v in doc.links[s]['links'].values() for q in doc.serials(v)})
+            if k in (*BOXES, *DRAWN) or not (k == 'Solid' or _makes(doc, s) or moves or s in fed or tail):
+                continue
+            if s in seen:
+                notes.append(f'{name}: it stands in the part twice. The second one is left out')
+                continue
+            seen.add(s)
+            if k == 'Solid':
+                # It names no solid before it, so what stood there before would be lost or stand beside it: nothing says which.
+                if before is None:
+                    heads.add(s)
+                    out.append(s)
+                else:
+                    notes.append(f'{name}: a solid without features that stands behind others, which is not read')
+            elif moves and takes not in (before, solid):
+                notes.append(f'{name}: it moves another solid than that of the feature before it')
+            elif not moves and link(s, 'ResultOUT') is None:
+                notes.append(f'{name}: {k} is not read yet')
+            else:
+                if not moves and any(f['name'] == 'ResultIN' for f in doc.objects[s]['fields']) and _first(doc, s, 'ResultIN') not in (before, solid):
+                    notes.append(f'{name}: it does not take the solid of the feature before it')
+                if before is None:
+                    heads.add(s)
+                out.append(s)
+            before, solid = s, s if k == 'Solid' else _first(doc, s, 'ResultOUT')
+        end = _first(doc, b, 'ResultOUT')
+        # A solid without features is the one that is shown, whatever the body names. What is stored beside it says whether it is.
+        if before is not None and kind(before) != 'Solid' and end is not None and end not in (before, solid):
+            notes.append(f'{names.get(b, "PartBody")}: its solid is not that of its last feature')
+        return out
     for b in bodies:
-        held[b] = []
-        for s in listed(b):
-            if kind(s) == 'Solid':
-                notes.append(f'{names.get(b, "PartBody")}: it holds a solid without features, which is not read')
-            elif kind(s) not in BOXES and link(s, 'ResultOUT') is not None:
-                held[b].append(s)
+        held[b] = chain(b)
+    if main in held:
+        # The work object: what stands behind it is in the part, and the part shows the solid up to there (H-196).
+        now, rows = _first(doc, doc.part(), 'CurrentFeature'), listed(main)
+        if now in rows:
+            upto = [s for s in held[main] if s in rows[:rows.index(now)+1]]
+            last = upto[-1] if upto and upto[-1] != held[main][-1] else None
     taken, out = set(), []
-    flag = lambda s, name: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == name), None)
     def boolean(s, host):
         """The body a boolean takes, or why it is not read."""
         name = doc.called(s)
         found = doc.serials(link(s, 'ToolList') or [])+doc.serials(link(s, 'SecondOperand') or [])
-        off = link(s, 'Activity')
-        if flag(s, 'NewActivity') == 0 or isinstance(off, int) and doc.objects[off].get('value'):
-            return f'{name}: switched off in the part, left out'
-        if host != main:
-            return f'{name}: it works inside a further body, which a plan does not hold'
-        if kind(s) not in ('Add', 'Remove', 'Intersect'):
+        if kind(s) not in ('Add', 'Remove', 'Intersect', 'Assemble'):
             return f'{name}: {kind(s)} is not read yet'
-        if len(found) != 1 or found[0] not in held or found[0] == main or found[0] in taken:
+        if len(found) != 1 or found[0] not in held or found[0] in (main, host) or found[0] in taken:
             return f'{name}: it does not name one further body that is still free'
         if not held[found[0]]:
             return f'{name}: its body holds nothing that is read'
+        if s in heads and kind(s) in ('Remove', 'Intersect'):
+            return f'{name}: it stands first in its body, where it has nothing to work on'
         return found[0]
     def walk(b):
         for s in held[b]:
@@ -244,22 +366,98 @@ def layout(doc, main):
                 continue
             taken.add(body)
             start(body)
-            marks[s] = dict(kind=kind(s).lower(), name=doc.called(s), body=names[body])
+            way = off(doc, s)
+            marks[s] = dict(kind='add' if kind(s) == 'Assemble' else kind(s).lower(), name=doc.called(s), body=names[body],
+                            **({'into': names[b]} if b != main else {}), **({'assembled': True} if kind(s) == 'Assemble' else {}))
+            if way is not False:
+                marks[s] = idle(marks[s], way)
             out.append(s)
     def start(b):
+        taken.add(b)                                # no body holds itself
         marks[b] = dict(kind='body', name=names[b])
         out.append(b)
         walk(b)
     if main in held:
         walk(main)
-    for b in bodies:
+    inner = {q for b in bodies for s in held[b] if kind(s) in BOOLEANS for q in doc.serials(link(s, 'ToolList') or [])+doc.serials(link(s, 'SecondOperand') or [])}
+    for b in sorted(bodies, key=lambda b: b in inner):       # a body that another one takes comes with that one
         if b != main and b not in taken and held[b]:
             start(b)
-    return out, marks, [b for b in bodies if held[b]], notes
+    return out, marks, [b for b in bodies if held[b]], notes, last
+
+
+def _taken(doc, s, seen=()):
+    """A body or a feature takes up what this surface operation gives, itself or through a further one."""
+    return any(s in (_first(doc, q, n) for n in ('ResultIN', 'ResultOUT', 'SecondOperand')) or doc.objects[q]['kind'] in MOVES and q not in seen
+               and _first(doc, q, 'ToTransfor') == s and _taken(doc, q, (*seen, s)) for q in doc.objects)
+
+
+def moved(doc, s, name):
+    """What a surface operation does to the whole solid, which the stored solid confirms: no record shows more than the
+    names of its fields. At the end of a HybridBody it can also be a copy that is no part of the body."""
+    op = _moved(doc, s, name)
+    return [op] if _taken(doc, s) else [dict(op, either=op['either']+[dict(off=True)])]
+
+
+def _moved(doc, s, name):
+    from tools.native212 import Refused
+    place, kind = doc.places(), doc.objects[s]['kind']
+    there, field = doc.links[s]['links'], lambda n: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == n), None)
+    given = {n for n, v in there.items() if v not in (None, [])}-{'ToTransfor', 'Component', '_FtrList', 'FromExternalSpecification', 'Activity'}
+    ask = lambda how, *fields: place._ask(lambda m: getattr(m, how)(place.part, place.part.one(s, *fields)))
+    size = lambda n: place._ask(lambda m: place.part.size(s, n))
+    def only(*names):
+        if given != set(names):
+            raise Refused(f'{kind[3:]} in a form that is not read')
+    if field('Activity2') == 0:
+        raise Refused('whether it is switched on is not known')
+    if kind == 'GSMTranslate':
+        if 'FirstPoint' in given:
+            only('FirstPoint', 'SecondPoint')
+            a, b = (ask('point', n) for n in ('FirstPoint', 'SecondPoint'))
+            by = [q-p for p, q in zip(a, b)]
+        elif 'CoordX' in given:
+            only('CoordX', 'CoordY', 'CoordZ')
+            by = [size(f'Coord{c}') for c in 'XYZ']
+        else:
+            only('Direction', 'Distance')
+            by = [size('Distance')*x for x in ask('direction', 'Direction')]
+        return dict(kind='translate', name=name, by=by, either=[{}, dict(by=[0.0-x for x in by])])
+    if kind == 'GSMRotate':
+        only('Axis', 'Angle')
+        line, angle = ask('axis', 'Axis'), size('Angle')
+        return dict(kind='rotate', name=name, line=[list(line.p), list(line.d)], angle=angle, either=[{}, dict(angle=-angle)])
+    if kind == 'GSMSymmetry':
+        only('Reference')
+        at = ask('support_plane', 'Reference')
+        return dict(kind='symmetry', name=name, at=[list(at.p), list(at.n)], either=[{}])
+    if kind == 'GSMScaling':
+        only('Ratio', 'Reference')
+        return dict(kind='scaling', name=name, about=list(ask('point', 'Reference')), ratio=size('Ratio'), either=[{}])
+    raise Refused(f'{kind[3:]} is not read yet')
 
 
 def tidy(ops):
-    """Bodies of which no feature was read are left out, with what takes them: (operations, notes)."""
-    held = split(ops)[1]
-    empty = {b for b, mine in held.items() if b and not mine}
-    return [o for o in ops if not (o['kind'] == 'body' and o['name'] in empty or o.get('body') in empty)], [f'{b}: none of its features is read' for b in empty]
+    """Bodies of which no feature was read are left out, with what takes them: (operations, notes). Settles each Assemble."""
+    notes, found = [], True
+    while found:
+        found = {b for b, mine in split(ops)[1].items() if b and not mine}
+        ops = [o for o in ops if not (o['kind'] == 'body' and o['name'] in found or o.get('body') in found)]
+        notes += [f'{b}: none of its features is read' for b in found]
+    held, out = split(ops)[1], []
+    for op in ops:
+        new = {k: v for k, v in op.items() if k != 'assembled'}
+        on = [o for o in held.get(op.get('body'), ()) if not o.get('off')]
+        if op['kind'] in KINDS and op['kind'] != 'body' and not op.get('off'):
+            # What is not done stays as one that is switched off: it leads back to the body it stands in.
+            if not on:
+                new['off'] = True
+                if op['kind'] == 'intersect':       # an Add or Remove of nothing changes nothing
+                    notes.append(f'{op["name"]}: everything in its body is switched off')
+            elif 'assembled' in op and on[0]['kind'] in CUTS:
+                notes.append(f'{op["name"]}: its body starts with a cut, and how that is assembled is not known')
+                new['off'] = True
+            elif 'assembled' in op and any(o['kind'] in CUTS for o in on):
+                new.setdefault('either', [{}])      # one reading, which the stored solid has to confirm
+        out.append(new)
+    return out, notes
