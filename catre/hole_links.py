@@ -1,7 +1,7 @@
 """Relocate generated local Hole links, including indexed solver outputs."""
 from .foundation import compact
 from .graph import word
-from .links import OFFSET_TYPE
+from .links import CORNER_TYPE, OFFSET_TYPE
 from .scope import need
 from .sections import compact_at
 from .spec_stream import ref
@@ -39,7 +39,7 @@ def remap(data,words,serial):
                     need(number()==0,'list marker')
         elif name=='ftype':
             descriptor = data[pos:pos+len(OFFSET_TYPE)]
-            need(descriptor==OFFSET_TYPE,'unexpected offset descriptor')
+            need(descriptor in (OFFSET_TYPE, CORNER_TYPE),'unexpected position descriptor')
             out.extend(descriptor)
             pos += len(descriptor)
         elif data[pos]==253:

@@ -65,13 +65,18 @@ open. For the circle control, retain the 140 × 80 × 16 mm plate,
 | M1 · Native edit of a generated part | [K5.13 passed](NATIVE-RUN-1.md) on one R21 SP0 installation | Repeat the complete cycle on a second authorized installation. |
 | M2 · Shared generated-part editor | [31/32 edit pairs confirmed](NATIVE-RUN-2.md). One K7 failure. | Retest the isolated catalog change. Keep K7 excluded until a clean edit cycle. |
 | M3 · Rebuild after an offline edit | A6 succeeded for one generated radius. [H-149](../formats/h149.md) predicted 23/28 marks and 21/28 full pending specifications offline. | Verify ordinary Update and persistence for another driver against its negative control. |
-| M4 · Modify a CATIA-created part | [Two Hole edits](../formats/h139.md) commute in memory. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
-| M5 · Generalize by feature | 28 native feature examples in five states. Catalog check on 112 generated inputs with three misses from one design. | Require an independent design per supported binding, including support ownership. Reject ambiguous links. |
-| M6 · Regenerate independently | [H-133](../formats/h133.md) matched 423 normalized CGM records on one plate. [H-143](../formats/h143.md) separates inconsistent Hole positions. | Compare signed position, constraints, body and display on another design. Document missing evidence per layer. |
+| M4 · Modify a CATIA-created part | [H-156](M4.md) reports 1,067 structural checks on 394 public inputs. Zero of six external patch trials reached CATIA. | Verify byte transport, match a manual pending save, then confirm the external change and a second native edit. |
+| M5 · Generalize by feature | [Feature groups](M5.md) compose eight operation sequences in fourteen layouts. A through Hole can enter through the Pocket floor. | [Give the inner Hole a blind end](ROADMAP.md#next-offline-build) with an independent depth. |
+| M6 · Regenerate independently | [H-168](../formats/h168.md) follows the moving rim and identifies a false floor parent at unchanged geometry. | Hold the inside end at Z = 16 as the floor and Pad change. Check both wall length and remaining stock. |
 | M7 · Stable Python SDK | [Current commands](EDITOR.md) work on canonical generated files | Publish explicit supported states, refusal reasons and regression fixtures per feature. |
 | M8 · Complex parts and releases | Open | Validate each new producer, topology and release separately with native edit cycles. |
 
 ## Three development tracks
+
+The [parallel delivery plan](PARALLEL.md) assigns questions, working
+commands and stop criteria by milestone. Use [M4](M4.md) to count
+reversible edits on existing inputs, [M5](M5.md) for a construction
+example and [M6](M6.md) for signed body and display measurements.
 
 ### A. Edit native inputs first
 
@@ -180,9 +185,12 @@ part.feature("Hole.1").diameter = 12
 part.save("MountingPlate-edited.CATPart")
 ```
 
-First validate each change separately. A multi-feature save needs an
-explicit dependency order, stable feature identities and a clear distinction
-between a pending output and a fully regenerated file.
+[The experimental editor](EDITOR.md#change-several-dimensions-together)
+now accepts a dictionary of simultaneous dimensions on canonical
+generated plates with positioned Holes. It resolves all targets on
+one input and rebuilds in history order. A joint position exchange
+shows why requiring each intermediate geometry to work would reject
+a valid final design. Generalization to native inputs remains open.
 
 ## Cooperation and reuse
 

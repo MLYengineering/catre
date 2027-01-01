@@ -45,6 +45,80 @@ The [first native run](NATIVE-RUN-1.md) verified the circular-pocket edit on one
 
 ### Reader and fixture comparisons
 
+**H-168 · One face name changes at fixed geometry.** On the
+[synthetic R21 control](../formats/h168.md#one-byte-changes-the-parent)
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolves the through Hole's lower face to the end of the Pocket.
+Changing one history parent selects the entrance last modified by the
+second blind Hole. The Rust geometry and model agree in both cases.
+Separate cuts use OCP 7.8.1.1. The optional parser at 231d154 supplies
+the independent display triangles. The fixture is synthetic. No native
+solver result follows from these checks.
+
+**H-166 · Rectangular profile and separate Hole limits.** On the
+[synthetic mounting plate](../formats/h166.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+reads the rectangular sketch pick, dimension endpoints, opposite
+edges and three positioned Hole extents. The optional parser at
+231d154 independently decodes both meshes. OCP 7.8.1.1 uses separately
+constructed cuts to compare the solid, corners and rims. None of these
+readers establishes that CATIA will solve the edited sketch.
+
+**H-163 · Matching an arc to its neighbors.** The [two-byte control](../formats/h163.md#two-changed-bytes)
+exchanges the two edge identifiers of one flat floor in a synthetic
+R21 plate. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+retains the two changed source references. The remainder of the
+compared design, geometry and model agrees and `check --json` has no
+findings. The pinned catpart-parser 231d154 returns the original 200
+points and 396 triangles. Compare the incident wall and floor, even
+for two arcs of the same radius and center. This tests an additional
+consistency rule on our own generated layout. Native behavior is open.
+
+**H-162-blind · Choosing the active limit.** On [18 generated R21
+states](../formats/h162-blind.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolved all 48 Hole occurrences, including 12 blind cuts. Follow the
+limit link when two depth literals agree. In the example the active
+depth is row 136 and the detached default is row 130. The Rust check
+covers interpretation of the saved specification. It establishes no
+native update behavior.
+
+**H-162-holes · Selecting by owner after middle removal.** On [24 generated
+R21 states](../formats/h162-holes.md), [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolved all 60 Hole positions, diameter owners and offset pairs. A
+synthetic Pocket example uses `32 CC 00 00 00` for `VPGlobal` before
+removal and `FD` after. This is a reproducible writer control for the
+[earlier selector discussion](https://github.com/cadmpeg/cadmpeg/issues/3938).
+It does not establish a native saving convention or a reader defect.
+
+**H-159 companion · Tracking the surviving Hole.** [The two removal choices](../formats/h159-survivor.md#serial-numbers-can-change-owners)
+are synthetic R21 documents. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+resolves the selected diameter, alias, signed position and both distance
+constraints on 96 states. Its neutral feature ID repeats across the
+two possible single-Hole files for each of 12 pairs. Use a source
+comparison for identity across revisions. No defect in a file-local
+identifier is inferred. The separate solid uses Open CASCADE 7.8.1.1.
+
+**H-159 · After removal.** [The two stale serial controls](../formats/h159.md#stale-diameter-controls)
+use synthetic R21 bytes. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+reads the expected Hole parameters in 24 valid states. Reusing an old
+serial for a missing object or a different type loses the second diameter
+without a finding. These observations apply to the pinned build only.
+
+**H-158 · Repeated through Holes.** [The signed two-Hole control](../formats/h158.md#one-byte-diameter-control)
+compares cadmpeg 1fed334 parameter ownership with the generated object
+and its roster. A wrong serial changes the selected diameter with the
+mesh intact. On the equal pair, swapping two wall descriptors also
+preserves the mesh returned by catpart-parser 231d154. Open CASCADE
+7.8.1.1 measures the six circular edges on an independent solid.
+
+**H-157 · Rebinding the Hole.** [One byte in the CC0 K20 control](../formats/h157.md#one-byte-predecessor-control)
+redirects the end limit to the wrong solid while keeping the Hole after
+the Pocket. Tested with [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The later [ordering code](https://github.com/cadmpeg/cadmpeg/blob/75016ca6e33b50b66fb31b64339c33950b05e58f/crates/cadmpeg-codec-catia/src/design_v11/tree.rs#L732-L757)
+is a source reference only. [Open CASCADE](https://dev.opencascade.org/)
+via cadquery-ocp 7.8.1.1.post1 supplies a separate geometric reference
+for the [M6 checks](M6.md), with no CATIA runtime.
+[One-byte control shared in cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8232467744).
+
 28 December 2026
 
 **Offline display.** The [6 mm through-Hole experiment](https://github.com/MLYengineering/catre/blob/00e5908f9705427c7e3f71f1d31ebdee83c9b84c/formats/h137.md)
@@ -462,3 +536,45 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+## Public STEP development inputs
+
+[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
+The notices below identify upstream repository terms. Check the rights
+to each model separately for your use. No original files, derived CAD
+models or author metadata accompany the measurements.
+
+The fixed group used all `.stp` and `.step` files, ignoring case,
+up to 80,000 bytes under these directories at the linked revisions.
+
+| Upstream | Directory | Count | Repository notice |
+|---|---|---:|---|
+| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
+| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
+| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
+| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
+
+The separate targeted group contains ten files. Use a separate input
+directory so the two denominators stay visible.
+
+* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
+* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
+
+The [independent adapter](../tools/axis178.py) consumes the JSON from
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
+
+### Whole component checks for H-180
+
+Local geometry comparisons only. Links identify the inputs and repository
+notices. The sample was selected during development. No original or rebuilt
+third-party models are included here.
+
+* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
+* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
+* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. [H-184](../formats/h184.md) combines those streams with the sketch and four positioned Holes in one offline CATPart.
+* [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
+
+The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).

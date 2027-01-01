@@ -1,0 +1,17 @@
+{
+  "by_layout": {
+    "Hole": 20,
+    "Pad": 20,
+    "Pocket": 20,
+    "Pocket+Hole": 20,
+    "Pocket+PositionedHole": 20
+  },
+  "designs": 100,
+  "native_edit_verified": false,
+  "quadrants": 4,
+  "reference": {
+    "compared": 100,
+    "engine": "Open CASCADE",
+    "version": "7.8.1.1"
+  }
+}

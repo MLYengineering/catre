@@ -28,10 +28,10 @@ def ring(j,p,flag):
         j.add(p+'e'+k,0x5e,[p+'v'+k,p+'v'+n,p+k,p+str(i+1)],bytes([flag]))
 
 
-def charts(j,r,h,x=0.,y=0.):
+def charts(j,r,h,x=0.,y=0.,*,bottom=0.):
     # Axial origin is the mid-plane. u is an arc length, v an axial distance.
-    z,L=h/2,tau*r
-    j.add('mantle',0x28,data=pack('<3dB7dB',x,y,z,0x2e,1.,1.,r,0.,L,-z,z,7))
+    z,L=(h-bottom)/2,tau*r
+    j.add('mantle',0x28,data=pack('<3dB7dB',x,y,(h+bottom)/2,0x2e,1.,1.,r,0.,L,-z,z,7))
     j.add('top',0x27,data=pack('<3dB2d',0.,0.,h,0xee,1.,1.))
     for k,u in enumerate((0.,L,L/2)):
         j.add('line'+str(k),0x18,['mantle'],pack('<H3d',1,u,-z,z))
@@ -64,7 +64,8 @@ def cylinder_journal(part):
     return j
 
 
-def cylinder_shell(j,r,h,x=0.,y=0.):
+def cylinder_shell(j,r,h,x=0.,y=0.,*,bottom=0.):
+    """The supplied supportplane must lie at bottom. The upper plane stays at h."""
     body(j,'pad','domain',step=10)
     j.add('domain',0x65,['region'],pack('<IH',1,3),counted=True,step=14)
     j.add('region',0x60,['shell'],counted=True)
@@ -83,4 +84,4 @@ def cylinder_shell(j,r,h,x=0.,y=0.):
         j.add(p+'face',0x5f,[surf,p+'loop'],b'\1\0',counted=True)
         j.add(p+'loop',0x62,[p+'cap',p+'e0',p+'cap',p+'e1',surf],
               b'\x82\x41\x3f\0\0',counted=True)
-    charts(j,r,h,x,y)
+    charts(j,r,h,x,y,bottom=bottom)
