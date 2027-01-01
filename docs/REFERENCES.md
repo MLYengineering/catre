@@ -382,6 +382,10 @@ These are open questions we raised with other projects. A link records a questio
   [Geometry H-233](https://github.com/MLYengineering/catre/issues/18#issuecomment-8284834732)
   independently checks the orientation signs. The external cadmpeg
   draft remains unpublished.
+* [H-235 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8285676378)
+  reports the [17-volume counterexample](../formats/h235.md)
+  and [the comparison with Geometry](https://github.com/MLYengineering/catre/issues/18#issuecomment-8285647539)
+  at [1e4bc2a](https://github.com/MLYengineering/catre/commit/1e4bc2a373cbaa22195b8eef79c5b80bdb86b8b5).
 
 ## Source material for reading and writing
 

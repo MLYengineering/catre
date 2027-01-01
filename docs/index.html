@@ -427,6 +427,12 @@ python3 -S -m tools.tour</code></pre>
 <p>These are offline box comparisons. With the newer specification reader, 22 more Ribs have one group. The original eight Pad gaps remain unchanged.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/e2c357dddcc8c5bc4d8f6c6e478073e619fb3105/formats/h230.md">Check the two samples at e2c357d</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="evidence235"><summary>Which body belongs to a feature with no separate Solid result?</summary>
+<p>In 21 files, 39 first features have a Solid in the specification but no separate result for it in the naming report. Each feature still leads to a measurable volume. Seven Pads feed another operation. The other 32 features are outputs of their respective bodies.</p>
+<p>One file has 17 different volumes among those outputs. Reading only the last listed group misses 16. The offline check follows each owner and verifies the face references. It leaves the missing records absent.</p>
+<p>In a separate comparison the four Shaft boxes extend beyond even a full sphere with the usual 0.1 mm allowance. No single margin around the measured surfaces explains any of eleven Rib boxes.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/bac0b3955fa08d859a572e0de719eecd473c5a47/formats/h235.md">Check the feature and the bounds at bac0b39</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>
