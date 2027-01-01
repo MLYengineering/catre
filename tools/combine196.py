@@ -72,8 +72,6 @@ class Tree(names190.Part):
     @classmethod
     def of(cls, spec, past=None):
         doc = rows187.Spec(spec)
-        if doc.early:
-            raise Stop('before R19', 0)
         rows = []
         for i in range(len(doc.spans)):
             try:

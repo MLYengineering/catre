@@ -1,0 +1,332 @@
+{
+ "hypothesis": "H-237",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "Facts are [holds, asked]. A part is one distinct specification. Kinds come from a table drawn from R19 to R21.",
+ "before": {
+  "R17": {
+   "rows": 3992,
+   "read": 151
+  },
+  "R18": {
+   "rows": 4845,
+   "read": 3367,
+   "parts_not_cut": 2,
+   "rows_in_them": 220
+  }
+ },
+ "versions": {
+  "28": {
+   "parts": 38,
+   "whole": 38,
+   "rows": 5578,
+   "rows_read": 5578,
+   "stops": {},
+   "producers": 2,
+   "facts": {
+    "one MechanicalPart": [
+     38,
+     38
+    ],
+    "serials rise": [
+     38,
+     38
+    ],
+    "the last serial is within the count": [
+     38,
+     38
+    ],
+    "made is not behind changed": [
+     5319,
+     5319
+    ],
+    "a link is a field of the row": [
+     5319,
+     5319
+    ],
+    "a target is a row": [
+     12758,
+     12758
+    ],
+    "a row in _FtrList is owned by it or by the part": [
+     3694,
+     3694
+    ],
+    "an owner is a row": [
+     5205,
+     5205
+    ],
+    "the other number behind the owner is the owner or the part": [
+     3149,
+     3149
+    ],
+    "the magnitude of a value is its kind": [
+     832,
+     832
+    ],
+    "a field named in a link exists there": [
+     187,
+     187
+    ],
+    "a ResultOUT is a Solid": [
+     72,
+     72
+    ],
+    "MainTool is a row": [
+     38,
+     38
+    ],
+    "CurrentFeature is a row": [
+     38,
+     38
+    ],
+    "the number in front of an input is the highest it names": [
+     3018,
+     3018
+    ],
+    "a short row is owned by the row that names it": [
+     195,
+     195
+    ],
+    "ResultIN is the ResultOUT before": [
+     31,
+     31
+    ],
+    "MAvalue leads to a value": [
+     142,
+     142
+    ],
+    "a limit has a LENGTH": [
+     60,
+     60
+    ]
+   }
+  },
+  "30": {
+   "parts": 25,
+   "whole": 25,
+   "rows": 3479,
+   "rows_read": 3479,
+   "stops": {},
+   "producers": 4,
+   "facts": {
+    "one MechanicalPart": [
+     25,
+     25
+    ],
+    "serials rise": [
+     25,
+     25
+    ],
+    "the last serial is within the count": [
+     25,
+     25
+    ],
+    "made is not behind changed": [
+     3478,
+     3479
+    ],
+    "a link is a field of the row": [
+     3479,
+     3479
+    ],
+    "a target is a row": [
+     9211,
+     9211
+    ],
+    "a row in _FtrList is owned by it or by the part": [
+     2567,
+     2567
+    ],
+    "an owner is a row": [
+     3404,
+     3404
+    ],
+    "the other number behind the owner is the owner or the part": [
+     1815,
+     1815
+    ],
+    "the magnitude of a value is its kind": [
+     428,
+     428
+    ],
+    "MainTool is a row": [
+     25,
+     25
+    ],
+    "CurrentFeature is a row": [
+     25,
+     25
+    ],
+    "the number in front of an input is the highest it names": [
+     1694,
+     1695
+    ],
+    "a field named in a link exists there": [
+     175,
+     175
+    ],
+    "a ResultOUT is a Solid": [
+     39,
+     39
+    ],
+    "ResultIN is the ResultOUT before": [
+     34,
+     34
+    ],
+    "a limit has a LENGTH": [
+     56,
+     56
+    ],
+    "MAvalue leads to a value": [
+     128,
+     128
+    ]
+   }
+  }
+ },
+ "held_out_producer": {
+  "note": "First and only run of the grammar fitted on the other producers. The two stops are one shape, added afterwards.",
+  "parts": 9,
+  "whole": 7,
+  "rows": 687,
+  "rows_read": 685,
+  "stops": {
+   "named kind": 2
+  },
+  "producers": 1,
+  "facts_that_do_not_hold": {
+   "a target is a row": [
+    1629,
+    1631
+   ]
+  },
+  "facts_it_cannot_test": [
+   "ResultIN is the ResultOUT before",
+   "a limit has a LENGTH"
+  ]
+ },
+ "compared_with_R19_to_R21": {
+  "parts": 96,
+  "rows": 46378,
+  "facts": {
+   "one MechanicalPart": [
+    96,
+    96
+   ],
+   "serials rise": [
+    96,
+    96
+   ],
+   "the last serial is within the count": [
+    96,
+    96
+   ],
+   "made is not behind changed": [
+    46155,
+    46303
+   ],
+   "a link is a field of the row": [
+    46303,
+    46303
+   ],
+   "a target is a row": [
+    122838,
+    122838
+   ],
+   "a row in _FtrList is owned by it or by the part": [
+    29923,
+    29923
+   ],
+   "an owner is a row": [
+    46010,
+    46015
+   ],
+   "a field named in a link exists there": [
+    2485,
+    2485
+   ],
+   "the other number behind the owner is the owner or the part": [
+    22557,
+    22557
+   ],
+   "the magnitude of a value is its kind": [
+    7459,
+    7459
+   ],
+   "a ResultOUT is a Solid": [
+    674,
+    674
+   ],
+   "ResultIN is the ResultOUT before": [
+    551,
+    551
+   ],
+   "a limit has a LENGTH": [
+    647,
+    647
+   ],
+   "MAvalue leads to a value": [
+    1274,
+    1274
+   ],
+   "MainTool is a row": [
+    96,
+    96
+   ],
+   "CurrentFeature is a row": [
+    96,
+    96
+   ],
+   "the number in front of an input is the highest it names": [
+    24257,
+    24257
+   ]
+  }
+ },
+ "kinds": {
+  "pairs_of_catalogue_and_number": 311,
+  "with_two_kinds": 0,
+  "rows_behind_them": 416641,
+  "in_the_reader": 282,
+  "types_no_later_part_names": 4
+ },
+ "r19_and_later_unchanged": {
+  "parts": 406,
+  "rows": 179783,
+  "parts_that_read_otherwise": 1,
+  "that_one": "R19 in the name, version 30 in the bytes: it gets its kinds"
+ },
+ "studio_read": {
+  "parts": 63,
+  "before": {
+   "opened": 0
+  },
+  "now": {
+   "opened": 63,
+   "complete": 8,
+   "in_part": 11,
+   "nothing_read_but_notes": 26,
+   "empty": 18
+  },
+  "scratch_copy_with_the_changes_listed": {
+   "opened": 63,
+   "complete": 11,
+   "in_part": 8,
+   "nothing_read_but_notes": 26,
+   "empty": 18
+  }
+ },
+ "short_rows": {
+  "rows": 259,
+  "parts": 17,
+  "version": 28,
+  "read": "two names, serial and owner only",
+  "unread_bytes": {
+   "object rows": 22906,
+   "link rows": 10281
+  },
+  "with_a_lost_link_at_least": 174
+ },
+ "full_rows_read_to_the_last_byte": 8798
+}

@@ -10,10 +10,11 @@ at. It reads only.
 from collections import Counter
 import struct
 
-from tools import older162, rows172
+from tools import early237, older162, rows172
 from tools.older162 import LIST, Stop
 
 EMPTY_TABLE = b'\x7c\x03\x07\0\0\0\xfe'
+PACKED = 28          # the last version whose link rows keep the head of the older form
 
 
 def record(r):
@@ -68,18 +69,19 @@ class Row(rows172.Row):
         self.need(self.p == end, 'header end')
 
     def early_header(self, o, end):
-        """R18 keeps the order of the older form: three numbers, a stamp, the flag, the serial. No kind."""
+        """R17 and R18 keep the order of the older form: three numbers, a stamp, the flag, the serial. No kind."""
         o['first'] = 0
         o['role'] = o['kind'] = self.word('role')
         o['ident'] = self.compact('ident', 'own')
         o['second'], o['third'] = self.compact(), self.compact()
+        stamp = self.p
         if self.b[self.p:self.p+2] == b'\xfe\xf6':
             self.p += 18
         else:
             self.need(self.peek() == 0x80, 'stamp')
             self.compact()
             self.p += 1
-        o['flag_at'] = self.p
+        o['flag_at'], o['stamp_span'] = self.p, (stamp, self.p)
         o['flag'] = self.byte()
         o['flag2'] = self.byte()
         if o['flag'] & older162.EXTRA:
@@ -88,7 +90,11 @@ class Row(rows172.Row):
         o['serial'] = self.uint()
         o['mark'] = self.byte()
         o['names'] = [self.word() for _ in range(self.compact())]
+        o['type_at'] = self.p
         self.type(o)
+        # H-237: bit 01 says here what 08 says later, bit 04 is the same. The type says the kind.
+        o['early_flag'], o['flag'] = o['flag'], o['flag'] & 4 | (o['flag'] & older162.EXTRA) << 3
+        o['kind'] = early237.kind_of(self.types[o['tag']-1][1]) if o['tag'] else o['role']
         o['first'] = int(o['serial'] == 1)
         self.need(self.p == end, 'header end')
 
@@ -193,6 +199,8 @@ class Row(rows172.Row):
         """The link row. R19 and R20 say in the head what R21 says in a mark: a type, an object it is
         made after, or both."""
         lead = self.b[self.p+6]
+        if self.early == PACKED:
+            return self.packed_link(o)
         if o.get('opaque') or lead == 1:
             return super().link(o)
         out = dict(at=self.p, owner=None, links={}, spans={})
@@ -216,6 +224,52 @@ class Row(rows172.Row):
         if head & 0x10:
             out['owner'] = self.compact('serial', 'owner')
         if head & 0x40:
+            out['position'] = self.compact()
+        self.entries(o, out, end)
+        return out
+
+    def packed_link(self, o):
+        """H-237. Version 28 keeps the head of the older form: the place of the type above four flag bits."""
+        out = dict(at=self.p, owner=None, links={}, spans={})
+        end = self.frame(9)
+        self.need(end == self.stop, 'row end')
+        if o.get('opaque'):
+            self.need(self.byte() == 0xfe, 'short link row')
+            out.update(opaque=True, owner=None if self.peek() == 0xfe else self.compact('serial', 'owner'))
+            self.p = end
+            return out
+        head = out['head'] = self.byte()
+        index = head >> 4
+        if not index and self.peek() == 0xfd:
+            self.p += 1
+            index = self.compact('tag', 'link')
+        self.need(not head & 8, 'link head bits')
+        self.need(index == o['tag'], 'type of the link row')
+        if index:
+            out['tag'] = index
+        elif self.peek() == 0xe5:
+            out['type'] = record(self)      # the type stands here and nowhere else
+            self.compact()
+        else:
+            # No type: the kind is named here, behind the type it is made after, if any.
+            self.need(self.byte() == 0xfe, 'named kind')
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['model'] = self.target()
+            out['kind_name'] = self.word('kind')
+        if head & 1:
+            out['model'] = self.target()
+        if head & 2:
+            out['extra'] = self.compact()
+        if head & 4:
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['owner'] = self.compact('serial', 'owner')
+        if self.peek() == 0xfe:
+            self.p += 1
+        else:
             out['position'] = self.compact()
         self.entries(o, out, end)
         return out
@@ -267,11 +321,13 @@ class Spec(rows172.Spec):
         r = Row(b, 4, len(b), [])
         self.version = r.compact()
         old = b.find(EMPTY_TABLE, 0, 512)
+        if self.version < 31 and old < 0:
+            old = b.find(b'\x7c\x03', 0, 512)        # not empty: catalogues from outside CATIA (H-237)
         new = b.find(b'\x7c\x0c', 0, 512)
         self.inline = old > 0 and not 0 < new < old
         self.types_at = old if self.inline else new
         need(self.types_at > 8, 'type table')
-        self.early = self.version < 31
+        self.early = self.version if self.version < 31 else 0
         self.directory = struct.unpack_from('<I', b, self.types_at-4)[0]
         need(b[self.directory:self.directory+2] == b'\x7c\x02', 'directory')
         self.dictionary_end = self.directory+struct.unpack_from('<I', b, self.directory+2)[0]
@@ -283,6 +339,7 @@ class Spec(rows172.Spec):
             n = r.compact()
             self.types_count_at = (self.types_at+6, r.p)
             self.types = self._types(r, n, types_end)
+        self.made_from = early237.made_from(b[self.types_at:types_end]) if self.early else {}
         r = Row(b, types_end, len(b), self.words)
         self.count = r.compact()
         self.count_at = (types_end, r.p)
@@ -338,5 +395,7 @@ class Spec(rows172.Spec):
         c, d = self.link_spans[index]
         k = self.row_class(self.data, c, d, self.words, self.types, self.inline, self.early)
         link = k.link(o)
+        if self.early and ('kind_name' in link or 'type' in link):
+            o['kind'] = link.get('kind_name') or early237.kind_of(link['type'])
         o['frames'], link['frames'] = r.frames, k.frames
         return o, link, r.tokens, k.tokens
