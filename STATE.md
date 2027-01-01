@@ -331,6 +331,12 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-215](formats/h215.md).** Eight Pads have tool faces but no
+naming result for the linked Solid. Compare those rows with matched
+first Pads in the same release. Check body ownership and downstream
+ResultIN users before assigning any alternate result. Preserve the
+current refusal and keep the writer unchanged.
+
 **[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
 visibility-only edit with a no-op save to separate the two post-ID
 numbers. For older geometry, check the 34 preface entries absent from

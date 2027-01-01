@@ -254,3 +254,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-209 | [Which post-ID number moves with a visibility stamp or an object tail?](H-209.md) |
 | H-210 | [Can the older CGM journals close by record count and by byte length?](H-210.md) |
 | H-211 | [Can we locate a missing update marker before accepting an edit?](H-211.md) |
+| H-215 | [Which faces belong to a feature's stored Solid?](H-215.md) |
