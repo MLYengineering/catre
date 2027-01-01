@@ -14,6 +14,8 @@ from catre import plates, studio
 from tools import cad_bundle
 from tools.test_native212 import plan, rect
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def outline(corners):
     """Corners (x, y, radius), against the clock, as an outline of lines and arcs."""
@@ -124,6 +126,86 @@ class Plates(unittest.TestCase):
         self.assertAlmostEqual(middle[1], 40/3/pi, 9)
         self.assertEqual(sorted((*c.xy, c.radius) for c in plates.corners(outline(NOTCH))), sorted(map(lambda c: tuple(map(float, c)), NOTCH)))
 
+
+
+class Confirmed(unittest.TestCase):
+    """The layouts that CATIA opened, edited and saved in the second native session. The program wrote 9 of them another way until now."""
+    def test_all_but_the_one_that_failed_are_written_complete(self):
+        routes = {}
+        with zipfile.ZipFile(ROOT/'examples/session2/catre_session2.zip') as z:
+            for name in sorted(n for n in z.namelist() if n.endswith('_original.CATPart')):
+                back, notes = studio.read(z.read(name))
+                self.assertEqual(notes, [])
+                routes[name[:3]] = studio.write(dict(back))[1]['route']
+        self.assertEqual(len(routes), 32)
+        self.assertEqual([n for n, r in routes.items() if r != 'complete'], ['E29'])        # a second pad. Its Update failed in CATIA
+
+    def test_a_wrong_volume_is_found(self):
+        block = dict(kind='pad', name='P', plane='XY', profile=dict(points=[[-60, -40], [60, -40], [60, 40], [-60, 40]], edges=[['line']]*4), **{'from': 0, 'to': 25})
+        hole = dict(kind='hole', name='H', x=5, y=-25, diameter=10, depth=15, counterbore=[18, 5])
+        plan = lambda **more: studio.checked(dict(schema=studio.SCHEMA, name='T', operations=[block, dict(hole, **more)]))
+        raw = plates.confirmed(plan())
+        plates._weighed(raw, plan())
+        for more in (dict(depth=15.1), dict(counterbore=[18, 5.1]), dict(x=5.1)):
+            with self.assertRaisesRegex(ValueError, 'not that of the plan'):
+                plates._weighed(raw, plan(**more))
+
+
+class InPlace(unittest.TestCase):
+    """A number changed in the file itself, by catre.universal. The program could only write a new part from what it had read."""
+    def change(self, name, **wanted):
+        raw = (ROOT/name).read_bytes()
+        found = studio.dimensions(raw)
+        ids = {p['label'].split('\\', 2)[-1]: p for p in found['dimensions']}
+        values = {ids[k.replace('__', '\\')]['id']: v for k, v in wanted.items()}
+        return raw, *studio.changed(raw, values)
+
+    def test_a_dimension_the_editor_drives_gives_a_complete_part(self):
+        raw, made, report = self.change('examples/features/K20_positioned.CATPart', Pad_Block__FirstLimit__Length=30)
+        self.assertEqual((report['state'], studio.read(made)[0]['operations'][0]['to']), ('complete and up to date', 30))
+        self.assertAlmostEqual(studio.solid(made)['volume']-studio.solid(raw)['volume'], 5*(180*100-25*pi), 4)
+
+    def test_any_other_is_marked_and_nothing_else_changes(self):
+        raw, made, report = self.change('examples/native/K5_13.CATPart', Pad_Block__FirstLimit__Length=18)
+        self.assertIn('pending', report['state'])
+        self.assertEqual(len(raw), len(made))
+        self.assertTrue(all(v is not False for v in report['checks'].values()))
+        back, notes = studio.read(made)
+        self.assertEqual((back['operations'][0]['to'], back.get('pending'), notes), (18, True, []))
+        self.assertAlmostEqual(studio.solid(made)['volume'], studio.solid(raw)['volume'])       # CATIA builds it at Update
+
+    def test_formulas_are_counted(self):
+        from unittest import mock
+        from tools import graft172
+        raw = (ROOT/'examples/native/K5_13.CATPart').read_bytes()
+        self.assertNotIn('formulas', studio.read(raw)[0])
+        made = graft172.Doc.__init__
+
+        def more(self, *args, **kw):
+            made(self, *args, **kw)
+            for s, kind, owner in ((9001, 'RelationSet', 2), (9002, 'RelationExpFct', 9001), (9003, 'RelationExpFct', 60)):      # the last computes a feature
+                self.objects[s], self.links[s], self.owner[s] = dict(serial=s, kind=kind, role=kind, fields=[]), dict(links={}, owner=owner), owner
+        with mock.patch.object(graft172.Doc, '__init__', more):
+            self.assertEqual(studio.read(raw)[0]['formulas'], 1)
+
+    def test_what_is_refused(self):
+        raw = (ROOT/'examples/native/K5_13.CATPart').read_bytes()
+        for values, why in (({}, 'nothing was changed'), ({'#29': 16.0}, 'already is'), ({'#99999': 1}, ''), ({'#64': 400}, '')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.changed(raw, values)
+        ours = studio.dimensions(studio.write(plan([pad(outline(PLATE)), hole(10, 5, 6)]), 'specification')[0])
+        self.assertEqual((ours['dimensions'], ours['why']), ([], ['part is already pending']))
+        with self.assertRaises(studio.Refused):
+            studio.dimensions(b'no part')
+
+    def test_the_archive_of_the_page_can_do_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, 'new.zip').write_bytes(cad_bundle.build())
+            zipfile.ZipFile(Path(folder, 'new.zip')).extractall(Path(folder, 'app'))
+            ask = 'import sys; from catre import studio; raw = open(sys.argv[1], "rb").read(); [print(studio.changed(raw, {k: v})[1]["state"]) for k, v in (("#64", 9), ("#29", 18))]'
+            done = subprocess.run([sys.executable, '-c', ask, str(ROOT/'examples/native/K5_13.CATPart')], capture_output=True, text=True, cwd=Path(folder, 'app'), env={k: v for k, v in os.environ.items() if k != 'PYTHONPATH'})
+        self.assertEqual(done.stdout.split('\n')[0], 'complete and up to date', done.stderr[-500:])
+        self.assertIn('pending', done.stdout)
 
 if __name__ == '__main__':
     unittest.main()

@@ -51,7 +51,7 @@ plan again and compares the solids in both directions, body by body. Only equal 
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
-| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with four rounded corners and one to four through holes | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations and rounded corners were not |
+| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with a counterbored or metric blind hole, with a centered rectangular pocket and one to six round ones, with rounded corners, with five to eight sides, or with straight slots ([plates](../catre/plates.py)) | features, solid and display that agree | plates with a round pocket, with one or two holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a rectangular pocket and round ones were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations, rounded corners, more sides and slots were not |
 | specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [ribs, slots, splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
@@ -62,6 +62,14 @@ If a feature has no counterpart, such as a chamfer with two sizes, the plan is r
 from the solid instead: layers along an axis, each with its outlines. A slanted or
 rounded top cannot be expressed that way. The program then says so and offers STEP. The same
 simpler tree of pads, pockets and holes can be chosen for any part that allows it.
+
+## Change a number and keep the file
+
+An opened CATPart can keep everything it holds. **File, Change dimensions in the opened CATPart** lists its lengths and angles by
+their names in CATIA and writes the same file with other numbers, by [catre.universal](UNIVERSAL.md). Features this program does not
+read stay untouched. Plates of this project get a new solid and display at once: CATIA confirmed 31 of 32 such edits. In any other part the number is
+set and marked, and CATIA builds the shape at Update. One edit of that kind was taken by CATIA, on one installation. Of 995 in 372 public parts all were checked
+offline ([H-156](../formats/h156.md)).
 
 ## Every other feature, by a macro
 
@@ -106,6 +114,8 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 
 ## Limits
 
+[What the repository knows and the program does not use yet](CAD-GAPS.md) is a page of its own.
+
 - CATPart: no drafts, and no counterdrilled or tapered holes yet. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
   Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
@@ -114,6 +124,8 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - CATPart: a pattern of the one feature right before it stays a pattern if it is a row along X or Y,
   also with a second direction along Y or Z, or a full or partial turn about an axis of the origin
   ([H-224](../formats/h224.md)). A row along Z alone and patterns of several features arrive as separate features, all of one place and then the next.
+- CATPart: a pad, pocket or hole that ends at the last or next face, at a plane or at a flat face says so in the file, as far as
+  public parts show that form. What is switched off goes along switched off. A hole that no dimension holds stays free.
 - Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.
   So does a sketch on a flat face of a pad or pocket, unless another face lies in the same plane or the face
   was divided. Any other sketch stands there by its position.

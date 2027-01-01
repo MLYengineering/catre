@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT/'docs/cad/py/catre.zip'
 PACKAGES = ('catre', 'tools', 'examples')
-DATA = ('state/h176.json', 'state/h212.json', 'state/h224.json')       # read by catre.structure_check, tools.native212 and tools.plane224
+DATA = ('state/h098_rules.json', 'state/h176.json', 'state/h212.json', 'state/h224.json')     # read by tools.editor156, catre.structure_check, tools.native212 and tools.plane224
 
 
 def reached(start='catre.studio'):

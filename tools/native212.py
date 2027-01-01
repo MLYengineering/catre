@@ -737,6 +737,20 @@ REPORTED = 619
 NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, rectpattern=patterned, circpattern=patterned, thread=threaded, shell=hollowed)
 
 
+def freed(rows, sketch):
+    """The sketch without its constraints. What it draws stays where it is."""
+    solver = rows.link(sketch, 'SolveManager')
+    gone = [s for s, o in rows.rows.items() if o['kind'] == 'ConstraintDYS' and o['link']['owner'] == sketch]
+    if not gone:
+        return
+    for s in gone:
+        rows.drop(s)
+    f = rows.field(solver, 'Constraints')
+    rows.put(solver, 'Constraints', f['type'], f['marker'] & ~SYNCED, f['tag'], 'empty E8', None)
+    f = rows.field(sketch, '_FtrList')
+    rows.put(sketch, '_FtrList', f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in rows.link(sketch, '_FtrList') if s in rows.rows])
+
+
 def shut(rows):
     """A body closes after the last feature in it, the properties and the part after that, as in K5.13 and public parts (H-232)."""
     order, main = [], rows.link(2, 'MainTool')
@@ -787,8 +801,12 @@ def extend(raw, ops, more=None):
                 rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
             if op.get('countersink'):
                 sunk(rows, op)
+            if op.get('free') and kind == 'hole':
+                freed(rows, rows.link(before, 'Sketch'))
             if op.get('mirrored'):
                 mirrored_extent(rows, rows.find(op['name']))
+        if op.get('off'):
+            rows.put(before, 'NewActivity', 8, 0xc4, '', 'value E8', 0)     # and nothing else (H-193)
     native(rows)
     first = body224.close(rows, before)
     if more:
