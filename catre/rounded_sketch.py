@@ -82,7 +82,37 @@ def _curve(segment, rank):
                     ('ReportName', _X('d593e8e01c378281')+compact(rank))]
 
 
-def rows(block, base, section, *, constraints=()):
+def tangent_rows(spec, base):
+    """Adapt H-186's dimension-aware traversal to a newly built, synchronized Pad.
+
+    The pending transplant calls loop() in ties-only mode. Here the four
+    radii already exist. Keep them and use the same smooth-pair selection.
+    """
+    from tools import graft172, outline182
+
+    sketch = outline182.Sketch(graft172.Doc(spec), 15)
+    order, ties = outline182.loop(sketch, only_ties=False)
+    pairs = outline182.smooth(sketch, order)
+    need(tuple(order) == _EDGES and len(ties) == 16 and len(set(pairs)) == len(pairs) == 8,
+         'expected eight smooth junctions')
+    kind = outline182.KIND_AT
+    descriptor = CORNER_TYPE[:kind]+byte(outline182.TANGENCY)+CORNER_TYPE[kind+1:]
+    attrs = constraint_fields(base.ref, _X)
+    for i, pair in enumerate(pairs):
+        # The four radius groups end at serial 88 and ID base+84.
+        # The first private Hole sketch starts at ID base+93.
+        serial, oid = 89+i, base.ident+85+i
+        tick = base.stamp+_tick(serial)
+        ids = compact(13+i)+integer(oid)+integer(base.group)*2
+        row = obj(base, 'ConstraintDYS', 'ConstraintDYS', serial, tick, ids,
+                  129+28, 8, attrs, tick+1)
+        targets = vector(*pair)
+        link = _link(base, 28, (15, 2), [('ftype', descriptor), ('elts', targets),
+                                        ('blocs', targets), ('father', 15)])
+        yield (serial, oid), pair, row, link
+
+
+def rows(block, base, section, *, constraints=(), tangents=()):
     """Return object and link lists for rows 15–72, without prefix or dimensions.
 
     Each optional radius constraint contributes its (serial, identifier) in
@@ -145,11 +175,16 @@ def rows(block, base, section, *, constraints=()):
              len({oid for _, oid in constraints}) == 4, 'ambiguous radius bindings')
         entries.extend(constraints)
         children.extend(ARC_SERIALS)
-    members = [16, 17, *range(21, 25), *range(37, 49), *range(53, 73), *(s for s, _ in constraints)]
+    if tangents:
+        need(constraints and len(tangents) == 8, 'incomplete tangent group')
+        for entry, pair, _, _ in tangents:
+            entries.append(entry)
+            children.extend(s for s in pair if s not in children)
+    members = [16, 17, *range(21, 25), *range(37, 49), *range(53, 73), *(s for s, _ in entries[len(_TIES):])]
     for key, old, new in (('_FtrList', 18, len(members)), ('bloc_children', 8, len(children))):
         objects[15] = _operand(objects[15], W(key), compact(old), compact(new))
     objects[15] = _operand(objects[15], W('LastReportName')+_X('d36fe8c01c37'), compact(4), compact(8))
-    objects[16] = _operand(objects[16], W('Constraints'), integer(base.ident+33), integer(entries[-1][1]))
+    objects[16] = _operand(objects[16], W('Constraints'), integer(base.ident+33), integer(max(i for _, i in entries)))
     links[15] = _link(base, 10, (3, 2), [
         ('_FtrList', vector(*members)), ('SolveManager', 16), ('bloc_children', vector(*children)),
         ('AbsoluteAxis', 17), ('Geometries', b'\xfd'+compact(16)+W('OutputGeoms'))])

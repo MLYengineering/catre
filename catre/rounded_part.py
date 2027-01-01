@@ -25,13 +25,14 @@ from .section_profile import Corner
 from .spec_stream import parse
 
 
-def _render(plan, identity):
+def _render(plan, identity, *, tangencies=False):
     block = section_cgm._stock(plan)
     need(1 <= len(plan.bores) <= 4, 'expected one to four through Holes')
     journal = section_cgm.journal(plan)
     counter = 146+60*(len(plan.bores)-1)
     entries = project(identity, 'M5_11.CATPart', block, check=parse,
-                      make=partial(rounded_spec.compose, plan=plan), product_id=identity.line_id+counter)
+                      make=partial(rounded_spec.compose, plan=plan, tangencies=tangencies),
+                      product_id=identity.line_id+counter)
     raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
                          graph_builder=lambda cg, spec, a: rounded_history.history(cg, spec, a, journal))
     return display.with_display(raw, variant='rounded')
@@ -87,7 +88,7 @@ def _read(raw, regions):
     return plan, dict(operations=structure['operations'], editable_mm=dimensions(plan), profile=profile,
                       history=history, topology={k:body[k] for k in ('vertices', 'edges', 'faces')},
                       display=mesh, structure=structure, sha256=sha256(raw).hexdigest(),
-                      native_edit_verified=False, tangent_constraint_verified=False)
+                      native_edit_verified=False, tangent_constraint_verified=bool(profile.get('tangent_pairs')))
 
 
 def inspect(raw):
@@ -99,15 +100,17 @@ def inspect(raw):
         need((host, slot) == (0x56c00008, 0x3b), 'unsupported document family')
         identity = Identity(epoch, nonce)
         plan, report = _read(raw, regions)
-        need(_render(plan, identity) == raw, 'stale display or noncanonical document')
+        need(_render(plan, identity, tangencies=report['tangent_constraint_verified']) == raw,
+             'stale display or noncanonical document')
         return plan, report
     except (StructError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError,
             RecursionError, AssertionError, StopIteration) as exc:
         raise ValueError('unsupported rounded plate') from exc
 
 
-def build(plan, *, identity=None):
-    """Compile and verify the whole file in the local Pad frame."""
+def build(plan, *, identity=None, tangencies=False):
+    """Compile and verify a local Pad, optionally constraining all eight line–arc junctions."""
+    need(type(tangencies) is bool, 'expected a boolean tangency option')
     uid = identity if identity is not None else Identity(int(time()), 4096+randbelow(61440))
     need(type(uid) is Identity and uid == Identity(uid.epoch, uid.nonce)
          and all(type(n) is int and 0 < n < 0xffffffff for n in (uid.epoch, uid.nonce)), 'document identity')
@@ -122,8 +125,9 @@ def build(plan, *, identity=None):
                for a, b in zip(corners, corners[1:]+corners[:1]))
     if area < 0:
         plan = replace(plan, section=corners[::-1])
-    raw = _render(plan, uid)
+    raw = _render(plan, uid, tangencies=tangencies)
     recovered, report = inspect(raw)
+    need(report['tangent_constraint_verified'] == tangencies, 'tangency coverage changed')
     need(dimensions(plan) == dimensions(recovered) and plan.bores == recovered.bores
          and sorted(plan.section, key=lambda c:c.xy) == sorted(recovered.section, key=lambda c:c.xy),
          'round trip changed the design')

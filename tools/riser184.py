@@ -13,7 +13,7 @@ from tools import axis178, k24, reader141, riser180
 from tools.transfer175 import _bore
 
 
-def _rust(exe, raw, plan):
+def _rust(exe, raw, plan, *, tangents=None):
     """Match the neutral Pad pick, four actual arc targets, constraints and cylinder positions."""
     (design, geometry, model), issues = reader141._read(exe, raw)
     need(not issues, 'unexpected cadmpeg finding')
@@ -38,6 +38,13 @@ def _rust(exe, raw, plan):
     items = {e['id']:e['definition']['value'] for e in design['sketch_entities'] if e['sketch'] == sketch}
     arcs = {key:v['value'] for key, v in items.items() if v['kind'] == 'arc'}
     relations = [c['relation'] for c in design['sketch_constraints'] if c['sketch'] == sketch]
+    if tangents is not None:
+        from tools import tangent185
+        doc, hits = tangents
+        matches = tangent185.compare_rust(doc, raw, hits, design)
+        need(len(hits) == sum(r['kind'] == 'tangent' for r in relations) == 8
+             and matches == {'ordered_match': 8}, 'cadmpeg tangent targets')
+        result['ordered_tangent_matches'] = len(hits)
     radial = [r['value'] for r in relations if r['kind'] == 'radial']
     pairs = [r['value'] for r in relations if r['kind'] == 'coincident']
     need(len(radial) == len(arcs) == 4 and len(pairs) == 8 and

@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-184](../formats/h184.md) builds a rounded Pad and four positioned Holes from STEP. | [Add explicit tangent relations](#next-offline-build) without losing any dimension or join. |
-| M6 · Regeneration | [H-185](../formats/h185-tangency.md) identifies 26 smooth joins among 39 type 36 pairs, or 51 of 67 with the H-183 reader. | Require all eight smooth joins after a radius edit and reject the closed kink. |
+| M5 · Construction | [H-200](../formats/h200.md) stores eight tangent relations on a rounded Pad with four positioned Holes. | [Test a second component](#next-offline-build) without tuning the writer. |
+| M6 · Regeneration | The radius edit and a second diameter edit preserve all eight joins. A duplicate covers only seven. | Check the same edits after a native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -61,8 +61,8 @@ eight edges before and after an edit. These are separate streams.
 [H-184](../formats/h184.md) joins the PixiePlacer riser in one R21
 document. A Pad and four Holes survive the two planned edits offline.
 All 17 dimensions return through STEP. This is one additional component
-outside both surveys. Its four radius constraints and eight point ties
-leave the tangent transitions under the control of the offline writer.
+outside both surveys. [H-200](../formats/h200.md) adds eight explicit
+tangencies and leaves the original H-184 layout available as a control.
 
 **Next conversion milestone.** Preserve those transitions through a
 solver edit. [H-185](../formats/h185-tangency.md) identifies the direct R21
@@ -80,12 +80,21 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Add eight type 36 relations to the H-184 riser. Preserve the eight
-type 34 point ties, four type 44 radii and every Hole owner. Reject a
-disagreement between the two operand lists. After changing R2 to R2.5,
-require eight smooth junctions on the trimmed curves, the same four
-Hole centers and agreement with a separately filleted solid. Keep the
-original riser as a control. No native claim until the combined test.
+Test a second independently sourced component with unequal corner
+radii and an asymmetric bore pattern. Record the input and prediction
+before changing the reader. Use the same `--rounded --tangencies` path
+and edit one corner without STEP. Compare the signed centers, untouched
+radii, paired references, solid and display. Stop at the first
+unsupported feature or mismatched driver. Keep that refusal visible
+instead of simplifying the part or counting synthetic variants as
+independent designs.
+
+### Completed offline · full tangent profile
+
+[H-200](../formats/h200.md) preserved all eight tangent relations
+through both edits and three inverse checks. A same-identity display
+swap, duplicate pair and reordered solver list all failed inspection.
+The next native decision for this design remains the two edits above.
 
 ### Completed offline · blind Hole inside the Pocket
 

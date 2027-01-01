@@ -47,7 +47,7 @@ def _dimension(base, objects, links, arc, value, index, length_id):
            (28, 0xffffffff, key))
 
 
-def compose(block, *, identity, plan):
+def compose(block, *, identity, plan, tangencies=False):
     from . import rounded_sketch
 
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
@@ -64,13 +64,24 @@ def compose(block, *, identity, plan):
     base = replace(base, stamp=base.stamp-300-100*len(groups))
 
     dimensions = [(74+4*i, base.ident+71+4*i) for i in range(4)]
-    profile, relations = rounded_sketch.rows(block, base, plan.section, constraints=dimensions)
+    tangents = ()
+    if tangencies:
+        # Resolve the actual point ties and line/arc operands before adding
+        # the new rows. Only the specification is built twice.
+        draft = compose(block, identity=identity, plan=plan)
+        tangents = tuple(rounded_sketch.tangent_rows(draft, base))
+    profile, relations = rounded_sketch.rows(block, base, plan.section,
+                                             constraints=dimensions, tangents=tangents)
     objects = list(prefix(base, root).values())+profile
     links = [None]*14+relations
     arcs = [e for e in section_profile.indexed_ring(plan.section)['edges'] if e['kind'] == 'arc']
     for i, (arc, edge, (key, oid)) in enumerate(zip(rounded_sketch.ARC_SERIALS, arcs, dimensions, strict=True)):
         need(len(objects)+2 == key, 'radius group offset')
         _dimension(base, objects, links, arc, edge['radius'], i, oid-1)
+    for (serial, _), _, row, link in tangents:
+        need(serial == len(objects)+1, 'tangent group offset')
+        objects.append(row)
+        links.append(link)
 
     previous = (25, base.ident+48)
     members = [(15, base.ident+39), previous]

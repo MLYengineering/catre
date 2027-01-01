@@ -20,6 +20,11 @@ _TOL = 1e-8
 class _Rounded(_Sketches):
     """Reuse the R21 solver checks, allowing trimmed circles with center links."""
 
+    def tangent(self, rel, targets):
+        need(set(rel) == {'ftype', 'suffix', 'elts', 'blocs', 'father'} and rel['suffix'] == 133
+             and [self.rows[i].kind for i in targets] == ['2DCircle', '2DLine'],
+             'expected a direct arc-first tangent')
+
     def circle(self, i, points, origin, bound):
         fields = serial_fields(self.rows[i], self.w)
         need(bound and set(fields) == {'StartPoint', 'EndPoint', 'Center'}, 'missing arc links')
@@ -37,6 +42,20 @@ class _Rounded(_Sketches):
                  'arc endpoint disagreement')
         return dict(ea=i, start=a, end=b, a=points[a], b=points[b], center=center,
                     xy=(x, y), radius=radius, angles=(lo, hi))
+
+
+def _tangencies(edges, declared):
+    """Derive ordered targets and forward directions independently from the mode ring."""
+    expected = []
+    for first, second in zip(edges, edges[1:]+edges[:1]):
+        need(('center' in first) != ('center' in second), 'expected alternating lines and arcs')
+        arc, line = (first, second) if 'center' in first else (second, first)
+        t = arc['angles'][1 if arc is first else 0]
+        need(dist(first['b'], second['a']) < _TOL and
+             dist(line['coefficients'][2:4], (-sin(t), cos(t))) < _TOL,
+             'non-smooth tangent junction')
+        expected.append([arc['ea'], line['ea']])
+    need(declared == expected, 'tangent targets do not follow the eight junctions')
 
 
 def _outline(book, wire):
@@ -57,7 +76,11 @@ def _outline(book, wire):
     joins = {frozenset((edges[i-1]['end'], e['start'])) for i, e in enumerate(edges)}
     need(len(pairs) == 8 and set(map(frozenset, pairs)) == joins, 'disconnected endpoint cycle')
     dims = sketch['dimensions']
-    need(len(dims) == 4 and len(sketch['constraints']) == 12 and
+    tangents = [c['targets'] for c in sketch['constraints'] if c['type'] == 36]
+    if tangents:
+        need(sketch['indexed'], 'unindexed tangent solver')
+        _tangencies(edges, tangents)
+    need(len(dims) == 4 and len(sketch['constraints']) == 12+len(tangents) and
          {d['targets'][0]: d['mm'] for d in dims if d['type'] == 44} ==
          {e['ea']: e['radius'] for e in sketch['circles']},
          'radius constraint coverage')
@@ -73,7 +96,10 @@ def _outline(book, wire):
         else:
             need(segment.direction is not None and
                  dist(edge['coefficients'][2:4], segment.direction) < _TOL, 'line and wire disagree')
-    return dict(sketch=sketch['ea'], edges=len(edges), point_ties=len(pairs), radius_constraints=len(dims))
+    result = dict(sketch=sketch['ea'], edges=len(edges), point_ties=len(pairs), radius_constraints=len(dims))
+    if tangents:
+        result['tangent_pairs'] = tangents
+    return result
 
 
 def check(raw, plan, wire):

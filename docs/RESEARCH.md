@@ -341,6 +341,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-200](../formats/h200.md) · On the complete rounded riser, 32/32
+ordered line–arc pairs agree with cadmpeg across four generated states.
+Eight smooth declarations can cover only seven distinct joins. A second
+control preserves the largest ID but breaks roster order. The stored
+solid, display and STEP checks pass offline. Native solver response is open.
+
 [H-185](../formats/h185-tangency.md) · The H-183 reader expands the comparison
 from 39 type 36 line–arc pairs in 12 parts to 67 in 19. Only 51
 give smooth endpoint joins. A one-byte operand conflict and a shortened

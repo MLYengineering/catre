@@ -300,6 +300,29 @@ def controls(cadmpeg=None):
     return dict(original_joins=joins, original_direct_pairs=0, substitutions=results)
 
 
+def solver_summary(doc, sketch):
+    """Keep the marker, member order, seen IDs and stale bits separate."""
+    from catre.synchro import STALE, SYNCED
+    from tools.solver77 import vector as read_vector
+    solver = doc.links[sketch]['links']['SolveManager']
+    start, stop = doc.links[solver]['spans']['Constraints']
+    pairs, end = read_vector(doc.spec, start)
+    roster = [s for s in doc.links[sketch]['links']['_FtrList']
+              if doc.objects[s]['kind'] == 'ConstraintDYS']
+    serials = [s for s, _ in pairs]
+    need(end == stop and serials == doc.links[solver]['links']['Constraints'], 'solver extent')
+    field, = [f for f in doc.objects[solver]['fields'] if f['name'] == 'Constraints']
+    ids = [doc.objects[s]['ident'] for s in serials]
+    operand = field['operand']
+    return dict(marker=field['marker'], synced_bit=bool(field['marker'] & SYNCED),
+                solver_stale=bool(doc.objects[solver]['flag'] & STALE),
+                stale_members=[s for s in serials if doc.objects[s]['flag'] & STALE],
+                ordered_pairs=pairs, header_ids=ids, roster_order=serials == roster,
+                first_id=ids[0], last_id=ids[-1], maximum_id=max(ids), operand=operand,
+                operand_in_list=operand in ids,
+                operand_in_part=any(o['ident'] == operand for o in doc.objects.values()))
+
+
 def _written_profile(host, args, donor, shared, expected):
     """Cross-check #112 on the pending K14 sketch, including the solver summary."""
     from tools import outline182
@@ -318,16 +341,9 @@ def _written_profile(host, args, donor, shared, expected):
     pairs = [(line, arc) for serial, _, line, arc in relations(doc) if doc.owner[serial] == sketch]
     need(len(pairs) == len(wanted) == report['tangencies_added'] and set(pairs) == wanted,
          'declared tangencies differ from smooth neighbours')
-    solver = doc.links[sketch]['links']['SolveManager']
-    members = doc.links[solver]['links']['Constraints']
-    field, = [f for f in doc.objects[solver]['fields'] if f['name'] == 'Constraints']
-    # H-077 checked synchronized files. Record a pending difference without
-    # assuming the operand must advance before a native Update.
-    ids = [doc.objects[i]['ident'] for i in members]
-    return dict(tangencies=len(pairs), ties=len(ties)//2, constraints=len(ids),
-                marker=field['marker'], operand=field['operand'], last_id=ids[-1],
-                operand_in_list=field['operand'] in ids,
-                operand_in_part=any(o['ident'] == field['operand'] for o in doc.objects.values()))
+    summary = solver_summary(doc, sketch)
+    return dict(tangencies=len(pairs), ties=len(ties)//2,
+                constraints=len(summary['header_ids']), **summary)
 
 
 def kink():

@@ -26,6 +26,7 @@ class _Model:
     values: dict[str, float]
     render: Callable[[dict[str, float], Identity], bytes]
     hole_slots: tuple[int, ...] = ()
+    tangencies: bool = False
 
 
 def _circle(regions, stream, uid):
@@ -247,11 +248,14 @@ def _decode(raw):
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
         if rounded_part.matches(stream):
             plan, report = rounded_part._read(raw, regions)
+            tangencies = report['tangent_constraint_verified']
 
             def render(values, identity):
-                return rounded_part._render(rounded_part._with_values(plan, values), identity)
+                return rounded_part._render(rounded_part._with_values(plan, values), identity,
+                                            tangencies=tangencies)
 
-            model = _Model('M5.11', uid, report['editable_mm'], render, tuple(range(1, len(plan.bores)+1)))
+            model = _Model('M5.11', uid, report['editable_mm'], render,
+                           tuple(range(1, len(plan.bores)+1)), tangencies)
         elif (kinds == ['Pad'] and len(stream.rows) == 52 or
                 kinds == ['Pad', 'Pocket'] and len(stream.rows) == 81 or
                 'Hole' in kinds and _positioned_layout(stream)):
@@ -282,7 +286,7 @@ def _report(raw, model):
     if model.family == 'M5.9':
         report['floor_slot'] = model.hole_slots[-1]
     if model.family == 'M5.11':
-        report['tangent_constraint_verified'] = False
+        report['tangent_constraint_verified'] = model.tangencies
     return report
 
 

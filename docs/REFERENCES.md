@@ -411,6 +411,15 @@ The other H-180 tests reuse the [two STEP groups above](#public-step-development
 
 ### Direct line–arc tangency in R21
 
+[H-200](../formats/h200.md) uses the same public riser and the
+[H-186 traversal](https://github.com/MLYengineering/catre/blob/8119061f9db4a59fc169c3c1e83c118cb026814a/tools/outline182.py#L71-L110).
+cadmpeg 1fed334 agrees on 32/32 ordered references over four states.
+A synthetic duplicate in both lists remains geometrically smooth.
+Only the assumed one-relation-per-junction contract exposes the gap.
+For the [H-195 ordering control](https://github.com/MLYengineering/catre/pull/87#issuecomment-8279096142),
+the largest ID survives a permutation that breaks roster agreement.
+Neither observation establishes a native update rule.
+
 [H-185](../formats/h185-tangency.md) compares the two ordered operand lists with
 [cadmpeg's constraint reader at 1fed334](https://github.com/cadmpeg/cadmpeg/blob/1fed3346eac4a45d8a6cb8d328f78701f07c82ae/crates/cadmpeg-codec-catia/src/sketch/constraints.rs#L674-L690).
 The synthetic control changes just one serial in `blocs`. A second

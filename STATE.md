@@ -115,9 +115,14 @@ code alone would also admit 16 other cases. The [pending sketch check](formats/h
 matches all eight smooth joins and only six on the kink with #112.
 The shared versions retain a deleted constraint's ID in the solver
 summary. Check it after native Update before changing this policy.
-Next generate eight
-additional relations while retaining all point ties, radii and Hole
-owners. Check both operand lists and the derivatives after the edit.
+
+**Complete tangent profile, [H-200](formats/h200.md).** The opt-in
+rounded importer preserves eight tangencies, eight ties and four
+driving radii through both edits. All 17 dimensions return through
+STEP. cadmpeg matches 32/32 ordered pairs across four states of one
+design. A repeated pair leaves eight smooth contacts at seven distinct
+joins. The synchronized riser and the pending K14 comparison are
+separate cases. Neither has a native solver result.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
@@ -323,8 +328,9 @@ edits on 394 public inputs. Native transport still comes first.
 [M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
 in fourteen layouts. [H-168](formats/h168.md) closes the offline
 through Hole case inside a Pocket. [H-180](formats/h180.md) checked
-the blind end at fixed Z offline. The next conversion step is the
-[tangent constraint build](docs/ROADMAP.md#next-offline-build).
+the blind end at fixed Z offline. [H-200](formats/h200.md) completes
+the tangent constraint build offline. Next test an
+[independent part with unequal corner radii](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
