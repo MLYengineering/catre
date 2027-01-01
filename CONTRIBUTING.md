@@ -4,11 +4,19 @@ The most useful contribution is a result another person can repeat. English is p
 
 ## First contributions
 
-* **I have CATIA V5.** [Offer an authorized second installation in #1](https://github.com/MLYengineering/catre/issues/1). Share only the release and service pack. We have [one R21 SP0 result](docs/NATIVE-RUN-1.md) and are preparing [one combined package](docs/ROADMAP.md#next-combined-test). Please wait for it before testing.
+* **I have CATIA V5.** [Offer an authorized second installation in #1](https://github.com/MLYengineering/catre/issues/1). Share only the release and service pack. We have [two sessions on the same R21 SP0 installation](docs/NATIVE-RUN-2.md) and are preparing [one combined package](docs/ROADMAP.md#next-combined-test). Please wait for it before testing.
 * **I have Python.** Try [the offline tour](README.md#inspect-two-catpart-files-without-catia) and the two-file exercise below. A useful contribution is one synthetic case that exposes a wrong target or a missing constraint.
 * **I work on CAD translation.** Choose a [question for an independent reader](docs/REFERENCES.md#collaboration-questions). Identify the file revision, unit, expected invariant and first disagreement. A written analysis is welcome.
+* **I use FreeCAD or SolidCraft.** Recompute a two-length chamfer or move an off-center hole. Compare the selected side, signed center and remaining editable features. See [exchange controls](docs/REFERENCES.md#what-to-reuse-and-what-to-test).
+* **I am joining an active branch or working as an agent.** Read [AGENTS.md](AGENTS.md), [Next work](STATE.md#next-work) and the recent replies in [#18](https://github.com/MLYengineering/catre/issues/18). Check open PRs for the same files. In #18 state the branch, files, prediction and control. For research, reserve an unused ID in the [index](hypotheses/INDEX.md). Keep H-215 (faces) separate from H-215-transfer (back plate).
+
+### Hand off a result
+
+Give the base commit and PR, input family, command, expected change and invariant. Report actual values with units, numerator, denominator and skips. Separate the source dimensions, stored solid, display, STEP, native Update and fresh-session measurements. Link a minimal control and leave the first unresolved question for the next person. Use [the project comparisons](docs/REFERENCES.md#collaboration-questions) to find a second implementation.
 
 ### Compare two Hole sketches
+
+[Run the conversion comparison](examples/interop/README.md#hole-position-before-and-after-conversion) with SciPy to check the original and the rewritten plans. For a standard-library inspection of the original files, use the example below.
 
 K19 and K20 have the same through Hole and circular Pocket. Their [200 display vertices and 400 triangles](formats/h079.md) match. Can your reader tell which Hole has two positioning constraints?
 

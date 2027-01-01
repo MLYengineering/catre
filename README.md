@@ -10,6 +10,14 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 Sketch with constraints, build pads, pockets, threaded holes, fillets and patterns, and save a native V5R21 CATPart, a CATIA macro, a FreeCAD or SolidCraft file, STEP or STL. Open FreeCAD, SolidCraft and STEP files and take them to CATIA. Nothing is installed or uploaded. Plates of the tested families are written complete. Other parts are written as a feature tree that CATIA has to build with Update. **No CATIA has opened a part of that second kind yet.**
 
+## What changed on 1 January 2027
+
+[**CATPart research and open tests**](https://mlyengineering.github.io/catre/catpart-research.html) · [**Compare seven related projects**](docs/REFERENCES.md#collaboration-questions) · [**Coordinate in #18**](https://github.com/MLYengineering/catre/issues/18)
+
+The [writer rules](docs/PATTERNS.md) cover 2,006 public designs. They explain how sketches, bodies and named faces connect. The [extended writer](formats/h212.md) uses these observations to write nine more feature types. In a separate [feature transfer trial](formats/h208.md), 18 of 49 transfers passed all 17 offline checks. The tool refused the rest.
+
+Start with [two holes at the same coordinates](examples/interop/README.md#hole-position-before-and-after-conversion). Compare which distances the file stores and which a new writer generates. No CATIA installation is needed. The [second native session](docs/NATIVE-RUN-2.md) confirmed 31 of 32 generated edits on the first installation. An external edit to a CATIA-created part remains the [next native test](docs/ROADMAP.md#next-combined-test).
+
 ## The research behind it
 
 [**Explore the plate**](https://mlyengineering.github.io/catre/) · [**Read the native evidence**](docs/NATIVE-RUN-2.md) · [**Start with Python**](#inspect-two-catpart-files-without-catia) · [**SDK plan**](docs/SDK-PLAN.md) · [**Contribute**](CONTRIBUTING.md#first-contributions)

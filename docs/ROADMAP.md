@@ -65,8 +65,11 @@ outside both surveys. [H-200](../formats/h200.md) adds eight explicit
 tangencies and leaves the original H-184 layout available as a control.
 
 **Next conversion milestone.** Preserve those transitions through a
-solver edit. [H-185](../formats/h185-tangency.md) identifies the direct R21
-relation and distinguishes the closed kink. In the next combined
+native solver edit. [H-185](../formats/h185.md) identifies the tangent
+relation. The [separate operand check](../formats/h185-tangency.md)
+distinguishes the closed kink. The [H-214 branch in #87](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h214.md)
+constrains both spans offline. Retain the closed, kinked H-181 control.
+In the next combined
 authorized run, change only the lower left radius to 2.5 mm, then widen
 the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744
 mm³ respectively, unchanged centers and eight tangent joins after Update,
