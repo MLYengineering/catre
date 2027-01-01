@@ -391,6 +391,12 @@ python3 -S -m tools.tour</code></pre>
 <p>These are offline checks. The minimum set of changes CATIA needs for a rebuild remains open.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/1bc9983582f78e3dcf6d249a33826dbd4dddd914/formats/h209.md#reproduce-h-209-to-h-211">Reproduce the three checks at 1bc9983</a> · <a href="https://github.com/MLYengineering/catre/pull/123">PR #123</a></p>
 </details>
+<details id="faces215"><summary>Which faces survive a Pocket cut?</summary>
+<p>On the K5.13 plate, the cut leaves nine faces. Five keep their IDs from the Pad and three come from the Pocket tool. The ninth has a new ID and points back to an earlier Pad face.</p>
+<p>The feature tree points to a stored Solid. We checked its faces in two places, the naming report and the geometry records. The sets agree for 1,619 of 1,627 Pads, Pockets and Holes across 341 readable parts with these features in R19–21. Eight Pads have tool faces but no naming result for their Solid.</p>
+<p>Counting alone can mislead. In 15 of 1,294 comparisons the tool and the Solid have the same number of faces with different IDs. These offline checks include intermediate results. They cannot tell us whether CATIA has rebuilt a part.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/7e80e5046f6b8e0629110aa79cd381580cdf6bb9/formats/h215.md">Trace the nine faces at 7e80e50</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

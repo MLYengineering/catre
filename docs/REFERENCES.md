@@ -342,6 +342,19 @@ These are open questions we raised with other projects. A link records a questio
   plate, A6 and A7. The example uses only Python and synthetic inputs.
   It tests missing update markers before any CATIA run.
 
+### Feature and Solid face sets
+
+* [Coordination in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8280546447)
+  records the [H-215](../formats/h215.md) comparison against H-206,
+  the revised count of equal-size different sets and the eight open Pads.
+  [PR #126](https://github.com/MLYengineering/catre/pull/126) builds on #123.
+* [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8280537171)
+  received a four-byte Pocket to Hole group substitution on synthetic
+  K20. Both groups have four faces. The member IDs catch the swap.
+* [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8280538414)
+  received the identical stored face traces on the synthetic K5.13,
+  A6 and A7 controls. Whether CATIA rebuilds each copy remains open.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |
