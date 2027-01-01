@@ -70,6 +70,14 @@ test('up to next takes every piece of a divided profile', () => {
   near(good(q, ...tee, rect('s3', 0, 0, 40, 100), { ...pad('p3', 's3', 0), limit1: { mode: 'next' } }).v, 160000);
   near(good(rect('a', 0, 0, 20, 40), pad('pa', 'a', 20), rect('b', 60, 0, 20, 40), pad('pb', 'b', 20), rect('s3', 10, 10, 60, 20), { ...pocket('p3', 's3', 0, { reverse: true }), limit1: { mode: 'next' } }).v, 24000);
 });
+test('a body of cuts alone grows with each of them, also in a row, and is taken away whole', () => {
+  // Two public designs store the tool with one Hole and again with its copy. Here only the first Hole was taken away.
+  const hs = { id: 'hs', type: 'sketch', name: 'hs', support: 'XY', constraints: [], entities: [P('o', 5, 15, { hole: true })] }, hole = { id: 'h', type: 'hole', name: 'h', sketch: 'hs', holeType: 'simple', diameter: 4, limit: dim(10), reverse: true };
+  const tool = [{ id: 'B', type: 'body', name: 'B' }, hs, hole], row = { id: 'r', type: 'rectpattern', name: 'r', features: ['h'], dir1: 'X', count1: 3, step1: 10 }, more = [rect('s2', 2, 2, 3, 3), pocket('p2', 's2', 10, { reverse: true })], out = { id: 'o', type: 'boolremove', name: 'o', body: 'B' }, one = Math.PI * 4 * 10;
+  near(good(...block, ...tool, row).v, 3 * one); near(good(...block, ...tool, row, out).v, 24000 - 3 * one); near(good(...block, ...tool, row, ...more, out).v, 24000 - 3 * one - 90);
+  // With material of its own the body cuts as any other does, and so does the PartBody.
+  near(good(...block, { id: 'B', type: 'body', name: 'B' }, rect('s3', 0, 0, 40, 30), pad('p3', 's3', 12), hs, hole, row).v, 14400 - 3 * one); near(good(...block, hs, hole, row).v, 24000 - 3 * one);
+});
 test('a body operation that is switched off or fails leads back to the PartBody', () => {
   const two = [...block, { id: 'B', type: 'body', name: 'B' }, rect('s2', 10, 10, 20, 10), pad('p2', 's2', 50)], after = [rect('s3', 40, 0, 10, 30), pad('p3', 's3', 20)];
   near(good(...two, { id: 'o', type: 'boolremove', name: 'o', body: 'B' }, ...after).v, 20000 + 6000);
