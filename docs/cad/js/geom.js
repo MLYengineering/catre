@@ -16,13 +16,13 @@ export const PLANES = {
 };
 
 // The frame of a sketch on a plane with this normal. It agrees with the three origin planes.
-// The origin is the part origin dropped onto the plane.
+// The origin is the part origin dropped onto the plane. V is z dropped onto the plane, so V looks up and H is level.
+// Only on a level plane, within 1e-6, H is x dropped onto the plane. That is where CATIA changes over too.
 export function frameFor(point, normal) {
-  const n = unit(normal).map(x => Math.abs(x) < 1e-12 ? 0 : x);
-  let h, v;
-  if (Math.abs(n[2]) > 0.9999) { h = [1, 0, 0]; v = cross(n, h); }
-  else { v = unit(sub([0, 0, 1], mul(n, n[2]))); h = cross(v, n); }
-  return { o: mul(n, dot(point, n)), h: unit(h), v: unit(v), n };
+  const n = unit(normal).map(x => Math.abs(x) < 1e-12 ? 0 : x), o = mul(n, dot(point, n));
+  if (Math.hypot(n[0], n[1]) < 1e-6) { const h = unit([n[1] ** 2 + n[2] ** 2, -n[0] * n[1], -n[0] * n[2]]); return { o, h, v: cross(n, h), n }; }
+  const v = unit([-n[0] * n[2], -n[1] * n[2], n[0] ** 2 + n[1] ** 2]);
+  return { o, h: cross(v, n), v, n };
 }
 export const to3 = (f, x, y, z = 0) => add(add(add(f.o, mul(f.h, x)), mul(f.v, y)), mul(f.n, z));
 export const to2 = (f, p) => { const d = sub(p, f.o); return [dot(d, f.h), dot(d, f.v)]; };
