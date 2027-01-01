@@ -1,0 +1,2677 @@
+{
+ "frames": {
+  "xy-plane": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "yz-plane": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "zx-plane": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "level": [
+  3e-07,
+  1e-06,
+  0.00024
+ ],
+ "measured": {
+  "kept apart": {
+   "all": {
+    "axis of a Shaft or Groove | all its cylinders same": {
+     "designs": 7,
+     "producers": 5,
+     "residual": 5e-13,
+     "rows": 22
+    },
+    "axis system | current": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 5
+    },
+    "axis system | not current": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 166
+    },
+    "axis system | right-handed": {
+     "designs": 7,
+     "producers": 5,
+     "rows": 171
+    },
+    "axis system | three planes: normals z, x, y, first directions x, y, z | same": {
+     "designs": 7,
+     "producers": 5,
+     "residual": 2.2e-16,
+     "rows": 165
+    },
+    "chain from the rows alone | GSMPlaneOffset | same | same sense": {
+     "designs": 11,
+     "producers": 3,
+     "residual": 1.4e-14,
+     "rows": 88
+    },
+    "chain from the rows alone | reference plane | same | same sense": {
+     "designs": 29,
+     "producers": 9,
+     "rows": 87
+    },
+    "definition | GSMLinePtPt | refused": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 12
+    },
+    "definition | GSMPlaneAngle | same | same sense": {
+     "designs": 8,
+     "producers": 3,
+     "residual": 4.3e-11,
+     "rows": 18
+    },
+    "definition | GSMPlaneOffset from a face | same | same sense": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 4
+    },
+    "definition | GSMPlaneOffset from a face | the face has no side | same | same sense": {
+     "designs": 6,
+     "producers": 5,
+     "residual": 2.7e-15,
+     "rows": 24
+    },
+    "definition | GSMPlaneOffset | Orientation 1 | same | same sense": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 29
+    },
+    "definition | GSMPlaneOffset | same | same sense": {
+     "designs": 12,
+     "producers": 4,
+     "rows": 88
+    },
+    "definition | GSMPlaneTangent | refused": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 12
+    },
+    "definition | GSMPointOnSurface | no stored geometry": {
+     "designs": 6,
+     "producers": 3,
+     "rows": 8
+    },
+    "definition | none: GSMLine": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 106
+    },
+    "definition | none: GSMPlane": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 23
+    },
+    "definition | xy-plane | same | same sense": {
+     "designs": 29,
+     "producers": 9,
+     "rows": 29
+    },
+    "definition | yz-plane | same | same sense": {
+     "designs": 29,
+     "producers": 9,
+     "rows": 29
+    },
+    "definition | zx-plane | same | same sense": {
+     "designs": 29,
+     "producers": 9,
+     "rows": 29
+    },
+    "direction of a prism | another": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 9
+    },
+    "direction of a prism | the normal of its sketch": {
+     "designs": 27,
+     "producers": 7,
+     "rows": 979
+    },
+    "direction | of a GSMPlane | same": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 36
+    },
+    "direction | three numbers | same": {
+     "designs": 11,
+     "producers": 5,
+     "residual": 1.1e-16,
+     "rows": 82
+    },
+    "end face of a Pad | same": {
+     "designs": 23,
+     "producers": 7,
+     "residual": 2.4e-10,
+     "rows": 413
+    },
+    "end face of a Pocket | same": {
+     "designs": 22,
+     "producers": 5,
+     "residual": 4.2e-14,
+     "rows": 308
+    },
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, moved": {
+     "designs": 7,
+     "producers": 3,
+     "residual": 2.0,
+     "rows": 77
+    },
+    "its own normal gives h and v | isolated | on nothing | as the rule, at the foot": {
+     "designs": 10,
+     "producers": 4,
+     "residual": 2.2e-16,
+     "rows": 56
+    },
+    "its own normal gives h and v | isolated | on nothing | as the rule, moved": {
+     "designs": 5,
+     "producers": 3,
+     "residual": 2.2e-16,
+     "rows": 116
+    },
+    "its own normal gives h and v | isolated | on nothing | turned, at the foot": {
+     "designs": 9,
+     "producers": 5,
+     "residual": 2.0,
+     "rows": 31
+    },
+    "its own normal gives h and v | sliding | hole | on face | as the rule, moved": {
+     "designs": 7,
+     "producers": 3,
+     "residual": 2.2e-16,
+     "rows": 44
+    },
+    "its own normal gives h and v | sliding | on GSMPlaneOffset | as the rule, at the foot": {
+     "designs": 16,
+     "producers": 6,
+     "rows": 127
+    },
+    "its own normal gives h and v | sliding | on face | as the rule, at the foot": {
+     "designs": 28,
+     "producers": 8,
+     "residual": 4.4e-16,
+     "rows": 817
+    },
+    "its own normal gives h and v | sliding | on face | as the rule, moved": {
+     "designs": 6,
+     "producers": 3,
+     "residual": 1.2e-12,
+     "rows": 23
+    },
+    "its own normal gives h and v | sliding | on xy-plane | as the rule, at the foot": {
+     "designs": 23,
+     "producers": 6,
+     "rows": 55
+    },
+    "its own normal gives h and v | sliding | on yz-plane | as the rule, at the foot": {
+     "designs": 13,
+     "producers": 7,
+     "rows": 32
+    },
+    "its own normal gives h and v | sliding | on zx-plane | as the rule, at the foot": {
+     "designs": 10,
+     "producers": 4,
+     "rows": 28
+    },
+    "limit up to a face | end lies in it": {
+     "designs": 11,
+     "producers": 3,
+     "rows": 43
+    },
+    "mode | isolated | SupportMode 5": {
+     "designs": 20,
+     "producers": 6,
+     "rows": 299
+    },
+    "mode | sliding | SupportMode 4": {
+     "designs": 29,
+     "producers": 9,
+     "rows": 1178
+    },
+    "nine numbers against the stored plane of its curves | no curve": {
+     "designs": 18,
+     "producers": 7,
+     "rows": 267
+    },
+    "nine numbers against the stored plane of its curves | not read: no result in the history": {
+     "designs": 13,
+     "producers": 3,
+     "rows": 78
+    },
+    "nine numbers against the stored plane of its curves | same": {
+     "designs": 27,
+     "producers": 9,
+     "residual": 4.4e-16,
+     "rows": 1299
+    },
+    "owner | AxisSystem | MechanicalPart | in its list": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 46
+    },
+    "owner | GSMLine | GSMTool | in its list": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 185
+    },
+    "owner | GSMPlane | GSMTool | in its list": {
+     "designs": 4,
+     "producers": 4,
+     "rows": 90
+    },
+    "owner | GSMPlane | HybridBody | in its list": {
+     "designs": 22,
+     "producers": 5,
+     "rows": 246
+    },
+    "owner | GSMPoint | HybridBody | in its list": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 11
+    },
+    "owner | GSMTool | MechanicalPart | in its list": {
+     "designs": 10,
+     "producers": 7,
+     "rows": 18
+    },
+    "owner | HybridBody | MechanicalPart | in its list": {
+     "designs": 28,
+     "producers": 9,
+     "rows": 69
+    },
+    "owner | MechanicalTool | MechanicalPart | in its list": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 6
+    },
+    "owner | PRTSketch | GSMTool | in its list": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 30
+    },
+    "owner | PRTSketch | GenerativeTool | in its list": {
+     "designs": 6,
+     "producers": 3,
+     "rows": 32
+    },
+    "owner | PRTSketch | Hole | in its list": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 160
+    },
+    "owner | PRTSketch | HybridBody | in its list": {
+     "designs": 20,
+     "producers": 6,
+     "rows": 177
+    },
+    "owner | PRTSketch | Pad | in its list": {
+     "designs": 25,
+     "producers": 7,
+     "rows": 472
+    },
+    "owner | PRTSketch | Pocket | in its list": {
+     "designs": 25,
+     "producers": 6,
+     "rows": 417
+    },
+    "owner | PRTSketch | Shaft | in its list": {
+     "designs": 10,
+     "producers": 4,
+     "rows": 48
+    },
+    "plane and normal from the rows | isolated | hole section | on nothing | refused: no plane is named": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 80
+    },
+    "plane and normal from the rows | isolated | on nothing | refused: no plane is named": {
+     "designs": 16,
+     "producers": 5,
+     "rows": 206
+    },
+    "plane and normal from the rows | sliding | hole | on face | normal same | in it": {
+     "designs": 7,
+     "producers": 3,
+     "residual": 2.9e-14,
+     "rows": 41
+    },
+    "plane and normal from the rows | sliding | hole | on face | refused: face of another feature": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 16
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | normal same | in it": {
+     "designs": 12,
+     "producers": 3,
+     "residual": 4.2e-24,
+     "rows": 96
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | refused: face of another feature": {
+     "designs": 5,
+     "producers": 5,
+     "rows": 32
+    },
+    "plane and normal from the rows | sliding | on face | normal same | in it": {
+     "designs": 25,
+     "producers": 6,
+     "residual": 1.4e-10,
+     "rows": 439
+    },
+    "plane and normal from the rows | sliding | on face | refused: a shape not read": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 5
+    },
+    "plane and normal from the rows | sliding | on face | refused: face of another feature": {
+     "designs": 23,
+     "producers": 8,
+     "rows": 223
+    },
+    "plane and normal from the rows | sliding | on xy-plane | normal same | in it": {
+     "designs": 23,
+     "producers": 6,
+     "rows": 55
+    },
+    "plane and normal from the rows | sliding | on yz-plane | normal same | in it": {
+     "designs": 13,
+     "producers": 7,
+     "rows": 32
+    },
+    "plane and normal from the rows | sliding | on zx-plane | normal same | in it": {
+     "designs": 10,
+     "producers": 4,
+     "rows": 28
+    },
+    "section of a hole | h against the normal of the placing sketch times Rev | +": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 56
+    },
+    "section of a hole | origin is the point | same": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 56
+    },
+    "section of a hole | v is h of the placing sketch | same": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 56
+    },
+    "side face of a Pad | same": {
+     "designs": 24,
+     "producers": 7,
+     "residual": 2.1e-08,
+     "rows": 3063
+    },
+    "side face of a Pocket | same": {
+     "designs": 22,
+     "producers": 6,
+     "residual": 2e-06,
+     "rows": 1072
+    },
+    "side of a sketch on a face | Pad | GenerSense | 1 | out of the material": {
+     "designs": 24,
+     "producers": 7,
+     "rows": 433
+    },
+    "side of a sketch on a face | Pocket | GenerSense | -1 | out of the material": {
+     "designs": 12,
+     "producers": 4,
+     "rows": 49
+    },
+    "sketch on a face against the stored face | sliding | hole | in it": {
+     "designs": 7,
+     "producers": 3,
+     "residual": 3.6e-15,
+     "rows": 47
+    },
+    "sketch on a face against the stored face | sliding | in it": {
+     "designs": 25,
+     "producers": 8,
+     "residual": 2.6e-14,
+     "rows": 541
+    },
+    "sketch on a face against the stored face | sliding | not read": {
+     "designs": 21,
+     "producers": 6,
+     "rows": 304
+    },
+    "start face of a Pad | same": {
+     "designs": 24,
+     "producers": 7,
+     "residual": 2.3e-10,
+     "rows": 473
+    },
+    "start face of a Pocket | same": {
+     "designs": 23,
+     "producers": 6,
+     "residual": 2.3e-10,
+     "rows": 378
+    },
+    "stored u, v and origin of an offset plane | from a face | those of its reference, moved": {
+     "designs": 6,
+     "producers": 6,
+     "rows": 25
+    },
+    "stored u, v and origin of an offset plane | from a plane | those of its reference, moved": {
+     "designs": 12,
+     "producers": 4,
+     "rows": 111
+    }
+   },
+   "geometry": {
+    "B2": 13,
+    "B5": 12,
+    "E5": 5
+   },
+   "halves": {
+    "axis of a Shaft or Groove | all its cylinders same": [
+     9,
+     13
+    ],
+    "axis system | current": [
+     0,
+     5
+    ],
+    "axis system | not current": [
+     105,
+     61
+    ],
+    "axis system | right-handed": [
+     105,
+     66
+    ],
+    "axis system | three planes: normals z, x, y, first directions x, y, z | same": [
+     105,
+     60
+    ],
+    "chain from the rows alone | GSMPlaneOffset | same | same sense": [
+     3,
+     85
+    ],
+    "chain from the rows alone | reference plane | same | same sense": [
+     33,
+     54
+    ],
+    "definition | GSMLinePtPt | refused": [
+     3,
+     9
+    ],
+    "definition | GSMPlaneAngle | same | same sense": [
+     1,
+     17
+    ],
+    "definition | GSMPlaneOffset from a face | same | same sense": [
+     1,
+     3
+    ],
+    "definition | GSMPlaneOffset from a face | the face has no side | same | same sense": [
+     1,
+     23
+    ],
+    "definition | GSMPlaneOffset | Orientation 1 | same | same sense": [
+     0,
+     29
+    ],
+    "definition | GSMPlaneOffset | same | same sense": [
+     3,
+     85
+    ],
+    "definition | GSMPlaneTangent | refused": [
+     8,
+     4
+    ],
+    "definition | GSMPointOnSurface | no stored geometry": [
+     1,
+     7
+    ],
+    "definition | none: GSMLine": [
+     105,
+     1
+    ],
+    "definition | none: GSMPlane": [
+     3,
+     20
+    ],
+    "definition | xy-plane | same | same sense": [
+     11,
+     18
+    ],
+    "definition | yz-plane | same | same sense": [
+     11,
+     18
+    ],
+    "definition | zx-plane | same | same sense": [
+     11,
+     18
+    ],
+    "direction of a prism | another": [
+     3,
+     6
+    ],
+    "direction of a prism | the normal of its sketch": [
+     298,
+     681
+    ],
+    "direction | of a GSMPlane | same": [
+     26,
+     10
+    ],
+    "direction | three numbers | same": [
+     16,
+     66
+    ],
+    "end face of a Pad | same": [
+     79,
+     334
+    ],
+    "end face of a Pocket | same": [
+     95,
+     213
+    ],
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, moved": [
+     21,
+     56
+    ],
+    "its own normal gives h and v | isolated | on nothing | as the rule, at the foot": [
+     20,
+     36
+    ],
+    "its own normal gives h and v | isolated | on nothing | as the rule, moved": [
+     92,
+     24
+    ],
+    "its own normal gives h and v | isolated | on nothing | turned, at the foot": [
+     13,
+     18
+    ],
+    "its own normal gives h and v | sliding | hole | on face | as the rule, moved": [
+     14,
+     30
+    ],
+    "its own normal gives h and v | sliding | on GSMPlaneOffset | as the rule, at the foot": [
+     2,
+     125
+    ],
+    "its own normal gives h and v | sliding | on face | as the rule, at the foot": [
+     158,
+     659
+    ],
+    "its own normal gives h and v | sliding | on face | as the rule, moved": [
+     1,
+     22
+    ],
+    "its own normal gives h and v | sliding | on xy-plane | as the rule, at the foot": [
+     27,
+     28
+    ],
+    "its own normal gives h and v | sliding | on yz-plane | as the rule, at the foot": [
+     15,
+     17
+    ],
+    "its own normal gives h and v | sliding | on zx-plane | as the rule, at the foot": [
+     13,
+     15
+    ],
+    "limit up to a face | end lies in it": [
+     25,
+     18
+    ],
+    "mode | isolated | SupportMode 5": [
+     151,
+     148
+    ],
+    "mode | sliding | SupportMode 4": [
+     244,
+     934
+    ],
+    "nine numbers against the stored plane of its curves | no curve": [
+     51,
+     216
+    ],
+    "nine numbers against the stored plane of its curves | not read: no result in the history": [
+     0,
+     78
+    ],
+    "nine numbers against the stored plane of its curves | same": [
+     344,
+     955
+    ],
+    "owner | AxisSystem | MechanicalPart | in its list": [
+     0,
+     46
+    ],
+    "owner | GSMLine | GSMTool | in its list": [
+     105,
+     80
+    ],
+    "owner | GSMPlane | GSMTool | in its list": [
+     5,
+     85
+    ],
+    "owner | GSMPlane | HybridBody | in its list": [
+     29,
+     217
+    ],
+    "owner | GSMPoint | HybridBody | in its list": [
+     10,
+     1
+    ],
+    "owner | GSMTool | MechanicalPart | in its list": [
+     11,
+     7
+    ],
+    "owner | HybridBody | MechanicalPart | in its list": [
+     51,
+     18
+    ],
+    "owner | MechanicalTool | MechanicalPart | in its list": [
+     6,
+     0
+    ],
+    "owner | PRTSketch | GSMTool | in its list": [
+     5,
+     25
+    ],
+    "owner | PRTSketch | GenerativeTool | in its list": [
+     25,
+     7
+    ],
+    "owner | PRTSketch | Hole | in its list": [
+     42,
+     118
+    ],
+    "owner | PRTSketch | HybridBody | in its list": [
+     41,
+     136
+    ],
+    "owner | PRTSketch | Pad | in its list": [
+     125,
+     347
+    ],
+    "owner | PRTSketch | Pocket | in its list": [
+     119,
+     298
+    ],
+    "owner | PRTSketch | Shaft | in its list": [
+     4,
+     44
+    ],
+    "plane and normal from the rows | isolated | hole section | on nothing | refused: no plane is named": [
+     21,
+     59
+    ],
+    "plane and normal from the rows | isolated | on nothing | refused: no plane is named": [
+     125,
+     81
+    ],
+    "plane and normal from the rows | sliding | hole | on face | normal same | in it": [
+     11,
+     30
+    ],
+    "plane and normal from the rows | sliding | hole | on face | refused: face of another feature": [
+     4,
+     12
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | normal same | in it": [
+     1,
+     95
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | refused: face of another feature": [
+     1,
+     31
+    ],
+    "plane and normal from the rows | sliding | on face | normal same | in it": [
+     83,
+     356
+    ],
+    "plane and normal from the rows | sliding | on face | refused: a shape not read": [
+     1,
+     4
+    ],
+    "plane and normal from the rows | sliding | on face | refused: face of another feature": [
+     63,
+     160
+    ],
+    "plane and normal from the rows | sliding | on xy-plane | normal same | in it": [
+     27,
+     28
+    ],
+    "plane and normal from the rows | sliding | on yz-plane | normal same | in it": [
+     15,
+     17
+    ],
+    "plane and normal from the rows | sliding | on zx-plane | normal same | in it": [
+     13,
+     15
+    ],
+    "section of a hole | h against the normal of the placing sketch times Rev | +": [
+     9,
+     47
+    ],
+    "section of a hole | origin is the point | same": [
+     9,
+     47
+    ],
+    "section of a hole | v is h of the placing sketch | same": [
+     9,
+     47
+    ],
+    "side face of a Pad | same": [
+     562,
+     2501
+    ],
+    "side face of a Pocket | same": [
+     208,
+     864
+    ],
+    "side of a sketch on a face | Pad | GenerSense | 1 | out of the material": [
+     74,
+     359
+    ],
+    "side of a sketch on a face | Pocket | GenerSense | -1 | out of the material": [
+     18,
+     31
+    ],
+    "sketch on a face against the stored face | sliding | hole | in it": [
+     16,
+     31
+    ],
+    "sketch on a face against the stored face | sliding | in it": [
+     108,
+     433
+    ],
+    "sketch on a face against the stored face | sliding | not read": [
+     51,
+     253
+    ],
+    "start face of a Pad | same": [
+     131,
+     342
+    ],
+    "start face of a Pocket | same": [
+     139,
+     239
+    ],
+    "stored u, v and origin of an offset plane | from a face | those of its reference, moved": [
+     2,
+     23
+    ],
+    "stored u, v and origin of an offset plane | from a plane | those of its reference, moved": [
+     2,
+     109
+    ]
+   },
+   "left_out": {
+    "labels": 154,
+    "rows": 2650
+   },
+   "parts": 30
+  },
+  "survey": {
+   "all": {
+    "axis of a Shaft or Groove | all its cylinders same": {
+     "designs": 161,
+     "producers": 20,
+     "residual": 1.1e-13,
+     "rows": 223
+    },
+    "axis of a Shaft or Groove | no cylinder": {
+     "designs": 38,
+     "producers": 10,
+     "rows": 90
+    },
+    "axis of a Shaft or Groove | refused": {
+     "designs": 28,
+     "producers": 14,
+     "rows": 36
+    },
+    "axis system | current": {
+     "designs": 137,
+     "producers": 13,
+     "rows": 137
+    },
+    "axis system | not current": {
+     "designs": 82,
+     "producers": 10,
+     "rows": 178
+    },
+    "axis system | right-handed": {
+     "designs": 214,
+     "producers": 16,
+     "rows": 315
+    },
+    "axis system | three planes: normals z, x, y, first directions x, y, z | same": {
+     "designs": 214,
+     "producers": 16,
+     "residual": 2.2e-16,
+     "rows": 314
+    },
+    "chain from the rows alone | GSMPlaneAngle | same | same sense": {
+     "designs": 59,
+     "producers": 7,
+     "rows": 67
+    },
+    "chain from the rows alone | GSMPlaneEquation | same | same sense": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 24
+    },
+    "chain from the rows alone | GSMPlaneOffset | same | same sense": {
+     "designs": 154,
+     "producers": 21,
+     "residual": 1.4e-14,
+     "rows": 364
+    },
+    "chain from the rows alone | reference plane | same | same sense": {
+     "designs": 1582,
+     "producers": 50,
+     "rows": 4746
+    },
+    "definition | GSMLineAngle | refused": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 23
+    },
+    "definition | GSMLineNormal | refused": {
+     "designs": 5,
+     "producers": 4,
+     "rows": 8
+    },
+    "definition | GSMLineNormal | same | same sense": {
+     "designs": 20,
+     "producers": 5,
+     "rows": 21
+    },
+    "definition | GSMLinePtDir | refused": {
+     "designs": 46,
+     "producers": 4,
+     "rows": 50
+    },
+    "definition | GSMLinePtDir | same | same sense": {
+     "designs": 53,
+     "producers": 7,
+     "rows": 63
+    },
+    "definition | GSMLinePtPt | refused": {
+     "designs": 8,
+     "producers": 6,
+     "rows": 21
+    },
+    "definition | GSMLinePtPt | same | same sense": {
+     "designs": 28,
+     "producers": 8,
+     "rows": 348
+    },
+    "definition | GSMPlane1Curve | refused": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 8
+    },
+    "definition | GSMPlane2Lines | refused": {
+     "designs": 5,
+     "producers": 4,
+     "rows": 9
+    },
+    "definition | GSMPlaneAngle | refused": {
+     "designs": 5,
+     "producers": 5,
+     "rows": 5
+    },
+    "definition | GSMPlaneAngle | same | same sense": {
+     "designs": 70,
+     "producers": 8,
+     "residual": 6.1e-11,
+     "rows": 89
+    },
+    "definition | GSMPlaneEquation | same | same sense": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 28
+    },
+    "definition | GSMPlaneNormal | refused": {
+     "designs": 49,
+     "producers": 8,
+     "rows": 104
+    },
+    "definition | GSMPlaneOffset from a face | Orientation 1 | same | same sense": {
+     "designs": 21,
+     "producers": 7,
+     "residual": 2.9e-15,
+     "rows": 32
+    },
+    "definition | GSMPlaneOffset from a face | no stored geometry": {
+     "designs": 8,
+     "producers": 4,
+     "rows": 8
+    },
+    "definition | GSMPlaneOffset from a face | refused": {
+     "designs": 58,
+     "producers": 5,
+     "rows": 59
+    },
+    "definition | GSMPlaneOffset from a face | same | same sense": {
+     "designs": 14,
+     "producers": 6,
+     "rows": 17
+    },
+    "definition | GSMPlaneOffset from a face | the face has no side | Orientation 1 | other": {
+     "designs": 3,
+     "producers": 3,
+     "residual": 150.0,
+     "rows": 3
+    },
+    "definition | GSMPlaneOffset from a face | the face has no side | Orientation 1 | same | same sense": {
+     "designs": 8,
+     "producers": 5,
+     "rows": 10
+    },
+    "definition | GSMPlaneOffset from a face | the face has no side | same | same sense": {
+     "designs": 14,
+     "producers": 7,
+     "rows": 19
+    },
+    "definition | GSMPlaneOffset | Orientation 1 | same | same sense": {
+     "designs": 80,
+     "producers": 14,
+     "residual": 8.9e-15,
+     "rows": 131
+    },
+    "definition | GSMPlaneOffset | no stored geometry": {
+     "designs": 10,
+     "producers": 6,
+     "rows": 15
+    },
+    "definition | GSMPlaneOffset | same | same sense": {
+     "designs": 130,
+     "producers": 21,
+     "residual": 2.3e-15,
+     "rows": 329
+    },
+    "definition | GSMPlaneOffsetPt | refused": {
+     "designs": 11,
+     "producers": 5,
+     "rows": 19
+    },
+    "definition | GSMPlaneOffsetPt | same | same sense": {
+     "designs": 8,
+     "producers": 5,
+     "rows": 15
+    },
+    "definition | GSMPlaneTangent | refused": {
+     "designs": 41,
+     "producers": 6,
+     "rows": 49
+    },
+    "definition | GSMPointBetween | refused": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 15
+    },
+    "definition | GSMPointCenter | refused": {
+     "designs": 34,
+     "producers": 6,
+     "rows": 77
+    },
+    "definition | GSMPointCoord | no stored geometry": {
+     "designs": 7,
+     "producers": 3,
+     "rows": 11
+    },
+    "definition | GSMPointCoord | same": {
+     "designs": 111,
+     "producers": 16,
+     "rows": 1409
+    },
+    "definition | GSMPointOnCurve | no stored geometry": {
+     "designs": 96,
+     "producers": 8,
+     "rows": 382
+    },
+    "definition | GSMPointOnPlane | same": {
+     "designs": 35,
+     "producers": 5,
+     "residual": 2.3e-13,
+     "rows": 92
+    },
+    "definition | GSMPointOnSurface | no stored geometry": {
+     "designs": 23,
+     "producers": 5,
+     "rows": 29
+    },
+    "definition | none: GSMLine": {
+     "designs": 31,
+     "producers": 6,
+     "rows": 69
+    },
+    "definition | none: GSMPlane": {
+     "designs": 96,
+     "producers": 15,
+     "rows": 330
+    },
+    "definition | none: GSMPoint": {
+     "designs": 129,
+     "producers": 11,
+     "rows": 427
+    },
+    "definition | xy-plane | no stored geometry": {
+     "designs": 32,
+     "producers": 5,
+     "rows": 32
+    },
+    "definition | xy-plane | same | same sense": {
+     "designs": 1582,
+     "producers": 50,
+     "rows": 1582
+    },
+    "definition | yz-plane | no stored geometry": {
+     "designs": 32,
+     "producers": 5,
+     "rows": 32
+    },
+    "definition | yz-plane | same | same sense": {
+     "designs": 1582,
+     "producers": 50,
+     "rows": 1582
+    },
+    "definition | zx-plane | no stored geometry": {
+     "designs": 32,
+     "producers": 5,
+     "rows": 32
+    },
+    "definition | zx-plane | same | same sense": {
+     "designs": 1582,
+     "producers": 50,
+     "rows": 1582
+    },
+    "direction of a prism | another": {
+     "designs": 17,
+     "producers": 6,
+     "rows": 28
+    },
+    "direction of a prism | the normal of its sketch": {
+     "designs": 839,
+     "producers": 48,
+     "rows": 3262
+    },
+    "direction | of a FeatureREDGE | same": {
+     "designs": 6,
+     "producers": 3,
+     "rows": 12
+    },
+    "direction | of a FeatureRSUR | same": {
+     "designs": 6,
+     "producers": 3,
+     "residual": 2.2e-16,
+     "rows": 11
+    },
+    "direction | of a GSMLine | same": {
+     "designs": 6,
+     "producers": 5,
+     "rows": 7
+    },
+    "direction | of a GSMPlane | same": {
+     "designs": 58,
+     "producers": 7,
+     "rows": 103
+    },
+    "direction | three numbers | same": {
+     "designs": 135,
+     "producers": 19,
+     "residual": 1.1e-16,
+     "rows": 516
+    },
+    "end face of a Pad | same": {
+     "designs": 744,
+     "producers": 46,
+     "residual": 4.5e-13,
+     "rows": 1810
+    },
+    "end face of a Pad | waits for an update | same": {
+     "designs": 18,
+     "producers": 6,
+     "residual": 3e-14,
+     "rows": 30
+    },
+    "end face of a Pocket | same": {
+     "designs": 223,
+     "producers": 32,
+     "residual": 1.9e-11,
+     "rows": 595
+    },
+    "its own normal gives h and v | isolated | hole section | on nothing | as the rule, moved": {
+     "designs": 25,
+     "producers": 8,
+     "residual": 7.7e-16,
+     "rows": 29
+    },
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, at the foot": {
+     "designs": 20,
+     "producers": 5,
+     "residual": 2.0,
+     "rows": 25
+    },
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, moved": {
+     "designs": 201,
+     "producers": 12,
+     "residual": 2.0,
+     "rows": 428
+    },
+    "its own normal gives h and v | isolated | hole | on nothing | as the rule, moved": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 4
+    },
+    "its own normal gives h and v | isolated | hole | on nothing | turned, moved": {
+     "designs": 22,
+     "producers": 8,
+     "residual": 2.0,
+     "rows": 39
+    },
+    "its own normal gives h and v | isolated | on nothing | as the rule, at the foot": {
+     "designs": 39,
+     "producers": 14,
+     "residual": 2.2e-16,
+     "rows": 101
+    },
+    "its own normal gives h and v | isolated | on nothing | as the rule, moved": {
+     "designs": 13,
+     "producers": 5,
+     "residual": 2.8e-16,
+     "rows": 86
+    },
+    "its own normal gives h and v | isolated | on nothing | turned, at the foot": {
+     "designs": 22,
+     "producers": 11,
+     "residual": 2.0,
+     "rows": 72
+    },
+    "its own normal gives h and v | positioned | on GSMPlaneOffset | as the rule, at the foot": {
+     "designs": 10,
+     "producers": 3,
+     "rows": 37
+    },
+    "its own normal gives h and v | positioned | on another support | as the rule, at the foot": {
+     "designs": 24,
+     "producers": 3,
+     "rows": 41
+    },
+    "its own normal gives h and v | positioned | on face | as the rule, at the foot": {
+     "designs": 44,
+     "producers": 4,
+     "residual": 4.4e-16,
+     "rows": 178
+    },
+    "its own normal gives h and v | positioned | on face | as the rule, moved": {
+     "designs": 19,
+     "producers": 3,
+     "rows": 41
+    },
+    "its own normal gives h and v | positioned | on face | turned, at the foot": {
+     "designs": 13,
+     "producers": 3,
+     "residual": 2.0,
+     "rows": 31
+    },
+    "its own normal gives h and v | positioned | on face | turned, moved": {
+     "designs": 10,
+     "producers": 4,
+     "residual": 2.0,
+     "rows": 19
+    },
+    "its own normal gives h and v | sliding | hole | on GSMPlaneOffset | as the rule, moved": {
+     "designs": 16,
+     "producers": 5,
+     "rows": 18
+    },
+    "its own normal gives h and v | sliding | hole | on GSMPlaneTangent | turned, moved": {
+     "designs": 11,
+     "producers": 4,
+     "residual": 2.0,
+     "rows": 12
+    },
+    "its own normal gives h and v | sliding | hole | on face | as the rule, at the foot": {
+     "designs": 33,
+     "producers": 8,
+     "rows": 36
+    },
+    "its own normal gives h and v | sliding | hole | on face | as the rule, moved": {
+     "designs": 148,
+     "producers": 18,
+     "residual": 1.8e-15,
+     "rows": 310
+    },
+    "its own normal gives h and v | sliding | hole | on face | turned, moved": {
+     "designs": 39,
+     "producers": 14,
+     "residual": 2.0,
+     "rows": 53
+    },
+    "its own normal gives h and v | sliding | on GSMInternal | as the rule, at the foot": {
+     "designs": 14,
+     "producers": 7,
+     "residual": 3.3e-16,
+     "rows": 14
+    },
+    "its own normal gives h and v | sliding | on GSMPlaneAngle | as the rule, at the foot": {
+     "designs": 23,
+     "producers": 4,
+     "residual": 2.2e-16,
+     "rows": 39
+    },
+    "its own normal gives h and v | sliding | on GSMPlaneNormal | as the rule, at the foot": {
+     "designs": 8,
+     "producers": 4,
+     "residual": 4.4e-16,
+     "rows": 12
+    },
+    "its own normal gives h and v | sliding | on GSMPlaneOffset | as the rule, at the foot": {
+     "designs": 129,
+     "producers": 18,
+     "residual": 2.2e-16,
+     "rows": 334
+    },
+    "its own normal gives h and v | sliding | on GSMPlaneOffsetPt | as the rule, at the foot": {
+     "designs": 9,
+     "producers": 4,
+     "residual": 3.3e-16,
+     "rows": 13
+    },
+    "its own normal gives h and v | sliding | on another support | as the rule, at the foot": {
+     "designs": 13,
+     "producers": 3,
+     "rows": 13
+    },
+    "its own normal gives h and v | sliding | on face | as the rule, at the foot": {
+     "designs": 466,
+     "producers": 36,
+     "residual": 6.1e-16,
+     "rows": 1607
+    },
+    "its own normal gives h and v | sliding | on face | as the rule, moved": {
+     "designs": 12,
+     "producers": 6,
+     "residual": 4.4e-16,
+     "rows": 30
+    },
+    "its own normal gives h and v | sliding | on face | turned, at the foot": {
+     "designs": 15,
+     "producers": 4,
+     "residual": 1.0,
+     "rows": 15
+    },
+    "its own normal gives h and v | sliding | on face | turned, moved": {
+     "designs": 3,
+     "producers": 3,
+     "residual": 2.0,
+     "rows": 3
+    },
+    "its own normal gives h and v | sliding | on xy-plane | as the rule, at the foot": {
+     "designs": 491,
+     "producers": 42,
+     "rows": 708
+    },
+    "its own normal gives h and v | sliding | on yz-plane | as the rule, at the foot": {
+     "designs": 388,
+     "producers": 30,
+     "residual": 5e-36,
+     "rows": 509
+    },
+    "its own normal gives h and v | sliding | on zx-plane | as the rule, at the foot": {
+     "designs": 227,
+     "producers": 28,
+     "rows": 468
+    },
+    "limit up to a face | end lies in it": {
+     "designs": 55,
+     "producers": 14,
+     "rows": 97
+    },
+    "limit up to a plane | end lies in it": {
+     "designs": 13,
+     "producers": 3,
+     "rows": 21
+    },
+    "mode | isolated | SupportMode 5": {
+     "designs": 255,
+     "producers": 21,
+     "rows": 772
+    },
+    "mode | isolated | SupportMode 5 | a direction sense is set": {
+     "designs": 3,
+     "producers": 3,
+     "rows": 5
+    },
+    "mode | positioned | SupportMode 1": {
+     "designs": 51,
+     "producers": 6,
+     "rows": 207
+    },
+    "mode | positioned | SupportMode 1 | a direction sense is set": {
+     "designs": 31,
+     "producers": 5,
+     "rows": 91
+    },
+    "mode | positioned | SupportMode 1 | another origin is named": {
+     "designs": 18,
+     "producers": 6,
+     "rows": 54
+    },
+    "mode | positioned | SupportMode 1 | another origin is named | a direction sense is set": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 9
+    },
+    "mode | positioned | SupportMode 6": {
+     "designs": 35,
+     "producers": 3,
+     "rows": 52
+    },
+    "mode | sliding | SupportMode 4": {
+     "designs": 874,
+     "producers": 48,
+     "rows": 3786
+    },
+    "mode | sliding | SupportMode None": {
+     "designs": 135,
+     "producers": 9,
+     "rows": 644
+    },
+    "nine numbers against the stored plane of its curves | no curve": {
+     "designs": 310,
+     "producers": 25,
+     "rows": 779
+    },
+    "nine numbers against the stored plane of its curves | not read: no result in the history": {
+     "designs": 53,
+     "producers": 16,
+     "rows": 84
+    },
+    "nine numbers against the stored plane of its curves | same": {
+     "designs": 1022,
+     "producers": 49,
+     "residual": 2.4e-15,
+     "rows": 4765
+    },
+    "owner | AxisSystem | GSMTool | in its list": {
+     "designs": 9,
+     "producers": 3,
+     "rows": 11
+    },
+    "owner | AxisSystem | MechanicalPart | in its list": {
+     "designs": 204,
+     "producers": 14,
+     "rows": 303
+    },
+    "owner | GSMLine | GSMTool | in its list": {
+     "designs": 98,
+     "producers": 13,
+     "rows": 533
+    },
+    "owner | GSMLine | HybridBody | in its list": {
+     "designs": 59,
+     "producers": 10,
+     "rows": 98
+    },
+    "owner | GSMPlane | GSMCircleCtrRad | not in its list": {
+     "designs": 28,
+     "producers": 3,
+     "rows": 66
+    },
+    "owner | GSMPlane | GSMTool | in its list": {
+     "designs": 173,
+     "producers": 17,
+     "rows": 703
+    },
+    "owner | GSMPlane | Hole | in its list": {
+     "designs": 35,
+     "producers": 4,
+     "rows": 42
+    },
+    "owner | GSMPlane | HybridBody | in its list": {
+     "designs": 150,
+     "producers": 21,
+     "rows": 464
+    },
+    "owner | GSMPlane | Profile | in its list": {
+     "designs": 36,
+     "producers": 3,
+     "rows": 85
+    },
+    "owner | GSMPoint | GSMPlaneTangent | not in its list": {
+     "designs": 19,
+     "producers": 4,
+     "rows": 22
+    },
+    "owner | GSMPoint | GSMPointOnSurface | not in its list": {
+     "designs": 19,
+     "producers": 4,
+     "rows": 22
+    },
+    "owner | GSMPoint | GSMTool | in its list": {
+     "designs": 180,
+     "producers": 14,
+     "rows": 1921
+    },
+    "owner | GSMPoint | HybridBody | in its list": {
+     "designs": 88,
+     "producers": 9,
+     "rows": 253
+    },
+    "owner | GSMTool | GSMTool | in its list": {
+     "designs": 5,
+     "producers": 4,
+     "rows": 160
+    },
+    "owner | GSMTool | HybridBody | in its list": {
+     "designs": 23,
+     "producers": 4,
+     "rows": 26
+    },
+    "owner | GSMTool | MechanicalPart | in its list": {
+     "designs": 945,
+     "producers": 31,
+     "rows": 1095
+    },
+    "owner | HybridBody | Add | in its list": {
+     "designs": 26,
+     "producers": 8,
+     "rows": 55
+    },
+    "owner | HybridBody | Assemble | in its list": {
+     "designs": 7,
+     "producers": 4,
+     "rows": 8
+    },
+    "owner | HybridBody | MechanicalPart | in its list": {
+     "designs": 978,
+     "producers": 41,
+     "rows": 1820
+    },
+    "owner | HybridBody | Remove | in its list": {
+     "designs": 6,
+     "producers": 3,
+     "rows": 10
+    },
+    "owner | MechanicalTool | MechanicalPart | in its list": {
+     "designs": 664,
+     "producers": 23,
+     "rows": 1899
+    },
+    "owner | PRTSketch | GSMLoftSection | in its list": {
+     "designs": 27,
+     "producers": 3,
+     "rows": 89
+    },
+    "owner | PRTSketch | GSMTool | in its list": {
+     "designs": 219,
+     "producers": 21,
+     "rows": 371
+    },
+    "owner | PRTSketch | GenerativeTool | in its list": {
+     "designs": 16,
+     "producers": 7,
+     "rows": 36
+    },
+    "owner | PRTSketch | Groove | in its list": {
+     "designs": 13,
+     "producers": 8,
+     "rows": 16
+    },
+    "owner | PRTSketch | Hole | in its list": {
+     "designs": 231,
+     "producers": 19,
+     "rows": 994
+    },
+    "owner | PRTSketch | HybridBody | in its list": {
+     "designs": 147,
+     "producers": 28,
+     "rows": 439
+    },
+    "owner | PRTSketch | MechanicalTool | in its list": {
+     "designs": 363,
+     "producers": 20,
+     "rows": 1295
+    },
+    "owner | PRTSketch | MultiPad | in its list": {
+     "designs": 48,
+     "producers": 6,
+     "rows": 56
+    },
+    "owner | PRTSketch | Pad | in its list": {
+     "designs": 456,
+     "producers": 36,
+     "rows": 1137
+    },
+    "owner | PRTSketch | Pocket | in its list": {
+     "designs": 255,
+     "producers": 27,
+     "rows": 860
+    },
+    "owner | PRTSketch | Rib | in its list": {
+     "designs": 10,
+     "producers": 6,
+     "rows": 17
+    },
+    "owner | PRTSketch | Shaft | in its list": {
+     "designs": 100,
+     "producers": 15,
+     "rows": 163
+    },
+    "owner | PRTSketch | Slot | in its list": {
+     "designs": 14,
+     "producers": 4,
+     "rows": 26
+    },
+    "owner | PRTSketch | UserPattern | in its list": {
+     "designs": 20,
+     "producers": 5,
+     "rows": 68
+    },
+    "plane and normal from the rows | isolated | hole section | on nothing | refused: no plane is named": {
+     "designs": 215,
+     "producers": 13,
+     "rows": 483
+    },
+    "plane and normal from the rows | isolated | hole | on nothing | refused: no plane is named": {
+     "designs": 22,
+     "producers": 8,
+     "rows": 43
+    },
+    "plane and normal from the rows | isolated | on nothing | refused: no plane is named": {
+     "designs": 66,
+     "producers": 17,
+     "rows": 259
+    },
+    "plane and normal from the rows | positioned | on face | normal same | in it": {
+     "designs": 37,
+     "producers": 5,
+     "residual": 1.7e-15,
+     "rows": 95
+    },
+    "plane and normal from the rows | positioned | on face | refused: face of another feature": {
+     "designs": 53,
+     "producers": 5,
+     "rows": 171
+    },
+    "plane and normal from the rows | positioned | on other | refused: another support": {
+     "designs": 36,
+     "producers": 3,
+     "rows": 55
+    },
+    "plane and normal from the rows | sliding | hole | on GSMPlaneOffset | normal same | in it": {
+     "designs": 18,
+     "producers": 4,
+     "rows": 22
+    },
+    "plane and normal from the rows | sliding | hole | on GSMPlaneTangent | refused: GSMPointOnSurface needs the geometry": {
+     "designs": 19,
+     "producers": 4,
+     "rows": 22
+    },
+    "plane and normal from the rows | sliding | hole | on face | normal same | in it": {
+     "designs": 146,
+     "producers": 18,
+     "residual": 6.4e-14,
+     "rows": 295
+    },
+    "plane and normal from the rows | sliding | hole | on face | refused: face of another feature": {
+     "designs": 61,
+     "producers": 12,
+     "rows": 91
+    },
+    "plane and normal from the rows | sliding | on GSMInternal | refused: GSMInternal says nothing about its place": {
+     "designs": 15,
+     "producers": 7,
+     "rows": 15
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneAngle | normal same | in it": {
+     "designs": 15,
+     "producers": 3,
+     "rows": 22
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneNormal | refused: face of another feature": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 5
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneNormal | refused: not a line": {
+     "designs": 12,
+     "producers": 4,
+     "rows": 25
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | normal same | in it": {
+     "designs": 113,
+     "producers": 16,
+     "residual": 1.4e-14,
+     "rows": 310
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | refused: face of another feature": {
+     "designs": 17,
+     "producers": 6,
+     "rows": 21
+    },
+    "plane and normal from the rows | sliding | on GSMPlaneOffsetPt | refused: not a point": {
+     "designs": 5,
+     "producers": 3,
+     "rows": 7
+    },
+    "plane and normal from the rows | sliding | on face | normal opposite | in it": {
+     "designs": 8,
+     "producers": 7,
+     "residual": 5.9e-29,
+     "rows": 15
+    },
+    "plane and normal from the rows | sliding | on face | normal same | in it": {
+     "designs": 318,
+     "producers": 32,
+     "residual": 4.6e-10,
+     "rows": 1033
+    },
+    "plane and normal from the rows | sliding | on face | refused: a limit without a length": {
+     "designs": 17,
+     "producers": 5,
+     "rows": 24
+    },
+    "plane and normal from the rows | sliding | on face | refused: a shape not read": {
+     "designs": 10,
+     "producers": 5,
+     "rows": 22
+    },
+    "plane and normal from the rows | sliding | on face | refused: face of another feature": {
+     "designs": 234,
+     "producers": 27,
+     "rows": 451
+    },
+    "plane and normal from the rows | sliding | on face | refused: no stored name": {
+     "designs": 43,
+     "producers": 7,
+     "rows": 83
+    },
+    "plane and normal from the rows | sliding | on other | refused: another support": {
+     "designs": 51,
+     "producers": 3,
+     "rows": 92
+    },
+    "plane and normal from the rows | sliding | on xy-plane | normal same | in it": {
+     "designs": 493,
+     "producers": 42,
+     "rows": 710
+    },
+    "plane and normal from the rows | sliding | on yz-plane | normal same | in it": {
+     "designs": 393,
+     "producers": 30,
+     "rows": 514
+    },
+    "plane and normal from the rows | sliding | on zx-plane | normal same | in it": {
+     "designs": 228,
+     "producers": 29,
+     "rows": 470
+    },
+    "section of a hole | h against the normal of the placing sketch times Rev | +": {
+     "designs": 171,
+     "producers": 13,
+     "rows": 378
+    },
+    "section of a hole | h against the normal of the placing sketch times Rev | -": {
+     "designs": 19,
+     "producers": 3,
+     "rows": 25
+    },
+    "section of a hole | not read": {
+     "designs": 53,
+     "producers": 13,
+     "rows": 99
+    },
+    "section of a hole | origin is the point | same": {
+     "designs": 189,
+     "producers": 13,
+     "residual": 0.00019,
+     "rows": 400
+    },
+    "section of a hole | v is h of the placing sketch | same": {
+     "designs": 188,
+     "producers": 13,
+     "rows": 403
+    },
+    "side face of a Pad | same": {
+     "designs": 523,
+     "producers": 45,
+     "residual": 5e-08,
+     "rows": 7019
+    },
+    "side face of a Pad | waits for an update | same": {
+     "designs": 17,
+     "producers": 5,
+     "residual": 5.7e-14,
+     "rows": 171
+    },
+    "side face of a Pocket | same": {
+     "designs": 248,
+     "producers": 29,
+     "residual": 4.3e-07,
+     "rows": 4376
+    },
+    "side of a sketch on a face | Pad | GenerSense | -1 | into it": {
+     "designs": 22,
+     "producers": 9,
+     "rows": 30
+    },
+    "side of a sketch on a face | Pad | GenerSense | 1 | into it": {
+     "designs": 6,
+     "producers": 6,
+     "rows": 11
+    },
+    "side of a sketch on a face | Pad | GenerSense | 1 | out of the material": {
+     "designs": 384,
+     "producers": 36,
+     "rows": 1302
+    },
+    "side of a sketch on a face | Pocket | GenerSense | -1 | out of the material": {
+     "designs": 50,
+     "producers": 21,
+     "rows": 96
+    },
+    "sketch on a face against the stored face | positioned | in it": {
+     "designs": 57,
+     "producers": 6,
+     "residual": 1.5e-32,
+     "rows": 198
+    },
+    "sketch on a face against the stored face | positioned | not read": {
+     "designs": 20,
+     "producers": 3,
+     "rows": 71
+    },
+    "sketch on a face against the stored face | sliding | hole | in it": {
+     "designs": 175,
+     "producers": 19,
+     "residual": 5.8e-15,
+     "rows": 346
+    },
+    "sketch on a face against the stored face | sliding | hole | not read": {
+     "designs": 30,
+     "producers": 9,
+     "rows": 54
+    },
+    "sketch on a face against the stored face | sliding | in it": {
+     "designs": 407,
+     "producers": 35,
+     "residual": 9.9e-14,
+     "rows": 1433
+    },
+    "sketch on a face against the stored face | sliding | not read": {
+     "designs": 120,
+     "producers": 24,
+     "rows": 218
+    },
+    "start face of a Pad | same": {
+     "designs": 757,
+     "producers": 46,
+     "residual": 1.1e-13,
+     "rows": 1870
+    },
+    "start face of a Pad | waits for an update | same": {
+     "designs": 18,
+     "producers": 6,
+     "rows": 30
+    },
+    "start face of a Pocket | same": {
+     "designs": 336,
+     "producers": 32,
+     "residual": 2e-13,
+     "rows": 932
+    },
+    "stored u, v and origin of an offset plane | from a face | others": {
+     "designs": 5,
+     "producers": 5,
+     "rows": 6
+    },
+    "stored u, v and origin of an offset plane | from a face | those of its reference, moved": {
+     "designs": 19,
+     "producers": 9,
+     "rows": 28
+    },
+    "stored u, v and origin of an offset plane | from a plane | others": {
+     "designs": 4,
+     "producers": 3,
+     "rows": 5
+    },
+    "stored u, v and origin of an offset plane | from a plane | those of its reference, moved": {
+     "designs": 147,
+     "producers": 23,
+     "rows": 457
+    }
+   },
+   "geometry": {
+    "B2": 711,
+    "B5": 206,
+    "E5": 757,
+    "Stop": 4,
+    "no geometry": 1
+   },
+   "halves": {
+    "axis of a Shaft or Groove | all its cylinders same": [
+     113,
+     110
+    ],
+    "axis of a Shaft or Groove | no cylinder": [
+     9,
+     81
+    ],
+    "axis of a Shaft or Groove | refused": [
+     12,
+     24
+    ],
+    "axis system | current": [
+     63,
+     74
+    ],
+    "axis system | not current": [
+     147,
+     31
+    ],
+    "axis system | right-handed": [
+     210,
+     105
+    ],
+    "axis system | three planes: normals z, x, y, first directions x, y, z | same": [
+     209,
+     105
+    ],
+    "chain from the rows alone | GSMPlaneAngle | same | same sense": [
+     43,
+     24
+    ],
+    "chain from the rows alone | GSMPlaneEquation | same | same sense": [
+     2,
+     22
+    ],
+    "chain from the rows alone | GSMPlaneOffset | same | same sense": [
+     143,
+     221
+    ],
+    "chain from the rows alone | reference plane | same | same sense": [
+     2055,
+     2691
+    ],
+    "definition | GSMLineAngle | refused": [
+     0,
+     23
+    ],
+    "definition | GSMLineNormal | refused": [
+     3,
+     5
+    ],
+    "definition | GSMLineNormal | same | same sense": [
+     2,
+     19
+    ],
+    "definition | GSMLinePtDir | refused": [
+     39,
+     11
+    ],
+    "definition | GSMLinePtDir | same | same sense": [
+     54,
+     9
+    ],
+    "definition | GSMLinePtPt | refused": [
+     12,
+     9
+    ],
+    "definition | GSMLinePtPt | same | same sense": [
+     319,
+     29
+    ],
+    "definition | GSMPlane1Curve | refused": [
+     7,
+     1
+    ],
+    "definition | GSMPlane2Lines | refused": [
+     2,
+     7
+    ],
+    "definition | GSMPlaneAngle | refused": [
+     4,
+     1
+    ],
+    "definition | GSMPlaneAngle | same | same sense": [
+     46,
+     43
+    ],
+    "definition | GSMPlaneEquation | same | same sense": [
+     6,
+     22
+    ],
+    "definition | GSMPlaneNormal | refused": [
+     91,
+     13
+    ],
+    "definition | GSMPlaneOffset from a face | Orientation 1 | same | same sense": [
+     6,
+     26
+    ],
+    "definition | GSMPlaneOffset from a face | no stored geometry": [
+     7,
+     1
+    ],
+    "definition | GSMPlaneOffset from a face | refused": [
+     54,
+     5
+    ],
+    "definition | GSMPlaneOffset from a face | same | same sense": [
+     7,
+     10
+    ],
+    "definition | GSMPlaneOffset from a face | the face has no side | Orientation 1 | other": [
+     1,
+     2
+    ],
+    "definition | GSMPlaneOffset from a face | the face has no side | Orientation 1 | same | same sense": [
+     4,
+     6
+    ],
+    "definition | GSMPlaneOffset from a face | the face has no side | same | same sense": [
+     10,
+     9
+    ],
+    "definition | GSMPlaneOffset | Orientation 1 | same | same sense": [
+     76,
+     55
+    ],
+    "definition | GSMPlaneOffset | no stored geometry": [
+     13,
+     2
+    ],
+    "definition | GSMPlaneOffset | same | same sense": [
+     185,
+     144
+    ],
+    "definition | GSMPlaneOffsetPt | refused": [
+     4,
+     15
+    ],
+    "definition | GSMPlaneOffsetPt | same | same sense": [
+     8,
+     7
+    ],
+    "definition | GSMPlaneTangent | refused": [
+     18,
+     31
+    ],
+    "definition | GSMPointBetween | refused": [
+     13,
+     2
+    ],
+    "definition | GSMPointCenter | refused": [
+     52,
+     25
+    ],
+    "definition | GSMPointCoord | no stored geometry": [
+     11,
+     0
+    ],
+    "definition | GSMPointCoord | same": [
+     1181,
+     228
+    ],
+    "definition | GSMPointOnCurve | no stored geometry": [
+     299,
+     83
+    ],
+    "definition | GSMPointOnPlane | same": [
+     72,
+     20
+    ],
+    "definition | GSMPointOnSurface | no stored geometry": [
+     10,
+     19
+    ],
+    "definition | none: GSMLine": [
+     39,
+     30
+    ],
+    "definition | none: GSMPlane": [
+     293,
+     37
+    ],
+    "definition | none: GSMPoint": [
+     391,
+     36
+    ],
+    "definition | xy-plane | no stored geometry": [
+     30,
+     2
+    ],
+    "definition | xy-plane | same | same sense": [
+     685,
+     897
+    ],
+    "definition | yz-plane | no stored geometry": [
+     30,
+     2
+    ],
+    "definition | yz-plane | same | same sense": [
+     685,
+     897
+    ],
+    "definition | zx-plane | no stored geometry": [
+     30,
+     2
+    ],
+    "definition | zx-plane | same | same sense": [
+     685,
+     897
+    ],
+    "direction of a prism | another": [
+     6,
+     22
+    ],
+    "direction of a prism | the normal of its sketch": [
+     1711,
+     1551
+    ],
+    "direction | of a FeatureREDGE | same": [
+     4,
+     8
+    ],
+    "direction | of a FeatureRSUR | same": [
+     1,
+     10
+    ],
+    "direction | of a GSMLine | same": [
+     2,
+     5
+    ],
+    "direction | of a GSMPlane | same": [
+     96,
+     7
+    ],
+    "direction | three numbers | same": [
+     262,
+     254
+    ],
+    "end face of a Pad | same": [
+     988,
+     822
+    ],
+    "end face of a Pad | waits for an update | same": [
+     28,
+     2
+    ],
+    "end face of a Pocket | same": [
+     262,
+     333
+    ],
+    "its own normal gives h and v | isolated | hole section | on nothing | as the rule, moved": [
+     12,
+     17
+    ],
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, at the foot": [
+     6,
+     19
+    ],
+    "its own normal gives h and v | isolated | hole section | on nothing | turned, moved": [
+     200,
+     228
+    ],
+    "its own normal gives h and v | isolated | hole | on nothing | as the rule, moved": [
+     3,
+     1
+    ],
+    "its own normal gives h and v | isolated | hole | on nothing | turned, moved": [
+     24,
+     15
+    ],
+    "its own normal gives h and v | isolated | on nothing | as the rule, at the foot": [
+     10,
+     91
+    ],
+    "its own normal gives h and v | isolated | on nothing | as the rule, moved": [
+     83,
+     3
+    ],
+    "its own normal gives h and v | isolated | on nothing | turned, at the foot": [
+     17,
+     55
+    ],
+    "its own normal gives h and v | positioned | on GSMPlaneOffset | as the rule, at the foot": [
+     1,
+     36
+    ],
+    "its own normal gives h and v | positioned | on another support | as the rule, at the foot": [
+     40,
+     1
+    ],
+    "its own normal gives h and v | positioned | on face | as the rule, at the foot": [
+     105,
+     73
+    ],
+    "its own normal gives h and v | positioned | on face | as the rule, moved": [
+     30,
+     11
+    ],
+    "its own normal gives h and v | positioned | on face | turned, at the foot": [
+     12,
+     19
+    ],
+    "its own normal gives h and v | positioned | on face | turned, moved": [
+     13,
+     6
+    ],
+    "its own normal gives h and v | sliding | hole | on GSMPlaneOffset | as the rule, moved": [
+     3,
+     15
+    ],
+    "its own normal gives h and v | sliding | hole | on GSMPlaneTangent | turned, moved": [
+     3,
+     9
+    ],
+    "its own normal gives h and v | sliding | hole | on face | as the rule, at the foot": [
+     19,
+     17
+    ],
+    "its own normal gives h and v | sliding | hole | on face | as the rule, moved": [
+     148,
+     162
+    ],
+    "its own normal gives h and v | sliding | hole | on face | turned, moved": [
+     31,
+     22
+    ],
+    "its own normal gives h and v | sliding | on GSMInternal | as the rule, at the foot": [
+     4,
+     10
+    ],
+    "its own normal gives h and v | sliding | on GSMPlaneAngle | as the rule, at the foot": [
+     1,
+     38
+    ],
+    "its own normal gives h and v | sliding | on GSMPlaneNormal | as the rule, at the foot": [
+     3,
+     9
+    ],
+    "its own normal gives h and v | sliding | on GSMPlaneOffset | as the rule, at the foot": [
+     115,
+     219
+    ],
+    "its own normal gives h and v | sliding | on GSMPlaneOffsetPt | as the rule, at the foot": [
+     6,
+     7
+    ],
+    "its own normal gives h and v | sliding | on another support | as the rule, at the foot": [
+     11,
+     2
+    ],
+    "its own normal gives h and v | sliding | on face | as the rule, at the foot": [
+     779,
+     828
+    ],
+    "its own normal gives h and v | sliding | on face | as the rule, moved": [
+     26,
+     4
+    ],
+    "its own normal gives h and v | sliding | on face | turned, at the foot": [
+     14,
+     1
+    ],
+    "its own normal gives h and v | sliding | on face | turned, moved": [
+     2,
+     1
+    ],
+    "its own normal gives h and v | sliding | on xy-plane | as the rule, at the foot": [
+     348,
+     360
+    ],
+    "its own normal gives h and v | sliding | on yz-plane | as the rule, at the foot": [
+     251,
+     258
+    ],
+    "its own normal gives h and v | sliding | on zx-plane | as the rule, at the foot": [
+     327,
+     141
+    ],
+    "limit up to a face | end lies in it": [
+     51,
+     46
+    ],
+    "limit up to a plane | end lies in it": [
+     2,
+     19
+    ],
+    "mode | isolated | SupportMode 5": [
+     349,
+     423
+    ],
+    "mode | isolated | SupportMode 5 | a direction sense is set": [
+     1,
+     4
+    ],
+    "mode | positioned | SupportMode 1": [
+     127,
+     80
+    ],
+    "mode | positioned | SupportMode 1 | a direction sense is set": [
+     18,
+     73
+    ],
+    "mode | positioned | SupportMode 1 | another origin is named": [
+     48,
+     6
+    ],
+    "mode | positioned | SupportMode 1 | another origin is named | a direction sense is set": [
+     6,
+     3
+    ],
+    "mode | positioned | SupportMode 6": [
+     51,
+     1
+    ],
+    "mode | sliding | SupportMode 4": [
+     1606,
+     2180
+    ],
+    "mode | sliding | SupportMode None": [
+     601,
+     43
+    ],
+    "nine numbers against the stored plane of its curves | no curve": [
+     364,
+     415
+    ],
+    "nine numbers against the stored plane of its curves | not read: no result in the history": [
+     47,
+     37
+    ],
+    "nine numbers against the stored plane of its curves | same": [
+     2402,
+     2363
+    ],
+    "owner | AxisSystem | GSMTool | in its list": [
+     11,
+     0
+    ],
+    "owner | AxisSystem | MechanicalPart | in its list": [
+     198,
+     105
+    ],
+    "owner | GSMLine | GSMTool | in its list": [
+     462,
+     71
+    ],
+    "owner | GSMLine | HybridBody | in its list": [
+     26,
+     72
+    ],
+    "owner | GSMPlane | GSMCircleCtrRad | not in its list": [
+     66,
+     0
+    ],
+    "owner | GSMPlane | GSMTool | in its list": [
+     595,
+     108
+    ],
+    "owner | GSMPlane | Hole | in its list": [
+     3,
+     39
+    ],
+    "owner | GSMPlane | HybridBody | in its list": [
+     149,
+     315
+    ],
+    "owner | GSMPlane | Profile | in its list": [
+     85,
+     0
+    ],
+    "owner | GSMPoint | GSMPlaneTangent | not in its list": [
+     3,
+     19
+    ],
+    "owner | GSMPoint | GSMPointOnSurface | not in its list": [
+     3,
+     19
+    ],
+    "owner | GSMPoint | GSMTool | in its list": [
+     1733,
+     188
+    ],
+    "owner | GSMPoint | HybridBody | in its list": [
+     110,
+     143
+    ],
+    "owner | GSMTool | GSMTool | in its list": [
+     151,
+     9
+    ],
+    "owner | GSMTool | HybridBody | in its list": [
+     8,
+     18
+    ],
+    "owner | GSMTool | MechanicalPart | in its list": [
+     477,
+     618
+    ],
+    "owner | HybridBody | Add | in its list": [
+     16,
+     39
+    ],
+    "owner | HybridBody | Assemble | in its list": [
+     1,
+     7
+    ],
+    "owner | HybridBody | MechanicalPart | in its list": [
+     654,
+     1166
+    ],
+    "owner | HybridBody | Remove | in its list": [
+     6,
+     4
+    ],
+    "owner | MechanicalTool | MechanicalPart | in its list": [
+     505,
+     1394
+    ],
+    "owner | PRTSketch | GSMLoftSection | in its list": [
+     12,
+     77
+    ],
+    "owner | PRTSketch | GSMTool | in its list": [
+     280,
+     91
+    ],
+    "owner | PRTSketch | GenerativeTool | in its list": [
+     9,
+     27
+    ],
+    "owner | PRTSketch | Groove | in its list": [
+     9,
+     7
+    ],
+    "owner | PRTSketch | Hole | in its list": [
+     453,
+     541
+    ],
+    "owner | PRTSketch | HybridBody | in its list": [
+     187,
+     252
+    ],
+    "owner | PRTSketch | MechanicalTool | in its list": [
+     786,
+     509
+    ],
+    "owner | PRTSketch | MultiPad | in its list": [
+     8,
+     48
+    ],
+    "owner | PRTSketch | Pad | in its list": [
+     584,
+     553
+    ],
+    "owner | PRTSketch | Pocket | in its list": [
+     384,
+     476
+    ],
+    "owner | PRTSketch | Rib | in its list": [
+     9,
+     8
+    ],
+    "owner | PRTSketch | Shaft | in its list": [
+     22,
+     141
+    ],
+    "owner | PRTSketch | Slot | in its list": [
+     21,
+     5
+    ],
+    "owner | PRTSketch | UserPattern | in its list": [
+     0,
+     68
+    ],
+    "plane and normal from the rows | isolated | hole section | on nothing | refused: no plane is named": [
+     219,
+     264
+    ],
+    "plane and normal from the rows | isolated | hole | on nothing | refused: no plane is named": [
+     27,
+     16
+    ],
+    "plane and normal from the rows | isolated | on nothing | refused: no plane is named": [
+     110,
+     149
+    ],
+    "plane and normal from the rows | positioned | on face | normal same | in it": [
+     60,
+     35
+    ],
+    "plane and normal from the rows | positioned | on face | refused: face of another feature": [
+     98,
+     73
+    ],
+    "plane and normal from the rows | positioned | on other | refused: another support": [
+     54,
+     1
+    ],
+    "plane and normal from the rows | sliding | hole | on GSMPlaneOffset | normal same | in it": [
+     2,
+     20
+    ],
+    "plane and normal from the rows | sliding | hole | on GSMPlaneTangent | refused: GSMPointOnSurface needs the geometry": [
+     3,
+     19
+    ],
+    "plane and normal from the rows | sliding | hole | on face | normal same | in it": [
+     142,
+     153
+    ],
+    "plane and normal from the rows | sliding | hole | on face | refused: face of another feature": [
+     48,
+     43
+    ],
+    "plane and normal from the rows | sliding | on GSMInternal | refused: GSMInternal says nothing about its place": [
+     5,
+     10
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneAngle | normal same | in it": [
+     0,
+     22
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneNormal | refused: face of another feature": [
+     1,
+     4
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneNormal | refused: not a line": [
+     20,
+     5
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | normal same | in it": [
+     103,
+     207
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneOffset | refused: face of another feature": [
+     11,
+     10
+    ],
+    "plane and normal from the rows | sliding | on GSMPlaneOffsetPt | refused: not a point": [
+     5,
+     2
+    ],
+    "plane and normal from the rows | sliding | on face | normal opposite | in it": [
+     5,
+     10
+    ],
+    "plane and normal from the rows | sliding | on face | normal same | in it": [
+     476,
+     557
+    ],
+    "plane and normal from the rows | sliding | on face | refused: a limit without a length": [
+     6,
+     18
+    ],
+    "plane and normal from the rows | sliding | on face | refused: a shape not read": [
+     2,
+     20
+    ],
+    "plane and normal from the rows | sliding | on face | refused: face of another feature": [
+     257,
+     194
+    ],
+    "plane and normal from the rows | sliding | on face | refused: no stored name": [
+     73,
+     10
+    ],
+    "plane and normal from the rows | sliding | on other | refused: another support": [
+     90,
+     2
+    ],
+    "plane and normal from the rows | sliding | on xy-plane | normal same | in it": [
+     349,
+     361
+    ],
+    "plane and normal from the rows | sliding | on yz-plane | normal same | in it": [
+     255,
+     259
+    ],
+    "plane and normal from the rows | sliding | on zx-plane | normal same | in it": [
+     329,
+     141
+    ],
+    "section of a hole | h against the normal of the placing sketch times Rev | +": [
+     197,
+     181
+    ],
+    "section of a hole | h against the normal of the placing sketch times Rev | -": [
+     2,
+     23
+    ],
+    "section of a hole | not read": [
+     34,
+     65
+    ],
+    "section of a hole | origin is the point | same": [
+     195,
+     205
+    ],
+    "section of a hole | v is h of the placing sketch | same": [
+     199,
+     204
+    ],
+    "side face of a Pad | same": [
+     4062,
+     2957
+    ],
+    "side face of a Pad | waits for an update | same": [
+     169,
+     2
+    ],
+    "side face of a Pocket | same": [
+     1165,
+     3211
+    ],
+    "side of a sketch on a face | Pad | GenerSense | -1 | into it": [
+     15,
+     15
+    ],
+    "side of a sketch on a face | Pad | GenerSense | 1 | into it": [
+     1,
+     10
+    ],
+    "side of a sketch on a face | Pad | GenerSense | 1 | out of the material": [
+     605,
+     697
+    ],
+    "side of a sketch on a face | Pocket | GenerSense | -1 | out of the material": [
+     61,
+     35
+    ],
+    "sketch on a face against the stored face | positioned | in it": [
+     113,
+     85
+    ],
+    "sketch on a face against the stored face | positioned | not read": [
+     47,
+     24
+    ],
+    "sketch on a face against the stored face | sliding | hole | in it": [
+     168,
+     178
+    ],
+    "sketch on a face against the stored face | sliding | hole | not read": [
+     31,
+     23
+    ],
+    "sketch on a face against the stored face | sliding | in it": [
+     658,
+     775
+    ],
+    "sketch on a face against the stored face | sliding | not read": [
+     161,
+     57
+    ],
+    "start face of a Pad | same": [
+     1007,
+     863
+    ],
+    "start face of a Pad | waits for an update | same": [
+     28,
+     2
+    ],
+    "start face of a Pocket | same": [
+     437,
+     495
+    ],
+    "stored u, v and origin of an offset plane | from a face | others": [
+     4,
+     2
+    ],
+    "stored u, v and origin of an offset plane | from a face | those of its reference, moved": [
+     13,
+     15
+    ],
+    "stored u, v and origin of an offset plane | from a plane | others": [
+     2,
+     3
+    ],
+    "stored u, v and origin of an offset plane | from a plane | those of its reference, moved": [
+     260,
+     197
+    ]
+   },
+   "left_out": {
+    "labels": 210,
+    "rows": 2501
+   },
+   "parts": 1679
+  }
+ },
+ "native_runs": 0,
+ "rows": "rows, designs, producers; residual is mm or a difference of unit vectors. halves: rows from producers with an odd and an even number"
+}
