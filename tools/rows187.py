@@ -29,6 +29,7 @@ class Row(rows172.Row):
     """One row. `types` is the table so far: a row of R19 or R20 may add to it."""
     def __init__(self, data, start, stop, words, types=None, inline=False, early=False):
         super().__init__(data, start, stop, words)
+        self.forced = False
         self.types, self.inline, self.early = types if types is not None else [], inline, early
 
     def header(self, o):
@@ -48,10 +49,9 @@ class Row(rows172.Row):
         if self.b[self.p:self.p+2] == b'\xfe\xf6':
             self.p += 18
         else:
-            self.need(self.peek() == 0x80, 'stamp')
-            start = self.p
-            self.p += 1
-            self.tokens.append(rows172.Token('stamp', start, self.p+4, self.uint(), 'head'))
+            start = self.p              # four bytes behind 80, or a number below 5,120 written short
+            number = older162.Reader.compact(self)
+            self.tokens.append(rows172.Token('stamp', start, self.p, number, 'head'))
             self.p += 1
         if o['flag'] & 8:
             o['extra'] = self.compact()
@@ -107,7 +107,7 @@ class Row(rows172.Row):
             o['tag'] = self.compact('tag', 'header')
             self.need(not self.inline or not o['tag'], 'type index')
 
-    def field(self):
+    def _field(self):
         """A field ends with FE, or with a name: a second name the field is known by."""
         closed, self.closed = self.closed, False
         try:
@@ -120,6 +120,39 @@ class Row(rows172.Row):
             else:
                 f['label'] = self.word('label')
         return f
+
+    def item(self, kind):
+        """A catalogue entry may carry a short text in place of its description: EC, a length, the text."""
+        if kind == older162.LINK:
+            back = self.p
+            number = self.compact()
+            if self.peek() == 0xec:
+                self.p += 1
+                size = self.byte()
+                self.need(self.p+size <= self.stop, 'end')
+                self.p += size
+                return number, None
+            self.p = back
+            self.tokens.pop()
+        return super().item(kind)
+
+    def object(self):
+        """The fields of the catalogue manager are mostly not closed one by one. In some parts they are."""
+        start, tokens, frames, types = self.p, len(self.tokens), len(self.frames), len(self.types)
+        try:
+            return super().object()
+        except Stop:
+            if self.b[start+13:start+14] != b'\1':
+                raise
+            self.p = start
+            del self.tokens[tokens:], self.frames[frames:], self.types[types:]
+            self.forced = True
+            return super().object()
+
+    def field(self):
+        if self.forced:
+            self.closed = True
+        return self._field()
 
     def described(self, kind):
         """A value with a description behind it. A count below zero is followed by that many names."""
@@ -217,7 +250,7 @@ class Row(rows172.Row):
                 self.p += 1
             found = self.target()
             # An input or output of a relation: 05 in front of an object, 09 in front of a field of one.
-            if mark == 9 and not isinstance(found, dict):
+            if mark == 9:
                 found = found, self.word('via')
             out.append(found)
             self.compact('ident', 'seen')
