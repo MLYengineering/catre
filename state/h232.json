@@ -1,0 +1,244 @@
+{
+ "hypothesis": "H-232",
+ "part": "the first complete file: a ring",
+ "catia_tested": false,
+ "files": {
+  "ring": {
+   "bytes": 54301,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 24127.43
+  },
+  "ring_native_layout": {
+   "bytes": 52745,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 24127.43
+  },
+  "pending": {
+   "bytes": 45495,
+   "findings_of_all_readers": 0,
+   "volume_mm3": null
+  },
+  "height_35": {
+   "bytes": 54185,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 28148.67
+  },
+  "height_35_inner_10": {
+   "bytes": 54179,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 32986.72
+  }
+ },
+ "streams": {
+  "CATProdCont": 1219,
+  "CATPrtCont": 10098,
+  "CGMGeom": 7963,
+  "CATMFBRP": 2135,
+  "CATSeeBodyCont": 24,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 6433,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4065,
+  "CATPreview": 2198
+ },
+ "streams_pending": {
+  "CATProdCont": 1219,
+  "CATPrtCont": 10098,
+  "CGMGeom": 4135,
+  "CATMFBRP": 1693,
+  "CATSeeBodyCont": 20,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 3219,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4065,
+  "CATPreview": 880
+ },
+ "solid_records": {
+  "general": 297,
+  "native_layout": 274
+ },
+ "rows": 46,
+ "results": 10,
+ "cells": 37,
+ "results_pending": 8,
+ "cells_pending": 31,
+ "after_an_edit_in_catia_mm3": {
+  "height 30 to 35": 28148.67,
+  "then inner radius 12 to 10": 32986.72,
+  "inner radius alone": 28274.33
+ },
+ "public_rings": {
+  "rings": {
+   "R21": 5,
+   "R20": 6,
+   "R19": 14,
+   "R32": 2
+  },
+  "producers": 9,
+  "r21_designs_that_differ_from_ours": {
+   "CATPrtCont": {
+    ".circle 2.fields.Sense.seen": 5,
+    ".circle.fields.Sense.seen": 5,
+    ".xy.order": 4,
+    ".constraint.display.center_offset": 5,
+    ".constraint.display.vertical_offset": 5,
+    ".part.fields.ShowNoShowStamp.seen": 4,
+    ".yz.order": 3,
+    ".zx.order": 3,
+    ".circle 2.fields.DataBloc.seen": 4,
+    ".constraint 2.display.center_offset": 4,
+    ".constraint 2.display.vertical_offset": 4,
+    ".circle.fields.DataBloc.seen": 3,
+    ".part.fields.CurrentFeature.seen": 4,
+    ".bag.fields.Prism_EndLimit_Length.seen": 4,
+    ".bag.fields.Prism_ThickThin1.seen": 4,
+    ".bag.fields.Prism_ThickThin2.seen": 4,
+    ".constraint.fields.Activity.seen": 3,
+    ".constraint 2.fields.Activity.seen": 3,
+    ".xy.fields.VisuGraph": 4,
+    ".yz.fields.VisuGraph": 3,
+    ".zx.fields.VisuGraph": 3,
+    ".pad.links._FtrList.entries": 4,
+    ".solver.fields.Constraints.seen": 3,
+    ".radius 2.fields.Range.seen": 3,
+    ".radius 2.fields.Tolerance.seen": 3,
+    ".radius.fields.Range.seen": 3,
+    ".radius.fields.Tolerance.seen": 3,
+    ".support.fields.DataBloc.value": 3,
+    ".support.fields.GenerElts.seen": 3,
+    ".support.links.GenerElts": 3,
+    ".pad.fields._FtrList.seen": 3,
+    ".body.fields.ShowNoShowStamp.seen": 3
+   },
+   "CATMFBRP": {
+    ".pad.attributes": 3,
+    ".solid.attributes": 3,
+    ".pad.sources": 2,
+    ".solid.sources": 2,
+    ".xy.marks": 2,
+    ".xy.shown": 2,
+    ".yz.marks": 2,
+    ".yz.shown": 2,
+    ".zx.marks": 2,
+    ".zx.shown": 2,
+    "the same": 1
+   },
+   "CATBRepModeContainer": {
+    "the same": 3,
+    ".f": 2,
+    ".g": 2,
+    ".h": 2,
+    ".b": 2,
+    ".c": 2,
+    ".d": 2,
+    ".e": 2,
+    ".a": 1
+   },
+   "CATDocumentProperty": {
+    ".14 WF2D.feat": 2,
+    ".9 ObjectSpecsModeler.feat": 1,
+    ".1 Literals.feat": 1,
+    ".11 WF2D.feat": 1,
+    ".12 PRTSKETCH.feat": 1,
+    ".13 PRTSKETCH.feat": 1,
+    ".15 PartDesign.feat": 1,
+    ".4 MechMod.feat": 4,
+    ".6 Literals.feat": 2,
+    ".12 WF2D.feat": 1,
+    ".16 BrepAccess.feat": 1,
+    ".19 MaterialExt.feat": 1,
+    ".11 CATCamCatalog.feat": 1,
+    ".14 PRTSKETCH.feat": 1,
+    ".15 WF2D.feat": 1,
+    ".16 CATCoFeaturesStartUps.feat": 1,
+    ".16 PartDesign.feat": 1,
+    ".17 CATCompositesFeaturesStartUps.feat": 1,
+    ".18 CATSiMuStUpDocument.feat": 1,
+    ".20 CATCoFeaturesHF16SP4StartUps.feat": 1,
+    ".21 CATCoFeaturesStartUps.feat": 1,
+    ".22 CATCompositesFeaturesStartUps.feat": 1,
+    ".23 None": 1,
+    ".24 Material.feat": 1,
+    ".25 None": 1,
+    ".26 None": 1,
+    ".27 None": 1,
+    ".28 None": 1,
+    ".30 MaterialExt.feat": 1,
+    ".31 None": 1,
+    ".32 None": 1,
+    ".33 None": 1,
+    ".34 None": 1,
+    ".35 None": 1,
+    ".36 None": 1,
+    ".38 None": 1,
+    ".39 None": 1,
+    ".40 AnalysisMaterial.feat": 1,
+    ".41 DraftCatalog.feat": 1,
+    ".42 CATSiMuStUpDocument.feat": 1
+   },
+   "CATCGRCont": {
+    ".part body pad.sag": 4,
+    "not read": 1
+   },
+   "CATStdCont": {
+    "the same": 5
+   },
+   "CATProdCont": {
+    "bytes": 5
+   },
+   "CATSeeBodyCont": {
+    "the same": 3,
+    "bytes": 2
+   },
+   "streams": {
+    "CameraStartupContainer": 5,
+    "CATMaterialCont": 1,
+    "contmeasure": 1,
+    "CATSelSetsCont": 1
+   },
+   "CGMGeom": {
+    "class 24: another form": 5,
+    "class 5B: another form": 3,
+    "class 28: other numbers": 2,
+    "class 5B: other numbers": 4,
+    "class 0E: other numbers": 3,
+    "class 27: another form": 1,
+    "class 5E: another record or other references": 1,
+    "class 27: other numbers": 2,
+    "class 18: other numbers": 1,
+    "class 28: another form": 1
+   }
+  },
+  "nearest_ring_values_that_differ": {
+   "CATPrtCont": 16,
+   "CATMFBRP": 4,
+   "CATBRepModeContainer": 0,
+   "CATDocumentProperty": 10,
+   "CATCGRCont": 1,
+   "CATStdCont": 0,
+   "CATProdCont": 1,
+   "CATSeeBodyCont": 0,
+   "streams": 1,
+   "CGMGeom": 2
+  }
+ },
+ "attribute_row": {
+  "says": "the serial of the Pad as text",
+  "held": [
+   24,
+   24
+  ],
+  "rings_without_one": 1,
+  "rings_with_all_six_faces_marked": 13
+ },
+ "product_identifier_is_that_of_the_part_plus_one": [
+  27,
+  27
+ ]
+}

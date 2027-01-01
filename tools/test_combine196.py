@@ -1,4 +1,5 @@
 """H-196: bodies, booleans, patterns and copies. Small parts made of rows stand in for native ones."""
+from collections import Counter
 import json
 from pathlib import Path
 from unittest import TestCase, main, skipUnless
@@ -100,6 +101,18 @@ class BodyTests(TestCase):
             self.assertEqual(rows.rules(), [], form)
             d = next(d for d in C.describe(rows.tree()) if d['what'] == 'boolean')
             self.assertEqual((d['operand'], d['form'], d['depth'], d['operand_starts_with']), (50, form, 1, 'Pad'))
+
+    def test_a_sketch_is_no_link_of_the_chain(self):
+        """A second check found both passed: any object of the list that is no solid was taken for a surface operation."""
+        for kind, rules in (('GSMTranslate', []), ('PRTSketch', ['body result', 'chain'])):
+            rows = boolean_part()
+            rows.put(15, kind, 3)
+            rows.put(75, kind, 3)
+            rows.link(3, '_FtrList', [10, 15, 20, 70, 75])
+            self.assertEqual(rows.rules(), [], kind)
+            rows.link(20, 'ResultIN', 15)
+            rows.link(3, 'ResultOUT', 75)
+            self.assertEqual(rows.rules(), rules, kind)
 
     def test_a_feature_is_switched_off_in_two_ways(self):
         """NewActivity where it is set, the own Boolean where it is not."""
@@ -235,16 +248,19 @@ class RecordTests(TestCase):
 class CorpusTests(TestCase):
     def test_a_sample_keeps_the_rules(self):
         held = corpus187.parts(releases={'R21'}, most=150_000)
-        seen = broken = 0
+        held_by, broken_by = Counter(), Counter()
         for key in sorted(held)[:120]:
             try:
                 found = list(C.judge(C.Tree.of(corpus187.spec(key))))
             except C.ERRORS:
                 continue
-            seen += len(found)
-            broken += sum(not ok for *_, ok in found)
+            held_by.update(rule for rule, _, ok in found if ok)
+            broken_by.update(rule for rule, _, ok in found if not ok)
+        seen, broken = sum(held_by.values())+sum(broken_by.values()), sum(broken_by.values())
         self.assertGreater(seen, 500)
         self.assertLess(broken, seen/100)
+        for rule in set(held_by) | set(broken_by):          # a rare rule may not hide behind the others
+            self.assertLessEqual(broken_by[rule], max(1, (held_by[rule]+broken_by[rule])/10), rule)
 
 
 if __name__ == '__main__':

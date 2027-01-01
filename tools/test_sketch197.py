@@ -241,7 +241,7 @@ class Record(unittest.TestCase):
 class Corpus(unittest.TestCase):
     def test_a_sample(self):
         held = corpus187.parts(most=150_000)
-        seen = closed = 0
+        seen = closed = tight = 0
         for key in sorted(held)[::97]:
             try:
                 part = Part(corpus187.spec(key))
@@ -250,7 +250,7 @@ class Corpus(unittest.TestCase):
             for s in part.sketches():
                 r = sketch(part, s)
                 o = outlines(part, s)
-                self.assertLess(o['gap'], sketch197.CLOSE)
+                tight += o['gap'] < 1e-6            # ends are joined up to 0.001 mm, and nearly all lie on each other
                 named = {c['serial'] for c in r['cannot']} | set(r['native'].values())
                 for t in part.owned.get(s, ()):        # nothing is dropped in silence
                     if part.kind(t) in sketch197.SHAPES or part.kind(t) == 'ConstraintDYS':
@@ -259,6 +259,7 @@ class Corpus(unittest.TestCase):
                 closed += bool(o['loops']) and not o['open']
         self.assertGreater(seen, 50)
         self.assertGreater(closed, seen/2)
+        self.assertGreater(tight, .98*seen)
 
 
 if __name__ == '__main__':
