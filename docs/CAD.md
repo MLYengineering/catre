@@ -29,12 +29,12 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | | |
 |---|---|
 | Sketcher | profile with smooth arcs, rectangle, centered rectangle, elongated hole, hexagon, circle, three point arc, spline, line, axis, point, corner, quick trim, projected edges |
-| Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry, fix, length, distance, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
+| Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry about a line (points or lines) or a point, equal distance from a point, fix, length, distance, distance to the edge of a circle, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
 | From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one |
 | Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
 | Dress-up | edge fillet with one radius or two, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
 | Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
-| Bodies | further bodies, add, remove, intersect, split at a plane |
+| Bodies | further bodies, side by side or combined by add, remove and intersect, split at a plane. A right click on a body in the tree goes on working in it |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
 | Opens | its own designs, CATPart (pads, pockets, holes and the features it writes), FreeCAD, SolidCraft, STEP |
@@ -114,6 +114,14 @@ written here yet.
 - CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
   where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
+- Bodies that no operation took stay apart in STEP, FreeCAD and the macro. SolidCraft and the
+  CATPart writer refuse them.
+- A spline is the curve public CATIA parts hold for the same points: degree 5 over the chord lengths,
+  [measured on stored solids](https://github.com/MLYengineering/catre/blob/bbbb39763db0e4255a801c4ccd53d85e84d907c3/formats/h197.md#the-spline).
+  One that is closed has a corner at its first point.
+- A pattern of several features goes place by place, as the copies in public parts are chained. FreeCAD and
+  SolidCraft go feature by feature. Where that gives another solid, the FreeCAD file gets separate features
+  and SolidCraft refuses.
 - No assemblies and no drawings.
 
 ## From the command line

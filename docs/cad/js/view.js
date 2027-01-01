@@ -130,22 +130,14 @@ export class View {
   }
 
   // -------------------------------------------------------- the solid
-  show(mesh, { others = [], threads = [] } = {}) {
+  show(mesh, { threads = [] } = {}) {
     const drop = g => { g.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); g.clear(); };
-    drop(this.body); this.mesh = mesh; this.bounds = null; this.solid = null; this.extra = [others, threads];
-    // Bodies that are not being worked on: seen, but not picked.
-    for (const o of others) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.positions, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.normals, 3)); g.setIndex(new THREE.BufferAttribute(o.indices, 1)); g.computeBoundingBox();
-      const b = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()]; this.bounds = this.bounds ? [this.bounds[0].map((x, i) => Math.min(x, b[0][i])), this.bounds[1].map((x, i) => Math.max(x, b[1][i]))] : b;
-      const p = []; for (const e of o.edges) for (let i = e.start; i < e.start + e.count - 1; i++) for (let k = 0; k < 6; k++) p.push(o.points[3 * i + k]);
-      const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-      this.body.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: css('--solid') || '#9fb4c7', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide })), new THREE.LineSegments(q, new THREE.LineBasicMaterial({ color: css('--edge') || '#17212b', transparent: true, opacity: 0.35 })));
-    }
+    drop(this.body); this.mesh = mesh; this.bounds = null; this.solid = null;
     if (!mesh) { this.section(this.clip); return; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3)); g.setAttribute('normal', new THREE.BufferAttribute(mesh.normals, 3));
     g.setIndex(new THREE.BufferAttribute(mesh.indices, 1)); g.computeBoundingBox();
-    { const a = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()], b = this.bounds; this.bounds = b ? [b[0].map((x, i) => Math.min(x, a[0][i])), b[1].map((x, i) => Math.max(x, a[1][i]))] : a; }
+    this.bounds = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()];
     this.solid = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: css('--solid') || '#9fb4c7', roughness: 0.62, metalness: 0.12, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     const seg = smooth => { const p = []; for (const e of mesh.edges) if (!!e.smooth === smooth) for (let i = e.start; i < e.start + e.count - 1; i++) for (let k = 0; k < 6; k++) p.push(mesh.points[3 * i + k]); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return q; };
     this.lines = new THREE.LineSegments(seg(false), new THREE.LineBasicMaterial({ color: css('--edge') || '#17212b' }));
