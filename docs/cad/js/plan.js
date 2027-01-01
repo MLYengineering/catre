@@ -76,8 +76,8 @@ function bore(name, at, d, h, size, box) {
 
 // ------------------------------------------------------------ patterns
 const REPEATED = ['pad', 'pocket', 'hole', 'shaft', 'groove'];
-// No record shows to which side CATIA turns a partial pattern, so it goes out as separate features (TURN in tools/pattern224.py).
-export const SHOWN = { turn: false };
+// To which side CATIA turns a partial pattern is known from public parts (H-199, TURN in tools/pattern224.py).
+export const SHOWN = { turn: true };
 // How far a direction leaves an axis of the origin at a distance.
 const off = (d, i, far) => Math.hypot(...d.filter((_, k) => k !== i)) * Math.abs(far);
 // One straight row along X or Y, with its sense and a positive step. An edge that only nearly runs there gives no row.
@@ -217,8 +217,8 @@ export function fromFeatures(K, doc, built, follow = true) {
       } else if (f.type === 'fillet' || (f.type === 'chamfer' && Math.abs(seen.lengths[0] - seen.lengths[1]) < 1e-9)) {
         if (f.variable) throw new Error('a fillet with two radii cannot be written yet');
         made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), edges: rounded(seen) }];
-      } else if ((f.type === 'mirror') && !f.features?.length && origin(seen.plane)) {
-        made = [{ kind: 'mirror', name: f.name, plane: origin(seen.plane) }];
+      } else if ((f.type === 'mirror') && !f.features?.length && (origin(seen.plane) || planes.has(f.plane))) {
+        made = [{ kind: 'mirror', name: f.name, plane: origin(seen.plane) || planes.get(f.plane) }];
       } else if (f.type === 'thread') {
         try { const t = seen.thread; if (t.left) throw new Error('left-hand'); const [wall, cap] = seen.names.map(face); made = [{ kind: 'thread', name: f.name, face: wall, limit: cap, diameter: t.nominal, pitch: clean(t.pitch), depth: clean(t.depth) }]; }
         catch { left.push(f.name); continue; }
@@ -415,7 +415,7 @@ export function toFeatures(plan) {
     if (!copy) return since(feature, n);
     const [name, i] = copy, o = by.get(name); if (!['rectpattern', 'circpattern', 'mirror'].includes(o?.kind)) return null;
     const to = since(feature, plan.operations.indexOf(o)), on = since(name, n), axis = a => ['X', 'Y', 'Z'].map(x => +(x === a));
-    const place = o.kind === 'rectpattern' ? q => q : o.kind === 'mirror' ? MOVES.symmetry({ at: o.frame ? [o.frame[0], cross(o.frame[1], o.frame[2])] : [[0, 0, 0], PLANES[o.plane].n] }) : MOVES.rotate({ line: o.line || [[0, 0, 0], axis(o.axis)], angle: i * (o.step ?? 360 / o.count) });
+    const place = o.kind === 'rectpattern' ? q => q : o.kind === 'mirror' ? MOVES.symmetry({ at: o.frame ? [o.frame[0], cross(o.frame[1], o.frame[2])] : PLANES[o.plane] ? [[0, 0, 0], PLANES[o.plane].n] : (w => [w.o, w.n])(frameOf({ plane: o.plane }, by)) }) : MOVES.rotate({ line: o.line || [[0, 0, 0], axis(o.axis)], angle: i * (o.step ?? 360 / o.count) });
     return to && on && (q => on(place(to(q))));
   };
   const one = (op, n) => {
@@ -427,7 +427,7 @@ export function toFeatures(plan) {
     // One face stands for all edges around it. A face that several features share can have any of their names here. `places` says
     // where the face or edge lay when it was picked, for one without a name here, and `one` that a single piece is meant.
     // `placed` goes by the places alone.
-    const edge = (list, spot) => { const [a, b] = (plan.placed && spot?.on ? list.map(() => []) : list.map(every)), more = { all: true, ...(list.some(t => t.more) ? { more: list.map(t => !!t.more) } : {}), ...(spot?.one ? { one: true } : {}), ...(spot?.on ? { on: spot.on } : {}) }; return !spot?.on?.[0]?.points && (b || !list.length) ? { k: 'edge', ...(a?.length && b.length ? { f: [a[0], b[0]].sort(), of: [a, b] } : {}), ...more } : { k: 'face', ...(a?.length ? { f: a[0] } : {}), ...(a?.length > 1 ? { or: a.slice(1) } : {}), ...more }; };
+    const edge = (list, spot) => { const [a, b] = (plan.placed && spot?.on ? list.map(() => []) : list.map(every)), more = { all: true, ...(list.some(t => t.more) ? { more: list.map(t => !!t.more) } : {}), ...(spot?.one ? { one: true } : {}), ...(spot?.on ? { on: spot.on } : {}), ...(spot?.first !== undefined && [a, b][spot.first]?.length ? { first: [a, b][spot.first] } : {}) }; return !spot?.on?.[0]?.points && (b || !list.length) ? { k: 'edge', ...(a?.length && b.length ? { f: [a[0], b[0]].sort(), of: [a, b] } : {}), ...more } : { k: 'face', ...(a?.length ? { f: a[0] } : {}), ...(a?.length > 1 ? { or: a.slice(1) } : {}), ...more }; };
     const carried = spot => { if (!spot?.on || !spot.after) return spot; const f = since(spot.after, n); return { ...spot, on: f ? spot.on.map(q => q.points ? { ...q, points: q.points.map(f) } : q.map(f)) : [] }; };
     const spots = (plan.places?.[op.name] || []).map(carried), edges = () => op.edges.map((e, i) => edge(e, spots[i])), faces = () => op.faces.map((t, i) => edge([t], spots[i]));
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
@@ -441,7 +441,7 @@ export function toFeatures(plan) {
     if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: faces() }); return; }
     // A plane or an axis that lies anywhere becomes a plane that is fixed where it is.
     const fixed = (o, n) => { const own = AXES.find(([q]) => dist(n, PLANES[q].n) < 1e-9 && Math.hypot(...o) < 1e-9)?.[0]; if (own) return own; const q = fresh('f'); out.push({ id: q, type: 'plane', name: free(), mode: 'fixed', at: o, normal: n }); return q; };
-    if (op.kind === 'mirror') { made.set(op.name, { id }); out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : op.plane, features: (op.features || []).map(q => made.get(q).id) }); return; }
+    if (op.kind === 'mirror') { made.set(op.name, { id }); out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : refer(op.plane), features: (op.features || []).map(q => made.get(q).id) }); return; }
     // What moves the whole solid. About another point, a scaling is one about the origin and a shift.
     if (op.kind === 'translate') { const [dx, dy, dz] = op.by; out.push({ id, type: 'translate', name: op.name, dx, dy, dz }); return; }
     if (op.kind === 'rotate') { out.push({ id, type: 'rotate', name: op.name, axis: fixed(...op.line), angle: op.angle }); return; }

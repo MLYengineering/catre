@@ -91,7 +91,7 @@ class Writes(unittest.TestCase):
 class Refuses(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
         for op, why in ((row(axis='Z'), 'direction is X or Y'), (row(sense=0), 'sense is 1 or -1'), (row(step=-5), 'step'), (row(step=None), 'step'), (row(count=1), 'instances'), (row(count2=2), 'count2 cannot'),
-                        (ring(step=30), 'no record shows to which side'), (ring(step=-30), 'no record shows to which side'), (ring(step=130), 'past its first place'), (ring(step=0), 'no angle')):
+                        (ring(step=130), 'past its first place'), (ring(step=0), 'no angle')):
             with self.assertRaisesRegex(studio.Refused, why):
                 made([BLOCK, HOLE, op])
         for ops in ([BLOCK, HOLE, row(), ring()], [BLOCK, dict(kind='mirror', plane='XY'), row()]):
@@ -118,7 +118,10 @@ class Turns(unittest.TestCase):
             with mock.patch.object(pattern224, 'TURN', -side):
                 back, notes = studio.read(raw)
                 self.assertEqual((back['operations'][2]['step'], notes), (30, []))         # the other answer reads the other way
+        with mock.patch.object(pattern224, 'TURN', None):       # as it was before H-199
             self.assertEqual(studio.read(raw)[1], ['C: '+forms224.DECIDES])
+            with self.assertRaisesRegex(studio.Refused, 'no record shows to which side'):
+                made([BLOCK, HOLE, ring(step=30)])
 
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_the_checker_of_public_parts_cannot_tell_the_side(self):
@@ -147,7 +150,8 @@ class Reads(unittest.TestCase):
         op, notes = self.last(raw)
         self.assertEqual((op, notes), (row(), []))
         self.assertEqual(self.last(changed(raw, 'R', Sens1=0)), (row(sense=-1), []))
-        self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'ZX')), (row(sense=-1), []))           # zx runs against x
+        op, notes = self.last(self.led(raw, 'R', 'Line1', 'ZX'))    # z and then x by one record, x turned round by another
+        self.assertEqual(([w['dir'] for w in op['either']], len(notes)), ([[0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]], 1))
         self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'YZ')), (row(axis='Y'), []))
         self.assertEqual(self.last(self.led(raw, 'R', 'ListSpec', ['H'], True)), (row(), []))
 
@@ -162,7 +166,7 @@ class Reads(unittest.TestCase):
             self.assertEqual(len(notes), 1, why)
             self.assertRegex(notes[0], why)
         back, notes = studio.read(changed(turn, 'C', 'AngularStep', value=30))
-        self.assertEqual((back['operations'][-1]['either'], len(notes)), ([{}, {'step': -back['operations'][-1]['step']}], 1))
+        self.assertEqual((back['operations'][-1]['step'], notes), (30, []))         # to the right (H-199)
 
     def test_a_pattern_goes_when_what_it_repeats_is_not_read(self):
         back, notes = studio.read(changed(made(DESIGNS['x']), 'H', Type=4))

@@ -37,7 +37,8 @@ PLANS = dict(
 
 
 def made(*ops):
-    return studio.write(dict(schema=studio.SCHEMA, name='part', operations=list(ops)), 'specification')[0]
+    """The part as the writer has it before its last step, which is the one tested here."""
+    return studio._specification(studio.checked(dict(schema=studio.SCHEMA, name='part', operations=list(ops))))
 
 
 def quiet(module, *args):
@@ -57,7 +58,7 @@ class Designs(unittest.TestCase):
     def setUpClass(cls):
         cls.made = {}
         for name, ops in PLANS.items():
-            raw, _ = studio.write(dict(schema=studio.SCHEMA, name=name, operations=ops), 'specification')
+            raw = made(*ops)
             cls.made[name] = raw, u.consistent(raw)
 
     def each(self):
@@ -438,7 +439,7 @@ class Counterexamples(unittest.TestCase):
 @needs_scipy
 class CommandLine(unittest.TestCase):
     def test_check_and_fix(self):
-        raw, _ = studio.write(dict(schema=studio.SCHEMA, name='shaft', operations=PLANS['shaft']), 'specification')
+        raw = made(*PLANS['shaft'])
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
             source, target = Path(folder)/'a.CATPart', Path(folder)/'b.CATPart'
             source.write_bytes(raw)

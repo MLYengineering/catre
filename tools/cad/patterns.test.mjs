@@ -28,8 +28,7 @@ test('what the writer does not know goes out as separate features', () => {
 });
 test('a full turn stays a pattern, a partial one only where its side is known', () => {
   const full = plan([...plate(25, 0), ring({ count: 4, mode: 'full', angle: 360 })]); assert.deepEqual(full.ops.at(-1), { kind: 'circpattern', name: 'C', axis: 'Z', count: 4 }); near(full.v, PLATE - 4 * bore);
-  assert.equal(kinds(plan([...plate(25, 0), ring()]).ops), 'pad hole hole hole');
-  // The day a record shows the side, both constants change together.
+  // The writer and the program say the same of it.
   assert.equal(SHOWN.turn, !/^TURN = None/m.test(readFileSync(new URL('../pattern224.py', import.meta.url), 'utf8')));
   SHOWN.turn = true;
   try {
@@ -38,7 +37,8 @@ test('a full turn stays a pattern, a partial one only where its side is known', 
       assert.equal(wrong(q, p => ({ step: -p.step })).ok, false);
       const back = toFeatures(q.plan).at(-1); assert.deepEqual([back.mode, back.angle, back.count], ['step', step, count]);
     }
-  } finally { SHOWN.turn = false; }
+    SHOWN.turn = false; assert.equal(kinds(plan([...plate(25, 0), ring()]).ops), 'pad hole hole hole');
+  } finally { SHOWN.turn = true; }
 });
 test('a pattern of several features goes place by place', () => {
   assert.deepEqual(placeByPlace([['a', 'b'], ['c']], [1, 2], (list, T, i) => list.map(x => x + T + i)), ['a10', 'b10', 'c10', 'a21', 'b21', 'c21']);

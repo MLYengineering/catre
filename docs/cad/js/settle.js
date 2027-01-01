@@ -5,13 +5,14 @@ import { judge } from './shown.js';
 
 const MOST = 64;                                   // readings that are built for one part
 
-// Several plans from one, each with one reading of every operation that has `either`.
-export function readings(plan) {
+// Several plans from one, each with one reading of every operation that has `either`. `check` holds what a counted rule says
+// first and what else could be: it is built only where that does not give the solid, and goes first where there are too many.
+export function readings(plan, rules = true) {
   let all = [[]];
   for (const op of plan.operations) {
-    const { either, ...plain } = op, ways = either?.length ? either : [{}];
+    const { either, check, ...plain } = op, ways = (either?.length ? either : [{}]).flatMap(w => (rules && check?.length ? check : [{}]).map(c => ({ ...w, ...c })));
     all = all.flatMap(list => ways.map(w => [...list, { ...plain, ...w }]));
-    if (all.length > MOST) return null;
+    if (all.length > (rules ? MOST / 2 : MOST)) return rules ? readings(plan, false) : null;
   }
   return all.map(list => ({ ...plan, operations: list }));
 }
@@ -52,7 +53,7 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   plan = embodied(K, plan);
   // A solid that reaches out of the box stored beside it was not read rightly.
   const doubts = plan.operations.filter(op => op.box === false).map(op => `${op.name}: its faces reach out of the box that CATIA stored beside them`);
-  const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, ...op }) => ({ ...op, ...either?.[0] })) }];
+  const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, check, ...op }) => ({ ...op, ...either?.[0], ...check?.[0] })) }];
   let first = null;
   const build = (p, whole = true) => {
     const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;

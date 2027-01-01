@@ -213,21 +213,29 @@ class Tree(unittest.TestCase):
             raise unittest.SkipTest(str(stop))
         rect = lambda x, y, u, v: dict(points=[[x, y], [u, y], [u, v], [x, v]])
         op = lambda kind, profile, a, b: {'kind': kind, 'profile': profile, 'from': a, 'to': b}
-        cls.raw, cls.report = studio.write(dict(schema=studio.SCHEMA, name='Test', operations=[
-            op('pad', rect(-60, -40, 60, 40), 0, 20), op('pocket', rect(-20, -10, 20, 10), 12, 20), op('pad', dict(circle=[40, 20, 10]), 0, 40)]))
+        design = dict(schema=studio.SCHEMA, name='Test', operations=[
+            op('pad', rect(-60, -40, 60, 40), 0, 20), op('pocket', rect(-20, -10, 20, 10), 12, 20), op('pad', dict(circle=[40, 20, 10]), 0, 40)])
+        # As it is before its last step, unbuilt229.consistent, and after it.
+        cls.draft = studio._specification(studio.checked(design))
+        cls.raw, cls.report = studio.write(design)
 
     def test_no_feature_is_built(self):
         self.assertEqual(self.report['route'], 'specification')
-        found = check(self.raw)
+        found = check(self.draft)
         self.assertEqual([f['kind'] for f in found['features']], ['Pad', 'Pocket', 'Pad'])
         self.assertEqual({(f['state'], f['first']) for f in found['features']}, {(GAP, 'specification')})
         for f in found['features'][1:]:
             self.assertEqual(set(f['missing']), set(STREAMS)-{'catalogue'})
         # The first Pad took the place of the stock. What is stored for it is the body of the stock.
         self.assertEqual(set(found['features'][0]['missing']), {'specification'})
+        found = check(self.raw)
+        self.assertEqual({(f['state'], f['first']) for f in found['features']}, {(GAP, 'specification')})
+        for f in found['features']:             # the modes know each of them, and nothing else does
+            self.assertEqual(set(f['missing']), set(STREAMS)-{'catalogue', 'modes'})
 
-    def test_the_streams_contradict_each_other(self):
-        self.assertEqual(set(check(self.raw)['between_the_streams']), {
+    def test_the_streams_contradict_each_other_until_the_last_step(self):
+        self.assertEqual(check(self.raw)['between_the_streams'], {})
+        self.assertEqual(set(check(self.draft)['between_the_streams']), {
             'history names rows that do not exist', 'modes name rows that do not exist', 'modes name another current feature'})
 
 

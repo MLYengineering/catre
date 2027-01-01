@@ -206,8 +206,11 @@ def _native(op, name, before, called):
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
         return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
     if kind == 'mirror':
-        demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
-        return dict(kind=kind, name=name, plane=op['plane'])
+        # A plane of the origin, or another one of the plan: public parts mirror at 17 designs' own planes (H-194).
+        at = op.get('plane')
+        made = called.get(at) if isinstance(at, str) else None
+        demand(at in FRAMES or made and made['kind'] == 'plane', f'{name}: a mirror needs a plane of the origin or an earlier plane')
+        return dict(kind=kind, name=name, plane=at if at in FRAMES else made['name'])
     if kind in ('rectpattern', 'circpattern'):
         from tools import pattern224
         return pattern224.checked(op, name, before)
@@ -246,7 +249,7 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('inner', 'upto', 'either', 'features', 'counterdrill', 'off', 'into', 'thin'):
+        for k in ('inner', 'upto', 'either', 'check', 'features', 'counterdrill', 'off', 'into', 'thin'):
             demand(k not in op, f'operation {n}: {k!r} is read, not written')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -1029,6 +1032,7 @@ def _specification(plan):
     return raw
 
 
+
 # ---------------------------------------------------------------- reading
 
 def read(raw):
@@ -1728,21 +1732,55 @@ def shown(raw):
 
 # ---------------------------------------------------------------- the one call
 
+def _complete(plan):
+    """The bytes of a part with its solid and display, or None and what stands against it."""
+    try:
+        return _design(plan).build()[0], None
+    except ValueError as exc:
+        why = str(exc)
+    from . import plates
+    try:                                            # the plates of the M5 studies, just as complete
+        raw = plates.build(plan)
+        back, notes = read(raw)
+        demand(not notes and not agrees(plan, back), 'it reads back otherwise')
+        return raw, None
+    except ValueError as exc:
+        return None, f'{why}, and as another plate: {exc}'
+
+
+def complete(plan):
+    """Can this plan be written with its solid and display, so that CATIA shows it without an Update?"""
+    try:
+        return _complete(checked(plan))[0] is not None
+    except ValueError:
+        return False
+
+
+def _agreed(raw):
+    """The specification as it is, with streams that no longer speak of the plate it was begun with (H-229): (part, notes)."""
+    from tools import unbuilt229
+    try:
+        made = unbuilt229.consistent(raw)
+    except unbuilt229.Refused as exc:
+        made, why = raw, [f'the streams still name rows of the plate it was begun with: {exc}']
+    else:
+        why = []
+    wrong, notes = unbuilt229.check(made)
+    return made, why+[f'{k}: {n}' for k, n in [*wrong.items(), *notes.items()]]
+
+
 def write(plan, route=None):
     """A CATPart for a plan -> (bytes, report). route: None takes the strongest, or name one."""
     plan = checked(plan)
     demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
-    why = None
-    raw = None
+    why, raw, left = None, None, []
     if route != 'specification':
-        try:
-            raw = _design(plan).build()[0]
-            taken = 'complete'
-        except ValueError as exc:
-            why = str(exc)
-            demand(route is None, f'no complete part: {why}')
+        raw, why = _complete(plan)
+        taken = 'complete'
+        demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
         raw, taken = _specification(plan), 'specification'
+        raw, left = _agreed(raw)
     back, notes = read(raw)
     # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
     turns = [op for op in back['operations'] if op['kind'] in ('shaft', 'groove') and 'either' in op]
@@ -1754,6 +1792,8 @@ def write(plan, route=None):
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    if left:
+        report['streams'] = left
     if why:
         report['not_complete_because'] = why
         from tools import pattern224
