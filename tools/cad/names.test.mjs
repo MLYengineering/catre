@@ -68,6 +68,18 @@ test('the two ends of a partial turn', () => {
   const want = built([{ ...tube, angles: [30, 60] }, chamfer([[cap('A', 'start'), wall]])]), r = settle(new Kernel(oc), { name: 'T', operations: [{ ...tube, either: [{}, { angles: [30, 60], swapped: true }] }, chamfer([[cap('A'), wall]])] }, want.shape);
   assert.equal(r.same, true);
 });
+test('a saved document calls every face of a turn to both sides its end', () => {
+  // The round wall, picked before the two ends had names of their own. It is found by its place, not taken for the flat end.
+  const tube = { kind: 'shaft', name: 'A', plane: 'YZ', axis: 'V', angles: [60, 30], profile: box(5, 0, 25, 40) }, features = toFeatures({ name: 'T', operations: [tube] }), id = features.at(-1).id, K = new Kernel(oc);
+  const first = K.build({ features, parameters: [] }).state.body, wall = K.topology(first).faceInfo.find(f => f.kind === 'cylinder' && f.r > 20);
+  features.push({ id: 'd', type: 'draft', name: 'D', faces: [{ k: 'face', f: `${id}:end`, at: wall.at, kind: 'cylinder' }], neutral: 'XY', angle: 2 });
+  const { state, errors } = K.build({ features, parameters: [] }); assert.deepEqual(errors, {}); assert.equal(state.seen.d.faces[0].kind, 'cylinder');
+});
+test('a round on a sharp edge takes more than one on a square edge', () => {
+  // A wedge of 4 degrees. The round takes r * r * (tan(a / 2) - a / 2) of its section, a = 176 degrees.
+  const a = 176 * PI / 180, h = 100 * Math.tan(PI - a), wedge = { ...BLOCK, to: 200, profile: { points: [[0, 0], [100, 0], [100, h]], edges: [['line'], ['line'], ['line']] } };
+  for (const r of [.3, 3]) gives([wedge, fillet([[side([0, 0], [100, 0]), side([0, 0], [100, h])]], r)], 200 * (50 * h - r * r * (Math.tan(a / 2) - a / 2)));
+});
 test('two rounds that meet in one line', () => {
   const bar = { ...BLOCK, profile: box(0, 0, 60, 10) }, both = [[cap('A'), side([0, 0], [60, 0])], [cap('A'), side([60, 10], [0, 10])]];
   gives([bar, fillet(both, 5)], 6000 - 2 * q(5) * 60); const r = built([bar, chamfer(both, 5)]); assert.deepEqual(r.errors, []); near(r.v, 4500, 5e-6); fails(/radius does not fit/, [bar, fillet(both, 5.1)], 6000);
@@ -80,6 +92,10 @@ test('a thread starts at the face that limits it', () => {
   const rod = { kind: 'shaft', name: 'A', plane: 'YZ', axis: 'V', angles: [360, 0], profile: box(5, 0, 20, 40) }, thread = { kind: 'thread', name: 'T', face: side([20, 0], [20, 40]), depth: 10, pitch: 1 };
   const at = (limit, more) => built([rod, { ...thread, limit, ...more }]).state.threads[0]; const top = at(side([5, 40], [20, 40]), { left: true }), low = at(side([5, 0], [20, 0]));
   assert.deepEqual([top.o[2], top.left, low.o[2], low.left], [40, true, 0, false]);
+  // A bore through the block has no face at its ends but those of the block.
+  for (const [plane, axis] of [['XY', 2], ['YZ', 0]]) for (const [face, z] of [['end', 10], ['start', 0]]) {
+    const { errors, state } = built([{ ...BLOCK, plane }, { ...bore, plane }, { ...thread, depth: 6, face: cap('K', 'side'), limit: cap('K', face) }]); assert.deepEqual(errors, []); assert.equal(state.threads[0].o[axis], z);
+  }
 });
 test('a ring about a flat face: the stored solid says through which point', () => {
   const pin = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 15, profile: { circle: [40, 20, 2] } }, ring = { kind: 'circpattern', name: 'R', features: ['P'], count: 4, line: [[0, 0, 0], [0, 0, 1]] };

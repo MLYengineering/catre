@@ -151,7 +151,7 @@ class Reads(unittest.TestCase):
     def test_what_a_dress_up_works_on_has_to_be_read(self):
         bolt = studio.write(plan(DESIGNS['bolt']))[0]
         back, notes = studio.read(changed(bolt, 'Thread.1', SensThread=1))
-        self.assertEqual((back['operations'][1]['left'], notes), (True, []))
+        self.assertEqual((back['operations'][1]['left'], notes), (True, ['Thread.1: its thread has another sense, and no record shows which. It is taken as left-hand']))
         with self.assertRaisesRegex(studio.Refused, 'left-hand'):
             studio.write(back)
         ring = studio.write(plan(DESIGNS['ring'][:3]))[0]

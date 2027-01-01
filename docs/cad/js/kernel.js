@@ -299,7 +299,7 @@ export class Kernel {
           if (d.Value() < 1e-6) { names[i] = `${prefix}:side:${this.entityAt(to2(sk.frame, m), curves)}`; break; }
         }
       }
-      for (const end of ['start', 'end']) if (op[end]) { const i = ix.of(op[end]); if (i >= 0) names[i] = `${prefix}:${end}${r ? r + 1 : ''}`; }
+      for (const end of ['start', 'end', 'first', 'last']) if (op[end]) { const i = ix.of(op[end]); if (i >= 0) names[i] = `${prefix}:${end}${r ? r + 1 : ''}`; }
       for (let i = 0; i < faces.length; i++) if (!names[i]) {
         const info = this.faceInfo(faces[i]), low = Math.abs(dot(sub(info.at, sk.frame.o), sk.frame.n) - (make.from ?? 0)) < 1e-6;
         names[i] = `${prefix}:${low ? 'start' : 'end'}${r ? r + 1 : ''}`;
@@ -538,10 +538,11 @@ export class Kernel {
         need(all > 0 && all <= 360 + 1e-9, 'the angles add up to more than a full turn');
         const ax = new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), T = new this.oc.gp_Trsf();
         T.SetRotation(ax, -two * Math.PI / 180);
+        // To both sides of its sketch the ends are `first` and `last`. Saved documents call every face of such a turn start or end.
         const make = face => {
           const turn = two ? new this.oc.BRepBuilderAPI_Transform(face, T, true, false) : null, start = turn ? this.oc.TopoDS.Face(turn.Shape()) : face, full = all >= 360 - 1e-9;
           const op = full ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
-          return { Shape: () => op.Shape(), Generated: e => op.Generated(turn ? turn.ModifiedShape(e) : e), ...(full ? {} : { start: op.FirstShape(), end: op.LastShape() }) };
+          return { Shape: () => op.Shape(), Generated: e => op.Generated(turn ? turn.ModifiedShape(e) : e), ...(full ? {} : turn ? { first: op.FirstShape(), last: op.LastShape() } : { start: op.FirstShape(), end: op.LastShape() }) };
         };
         make.full = all >= 360 - 1e-9;
         const tools = this.swept(f, sk, make, f.id);
@@ -613,7 +614,7 @@ export class Kernel {
         need(r > 0, 'the radius has to be positive');
         const r2 = f.variable ? V(f.radius2, 'second radius') : r;
         need(r2 > 0, 'the radius has to be positive');
-        const op = this.fitted(b, picked.map(k => t.edgeInfo[k]), Math.max(r, r2), less => {
+        const op = this.fitted(b, picked, Math.max(r, r2), less => {
           const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
           for (const k of picked) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, t.edges[k]); else op.Add(r - less, t.edges[k]);
           return op;
@@ -628,7 +629,7 @@ export class Kernel {
         need(one > 0 && two > 0, 'the lengths have to be positive');
         // Where all edges lie on one face, and a part that was read says so, the first length is on that face.
         const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
-        const op = this.fitted(b, picked.map(k => t.edgeInfo[k]), Math.max(one, two), less => {
+        const op = this.fitted(b, picked, Math.max(one, two), less => {
           const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
           for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[t.sides[k].includes(rim) ? rim : t.sides[k][0]]);
           return op;
@@ -782,7 +783,8 @@ export class Kernel {
         need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
         const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow;
         // One that was read from a part starts at the end where its limit is. `reverse` takes the other end.
-        let first = big > 0; if (f.limit) { const z = dot(sub(t.faceInfo[this.findFace(b, f.limit)].at, info.o), info.d); first = Math.abs(z - hi) < Math.abs(z - lo); }
+        // A bore that goes through has no face at its end. `top` says which way that was.
+        let first = big > 0; if (f.limit) try { const z = dot(sub(t.faceInfo[this.findFace(b, f.limit)].at, info.o), info.d); first = Math.abs(z - hi) < Math.abs(z - lo); } catch (e) { if (f.limit.top === undefined) throw e; first = big > 0 === f.limit.top; }
         const up = first !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
         state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
@@ -818,8 +820,10 @@ export class Kernel {
   }
   // Two rounds that meet in one line leave the kernel without a face between them. A few millionths of a millimetre are enough for it.
   // It also hands out solids that lost far more than a rim. `most` is more than any rounding of these edges can take or add.
-  fitted(body, edges, size, make, why) {
-    const v = this.volume(body.shape), most = edges.reduce((n, e) => n + e.length, 0) * size * size * 12 + 60 * size ** 3;
+  // That grows with the sharpness of an edge: r * r * (tan(a / 2) - a / 2), where a is the angle between the normals beside it.
+  fitted(body, picked, size, make, why) {
+    const t = this.topology(body), v = this.volume(body.shape), normal = (i, p) => { const f = t.faceInfo[i]; if (f.kind === 'plane') return f.n; if (f.kind !== 'cylinder') return null; const w = sub(p, f.o), r = unit(sub(w, mul(f.d, dot(w, f.d)))); return f.hollow ? mul(r, -1) : r; };
+    const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, e.at)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
     for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }

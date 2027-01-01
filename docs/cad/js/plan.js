@@ -368,7 +368,7 @@ export function toFeatures(plan) {
     // The same face of a copy in a row, a ring or a mirror. Which place comes next in two directions is not known.
     if (t.copy) { const { copy: [p, i], ...own } = t, q = made.get(p); if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}.${i}`; }
     if (!t.face) throw new Error('a face without a name');
-    if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${m.swapped ? { start: 'end', end: 'start' }[t.face] : t.face}`;
+    if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${(m.both ? ['first', 'last'] : ['start', 'end'])[(t.face === 'end') === !m.swapped ? 1 : 0]}`;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
     // Two curves between the same ends are told apart by their middle.
     const middle = q => { const a = P(q.p1), b = P(q.p2); if (q.type !== 'arc') return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const c = P(q.c), g = p => Math.atan2(p[1] - c[1], p[0] - c[0]), s = g(a), w = s + ((g(b) - s + 4 * Math.PI) % (2 * Math.PI)) / 2, r = Math.hypot(a[0] - c[0], a[1] - c[1]); return [c[0] + r * Math.cos(w), c[1] + r * Math.sin(w)]; };
@@ -407,7 +407,7 @@ export function toFeatures(plan) {
         : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }) }); return;
     }
     // A thread starts at the face that limits it.
-    if (op.kind === 'thread') { const { all, ...wall } = edge([op.face], spots[0]), { all: _, ...limit } = edge([op.limit], spots[1]); out.push({ id, type: 'thread', name: op.name, faces: [wall], limit, depth: op.depth, pitch: op.pitch, ...(op.left ? { left: true } : {}) }); return; }
+    if (op.kind === 'thread') { const { all, ...wall } = edge([op.face], spots[0]), { all: _, ...limit } = edge([op.limit], spots[1]), cap = op.limit.face, up = op.limit.feature === op.face.feature && ['start', 'end'].includes(cap) ? made.get(op.limit.feature)?.up : undefined; out.push({ id, type: 'thread', name: op.name, faces: [wall], limit: up === undefined ? limit : { ...limit, top: (cap === 'end') === up }, depth: op.depth, pitch: op.pitch, ...(op.left ? { left: true } : {}) }); return; }
     const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
     let support = op.plane || 'XY', map = q => q; const place = frameOf(op, by);
     if (op.on || by.get(support)) {
@@ -433,7 +433,7 @@ export function toFeatures(plan) {
       out.push({ id, type: 'userpattern', name: op.name, features: op.features.map(q => made.get(q).id), sketch: s }); return;
     }
     const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map)));
-    put(support, entities); made.set(op.name, { id, entities, map, swapped: op.swapped });
+    put(support, entities); made.set(op.name, { id, entities, map, swapped: op.swapped, both: !!op.angles?.[1], up: op.angles ? undefined : place.n.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0) > 0 });
     if (op.kind === 'shaft' || op.kind === 'groove') {
       // The axis of the writer is an axis of its sketch. Drawn here as a line, because a plane of its own may turn the directions.
       const a = map([0, 0]), b = map(op.axis === 'H' ? [10, 0] : [0, 10]), p = [fresh('p'), fresh('p')];

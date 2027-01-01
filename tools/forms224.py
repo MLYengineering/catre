@@ -252,5 +252,9 @@ def along(rows, line, sense, second, place):
 
 
 def told(ops):
-    """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {DECIDES}' for op in ops if 'either' in op]
+    """A note for each operation that can be meant in several ways, and for each thread in a sense no public part has.
+
+    `SensThread` 1 can be the hand or the way a thread runs: `RotationSide` stands beside it and is 1 in all 625 (H-194).
+    A thread changes no solid, so nothing decides."""
+    return [f'{op["name"]}: {DECIDES}' for op in ops if 'either' in op]+[
+        f'{op["name"]}: its thread has another sense, and no record shows which. It is taken as left-hand' for op in ops if op.get('left') or (op.get('thread') or {}).get('left')]

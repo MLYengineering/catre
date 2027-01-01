@@ -1181,7 +1181,22 @@ def _related(ops, owner, turned=(), moved=None):
                 continue
         out.append(new)
         owner[id(new)] = owner.get(id(op), op['name'])
+    # Which end of a partial turn a name calls the end, no record shows (H-212). Only pads and pockets were counted (H-190).
+    ends = {f['feature'] for op in out for f in _facing(op) if f.get('face') in ('start', 'end')}
+    for op in out:
+        if op['kind'] in ('shaft', 'groove') and op['name'] in ends:
+            op['either'] = [dict(way, swapped=other != way.get('swapped', False)) for other in (False, True) for way in op.get('either') or [{}]]
     return out, lost
+
+
+def _facing(x):
+    """Every face that is named anywhere in an operation."""
+    if isinstance(x, dict):
+        if 'feature' in x:
+            yield x
+        x = list(x.values())
+    for q in x if isinstance(x, list) else ():
+        yield from _facing(q)
 
 
 def _side(ref, op, turned=(), moved=None):
@@ -1370,7 +1385,7 @@ def _read_hole(doc, s, name, head=None):
 def _stands(doc, own, rev):
     """Where a hole starts and which way it runs, as [(x, y, its frame)], the likeliest first. More than one where that is not sure.
 
-    Its section says both: nine numbers with the start and the axis, and lines along that axis on the side it drills to (H-198).
+    Its section says both: nine numbers with the start and the axis, which runs along the drill (H-198).
     The sketch that places it has one point of its own, marked 80 in MngFlgs (H-197), and agrees in all but a few parts. `Rev`
     agrees less often, so it speaks only where there is no section.
     """
@@ -1402,11 +1417,14 @@ def _stands(doc, own, rev):
         return [put(seen, way), put(seen, [-c for c in way])]
     drawn = sketch178.Sketch(doc, own['Profile'])
     along = [p[0] for s in drawn.lines for p in drawn.end_points(s)] or [0]
-    way = [float(c)*(-1 if -min(along) > max(along)+1e-6 else 1) for c in values[:3]]
-    first = put([float(c) for c in values[6:]], way)
+    start, way = [float(c) for c in values[6:]], [float(c) for c in values[:3]]
+    ways = [put(start, way)]
+    if -min(along) > max(along)+1e-6:               # no record shows such a section, so the axis itself stays a reading
+        way = [0.0-c for c in way]
+        ways.insert(0, put(start, way))
     if not points:
-        return [first, (0, 0, None)]                # not sure, and no other reading
-    return [first] if max(map(abs, less(values[6:], seen))) < 1e-6 else [first, put(seen, way)]
+        return [*ways, (0, 0, None)]                # not sure, and maybe no other reading
+    return ways if max(map(abs, less(start, seen))) < 1e-6 else [*ways, put(seen, way)]
 
 
 def _same(a, b):

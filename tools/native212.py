@@ -775,7 +775,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
             elif kind == 'Shell':
                 out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), **_faces(rows, rows.link(s, 'FaceList'), name, place, s))
             elif kind == 'Thread':
-                # Both are 0 and 1 in every public thread (H-194), which are right-hand ones. So the other value is the other hand.
+                # They are 0 and 1 in every public thread (H-194). What 1 and 1 means is open. forms224.told says so.
                 side, turn = (rows.field(s, 'SensThread') or {}).get('value') or 0, rows.link(s, 'RotationSide')
                 turn = (rows.rows[turn].get('parameter') or {}).get('value') if turn in rows.rows else None
                 demand(side in (0, 1) and (turn is None or side == 1 or turn == 1), 'its sense is stated in two ways')

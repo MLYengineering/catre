@@ -55,6 +55,22 @@ class Ends(unittest.TestCase):
         self.assertEqual(studio._side(side('S', [0, 0], [40, 0]), shaft, moved=moved), side('S', [5, 0], [5, 40]))
         self.assertIsNone(studio._side(side('S', [0, 1], [40, 0]), shaft, moved=moved))
 
+    def test_which_end_of_a_partial_turn_is_not_known(self):
+        for angles in ([45, 45], [60, 30]):
+            raw = studio.write(plan([dict(kind='shaft', name='S', plane='YZ', profile=rect(5, 0, 20, 40), angles=angles), dict(BLOCK, name='P'), dict(kind='fillet', name='F', radius=1, edges=[[cap('P')]])]))[0]
+            self.assertEqual(studio.read(raw)[1], [])
+            rows = native212.Rows(raw)
+            ribbon, = rows.link(rows.find('F'), 'RibbonList')
+            q, = native212._stated(rows, rows.link(ribbon, 'ObjectList')[0])
+            rows.put(q, '_SpecList', native212.LINK, 0xe4, '', 'link E8', [('to', rows.find('S'))])
+            back, notes = studio.read(rows.raw())
+            self.assertEqual((back['operations'][2]['edges'], [w['swapped'] for w in back['operations'][0]['either']]), ([[cap('S')]], [False, True]))
+            self.assertEqual(notes, ['S: no record shows to which side. The stored solid decides'])
+        # With two readings of its turn there are four.
+        shaft = dict(kind='shaft', name='S', profile=rect(5, 0, 20, 40), angles=[60, 30], either=[{}, dict(angles=[30, 60], swapped=True)])
+        (op, _), _ = studio._related([shaft, dict(kind='shell', name='H', inside=1, outside=0, faces=[cap('S', 'start')], places=[None])], {id(shaft): 'S'})
+        self.assertEqual(op['either'], [dict(swapped=False), dict(angles=[30, 60], swapped=True), dict(swapped=True), dict(angles=[30, 60], swapped=False)])
+
     def test_an_arc_and_the_line_between_its_ends(self):
         half = dict(kind='pad', name='P', profile=dict(points=[[0, -10], [0, 10]], edges=[['line'], ['arc', -10, 0]]))
         ends = side('P', [0, 10], [0, -10])
@@ -171,7 +187,8 @@ class Holes(unittest.TestCase):
                 if f and f['value']:
                     f['value'][0], f['value'][2] = -f['value'][0], -f['value'][2]
         op, notes = self.hole(turned)
-        self.assertEqual((op['frame'][2], op['y'], notes), ([0, -1, 0], -5, []))
+        self.assertEqual((op['frame'][2], op['y'], notes), ([0, -1, 0], -5, ['H: no record shows to which side. The stored solid decides']))
+        self.assertEqual([(w.get('y'), w.get('frame')) for w in op['either']], [(None, None), (5, [[0, 0, 0], [1, 0, 0], [0, 1, 0]])])
 
     def test_a_section_elsewhere_is_one_reading(self):
         op, notes = self.hole(self.numbers(0, 0, 1, 1, 0, 0, 12, 7, 0))
@@ -187,7 +204,7 @@ class Holes(unittest.TestCase):
         raw = studio.write(plan([BLOCK, dict(HOLE, thread=dict(diameter=5, pitch=.8, depth=6))]))[0]
         self.assertNotIn('left', studio.read(raw)[0]['operations'][1]['thread'])
         back, notes = studio.read(changed(raw, 'H', SensThread=1))
-        self.assertEqual((back['operations'][1]['thread']['left'], notes), (True, []))
+        self.assertEqual((back['operations'][1]['thread']['left'], notes), (True, ['H: its thread has another sense, and no record shows which. It is taken as left-hand']))
         with self.assertRaisesRegex(studio.Refused, 'left-hand'):
             studio.write(back)
 
