@@ -87,9 +87,9 @@ class Writes(unittest.TestCase):
         raw = self.parts['beside']
         tree = combine196.Tree.read(raw)
         seen = {what: (up, where) for _, what, up, where in combine196.drawn(tree, combine196.display_of(raw))}
-        self.assertEqual((seen['on its own'], seen['taken by a boolean']), (('no node', 'nothing'),)*2)
+        self.assertEqual((seen['on its own'], seen['taken by a boolean']), (('the part', 'nothing'), ('the host body', 'nothing')))
         known = json.loads(Path('state/h196.json').read_text())['display']
-        self.assertEqual([known[f'{w}: under no node, drawn: nothing'] for w in ('on its own', 'taken by a boolean')], [[84, 44, 7], [6, 5, 3]])
+        self.assertEqual([known[f'{w}, drawn: nothing'] for w in ('on its own: under the part', 'taken by a boolean: under the host body')], [[29, 20, 8], [356, 112, 20]])
         never = unbuilt193.describe(raw)['features_never_built']
         self.assertLessEqual({'Pad.2', 'Pad.4', 'Pad.5', 'Remove.1'}, {f['name'] for f in never})
 
@@ -155,7 +155,7 @@ class Reads(unittest.TestCase):
             rows.put(s, 'Activity', LINK, 0xc4, '', 'link E8', ('to', rows.size('LENGTH', s, 'Activity', 0)))
             rows.rows[s]['fields'] = [f for f in rows.rows[s]['fields'] if f['name'] not in ('Context', '_AlgorithmConfiguration', 'FeatureKeep')]
             raw = rows.raw()
-            self.assertEqual({f[0] for f in combine196.check_part(raw)}, {'mesh'})
+            self.assertEqual(combine196.check_part(raw), [])
             self.assertEqual(kinds(raw), (f'pad body pad {kind.lower()}', []))
 
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
@@ -177,7 +177,7 @@ class Reads(unittest.TestCase):
             listed.remove(b)
         rows.put(2, '_FtrList', LIST, 0xe4, '', 'link E8', [('to', k) for k in listed])
         raw = rows.raw()
-        self.assertEqual({f[0] for f in combine196.check_part(raw)}, {'mesh'})
+        self.assertEqual(combine196.check_part(raw), [])
         back, notes = studio.read(raw)
         self.assertEqual((notes, studio.agrees(studio.checked(plan(DESIGNS['both'])), back)), ([], []))
 

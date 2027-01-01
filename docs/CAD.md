@@ -52,7 +52,7 @@ plan again and compares the solids in both directions, body by body. Only equal 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
 | complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with four rounded corners and one to four through holes | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations and rounded corners were not |
-| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -148,6 +148,8 @@ python3 -m catre.studio read New.CATPart
 Python 3.11 or later with SciPy. The same module runs in the page.
 
 ## For developers
+
+What public CATParts showed, by operation and ready to call: [for the CAD program](FOR-CAD.md).
 
 The page is plain JavaScript in [docs/cad/js](cad/js), without a build step. After a
 change in `catre/` or `tools/` renew its copy of the Python code.

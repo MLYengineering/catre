@@ -1756,18 +1756,31 @@ def complete(plan):
         return False
 
 
+def _agreed(raw):
+    """The specification as it is, with streams that no longer speak of the plate it was begun with (H-229): (part, notes)."""
+    from tools import unbuilt229
+    try:
+        made = unbuilt229.consistent(raw)
+    except unbuilt229.Refused as exc:
+        made, why = raw, [f'the streams still name rows of the plate it was begun with: {exc}']
+    else:
+        why = []
+    wrong, notes = unbuilt229.check(made)
+    return made, why+[f'{k}: {n}' for k, n in [*wrong.items(), *notes.items()]]
+
+
 def write(plan, route=None):
     """A CATPart for a plan -> (bytes, report). route: None takes the strongest, or name one."""
     plan = checked(plan)
     demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
-    why = None
-    raw = None
+    why, raw, left = None, None, []
     if route != 'specification':
         raw, why = _complete(plan)
         taken = 'complete'
         demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
         raw, taken = _specification(plan), 'specification'
+        raw, left = _agreed(raw)
     back, notes = read(raw)
     # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
     turns = [op for op in back['operations'] if op['kind'] in ('shaft', 'groove') and 'either' in op]
@@ -1779,6 +1792,8 @@ def write(plan, route=None):
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    if left:
+        report['streams'] = left
     if why:
         report['not_complete_because'] = why
         from tools import pattern224
