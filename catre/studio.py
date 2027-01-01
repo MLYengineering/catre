@@ -1094,6 +1094,8 @@ def read(raw):
             said.append(f'{name}: {exc}')
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, AttributeError, ArithmeticError, StructError):
             said.append(f'{name}: its rows are not read')
+        if len(out) > before and kind != 'Solid' and forms224.short(doc, s):
+            changed(lambda op: forms224.either(op, [{}]), before)      # what its short row says is missing
         if any(map(body224.shifts, out[:before])):
             changed(body224.behind, before)
         if idle is not False:

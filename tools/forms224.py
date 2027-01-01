@@ -401,8 +401,8 @@ def domains(doc, s, kind, name):
             shapes, sure = [(mine[0], next_inside([r for r, _ in loops if r is not mine[0] and S._inside(r, mine[0])]))], True
         else:
             # Lines that cross or branch, or several outlines. Its region is what the picked curves enclose.
-            rings, held = regions224.bounded(doc.curves, home, names)
-            shapes, sure = [], len(rings) == 1
+            rings, held, entire = regions224.bounded(doc.curves, home, names)
+            shapes, sure = [], entire and len(rings) == 1
             for outer, inner in regions(rings):
                 more, runs = regions224.others(doc.curves, home, held, outer, lambda e: S._drawn(doc, e, name))
                 shapes.append((outer, next_inside(inner+more)))
@@ -467,13 +467,15 @@ def split(doc, rows, s, name, place):
 def spots(part, home, count):
     """The points of a sketch that a UserPattern goes to, and whether they are the ones a feature is offered. NbCopy
     counts them and one more (H-194). Where those points are not as many, another sort of point can be meant."""
-    held = [e for e in [*part.owned.get(home, ()), *(u for _, taken in part.sets(home) for u in taken)]]
+    own = part.owned.get(home, ())
+    held = [*own, *(u for _, taken in part.sets(home) for u in taken)]
     curves = [c for e in held for c in [part.curve(e)] if c]
+    tips = [q for e in own for c in [part.curve(e)] if c for q in (c.start, c.end)]
     near = lambda v, all: any(hypot(v[0]-q[0], v[1]-q[1]) < 1e-6 for q in all)
     ends, middles = [q for c in curves for q in (c.start, c.end)], [c.numbers[:2] for c in curves if c.kind in ('circle', 'ellipse')]
-    every = [(v[:2], part.flags(e) & 3, e in part.owned.get(home, ())) for e in held if part.shape(e) == 'point' for v in [part.numbers(e)] if v and len(v) >= 2]
+    every = [(v[:2], part.flags(e) & 3, e in own) for e in held if part.shape(e) == 'point' for v in [part.numbers(e)] if v and len(v) >= 2]
     free = [(v, help, mine) for v, help, mine in every if not near(v, ends)]
-    sorts = [[v for v, help, mine in free if mine and not help], [v for v, help, _ in free if not help], [v for v, help, _ in free if not help and not near(v, middles)],
+    sorts = [[v for v, help, mine in every if mine and not help and not near(v, tips)], [v for v, help, _ in free if not help], [v for v, help, _ in free if not help and not near(v, middles)],
              [v for v, _, _ in free if not near(v, middles)], [v for v, _, _ in free], [v for v, help, _ in every if not help], [v for v, _, _ in every]]
     for n, found in enumerate(sorts):
         found = [list(map(float, v)) for i, v in enumerate(found) if not n or not near(v, found[:i])]
@@ -538,6 +540,23 @@ def along(rows, line, sense, second, place, item=None):
         return [one] if sure else [one, back(one), other, back(other)]
     one = [way*x for x in place().line_of(line)[1]]
     return [one, back(one)]
+
+
+def short(doc, s):
+    """A feature leads to a row of which only the start is read: itself, through a row it owns, or through what its sketches draw."""
+    from tools import sketch197 as K
+    lost = {q for q, o in doc.objects.items() if o.get('opaque')}
+    if not lost:
+        return False
+    links = doc.links[s]['links']
+    thin = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'Thin'), None)
+    idle = set() if thin else {links.get(k) for k in ('ThickThin1', 'ThickThin2')}         # of a wall that is none
+    leads = lambda q: {t for to in doc.links[q]['links'].values() for t in doc.serials(to)} if q in doc.links else set()
+    near = {t for q in doc.below(s) for t in leads(q)}-idle-{q for q in lost if doc.objects[q]['kind'] == 'MFparameter'}        # names a size once more
+    kind = lambda q: K.EARLY.get(doc.objects[q]['kind'], doc.objects[q]['kind']) if q in doc.objects else ''
+    drawn = lambda q: K.SHAPES.get(kind(q)) not in (None, 'point') or 'Geom' in kind(q) or 'mported3D' in kind(q)
+    held = {q for t in near if kind(t) in K.SKETCHES for q in leads(t) if drawn(q)}
+    return bool(lost & (near | held | {q for t in held for q in doc.serials(doc.links[t]['links'].get('_FtrList'))}))
 
 
 def told(ops):

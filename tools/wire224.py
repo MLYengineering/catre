@@ -255,7 +255,7 @@ def outline(doc, s):
     if kind == 'FeatureWIREREDGE':
         from tools import regions224
         home, held = _named(doc, s)
-        rings, _ = regions224.bounded(doc.curves, home, {doc.curves.report(e) for e in held})
+        rings, *_ = regions224.bounded(doc.curves, home, {doc.curves.report(e) for e in held})
         return S._frame(doc, home), rings
     if kind == 'GSMCircle':
         o, n, x, r, angles = _round(part, s)

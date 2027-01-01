@@ -400,6 +400,15 @@ def _planes(doc, taken):
     return out
 
 
+def _support(doc, s, field):
+    """What the sketch of a feature slides on. Nothing where its outline is no sketch, or a surface makes the solid.
+    A MultiPad names its sketch itself, the others through a row of their own."""
+    links = lambda q: doc.links[q]['links'] if q in doc.links else {}
+    found = doc.serials(links(s).get(field))
+    found = [q for t in found for q in ([t] if doc.objects[t]['kind'] in ('PRTSketch', 'Sketch') else doc.serials(links(t).get('ProfileList')))]
+    return links(links(found[0]).get('AbsoluteAxis')).get('GenerElts') if found else None
+
+
 def standing(raw, doc, ops, homes, owner):
     """A plan that was read, with the planes of the part, and each sketch on the plane or face it follows.
 
@@ -419,9 +428,7 @@ def standing(raw, doc, ops, homes, owner):
     for op in ops:
         new = op
         if op['kind'] in SKETCHED and id(op) in homes:
-            links = doc.links[homes[id(op)]]['links']
-            sketch = links.get('Sketch') if op['kind'] == 'hole' else (doc.serials(doc.links[links['Profile']]['links'].get('ProfileList')) or [None])[0]
-            to = doc.links[doc.links[sketch]['links']['AbsoluteAxis']]['links'].get('GenerElts')
+            to = _support(doc, homes[id(op)], 'Sketch' if op['kind'] == 'hole' else 'Profile')
             kind = doc.objects.get(to, {}).get('kind') if isinstance(to, int) else None
             if to in planes:
                 new = _led(op, [dict(plane=planes[to]['name'])], named)

@@ -4,9 +4,9 @@ import unittest
 
 from catre import studio
 from catre.check_document import read_regions
-from tools import empty192, k24, native212, rows187
+from tools import empty192, forms224, k24, native212, rows187
 from tools.graft172 import SPEC
-from tools.test_native212 import DESIGNS, plan
+from tools.test_native212 import BLOCK, DESIGNS, pad, plan
 from tools.test_rows187 import early, frame
 
 
@@ -44,6 +44,23 @@ class Forms(unittest.TestCase):
         raw = studio.write(plan(DESIGNS['fillet']))[0]
         back, notes = studio.read(led(raw, lambda spec: short(spec, 'CstEdgeRibbon')))
         self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1'], ['EdgeFillet.1: it holds a short row, which is not read']))
+
+    def test_a_pad_with_a_short_row_waits_for_the_stored_solid(self):
+        raw = studio.write(plan([BLOCK, pad('B', dict(circle=[0, 0, 5]), 30), *DESIGNS['fillet'][1:]]), 'specification')[0]
+        doubt = f'Pad.1: {forms224.DOUBTED}'
+        for kind, want in (('PrismLimitType', [doubt]), ('MFparameter', []), ('2DPoint', []), ('ConstraintDYS', []), ('AREA', [])):
+            self.assertEqual(studio.read(led(raw, lambda spec: short(spec, kind)))[1], want, kind)
+        # The circle moves into the sketch of the block, where it is an opening. Written short it would be lost in silence.
+        rows = native212.Rows(raw)
+        one, two = (rows.uses(rows.find(n))[0] for n in ('Pad.1', 'B'))
+        circle = next(s for s, o in rows.rows.items() if o['kind'] == '2DCircle' and o['link']['owner'] == two)
+        rows.rows[circle]['link']['owner'] = one
+        f = rows.field(one, '_FtrList')
+        rows.put(one, '_FtrList', f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in [*rows.link(one, '_FtrList'), circle]])
+        raw = rows.raw()
+        self.assertEqual(len(studio.read(raw)[0]['operations'][0]['inner']), 1)
+        back, notes = studio.read(led(raw, lambda spec: short(spec, '2DCircle')))
+        self.assertEqual(('inner' in back['operations'][0], doubt in notes), (False, True))
 
     def test_what_is_only_read_cannot_be_written(self):
         spec = read_regions(studio.write(plan(DESIGNS['fillet']))[0])[SPEC].payload

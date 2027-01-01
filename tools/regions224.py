@@ -4,7 +4,8 @@ The domain names the elements its region is bounded by (H-197, tools.sketch197.t
 piece of one bounds it. The named curves alone are cut where they meet, and what they enclose is traced. The region is the
 one cell that every named element has a piece of. Where there is none or more than one, nothing is chosen.
 
-    bounded(part, home, picked)     [[(element, from, to)], …] and whether other curves of the sketch run into it
+    bounded(part, home, picked)     the outlines, the elements that bound them, and whether each does so as a whole
+    others(part, home, mine, …)     what else of the sketch lies in an outline, and whether anything runs into it
 """
 from math import atan2, cos, dist, hypot, sin, tau
 
@@ -232,21 +233,23 @@ def _held(v):
 
 
 def bounded(part, home, numbers):
-    """The outlines that the named elements make, and the elements: one for each group of them that hangs together."""
+    """The outlines that the named elements make, one for each group of them that hangs together, the elements, and whether
+    each bounds its outline as a whole. Only of such the region is known (H-197), not of pieces that others cut out."""
     inner = [e for _, held in part.sets(home) for e in held]
     named = {n: [e for e in dict.fromkeys([*K.profile(part, home), *part.owned.get(home, ()), *inner]) if part.report(e) == n] for n in numbers}
     demand(all(len(found) == 1 for found in named.values()), 'a domain names a curve that its sketch does not hold once')
     mine = [found[0] for found in named.values()]
-    found, left, out = cells(part, mine), set(mine), []
+    found, left, out, entire = cells(part, mine), set(mine), [], True
     covers = [set().union(*(p.same for p, _ in ring)) for ring in found]
     for group in _groups(found):
         whole = set().union(*(covers[i] for i in group))
         fit = [i for i in group if covers[i] == whole]
         demand(len(fit) == 1, WHY)
         out.append(outline(found[fit[0]]))
+        entire = entire and all(p.b-p.a > 1-1e-9 for p, _ in found[fit[0]])
         left -= whole
     demand(out and not left, WHY)              # an element that bounds nothing here
-    return out, mine
+    return out, mine, entire
 
 
 def _groups(found):

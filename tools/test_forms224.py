@@ -341,6 +341,10 @@ class Spots(unittest.TestCase):
         self.assertEqual(found(1, *help), ([[9, 9]], False))
         self.assertEqual(found(4, *free, *ends), ([[0, 0], [5, 0], [30, 0], [40, 0]], False))
         self.assertEqual(found(2, *free, dot(13, 5, 0)), ([[0, 0], [5, 0]], False))
+        # A point at the end of an edge that was taken from the solid is one of its own all the same.
+        edge = [lambda home: sketch197.Row(40, 'R7ProjectedGeometrySet', home, 0, None, None, {}, {}, dict(_FtrList=[41]), None),
+                lambda home: sketch197.Row(41, 'Imported3DGeometry', 40, 0, None, None, dict(DataType=2, DataBloc=[5.0, 0.0, 1.0, 0.0, 0.0, 9.0, 1]), {}, {}, None)]
+        self.assertEqual(found(2, *free, *edge), ([[0, 0], [5, 0]], True))
         with self.assertRaisesRegex(native212.Refused, 'not those of the sketch'):
             found(7, *free, *ends, *middle)
 

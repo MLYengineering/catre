@@ -196,5 +196,89 @@ class Wires(unittest.TestCase):
         self.refused('nothing between', wire224.thick, self.doc, make(self.add('GSMFill', Boundary=home), 0.0, 0.0), 'N')
 
 
+class Rows(native212.Rows):
+    """Rows of kinds that no writer has, in the bytes of a part. Their types are not asked for."""
+    def type(self, kind):
+        try:
+            return super().type(kind)
+        except ValueError:
+            return super().type('GSMPlane')
+
+    def new(self, kind, owner=2, values=(), **links):
+        s = self.add(kind, owner, None, 8, native212.CONTAINER if owner == 2 else None)
+        for name, value in dict(values).items():
+            self.put(s, name, 28 if isinstance(value, int) else 18, 0xc4 if isinstance(value, int) else 0xc0, '', 'value E8', value)
+        for name, to in links.items():
+            self.lead(s, name, to)
+        return s
+
+    def lead(self, s, name, to):
+        size = lambda v: ('to', self.size('LENGTH', s, name, v) if isinstance(v, float) else v)
+        many = isinstance(to, list)
+        self.put(s, name, native212.LIST if many else native212.LINK, 0xe4 if many else 0xc4, '', 'link E8', [*map(size, to)] if many else size(to))
+
+    def bare(self, s, kind, **links):
+        """A pad as a feature of another kind, with its place in the body and nothing else."""
+        o, keep = self.rows[s], ('ResultIN', 'ResultOUT', 'MMAlias', '_FtrList')
+        o.update(kind=kind, fields=[f for f in o['fields'] if f['name'] in keep])
+        o['link']['links'] = [l for l in o['link']['links'] if l[0] in keep]
+        for name, to in links.items():
+            self.lead(s, name, to)
+
+
+class Parts(unittest.TestCase):
+    """Whole parts through studio.read, where a plan also gets its planes and supports."""
+    def setUp(self):
+        self.rows = rows = Rows(studio.write(plan([BLOCK, pad('B', rect(0, 0, 5, 5), 30)]), 'specification')[0])
+        self.s = rows.find('B')
+        self.home, = rows.uses(self.s)
+        self.up = rows.new('GSMDirection', RatioX=0.0, RatioY=0.0, RatioZ=1.0)
+
+    def last(self):
+        back, notes = studio.read(self.rows.raw())
+        self.assertEqual([o['name'] for o in back['operations']], ['Pad.1', 'B'])
+        self.assertEqual(notes, forms224.told(back['operations']))
+        return back['operations'][-1]
+
+    def point(self, *q):
+        return self.rows.new('GSMPoint', TypeObject=self.rows.new('GSMPointCoord', Values=list(map(float, q))))
+
+    def test_a_pad_on_a_circle(self):
+        rows = self.rows
+        made = rows.new('GSMCircleCtrRad', Center=self.point(3, 2, 0), Support=native212._plane(rows, 'XY'), Radius=4.0)
+        rows.lead(rows.link(self.s, 'Profile'), 'ProfileList', [rows.new('GSMCircle', values=dict(Limits=1), TypeObject=made)])
+        op = self.last()
+        self.assertEqual((op['profile'], op['frame'][0], len(op['either'])), (dict(circle=[0, 0, 4]), [3, 2, 0], 2))
+
+    def test_surfaces(self):
+        rows = self.rows
+        rows.bare(self.s, 'CloseSurface', CloseElement=rows.new('GSMExtrude', Element1=self.home, Direction=self.up, Length1=30.0, Length2=0.0))
+        self.assertEqual([self.last()[k] for k in ('kind', 'from', 'to')], ['pad', 0, 30])
+        rows.bare(self.s, 'ThickSurface', Surface=rows.new('GSMFill', Boundary=self.home), TopOffset=2.0, BotOffset=0.0)
+        self.assertEqual([self.last()[k] for k in ('kind', 'from', 'to')], ['pad', 0, 2])
+
+    def test_a_rib_along_a_helix(self):
+        rows = self.rows
+        line = rows.new('GSMLine', TypeObject=rows.new('GSMLinePtPt', FirstPoint=self.point(0, 0, 0), SecondPoint=self.point(0, 0, 1)))
+        path = rows.new('GSMHelix', Direction=line, RefPoint=self.point(20, 0, 5), Pitch=10.0, Number=25.0)
+        rows.bare(self.s, 'Rib', ExtendedProfile=rows.new('Profile', ProfileList=[self.home]), ExtendedCenterCurve=rows.new('CenterCurve', Item=path), Direction=rows.new('PullDir'),
+                  **{k: rows.new('SimpleLimit', Type=rows.new('SweepLimitType')) for k in ('EndLimit', 'StartLimit')})
+        op = self.last()
+        self.assertEqual((op['kind'], op['path']['space'][0][0], len(op['either'])), ('rib', 'helix', 8))
+
+    def test_a_multipad(self):
+        rows, (length, short) = self.rows, [self.rows.link(self.s, k) for k in ('EndLimit', 'StartLimit')]
+        curves = studio._opened(rows.raw())
+        studio._curves(curves, self.home)
+        numbers = [curves.curves.report(e) for e in curves.curves.owned[self.home] if curves.curves.shape(e) == 'line']
+        edge = lambda n: rows.new('BrpWire', _Support=rows.new('ShortBrpLocation', values=dict(_Label=f'2(E,{n})'), _SpecList=[self.home]))
+        picked = rows.new('FeatureWIREREDGE', Label=edge(numbers[0]), SuperBRep=rows.new('FeatureSuperBRep', Inits=[*map(edge, numbers[1:])]))
+        domain = rows.new('ExtrusionDomain', self.s, Profile=rows.new('Profile', ProfileList=[picked]), EndLimit=length, StartLimit=short)
+        rows.lead(rows.link(self.s, 'Direction'), 'Direction', self.home)
+        rows.bare(self.s, 'MultiPad', Direction=rows.link(self.s, 'Direction'), Profile=self.home, DomainList=[domain])
+        op = self.last()
+        self.assertEqual((op['kind'], op['to'], len(op['profile']['points']), 'either' in op), ('pad', 30, 4, False))
+
+
 if __name__ == '__main__':
     unittest.main()
