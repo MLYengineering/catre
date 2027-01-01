@@ -59,10 +59,33 @@ class Writes(unittest.TestCase):
         smooth = copy.deepcopy(p)
         del smooth['operations'][1]['thread']
         self.assertEqual(studio.agrees(studio.checked(p), studio.read(studio.write(smooth)[0])[0]), ['Hole.2: thread'])
+        fields = {f['name']: f['value'] for d in [studio._doc(raw)] for f in d.objects[d.find('Hole.3')]['fields']}
+        self.assertEqual((fields['ThdBottomType'], fields['ThreadType'], fields['BottomType']), (0, 1, 0))
         # The same fields and parameters as the shipped threaded hole, apart from its table of standards.
         kinds = lambda raw, name: sorted((d.objects[s]['kind'], d.objects[s]['role']) for d in [studio._doc(raw)] for s in d.below(d.find(name)) if d.owner[s] == d.find(name))
         k16 = (Path(__file__).resolve().parents[1]/'examples/features/K16_thread.CATPart').read_bytes()
         self.assertEqual(kinds(raw, 'Hole.2'), kinds(k16, 'Bore_Metric'))
+
+    def test_holes_and_sketches_in_frames(self):
+        top = dict(plane='frame', frame=[[0, 0, 20], [1, 0, 0], [0, -1, 0]])
+        r = 2**.5/2
+        slope = dict(plane='frame', frame=[[0, 0, 20], [1, 0, 0], [0, r, r]])
+        hole = lambda x, y, **more: dict(kind='hole', x=x, y=y, diameter=8, **more)
+        raw, back = self.both(plan(PLATE, hole(0, 20, depth=9, **top), hole(40, 20, counterbore=[14, 5]), hole(40, -20, depth=15, bottom=118, counterbore=[14, 5], thread=dict(diameter=10, pitch=1.5, depth=9), **top),
+                                   hole(-40, 0, depth=12, bottom=90), op('pocket', circle(0, 0, 9), 0, 5, **slope), op('pad', rect(5, 5, 20, 20), -3, 5, **slope)), 'specification')
+        doc = studio._doc(raw)
+        support = lambda name: doc.links[doc.find(name)]['links'].get('AbsoluteAxis')
+        planes = [name for name in ('Sketch.Pad.1', 'Sketch.Pocket.6', 'Sketch.Pad.7') if 'GenerElts' in doc.links[support(name)]['links']]
+        self.assertEqual(planes, ['Sketch.Pad.1'])
+        wrong = copy.deepcopy(back)
+        wrong['operations'][1]['frame'][0][2] = 19
+        self.assertEqual(studio.agrees(back, wrong), ['Hole.2: plane'])
+
+    def test_an_outline_is_driven_by_its_constraints(self):
+        slot = dict(SLOT, constraints=[['horizontal', 0], ['radius', 1], ['distance', 'c1', 'V'], ['distance', 'c1', 'H'], ['length', 0]])
+        raw, _ = self.both(plan(op('pad', rect(5, 5, 90, 60), 0, 20), op('pocket', slot, 0, 9)), 'specification')
+        found = sorted((p.name.split('\\')[-1], p.value) for p in universal.open(raw).parameters if p.name and 'Sketch.Pocket' in p.name and p.value is not None)
+        self.assertEqual(found, [('Length', 20), ('Offset', 20), ('Offset', 20), ('Radius', 5)])
 
     def test_limits_of_one_and_zero_are_written_as_one_byte_and_read(self):
         for a, b in ((0, 1), (1, 2), (-1, 1), (-5, -4), (1, 8.25)):

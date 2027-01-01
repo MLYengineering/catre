@@ -1,19 +1,41 @@
 // From a finished design, or from any solid, to a plan for the CATPart writer: pads, pockets and holes with closed
 // outlines on the three origin planes. Every plan is built again here and compared with the solid it came from.
-import { add, sub, mul, dot, dist, PLANES, to3, to2, frameFor, arc3 } from './geom.js';
+import { add, sub, mul, dot, dist, cross, unit, PLANES, to3, to2, frameFor, arc3 } from './geom.js';
 import { regions, chains, nested, reversed } from './profile.js';
 
 const AXES = [['XY', 2], ['ZX', 1], ['YZ', 0]];
 const clean = x => { const r = Math.round(x * 1e7) / 1e7; return Object.is(r, -0) ? 0 : r; };
 
 // A loop of curves as an outline of the plan.
-function outline(loop, map) {
+function outline(loop, map, sketch) {
   if (loop.length === 1 && loop[0].kind === 'circle') return { circle: [...map(loop[0].c).map(clean), clean(loop[0].r)] };
   if (loop.some(c => c.kind === 'spline')) throw new Error('a spline cannot be written to a CATPart yet');
   return {
     points: loop.map(c => map(c.a).map(clean)),
     edges: loop.map(c => c.kind === 'line' ? ['line'] : ['arc', ...map([c.c[0] + c.r * Math.cos(c.a0 + c.sweep / 2), c.c[1] + c.r * Math.sin(c.a0 + c.sweep / 2)]).map(clean)]),
+    ...kept(loop, sketch),
   };
+}
+// The constraints of a sketch that the writer can take along, by the number of an edge.
+function kept(loop, sketch) {
+  if (!sketch?.constraints?.length) return {};
+  const at = new Map(loop.map((c, i) => [c.id, i])), ent = new Map(sketch.entities.map(e => [e.id, e])), out = [], seen = new Set();
+  const put = c => { const k = JSON.stringify(c); if (!seen.has(k)) { seen.add(k); out.push(c); } };
+  const P = id => { const e = ent.get(id); return e && [e.x, e.y]; }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
+  const spot = id => { const e = ent.get(id); if (!e) return null; if (e.type === 'arc' && at.has(id)) return `c${at.get(id)}`; if (e.type !== 'point') return null; const arc = loop.findIndex(c => c.kind === 'arc' && near(c.c, P(id))); if (arc >= 0) return `c${arc}`; const i = loop.findIndex(c => near(c.a, P(id))); return i < 0 ? null : `p${i}`; };
+  for (const c of sketch.constraints) {
+    const [a, b] = c.refs, i = at.get(a);
+    if ((c.type === 'horizontal' || c.type === 'vertical') && c.refs.length === 1 && i !== undefined) put([c.type, i]);
+    else if (c.type === 'length' && i !== undefined) put(['length', i]);
+    else if ((c.type === 'radius' || c.type === 'diameter') && i !== undefined && loop[i].kind === 'arc') put(['radius', i]);
+    else if (['distance', 'distanceX', 'distanceY'].includes(c.type)) {
+      const fix = [a, b].find(r => ['O', 'H', 'V'].includes(r)), other = fix === a ? b : a, e = ent.get(other); if (!fix || !e) continue;
+      const axis = c.type === 'distanceX' ? 'V' : c.type === 'distanceY' ? 'H' : fix; if (axis === 'O') continue;
+      const q = e.type === 'line' ? spot(e.p1) : spot(other), p = e.type === 'line' ? P(e.p1) : e.type === 'arc' ? P(e.c) : P(other);
+      if (q && Math.abs(p[axis === 'H' ? 1 : 0]) > 1e-6) put(['distance', q, axis]);
+    }
+  }
+  return out.length ? { constraints: out } : {};
 }
 
 // The origin plane a sketch is parallel to, and how its coordinates and distances read there.
@@ -22,12 +44,13 @@ function onto(frame) {
     const p = PLANES[name];
     if (Math.abs(Math.abs(frame.n[i]) - 1) < 1e-9) return { name, p, map: q => to2(p, to3(frame, ...q)), at: dot(frame.o, p.n), way: Math.sign(dot(frame.n, p.n)) };
   }
-  throw new Error('its sketch is not parallel to an origin plane');
+  return { name: 'frame', p: { ...frame }, map: q => q, at: 0, way: 1, frame: framed(frame) };
 }
+const framed = f => [f.o, f.h, f.v].map(v => v.map(x => { const r = Math.round(x * 1e12) / 1e12; return Object.is(r, -0) ? 0 : r; }));
 
-function prisms(kind, name, regionsOf, where, a, b) {
+function prisms(kind, name, regionsOf, where, a, b, sketch) {
   const lo = where.at + where.way * (where.way > 0 ? a : b), hi = where.at + where.way * (where.way > 0 ? b : a), out = [];
-  const op = (k, loop) => ({ kind: k, name: out.length ? `${name}_${out.length + 1}` : name, plane: where.name, from: clean(lo), to: clean(hi), profile: outline(loop, where.map) });
+  const op = (k, loop) => ({ kind: k, name: out.length ? `${name}_${out.length + 1}` : name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(lo), to: clean(hi), profile: outline(loop, where.map, sketch) });
   for (const r of regionsOf) {
     out.push(op(kind, r.outer));
     for (const h of r.holes) {
@@ -38,20 +61,14 @@ function prisms(kind, name, regionsOf, where, a, b) {
   return out;
 }
 
-// A cylinder cut as a Hole where it starts on XY and runs up, else as a round pocket with two limits.
-function bore(name, at, d, parts, box, thread) {
-  const where = onto({ o: at, h: [1, 0, 0], v: [0, 1, 0], n: d }), c = to2(where.p, at).map(clean), z = where.at;
-  const end = parts[parts.length - 1], up = where.way > 0, through = end.through;
-  const range = (t0, t1) => up ? [clean(z + t0), clean(z + t1)] : [clean(z - t1), clean(z - t0)];
-  const low = box[0][['YZ', 'ZX', 'XY'].indexOf(where.name)];
-  // The thread is measured from xy. From the other side it fits only where it reaches all the way.
-  const more = thread && (up || thread.depth >= box[1][2] - box[0][2] - 1e-6) ? { thread } : {};
-  if (where.name === 'XY' && parts.length === 1 && through && low > -1e-6) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: null, ...more }];
-  if (where.name === 'XY' && up && Math.abs(z) < 1e-9 && !through) {
-    if (parts.length === 1 && c[0] && c[1]) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to), ...more }];
-    if (parts.length === 2) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to), counterbore: [clean(2 * parts[0].r), clean(parts[0].to)], ...more }];
-  }
-  return parts.map((q, i) => { const [a, b] = range(i && !through ? 0 : q.from, q.to); return { kind: 'pocket', name: i ? `${name}_${i + 1}` : name, plane: where.name, from: a, to: b, profile: { circle: [...c, clean(q.r)] } }; });
+// A hole. It starts on xy where that gives the same cut, else its sketch stands in a frame of its own.
+function bore(name, at, d, h, size, box) {
+  const { r, depth, head, thread, bottom } = size, more = { ...(thread ? { thread } : {}), ...(head ? { counterbore: head } : {}), ...(bottom ? { bottom } : {}) };
+  const up = d[2] > 1 - 1e-9, along = Math.abs(d[2]) > 1 - 1e-9, simple = !Object.keys(more).length;
+  const base = { kind: 'hole', name, diameter: clean(2 * r), depth: depth === null ? null : clean(depth), ...more };
+  if ((along && simple && depth === null && box[0][2] > -1e-6) || (up && Math.abs(at[2]) < 1e-9)) return [{ ...base, x: clean(at[0]), y: clean(at[1]) }];
+  const o = mul(d, dot(at, d)), v = cross(d, h), f = { o, h, v, n: d }, [x, y] = to2(f, at).map(clean);
+  return [{ ...base, x, y, plane: 'frame', frame: framed(f) }];
 }
 
 // The features of the design, one by one. Throws with the name of the first that has no counterpart.
@@ -59,19 +76,18 @@ export function fromFeatures(K, doc, built) {
   const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape);
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
-    const p = PLANES[op.kind === 'hole' ? 'XY' : op.plane];
-    const q2 = q => to2(p, T(to3(p, ...q))).map(clean);
+    // The frame moves along. A mirrored one is made right-handed again by turning its vertical direction.
+    const p = op.plane === 'frame' ? { o: op.frame[0], h: op.frame[1], v: op.frame[2], n: cross(op.frame[1], op.frame[2]) } : PLANES[op.plane || 'XY'];
+    const o = T(p.o), turn = w => sub(T(add(p.o, w)), o), h = turn(p.h), n = turn(p.n), v = cross(n, h), there = { o, h, v, n };
+    const pr = op.kind === 'hole' ? null : op.profile, at = q => T(to3(p, ...q)), name = `${op.name}_${tag}`;
     if (op.kind === 'hole') {
-      if (Math.abs(T([0, 0, 0])[2]) > 1e-9 || Math.abs(T([1, 0, 0])[2]) > 1e-9 || Math.abs(T([0, 1, 0])[2]) > 1e-9) throw new Error('a hole leaves its plane');
-      const [x, y] = q2([op.x, op.y]);
-      return { ...op, name: `${op.name}_${tag}`, x, y };
+      const { thread, counterbore: head, bottom } = op, [made] = bore(name, at([op.x, op.y]), n, h, { r: op.diameter / 2, depth: op.depth, head, thread, bottom }, box);
+      return made;
     }
-    const n = sub(T(add(p.o, p.n)), T(p.o)), s = dot(n, p.n);
-    if (Math.abs(Math.abs(s) - 1) > 1e-9) throw new Error('an instance leaves the direction of its plane');
-    const z = dot(T(p.o), p.n), a = z + s * op.from, b = z + s * op.to;
-    const pr = op.profile.circle ? { circle: [...q2(op.profile.circle.slice(0, 2)), op.profile.circle[2]] }
-      : { points: op.profile.points.map(q2), edges: op.profile.edges.map(e => e[0] === 'line' ? e : ['arc', ...q2(e.slice(1))]) };
-    return { ...op, name: `${op.name}_${tag}`, from: clean(Math.min(a, b)), to: clean(Math.max(a, b)), profile: pr };
+    const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
+    const profile = pr.circle ? { circle: [...m(pr.circle.slice(0, 2)), pr.circle[2]] } : { points: pr.points.map(m), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...m(e.slice(1))]), ...(pr.constraints ? { constraints: pr.constraints } : {}) };
+    const { frame: _f, ...rest } = op;
+    return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
   });
   for (const f of doc.features) {
     if (f.suppressed || f.type === 'sketch' || f.type === 'plane') continue;
@@ -82,17 +98,13 @@ export function fromFeatures(K, doc, built) {
       if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range;
-        made = prisms(f.type, f.name, regions(sk.sketch, sk.name), onto(sk.frame), a, b);
+        made = prisms(f.type, f.name, regions(sk.sketch, sk.name), onto(sk.frame), a, b, sk.sketch);
       } else if (f.type === 'hole') {
-        const type = f.holeType || 'simple', last = f.limit?.mode === 'last', r = V(f.diameter) / 2;
+        const type = f.holeType || 'simple', last = f.limit?.mode === 'last';
         if (type !== 'simple' && type !== 'counterbored') throw new Error(`a ${type} hole cannot be written yet`);
-        if (f.bottom === 'v' && !last) throw new Error('a pointed bottom cannot be written yet');
-        made = seen.at.flatMap((p, i) => {
-          const parts = type === 'counterbored' ? [{ r: V(f.headDiameter) / 2, from: 0, to: V(f.headDepth) }] : [];
-          parts.push({ r, from: parts.length ? parts[0].to : 0, to: seen.depth, through: last });
-          const t = f.thread && { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) };
-          return bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, parts, box, t);
-        });
+        const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last ? clean(V(f.bottomAngle ?? 120)) : null,
+          thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) } : null };
+        made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box));
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
         const moves = f.type === 'rectpattern' ? seen.shifts.map(s => p => add(p, s))
@@ -106,6 +118,7 @@ export function fromFeatures(K, doc, built) {
   }
   return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: unique(ops) };
 }
+const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
   const a = deg * Math.PI / 180, k = axis.d, c = Math.cos(a), s = Math.sin(a);
   return p => { const w = sub(p, axis.o), x = [k[1] * w[2] - k[2] * w[1], k[2] * w[0] - k[0] * w[2], k[0] * w[1] - k[1] * w[0]]; return add(axis.o, add(add(mul(w, c), mul(x, s)), mul(k, dot(k, w) * (1 - c)))); };
@@ -223,27 +236,24 @@ export function toFeatures(plan) {
   const out = [];
   let planes = 0;
   plan.operations.forEach(op => {
-    const s = fresh('s'), add = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
-    let support = op.plane;
-    if (op.plane === 'frame') {
-      const [o, h, v] = op.frame, n = [h[1] * v[2] - h[2] * v[1], h[2] * v[0] - h[0] * v[2], h[0] * v[1] - h[1] * v[0]], own = frameFor(o, n);
-      const base = AXES.find(([q]) => Math.abs(Math.abs(dot(n, PLANES[q].n)) - 1) < 1e-9);
-      if (!base) throw new Error(`${op.name}: its sketch lies on a slanted plane`);
-      const p = PLANES[base[0]], id = fresh('q'), way = dot(n, p.n), map = q => to2(p, add3(o, h, v, q)).map(clean);
-      void own;
-      out.push({ id, type: 'plane', name: `Plane.${++planes}`, mode: 'offset', ref: base[0], offset: clean(dot(o, p.n)) });
-      support = id;
-      const pr = op.profile.circle ? { circle: [...map(op.profile.circle), op.profile.circle[2]] } : { points: op.profile.points.map(map), edges: op.profile.edges.map(e => e[0] === 'line' ? e : ['arc', ...map(e.slice(1))]) };
-      op = { ...op, profile: pr, from: way > 0 ? op.from : -op.to, to: way > 0 ? op.to : -op.from };
+    const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
+    let support = op.plane || 'XY', map = q => q;
+    if (support === 'frame') {
+      // A plane of its own. The sketch takes the directions this program gives such a plane.
+      const [o, h, v] = op.frame, n = unit(cross(h, v)), own = frameFor(o, n), name = `Plane.${++planes}`, base = AXES.find(([q]) => dot(n, PLANES[q].n) > 1 - 1e-12);
+      support = fresh('q');
+      out.push(base ? { id: support, type: 'plane', name, mode: 'offset', ref: base[0], offset: clean(dot(o, PLANES[base[0]].n)) } : { id: support, type: 'plane', name, mode: 'fixed', at: own.o, normal: n });
+      map = q => to2(own, add3(o, h, v, q)).map(clean);
     }
     if (op.kind === 'hole') {
-      add('XY', [{ id: fresh('p'), type: 'point', x: op.x, y: op.y, hole: true }]);
-      if (op.placed) throw new Error(`${op.name}: a hole from another side is not taken over yet`);
-      out.push({ id: fresh('f'), type: 'hole', name: op.name, sketch: s, reverse: true, diameter: op.diameter, limit: op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth },
+      const [x, y] = map([op.x, op.y]);
+      put(support, [{ id: fresh('p'), type: 'point', x, y, hole: true }]);
+      out.push({ id: fresh('f'), type: 'hole', name: op.name, sketch: s, reverse: true, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
         ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
       return;
     }
-    add(support, sketchOf(op.profile));
+    const pr = op.profile, moved = pr.circle ? { circle: [...map(pr.circle), pr.circle[2]] } : { points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...map(e.slice(1))]) };
+    put(support, sketchOf(moved));
     const pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
     out.push({ id: fresh('f'), type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });

@@ -34,13 +34,13 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Transformation | mirror, rectangular and circular pattern |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes), STEP |
-| Saves | its own designs, CATPart, STEP, STL, picture |
+| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, STEP |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, STEP, STL, picture |
 
 ## Two routes to a CATPart
 
 The program first turns the design into a **plan**: pads, pockets and holes with
-outlines of lines and arcs, on planes parallel to the origin planes. It builds the
+outlines of lines and arcs, on any plane. It builds the
 plan again and compares both solids in both directions. Only an equal solid goes on.
 
 | Route | When | What the file holds | What CATIA has confirmed |
@@ -56,13 +56,39 @@ If a feature has no counterpart, such as a fillet on a vertical edge, the plan i
 from the solid instead: layers along an axis, each with its outlines. A slanted or
 rounded top cannot be expressed that way. The program then says so and offers STEP.
 
+## Every other feature, by a macro
+
+**File, Save CATIA macro** writes the design as a CATScript. CATIA runs it and builds the
+tree itself: sketches with their constraints, shafts, grooves, ribs, sections, all five kinds
+of hole, threads, fillets, chamfers, drafts, shells, mirrors and patterns. At the end the
+macro compares the volume with the program. Edges and faces are found by their place.
+
+Many of its calls ran in CATIA V5R21 in the [harvest macro](HARVEST.md). The macro as a
+whole has not run there. The tests check its structure and that every member it calls exists in
+the automation interfaces as listed by pycatia 0.11.1. Patterns of a whole body and of holes
+with several positions are refused.
+
+## FreeCAD
+
+A Part Design body is read with its sketches, constraints and features, and each feature is
+compared with the shape FreeCAD stored for it. Where one is unknown or comes out
+differently, the stored shape is taken over as a solid and the later features stay editable.
+The program lists what happened. Writing gives a body in the same way.
+
+Checked with FreeCAD 26.3: four files made there by a script open with the volume FreeCAD reports.
+Eight designs written here were opened there and recomputed from scratch. Seven came to the
+same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses the side.
+Sketches arrive at their place but do not follow a face. Threads and formulas are not written.
+
 ## Limits
 
-- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs, splines or
-  slanted planes. A thread is written with its
-  sizes on a Hole that starts on the xy plane or runs through. A pattern arrives as separate features.
-- Most outlines are written without driving dimensions. Centered rectangles and
-  circles keep theirs.
+- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs or splines, and
+  no countersunk, counterdrilled or tapered holes yet. A pattern arrives as separate
+  features. Threads have their sizes but no designation from a table of standards.
+- A sketch on a face, an offset or a slanted plane stands in the CATPart by its
+  position. It does not follow the face when that moves.
+- Horizontal, vertical, length, radius and distances to the axes arrive as driving
+  constraints. Other constraints hold by the numbers of the geometry.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
   understood. What is missing is listed.
 - One body per part. No assemblies and no drawings.
