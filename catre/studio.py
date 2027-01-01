@@ -1026,7 +1026,7 @@ def read(raw):
                     demand(len(home) == 1, 'its profile is not one sketch')
                     rings = _ring(doc, home[0], name)
                     demand(len(rings) == 1, 'its outline has openings')
-                    new = dict(new, **_frame(doc, home[0]), profile=rings[0])
+                    new = _about(new, _frame(doc, home[0]), rings[0], name)
                 out.append(new)
             else:
                 notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
@@ -1047,6 +1047,24 @@ def read(raw):
     out, lost = _related(out, owner)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+lost+empty
+
+
+def _about(op, place, profile, name):
+    """A Shaft or Groove with its sketch. About a line, the sketch gets a frame whose vertical axis is that line."""
+    if 'line' not in op:
+        return dict(op, **place, profile=profile)
+    o, h, v = place.get('frame') or [[0.0]*3, *map(list, FRAMES[place['plane']])]
+    n, (p, d) = _cross(h, v), op['line']
+    dot = lambda a, b: sum(x*y for x, y in zip(a, b))
+    demand(abs(dot(d, n)) < 1e-6 and abs(dot([a-b for a, b in zip(p, o)], n)) < 1e-4, f'{name}: its axis does not lie in its sketch')
+    t = dot([a-b for a, b in zip(o, p)], d)
+    at, side = [a+t*b for a, b in zip(p, d)], _cross(d, n)
+    def led(q):
+        w = [o[k]+q[0]*h[k]+q[1]*v[k]-at[k] for k in range(3)]
+        return [dot(w, side), dot(w, d)]
+    moved = dict(circle=[*led(profile['circle']), profile['circle'][2]]) if 'circle' in profile else dict(
+        points=[led(q) for q in profile['points']], edges=[['arc', *led(e[1:])] if e[0] == 'arc' else ['spline', *map(led, e[1:])] if e[0] == 'spline' else e for e in profile['edges']])
+    return dict({k: x for k, x in op.items() if k != 'line'}, plane='frame', frame=[at, side, list(d)], axis='V', profile=moved)
 
 
 def _next(doc, s):

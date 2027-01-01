@@ -180,6 +180,35 @@ class Opens(unittest.TestCase):
         doc.curves = sketch197.Part.made([sketch197.Row(s, kind, owner, 0, None, None, fields, {}, links, None) for s, kind, owner, fields, links in rows])
         return studio._ring(doc, 1, 'K')
 
+    def test_a_mirror_at_a_plane_and_a_ring_about_a_wall(self):
+        raw = studio.write(plan([dict(kind='plane', name='Q', of='YZ', offset=-45), BLOCK, {**POCKET, 'profile': dict(circle=[12, 5, 4])}, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None),
+                                 dict(kind='circpattern', name='R', axis='Z', count=5), dict(kind='mirror', name='M', plane='YZ')]))[0]
+        rows = native212.Rows(raw)
+        mirror, ring = rows.find('M'), rows.find('R')
+        rows.put(mirror, 'SymPlane', native212.LINK, 0xc4, '', 'link E8', ('to', rows.find('Q')))
+        wall = native212._named(rows, 'circular pattern', ring, [dict(feature='Pocket.1', face='side')], None)[0]
+        rows.put(ring, 'Direction', native212.LINK, 0xc4, '', 'link E8', ('to', wall))
+        back, notes = studio.read(rows.raw())
+        by = {o['name']: o for o in back['operations']}
+        self.assertEqual(notes, [])
+        self.assertEqual((by['R']['line'], by['R']['count'], 'axis' in by['R']), ([[12, 5, 0], [0, 0, 1]], 5, False))
+        self.assertEqual(by['M']['frame'], [[-45, 0, 0], [0, 1, 0], [0, 0, 1]])
+        for op, why in ((by['R'], 'line cannot'), (by['M'], 'frame cannot')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), op]))
+
+    def test_a_shaft_about_a_line(self):
+        raw = studio.write(plan(DESIGNS['shaft']))[0]
+        p, d = native212.Places(raw)().axis_of(native212.Rows(raw).find('Shaft.1'))
+        self.assertEqual((p[:2], [abs(x) for x in d]), ([0, 0], [0, 0, 1]))
+        op, outline = dict(kind='shaft', name='S', line=[[0, 12, 7], [0, 0, 1]], angles=[360, 0]), rect(20, 3, 5, 9)
+        new = studio._about(op, dict(plane='YZ'), outline, 'S')
+        self.assertEqual((new['frame'], new['axis'], 'line' in new), ([[0, 12, 0], [0, 1, 0], [0, 0, 1]], 'V', False))
+        self.assertEqual(studio.bounds(new['profile']), (8, 3, 13, 12))
+        studio.write(plan([new]))
+        with self.assertRaisesRegex(studio.Refused, 'does not lie in its sketch'):
+            studio._about(dict(op, line=[[5, 0, 0], [0, 0, 1]]), dict(plane='YZ'), outline, 'S')
+
     def test_outlines_of_every_curve(self):
         from tools import sketch197
         corners = [(0, 0), (30, 0), (30, 20), (0, 20)]

@@ -377,11 +377,13 @@ export function toFeatures(plan) {
     if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
     if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: 'angle', length: op.length, length2: op.length, angle: 45, edges: op.edges.map(edge) }); return; }
     if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => edge([t])) }); return; }
-    if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.plane, features: [] }); return; }
+    // A plane or an axis that lies anywhere becomes a plane that is fixed where it is.
+    const fixed = (o, n) => { const q = fresh('f'); out.push({ id: q, type: 'plane', name: free(), mode: 'fixed', at: o, normal: n }); return q; };
+    if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : op.plane, features: [] }); return; }
     if (op.kind === 'rectpattern' || op.kind === 'circpattern') {
       const features = [made.get(plan.operations.slice(0, n).findLast(o => o.kind !== 'plane').name).id];
       out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1: op.axis, flip1: op.sense < 0, count1: op.count, step1: op.step, dir2: '', count2: 1, step2: 20 }
-        : { id, type: op.kind, name: op.name, features, axis: op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }) }); return;
+        : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }) }); return;
     }
     if (op.kind === 'thread') { const wall = named(op.face), limit = op.limit.face, cap = made.get(op.face.feature); out.push({ id, type: 'thread', name: op.name, faces: [{ k: 'face', f: wall }], depth: op.depth, pitch: op.pitch, ...((limit === 'start') === cap.up ? { reverse: true } : {}) }); return; }
     const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });

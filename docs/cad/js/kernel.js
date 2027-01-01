@@ -393,8 +393,9 @@ export class Kernel {
       if (i.kind === 'plane') return { o: i.at, d: i.n };
       throw new Error('the selected face has no axis');
     }
+    // The axis of a plane stands on its origin, that of a fixed one on the point it was given.
     const p = this.plane(ref, state);
-    return { o: p.o, d: p.n };
+    return { o: p.through || p.o, d: p.n };
   }
   sketchAxis(f, sk) {
     if (f.axis === 'H' || f.axis === 'V') return { o: sk.frame.o, d: f.axis === 'H' ? sk.frame.h : sk.frame.v };
@@ -468,7 +469,7 @@ export class Kernel {
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = frameFor(f.at, f.normal); }
+        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = { ...frameFor(f.at, f.normal), through: f.at }; }
         else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));

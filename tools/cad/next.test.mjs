@@ -46,3 +46,8 @@ test('an outline with a spline that Python read', () => {
   // The same on another plane, whose directions differ from those of the plan, and its bent side rounded.
   near(build(toFeatures({ name: 'T', operations: [{ ...op, plane: 'ZX' }] })).v, v); const r = build(toFeatures({ name: 'T', operations: [op, { kind: 'chamfer', name: 'C', length: 1, edges: [[{ feature: 'P', face: 'end' }, { feature: 'P', face: 'side', at: [[30, 20], [30, 0]] }]] }] })); const q = splinePoints(pts, 200), length = q.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - q[i][0], p[1] - q[i][1]), 0); assert.ok(Math.abs((v - r.v) / (length / 2) - 1) < 0.05, `${v - r.v} ${length / 2}`);
 });
+test('a mirror at any plane and a ring about a wall that Python read', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [60, 0], [60, 40], [0, 40]], edges: [['line'], ['line'], ['line'], ['line']] } }, V = 24000;
+  const ring = [box, { kind: 'hole', name: 'H', plane: 'XY', x: 40, y: 20, diameter: 4, depth: null }, { kind: 'circpattern', name: 'R', count: 5, line: [[30, 20, 0], [0, 0, 1]] }], m = build(toFeatures({ name: 'T', operations: ring })); near(m.v, V - 5 * 4 * PI * 10); m.K.props(m.b.state.body.shape).cog.forEach((x, i) => near(x, [30, 20, 5][i]));
+  const two = build(toFeatures({ name: 'T', operations: [box, { kind: 'mirror', name: 'M', plane: 'frame', frame: [[-5, 0, 0], [0, 1, 0], [0, 0, 1]] }] })); near(two.v, 2 * V); near(two.K.props(two.b.state.body.shape).cog[0], -5);
+});
