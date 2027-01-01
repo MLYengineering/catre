@@ -10,6 +10,7 @@ this checkout is passed over. Nothing but this module decides which one a plan f
 No part of these families was opened in CATIA through this way.
 """
 from inspect import signature
+import json
 from math import hypot, pi, sqrt
 from secrets import randbelow
 from time import time
@@ -35,10 +36,56 @@ def demand(ok, why):
 
 
 def build(plan):
-    design = machined(plan)
-    raw = _written(design)
+    try:
+        raw = confirmed(plan)
+    except ValueError:
+        raw = _written(machined(plan))
     _weighed(raw, plan)
     return raw
+
+
+def confirmed(plan):
+    """A plate of one of the layouts that CATIA opened, edited and saved in the second native session, beside those of
+    catre.generator: one blind hole with a counterbore (K15) or a metric thread (K16), or a centred rectangular pocket with one to
+    six round ones behind it (K9, K11, K12). Every layout stood on one installation. The bytes, or ValueError."""
+    from . import studio
+    from .construct import Block
+    pad, *rest = plan['operations']
+    demand(pad['kind'] == 'pad' and pad['plane'] == 'XY' and pad['from'] == 0 and rest, 'the part does not start with a pad on XY')
+    size = studio.centred(pad['profile'])
+    demand(size and all(op['kind'] in ('hole', 'pocket') and op.get('plane', 'XY') == 'XY' for op in rest), 'a feature beside holes and pockets of a centred rectangle')
+    uid, block = Identity(int(time()), 4096+randbelow(61440)), Block(*size, pad['to'])
+    if rest[0]['kind'] == 'hole':
+        op = rest[0]
+        demand(len(rest) == 1 and op['depth'] is not None and not {'countersink', 'bottom', 'next'} & set(op), 'a single blind hole is wanted')
+        at = op['x'], op['y'], op['diameter'], op['depth']
+        if 'counterbore' in op and 'thread' not in op:
+            from . import counterbore
+            return counterbore.create(block, counterbore.Counterbore(*at, *op['counterbore']), uid)
+        demand('thread' in op and 'counterbore' not in op, 'a hole that is neither counterbored nor threaded')
+        from . import thread65
+        row = next((r for r in thread65.METRIC.values() if abs(r[0]-op['thread']['diameter']) < CLOSE and abs(r[1]-op['thread']['pitch']) < CLOSE and abs(r[2]-op['diameter']) < CLOSE), None)
+        demand(row, 'a thread other than M8, M10 and M12 in its measured bore')
+        return thread65.create(block, thread65.Tapped(op['x'], op['y'], row[2], op['depth'], op['thread']['depth']), uid)
+    from . import mounting
+    window, *bores = rest
+    inner = studio.centred(window['profile'])
+    demand(inner and 1 <= len(bores) <= 6 and all(op['kind'] == 'pocket' and op['from'] == 0 for op in rest) and all('circle' in op['profile'] for op in bores), 'no centred rectangular pocket with one to six round ones')
+    draw = lambda name, shape, dims, **at: dict(name=name, shape=shape, dimensions=dims, **at)
+    sketches, operations = [draw('outline', 'rectangle', list(size))], [dict(name='base', kind='Pad', sketch='outline', previous=None, length=pad['to'])]
+    for n, op in enumerate(rest):
+        name, before = f's{n}', operations[-1]['name']
+        x, y, *r = op['profile'].get('circle', (0, 0))
+        sketches.append(draw(name, 'circle', r, x=x, y=y) if n else draw(name, 'rectangle', list(inner)))
+        operations.append(dict(name=f'cut{n}', kind='Pocket', sketch=name, previous=f'{before}.ResultOUT', length=op['to']))
+    design = mounting.parse_design(json.dumps(dict(unit='mm', plane='XY', sketches=sketches, operations=operations)))
+    why = None
+    for held in (True, False):                      # round pockets placed by dimensions (K12), else free ones (K11)
+        try:
+            return mounting.compile_design(design, uid, radial_chain=True, positioned=held)[0]
+        except ValueError as exc:
+            why = exc
+    raise why
 
 
 def machined(plan):
@@ -155,11 +202,18 @@ def _weighed(raw, plan):
     """The stored solid holds the volume that the plan gives by its outlines, and its middle. Read by tools.brep206, which no
     writer here uses."""
     from tools import solid224
-    area = lambda op: size(op['profile']) if 'profile' in op else (pi*op['diameter']**2/4, (op['x'], op['y']))
     pad, *rest = plan['operations']
-    parts = [(a*(1 if op is pad else -1), at) for op in (pad, *rest) for a, at in [area(op)]]
-    whole = sum(a for a, _ in parts)
-    want = whole*pad['to'], *(sum(a*at[k] for a, at in parts)/whole for k in (0, 1)), pad['to']/2
+    high, parts = pad['to'], []                     # (volume, middle) of each piece, cuts below zero. Cuts do not meet each other
+    for op in (pad, *rest):
+        area, at = size(op['profile']) if 'profile' in op else (pi*op['diameter']**2/4, (op['x'], op['y']))
+        deep = min(high, op['to'] if 'to' in op else high if op['depth'] is None else op['depth'])
+        sign = 1 if op is pad else -1
+        parts.append((sign*area*deep, (*at, deep/2)))
+        if 'counterbore' in op:
+            wide, head = op['counterbore']
+            parts.append((-pi*(wide**2-op['diameter']**2)/4*head, (*at, head/2)))
+    whole = sum(v for v, _ in parts)
+    want = whole, *(sum(v*at[k] for v, at in parts)/whole for k in (0, 1, 2))
     held = solid224.stored(raw).shown()
     demand(abs(held['volume']-want[0]) < 1e-9*want[0]+1e-6 and all(abs(a-b) < 1e-6 for a, b in zip(held['centroid'], want[1:])), 'the stored solid is not that of the plan')
 

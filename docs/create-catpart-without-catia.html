@@ -44,10 +44,10 @@
 <p>These checks are the program's own. They show that the file holds your design. They do not show that CATIA accepts it.</p>
 <h2>What is inside the CATPart</h2>
 <div class="scroll"><table><thead><tr><th>Kind</th><th>When</th><th>What the file holds</th><th>What CATIA has confirmed</th></tr></thead><tbody>
-<tr><td>Complete</td><td>A centered rectangular plate with at most one centered pocket and plain holes, all cut from the xy plane</td><td>Features, solid and display that agree</td><td>Plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on one installation. A pocket with two or more holes, as in this example, was not</td></tr>
-<tr><td>Feature tree</td><td>Every other part that can be written</td><td>The whole tree, marked as not built, over a plain block. CATIA has to build it with Update</td><td>Nothing yet</td></tr>
+<tr><td>Complete</td><td>A centered rectangular plate with at most one centered pocket and plain holes, all cut from the xy plane. Also one with a counterbored or metric blind hole, with a rectangular pocket and round ones behind it, with rounded corners, with five to eight sides, or with straight slots</td><td>Features, solid and display that agree</td><td>Plates with a round pocket, with one or two holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a centered rectangular pocket and round ones were opened, edited and saved on one installation. A pocket with two or more holes, as in this example, was not</td></tr>
+<tr><td>Feature tree</td><td>Every other part that can be written</td><td>The whole tree, marked as not built, and no solid. CATIA has to build it with Update</td><td>Nothing yet</td></tr>
 </tbody></table></div>
-<p>Until CATIA updates a part of the second kind, its stored solid is that plain block. A viewer that reads the stored solid shows the block and not your part.</p>
+<p>Until CATIA updates a part of the second kind, it stores no solid. A viewer that reads the stored solid shows nothing.</p>
 <h2>CATPart, macro or STEP: which one to send</h2>
 <div class="scroll"><table><thead><tr><th>The receiver</th><th>Send</th></tr></thead><tbody>
 <tr><td>needs a feature tree and can try the file first</td><td>the CATPart, and STEP beside it</td></tr>

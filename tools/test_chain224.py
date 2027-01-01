@@ -82,8 +82,8 @@ class SwitchedOff(unittest.TestCase):
         back, notes = Part([BLOCK, POCKET, HOLE]).number('Pocket.1', NewActivity=0).read()
         self.assertEqual(([(o['name'], o.get('off')) for o in back['operations']], notes), ([('Pad.1', None), ('Pocket.1', True), ('H', None)], []))
         self.assertNotIn('left_out', back)
-        with self.assertRaisesRegex(studio.Refused, "'off' is read, not written"):
-            studio.write(back)
+        again = studio.read(studio.write(back)[0])[0]
+        self.assertEqual((studio.agrees(studio.checked(back), again), again['operations'][1]['off']), ([], True))
         self.assertEqual(studio.agrees(back, studio.read(studio.write(plan([BLOCK, POCKET, HOLE]))[0])[0]), ['Pocket.1: switched off in one of them'])
 
     def test_one_that_is_not_read_is_left_out_beside_the_notes(self):

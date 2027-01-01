@@ -540,10 +540,13 @@ export class Kernel {
     const sketchOf = id => { const s = state.sketches[id]; need(s, 'its sketch is not there'); return s; };
     const body = () => { need(state.body, 'there is no solid yet'); return state.body; };
     const put = (tools, sign) => {
+      const first = !state.body && state.at !== 'main';
+      if (sign > 0) state.hollow = { ...state.hollow, [state.at]: false }; else if (first) state.hollow = { ...state.hollow, [state.at]: true };
       if (sign > 0) return state.body ? this.boolean('Fuse', state.body, tools, f.id)
         : tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
-      // A further body that starts with a cut is the volume of that cut, for an operation to take away.
-      if (!state.body && state.at !== 'main') return tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
+      // A further body that starts with a cut is the volume of that cut, for an operation to take away. More cuts make it larger.
+      if (first) return tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
+      if (state.hollow?.[state.at]) return this.boolean('Fuse', body(), tools, f.id);
       return this.boolean('Cut', body(), tools, f.id);
     };
     const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0] }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
@@ -927,7 +930,7 @@ export class Kernel {
     }));
     state.copied = { ...state.copied, [f.id]: copied };
     const threads = transforms.flatMap(T => state.threads.filter(q => ids.includes(q.id)).map(q => ({ ...this.carried(q, T), id: f.id })));
-    for (const q of steps) state.body = q.worn ? this.worn(state.body, q.worn, q.T, f.id) : this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
+    for (const q of steps) state.body = q.worn ? this.worn(state.body, q.worn, q.T, f.id) : this.boolean(q.sign > 0 || state.hollow?.[state.at] ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
     state.threads = [...state.threads, ...threads];
     if (ids.length === 1) state.tools[f.id] = made;
   }

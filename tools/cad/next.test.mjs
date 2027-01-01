@@ -14,8 +14,8 @@ const top = { k: 'face', f: 'P:end' }, hole = more => [sketch('S3', spot(35, 20)
 test('a hole through the next wall leaves the one behind it', () => {
   const U0 = build(U).v; near(U0, solid); const m = build([...U, ...hole()]), all = build([...U, ...hole({ limit: { mode: 'last' } })]); near(U0 - m.v, 16 * PI * 10); near(U0 - all.v, 16 * PI * 20);
   assert.deepEqual([m.b.state.seen.H.depth, m.b.state.seen.H.alone, m.b.state.seen.H.shaped], [10, undefined, undefined]);
-  // Nothing in a file says which wall is meant but its depth, so the plan has the depth.
-  const r = planFor(m.K, m.doc, m.b); assert.equal(r.how, 'features', r.because); assert.equal(r.plan.operations.at(-1).depth, 10); near(build(toFeatures(r.plan)).v, m.v);
+  // The file says up to next, as public holes do, and no depth.
+  const r = planFor(m.K, m.doc, m.b); assert.equal(r.how, 'features', r.because); assert.deepEqual([r.plan.operations.at(-1).depth, r.plan.operations.at(-1).next], [null, true]); near(build(toFeatures(r.plan)).v, m.v);
 });
 test('with one wall it is a hole through everything', async () => {
   const f = [...U.slice(0, 2), ...hole({ holeType: 'counterbored', headDiameter: 14, headDepth: 4 })], m = build(f); assert.equal(m.b.state.seen.H.alone, true); near(m.v, 96000 - 16 * PI * 36 - 49 * PI * 4);
@@ -124,4 +124,28 @@ test('a pocket that takes away what lies outside its outline, there and back', (
 test('the length of a smooth curve', () => {
   const K = new Kernel(oc), pts = [[0, 0], [14, 33], [20, 2], [45, 38], [50, 5], [77, 30], [80, 1], [101, 39]], e = new oc.BRepBuilderAPI_MakeEdge(K.spline(pts, p => K.pnt([...p, 0]))).Edge(), q = splinePoints(pts, 3000);
   near(K.edgeInfo(e).length / q.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - q[i][0], p[1] - q[i][1]), 0), 1, 1e-5);
+});
+test('limits at geometry stay limits, and what is switched off stays in the plan', () => {
+  const sq = (x, y, w, h) => ({ points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], edges: [['line'], ['line'], ['line'], ['line']] }), box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: sq(-30, -20, 60, 40) }, top = { feature: 'A', face: 'end' };
+  const cut = { kind: 'pocket', name: 'K', plane: 'XY', profile: { circle: [0, 0, 5] } }, Q = { kind: 'plane', name: 'Q', of: 'XY', offset: 34 }, on = { plane: 'face', on: top };
+  const go = ops => { const features = toFeatures({ name: 'T', operations: ops }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried)); near(build(toFeatures(p.plan)).v, r.v); return [r, p.plan.operations.at(-1), p.plan]; };
+  let [r, o] = go([box, { ...cut, from: 0, to: 1e4, through: true }]); near(r.v, 48000 - 500 * PI); assert.deepEqual([o.from, o.to, o.through], [0, 1e4, true]);
+  // The same from the top, where the sketch looks up and the pocket goes down.
+  [r, o] = go([box, { ...cut, ...on, from: -1e4, to: 0, through: true }]); near(r.v, 48000 - 500 * PI); assert.deepEqual([o.through, Math.max(Math.abs(o.from), Math.abs(o.to))], [true, 1e4]);
+  // Up to next out of a slot through the middle, a boss up to a plane and up to a face.
+  const groove = { kind: 'pocket', name: 'N', plane: 'YZ', from: -30, to: 30, profile: sq(-20, 8, 40, 4) };
+  [r, o] = go([box, groove, { ...cut, from: 0, to: 1e4, through: true, next: 'to' }]); near(r.v, 48000 - 9600 - 200 * PI); assert.equal(o.next, 'to');
+  [r, o] = go([box, Q, { ...cut, kind: 'pad', from: 0, to: 34, upto: { to: { plane: 'Q', at: [[0, 0, 34], [0, 0, 1]] } } }]); near(r.v, 48000 + 350 * PI); assert.deepEqual(o.upto, { to: { plane: 'Q' } });
+  [r, o] = go([box, { ...cut, kind: 'pad', from: -9, to: 20, upto: { to: { face: top, at: [[0, 0, 20], [0, 0, 1]] } } }]); near(r.v, 48000 + 225 * PI); assert.deepEqual(o.upto.to.face, top);
+  // A thicker block: the pocket follows, because its limit is no number.
+  const thick = build(toFeatures({ name: 'T', operations: [{ ...box, to: 33 }, { ...cut, from: 0, to: 1e4, through: true }] })); near(thick.v, 2400 * 33 - 825 * PI);
+  const bore = { kind: 'hole', name: 'H', x: 0, y: 0, diameter: 6, depth: null, plane: 'XY', next: true }; [r, o] = go([box, groove, bore]); near(r.v, 48000 - 9600 - 72 * PI); assert.deepEqual([o.next, o.depth], [true, null]);
+  const off = { kind: 'fillet', name: 'F', radius: 2, edges: [[top]], off: true }, all = go([box, { ...cut, from: 0, to: 5, off: true }, off, { ...cut, name: 'L', from: 0, to: 9 }]); near(all[0].v, 48000 - 225 * PI);
+  assert.deepEqual(all[2].operations.map(q => [q.kind, !!q.off]), [['pad', false], ['pocket', true], ['fillet', true], ['pocket', false]]); assert.equal(all[2].asleep, undefined);
+});
+test('a hole keeps its two distances, and one without stays free', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { points: [[-60, -40], [60, -40], [60, 40], [-60, 40]], edges: [['line'], ['line'], ['line'], ['line']] } }, hole = { kind: 'hole', name: 'H', x: -25, y: 10, diameter: 6, depth: null };
+  const back = op => { const features = toFeatures({ name: 'T', operations: [box, op] }), r = build(features); return [features.find(f => f.type === 'sketch' && f.entities.some(e => e.hole)), planFor(r.K, { name: 'T', features, parameters: [] }, r.b).plan.operations[1]]; };
+  const [held, a] = back({ ...hole, held: true }); assert.deepEqual(held.constraints.map(c => [c.type, c.refs[1], c.value]), [['distance', 'V', 25], ['distance', 'H', 10]]); assert.equal(a.free, undefined);
+  const [free, b] = back({ ...hole, free: true }); assert.deepEqual([free.constraints, b.free], [[], true]);
 });

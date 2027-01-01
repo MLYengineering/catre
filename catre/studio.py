@@ -8,10 +8,11 @@ the browser. Nothing here needs CATIA, a template or a network.
 Two routes write a plan, and the report says which one was taken:
 
     complete         specification, solid and display agree. For a plate
-                     with a centred pocket and holes (catre.generator).
+                     with a centred pocket and holes (catre.generator), and
+                     the plates of catre.plates.
     specification    the feature tree is complete and every feature is
-                     marked as not built. The stored solid is a plain
-                     block. CATIA has to build the part at Update.
+                     marked as not built. The part stores no solid
+                     (H-229). CATIA has to build it at Update.
 
 No CATIA has been shown a part of the second route. See docs/CAD.md.
 """
@@ -36,7 +37,8 @@ LIMIT = 10000.0
 TAKEN = {'FirstLimit', 'SecondLimit', 'Direction', 'PartBody', 'Part1', 'Position_Bore'}
 EVIDENCE = {
     'complete': 'specification, solid and display agree and were read again. Plates with a round pocket, with one or two '
-                'holes, or with a round pocket and one hole were opened, edited and saved by CATIA V5R21 SP0 on one '
+                'holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a centred rectangular '
+                'pocket and round ones behind it were opened, edited and saved by CATIA V5R21 SP0 on one '
                 'installation. Other combinations and this file were not.',
     'specification': 'every row was read again and the design came back. CATIA has to build it at Update. '
                      'No CATIA has been shown a part written this way.',
@@ -144,6 +146,35 @@ def _profile(p, what, path=False):
     kept = [c for c in _constraints(p.get('constraints'), len(points), what)
             if not (bent(c[1]) if type(c[1]) is int else c[1][0] == 'p' and bent(int(c[1][1:])) and bent(int(c[1][1:])-1))]
     return _against_the_clock(dict(points=points, edges=out, **({'constraints': kept} if kept else {})))
+
+
+def _limits(op, kind, what, a, b, called):
+    """What says that a pad or pocket ends at geometry: `through` to the last face, `next` at the next one, `upto` a plane or face."""
+    out = {}
+    if op.get('through') and max(-a, b) >= LIMIT/2:
+        demand(kind == 'pocket', f'{what}: no five public parts show a pad up to the last face')
+        out['through'] = True
+    if op.get('next'):
+        demand(op['next'] in ('from', 'to') and kind in ('pad', 'pocket'), f'{what}: next is from or to')
+        demand(abs(a if op['next'] == 'from' else b) >= LIMIT/2, f'{what}: a limit at the next face has no number')
+        out['next'] = op['next']
+    demand(out or max(abs(a), abs(b)) < LIMIT/2, f'{what}: it is longer than a part can be')
+    for side, at in (op.get('upto') or {}).items():
+        demand(side in ('from', 'to') and type(at) is dict and ('face' in at) != ('plane' in at), f'{what}: a limit is a plane or a flat face with a name')
+        if 'face' in at:
+            new = dict(face=_wall(at['face'], called, what))
+            made = next(o for o in called.values() if o and o['name'] == new['face']['feature'])
+            demand(new['face']['face'] != 'side' or 'at' in new['face'], f'{what}: a limit at a round face is not written')
+            demand(made, f'{what}: its limit is not there')
+        else:
+            there = called.get(at['plane']) if isinstance(at['plane'], str) else None
+            demand(at['plane'] in FRAMES or there and there['kind'] == 'plane', f'{what}: its limit is no plane of the origin and no earlier plane')
+            # 24 public designs lead the first limit of a Pad to a plane. Of every other limit all that were counted lead to a face.
+            demand(kind == 'pad' and side == 'to', f'{what}: only the first limit of a pad was seen to end at a plane. The others end at a face')
+            new = dict(plane=at['plane'] if at['plane'] in FRAMES else there['name'])
+        out.setdefault('upto', {})[side] = new
+    demand(not out.get('next') or out['next'] not in out.get('upto', ()), f'{what}: one limit cannot end twice')
+    return out
 
 
 def _openings(found, outer, what):
@@ -333,12 +364,12 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('upto', 'either', 'check', 'features', 'counterdrill', 'off', 'into', 'thin'):
+        for k in ('either', 'check', 'features', 'counterdrill', 'into', 'thin'):
             demand(k not in op, f'operation {n}: {k!r} is read, not written')
         demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
-        demand(not op.get('next'), f'{name}: a limit at the next face is read, not written')
+        demand(not (op.get('next') or op.get('upto')) or kind in ('pad', 'pocket') or kind == 'hole' and op.get('next') is True and op.get('depth') is None, f'{name}: only a pad, pocket or hole ends at geometry')
         base, k = name, 2
         while name in used or 'Sketch.'+name in used or name in TAKEN:
             name, k = f'{base}_{k}', k+1
@@ -351,11 +382,15 @@ def checked(plan):
         elif kind == 'plane':
             new = plane224.checked(op, name, called)
         elif kind in NATIVE:
-            new = _native(op, name, before, called)
+            new = _native({k: v for k, v in op.items() if k != 'off'}, name, before, called)
         elif kind == 'hole':
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
                        depth=None if op.get('depth') is None else _number(op['depth'], name, 0.01))
+            if op.get('next'):
+                new['next'] = True
+            if op.get('free'):
+                new['free'] = True                  # no dimension holds its place
             if op.get('plane', 'XY') != 'XY':
                 new.update(_place(op, name))
             if op.get('counterbore'):
@@ -379,6 +414,8 @@ def checked(plan):
                 demand(new['depth'] is None or new['thread']['depth'] <= new['depth'], f'{name}: the thread is longer than the hole')
         else:
             a, b = _number(op.get('from', 0), name), _number(op.get('to'), name)
+            ends = _limits(op, kind, name, a, b, called)
+            a, b = (max(-LIMIT, min(LIMIT, z)) if ends.get('through') or ends.get('next') else z for z in (a, b))
             demand(b-a >= 0.001, f'{name}: it has no thickness')
             new = {'kind': kind, 'name': name, **_place(op, name), 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
             if op.get('inner'):
@@ -387,9 +424,13 @@ def checked(plan):
                 demand(kind == 'pocket', f'{name}: only a pocket takes away what lies outside its outline')
                 new['outside'] = True
             if op.get('mirrored'):
-                demand(abs(a+b) < CLOSE, f'{name}: a mirrored extent is as long to both sides')
+                demand(abs(a+b) < CLOSE and not ends, f'{name}: a mirrored extent is as long to both sides')
                 new['mirrored'] = True
+            new.update(ends)
         new.update(stand)
+        if op.get('off'):
+            demand(kind not in ('plane', 'body') and len(out) > 0, f'{name}: it cannot be switched off')
+            new['off'] = True
         out.append(new)
         called[given] = None if given in called else new
     body224.finished(out)
@@ -541,7 +582,8 @@ def _design(plan):
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
     else:
         for n, op in enumerate(holes, 1):
-            design = (design.hole(op['x'], op['y'], op['diameter'], positioned=True, number=n) if op['depth'] is None
+            alone = op.get('free') and len(holes) == len(rest) == 1       # one free hole in a plain plate, as in K14
+            design = (design.hole(op['x'], op['y'], op['diameter'], **({} if alone else dict(positioned=True, number=n))) if op['depth'] is None
                       else design.blind_hole(op['x'], op['y'], op['diameter'], op['depth'], number=n))
     return design
 
@@ -959,6 +1001,36 @@ def _hole(op, height):
     return raw, name
 
 
+def _dimensioned(raw, feature):
+    """The place of a hole held by its distances to both axes, where the part it was made from left it free."""
+    from tools import constrain186, graft172, sketch178
+    doc = _doc(raw)
+    home = doc.links[doc.find(feature)]['links']['Sketch']
+    found = sketch178.Sketch(doc, home)
+    if found.constraints or len(found.points) != 1:
+        return raw
+    made, name = raw, doc.alias(home)
+    try:
+        for axis in ('V', 'H'):
+            made = constrain186.add(made, name, 'distance', [*found.points, axis], _donor('++'))[0]
+    except graft172.Refused:
+        return raw                                  # it stays where it is, and the report says that nothing holds it
+    return made
+
+
+def _placed_by(doc, home):
+    """`free` where nothing holds the place of a hole, `held` where its distances to both axes of its sketch do, else None."""
+    from tools import sketch178
+    try:
+        found = sketch178.Sketch(doc, home)
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+    if not found.constraints:
+        return 'free'
+    axes = {doc.objects[n]['kind'][7:8] for c in found.constraints.values() if c['values'] for n in c['names'] if doc.objects.get(n, {}).get('kind', '').startswith('2DAxis_')}
+    return 'held' if axes == {'H', 'V'} else None
+
+
 def _with_bottom(raw, feature):
     """The kind of bottom of the thread as 0. The generated holes leave it empty, no Hole in 771 public parts does (H-188)."""
     doc = _doc(raw)
@@ -1006,6 +1078,8 @@ def _feature(op, height):
     if op['kind'] == 'hole':
         raw, name = _hole(op, height)
         raw = _with_bottom(raw, name)
+        if not op.get('free') and op['x'] and op['y']:
+            raw = _dimensioned(raw, name)
         if 'bottom' in op:
             raw = _pointed(raw, name, op['bottom'])
         if op.get('plane', 'XY') != 'XY':
@@ -1047,7 +1121,7 @@ def _moved(raw, donor, feature, names):
 
 
 def _base(op):
-    """A plain block whose pad is given the first operation. Its stored solid stays the block.
+    """A plain block whose pad is given the first operation. Its stored solid is taken out at the end, by _agreed.
 
     The sketch comes from a donor, with its constraints, and takes the place of the sketch of the block.
     """
@@ -1101,13 +1175,13 @@ def _with_words(spec, words):
 
 def _specification(plan):
     from tools import graft172
-    from tools import body224, curve224, native212, plane224
+    from tools import body224, curve224, limits224, native212, plane224
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
     lent = ('shaft', 'groove', 'rib', 'slot')
     stand = lambda op: dict(kind='pad' if op['kind'] in ('shaft', 'rib') else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
-    ops = [curve224.plain(new) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in lent
+    ops = [curve224.plain(limits224.numbers(new)) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in lent
            for new in ([stand(op)] if op['kind'] in lent else [op])+([curve224.lent(op)] if 'path' in op else [])+curve224.within(op)]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
@@ -1235,6 +1309,10 @@ def read(raw):
     # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
     if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if s not in marks and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
         more['pending'] = True
+    # Formulas are not read. Their results are, as plain numbers, and `formulas` says how many there are.
+    formulas = sum(o['kind'] in ('RelationExpFct', 'RelationExpPg') and doc.objects.get(doc.owner.get(s), {}).get('kind') == 'RelationSet' for s, o in doc.objects.items())
+    if formulas:
+        more['formulas'] = formulas
     if current and any(op['name'] == current for op in out):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
@@ -1671,6 +1749,9 @@ def _read_hole(doc, s, name, head=None):
     else:
         depth = None if mode in (3, 6) else _length(doc, limit['Length'])
     op = dict(kind='hole', name=name, x=x, y=y, diameter=diameter, depth=depth)
+    how = _placed_by(doc, own['Sketch'])
+    if how:
+        op[how] = True
     if mode == 6:
         op['next'] = True
     if place['plane'] != 'XY':
@@ -1852,6 +1933,8 @@ def agrees(plan, other):
                 if (p is None) != (q is None) or p is not None and any(
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
                     out.append(f'{a["name"]}: {k} {p} against {q}')
+            if bool(a.get('next')) != bool(b.get('next')):
+                out.append(f'{a["name"]}: its limit at the next face')
             p, q = a.get('thread') or {}, b.get('thread') or {}
             if any(abs((p.get(k) or 0)-(q.get(k) or 0)) > CLOSE for k in ('diameter', 'pitch', 'depth', 'left')):
                 out.append(f'{a["name"]}: thread')
@@ -1860,6 +1943,10 @@ def agrees(plan, other):
                 out.append(f'{a["name"]}: limits')
             if not _same(a['profile'], b['profile']):
                 out.append(f'{a["name"]}: profile')
+            for k, what in (('through', 'its limit at the last face'), ('next', 'its limit at the next face'), ('upto', 'its limit at a plane or face')):
+                p, q = (None if k == 'through' and o.get('next') else sorted(o[k]) if isinstance(o.get(k), dict) else o.get(k) for o in (a, b))
+                if p != q:
+                    out.append(f'{a["name"]}: {what}')
             if bool(a.get('outside')) != bool(b.get('outside')):
                 out.append(f'{a["name"]}: side of the outline')
             p, q = a.get('inner', []), b.get('inner', [])
@@ -1897,6 +1984,8 @@ def shown(raw):
 def _complete(plan):
     """The bytes of a part with its solid and display, or None and what stands against it."""
     from tools import curve224
+    if any(op.get('off') or op.get('next') or op.get('upto') or op.get('through') for op in plan['operations']):
+        return None, 'what is switched off, and limits at the next face, a plane or a face, go the other way'
     if any(op.get('inner') or op.get('outside') for op in plan['operations']):
         return None, 'outlines within another, and what lies outside one, go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
@@ -1915,10 +2004,19 @@ def _complete(plan):
         return None, f'{why}, and as another plate: {exc}'
 
 
+def _sized(plan):
+    """The plan with the thickness of its plate where a pocket runs to the last face. The writers of complete parts take numbers."""
+    first = plan['operations'][0]
+    if first['kind'] != 'pad' or first.get('plane') != 'XY' or not any(op.get('through') for op in plan['operations']):
+        return plan
+    far = lambda op: dict({k: v for k, v in op.items() if k != 'through'}, **{'from': max(op['from'], first['from']), 'to': min(op['to'], first['to'])})
+    return dict(plan, operations=[far(op) if op.get('through') and op.get('plane') == 'XY' else op for op in plan['operations']])
+
+
 def complete(plan):
     """Can this plan be written with its solid and display, so that CATIA shows it without an Update?"""
     try:
-        return _complete(checked(plan))[0] is not None
+        return _complete(_sized(checked(plan)))[0] is not None
     except ValueError:
         return False
 
@@ -1942,8 +2040,9 @@ def write(plan, route=None):
     demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
     why, raw, left = None, None, []
     if route != 'specification':
-        raw, why = _complete(plan)
+        raw, why = _complete(_sized(plan))
         taken = 'complete'
+        plan = _sized(plan) if raw else plan
         demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
         raw, taken = _specification(plan), 'specification'
@@ -1962,6 +2061,11 @@ def write(plan, route=None):
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    # What holds the place of each hole, where the file says it otherwise than the plan. A complete part has names of its own.
+    pairs = [(a['name'], bool(a.get('free')), bool(b.get('free'))) for a, b in zip(*([op for op in p['operations'] if op['kind'] == 'hole'] for p in (plan, back)))]
+    for key, want in (('dimensioned', True), ('not_dimensioned', False)):
+        if any(a == want != b for _, a, b in pairs):
+            report[key] = [name for name, a, b in pairs if a == want != b]
     if left:
         report['streams'] = left
     if why:
@@ -1970,6 +2074,33 @@ def write(plan, route=None):
         if pattern224.simpler(plan):
             report['complete_with_single_holes'] = True
     return raw, report
+
+
+def dimensions(raw):
+    """Every length and angle of a part that can be changed in the file itself, as plain values, and how many cannot be.
+
+    The ways are those of catre.universal: `regenerate` writes specification, solid and display anew, `pending` sets the number
+    and marks what CATIA has to build again. All other bytes stay, also those of features that nobody here can read."""
+    from . import universal
+    try:
+        found = universal.open(bytes(raw)).parameters
+    except (universal.Refused, StructError, IndexError, KeyError) as exc:
+        raise Refused(f'its dimensions are not read: {exc}') from exc
+    held = [p for p in found if p.value is not None]
+    return dict(dimensions=[dict(p.plain(), label=p.label) for p in held if p.routes], others=sum(not p.routes for p in held),
+                why=sorted({p.reason for p in held if p.reason and not p.routes}))
+
+
+def changed(raw, values):
+    """The same file with other numbers, {id: value} -> (bytes, report)."""
+    from . import universal
+    try:
+        part = universal.open(bytes(raw))
+        for key, value in values.items():
+            part.set(key, value)
+        return part.to_bytes()
+    except (universal.Refused, StructError, IndexError, KeyError) as exc:
+        raise Refused(str(exc)) from exc
 
 
 def main(argv=None):
