@@ -19,6 +19,20 @@ a second program, written without the first, came to the same result.
 
 Codex found rule 1 independently in [H-195](https://github.com/MLYengineering/catre/blob/0c1f06c1ae184edbd98eb8ea842ccd232e4823e1/formats/h195.md).
 
+## Any object: what its row holds · H-188, its findings on our parts checked
+
+`python3 -m tools.table188 show KIND` prints fields, types, markers, owner and
+targets from up to 50 producers, `--release R19`, `R20` or `R23+` for others.
+`judge PART` compares a part with it. Neither needs the corpus. No finding is
+no promise: the one design that failed in CATIA has none. [Counts](../formats/h188.md).
+
+1. **Hole:** leave out the second `HoleLimit` that nothing owns, with the three rows it owns. No public Hole has one, all seven shipped hole parts do.
+2. **Hole:** `ThdBottomType` holds a number, normally 0, never an empty field. Same seven parts.
+3. Body and properties go together: a `MechanicalTool` with `ResultIN` leading to its `ResultOUT`, or a `HybridBody` with `ResultIN` leading to the body itself. Both are native.
+4. Drop the other leads of H-173 and H-176: a missing `LastReportName`, a constraint naming the axis origin and the order of fields. CATIA does all three. It even reorders the fields of one object between two saves.
+5. One catalogue has one number in front of its type records within a part. Parts differ in that number, so a row moved from another part needs the number of its new part. `graft172.append` copies the donor's.
+6. Type, tag and marker of a field are the same from R19 to R34. Later releases add fields.
+
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
 `python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
@@ -64,7 +78,7 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 
 ## Coming
 
-Tables per kind (H-188), what changes when a feature arrives (H-189), names of
+What changes when a feature arrives (H-189), names of
 faces and edges (H-190), the empty part (H-192), recipes for Shaft, patterns,
 dress-ups and bodies (H-194), then combinations, sketch content, placement and
 the rebuild of public parts (H-196 to H-199).
