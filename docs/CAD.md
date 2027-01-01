@@ -35,27 +35,29 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Bodies | further bodies, add, remove, intersect, split at a plane |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, SolidCraft, STEP |
+| Opens | its own designs, CATPart (pads, pockets, holes and the features it writes), FreeCAD, SolidCraft, STEP |
 | Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
 
 ## Two routes to a CATPart
 
-The program first turns the design into a **plan**: pads, pockets and holes with
-outlines of lines and arcs, on any plane. It builds the
+The program first turns the design into a **plan**: pads, pockets, holes, shafts and
+grooves with outlines of lines and arcs on any plane, and the fillets, chamfers, mirrors, rings and
+threads on them. It builds the
 plan again and compares both solids in both directions. Only an equal solid goes on.
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
 | complete | a centered plate with a centered pocket and holes | features, solid and display that agree | parts of these families were opened, edited and saved on [one installation](NATIVE-RUN-2.md) |
-| specification | any other plan | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| specification | any other plan, also with [shafts, fillets, chamfers, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
 switched on, and a plain Update took a marked pending edit. Whether it builds a whole tree that was never built is open.
 
-If a feature has no counterpart, such as a fillet on a vertical edge, the plan is read
+If a feature has no counterpart, such as a chamfer with two sizes, the plan is read
 from the solid instead: layers along an axis, each with its outlines. A slanted or
-rounded top cannot be expressed that way. The program then says so and offers STEP.
+rounded top cannot be expressed that way. The program then says so and offers STEP. The same
+simpler tree of pads, pockets and holes can be chosen for any part that allows it.
 
 ## Every other feature, by a macro
 
@@ -96,9 +98,10 @@ written here yet.
 
 ## Limits
 
-- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs or splines, and
-  no countersunk, counterdrilled or tapered holes yet. A pattern arrives as separate
-  features. Threads have their sizes but no designation from a table of standards.
+- CATPart: no drafts, shells, ribs or splines, and no counterdrilled or tapered holes yet.
+  Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
+  sides. A rectangular pattern arrives as separate features. Threads have their sizes but no
+  designation from a table of standards.
 - A sketch on a face, an offset or a slanted plane stands in the CATPart by its
   position. It does not follow the face when that moves.
 - Horizontal, vertical, length, radius and distances to the axes arrive as driving
@@ -106,8 +109,8 @@ written here yet.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
   understood. What is missing is listed.
 - CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
-  where that shape can be rebuilt from pads and pockets. A thread on a face is missing in
-  the CATPart and stands in the macro. Threads are drawn as a line, the solid stays smooth.
+  where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
+  elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
 - No assemblies and no drawings.
 
 ## From the command line
