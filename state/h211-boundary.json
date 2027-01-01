@@ -1,0 +1,21 @@
+{
+  "a6_missing_file_bytes": [],
+  "a7_missing_file_bytes": [
+    15857
+  ],
+  "catia_tested": false,
+  "counts": {
+    "located_exactly": 14,
+    "no_boundary": 1,
+    "proper_subset_detected": 16383,
+    "single_restorations": 14,
+    "subsets": 16384
+  },
+  "held_flags": 9,
+  "hidden_from_single_state": [
+    7523,
+    13236,
+    15857
+  ],
+  "hypothesis": "H-211"
+}

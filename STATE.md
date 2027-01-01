@@ -343,6 +343,15 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
+visibility-only edit with a no-op save to separate the two post-ID
+numbers. For older geometry, check the 34 preface entries absent from
+both the journal and the result tags. Use the paired marker check on
+fixed-width changes. In the next combined native run, distinguish
+a missing import key from an empty list and a direct zero-ID link.
+Observe both sketches between pending SaveAs and Update. Keep the
+existing writer guards until that behavior is known.
+
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 
 **Package A · [H-165](formats/h165.md).** Run the independent comparison

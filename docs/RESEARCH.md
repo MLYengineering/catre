@@ -360,6 +360,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.
 
+[H-209](../formats/h209.md) · Candidate. A change in the second post-ID number tracks the object tail in 384/384 comparisons with matching dictionaries. Thirty exceptions appear with changed dictionaries. Restricting the test to changes of six-byte closing stamps matches 516/516 rows in the same data.
+
+[H-210](../formats/h210.md) · Established on 639 R19/R20 streams. The preface count and journal size agree on 3,160,678 records. Of 3,456 group references, 34 are absent from both journal and result tags.
+
+[H-211](../formats/h211.md) · Offline. A preflight predicts all 472 new identifier warnings on 1,067 edits. Comparing with the original detects all 14 single-marker restorations in A6, including three missed by the single-state check.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

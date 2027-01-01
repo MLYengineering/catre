@@ -424,6 +424,13 @@ python3 -S -m tools.tour</code></pre>
 <p>The public parts carry pending edits. The solid and display keep their previous bytes. No native Update has been tested on this public set. To help, compare a permitted R19 pending save with its original and report which dependency changed. Keep the files local.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/d8ae5c02890cbad993a832f8b3a70a72ff68d2e4/formats/h165.md">Reproduce both checks at d8ae5c0</a> · <a href="https://github.com/MLYengineering/catre/pull/96">PR #96, merged</a> · <a href="https://github.com/MLYengineering/catre/blob/main/formats/h156.md">Original survey</a></p>
 </details>
+<details id="journals210"><summary>639 older parts · How to read the geometry records</summary>
+<p>On all 639 R19 and R20 parts, a count at the start of the geometry stream and the declared byte length agree on where the records end. This covers 3,160,678 records, including intermediate results. Some R20 parts use the same record form as R19.</p>
+<p><strong>Which groups belong to a result?</strong> Of 3,456 entries in the opening lists, 3,422 point to a group that also occurs in the separate naming report. The remaining 34 are absent from both. The reader keeps those cases open. The record count alone cannot identify the final solid.</p>
+<p>Across six revision pairs a change in one header number tracks changes to a six-byte closing stamp. A separate visibility stamp can lag behind. On a synthetic plate, comparing an edit with its original detects all 14 cases where we put one update marker back. A check of the edited file alone misses three.</p>
+<p>These are offline checks. The minimum set of changes CATIA needs for a rebuild remains open.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/1bc9983582f78e3dcf6d249a33826dbd4dddd914/formats/h209.md#reproduce-h-209-to-h-211">Reproduce the three checks at 1bc9983</a> · <a href="https://github.com/MLYengineering/catre/pull/123">PR #123</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

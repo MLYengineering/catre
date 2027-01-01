@@ -351,6 +351,17 @@ These are open questions we raised with other projects. A link records a questio
 | [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938) | Can a feature-to-profile link help distinguish sketch ownership in DI-17? | [Inspect the two examples](../README.md#inspect-two-catpart-files-without-catia) |
 | [Catia_writer #2](https://github.com/0ut5ider/Catia_writer/issues/2) | What would distinguish a natively replayed sketch from one written directly? | [Native control](CATIA-TESTING.md#native-control) |
 
+### Older result tags and a paired edit check
+
+* [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8279841773)
+  received the [H-210](../formats/h210.md) E5 0F framing check and an
+  invented example of a changed result tag. A preface entry can be
+  absent from both the journal and the naming report.
+* [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8279845947)
+  received the [paired comparison](../tools/boundary211.py) on the CC0
+  plate, A6 and A7. The example uses only Python and synthetic inputs.
+  It tests missing update markers before any CATIA run.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |
