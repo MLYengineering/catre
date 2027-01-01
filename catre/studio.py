@@ -1260,6 +1260,7 @@ def read(raw):
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
     count, taken, turned, sketched = [], {doc.called(s) for s in chain}, set(), []
+    features = []
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1315,6 +1316,7 @@ def read(raw):
             count.append((s, len(out)-before))
             if kind in ('Pad', 'Pocket', 'Shaft', 'Groove', 'Hole'):
                 sketched.append((s, kind, [op['name'] for op in out[before:]]))
+            features.append((s, kind, [op['name'] for op in out[before:]]))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
         if s == last and out:
@@ -1326,10 +1328,6 @@ def read(raw):
     # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
     if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if s not in marks and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
         more['pending'] = True
-    # Formulas are not read. Their results are, as plain numbers, and `formulas` says how many there are.
-    formulas = sum(o['kind'] in ('RelationExpFct', 'RelationExpPg') and doc.objects.get(doc.owner.get(s), {}).get('kind') == 'RelationSet' for s, o in doc.objects.items())
-    if formulas:
-        more['formulas'] = formulas
     if current and any(op['name'] == current for op in out):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
@@ -1338,6 +1336,11 @@ def read(raw):
             op['first'] = [at.pop('first') for at in op['places']]      # both faces keep their order from here on
             op['places'] = [at or None for at in op['places']]
     more.update(_sketches(doc, sketched, {op['name'] for op in out}))
+    # Formulas stand beside the operations, which hold the numbers they give. `formulas` counts those that have no counterpart here.
+    from tools import params224
+    planes = [(s, 'GSMPlane', [op['name']]) for s, op in marks.items() if op['kind'] == 'plane']
+    given, unsaid = params224.read(doc, features+planes, more.get('sketches', {}))
+    more.update(given, **({'formulas': unsaid} if unsaid else {}))
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
         more['places'] = places

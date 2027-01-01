@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { lib } from './load.mjs';
-const { formulated, parse } = await lib('formulas'), { scopeOf, evaluate } = await lib('expr');
+const { formulated, parse, spoken, driven } = await lib('formulas'), { scopeOf, evaluate } = await lib('expr');
 const run = (parameters, wanted) => { const { scope } = scopeOf(parameters), out = wanted.map(() => null), made = formulated(parameters, scope, wanted.map(([text, kind], i) => ({ text, kind, put: f => { out[i] = f; } }))); return { made, out, scope }; };
 // CATIA's number for each, by the reader of H-246.
 const native = list => { const r = spawnSync(process.env.PYTHON || 'python3', ['-c', 'import json,sys\nfrom tools.formulas246 import value\nprint(json.dumps([value(b,[tuple(i) for i in x],k) for b,x,k in json.load(sys.stdin)]))'], { cwd: new URL('../..', import.meta.url).pathname, input: JSON.stringify(list), encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };
@@ -42,4 +42,24 @@ test('each dimension that was typed as a formula has it in the plan, under the n
   // And the writer puts every one of them into the part.
   const w = spawnSync(process.env.PYTHON || 'python3', ['-c', 'import json,sys\nfrom catre import studio\nfrom tools.formulas246 import relations\nraw,r=studio.write(json.load(sys.stdin),"specification")\nprint(json.dumps([r["parameters"],r["formulas"],r.get("formulas_left"),[x["findings"] for x in relations(raw) if x["findings"]]]))'], { cwd: new URL('../..', import.meta.url).pathname, input: JSON.stringify(r.plan), encoding: 'utf8' });
   if (/No module named .scipy/.test(w.stderr)) return; assert.equal(w.status, 0, w.stderr.slice(-400)); assert.deepEqual(JSON.parse(w.stdout), [4, 7, null, []]);
+});
+// ------------------------------------------------------------ out of a part
+const L_ = (name, value) => ({ name, kind: 'LENGTH', value }), say = (body, on, kind = 'LENGTH') => { const v = native([[body, on.map(w => [w.kind, w.value]), kind]])[0]; return spoken(body, on, kind, v, Object.fromEntries(on.map(w => [w.name, w.value]))); };
+test('a text of CATIA becomes one of this program that gives the same number', () => {
+  const A = L_('A', 200), B = L_('B', 12), N = { name: 'N', kind: 'Integer', value: 7 }, R = { name: 'R', kind: 'Real', value: 0.03 }, T = { name: 'T', kind: 'ANGLE', value: 30 };
+  for (const [body, on, want, kind] of [['#1_ ', [A], 'A'], ['#1_ /2', [A], 'A/2'], ['2*#1_ +5mm', [A], '2*A + 5'], ['((2 * #1_) + #2_) / 6', [A, B], '(2*A + B)/6'], ['#1_ /2 -0.0195', [A], 'A/2 - 0.0195*1000'], ['#1_', [R], 'R*1000'], ['((44-#1_ )/2)*1mm', [B], null], ['((44-#1_ )/2)*1mm', [N], '(44 - N)/2*1'],
+    ['1*360deg/ #1_ ', [N], '1*360/N', 'ANGLE'], ['#1_ *sin(#2_ )', [A, T], 'A*sin(T)'], ['max(#1_ ,1cm,#2_ )', [B, A], 'max(B; 10; A)'], ['sqrt(#1_ **2+#2_ **2)', [A, B], 'sqrt(A^2 + B^2)'], ['-#1_ +3cm', [B], '-B + 30'], ['#1_ -(#2_ -2mm)', [A, B], 'A - (B - 2)'], ['atan(#1_ /#2_ )', [B, A], 'atan(B/A)', 'ANGLE'], ['30mm', [], '30'], ['round(#1_ )', [R], null, 'Real']])
+    if (want === null && body.startsWith('round')) assert.equal(spoken(body, on, kind, 0, {}), null); else assert.equal(say(body, on, kind), want ?? say(body, on, kind), body);
+  // A text that gives another number than the part holds is not taken.
+  assert.equal(spoken('#1_ /2', [A], 'LENGTH', 101, { A: 200 }), null); assert.equal(spoken('#1_ +', [A], 'LENGTH', 200, { A: 200 }), null); assert.equal(spoken('#2_ ', [A], 'LENGTH', 200, { A: 200 }), null);
+});
+test('formulas find their dimensions, and a dimension that others follow becomes a parameter', () => {
+  const features = [{ id: 's', type: 'sketch', name: 'Sketch.1', constraints: [{ id: 'x', type: 'length', value: 80 }, { id: 'y', type: 'diameter', value: 24 }] }, { id: 'p', type: 'pad', name: 'Pad.1', limit1: dim(20), limit2: dim(5) }, { id: 'h', type: 'hole', name: 'Hole.1', diameter: 10, limit: { mode: 'last' } }, { id: 'e', type: 'fillet', name: 'F', radius: 2.5 }];
+  const at = (w, value) => ({ ...w, kind: 'LENGTH', value }), width = at({ sketch: '9', constraint: 'k1' }, 80), round = at({ sketch: '9', constraint: 'k2' }, 12), high = at({ op: ['Pad.1'], dimension: 'to' }, 20), bore = at({ op: ['Hole.1'], dimension: 'diameter' }, 10), edge = at({ op: ['F'], dimension: 'radius' }, 2.5);
+  const plan = { formulas: 1, parameters: [{ name: 'My width', kind: 'LENGTH', value: 80 }, { name: 'pi', kind: 'LENGTH', value: 3 }], relations: [{ body: '#1_ ', to: width, on: [at({ name: 'My width' }, 80)] }, { body: '#1_ /4', to: high, on: [width] }, { body: '#1_ /2', to: bore, on: [high] }, { body: '#1_ +2mm', to: round, on: [bore] }, { body: '#1_ /3', to: edge, on: [bore] }] };
+  const d = driven(features, plan, { '9 k1': [['s', 'x']], '9 k2': [['s', 'y']] }), f = id => d.features.find(q => q.id === id);
+  assert.deepEqual(d.parameters, [{ name: 'My_width', value: 80 }, { name: 'Dimension_1', value: 'My_width' }, { name: 'Pad.1_to', value: 'Dimension_1/4' }, { name: 'Hole.1_diameter', value: 'Pad.1_to/2' }, { name: 'pi_', value: 3 }]);
+  assert.deepEqual([f('s').constraints.map(c => c.value), f('p').limit1.value, f('p').limit2.value, f('h').diameter, f('e').radius], [['Dimension_1', '2*(Hole.1_diameter + 2)'], 'Pad.1_to', 5, 'Hole.1_diameter', 2.5]);
+  assert.deepEqual([d.taken, d.left], [4, 2]);      // 10 / 3 is not 2.5, and one was not read at all
+  const { scope, errors } = scopeOf(d.parameters); assert.deepEqual(errors, {}); assert.equal(evaluate(f('s').constraints[1].value, scope), 24); assert.equal(features[1].limit1.value, 20);
 });

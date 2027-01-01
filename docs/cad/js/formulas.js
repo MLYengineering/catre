@@ -71,3 +71,73 @@ export function formulated(parameters, scope, wanted) {
   for (const w of list) w.put(body(w.q, w.kind, types));
   return own.map(p => ({ name: p.name, kind: types[p.name], value: scope[p.name], ...(defined.has(p.name) ? { formula: body(defined.get(p.name).q, types[p.name], types) } : {}) }));
 }
+
+// ------------------------------------------------------------ out of a part
+// A text of CATIA as a tree. A bare number there is no length, or it is one in metres.
+function theirs(text, on) {
+  const tokens = [...text.replace(/\s+/g, ' ').matchAll(/\s*(?:#(\d+)_?|((?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)|([A-Za-z]+)|(\*\*|\S))/gy)].map(m => m[1] ? { at: +m[1] } : m[2] ? { n: +m[2] } : m[3] ? { id: m[3] } : { op: m[4] });
+  let p = 0; const take = op => tokens[p]?.op === op && !!++p, no = () => { throw new Error('not read'); }, need = op => take(op) || no(), SIZE = { mm: [1, 0], cm: [10, 0], m: [1000, 0], in: [25.4, 0], deg: [1, 1], rad: [180 / Math.PI, 1] };
+  const atom = () => {
+    const t = tokens[p++] || no(); if (t.at) return { id: on[t.at - 1]?.name || no(), kind: ONE[on[t.at - 1].kind] };
+    if (t.n !== undefined) { const u = Object.hasOwn(SIZE, tokens[p]?.id || '') && SIZE[tokens[p].id]; if (!u) return { n: t.n, kind: [0, 0] }; p++; return { n: t.n * u[0], kind: u[1] ? [0, 1] : [1, 0] }; }
+    if (t.id && take('(')) { const args = [sum()]; while (take(',')) args.push(sum()); need(')'); return Object.hasOwn(NAMED, t.id) ? { f: t.id, args } : no(); }
+    if (t.op === '(') { const v = sum(); need(')'); return v; } return t.id === 'PI' ? { n: Math.PI, kind: [0, 0] } : no();
+  };
+  const signed = () => { if (take('-')) return { op: 'neg', a: signed() }; if (take('+')) return signed(); const a = atom(); return take('**') ? { op: '^', a, b: signed() } : a; };
+  const product = () => { let a = signed(); for (;;) if (take('*')) a = { op: '*', a, b: signed() }; else if (take('/')) a = { op: '/', a, b: signed() }; else return a; }, sum = () => { let a = product(); for (;;) if (take('+')) a = { op: '+', a, b: product() }; else if (take('-')) a = { op: '-', a, b: product() }; else return a; };
+  const v = sum(); return p < tokens.length ? no() : v;
+}
+// { text, kind } in the words of this program, where lengths are in mm and angles in degrees. What CATIA adds in metres gets its factor.
+function ours(q) {
+  const wrap = (r, least) => r.rank < least ? `(${r.text})` : r.text, scaled = (r, kind) => same(r.kind, kind) ? r : same(r.kind, [0, 0]) && (kind[0] === 1 || kind[1] === 1) && kind[0] + kind[1] === 1 ? { text: `${wrap(r, 2)}*${kind[0] ? 1000 : '180/pi'}`, rank: 2, kind } : (() => { throw new Error('kinds'); })();
+  if (q.n !== undefined) return { text: digits(q.n), rank: 4, kind: q.kind, n: q.n }; if (q.id) return { text: q.id, rank: 4, kind: q.kind };
+  const level = (a, b) => { const k = same(a.kind, [0, 0]) ? b.kind : a.kind; return [scaled(a, k), scaled(b, k), k]; };
+  if (q.f) {
+    let a = q.args.map(ours); if (['sin', 'cos', 'tan'].includes(q.f)) return { text: `${q.f}(${scaled(a[0], [0, 1]).text})`, rank: 4, kind: [0, 0] }; if (q.f[0] === 'a' && q.f !== 'abs') return { text: `${q.f}(${scaled(a[0], [0, 0]).text})`, rank: 4, kind: [0, 1] };
+    const k = a.reduce((k, x) => same(k, [0, 0]) ? x.kind : k, [0, 0]); a = a.map(x => scaled(x, k)); return { text: `${q.f}(${a.map(x => x.text).join('; ')})`, rank: 4, kind: q.f === 'sqrt' ? k.map(x => x / 2) : k };
+  }
+  const a = ours(q.a); if (q.op === 'neg') return { text: `-${wrap(a, 3)}`, rank: 1, kind: a.kind }; const b = ours(q.b);
+  if (q.op === '+' || q.op === '-') { const [x, y, kind] = level(a, b); return { text: `${wrap(x, 1)} ${q.op} ${wrap(y, 2)}`, rank: 1, kind }; }
+  if (q.op === '^') { if (!same(b.kind, [0, 0]) || b.n === undefined && !same(a.kind, [0, 0])) throw new Error('kinds'); return { text: `${wrap(a, 4)}^${wrap(b, 4)}`, rank: 3, kind: a.kind.map(x => x * (b.n ?? 0)) }; }
+  return { text: `${wrap(a, 2)}${q.op}${wrap(b, 3)}`, rank: 2, kind: a.kind.map((x, i) => q.op === '*' ? x + b.kind[i] : x - b.kind[i]), scaled };
+}
+// The text of this program for a formula of a part, or null. `value` is the number the part stores: only a text that gives it counts.
+export function spoken(body, on, kind, value, scope) {
+  try {
+    let r = ours(theirs(body, on)); const k = ONE[kind]; if (!same(r.kind, k)) { if (!same(r.kind, [0, 0]) || kind === 'Real' || kind === 'Integer') return null; r = { text: `${r.rank < 2 ? `(${r.text})` : r.text}*${k[0] ? 1000 : '180/pi'}` }; }
+    const v = evaluate(r.text, scope); return Math.abs(v - value) < 1e-6 * Math.max(1, Math.abs(value)) ? r.text : null;
+  } catch { return null; }
+}
+
+const FIELDS = { pad: ['limit1', 'limit2'], pocket: ['limit1', 'limit2'] }, PLACES = {
+  diameter: ['diameter'], depth: ['limit'], head0: ['headDiameter'], head1: ['headDepth'], radius: ['radius'], length: ['length'], step: ['step1', 'step2', 'angle'], step2: ['step2', 'step1'], count: ['count1', 'count', 'count2'], count2: ['count2', 'count1'], angle0: ['angle1', 'angle2'], angle1: ['angle2', 'angle1'], offset: ['offset'], thin0: ['thin1', 'thin2'], thin1: ['thin2', 'thin1'] };
+// Parameters and formulas of an opened part in its features. `places` leads from a constraint of the part to the one made from it:
+// { 'sketch kN': [[feature id, constraint id]] }. Gives { features, parameters, taken, left }. No number changes: a dimension gets a
+// text only where that gives the number it has.
+export function driven(features, plan, places) {
+  const out = structuredClone(features), names = new Map(), used = new Set(), parameters = [], scope = {}; let taken = 0, left = plan.formulas || 0;
+  const fresh = name => { let n = String(name).replace(/[^\wÄÖÜäöüß.]/g, '_').replace(/^(?![A-Za-zÄÖÜäöüß_])/, 'P_'); if (/^(pi|mm|cm|m|in|deg)$/i.test(n)) n += '_'; const base = n; for (let k = 2; used.has(n); k++) n = `${base}_${k}`; used.add(n); return n; }, key = w => w.name !== undefined ? `p ${w.name}` : w.op ? `o ${w.op[0]} ${w.dimension}` : `c ${w.sketch} ${w.constraint}`;
+  const add = (w, label) => { const k = key(w); if (!names.has(k)) { const name = fresh(label); names.set(k, name); parameters.push({ name, value: w.value }); scope[name] = w.value; } return names.get(k); };
+  // Where a dimension stands here: [[object, field, the factor from the stored number]].
+  const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+  const spots = w => {
+    if (w.sketch) return (places[`${w.sketch} ${w.constraint}`] || []).flatMap(([f, c]) => { const q = out.find(g => g.id === f)?.constraints.find(x => x.id === c); return !q || typeof q.value !== 'number' ? [] : near(q.value, w.value) ? [[q, 'value', 1]] : q.type === 'diameter' && near(q.value, 2 * w.value) ? [[q, 'value', 2]] : []; });
+    return out.filter(f => w.op.includes(f.name) && f.type !== 'sketch').flatMap(f => { for (const n of w.dimension === 'to' ? FIELDS[f.type] || [] : w.dimension === 'from' ? [...FIELDS[f.type] || []].reverse() : PLACES[w.dimension] || []) { const o = f[n] && typeof f[n] === 'object' ? f[n] : f, k = o === f ? n : 'value'; if (o !== f && (o.mode || 'dim') !== 'dim') continue; if (typeof o[k] === 'number' && near(o[k], w.value)) return [[o, k, 1]]; } return []; });
+  };
+  for (const p of plan.parameters || []) add(p, p.name);
+  const list = (plan.relations || []).map(r => ({ r, at: r.to.name === undefined ? spots(r.to) : null })), followed = new Set((plan.relations || []).flatMap(r => r.on.map(key)));
+  for (const { r, at } of list) {
+    if (at && !at.length) { left++; continue; }
+    const kept = parameters.length, need = r.on.filter(w => w.name === undefined && !names.has(key(w))), from = need.map(spots); if (from.some(s => !s.length)) { left++; continue; }
+    // A dimension that others follow becomes a parameter, because a formula here can name nothing else.
+    const on = r.on.map(w => ({ name: add(w, w.name ?? (w.op ? `${w.op[0]}_${w.dimension}` : `Dimension_${w.constraint.slice(1)}`)), kind: w.kind })), text = spoken(r.body, on, r.to.kind, r.to.value, scope);
+    if (!text) { for (const p of parameters.splice(kept)) { used.delete(p.name); delete scope[p.name]; for (const [k, n] of names) if (n === p.name) names.delete(k); } left++; continue; }
+    from.forEach((s, i) => { for (const [o, k, by] of s) o[k] = by === 1 ? names.get(key(need[i])) : `${by}*${names.get(key(need[i]))}`; });
+    // One that is driven and is followed by others stands between them as a parameter as well.
+    if (at && followed.has(key(r.to)) && !names.has(key(r.to))) { const n = add(r.to, r.to.op ? `${r.to.op[0]}_${r.to.dimension}` : `Dimension_${r.to.constraint.slice(1)}`); for (const [o, k, by] of at) o[k] = by === 1 ? n : `${by}*${n}`; }
+    const self = names.get(key(r.to)); if (self) parameters.find(p => p.name === self).value = text; else for (const [o, k, by] of at) o[k] = by === 1 ? text : `${by}*(${text})`; taken++;
+  }
+  // Parameters that drive nothing here come along too, as far as a list of them can be read.
+  const said = JSON.stringify([out, parameters.map(p => p.value)]), busy = parameters.filter(p => said.includes(p.name)), idle = parameters.filter(p => !busy.includes(p));
+  return { features: out, parameters: [...busy, ...idle.slice(0, Math.max(0, 200 - busy.length))], taken, left };
+}
