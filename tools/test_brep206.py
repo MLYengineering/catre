@@ -348,6 +348,7 @@ class Inside(unittest.TestCase):
         far = h.integrate()
         self.assertAlmostEqual(near['spread'], far['spread'], 4)
         self.assertAlmostEqual(near['volume'], far['volume'], 4)
+        self.assertLess(b.dist(near['centroid'], far['centroid']), 1e-6)
 
     def test_infinite_station_ends_in_open(self):
         from struct import pack

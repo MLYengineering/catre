@@ -943,23 +943,26 @@ class Shape:
     @guarded
     def _integrate(self):
         origin = once(self.memo, 'origin', lambda: next(iter(self.places.values())))
-        total, lanes, per_face, per_shell = [], [[] for _ in range(9)], {}, {}
+        lanes, per_face, per_shell = [[] for _ in range(9)], {}, {}
         for shell, faces in self.solid.shells.items():
             per_shell[shell] = 0.
             for f in faces:
                 v, a, *m = once(self.memo, ('face', f.tag, self._trim(f.loops)), self._face, f, origin)
                 per_face[f.tag] = a*f.sign
-                total.append(v*f.sign*f.member)
                 per_shell[shell] += v*f.sign*f.member
                 for lane, x in zip(lanes, m):
                     lane.append(x*f.sign*f.member)
-        volume, sums = fsum(total), [fsum(x) for x in lanes]
-        middle = [sums[i]/volume for i in range(3)] if volume else [0.]*3
-        # The volume along x, y and z, taken about the middle of the body. Equal for a closed boundary. Faces that do
-        # not quite close have a sum of normals, and then the values would depend on the point they are taken about.
+        sums = [fsum(x) for x in lanes]
+        # The volume along x, y and z, equal for a closed boundary. Faces that do not quite close have a sum of normals,
+        # and then the values depend on the point they are taken about. So it is the middle of the corners of this body.
+        middle = [fsum(p[i] for p in self.places.values())/len(self.places)-origin[i] for i in range(3)]
         flux = [sums[3+i]-middle[i]*sums[6+i] for i in range(3)]
-        return dict(volume=fsum(flux)/3, area=fsum(per_face.values()), faces=per_face, shells=per_shell, spread=max(flux)-min(flux),
-                    centroid=tuple(origin[i]+middle[i] for i in range(3)) if volume else None)
+        volume = fsum(flux)/3
+        centroid = None
+        if volume:
+            # Moments about the middle: (p-m)^2 n/2 = p^2 n/2 - m p n + m^2 n/2.
+            centroid = tuple(origin[i]+middle[i]+(sums[i]-middle[i]*sums[3+i]+middle[i]**2*sums[6+i]/2)/volume for i in range(3))
+        return dict(volume=volume, area=fsum(per_face.values()), faces=per_face, shells=per_shell, spread=max(flux)-min(flux), centroid=centroid)
 
     def _trim(self, loops):
         return tuple((q.tag, tuple(self.limits[q.tag, k][:2] for k in range(len(q.uses)))) for q in loops)
