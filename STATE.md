@@ -331,6 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-239](formats/h239.md).** The counted compact reader closes all
+246 R21 allocation runs. With main at fed824d all 1,716 volume-bearing
+shown groups have complete owner chains. The last nonempty group misses
+915 volume IDs across 118 files. Next isolate the four unnamed faces
+of the A8/B5 cutout and test the cap fit on independent geometries.
+Keep the twelve Rib box rules open.
+
 **[H-235](formats/h235.md).** The 39 single-group features in 21 files
 each have one placed volume. Use the owner's output and shown scope.
 The last listed group misses 16 terminal volumes in one file. Keep the

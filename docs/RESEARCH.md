@@ -365,6 +365,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-235](../formats/h235.md) · The feature alone places 39 volumes in 21 files. One file has 17 listed terminal volumes. A full sphere still falls short on four Shafts and no common margin fits eleven trimmed Ribs.
 
+[H-239](../formats/h239.md) · On the integrated reader, 2,022 shown volumes in 839 files trace to their specification owners. Four face paths have no cell. A fitted cap allowance recovers four Shaft boxes. The Rib margin remains open.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
