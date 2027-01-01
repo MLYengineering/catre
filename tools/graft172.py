@@ -634,7 +634,7 @@ def normal(doc, serials, label):
                    f['tag'], f['value'] if not isinstance(f['value'], (bytes, bytearray)) else f['value'].hex())
                   for f in o['fields']]
         out.append(dict(kind=o['kind'], role=o['role'], flag=o['flag'] & ~STALE, fields=fields, value=o.get('value'),
-                        magnitude=o.get('magnitude'), kind_of_type=doc.cut.types[o['tag']-1].hex(),
+                        magnitude=o.get('magnitude'), kind_of_type=doc.cut.types[o['tag']-1][1:].hex(),       # without the number of its catalogue
                         owner=serial_of(link['owner']) if link['owner'] is not None else None,
                         links={k: value(v) for k, v in link['links'].items()}))
     return out
