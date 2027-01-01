@@ -1240,7 +1240,8 @@ def _related(ops, owner, moves=None, left=None, turned=()):
         raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is {"switched off" if gone(ref, op) else "not read"}' if 'feature' in ref else f'{op["name"]}: it works on a face without a name')
 
     joined = lambda found: dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
-    gone = lambda ref, op: not op.get('off') and any(q.get('off') and (owner.get(id(q)) == ref.get('feature') or q['name'] in ref.get('copy', ())) for q in out)
+    # Those that are off and not read stand in `left`, each with why.
+    gone = lambda ref, op: not op.get('off') and (any(why.startswith(f'{ref.get("feature")}: ') for why in left or ()) or any(q.get('off') and (owner.get(id(q)) == ref.get('feature') or q['name'] in ref.get('copy', ())) for q in out))
 
     def picked(refs, spot, op):
         """The names of one selection, or none where its place has to do. A face of what is switched off lies nowhere."""
@@ -1663,7 +1664,7 @@ def agrees(plan, other):
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
                     out.append(f'{a["name"]}: {k} {p} against {q}')
             p, q = a.get('thread') or {}, b.get('thread') or {}
-            if any(abs((p.get(k) or 0)-(q.get(k) or 0)) > CLOSE for k in ('diameter', 'pitch', 'depth')):
+            if any(abs((p.get(k) or 0)-(q.get(k) or 0)) > CLOSE for k in ('diameter', 'pitch', 'depth', 'left')):
                 out.append(f'{a["name"]}: thread')
         else:
             if abs(a['from']-b['from']) > CLOSE or abs(a['to']-b['to']) > CLOSE:

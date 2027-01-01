@@ -216,6 +216,7 @@ class Holes(unittest.TestCase):
         self.assertEqual((back['operations'][1]['thread']['left'], notes), (True, ['H: its thread has another sense, and no record shows which. It is taken as left-hand']))
         with self.assertRaisesRegex(studio.Refused, 'left-hand'):
             studio.write(back)
+        self.assertEqual(studio.agrees(studio.read(raw)[0], back), ['H: thread'])
 
 
 class Rings(unittest.TestCase):
@@ -374,6 +375,10 @@ class Crossings(unittest.TestCase):
         # One that is not read keeps its place, and a shared face the names of what is there.
         ops, lost = studio._related([*pads, cut(cap('R')), dict(cut(dict(cap('P'), also=[cap('Q')])), name='G')], dict(owner))
         self.assertEqual(([o['edges'] for o in ops[2:]], lost), ([[[]], [[cap('P')]]], []))
+
+        # Nor has one of what is off and not read, which only `left` names.
+        alone = lambda left: studio._related([pads[0], cut(cap('R'))], dict(owner), {}, left)
+        self.assertEqual((alone(['R: Loft is not read yet'])[1], alone(['R2: Loft is not read yet'])[1]), (['F: it works on a face of R that is switched off'], []))
 
     def test_a_copy_goes_with_its_pattern(self):
         pin, row = dict(kind='pad', name='P', profile=rect(0, 0, 9, 9)), dict(kind='rectpattern', name='R')

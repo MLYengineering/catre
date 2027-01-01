@@ -191,3 +191,32 @@ test('a thread in a bore that was turned over', () => {
   const thread = { kind: 'thread', name: 'F', face: cap('K', 'side'), limit: cap('K'), depth: 6, pitch: 1 }, over = { kind: 'symmetry', name: 'T', at: [[0, 0, 0], [0, 0, 1]] };
   for (const [ops, z] of [[[BLOCK, bore, thread], 10], [[BLOCK, bore, over, thread], -10], [[BLOCK, bore, { ...over, off: true }, thread], 10]]) { const { errors, state } = built(ops); assert.deepEqual(errors, []); assert.equal(state.threads[0].o[2], z); }
 });
+test('a thread on a copy of a through bore starts at the end of the copy', () => {
+  // The wall of the copy reaches from face to face, so the copy has no end face of its own. Turned over, its end lies at 0.
+  const hole = { ...bore, profile: { circle: [10, 20, 5] } }, on = (name, i) => ({ kind: 'thread', name: 'F', face: { ...cap('K', 'side'), copy: [name, i] }, limit: { ...cap('K'), copy: [name, i] }, depth: 4, pitch: 1 });
+  const ring = (d, more) => ({ kind: 'circpattern', name: 'M', features: ['K'], count: 2, line: [[30, 20, 5], d], ...more }), lift = { kind: 'translate', name: 'U', by: [0, 0, 7] };
+  for (const [copy, x, z] of [[{ kind: 'rectpattern', name: 'M', features: ['K'], axis: 'X', sense: 1, count: 2, step: 20 }, 30, 10], [{ kind: 'mirror', name: 'M', features: ['K'], frame: [[30, 0, 0], [0, 1, 0], [0, 0, 1]] }, 50, 10], [ring([0, 1, 0]), 50, 0], [ring([0, 0, 1]), 50, 10], [ring([0, -1, 0], { step: 180 }), 50, 0]])
+    for (const [ops, up] of [[[BLOCK, hole, copy], 0], [[BLOCK, hole, copy, lift], 7]]) { const { errors, state, v } = built([...ops, on('M', 1)]); assert.deepEqual(errors, []); near(v, V - 500 * PI); near(state.threads[0].o[0], x); near(state.threads[0].o[2], z + up); near(state.threads[0].d[2], z ? -1 : 1); }
+  // Of a pattern by points no end is known, and a wall found by its place alone gets none.
+  const spots = { kind: 'userpattern', name: 'M', features: ['K'], plane: 'XY', points: [[30, 20]] }, r = built([BLOCK, hole, spots, on('M', 1)], { F: [{ on: [{ kind: 'cylinder', points: [[35, 20, 0], [30, 25, 10]] }] }] }); assert.match(r.errors.join(), /no longer there/); assert.equal(r.state.threads.length, 0);
+  // Mirrored at the middle of the block onto itself.
+  const { errors, state } = built([BLOCK, hole, { kind: 'mirror', name: 'M', features: ['K'], frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]] }, on('M', 1)]); assert.deepEqual(errors, []); near(state.threads[0].o[2], 0);
+});
+test('copies that were made behind a move have the names of what they copy', () => {
+  const pin = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 15, profile: { circle: [10, 10, 3] } }, row = { kind: 'rectpattern', name: 'R', axis: 'X', sense: 1, count: 3, step: 15, features: ['P'] }, rim = [{ ...cap('P'), copy: ['R', 2] }, { feature: 'P', face: 'side', copy: ['R', 2] }];
+  gives([BLOCK, pin, shift([0, 0, 5]), row, chamfer([rim], 1)], V + 3 * 45 * PI - .5 * 2 * PI * (3 - 1 / 3));
+});
+test('a round on the sharp rim of a cone', () => {
+  // Between the rim and the round lies a kite without a sector. Both turn about the axis, by the distance of their middles.
+  for (const deg of [20, 6, 4]) {
+    const r = .3, b = deg * PI / 360, a = PI / 2 - b, D = r / Math.sin(b), L = r / Math.tan(b), kite = r * L, part = r * r * a, far = (L * Math.cos(b) + D) / 3, near_ = D - 2 * r * Math.sin(a) / (3 * a);
+    const cone = { kind: 'shaft', name: 'A', plane: 'YZ', axis: 'V', angles: [360, 0], profile: { points: [[0, 0], [50, 0], [0, 50 * Math.tan(2 * b)]], edges: [['line'], ['line'], ['line']] } };
+    gives([cone, fillet([[side([0, 0], [50, 0]), side([50, 0], [0, 50 * Math.tan(2 * b)])]], r)], PI * 2500 * 50 * Math.tan(2 * b) / 3 - 2 * PI * (50 * (kite - part) - Math.cos(b) * (kite * far - part * near_)));
+  }
+});
+test('where a name has one piece, a place from before it was cut shorter is not asked', () => {
+  // Picked 60 long, then a pocket took the last 10.
+  const end = { kind: 'pocket', name: 'K', plane: 'XY', from: 0, to: 10, profile: box(50, -1, 61, 41) }, v = V - 4000;
+  gives([BLOCK, end, fillet([[S[0], cap('A')]])], v - q(2) * 50, { F: [{ one: true, on: [RIM] }] });
+  gives([BLOCK, end, { kind: 'thickness', name: 'F', thickness: 2, faces: [cap('A')] }], v + 4000, { F: [{ one: true, on: [{ kind: 'plane', points: [[0, 0, 10], [60, 40, 10]] }] }] });
+});

@@ -189,7 +189,7 @@ export class Kernel {
   findFaces(body, ref) {
     const t = this.topology(body), lies = ({ kind, points }) => t.faceInfo.flatMap((f, i) => (!kind || f.kind === kind) && points.every(p => this.touches(t.faces[i], p)) ? [i] : []);
     let found = ref.f ? this.best(this.fitting(body, [ref.f, ...(ref.or || [])], ref.more?.[0]), ref.at) : [];
-    if (ref.on && (!found.length || ref.one || ref.more)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = ref.more ? only.length ? only : found : found.length ? only.filter(i => found.includes(i)) : only; }
+    if (ref.on && (!found.length || ref.one && found.length > 1 || ref.more)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = ref.more ? only.length ? only : found : found.length ? only.filter(i => found.includes(i)) : only; }
     if (ref.one && found.length > 1) throw new Error('only one piece of a face is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
     if (!found.length) throw new Error('a face that was selected is no longer there');
@@ -207,7 +207,7 @@ export class Kernel {
     }
     const every = t.edges.map((_, k) => k);
     if (ref.on && ref.more) { const there = on(every); if (there.length) found = there; }
-    else if (ref.on && (!found.length || ref.one)) found = on(found.length ? found : every);
+    else if (ref.on && (!found.length || ref.one && found.length > 1)) found = on(found.length ? found : every);
     if (ref.one && found.length > 1) throw new Error('only one piece of an edge is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
@@ -831,9 +831,9 @@ export class Kernel {
         if (f.type === 'rotate') { const x = this.axis(f.axis, state), a = V(f.angle, 'angle'); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); note({ axis: x, angle: a }); }
         if (f.type === 'symmetry') { const p = this.plane(f.plane, state); T.SetMirror(this.ax2(p.o, p.n)); note({ plane: p }); }
         if (f.type === 'scaling') { const k = V(f.ratio, 'ratio'); need(k > 0 && k <= 1000, 'the ratio has to be positive'); T.SetScale(this.pnt([0, 0, 0]), k); note({ ratio: k }); }
-        const m = this.moved(b, T, f.id); const own = n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n; m.names = m.names.map(own); m.also = m.also.map(a => a?.map(own)); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
-        // What later features repeat moves along.
-        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(x => this.moved(x, T, f.id)), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
+        const own = n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n, along = x => { const m = this.moved(x, T, f.id); return { ...m, names: m.names.map(own), also: m.also.map(a => a?.map(own)) }; }, m = along(b); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
+        // What later features repeat moves along and keeps its names.
+        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(along), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
         return;
       }
       default: throw new Error(`unknown feature ${f.type}`);
@@ -848,8 +848,8 @@ export class Kernel {
   // It also hands out solids that lost far more than a rim. `most` is more than any rounding of these edges can take or add.
   // That grows with the sharpness of an edge: r * r * (tan(a / 2) - a / 2), where a is the angle between the normals beside it.
   fitted(body, picked, size, make, why) {
-    const t = this.topology(body), v = this.volume(body.shape), normal = (i, p) => { const f = t.faceInfo[i]; if (f.kind === 'plane') return f.n; if (f.kind !== 'cylinder') return null; const w = sub(p, f.o), r = unit(sub(w, mul(f.d, dot(w, f.d)))); return f.hollow ? mul(r, -1) : r; };
-    const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, e.at)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
+    const t = this.topology(body), v = this.volume(body.shape), normal = (i, k) => { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; };
+    const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, k)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
     for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }

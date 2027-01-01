@@ -410,6 +410,14 @@ export function toFeatures(plan) {
     }
     return its === mine ? p => way.reduce((q, f) => f(q), p) : null;
   };
+  // The same for what a feature made, or for a copy of it, which a mirror or ring turned.
+  const went = ({ feature, copy }, n) => {
+    if (!copy) return since(feature, n);
+    const [name, i] = copy, o = by.get(name); if (!['rectpattern', 'circpattern', 'mirror'].includes(o?.kind)) return null;
+    const to = since(feature, plan.operations.indexOf(o)), on = since(name, n), axis = a => ['X', 'Y', 'Z'].map(x => +(x === a));
+    const place = o.kind === 'rectpattern' ? q => q : o.kind === 'mirror' ? MOVES.symmetry({ at: o.frame ? [o.frame[0], cross(o.frame[1], o.frame[2])] : [[0, 0, 0], PLANES[o.plane].n] }) : MOVES.rotate({ line: o.line || [[0, 0, 0], axis(o.axis)], angle: i * (o.step ?? 360 / o.count) });
+    return to && on && (q => on(place(to(q))));
+  };
   const one = (op, n) => {
     const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => {
       // The new face between two others, of a fillet or chamfer, goes by any of their names.
@@ -455,7 +463,7 @@ export function toFeatures(plan) {
     }
     // A thread starts at the face that limits it.
     if (op.kind === 'thread') {
-      const { all, ...wall } = edge([op.face], spots[0]), { all: _, ...limit } = edge([op.limit], spots[1]), cap = op.limit.face, way = op.limit.feature === op.face.feature && ['start', 'end'].includes(cap) ? made.get(op.limit.feature)?.way : undefined, f = way && since(op.limit.feature, n);
+      const { all, ...wall } = edge([op.face], spots[0]), { all: _, ...limit } = edge([op.limit], spots[1]), cap = op.limit.face, way = op.limit.feature === op.face.feature && `${op.limit.copy}` === `${op.face.copy}` && ['start', 'end'].includes(cap) ? made.get(op.limit.feature)?.way : undefined, f = way && went(op.limit, n);
       out.push({ id, type: 'thread', name: op.name, faces: [wall], limit: f ? { ...limit, top: (cap === 'end') === lead(sub(f(add(way.o, way.n)), f(way.o))) > 0 } : limit, depth: op.depth, pitch: op.pitch, ...(op.left ? { left: true } : {}) }); return;
     }
     const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
