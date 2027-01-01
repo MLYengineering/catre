@@ -1,7 +1,7 @@
 // catre CAD: the document, the tree, the dialogs and the files.
 import { View } from './view.js';
 import { Sketcher, TOOLS, trace } from './sketcher.js';
-import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf } from './features.js';
+import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf, workAfter } from './features.js';
 import { EXAMPLES } from './examples.js';
 import { evaluate, scopeOf } from './expr.js';
 import { kindOf } from './words.js';
@@ -58,7 +58,7 @@ function remember() {
   future = []; settled = now; store();
 }
 function store() { try { localStorage.setItem('catre.cad', settled); $('saved').textContent = 'Saved in this browser'; } catch { $('saved').textContent = ''; } }
-function travel(from, to) { if (!from.length) return; const keep = active; to.push(settled); settled = from.pop(); doc = JSON.parse(settled); store(); closePanel(); if (keep && feature(keep.id)) { active = feature(keep.id); sk.feature = active; sk.solve(); sk.picked = []; sketchPanel(); sk.paint(); tree(); } else { if (active) leaveSketch(false); rebuild(); } $('title').value = doc.name; }
+function travel(from, to) { if (!from.length) return; const keep = active, last = doc.features; to.push(settled); settled = from.pop(); doc = JSON.parse(settled); upto = app.back = workAfter(last, upto, doc.features); store(); closePanel(); if (keep && feature(keep.id)) { active = feature(keep.id); sk.feature = active; sk.solve(); sk.picked = []; sketchPanel(); sk.paint(); tree(); } else { if (active) leaveSketch(false); rebuild(); } $('title').value = doc.name; }
 
 // ------------------------------------------------------------ building
 let queue = null, running = false;
@@ -178,7 +178,7 @@ function remove(ids) {
   // A body goes with everything in it.
   for (const f of doc.features) if (gone.has(home.get(f.id))) gone.add(f.id);
   for (const f of doc.features) if (gone.has(f.id) && f.type !== 'sketch') for (const s of [f.sketch, f.path, ...(f.sketches || [])]) if (s && !doc.features.some(g => !gone.has(g.id) && [g.sketch, g.path, ...(g.sketches || [])].includes(s))) gone.add(s);
-  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
+  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.into, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
   doc.features = doc.features.filter(f => !gone.has(f.id)); doc.features.forEach(f => { if (f.features) f.features = f.features.filter(i => !gone.has(i)); });
   selected = []; upto = null; closePanel(); remember(); rebuild();
   if (gone.size > ids.length) hint(`${gone.size} elements were deleted together, because they belong to each other. Ctrl+Z brings them back.`);
@@ -268,7 +268,7 @@ function field(q, f) {
   const picker = (text, on = editing.field?.key === q.key) => el('button', { type: 'button', class: `pick ${on ? 'on' : ''}`, 'data-pick': q.key, onclick: () => { editing.field = on ? null : q; panel(); scenery(); marks(); } }, text);
   const before = doc.features.slice(0, doc.features.indexOf(f)), datum = [['XY', 'xy plane'], ['YZ', 'yz plane'], ['ZX', 'zx plane'], ...before.filter(g => g.type === 'plane').map(g => [g.id, g.name])];
   switch (q.kind) {
-    case 'num': return row(numberInput(() => f[q.key], v => { f[q.key] = v; }, q.unit, q.label));
+    case 'num': return row(numberInput(() => f[q.key] ?? q.start, v => { f[q.key] = v; }, q.unit, q.label));
     case 'bool': return el('div', { class: 'row checks' }, el('span'), el('label', {}, el('input', { type: 'checkbox', checked: !!f[q.key], onchange: e => redo(e.target.checked) }), q.label));
     case 'choice': return row(choose(f[q.key] || q.options[0][0], q.options, v => { if (f.type === 'plane' && v === 'fixed' && !f.at && built.planes[f.id]) { const p = built.planes[f.id]; f.at = [...p.o]; f.normal = [...p.n]; } redo(v); }));
     case 'sketch': return row(choose(f[q.key], [['', 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
@@ -324,7 +324,7 @@ function sketchPanel() {
   if (!active) return;
   const st = sk.state || {}, c = sk.closed(), offers = sk.offers(), one = sk.picked.length === 1 && sk.ents.find(e => e.id === sk.picked[0]);
   const line = st.ok === false ? el('p', { class: 'error' }, `Not solved: ${st.why}`) : st.free === 0 && active.entities.length ? el('p', { class: 'good' }, 'Fully constrained') : el('p', { class: 'note' }, active.entities.length ? `${st.free} degrees of freedom left` : 'Draw an outline, then set its dimensions.');
-  const label = r => r === 'O' ? 'origin' : r === 'H' ? 'H axis' : r === 'V' ? 'V axis' : ({ point: 'point', line: 'line', circle: 'circle', arc: 'arc', spline: 'spline' })[sk.ents.find(e => e.id === r)?.type] || '?';
+  const label = r => r === 'O' ? 'origin' : r === 'H' ? 'H axis' : r === 'V' ? 'V axis' : ({ point: 'point', line: 'line', circle: 'circle', arc: 'arc', spline: 'spline', ellipse: 'ellipse' })[sk.ents.find(e => e.id === r)?.type] || '?';
   $('panel').hidden = false; $('panel').replaceChildren(...[el('h2', {}, active.name), line,
     c.branch ? el('p', { class: 'note' }, 'More than two curves meet at one point.') : c.open ? el('p', { class: 'note' }, `${c.open === 1 ? 'One outline is' : `${c.open} outlines are`} still open.`) : c.loops ? el('p', { class: 'note' }, `${c.loops} closed outline${c.loops > 1 ? 's' : ''}`) : null,
     sk.picked.length ? el('div', {}, el('h3', {}, 'Constraints for the selection'), offers.length ? el('div', { class: 'kinds' }, offers.map(t => el('button', { 'data-constraint': t, onclick: () => { const k = sk.constrain(t); if (k && wordOf(k).dim) app.askValue(k, sk.dimPlace(k)); } }, wordOf({ type: t }).label))) : el('p', { class: 'note' }, 'Nothing fits this selection.'),
@@ -382,7 +382,7 @@ function welcome() {
 // ------------------------------------------------------------ files
 const safe = () => doc.name.replace(/[^\w.-]+/g, '_') || 'Part1';
 function download(name, data, type = 'application/octet-stream') { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-function openDocument(d) { if (active) leaveSketch(false); closePanel(); doc = { ...blank(), ...d }; doc.features.forEach(f => { if (f.type === 'sketch') f.constraints ||= []; }); selected = []; upto = null; app.first = true; $('title').value = doc.name; view.section(null); view.preset('iso'); resolveSketches(); remember(); hint(''); return rebuild(); }
+function openDocument(d, at = null) { if (active) leaveSketch(false); closePanel(); doc = { ...blank(), ...d }; doc.features.forEach(f => { if (f.type === 'sketch') f.constraints ||= []; }); selected = []; upto = at; app.first = true; $('title').value = doc.name; view.section(null); view.preset('iso'); resolveSketches(); remember(); hint(''); return rebuild(); }
 function fresh(quiet) { const go = () => { openDocument(blank()); hint('Choose Sketch and then a plane to begin.'); }; if (!doc.features.length || quiet) go(); else dialog('New part', el('p', {}, 'The open design is replaced. Undo brings it back.'), el('div', { class: 'buttons' }, closeButton('Cancel'), el('button', { class: 'primary', onclick: () => { $('box').close(); go(); } }, 'New part'))); }
 function saveDesign() { if (active) remember(); download(`${safe()}.catre.json`, JSON.stringify(doc, null, 1), 'application/json'); }
 async function exportStep() { try { download(`${safe()}.step`, await kernel.ask('step', { name: doc.name })); } catch (e) { say(e.message); } }
@@ -434,13 +434,23 @@ async function openFile(file) {
       // Where the tree leaves a side open, the reading that gives the stored solid is taken.
       if (tree) try { made = await kernel.ask('importPlan', { plan: tree, data: solid && data }); } catch (e) { if (!solid) throw e; why.push(e.message); tree = null; }
       if (made?.same) why = why.filter(t => !t.endsWith('The stored solid decides'));
-      if (tree && (made.same || !(why.length && solid))) {
-        openDocument({ ...blank(), name, features: made.features });
-        dialog('CATPart opened', el('p', {}, `${tree.operations.length} features were read from the specification tree.${made.same ? ' They give the solid that is stored in the part.' : ''}`), solid && !made.same ? el('p', {}, `They give ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), el('div', { class: 'buttons' }, closeButton()));
+      if (made) why.push(...made.doubts);
+      // Nothing stands on an imported solid that was not built. Then the solid that is shown is taken, where it reads.
+      if (made?.errors && (solid || !made.imported) && tree.operations.some(o => o.kind === 'solid')) why.push(...made.why);
+      // Solids without features, such as an import. CATIA has no steps for them either, so nothing is missing.
+      const solids = tree ? tree.operations.filter(o => o.kind === 'solid').length : 0, several = n => n === 1 ? 'one imported solid' : `${n} imported solids`;
+      if (made?.imported && !made.errors) {
+        const layers = tree.operations.length === 1 && solid?.how === 'features', keep = () => { openDocument({ ...blank(), name, features: made.features }); $('box').close(); }; openDocument({ ...blank(), name, features: layers ? solid.features : made.features });
+        dialog('CATPart opened', el('p', {}, `The part holds ${several(solids)} and no features. CATIA has no steps for ${solids === 1 ? 'it' : 'them'} either.`), el('p', {}, layers ? `The solid is a stack of layers. It was rebuilt as ${solid.count} features with editable sketches, and the result has the same shape.` : 'You can add features, measure and export it as STEP or STL. Without features of its own it cannot be written as a CATPart yet.'), list('Not taken over:', why),
+          el('div', { class: 'buttons' }, layers && el('button', { class: 'plain', onclick: keep }, 'Keep it as one solid'), closeButton()));
+      } else if (made?.imported && !solid) throw new Error(`Nothing in this part can be taken over yet. ${[...why, ...made.why].join('. ')}`);
+      else if (tree && (made.same || !(why.length && solid))) {
+        openDocument({ ...blank(), name, features: made.features }, made.upto);
+        dialog('CATPart opened', el('p', {}, `${tree.operations.length - solids === 1 ? '1 feature was' : `${tree.operations.length - solids} features were`} read from the specification tree.${solids ? ` They stand on ${several(solids)}, for which CATIA has no steps either.` : ''}${made.same ? ' They give the solid that is stored in the part.' : ''}${tree.operations.some(o => o.off) ? ` ${tree.operations.filter(o => o.off).length} of them are switched off, as in the part.` : ''}${made.upto ? ` The work object of the part is ${tree.current}. What follows it is in the tree and not built.` : ''}`), solid && !made.same ? el('p', {}, `They give ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), list('Switched off in the part and left out. They change nothing:', tree.left_out || []), el('div', { class: 'buttons' }, closeButton()));
       } else if (solid) {
         openDocument({ ...blank(), name, features: solid.features });
-        dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), list('What stopped the tree:', why),
-          tree && el('p', { class: 'note' }, 'The part could also be opened from its tree, without the features named above.'), el('div', { class: 'buttons' }, tree && el('button', { class: 'plain', onclick: () => { openDocument({ ...blank(), name, features: made.features }); $('box').close(); } }, 'Use the tree'), closeButton()));
+        dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), data?.bodies > 1 && el('p', { class: 'note' }, `The part shows ${data.bodies} bodies side by side. They came in as one.`), list('What stopped the tree:', why),
+          tree && el('p', { class: 'note' }, 'The part could also be opened from its tree, without the features named above.'), el('div', { class: 'buttons' }, tree && el('button', { class: 'plain', onclick: () => { openDocument({ ...blank(), name, features: made.features }, made.upto); $('box').close(); } }, 'Use the tree'), closeButton()));
       } else throw new Error(`Nothing in this part can be taken over yet. ${why.join('. ')}`);
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });

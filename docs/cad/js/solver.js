@@ -40,6 +40,8 @@ export class Solver {
     }
     this.rows = [];
     for (const e of sketch.entities) if (e.type === 'arc') this.rows.push({ id: null, f: x => { const c = this.p(x, e.c), a = this.p(x, e.p1), b = this.p(x, e.p2); return [Math.hypot(a[0] - c[0], a[1] - c[1]) - Math.hypot(b[0] - c[0], b[1] - c[1])]; }, on: [e.c, e.p1, e.p2] });
+    // The ends of an arc of an ellipse stay on it. Its radii and its direction are no unknowns.
+    for (const e of sketch.entities) if (e.type === 'ellipse' && e.p1) this.rows.push({ id: null, f: x => { const c = this.p(x, e.c), k = Math.cos(e.turn), s = Math.sin(e.turn); return [e.p1, e.p2].map(i => { const p = this.p(x, i), u = p[0] - c[0], v = p[1] - c[1]; return (Math.hypot((u * k + v * s) / e.r1, (v * k - u * s) / e.r2) - 1) * Math.min(e.r1, e.r2); }); }, on: [e.c, e.p1, e.p2] });
     this.bad = {};
     for (const c of sketch.constraints || []) {
       if (c.reference) continue;

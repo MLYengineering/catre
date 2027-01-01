@@ -401,13 +401,16 @@ def crossing(p, q):
     return False
 
 
-def outlines(part, s):
+def outlines(part, s, leave=()):
     """What the sketch offers a feature: its closed outlines, and how each lies in the others.
 
     dict(loops=[dict(elements=[(serial, way)], points, area, depth, within, sense)], open, branch, gap, unread).
-    `sense` is 1 where the elements say the loop runs against the clock, 0 where they say nothing."""
+    `sense` is 1 where the elements say the loop runs against the clock, 0 where they say nothing.
+    `leave` holds elements that are passed over."""
     ends, curves, loops, unread = {}, {}, [], []
     for t in profile(part, s):
+        if t in leave:
+            continue
         c = part.curve(t)
         if c is None:
             unread.append(t)

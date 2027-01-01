@@ -1,7 +1,8 @@
 // Closed outlines of a sketch. Works on plain sketch data and needs no kernel.
 //
 // A sketch holds points { id, type: 'point', x, y }, lines { p1, p2 }, circles { c, r },
-// arcs { c, p1, p2 } against the clock from p1 to p2, and splines { pts }. Everything refers to points by id.
+// arcs { c, p1, p2 } against the clock from p1 to p2, splines { pts } and ellipses { c, r1, r2, turn }, where r1 lies along
+// the direction `turn` and r2 across it. An arc of an ellipse has p1 and p2 like an arc. Everything refers to points by id.
 const TOL = 1e-5;
 
 export function table(sketch) {
@@ -20,11 +21,23 @@ export function curve(e, t) {
     while (s <= 1e-9) s += 2 * Math.PI;
     return { id: e.id, kind: 'arc', a, b, c, r, a0, sweep: s, via: [c[0] + r * Math.cos(a0 + s / 2), c[1] + r * Math.sin(a0 + s / 2)] };
   }
+  if (e.type === 'ellipse') {
+    const g = { id: e.id, kind: 'ellipse', c: t.xy(e.c), r1: e.r1, r2: e.r2, turn: e.turn }; if (!e.p1) return g;
+    const a = t.xy(e.p1), b = t.xy(e.p2), a0 = ovalAngle(g, a); let s = ovalAngle(g, b) - a0; while (s <= 1e-9) s += 2 * Math.PI;
+    return { ...g, a, b, a0, sweep: s, via: ovalAt(g, a0 + s / 2) };
+  }
   if (e.type === 'spline') { const pts = e.pts.map(t.xy); return { id: e.id, kind: 'spline', pts, a: pts[0], b: pts[pts.length - 1] }; }
   return null;
 }
-export const reversed = c => c.kind === 'circle' ? c : {
-  ...c, a: c.b, b: c.a, ...(c.kind === 'arc' ? { a0: c.a0 + c.sweep, sweep: -c.sweep } : {}), ...(c.pts ? { pts: [...c.pts].reverse() } : {}),
+// The point of an ellipse at an angle, counted as CATIA counts it: c + r1 cos t along `turn` + r2 sin t across.
+export const ovalAt = (c, t) => { const x = c.r1 * Math.cos(t), y = c.r2 * Math.sin(t), k = Math.cos(c.turn), s = Math.sin(c.turn); return [c.c[0] + x * k - y * s, c.c[1] + x * s + y * k]; };
+export const ovalAngle = (c, p) => { const [x, y] = [p[0] - c.c[0], p[1] - c.c[1]], k = Math.cos(c.turn), s = Math.sin(c.turn); return Math.atan2((y * k - x * s) / c.r2, (x * k + y * s) / c.r1); };
+// How far a point lies beside an ellipse, near enough for a click and zero on the curve.
+export const ovalOff = (c, p) => { const t = ovalAngle(c, p), q = ovalAt(c, t); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+// A curve that closes by itself.
+export const whole = c => c.kind === 'circle' || (c.kind === 'ellipse' && !c.a);
+export const reversed = c => whole(c) ? c : {
+  ...c, a: c.b, b: c.a, ...(c.kind === 'arc' || c.kind === 'ellipse' ? { a0: c.a0 + c.sweep, sweep: -c.sweep } : {}), ...(c.pts ? { pts: [...c.pts].reverse() } : {}),
 };
 
 // Points along a curve, without its last one.
@@ -32,6 +45,7 @@ export function sampled(c, n = 24) {
   if (c.kind === 'line') return [c.a];
   if (c.kind === 'circle') return Array.from({ length: 2 * n }, (_, i) => [c.c[0] + c.r * Math.cos(Math.PI * i / n), c.c[1] + c.r * Math.sin(Math.PI * i / n)]);
   if (c.kind === 'arc') return Array.from({ length: n }, (_, i) => [c.c[0] + c.r * Math.cos(c.a0 + c.sweep * i / n), c.c[1] + c.r * Math.sin(c.a0 + c.sweep * i / n)]);
+  if (c.kind === 'ellipse') return Array.from({ length: c.a ? n : 2 * n }, (_, i) => ovalAt(c, c.a ? c.a0 + c.sweep * i / n : Math.PI * i / n));
   return splinePoints(c.pts, n).slice(0, -1);
 }
 // The curve of a spline through its points, as CATIA lays it: degree 5 over the lengths of the chords, every derivative up
@@ -106,9 +120,10 @@ export function inside([x, y], poly) {
 
 // Curves chained end to end. Gives closed loops, open chains and the places where more than two curves meet.
 export function chains(curves) {
-  const loops = curves.filter(c => c.kind === 'circle').map(c => [c]);
-  const left = curves.filter(c => c.kind !== 'circle'), open = [], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < TOL;
-  const branch = left.flatMap(c => [c.a, c.b]).filter((p, _, all) => all.filter(q => near(p, q)).length > 2);
+  const loops = curves.filter(whole).map(c => [c]);
+  const left = curves.filter(c => !whole(c)), open = [], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < TOL;
+  const branch = left.flatMap(c => [c.a, c.b]).filter((p, _, all) => all.filter(q => near(p, q)).length > 2), apart = branch.length ? untied(left, near) : null;
+  if (apart) return { loops: [...loops, ...apart], open, branch: [] };
   while (left.length) {
     const chain = [left.pop()];
     for (let grown = true; grown;) {
@@ -130,6 +145,31 @@ export function chains(curves) {
   return { loops, open, branch };
 }
 
+// Outlines that touch each other in single points, as loops of their own. Null where a curve ends free, or where two of
+// them meet twice or cross.
+function untied(curves, near) {
+  const nodes = [], node = p => { let i = nodes.findIndex(q => near(p, q)); if (i < 0) i = nodes.push(p) - 1; return i; }, rest = curves.map(c => [c, node(c.a), node(c.b)]), rings = [];
+  if (nodes.some((_, n) => rest.reduce((k, [, a, b]) => k + (a === n) + (b === n), 0) % 2)) return null;
+  while (rest.length) {
+    const path = [], trail = [rest[0][1]];
+    for (;;) {
+      const n = trail[trail.length - 1], i = trail.indexOf(n);
+      if (i < trail.length - 1) { rings.push({ loop: path.splice(i), on: trail.splice(i + 1) }); }
+      const k = rest.findIndex(([, a, b]) => a === n || b === n); if (k < 0) break;
+      const [[c, a, b]] = rest.splice(k, 1); path.push(a === n ? c : reversed(c)); trail.push(a === n ? b : a);
+    }
+  }
+  const poly = rings.map(r => r.loop.flatMap(c => sampled(c)));
+  return rings.some((r, i) => rings.slice(0, i).some((q, j) => r.on.filter(n => q.on.includes(n)).length > 1 || cuts(poly[i], poly[j]))) ? null : rings.map(r => r.loop);
+}
+// Do two closed rows of points cut each other? To touch is not to cut.
+export function cuts(p, q) {
+  const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return p.some((a, i) => { const b = p[(i + 1) % p.length]; return q.some((c, j) => {
+    const d = q[(j + 1) % q.length]; if (p === q && (i === j || (i + 1) % p.length === j || (j + 1) % p.length === i)) return false;
+    const w = [side(a, b, c), side(a, b, d), side(c, d, a), side(c, d, b)], lim = 1e-7 * (far(a, b) + far(c, d)); return w[0] * w[1] < 0 && w[2] * w[3] < 0 && Math.min(...w.map(Math.abs)) > lim; }); });
+}
+
 // The regions of a sketch: [{ outer, holes }], outlines against the clock, holes inside them.
 export function regions(sketch, what = 'The sketch') {
   const t = table(sketch);
@@ -140,12 +180,81 @@ export function regions(sketch, what = 'The sketch') {
   if (open.length) throw new Error(`${what}: the profile is open at ${open[0][0].a.map(x => x.toFixed(2)).join(', ')}`);
   return nested(loops);
 }
+// Most of an outline lies in another. They can touch, so one point says too little.
+function within(p, q) { const d = Math.max(1, Math.floor(p.length / 7)), spots = p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return i % d ? [] : [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; }); return 2 * spots.filter(s => inside(s, q)).length > spots.length; }
 export function nested(loops) {
   const all = loops.map(l => { const poly = l.flatMap(c => sampled(c)); const s = area(poly); return { loop: s < 0 ? l.map(reversed).reverse() : l, poly, size: Math.abs(s) }; })
     .filter(l => l.size > 1e-9).sort((a, b) => b.size - a.size);
-  all.forEach((l, i) => { l.up = all.slice(0, i).filter(k => inside(l.poly[0], k.poly)); l.depth = l.up.length; });
+  all.forEach((l, i) => { l.up = all.slice(0, i).filter(k => within(l.poly, k.poly)); l.depth = l.up.length; });
   return all.filter(l => l.depth % 2 === 0).map(l => ({
     outer: l.loop, size: l.size, depth: l.depth,
     holes: all.filter(k => k.depth === l.depth + 1 && k.up.includes(l)).map(k => k.loop),
   }));
+}
+
+// ------------------------------------------------------------ thin walls
+// The regions of a thin wall along every outline of a sketch, closed or open: `one` is how thick it is inside a closed
+// outline or to the left of an open one, seen along the element that was drawn first, `two` on the other side. Corners stay sharp.
+export function walls(sketch, what, one, two) {
+  if (!(one >= 0 && two >= 0 && one + two > 1e-6)) throw new Error('a thin wall needs a thickness');
+  const t = table(sketch), curves = sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, t)).filter(Boolean);
+  if (!curves.length) throw new Error(`${what} holds no profile`);
+  const { loops, open, branch } = chains(curves); if (branch.length) throw new Error(`${what}: more than two curves meet at ${branch[0].map(x => x.toFixed(2)).join(', ')}`);
+  const size = l => area(l.flatMap(c => sampled(c))), named = (l, k) => l.map(c => ({ ...c, id: `${c.id}:${k}` }));
+  // No piece of the other side may come closer to the outline than the wall is thick, and no outline may turn over.
+  const good = (run, d, closed) => { const l = beside(run, d, closed); if (d && (l.flatMap(c => [...sampled(c, 12), ...(c.kind === 'line' ? [[(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2]] : [])]).some(p => run.some(c => off(c, p) < Math.abs(d) * (1 - 1e-6) - 1e-6)) || closed && size(l) <= 0)) throw new Error('the wall is too thick for its outline'); return l; };
+  const out = loops.map(l => {
+    const s = size(l), run = s < 0 ? l.map(reversed).reverse() : l;
+    return { outer: named(good(run, -two, true), 2), holes: [named(good(run, one, true), 1)] };
+  });
+  for (const l of open) {
+    const first = curves.find(c => l.some(q => q.id === c.id)), run = l.find(q => q.id === first.id).a === first.a ? l : l.map(reversed).reverse();
+    const left = named(good(run, one, false), 1).map(reversed).reverse(), right = named(good(run, -two, false), 2), cap = (a, b, k) => ({ id: `${first.id}:${k}`, kind: 'line', a, b });
+    const ring = [...right, cap(right[right.length - 1].b, left[0].a, 'till'), ...left, cap(left[left.length - 1].b, right[0].a, 'from')]; out.push({ outer: ring, holes: [] });
+  }
+  // Far from every point looked at above, two pieces of a wall can still run through each other.
+  for (const r of out) { const all = [r.outer, ...r.holes].map(l => l.flatMap(c => sampled(c))); if (all.some((p, i) => all.slice(i).some(q => cuts(p, q)))) throw new Error('the wall is too thick for its outline'); }
+  return out.map(r => ({ ...r, size: Math.abs(size(r.outer)), depth: 0 })).sort((a, b) => b.size - a.size);
+}
+// The curves that run at a distance to the left of a chain, each up to where it meets the next.
+export function beside(chain, d, closed) {
+  if (!d) return chain;
+  const thick = () => new Error('the wall is too thick for its outline'), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const made = chain.map(c => {
+    if (c.kind === 'line') { const l = near(c.a, c.b), n = [-(c.b[1] - c.a[1]) / l * d, (c.b[0] - c.a[0]) / l * d]; return { ...c, a: [c.a[0] + n[0], c.a[1] + n[1]], b: [c.b[0] + n[0], c.b[1] + n[1]] }; }
+    if (c.kind !== 'circle' && c.kind !== 'arc') throw new Error(`a thin wall along ${c.kind === 'ellipse' ? 'an ellipse' : 'a spline'} is not built yet`);
+    const r = c.r - d * (c.kind === 'circle' ? 1 : Math.sign(c.sweep)); if (r < 1e-6) throw thick();
+    const on = p => [c.c[0] + (p[0] - c.c[0]) * r / c.r, c.c[1] + (p[1] - c.c[1]) * r / c.r]; return c.kind === 'circle' ? { ...c, r } : { ...c, r, a: on(c.a), b: on(c.b) };
+  });
+  if (whole(chain[0])) return made;
+  const ends = made.map(c => [c.a, c.b]);
+  for (let i = 0; i < made.length - (closed ? 0 : 1); i++) {
+    const j = (i + 1) % made.length, p = made[i].b, q = made[j].a; if (near(p, q) < 1e-6) { ends[i][1] = ends[j][0] = p; continue; }
+    const [x] = met(made[i], made[j]).sort((a, b) => near(a, chain[i].b) - near(b, chain[i].b)); if (!x && near(p, q) > 1e-3) throw new Error('the wall does not close at a corner of its outline');
+    ends[i][1] = ends[j][0] = x || p;
+  }
+  return made.map((c, i) => {
+    const [a, b] = ends[i], was = chain[i];
+    if (c.kind === 'line') { if ((b[0] - a[0]) * (was.b[0] - was.a[0]) + (b[1] - a[1]) * (was.b[1] - was.a[1]) <= 1e-9) throw thick(); return { ...c, a, b }; }
+    const [s, e] = [a, b].map(p => Math.atan2(p[1] - c.c[1], p[0] - c.c[0])), turn = 2 * Math.PI, sweep = e - s + turn * Math.round((was.sweep - (e - s)) / turn);
+    if (sweep * was.sweep <= 1e-12) throw thick(); return { ...c, a, b, a0: s, sweep, via: [c.c[0] + c.r * Math.cos(s + sweep / 2), c.c[1] + c.r * Math.sin(s + sweep / 2)] };
+  });
+}
+// How far a point lies from a line, an arc or a circle.
+function off(c, p) {
+  const near = q => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  if (c.kind === 'line') { const u = [c.b[0] - c.a[0], c.b[1] - c.a[1]], t = Math.max(0, Math.min(1, ((p[0] - c.a[0]) * u[0] + (p[1] - c.a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2))); return near([c.a[0] + u[0] * t, c.a[1] + u[1] * t]); }
+  const turn = 2 * Math.PI, a = ((Math.atan2(p[1] - c.c[1], p[0] - c.c[0]) - (c.a0 || 0)) * Math.sign(c.sweep || 1) % turn + turn) % turn; return c.kind === 'circle' || a <= Math.abs(c.sweep) ? Math.abs(near(c.c) - c.r) : Math.min(near(c.a), near(c.b));
+}
+// Where the whole lines or circles of two curves meet.
+function met(a, b) {
+  if (a.kind !== 'line' && b.kind === 'line') return met(b, a);
+  if (a.kind === 'line') {
+    const l = Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]), u = [(a.b[0] - a.a[0]) / l, (a.b[1] - a.a[1]) / l], on = t => [a.a[0] + u[0] * t, a.a[1] + u[1] * t];
+    if (b.kind === 'line') { const v = [b.b[0] - b.a[0], b.b[1] - b.a[1]], k = u[0] * v[1] - u[1] * v[0]; return Math.abs(k) < 1e-9 * Math.hypot(...v) ? [] : [on(((b.a[0] - a.a[0]) * v[1] - (b.a[1] - a.a[1]) * v[0]) / k)]; }
+    const w = [b.c[0] - a.a[0], b.c[1] - a.a[1]], h = w[0] * u[0] + w[1] * u[1], q = b.r ** 2 - (w[0] * u[1] - w[1] * u[0]) ** 2; return q < 0 ? [] : [on(h - Math.sqrt(q)), on(h + Math.sqrt(q))];
+  }
+  const e = [b.c[0] - a.c[0], b.c[1] - a.c[1]], l = Math.hypot(...e); if (l < 1e-9) return [];
+  const x = (l * l + a.r ** 2 - b.r ** 2) / (2 * l), q = a.r ** 2 - x * x; if (q < 0) return [];
+  return [-1, 1].map(k => [a.c[0] + (e[0] * x - k * e[1] * Math.sqrt(q)) / l, a.c[1] + (e[1] * x + k * e[0] * Math.sqrt(q)) / l]);
 }
