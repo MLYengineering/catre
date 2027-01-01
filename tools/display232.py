@@ -39,7 +39,8 @@ LEADS, CHILDREN = (0, 1, 2, 3, 4, 7), (0x62, 0x95, 0x73, 0x64, 0x78)
 REPS = bytes.fromhex('db0f493fa5d4685300')
 
 Patch = namedtuple('Patch', 'code values triangles')
-Line = namedtuple('Line', 'points faces arc smooth')         # faces: two places in Mesh.faces, or one where a skin ends. arc: None, (centre, radius) or False
+# faces: two places in Mesh.faces, or one where a skin ends. arc: None for a line, (centre, radius), or False for the rest
+Line = namedtuple('Line', 'points faces arc smooth')
 Mesh = namedtuple('Mesh', 'faces lines corners sag')         # [Patch], {edge: Line}, {corner: point}
 Tags = namedtuple('Tags', 'group faces edges points sides')  # what body232.Written holds too. sides: +1, or -1 for a turned chart
 View = namedtuple('View', 'path tags mesh block reps')       # the last two as they are stored, for a byte comparison
@@ -377,15 +378,16 @@ def plain(q, x):
         normals.append(direction(z, next(used) if z < 6 else ()))
     faces = []
     for f, (_, code, values, _, _) in zip(q['faces'], x['faces']):
-        corner = (lambda i: (q['points'][i], None)) if code == PLANE else (lambda i: (q['points'][i], normals[i] if i < len(normals) else None))
-        faces.append(Patch(code, values, [tuple(map(corner, t)) for t in triangles(f)]))
+        bent = 0 if code == PLANE else len(normals)
+        faces.append(Patch(code, values, [tuple((q['points'][i], normals[i] if i < bent else None) for i in t) for t in triangles(f)]))
     held, lines = {g: r for g, r in q['groups']}, {}
     drawn = [(r, g == 2) for g in (0, 1, 2) for r in held.get(g, [])]
     need(len(drawn) == len(x['edges']) and len(held.get(6, [])) == len(x['corners']), 'the mesh and its tags have other edges or corners')
     for (r, smooth), (tag, code, values, pair) in zip(drawn, x['edges']):
         need(tag not in lines, 'one edge twice')
         line = [p if not isinstance(p, int) else q['points'][p] for p in r]
-        lines[tag] = Line(line, tuple(k for k in pair if k != NONE), None if code == LINE else (values[:3], values[3]) if code == CIRCLE else False, smooth)
+        bow = None if code == LINE else (values[:3], values[3]) if code == CIRCLE else False
+        lines[tag] = Line(line, tuple(k for k in pair if k != NONE), bow, smooth)
     corners = dict(zip(x['corners'], held.get(6, [])))
     return Tags(q['tag'], tuple(f[0] for f in x['faces']), {t: t for t in lines}, {t: t for t in corners},
                 tuple(f[4] for f in x['faces'])), Mesh(faces, lines, corners, q['sag'])
@@ -538,19 +540,21 @@ def mesh(body, sag=SAG):
     whole = {e: body232.sweep(body, edge) for e, edge in body.edges.items() if edge.arc}
     cuts = {e: _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
     _agree(charts, cuts, whole)
-    line = {}
-    for e, edge in body.edges.items():
-        inner = [body232.along(body, edge, t/whole[e]) for t in cuts[e]] if edge.arc else []
-        line[e] = [f32(body.points[edge.start]), *map(f32, inner), f32(body.points[edge.end])]
+    true = {e: [body.points[edge.start], *(body232.along(body, edge, t/whole[e]) for t in cuts.get(e, ())), body.points[edge.end]]
+            for e, edge in body.edges.items()}
+    line = {e: [f32(p) for p in row] for e, row in true.items()}
     faces, where = [], defaultdict(list)
     for i, (chart, loops) in enumerate(charts):
         for e in (u[0] for row in loops for u in row):
             where[e].append(i)
         s = chart.s
         if chart.kind == brep206.PLANE:
-            rings = [[p for e, w, *_ in row for p in (line[e] if w else line[e][::-1])[:-1]] for row in loops]
-            points = [p for ring in rings for p in ring]
-            found = [tuple((points[k], None) for k in t) for t in ears([[chart.to(p) for p in ring] for ring in rings])]
+            # Parted in double precision. Far from the origin two points can be one in the 32 bits that are stored.
+            rings = [[p for e, w, *_ in row for p in (true[e] if w else true[e][::-1])[:-1]] for row in loops]
+            points = [f32(p) for ring in rings for p in ring]
+            found = [tuple((points[k], None) for k in t) for t in
+                     ears([[tuple(round(q, 7) for q in chart.to(p)) for p in ring] for ring in rings])]
+            found = [t for t in found if len(set(t)) == 3]
         else:
             work = _tube if chart.kind == brep206.TORUS else _wall
             found = work(chart, loops, line, cuts, whole)
@@ -604,7 +608,8 @@ def _angles(body, e, whole, sag):
     z = e.arc.axis
     x = body232.across(z if next(q for q in z if abs(q) > 1e-9) > 0 else tuple(-q for q in z))
     a = body232.turn(body.points[e.start], e.arc, x)
-    return [t for t in (k*step-a for k in range(ceil((a+1e-6)/step), ceil((a+whole)/step)+1)) if 1e-6 < t < whole-1e-6]
+    least = .02*step                            # no cut right beside a corner
+    return [t for t in (k*step-a for k in range(ceil(a/step), ceil((a+whole)/step)+1)) if least < t < whole-least]
 
 
 def _agree(charts, cuts, whole):
@@ -618,18 +623,23 @@ def _agree(charts, cuts, whole):
                 arcs = [(e, a, b) for row in loops for e, _, c, a, b in row if e in cuts and c.b[k]]
                 if not arcs:
                     continue
-                close = 1e-6*chart.s.scale[k]
+                close = _close(chart, k)
                 ends = [c.at(t)[k] for row in loops for _, _, c, a, b in row for t in (a, b)]
                 values = _sorted(ends+[a+(b-a)*t/whole[e] for e, a, b in arcs for t in cuts[e]], close)
                 for e, a, b in arcs:
                     held = _sorted([a, b]+[a+(b-a)*t/whole[e] for t in cuts[e]], close)
-                    new = [v for v in values if min(a, b) < v < max(a, b) and abs(held[_next(held, v)]-v) > 2*close]
+                    new = [v for v in values if min(a, b)+close < v < max(a, b)-close and abs(held[_next(held, v)]-v) > 2*close]
                     if new:
                         cuts[e] = sorted(cuts[e]+[(v-a)/(b-a)*whole[e] for v in new])
                         more = True
         if not more:
             return
     raise Open('arcs around one wall that cannot be cut alike')
+
+
+def _close(chart, k):
+    """Chart distance below which two values are one. Corners of native bodies are some 1e-6 mm apart."""
+    return max(1e-6*chart.s.scale[k], 2e-5)
 
 
 def _sorted(values, close):
@@ -657,15 +667,14 @@ def _rim(loops, line, cuts, whole):
 def _wall(chart, loops, line, cuts, whole):
     """A cylinder or cone in strips between two cuts. Strips are straight one way, so the sides are true."""
     rim = list(_rim(loops, line, cuts, whole))
-    close = 1e-6*chart.s.scale[0]
+    close = _close(chart, 0)
     grid = _sorted([u for _, _, row in rim for u, _, _ in row], close)
     column, bows = defaultdict(dict), []
     for _, bow, row in rim:
-        here = {_next(grid, u): (v, p) for u, v, p in row}
-        for k, (v, p) in here.items():
-            column[k][v] = p
+        for u, v, p in row:
+            column[_next(grid, u)][v] = p
         if bow:
-            bows.append(here)
+            bows.append({_next(grid, u): (v, p) for u, v, p in row})
     tip = [p for _, _, row in rim for _, v, p in row if chart.tip and abs(v) < 2*body232.TOLERANCE]
     if tip:
         bows.append({k: (0., tip[0]) for k in range(len(grid))})
@@ -698,7 +707,7 @@ def _apart(column):
 
 def _tube(chart, loops, line, cuts, whole):
     rim = list(_rim(loops, line, cuts, whole))
-    us, vs = (_sorted([q[k] for _, _, row in rim for q in row], 1e-6*chart.s.scale[k]) for k in (0, 1))
+    us, vs = (_sorted([q[k] for _, _, row in rim for q in row], _close(chart, k)) for k in (0, 1))
     known = {(_next(us, u), _next(vs, v)): p for _, _, row in rim for u, v, p in row}
     edge = {(i, j) for i in range(len(us)) for j in range(len(vs)) if i in (0, len(us)-1) or j in (0, len(vs)-1)}
     need(len(loops) == 1 and set(known) == edge, 'a face of a tube that is no rectangle between four circles')
@@ -742,6 +751,11 @@ def ears(rings):
     left = sorted(loops[1:], key=lambda q: max(points[i] for i in q), reverse=True)
     while left:
         hole = left.pop(0)
+        touch = next(((m, k) for m, i in enumerate(way) for k, j in enumerate(hole) if points[i] == points[j]), None)
+        if touch:                               # both outlines meet in a corner, as in some native parts
+            m, k = touch
+            way = way[:m+1]+hole[k+1:]+hole[:k+1]+way[m+1:]
+            continue
         k = max(range(len(hole)), key=lambda i: points[hole[i]])
         walls = [(a, b) for q in (way, hole, *left) for a, b in zip(q, q[1:]+q[:1])]
         for m in sorted(range(len(way)), key=lambda i: dist(points[way[i]], points[hole[k]])):
@@ -898,13 +912,16 @@ def again(view):
 
 
 def part(raw):
-    """dict(views, not read, [exact], [carried], findings of each mesh of a shown volume that brep206 places)."""
+    """dict(views, not read, [exact], [carried], compared, fresh).
+
+    compared: the findings on each stored mesh of a shown volume that brep206 places. fresh: the same on a new mesh
+    made from the stored body alone, where tools.body232 takes that body."""
     from tools import profile98
     held = [e['payload'] for e in profile98.catalog(raw)[0] if e['type'] == 'CATCGRCont']
     need(len(held) == 1, f'{len(held)} displays')
     views, shut = read(unpacked(held[0]))
     done = [again(v) for v in views]
-    out = dict(views=len(views), shut=[w for _, w in shut], exact=[a for a, _ in done], carried=[b for _, b in done], compared=[])
+    out = dict(views=len(views), shut=[w for _, w in shut], exact=[a for a, _ in done], carried=[b for _, b in done], compared=[], fresh=[])
     try:
         cgm, _, history = brep206.extents(raw)
         book = brep206.walk(cgm)
@@ -920,8 +937,14 @@ def part(raw):
             try:
                 h = brep206.shape(book, brep206.solid(book, inside[0]))
                 out['compared'].append(check(v, h, r.tag))
+                body = body232.neutral(h)
             except Open:
-                pass
+                continue
+            try:
+                (new,), _ = read(write([(mesh(body), tags_of(h, r.tag), v.path)]))
+                out['fresh'].append(check(new, h, r.tag))
+            except Open as why:
+                out['fresh'].append([str(why)])
     return out
 
 
@@ -947,13 +970,15 @@ def survey(every=1, workers=2):
                 not_carried=dict(Counter(plainly(c) for _, x in good for c in x['carried'] if c is not True)),
                 compared_with_the_body=sum(len(x['compared']) for _, x in good),
                 without_a_finding=sum(not c for _, x in good for c in x['compared']),
-                findings=dict(Counter(plainly(w.split(',')[0]) for _, x in good for c in x['compared'] for w in c)), catia_tested=False)
+                findings=dict(Counter(plainly(w.split(',')[0]) for _, x in good for c in x['compared'] for w in c)),
+                new_meshes=sum(len(x['fresh']) for _, x in good), new_without_a_finding=sum(not c for _, x in good for c in x['fresh']),
+                new_findings=dict(Counter(plainly(w.split(',')[0]) for _, x in good for c in x['fresh'] for w in c)), catia_tested=False)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('part', help='a CATPart, or survey')
-    parser.add_argument('--every', type=int, default=1, help='survey: only each n-th design. All take about five minutes')
+    parser.add_argument('--every', type=int, default=1, help='survey: only each n-th design. All take about ten minutes')
     args = parser.parse_args(argv)
     print(json.dumps(survey(args.every) if args.part == 'survey' else part(Path(args.part).read_bytes()), indent=1))
 
