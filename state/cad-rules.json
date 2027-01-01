@@ -1,6 +1,6 @@
 {
  "schema": "catre.cad-rules/1",
- "updated": "2027-01-01, after the check of H-199",
+ "updated": "2027-01-01, after H-199 was mended",
  "levels": {
   "checked": "a second agent counted or read it again with its own code",
   "counted": "decided by at least five public designs, no second agent yet",
@@ -241,15 +241,15 @@
    "id": "pocket-turns",
    "operation": "pocket, hole",
    "field": "Rev with limit Type 3 or 6",
-   "reads": "as with lengths in 102 and 76 designs. In 14 and 11 the cut runs the other way, where nothing lies ahead of the sketch. A piece ahead that does not close the whole outline did not count in one design: four circles of one sketch all cut the other way, two of them past a rib",
+   "reads": "as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. A piece ahead that does not close the whole outline did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained",
    "writes": "let Rev point at the material",
    "level": "counted",
    "designs": [
-    14,
-    11
+    6,
+    7
    ],
    "producers": null,
-   "against": 0,
+   "against": 1,
    "source": "h199"
   },
   {
@@ -283,7 +283,7 @@
    "reads": "to the next wall, 4 designs against Type 3. No design separates it from Type 6",
    "writes": "no driving row, Init unset, OffsetFromSurface 0",
    "level": "lead",
-   "designs": 4,
+   "designs": 5,
    "producers": 2,
    "against": 0,
    "source": "h199"
@@ -308,7 +308,7 @@
    "writes": "as Type 2",
    "level": "checked",
    "designs": [
-    16,
+    19,
     15
    ],
    "producers": 7,
@@ -331,10 +331,10 @@
    "id": "limit-behind",
    "operation": "pad, pocket",
    "field": "a limit at a plane on the other side of the sketch",
-   "reads": "the feature turns round and runs from the sketch to that plane",
+   "reads": "the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane",
    "writes": "the same",
    "level": "counted",
-   "designs": 11,
+   "designs": 10,
    "producers": null,
    "against": 0,
    "source": "h199"
@@ -347,11 +347,11 @@
    "writes": "as Type 2",
    "level": "counted",
    "designs": [
-    10,
-    9
+    9,
+    8
    ],
    "producers": 6,
-   "against": 1,
+   "against": 2,
    "source": "h199"
   },
   {
@@ -409,7 +409,10 @@
    "reads": "1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead",
    "writes": "write Rev and the section so that they agree",
    "level": "checked",
-   "designs": 68,
+   "designs": [
+    73,
+    4
+   ],
    "producers": 13,
    "against": 0,
    "source": "h199"
@@ -482,11 +485,11 @@
    "writes": "left and right are the order of the label",
    "level": "checked",
    "designs": [
-    14,
-    20
+    17,
+    19
    ],
    "producers": 7,
-   "against": 0,
+   "against": 1,
    "source": "h199"
   },
   {
@@ -532,10 +535,10 @@
    "id": "draft-split",
    "operation": "draft, split",
    "field": "PullDir Orientation -1, SplitType 0",
-   "reads": "SplitType 0 keeps the side the normal points to",
+   "reads": "SplitType is not decided by rows. Draft Orientation -1 has one design for and one against",
    "writes": "do not write them",
    "level": "open",
-   "designs": 1,
+   "designs": 2,
    "producers": 1,
    "against": 0,
    "source": "h199"
@@ -559,7 +562,7 @@
    "id": "rect-edge",
    "operation": "rectpattern",
    "field": "Line1 is an edge of one Pad",
-   "reads": "the direction is right x left, the outward normals of its two faces",
+   "reads": "the direction is right x left, the outward normals of its two faces, at an edge that stands out. None of 68 such edges is against it",
    "writes": "prefer a reference plane",
    "level": "checked",
    "designs": [
@@ -573,11 +576,11 @@
   {
    "id": "rect-edge-other",
    "operation": "rectpattern",
-   "field": "Line1 is an edge of a Pocket, or between two features",
-   "reads": "the same rule fails at the only Pocket edge and at one edge between two Pads",
+   "field": "Line1 is an edge in a hollow, or between two features",
+   "reads": "in a hollow the direction is left x right, seen in two designs. Between two features one design for it, one refused against",
    "writes": "do not write it, take a reference plane",
    "level": "open",
-   "designs": 2,
+   "designs": 3,
    "producers": null,
    "against": 0,
    "source": "h199"
@@ -614,7 +617,7 @@
    "writes": "1",
    "level": "counted",
    "designs": [
-    9,
+    8,
     2
    ],
    "producers": 2,
