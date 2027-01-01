@@ -1,5 +1,7 @@
 """H-187: the public parts as one local index. Nothing it writes is published.
 
+    python3 -m tools.profile98 fetch work/public98 --skip-repo huanhuan233/CAAclean
+    python3 -m tools.corpus187 fetch     the public revision pairs of N-504 -> work/n504
     python3 -m tools.corpus187 build     work/public98, work/n504 -> work/spec
     parts(), pairs(), spec(key)          for the surveys
 
@@ -9,12 +11,16 @@ by size. Names of repositories and files stay in the local index.
 """
 import argparse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+import csv
 import hashlib
+import io
 import json
 from multiprocessing import Pool
 from pathlib import Path
 import re
 import struct
+import urllib.parse
 
 from tools import profile98, rows187
 
@@ -24,6 +30,55 @@ SPEC = WORK/'spec'
 CAP = 12_000_000
 NOT_CATIA = {'mlyengineering', 'cadmpeg'}        # their parts are written by programs, not saved by CATIA
 RELEASE = re.compile(rb'V5R(\d+)SP(\d+)')
+
+
+LISTS = 'https://raw.githubusercontent.com/MadManJohnSmith/catpart-parser/d52fdc4ebe9beaf380eb5816eefb43ecec2cb131/'
+
+
+def fetch(most=6_000_000):
+    """Phase 0. Revision pairs of public parts, each file checked by its git blob. Held-out and reserved owners
+    and files are left out before anything is downloaded, held-out digests once more after it."""
+    from tools import fetch_manifest
+
+    def table(path):
+        raw = fetch_manifest.get(LISTS+path)
+        if raw is None:
+            raise SystemExit('cannot fetch '+path)
+        return list(csv.DictReader(io.StringIO(raw.decode('utf8'))))
+    second = table('manifests/heldout-v2-manifest.csv')
+    closed = [r for r in table('manifests/corpus-manifest.csv') if r['split'] != 'dev']
+    reserved = table('docs/evidence/data/n806-reserved-repos.csv')
+    owners = {r['repo'].split('/')[0].lower() for r in second+closed+reserved}
+    digests, blobs = {r['sha256'] for r in second+closed}, {r['blob_sha'] for r in second}
+    pairs = [r for r in table('docs/evidence/data/n504-public-pairs.csv')
+             if r['repo'].split('/')[0].lower() not in owners]
+    wanted = {}
+    for r in pairs:
+        for side in 'ab':
+            if r['blob_'+side] not in blobs and int(r['size_'+side] or 0) <= most:
+                wanted.setdefault(r['blob_'+side], (r['repo'], r['commit_'+side], r['path']))
+    target = WORK/'n504'
+    target.mkdir(parents=True, exist_ok=True)
+
+    def one(item):
+        blob, (repo, commit, path) = item
+        out = target/(blob+'.CATPart')
+        if out.exists():
+            return 'cached'
+        raw = fetch_manifest.get(f'https://raw.githubusercontent.com/{repo}/{commit}/{urllib.parse.quote(path)}', 60)
+        if raw is None:
+            return 'failed'
+        if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() != blob:
+            return 'other content'
+        if hashlib.sha256(raw).hexdigest() in digests:
+            return 'held out'
+        out.write_bytes(raw)
+        return 'ok'
+    with ThreadPoolExecutor(8) as pool:
+        states = Counter(pool.map(one, wanted.items()))
+    (target/'pairs.json').write_text(json.dumps([dict(repo=r['repo'], path=r['path'], a=r['blob_a'], b=r['blob_b'],
+                                                      date=r['date_b']) for r in pairs]), encoding='utf8')
+    return dict(pairs=len(pairs), files=len(wanted), outcome=dict(states))
 
 
 def release(spec):
@@ -155,9 +210,9 @@ def census():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('command', choices=('build', 'census'))
+    parser.add_argument('command', choices=('fetch', 'build', 'census'))
     args = parser.parse_args(argv)
-    print(json.dumps(build() if args.command == 'build' else census(), indent=1))
+    print(json.dumps(dict(fetch=fetch, build=build, census=census)[args.command](), indent=1))
 
 
 if __name__ == '__main__':
