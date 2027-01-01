@@ -871,7 +871,7 @@ export class Kernel {
   fitted(body, picked, size, make, why) {
     const t = this.topology(body), v = this.volume(body.shape), normal = (i, k) => { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; };
     const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, k)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
-    for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most) return op; } catch { /* a little smaller */ }
+    for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }
   finish(op, why) { try { op.Build(); } catch { throw new Error(why); } if (!op.IsDone()) throw new Error(why); }
@@ -935,7 +935,7 @@ export class Kernel {
       const f = doc.features[k], next = { ...state, sketches: { ...state.sketches }, planes: { ...state.planes }, tools: { ...state.tools }, seen: { ...state.seen } };
       let error = null;
       if (!f.suppressed) {
-        try { this.apply(f, next, V); state = next; }
+        try { this.apply(f, next, V); if (this.broke(f, state, next)) throw new Error('the result is a broken solid'); state = next; }
         catch (e) { error = errors[f.id] = this.foreign(f, state) || this.why(e); }
       }
       // An operation with a body leads back to the PartBody or the body it works in, also where it is switched off or fails. The body then stays as it is.
@@ -944,6 +944,11 @@ export class Kernel {
     }
     return { state, errors, parameterErrors: wrong, scope };
   }
+
+  // Whether faces, edges and loops of a solid hold together. A fillet that runs into itself can leave one that does not.
+  // What was broken before, or is drawn so that it touches itself, is not the fault of this feature.
+  broke(f, before, now) { return !!now.body && now.body !== before.body && !this.sound(now.body) && (!before.body || this.sound(before.body)) && (now.tools[f.id]?.tools || []).every(t => this.sound(t)); }
+  sound(body) { return body.sound ??= new this.oc.BRepCheck_Analyzer(body.shape, true, false).IsValid(); }
 
   // A dress-up works on the current body only. Says so where a face or edge of another one was chosen.
   foreign(f, state) {

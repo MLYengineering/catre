@@ -751,14 +751,12 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
                 axis = rows.link(s, 'Axis')
                 way = rows.kind(rows.link(axis, 'Direction')) if axis and rows.link(axis, 'Direction') in rows.rows else None
                 angles = [size(s, 'EndAngle'), size(s, 'StartAngle')]
-                if way in ('2DAxis_VDirection', '2DAxis_HDirection'):
-                    out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=angles)
-                else:
-                    # About the centre line of its sketch or another line. To which side an angle turns there is not known.
-                    line = place().axis_of(s)
-                    out[s] = dict(kind=kind.lower(), name=name(s), line=line, angles=angles)
-                    if abs(sum(angles)-360) > 1e-6 and angles[0] != angles[1]:
-                        out[s]['either'] = [{}, dict(angles=angles[::-1], swapped=True)]     # its two ends change places too
+                # About an axis of its sketch, its centre line or another line. To which side an angle turns no record shows
+                # (H-212), and its two ends change places with it. The reading of the writer comes first.
+                how = dict(axis=way[7]) if way in ('2DAxis_VDirection', '2DAxis_HDirection') else dict(line=place().axis_of(s))
+                out[s] = dict(kind=kind.lower(), name=name(s), **how, angles=angles)
+                if abs(sum(angles)-360) > 1e-6 and angles[0] != angles[1]:
+                    out[s]['either'] = [{}, dict(angles=angles[::-1], swapped=True)]
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
                 out[s] = _dressed(rows, kind, ribbons, name(s), name, size, place, s)

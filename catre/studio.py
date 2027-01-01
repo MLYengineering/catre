@@ -1125,6 +1125,9 @@ def read(raw):
     out, lost = _related(out, owner, moves, left, turned)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner, turned))
     more = dict(left_out=left) if left else {}
+    # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
+    if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if s not in marks and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
+        more['pending'] = True
     if current and any(op['name'] == current for op in out):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
@@ -1712,6 +1715,12 @@ def write(plan, route=None):
     if raw is None:
         raw, taken = _specification(plan), 'specification'
     back, notes = read(raw)
+    # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
+    turns = [op for op in back['operations'] if op['kind'] in ('shaft', 'groove') and 'either' in op]
+    from tools import forms224
+    notes = [note for note in notes if note not in forms224.told(turns)]
+    for op in turns:
+        op.pop('either')
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),

@@ -33,7 +33,7 @@ export function opened(file) {
   if (refused) return { state: 'refused', notes: [refused], solid: !!solid, unread: why };
   if (!plan.operations.length) return { state: 'no feature', notes, solid: !!solid, unread: why };
   const made = settle(K, plan, solid, loose, data?.bodies), left = [...notes.filter(n => !made.same || !n.endsWith(WORD)), ...made.doubts], errors = Object.values(made.errors);
-  return { state: left.length ? 'in part' : errors.length ? 'not built' : imported(plan) ? 'solid' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, off: plan.operations.filter(o => o.off).length, left_out: plan.left_out || [], ...(plan.operations.some(o => o.kind === 'solid') ? { solids: plan.operations.filter(o => o.kind === 'solid').length } : {}), notes: left, errors, solid: !!solid, unread: why,
+  return { state: left.length ? 'in part' : errors.length ? 'not built' : imported(plan) ? 'solid' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, off: plan.operations.filter(o => o.off).length, left_out: plan.left_out || [], ...(plan.pending ? { pending: true } : {}), ...(plan.operations.some(o => o.kind === 'solid') ? { solids: plan.operations.filter(o => o.kind === 'solid').length } : {}), notes: left, errors, solid: !!solid, unread: why,
     volume: made.shape && solid ? [K.volume(made.shape), K.volume(solid)].map(v => Math.round(v * 1000) / 1000) : null };
 }
 

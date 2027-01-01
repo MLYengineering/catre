@@ -1,5 +1,6 @@
 """H-224: features that are read and not written. Rows of parts written here, led to other planes, faces and kinds."""
 from math import cos, pi, sin
+from pathlib import Path
 import unittest
 from unittest import mock
 
@@ -226,7 +227,7 @@ class Drawn(unittest.TestCase):
 
     def test_both_kinds_of_reading_go_together(self):
         (op,), notes = self.opened(dict(self.SHAFT, angles=[90, 30]), *chain((5, 0), (20, 0), (20, 30), (5, 40)))
-        self.assertEqual((op['angles'], len(op['either'])), ([90, 30], 2))
+        self.assertEqual((op['angles'], len(op['either'])), ([90, 30], 4))
         self.assertEqual(forms224.either(dict(either=[{}, dict(angles=[30, 90])]), [dict(profile=1), dict(profile=2)])['either'],
                          [dict(profile=1), dict(profile=2), dict(angles=[30, 90], profile=1), dict(angles=[30, 90], profile=2)])
 
@@ -562,6 +563,24 @@ class Dressings(unittest.TestCase):
         self.assertIsNone(studio._side(cap('P'), dict(kind='hole', name='H')))
         self.assertTrue(pad('P', rect(0, 0, 1, 1), 1))
 
+
+
+class Turns(unittest.TestCase):
+    def test_the_side_of_a_partial_turn_is_never_silent(self):
+        shaft = dict(kind='shaft', name='S', plane='YZ', axis='V', profile=rect(5, 0, 20, 40))
+        for angles, ways in (([90, 30], 2), ([45, 45], 0), ([360, 0], 0), ([0, 120], 2)):
+            raw, report = studio.write(plan([dict(shaft, angles=angles)]))       # the way of the writer is the first reading
+            back, notes = studio.read(raw)
+            op, = back['operations']
+            self.assertEqual((op['angles'], len(op.get('either', [])), len(notes)), (angles, ways, int(ways > 0)))
+            self.assertTrue(report['read_back'])
+            if ways:
+                self.assertEqual(op['either'][1]['angles'], angles[::-1])
+
+    def test_a_part_that_waits_for_an_update_says_so(self):
+        built, waits = Path(__file__).resolve().parents[1].joinpath('examples/native/K5_13.CATPart').read_bytes(), studio.write(plan(DESIGNS['fillet']))[0]
+        self.assertNotIn('pending', studio.read(built)[0])
+        self.assertTrue(studio.read(waits)[0]['pending'])
 
 if __name__ == '__main__':
     unittest.main()

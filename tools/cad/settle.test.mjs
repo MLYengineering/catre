@@ -105,3 +105,11 @@ test('ribs along a path that bends, with an outline beside it, at a slant and in
   gives([{ ...rib, path: quarter }], 8 * PI / 2 * 30); gives([{ ...rib, profile: box(4, 0, 6, 4), path: quarter }], 8 * PI / 2 * 25);
   gives([{ ...turned, path: line([0, 0], [30, 0]) }], 8 * c * 30, [15, 0, 0]);
 });
+test('a broken solid is an error of the feature that broke it', () => {
+  const K = new Kernel(oc), good = K.build({ features: toFeatures({ name: 'T', operations: [BLOCK] }), parameters: [] }).state;
+  assert.equal(K.sound(good.body), true); const bad = { shape: good.body.shape, names: good.body.names, sound: false }, f = { id: 'x', type: 'fillet' };
+  assert.equal(K.broke(f, good, { ...good, body: bad }), true); assert.equal(K.broke(f, good, good), false);
+  // It was broken before, or the tool itself touches itself.
+  assert.equal(K.broke(f, { ...good, body: bad }, { ...good, body: { ...bad } }), false); assert.equal(K.broke(f, good, { ...good, body: bad, tools: { x: { tools: [bad] } } }), false);
+  const edge = [side([0, 0], [60, 0]), { feature: 'A', face: 'end' }]; gives([BLOCK, { kind: 'fillet', name: 'F', radius: 2, edges: [edge] }], V - (4 - PI) * 60);
+});

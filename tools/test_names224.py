@@ -67,13 +67,13 @@ class Ends(unittest.TestCase):
     def test_which_end_of_a_partial_turn_is_not_known(self):
         for angles in ([45, 45], [60, 30]):
             raw = studio.write(plan([dict(kind='shaft', name='S', plane='YZ', profile=rect(5, 0, 20, 40), angles=angles), dict(BLOCK, name='P'), dict(kind='fillet', name='F', radius=1, edges=[[cap('P')]])]))[0]
-            self.assertEqual(studio.read(raw)[1], [])
+            self.assertEqual(len(studio.read(raw)[1]), int(angles[0] != angles[1]))
             rows = native212.Rows(raw)
             ribbon, = rows.link(rows.find('F'), 'RibbonList')
             q, = native212._stated(rows, rows.link(ribbon, 'ObjectList')[0])
             rows.put(q, '_SpecList', native212.LINK, 0xe4, '', 'link E8', [('to', rows.find('S'))])
             back, notes = studio.read(rows.raw())
-            self.assertEqual((back['operations'][2]['edges'], [w['swapped'] for w in back['operations'][0]['either']]), ([[cap('S')]], [False, True]))
+            self.assertEqual((back['operations'][2]['edges'], [w['swapped'] for w in back['operations'][0]['either']]), ([[cap('S')]], [False, True] if angles[0] == angles[1] else [False, True, True, False]))
             self.assertEqual(notes, ['S: no record shows to which side. The stored solid decides'])
         # With two readings of its turn there are four.
         shaft = dict(kind='shaft', name='S', profile=rect(5, 0, 20, 40), angles=[60, 30], either=[{}, dict(angles=[30, 60], swapped=True)])

@@ -36,7 +36,7 @@ class Forms(unittest.TestCase):
         for name, ops in DESIGNS.items():
             raw = studio.write(plan(ops))[0]
             want = studio.read(raw)
-            self.assertEqual(want[1], [], name)
+            self.assertEqual([n for n in want[1] if not n.endswith(forms224.DECIDES)], [], name)      # the side of a partial turn
             for how in (early, short):
                 self.assertEqual(studio.read(led(raw, how)), want, (name, how.__name__))
 
