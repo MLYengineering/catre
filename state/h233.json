@@ -1,0 +1,92 @@
+{
+ "hypothesis": "H-233",
+ "opened": 1266,
+ "counts": {
+  "files with a last group": 65,
+  "graphs": 1050,
+  "loops": 15201,
+  "placed": 1029,
+  "volumes": 1050,
+  "each way once with": {
+   "sense x face sign x loop sign": {
+    "False": 1026,
+    "True": 24
+   },
+   "sense x face sign": {
+    "False": 1025,
+    "True": 25
+   },
+   "sense x loop sign": {
+    "False": 1042,
+    "True": 8
+   },
+   "sense x shell number x face sign x loop sign": {
+    "False": 187,
+    "True": 863
+   },
+   "sense x shell number x face sign": {
+    "True": 1050
+   },
+   "sense x shell number x loop sign": {
+    "False": 559,
+    "True": 491
+   },
+   "sense x shell number": {
+    "False": 675,
+    "True": 375
+   },
+   "sense": {
+    "False": 1040,
+    "True": 10
+   }
+  },
+  "face": {
+   "cone": 14,
+   "cylinder": 3831,
+   "extrusion": 628,
+   "offset": 8,
+   "patch": 1197,
+   "plane": 5407,
+   "rolling ball": 752,
+   "ruled": 32,
+   "sphere": 60,
+   "torus": 64
+  },
+  "file": {
+   "0 CGMGeom containers": 1,
+   "2 CGMGeom containers": 1,
+   "A8/B5 journal": 76,
+   "catalog: trailer": 4,
+   "not an object stream": 11,
+   "preface": 1173
+  },
+  "last group": {
+   "placed": 87,
+   "volumes": 93,
+   "without finding": 87
+  },
+  "parameter in space is that of the first chart curve": {
+   "True": 19791
+  },
+  "place open": {
+   "curve class 14": 4,
+   "curve is not one of the edge": 8,
+   "empty record": 2,
+   "reference outside record": 5,
+   "spline form": 2
+  },
+  "record not translated": {
+   "class 1d: great circle form": 2,
+   "class 20: jet form": 4,
+   "class 25: relation form": 14,
+   "class 61: shell form": 269,
+   "class 61: sign": 2448
+  },
+  "volume positive": {
+   "True": 1029
+  },
+  "without finding": {
+   "True": 1029
+  }
+ }
+}
