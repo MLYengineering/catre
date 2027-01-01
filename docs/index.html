@@ -66,11 +66,11 @@
 <h2>Design a part. Save it as a CATPart.</h2>
 <p>Sketch with constraints, then build pads, pockets, shafts, threaded holes, fillets, shells and patterns. Nothing to install, and your files stay on your computer.</p>
 <p><strong>Opens</strong> FreeCAD, SolidCraft, STEP and CATParts.<br><strong>Saves</strong> CATPart V5R21, a CATIA macro, FreeCAD, SolidCraft, STEP and STL.</p>
-<p>Centered plates are written as complete parts. Every other part is a feature tree that CATIA builds with Update. No CATIA has opened one of those yet, so the first reports help most.</p>
+<p>Simple centered plates cut from the xy plane are written as complete parts. Every other part is a feature tree that CATIA has to build with Update. No CATIA has opened one of those yet, so the first reports help most.</p>
 <p><a class="primary" href="cad/">Open the program <span>→</span></a></p>
 <p><a href="create-catpart-without-catia.html">How to create a CATPart</a> · <a href="freecad-to-catpart.html">From FreeCAD</a> · <a href="step-to-catpart.html">From STEP</a> · <a href="catscript-sketch-pad-hole.html">CATIA macro example</a></p>
 </div>
-<figure><a href="cad/"><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="The program with a milled housing: the feature tree on the left, the solid with a deep pocket, four holes and rounded corners in the middle." style="display:block;width:100%;height:auto"></a></figure>
+<figure><a href="cad/"><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="The program with a milled housing: the feature tree on the left, the solid with a deep pocket, a hole in its floor and rounded corners in the middle." style="display:block;width:100%;height:auto"></a></figure>
 </div></section>
 
 <section id="test"><div class="wrap">
@@ -88,7 +88,7 @@
 <p>The volume fell from 172,131.42 mm³ to the predicted value. It held after reopening and again in the reported fresh session.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/state/native/2026-12-27-r21sp0/accept_restart.txt">Check the restart report ↗</a></div>
 </div>
-<p class="scope"><a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">Evidence and limits ↗</a> &nbsp; One installation and one circular-pocket design passed the full test. Other releases, Hole features and edits made by patching a native file offline still need confirmation.</p>
+<p class="scope"><a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">Evidence and limits ↗</a> &nbsp; One installation and one circular-pocket design passed the full test. In the <a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-2.md">second session</a> plates with holes passed on the same installation. Other releases still need confirmation.</p>
 <details><summary>How do the predicted dimensions compare?</summary>
 <p>The plate measures 140 × 80 × 16 mm. These design predictions include margins from the circle to each edge. The native report gives the center, depth and roof.</p>
 <table><thead><tr><th>Prediction</th><th>Ø30 mm</th><th>Ø36 mm</th></tr></thead><tbody>

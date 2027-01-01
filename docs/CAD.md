@@ -49,7 +49,7 @@ plan again and compares both solids in both directions. Only an equal solid goes
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
-| complete | a centered plate with a centered pocket and holes | features, solid and display that agree | parts of these families were opened, edited and saved on [one installation](NATIVE-RUN-2.md) |
+| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations were not |
 | specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
@@ -107,10 +107,10 @@ written here yet.
   designation from a table of standards.
 - A sketch on a face, an offset or a slanted plane stands in the CATPart by its
   position. It does not follow the face when that moves.
-- Horizontal, vertical, length, radius and distances to the axes arrive as driving
-  constraints. Other constraints hold by the numbers of the geometry.
+- In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
+  arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
-  understood. What is missing is listed.
+  understood. What is missing is listed. The stored solid is not compared with them.
 - CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
   where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.

@@ -64,7 +64,7 @@ export const FEATURES = {
   scaling: { label: 'Scaling', make: () => ({ ratio: 2 }), fields: [num('ratio', 'Ratio about the origin', '')] },
   plane: {
     label: 'Plane', make: () => ({ mode: 'offset', ref: 'XY', offset: 20, axis: 'X', angle: 45 }),
-    fields: [{ key: 'mode', kind: 'choice', label: 'Plane type', options: [['offset', 'Offset from plane'], ['angle', 'Angle to plane'], ['fixed', 'Fixed']] }, { key: 'ref', kind: 'plane', label: 'Reference', when: f => f.mode !== 'fixed' },
+    fields: [{ key: 'mode', kind: 'choice', label: 'Plane type', options: [['offset', 'Offset from plane'], ['angle', 'Angle to plane'], ['fixed', 'Fixed where it is']] }, { key: 'ref', kind: 'plane', label: 'Reference', when: f => f.mode !== 'fixed' },
       num('offset', 'Offset', 'mm', { when: f => f.mode === 'offset' }), { key: 'axis', kind: 'axis', label: 'Rotation axis', when: f => f.mode === 'angle' }, num('angle', 'Angle', '°', { when: f => f.mode === 'angle' }), { key: 'reverse', kind: 'bool', label: 'Reverse direction', when: f => f.mode === 'offset' }],
   },
   solid: { label: 'Imported solid', short: 'Solid', make: () => ({}), fields: [{ key: 'operation', kind: 'choice', label: 'Operation', options: [['add', 'Add'], ['remove', 'Remove'], ['intersect', 'Intersect']] }] },
@@ -72,6 +72,12 @@ export const FEATURES = {
 export const PART_BAR = [['sketch'], ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'stiffener', 'loft', 'removedloft', 'combine'], ['fillet', 'chamfer', 'draft', 'shell', 'thickness', 'thread'], ['mirror', 'rectpattern', 'circpattern', 'userpattern'], ['translate', 'rotate', 'symmetry', 'scaling'], ['body', 'booladd', 'boolremove', 'boolintersect', 'split'], ['plane']];
 // What the bar shows side by side. The rest is one click further, under More, and in the Insert menu.
 export const MORE = new Set(['draft', 'removedloft', 'combine', 'stiffener', 'thickness', 'userpattern', 'translate', 'rotate', 'symmetry', 'scaling', 'boolintersect', 'split']);
+// The body each feature belongs to. A body holds what follows it until an operation takes it. That one and the rest belong to the PartBody.
+export function bodiesOf(features) {
+  const of = new Map(); let at = 'main';
+  for (const f of features) { if (f.type === 'body') { of.set(f.id, 'main'); at = f.id; continue; } if (f.type.startsWith('bool')) at = 'main'; of.set(f.id, at); }
+  return of;
+}
 export const SKETCH_BAR = [['exit'], ['select'], ['profile', 'rect', 'crect', 'slot', 'hexagon', 'circle', 'arc', 'spline', 'line', 'axis', 'point'], ['corner', 'trim', 'project'], ['dim']];
 export const MATERIALS = { Steel: 7860, Aluminium: 2710, 'Stainless steel': 7900, Titanium: 4460, Brass: 8500, 'Cast iron': 7200, ABS: 1040, PLA: 1240, Nylon: 1150 };
 export const THREADS = { M2: [0.4, 1.567], 'M2.5': [0.45, 2.013], M3: [0.5, 2.459], M4: [0.7, 3.242], M5: [0.8, 4.134], M6: [1, 4.917], M8: [1.25, 6.647], M10: [1.5, 8.376], M12: [1.75, 10.106], M14: [2, 11.835], M16: [2, 13.835], M18: [2.5, 15.294], M20: [2.5, 17.294], M22: [2.5, 19.294], M24: [3, 20.752], M27: [3, 23.752], M30: [3.5, 26.211], M36: [4, 31.67] };

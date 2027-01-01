@@ -44,11 +44,12 @@
   <section id="view" aria-label="3D view" tabindex="0">
     <div id="compass"></div>
     <div id="hint"></div>
-    <div id="wait"><div><div id="intro">
+    <noscript><style>#waittext,#waitbar{display:none}</style></noscript>
+    <div id="wait"><div><noscript><p><b>catre CAD needs JavaScript, WebAssembly and WebGL.</b></p></noscript><div id="intro">
       <h1>Parametric CAD in the browser that saves CATPart files</h1>
       <p>Sketch with constraints, build pads, pockets, holes, shafts, fillets and patterns, and save the part for CATIA V5. Free, without an account. Your files are not uploaded.</p>
       <p><b>Opens</b> CATPart, FreeCAD, SolidCraft and STEP. <b>Saves</b> CATPart (V5R21), a CATIA macro, FreeCAD, SolidCraft, STEP and STL.</p>
-      <p class="note">Centered plates are written complete. Every other CATPart is a feature tree that CATIA has to build, and no CATIA has opened one yet. <a href="../create-catpart-without-catia.html">How to create a CATPart</a></p>
+      <p class="note">Simple centered plates cut from the xy plane are written complete. Every other CATPart is a feature tree that CATIA has to build, and no CATIA has opened one yet. <a href="../create-catpart-without-catia.html">How to create a CATPart</a></p>
     </div><b id="waittext">Loading the modeller</b><progress id="waitbar" max="1"></progress></div></div>
   </section>
   <aside id="panel" aria-label="Definition" hidden></aside>
@@ -56,7 +57,6 @@
 <footer><span id="status">Ready</span><span id="coords"></span><span id="facts"></span></footer>
 <dialog id="box"></dialog>
 <input id="file" type="file" hidden accept=".json,.catpart,.CATPart,.fcstd,.FCStd,.sc,.solidcraft,.step,.stp,.STEP,.STP">
-<noscript>catre CAD needs JavaScript, WebAssembly and WebGL. <a href="../create-catpart-without-catia.html">Read what it does</a>.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

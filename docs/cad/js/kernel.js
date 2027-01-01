@@ -1,7 +1,7 @@
 // The solid modeller: features of a document in, a named boundary representation out. Runs in a worker or in node.
 import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 } from './geom.js';
 import { evaluate, scopeOf } from './expr.js';
-import { regions, table, curve, chains } from './profile.js';
+import { regions, table, curve, chains, sampled } from './profile.js';
 
 export class Kernel {
   constructor(oc) {
@@ -293,7 +293,7 @@ export class Kernel {
         if (Math.abs(Math.abs(dot(p.n, sk.frame.n)) - 1) > 1e-9) {
           // A plane at a slant: as far as it can matter, then cut off at the plane.
           if (Math.abs(dot(p.n, sk.frame.n)) < 0.02) throw new Error('the limiting plane runs along the direction');
-          const o = add(p.o, mul(p.n, off)), at = sk.sketch.entities.flatMap(e => e.type === 'point' ? [[e.x, e.y]] : e.type === 'circle' ? [-1, 1].flatMap(k => { const c = table(sk.sketch).xy(e.c); return [[c[0] + k * e.r * 1.5, c[1]], [c[0], c[1] + k * e.r * 1.5]]; }) : []);
+          const o = add(p.o, mul(p.n, off)), T = table(sk.sketch), at = sk.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, T)).filter(Boolean).flatMap(c => sampled(c));
           const hit = at.map(q => dot(sub(o, to3(sk.frame, ...q)), p.n) / dot(p.n, sk.frame.n) * d), spread = Math.max(...hit) - Math.min(...hit);
           (slant ||= []).push({ o, n: mul(p.n, Math.sign(dot(p.n, sk.frame.n)) * d) }); this.slant = slant;
           return Math.max(...hit) + spread + 1;
@@ -304,6 +304,7 @@ export class Kernel {
     };
     const d = f.reverse ? -sign : sign;
     const one = reach(f.limit1, d), two = f.symmetric ? one : reach(f.limit2 || { value: 0 }, -d);
+    if (slant && f.symmetric) throw new Error('a mirrored extent needs a limit that is parallel to the sketch');
     return d > 0 ? [-two, one] : [-one, two];
   }
 
@@ -323,14 +324,16 @@ export class Kernel {
   limited(f, tools, sk, state, slant, next) {
     let out = tools;
     for (const q of slant || []) {
-      const far = { shape: this.beyond(q.o, q.n, this.reach(...out.map(t => this.box(t.shape)))), names: [] }; far.names = this.faces(far.shape).map(() => `${f.id}:limit`);
-      out = out.map(t => this.boolean('Cut', t, [far], f.id));
+      const far = { shape: this.beyond(q.o, q.n, this.reach(...out.map(t => this.box(t.shape)))), names: [] }; const end = dot(q.n, sk.frame.n) > 0 ? 'end' : 'start';
+      // The slanted face takes the name of the flat end it replaces, so that what refers to the end still finds it.
+      out = out.map((t, i) => this.boolean('Cut', t, [{ ...far, names: this.faces(far.shape).map(() => `${f.id}:${end}${i ? i + 1 : ''}`) }], f.id));
     }
-    if (next) out = out.map(t => {
+    if (next) out = out.flatMap(t => {
       const cut = this.pieces(this.boolean(f.type === 'pad' ? 'Cut' : 'Common', t, [state.body], `${f.id}:next`)), start = cut.map(c => Math.abs(Math.min(...this.along(c.shape, sk.frame).map(Math.abs))));
-      const best = cut[start.indexOf(Math.min(...start))]; best.names = best.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`);
-      if (f.type === 'pad' && this.along(best.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile');
-      return best;
+      // A wall can divide the profile. Every piece that begins where the first one does belongs to the feature.
+      const first = Math.min(...start), kept = cut.filter((_, i) => start[i] < first + 1e-6);
+      for (const c of kept) { c.names = c.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); if (f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile'); }
+      return kept;
     });
     return out;
   }
@@ -437,12 +440,12 @@ export class Kernel {
         : tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
       return this.boolean('Cut', body(), tools, f.id);
     };
-    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
+    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0] }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
     const note = more => { state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; };
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'fixed') state.planes[f.id] = frameFor(f.at, f.normal);
+        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = frameFor(f.at, f.normal); }
         else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
@@ -502,7 +505,7 @@ export class Kernel {
         } else depth = V(f.limit?.value, 'depth');
         const at = centres.map(c => to3(sk.frame, ...c));
         keep(at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), -1, { at, d, depth, frame: sk.frame, centres });
-        if (f.thread) state.threads = [...state.threads, ...at.map(o => ({ id: f.id, o, d, r: V(f.diameter) / 2, depth: V(f.thread.depth, 'thread depth'), pitch: V(f.thread.pitch, 'pitch'), inner: true, left: !!f.thread.left }))];
+        if (f.thread) state.threads = [...state.threads, ...at.map(o => ({ id: f.id, b: state.at, o, d, r: V(f.diameter) / 2, depth: V(f.thread.depth, 'thread depth'), pitch: V(f.thread.pitch, 'pitch'), inner: true, left: !!f.thread.left }))];
         return;
       }
       case 'rib': case 'slot': {
@@ -668,6 +671,7 @@ export class Kernel {
         delete all[f.body]; delete all.main;
         if (f.type === 'booladd' && !base) state.body = tool;
         else { need(base, 'the PartBody is empty'); state.body = this.boolean({ booladd: 'Fuse', boolremove: 'Cut', boolintersect: 'Common' }[f.type], base, [tool], f.id); }
+        state.threads = state.threads.map(q => q.b === f.body ? { ...q, b: 'main' } : q); for (const [id, t] of Object.entries(state.tools)) if (t.b === f.body) state.tools[id] = { ...t, b: 'main' };
         state.bodies = all; state.at = 'main';
         return;
       }
@@ -704,7 +708,7 @@ export class Kernel {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
         need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
-        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
+        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
         state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
@@ -713,7 +717,7 @@ export class Kernel {
         const sk = sketchOf(f.sketch), id = (f.features || [])[0]; need(f.features?.length, 'choose the features to repeat'); const from = state.seen[id]; need(from && state.tools[id], 'only features with a sketch of their own can be repeated');
         const points = sk.sketch.entities.filter(e => e.type === 'point' && e.hole).map(e => to3(sk.frame, e.x, e.y)); need(points.length, 'the sketch needs at least one point');
         // The first position of a hole, or the middle of the first tool, is carried to each point, seen along the sketch.
-        const a = from.at?.[0] || this.props(state.tools[id].tools[0].shape).cog, shifts = points.map(p => { const w = sub(p, a); return sub(w, mul(sk.frame.n, dot(w, sk.frame.n))); }).filter(w => Math.hypot(...w) > 1e-6);
+        const a = state.tools[id].anchor || this.props(state.tools[id].tools[0].shape).cog, shifts = points.map(p => { const w = sub(p, a); return sub(w, mul(sk.frame.n, dot(w, sk.frame.n))); }).filter(w => Math.hypot(...w) > 1e-6);
         need(shifts.length, 'every point lies on the original'); note({ shifts, anchor: a });
         this.repeat(f, state, shifts.map(w => { const T = new this.oc.gp_Trsf(); T.SetTranslation(this.vec(w)); return T; }));
         return;
@@ -724,7 +728,9 @@ export class Kernel {
         if (f.type === 'rotate') { const x = this.axis(f.axis, state), a = V(f.angle, 'angle'); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); note({ axis: x, angle: a }); }
         if (f.type === 'symmetry') { const p = this.plane(f.plane, state); T.SetMirror(this.ax2(p.o, p.n)); note({ plane: p }); }
         if (f.type === 'scaling') { const k = V(f.ratio, 'ratio'); need(k > 0 && k <= 1000, 'the ratio has to be positive'); T.SetScale(this.pnt([0, 0, 0]), k); note({ ratio: k }); }
-        const m = this.moved(b, T, f.id); m.names = m.names.map(n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => this.carried(q, T));
+        const m = this.moved(b, T, f.id); m.names = m.names.map(n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
+        // What later features repeat moves along.
+        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(x => this.moved(x, T, f.id)), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
         return;
       }
       default: throw new Error(`unknown feature ${f.type}`);
@@ -756,7 +762,7 @@ export class Kernel {
       state.body = this.boolean('Fuse', state.body, all, f.id);
       return;
     }
-    const made = { tools: [], sign: 0 };
+    const made = { tools: [], sign: 0, b: state.at };
     for (const id of ids) {
       const t = state.tools[id];
       if (!t) throw new Error('only features with a sketch of their own can be repeated');
@@ -784,6 +790,8 @@ export class Kernel {
         try { this.apply(f, next, V); state = next; }
         catch (e) { error = errors[f.id] = this.why(e); }
       }
+      // An operation with a body leads back to the PartBody, also where it is switched off or fails. The body then stays as it is.
+      if (/^bool/.test(f.type) && (f.suppressed || error) && state.at !== 'main') { const { main, ...rest } = { ...state.bodies, [state.at]: state.body }; state = { ...state, bodies: rest, body: main ?? null, at: 'main' }; }
       this.cache.push({ key: keyOf(f), state, error });
     }
     return { state, errors, parameterErrors: wrong, scope };

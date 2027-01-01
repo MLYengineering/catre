@@ -73,7 +73,7 @@ function bore(name, at, d, h, size, box) {
 
 // The features of the design, one by one. Throws with the name of the first that has no counterpart.
 export function fromFeatures(K, doc, built) {
-  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape), left = [];
+  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape), left = [], taken = new Set();
   // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
   const face = name => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
@@ -92,6 +92,7 @@ export function fromFeatures(K, doc, built) {
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
+    if (!op.profile && op.kind !== 'hole') throw new Error('a pattern of a pattern cannot be written yet');
     // The frame moves along. A mirrored one is made right-handed again by turning its vertical direction.
     const p = op.plane === 'frame' ? { o: op.frame[0], h: op.frame[1], v: op.frame[2], n: cross(op.frame[1], op.frame[2]) } : PLANES[op.plane || 'XY'];
     const o = T(p.o), turn = w => sub(T(add(p.o, w)), o), h = turn(p.h), n = turn(p.n), v = cross(n, h), there = { o, h, v, n };
@@ -101,7 +102,7 @@ export function fromFeatures(K, doc, built) {
       return made;
     }
     const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
-    const profile = pr.circle ? { circle: [...m(pr.circle.slice(0, 2)), pr.circle[2]] } : { points: pr.points.map(m), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...m(e.slice(1))]), ...(pr.constraints ? { constraints: pr.constraints } : {}) };
+    const profile = pr.circle ? { circle: [...m(pr.circle.slice(0, 2)), pr.circle[2]] } : { points: pr.points.map(m), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...m(e.slice(1))]), ...(pr.constraints && m([1, 0])[0] - m([0, 0])[0] > 1 - 1e-6 && m([0, 1])[1] - m([0, 0])[1] > 1 - 1e-6 ? { constraints: pr.constraints } : {}) };
     const { frame: _f, ...rest } = op;
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
   });
@@ -156,10 +157,12 @@ export function fromFeatures(K, doc, built) {
         rows[f.id] = made;
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
       if (!rows[f.id]) rows[f.id] = made;
+      // Names are settled here, because later features refer to them.
+      for (const op of made) { let n = op.name, k = 2; while (taken.has(n)) n = `${op.name}_${k++}`; op.name = n; taken.add(n); }
       ops.push(...made);
     } catch (e) { const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: unique(ops), ...(left.length ? { left } : {}) };
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
@@ -348,8 +351,9 @@ export function planFor(K, doc, built, simple = false) {
     if (proof.ok) return { plan, proof, how: 'features' };
     tried.push(proof.why);
   } catch (e) { tried.push(e.message); }
+  const left = doc.features.filter(f => f.type === 'thread' && !f.suppressed).map(f => f.name);
   try {
-    const plan = recognise(K, shape, doc.name), proof = verify(K, plan, shape);
+    const plan = { ...recognise(K, shape, doc.name), ...(left.length ? { left } : {}) }, proof = verify(K, plan, shape);
     if (proof.ok) return { plan, proof, how: 'solid', because: tried[0] };
     tried.push(proof.why);
   } catch (e) { tried.push(K.why(e)); }

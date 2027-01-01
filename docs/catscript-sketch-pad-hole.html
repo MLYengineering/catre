@@ -29,7 +29,7 @@
 <div class="label">EXAMPLE &nbsp; / &nbsp; CATIA V5 MACRO</div>
 <h1>A complete CATScript example: sketch, pad and hole</h1>
 <p class="lead">This macro opens a new part and builds a plate of 80 × 50 × 12 mm with a 10 mm hole at X 25, Y 20. At the end it measures the volume and compares it with 47,057.52 mm³.</p>
-<p class="status"><strong>Open question.</strong> The macro as a whole has not run in CATIA yet. Many of its calls ran in CATIA V5R21 in an <a href="https://github.com/MLYengineering/catre/blob/main/docs/HARVEST.md">earlier macro</a>, and every member name was checked against the interfaces listed by pycatia 0.11.1. Run it in an empty session and read the message at the end.</p>
+<p class="status"><strong>Open question.</strong> The macro as a whole has not run in CATIA yet. Many of its calls ran in CATIA V5R21 in an <a href="https://github.com/MLYengineering/catre/blob/main/docs/HARVEST.md">earlier macro</a>, and every member name was checked against the interfaces listed by pycatia 0.11.1. Not run in any form yet: <code>SetAbsoluteAxisData</code>, the shared corner points with <code>StartPoint</code> and <code>EndPoint</code>, and the offset plane. Run it in an empty session and read the message at the end.</p>
 <p><a class="primary" href="plate-with-hole.CATScript" download>Download the macro</a></p>
 <p>The parts below are cut from that file. It also holds helpers for fillets, chamfers and faces that this plate does not use.</p>
 <h2>Start a part and get the factories</h2>

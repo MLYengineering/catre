@@ -36,7 +36,7 @@ figcaption{font-size:16px;border-bottom:1px solid #d5dfeb}
 figcaption strong{font:600 14px var(--mono);color:#2548b1}
 figcaption small{margin-left:auto;color:var(--muted)}
 .drawing{background-image:linear-gradient(#cfdbea65 1px,transparent 1px),linear-gradient(90deg,#cfdbea65 1px,transparent 1px);background-size:27px 27px;background-position:center}
-.drawing svg,noscript img{width:100%;display:block}
+.drawing svg,noscript img{width:100%;height:auto;display:block}
 .fan-demo text{font:600 22px Arial,sans-serif;text-anchor:middle}
 .fan-key{padding:15px 21px;border-top:1px solid #d5dfeb;background:white;color:var(--muted);font-size:15px}
 #display p:last-child{margin-bottom:0}

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STEP to CATPart with a feature tree: which parts work</title>
-<meta name="description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See one part that works, one that is refused, and how to check yours.">
+<meta name="description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See two that work, one that is refused, and how to check yours.">
 <link rel="canonical" href="https://mlyengineering.github.io/catre/step-to-catpart.html">
 <meta property="og:url" content="https://mlyengineering.github.io/catre/step-to-catpart.html">
 <meta property="og:title" content="STEP to CATPart with a feature tree: which parts work">
-<meta property="og:description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See one part that works, one that is refused, and how to check yours.">
+<meta property="og:description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See two that work, one that is refused, and how to check yours.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
 <meta property="og:image:width" content="1200">
@@ -33,18 +33,18 @@
 <p><a class="primary" href="cad/">Open the program →</a></p>
 <h2>Does your part qualify?</h2>
 <ul>
-<li>All walls run parallel to one direction. They may be flat or round.</li>
+<li>All walls run parallel to the X, Y or Z axis of the file. They may be flat or cylindrical.</li>
 <li>All steps are flat and lie across that direction.</li>
 <li>No hole comes from the side, and no top edge is rounded, chamfered or slanted.</li>
 </ul>
-<h2>One part that works, one that is refused</h2>
-<p>Both are examples in the program. Each was exported as STEP and opened again.</p>
+<h2>Two parts that work, one that is refused</h2>
+<p>All three are examples in the program. Each was exported as STEP and opened again.</p>
 <div class="scroll"><table><thead><tr><th>Example</th><th>What was found</th><th>Volume</th></tr></thead><tbody>
 <tr><td>Milled housing</td><td>1 pad, 1 pocket, 4 holes</td><td>203,387.82 mm³</td></tr>
 <tr><td>Flange with bolt circle</td><td>2 pads, 2 pockets, 5 holes</td><td>187,650.47 mm³</td></tr>
 <tr><td>Mounting bracket</td><td>refused. Its openings run in two directions</td><td>stays one solid</td></tr>
 </tbody></table></div>
-<figure><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="Milled housing in the program: a deep pocket, rounded corners and holes in the floor."></figure>
+<figure><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="Milled housing in the program: a deep pocket with a hole in the floor and rounded corners."></figure>
 <p>The features are found in the shape. STEP does not hold the history of a part, so the tree can differ from the one its designer made. Sketches, constraints and parameters of the original are not recovered.</p>
 <h2>Convert it</h2>
 <ol>

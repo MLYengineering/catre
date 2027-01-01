@@ -57,3 +57,40 @@ test('turning, mirroring and a fillet with two radii', () => {
   const c = 1 - Math.PI / 4; assert.ok(v < 24000 - 20 * 4 * c && v > 24000 - 20 * 36 * c); assert.ok(Math.abs(24000 - v - 20 * c * (4 + 12 + 36) / 3) < 2, String(24000 - v));
   void face;
 });
+// ------------------------------------------------------------ cases found in a review
+const fixed = (id, at, normal) => ({ id, type: 'plane', name: id, mode: 'fixed', at, normal }), upto = (id, sketch, ref, more) => ({ ...pad(id, sketch, 0), limit1: { mode: 'plane', ref, value: 0 }, ...more });
+const middle = rect('s1', -10, -10, 20, 20), slope = fixed('q', [0, 0, 30], [-1, 0, 1]);
+test('a slanted limit reaches past an arc and keeps the name of the end', () => {
+  const half = { id: 's1', type: 'sketch', name: 's1', support: 'XY', constraints: [], entities: [P('a', 0, -20), P('b', 0, 20), P('o', 0, 0), { id: 'k', type: 'arc', c: 'o', p1: 'a', p2: 'b' }, L('l', 'b', 'a')] };
+  near(good(half, slope, upto('p1', 's1', 'q')).v, 30 * Math.PI * 200 + 2 / 3 * 20 ** 3); bad('p1', /mirrored extent/, middle, slope, upto('p1', 's1', 'q', { symmetric: true }));
+  const round = { id: 'f', type: 'fillet', name: 'f', radius: 1, edges: [{ k: 'face', f: 'p1:end' }] }; good(middle, pad('p1', 's1', 30), round); good(middle, slope, upto('p1', 's1', 'q'), round);
+});
+test('up to next takes every piece of a divided profile', () => {
+  const q = { id: 'q', type: 'plane', name: 'q', mode: 'offset', ref: 'XY', offset: 30 }, tee = [rect('a', 0, 0, 40, 100, 'q'), pad('pa', 'a', 10), rect('w', 0, 45, 40, 10), pad('pw', 'w', 30)];
+  near(good(q, ...tee, rect('s3', 0, 0, 40, 100), { ...pad('p3', 's3', 0), limit1: { mode: 'next' } }).v, 160000);
+  near(good(rect('a', 0, 0, 20, 40), pad('pa', 'a', 20), rect('b', 60, 0, 20, 40), pad('pb', 'b', 20), rect('s3', 10, 10, 60, 20), { ...pocket('p3', 's3', 0, { reverse: true }), limit1: { mode: 'next' } }).v, 24000);
+});
+test('a body operation that is switched off or fails leads back to the PartBody', () => {
+  const two = [...block, { id: 'B', type: 'body', name: 'B' }, rect('s2', 10, 10, 20, 10), pad('p2', 's2', 50)], after = [rect('s3', 40, 0, 10, 30), pad('p3', 's3', 20)];
+  near(good(...two, { id: 'o', type: 'boolremove', name: 'o', body: 'B' }, ...after).v, 20000 + 6000);
+  const off = good(...two, { id: 'o', type: 'boolremove', name: 'o', body: 'B', suppressed: true }, ...after); near(off.v, 30000); assert.equal(off.state.at, 'main'); assert.ok(off.state.bodies.B);
+  const broken = build(...two, { id: 'o', type: 'boolremove', name: 'o', body: 'nobody' }, ...after); near(broken.v, 30000); assert.match(broken.errors.o, /choose the body/);
+});
+test('a transformation takes along what later features repeat, in its own body only', () => {
+  const plate = [rect('s1', -60, -40, 120, 80), pad('p1', 's1', 20)], spot = { id: 's2', type: 'sketch', name: 's2', support: { k: 'face', f: 'p1:end' }, constraints: [], entities: [P('m', -40, 0, { hole: true })] };
+  const hole = { id: 'h', type: 'hole', name: 'h', sketch: 's2', diameter: 6, limit: dim(10), thread: { designation: 'M8', pitch: 1.25, depth: 8 } }, row = { id: 'r', type: 'rectpattern', name: 'r', features: ['h'], dir1: 'X', count1: 2, step1: 30 };
+  for (const [move, v] of [[{ type: 'translate', dy: 20 }, 1], [{ type: 'scaling', ref: 'XY', ratio: 2, at: [0, 0, 0] }, 8]]) { const b = good(...plate, spot, hole, { id: 't', name: 't', ...move }, row); near(b.v, v * (192000 - 2 * Math.PI * 9 * 10)); }
+  const b = good(...plate, spot, hole, { id: 'B', type: 'body', name: 'B' }, rect('s3', 0, 0, 10, 10), pad('p3', 's3', 50), { id: 't', type: 'translate', name: 't', dz: 15 }, { id: 'o', type: 'booladd', name: 'o', body: 'B' }); assert.equal(b.state.threads[0].o[2], 20);
+});
+test('a fixed plane without a place says so', () => { bad('x', /fixed plane keeps/, { id: 'x', type: 'plane', name: 'x', mode: 'fixed' }); });
+test('what has no counterpart is refused or noted, never changed in silence', async () => {
+  const { lib } = await import('./load.mjs'), { planFor } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { bodiesOf } = await lib('features');
+  const of = features => { const b = good(...features), doc = { name: 't', features, parameters: [] }; return [b.K, doc, b]; }, again = async (bytes, from) => { const K = new Kernel(oc), r = await from.read(K, bytes, 't'); return { ...r, v: new Kernel(oc).volume(new Kernel(oc).build({ features: r.features, parameters: [] }).state.body.shape) }; };
+  const spot = { id: 's2', type: 'sketch', name: 's2', support: 'XY', constraints: [], entities: [P('m', -4, 3, { hole: true })] }, hole = { id: 'h', type: 'hole', name: 'H', sketch: 's2', diameter: 2, limit: { mode: 'last' }, reverse: true }, body = [middle, pad('p1', 's1', 20), spot, hole];
+  const slant = of([middle, slope, upto('p1', 's1', 'q')]), two = of([middle, pad('p1', 's1', 20), { id: 'f', type: 'fillet', name: 'F', radius: 2, radius2: 4, variable: true, edges: [{ k: 'edge', at: [10, 10, 10] }] }]);
+  for (const [K, doc, b] of [slant, two]) { const made = await fc.write(K, doc, n => K.build(doc, n)), back = await again(made.bytes, fc); assert.ok(made.notes.length); near(back.v, b.v); await assert.rejects(async () => sc.write(K, doc, n => K.build(doc, n)), /not written to SolidCraft yet/); }
+  const row = { id: 'r', type: 'rectpattern', name: 'R', features: ['h'], dir1: 'X', count1: 2, step1: 6 }, late = of([...body, { id: 'x', type: 'split', name: 'X', plane: 'XY' }, row]), want = late[2].v, file = await fc.write(late[0], late[1], n => late[0].build(late[1], n)); near((await again(file.bytes, fc)).v, want); assert.match(file.notes.join(), /R has no counterpart/);
+  const ring = { id: 'c', type: 'circpattern', name: 'C', features: ['h'], axis: 'Z', count: 4, angle: 360 }; assert.match(planFor(...of([...body, ring, { ...row, features: ['c'] }])).tried[0], /pattern of a pattern/);
+  assert.throws(() => macroFor(...of([...body, ring, { ...row, features: ['c'] }])), /pattern of a pattern/); assert.throws(() => macroFor(...of([...body, { id: 't', type: 'translate', name: 'T', dx: 5 }, row])), /stands before a transformation/);
+  const order = [{ id: 'a', type: 'pad' }, { id: 'B', type: 'body' }, { id: 'b', type: 'pad' }, { id: 'o', type: 'booladd', body: 'B' }, { id: 'c', type: 'pad' }]; assert.deepEqual([...bodiesOf(order).values()], ['main', 'main', 'B', 'main', 'main']);
+});

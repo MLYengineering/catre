@@ -37,7 +37,7 @@
 <li>Choose <strong>File, Open</strong> and pick the .FCStd file.</li>
 <li>Read the list. Every feature was compared with FreeCAD's shape, and the program names what it could not take over.</li>
 <li>Compare the volume at the bottom right with FreeCAD.</li>
-<li>Choose <strong>Save CATPart</strong>, or <strong>File, Save CATIA macro</strong>.</li>
+<li>Choose <strong>Save CATPart</strong>, or <strong>File, Save CATIA macro</strong>. The macro has not run in CATIA yet.</li>
 </ol>
 <h2>Four files to try</h2>
 <p>A script made these in FreeCAD 26.3. They open with the volume FreeCAD reports. <a href="https://github.com/MLYengineering/catre/tree/main/examples/exchange">Download them</a> and repeat it.</p>
@@ -49,11 +49,11 @@
 </tbody></table></div>
 <p>Each CATPart was read back and holds the same design. A rectangular pattern becomes separate features, because the direction flags of a native one are not known yet.</p>
 <h2>When a feature is not known</h2>
-<p>The last file starts with an additive box, which is not read. The part up to there arrives as one solid, and the pocket after it stays editable. A tree with such a solid cannot be written to a CATPart or a macro. STEP still works.</p>
+<p>The last file starts with an additive box, which is not read. The part up to there arrives as one solid, and the pocket after it stays editable. The macro refuses a tree with such a solid. A CATPart is possible only where the whole shape can be rebuilt from pads, pockets and holes. In this file it cannot. STEP still works.</p>
 <h2>What changes on the way</h2>
 <ul>
 <li>One Part Design body keeps its features. Further bodies arrive as solids. There are no assemblies.</li>
-<li>Horizontal, vertical, length, radius and distances to the axes become driving constraints in the CATPart. The others hold only by the numbers of the geometry.</li>
+<li>In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes become driving constraints in the CATPart. The others, and sketches of shafts and grooves, hold only by the numbers of the geometry.</li>
 <li>Formulas become numbers.</li>
 <li>A sketch on a face stands at its place and does not follow the face.</li>
 </ul>

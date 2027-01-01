@@ -29,7 +29,7 @@
 <p>That single report left the cause open. We could, however, test what a converter would see if three representations of the same pocket disagreed. Would the STEP file reflect the feature definition, the cutting solid or the display data?</p>
 <h2>How to check a converted file</h2>
 <p>Compare the volume first, then the centre of gravity, then the depth and side of each pocket. Volume alone can agree while a pocket sits on the wrong side.</p>
-<p>A CATPart made of pads, pockets and holes can be opened in <a href="cad/">catre CAD</a> and saved as STEP or STL in the browser. The program lists what it did not understand, and that is then missing in the STEP file as well. For the way back see <a href="step-to-catpart.html">STEP to CATPart</a>.</p>
+<p>A CATPart made of pads, pockets and holes can be opened in <a href="cad/">catre CAD</a> and saved as STEP or STL in the browser. The program lists what it did not understand, and that is then missing in the STEP file as well. It rebuilds the shape from the features and does not compare it with the solid stored in the file. Where the two disagree, its STEP follows the features and gives no warning. For the way back see <a href="step-to-catpart.html">STEP to CATPart</a>.</p>
 <h2>Three changes to one plate</h2>
 <p>Start with a 140 × 80 × 16 mm plate and a centered 60 × 30 mm pocket. Increasing the pocket depth from 10 to 12 mm removes 3,600 mm³. We made three disposable copies of K5.2. In each, we replaced one equal-sized byte range with data from the deeper variant.</p>
 <table><thead><tr><th>Changed layer</th><th>Byte range</th><th>STEP depth</th></tr></thead><tbody>

@@ -34,8 +34,9 @@ LIMIT = 10000.0
 # Names the tree already holds inside features.
 TAKEN = {'FirstLimit', 'SecondLimit', 'Direction', 'PartBody', 'Part1', 'Position_Bore'}
 EVIDENCE = {
-    'complete': 'specification, solid and display agree and were read again. Parts of these families were opened, '
-                'edited and saved by CATIA V5R21 SP0 on one installation. This file was not.',
+    'complete': 'specification, solid and display agree and were read again. Plates with a round pocket, with one or two '
+                'holes, or with a round pocket and one hole were opened, edited and saved by CATIA V5R21 SP0 on one '
+                'installation. Other combinations and this file were not.',
     'specification': 'every row was read again and the design came back. CATIA has to build it at Update. '
                      'No CATIA has been shown a part written this way.',
 }
