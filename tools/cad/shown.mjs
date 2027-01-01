@@ -4,6 +4,9 @@
 //   the three corners of a triangle share a face, or   (torn: a hole that is missing leaves its wall behind)
 //   its middle is as near to the skin as a chord is
 //   every sharp edge has corners on it                (bare: what CATIA does not show)
+// and, where the mesh is closed,
+//   every face holds a triangle                       (blank)
+//   the volumes differ by no more than chords explain (spare: the difference over what a hexagon would take away)
 // A circle shown as an octagon passes, and so does a mesh that lacks faces. Volume and middle would fail on both.
 //
 //     judge(K, shape, { points, triangles }) -> { verdict: 'same' | 'other' | null, off, torn, bare, ... }
@@ -40,7 +43,7 @@ function far(i, p, t) {
   const w = sub(p, i.o); return Math.abs(len(along(w, i.d, dot(w, i.d))) - i.r) > t;
 }
 
-export function judge(K, shape, { points = [], triangles = [] } = {}, { tol = null, most = MOST } = {}) {
+export function judge(K, shape, { points = [], triangles = [], closed = false } = {}, { tol = null, most = MOST } = {}) {
   if (!shape || triangles.length < 4) return { verdict: null, why: 'no mesh to compare with' };
   const used = [...new Set(triangles.flat())].map(i => points[i]);
   const ends = f => [0, 1, 2].map(i => used.reduce((m, p) => f(m, p[i]), used[0][i])), size = len(sub(ends(Math.max), ends(Math.min)));
@@ -81,5 +84,20 @@ export function judge(K, shape, { points = [], triangles = [] } = {}, { tol = nu
     for (const p of used) if (inside(p, box, Math.max(t, 2e-2)) && near(p) && ++k >= need) break;
     if (k < need) bare++;
   }
-  return { verdict: off || torn || bare ? 'other' : 'same', off, corners: held.size, torn, triangles: some.length, bare, edges, tolerance: t };
+  // 4. and 5. A mesh without a gap shows every face, and holds the volume but for its chords.
+  let blank = 0, spare = null;
+  if (closed) {
+    const shown = new Set(some.flatMap(tri => { const [a, b, c] = tri.map(on); return [...a].filter(x => b.has(x) && c.has(x)); }));
+    const large = new Map(); for (const x of faces) large.set(x.id, (large.get(x.id) || 0) + x.i.area);
+    for (const [id, area] of large) {
+      if (shown.has(id) || area < 100 * t * size) continue;
+      const own = faces.filter(x => x.id === id), lies = i => own.some(x => inside(points[i], x.box, x.t) && !far(x.i, points[i], x.t) && on(i).has(id));
+      if (!triangles.some(tri => tri.every(lies))) blank++;
+    }
+    let held6 = 0; for (const tri of triangles) { const [a, b, c] = tri.map(i => points[i]); held6 += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+    // A hexagon lies on average .09 of the radius inside its circle, an octagon .05. Of a face without a radius its narrow side is taken.
+    const chords = faces.reduce((s, { i, box }) => s + (i.kind === 'plane' ? 0 : i.area * .09 * (i.r ?? [0, 1, 2].map(k => box[1][k] - box[0][k]).sort((a, b) => a - b)[1])), 0);
+    spare = Math.abs(K.volume(shape) - Math.abs(held6) / 6) / (chords + t * faces.reduce((s, x) => s + x.i.area, 0));
+  }
+  return { verdict: off || torn || bare || blank || spare > 1 ? 'other' : 'same', off, corners: held.size, torn, triangles: some.length, bare, edges, blank, spare, tolerance: t };
 }
