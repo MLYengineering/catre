@@ -367,6 +367,11 @@ These are open questions we raised with other projects. A link records a questio
   hides a Solid result on the CC0 plate while preserving its second
   CGM group. All eight observed gaps have just one incoming group.
 
+* [H-220 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8281529468)
+  records the [cap spacing and return protocol](../formats/h220.md).
+  [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8281521920)
+  received the generated height comparison. No new native session ran.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |

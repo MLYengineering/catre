@@ -409,6 +409,12 @@ python3 -S -m tools.tour</code></pre>
 <p>The reader can show the eight stored Pad volumes separately. These offline comparisons leave the save order and the reason for the missing entries open.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/d6ec51dc013cee001864f6d3c7b16334bc9bb454/formats/h219.md">Compare the groups at d6ec51d</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="save220"><summary>Did the Pad actually change?</summary>
+<p>On a generated plate, setting the height from 16 to 20 mm and marking the edit pending leaves the two end faces 16 mm apart. A fresh 20 mm build measures 20 mm, yet the entire naming report is identical to the one at 16 mm.</p>
+<p>The measured spacing agrees with the stored lengths on all eight single-group Pads. Two related files have the same spacing but different data on 14 of 16 sketch elements. They cannot tell us what saving alone changes.</p>
+<p>The next native comparison separates a save with no requested update, an ordinary Update and a measured change followed by restoration. These are offline checks and earlier archived observations. The eight parts still need a controlled trial.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md">Measure the Pad at 2f642ca</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>
