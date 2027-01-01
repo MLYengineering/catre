@@ -35,8 +35,8 @@ class KindTests(TestCase):
     def test_one_byte_says_the_kind(self):
         self.assertEqual(kinds(HOLED, 'Sketch_Block'), ['coincidence']*4)
         self.assertEqual(kinds(CIRCLE, 'Sketch_Circle'), ['radius'])
-        self.assertEqual(kinds(RECT, 'Sketch_Rect'), ['horizontal', 'horizontal', 'length', 'length', 'three elements, 2e',
-                                                     'three elements, 2e', 'vertical', 'vertical'])
+        self.assertEqual(kinds(RECT, 'Sketch_Rect'), ['equidistance from a point', 'equidistance from a point', 'horizontal',
+                                                     'horizontal', 'length', 'length', 'vertical', 'vertical'])
         # The descriptions of two kinds differ in that byte and in no other.
         doc, sketch = sketch_of(RECT, 'Sketch_Rect')
         by = {}
@@ -85,7 +85,7 @@ class StripTests(TestCase):
     def test_a_sketch_without_its_dimensions(self):
         made, report = outline182.strip(RECT, 'Sketch_Rect')
         self.assertEqual((report['constraints_removed'], report['rows_removed']), (8, 10))
-        self.assertEqual(report['kinds'], {'length': 2, 'three elements, 2e': 2, 'vertical': 2, 'horizontal': 2})
+        self.assertEqual(report['kinds'], {'length': 2, 'equidistance from a point': 2, 'vertical': 2, 'horizontal': 2})
         doc, sketch = sketch_of(made, 'Sketch_Rect')
         order, ties = outline182.loop(sketch)
         self.assertEqual((len(order), ties, len(sketch.constraints)), (4, {}, 0))
