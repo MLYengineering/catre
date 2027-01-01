@@ -1,0 +1,105 @@
+{
+ "command": "python3 -S -m tools.survey240 DEV MANIFEST",
+ "counts": {
+  "A8/B5": {
+   "all": {
+    "clean at 0.001 mm": 1039,
+    "clean at 0.01 mm": 1039,
+    "not placed: curve class #": 4,
+    "not placed: reference outside record": 5,
+    "not placed: spline form": 2,
+    "placed": 1039,
+    "product holds": 1050,
+    "volumes": 1050
+   },
+   "files": {
+    "all": 76,
+    "show a volume": 65
+   },
+   "shown": {
+    "clean at 0.001 mm": 130,
+    "clean at 0.01 mm": 130,
+    "not placed: curve class #": 2,
+    "not placed: reference outside record": 2,
+    "not placed: spline form": 1,
+    "placed": 130,
+    "product holds": 135,
+    "volumes": 135
+   }
+  },
+  "E5": {
+   "all": {
+    "clean at 0.001 mm": 4079,
+    "clean at 0.01 mm": 4369,
+    "finding at 0.001 mm": 302,
+    "finding at 0.01 mm": 12,
+    "no boundary: reference width": 15,
+    "not placed: corner outside of its samples": 2,
+    "not placed: corner that no station places": 3,
+    "not placed: curve class #": 5,
+    "not placed: curve class #e": 2,
+    "not placed: reference outside record": 9,
+    "not placed: rolling ball limits": 1,
+    "not placed: surface class #f#": 63,
+    "not placed: turn of a chart curve": 1,
+    "placed": 4381,
+    "product holds": 4467,
+    "scrap": 278,
+    "volumes": 4482
+   },
+   "files": {
+    "all": 890,
+    "list no group": 79,
+    "show a volume": 726
+   },
+   "shown": {
+    "clean at 0.001 mm": 1191,
+    "clean at 0.01 mm": 1465,
+    "finding at 0.001 mm": 278,
+    "finding at 0.01 mm": 4,
+    "not placed: corner outside of its samples": 2,
+    "not placed: curve class #": 5,
+    "not placed: curve class #e": 2,
+    "not placed: rolling ball limits": 1,
+    "not placed: surface class #f#": 2,
+    "placed": 1469,
+    "product holds": 1481,
+    "scrap": 276,
+    "volumes": 1481
+   }
+  },
+  "closed": 26,
+  "compact": {
+   "all": {
+    "clean at 0.001 mm": 3950,
+    "clean at 0.01 mm": 3968,
+    "finding at 0.001 mm": 29,
+    "finding at 0.01 mm": 11,
+    "no boundary: station form": 81,
+    "not placed: class #d where # is expected": 2,
+    "not placed: line form": 1,
+    "placed": 3979,
+    "product holds": 3982,
+    "volumes": 4063
+   },
+   "files": {
+    "all": 268,
+    "show a volume": 243
+   },
+   "shown": {
+    "clean at 0.001 mm": 528,
+    "clean at 0.01 mm": 534,
+    "finding at 0.001 mm": 11,
+    "finding at 0.01 mm": 5,
+    "no boundary: station form": 1,
+    "placed": 539,
+    "product holds": 539,
+    "volumes": 540
+   }
+  },
+  "no geometry": 6,
+  "opened": 1266
+ },
+ "hypothesis": "H-240",
+ "native": false
+}
