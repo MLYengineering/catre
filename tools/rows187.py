@@ -1,0 +1,309 @@
+"""H-187: every row of the framed specification of R19 and later, token by token.
+
+tools.rows172 reads the framed form as R21 writes it. R19 and R20 write the
+same rows and sections with two differences. The type table in front is
+empty (`7C 03` in place of `7C 0C`), and a row that is the first of its type
+carries the type record itself. A later row names it by its place. This
+module reads both, and the shapes R21 and later that the older reader stopped
+at. It reads only.
+"""
+from collections import Counter
+import struct
+
+from tools import older162, rows172
+from tools.older162 import LIST, Stop
+
+EMPTY_TABLE = b'\x7c\x03\x07\0\0\0\xfe'
+
+
+def record(r):
+    """E5, a length and the bytes of a type."""
+    r.need(r.byte() == 0xe5, 'type record')
+    size = r.uint()
+    r.need(r.p+size <= r.stop, 'end')
+    r.p += size
+    return r.b[r.p-size:r.p]
+
+
+class Row(rows172.Row):
+    """One row. `types` is the table so far: a row of R19 or R20 may add to it."""
+    def __init__(self, data, start, stop, words, types=None, inline=False, early=False):
+        super().__init__(data, start, stop, words)
+        self.types, self.inline, self.early = types if types is not None else [], inline, early
+
+    def header(self, o):
+        end = self.frame(6)
+        if self.early:
+            return self.early_header(o, end)
+        o['first'] = self.byte()
+        self.need(o['first'] in (0, 1, 8), 'header')
+        o['flag_at'] = self.p
+        o['flag'] = self.byte()
+        o['kind'] = self.word('kind')
+        o['role'] = self.word('role')
+        self.need(self.byte() == 0xea, 'serial')
+        start = self.p
+        o['serial'] = self.uint()
+        self.tokens.append(rows172.Token('serial', start, self.p, o['serial'], 'own'))
+        if self.b[self.p:self.p+2] == b'\xfe\xf6':
+            self.p += 18
+        else:
+            self.need(self.peek() == 0x80, 'stamp')
+            start = self.p
+            self.p += 1
+            self.tokens.append(rows172.Token('stamp', start, self.p+4, self.uint(), 'head'))
+            self.p += 1
+        if o['flag'] & 8:
+            o['extra'] = self.compact()
+        o['ident'] = self.compact('ident', 'own')
+        o['second'] = self.compact()
+        o['third'] = self.compact()
+        o['mark'] = self.byte()
+        if o['first'] == 8:
+            # A second name for the object, such as the key it is known by outside the part.
+            o['key_number'] = self.compact()
+            o['key'] = self.word('key')
+            o['first'] = 0
+        self.type(o)
+        self.need(self.p == end, 'header end')
+
+    def early_header(self, o, end):
+        """R18 keeps the order of the older form: three numbers, a stamp, the flag, the serial. No kind."""
+        o['first'] = 0
+        o['role'] = o['kind'] = self.word('role')
+        o['ident'] = self.compact('ident', 'own')
+        o['second'], o['third'] = self.compact(), self.compact()
+        if self.b[self.p:self.p+2] == b'\xfe\xf6':
+            self.p += 18
+        else:
+            self.need(self.peek() == 0x80, 'stamp')
+            self.compact()
+            self.p += 1
+        o['flag_at'] = self.p
+        o['flag'] = self.byte()
+        o['flag2'] = self.byte()
+        if o['flag'] & older162.EXTRA:
+            o['extra'] = self.compact()
+        self.need(self.byte() == 0xea, 'serial')
+        o['serial'] = self.uint()
+        o['mark'] = self.byte()
+        o['names'] = [self.word() for _ in range(self.compact())]
+        self.type(o)
+        o['first'] = int(o['serial'] == 1)
+        self.need(self.p == end, 'header end')
+
+    def type(self, o):
+        self.need(o['mark'] in ((0, 1, 2, 3)), 'type mark')
+        v = self.peek()
+        if self.inline and v == 0xe5:
+            body = record(self)
+            self.types.append((self.compact('number', 'type number'), body))
+            o['tag'], o['brings_type'] = len(self.types), True
+        elif self.inline and v == 0xfd:
+            self.p += 1
+            o['tag'] = self.compact('tag', 'header')
+            self.need(1 <= o['tag'] <= len(self.types), 'type index')
+        else:
+            o['tag'] = self.compact('tag', 'header')
+            self.need(not self.inline or not o['tag'], 'type index')
+
+    def field(self):
+        """A field ends with FE, or with a name: a second name the field is known by."""
+        closed, self.closed = self.closed, False
+        try:
+            f = super().field()
+        finally:
+            self.closed = closed
+        if closed:
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                f['label'] = self.word('label')
+        return f
+
+    def described(self, kind):
+        """A value with a description behind it. A count below zero is followed by that many names."""
+        value = None
+        if self.peek() == 0xfe:
+            self.p += 1
+        else:
+            value = self.item(kind)
+        start = self.p
+        self.need(self.byte() == 0x88, 'description')
+        for _ in range(4):
+            self.compact()
+        self.names()
+        for _ in range(self.compact()):
+            self.real()
+        self.names()
+        return value, self.b[start:self.p]
+
+    def names(self):
+        count = self.compact()
+        if count >= 0xfffffff0:
+            for _ in range(0x100000000-count):
+                self.word('description')
+
+    def tail(self, o, end):
+        """A closing stamp may be written short: a number and one byte."""
+        back = self.p
+        if self.p < end and end-self.p <= 3 and 0x81 <= self.peek() <= 0xe4:
+            number = self.compact('stamp', 'tail')
+            if self.p+1 == end:
+                o['closing'], o['closing_number'] = self.byte(), number
+                return
+            self.tokens.pop()
+            self.p = back
+        super().tail(o, end)
+
+    def link(self, o):
+        """The link row. R19 and R20 say in the head what R21 says in a mark: a type, an object it is
+        made after, or both."""
+        lead = self.b[self.p+6]
+        if o.get('opaque') or lead == 1:
+            return super().link(o)
+        out = dict(at=self.p, owner=None, links={}, spans={})
+        end = self.frame(9)
+        self.need(end == self.stop, 'row end')
+        head = out['head'] = self.byte()
+        self.need(not head & ~0x5e, 'link head bits')
+        if head & 2:
+            out['tag'] = self.compact('tag', 'link')
+            if head & 4:
+                out['model'] = self.target()
+        elif head & 4:
+            mark = self.byte()
+            self.need(mark in (0, 1), 'link head')
+            if mark:
+                out['tag'] = self.compact('tag', 'link')
+            else:
+                out['model'] = self.target()
+        if head & 8:
+            out['extra'] = self.compact()
+        if head & 0x10:
+            out['owner'] = self.compact('serial', 'owner')
+        if head & 0x40:
+            out['position'] = self.compact()
+        self.entries(o, out, end)
+        return out
+
+    def entries(self, o, out, end):
+        self.need(self.frame(10) == end, 'link frame')
+        lists = {f['name']: bool(f['marker'] & LIST) for f in o['fields']}
+        types = {f['name']: f['type'] for f in o['fields']}
+        while self.peek() != 0xfe:
+            name = self.word('name')
+            start = self.p
+            out['links'][name] = self.targets(lists.get(name), types.get(name))
+            out['spans'][name] = (start, self.p)
+        self.p += 1
+        self.need(self.p == end, 'link row not read to its end')
+
+    def targets(self, is_list, kind):
+        if not is_list or self.peek() == 0xfd:
+            return self.target()
+        count = self.compact()
+        if not count:
+            return []
+        self.compact()
+        out = []
+        for _ in range(count):
+            if self.peek() == 0xfe:
+                self.p += 1             # an entry that leads nowhere
+                out.append(None)
+                continue
+            mark = self.byte() if kind == rows172.LABELLED and self.peek() < 0x34 else None
+            if self.peek() == 0xfb:
+                self.p += 1
+            found = self.target()
+            # An input or output of a relation: 05 in front of an object, 09 in front of a field of one.
+            if mark == 9 and not isinstance(found, dict):
+                found = found, self.word('via')
+            out.append(found)
+            self.compact('ident', 'seen')
+        return out
+
+
+class Spec(rows172.Spec):
+    row_class = Row
+
+    def __post_init__(self):
+        b = self.data
+        need = lambda ok, why: (_ for _ in ()).throw(Stop(why, 0)) if not ok else None
+        need(b[:4] == b'OSMX', 'not the framed form')
+        r = Row(b, 4, len(b), [])
+        self.version = r.compact()
+        old = b.find(EMPTY_TABLE, 0, 512)
+        new = b.find(b'\x7c\x0c', 0, 512)
+        self.inline = old > 0 and not 0 < new < old
+        self.types_at = old if self.inline else new
+        need(self.types_at > 8, 'type table')
+        self.early = self.version < 31
+        self.directory = struct.unpack_from('<I', b, self.types_at-4)[0]
+        need(b[self.directory:self.directory+2] == b'\x7c\x02', 'directory')
+        self.dictionary_end = self.directory+struct.unpack_from('<I', b, self.directory+2)[0]
+        self.words = self._words()
+        types_end = self.types_at+struct.unpack_from('<I', b, self.types_at+2)[0]
+        self.types, self.types_count_at = [], None
+        if not self.inline:
+            r = Row(b, self.types_at+6, types_end, self.words)
+            n = r.compact()
+            self.types_count_at = (self.types_at+6, r.p)
+            self.types = self._types(r, n, types_end)
+        r = Row(b, types_end, len(b), self.words)
+        self.count = r.compact()
+        self.count_at = (types_end, r.p)
+        self.objects_at = r.p
+        self.objects_end = r.frame(4)
+        self.links_at = self.objects_end
+        r.p = self.objects_end
+        self.links_end = r.frame(8)
+        self.visual_at = self.links_end
+        r.p = self.links_end
+        self.visual_end = r.frame(11)
+        need(b[self.visual_end:self.directory] == b'\xfe', 'end of the sections')
+        self.spans = self._spans(self.objects_at, self.objects_end, 5, True)
+        self.link_spans = self._spans(self.links_at, self.links_end, 9, False)
+        need(len(self.spans) == len(self.link_spans), 'rows and link rows')
+        self._before = []        # inline form: how many types were known in front of each row
+
+    def _types(self, r, n, end):
+        out = []
+        for _ in range(n):
+            number, body = r.compact(), record(r)
+            if r.peek() == 0xe5:
+                body += record(r)       # a type made from a prototype names that too
+            else:
+                r.need(r.byte() == 0xe6, 'type record end')
+            r.need(r.byte() == 0x81, 'type record end')
+            out.append((number, body))
+        r.need(r.p == end, 'type records')
+        return out
+
+    def row(self, index):
+        if not self.inline:
+            return self._read(index)
+        while len(self._before) <= index:       # the rows in front may bring types
+            at = len(self._before)
+            self._before.append(len(self.types))
+            if at == index:
+                return self._read(index)
+            try:
+                self._read(at)
+            except (Stop, struct.error, IndexError):
+                pass
+        known, self.types = self.types, self.types[:self._before[index]]
+        try:
+            return self._read(index)
+        finally:
+            self.types = known
+
+    def _read(self, index):
+        a, b = self.spans[index]
+        r = self.row_class(self.data, a, b, self.words, self.types, self.inline, self.early)
+        o = r.object()
+        c, d = self.link_spans[index]
+        k = self.row_class(self.data, c, d, self.words, self.types, self.inline, self.early)
+        link = k.link(o)
+        o['frames'], link['frames'] = r.frames, k.frames
+        return o, link, r.tokens, k.tokens
