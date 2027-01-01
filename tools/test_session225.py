@@ -15,6 +15,16 @@ class Targets(unittest.TestCase):
         self.assertAlmostEqual(other[0], by['B1'].before[0])
         self.assertGreater(abs(other[1][0]-by['B1'].before[1][0]), 1)
 
+    def test_new_targets_by_hand(self):
+        by = {c.key: c for c in s.cases()}
+        self.assertAlmostEqual(by['A2'].before[0], 140*80*16-225*s.pi*16)
+        self.assertAlmostEqual(by['R1'].after[0], (400-144)*s.pi*35)
+        self.assertEqual((by['F1'].after[0], by['F2'].before[0], by['F3'].after[0]), (79200, 79200, 86400))
+        self.assertTrue(all(abs(v-t[0]) > 5 for c in s.cases() for v in c.wrong for t in (c.before, c.after) if t and not (v == c.before[0] and c.key == 'F1')))
+
+    def test_the_order_names_each_case_once(self):
+        self.assertEqual(sorted(s.ORDER), sorted(c.key for c in s.cases()))
+
     def test_every_case_says_what_it_decides(self):
         self.assertTrue(all(c.decides and c.before for c in s.cases()))
         self.assertTrue(all(bool(c.edit) == bool(c.after) for c in s.cases()))
@@ -37,8 +47,28 @@ class Parts(unittest.TestCase):
     def test_each_part_reads_back_and_keeps_the_recipes(self):
         for key, (case, raw) in self.made.items():
             found = s.checks(case, raw)
+            if case.source != 'design':
+                # Plain L1 is the control and keeps the two display sides that CATIA took.
+                self.assertEqual(found['findings'], ['display232: 2 faces with the other side'] if key == 'A0' else [], key)
+                self.assertTrue(found.get('opens_as_asked', not case.opens), key)
+                continue
             self.assertTrue(found['reads_back'], key)
             self.assertEqual((found['recipes'], found['inputs_off_the_rule']), ([], 0), key)
+
+    def test_formulas(self):
+        from tools.formulas246 import relations, value
+        one, two, three = (self.made[k][1] for k in ('F1', 'F2', 'F3'))
+        [a], [b], [c] = map(relations, (one, two, three))
+        self.assertEqual((a['state'], a['stored'], a['computed']), ('settled', 20, 20))
+        self.assertEqual((b['state'], b['stored'], b['computed']), ('open', 20, 22))      # only an Update makes them agree
+        self.assertEqual((c['state'], c['stored']), ('settled', 22))
+        self.assertAlmostEqual(c['computed'], 22)
+        self.assertEqual(len(one), len(two))
+        self.assertLessEqual(sum(x != y for x, y in zip(one, two)), 12)                    # the number, two marks, two flags
+        # The target after the edit is that of metres, and mm would give another one.
+        self.assertAlmostEqual(3600*value(c['body'], [('LENGTH', 66.)], 'LENGTH'), self.made['F3'][0].after[0])
+        with self.assertRaises(s.Refused):
+            s.late(two, 'Width', 70.)
 
     def test_a_feature_that_is_not_there_is_refused(self):
         with self.assertRaises(s.Refused):
