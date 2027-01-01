@@ -247,10 +247,10 @@ def shifts(op):
     return op['kind'] in MOVED and not op.get('off')
 
 
-def behind(op):
+def behind(op, bound=False):
     """An operation behind one that moved the solid. Where it depends on a face, an edge or an earlier feature, those
-    were moved too, and no record shows how CATIA takes them then. The stored solid has to confirm it."""
-    safe = op['kind'] in (*MOVED, 'pad', 'pocket', 'hole', 'fillet', 'chamfer', 'shell', 'thread', 'rib', 'slot') and not op.get('upto')
+    were moved too, and no record shows how CATIA takes them then. The stored solid has to confirm it. `bound`: a hole that ends at a face."""
+    safe = op['kind'] in (*MOVED, 'pad', 'pocket', 'hole', 'fillet', 'chamfer', 'shell', 'thread', 'rib', 'slot') and not op.get('upto') and not bound
     return op if safe or 'either' in op else dict(op, either=[{}])
 
 

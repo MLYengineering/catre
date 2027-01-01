@@ -379,7 +379,9 @@ class Limits(unittest.TestCase):
         out, lost = studio._related([low, high, edge], {id(low): 'P', id(high): 'P', id(edge): 'F'})
         first, second = out[-1]['edges'][0]
         self.assertEqual(([first['feature'], first['also'][0]['feature'], second['feature']], lost), (['P', 'P_2', 'P_2'], []))
-        self.assertEqual(studio._related([low, high, dict(edge, edges=[[cap('P')]])], {id(low): 'P', id(high): 'P'})[1], ['F: it works on a face of P, and several outlines made one'])
+        # Beside no side all of them are meant, each as a face of its own.
+        out, lost = studio._related([low, high, dict(edge, edges=[[cap('P')]])], {id(low): 'P', id(high): 'P'})
+        self.assertEqual((out[2]['edges'], lost), ([[cap('P')], [cap('P_2')]], []))
 
     def test_a_limit_that_leans(self):
         raw = studio.write(plan([dict(kind='plane', name='Q', of='XY', axis='Y', angle=10), BLOCK, POCKET]), 'specification')[0]

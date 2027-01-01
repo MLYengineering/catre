@@ -117,22 +117,23 @@ export class Kernel {
   }
 
   // ------------------------------------------------------------ names
-  // A body is { shape, names }: one name per face in the order of the shape.
+  // A body is { shape, names, also }: one name per face in the order of the shape, and the names of faces that became one with it.
   // A face keeps its name through every later feature, so an edge is found again by its two faces.
   named(maker, shape, sources, prefix, generated) {
-    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null);
-    for (const { shape: f, name } of sources) {
+    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null), also = [];
+    for (const { shape: f, name, more = [] } of sources) {
       const now = this.items(maker.Modified(f));
       const kept = now.length ? now : (maker.IsDeleted(f) ? [] : [f]);
-      for (const k of kept) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = name; }
+      for (const k of kept) { const i = ix.of(k); if (i >= 0) this.join(names, also, i, name, more); }
       if (generated) for (const k of this.items(maker.Generated(f))) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = `${prefix}:${generated}:${name}`; }
     }
     let n = 0;
     for (let i = 0; i < names.length; i++) if (!names[i]) names[i] = `${prefix}:${++n}`;
     ix.free();
-    return { shape, names };
+    return { shape, names, also };
   }
-  sources(body) { return this.faces(body.shape).map((shape, i) => ({ shape, name: body.names[i] })); }
+  join(names, also, i, name, more) { const all = [name, ...more]; if (!names[i]) names[i] = all.shift(); const rest = all.filter(n => n !== names[i]); if (rest.length) also[i] = [...new Set([...(also[i] || []), ...rest])]; }
+  sources(body) { return this.faces(body.shape).map((shape, i) => ({ shape, name: body.names[i], more: body.also?.[i] })); }
 
   boolean(kind, body, tools, prefix) {
     const Op = this.oc[`BRepAlgoAPI_${kind}`];
@@ -150,11 +151,11 @@ export class Kernel {
 
   moved(body, trsf, tag) {
     const op = new this.oc.BRepBuilderAPI_Transform(body.shape, trsf, true, false), shape = op.Shape();
-    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
-    this.sources(body).forEach(({ shape: f, name }) => { const i = ix.of(op.ModifiedShape(f)); if (i >= 0) names[i] = `${name}@${tag}`; });
+    const faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length), also = [];
+    this.sources(body).forEach(({ shape: f, name, more }) => { const i = ix.of(op.ModifiedShape(f)); if (i < 0) return; names[i] = `${name}@${tag}`; if (more) also[i] = more.map(n => `${n}@${tag}`); });
     for (let i = 0; i < names.length; i++) names[i] ??= `${tag}:${i}`;
     ix.free();
-    return { shape, names };
+    return { shape, names, also };
   }
 
   // ------------------------------------------------------------ references to faces and edges
@@ -166,43 +167,68 @@ export class Kernel {
     ix.free();
     return body.topo = { faces, edges, sides, faceInfo: faces.map(f => this.faceInfo(f)), edgeInfo: edges.map(e => this.edgeInfo(e)) };
   }
+  // All pairs of names an edge goes by, where a face beside it is one that several became.
+  between(body, k) { const [a, b] = this.topology(body).sides[k].map(i => [body.names[i], ...(body.also?.[i] || [])]); return b && a.length * b.length > 1 ? a.flatMap(x => b.map(y => [x, y].sort().join('|'))).slice(0, 24) : []; }
   edgeNames(body, k) { const t = this.topology(body); return t.sides[k].map(i => body.names[i]).sort(); }
   // The faces beside each of these edges by name, or null where the names do not tell the edge from another one.
   pairs(body, picked) {
     const t = this.topology(body), all = t.edges.map((_, k) => this.edgeNames(body, k).join('|'));
     return picked.map(k => t.sides[k].length === 2 && all.every((n, j) => n !== all[k] || picked.includes(j)) ? this.edgeNames(body, k) : null);
   }
-  findFace(body, ref) {
-    const t = this.topology(body);
-    let found = body.names.map((n, i) => [n, i]).filter(([n]) => n === ref.f).map(([, i]) => i);
-    // A face that several features share has one of their names here.
-    for (const other of found.length ? [] : ref.or || []) if (body.names.includes(other)) { found = [body.names.indexOf(other)]; break; }
-    if (!found.length && ref.at) {
-      found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
-    }
-    if (!found.length) throw new Error('a face that was selected is no longer there');
-    return ref.at ? found.sort((a, b) => dist(t.faceInfo[a].at, ref.at) - dist(t.faceInfo[b].at, ref.at))[0] : found[0];
+  // The faces whose names fit best those a reference gives: first most names in common, then fewest besides. `more`: then most,
+  // because the face that is meant has names besides that the reference could not give.
+  fitting(body, want, more) {
+    return body.names.map((m, i) => { const has = [m, ...(body.also?.[i] || [])], n = has.filter(x => want.includes(x)).length; return n && n - (has.length - n) / (more ? -1000 : 1000); });
   }
-  findEdge(body, ref) {
-    const t = this.topology(body), all = ref.f ? t.edges.map((_, k) => this.edgeNames(body, k).join('|')) : [], of = pair => { const key = [...(pair || [])].sort().join('|'); return all.flatMap((n, k) => key && n === key ? [k] : []); };
-    let found = of(ref.f); for (const pair of ref.or || []) if (!found.length) found = of(pair);
+  // `any`: all that fit at all, because a place tells them apart.
+  best(fit, any) { const top = any ? 0 : Math.max(0, ...fit); return fit.flatMap((v, i) => v && v > top - 1e-9 ? [i] : []); }
+  // Is a point on a face or an edge?
+  touches(shape, p, e = 2e-3) { return this.gap(new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(p)).Vertex(), shape) < e; }
+  // All a reference stands for. One that was read from a part names every piece of a divided face or edge (`all`), and can
+  // say where the piece lay (`on`: points of it). That counts where the name alone does not do.
+  findFaces(body, ref) {
+    const t = this.topology(body), lies = ({ kind, points }) => t.faceInfo.flatMap((f, i) => (!kind || f.kind === kind) && points.every(p => this.touches(t.faces[i], p)) ? [i] : []);
+    let found = ref.f ? this.best(this.fitting(body, [ref.f, ...(ref.or || [])], ref.more?.[0]), ref.at) : [];
+    if (ref.on && (!found.length || ref.one && found.length > 1 || ref.more)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = ref.more ? only.length ? only : found : found.length ? only.filter(i => found.includes(i)) : only; }
+    if (ref.one && found.length > 1) throw new Error('only one piece of a face is meant, and its name does not tell which');
+    if (!found.length && ref.at) found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
+    if (!found.length) throw new Error('a face that was selected is no longer there');
+    return ref.at ? found.sort((a, b) => dist(t.faceInfo[a].at, ref.at) - dist(t.faceInfo[b].at, ref.at)) : found;
+  }
+  findFace(body, ref) { return this.findFaces(body, ref)[0]; }
+  picked(body, refs) { return [...new Set((refs || []).flatMap(r => r.all ? this.findFaces(body, r) : [this.findFace(body, r)]))]; }
+  findEdges(body, ref) {
+    const t = this.topology(body), pairs = ref.of ? [ref.of] : [ref.f, ...(ref.or || [])].filter(p => p?.length === 2).map(p => p.map(n => [n]));
+    const on = list => { const out = ref.on.map(q => list.filter(k => q.every(p => this.near(t, k, p) && this.touches(t.edges[k], p)))); return out.every(k => k.length === 1) ? [...new Set(out.flat())] : []; };
+    let found = [];
+    for (const pair of pairs) if (!found.length) {
+      const [a, b] = pair.map((want, i) => this.fitting(body, want, ref.more?.[i]));
+      found = this.best(t.sides.map(s => s.length !== 2 ? 0 : Math.max(0, ...[[0, 1], [1, 0]].map(([i, j]) => a[s[i]] && b[s[j]] ? a[s[i]] + b[s[j]] : 0))), ref.at);
+    }
+    const every = t.edges.map((_, k) => k);
+    if (ref.on && ref.more) { const there = on(every); if (there.length) found = there; }
+    else if (ref.on && (!found.length || ref.one && found.length > 1)) found = on(found.length ? found : every);
+    if (ref.one && found.length > 1) throw new Error('only one piece of an edge is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
-    return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at))[0] : found[0];
+    return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at)) : found;
   }
+  // A quick look before a distance is measured.
+  near(t, k, p) { const e = t.edgeInfo[k], e0 = 2e-3; return e.kind === 'line' ? dist(p, e.p1) < e.length + e0 && Math.hypot(...cross(sub(p, e.p1), e.d)) < e0 : e.kind !== 'circle' || Math.abs(dist(p, e.c) - e.r) < e0; }
+  findEdge(body, ref) { return this.findEdges(body, ref)[0]; }
   // Selected edges, with every edge of a selected face.
   pickedEdges(body, refs) {
     const t = this.topology(body), out = new Set();
     for (const r of refs || []) {
-      if (r.k === 'face') { const i = this.findFace(body, r); t.sides.forEach((s, k) => s.includes(i) && out.add(k)); }
-      else out.add(this.findEdge(body, r));
+      if (r.k === 'face') { const all = this.picked(body, [r]); t.sides.forEach((s, k) => s.some(i => all.includes(i)) && out.add(k)); }
+      else for (const k of r.all ? this.findEdges(body, r) : [this.findEdge(body, r)]) out.add(k);
     }
     if (!out.size) throw new Error('no edge is selected');
     return [...out];
   }
   // The faces that were picked whole, by name, and the faces beside the edges picked one by one. Null for what its name does not tell.
   wholes(body, refs) {
-    const faces = refs.filter(r => r.k === 'face').map(r => body.names[this.findFace(body, r)]), rest = refs.filter(r => r.k !== 'face');
+    const faces = this.picked(body, refs.filter(r => r.k === 'face')).map(i => body.names[i]), rest = refs.filter(r => r.k !== 'face');
     return { faces: faces.map(n => body.names.filter(m => m === n).length === 1 ? n : null), pairs: rest.length ? this.pairs(body, this.pickedEdges(body, rest)) : [] };
   }
 
@@ -292,6 +318,7 @@ export class Kernel {
           if (d.Value() < 1e-6) { names[i] = `${prefix}:side:${this.entityAt(to2(sk.frame, m), curves)}`; break; }
         }
       }
+      for (const end of ['start', 'end', 'first', 'last']) if (op[end]) { const i = ix.of(op[end]); if (i >= 0) names[i] = `${prefix}:${end}${r ? r + 1 : ''}`; }
       for (let i = 0; i < faces.length; i++) if (!names[i]) {
         const info = this.faceInfo(faces[i]), low = Math.abs(dot(sub(info.at, sk.frame.o), sk.frame.n) - (make.from ?? 0)) < 1e-6;
         names[i] = `${prefix}:${low ? 'start' : 'end'}${r ? r + 1 : ''}`;
@@ -353,7 +380,7 @@ export class Kernel {
   // The pieces of a body, each with the names of its faces.
   pieces(body) {
     const all = this.faces(body.shape), ix = this.index(all);
-    const out = this.explore(body.shape, 'SOLID').map(shape => ({ shape, names: this.faces(shape).map(f => body.names[ix.of(f)]) })); ix.free(); return out;
+    const out = this.explore(body.shape, 'SOLID').map(shape => { const at = this.faces(shape).map(f => ix.of(f)); return { shape, names: at.map(i => body.names[i]), also: at.map(i => body.also?.[i]) }; }); ix.free(); return out;
   }
   gap(a, b) { const d = new this.oc.BRepExtrema_DistShapeShape(); d.LoadS1(a); d.LoadS2(b); d.Perform(new this.oc.Message_ProgressRange()); return d.Value(); }
   // A pad or pocket whose limit is the next face or a plane at a slant: the far prism, cut to what is meant.
@@ -368,7 +395,7 @@ export class Kernel {
       const cut = this.pieces(this.boolean(f.type === 'pad' ? 'Cut' : 'Common', t, [state.body], `${f.id}:next`)), start = cut.map(c => Math.abs(Math.min(...this.along(c.shape, sk.frame).map(Math.abs))));
       // A wall can divide the profile. Every piece that begins where the first one does belongs to the feature.
       const first = Math.min(...start), kept = cut.filter((_, i) => start[i] < first + 1e-6);
-      for (const c of kept) { c.names = c.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); if (f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile'); }
+      for (const c of kept) { c.also = null; c.names = c.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); if (f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile'); }
       return kept;
     });
     return out;
@@ -532,10 +559,11 @@ export class Kernel {
         need(all > 0 && all <= 360 + 1e-9, 'the angles add up to more than a full turn');
         const ax = new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), T = new this.oc.gp_Trsf();
         T.SetRotation(ax, -two * Math.PI / 180);
+        // To both sides of its sketch the ends are `first` and `last`. Saved documents call every face of such a turn start or end.
         const make = face => {
-          const start = two ? this.oc.TopoDS.Face(new this.oc.BRepBuilderAPI_Transform(face, T, true, false).Shape()) : face;
-          const op = all >= 360 - 1e-9 ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
-          return two ? { Shape: () => op.Shape(), Generated: () => new this.oc.NCollection_List_TopoDS_Shape() } : op;
+          const turn = two ? new this.oc.BRepBuilderAPI_Transform(face, T, true, false) : null, start = turn ? this.oc.TopoDS.Face(turn.Shape()) : face, full = all >= 360 - 1e-9;
+          const op = full ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
+          return { Shape: () => op.Shape(), Generated: e => op.Generated(turn ? turn.ModifiedShape(e) : e), ...(full ? {} : turn ? { first: op.FirstShape(), last: op.LastShape() } : { start: op.FirstShape(), end: op.LastShape() }) };
         };
         make.full = all >= 360 - 1e-9;
         const tools = this.swept(f, sk, make, f.id);
@@ -608,11 +636,13 @@ export class Kernel {
       case 'fillet': {
         const b = body(), r = V(f.radius, 'radius'), picked = this.pickedEdges(b, f.edges), t = this.topology(b);
         need(r > 0, 'the radius has to be positive');
-        const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
         const r2 = f.variable ? V(f.radius2, 'second radius') : r;
         need(r2 > 0, 'the radius has to be positive');
-        for (const k of picked) if (f.variable) op.Add(f.flip ? r2 : r, f.flip ? r : r2, t.edges[k]); else op.Add(r, t.edges[k]);
-        this.finish(op, 'the radius does not fit on these edges');
+        const op = this.fitted(b, picked, Math.max(r, r2), less => {
+          const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
+          for (const k of picked) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, t.edges[k]); else op.Add(r - less, t.edges[k]);
+          return op;
+        }, 'the radius does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
@@ -621,9 +651,13 @@ export class Kernel {
         const b = body(), picked = this.pickedEdges(b, f.edges), t = this.topology(b), one = V(f.length, 'length');
         const two = f.mode === 'lengths' ? V(f.length2, 'length 2') : one * Math.tan(V(f.angle ?? 45, 'angle') * Math.PI / 180);
         need(one > 0 && two > 0, 'the lengths have to be positive');
-        const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-        for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
-        this.finish(op, 'the chamfer does not fit on these edges');
+        // Where all edges lie on one face, and a part that was read says so, the first length is on that face.
+        const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
+        const op = this.fitted(b, picked, Math.max(one, two), less => {
+          const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
+          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[t.sides[k].includes(rim) ? rim : t.sides[k][0]]);
+          return op;
+        }, 'the chamfer does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
@@ -631,7 +665,7 @@ export class Kernel {
       case 'shell': {
         const b = body(), t = this.topology(b), s = V(f.thickness, 'thickness'), out = V(f.outside ?? 0, 'outside thickness');
         need(s >= 0 && out >= 0 && s + out > 0, 'the wall needs a thickness');
-        const open = (f.faces || []).map(r => this.findFace(b, r));
+        const open = this.picked(b, f.faces);
         need(open.length, 'at least one face to open is needed');
         const skin = (base, offset) => {
           // Sharp inner corners first. Rounded parts need the other way of joining the walls.
@@ -661,26 +695,26 @@ export class Kernel {
       case 'draft': {
         const b = body(), t = this.topology(b), p = this.plane(f.neutral, state), a = V(f.angle, 'angle') * Math.PI / 180;
         need((f.faces || []).length, 'no face is selected');
-        const op = new this.oc.BRepOffsetAPI_DraftAngle(b.shape), picked = f.faces.map(r => this.findFace(b, r));
+        const op = new this.oc.BRepOffsetAPI_DraftAngle(b.shape), picked = this.picked(b, f.faces);
         for (const i of picked) { op.Add(t.faces[i], this.dir(p.n), f.reverse ? -a : a, new this.oc.gp_Pln(this.pnt(p.o), this.dir(p.n)), true); need(op.AddDone(), 'this face cannot be drafted from that plane'); }
         this.finish(op, 'the draft does not fit');
-        const shape = op.Shape(), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length);
-        this.sources(b).forEach(({ shape: x, name }) => { const i = ix.of(op.ModifiedShape(x)); if (i >= 0) names[i] = name; });
+        const shape = op.Shape(), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length), also = [];
+        this.sources(b).forEach(({ shape: x, name, more }) => { const i = ix.of(op.ModifiedShape(x)); if (i >= 0) { names[i] = name; if (more) also[i] = more; } });
         for (let i = 0; i < names.length; i++) names[i] ??= `${f.id}:${i}`;
         note({ faces: picked.map(i => t.faceInfo[i]), neutral: p });
-        state.body = { shape, names };
+        state.body = { shape, names, also };
         return;
       }
       case 'thickness': {
         const b = body(), t = this.topology(b), d = V(f.thickness, 'thickness');
         need((f.faces || []).length && d, 'a face and a thickness are needed');
-        const tools = f.faces.map((r, k) => {
-          const i = this.findFace(b, r), info = t.faceInfo[i];
+        const picked = this.picked(b, f.faces), tools = picked.map((i, k) => {
+          const info = t.faceInfo[i];
           need(info.kind === 'plane', 'only flat faces can be thickened');
           const shape = new this.oc.BRepPrimAPI_MakePrism(t.faces[i], this.vec(mul(info.n, d)), true, true).Shape();
           return { shape, names: this.faces(shape).map((_, j) => `${f.id}:${k}:${j}`) };
         });
-        note({ faces: f.faces.map(r => t.faceInfo[this.findFace(b, r)]) });
+        note({ faces: picked.map(i => t.faceInfo[i]) });
         for (const q of tools) if (this.volume(q.shape) < 0) q.shape = q.shape.Reversed();
         state.body = this.boolean(d > 0 ? 'Fuse' : 'Cut', b, tools, f.id);
         return;
@@ -766,14 +800,18 @@ export class Kernel {
         const p = mid.kind === 'line' ? [(mid.a[0] + mid.b[0]) / 2, (mid.a[1] + mid.b[1]) / 2] : mid.via || mid.pts[Math.floor(mid.pts.length / 2)], v = new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(to3(sk.frame, ...p))).Vertex();
         const piece = this.pieces(this.boolean('Cut', made, [b], f.id)).find(q => this.gap(v, q.shape) < 1e-6);
         need(piece, 'the profile lies inside the material'); need(this.reach(this.box(piece.shape)) < L, 'the material does not close the stiffener');
-        piece.names = piece.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); keep([piece], 1); note({ after: this.volume(state.body.shape) });
+        piece.also = null; piece.names = piece.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); keep([piece], 1); note({ after: this.volume(state.body.shape) });
         return;
       }
       case 'thread': {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
         need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
-        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
+        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow;
+        // One that was read from a part starts at the end where its limit is. `reverse` takes the other end.
+        // A bore that goes through has no face at its end. `top` says which way that was.
+        let first = big > 0; if (f.limit) try { const z = dot(sub(t.faceInfo[this.findFace(b, f.limit)].at, info.o), info.d); first = Math.abs(z - hi) < Math.abs(z - lo); } catch (e) { if (f.limit.top === undefined) throw e; first = big > 0 === f.limit.top; }
+        const up = first !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
         state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
@@ -793,9 +831,9 @@ export class Kernel {
         if (f.type === 'rotate') { const x = this.axis(f.axis, state), a = V(f.angle, 'angle'); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); note({ axis: x, angle: a }); }
         if (f.type === 'symmetry') { const p = this.plane(f.plane, state); T.SetMirror(this.ax2(p.o, p.n)); note({ plane: p }); }
         if (f.type === 'scaling') { const k = V(f.ratio, 'ratio'); need(k > 0 && k <= 1000, 'the ratio has to be positive'); T.SetScale(this.pnt([0, 0, 0]), k); note({ ratio: k }); }
-        const m = this.moved(b, T, f.id); m.names = m.names.map(n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
-        // What later features repeat moves along.
-        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(x => this.moved(x, T, f.id)), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
+        const own = n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n, along = x => { const m = this.moved(x, T, f.id); return { ...m, names: m.names.map(own), also: m.also.map(a => a?.map(own)) }; }, m = along(b); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
+        // What later features repeat moves along and keeps its names.
+        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(along), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
         return;
       }
       default: throw new Error(`unknown feature ${f.type}`);
@@ -806,19 +844,28 @@ export class Kernel {
     const o = this.xyz(this.pnt(q.o).Transformed(T)), e = this.xyz(this.pnt(add(q.o, q.d)).Transformed(T)), k = dist(o, e), turned = T.IsNegative?.();
     return { ...q, o, d: unit(sub(e, o)), r: q.r * k, depth: q.depth * k, pitch: q.pitch * k, left: turned ? !q.left : q.left };
   }
+  // Two rounds that meet in one line leave the kernel without a face between them. A few millionths of a millimetre are enough for it.
+  // It also hands out solids that lost far more than a rim. `most` is more than any rounding of these edges can take or add.
+  // That grows with the sharpness of an edge: r * r * (tan(a / 2) - a / 2), where a is the angle between the normals beside it.
+  fitted(body, picked, size, make, why) {
+    const t = this.topology(body), v = this.volume(body.shape), normal = (i, k) => { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; };
+    const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, k)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
+    for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most) return op; } catch { /* a little smaller */ }
+    throw new Error(why);
+  }
   finish(op, why) { try { op.Build(); } catch { throw new Error(why); } if (!op.IsDone()) throw new Error(why); }
   dressed(op, b, picked, id) {
-    const shape = op.Shape(), t = this.topology(b), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null);
+    const shape = op.Shape(), t = this.topology(b), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null), also = [];
     if (!this.explore(shape, 'SOLID').length || !(this.volume(shape) > 0)) throw new Error('the result is not a solid');
-    for (const { shape: f, name } of this.sources(b)) {
+    for (const { shape: f, name, more = [] } of this.sources(b)) {
       const now = this.items(op.Modified(f));
-      for (const k of now.length ? now : op.IsDeleted(f) ? [] : [f]) { const i = ix.of(k); if (i >= 0 && !names[i]) names[i] = name; }
+      for (const k of now.length ? now : op.IsDeleted(f) ? [] : [f]) { const i = ix.of(k); if (i >= 0) this.join(names, also, i, name, more); }
     }
-    t.edges.forEach((e, k) => { for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && !names[i]) names[i] = `${id}:(${this.edgeNames(b, k).join('|')})`; } });
+    t.edges.forEach((e, k) => { for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && !names[i]) this.join(names, also, i, `${id}:(${this.edgeNames(b, k).join('|')})`, this.between(b, k).map(n => `${id}:(${n})`)); } });
     let n = 0;
     for (let i = 0; i < names.length; i++) names[i] ??= `${id}:${++n}`;
     ix.free();
-    return { shape, names };
+    return { shape, names, also };
   }
   repeat(f, state, transforms) {
     const ids = f.features || [];

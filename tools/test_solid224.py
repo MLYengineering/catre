@@ -412,6 +412,8 @@ class Names(unittest.TestCase):
         name = lambda s: 'I'
         for key, tag in self.keys.items():
             self.assertEqual(native212._made(rows, ('E', self.solid, key), name), dict(feature='I', face='stored', tag=tag, row=self.solid))
+            # Where the face lies is found by the same name.
+            self.assertEqual(self.places.traces.cells(('E', self.solid, key), self.part.result_of[self.solid]), [tag])
         with self.assertRaisesRegex(native212.Refused, 'does not have'):
             native212._made(rows, ('E', self.solid, '99'), name)
         stored = solid224.stored(self.places.raw)

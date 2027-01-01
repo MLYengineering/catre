@@ -54,7 +54,9 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1) {
     const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = bodies > 1 && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
     return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length };
   };
-  for (const p of solid ? ways : ways.slice(0, 1)) for (const whole of plan.current ? [false, true] : [true]) {
+  // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
+  const placed = solid && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];
+  for (const p of solid ? [...ways, ...placed] : ways.slice(0, 1)) for (const whole of plan.current ? [false, true] : [true]) {
     let r = build(p, whole);
     // A sketch whose face has another name here stands in its own place instead.
     if (r.count) { const q = build(loose(p), whole); if (q.count < r.count) r = q; }

@@ -106,19 +106,86 @@ def turned(rows, op, after):
 
 
 def _round(rows, about, place):
-    """The axis of a round wall, which is the most common axis of a ring: [point, direction]."""
-    from tools import names190
+    """What a ring turns about that is no plane of the origin: (lines as [point, direction], is the first one sure).
+
+    A round wall gives its axis, whatever feature made it. About a flat face or a plane CATIA turns along the normal, and no
+    record shows through which point: `OriginPoint` is unset there. So that gives several lines, the likelier first.
+    """
+    from tools import place198
     demand(place and about in rows.rows, 'it has no axis')
-    if rows.kind(about) not in ('FeatureFSUR', 'FeatureRSUR', 'GSMPlane'):
-        return place().line_of(about)
-    demand(rows.kind(about) != 'GSMPlane', 'it stands on no plane of the origin and no round wall')
-    spot, *more = native212._stated(rows, about)
-    demand(not more, 'its axis is that of no round wall')
-    tree = names190.parse(bytes.fromhex(rows.field(spot, '_Label')['value']['hex']), rows.link(spot, '_SpecList'))
-    while tree[0] == 'S' and len(tree) > 3:
-        tree = tree[3]
-    demand(tree[0] == 'E' and tree[2] == '0' and len(tree) == 4 and tree[3][0] == 'E' and tree[3][2], 'its axis is that of no round wall')
-    return place().round_of(tree[3][1], int(tree[3][2]))
+    where = place()
+    if rows.kind(about) not in (*place198.FACE, 'GSMPlane'):
+        return [where.line_of(about)], True
+    spots, part = [], where.part
+    if rows.kind(about) in place198.FACE:
+        try:
+            tree, *more = part.faces_of(about)
+        except place198.ERRORS as exc:
+            raise native212.Refused('its axis is that of no round wall') from exc
+        demand(not more, 'its axis is that of no round wall')
+        for t in tree[3:] if tree[0] == 'S' else [tree]:
+            line, through = _turned_about(part, where, t)
+            if line:
+                return [line], True
+            spots += through
+        on = where.carrier_of(about)
+        if on and on[0] in native212.ROUND:
+            return [[list(map(float, w)) for w in on[1:3]]], True
+        spots = (on[3] if on else [])+spots
+    o, h, v = where.frame_of(about)                 # o: the origin of the part, seen along the normal
+    n, lines = list(place198.cross(h, v)), []
+    for p in [*spots, o]:
+        if all(place198.apart(place198.Line(p, n), place198.Line(q, n)) > 1e-4 for q, _ in lines):
+            lines.append([list(map(float, p)), n])
+    return lines[:6], False
+
+
+def _turned_about(part, where, tree):
+    """(the axis of the wall one feature made or None, points the normal of a flat face may go through)."""
+    from tools import place198
+    _, maker, key, *inside = tree if tree[0] == 'E' else ('', None, None)
+    kind, line = part.kind(maker), lambda p, d: [list(map(float, p)), list(map(float, d))]
+    try:
+        what, v = _drawn(part, inside[0]) if key == '0' and len(inside) == 1 else (None, None)
+        if kind in ('Shaft', 'Groove') and what:
+            p, d = where.axis_of(maker)
+            f = place198.frame(part, inside[0][1])
+            flat = what == 'line' and abs(place198.dot([v[2]*a+v[3]*b for a, b in zip(f.h, f.v)], d)) < 1e-6
+            return (None, [p]) if flat else (line(p, d), [])
+        if kind == 'Hole' and what == 'line':
+            f = place198.frame(part, inside[0][1])  # its section, which runs along the axis
+            return (None, [f.o]) if abs(v[2]) < 1e-6 else (line(f.o, f.h), [])
+        if kind in ('Pad', 'Pocket') and what == 'circle':
+            f = place198.frame(part, inside[0][1])
+            return line(place198.add(place198.add(f.o, f.h, v[0]), f.v, v[1]), f.n), []
+        if kind in ('Pad', 'Pocket') and key in ('1', '2'):
+            home = part.sketch_of(maker)
+            f, rounds = place198.frame(part, home), []
+            for n in part.elements(home):
+                what, v = _drawn(part, ('E', home, str(n)))
+                if what == 'circle':
+                    rounds.append((-v[3], place198.add(place198.add(f.o, f.h, v[0]), f.v, v[1])))
+            return None, [p for _, p in sorted(rounds)[:3]]+[f.o]
+    except (native212.Refused, *place198.ERRORS):
+        pass
+    return None, []
+
+
+def _drawn(part, tree):
+    """('line' or 'circle', its numbers) of the element of a sketch that a name ends in, also of one taken from the solid."""
+    _, sketch, number, *more = tree
+    demand(number and number.isdigit() and not more, 'not drawn')
+    todo = list(part.owned.get(sketch, ()))
+    for e in todo:
+        kind = part.kind(e)
+        if kind.endswith(('GeometrySet', 'GeomSet')):
+            todo += part.owned.get(e, ())
+        elif (part.value(e, 'ReportName') or [None])[-1] == int(number):
+            v = part.value(e, 'DataBloc')
+            what = {'2DLine': 'line', '2DCircle': 'circle'}.get(kind) or 'mported' in kind and {2: 'line', 20: 'circle'}.get(part.value(e, 'DataType'))
+            demand(what and v and None not in v, 'not drawn')
+            return what, v
+    raise native212.Refused('not drawn')
 
 
 def read(rows, s, name, place=None):
@@ -162,20 +229,25 @@ def read(rows, s, name, place=None):
         return dict(new, **({'either': either} if len(either) > 1 else {}))
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
-    demand(not rows.link(s, 'OriginPoint'), 'its axis goes through a point of its own')
-    about, line = rows.link(s, 'Direction'), None
+    about, through, lines, sure = rows.link(s, 'Direction'), rows.link(s, 'OriginPoint'), None, True
     try:
         axis = {'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[native212._named_plane(rows, about)]
     except native212.Refused:
-        axis, line = None, _round(rows, about, place)
+        lines, sure = _round(rows, about, place)
+    if through:                                     # a point that was chosen for the axis, which keeps its direction
+        demand(place, 'its axis goes through a point of its own')
+        along = lines[0][1] if lines else [float(c == axis) for c in 'XYZ']
+        lines, sure = [[place().point_of(through), along]], False     # two public rings have one, too few to go by the name of the field
     count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
     demand(count > 1, 'it has one place only')
-    new = dict(kind='circpattern', name=name, items=items, count=count, **(dict(line=line) if line else dict(axis=axis)))
+    new = dict(kind='circpattern', name=name, items=items, count=count, **(dict(line=lines[0]) if lines else dict(axis=axis)))
+    where = [{}] if sure else [{}, *(dict(line=q) for q in lines[1:])]
     if abs(abs(count*step)-360) < ROUND:
-        return new
+        return new if sure else dict(new, either=where)
     demand(sense in (0, 1) and size('AngularPosition') == 1, 'its sense or its first place is not in a known form')
     # Said of 18 copies at faces, not kept in the record (H-196): 1 turns to the right about the normal.
     step = step if sense else -step
-    if TURN:
-        return dict(new, step=step*TURN)
-    return dict(new, step=step, either=[{}, dict(step=-step)])
+    step *= TURN or 1
+    if TURN and sure:
+        return dict(new, step=step)
+    return dict(new, step=step, either=[{**q, **s} for s in ([{}] if TURN else [{}, dict(step=-step)]) for q in where])
