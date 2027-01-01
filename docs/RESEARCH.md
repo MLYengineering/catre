@@ -4,6 +4,19 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+## January 2027 reading guide
+
+[Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
+
+On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
+
+| File layer | Public observations and reader tools |
+|---|---|
+| References and object fields | [H-187](../formats/h187.md) compares synchronized inputs. [H-188](../formats/h188.md) checks row types and owners. Treat differences as diagnostics. |
+| Feature history | [H-189](../formats/h189.md) compares 2,425 revision pairs. [H-190](../formats/h190.md) follows face and edge names to their sketch elements. |
+| Sketch and specification | [H-191](../formats/h191.md) measures constraint rank. [H-192](../formats/h192.md) rebuilds 3,781 readable specification streams exactly. |
+| Pending state and construction | [H-193](../formats/h193.md) separates inactive, failed and pending features. [H-194](../formats/h194.md) gives 25 recipes. [H-201](../formats/h201.md) describes the browser modeller and [H-212](../formats/h212.md) applies the recipes to its writer. |
+
 ## Reading parameters and associating geometry
 
 | ID | Test and observation | Remaining question |
@@ -470,4 +483,4 @@ Acceptance of a native-source edit remains open.
 
 [H-201](../formats/h201.md) · Candidate for writing a whole design. [catre CAD](CAD.md) compiles pads, pockets and holes with free outlines on three planes into one R21 specification and reads the same design back. Its modeller matches 36 of 36 native volumes. Native acceptance of the written tree is open.
 
-[H-212](../formats/h212.md) · Candidate for eight more kinds of feature. Shafts, grooves, edge fillets, chamfers, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.
+[H-212](../formats/h212.md) · Candidate for nine more kinds of feature. Shafts, grooves, edge fillets, chamfers, shells, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.

@@ -98,6 +98,10 @@ use only these features, 123 open completely. Most of the others are made to be 
 The four examples go out and back with the same volume. SolidCraft itself has not opened a file
 written here yet.
 
+## Check what survives a conversion
+
+The [two-hole comparison](../examples/interop/README.md#hole-position-before-and-after-conversion) checks the source, the Studio plan and the new CATPart. Compare authored sketch dimensions separately from the coordinates of the hole. For [FreeCAD and SolidCraft comparisons](REFERENCES.md#what-to-reuse-and-what-to-test), record the feature that first becomes a solid or loses a reference.
+
 ## Limits
 
 - CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
