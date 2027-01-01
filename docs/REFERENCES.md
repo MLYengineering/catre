@@ -392,6 +392,12 @@ These are open questions we raised with other projects. A link records a questio
   and [directory fallback](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286771499)
   cover previously refused inputs. The [cap fit](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286814532)
   still needs a new geometry.
+* [H-241 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8288987218)
+  follows [four source paths and the group boxes](https://github.com/MLYengineering/catre/blob/796a3d6b83b96c893c2ac989a78fce3e0f91cf80/formats/h241.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [first Rib comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289043019)
+  and [ID and arc controls](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289164484)
+  distinguish saved data from fitted allowances.
 
 ## Source material for reading and writing
 
