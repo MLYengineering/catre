@@ -66,7 +66,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | a sketch as entities and constraints of the solver | `tools.sketch197.sketch(part, serial)` |
 | a whole part as the document of the program | `python3 -m tools.rebuild199 read PART`, or why not |
 | is a rebuilt solid the right one | `judge` in `tools/cad/shown.mjs`, [H-234](../formats/h234.md) |
-| a stored solid or its mesh from plain data | `tools.body232.write`, `tools.display232.write`. Planes, cylinders, cones, tori |
+| a stored solid or its mesh from plain data | `tools.body232.write`, `tools.display232.write`. Planes, cylinders, cones, tori. It does not yet refuse outlines that cross |
 | R17 and R18 | `tools.rows187` reads them, nothing to do |
 
 ## The rules
