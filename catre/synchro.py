@@ -19,7 +19,7 @@ FIELD = re.compile(rb'(?:^|(?<=\xfe))(?P<key>\x32....|[\x34-\xfd])(?P<value>'+CO
                    rb')(?P<state>[\xe8\xe9])(?P<marker>[\xc0-\xff])(?P<type>[\x01-\x1f])', re.S)
 REFERENCE_TYPES = (0x17, 0x1a)
 LISTS = ('_FtrList', 'elts', 'blocs', 'bloc_children', 'Components', '_ReferencePlanes',
-         'ListSpec', 'RibbonList', 'FaceList')
+         'ListSpec', 'RibbonList', 'FaceList', 'Component')
 
 
 @dataclass(frozen=True)

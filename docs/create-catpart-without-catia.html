@@ -64,13 +64,16 @@
 <tr><td>Fillet with two radii</td><td>no, and not in the macro. Send STEP</td></tr>
 <tr><td>Chamfer with two lengths</td><td>only as part of an outline. The macro keeps it as a chamfer</td></tr>
 <tr><td>Mirror of the part at an origin plane, full circular pattern of one feature</td><td>yes</td></tr>
-<tr><td>Rectangular pattern</td><td>as separate features</td></tr>
+<tr><td>Rectangular pattern of one feature, one row along X or Y</td><td>yes</td></tr>
+<tr><td>Other rectangular patterns, circular pattern over a part of a turn</td><td>as separate features</td></tr>
+<tr><td>Offset and angled planes, with the sketches on them</td><td>yes</td></tr>
+<tr><td>Further bodies: side by side, added, taken away</td><td>yes. An intersection only as the finished shape</td></tr>
 <tr><td>Right-hand thread on a round pad or pocket</td><td>yes</td></tr>
 <tr><td>Draft, rib, slot, multi-sections, stiffener</td><td>as a feature only in the macro</td></tr>
 <tr><td>Spline outlines</td><td>macro only</td></tr>
 </tbody></table></div>
 <p>A part that cannot be expressed is refused with the reason. The example <em>Turned shaft with fillets</em> in the program is one: the names of edges on shafts are not known yet.</p>
-<p>The target is V5R21. Other releases are untested. Parameters and formulas arrive as numbers, and a sketch on a face does not follow that face. There are no assemblies and no drawings.</p>
+<p>The target is V5R21. Other releases are untested. Parameters and formulas arrive as numbers, and a sketch follows its plane or face only where the writer knows the name of that face, as on most pads and pockets. There are no assemblies and no drawings.</p>
 <h2>Coming from another CAD program</h2>
 <p>A <a href="freecad-to-catpart.html">FreeCAD part keeps its sketches and features</a>. SolidCraft designs open as well. From anything else, export STEP and see <a href="step-to-catpart.html">whether the part can get a feature tree</a>.</p>
 <h2>Questions</h2>

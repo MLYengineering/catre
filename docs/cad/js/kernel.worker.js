@@ -2,6 +2,7 @@
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
+import { loose } from './planes.js';
 import * as freecad from './freecad.js';
 import * as solidcraft from './solidcraft.js';
 import { macroFor } from './macro.js';
@@ -32,9 +33,8 @@ const calls = {
   mesh({ tol }) { const m = K.meshes(solids(), tol); return { positions: m.positions, indices: m.indices }; },
   plan({ simple } = {}) {
     const b = K.build(doc), bad = Object.values(b.errors)[0];
-    built = b; const more = apartFrom('A CATPart from here');
+    built = b; solids(b);
     if (bad) throw new Error(`A feature is not built: ${bad}`);
-    if (more) return { plan: null, bodies: true, tried: [more] };
     return planFor(K, doc, b, simple);
   },
   macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
@@ -51,7 +51,12 @@ const calls = {
   freecad() { solids(K.build(doc)); return freecad.write(K, doc, n => K.build(doc, n)); },
   importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
   solidcraft() { const more = apartFrom('A SolidCraft file from here', K.build(doc)); if (more) throw new Error(more); return solidcraft.write(K, doc, n => K.build(doc, n)); },
-  importPlan({ plan }) { return { features: toFeatures(plan) }; },
+  importPlan({ plan }) {
+    let features, main;
+    // A sketch whose face has another name here stands in its own place instead.
+    for (const p of [plan, loose(plan)]) { const all = new Kernel(K.oc), { state, errors } = all.build({ features: features = toFeatures(p), parameters: [] }); main = all.solids(state).find(([id]) => id === 'main'); if (!Object.keys(errors).length) break; }
+    return { features, volume: main ? K.volume(main[1].shape) : 0 };
+  },
 };
 
 onmessage = async ({ data: { id, call, args } }) => {

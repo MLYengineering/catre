@@ -208,6 +208,36 @@ class Plans(unittest.TestCase):
                 studio.write(plan(ops))
 
 
+class Outlines(unittest.TestCase):
+    L = [[0, 0], [40, 0], [40, 10], [10, 10], [10, 30], [0, 30]]
+    NOTCH = {'points': [[0, 0], [30, 0], [30, 20], [20, 20], [10, 20], [0, 20]], 'edges': [['line'], ['line'], ['line'], ['arc', 15, 15], ['line'], ['line']]}
+
+    def raw(self, profile):
+        return studio.write(plan([pad('P', profile, 10)]), 'specification')[0]
+
+    def test_the_last_number_is_counted_from_619(self):
+        for profile in (dict(points=self.L), self.NOTCH, dict(points=self.L[:3]), dict(circle=[3, 4, 5])):
+            rows = native212.Rows(self.raw(profile))
+            f = rows.field(rows.uses(rows.find('P'))[0], 'LastReportName')
+            self.assertEqual(f['seen'], 619+f['value'])
+            self.assertGreaterEqual(f['value'], len(profile.get('points', [0])))
+
+    def test_an_outline_runs_against_the_clock(self):
+        try:
+            from tools import sketch197
+        except ImportError:
+            self.skipTest('the reader of H-197 is not in this checkout')
+        held = dict(points=self.L[::-1], constraints=[['horizontal', 4], ['length', 4], ['vertical', 5], ['distance', 'p5', 'V']])
+        for profile in (dict(points=self.L), held, self.NOTCH, dict(points=self.NOTCH['points'][::-1], edges=[['line'], ['arc', 15, 15], ['line'], ['line'], ['line'], ['line']])):
+            raw = self.raw(profile)
+            rows = native212.Rows(raw)
+            found = sketch197.outlines(sketch197.Part.read(raw), rows.uses(rows.find('P'))[0])
+            self.assertEqual([(q['sense'], all(way == 1 for _, way in q['elements'])) for q in found['loops']], [(1, True)])
+            self.assertEqual(studio.agrees(studio.checked(plan([pad('P', profile, 10)])), studio.read(raw)[0]), [])
+        flat = studio.checked(plan([pad('P', held, 10)]))['operations'][0]['profile']
+        self.assertEqual((flat['points'][:3], flat['constraints']), ([[0, 30], [0, 0], [40, 0]], [['horizontal', 1], ['length', 1], ['vertical', 0], ['distance', 'p1', 'V']]))
+
+
 class Refuses(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
         hole = dict(kind='hole', name='Hole.1', x=0, y=0, diameter=5, depth=None)

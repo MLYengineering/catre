@@ -1,0 +1,145 @@
+"""H-224: rectangular and circular patterns of one feature, written and read row by row.
+
+A pattern of one feature holds `Item` and no copies (H-196). What its senses mean, and what stands behind each:
+
+    Sens1       1 goes along the horizontal direction of the plane Line1 leads to, 0 against it. tools.combine196
+                checks the sketch of every copy against this, and no public part breaks the rule (state/h196.json).
+    AxialSens   one sentence in formats/h196.md, about faces. The checker compares the size of the turn and not its
+                side, and the record holds none. So TURN is None and a partial turn is refused. A full one needs no side.
+    Line2       its direction at a plane was never measured. Two directions are refused.
+
+Nothing here ran in CATIA.
+"""
+from math import cos, pi, sin
+
+from tools import native212
+from tools.native212 import LINK, demand
+
+ALONG = {'X': 'XY', 'Y': 'YZ'}                      # the plane whose horizontal direction is the axis
+ACROSS = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}          # the plane whose normal is the axis
+TURN = None                                         # 1 if AxialSens 1 turns to the right about the normal of a plane, -1 if to the left
+SEEDS = ('pad', 'pocket', 'hole', 'shaft', 'groove')
+ROUND = 1e-6                                        # degrees. Closer than this to a full turn is a full turn, in a plan and in a part
+MINUS, OFF = 0xffffffff, 3                          # a place of Site.Posj, and one that is switched off
+UNKNOWN_TURN = 'it is a partial turn, and no record shows to which side AxialSens turns'
+
+
+def checked(op, name, before):
+    """The plain form of a rectpattern or circpattern of a plan, or a refusal."""
+    from catre.studio import _number, demand
+    count = op.get('count')
+    demand(type(count) is int and 2 <= count <= 200, f'{name}: 2 to 200 instances')
+    demand(before[-1]['kind'] in SEEDS, f'{name}: it repeats the feature before it')
+    new = dict(kind=op['kind'], name=name, axis=op.get('axis'), count=count)
+    if op['kind'] == 'rectpattern':
+        demand(op.get('axis') in tuple(ALONG), f'{name}: the direction is X or Y')
+        demand(op.get('sense') in (1, -1), f'{name}: the sense is 1 or -1')
+        return dict(new, sense=int(op['sense']), step=_number(op.get('step'), f'{name}, step', 0.001))
+    demand(op.get('axis') in tuple(ACROSS), f'{name}: the axis is X, Y or Z')
+    if op.get('step') is None:
+        return new
+    step = _number(op['step'], f'{name}, step', -360, 360)
+    demand(abs(step) >= 0.001, f'{name}: the step is no angle')
+    if abs(abs(step)*count-360) < ROUND:
+        return new                                  # all the way round, the same places to either side
+    demand(abs(step)*(count-1) < 360-ROUND, f'{name}: it turns past its first place')
+    demand(TURN, f'{name}: {UNKNOWN_TURN}')
+    return dict(new, step=step)
+
+
+def spread(plan):
+    """A checked plan with its patterns of holes from xy as single holes, or None if it has no such pattern or another one besides."""
+    out = []
+    for op in plan['operations']:
+        if op['kind'] not in ('rectpattern', 'circpattern'):
+            out.append(op)
+            continue
+        seed, rect = out[-1], op['kind'] == 'rectpattern'
+        if seed['kind'] != 'hole' or 'plane' in seed or not rect and (op['axis'] != 'Z' or 'step' in op):
+            return None
+        for k in range(1, op['count']):
+            x, y = seed['x'], seed['y']
+            if rect:
+                x, y = x+(op['axis'] == 'X')*k*op['sense']*op['step'], y+(op['axis'] == 'Y')*k*op['sense']*op['step']
+            else:
+                a = 2*pi*k/op['count']
+                x, y = x*cos(a)-y*sin(a), x*sin(a)+y*cos(a)
+            out.append(dict(seed, name=f'{seed["name"]}_{k+1}', x=round(x, 9)+0.0, y=round(y, 9)+0.0))
+    return dict(plan, operations=out) if len(out) > len(plan['operations']) else None
+
+
+def simpler(plan):
+    """Whether the same part with single holes instead of its patterns can be written complete, with solid and display."""
+    from catre.studio import _design
+    flat = spread(plan)
+    try:
+        return bool(flat and _design(flat).build())
+    except ValueError:
+        return False
+
+
+def write(rows, op, after):
+    """A pattern of the feature `after`, behind it."""
+    return (straight if op['kind'] == 'rectpattern' else turned)(rows, op, after)
+
+
+def straight(rows, op, after):
+    n, plane = op['count'], ALONG[op['axis']]
+    features = rows.features()
+    sizes = {'.Nb1': n, '.Nb2': 1, '.Step1': op['step'], '.Step2': 20, '.Nu': 1, '.Nv': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
+    at = rows.make('RectPattern', op['name'], {('the feature', 'Item'): ('to', after), ('the feature', 'Line1'): ('to', native212._plane(rows, plane)), ('the feature', 'Line2'): None,
+                                               ('the feature', 'Sens1'): int(op['sense'] == 1), ('.Site', 'Posj'): [n, 1]+[MINUS]*(n-1)}, sizes, ['.Step1'])
+    head = at['the feature']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    return at
+
+
+def turned(rows, op, after):
+    """The ring of H-212. A step makes it a partial turn."""
+    at = native212.turned(rows, op, after)
+    if 'step' in op:
+        demand(TURN, UNKNOWN_TURN)
+        rows.rows[at['.AngularStep']]['parameter']['value'] = abs(op['step'])
+        rows.put(at['the feature'], 'AxialSens', 0x1c, 0xc4, '', 'value E8', int((op['step'] > 0) == (TURN > 0)))
+    return at
+
+
+def read(rows, s, name):
+    """A pattern of any public part as an operation, or a refusal that says what it holds besides."""
+    own = lambda row, field: (rows.field(row, field) or {}).get('value')
+    size = lambda *path: native212._size(rows, s, path)
+    rect, features = rows.kind(s) == 'RectPattern', rows.features()
+    before = features[features.index(s)-1] if features.index(s) else None
+    item, listed = rows.link(s, 'Item'), [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) != 'PRTSketch']
+    demand(item or listed, 'it repeats the whole solid in front of it')
+    demand(len(listed) < 2, 'it repeats several features')
+    demand(item == before and listed in ([], [before]), 'it repeats something else than the feature before')
+    demand(rows.kind(before).lower() in SEEDS, f'it repeats a {rows.kind(before)}')
+    spacings = ('InstanceSpacingList1', 'InstanceSpacingList2') if rect else ('InstanceAngularSpacingList',)
+    demand(not any(rows.link(s, k) or own(s, k) for k in spacings), 'its steps differ from place to place')
+    demand(OFF not in (own(rows.link(s, 'Site'), 'Posj') or [])[2:], 'some of its places are switched off')
+    demand(not size('AngleXY'), 'it is turned as a whole')
+    if rect:
+        demand(size('Nb2') == 1, 'it has two directions, and no record shows where the second one goes')
+        demand(size('Nu') == 1 and size('i') == 1, 'the feature it repeats is not its first place')
+        demand(not own(s, 'StaggerChoice'), 'its rows are staggered')
+        line = rows.link(s, 'Line1')
+        demand(line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane', 'zx-plane'), 'its direction is not given by a plane of the origin')
+        axis, way = {'xy': ('X', 1), 'yz': ('Y', 1), 'zx': ('X', -1)}[rows.rows[line]['role'][:2]]
+        sense, step, count = own(s, 'Sens1'), size('Step1'), size('Nb1')
+        demand(sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
+        demand(count > 1, 'it has one place only')
+        return dict(kind='rectpattern', name=name, axis=axis, sense=way if sense else -way, count=count, step=step)
+    demand(size('RadialNumber') == 1, 'it has several rings')
+    demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
+    demand(not rows.link(s, 'OriginPoint'), 'its axis goes through a point of its own')
+    axis = {'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[native212._named_plane(rows, rows.link(s, 'Direction'))]
+    count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
+    demand(count > 1, 'it has one place only')
+    new = dict(kind='circpattern', name=name, axis=axis, count=count)
+    if abs(abs(count*step)-360) < ROUND:
+        return new
+    demand(TURN, UNKNOWN_TURN)
+    demand(sense in (0, 1) and size('AngularPosition') == 1, 'its sense or its first place is not in a known form')
+    return dict(new, step=step*(TURN if sense else -TURN))

@@ -484,3 +484,5 @@ Acceptance of a native-source edit remains open.
 [H-201](../formats/h201.md) · Candidate for writing a whole design. [catre CAD](CAD.md) compiles pads, pockets and holes with free outlines on three planes into one R21 specification and reads the same design back. Its modeller matches 36 of 36 native volumes. Native acceptance of the written tree is open.
 
 [H-212](../formats/h212.md) · Candidate for nine more kinds of feature. Shafts, grooves, edge fillets, chamfers, shells, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.
+
+[H-224](../formats/h224.md) · Candidate for patterns, bodies and planes in written parts. One row along X or Y is a RectPattern, further bodies are added or taken away or stand beside the part, and sketches follow offset and angled planes and flat faces. 224 of 224 random designs of the program read back and rebuild with the same volumes. The side of a partial CircPattern and an Intersect are open and refused. None has been opened in CATIA.
