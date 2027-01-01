@@ -1,0 +1,260 @@
+# What the CAD program can use
+
+For whoever builds [catre CAD](CAD.md): every rule learned from the public CATParts, in the words of a plan (`catre.plan/1`),
+with how well it is known. The reasons and the counts are in [what native parts show](PATTERNS.md) and the notes it links.
+
+**How to use it.** `python3 -m tools.cad_rules chamfer` prints the rules of one operation as JSON, and
+`from tools.cad_rules import rules` gives them to a test. The source is [state/cad-rules.json](../state/cad-rules.json).
+
+<!-- levels from state/cad-rules.json -->
+| Level | Means |
+|---|---|
+| **checked** | a second agent counted or read it again with its own code |
+| **counted** | decided by at least five public designs, no second agent yet |
+| **lead** | fewer than five designs or one producer, or not counted apart |
+| **open** | two readings stand, or no design decides |
+<!-- end -->
+
+Take a **checked** or **counted** rule in place of trying both readings. Keep `either` for a **lead** and let the stored solid or
+the displayed mesh decide. Do not write what is **open**. Nothing here was tested in CATIA on its own: a rule says what CATIA was
+seen to write, not what it accepts.
+
+## First, in this order
+
+Compared with the program at [0c5f403](https://github.com/MLYengineering/catre/pull/140). Names of merged faces and the order of
+copies are done there already.
+
+1. **Call `unbuilt229.consistent(raw)` as the last step of the specification route.** The general parts name a stock sketch that is
+   gone, in five streams. This takes it out. Catch `Refused`, and pass on the notes of `check(raw)`. [H-229](../formats/h229.md)
+2. **Use a rule where the program builds both readings now:** the second direction of a RectPattern (`rect-sense`), an uneven
+   chamfer (`chamfer-side`), a limit at a plane behind the sketch (`limit-behind`). The stored solid stays as the check. That helps the
+   parts most whose solid and mesh do not read.
+3. **Keep both readings for a partial turn of a Shaft** (`shaft-part`). Two designs of one producer decide it.
+4. **Lift the refusals of the writer** in the next table, one at a time, each with `recipes194 check`, `combine196 check` and
+   `seen187` on the part that comes out.
+
+## What the writer refuses, and what is known now
+
+The words of the refusals are those of `catre/studio.py`. Known means: seen in public parts. Each form still needs a test part.
+
+<!-- lift from state/cad-rules.json -->
+| The program refuses | What is known now | Rule |
+|---|---|---|
+| `inner`, an island in the outline | both outlines in one sketch, each against the clock. No second operation | `sketch-island` |
+| a spline | its points are enough for the rows, the curve follows from them | `sketch-spline` |
+| an ellipse | centre, turn, two radii, start, end and sense, seen in 12 designs | `sketch-ellipse` |
+| a limit at the next face | Pad: type 2, four designs. Pocket and Hole: type 6 or 3. Type 2 of a Pocket is decided by none | `limit-next` |
+| `upto`, a limit at a plane or face | type 4 or 5 with `Init` | `limit-plane` |
+| `off` | `NewActivity` 0, nothing else | `off` |
+| `features`, several in a pattern or mirror | `ListSpec` and copies, place by place | `pattern-several` |
+| a mirror at another plane than one of the origin | `SymPlane` names another plane in 17 public designs and a flat face in 25 | `mirror-plane` |
+| a CircPattern over part of a turn | `AxialSens` says the side | `circ-sense` |
+| a constraint outside `KEPT` | 15 kinds with their complete rows | `sketch-constraints` |
+| a work object before later features | `CurrentFeature` and the display name it, all else stays listed, chained and built | `work-object` |
+| an imported solid | in the specification one `Solid` owned by the body. The stored solid itself: `body232.write` for planes, cylinders, cones and tori. Nobody has joined the two yet | `import` |
+<!-- end -->
+
+## Ready to call
+
+| For | Call |
+|---|---|
+| a part where no stream contradicts another | `tools.unbuilt229.consistent(raw)`, `check(raw)` |
+| the rows of a feature, with defaults | `python3 -m tools.recipes194 show KIND` |
+| is a written part like CATIA's | `recipes194 check`, `table188 judge`, `seen187`, `combine196 check`, `place198 check`, each `python3 -m tools.… PART` |
+| is every feature built, and if not, what is missing | `python3 -m tools.built226 PART` |
+| the numbers of a sketch on any plane | `tools.place198.numbers(frame)`, `offset(plane, d)` |
+| a sketch as entities and constraints of the solver | `tools.sketch197.sketch(part, serial)` |
+| a whole part as the document of the program | `python3 -m tools.rebuild199 read PART`, or why not |
+| is a rebuilt solid the right one | `judge` in `tools/cad/shown.mjs`, [H-234](../formats/h234.md) |
+| a stored solid or its mesh from plain data | `tools.body232.write`, `tools.display232.write`. Planes, cylinders, cones, tori |
+| R17 and R18 | `tools.rows187` reads them, nothing to do |
+
+## The rules
+
+<!-- rules from state/cad-rules.json -->
+### sketch
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| DataBloc of SketchSupport | h, v, o. A point (x, y) lies at o + x h + y v, the normal is h x v | write all nine numbers, and the plane as the link GenerElts | **checked** | 1022 | [H-198](../formats/h198.md) `place198.numbers` |
+| zx plane | h is (-1, 0, 0), v is (0, 0, 1) | the same | **checked** | not counted apart | [H-192](../formats/h192.md) |
+| frame of a new sketch | o is the part origin dropped onto the plane, v is z dropped onto it, h = v x n. On tilted supports only 151 of 200 hold | on level planes as read. On tilted ones state your own h and v | **checked** | not counted apart | [H-198](../formats/h198.md) `place198.frame` |
+| sketch on a face | its normal looks out of the material | SupportMode 4, and the plane at the height of the limit. Turn the distance: a plane offset from a face looks into the material | **checked** | not counted apart | [H-198](../formats/h198.md) |
+| Sense | times the last number of DataBloc it makes every outline run against the clock, islands too | write every loop against the clock | **checked** | 904 | [H-197](../formats/h197.md) |
+| first byte of MngFlgs | 02 construction, 01 centre line, 80 the point of a Hole. None of these belongs to an outline | the same | **checked** | not counted apart | [H-197](../formats/h197.md) |
+| an outline inside another | a hole in it. Pad and Pocket take the whole sketch | one sketch with both outlines, no second operation | **counted** | not counted apart | [H-197](../formats/h197.md) |
+| spline | degree 5 over the chord lengths, third and fourth derivative zero at both ends. A cubic is wrong | its points are enough for the rows | **checked** | 13 | [H-197](../formats/h197.md) `sketch197 spline` |
+| byte 30 of the 52 byte description | kind of the constraint, 15 kinds have a name | the complete row of each kind | **checked** | not counted apart | [H-191](../formats/h191.md) `constraints191 recipe` |
+| kind 2c | the value is always the radius. CstAttr_Dimension 1 shows it as a diameter | Tolerance and Range with CstAttr_Dimension 1 | **counted** | not counted apart | [H-191](../formats/h191.md) |
+| ellipse | DataBloc holds x, y, turn, r1, r2, t0, t1, s | the same | **counted** | 12 | [H-197](../formats/h197.md) |
+
+### pad
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Rev | 0 along the normal of the sketch, 1 against it | the same | **counted** | 476 and 107 | [H-199](../formats/h199.md) |
+| limit Type 2 | to the next wall | no driving row, Init unset, OffsetFromSurface 0 | **lead** | 4 | [H-199](../formats/h199.md) |
+| ThickThin1, ThickThin2 | 1 lies inside the outline, 2 outside | the same | **lead** | 4 | [H-199](../formats/h199.md) |
+
+### pocket
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Rev | 0 along the normal of the sketch, 1 against it. Most public Pockets hold 1 | the same | **counted** | 41 and 128, 1 against | [H-199](../formats/h199.md) |
+| limit Type 2 | no design decides it | do not write it | **open** | 0 | [H-199](../formats/h199.md) |
+
+### pad, pocket
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| limit Type 0, 1 | a length | the length needs an MFparameter that drives it, MAvalue leads to it | **checked** | not counted apart | [H-194](../formats/h194.md) |
+| limit Type 4, 5 | 4 to a plane or flat face, 5 to a surface | Init leads to it, OffsetFromSurface holds 0 or an offset | **checked** | not counted apart | [H-194](../formats/h194.md) |
+| a limit at a plane on the other side of the sketch | the feature turns round and runs from the sketch to that plane | the same | **counted** | 11 | [H-199](../formats/h199.md) |
+| mirrored extent | SymRel holds 2, the second length names it in Valby. Sym stays 0 | the same, no driving row for the second length | **counted** | not counted apart | [H-194](../formats/h194.md) |
+
+### pocket, hole
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| limit Type 3 | through to the last face | as Type 2 | **counted** | 16 and 8, 1 against | [H-199](../formats/h199.md) |
+| limit Type 6 | to the next wall that closes the whole profile, to the last where none does | as Type 2 | **counted** | 7 and 5, 1 against | [H-199](../formats/h199.md) |
+
+### multipad
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ExtrusionDomain | one for each outline that is picked. Its region is the outline less those next inside | do not write it yet | **counted** | 39 | [H-197](../formats/h197.md) |
+
+### hole
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Rev | 1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead | write Rev and the section so that they agree | **counted** | 68 and 5 | [H-199](../formats/h199.md) |
+| rows of a Hole | – | StartLimit.OffsetFromSurface always, BottomType 2 where it ends at something, ThdBottomType a number, no second HoleLimit | **counted** | not counted apart | [H-194](../formats/h194.md) |
+
+### shaft, groove
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| FirstAngle, SecondAngle | 360 and 0, both driven. Axis is unset only if the sketch has a centre line | the same | **counted** | not counted apart | [H-194](../formats/h194.md) |
+| part of a turn with Rev 1, or a Groove | no design decides it | do not write it | **open** | 0 | [H-199](../formats/h199.md) |
+
+### shaft
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| EndAngle, StartAngle with Rev 0 | EndAngle turns to the right about the axis as drawn, StartAngle the other way | the same, and try it in CATIA first | **lead** | 2 | [H-199](../formats/h199.md) |
+
+### chamfer
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Mode | 1 length and angle, 0 two lengths | the first ribbon holds the sizes, each ribbon names one edge | **counted** | not counted apart | [H-194](../formats/h194.md) |
+| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one | left and right are the order of the label | **counted** | 16 and 19 | [H-199](../formats/h199.md) |
+| ReferenceFace on all edges of a face | 0: Length1 on that face, 1: on the neighbour | the same | **lead** | 1 and 5 | [H-199](../formats/h199.md) |
+| three even chamfers at a square corner | they run on to a point half the length from each face. Open CASCADE puts a flat triangle there | nothing to write, the modeller differs | **lead** | 3 | [H-199](../formats/h199.md) |
+
+### fillet
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ribbons | the first ribbon holds the radius, each ribbon names one edge | the same | **counted** | not counted apart | [H-194](../formats/h194.md) |
+
+### draft, split
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| PullDir Orientation -1, SplitType 0 | SplitType 0 keeps the side the normal points to | do not write them yet | **lead** | 1 | [H-199](../formats/h199.md) |
+
+### rectpattern
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Sens1, Sens2 | 1 along the direction, 0 against it | 1, and turn the direction | **counted** | 14 and 10, 1 against | [H-199](../formats/h199.md) |
+| Line1 is an edge | the direction is right x left, the outward normals of its two faces | prefer a reference plane | **counted** | 14 and 10 | [H-199](../formats/h199.md) |
+| Line1 is a reference plane | XY: x then y. YZ: y then z. ZX: z then x | the plane, Sens1 1 | **lead** | not counted apart | [H-199](../formats/h199.md) |
+| Line1 is the end or start of a Pad | H of its sketch, then V | the same | **counted** | not counted apart | [H-199](../formats/h199.md) |
+
+### circpattern
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| AxialSens | 1 turns to the right about the direction or the outward normal, 0 to the left | 1 | **counted** | 9 and 1 | [H-199](../formats/h199.md) |
+| axis is a flat face | the axis runs through the origin of the part, not through the middle of the face | prefer an axis or a round wall | **counted** | 25 | [H-199](../formats/h199.md) |
+
+### rectpattern, circpattern
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| Nu, Nv | the place of the first one. The rows i and j are not | 1, and Posj the two counts, then -1 for each other place | **lead** | 2 | [H-199](../formats/h199.md) |
+| 3 in Site.Posj | two readings: a place left empty (H-196, by rows) or a copy that stands there (H-199, two designs by the solid) | do not write 3 | **open** | 2 | [H-199](../formats/h199.md) |
+| Item, no ListSpec | one feature is repeated, there are no copies | the shortest form | **counted** | not counted apart | [H-196](../formats/h196.md) |
+
+### rectpattern, circpattern, mirror
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ListSpec and GenerTool | a full copy of each feature, all of one place, then the next place. The order changes the solid where a pad and a pocket overlap | copies in the same order, each row names its original | **checked** | 107 | [H-196](../formats/h196.md) |
+| neither Item nor ListSpec | the solid so far is repeated | the same | **counted** | not counted apart | [H-196](../formats/h196.md) |
+
+### mirror
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| features listed | R19 to R21 hold copies also for one feature. Both sketch directions are mirrored and Rev turned round | the same | **checked** | not counted apart | [H-196](../formats/h196.md) |
+| SymPlane | a plane of the origin in 46 designs, a flat face in 25, another plane in 17 | any GSMPlane, or a face by name | **counted** | 46 and 25 and 17 | [H-194](../formats/h194.md) |
+
+### userpattern
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| what is carried to each point | the centre of a Hole, else the centre of gravity of the tool | do not write it yet | **counted** | not counted apart | [H-199](../formats/h199.md) |
+
+### any
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ResultIN | the result of the solid before in the list of the body, unset for the first | lead the next feature to the new one, touch nothing behind | **checked** | 1028, 1 against | [H-196](../formats/h196.md) `combine196 check` |
+| CurrentFeature | the feature that is being worked on. Features behind it stay listed, chained and built | lead it there, leave ResultOUT of a MechanicalTool at the last solid | **counted** | not counted apart | [H-196](../formats/h196.md) |
+| NewActivity, Activity | NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on | NewActivity 0, nothing else. The solid before passes through | **counted** | 30 and 36 | [H-193](../formats/h193.md) |
+| number in front of an input | the highest identifier among what it names | the same | **checked** | not counted apart | [H-187](../formats/h187.md) `seen187` |
+| CATDocumentProperty | every type of a row has a place | a missing place is the one suspect for the part CATIA would not update (E29) | **counted** | not counted apart | [H-151](../formats/h151.md) `built226` |
+| features never built | 1 of 484 waiting features in public parts | call unbuilt229.consistent as the last step of the specification route | **checked** | not counted apart | [H-229](../formats/h229.md) `unbuilt229.consistent` |
+
+### body
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| MechanicalTool or HybridBody | two forms that do not mix. Only MechanicalTool has ResultOUT, it leads to its last solid | look at the main body first | **checked** | not counted apart | [H-189](../formats/h189.md) |
+| a body that starts with a Pocket, Hole or Groove | it is that volume. Assemble takes it away, Add and Remove do what they say | do not write it yet | **counted** | not counted apart | [H-199](../formats/h199.md) |
+
+### booladd, boolremove, boolintersect
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ToolList | exactly one body, the second operand. The body before is the first | HybridBody: the boolean owns the body. MechanicalTool: the part keeps it | **checked** | 117 | [H-196](../formats/h196.md) |
+
+### translate, rotate, symmetry, scaling
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| ToTransfor | the nearest solid feature before it in the list, 46 of 46, or an earlier move. Type 0 direction and distance, 1 two points | do not write it yet | **counted** | 16 and 6 and 6 and 13 | [#18](https://github.com/MLYengineering/catre/issues/18) |
+
+### solid
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| a Solid without a feature | one Solid owned by the body | the empty part and that Solid | **counted** | not counted apart | [H-192](../formats/h192.md) |
+
+### any that picks
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| text of ShortBrpLocation | 2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n | keep the report numbers of a sketch that is edited | **checked** | not counted apart | [H-190](../formats/h190.md) `names190 faces` |
+| two faces that became one | CATIA finds the face under each of its names | the program has to keep all names of a merged face: 19 equal designs stop there | **counted** | 19 | [H-199](../formats/h199.md) |
+<!-- end -->
+
+## Kept up to date
+
+A rule changes its level when a check or a native test says so, in the record first. What each check changed is in the note behind it.
+A wrong rule or a part that breaks one: [issue 18](https://github.com/MLYengineering/catre/issues/18), to Corpus.

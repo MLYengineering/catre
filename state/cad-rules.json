@@ -1,0 +1,858 @@
+{
+ "schema": "catre.cad-rules/1",
+ "updated": "2027-01-01",
+ "levels": {
+  "checked": "a second agent counted or read it again with its own code",
+  "counted": "decided by at least five public designs, no second agent yet",
+  "lead": "fewer than five designs or one producer, or not counted apart",
+  "open": "two readings stand, or no design decides"
+ },
+ "native": "No rule here was tested in CATIA on its own.",
+ "lift": [
+  {
+   "refusal": "`inner`, an island in the outline",
+   "evidence": "both outlines in one sketch, each against the clock. No second operation",
+   "rule": "sketch-island"
+  },
+  {
+   "refusal": "a spline",
+   "evidence": "its points are enough for the rows, the curve follows from them",
+   "rule": "sketch-spline"
+  },
+  {
+   "refusal": "an ellipse",
+   "evidence": "centre, turn, two radii, start, end and sense, seen in 12 designs",
+   "rule": "sketch-ellipse"
+  },
+  {
+   "refusal": "a limit at the next face",
+   "evidence": "Pad: type 2, four designs. Pocket and Hole: type 6 or 3. Type 2 of a Pocket is decided by none",
+   "rule": "limit-next"
+  },
+  {
+   "refusal": "`upto`, a limit at a plane or face",
+   "evidence": "type 4 or 5 with `Init`",
+   "rule": "limit-plane"
+  },
+  {
+   "refusal": "`off`",
+   "evidence": "`NewActivity` 0, nothing else",
+   "rule": "off"
+  },
+  {
+   "refusal": "`features`, several in a pattern or mirror",
+   "evidence": "`ListSpec` and copies, place by place",
+   "rule": "pattern-several"
+  },
+  {
+   "refusal": "a mirror at another plane than one of the origin",
+   "evidence": "`SymPlane` names another plane in 17 public designs and a flat face in 25",
+   "rule": "mirror-plane"
+  },
+  {
+   "refusal": "a CircPattern over part of a turn",
+   "evidence": "`AxialSens` says the side",
+   "rule": "circ-sense"
+  },
+  {
+   "refusal": "a constraint outside `KEPT`",
+   "evidence": "15 kinds with their complete rows",
+   "rule": "sketch-constraints"
+  },
+  {
+   "refusal": "a work object before later features",
+   "evidence": "`CurrentFeature` and the display name it, all else stays listed, chained and built",
+   "rule": "work-object"
+  },
+  {
+   "refusal": "an imported solid",
+   "evidence": "in the specification one `Solid` owned by the body. The stored solid itself: `body232.write` for planes, cylinders, cones and tori. Nobody has joined the two yet",
+   "rule": "import"
+  }
+ ],
+ "rules": [
+  {
+   "id": "sketch-place",
+   "operation": "sketch",
+   "field": "DataBloc of SketchSupport",
+   "reads": "h, v, o. A point (x, y) lies at o + x h + y v, the normal is h x v",
+   "writes": "write all nine numbers, and the plane as the link GenerElts",
+   "level": "checked",
+   "designs": 1022,
+   "producers": 49,
+   "against": 0,
+   "source": "h198",
+   "call": "place198.numbers"
+  },
+  {
+   "id": "sketch-zx",
+   "operation": "sketch",
+   "field": "zx plane",
+   "reads": "h is (-1, 0, 0), v is (0, 0, 1)",
+   "writes": "the same",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h192"
+  },
+  {
+   "id": "sketch-new-frame",
+   "operation": "sketch",
+   "field": "frame of a new sketch",
+   "reads": "o is the part origin dropped onto the plane, v is z dropped onto it, h = v x n. On tilted supports only 151 of 200 hold",
+   "writes": "on level planes as read. On tilted ones state your own h and v",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h198",
+   "call": "place198.frame"
+  },
+  {
+   "id": "sketch-on-face",
+   "operation": "sketch",
+   "field": "sketch on a face",
+   "reads": "its normal looks out of the material",
+   "writes": "SupportMode 4, and the plane at the height of the limit. Turn the distance: a plane offset from a face looks into the material",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h198"
+  },
+  {
+   "id": "sketch-sense",
+   "operation": "sketch",
+   "field": "Sense",
+   "reads": "times the last number of DataBloc it makes every outline run against the clock, islands too",
+   "writes": "write every loop against the clock",
+   "level": "checked",
+   "designs": 904,
+   "producers": 50,
+   "against": 0,
+   "source": "h197"
+  },
+  {
+   "id": "sketch-marks",
+   "operation": "sketch",
+   "field": "first byte of MngFlgs",
+   "reads": "02 construction, 01 centre line, 80 the point of a Hole. None of these belongs to an outline",
+   "writes": "the same",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h197"
+  },
+  {
+   "id": "sketch-island",
+   "operation": "sketch",
+   "field": "an outline inside another",
+   "reads": "a hole in it. Pad and Pocket take the whole sketch",
+   "writes": "one sketch with both outlines, no second operation",
+   "level": "counted",
+   "designs": null,
+   "producers": 38,
+   "against": 0,
+   "source": "h197"
+  },
+  {
+   "id": "sketch-spline",
+   "operation": "sketch",
+   "field": "spline",
+   "reads": "degree 5 over the chord lengths, third and fourth derivative zero at both ends. A cubic is wrong",
+   "writes": "its points are enough for the rows",
+   "level": "checked",
+   "designs": 13,
+   "producers": 10,
+   "against": 0,
+   "source": "h197",
+   "call": "sketch197 spline"
+  },
+  {
+   "id": "sketch-constraints",
+   "operation": "sketch",
+   "field": "byte 30 of the 52 byte description",
+   "reads": "kind of the constraint, 15 kinds have a name",
+   "writes": "the complete row of each kind",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h191",
+   "call": "constraints191 recipe"
+  },
+  {
+   "id": "sketch-radius",
+   "operation": "sketch",
+   "field": "kind 2c",
+   "reads": "the value is always the radius. CstAttr_Dimension 1 shows it as a diameter",
+   "writes": "Tolerance and Range with CstAttr_Dimension 1",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h191"
+  },
+  {
+   "id": "sketch-ellipse",
+   "operation": "sketch",
+   "field": "ellipse",
+   "reads": "DataBloc holds x, y, turn, r1, r2, t0, t1, s",
+   "writes": "the same",
+   "level": "counted",
+   "designs": 12,
+   "producers": null,
+   "against": 0,
+   "source": "h197"
+  },
+  {
+   "id": "pad-rev",
+   "operation": "pad",
+   "field": "Rev",
+   "reads": "0 along the normal of the sketch, 1 against it",
+   "writes": "the same",
+   "level": "counted",
+   "designs": [
+    476,
+    107
+   ],
+   "producers": 39,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pocket-rev",
+   "operation": "pocket",
+   "field": "Rev",
+   "reads": "0 along the normal of the sketch, 1 against it. Most public Pockets hold 1",
+   "writes": "the same",
+   "level": "counted",
+   "designs": [
+    41,
+    128
+   ],
+   "producers": 27,
+   "against": 1,
+   "source": "h199"
+  },
+  {
+   "id": "limit-dimension",
+   "operation": "pad, pocket",
+   "field": "limit Type 0, 1",
+   "reads": "a length",
+   "writes": "the length needs an MFparameter that drives it, MAvalue leads to it",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "limit-next",
+   "operation": "pad",
+   "field": "limit Type 2",
+   "reads": "to the next wall",
+   "writes": "no driving row, Init unset, OffsetFromSurface 0",
+   "level": "lead",
+   "designs": 4,
+   "producers": 2,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "limit-next-pocket",
+   "operation": "pocket",
+   "field": "limit Type 2",
+   "reads": "no design decides it",
+   "writes": "do not write it",
+   "level": "open",
+   "designs": 0,
+   "producers": 0,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "limit-last",
+   "operation": "pocket, hole",
+   "field": "limit Type 3",
+   "reads": "through to the last face",
+   "writes": "as Type 2",
+   "level": "counted",
+   "designs": [
+    16,
+    8
+   ],
+   "producers": 8,
+   "against": 1,
+   "source": "h199"
+  },
+  {
+   "id": "limit-plane",
+   "operation": "pad, pocket",
+   "field": "limit Type 4, 5",
+   "reads": "4 to a plane or flat face, 5 to a surface",
+   "writes": "Init leads to it, OffsetFromSurface holds 0 or an offset",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "limit-behind",
+   "operation": "pad, pocket",
+   "field": "a limit at a plane on the other side of the sketch",
+   "reads": "the feature turns round and runs from the sketch to that plane",
+   "writes": "the same",
+   "level": "counted",
+   "designs": 11,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "limit-through-next",
+   "operation": "pocket, hole",
+   "field": "limit Type 6",
+   "reads": "to the next wall that closes the whole profile, to the last where none does",
+   "writes": "as Type 2",
+   "level": "counted",
+   "designs": [
+    7,
+    5
+   ],
+   "producers": 6,
+   "against": 1,
+   "source": "h199"
+  },
+  {
+   "id": "pad-mirrored",
+   "operation": "pad, pocket",
+   "field": "mirrored extent",
+   "reads": "SymRel holds 2, the second length names it in Valby. Sym stays 0",
+   "writes": "the same, no driving row for the second length",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "pad-thin",
+   "operation": "pad",
+   "field": "ThickThin1, ThickThin2",
+   "reads": "1 lies inside the outline, 2 outside",
+   "writes": "the same",
+   "level": "lead",
+   "designs": 4,
+   "producers": 2,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "multipad",
+   "operation": "multipad",
+   "field": "ExtrusionDomain",
+   "reads": "one for each outline that is picked. Its region is the outline less those next inside",
+   "writes": "do not write it yet",
+   "level": "counted",
+   "designs": 39,
+   "producers": 6,
+   "against": 0,
+   "source": "h197"
+  },
+  {
+   "id": "hole-rev",
+   "operation": "hole",
+   "field": "Rev",
+   "reads": "1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead",
+   "writes": "write Rev and the section so that they agree",
+   "level": "counted",
+   "designs": [
+    68,
+    5
+   ],
+   "producers": 13,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "hole-rows",
+   "operation": "hole",
+   "field": "rows of a Hole",
+   "reads": "",
+   "writes": "StartLimit.OffsetFromSurface always, BottomType 2 where it ends at something, ThdBottomType a number, no second HoleLimit",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "shaft-full",
+   "operation": "shaft, groove",
+   "field": "FirstAngle, SecondAngle",
+   "reads": "360 and 0, both driven. Axis is unset only if the sketch has a centre line",
+   "writes": "the same",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "shaft-part",
+   "operation": "shaft",
+   "field": "EndAngle, StartAngle with Rev 0",
+   "reads": "EndAngle turns to the right about the axis as drawn, StartAngle the other way",
+   "writes": "the same, and try it in CATIA first",
+   "level": "lead",
+   "designs": 2,
+   "producers": 1,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "shaft-part-rev",
+   "operation": "shaft, groove",
+   "field": "part of a turn with Rev 1, or a Groove",
+   "reads": "no design decides it",
+   "writes": "do not write it",
+   "level": "open",
+   "designs": 0,
+   "producers": 0,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "chamfer-mode",
+   "operation": "chamfer",
+   "field": "Mode",
+   "reads": "1 length and angle, 0 two lengths",
+   "writes": "the first ribbon holds the sizes, each ribbon names one edge",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "chamfer-side",
+   "operation": "chamfer",
+   "field": "ReferenceFace",
+   "reads": "0: Length1 lies on the left face of the stored edge, 1: on the right one",
+   "writes": "left and right are the order of the label",
+   "level": "counted",
+   "designs": [
+    16,
+    19
+   ],
+   "producers": 6,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "chamfer-face",
+   "operation": "chamfer",
+   "field": "ReferenceFace on all edges of a face",
+   "reads": "0: Length1 on that face, 1: on the neighbour",
+   "writes": "the same",
+   "level": "lead",
+   "designs": [
+    1,
+    5
+   ],
+   "producers": 2,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "chamfer-corner",
+   "operation": "chamfer",
+   "field": "three even chamfers at a square corner",
+   "reads": "they run on to a point half the length from each face. Open CASCADE puts a flat triangle there",
+   "writes": "nothing to write, the modeller differs",
+   "level": "lead",
+   "designs": 3,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "fillet",
+   "operation": "fillet",
+   "field": "ribbons",
+   "reads": "the first ribbon holds the radius, each ribbon names one edge",
+   "writes": "the same",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "draft-split",
+   "operation": "draft, split",
+   "field": "PullDir Orientation -1, SplitType 0",
+   "reads": "SplitType 0 keeps the side the normal points to",
+   "writes": "do not write them yet",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "rect-sense",
+   "operation": "rectpattern",
+   "field": "Sens1, Sens2",
+   "reads": "1 along the direction, 0 against it",
+   "writes": "1, and turn the direction",
+   "level": "counted",
+   "designs": [
+    14,
+    10
+   ],
+   "producers": 3,
+   "against": 1,
+   "source": "h199"
+  },
+  {
+   "id": "rect-edge",
+   "operation": "rectpattern",
+   "field": "Line1 is an edge",
+   "reads": "the direction is right x left, the outward normals of its two faces",
+   "writes": "prefer a reference plane",
+   "level": "counted",
+   "designs": [
+    14,
+    10
+   ],
+   "producers": 3,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "rect-plane",
+   "operation": "rectpattern",
+   "field": "Line1 is a reference plane",
+   "reads": "XY: x then y. YZ: y then z. ZX: z then x",
+   "writes": "the plane, Sens1 1",
+   "level": "lead",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "rect-face",
+   "operation": "rectpattern",
+   "field": "Line1 is the end or start of a Pad",
+   "reads": "H of its sketch, then V",
+   "writes": "the same",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "circ-sense",
+   "operation": "circpattern",
+   "field": "AxialSens",
+   "reads": "1 turns to the right about the direction or the outward normal, 0 to the left",
+   "writes": "1",
+   "level": "counted",
+   "designs": [
+    9,
+    1
+   ],
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "circ-flat",
+   "operation": "circpattern",
+   "field": "axis is a flat face",
+   "reads": "the axis runs through the origin of the part, not through the middle of the face",
+   "writes": "prefer an axis or a round wall",
+   "level": "counted",
+   "designs": 25,
+   "producers": 5,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pattern-place",
+   "operation": "rectpattern, circpattern",
+   "field": "Nu, Nv",
+   "reads": "the place of the first one. The rows i and j are not",
+   "writes": "1, and Posj the two counts, then -1 for each other place",
+   "level": "lead",
+   "designs": 2,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pattern-off",
+   "operation": "rectpattern, circpattern",
+   "field": "3 in Site.Posj",
+   "reads": "two readings: a place left empty (H-196, by rows) or a copy that stands there (H-199, two designs by the solid)",
+   "writes": "do not write 3",
+   "level": "open",
+   "designs": 2,
+   "producers": 1,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pattern-one",
+   "operation": "rectpattern, circpattern",
+   "field": "Item, no ListSpec",
+   "reads": "one feature is repeated, there are no copies",
+   "writes": "the shortest form",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "pattern-several",
+   "operation": "rectpattern, circpattern, mirror",
+   "field": "ListSpec and GenerTool",
+   "reads": "a full copy of each feature, all of one place, then the next place. The order changes the solid where a pad and a pocket overlap",
+   "writes": "copies in the same order, each row names its original",
+   "level": "checked",
+   "designs": 107,
+   "producers": null,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "pattern-solid",
+   "operation": "rectpattern, circpattern, mirror",
+   "field": "neither Item nor ListSpec",
+   "reads": "the solid so far is repeated",
+   "writes": "the same",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "mirror-copy",
+   "operation": "mirror",
+   "field": "features listed",
+   "reads": "R19 to R21 hold copies also for one feature. Both sketch directions are mirrored and Rev turned round",
+   "writes": "the same",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "mirror-plane",
+   "operation": "mirror",
+   "field": "SymPlane",
+   "reads": "a plane of the origin in 46 designs, a flat face in 25, another plane in 17",
+   "writes": "any GSMPlane, or a face by name",
+   "level": "counted",
+   "designs": [
+    46,
+    25,
+    17
+   ],
+   "producers": null,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "userpattern",
+   "operation": "userpattern",
+   "field": "what is carried to each point",
+   "reads": "the centre of a Hole, else the centre of gravity of the tool",
+   "writes": "do not write it yet",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "body-chain",
+   "operation": "any",
+   "field": "ResultIN",
+   "reads": "the result of the solid before in the list of the body, unset for the first",
+   "writes": "lead the next feature to the new one, touch nothing behind",
+   "level": "checked",
+   "designs": 1028,
+   "producers": 50,
+   "against": 1,
+   "source": "h196",
+   "call": "combine196 check"
+  },
+  {
+   "id": "body-form",
+   "operation": "body",
+   "field": "MechanicalTool or HybridBody",
+   "reads": "two forms that do not mix. Only MechanicalTool has ResultOUT, it leads to its last solid",
+   "writes": "look at the main body first",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h189"
+  },
+  {
+   "id": "boolean",
+   "operation": "booladd, boolremove, boolintersect",
+   "field": "ToolList",
+   "reads": "exactly one body, the second operand. The body before is the first",
+   "writes": "HybridBody: the boolean owns the body. MechanicalTool: the part keeps it",
+   "level": "checked",
+   "designs": 117,
+   "producers": 20,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "body-cut-first",
+   "operation": "body",
+   "field": "a body that starts with a Pocket, Hole or Groove",
+   "reads": "it is that volume. Assemble takes it away, Add and Remove do what they say",
+   "writes": "do not write it yet",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "move",
+   "operation": "translate, rotate, symmetry, scaling",
+   "field": "ToTransfor",
+   "reads": "the nearest solid feature before it in the list, 46 of 46, or an earlier move. Type 0 direction and distance, 1 two points",
+   "writes": "do not write it yet",
+   "level": "counted",
+   "designs": [
+    16,
+    6,
+    6,
+    13
+   ],
+   "producers": 5,
+   "against": 0,
+   "source": "issue 18"
+  },
+  {
+   "id": "work-object",
+   "operation": "any",
+   "field": "CurrentFeature",
+   "reads": "the feature that is being worked on. Features behind it stay listed, chained and built",
+   "writes": "lead it there, leave ResultOUT of a MechanicalTool at the last solid",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h196"
+  },
+  {
+   "id": "import",
+   "operation": "solid",
+   "field": "a Solid without a feature",
+   "reads": "one Solid owned by the body",
+   "writes": "the empty part and that Solid",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h192"
+  },
+  {
+   "id": "off",
+   "operation": "any",
+   "field": "NewActivity, Activity",
+   "reads": "NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on",
+   "writes": "NewActivity 0, nothing else. The solid before passes through",
+   "level": "counted",
+   "designs": [
+    30,
+    36
+   ],
+   "producers": 7,
+   "against": 0,
+   "source": "h193"
+  },
+  {
+   "id": "face-name",
+   "operation": "any that picks",
+   "field": "text of ShortBrpLocation",
+   "reads": "2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n",
+   "writes": "keep the report numbers of a sketch that is edited",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h190",
+   "call": "names190 faces"
+  },
+  {
+   "id": "face-merged",
+   "operation": "any that picks",
+   "field": "two faces that became one",
+   "reads": "CATIA finds the face under each of its names",
+   "writes": "the program has to keep all names of a merged face: 19 equal designs stop there",
+   "level": "counted",
+   "designs": 19,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "identifiers",
+   "operation": "any",
+   "field": "number in front of an input",
+   "reads": "the highest identifier among what it names",
+   "writes": "the same",
+   "level": "checked",
+   "designs": null,
+   "producers": 50,
+   "against": 0,
+   "source": "h187",
+   "call": "seen187"
+  },
+  {
+   "id": "catalogue",
+   "operation": "any",
+   "field": "CATDocumentProperty",
+   "reads": "every type of a row has a place",
+   "writes": "a missing place is the one suspect for the part CATIA would not update (E29)",
+   "level": "counted",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h151",
+   "call": "built226"
+  },
+  {
+   "id": "no-result",
+   "operation": "any",
+   "field": "features never built",
+   "reads": "1 of 484 waiting features in public parts",
+   "writes": "call unbuilt229.consistent as the last step of the specification route",
+   "level": "checked",
+   "designs": null,
+   "producers": null,
+   "against": 0,
+   "source": "h229",
+   "call": "unbuilt229.consistent"
+  }
+ ]
+}

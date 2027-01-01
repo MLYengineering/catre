@@ -13,6 +13,8 @@ a second program, written without the first, came to the same result.
 
 **Applying the rules on 1 January.** The original observations below describe the generators at the time of each study. [H-208](../formats/h208.md) now remaps catalogue numbers and repairs the older body result. The [Studio update](https://github.com/MLYengineering/catre/commit/238fa26) adds the two display fields for diameter constraints. Keep historical fixtures separate from freshly generated outputs. [Check both sides of a conversion](../examples/interop/README.md#hole-position-before-and-after-conversion).
 
+Building the CAD program? [Every rule by operation](FOR-CAD.md), with how well it is known.
+
 ## References between objects · H-187, checked
 
 1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.
@@ -229,8 +231,16 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
 5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
 
+## The whole tree, rebuilt · H-199, not checked by a second agent yet
+
+`python3 -m tools.rebuild199 read PART` gives the document of the CAD program,
+or says why not. From the rows alone 660 of 749 public designs give the solid
+CATIA stored. It decides the senses the recipes left open: sides of Pads,
+Pockets and Holes, uneven chamfers, directions of patterns.
+[Counts and the designs against](../formats/h199.md). The rules by operation,
+for whoever writes parts, stand in [one table](FOR-CAD.md).
+
 ## Coming
 
-The test of all of it: public parts rebuilt from their feature tree alone and
-compared with the geometry CATIA stored in them (H-199). Then the names of
-faces on Holes and Shafts (H-213).
+Names of faces on Holes, Shafts and Grooves (H-213), and whole files with
+every result stored (H-232, [the ring](../formats/h232.md)).
