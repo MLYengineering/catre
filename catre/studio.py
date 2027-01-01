@@ -235,6 +235,7 @@ def checked(plan):
     demand(not plan.get('current'), 'a work object before later features is read, not written')
     demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
+    demand(not any(op.get('kind') == 'solid' for op in ops), 'an imported solid is read, not written')
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
     from tools import body224
@@ -426,7 +427,8 @@ def _opened(raw):
     # Two features of a part can have one name, or none. A plan needs one for each, or a face is taken from the wrong one.
     names, used = {}, {}
     for s, o in doc.objects.items():
-        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES:
+        # A solid without a feature stands in the list of a body like one.
+        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
             continue
         name = base = doc.alias(s) or f'{o["role"]}.{o.get("extra") or 1}'
         while name in used:
@@ -1012,7 +1014,7 @@ def read(raw):
                 drawn[id(out[k])] = drawn.pop(id(old))
     from tools import forms224, native212
     doc.places = native212.Places(raw, doc.spec)
-    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', *body224.MOVES) for s in chain if s not in marks):
+    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', 'Solid', *body224.MOVES) for s in chain if s not in marks):
         try:
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
@@ -1028,7 +1030,9 @@ def read(raw):
         idle = body224.off(doc, s)
         said = left if idle is True else notes              # what is off and not read changes nothing
         try:
-            if kind in ('Pad', 'Pocket'):
+            if kind == 'Solid':
+                out.append(_imported(raw, s, name))
+            elif kind in ('Pad', 'Pocket'):
                 out += _read_prism(doc, s, kind.lower(), name)
             elif kind == 'Hole':
                 out += _read_hole(doc, s, name, extra.get(s))
@@ -1077,7 +1081,28 @@ def read(raw):
     more = dict(left_out=left) if left else {}
     if current and any(op['name'] == current for op in out):
         more['current'] = current
-    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out, **more), notes+forms224.told(out)+lost+empty
+    notes += forms224.told(out)+lost+empty
+    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out, **more), notes if out or notes or left else [_bare(raw, doc)]
+
+
+def _bare(raw, doc):
+    """What a part holds that has neither a feature nor a solid in its bodies."""
+    from tools import solid224
+    if solid224.stored(raw).holds():
+        return 'the part shows a solid that none of its bodies names, and it holds no feature that is read'
+    sketches = sum(o['kind'] in ('PRTSketch', 'Sketch') for o in doc.objects.values())
+    others = any(o['kind'].startswith('GSM') and o['role'] not in ROLES.values() for o in doc.objects.values() if o['kind'] not in ('GSMTool', 'GSMInternal'))
+    held = [f'{sketches} sketch{"es" if sketches > 1 else ""}']*bool(sketches)+['wireframe or surfaces']*others
+    return 'the part holds no solid and no feature'+(f', only {" and ".join(held)}' if held else '. It is empty')
+
+
+def _imported(raw, s, name):
+    """A solid without a feature, with its faces as `solid` gives them. It has no history in CATIA either."""
+    from tools import solid224
+    try:
+        return dict(kind='solid', name=name, solid=solid224.stored(raw).of(s))
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise Refused(f'a solid without features, which is not read: {exc}') from exc
 
 
 def _repeated(op, out, homes, before, idle=False):
@@ -1189,6 +1214,8 @@ def _lies(ref, at, ops):
 def _side(ref, op, drawn=None):
     """The face `ref` names, if this operation made it. A feature with several outlines became several operations."""
     kind, face = op['kind'], ref['face']
+    if kind == 'solid':
+        return dict(feature=op['name'], face=face, tag=ref['tag']) if face == 'stored' else None
     if kind == 'hole':
         return dict(feature=op['name'], face=face) if face in ('wall', 'head', 'sink', 'seat', 'bottom') else None
     if face in ('start', 'end'):
@@ -1447,36 +1474,14 @@ def agrees(plan, other):
 def solid(raw):
     """The solid a part stores, as trimmed faces a modeller can build: carrier, sides and loops of chart curves (H-206).
 
-    Lengths are in mm. A chart curve runs from `from` to `to`. Refuses what H-206 does not read.
+    Lengths are in mm. A chart curve runs from `from` to `to`. Refuses what H-206 does not read. Several bodies that are
+    shown side by side come as one, and `bodies` says how many. See tools.solid224.
     """
-    from struct import error
-    from tools import brep206
+    from tools import solid224
     try:
-        book, h = brep206.shown(raw)
-        wrong, total = brep206.check(h, book), h.integrate()
-    except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, error) as exc:
+        return solid224.stored(raw).shown()
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise Refused(f'the stored solid is not read: {exc}') from exc
-    demand(not wrong, f'the stored solid does not hold together: {wrong[0] if wrong else ""}')
-    demand(h.gap < 0.01, 'corners of the stored solid are stated at different places')
-    demand(total['volume'] > 0, 'the stored solid has no volume')
-    kinds = {brep206.PLANE: 'plane', brep206.CYLINDER: 'cylinder', brep206.CONE: 'cone', brep206.SPHERE: 'sphere', brep206.TORUS: 'torus'}
-    demand(all(s.kind in kinds for s in h.surfaces.values()), 'the stored solid has freeform faces, which are not opened yet')
-    curves = {brep206.LINE: 'line', brep206.CIRCLE: 'circle', brep206.JET: 'jet'}
-    shells = []
-    for faces in h.solid.shells.values():
-        out = []
-        for f in faces:
-            s = h.surfaces[f.tag]
-            loops = []
-            for q in sorted(f.loops, key=lambda q: not q.outer):
-                uses = []
-                for k, u in enumerate(q.uses):
-                    c, (a, b, _) = h.curves[u.curve], h.limits[q.tag, k]
-                    uses.append({'kind': curves[c.kind], 'a': c.a, 'b': c.b, 'radius': c.radius, 'turn': c.turn, 'knots': c.knots, 'from': a, 'to': b})
-                loops.append(uses)
-            out.append(dict(kind=kinds[s.kind], origin=s.origin, x=s.x, y=s.y, z=s.z, radius=s.radius, minor=s.minor, angle=s.angle, scale=s.scale, sign=f.sign, member=f.member, loops=loops))
-        shells.append(out)
-    return dict(shells=shells, volume=total['volume'], area=total['area'], centroid=total['centroid'], faces=sum(map(len, shells)))
 
 
 # ---------------------------------------------------------------- the one call

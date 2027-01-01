@@ -741,7 +741,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
     out, notes = {}, {}
     name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
-    place = doc.places if doc else Places(raw, spec)
+    place = rows.places = doc.places if doc else Places(raw, spec)
     from tools import forms224
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
@@ -846,6 +846,7 @@ class Places:
     def rows(self):
         if self._rows is None:
             self._rows = Rows(self.raw, self.spec)
+            self._rows.places = self
         return self._rows
 
     def __call__(self):
@@ -871,6 +872,14 @@ class Places:
         """A point and the direction of an edge, a line or an axis."""
         line = self._ask(lambda m: m.axis(self.part, s))
         return [list(map(float, line.p)), list(map(float, line.d))]
+
+    def imported(self, s, tree):
+        """The face of a solid without a feature that this name means: its record in the stored solid."""
+        from tools import brep206, solid224
+        try:
+            return solid224.stored(self.raw).face(self().part, tree, s)
+        except brep206.Open as exc:
+            raise Refused(str(exc)) from exc
 
     def axis_of(self, s):
         """A point and the direction of the line a Shaft or Groove turns about."""
@@ -921,7 +930,11 @@ def _edges(rows, ribbon, name):
     out = []
     for s in rows.link(ribbon, 'ObjectList') or []:
         found = _stated(rows, s)
-        out.append(sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at')))))
+        new = [_located(rows, q, name) for q in found]
+        if len(new) == 2 and all(t.get('face') == 'stored' for t in new) and new[0]['feature'] == new[1]['feature']:
+            from tools import solid224
+            demand(solid224.stored(rows.places.raw).between(new[0]['row'], *(t['tag'] for t in new)) == 1, 'an edge that its two faces do not tell apart')
+        out.append(sorted(new, key=lambda t: (t['feature'], str(t['face']), str(t.get('at') or t.get('tag')))))
     return out
 
 
@@ -985,9 +998,13 @@ def _bore(rows, hole, kind, v):
 def _made(rows, tree, name):
     """One face that one feature made."""
     _, maker, key, *inside = tree
+    what = rows.kind(maker) if maker in rows.rows else 'row that is gone'
+    if what == 'Solid' and rows.kind(rows.rows[maker]['link']['owner']) in ('MechanicalTool', 'HybridBody'):
+        # A solid without a feature numbers its faces. Only the stored solid says which face has which number.
+        demand(hasattr(rows, 'places'), 'a face of an imported solid')
+        return dict(feature=name(maker), face='stored', tag=rows.places.imported(maker, tree), row=maker)
     if key in ('1', '2') and not inside:
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
-    what = rows.kind(maker) if maker in rows.rows else 'row that is gone'
     if not key and len(inside) == 2 and what == 'Solid':
         # The new face of a fillet or chamfer between two others (H-190).
         home = next((f for f in rows.rows if rows.kind(f) in ('EdgeFillet', 'Chamfer') and rows.link(f, 'ResultOUT') == maker), None)

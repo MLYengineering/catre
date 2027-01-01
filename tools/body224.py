@@ -201,6 +201,8 @@ def close(rows, last):
 def off(doc, s):
     """True where a feature is switched off and passes the solid before it through (H-193), else False. 'off?' and 'on?' where
     its rows do not say for sure."""
+    if doc.objects[s]['kind'] == 'Solid':
+        return False                                # no feature, nothing to switch
     given = [f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity']
     flag = given[0] if given else None
     out = _first(doc, s, 'ResultOUT')
@@ -309,7 +311,12 @@ def layout(doc, main):
                 continue
             seen.add(s)
             if k == 'Solid':
-                notes.append(f'{names.get(b, "PartBody")}: it holds a solid without features, which is not read')
+                # It names no solid before it, so what stood there before would be lost or stand beside it: nothing says which.
+                if before is None:
+                    heads.add(s)
+                    out.append(s)
+                else:
+                    notes.append(f'{name}: a solid without features that stands behind others, which is not read')
             elif moves and takes not in (before, solid):
                 notes.append(f'{name}: it moves another solid than that of the feature before it')
             elif not moves and link(s, 'ResultOUT') is None:
@@ -322,7 +329,8 @@ def layout(doc, main):
                 out.append(s)
             before, solid = s, s if k == 'Solid' else _first(doc, s, 'ResultOUT')
         end = _first(doc, b, 'ResultOUT')
-        if before is not None and end is not None and end not in (before, solid):
+        # A solid without features is the one that is shown, whatever the body names. What is stored beside it says whether it is.
+        if before is not None and kind(before) != 'Solid' and end is not None and end not in (before, solid):
             notes.append(f'{names.get(b, "PartBody")}: its solid is not that of its last feature')
         return out
     for b in bodies:
