@@ -91,7 +91,7 @@ class SwitchedOff(unittest.TestCase):
         self.assertEqual((len(back['operations']), notes, back['left_out']), (1, [], ['Pocket.1: the ends of its thin wall run on into the material']))
         with self.assertRaisesRegex(studio.Refused, 'switched off and not read cannot be written'):
             studio.write(back)
-        self.assertEqual(Part([BLOCK, POCKET]).number('Pocket.1', Thin=1).read()[1], ['Pocket.1: the ends of its thin wall run on into the material'])
+        self.assertEqual(Part([BLOCK, POCKET]).number('Pocket.1', Thin=1, MergeThin=1).read()[1], ['Pocket.1: the ends of its thin wall run on into the material'])
 
     def test_what_refers_to_it(self):
         row = dict(kind='rectpattern', name='R', axis='X', sense=1, count=2, step=5)
