@@ -244,6 +244,10 @@ python3 -S -m tools.tour</code></pre>
 <p>Yes. We swapped pairs of report numbers within two sketches of one R29 part. All 31 swaps kept the mesh unchanged and the numbers unique within each sketch. Comparing each number with the element’s stored ordinal caught all 31.</p>
 <p>The four imported elements have no report number. We still need an independent example with a numbered projection to test that part of <a href="https://github.com/cadmpeg/cadmpeg/pull/6123">cadmpeg #6123</a>. This was an offline Python comparison.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#ftc-07-report-numbers">Reproduce the swaps and see the limits ↗</a></details>
+<details id="diagonal"><summary>Which two corners changed? Volume and centroid can both miss a swap</summary>
+<p><strong>Offline · R21 · <a href="https://github.com/MLYengineering/catre/pull/87">Open PR #87</a> at <a href="https://github.com/MLYengineering/catre/commit/8d05ba710664af01bf88b4f943353193972949fa">8d05ba7</a></strong> We enlarged two opposite corner radii from 2 to 2.5 mm on a synthetic riser. Choosing the other diagonal gave the same display volume (6097.881941 mm³) and centroid (0, 0, 3 mm).</p>
+<p>Four local distances distinguished the corners in all eight displays. Native regeneration remains open. In a licensed CATIA repeat, check all four radii after Update and again after restart.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#which-diagonal-changed">Reproduce both diagonals and the controls ↗</a></details>
 <details id="same-display"><summary>Same display, different solid · When does the difference appear?</summary>
 <p>Two generated plates have identical display meshes and both sketches read 15 mm. Yet on opening them, one CATIA installation measured volumes corresponding to pocket radii of 15 and 18 mm.</p>
 <p>A second pair looked identical even in the first saved meshes. Both dimensions read 18 mm over a 15 mm circle. After Update only the plate marked for recomputation reached 18 mm. The later restart tested a separate 20 mm edit.</p>

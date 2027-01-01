@@ -462,3 +462,69 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+### Which diagonal changed?
+
+**Offline counterexample · 1 January 2027.** On the synthetic R21 riser in
+[open PR #87](https://github.com/MLYengineering/catre/pull/87), changing the
+wrong diagonal can pass both a mesh volume check and a centroid check.
+The single-corner control moves the centroid by 0.011 mm. Four adjacent
+pairs also move it. Both diagonal pairs leave it at (0, 0, 3) mm.
+
+| Corners changed from R2 to R2.5 | Display volume (mm³) | Integral of xy over the display volume (mm⁵) | Closest vertex to each virtual corner in XY (mm) |
+|---|---:|---:|---|
+| Lower left and upper right | 6097.881941 | −1437.336536 | 1.035534, 0.828428, 0.828428, 1.035534 |
+| Upper left and lower right | 6097.881941 | +1437.336536 | 0.828428, 1.035534, 1.035534, 0.828428 |
+
+Corner order is lower left, upper left, lower right, upper right in the
+local Pad frame. Removing material where x and y have the same sign
+decreases the integral. The check below sums signed tetrahedra with
+the origin as fourth vertex. Independently, the closest point of a
+quarter round to its virtual corner lies on the bisector at distance
+R(√2 − 1). The display samples it here. A coarser mesh may miss it.
+
+Run from the [tested commit 8d05ba7](https://github.com/MLYengineering/catre/tree/8d05ba710664af01bf88b4f943353193972949fa)
+with SciPy, cadquery-ocp and the [pinned Cardis reader](https://github.com/MadManJohnSmith/cardis/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/src/catpart/geometry/export.py).
+The synthetic control in [riser184](https://github.com/MLYengineering/catre/blob/8d05ba710664af01bf88b4f943353193972949fa/tools/riser184.py)
+needs no external CAD input. All eight displays passed all four local
+checks (32/32). The sign depends on the frame. Neither statistic proves
+that the sketch solves or that the stored solid matches the display.
+For an independent authorized CATIA repeat, record all four arc radii in
+the same frame after Update and again after saving and restarting.
+
+```python
+from itertools import combinations
+from math import dist, fsum, hypot, sqrt
+from tools.riser184 import _reference, section_reader, rounded_part, Identity, editor
+from catpart.geometry.export import export_mesh_with_faces
+from examples.interop.mesh_centroid import measure
+
+def xy(a, b, c):
+    x, y, z = a
+    u, v, w = b
+    p, q, r = c
+    det = x*(v*r-w*q) - y*(u*r-w*p) + z*(u*q-v*p)
+    return det*((x+u+p)*(y+v+q) + x*y+u*v+p*q)/120
+
+plan, _ = section_reader.recognize(_reference('before'))
+base, _ = rounded_part.build(plan, identity=Identity(1600000000,7211))
+corners = [(-18.15,-14.5), (-18.15,14.5), (18.15,-14.5), (18.15,14.5)]
+out = {}
+for key in ['', '1'] + [''.join(k) for k in combinations('1234',2)]:
+    changes = {f'round{i}.radius':2.5 for i in key}
+    data = editor.edit_many(base, changes) if key else base
+    _, pts, tris, _ = export_mesh_with_faces(data)
+    m = measure(pts, tris)
+    assert (len(pts),len(tris)) == (248,508)
+    gaps = [min(hypot(x-u,y-v) for x,y,z in pts) for u,v in corners]
+    for i, gap in enumerate(gaps,1):
+        radius = 2.5 if str(i) in key else 2
+        assert abs(gap-radius*(sqrt(2)-1)) < 2e-6
+    moment = fsum(xy(pts[i],pts[j],pts[k]) for i,j,k in tris)
+    out[key] = (m['volume_mm3'],m['centroid_mm'],moment)
+print(out)
+a,b = out['14'],out['23']
+assert abs(a[0]-b[0]) < 1e-8 and dist(a[1],b[1]) < 1e-8
+assert a[2] < 0 < b[2] and abs(a[2]+b[2]) < 1e-7
+assert all(dist(out[k][1],a[1]) > 0.01 for k in ['1','12','13','24','34'])
+```
