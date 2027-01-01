@@ -782,8 +782,9 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
                 out[s] = _sunk(rows, s, size)
             elif kind in forms224.KINDS and doc:
                 out[s] = forms224.read(doc, rows, s, name(s), place)
-        except (Refused, StopIteration, KeyError, TypeError, IndexError) as exc:
-            notes[s] = str(exc) if isinstance(exc, Refused) else 'its rows are not read'
+        except (ValueError, StopIteration, KeyError, TypeError, IndexError, AttributeError, ArithmeticError) as exc:
+            # A refusal can come from the reader of sketches too. It concerns this one feature.
+            notes[s] = str(exc) if type(exc).__name__ == 'Refused' else 'its rows are not read'
     return out, notes
 
 

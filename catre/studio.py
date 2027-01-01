@@ -996,7 +996,7 @@ def read(raw):
     from tools import body224, plane224
     chain, marks, bodies, notes = body224.layout(doc, main)
     out = []
-    extra, why, owner, homes = {}, {}, {}, {}
+    extra, why, owner, homes, drawn = {}, {}, {}, {}, {}
     from tools import forms224, native212
     doc.places = native212.Places(raw, doc.spec)
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
@@ -1030,12 +1030,15 @@ def read(raw):
                     rings = _ring(doc, home[0], name)
                     found = forms224.regions(rings)
                     new = [_about(dict(new, name=name if n == 0 else f'{name}_{n+1}'), _frame(doc, home[0]), outer, name, inner) for n, (outer, inner) in enumerate(found)]
+                    for op, (outer, inner) in zip(new, found):
+                        op.update({} if 'either' in op else forms224.doubt(found))
+                        drawn[id(op)] = [outer, *inner]
                 out += new if isinstance(new, list) else [new]
             else:
                 notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
         except (Refused, graft172.Refused, native212.Refused) as exc:
             notes.append(f'{name}: {exc}')
-        except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError):
+        except (ValueError, KeyError, StopIteration, TypeError, IndexError, AttributeError, ArithmeticError, StructError):
             notes.append(f'{name}: its rows are not read')
         # A sketch with several outlines gives several operations. The further ones take names no feature has.
         for op in out[before+1:]:
@@ -1049,7 +1052,7 @@ def read(raw):
             count.append((s, len(out)-before))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
-    out, lost = _related(out, owner)
+    out, lost = _related(out, owner, drawn)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+forms224.told(out)+lost+empty
 
@@ -1094,42 +1097,48 @@ def _next(doc, s):
     return any((doc.objects[doc.links[own[k]]['links']['Type']].get('value') or 0) == 6 for k in ('EndLimit', 'StartLimit') if isinstance(own.get(k), int) and isinstance(doc.links[own[k]]['links'].get('Type'), int) and doc.objects[own[k]]['kind'] in ('Limit', 'HoleLimit'))
 
 
-def _related(ops, owner):
-    """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one of them."""
+def _related(ops, owner, drawn=()):
+    """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one of them.
+
+    drawn: id of an operation -> its outlines as they lie in the sketch, where the operation holds them in another frame."""
     out, called, lost = [], {}, []
     for op in ops:
-        def led(ref):
+        def led(ref, beside=False):
             found = []
             for one in [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]:
                 if 'between' in one:                # a face that rounds or cuts the edge between two others
                     made = next((q for q in out if owner.get(id(q)) == one['feature'] and q['kind'] in ('fillet', 'chamfer')), None)
                     try:
-                        found += [dict(feature=made['name'], between=[led(t) for t in one['between']])] if made else []
+                        found += [dict(feature=made['name'], between=[led(t, True) for t in one['between']])] if made else []
                     except Refused:
                         pass
                     continue
-                found += [t for t in (_side(one, other) for other in out if owner.get(id(other)) == one['feature']) if t][:1]
+                hits = [t for t in (_side(one, other, drawn[id(other)] if id(other) in drawn else None) for other in out if owner.get(id(other)) == one['feature']) if t]
+                # Every outline has a start and an end. Beside a side it is clear which is meant.
+                demand(beside or len(hits) < 2, f'{op["name"]}: it works on a face of {ref["feature"]}, and several outlines made one')
+                found += hits
             if found:
                 return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
             raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is not read')
         new = op
         if 'upto' in op:
             new = dict(op, upto={k: dict(v) for k, v in op['upto'].items()})
-            for v in new['upto'].values():
+            for v in new['upto'].values():          # the face that lies where the limit is. Without one the place stands alone
                 try:
-                    v.update(face=led(v['face'])) if 'face' in v else None
+                    t = led(v.pop('face'), True) if 'face' in v else {}
+                    v.update(next((dict(face=q) for q in [{k: x for k, x in t.items() if k != 'also'}, *t.get('also', ())] if q and _lies(q, v['at'], out)), {}))
                 except Refused:
-                    del v['face']
+                    pass
         if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread', 'draft', 'thickness'):
             try:
                 new = dict(op)
                 if 'edges' in op:
-                    new['edges'] = [[led(t) for t in e] for e in op['edges']]
+                    new['edges'] = [[led(t, len(e) > 1) for t in e] for e in op['edges']]
                 if 'faces' in op:
                     new['faces'] = [led(t) for t in op['faces']]
                 for k in ('face', 'limit'):
                     if k in op:
-                        new[k] = led(op[k])
+                        new[k] = led(op[k], k == 'limit')
             except Refused as exc:
                 lost.append(str(exc))
                 continue
@@ -1138,7 +1147,20 @@ def _related(ops, owner):
     return out, lost
 
 
-def _side(ref, op):
+def _lies(ref, at, ops):
+    """A flat face of a pad or pocket lies in this plane. Of other features the name alone has to do."""
+    from tools import plane224
+    op = next(q for q in ops if q['name'] == ref['feature'])
+    if op['kind'] not in ('pad', 'pocket') or 'between' in ref:
+        return True
+    try:
+        p, n = plane224.face(ref, {op['name']: op})
+    except (Refused, KeyError):
+        return False
+    return hypot(*_cross(n, at[1])) < 1e-6 and abs(sum((a-b)*c for a, b, c in zip(p, at[0], n))) < 1e-5
+
+
+def _side(ref, op, drawn=None):
     """The face `ref` names, if this operation made it. A feature with several outlines became several operations."""
     kind, face = op['kind'], ref['face']
     if kind == 'hole':
@@ -1148,17 +1170,17 @@ def _side(ref, op):
     if face != 'side' or kind not in ('pad', 'pocket', 'shaft', 'groove'):
         return None
     near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
-    outlines = [op['profile'], *op.get('inner', ())]
-    for outline in outlines:
-        if 'circle' in outline:
-            if 'circle' in ref and near(outline['circle'], ref['circle']):
-                return dict(feature=op['name'], face='side', **({'circle': outline['circle']} if len(outlines) > 1 else {}))
+    outlines, found = [op['profile'], *op.get('inner', ())], []
+    for was, outline in zip(drawn or outlines, outlines):
+        if 'circle' in was:
+            if 'circle' in ref and near(was['circle'], ref['circle']) and abs(was['circle'][2]-ref['circle'][2]) < CLOSE:
+                found.append(dict(feature=op['name'], face='side', **({'circle': outline['circle']} if len(outlines) > 1 else {})))
         elif 'at' in ref:
             a, b = ref['at']
-            for p, q in zip(outline['points'], outline['points'][1:]+outline['points'][:1]):
-                if near(p, a) and near(q, b) or near(p, b) and near(q, a):
-                    return dict(feature=op['name'], face='side', at=[list(a), list(b)])
-    return None
+            turn = lambda o: zip(o['points'], o['points'][1:]+o['points'][:1])
+            found += [dict(feature=op['name'], face='side', at=[list(a), list(b)] if was is outline else [list(r), list(t)])
+                      for (p, q), (r, t) in zip(turn(was), turn(outline)) if near(p, a) and near(q, b) or near(p, b) and near(q, a)]
+    return found[0] if len(found) == 1 else None    # a line and an arc between the same two points are not told apart
 
 
 def _length(doc, serial):
@@ -1284,7 +1306,8 @@ def _read_hole(doc, s, name, head=None):
         from tools import forms224
         z, _ = forms224.ends_at(doc, own['StartLimit'], place, [dict(circle=[x, y, diameter/2])])
         demand(max(z)-min(z) < 1e-6, 'it ends at a face that leans')
-        depth = -z[0]
+        demand(flag('BottomType') != 1, 'it has a tip at the face it ends at')
+        depth = z[0]                                # `place` looks the way it drills
         demand(depth > 0, 'it ends at a face behind its start')
     else:
         depth = None if mode in (3, 6) else _length(doc, limit['Length'])

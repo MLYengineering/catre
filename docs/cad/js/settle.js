@@ -15,12 +15,19 @@ export function readings(plan) {
   return all.map(list => ({ ...plan, operations: list }));
 }
 
-// Two solids are the same as far as sums can tell: volume, area, middle and how the material lies around it. Volume and
-// middle alone do not do: two corners cut off along one diagonal or along the other agree in both.
+// Two solids are the same: volume, area, middle and how the material lies around it, and the edges of each lie on the faces
+// of the other. Volume and middle alone do not do: two corners cut off along one diagonal or along the other agree in both.
+// Sums alone do not either: a small hole in a large plate moves none of them by as much as they may differ.
 export function same(K, a, b) {
   const [p, q] = [a, b].map(s => K.props(s)), size = Math.cbrt(q.volume) || 1, most = Math.max(...q.inertia.map(Math.abs));
   return Math.abs(p.volume - q.volume) < 2e-5 * q.volume && Math.abs(p.area - q.area) < 1e-4 * q.area && Math.hypot(...p.cog.map((x, i) => x - q.cog[i])) < 1e-4 * size
-    && [...p.inertia, ...p.leaning].every((x, i) => Math.abs(x - [...q.inertia, ...q.leaning][i]) < 1e-4 * most);
+    && [...p.inertia, ...p.leaning].every((x, i) => Math.abs(x - [...q.inertia, ...q.leaning][i]) < 1e-4 * most) && lies(K, a, b) && lies(K, b, a);
+}
+const NEAR = 0.01;                                 // mm. CATIA and the modeller cut the same faces into different edges
+// The middle and the ends of every edge of one solid lie on the faces of the other.
+function lies(K, a, b) {
+  const [mine, other] = [a, b].map(s => K.edges(s).flatMap(e => { const q = K.edgeInfo(e); return [q.at, q.p1, q.p2]; })), cell = p => p.map(x => Math.round(x / NEAR)).join(), seen = new Set(other.map(cell)), left = [...new Map(mine.map(p => [cell(p), p])).entries()].filter(([c]) => !seen.has(c)), skin = left.length && K.together(K.faces(b).map(shape => ({ shape })));
+  return left.every(([, p]) => K.gap(new K.oc.BRepBuilderAPI_MakeVertex(K.pnt(p)).Vertex(), skin) < NEAR);
 }
 
 // { plan, features, shape, errors, same, tried }. `solid` is the stored solid, or null where it does not read.

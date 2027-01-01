@@ -147,6 +147,7 @@ def read(rows, s, name, place=None):
             one = [{}]
         else:
             demand(count == 1 or line in rows.rows, 'its direction is not given by a plane of the origin')
+            demand(count == 1 or sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
             one = [dict(dir=d) for d in forms224.along(rows, line, sense, False, place)] if count > 1 else [dict(dir=[1.0, 0.0, 0.0])]
             new.update(one[0], count=count, step=step or 1.0)
         two = [{}]
@@ -156,7 +157,8 @@ def read(rows, s, name, place=None):
             two = [dict(dir2=d) for d in forms224.along(rows, at, own(s, 'Sens2'), True, place)]
             new.update(two[0], count2=more, step2=size('Step2'))
         flat = lambda a, b: abs(sum(x*y for x, y in zip(a, b))) < 1-1e-6
-        either = [{**a, **b} for b in two for a in one if 'dir2' not in b or 'dir' not in a or flat(a['dir'], b['dir2'])]
+        either = [{**a, **b} for b in two for a in one if count == 1 or 'dir2' not in b or 'dir' not in a or flat(a['dir'], b['dir2'])]
+        demand(either, 'its two directions are one')
         return dict(new, **({'either': either} if len(either) > 1 else {}))
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')

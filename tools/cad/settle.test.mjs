@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kernel, oc, lib } from './load.mjs';
-const { toFeatures } = await lib('plan'), { settle, readings, same } = await lib('settle'), PI = Math.PI;
+const { toFeatures } = await lib('plan'), { settle, readings, same } = await lib('settle'), { loose } = await lib('planes'), PI = Math.PI;
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} against ${b}`);
 const box = (x0, y0, x1, y1) => ({ points: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], edges: [['line'], ['line'], ['line'], ['line']] });
 const BLOCK = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: box(0, 0, 60, 40) }, V = 24000;
@@ -72,4 +72,36 @@ test('the stored solid says which reading is meant', () => {
 test('two cuts along one diagonal or the other are two solids', () => {
   const cut = (...at) => built([BLOCK, ...at.map(([x, y], i) => ({ kind: 'pocket', name: `K${i}`, plane: 'XY', from: 0, to: 10, profile: box(x, y, x + 4, y + 4) }))]), one = cut([0, 0], [56, 36]), two = cut([56, 0], [0, 36]);
   near(one.v, two.v); one.cog.forEach((x, i) => near(x, two.cog[i])); assert.equal(same(one.K, one.shape, two.shape), false); assert.equal(same(one.K, one.shape, one.shape), true);
+});
+test('a small hole in a large plate is not lost in the sums', () => {
+  // 101 mm³ of 12,500,000: volume, middle and inertia agree for every direction far within what they may differ.
+  const plate = { ...BLOCK, to: 50, profile: box(0, 0, 500, 500) }, bore = { kind: 'hole', name: 'H', plane: 'XY', x: 250, y: 250, diameter: 4, depth: 8 }, ways = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+  const row = { kind: 'rectpattern', name: 'R', features: ['H'], dir: ways[0], count: 2, step: 100, either: ways.map(dir => ({ dir })) };
+  for (const dir of ways) { const r = settle(new Kernel(oc), { name: 'T', operations: [plate, bore, row] }, built([plate, bore, { ...row, dir }]).shape); assert.equal(r.same, true); assert.deepEqual(r.plan.operations[2].dir, dir); }
+  const one = built([plate, bore]), deeper = built([plate, { ...bore, depth: 9 }]); assert.equal(same(one.K, one.shape, deeper.shape), false); assert.equal(same(one.K, one.shape, built([plate]).shape), false);
+  // The same solid whose faces are divided in another way is the same.
+  const half = built([{ ...plate, profile: box(0, 0, 250, 500) }, { ...plate, name: 'B', profile: box(250, 0, 500, 500) }, bore]); assert.equal(same(half.K, half.shape, one.shape), true);
+  const arcs = { points: [[40, 50], [60, 50]], edges: [['arc', 50, 40], ['arc', 50, 60]] }, cut = { kind: 'pocket', name: 'K', plane: 'XY', from: 0, to: 50 }, a = built([plate, { ...cut, profile: arcs }]), b = built([plate, { ...cut, profile: { circle: [50, 50, 10] } }]); assert.equal(same(a.K, a.shape, b.shape), true);
+});
+test('a limit at a face that became part of another goes to its place', () => {
+  const next = { ...BLOCK, name: 'B', profile: box(60, 0, 80, 40) }, on = (feature, more = {}) => ({ kind: 'pad', name: 'D', plane: 'XY', from: 0, to: 10, profile: box(20, 40, 30, 50), upto: { to: { at: [[0, 0, 10], [0, 0, 1]], face: { feature, face: 'end' } } }, ...more });
+  let lost = 0;
+  for (const f of ['A', 'B']) { const ops = [BLOCK, next, on(f)], r = settle(new Kernel(oc), { name: 'T', operations: ops }, null, loose); lost += built(ops).errors.length; assert.deepEqual(r.errors, {}); near(new Kernel(oc).volume(r.shape), 32000 + 1000); }
+  assert.equal(lost, 1);
+});
+test('the inner wall of a tube is not its outer one', () => {
+  const tube = { kind: 'pad', name: 'T', plane: 'XY', from: 0, to: 20, profile: { circle: [0, 0, 20] }, inner: [{ circle: [0, 0, 10] }] }, V = PI * 300 * 20;
+  // A chamfer of 1: a ring of half a square, its middle a third from the edge.
+  for (const [r, mid] of [[20, 20 - 1 / 3], [10, 10 + 1 / 3]]) gives([tube, { kind: 'chamfer', name: 'C', length: 1, edges: [[{ feature: 'T', face: 'end' }, { feature: 'T', face: 'side', circle: [0, 0, r] }]] }], V - 2 * PI * mid / 2);
+});
+test('a thread in a hole begins at the face that limits it', () => {
+  const hole = { kind: 'hole', name: 'H', plane: 'XY', x: 30, y: 20, diameter: 6, depth: null }, cut = face => built([BLOCK, hole, { kind: 'thread', name: 'G', face: { feature: 'H', face: 'wall' }, limit: { feature: 'A', face }, diameter: 7, pitch: 1, depth: 4 }]);
+  for (const [face, z] of [['end', 10], ['start', 0]]) { const r = cut(face); assert.deepEqual(r.errors, []); near(r.state.threads[0].o[2], z); }
+});
+test('ribs along a path that bends, with an outline beside it, at a slant and in its middle', () => {
+  const rib = { kind: 'rib', name: 'R', plane: 'YZ', profile: box(-1, -2, 1, 2) }, line = (...points) => ({ plane: 'XY', points, edges: points.slice(1).map(() => ['line']), open: true }), s = Math.SQRT1_2 * 30, c = Math.cos(PI / 6);
+  const quarter = { ...line([0, 0], [30, 30]), edges: [['arc', s, 30 - s]] }, turned = { ...rib, plane: 'frame', frame: [[0, 0, 0], [-0.5, c, 0], [0, 0, 1]] };
+  gives([{ ...rib, path: line([-20, 0], [30, 0]) }], 400, [5, 0, 0]); gives([{ ...rib, profile: box(4, 0, 6, 4), path: line([0, 0], [30, 0], [30, 20]) }], 8 * (25 + 15));
+  gives([{ ...rib, path: quarter }], 8 * PI / 2 * 30); gives([{ ...rib, profile: box(4, 0, 6, 4), path: quarter }], 8 * PI / 2 * 25);
+  gives([{ ...turned, path: line([0, 0], [30, 0]) }], 8 * c * 30, [15, 0, 0]);
 });

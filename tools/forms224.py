@@ -16,6 +16,7 @@ from tools.native212 import Refused, demand
 
 KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern')
 DECIDES = 'no record shows to which side. The stored solid decides'
+DOUBTED = 'no record shows that CATIA builds it as it is built here. The stored solid decides'     # a single reading
 REPEATS = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')       # what a list of a pattern or mirror may hold
 AT_NEXT, AT_LAST, TO_PLANE, TO_SURFACE, THROUGH = 2, 3, 4, 5, 6
 
@@ -42,8 +43,14 @@ def regions(rings):
 
 def prisms(kind, name, place, found, rest):
     """One operation for each region, in one frame and between the same limits."""
-    return [{'kind': kind, 'name': name if n == 0 else f'{name}_{n+1}', **place, **rest, 'profile': outer, **({'inner': inner} if inner else {})}
+    return [{'kind': kind, 'name': name if n == 0 else f'{name}_{n+1}', **place, **rest, 'profile': outer, **({'inner': inner} if inner else {}), **doubt(found)}
             for n, (outer, inner) in enumerate(found)]
+
+
+def doubt(found):
+    """What CATIA does with an island in an opening was met twice and is not shown (H-197). Here it is filled."""
+    from catre import studio as S
+    return dict(either=[{}]) if any(S._inside(r, q) for r, _ in found for q, _ in found if q is not r) else {}
 
 
 def frame_of(place):
@@ -102,7 +109,8 @@ def prism(doc, s, kind, name, place, rings, holder=None):
     links, holder = doc.links[s]['links'], holder or s
     size, through, up, upto = limits(doc, holder, kind, place, rings, flag)
     second = doc.links[doc.links[doc.links[holder]['links']['StartLimit']]['links']['Length']]['links'].get('Valby')
-    mirrored = not through and not upto and (flag(s, 'Sym') == 1 or second is not None and second == links.get('SymRel'))
+    mirrored = not through and (flag(s, 'Sym') == 1 or second is not None and second == links.get('SymRel'))
+    demand(not mirrored or not upto, 'it mirrors a limit that is no length')
     if mirrored:
         size[1] = size[0]
     # A pad that ends at the next face, a pocket that ends where the material does. One limit can be such, beside a length.
@@ -110,21 +118,26 @@ def prism(doc, s, kind, name, place, rings, holder=None):
     demand(kind == 'pocket' or not through or up, 'a limit that depends on other geometry')
     axis = links.get('Direction')
     turned = bool(axis) and flag(axis, 'Rev') == 1
+    way, profile = doc.serials(doc.links[axis]['links'].get('Direction')) if axis else [], doc.serials(links.get('Profile'))
+    # The direction is that of the profile in 7,209 of 7,250 Pads (H-194), else a line or plane that may stand at a slant.
+    demand(all(q in profile or q in doc.serials(doc.links[profile[0]]['links'].get('ProfileList')) for q in way), 'it does not go along the normal of its sketch')
     a, b = -size[1] if size[1] is not None else None, size[0]
     if turned:
         a, b = -b if b is not None else None, -a if a is not None else None
         up = {'from': 'to', 'to': 'from'}.get(up)
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
-    ends = {'from': a, 'to': b}
+    ends, either = {'from': a, 'to': b}, {}
+    demand(not up or all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit beside one at the next face')
     for side, (z, _) in upto.items():
         ends[side] = (max if side == 'to' else min)(z)
     if upto and ends['from'] > ends['to']:          # the face lies on the other side of the sketch
         demand(all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit behind the sketch')
+        either = dict(either=[{}]) if all(map(abs, ends.values())) else {}      # from the sketch to the face is clear, past it is not
         ends = {'from': ends['to'], 'to': ends['from']}
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
     demand(ends['to']-ends['from'] > 1e-6, 'its limits leave nothing between them')
     return {**ends, **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
-            **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {})}
+            **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {}), **either}
 
 
 def domains(doc, s, kind, name):
@@ -142,6 +155,9 @@ def domains(doc, s, kind, name):
         names = {int(n) for _, n in picked if str(n).isdigit()}
         mine = [r for r, held in loops if names & {doc.curves.report(e) for e in held}]
         demand(len(mine) == 1, 'a domain does not pick one outline')
+        ends = doc.links[d]['links']
+        if all(not doc.objects[doc.links[q]['links']['Type']].get('value') and not S._length(doc, doc.links[q]['links']['Length']) for q in (ends['EndLimit'], ends['StartLimit'])):
+            continue                                # a domain of no length, in 37 of 58 designs (H-194). It adds nothing
         within = [r for r, _ in loops if r is not mine[0] and inside(r, mine[0])]
         inner = [r for r in within if not any(q is not r and inside(r, q) for q in within)]
         out.append(({'profile': mine[0], **({'inner': inner} if inner else {})}, prism(doc, s, kind, name, place, mine, d)))
@@ -185,10 +201,12 @@ def lean(doc, rows, s, name, place):
 
 
 def thicker(doc, rows, s, name, place):
+    """A Thickness. The program sets a plate on each face and leaves the corner between two of them out."""
     from tools import native212
+    demand(not rows.link(s, 'NonOffset') and not rows.link(s, 'ThickSkin'), 'some of its faces are left out or have a thickness of their own')
     faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'FaceList') or []]
     demand(faces, 'it names no face')
-    return [dict(kind='thickness', name=name, faces=faces, thickness=S_size(rows, s, 'Thickness'))]
+    return [dict(kind='thickness', name=name, faces=faces, thickness=S_size(rows, s, 'Thickness'), either=[{}])]
 
 
 def split(doc, rows, s, name, place):
@@ -212,7 +230,8 @@ def strewn(doc, rows, s, name, place):
         if v and len(v) >= 2 and not any(hypot(v[0]-q[0], v[1]-q[1]) < 1e-6 for q in ends):
             points.append([float(v[0]), float(v[1])])
     demand(points and S_size(rows, s, 'NbCopy')-1 == len(points), 'its points are not those of the sketch')
-    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points)]
+    # A Hole has a point of its own. Which point of another feature goes to the places, no record shows.
+    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **({} if rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
 
 
 def S_size(rows, s, *path):
@@ -251,4 +270,4 @@ def along(rows, line, sense, second, place):
 
 def told(ops):
     """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {DECIDES}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {DECIDES if len(op["either"]) > 1 else DOUBTED}' for op in ops if 'either' in op]

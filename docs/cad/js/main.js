@@ -432,7 +432,7 @@ async function openFile(file) {
       // The stored solid is wanted where the tree is not fully understood, and as a check where it is.
       try { data = await python.ask('solid', { bytes }); solid = await kernel.ask('importSolid', { data, name }); } catch (e) { unread = e.message; if (!tree || why.length) why.push(e.message); }
       // Where the tree leaves a side open, the reading that gives the stored solid is taken.
-      if (tree) made = await kernel.ask('importPlan', { plan: tree, data: solid && data });
+      if (tree) try { made = await kernel.ask('importPlan', { plan: tree, data: solid && data }); } catch (e) { if (!solid) throw e; why.push(e.message); tree = null; }
       if (made?.same) why = why.filter(t => !t.endsWith('The stored solid decides'));
       if (tree && (made.same || !(why.length && solid))) {
         openDocument({ ...blank(), name, features: made.features });
