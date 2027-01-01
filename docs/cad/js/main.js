@@ -104,7 +104,7 @@ const closeButton = (label = 'Close') => el('button', { type: 'button', class: '
 
 // ------------------------------------------------------------ menus and tools
 const MENUS = {
-  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
+  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
   Edit: () => [['Undo', () => travel(past, future), 'Ctrl+Z', !past.length], ['Redo', () => travel(future, past), 'Ctrl+Y', !future.length], 0, ['Delete', removeSelected, 'Del', !selected.some(s => s.k === 'feature')], ['Parameters…', parameters]],
   Insert: () => PART_BAR.flatMap((g, i) => [...(i ? [0] : []), ...g.map(t => [t === 'sketch' ? 'Sketch' : FEATURES[t].label, () => start(t)])]),
   View: () => [['Fit all', () => view.fit(), 'F'], ['Isometric', () => view.preset('iso')], ['Shading with edges', () => view.style('edges')], ['Shading', () => view.style('shaded')], ['Transparent', () => view.style('glass')], ['Wireframe', () => view.style('wire')], 0, ['Section…', section], [doc.showPlanes ? 'Hide origin planes' : 'Show origin planes', () => { doc.showPlanes = !doc.showPlanes; scenery(); }], [document.documentElement.dataset.look === 'dark' ? 'Light colors' : 'Dark colors', () => look(document.documentElement.dataset.look === 'dark' ? 'light' : 'dark')]],
@@ -343,13 +343,13 @@ function help() {
 }
 function about() {
   dialog('What a CATPart holds', el('p', {}, 'catre writes the file format of CATIA V5R21 itself, in your browser. There is no CATIA behind it and your design is not sent anywhere.'),
-    el('p', {}, 'The writer knows pads, pockets and holes with outlines of lines and arcs, parallel to the origin planes. Other features, such as rounded vertical edges or patterns, arrive as pads and pockets with the same shape where that is possible. Where it is not, the program says so and offers STEP.'),
+    el('p', {}, 'The writer knows pads, pockets and holes with outlines of lines and arcs on any plane, with threads, counterbores and pointed bottoms. Rounded vertical edges and patterns arrive as pads, pockets and holes of the same shape. For everything else there is the CATIA macro: CATIA runs it and builds each feature itself.'),
     el('p', {}, 'A plate with a centered pocket and holes is stored complete, with solid and display. Parts of these families were opened, edited and saved by CATIA V5R21 on one installation.'),
     el('p', {}, 'Every other design is stored as its feature tree. CATIA has to build it with Update. That way of writing has been checked offline and has not been opened in CATIA yet. Please do not use it for production.'),
     el('p', {}, el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'Evidence and limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
 }
 function welcome() {
-  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
 }
 
 // ------------------------------------------------------------ files
@@ -359,6 +359,24 @@ function openDocument(d) { if (active) leaveSketch(false); closePanel(); doc = {
 function fresh(quiet) { const go = () => { openDocument(blank()); hint('Choose Sketch and then a plane to begin.'); }; if (!doc.features.length || quiet) go(); else dialog('New part', el('p', {}, 'The open design is replaced. Undo brings it back.'), el('div', { class: 'buttons' }, closeButton('Cancel'), el('button', { class: 'primary', onclick: () => { $('box').close(); go(); } }, 'New part'))); }
 function saveDesign() { if (active) remember(); download(`${safe()}.catre.json`, JSON.stringify(doc, null, 1), 'application/json'); }
 async function exportStep() { try { download(`${safe()}.step`, await kernel.ask('step', { name: doc.name })); } catch (e) { say(e.message); } }
+async function exportMacro() {
+  if (active) leaveSketch(); closePanel();
+  try {
+    const text = await kernel.ask('macro');
+    dialog('CATIA macro', el('p', {}, 'CATIA runs this macro and builds the whole feature tree itself: sketches with constraints, pads, shafts, holes with threads, fillets, shells, patterns and the rest. Save the part from CATIA afterwards.'),
+      el('p', {}, 'In CATIA V5 choose Tools, Macro, Macros, open the file and run it. At the end it compares the volume with this program.'),
+      el('p', { class: 'note' }, 'Many of its calls ran in CATIA V5R21 in an earlier macro of this project. This macro as a whole has not run there yet. Start it in an empty session.'),
+      el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'primary', id: 'getmacro', onclick: () => download(`${safe()}.CATScript`, Uint8Array.from(text, c => c.charCodeAt(0) & 255)) }, 'Download macro')));
+  } catch (e) { say(e.message); }
+}
+async function exportFreecad() {
+  if (active) leaveSketch(); closePanel();
+  try {
+    const { bytes, notes } = await kernel.ask('freecad');
+    download(`${safe()}.FCStd`, bytes);
+    dialog('FreeCAD file saved', el('p', {}, 'The file holds a Part Design body with sketches, constraints and features. Values that were formulas arrive as numbers. FreeCAD asks for a recompute when it opens the file.'), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+  } catch (e) { say(e.message); }
+}
 async function exportStl() {
   try {
     const { positions: p, indices: t } = await kernel.ask('mesh', { tol: 0.02 }), n = t.length / 3, d = new DataView(new ArrayBuffer(84 + 50 * n)); d.setUint32(80, n, true);
@@ -376,6 +394,9 @@ async function openFile(file) {
       const { plan, notes } = await python.ask('read', { bytes }); if (!plan.operations.length) throw new Error(notes.length ? `Nothing in this part can be taken over yet. ${notes[0]}` : 'This part holds no features.');
       const { features } = await kernel.ask('importPlan', { plan }); openDocument({ ...blank(), name, features });
       dialog('CATPart opened', el('p', {}, `${plan.operations.length} features were read from the specification tree.`), notes.length ? el('div', {}, el('p', { class: 'error' }, 'Not taken over:'), el('ul', {}, notes.map(n => el('li', {}, n)))) : null, el('div', { class: 'buttons' }, closeButton()));
+    } else if (ext === 'fcstd') {
+      const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
+      dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
     } else {
       const r = await kernel.ask('importStep', { bytes, name }); openDocument({ ...blank(), name, features: r.features });
       dialog('STEP opened', el('p', {}, r.how === 'features' ? `The solid is a stack of layers. It was rebuilt as ${r.count} features with editable sketches, and the result has the same shape.` : 'The solid came in as one body. You can add features to it. Its own faces cannot be taken apart into features, so it cannot be written as a CATPart yet.'), el('div', { class: 'buttons' }, closeButton()));
@@ -384,16 +405,16 @@ async function openFile(file) {
 }
 async function catpart() {
   if (active) leaveSketch(); closePanel(); if (!built.props) return say('There is no solid yet.');
-  const d = dialog('Save CATPart', el('p', { id: 'pystep' }, 'Comparing the feature tree with the solid'), el('progress', { id: 'pyload' })), fail = (title, ...k) => { if (d.open) dialog(title, ...k, el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'primary', onclick: () => { d.close(); exportStep(); } }, 'Export STEP instead'))); };
+  const d = dialog('Save CATPart', el('p', { id: 'pystep' }, 'Comparing the feature tree with the solid'), el('progress', { id: 'pyload' })), fail = (title, ...k) => { if (d.open) dialog(title, ...k, el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'plain', onclick: () => { d.close(); exportStep(); } }, 'Export STEP'), el('button', { class: 'primary', onclick: () => exportMacro() }, 'CATIA macro'))); };
   try {
-    const r = await kernel.ask('plan'); if (!r.plan) return fail('This design cannot be written as a CATPart yet', el('p', {}, 'The writer knows pads, pockets and holes with straight walls along the axes.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, 'CATIA opens STEP files as a solid without features.'));
+    const r = await kernel.ask('plan'); if (!r.plan) return fail('This design cannot be written as a CATPart yet', el('p', {}, 'The writer knows pads, pockets and holes with straight walls along the axes.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, 'Two other ways into CATIA: a macro, with which CATIA builds every feature itself, or STEP, which arrives as one solid without features.'));
     if ($('pystep')) $('pystep').textContent = 'Writing the file. The first time this loads the writer, about 11 MB.';
     const { bytes, report } = await python.ask('write', { plan: r.plan }); if (!d.open) return;
     const full = report.route === 'complete', threads = doc.features.some(f => f.thread && !f.suppressed) && !r.plan.operations.some(o => o.thread);
     dialog('CATPart ready', el('p', { class: 'good' }, full ? 'Complete part: features, solid and display' : 'Complete feature tree, to be built by CATIA'),
       el('p', {}, full ? 'CATIA shows the finished part when it opens. Parts of this family were edited and saved by CATIA V5R21 on one installation. This file was not.' : 'Open the file in CATIA V5R21 or later and choose Update (Ctrl+U). Until then CATIA shows a plain block. This way of writing has been checked offline only. No CATIA has opened such a part yet.'),
       r.how === 'solid' ? el('p', {}, `Your features could not be taken over one to one (${r.because}). The tree was rebuilt from the shape of the part.`) : null, threads ? el('p', {}, 'Threads are left out. The holes have the tapping size.') : null,
-      el('table', {}, el('tr', {}, ['Feature', 'Kind', 'From', 'To'].map((t, i) => el('th', { class: i > 1 ? 'n' : undefined }, t))), r.plan.operations.slice(0, 60).map(o => el('tr', {}, el('td', {}, o.name), el('td', {}, o.kind === 'hole' ? `Hole ⌀${fmt(o.diameter)}${o.thread ? `, thread M${fmt(o.thread.diameter)}` : ''}` : `${o.kind === 'pad' ? 'Pad' : 'Pocket'} on ${o.plane}`), el('td', { class: 'n' }, o.kind === 'hole' ? '0' : fmt(o.from)), el('td', { class: 'n' }, o.kind === 'hole' ? (o.depth === null ? 'through' : fmt(o.depth)) : fmt(o.to))))),
+      el('table', {}, el('tr', {}, ['Feature', 'Kind', 'From', 'To'].map((t, i) => el('th', { class: i > 1 ? 'n' : undefined }, t))), r.plan.operations.slice(0, 60).map(o => el('tr', {}, el('td', {}, o.name), el('td', {}, o.kind === 'hole' ? `Hole ⌀${fmt(o.diameter)}${o.thread ? `, thread M${fmt(o.thread.diameter)}` : ''}` : `${o.kind === 'pad' ? 'Pad' : 'Pocket'} on ${o.plane === 'frame' ? 'its own plane' : o.plane.toLowerCase()}`), el('td', { class: 'n' }, o.kind === 'hole' ? '' : fmt(o.from)), el('td', { class: 'n' }, o.kind === 'hole' ? (o.depth === null ? 'through' : fmt(o.depth)) : fmt(o.to))))),
       el('p', { class: 'note' }, `The tree was built again and compared with your part: ${fmt(r.proof.volume)} mm³ against ${fmt(r.proof.planned)} mm³. The file was read back and holds the same design.`),
       el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'primary', id: 'getpart', onclick: () => download(`${safe()}.CATPart`, bytes) }, 'Download CATPart')));
   } catch (e) { fail('The CATPart was not written', el('p', {}, e.message)); }
