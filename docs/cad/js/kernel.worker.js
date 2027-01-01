@@ -32,11 +32,11 @@ const calls = {
   },
   step({ name }) { return K.step(need().shape, name); },
   mesh({ tol }) { const m = K.mesh(need(), tol); return { positions: m.positions, indices: m.indices }; },
-  plan() {
+  plan({ simple } = {}) {
     const b = K.build(doc), bad = Object.values(b.errors)[0];
     built = b; need();
     if (bad) throw new Error(`A feature is not built: ${bad}`);
-    return planFor(K, doc, b);
+    return planFor(K, doc, b, simple);
   },
   macro() { built = K.build(doc); need(); return macroFor(K, doc, built); },
   // A STEP file as features where its solid is a stack of layers, else as one solid.

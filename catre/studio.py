@@ -121,22 +121,85 @@ def _profile(p, what):
     return dict(points=points, edges=out, **({'constraints': kept} if kept else {}))
 
 
+# Features added row by row after the recipes of H-194 (tools.native212).
+NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'circpattern', 'thread')
+
+
+def _wall(ref, before, what, words=('end', 'start', 'side')):
+    """A face of an earlier pad or pocket: its end, its start, or the side between two corners of its outline."""
+    demand(type(ref) is dict and ref.get('face') in words, f'{what}: a face is one of {", ".join(words)}')
+    made = next((o for o in before if o['name'] == ref.get('feature')), None)
+    demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {ref.get("feature")} is no earlier pad or pocket')
+    new = dict(feature=made['name'], face=ref['face'])
+    if ref['face'] == 'side':
+        outline = made['profile']
+        demand(('at' in ref) != ('circle' in outline), f'{what}: a side is given by its two ends, or is that of a circle')
+        if 'at' in ref:
+            ends = [[_number(v, what) for v in q] for q in ref['at']]
+            points = outline['points']
+            sides = [(points[i], points[(i+1) % len(points)]) for i in range(len(points))]
+            near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
+            demand(len(ends) == 2 and any(near(a, ends[0]) and near(b, ends[1]) or near(a, ends[1]) and near(b, ends[0]) for a, b in sides), f'{what}: the outline has no such side')
+            new['at'] = ends
+    return new
+
+
+def _native(op, name, before):
+    kind = op['kind']
+    if kind in ('shaft', 'groove'):
+        axis = op.get('axis', 'V')
+        demand(axis in ('H', 'V'), f'{name}: the axis is H or V of the sketch')
+        outline = _profile(op.get('profile'), name)
+        x0, y0, x1, y1 = bounds(outline)
+        low, high = (y0, y1) if axis == 'H' else (x0, x1)
+        demand(low > -CLOSE or high < CLOSE, f'{name}: the outline crosses the axis')
+        angles = [_number(v, f'{name}, angle', 0, 360) for v in op.get('angles', (360, 0))]
+        demand(0 < sum(angles) <= 360, f'{name}: the angles add up to more than a full turn')
+        return dict(kind=kind, name=name, **_place(op, name), profile=outline, axis=axis, angles=angles)
+    demand(before, f'{name}: there is nothing to work on')
+    if kind in ('fillet', 'chamfer'):
+        size = 'radius' if kind == 'fillet' else 'length'
+        edges = op.get('edges')
+        demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) == 2 for e in edges), f'{name}: an edge is two faces')
+        return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': [sorted((_wall(f, before, name) for f in e), key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in edges]}
+    if kind == 'mirror':
+        demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
+        return dict(kind=kind, name=name, plane=op['plane'])
+    if kind == 'circpattern':
+        demand(op.get('axis') in ('X', 'Y', 'Z'), f'{name}: the axis is X, Y or Z')
+        demand(type(op.get('count')) is int and 2 <= op['count'] <= 200, f'{name}: 2 to 200 instances')
+        demand(before[-1]['kind'] in ('pad', 'pocket', 'hole', 'shaft', 'groove'), f'{name}: it repeats the feature before it')
+        return dict(kind=kind, name=name, axis=op['axis'], count=op['count'])
+    face = _wall(op.get('face'), before, name, ('side',))
+    made = next(o for o in before if o['name'] == face['feature'])
+    demand('circle' in made['profile'], f'{name}: a thread needs the wall of a round pad or pocket')
+    limit = _wall(op.get('limit'), before, name, ('end', 'start'))
+    length, support = made['to']-made['from'], 2*made['profile']['circle'][2]
+    new = dict(kind=kind, name=name, face=face, limit=limit, length=length, support=support, **{k: _number(op.get(k), f'{name}, {k}', 0.01) for k in ('diameter', 'pitch', 'depth')})
+    demand(new['depth'] <= length+CLOSE, f'{name}: the thread is longer than its face')
+    demand(new['diameter'] > support if made['kind'] == 'pocket' else abs(new['diameter']-support) < CLOSE, f'{name}: a thread is as wide as its shaft and wider than its bore')
+    demand(not op.get('left'), f'{name}: no public part shows how a left-hand thread is stored')
+    return new
+
+
 def checked(plan):
     """The plan in its plain form, or a refusal that says what is wrong with it."""
     demand(type(plan) is dict and plan.get('schema') == SCHEMA, f'expected a plan with schema {SCHEMA}')
     ops = plan.get('operations')
     demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
-    demand(ops[0].get('kind') == 'pad', 'the first operation has to be a pad')
+    demand(ops[0].get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
     out, used = [], set()
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        demand(kind in ('pad', 'pocket', 'hole'), f'operation {n}: {kind!r} cannot be written')
+        demand(kind in ('pad', 'pocket', 'hole', *NATIVE), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
         base, k = name, 2
         while name in used or 'Sketch.'+name in used or name in TAKEN:
             name, k = f'{base}_{k}', k+1
         used |= {name, 'Sketch.'+name}
-        if kind == 'hole':
+        if kind in NATIVE:
+            new = _native(op, name, out)
+        elif kind == 'hole':
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
                        depth=None if op.get('depth') is None else _number(op['depth'], name, 0.01))
@@ -147,6 +210,11 @@ def checked(plan):
                 demand(d > new['diameter'] and (new['depth'] is None or t < new['depth']),
                        f'{name}: a counterbore is wider and shorter than its hole')
                 new['counterbore'] = [d, t]
+            if op.get('countersink'):
+                demand('counterbore' not in new, f'{name}: one head at a time')
+                d, w = op['countersink']
+                new['countersink'] = [_number(d, name, 0.01), _number(w, f'{name}, angle of the head', 1, 179)]
+                demand(new['depth'] is None or new['countersink'][0] < new['depth'], f'{name}: the head is deeper than the hole')
             if op.get('bottom') is not None:
                 demand(new['depth'] is not None, f'{name}: a hole that runs through has no bottom')
                 new['bottom'] = _number(op['bottom'], f'{name}, angle of the bottom', 1, 179)
@@ -783,7 +851,11 @@ def _with_words(spec, words):
 
 def _specification(plan):
     from tools import graft172
-    ops = plan['operations']
+    from tools import native212
+    whole = plan['operations']
+    # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
+    stand = lambda op: dict(kind='pad' if op['kind'] == 'shaft' else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
+    ops = [stand(op) if op['kind'] in ('shaft', 'groove') else op for op in whole if op['kind'] not in NATIVE or op['kind'] in ('shaft', 'groove')]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] != 'hole' and op['plane'] == 'XY'])
     step = None
     try:
@@ -800,7 +872,8 @@ def _specification(plan):
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
         step = None
         raw = _renamed(raw, names)
-    except (ValueError, graft172.Stop) as exc:
+        raw = native212.extend(raw, whole)
+    except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
 
@@ -819,6 +892,13 @@ def read(raw):
     named = doc.links[main]['links'].get('_FtrList')
     chain = [s for s in (named if isinstance(named, list) else []) if 'ResultOUT' in doc.links[s]['links']]
     out, notes = [], []
+    extra, why = {}, {}
+    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain):
+        try:
+            from tools import native212
+            extra, why = native212.read(raw)
+        except (ValueError, KeyError, StopIteration) as exc:
+            notes.append(f'features other than pads, pockets and holes are not read: {exc}')
     for s in chain:
         kind, name = doc.objects[s]['kind'], doc.called(s)
         active = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity'), 1)
@@ -829,9 +909,18 @@ def read(raw):
             if kind in ('Pad', 'Pocket'):
                 out += _read_prism(doc, s, kind.lower(), name)
             elif kind == 'Hole':
-                out += _read_hole(doc, s, name)
+                out += _read_hole(doc, s, name, extra.get(s))
+            elif s in extra:
+                new = extra[s]
+                if kind in ('Shaft', 'Groove'):
+                    home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
+                    demand(len(home) == 1, 'its profile is not one sketch')
+                    rings = _ring(doc, home[0], name)
+                    demand(len(rings) == 1, 'its outline has openings')
+                    new = dict(new, **_frame(doc, home[0]), profile=rings[0])
+                out.append(new)
             else:
-                notes.append(f'{name}: {kind} is not read yet')
+                notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
         except (Refused, graft172.Refused, KeyError, StopIteration) as exc:
             notes.append(f'{name}: {exc}')
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes
@@ -921,7 +1010,7 @@ def _read_prism(doc, s, kind, name):
     return [op(kind, r, n) for n, r in enumerate(rings)]
 
 
-def _read_hole(doc, s, name):
+def _read_hole(doc, s, name, head=None):
     from tools import sketch178
     own = doc.links[s]['links']
     flag = lambda field: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == field), None)
@@ -945,6 +1034,8 @@ def _read_hole(doc, s, name):
     if flag('Type') == 2:
         low = [doc.objects[t] for t in doc.below(own['TypeObject'])]
         op['counterbore'] = [next(o['value'] for o in low if o['role'] == r) for r in ('Diameter', 'Depth')]
+    elif head and 'countersink' in head:
+        op['countersink'] = head['countersink']
     else:
         demand(not flag('Type'), 'its head form is not read yet')
     if flag('BottomType') == 1 and mode != 3:
@@ -982,6 +1073,12 @@ def _level(a, b):
     return p == q and (p != 'frame' or max(abs(x-y) for u, v in zip(a['frame'], b['frame']) for x, y in zip(u, v)) < CLOSE)
 
 
+def _faces(refs):
+    """Faces in a form that can be compared: a side by the middle of its two ends."""
+    middle = lambda t: tuple(round(sum(p[i] for p in t['at'])/2, 3)+0.0 for i in (0, 1)) if 'at' in t else ()
+    return {(t['feature'], t['face'], *middle(t)) for t in refs}
+
+
 def agrees(plan, other):
     """The differences between two plans. Nothing is left out: an empty list means one design."""
     mine, theirs = plan['operations'], other['operations']
@@ -991,10 +1088,26 @@ def agrees(plan, other):
     for a, b in zip(mine, theirs):
         if a['kind'] != b['kind']:
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
+        elif a['kind'] in NATIVE:
+            flat = lambda v: sum(map(flat, v), []) if isinstance(v, (list, tuple)) else flat([v[k] for k in sorted(v)]) if isinstance(v, dict) else [v]
+            for k in sorted(set(a) | set(b)):
+                if k == 'profile':
+                    same = _same(a[k], b[k])
+                elif k in ('plane', 'frame') and a['kind'] in ('shaft', 'groove'):
+                    same = _level(a, b)
+                elif k == 'edges':
+                    same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))
+                elif k in ('face', 'limit'):
+                    same = _faces([a[k]]) == _faces([b[k]])
+                else:
+                    p, q = flat(a.get(k)), flat(b.get(k))
+                    same = len(p) == len(q) and all(abs(u-v) < CLOSE if isinstance(u, (int, float)) and isinstance(v, (int, float)) else u == v for u, v in zip(p, q))
+                if not same:
+                    out.append(f'{a["name"]}: {k}')
         elif not _level(a, b):
             out.append(f'{a["name"]}: plane')
         elif a['kind'] == 'hole':
-            for k in ('x', 'y', 'diameter', 'depth', 'counterbore', 'bottom'):
+            for k in ('x', 'y', 'diameter', 'depth', 'counterbore', 'countersink', 'bottom'):
                 p, q = a.get(k), b.get(k)
                 if (p is None) != (q is None) or p is not None and any(
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):

@@ -63,7 +63,7 @@ function prisms(kind, name, regionsOf, where, a, b, sketch) {
 
 // A hole. It starts on xy where that gives the same cut, else its sketch stands in a frame of its own.
 function bore(name, at, d, h, size, box) {
-  const { r, depth, head, thread, bottom } = size, more = { ...(thread ? { thread } : {}), ...(head ? { counterbore: head } : {}), ...(bottom ? { bottom } : {}) };
+  const { r, depth, head, thread, bottom, sunk } = size, more = { ...(sunk ? { countersink: sunk } : {}), ...(thread ? { thread } : {}), ...(head ? { counterbore: head } : {}), ...(bottom ? { bottom } : {}) };
   const up = d[2] > 1 - 1e-9, along = Math.abs(d[2]) > 1 - 1e-9, simple = !Object.keys(more).length;
   const base = { kind: 'hole', name, diameter: clean(2 * r), depth: depth === null ? null : clean(depth), ...more };
   if ((along && simple && depth === null && box[0][2] > -1e-6) || (up && Math.abs(at[2]) < 1e-9)) return [{ ...base, x: clean(at[0]), y: clean(at[1]) }];
@@ -73,7 +73,23 @@ function bore(name, at, d, h, size, box) {
 
 // The features of the design, one by one. Throws with the name of the first that has no counterpart.
 export function fromFeatures(K, doc, built) {
-  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape);
+  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape), left = [];
+  // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
+  const face = name => {
+    const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    if (!made || (f.type !== 'pad' && f.type !== 'pocket')) throw new Error('one of its faces has no name that the writer knows');
+    const where = onto(state.sketches[f.sketch].frame);
+    if (!m[3]) { if (made.length !== 1) throw new Error('one of its faces belongs to several outlines'); return { feature: made[0].name, face: (m[2] === 'end') === (where.way > 0) ? 'end' : 'start' }; }
+    const e = state.sketches[f.sketch].sketch.entities.find(q => q.id === m[3]), P = id => { const q = state.sketches[f.sketch].sketch.entities.find(q => q.id === id); return where.map([q.x, q.y]).map(clean); }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
+    for (const op of made) {
+      if (e.type === 'circle') { if (op.profile.circle && near(op.profile.circle, P(e.c))) return { feature: op.name, face: 'side' }; continue; }
+      const a = P(e.p1), b = P(e.p2), pts = op.profile.points || [];
+      if (pts.some((p, i) => { const q = pts[(i + 1) % pts.length]; return near(p, a) && near(q, b) || near(p, b) && near(q, a); })) return { feature: op.name, face: 'side', at: [a, b] };
+    }
+    throw new Error('one of its faces is no side of an outline');
+  };
+  const edges = pairs => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(face)); } } return out; };
+  const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
     // The frame moves along. A mirrored one is made right-handed again by turning its vertical direction.
@@ -81,7 +97,7 @@ export function fromFeatures(K, doc, built) {
     const o = T(p.o), turn = w => sub(T(add(p.o, w)), o), h = turn(p.h), n = turn(p.n), v = cross(n, h), there = { o, h, v, n };
     const pr = op.kind === 'hole' ? null : op.profile, at = q => T(to3(p, ...q)), name = `${op.name}_${tag}`;
     if (op.kind === 'hole') {
-      const { thread, counterbore: head, bottom } = op, [made] = bore(name, at([op.x, op.y]), n, h, { r: op.diameter / 2, depth: op.depth, head, thread, bottom }, box);
+      const { thread, counterbore: head, bottom, countersink: sunk } = op, [made] = bore(name, at([op.x, op.y]), n, h, { r: op.diameter / 2, depth: op.depth, head, thread, bottom, sunk }, box);
       return made;
     }
     const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
@@ -89,9 +105,14 @@ export function fromFeatures(K, doc, built) {
     const { frame: _f, ...rest } = op;
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
   });
+  // A full turn about an axis of the origin of the one feature right before it stays a pattern.
+  const ring = (f, seen) => {
+    if (f.type !== 'circpattern' || f.features?.length !== 1 || rows[f.features[0]]?.length !== 1 || ops[ops.length - 1] !== rows[f.features[0]][0]) return null;
+    if (Math.abs(Math.abs(seen.step * (seen.turns.length + 1)) - 360) > 1e-9 || Math.hypot(...cross(seen.axis.o, seen.axis.d)) > 1e-9) return null;
+    return ['X', 'Y', 'Z'].find((_, i) => Math.abs(Math.abs(seen.axis.d[i]) - 1) < 1e-9);
+  };
   for (const f of doc.features) {
-    // A thread on a face changes no geometry. It is named as missing.
-    if (f.suppressed || f.type === 'sketch' || f.type === 'plane' || f.type === 'thread') continue;
+    if (f.suppressed || f.type === 'sketch' || f.type === 'plane') continue;
     const seen = state.seen[f.id];
     try {
       if (built.errors[f.id]) throw new Error('it was not built');
@@ -102,10 +123,29 @@ export function fromFeatures(K, doc, built) {
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), onto(sk.frame), a, b, sk.sketch);
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last';
-        if (type !== 'simple' && type !== 'counterbored') throw new Error(`a ${type} hole cannot be written yet`);
+        if (type !== 'simple' && type !== 'counterbored' && type !== 'countersunk') throw new Error(`a ${type} hole cannot be written yet`);
         const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last ? clean(V(f.bottomAngle ?? 120)) : null,
+          sunk: type === 'countersunk' ? [clean(V(f.headDepth)), clean(V(f.headAngle))] : null,
           thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) } : null };
         made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box));
+      } else if (f.type === 'shaft' || f.type === 'groove') {
+        // The writer turns about an axis of the sketch, so the sketch gets a frame with its V axis on the axis.
+        const sk = state.sketches[f.sketch], x = seen.axis, o = add(x.o, mul(x.d, dot(sub(sk.frame.o, x.o), x.d))), own = { o, h: cross(x.d, sk.frame.n), v: x.d, n: sk.frame.n }, parts = regions(sk.sketch, sk.name);
+        if (parts.length !== 1 || parts[0].holes.length) throw new Error('only one outline without openings can be turned');
+        let where = onto(own), axis = 'V';
+        if (where.name !== 'frame') { const m = where.map([0, 0]), q = where.map([0, 1]); if (where.at || Math.hypot(...m) > 1e-9) where = { name: 'frame', map: p => p, frame: framed(own) }; else axis = Math.abs(q[1]) > 0.5 ? 'V' : 'H'; }
+        const turn = q => where.map(to2(own, to3(sk.frame, ...q)));
+        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), profile: outline(parts[0].outer, turn, null), axis, angles: seen.angles.map(clean) }];
+      } else if (f.type === 'fillet' || (f.type === 'chamfer' && Math.abs(seen.lengths[0] - seen.lengths[1]) < 1e-9)) {
+        if (f.variable) throw new Error('a fillet with two radii cannot be written yet');
+        made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), edges: edges(seen.pairs) }];
+      } else if ((f.type === 'mirror') && !f.features?.length && origin(seen.plane)) {
+        made = [{ kind: 'mirror', name: f.name, plane: origin(seen.plane) }];
+      } else if (f.type === 'thread') {
+        try { const t = seen.thread; if (t.left) throw new Error('left-hand'); const [wall, cap] = seen.names.map(face); made = [{ kind: 'thread', name: f.name, face: wall, limit: cap, diameter: t.nominal, pitch: clean(t.pitch), depth: clean(t.depth) }]; }
+        catch { left.push(f.name); continue; }
+      } else if (ring(f, seen)) {
+        made = [{ kind: 'circpattern', name: f.name, axis: ring(f, seen), count: seen.turns.length + 1 }];
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
         const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
@@ -117,7 +157,7 @@ export function fromFeatures(K, doc, built) {
       ops.push(...made);
     } catch (e) { const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: unique(ops) };
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: unique(ops), ...(left.length ? { left } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
@@ -234,9 +274,21 @@ export function sketchOf(profile) {
   return entities;
 }
 export function toFeatures(plan) {
-  const out = [];
+  const out = [], made = new Map();
   let planes = 0;
-  plan.operations.forEach(op => {
+  // The name of a face of an earlier pad or pocket as the modeller gives it.
+  const named = t => {
+    const m = made.get(t.feature); if (t.face !== 'side') return `${m.id}:${t.face}`;
+    const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map);
+    const e = E.find(q => q.type !== 'point' && (!ends ? q.type === 'circle' : q.type !== 'circle' && (near(P(q.p1), ends[0]) && near(P(q.p2), ends[1]) || near(P(q.p1), ends[1]) && near(P(q.p2), ends[0])))); return `${m.id}:side:${e.id}`;
+  };
+  plan.operations.forEach((op, n) => {
+    const id = fresh('f'), edge = pair => ({ k: 'edge', f: pair.map(named).sort() });
+    if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
+    if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: 'angle', length: op.length, length2: op.length, angle: 45, edges: op.edges.map(edge) }); return; }
+    if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.plane, features: [] }); return; }
+    if (op.kind === 'circpattern') { out.push({ id, type: 'circpattern', name: op.name, axis: op.axis, count: op.count, mode: 'full', angle: 360, features: [made.get(plan.operations[n - 1].name).id] }); return; }
+    if (op.kind === 'thread') { const wall = named(op.face), limit = op.limit.face, cap = made.get(op.face.feature); out.push({ id, type: 'thread', name: op.name, faces: [{ k: 'face', f: wall }], depth: op.depth, pitch: op.pitch, ...((limit === 'start') === cap.up ? { reverse: true } : {}) }); return; }
     const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
     let support = op.plane || 'XY', map = q => q;
     if (support === 'frame') {
@@ -249,14 +301,22 @@ export function toFeatures(plan) {
     if (op.kind === 'hole') {
       const [x, y] = map([op.x, op.y]);
       put(support, [{ id: fresh('p'), type: 'point', x, y, hole: true }]);
-      out.push({ id: fresh('f'), type: 'hole', name: op.name, sketch: s, reverse: true, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
-        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
+      made.set(op.name, { id });
+      out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: true, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
+        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
       return;
     }
     const pr = op.profile, moved = pr.circle ? { circle: [...map(pr.circle), pr.circle[2]] } : { points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...map(e.slice(1))]) };
-    put(support, sketchOf(moved));
+    const entities = sketchOf(moved), top = support === 'XY' || support === 'YZ' || support === 'ZX' ? PLANES[support].n : unit(cross(op.frame[1], op.frame[2]));
+    put(support, entities); made.set(op.name, { id, entities, map, up: top.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0) > 0 });
+    if (op.kind === 'shaft' || op.kind === 'groove') {
+      // The axis of the writer is an axis of its sketch. Drawn here as a line, because a plane of its own may turn the directions.
+      const a = map([0, 0]), b = map(op.axis === 'H' ? [10, 0] : [0, 10]), p = [fresh('p'), fresh('p')];
+      entities.push({ id: p[0], type: 'point', x: a[0], y: a[1] }, { id: p[1], type: 'point', x: b[0], y: b[1] }, { id: fresh('l'), type: 'line', p1: p[0], p2: p[1], axis: true });
+      out.push({ id, type: op.kind, name: op.name, sketch: s, axis: '', angle1: op.angles[0], angle2: op.angles[1] }); return;
+    }
     const pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
-    out.push({ id: fresh('f'), type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
+    out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });
   });
   return out;
@@ -276,10 +336,11 @@ export function verify(K, plan, shape) {
 }
 
 // The strongest plan there is: the features themselves, else layers read from the solid.
-export function planFor(K, doc, built) {
+export function planFor(K, doc, built, simple = false) {
   if (!built.state.body) throw new Error('there is no solid yet');
   const shape = built.state.body.shape, tried = [];
-  try {
+  if (simple) tried.push('only pads, pockets and holes were asked for');
+  else try {
     const plan = fromFeatures(K, doc, built), proof = verify(K, plan, shape);
     if (proof.ok) return { plan, proof, how: 'features' };
     tried.push(proof.why);
