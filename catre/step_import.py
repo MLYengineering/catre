@@ -336,7 +336,7 @@ def read(path, *, normalize=False):
     return recognize(read_solid(path), normalize=normalize)
 
 
-def convert(source, destination, *, normalize=False, rounded=False, tangencies=False):
+def convert(source, destination, *, normalize=False, rounded=False, tangencies=False, constrain_outline=False):
     """Recognize, compile, check the emitted solid against STEP, then publish once."""
     from . import editor
     from .mounting_io import publish
@@ -345,10 +345,11 @@ def convert(source, destination, *, normalize=False, rounded=False, tangencies=F
     need(out.suffix.lower() == '.catpart' and not out.exists() and not out.is_symlink(),
          'expected an unused .CATPart destination')
     need(not tangencies or rounded, 'tangencies require a rounded import')
+    need(not constrain_outline or rounded, 'outline constraints require a rounded import')
     if rounded:
         from . import rounded_step
         need(not normalize, 'rounded import already fits a placement')
-        return rounded_step.convert(source, out, tangencies=tangencies)
+        return rounded_step.convert(source, out, tangencies=tangencies, constrain_outline=constrain_outline)
     design, comparison = read(source, normalize=normalize)
     raw, result = design.build(verify_structure=True)
     solid = result['solid']

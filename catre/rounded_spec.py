@@ -2,11 +2,11 @@
 from dataclasses import replace
 
 from . import feature_groups, radius, section_profile
-from .construct import frame, integer, radius_fields, scalar, u32, vocabulary
-from .foundation import PREFIX, compact, fields, prefix, stamp
+from .construct import constraint_fields, frame, integer, offset_fields, radius_fields, scalar, u32, vocabulary
+from .foundation import PREFIX, compact, fields, obj, prefix, stamp
 from .hole_fields import WORDS
 from .hole_spec import hide_sketches
-from .links import indexed, references, vector
+from .links import CORNER_TYPE, indexed, offset_links, references, vector
 from .scope import need
 from .spec_stream import assemble, dictionary
 from .through63 import Through
@@ -47,7 +47,38 @@ def _dimension(base, objects, links, arc, value, index, length_id):
            (28, 0xffffffff, key))
 
 
-def compose(block, *, identity, plan, tangencies=False):
+def _outline(base, objects, links, drivers):
+    """Append four axis relations and four scalar/constraint pairs.
+
+    The first Hole reserves offsets 93..131 and 140..141. Keep its IDs
+    stable. Use gaps 8..11 for Offset and 132..139 for ConstraintDYS.
+    """
+    from .rounded_sketch import _link, _tick
+
+    for i, (serial, kind, pair, value) in enumerate(drivers):
+        tick = base.stamp+_tick(serial)
+        if value is None:
+            descriptor = CORNER_TYPE[:30]+u32(kind)+CORNER_TYPE[34:]
+            targets = vector(*pair)
+            items = [('ftype', descriptor), ('elts', targets), ('blocs', targets), ('father', 15)]
+            attrs = constraint_fields(base.ref, bytes.fromhex)
+        else:
+            length, oid = serial-1, base.ident+8+(i-4)
+            header = (b'\0\0'+base.ref('LENGTH')+base.ref('Offset')+b'\xea'+u32(length)
+                      +stamp(tick-2)+integer(oid)+integer(base.group)+b'\x81\x03'+compact(22))
+            tail = b'\x84\x96\x82'+base.ref('LENGTH')+scalar(value)+b'\x81I'
+            objects.append(frame(5, b'\2'+frame(6, header)+frame(7, b'\xfe')+tail))
+            links.append(frame(9, b'\x14\x01'+compact(22)+compact(serial)+frame(10, b'\xfe')))
+            attrs = offset_fields(base.ref, oid)
+            items = offset_links(15, *pair, length, oid)
+        need(serial == len(objects)+1, 'outline group offset')
+        ids = compact(21+i)+integer(base.ident+132+i)+integer(base.group)*2
+        objects.append(obj(base, 'ConstraintDYS', 'ConstraintDYS', serial, tick, ids,
+                           129+28, 8, attrs, tick+1))
+        links.append(_link(base, 28, (15, 2), items))
+
+
+def compose(block, *, identity, plan, tangencies=False, constrain_outline=False):
     from . import rounded_sketch
 
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
@@ -70,8 +101,9 @@ def compose(block, *, identity, plan, tangencies=False):
         # the new rows. Only the specification is built twice.
         draft = compose(block, identity=identity, plan=plan)
         tangents = tuple(rounded_sketch.tangent_rows(draft, base))
-    profile, relations = rounded_sketch.rows(block, base, plan.section,
-                                             constraints=dimensions, tangents=tangents)
+    drivers = rounded_sketch.outline_drivers(block, plan.section) if constrain_outline else ()
+    profile, relations = rounded_sketch.rows(block, base, plan.section, constraints=dimensions,
+                                             tangents=tangents, drivers=drivers)
     objects = list(prefix(base, root).values())+profile
     links = [None]*14+relations
     arcs = [e for e in section_profile.indexed_ring(plan.section)['edges'] if e['kind'] == 'arc']
@@ -83,6 +115,7 @@ def compose(block, *, identity, plan, tangencies=False):
         objects.append(row)
         links.append(link)
 
+    _outline(base, objects, links, drivers)
     previous = (25, base.ident+48)
     members = [(15, base.ident+39), previous]
     private = []

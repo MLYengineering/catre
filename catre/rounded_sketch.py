@@ -112,7 +112,29 @@ def tangent_rows(spec, base):
         yield (serial, oid), pair, row, link
 
 
-def rows(block, base, section, *, constraints=(), tangents=()):
+def outline_drivers(block, section):
+    """Return (solver serial, type, ordered operands, mm) for the centered Pad.
+
+    The loop can start at any corner. Classify sides by traversal direction.
+    A point on one support measured against the opposite line fixes the span
+    without making the trimmed length or the parallelism a second driver.
+    """
+    path = segments(indexed_ring(section))
+    sides = {edge.direction: (s, 37+2*i)
+             for i, (s, edge) in enumerate(zip(_EDGES[::2], path[::2], strict=True))}
+    left, x = sides[0, -1]
+    bottom, y = sides[1, 0]
+    right, opposite_x = sides[0, 1]
+    top, opposite_y = sides[-1, 0]
+    return ((97, 50, (left, 20), None), (98, 49, (bottom, 19), None),
+            (99, 50, (right, 20), None), (100, 49, (top, 19), None),
+            (102, 33, (opposite_x, left), block.width),
+            (104, 33, (opposite_y, bottom), block.depth),
+            (106, 33, (x, 20), block.width/2),
+            (108, 33, (y, 19), block.depth/2))
+
+
+def rows(block, base, section, *, constraints=(), tangents=(), drivers=()):
     """Return object and link lists for rows 15–72, without prefix or dimensions.
 
     Each optional radius constraint contributes its (serial, identifier) in
@@ -179,6 +201,11 @@ def rows(block, base, section, *, constraints=(), tangents=()):
         need(constraints and len(tangents) == 8, 'incomplete tangent group')
         for entry, pair, _, _ in tangents:
             entries.append(entry)
+            children.extend(s for s in pair if s not in children)
+    if drivers:
+        need(tangents and len(drivers) == 8, 'incomplete outline group')
+        for i, (serial, _, pair, _) in enumerate(drivers):
+            entries.append((serial, base.ident+132+i))
             children.extend(s for s in pair if s not in children)
     members = [16, 17, *range(21, 25), *range(37, 49), *range(53, 73), *(s for s, _ in entries[len(_TIES):])]
     for key, old, new in (('_FtrList', 18, len(members)), ('bloc_children', 8, len(children))):

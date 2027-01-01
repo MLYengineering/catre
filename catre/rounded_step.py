@@ -19,11 +19,11 @@ def _placement(plan):
     return pose
 
 
-def convert(source, destination, *, tangencies=False):
+def convert(source, destination, *, tangencies=False, constrain_outline=False):
     """Recognize in a local frame and compare the emitted shell in the original pose."""
     solid = step_import.read_solid(source)
     plan, _ = section_reader.recognize(solid)
-    raw, report = rounded_part.build(plan, tangencies=tangencies)
+    raw, report = rounded_part.build(plan, tangencies=tangencies, constrain_outline=constrain_outline)
     stored = stored_solid(raw, report)
     comparison = machining.compare(solid, step_frame.transform(stored, _placement(plan)))
     comparison.update(local_to_source_mm=plan.pose, history_inferred=True)

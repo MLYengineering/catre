@@ -25,22 +25,26 @@ from .section_profile import Corner
 from .spec_stream import parse
 
 
-def _render(plan, identity, *, tangencies=False):
+def _render(plan, identity, *, tangencies=False, constrain_outline=False):
     block = section_cgm._stock(plan)
     need(1 <= len(plan.bores) <= 4, 'expected one to four through Holes')
     journal = section_cgm.journal(plan)
     counter = 146+60*(len(plan.bores)-1)
     entries = project(identity, 'M5_11.CATPart', block, check=parse,
-                      make=partial(rounded_spec.compose, plan=plan, tangencies=tangencies),
+                      make=partial(rounded_spec.compose, plan=plan, tangencies=tangencies or constrain_outline,
+                                   constrain_outline=constrain_outline),
                       product_id=identity.line_id+counter)
     raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
                          graph_builder=lambda cg, spec, a: rounded_history.history(cg, spec, a, journal))
     return display.with_display(raw, variant='rounded')
 
 
-def dimensions(plan):
+def dimensions(plan, *, constrain_outline=False):
     """Use the neutral plan's stable radius and bore names, plus signed-side offsets."""
     values = {'pad.height': plan.length, **plan.drivers()}
+    if constrain_outline:
+        stock = section_cgm._stock(plan)
+        values.update({'pad.width': stock.width, 'pad.length': stock.depth})
     for i, bore in enumerate(plan.bores, 1):
         for axis, value in zip('xy', bore.center, strict=True):
             if value:
@@ -53,13 +57,20 @@ def _with_values(plan, values):
     ordered = sorted(plan.section, key=lambda c: c.xy)
     corners = {c.xy: values[f'round{i}.radius'] for i, c in enumerate(ordered, 1)}
     section = tuple(replace(c, radius=corners[c.xy]) for c in plan.section)
+    constrained = 'pad.width' in values
+    if constrained:
+        # The offline plan stays centered. Each span change also updates
+        # the corresponding origin distance in the generated sketch.
+        half = values['pad.width']/2, values['pad.length']/2
+        section = tuple(replace(c, xy=tuple(copysign(v, s) for v, s in zip(half, c.xy)))
+                        for c in section)
     bores = []
     for i, b in enumerate(plan.bores, 1):
         center = tuple(copysign(values.get(f'bore{i}.offset_{a}', 0.), v)
                        for a, v in zip('xy', b.center, strict=True))
         bores.append(replace(b, center=center, diameter=values[f'bore{i}.diameter']))
     result = replace(plan, length=values['pad.height'], section=section, bores=tuple(bores))
-    need(dimensions(result) == values, 'changed dimension binding')
+    need(dimensions(result, constrain_outline=constrained) == values, 'changed dimension binding')
     return result
 
 
@@ -85,7 +96,8 @@ def _read(raw, regions):
     need(all(mesh[k] == body[k] for k in ('vertices', 'edges', 'faces')), 'display topology')
     structure = structure_check.check(raw)
     need(structure['operations'] == [c.kind for c in chain], 'feature order')
-    return plan, dict(operations=structure['operations'], editable_mm=dimensions(plan), profile=profile,
+    editable = dimensions(plan, constrain_outline='outline_constraints' in profile)
+    return plan, dict(operations=structure['operations'], editable_mm=editable, profile=profile,
                       history=history, topology={k:body[k] for k in ('vertices', 'edges', 'faces')},
                       display=mesh, structure=structure, sha256=sha256(raw).hexdigest(),
                       native_edit_verified=False, tangent_constraint_verified=bool(profile.get('tangent_pairs')))
@@ -100,7 +112,8 @@ def inspect(raw):
         need((host, slot) == (0x56c00008, 0x3b), 'unsupported document family')
         identity = Identity(epoch, nonce)
         plan, report = _read(raw, regions)
-        need(_render(plan, identity, tangencies=report['tangent_constraint_verified']) == raw,
+        need(_render(plan, identity, tangencies=report['tangent_constraint_verified'],
+                     constrain_outline='outline_constraints' in report['profile']) == raw,
              'stale display or noncanonical document')
         return plan, report
     except (StructError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError,
@@ -108,9 +121,11 @@ def inspect(raw):
         raise ValueError('unsupported rounded plate') from exc
 
 
-def build(plan, *, identity=None, tangencies=False):
-    """Compile and verify a local Pad, optionally constraining all eight line–arc junctions."""
+def build(plan, *, identity=None, tangencies=False, constrain_outline=False):
+    """Compile a local Pad. Constraining the outline includes all eight tangencies."""
     need(type(tangencies) is bool, 'expected a boolean tangency option')
+    need(type(constrain_outline) is bool, 'expected a boolean outline option')
+    tangencies = tangencies or constrain_outline
     uid = identity if identity is not None else Identity(int(time()), 4096+randbelow(61440))
     need(type(uid) is Identity and uid == Identity(uid.epoch, uid.nonce)
          and all(type(n) is int and 0 < n < 0xffffffff for n in (uid.epoch, uid.nonce)), 'document identity')
@@ -125,9 +140,10 @@ def build(plan, *, identity=None, tangencies=False):
                for a, b in zip(corners, corners[1:]+corners[:1]))
     if area < 0:
         plan = replace(plan, section=corners[::-1])
-    raw = _render(plan, uid, tangencies=tangencies)
+    raw = _render(plan, uid, tangencies=tangencies, constrain_outline=constrain_outline)
     recovered, report = inspect(raw)
     need(report['tangent_constraint_verified'] == tangencies, 'tangency coverage changed')
+    need(('outline_constraints' in report['profile']) == constrain_outline, 'outline coverage changed')
     need(dimensions(plan) == dimensions(recovered) and plan.bores == recovered.bores
          and sorted(plan.section, key=lambda c:c.xy) == sorted(recovered.section, key=lambda c:c.xy),
          'round trip changed the design')

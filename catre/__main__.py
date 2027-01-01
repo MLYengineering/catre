@@ -19,6 +19,8 @@ def main():
     shape.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
     shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–4 through Holes')
     step.add_argument('--tangencies', action='store_true', help='add eight line–arc constraints with --rounded')
+    step.add_argument('--constrain-outline', action='store_true',
+                      help='with --rounded, add tangencies, side directions, spans and center offsets')
     send = sub.add_parser('export-step', help='verify and transfer a canonical catre plate to STEP')
     send.add_argument('source', help='generated .CATPart')
     send.add_argument('out', help='new STEP path')
@@ -90,7 +92,7 @@ def main():
                 elif a.cmd == 'import-step':
                     from .step_import import convert
                     report = convert(a.source, a.out, normalize=a.normalize, rounded=a.rounded,
-                                     tangencies=a.tangencies)
+                                     tangencies=a.tangencies, constrain_outline=a.constrain_outline)
                 else:
                     from .step_export import convert
                     report = convert(a.source, a.out, place_like=a.place_like)

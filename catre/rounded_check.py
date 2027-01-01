@@ -20,6 +20,23 @@ _TOL = 1e-8
 class _Rounded(_Sketches):
     """Reuse the R21 solver checks, allowing trimmed circles with center links."""
 
+    def dimension(self, key, fields, targets, sketch):
+        """The generated outline puts the point first. H-052 reads the opposite order."""
+        if sketch != 15 or fields['ftype'] != 33:
+            return super().dimension(key, fields, targets, sketch)
+        need(set(fields) == {'ftype', 'suffix', '_FtrList', 'values', 'elts', 'blocs', 'father'}
+             and fields['suffix'] == 133 and fields['father'] == sketch and len(targets) == 2
+             and self.rows[targets[0]].kind == '2DPoint'
+             and self.rows[targets[1]].kind in ('2DLine', '2DAxis_HDirection', '2DAxis_VDirection')
+             and self.length_binding(key, fields), 'outline distance binding')
+        length = fields['values'][0][0]
+        node = self.nodes[length]
+        need(length == key-1 and fields['_FtrList'] == [(length, 0)] and node.role == 'Offset'
+             and not self.rows[length].data and node.payload is not None and node.value > 0,
+             'outline distance parameter')
+        self.terminal(key, 'values', node.ident, bytes.fromhex('e8f41737fefe'))
+        return dict(constraint=key, type=33, targets=targets, length=length, mm=node.value)
+
     def tangent(self, rel, targets):
         need(set(rel) == {'ftype', 'suffix', 'elts', 'blocs', 'father'} and rel['suffix'] == 133
              and [self.rows[i].kind for i in targets] == ['2DCircle', '2DLine'],
@@ -58,6 +75,36 @@ def _tangencies(edges, declared):
     need(declared == expected, 'tangent targets do not follow the eight junctions')
 
 
+def _outline_constraints(book, sketch, directions, offsets):
+    """Resolve the four signed supports from geometry, independent of the first edge."""
+    need(len(directions) == len(offsets) == 4 and len({d['length'] for d in offsets}) == 4,
+         'incomplete outline constraints')
+    _, h, v = sketch['axes']
+    vertical = sorted((e for e in sketch['lines'] if e['a'][0] == e['b'][0]), key=lambda e: e['a'][0])
+    horizontal = sorted((e for e in sketch['lines'] if e['a'][1] == e['b'][1]), key=lambda e: e['a'][1])
+    need(len(vertical) == len(horizontal) == 2, 'outline support lines')
+    left, right = vertical
+    bottom, top = horizontal
+    x0, x1 = left['a'][0], right['a'][0]
+    y0, y1 = bottom['a'][1], top['a'][1]
+    need(x0 < 0 < x1 and y0 < 0 < y1 and x0 == -x1 and y0 == -y1, 'outline signed bounds')
+    need([(c['type'], c['targets']) for c in directions] ==
+         [(50, [left['ea'], v]), (49, [bottom['ea'], h]),
+          (50, [right['ea'], v]), (49, [top['ea'], h])], 'outline direction targets')
+    # Equal coordinates at a tied join do not make the arc's handle interchangeable
+    # with the line's handle. In a square, width and height also have equal values.
+    need([d['targets'] for d in offsets] ==
+         [[right['start'], left['ea']], [top['start'], bottom['ea']],
+          [left['start'], v], [bottom['start'], h]], 'outline distance targets')
+    need([d['mm'] for d in offsets] == [x1-x0, y1-y0, -x0, -y0], 'outline distance values')
+    # A reference or inactive relation cannot constrain the sketch (H-191).
+    mode = bytes.fromhex('d506e9d41c01') + ref(book.w, 'CstAttr_Mode') + b'\x82'
+    for constraint in sketch['constraints']:
+        book.packet(constraint['ea'], 'mode_integer', mode)
+        book.packet(constraint['ea'], 'activity_boolean', bytes.fromhex('d508e9d408013782'))
+    return dict(width_mm=x1-x0, height_mm=y1-y0, left_mm=-x0, bottom_mm=-y0, directions=4)
+
+
 def _outline(book, wire):
     """Use the mode order and actual point handles, even at equal coordinates."""
     sketch = book.extract(15)
@@ -75,13 +122,15 @@ def _outline(book, wire):
     pairs = sketch['coincidences']
     joins = {frozenset((edges[i-1]['end'], e['start'])) for i, e in enumerate(edges)}
     need(len(pairs) == 8 and set(map(frozenset, pairs)) == joins, 'disconnected endpoint cycle')
-    dims = sketch['dimensions']
+    radii = [d for d in sketch['dimensions'] if d['type'] == 44]
+    offsets = [d for d in sketch['dimensions'] if d['type'] == 33]
+    directions = [c for c in sketch['constraints'] if c['type'] in (49, 50)]
     tangents = [c['targets'] for c in sketch['constraints'] if c['type'] == 36]
     if tangents:
         need(sketch['indexed'], 'unindexed tangent solver')
         _tangencies(edges, tangents)
-    need(len(dims) == 4 and len(sketch['constraints']) == 12+len(tangents) and
-         {d['targets'][0]: d['mm'] for d in dims if d['type'] == 44} ==
+    need(len(radii) == 4 and len(sketch['constraints']) == 12+len(tangents)+len(directions)+len(offsets) and
+         {d['targets'][0]: d['mm'] for d in radii} ==
          {e['ea']: e['radius'] for e in sketch['circles']},
          'radius constraint coverage')
     for edge, segment in zip(edges, wire, strict=True):
@@ -96,9 +145,12 @@ def _outline(book, wire):
         else:
             need(segment.direction is not None and
                  dist(edge['coefficients'][2:4], segment.direction) < _TOL, 'line and wire disagree')
-    result = dict(sketch=sketch['ea'], edges=len(edges), point_ties=len(pairs), radius_constraints=len(dims))
+    result = dict(sketch=sketch['ea'], edges=len(edges), point_ties=len(pairs), radius_constraints=len(radii))
     if tangents:
         result['tangent_pairs'] = tangents
+    if directions or offsets:
+        need(len(tangents) == 8, 'incomplete outline constraints')
+        result['outline_constraints'] = _outline_constraints(book, sketch, directions, offsets)
     return result
 
 
