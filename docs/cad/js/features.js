@@ -51,8 +51,8 @@ export const FEATURES = {
   },
   plane: {
     label: 'Plane', make: () => ({ mode: 'offset', ref: 'XY', offset: 20, axis: 'X', angle: 45 }),
-    fields: [{ key: 'mode', kind: 'choice', label: 'Plane type', options: [['offset', 'Offset from plane'], ['angle', 'Angle to plane']] }, { key: 'ref', kind: 'plane', label: 'Reference' },
-      num('offset', 'Offset', 'mm', { when: f => f.mode !== 'angle' }), { key: 'axis', kind: 'axis', label: 'Rotation axis', when: f => f.mode === 'angle' }, num('angle', 'Angle', '°', { when: f => f.mode === 'angle' }), { key: 'reverse', kind: 'bool', label: 'Reverse direction', when: f => f.mode !== 'angle' }],
+    fields: [{ key: 'mode', kind: 'choice', label: 'Plane type', options: [['offset', 'Offset from plane'], ['angle', 'Angle to plane'], ['fixed', 'Fixed']] }, { key: 'ref', kind: 'plane', label: 'Reference', when: f => f.mode !== 'fixed' },
+      num('offset', 'Offset', 'mm', { when: f => f.mode === 'offset' }), { key: 'axis', kind: 'axis', label: 'Rotation axis', when: f => f.mode === 'angle' }, num('angle', 'Angle', '°', { when: f => f.mode === 'angle' }), { key: 'reverse', kind: 'bool', label: 'Reverse direction', when: f => f.mode === 'offset' }],
   },
   solid: { label: 'Imported solid', short: 'Solid', make: () => ({}), fields: [{ key: 'operation', kind: 'choice', label: 'Operation', options: [['add', 'Add'], ['remove', 'Remove'], ['intersect', 'Intersect']] }] },
 };

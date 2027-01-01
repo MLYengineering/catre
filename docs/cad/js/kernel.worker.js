@@ -2,6 +2,8 @@
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
+import * as freecad from './freecad.js';
+import { macroFor } from './macro.js';
 import { unpacked } from './load.js';
 
 let K, doc = null, built = null;
@@ -31,6 +33,7 @@ const calls = {
     if (bad) throw new Error(`A feature is not built: ${bad}`);
     return planFor(K, doc, b);
   },
+  macro() { built = K.build(doc); if (!built.state.body) throw new Error('There is no solid yet.'); return macroFor(K, doc, built); },
   // A STEP file as features where its solid is a stack of layers, else as one solid.
   importStep({ bytes, name }) {
     const shape = K.fromStep(bytes);
@@ -40,6 +43,8 @@ const calls = {
     } catch { /* keep the solid */ }
     return { features: [{ id: `f${Date.now().toString(36)}`, type: 'solid', name: 'Solid.1', brep: K.brep(shape) }], how: 'solid', count: 1 };
   },
+  importFreecad({ bytes, name }) { return freecad.read(new Kernel(K.oc), bytes, name); },
+  freecad() { if (!need()) return null; return freecad.write(K, doc, n => K.build(doc, n)); },
   importPlan({ plan }) { return { features: toFeatures(plan) }; },
 };
 

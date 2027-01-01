@@ -21,6 +21,21 @@ test('features on top, from the side and in patterns keep their names', () => {
     sketch('S4', circle(0, 10, 3), 'YZ'), { id: 'C', type: 'pocket', name: 'Cross', sketch: 'S4', symmetric: true, limit1: { value: 70 } }]);
   assert.equal(r.how, 'features'); assert.ok(r.plan.operations.some(o => o.name === 'Cross' && o.plane === 'YZ')); plans.mixed = r.plan;
 });
+test('threads, heads and pointed bottoms stay holes from every side, and sketches stay on slanted planes', () => {
+  const side = { k: 'face', f: 'P1:side:x' }, lines = rect(-60, -40, 60, 40); lines[5].id = 'x';
+  const { r } = make('sides', [sketch('S1', lines), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 30 } },
+    sketch('S2', spot(-40, 20), top), { id: 'H1', type: 'hole', name: 'Tapped', sketch: 'S2', diameter: 8.376, limit: { value: 18 }, bottom: 'v', bottomAngle: 120, thread: { designation: 'M10', pitch: 1.5, depth: 12 } },
+    sketch('S3', spot(10, 15), side), { id: 'H2', type: 'hole', name: 'Side', sketch: 'S3', diameter: 6, limit: { value: 12 }, holeType: 'counterbored', headDiameter: 10, headDepth: 3 },
+    { id: 'M', type: 'mirror', name: 'M', plane: 'YZ', features: ['H1', 'H2'] },
+    { id: 'Q', type: 'plane', name: 'Plane.1', mode: 'angle', ref: 'XY', axis: 'X', angle: 30 }, sketch('S4', rect(-5, -10, 15, 10), 'Q'), { id: 'K', type: 'pocket', name: 'Slanted', sketch: 'S4', symmetric: true, limit1: { value: 4 } }]);
+  assert.equal(r.how, 'features', JSON.stringify(r.because)); const o = n => r.plan.operations.find(q => q.name === n);
+  assert.deepEqual([o('Tapped').plane, o('Tapped').thread.diameter, o('Tapped').bottom, o('Side').counterbore], ['frame', 10, 120, [10, 3]]);
+  assert.equal(o('Slanted').plane, 'frame'); assert.equal(r.plan.operations.filter(q => q.kind === 'hole').length, 4); plans.sides = r.plan;
+});
+test('the constraints of a sketch go along by edge, corner and centre', () => {
+  const s = structuredClone(EXAMPLES['Mounting bracket'].features.find(f => f.name === 'Sketch.3')); s.support = 'XY'; const { r } = make('kept', [sketch('S1', rect(-60, -40, 60, 40)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 9 } }, s, { id: 'K', type: 'pocket', name: 'K', sketch: s.id, reverse: true, limit1: { mode: 'last' } }]);
+  const kinds = r.plan.operations[1].profile.constraints.map(c => c[0]).sort(); assert.deepEqual(kinds, ['distance', 'distance', 'horizontal', 'radius']);
+});
 test('a rounded plate is read from its solid, a fillet along the top is refused', () => {
   const plate = [sketch('S1', rect(-60, -40, 60, 40)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 20 } }];
   const { r } = make('rounded', [...plate, { id: 'F', type: 'fillet', name: 'F', radius: 10, edges: [[60, 40], [-60, 40], [60, -40], [-60, -40]].map(([x, y]) => ({ k: 'edge', at: [x, y, 10] })) }]);

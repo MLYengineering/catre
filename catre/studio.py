@@ -57,6 +57,45 @@ def _number(x, what, low=-LIMIT, high=LIMIT):
     return float(x)
 
 
+def _unit(v, what):
+    v = [_number(x, what, -2, 2) for x in v]
+    demand(len(v) == 3 and abs(hypot(*v)-1) < 1e-9, f'{what}: a direction has the length 1')
+    return v
+
+
+def _place(op, what):
+    """The plane of a sketch: one of the three of the origin, or a frame of origin, horizontal and vertical."""
+    if op.get('plane', 'XY') != 'frame':
+        demand(op.get('plane', 'XY') in FRAMES, f'{what}: a sketch lies on XY, YZ, ZX or in a frame')
+        return dict(plane=op.get('plane', 'XY'))
+    demand(len(op.get('frame') or ()) == 3, f'{what}: a frame is an origin and two directions')
+    o, h, v = op['frame']
+    o, h, v = [_number(x, what) for x in o], _unit(h, what), _unit(v, what)
+    demand(abs(sum(a*b for a, b in zip(h, v))) < 1e-9, f'{what}: the directions of a frame are at right angles')
+    return dict(plane='frame', frame=[o, h, v])
+
+
+def _cross(a, b):
+    return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]
+
+
+KEPT = ('horizontal', 'vertical', 'length', 'radius', 'distance')
+
+
+def _constraints(found, n, what):
+    """Constraints of an outline. An edge is its number, a corner 'p' and the number, a centre 'c' and the number."""
+    out = []
+    for c in found or ():
+        kind, *refs = c
+        demand(kind in KEPT and len(refs) == (2 if kind == 'distance' else 1), f'{what}: {kind!r} is no constraint that is written')
+        edge = lambda r: type(r) is int and 0 <= r < n
+        good = edge(refs[0]) if kind != 'distance' else (type(refs[0]) is str and refs[0][:1] in 'pc' and refs[0][1:].isdigit()
+                                                         and int(refs[0][1:]) < n and refs[1] in ('H', 'V'))
+        demand(good, f'{what}: a constraint names an element that is not there')
+        out.append([kind, *refs])
+    return out
+
+
 def _profile(p, what):
     demand(type(p) is dict, f'{what}: no profile')
     if 'circle' in p:
@@ -78,7 +117,8 @@ def _profile(p, what):
             demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line or an arc with a point on it')
             out.append(['arc', _number(e[1], what), _number(e[2], what)])
     demand(len(points) > 2 or any(e[0] == 'arc' for e in out), f'{what}: two lines enclose nothing')
-    return dict(points=points, edges=out)
+    kept = _constraints(p.get('constraints'), len(points), what)
+    return dict(points=points, edges=out, **({'constraints': kept} if kept else {}))
 
 
 def checked(plan):
@@ -100,22 +140,25 @@ def checked(plan):
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
                        depth=None if op.get('depth') is None else _number(op['depth'], name, 0.01))
+            if op.get('plane', 'XY') != 'XY':
+                new.update(_place(op, name))
             if op.get('counterbore'):
                 d, t = (_number(v, name, 0.01) for v in op['counterbore'])
-                demand(d > new['diameter'] and new['depth'] is not None and t < new['depth'],
-                       f'{name}: a counterbore is wider and shorter than its blind hole')
+                demand(d > new['diameter'] and (new['depth'] is None or t < new['depth']),
+                       f'{name}: a counterbore is wider and shorter than its hole')
                 new['counterbore'] = [d, t]
+            if op.get('bottom') is not None:
+                demand(new['depth'] is not None, f'{name}: a hole that runs through has no bottom')
+                new['bottom'] = _number(op['bottom'], f'{name}, angle of the bottom', 1, 179)
             if op.get('thread'):
                 t = op['thread']
                 new['thread'] = {k: _number(t.get(k), f'{name}, thread {k}', 0.01) for k in ('diameter', 'pitch', 'depth')}
                 demand(new['thread']['diameter'] > new['diameter'], f'{name}: a thread is wider than its hole')
                 demand(new['depth'] is None or new['thread']['depth'] <= new['depth'], f'{name}: the thread is longer than the hole')
         else:
-            plane = op.get('plane', 'XY')
-            demand(plane in FRAMES, f'{name}: a sketch lies on XY, YZ or ZX')
             a, b = _number(op.get('from', 0), name), _number(op.get('to'), name)
             demand(b-a >= 0.001, f'{name}: it has no thickness')
-            new = {'kind': kind, 'name': name, 'plane': plane, 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
+            new = {'kind': kind, 'name': name, **_place(op, name), 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
         out.append(new)
     return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out)
 
@@ -177,7 +220,8 @@ def _halved(profile):
         else:
             edges += [['arc', *at(.25)], ['arc', *at(.75)]]
             points.append(at(.5))
-    return dict(points=points, edges=edges)
+    kept = profile.get('constraints') if len(points) == len(profile['points']) else None
+    return dict(points=points, edges=edges, **({'constraints': kept} if kept else {}))
 
 
 # ---------------------------------------------------------------- the complete route
@@ -187,6 +231,7 @@ def _design(plan):
     from . import generator
     pad, *rest = plan['operations']
     demand(pad['plane'] == 'XY' and pad['from'] == 0, 'the plate does not start on XY')
+    demand(all(op.get('plane', 'XY') == 'XY' for op in rest), 'a feature from another side')
     size = centred(pad['profile'])
     demand(size is not None, 'the plate is not a centred rectangle')
     height = pad['to']
@@ -206,6 +251,7 @@ def _design(plan):
     holes = [op for op in rest if op['kind'] == 'hole']
     demand(not any('counterbore' in op for op in holes), 'a counterbored hole')
     demand(not any('thread' in op for op in holes), 'a threaded hole')
+    demand(not any('bottom' in op for op in holes), 'a pointed hole')
     if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
         demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
@@ -310,7 +356,7 @@ def _adapt(raw, feature, op, sketch, behind=None):
             fresh += 1
 
     home = doc.find(sketch)
-    if op['plane'] != 'XY':
+    if op['plane'] not in ('XY', 'frame'):
         support = doc.links[home]['links']['AbsoluteAxis']
         h, v = FRAMES[op['plane']]
         put(support, _reals(doc, support, [*h, *v, 0.0, 0.0, 0.0]))
@@ -367,6 +413,60 @@ def _adapt(raw, feature, op, sketch, behind=None):
     spec = outline182.rebuild(doc, dict(made(s, p, doc.cut.spans) for s, p in rows.items()),
                               dict(made(s, p, doc.cut.link_spans) for s, p in links.items()))
     return k24.assemble(regions, {SPEC: spec}), set(rows) | set(links)
+
+
+# The fields of SketchSupport where a sketch stands by its numbers alone, as the section sketch of every Hole does.
+ALONE = {'GenerElts': 'e9c0170437', 'SupportElts': 'e9f4170437', 'SupportMode': 'e8d41c3786', 'OriginElts': 'e9f4170437', 'OriginMode': 'e9d41c0437',
+         'OrientElts': 'e9f4170437', 'OrientMode': 'e9d41c0437', 'OrientDirection': 'e9d41c0437'}
+
+
+def _placed(raw, sketch, frame):
+    """A sketch led away from its origin plane into a frame: origin, horizontal and vertical direction."""
+    from tools import graft172, k24, outline182
+    from .check_document import read_regions
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    support = doc.links[sketch]['links']['AbsoluteAxis']
+    i = doc.index[support]
+    o, link, tokens, _ = doc.rows[i]
+    demand('GenerElts' in link['links'] and len(link['frames']) == 2, 'the sketch does not stand on a plane')
+    origin, h, v = frame
+    pieces = _reals(doc, support, [*h, *v, *origin])
+    for f, after in zip(o['fields'], o['fields'][1:]):
+        if f['name'] == 'GenerElts':
+            # No plane is seen any more. A section sketch has this number here.
+            seen = next(t for t in tokens if t.kind == 'ident' and f['at'] < t.start < f['marker_at'])
+            pieces.append((seen.start, seen.end, graft172.compact(833)))
+        if f['name'] == 'DataBloc':
+            at = f['marker_at']
+            demand(doc.spec[at] == 0xe0, 'the numbers of the sketch are not in their known form')
+            pieces.append((at, at+1, b'\xf4'))
+        elif f['name'] in ALONE:
+            start = f['marker_at']-1
+            stop = after['at']
+            # A field ends with one FE, a reference or a list with two.
+            tail = b'\xfe' if f['name'] == 'SupportMode' else b'\xfe\xfe'
+            pieces.append((start, stop, bytes.fromhex(ALONE[f['name']])+tail))
+    a, b = doc.cut.spans[i]
+    row = graft172.rewrite(doc.spec, a, b, [], o['frames'], None, pieces)
+    word = outline182.name_token(doc, support, 'GenerElts')
+    a, b = doc.cut.link_spans[i]
+    links = graft172.rewrite(doc.spec, a, b, [], link['frames'], None, [(word.start, link['spans']['GenerElts'][1], b'')])
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row}, {i: links})})
+
+
+def _drilled(raw, feature, op):
+    """A hole led into a frame. Its axis is the normal of the frame, its section sketch stands on the axis."""
+    o, h, v = op['frame']
+    n = _cross(h, v)
+    doc = _doc(raw)
+    me = doc.find(feature)
+    own = doc.links[me]['links']
+    raw = _placed(raw, own['Sketch'], op['frame'])
+    at = [o[k]+op['x']*h[k]+op['y']*v[k] for k in range(3)]
+    doc = _doc(raw)
+    support = doc.links[own['Profile']]['links']['AbsoluteAxis']
+    return _rewritten(raw, {support: _reals(doc, support, [*n, *h, *at])})
 
 
 def _rewritten(raw, rows):
@@ -450,6 +550,8 @@ def _outlined(raw, sketch, profile):
     n = len(shape['points'])
     first = next((i for i, e in enumerate(shape['edges']) if e[0] == 'line'), None)
     demand(first is not None, 'an outline of arcs alone is not written')
+    kept = [[k, *(r if r in ('H', 'V') else (r-first) % n if type(r) is int else f'{r[0]}{(int(r[1:])-first) % n}' for r in refs)]
+            for k, *refs in shape.pop('constraints', ())]
     shape = {k: v[first:]+v[:first] for k, v in shape.items()}
     edges = [dict(kind=e[0], start=i, end=(i+1) % n, **({'via': tuple(e[1:])} if e[0] == 'arc' else {}))
              for i, e in enumerate(shape['edges'])]
@@ -462,11 +564,38 @@ def _outlined(raw, sketch, profile):
         raw = outline182.tangent(raw, sketch)[0]
     except graft172.Refused as exc:
         demand('without a tangency' in str(exc), str(exc))
-    return _settled(raw, sketch)
+    return _held(_settled(raw, sketch), sketch, shape, kept)
 
+
+def _held(raw, sketch, shape, kept):
+    """The outline with its constraints. One that no row at hand fits is left out: the geometry stays where it is."""
+    from tools import constrain186, graft172
+    near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
+    for kind, *refs in kept:
+        doc = _doc(raw)
+        drawn = constrain186.Sketch(doc, doc.find(sketch))
+        i = refs[0] if type(refs[0]) is int else int(refs[0][1:])
+        a, b = shape['points'][i], shape['points'][(i+1) % len(shape['points'])]
+        ends = {s: drawn.end_points(s) for s in drawn.lines}
+        ends.update({s: (drawn.points[c['start']], drawn.points[c['end']]) for s, c in drawn.circles.items()})
+        edge = next((s for s, (p, q) in ends.items() if (near(p, a) and near(q, b) or near(p, b) and near(q, a))
+                     and (s in drawn.lines) == (shape['edges'][i][0] == 'line')), None)
+        demand(edge is not None, 'an edge of the outline is not found again')
+        if kind == 'distance':
+            point = drawn.circles[edge]['point'] if refs[0][0] == 'c' and edge in drawn.circles else \
+                next((s for s, p in sorted(drawn.points.items()) if near(p, a)), None)
+            named = [point, refs[1]]
+            source = '++'
+        else:
+            named, source = [edge], 'centre' if kind == 'radius' else 'window'
+        try:
+            raw = constrain186.add(raw, sketch, kind, named, _donor(source))[0]
+        except graft172.Refused:
+            continue
+    return raw
 
 def _settled(raw, sketch):
-    """The list of constraints names the one it last saw, or nothing where the list is empty.
+    """The list of constraints holds the highest identifier it names (H-187), or nothing where it is empty.
 
     Taking constraints out leaves the identifier of one that is gone. It could be given to another object.
     """
@@ -479,12 +608,13 @@ def _settled(raw, sketch):
     o, link, tokens, _ = doc.rows[i]
     left = doc.serials(link['links'].get('Constraints', []))
     field = next(f for f in o['fields'] if f['name'] == 'Constraints')
-    if field['operand'] in {doc.objects[c]['ident'] for c in left}:
+    highest = max((doc.objects[c]['ident'] for c in left), default=0)
+    if field['operand'] == highest:
         return raw
     seen = next(t for t in tokens if t.kind == 'ident' and field['at'] < t.start < field['marker_at'])
     a, b = doc.cut.spans[i]
     row = graft172.rewrite(doc.spec, a, b, [], o['frames'], None,
-                           [(seen.start, seen.end, graft172.compact(doc.objects[left[-1]]['ident'] if left else 0))])
+                           [(seen.start, seen.end, graft172.compact(highest))])
     return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row})})
 
 
@@ -493,20 +623,66 @@ def _hole(op, height):
     from . import counterbore, generator
     from .construct import Block
     from .product import Identity
-    x, y, d = op['x'], op['y'], op['diameter']
+    x, y, d, depth = op['x'], op['y'], op['diameter'], op['depth']
     side = 4*(max(abs(x), abs(y))+d)+1
     if 'counterbore' in op:
         wide, deep = op['counterbore']
-        raw = counterbore.create(Block(side+4*wide, side+4*wide, max(height, op['depth']+1)),
-                                 counterbore.Counterbore(x, y, d, op['depth'], wide, deep), Identity(1798797137, 5002))
-        return raw, 'Bore_Counterbored'
-    if op['depth'] is None:
+        long = depth or max(height, 2*deep)
+        raw = counterbore.create(Block(side+4*wide, side+4*wide, long+1), counterbore.Counterbore(x, y, d, long, wide, deep), Identity(1798797137, 5002))
+        name = 'Bore_Counterbored'
+        if depth is None:
+            raw = _ended(raw, name, None)
+    elif depth is not None and x and y:
+        raw = generator.pad(side, side, max(height, depth+1)).blind_hole(x, y, d, depth, number=1).build()[0]
+        name = 'Bore_Blind'
+    else:
         stock = generator.pad(side, side, height)
         design = stock.axis_hole(x, y, d) if x == 0 or y == 0 else stock.hole(x, y, d, positioned=True)
-        return design.build()[0], 'Bore_Through'
-    demand(x and y, f'{op["name"]}: a blind hole on a sketch axis')
-    raw = generator.pad(side, side, max(height, op['depth']+1)).blind_hole(x, y, d, op['depth'], number=1).build()[0]
-    return raw, 'Bore_Blind'
+        raw, name = design.build()[0], 'Bore_Through'
+        if depth is not None:
+            raw = _ended(raw, name, depth)
+    return raw, name
+
+
+def _with_bottom(raw, feature):
+    """The kind of bottom of the thread as 0. The generated holes leave it empty, no Hole in 771 public parts does (H-188)."""
+    doc = _doc(raw)
+    me = doc.find(feature)
+    fields = doc.objects[me]['fields']
+    i = next(i for i, f in enumerate(fields) if f['name'] == 'ThdBottomType')
+    if fields[i]['value'] is not None:
+        return raw
+    form = next(i for i, f in enumerate(fields) if f['name'] == 'BottomType')
+    # Behind its name the field takes the form of BottomType, which is a 0 of the same kind.
+    after = lambda i: doc.spec[fields[i]['marker_at']-1:fields[i+1]['at']]
+    demand(after(i)[:1] == b'\xe9' and after(form)[:1] == b'\xe8', 'the bottom of the thread is not in its known form')
+    return _rewritten(raw, {me: [(fields[i]['marker_at']-2, fields[i+1]['at'], b'\x82'+after(form))]})
+
+
+def _ended(raw, feature, depth):
+    """A hole with another end: a depth, or up to the last face where there is none."""
+    from tools.graft172 import compact
+    doc = _doc(raw)
+    limit = doc.links[doc.links[doc.find(feature)]['links']['StartLimit']]['links']
+    kind, now = limit['Type'], doc.objects[limit['Type']]['value']
+    a, b = doc.cut.spans[doc.index[kind]]
+    demand(doc.spec[b-3:b] == compact(now)+b'\x81\x49' and now in (0, 1, 3), 'the kind of end of the hole is not in its known form')
+    rows = {kind: [(b-3, b-2, compact(3 if depth is None else 0))]}
+    if depth is not None:
+        rows[limit['Length']] = _value(doc, limit['Length'], depth, None)[0]
+    return _rewritten(raw, rows)
+
+
+def _pointed(raw, feature, angle):
+    """A hole with a V bottom of this angle. Its depth reaches the shoulder, as CATIA measures it (H-201)."""
+    from tools.graft172 import compact
+    doc = _doc(raw)
+    me = doc.find(feature)
+    form = next(f for f in doc.objects[me]['fields'] if f['name'] == 'BottomType')
+    demand(form['value'] == 0 and len(form['places']) == 1, 'the bottom of the hole is not in its known form')
+    at = form['places'][0]
+    turn = doc.links[doc.links[me]['links']['StartLimit']]['links']['BottomAngle']
+    return _rewritten(raw, {me: [(at, at+1, compact(1))], turn: _value(doc, turn, angle, None)[0]})
 
 
 def _feature(op, height):
@@ -514,6 +690,11 @@ def _feature(op, height):
     from . import generator
     if op['kind'] == 'hole':
         raw, name = _hole(op, height)
+        raw = _with_bottom(raw, name)
+        if 'bottom' in op:
+            raw = _pointed(raw, name, op['bottom'])
+        if 'frame' in op:
+            raw = _drilled(raw, name, op)
         return (_threaded(raw, name, op['thread']) if 'thread' in op else raw), name, None
     circle = op['profile'].get('circle')
     if circle:
@@ -529,9 +710,12 @@ def _feature(op, height):
             raw = _outlined(raw, sketch, op['profile'])
     if op['kind'] == 'pocket':
         raw, _ = _adapt(raw, pocket, op, sketch)
-        return raw, pocket, sketch
-    raw, _ = _adapt(raw, 'Pad_Block', op, sketch, behind=pocket)
-    return raw, 'Pad_Block', sketch
+    else:
+        raw, _ = _adapt(raw, 'Pad_Block', op, sketch, behind=pocket)
+        pocket = 'Pad_Block'
+    if 'frame' in op:
+        raw = _placed(raw, _doc(raw).find(sketch), op['frame'])
+    return raw, pocket, sketch
 
 
 def _moved(raw, donor, feature, names):
@@ -556,7 +740,7 @@ def _base(op):
     raw = generator.pad(*size, max(op['to'], 0.1) if op['plane'] == 'XY' else 20).build()[0]
     donor, _, sketch = _feature(dict(op, kind='pocket'), 20)
     raw = _moved(raw, donor, sketch, {sketch: 'Profile_1'})
-    raw, changed = _adapt(raw, 'Pad_Block', op, 'Profile_1')
+    raw, changed = _adapt(raw, 'Pad_Block', dict(op, plane='XY') if 'frame' in op else op, 'Profile_1')
     doc = _doc(raw)
     raw, _ = remove183.remove(raw, doc.below(doc.find('Sketch_Block')))
     me = _doc(raw).find('Pad_Block')
@@ -747,18 +931,24 @@ def _read_hole(doc, s, name):
     demand(diameter, 'its diameter is not read')
     section = doc.links[own['Profile']]['links']['AbsoluteAxis']
     values, _ = sketch178.bloc(doc, section)
-    demand(values is not None, 'its axis is not read')
-    axis, origin = [round(v, 12)+0.0 for v in values[:3]], values[6:]
-    op = dict(kind='hole', name=name, diameter=diameter, depth=None if mode == 3 else _length(doc, limit['Length']))
-    if axis == [0, 0, 1] and abs(origin[2]) < 1e-9:
-        op.update(x=origin[0], y=origin[1])
-    else:
-        op.update(origin=list(origin), axis=axis, x=0.0, y=0.0, placed=True)
+    demand(values is not None and len(values) == 9, 'its axis is not read')
+    spot = sketch178.Sketch(doc, own['Sketch'])
+    demand(len(spot.points) == 1, 'its position sketch does not hold one point')
+    (x, y), = spot.points.values()
+    place = _frame(doc, own['Sketch'])
+    o, h, v = place.get('frame') or [[0.0]*3, *map(list, FRAMES[place['plane']])]
+    at, n = [o[k]+x*h[k]+y*v[k] for k in range(3)], _cross(h, v)
+    demand(max(abs(a-b) for a, b in zip([*at, *n], [*values[6:], *values[:3]])) < 1e-6, 'its section does not stand on its point')
+    op = dict(kind='hole', name=name, x=x, y=y, diameter=diameter, depth=None if mode == 3 else _length(doc, limit['Length']))
+    if place['plane'] != 'XY':
+        op.update(place)
     if flag('Type') == 2:
         low = [doc.objects[t] for t in doc.below(own['TypeObject'])]
         op['counterbore'] = [next(o['value'] for o in low if o['role'] == r) for r in ('Diameter', 'Depth')]
     else:
         demand(not flag('Type'), 'its head form is not read yet')
+    if flag('BottomType') == 1 and mode != 3:
+        op['bottom'] = _length(doc, limit['BottomAngle'])
     if flag('ThreadType') == 1:
         op['thread'] = dict(diameter=_length(doc, own['DiameterThread']), depth=_length(doc, own['ThreadDepth']),
                             pitch=_length(doc, own['Pas']))
@@ -786,6 +976,12 @@ def _same(a, b):
     return False
 
 
+def _level(a, b):
+    """Both sketches lie in one frame."""
+    p, q = a.get('plane', 'XY'), b.get('plane', 'XY')
+    return p == q and (p != 'frame' or max(abs(x-y) for u, v in zip(a['frame'], b['frame']) for x, y in zip(u, v)) < CLOSE)
+
+
 def agrees(plan, other):
     """The differences between two plans. Nothing is left out: an empty list means one design."""
     mine, theirs = plan['operations'], other['operations']
@@ -795,8 +991,10 @@ def agrees(plan, other):
     for a, b in zip(mine, theirs):
         if a['kind'] != b['kind']:
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
+        elif not _level(a, b):
+            out.append(f'{a["name"]}: plane')
         elif a['kind'] == 'hole':
-            for k in ('x', 'y', 'diameter', 'depth', 'counterbore'):
+            for k in ('x', 'y', 'diameter', 'depth', 'counterbore', 'bottom'):
                 p, q = a.get(k), b.get(k)
                 if (p is None) != (q is None) or p is not None and any(
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
@@ -805,8 +1003,8 @@ def agrees(plan, other):
             if any(abs((p.get(k) or 0)-(q.get(k) or 0)) > CLOSE for k in ('diameter', 'pitch', 'depth')):
                 out.append(f'{a["name"]}: thread')
         else:
-            if a['plane'] != b['plane'] or abs(a['from']-b['from']) > CLOSE or abs(a['to']-b['to']) > CLOSE:
-                out.append(f'{a["name"]}: plane or limits')
+            if abs(a['from']-b['from']) > CLOSE or abs(a['to']-b['to']) > CLOSE:
+                out.append(f'{a["name"]}: limits')
             if not _same(a['profile'], b['profile']):
                 out.append(f'{a["name"]}: profile')
     return out

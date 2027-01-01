@@ -395,7 +395,8 @@ export class Kernel {
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'angle') {
+        if (f.mode === 'fixed') state.planes[f.id] = frameFor(f.at, f.normal);
+        else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
           state.planes[f.id] = frameFor(x.o, turn(p.n));
@@ -510,10 +511,20 @@ export class Kernel {
         const open = (f.faces || []).map(r => this.findFace(b, r));
         need(open.length, 'at least one face to open is needed');
         const skin = (base, offset) => {
-          const q = this.topology(base), list = this.list(open.map(i => q.faces[i])), op = new this.oc.BRepOffsetAPI_MakeThickSolid();
-          op.MakeThickSolidByJoin(base.shape, list, offset, 1e-4, this.oc.BRepOffset_Mode.BRepOffset_Skin, false, false, this.oc.GeomAbs_JoinType.GeomAbs_Intersection, false);
-          this.finish(op, 'the wall is too thick for this shape');
-          let shape = op.Shape();
+          // Sharp inner corners first. Rounded parts need the other way of joining the walls.
+          const q = this.topology(base);
+          let op, shape;
+          for (const join of ['GeomAbs_Intersection', 'GeomAbs_Arc']) {
+            op = new this.oc.BRepOffsetAPI_MakeThickSolid();
+            try {
+              op.MakeThickSolidByJoin(base.shape, this.list(open.map(i => q.faces[i])), offset, 1e-4, this.oc.BRepOffset_Mode.BRepOffset_Skin, false, false, this.oc.GeomAbs_JoinType[join], false);
+              this.finish(op, '');
+              shape = op.Shape();
+              if (Math.abs(this.volume(shape)) > 1e-9 && this.explore(shape, 'SOLID').length) break;
+            } catch { /* the other way */ }
+            shape = null;
+          }
+          if (!shape) throw new Error('the wall is too thick for this shape');
           if (this.volume(shape) < 0) shape = shape.Reversed();
           return this.named(op, shape, this.sources(base), f.id, 'wall');
         };
