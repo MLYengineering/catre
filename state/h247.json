@@ -1,0 +1,590 @@
+{
+ "hypothesis": "H-247",
+ "part": "one imported solid without a feature",
+ "catia_tested": false,
+ "bytes": {
+  "box": 40272,
+  "cylinder": 39520,
+  "ring": 42816,
+  "cone": 40113,
+  "torus-edge": 55738
+ },
+ "streams_of_the_box": {
+  "CATProdCont": 1217,
+  "CATPrtCont": 3283,
+  "CGMGeom": 5520,
+  "CATMFBRP": 1109,
+  "CATSeeBodyCont": 24,
+  "CATBRepModeContainer": 224,
+  "CATStdCont": 1141,
+  "CATCGRCont": 4465,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 2374,
+  "CATPreview": 1856
+ },
+ "natives": {
+  "R21": {
+   "designs": {
+    "all": [
+     46,
+     2
+    ]
+   },
+   "rows": {
+    "16": [
+     46,
+     2
+    ]
+   },
+   "body": {
+    "MechanicalTool": [
+     27,
+     1
+    ],
+    "HybridBody": [
+     19,
+     1
+    ]
+   },
+   "order of the rows": {
+    "set in front of the body": [
+     27,
+     1
+    ],
+    "set behind the planes": [
+     19,
+     1
+    ]
+   },
+   "current object": {
+    "GSMTool": [
+     46,
+     2
+    ]
+   },
+   "planes": {
+    "hidden": [
+     46,
+     2
+    ]
+   },
+   "name": {
+    "body and solid have one name": [
+     46,
+     2
+    ]
+   },
+   "fields of the solid": {
+    "MMAlias": [
+     46,
+     2
+    ]
+   },
+   "colour of the solid": {
+    "there": [
+     26,
+     2
+    ],
+    "not there": [
+     20,
+     1
+    ]
+   },
+   "results": {
+    "2 GSMPlane, 8 GSMPlane, 14 GSMPlane, 20 Solid": [
+     46,
+     2
+    ]
+   },
+   "head of the history, by body": {
+    "MechanicalTool: the solid": [
+     27,
+     1
+    ],
+    "HybridBody: 0": [
+     19,
+     1
+    ]
+   },
+   "the solid was made from": {
+    "nothing": [
+     46,
+     2
+    ]
+   },
+   "attribute with the serial of the solid": {
+    "serial of the solid": [
+     33,
+     2
+    ],
+    "not there": [
+     13,
+     2
+    ]
+   },
+   "names of faces": {
+    "1, 2, 3 and on": [
+     46,
+     2
+    ]
+   },
+   "faces with an attribute": {
+    "some": [
+     33,
+     2
+    ],
+    "none": [
+     13,
+     2
+    ]
+   },
+   "time of the result": {
+    "of its row": [
+     46,
+     2
+    ]
+   },
+   "modes": {
+    "part set body | -1 -1 solid | xy yz zx -1 -1 solid -1 | -1 -1 -1 -1 -1 body body | no sketch": [
+     27,
+     1
+    ],
+    "part body set | -1 solid -1 | xy yz zx -1 -1 solid -1 | -1 -1 -1 -1 -1 body body | no sketch": [
+     19,
+     1
+    ]
+   },
+   "CATSeeBodyCont": {
+    "the body of the solid": [
+     46,
+     2
+    ]
+   },
+   "places of the catalogue": {
+    "8": [
+     29,
+     2
+    ],
+    "10": [
+     11,
+     1
+    ],
+    "11": [
+     2,
+     1
+    ],
+    "12": [
+     2,
+     1
+    ],
+    "13": [
+     1,
+     1
+    ],
+    "9": [
+     1,
+     1
+    ]
+   },
+   "use counts of the first eight": {
+    "[2, 1, 1, 12, 6, 6, 1, 12]": [
+     30,
+     2
+    ],
+    "[3, 1, 1, 12, 6, 6, 1, 12]": [
+     16,
+     1
+    ]
+   },
+   "comments in the layers": {
+    "there": [
+     46,
+     2
+    ]
+   },
+   "CATStdCont": {
+    "as ours": [
+     27,
+     2
+    ],
+    "other": [
+     19,
+     2
+    ]
+   },
+   "streams besides": {
+    "none": [
+     30,
+     2
+    ],
+    "CameraStartupContainer": [
+     14,
+     1
+    ],
+    "CameraStartupContainer, contmeasure": [
+     2,
+     1
+    ]
+   },
+   "word of a file it came from": {
+    "not there": [
+     46,
+     2
+    ]
+   },
+   "product with revision, source, definition": {
+    "there": [
+     46,
+     2
+    ]
+   },
+   "faces in the history": {
+    "as in the shell": [
+     46,
+     2
+    ]
+   },
+   "group of the solid": {
+    "behind all below it, ends in ea0f": [
+     46,
+     2
+    ]
+   },
+   "groups on the solid": {
+    "1": [
+     46,
+     2
+    ]
+   },
+   "the head of the solid stream shows": {
+    "this group": [
+     46,
+     2
+    ]
+   },
+   "mesh hangs on": {
+    "MechanicalPart > MechanicalTool > Solid": [
+     25,
+     1
+    ],
+    "MechanicalPart > HybridBody > Solid": [
+     19,
+     1
+    ],
+    "not read": [
+     2,
+     1
+    ]
+   },
+   "distance of the mesh, mm": {
+    "0.01": [
+     25,
+     1
+    ],
+    "0.05": [
+     19,
+     1
+    ]
+   },
+   "most edges tie their curves by a record of class": {
+    "25": [
+     46,
+     2
+    ]
+   },
+   "modes, written by our rule": {
+    "the same bytes": [
+     19,
+     1
+    ]
+   },
+   "history, written by our rule": {
+    "the same bytes": [
+     13,
+     2
+    ]
+   }
+  },
+  "R19 and R20": {
+   "designs": {
+    "all": [
+     173,
+     4
+    ]
+   },
+   "rows": {
+    "16": [
+     173,
+     4
+    ]
+   },
+   "body": {
+    "HybridBody": [
+     89,
+     2
+    ],
+    "MechanicalTool": [
+     84,
+     3
+    ]
+   },
+   "order of the rows": {
+    "set behind the planes": [
+     173,
+     4
+    ]
+   },
+   "current object": {
+    "GSMTool": [
+     173,
+     4
+    ]
+   },
+   "planes": {
+    "hidden": [
+     173,
+     4
+    ]
+   },
+   "name": {
+    "body and solid have one name": [
+     172,
+     4
+    ],
+    "two names": [
+     1,
+     1
+    ]
+   },
+   "fields of the solid": {
+    "Activity, FromExternalSpecification, NewActivity, MMAlias": [
+     166,
+     4
+    ],
+    "Activity, NewActivity, MMAlias, FromExternalSpecification": [
+     7,
+     1
+    ]
+   },
+   "colour of the solid": {
+    "there": [
+     142,
+     4
+    ],
+    "not there": [
+     31,
+     4
+    ]
+   },
+   "results": {
+    "2 GSMPlane, 8 GSMPlane, 14 GSMPlane, 20 Solid": [
+     173,
+     4
+    ]
+   },
+   "head of the history, by body": {
+    "HybridBody: 0": [
+     89,
+     2
+    ],
+    "MechanicalTool: the solid": [
+     84,
+     3
+    ]
+   },
+   "the solid was made from": {
+    "nothing": [
+     173,
+     4
+    ]
+   },
+   "attribute with the serial of the solid": {
+    "not there": [
+     110,
+     2
+    ],
+    "serial of the solid": [
+     63,
+     4
+    ]
+   },
+   "time of the result": {
+    "of its row": [
+     173,
+     4
+    ]
+   },
+   "modes": {
+    "part body set | -1 solid -1 | xy yz zx -1 -1 solid -1 | -1 -1 -1 -1 -1 body body | no sketch": [
+     89,
+     2
+    ],
+    "part set body | -1 -1 solid | xy yz zx -1 -1 solid -1 | -1 -1 -1 -1 -1 body body | no sketch": [
+     84,
+     3
+    ]
+   },
+   "CATSeeBodyCont": {
+    "the body of the solid": [
+     173,
+     4
+    ]
+   },
+   "places of the catalogue": {
+    "8": [
+     111,
+     1
+    ],
+    "11": [
+     44,
+     4
+    ],
+    "13": [
+     16,
+     3
+    ],
+    "12": [
+     1,
+     1
+    ],
+    "10": [
+     1,
+     1
+    ]
+   },
+   "use counts of the first eight": {
+    "[2, 1, 1, 12, 6, 6, 1, 12]": [
+     111,
+     1
+    ],
+    "[3, 1, 1, 12, 6, 6, 1, 12]": [
+     46,
+     4
+    ],
+    "[4, 1, 2, 16, 6, 6, 1, 12]": [
+     11,
+     2
+    ],
+    "[4, 1, 2, 20, 6, 6, 1, 12]": [
+     4,
+     2
+    ],
+    "[3, 1, 1, 12, 6, 54, 1, 12]": [
+     1,
+     1
+    ]
+   },
+   "comments in the layers": {
+    "not there": [
+     146,
+     3
+    ],
+    "there": [
+     27,
+     2
+    ]
+   },
+   "CATStdCont": {
+    "other": [
+     172,
+     4
+    ],
+    "as ours": [
+     1,
+     1
+    ]
+   },
+   "streams besides": {
+    "none": [
+     111,
+     1
+    ],
+    "CameraStartupContainer": [
+     45,
+     4
+    ],
+    "CATMechProdCont, CameraStartupContainer": [
+     15,
+     2
+    ],
+    "CameraStartupContainer, contmeasure": [
+     2,
+     2
+    ]
+   },
+   "word of a file it came from": {
+    "not there": [
+     173,
+     4
+    ]
+   },
+   "product with revision, source, definition": {
+    "there": [
+     172,
+     4
+    ],
+    "not there": [
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "sample": {
+  "what": "R21, one save of each public design up to 200 kB of specification, at most three shown solids of each",
+  "designs": 526,
+  "with_a_solid_stream": 522,
+  "solids": 629,
+  "written": 351,
+  "without_a_finding": 351,
+  "equal_within_1e7_and_1e5_mm": 316,
+  "faces_written": 17465,
+  "off_by_at_most": {
+   "volume": 4.4571222639455677e-05,
+   "area": 1.7392796282544865e-05,
+   "centroid_mm": 0.0019054186836233477
+  },
+  "refused": 270,
+  "not_read_by_the_reader": 8,
+  "why_not": {
+   "refused: an edge that is neither a line nor an arc": 94,
+   "refused: surface patch": 70,
+   "refused: surface sphere": 47,
+   "refused: surface rolling ball": 27,
+   "refused: surface extrusion": 19,
+   "refused: surface ruled": 7,
+   "refused: surface revolution": 3,
+   "refused: # shells": 2,
+   "not read: ellipse form": 2,
+   "not read: curve class #": 1,
+   "not read: great circle form": 1,
+   "not read: extrusion": 1,
+   "not read: angle that is not between the rails": 1,
+   "not read: corner outside of its samples": 1,
+   "not read: surface class # d": 1,
+   "refused: the written body does not hold: corners apart by # mm, in the chart by # mm": 1
+  }
+ },
+ "beside_natives": {
+  "compared": 22,
+  "of_the_same_form": 18,
+  "rows_differ_in": [
+   "colour of the solid",
+   "order of the fields of a plane",
+   "place of ShowNoShowStamp"
+  ],
+  "edges_tied_by_class": {
+   "native": "25",
+   "ours": "24"
+  }
+ },
+ "ties_of_imported_solids": {
+  "25 form 3": 2409,
+  "25 form 5": 527,
+  "24 form 3": 32,
+  "bodies": 34,
+  "designs": "R21, only lines and circles or surfaces up to tori"
+ }
+}

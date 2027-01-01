@@ -70,6 +70,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | a whole part as the document of the program | `python3 -m tools.rebuild199 read PART`, or why not |
 | is a rebuilt solid the right one | `judge` in `tools/cad/shown.mjs`, [H-234](../formats/h234.md) |
 | after which operation does my solid differ | `node tools/cad/stages.mjs PART`. CATIA keeps the solid behind every feature, `tools.stored_steps.volumes(raw)` gives them |
+| a whole part with one solid and no feature, as after an import | `tools.import247.write(body, name)`. Planes, cylinders, cones, tori, lines and arcs, one closed skin |
 | a stored solid or its mesh from plain data | `tools.body232.write`, `tools.display232.write`. Planes, cylinders, cones, tori. It does not yet refuse outlines that cross |
 | R17 and R18 | `tools.rows187` reads them, nothing to do |
 | `it holds a short row`: old names of faces | `tools.early_names.rows(found, doc.data)`, rows `ShortBrpLocation` with the same serials, [H-190](../formats/h190.md#names-in-parts-first-written-long-ago) |
