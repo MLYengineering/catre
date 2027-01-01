@@ -1,0 +1,52 @@
+{
+ "hypothesis": "H-246",
+ "parts_with_relations": 2370,
+ "formulas": 51769,
+ "settled": {
+  "equal": 45523,
+  "different": 6,
+  "not_computed": 251,
+  "designs_equal": 346,
+  "producers_equal": 27,
+  "designs_different": 3
+ },
+ "open": {
+  "equal": 4146,
+  "different": 68,
+  "not_computed": 244,
+  "designs_equal": 84,
+  "designs_different": 2
+ },
+ "mixed": {
+  "equal": 42,
+  "not_computed": 47
+ },
+ "only_in_si": {
+  "formulas": 25,
+  "designs": 6
+ },
+ "on_named_by_valby": [
+  50327,
+  50327
+ ],
+ "off": {
+  "named_by_another": 1104,
+  "named_by_none": 272,
+  "named_by_it": 0
+ },
+ "signature": {
+  "exact": 51378,
+  "other": 325
+ },
+ "numbers_rise_by_first_use": [
+  51769,
+  51769
+ ],
+ "stale_sample": {
+  "parts": 460,
+  "settled": 12005,
+  "open": 1230,
+  "mixed": 28
+ },
+ "native_runs": 0
+}

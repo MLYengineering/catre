@@ -1,6 +1,6 @@
 {
  "schema": "catre.cad-rules/1",
- "updated": "2027-01-01, after H-199 was mended",
+ "updated": "2027-01-01, with parameters and formulas of H-246",
  "levels": {
   "checked": "a second agent counted or read it again with its own code",
   "counted": "decided by at least five public designs, no second agent yet",
@@ -904,6 +904,91 @@
    "against": 0,
    "source": "h229",
    "call": "unbuilt229.consistent"
+  },
+  {
+   "id": "formula-units",
+   "operation": "parameter, formula",
+   "field": "body of Formula",
+   "reads": "metres and radians. A LENGTH is stored in mm and an ANGLE in degrees. A bare number beside a length is in metres",
+   "writes": "always put the unit behind a number: 5mm, 30deg",
+   "level": "checked",
+   "designs": 346,
+   "producers": 27,
+   "against": 3,
+   "source": "h246",
+   "call": "formulas246.value"
+  },
+  {
+   "id": "formula-inputs",
+   "operation": "parameter, formula",
+   "field": "#n_ in body, paramin",
+   "reads": "the n-th input. Numbers rise by first use",
+   "writes": "one number for each input, also where it is used twice",
+   "level": "counted",
+   "designs": 363,
+   "producers": 29,
+   "against": 0,
+   "source": "h246"
+  },
+  {
+   "id": "formula-param",
+   "operation": "parameter, formula",
+   "field": "param of Formula",
+   "reads": "the signature, (#1_ :  #In LENGTH) : LENGTH and a line feed",
+   "writes": "write it from the kinds of the inputs and of the result",
+   "level": "counted",
+   "designs": 363,
+   "producers": 29,
+   "against": 0,
+   "source": "h246",
+   "call": "formulas246.signature"
+  },
+  {
+   "id": "formula-on",
+   "operation": "parameter, formula",
+   "field": "Boolean under active, 2 on, 1 off",
+   "reads": "on: the result names the relation in Valby. Off: it never does",
+   "writes": "write both together",
+   "level": "counted",
+   "designs": 380,
+   "producers": 29,
+   "against": 0,
+   "source": "h246"
+  },
+  {
+   "id": "formula-state",
+   "operation": "parameter, formula",
+   "field": "paramin F4 and Valby D4, or E4 and C4",
+   "reads": "settled, nothing stale. Or open, and relation and result both stale",
+   "writes": "store the computed number with F4 and D4, or leave both open and stale. Not tested in CATIA",
+   "level": "counted",
+   "designs": 126,
+   "against": 1,
+   "source": "h246",
+   "call": "formulas246.state"
+  },
+  {
+   "id": "parameter-user",
+   "operation": "parameter, formula",
+   "field": "value row owned by a ParameterSet",
+   "reads": "role is the kind, flag 8, the name in the field name",
+   "writes": "write this form. The ParameterSet stands in _FtrList of the part",
+   "level": "counted",
+   "designs": 190,
+   "against": 0,
+   "source": "h246"
+  },
+  {
+   "id": "formula-integer",
+   "operation": "parameter, formula",
+   "field": "Integer under paramout",
+   "reads": "the result is cut, not rounded",
+   "writes": "round inside the formula if that is meant",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
+   "source": "h246"
   }
  ]
 }
