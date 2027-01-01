@@ -63,6 +63,28 @@ from the solid instead: layers along an axis, each with its outlines. A slanted 
 rounded top cannot be expressed that way. The program then says so and offers STEP. The same
 simpler tree of pads, pockets and holes can be chosen for any part that allows it.
 
+## Sketches of an opened part
+
+An opened sketch keeps its constraints and dimensions, as [tools.sketch197](../tools/sketch197.py) reads them. Each element is found again by its
+place, construction geometry included, and a constraint is taken only if the drawing fulfils it. So a sketch that is fully constrained in
+CATIA is so here. The dialog says how many came along and how many did not. Ellipses and splines come without theirs. The same kinds go back into a CATPart by
+[tools.held224](../tools/held224.py), with the help lines they need, and what only repeats others stays out. An independent count gives each written sketch the same
+freedom as the drawing. Equal lengths and radii are not written, and a complete plate keeps the constraints of its generator. The dialog after saving
+says where the file holds fewer. No CATIA has solved a sketch made this way.
+
+## Parameters and formulas
+
+A dimension that was typed as a formula, such as `Width/2 + 3`, drives its dimension in the CATPart too. [tools.params224](../tools/params224.py) writes the
+parameters and one relation for each formula, in the form of 12,005 public ones. CATIA computes in metres, so every number beside a length gets
+its unit. Where the kinds do not fit, as in a length times a length, the text makes plain numbers first and gives what the program gives. Each
+formula is worked out again by a reader made from public parts ([tools.formulas246](../tools/formulas246.py)), and one that gives another number is left out
+and named. `round`, `floor` and `ceil` stay numbers. A complete plate holds the numbers alone. Its dialog offers the tree with formulas as a second file. No
+CATIA has built a part with formulas made this way.
+
+An opened part brings its parameters and formulas along. What CATIA adds in metres gets its factor, and a dimension that other dimensions
+follow becomes a parameter here, because a formula of this program can name nothing else. A formula counts only if it gives the number
+the part stores. The dialog says how many came along. Rules and programs do not.
+
 ## Change a number and keep the file
 
 An opened CATPart can keep everything it holds. **File, Change dimensions in the opened CATPart** lists its lengths and angles by
@@ -121,9 +143,10 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
   [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
-- CATPart: a pattern of the one feature right before it stays a pattern if it is a row along X or Y,
+- CATPart: a pattern of a feature, of several or of the whole body stays a pattern if it is a row along X or Y,
   also with a second direction along Y or Z, or a full or partial turn about an axis of the origin
-  ([H-224](../formats/h224.md)). A row along Z alone and patterns of several features arrive as separate features, all of one place and then the next.
+  ([H-224](../formats/h224.md)). Several features get a pattern each. A row along Z alone
+  arrives as separate features, and so do a pad and a pocket that overlap from place to place, all of one place and then the next.
 - CATPart: a pad, pocket or hole that ends at the last or next face, at a plane or at a flat face says so in the file, as far as
   public parts show that form. What is switched off goes along switched off. A hole that no dimension holds stays free.
 - Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.

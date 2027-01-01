@@ -2,6 +2,8 @@
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
 import { settle, imported } from './settle.js';
+import { tied } from './ties.js';
+import { driven } from './formulas.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
 import { loose } from './planes.js';
 import * as freecad from './freecad.js';
@@ -62,7 +64,9 @@ const calls = {
     const k = new Kernel(K.oc); let solid = null; k.stored = K.stored;
     if (data) try { solid = k.fromFaces(data); } catch { /* it was said where it was opened */ }
     const r = settle(k, plan, solid, loose, data?.bodies, mesh);
-    return { features: r.features, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, by: r.by, judged: r.judged, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
+    const t = plan.sketches ? tied(r.features, Object.fromEntries(Object.entries(k.build({ features: r.features, parameters: [] }).state.sketches).map(([id, s]) => [id, s.frame])), plan) : { features: r.features, taken: 0, left: 0, places: {} };
+    const d = plan.parameters || plan.relations ? driven(t.features, plan, t.places) : { features: t.features, parameters: [], taken: 0, left: plan.formulas || 0 };
+    return { features: d.features, parameters: d.parameters, driven: d.taken, undriven: d.left, tied: t.taken, untied: t.left, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, by: r.by, judged: r.judged, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
   },
 };
 

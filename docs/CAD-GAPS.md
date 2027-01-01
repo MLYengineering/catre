@@ -14,18 +14,27 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | limits to the last face, to the next one, to a plane or face, H-194 (165 and 100 public designs) | a fixed length, which does not follow the part | written as such limits |
 | features that are switched off, H-193 | left out without a word | written switched off, or named |
 | free and dimensioned holes, H-223 | a free hole came back with two dimensions, and nothing said so | each stays as it is, or the program says what it added |
-| formulas of an opened part | their values, without a word | the same, and the program says how many |
+| constraints of sketches, [H-191](../formats/h191.md), [H-197](../formats/h197.md) | none. An opened sketch was a bare drawing | dimensions and ties come along and drive the sketch. 650 in the 142 parts at hand, and four stay out: their number was changed and their drawing was not |
+| writing them, the rows of [H-191](../formats/h191.md) | five kinds, copied from a generated part | 15 kinds, built row by row, with help lines. A sketch is as free or as fixed in the file as it was drawn. Equality is not written, R21 has no such row |
+| a further body made of cuts alone, two public designs | only the first cut was taken away, not its copies | all of them |
+| a cut up to next in front of which something stands that does not close its outline, [H-199](../formats/h199.md), 4 public designs | that piece was cut | the cut goes the other way, where the stored solid bears it out |
+| a limit at a distance from a plane or face | refused | read. What it was measured from is then a fixed place |
+| a plane behind the sketch with a second length, two designs | the space between the two ends | the whole feature turns. The other reading is tried too |
+| a thread whose stored depth is longer than its wall, 16 public designs | the feature failed | drawn as far as the wall, its number stays |
+| a pattern of several features, of one further back, or of the whole solid, [H-196](../formats/h196.md) | separate copies, or refused | patterns with `Item`, or with neither field, as in 205 and 36 public designs |
+| thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
+| writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
+| formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
 
 ## Open, by what it would bring
 
 | Finding | What the program does today | What it needs |
 |---|---|---|
-| **Constraints of sketches**, 15 kinds with their complete rows, [H-191](../formats/h191.md), [H-185](../formats/h185.md) | an opened sketch has no constraints. Five kinds are written | reading the five first, then the other ten both ways |
 | **A whole tree without a solid**, [H-229](../formats/h229.md), A8 in [H-132](../formats/h132.md) | every feature is on and never built. In A8, which CATIA built, both were off and their sketches solved | a native test of both forms, also of `consistent(raw, stock=True)`. Nothing offline can decide it |
-| several features, or the whole solid, in a pattern or mirror, rules `pattern-several`, `pattern-solid`, `mirror-copy` | read. Written as separate features, place by place | `ListSpec` and a copy of each row |
+| several features in one list, `ListSpec`, rules `pattern-several`, `mirror-copy` | read. A pattern of several features is written as one pattern for each, a mirror of features as copies | a copy of each row, which names its original. In R21 7 designs of 3 producers hold such a pattern and 37 such a mirror. Only where a pad and a pocket overlap does the solid need it |
 | features added to or taken out of a foreign file, H-172, H-183 | a new part from what was read | `graft172.transplant` and `remove183.remove` behind the dialog for dimensions. R21 only |
-| formulas and user parameters, H-091, H-114, some 220 public designs | values only, both ways | the rows of `RelationSet` and `Formula`. For the macro it is small |
-| thin walls, rules `pad-thin`, `pad-thin-out` | read, refused by the writer | the first thickness is known, the second rests on one design |
+| checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
+| a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
 | an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | `body232.write` joined with the specification. Planes, cylinders, cones and tori |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | counterdrilled and tapered holes, drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |

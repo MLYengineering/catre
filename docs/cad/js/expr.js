@@ -11,7 +11,8 @@ export function evaluate(text, scope = {}) {
   const src = String(text).trim().replace(/^=/, '');
   if (!src) throw new Error('a value is missing');
   const tokens = [];
-  const re = /\s*(?:(\d+(?:[.,]\d+)?(?:e[+-]?\d+)?|[.,]\d+)|([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß.]*)|(.))/gy;
+  // A comma in front of a number parts two values, as in min(A,7). Within a number it is a decimal sign, so min(1;5) needs the other one.
+  const re = /\s*(?:(\d+(?:[.,]\d+)?(?:e[+-]?\d+)?|\.\d+)|([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß.]*)|(.))/gy;
   for (let m; re.lastIndex < src.length && (m = re.exec(src));) {
     if (m[1]) tokens.push({ n: parseFloat(m[1].replace(',', '.')) });
     else if (m[2]) tokens.push({ id: m[2] });

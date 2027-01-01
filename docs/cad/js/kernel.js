@@ -4,6 +4,7 @@ import { evaluate, scopeOf } from './expr.js';
 import { regions, table, curve, chains, sampled, jets, beziers, splineAt, walls, whole, ovalAt, ovalOff } from './profile.js';
 
 // How far apart two edges may state one corner of a stored face, tried from near to far. In mm.
+const GAP = 5e-3;                                  // mm, the second try at sewing a stored solid
 const REACH = [1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 3e-2];
 export class Kernel {
   constructor(oc) {
@@ -850,13 +851,15 @@ export class Kernel {
       case 'thread': {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
-        need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
+        need(pitch > 0 && depth > 0, 'pitch and depth have to be positive');
+        // A part can state more than its wall is long, by up to 3 mm in 16 public designs, and its solid is the same. Then the thread runs as far as the wall.
+        need(f.limit || depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
         const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow;
         // One that was read from a part starts at the end where its limit is. `reverse` takes the other end.
         // A bore that goes through has no face at its end. `top` says which way that was.
         let first = big > 0; if (f.limit) try { const z = dot(sub(t.faceInfo[this.findFace(b, f.limit)].at, info.o), info.d); first = Math.abs(z - hi) < Math.abs(z - lo); } catch (e) { if (f.limit.top === undefined) throw e; first = big > 0 === f.limit.top; }
         const up = first !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
-        state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
+        state.threads = [...state.threads, { ...one, depth: Math.min(depth, hi - lo) }]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
       }
@@ -1060,12 +1063,17 @@ export class Kernel {
   fromFaces(data) { return this.fromStored(data).shape; }
   // The same with the record of every face, in the order of the faces of the shape. What was built last is kept.
   fromStored(data) {
+    // Six public designs leave gaps of up to 0.0055 mm between their faces and do not say so. All of them close at this width, with the
+    // volume and the area that are stored (Corpus, 1 January 2027). Both are checked as strictly as before.
+    try { return this.sewn(data); } catch (e) { if (!/edges of the stored solid do not close/.test(e.message) || Math.max(data.reach || 0, 3 * (data.width || 0)) >= GAP) throw e; try { return this.sewn(data, GAP); } catch { throw e; } }
+  }
+  sewn(data, least = 0) {
     // Two parts can have the same records and the same volume, such as a plate and the same plate turned. Only the faces tell.
     const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
     // `reach`: the whole solid was checked with that distance and not with less.
-    const reach = Math.max(data.reach || 0, 3 * (data.width || 0)), loose = reach > 3e-3, slack = loose ? (data.width || 0) * data.area : 0;
+    const reach = Math.max(data.reach || 0, 3 * (data.width || 0), least), loose = reach > 3e-3, slack = loose && !least ? (data.width || 0) * data.area : 0;
     const shells = data.shells.map(faces => {
       const sew = new oc.BRepBuilderAPI_Sewing(loose ? reach : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, reach), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);

@@ -18,36 +18,64 @@ these parts locally. No file and no name of one is in this repository. Each line
 | further forms, [#136](https://github.com/MLYengineering/catre/pull/136) at [e030bcc](https://github.com/MLYengineering/catre/commit/e030bcc) | **169** | 139 right, 25 wrong, 5 without a verdict |
 | switched-off features, moves, imported solids, open Shafts, thin walls, [#137](https://github.com/MLYengineering/catre/pull/137) | **189**, and **42** imported solids | **177 right**, 7 wrong, 5 without a verdict. Of the solids 41 right, 1 without a verdict |
 | readers of older streams, [#132](https://github.com/MLYengineering/catre/pull/132), names and places of faces, rings, MultiPads, wireframe, [#140](https://github.com/MLYengineering/catre/pull/140) at [1448ef2](https://github.com/MLYengineering/catre/commit/1448ef2) | **267**, and **157** imported solids | **250 right**, 11 not the same, 6 without a verdict. Of the solids 156 right, 1 without a verdict |
+| old names of faces, loops closed as far as the part says, station form, rules of [H-199](../formats/h199.md), [#145](https://github.com/MLYengineering/catre/pull/145) at [fcd3bad](https://github.com/MLYengineering/catre/commit/fcd3bad) | **295**, and **214** imported solids | **278 right**, 9 not the same, 8 without a verdict. Of the solids 213 right |
 
 *Completely* means every feature in the tree of the part became a feature here, with at least one. An *imported solid* has no
 steps in CATIA either. It opens as a solid and is counted apart. *Right* means the solid these features give is the one CATIA
-stored (209 of the 250) or, where that does not read, the one it displayed, by the judge of [H-234](../formats/h234.md).
+stored (209 of the 250 at 1448ef2) or, where that does not read, the one it displayed, by the judge of [H-234](../formats/h234.md).
 
-So **424 of the 823 open whole now, 406 of them checked right**. At noon it was 5. Of the other 399, 46 hold no solid and no feature
-in CATIA either.
+So **509 of the 823 open whole now, 491 of them checked right**. At noon it was 5. Three that counted as complete before are in part now,
+and all three were wrong.
 
-**The other 399** at 1448ef2: 180 open in part, 95 are read but the modeller reports an error, 101 have no feature that is read, 7 are
-refused, 16 gave no answer within 90 seconds on a busy machine.
+**The other 314** at fcd3bad: 145 open in part, 68 are read but the modeller reports an error, 84 have no feature that is read,
+empty parts and bare wireframe included, 17 are refused or gave no answer on a busy machine.
 
-**The 11 that are not the same.** Corpus found the cause of the five that are off by more than a rounding:
+**Counted since:** at 92de8f0 ([#148](https://github.com/MLYengineering/catre/pull/148)) 280 of the 295 are right and 7 are not the same. **At 98b9527
+([#150](https://github.com/MLYengineering/catre/pull/150)): 312 completely, 297 right, 7 not the same, 8 without a verdict, and 213 imported solids. Together 525 of 823.** 16,581
+constraints of sketches are taken over and 99 left out, in 423 designs. In #152 the six with gaps and the import beside its copy are right, the full count is running.
+
+**What came after this count, and is not in it:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
+constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148) and [#150](https://github.com/MLYengineering/catre/pull/150).
+
+**The nine that are not the same,** by the step at which they part from the solids CATIA keeps behind each feature:
 
 | Built, stored, mm³ | Cause | Where it stands |
 |---|---|---|
-| 3,038 / 2,979 | two Pockets take away what lies *outside* their circle (`Outer` 1, in 17 public designs) | **done**, read, built and written |
-| 907,183 / 910,816 | two fillets on faces of arcs whose ends the sketch states 0.001 mm apart from its corners | **done**, and a face without a name is a note now where the solid does not agree |
-| 3,922 / 7,834 | a second solid, a ThickSurface in a set of the body | a note now. It is not read |
-| 15,230 / 15,245 | a Rib along a line, a spline and a line | open |
-| 2,443 / 2,411 | | right since #145 |
-
-Of the other six, one is right now and five are off by 1.3 parts in 10,000 or less.
-
-**Done since this count,** by test and not by count: the loops of older solids in [#145](https://github.com/MLYengineering/catre/pull/145).
+| 4,896.9 / 4,851.4 and 17,310.7 / 17,143.4 | a body of a Hole and its copies is taken away, and only the first was | **done** in #148 |
+| 94,464.2 / 94,214.1 | four circles cut up to next. A rib stands in front of two of them, and CATIA turns the whole profile | **done**: where one outline of a sketch turns, all of them do. In #150 each was still decided alone |
+| 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | **done**: the import is built from its own faces, so the other body is held against what is shown |
+| 62,601.8 / 62,647.7 | a CircPattern of a threaded Hole | open |
+| 15,229.8 / 15,244.7 | a Rib along CATIA's spline | open |
+| 7,417.50 / 7,417.58 | a corner where three chamfers meet | open |
+| 26,270.09 / 26,270.16 and 10,335.3 / 10,335.1 | a CircPattern, a second chamfer | open |
 
 ## What stops the others
 
 Messages of the program at 1448ef2, by designs out of the 823. *Alone* counts the designs in which a message is the only one: what
 one form can complete by itself. *Done* says that the program reads the form now and a test holds it. What that brings is known after
 the next count.
+
+**At fcd3bad**, alone in at least four designs, by [Corpus](https://github.com/MLYengineering/catre/issues/18):
+
+| Message | Designs | Alone | Where it stands |
+|---|---:|---:|---|
+| no solid and no feature, only wireframe or surfaces | 17 | 17 | nothing to open as a solid |
+| the face is only so many mm long | 16 | 16 | **done** in #150. A thread states up to 3 mm more than its wall is long. In all 16 the solid is the stored one |
+| no solid and no feature, empty | 15 | 15 | nothing to open |
+| edges of the stored solid do not close | 16 | 12 | **done** for six: gaps of up to 0.0055 mm that the part does not state are sewn at a second try, and volume and area are checked as before. Five with spline edges under 1 mm close at no width, one needs 0.1 mm |
+| no answer: time or crash, on a busy machine | 10 | 10 | open |
+| the radius does not fit on these edges | 9 | 8 | open, the modeller. In 14 designs no order of the edges gave the stored volume. The message stays |
+| no record shows to which side. The stored solid decides | 25 | 7 | in part, by rules of H-199 |
+| no solid and no feature, only sketches | 7 | 7 | nothing to open |
+| the place of what it refers to is not known: face of another feature | 14 | 6 | open |
+| Pad: the sketch holds curves that are not read | 12 | 6 | open |
+| its points are not those of the sketch | 7 | 5 | open |
+| its surface is a GSMBiDim | 6 | 5 | open |
+| a face or edge it works on has no name that is known here | 16 | 4 | open |
+| StrFunRibSweep | 8 | 4 | open |
+| a domain names a curve that its sketch does not hold once | 5 | 4 | open |
+
+**Before**, for comparison:
 
 | Message | Designs | Alone | Where it stands |
 |---|---:|---:|---|

@@ -271,7 +271,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
 
 KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
-            mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
+            mirror=('plane',), rectpattern=('features', 'axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('features', 'axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
 def _native(op, name, before, called):
@@ -328,7 +328,7 @@ def _native(op, name, before, called):
         return dict(kind=kind, name=name, plane=at if at in FRAMES else made['name'])
     if kind in ('rectpattern', 'circpattern'):
         from tools import pattern224
-        return pattern224.checked(op, name, before)
+        return pattern224.checked(op, name, before, called)
     if kind == 'shell':
         faces = op.get('faces')
         demand(type(faces) is list and 1 <= len(faces) <= 50, f'{name}: a shell opens at least one face')
@@ -341,7 +341,8 @@ def _native(op, name, before, called):
     limit = _wall(op.get('limit'), called, name, ('end', 'start'))
     length, support = made['to']-made['from'], 2*made['profile']['circle'][2]
     new = dict(kind=kind, name=name, face=face, limit=limit, length=length, support=support, **{k: _number(op.get(k), f'{name}, {k}', 0.01) for k in ('diameter', 'pitch', 'depth')})
-    demand(new['depth'] <= length+CLOSE, f'{name}: the thread is longer than its face')
+    # It can be longer than its wall, in 16 public designs by up to 3 mm. Why is not known.
+    demand(new['depth'] <= length+3+CLOSE, f'{name}: the thread is longer than its face')
     demand(new['diameter'] > support if made['kind'] == 'pocket' else abs(new['diameter']-support) < CLOSE, f'{name}: a thread is as wide as its shaft and wider than its bore')
     demand(not op.get('left'), f'{name}: no public part shows how a left-hand thread is stored')
     return new
@@ -360,12 +361,14 @@ def checked(plan):
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
-    from tools import body224
+    from tools import body224, held224, params224
     out, used, called = [], set(), {}
+    parameters, names = params224.checked(plan.get('parameters') or [])
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('either', 'check', 'features', 'counterdrill', 'into', 'thin'):
-            demand(k not in op, f'operation {n}: {k!r} is read, not written')
+        for k in ('either', 'check', 'features', 'counterdrill', 'into'):
+            demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
+        demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
         demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -382,7 +385,7 @@ def checked(plan):
         elif kind == 'plane':
             new = plane224.checked(op, name, called)
         elif kind in NATIVE:
-            new = _native({k: v for k, v in op.items() if k != 'off'}, name, before, called)
+            new = _native({k: v for k, v in op.items() if k not in ('off', 'ties', 'aids', 'formulas')}, name, before, called)
         elif kind == 'hole':
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
@@ -423,18 +426,29 @@ def checked(plan):
             if op.get('outside'):
                 demand(kind == 'pocket', f'{name}: only a pocket takes away what lies outside its outline')
                 new['outside'] = True
+            if op.get('thin'):
+                demand(not {'inner', 'outside'} & set(new) and not op.get('next') and not op.get('upto'), f'{name}: a thin wall is written along one outline and between two lengths')
+                demand(type(op['thin']) in (list, tuple) and len(op['thin']) == 2, f'{name}: a thin wall has a thickness inside and one outside')
+                new['thin'] = [_number(v, f'{name}, thickness', 0) for v in op['thin']]
+                demand(sum(new['thin']) > 0.001, f'{name}: a thin wall without thickness')
             if op.get('mirrored'):
                 demand(abs(a+b) < CLOSE and not ends, f'{name}: a mirrored extent is as long to both sides')
                 new['mirrored'] = True
             new.update(ends)
+        if op.get('ties') is not None and 'profile' in new:
+            new.update(held224.checked(op, new, name))
+            for p in (new['profile'], *new.get('inner', [])):
+                p.pop('constraints', None)           # said once
         new.update(stand)
+        if op.get('formulas'):
+            new['formulas'] = params224.dimensions(dict(op, kind=kind), names, name)
         if op.get('off'):
             demand(kind not in ('plane', 'body') and len(out) > 0, f'{name}: it cannot be switched off')
             new['off'] = True
         out.append(new)
         called[given] = None if given in called else new
     body224.finished(out)
-    return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out)
+    return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out, **({'parameters': parameters} if parameters else {}))
 
 
 def centred(profile):
@@ -1173,9 +1187,10 @@ def _with_words(spec, words):
     return spec[:cut.directory]+graft172.framed(2, body)+spec[cut.dictionary_end:]
 
 
-def _specification(plan):
+def _specification(plan, told=None):
+    told = [] if told is None else told
     from tools import graft172
-    from tools import body224, curve224, limits224, native212, plane224
+    from tools import body224, curve224, held224, limits224, native212, params224, plane224
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
@@ -1203,7 +1218,7 @@ def _specification(plan):
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed)))
+        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan))))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -1244,7 +1259,8 @@ def read(raw):
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count, taken, turned = [], {doc.called(s) for s in chain}, set()
+    count, taken, turned, sketched = [], {doc.called(s) for s in chain}, set(), []
+    features = []
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1298,6 +1314,9 @@ def read(raw):
             if kind in ('Pocket', 'Hole') and idle is not True and _ends(doc, s, 6) and not all('next' in op for op in out[before:]):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
             count.append((s, len(out)-before))
+            if kind in ('Pad', 'Pocket', 'Shaft', 'Groove', 'Hole'):
+                sketched.append((s, kind, [op['name'] for op in out[before:]]))
+            features.append((s, kind, [op['name'] for op in out[before:]]))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
         if s == last and out:
@@ -1309,10 +1328,6 @@ def read(raw):
     # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
     if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if s not in marks and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
         more['pending'] = True
-    # Formulas are not read. Their results are, as plain numbers, and `formulas` says how many there are.
-    formulas = sum(o['kind'] in ('RelationExpFct', 'RelationExpPg') and doc.objects.get(doc.owner.get(s), {}).get('kind') == 'RelationSet' for s, o in doc.objects.items())
-    if formulas:
-        more['formulas'] = formulas
     if current and any(op['name'] == current for op in out):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
@@ -1320,6 +1335,12 @@ def read(raw):
         if op['kind'] == 'chamfer' and 'check' in op and len(op['places']) == len(op['edges']):
             op['first'] = [at.pop('first') for at in op['places']]      # both faces keep their order from here on
             op['places'] = [at or None for at in op['places']]
+    more.update(_sketches(doc, sketched, {op['name'] for op in out}))
+    # Formulas stand beside the operations, which hold the numbers they give. `formulas` counts those that have no counterpart here.
+    from tools import params224
+    planes = [(s, 'GSMPlane', [op['name']]) for s, op in marks.items() if op['kind'] == 'plane']
+    given, unsaid = params224.read(doc, features+planes, more.get('sketches', {}))
+    more.update(given, **({'formulas': unsaid} if unsaid else {}))
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
         more['places'] = places
@@ -1340,6 +1361,30 @@ def _since(doc, ops, made):
                 s, rest = spot['result'], {k: v for k, v in spot.items() if k != 'result'}
                 name = made.get(s) or made.get(doc.owner.get(s))
                 op['places'][n] = rest if not several else dict(rest, after=name) if name else {k: v for k, v in rest.items() if k != 'on'} or None
+
+
+def _sketches(doc, features, names):
+    """`sketches` holds the sketches that have constraints, as the part draws them, and `drawn` the one of each operation.
+
+    Beside the operations, as `places` is: an outline is the same solid with them and without."""
+    from tools import ties224
+    sketches, drawn = {}, {}
+    for s, kind, made in features:
+        own = doc.links[s]['links']
+        try:
+            home = [own['Sketch']] if kind == 'Hole' else doc.serials(doc.links[own['Profile']]['links'].get('ProfileList'))
+            if len(home) != 1 or doc.objects[home[0]]['kind'] not in ('PRTSketch', 'Sketch'):
+                continue
+            key = str(home[0])
+            if key not in sketches:
+                _curves(doc, home[0])                       # reads the rows of all sketches, once
+                sketches[key] = ties224.of(doc.curves, home[0])
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError, StructError):
+            continue
+        if sketches[key]:
+            drawn.update({name: key for name in made if name in names})
+    held = {k: v for k, v in sketches.items() if v and k in drawn.values()}
+    return dict(sketches=held, drawn=drawn) if held else {}
 
 
 def _other_shown(raw, doc, notes):
@@ -1706,7 +1751,7 @@ def _read_prism(doc, s, kind, name):
     demand(not beyond or not wall, 'it takes away what lies outside a thin wall')
     if wall:
         rings = _ring(doc, homes[0], name, True)
-        return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall)
+        return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall, kind == 'pad')
     path = forms224.strand(doc, homes[0], name) if kind == 'pocket' and not beyond else None
     if path:
         return forms224.beyond(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, [path])), path)
@@ -1894,7 +1939,8 @@ def _faces(refs):
 
 
 def agrees(plan, other):
-    """The differences between two plans. Nothing is left out: an empty list means one design."""
+    """The differences between two plans. An empty list means one design. What holds a sketch is not compared, it
+    is counted in the report of `write`."""
     from tools import body224, plane224
     mine, theirs = (body224.canonical(p['operations']) for p in (plan, other))
     if len(mine) != len(theirs):
@@ -1907,7 +1953,7 @@ def agrees(plan, other):
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
         elif a['kind'] in (*NATIVE, *body224.KINDS):
             flat = lambda v: sum(map(flat, v), []) if isinstance(v, (list, tuple)) else flat([v[k] for k in sorted(v)]) if isinstance(v, dict) else [v]
-            for k in sorted(set(a) | set(b)):
+            for k in sorted((set(a) | set(b))-{'ties', 'aids', 'formulas'}):
                 if k == 'profile':
                     same = _same(a[k], b[k])
                 elif k == 'path':
@@ -1947,6 +1993,8 @@ def agrees(plan, other):
                 p, q = (None if k == 'through' and o.get('next') else sorted(o[k]) if isinstance(o.get(k), dict) else o.get(k) for o in (a, b))
                 if p != q:
                     out.append(f'{a["name"]}: {what}')
+            if [round(v, 6) for v in a.get('thin', ())] != [round(v, 6) for v in b.get('thin', ())]:
+                out.append(f'{a["name"]}: its thin wall')
             if bool(a.get('outside')) != bool(b.get('outside')):
                 out.append(f'{a["name"]}: side of the outline')
             p, q = a.get('inner', []), b.get('inner', [])
@@ -1986,8 +2034,8 @@ def _complete(plan):
     from tools import curve224
     if any(op.get('off') or op.get('next') or op.get('upto') or op.get('through') for op in plan['operations']):
         return None, 'what is switched off, and limits at the next face, a plane or a face, go the other way'
-    if any(op.get('inner') or op.get('outside') for op in plan['operations']):
-        return None, 'outlines within another, and what lies outside one, go the other way'
+    if any(op.get('inner') or op.get('outside') or op.get('thin') for op in plan['operations']):
+        return None, 'outlines within another, what lies outside one, and thin walls go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
     try:
@@ -2006,6 +2054,7 @@ def _complete(plan):
 
 def _sized(plan):
     """The plan with the thickness of its plate where a pocket runs to the last face. The writers of complete parts take numbers."""
+    plan = dict(plan, operations=[{k: v for k, v in op.items() if k not in ('ties', 'aids', 'formulas')} for op in plan['operations']])       # it holds its sketches in a way of its own
     first = plan['operations'][0]
     if first['kind'] != 'pad' or first.get('plane') != 'XY' or not any(op.get('through') for op in plan['operations']):
         return plan
@@ -2038,29 +2087,33 @@ def write(plan, route=None):
     """A CATPart for a plan -> (bytes, report). route: None takes the strongest, or name one."""
     plan = checked(plan)
     demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
-    why, raw, left = None, None, []
+    why, raw, left, told = None, None, [], []
     if route != 'specification':
         raw, why = _complete(_sized(plan))
         taken = 'complete'
         plan = _sized(plan) if raw else plan
         demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
-        raw, taken = _specification(plan), 'specification'
+        raw, taken = _specification(plan, told), 'specification'
         raw, left = _agreed(raw)
     back, notes = read(raw)
     # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
-    turns = [op for op in back['operations'] if op['kind'] in ('shaft', 'groove') and 'either' in op]
+    turns = [op for op in back['operations'] if (op['kind'] in ('shaft', 'groove') or 'thin' in op) and 'either' in op]
     from tools import forms224
     notes = [note for note in notes if note not in forms224.told(turns)]
     for op in turns:
         op.pop('either')
     for op in back['operations']:
-        if op['kind'] in ('chamfer', 'rectpattern'):
+        if op['kind'] in ('chamfer', 'rectpattern') or 'thin' in op:
             op.pop('check', None)
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    if plan.get('parameters') and told:
+        report.update(parameters=len(plan['parameters']), formulas=told[0], **({'formulas_left': told[1]} if told[1] else {}))
+    # How many constraints its sketches hold, counted as `read` gives them. The writer leaves out a kind it has no row for.
+    report['constraints'] = sum(len(held['constraints']) for held in back.get('sketches', {}).values())
     # What holds the place of each hole, where the file says it otherwise than the plan. A complete part has names of its own.
     pairs = [(a['name'], bool(a.get('free')), bool(b.get('free'))) for a, b in zip(*([op for op in p['operations'] if op['kind'] == 'hole'] for p in (plan, back)))]
     for key, want in (('dimensioned', True), ('not_dimensioned', False)):
@@ -2074,6 +2127,23 @@ def write(plan, route=None):
         if pattern224.simpler(plan):
             report['complete_with_single_holes'] = True
     return raw, report
+
+
+def saved(plan, route=None):
+    """`write` for the program. A constraint that cannot be written does not keep a part from being saved: then the sketches get
+    the constraints the generators give them, and `constraints_not_taken` of the report says why."""
+    try:
+        return write(plan, route)
+    except Refused as exc:
+        if route == 'specification' and plan.get('parameters'):
+            bare = {k: v for k, v in plan.items() if k != 'parameters'}
+            raw, report = saved(dict(bare, operations=[{k: v for k, v in op.items() if k != 'formulas'} for op in plan['operations']]), route)
+            return raw, dict(report, parameters_not_taken=str(exc))
+        if not any('ties' in op for op in plan.get('operations', ())):
+            raise
+        bare = dict(plan, operations=[{k: f for k, f in ((k, {d: t for d, t in v.items() if not d.startswith('tie')} if k == 'formulas' else v) for k, v in op.items()) if k not in ('ties', 'aids')} for op in plan['operations']])
+        raw, report = write(bare, route)
+        return raw, dict(report, constraints_not_taken=str(exc))
 
 
 def dimensions(raw):

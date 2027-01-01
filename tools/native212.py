@@ -583,13 +583,13 @@ def mirrored(rows, op, after):
     return at
 
 
-def turned(rows, op, after):
-    """A CircPattern of the feature in front of it, evenly over a full turn about an axis of the origin."""
+def turned(rows, op, after, seed=None):
+    """A CircPattern of the feature in front of it, or of `seed`, evenly over a full turn about an axis of the origin."""
     n = op['count']
     features = rows.features()
     plane = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}[op['axis']]
     numbers = {'.RadialNumber': 1, '.AngularNumber': n, '.RadialStep': 20, '.AngularStep': 360/n, '.RadialPosition': 1, '.AngularPosition': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
-    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): ('to', after), ('the feature', 'link'): None,
+    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): None if seed == -1 else ('to', seed or after), ('the feature', 'link'): None,
                                                ('.Site', 'Posj'): [1, n]+[0xffffffff]*(n-1)}, numbers, ['.AngularStep'])
     head = at['the feature']
     # The step stands as a number. The relation CATIA adds for a complete crown is left out together with its field.
@@ -646,6 +646,23 @@ def driven(rows, feature, size):
     for name, type_, marker, tag, state, holds in data()['kinds']['Pad']['rows']['drives .EndLimit.Length']['fields']:
         rows.put(q, name, type_, marker, tag, state, ('to', size) if name == 'MAvalue' else 0 if name == 'display_parameter_mode' else None)
     return q
+
+
+def thinned(rows, s, sizes):
+    """A Pad or Pocket becomes a wall along its outline. Both thicknesses are in force then, in 11,808 of 11,808 features (H-194).
+
+    The first lies inside the outline, in 7 public designs. One has a second, outside (H-199)."""
+    rows.put(s, 'Thin', 0x1c, 0xc4, '', 'value E8', 1)
+    made = []
+    for name, value in zip(('ThickThin1', 'ThickThin2'), sizes):
+        size = rows.link(s, name)
+        demand(isinstance(size, int), 'the feature has no row for its wall')
+        rows.rows[size]['parameter'].update(value=value, number=1)
+        if not rows.ident(size):
+            rows.rows[size].update(ident=rows.number(), changed=rows.now)
+        rows.put(s, name, LINK, 0xc4, '', 'link E8', ('to', size))
+        made.append(driven(rows, s, size))
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+made])
 
 
 def native(rows):
@@ -799,6 +816,8 @@ def extend(raw, ops, more=None):
             if op.get('outside'):
                 s = before
                 rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
+            if op.get('thin'):
+                thinned(rows, before, op['thin'])
             if op.get('countersink'):
                 sunk(rows, op)
             if op.get('free') and kind == 'hole':

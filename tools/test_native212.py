@@ -126,6 +126,13 @@ def changed(raw, name, *path, **values):
 
 
 class Reads(unittest.TestCase):
+    def test_a_thread_longer_than_its_wall(self):
+        pad_, thread = DESIGNS['bolt']
+        back, notes = studio.read(studio.write(plan([pad_, dict(thread, depth=41.5)]))[0])
+        self.assertEqual((back['operations'][1]['depth'], back['operations'][1]['length'], notes), (41.5, 40, []))
+        with self.assertRaisesRegex(studio.Refused, 'longer than its face'):
+            studio.write(plan([pad_, dict(thread, depth=44)]))
+
     def test_a_limit_is_read_for_what_it_is(self):
         raw = studio.write(plan([BLOCK, POCKET, dict(kind='hole', name='Hole.1', x=20, y=5, diameter=4, depth=8)]), 'specification')[0]
         again = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=1))
@@ -161,7 +168,7 @@ class Reads(unittest.TestCase):
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
         rounded = studio.write(plan(DESIGNS['fillet']))[0]
         back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))          # which of its walls a side means is not known
-        self.assertEqual(([o['thin'] for o in back['operations']], len(notes)), ([[1, 0]], 2))
+        self.assertEqual(([o['thin'] for o in back['operations']], len(notes)), ([[1, 0]], 1))
 
 
 class Opens(unittest.TestCase):
@@ -450,7 +457,7 @@ class Refuses(unittest.TestCase):
                          ([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), side('Pad.1', [0, 0], [1, 1])]])], 'no such side'),
                          ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad or pocket'),
                          ([BLOCK, dict(kind='shell', inside=0, faces=[cap('Pad.1')])], 'no thickness'), ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
-                         ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats the feature before'),
+                         ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats a pad, pocket, hole'),
                          ([dict(DESIGNS['bolt'][0]), dict(DESIGNS['bolt'][1], diameter=12)], 'as wide as its shaft'), ([dict(kind='fillet', radius=2, edges=[])], 'first operation')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))

@@ -107,11 +107,11 @@ test('a sketch on the end of a wall along an open outline', () => {
   const ell = op('pad', { name: 'L', thin: [2, 0], profile: { points: [[0, 20], [0, 0], [30, 0]], edges: [['line'], ['line']], open: true } }), pin = op('pad', { plane: 'face', on: { feature: 'L', face: 'end' }, to: 5, profile: { circle: [1, 1, 0.5] } });
   near(made(ell, pin).v, 960 + PI * 1.25); const r = settle(new Kernel(oc), plan(ell, pin), null, loose); assert.deepEqual(r.errors, {}); assert.deepEqual(loose(plan(ell, pin)).operations[1].frame[0], [0, 0, 10]);
 });
-test('a thin wall goes to no file that cannot hold it', async () => {
+test('a thin wall goes to no file that cannot hold it, and as one into a CATPart', async () => {
   const K = new Kernel(oc), doc = { name: 'W', parameters: [], features: pad(rect(0, 0, 40, 20), 10, { thin: true, thin1: 2, thin2: 0 }) }, build = n => K.build(doc, n), all = build();
-  assert.throws(() => macroFor(K, doc, all), /thin wall is not written to a macro/); await assert.rejects(solidcraft.write(K, doc, build), /thin wall/); assert.throws(() => fromFeatures(K, doc, all), /thin wall cannot be written/);
-  // The shape alone can be written: a pad and a pocket.
-  const p = planFor(K, doc, all); assert.equal(p.how, 'solid'); assert.deepEqual(p.plan.operations.map(o => o.kind), ['pad', 'pocket']);
+  assert.throws(() => macroFor(K, doc, all), /thin wall is not written to a macro/); await assert.rejects(solidcraft.write(K, doc, build), /thin wall/); assert.deepEqual(fromFeatures(K, doc, all).operations[0].thin, [2, 0]);
+  // Along an open line the shape alone can be written.
+  const line = { ...doc, features: pad([{ id: 'a', type: 'point', x: 0, y: 0 }, { id: 'b', type: 'point', x: 40, y: 0 }, { id: 'l', type: 'line', p1: 'a', p2: 'b' }], 10, { thin: true, thin1: 2, thin2: 0 }) }, L = new Kernel(oc), p = planFor(L, line, L.build(line)); assert.equal(p.how, 'solid'); assert.deepEqual(p.plan.operations.map(o => o.kind), ['pad']);
   const { bytes, notes } = await freecad.write(K, doc, build), r = await freecad.read(new Kernel(oc), bytes, 'x'); near(good(r.features).v, all.state ? K.volume(all.state.body.shape) : 0, 1e-6); assert.match(notes[0], /no counterpart/);
 });
 test('the stored solid says which thickness lies inside', () => {

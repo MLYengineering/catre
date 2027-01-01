@@ -36,11 +36,24 @@ function lies(K, a, b) {
 const open = l => l?.mode === 'last' || l?.mode === 'next', runs = f => !f.suppressed && (f.type === 'pocket' ? !f.symmetric && open(f.limit1) !== open(f.limit2) : f.type === 'hole' && open(f.limit));
 // Where such a cut meets nothing ahead of its sketch CATIA cuts the other way, in 14 and 11 public designs (H-199). Gives the
 // features with those turned round, or null where each of them cuts something, or nothing either way.
-export function ahead(K, features, upto = features.length) {
+// `closing`: what lies ahead counts only where it closes the whole outline. CATIA cut the other way past a slanted rib that
+// stood in front of a part of the outline, in 4 public designs (H-199).
+export function ahead(K, features, upto = features.length, closing = false) {
   let list = features, found = false; const size = k => { const s = K.cache[k]?.state.body?.shape; return s ? K.volume(s) : 0; };
-  const idle = k => { K.build({ features: list, parameters: [] }, k + 1); const c = K.cache[k], v = k ? size(k - 1) : 0; return /meets no material|leave no thickness|nothing of the part is left/.test(c?.error || '') || !c?.error && v > 0 && Math.abs(size(k) - v) < 1e-9 * v; };
-  for (let k = 0; k < upto; k++) if (runs(list[k]) && idle(k)) {
-    const kept = list; list = list.map((f, i) => i === k ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else found = true;
+  const nothing = k => { K.build({ features: list, parameters: [] }, k + 1); const c = K.cache[k], v = k ? size(k - 1) : 0; return /meets no material|leave no thickness|nothing of the part is left/.test(c?.error || '') || !c?.error && v > 0 && Math.abs(size(k) - v) < 1e-9 * v; };
+  // The cut as far as it can go, without the material it meets: is there a way through from the sketch to its end?
+  const through = k => {
+    const f = list[k], last = l => open(l) ? { mode: 'last', value: 0 } : l, far = list.map((g, i) => i === k ? { ...g, ...(g.limit ? { limit: last(g.limit) } : { limit1: last(g.limit1), limit2: last(g.limit2) }) } : g);
+    K.build({ features: far, parameters: [] }, k + 1); const c = K.cache[k], before = k && K.cache[k - 1]?.state.body, tools = !c?.error && c?.state.tools[f.id]?.tools, frame = c?.state.sketches[f.sketch]?.frame; if (!before || !tools || !frame) return false;
+    return tools.some(t => { const [lo, hi] = K.along(t.shape, frame), up = hi > -lo, end = up ? hi : lo; let rest; try { rest = K.pieces(K.boolean('Cut', t, [before], `${f.id}:through`)); } catch { return false; /* all of it is material */ } return rest.some(q => { const [a, b] = K.along(q.shape, frame); return up ? a < 1e-4 && b > end - 1e-4 : b > -1e-4 && a < end + 1e-4; }); });
+  };
+  const idle = k => nothing(k) || closing && through(k);
+  // Several outlines of one sketch are one feature in CATIA and several here, named B, B_2, B_3. CATIA decides for the whole profile:
+  // where one of them turns they all do, also those with a wall ahead. So it was in a public design with four circles (H-199).
+  const ends = f => JSON.stringify([f.type, f.reverse, f.limit, f.limit1, f.limit2]), base = k => { const m = /^(.*)_\d+$/.exec(list[k].name || ''); return m && list.slice(0, k).some(g => g.name === m[1] && ends(g) === ends(list[k])) ? m[1] : list[k].name; }, done = new Set();
+  for (let k = 0; k < upto; k++) if (runs(list[k]) && !done.has(k) && idle(k)) {
+    const kept = list, own = base(k), all = list.map((_, i) => i).filter(i => i === k || i < upto && runs(list[i]) && ends(list[i]) === ends(list[k]) && base(i) === own);
+    list = list.map((f, i) => all.includes(i) ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else { found = true; all.forEach(i => done.add(i)); }
   }
   return found ? list : null;
 }
@@ -55,6 +68,7 @@ export function embodied(K, plan) {
 // Solids alone, which are no features in CATIA either.
 export const imported = plan => plan.operations.length > 0 && plan.operations.every(op => op.kind === 'solid' || op.kind === 'body');
 
+const plainly = ({ other, ...r }) => r;
 // { plan, features, shape, errors, same, tried, doubts, upto }. `solid` is the stored solid, or null where it does not read. `bodies` says of
 // how many bodies it is. One is that of the PartBody, or of the only body there is. Several are compared together.
 // Where the work object stands before later features, a part stores the solid up to there. `upto` counts the features of
@@ -70,10 +84,15 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   let first = null;
   const build = (p, whole = true) => {
     const plain = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? plain.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, shown = features => { const { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
-    return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
-    const r = shown(plain); if (by && r.shape && !r.count && right(r.shape)) return { ...r, right: true };
-    const turned = plain.some(runs) && ahead(K, plain, upto); if (!turned) return r;
-    const q = shown(turned); return { ...q, right: !!by && !!q.shape && !q.count && right(q.shape) };
+    // A PartBody that holds an imported solid alone can stand unseen beside the body that is shown. Its own faces built it, so there is
+    // nothing about it that the shown solid could decide.
+    const main = p.operations.slice(0, Math.max(0, p.operations.findIndex(o => o.kind === 'body'))), other = by === 'solid' && bodies === 1 && all.length === 2 && one?.[0] === 'main' && main.length && main.every(o => o.kind === 'solid') && !p.operations.some(o => o.body && !o.into) ? all.find(([id]) => id !== 'main')[1].shape : null;
+    return { plan: p, features, shape, other, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
+    const { other, ...r } = shown(plain); if (by && r.shape && !r.count) { if (right(r.shape)) return { ...r, right: true }; if (other && right(other)) return { ...r, shape: other, right: true }; }
+    if (!plain.some(runs)) return r;
+    let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
+    const closed = by && ahead(K, plain, upto, true); if (closed) { const c = plainly(shown(closed)); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }
+    return q;
   };
   // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
   const placed = by && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];

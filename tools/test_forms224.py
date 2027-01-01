@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from catre import studio
-from tools import forms224, native212, recipes194, sketch197, wire224
+from tools import built226, combine196, forms224, native212, recipes194, sketch197, wire224
 from tools.test_native212 import BLOCK, DESIGNS, POCKET, cap, changed, pad, plan, rect, side
 
 HOLE = dict(kind='hole', name='H', x=20, y=5, diameter=4, depth=None)
@@ -284,13 +284,36 @@ class Drawn(unittest.TestCase):
         for other in (chain((0, 0), (20, 20), (9, 30), (0, 0), first=20), chain((0, 0), (30, 8), (4, 30), (0, 0), first=20)):
             self.assertEqual(len(self.opened(block, *chain((0, 0), (20, 0), (20, 20), (0, 20), (0, 0)), *other)[1]), 1)
 
+    def test_a_thin_wall_is_written(self):
+        outline, foot = rect(-20, -15, 40, 30), pad('P', rect(-40, -40, 80, 80), 5)
+        for kind, sizes, span in (('pad', [2, 0], (5, 30)), ('pad', [2, 1.5], (0, 30)), ('pocket', [3, 0], (1, 5)), ('pad', [1.5, 1.5], (5, 20))):
+            with self.subTest(kind=kind, sizes=sizes):
+                op = dict(kind=kind, name='W', plane='XY', profile=outline, thin=sizes, **{'from': span[0], 'to': span[1]})
+                raw, report = studio.write(plan([foot, op]))
+                self.assertEqual(report['route'], 'specification')
+                rows = native212.Rows(raw)
+                s = rows.find('W')
+                driven = [rows.link(q, 'MAvalue') for q in rows.link(s, '_FtrList') if rows.kind(q) == 'MFparameter']
+                self.assertEqual([rows.rows[rows.link(s, k)]['parameter']['value'] for k in ('ThickThin1', 'ThickThin2')], sizes)
+                self.assertTrue({rows.link(s, 'ThickThin1'), rows.link(s, 'ThickThin2')} <= set(driven))
+                # A Pad is in every row what public Pads are. Of a thin Pocket R21 has two designs, too few for the recipe.
+                self.assertEqual(sorted((f[0], f[1], f[2]) for _, _, found in recipes194.check(raw) for f in found), [('new', 'drives .ThickThin1', ''), ('new', 'drives .ThickThin2', ''), ('new', 'the feature', 'Thin')]*(kind == 'pocket'))
+                self.assertEqual((combine196.check(combine196.Tree.read(raw)), built226.check(raw)['between_the_streams']), ([], {}))
+                back, notes = studio.read(raw)
+                self.assertEqual((back['operations'][1]['thin'], [n for n in notes if kind == 'pad']), (sizes, []))
+        wall = dict(pad('W', outline, 9), thin=[2, 0])
+        for more, why in ((dict(thin=[0, 0]), 'without thickness'), (dict(thin=[2]), 'inside and one outside'), (dict(inner=[dict(circle=[0, 0, 3])]), 'along one outline')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([foot, dict(wall, **more)]))
+        self.assertEqual(studio.agrees(studio.checked(plan([foot, wall])), studio.checked(plan([foot, dict(wall, thin=[2, 1])]))), ['W: its thin wall'])
+
     def test_thin_walls(self):
         block, thin = pad('N', rect(0, 0, 9, 9), 10), lambda **more: lambda raw: changed(changed(raw, 'N', Thin=1, **more), 'N', 'ThickThin2', value=2.5)
         (op,), notes = self.opened(block, *chain((0, 0), (30, 0), (30, 20)), change=thin())
         self.assertEqual((notes, op['thin'], op['profile']['open'], len(op['profile']['points'])), ([f'N: {forms224.SIDES}'], [1, 2.5], True, 3))
         self.assertEqual(op['either'], [dict(thin=[1, 2.5]), dict(thin=[2.5, 1])])
         ops, notes = self.opened(block, *chain((0, 0), (30, 0), (30, 20), (0, 0)), curve(20, 'circle', 20, 6, 0, 2, 0, 2*pi, 1), change=thin())
-        self.assertEqual((len(notes), ['inner' in o for o in ops], [o['name'] for o in ops]), (2, [False, False], ['N', 'N_2']))
+        self.assertEqual((len(notes), ['inner' in o for o in ops], [o['name'] for o in ops], ops[0]['check']), (0, [False, False], ['N', 'N_2'], [{}, dict(thin=[2.5, 1])]))      # inside first, in 7 public designs
         with self.assertRaisesRegex(studio.Refused, "'either' is read|'thin' is read"):
             studio.write(plan([op]))
         for outline in (op['profile'], dict(points=[[0, 0], [30, 0], [30, 20]], open=True)):         # without edges it would be closed by a line
@@ -369,8 +392,9 @@ class Limits(unittest.TestCase):
         self.assertEqual(notes, ['H: it ends at a face behind its start'])
 
     def test_sides_of_a_limit(self):
-        # z of the plane, length of the other limit, Rev: from, to, and whether the far end is past the sketch.
-        for z, other, rev, want in ((30, 5, 0, (-5, 30, False)), (30, 0, 1, (0, 30, False)), (-30, 5, 0, (-30, -5, True)), (-30, 0, 0, (-30, 0, False)), (-30, 5, 1, (-30, 5, False)), (30, 5, 1, (5, 30, True))):
+        # z of the plane, length of the other limit, Rev: from, to, and whether another reading stays.
+        # A plane behind the sketch turns the whole feature, its second length too (H-199).
+        for z, other, rev, want in ((30, 5, 0, (-5, 30, False)), (30, 0, 1, (0, 30, False)), (-30, 5, 0, (-30, 5, True)), (-30, 0, 0, (-30, 0, False)), (-30, 5, 1, (-30, 5, False)), (30, 5, 1, (-5, 30, True))):
             with self.subTest(z=z, other=other, rev=rev):
                 raw = studio.write(plan([dict(LEVEL, offset=z), BLOCK, pad('B', rect(0, 0, 9, 9), 7, **{'from': -other})]), 'specification')[0]
                 raw = led(changed(raw, 'B', 'EndLimit', 'Type', value=4), 'B', 'Init', 'Q', path=('EndLimit',))
@@ -379,6 +403,25 @@ class Limits(unittest.TestCase):
                 back, notes = studio.read(rows.raw())
                 op = next(o for o in back['operations'] if o['name'] == 'B')
                 self.assertEqual((op['from'], op['to'], bool(notes)), want)
+                if want[2]:                                  # what lies between the two ends alone
+                    self.assertEqual(op['either'][1], {'from': -30, 'to': -5} if z < 0 else {'from': 5, 'to': 30})
+
+    def test_a_distance_from_a_plane(self):
+        # Two lengths of public parts. It counts on past the plane, away from the sketch, and turns with the feature.
+        raw = studio.write(plan([dict(LEVEL, offset=30), BLOCK, pad('B', rect(0, 0, 9, 9), 30, **{'from': -5}, upto=dict(to=dict(plane='Q')))]), 'specification')[0]
+        for past, rev, want in ((2, 0, (-5, 32)), (-3, 0, (-5, 27)), (2, 1, (-5, 32))):
+            with self.subTest(past=past, rev=rev):
+                rows = native212.Rows(raw)
+                limit = rows.link(rows.link(rows.find('B'), 'EndLimit'), 'OffsetFromSurface')
+                rows.rows[limit]['parameter']['value'] = float(past)
+                rows.field(rows.link(rows.find('B'), 'Direction'), 'Rev')['value'] = rev
+                back, notes = studio.read(rows.raw())
+                op = next(o for o in back['operations'] if o['name'] == 'B')
+                self.assertEqual((op['from'], op['to'], bool(notes)), (*want, rev == 1))
+                self.assertEqual(op['upto'], {'to': {'at': [[0, 0, want[1]], [0, 0, 1]]}})       # a place. No face has that name
+        level = dict(plane='XY')
+        ends, _ = forms224._reached({'to': 4.0}, {'from': ([-30.0], dict(at=[[0, 0, -30], [0, 0, 1]], past=2.0))}, level)
+        self.assertEqual(ends, {'to': 4.0, 'from': -32.0})
 
     def test_lengths_below_zero(self):
         # first length, second length, Rev: from, to, whether the end lies at `from`. A note stays where the order is turned.

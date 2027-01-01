@@ -310,6 +310,8 @@ def settle(raw, first):
         o = p.objects[s]
         if o['kind'] not in pending149.SCALARS or not o['ident'] or o['role'].startswith('ThickThin'):
             continue            # no identifier: never changed. ThickThin: the wall of a feature that has none
+        if p.links[s].get('owner') in p.objects and p.kind(p.links[s]['owner']) == 'ParameterSet':
+            continue            # a parameter of the user was not edited. What its formulas last saw of it holds
         t, top = own(s), top+1
         new = graft172.compact(top, t.end-t.start)
         demand(len(new) == t.end-t.start, 'no identifier of that width is free')

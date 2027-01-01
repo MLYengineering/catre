@@ -4,12 +4,12 @@ import unittest
 from unittest import mock
 
 from catre import studio
-from tools import forms224, catalog151, constraints191, native212, pattern224, recipes194, rows172, seen187, table188, unbuilt193
+from tools import built226, forms224, catalog151, constraints191, native212, pattern224, recipes194, rows172, seen187, table188, unbuilt193
 try:
     from tools import combine196, place198
 except ImportError:
     combine196 = place198 = None
-from tools.test_native212 import BLOCK, changed, plan, rect
+from tools.test_native212 import BLOCK, changed, pad, plan, rect
 
 HOLE = dict(kind='hole', name='H', x=-20, y=-20, diameter=5, depth=None)
 CUT = {'kind': 'pocket', 'name': 'K', 'plane': 'XY', 'from': 12, 'to': 20, 'profile': rect(10, 10, 6, 4)}
@@ -93,6 +93,41 @@ class Writes(unittest.TestCase):
                 if 'Pattern' in rows.kind(s):
                     self.assertEqual((rows.link(s, 'Item'), rows.link(s, 'ListSpec')), (before, None), name)
 
+    def test_several_features_get_a_pattern_each(self):
+        # `Item` names one that stands further back, as in 15 public designs of 9 producers (H-196).
+        boss, hole = pad('B', dict(circle=[-20, 0, 4]), 30), dict(kind='hole', name='H', x=-20, y=0, diameter=3, depth=None)
+        row = lambda name, **more: dict(kind='rectpattern', name=name, axis='X', sense=1, count=3, step=12, **more)
+        ring = dict(kind='circpattern', name='C', axis='Z', count=4, features=['H'])
+        design = plan([BLOCK, boss, hole, row('R', features=['B']), row('R_2', features=['H']), ring])
+        raw = studio.write(design)[0]
+        rows = native212.Rows(raw)
+        self.assertEqual([rows.link(rows.find(n), 'Item') for n in ('R', 'R_2', 'C')], [rows.find(n) for n in ('B', 'H', 'H')])
+        self.assertEqual([rows.kind(s) for s in rows.features()], ['Pad', 'Pad', 'Hole', 'RectPattern', 'RectPattern', 'CircPattern'])
+        self.assertEqual((combine196.check(combine196.Tree.read(raw)), built226.check(raw)['between_the_streams']), ([], {}))
+        back, notes = studio.read(raw)
+        self.assertEqual((notes, [o.get('features') for o in back['operations'][3:]]), ([], [['B'], ['H'], ['H']]))
+        self.assertEqual(studio.agrees(studio.checked(design), back), [])
+        other = plan([BLOCK, boss, hole, row('R', features=['H']), row('R_2', features=['H']), ring])
+        self.assertEqual(studio.agrees(studio.checked(other), back), ['R: features'])
+        # The one right in front needs no name.
+        self.assertNotIn('features', studio.checked(plan([BLOCK, boss, hole, row('R', features=['H'])]))['operations'][3])
+        for more, why in ((dict(features=['X']), 'does not stand before'), (dict(features=['B', 'H']), 'read, not written'), (dict(features=['R']), 'does not stand before')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, boss, hole, row('R', **more)]))
+
+    def test_the_solid_so_far(self):
+        small = pad('Pad.1', rect(-5, -5, 10, 10), 20)
+        for op in (row(features=[], step=12), ring(features=[], count=3)):
+            with self.subTest(op['kind']):
+                raw = made([small, HOLE, op])
+                rows = native212.Rows(raw)
+                s = rows.find(op['name'])
+                self.assertEqual((rows.link(s, 'Item'), rows.link(s, 'ListSpec')), (None, None))
+                self.assertEqual((combine196.check(combine196.Tree.read(raw)), built226.check(raw)['between_the_streams']), ([], {}))
+                self.assertEqual([f for _, _, f in recipes194.check(raw) if f], [])
+                back, notes = studio.read(raw)
+                self.assertEqual((notes, back['operations'][2]['features']), ([], []))
+
     def test_the_comparison_finds_each_difference(self):
         a = studio.checked(plan(DESIGNS['x']))
         for change in (dict(axis='Y'), dict(sense=-1), dict(count=4), dict(step=15.1)):
@@ -108,7 +143,7 @@ class Refuses(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, why):
                 made([BLOCK, HOLE, op])
         for ops in ([BLOCK, HOLE, row(), ring()], [BLOCK, dict(kind='mirror', plane='XY'), row()]):
-            with self.assertRaisesRegex(studio.Refused, 'repeats the feature before'):
+            with self.assertRaisesRegex(studio.Refused, 'repeats a pad, pocket, hole, shaft or groove'):
                 made(ops)
 
     def test_a_step_that_goes_all_the_way_round_is_the_full_turn(self):
