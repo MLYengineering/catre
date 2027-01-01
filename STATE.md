@@ -134,6 +134,14 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Transfer to a second part, [H-215-transfer](formats/h215-transfer.md).**
+The full importer refuses the SuperAntennaz back plate. The experimental
+Studio bridge keeps two inside and six outside turns, rank 88/88 and
+all 16 ordered tangent pairs in three nominal states. The known reverse
+edit reproduces the four diameter changes in the fitted model. The
+strict volume check on the original recut fails despite two empty
+Boolean differences. No matching stored body, display or native result.
+
 **Constrained Pad outline, [H-214](formats/h214.md).** The opt-in
 `--rounded --constrain-outline` path adds four directions and four
 distances. The H-191 reader finds rank 60 of 60 on the Pad sketch
@@ -359,8 +367,9 @@ in fourteen layouts. [H-168](formats/h168.md) closes the offline
 through Hole case inside a Pocket. [H-180](formats/h180.md) checked
 the blind end at fixed Z offline. [H-200](formats/h200.md) completes
 the tangent constraint build offline. [H-214](formats/h214.md) drives
-the signed outline. Next test an
-[independent part with unequal corner radii](docs/ROADMAP.md#next-offline-build).
+the signed outline. [H-215-transfer](formats/h215-transfer.md) keeps
+a second part at the specification stage. Next build and measure the
+[eight-turn nominal shell and display](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

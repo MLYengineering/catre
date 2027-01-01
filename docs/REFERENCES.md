@@ -403,6 +403,17 @@ third-party models are included here.
 
 The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).
 
+### Antenna rotator back plate
+
+[SuperAntennaz](https://github.com/YohanHadji/SuperAntennaz/tree/436c490bd300e56e94dcd91bab36b4b11235b599),
+[GPL-3.0 repository notice](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/LICENSE).
+[H-215-transfer](../formats/h215-transfer.md) uses two public revisions
+of one component locally. [V0.3](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.3/Back_Plate.step)
+is the source and [V0.2](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.2/Back%20Plate.step)
+is the known reference for the reverse edit. See [SHA-256 and measurements](../state/h215-transfer.json).
+Only synthetic controls are part of the test suite. No original or
+reconstructed third-party CAD model is included.
+
 ## Joint reader experiments
 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.

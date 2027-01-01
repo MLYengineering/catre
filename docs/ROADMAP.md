@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-214](../formats/h214.md) leaves zero local freedoms on the riser outline in five states. | [Test a second independent component](#next-offline-build). |
+| M5 · Construction | [H-214](../formats/h214.md) leaves zero local freedoms on the riser outline in five states. | [Build the second component’s eight-turn shell](#next-offline-build). |
 | M6 · Regeneration | The radius edit and a second diameter edit preserve all eight joins. A duplicate covers only seven. | Check the same edits after a native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -80,14 +80,21 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Test a second independently sourced component with unequal corner
-radii and an asymmetric bore pattern. Record the input and prediction
-before changing the reader. Use the same `--rounded --constrain-outline` path
-and edit one corner without STEP. Compare the signed centers, untouched
-radii, paired references, solid and display. Stop at the first
-unsupported feature or mismatched driver. Keep that refusal visible
-instead of simplifying the part or counting synthetic variants as
-independent designs.
+Build a matching CGM result and display for the eight-turn nominal
+specification in [H-215-transfer](../formats/h215-transfer.md). Start
+with the two re-entrant arcs. Check orientation and trim on both end
+loops, then four through Holes and the R5 → R4 edit. Require the same
+signed centers and material as a separate extrusion from the nominal
+rows. Stop at an inverted wall, a missing trim or a stale display.
+
+### Transfer to a second part · complete conversion refused
+
+The frozen importer rejected the SuperAntennaz back plate. A separate
+Studio specification retained 16 tangent pairs and zero local Pad
+freedoms. Keep the 0.001453 mm³ nominal deviation and the strict
+recut failure visible. Do not relax the complete writer or score the
+nominal fit as a second completed part. A four-corner public input
+with unequal radii and asymmetric bores is still wanted.
 
 ### Completed offline · driven outline
 

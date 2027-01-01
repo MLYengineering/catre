@@ -353,6 +353,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-215-transfer](../formats/h215-transfer.md) · Negative for complete
+conversion of the SuperAntennaz back plate. A separate nominal
+specification retains 16 ordered tangencies with local Pad rank 88/88
+through a corner change and a separate four-Hole change. The two
+released revisions differ by 55π mm³. Empty Boolean differences coexist
+with a strict volume failure. No verified stored solid or native edit.
+
 [H-214](../formats/h214.md) · Four directions and four point-to-support
 distances close the eight remaining local motions of the riser profile.
 Rank 60/60 in five saved states. A duplicated width in a square gives

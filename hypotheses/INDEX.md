@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-215-transfer · Does the driven outline transfer to a second part?](H-215-transfer.md)
+
 M5 and M6 · [H-214 · Can the stored Pad relations remove the eight remaining freedoms?](H-214.md)
 
 M5 and M6 · [H-200 · Can all eight explicit tangencies survive a complete rounded Pad edit?](H-200.md)

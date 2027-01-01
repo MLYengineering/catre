@@ -1,0 +1,135 @@
+{
+  "hypothesis": "H-215-transfer",
+  "frozen_commit": "39d5c320e2344c1d468158ffc410ebc0ac450e2c",
+  "complete_import": "refused",
+  "first_failure": "non-tangent fillet",
+  "complete_file_written": false,
+  "cadmpeg": "1fed3346eac4a45d8a6cb8d328f78701f07c82ae",
+  "distinct_external_designs": 1,
+  "known_revisions": 2,
+  "route": "specification",
+  "release": "V5R21",
+  "native_edit_verified": false,
+  "stored_result_verified": false,
+  "display_verified": false,
+  "source_fit": {
+    "budget_mm": 3e-06,
+    "cap_errors_mm": [
+      2.8534164897564594e-06,
+      2.8534166531812865e-06
+    ],
+    "source_mm3": 26629.755434394963,
+    "nominal_minus_source_mm3": 0.0014528645988320932,
+    "exact_source_match": false,
+    "side_faces": 20
+  },
+  "source_sha256": "72c2741fd2457d2bd637a53e92d393b2a4304375ef29e83b2b396252cea9d08b",
+  "reference_sha256": "8064a91399fede13509ee42ad5d81cb3e12b36e16e8cdc470aa398c48d35215e",
+  "initial": {
+    "outline": {
+      "unknowns": 88,
+      "equations": 104,
+      "rank": 88,
+      "free": 0,
+      "solving_status": null
+    },
+    "constraints": {
+      "radius": 8,
+      "distance": 8,
+      "vertical": 4,
+      "horizontal": 4,
+      "tangency": 16
+    },
+    "smooth_pairs": 16,
+    "checked_pad_relations": 40,
+    "geometric_fits": 24,
+    "exceptions": {
+      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
+    },
+    "cadmpeg_ordered_pairs": 16,
+    "nominal_readback_mm3": 26629.756887259562,
+    "nominal_difference_mm3": 0.0,
+    "holes": 4
+  },
+  "corner_edit": {
+    "changes_mm": {
+      "round1.radius": 4.0
+    },
+    "outline": {
+      "unknowns": 88,
+      "equations": 104,
+      "rank": 88,
+      "free": 0,
+      "solving_status": null
+    },
+    "constraints": {
+      "radius": 8,
+      "distance": 8,
+      "vertical": 4,
+      "horizontal": 4,
+      "tangency": 16
+    },
+    "smooth_pairs": 16,
+    "checked_pad_relations": 40,
+    "geometric_fits": 24,
+    "exceptions": {
+      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
+    },
+    "cadmpeg_ordered_pairs": 16,
+    "nominal_readback_mm3": 26639.413969906676,
+    "nominal_difference_mm3": 0.0,
+    "holes": 4
+  },
+  "bore_edit": {
+    "changes_mm": {
+      "bore1.diameter": 6.0,
+      "bore2.diameter": 6.0,
+      "bore3.diameter": 6.0,
+      "bore4.diameter": 6.0
+    },
+    "outline": {
+      "unknowns": 88,
+      "equations": 104,
+      "rank": 88,
+      "free": 0,
+      "solving_status": null
+    },
+    "constraints": {
+      "radius": 8,
+      "distance": 8,
+      "vertical": 4,
+      "horizontal": 4,
+      "tangency": 16
+    },
+    "smooth_pairs": 16,
+    "checked_pad_relations": 40,
+    "geometric_fits": 24,
+    "exceptions": {
+      "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": 8
+    },
+    "cadmpeg_ordered_pairs": 16,
+    "nominal_readback_mm3": 26456.969291312133,
+    "nominal_difference_mm3": 0.0,
+    "holes": 4
+  },
+  "revision": {
+    "predicted_removal_mm3": 172.78759594743863,
+    "observed_removal_mm3": 172.78759594744042,
+    "nominal_difference_mm3": 0.0,
+    "reference_fit": {
+      "budget_mm": 3e-06,
+      "cap_errors_mm": [
+        2.8534164897564594e-06,
+        2.8534166531812865e-06
+      ],
+      "source_mm3": 26456.967838447523,
+      "nominal_minus_source_mm3": 0.0014528646170219872,
+      "exact_source_match": false,
+      "side_faces": 20
+    },
+    "recut_difference_mm3": 0.0,
+    "recut_minus_reference_mm3": 2.8534195735119283e-06,
+    "recut_tolerance_mm3": 2.6456967838447525e-06,
+    "strict_recut_match": false
+  }
+}
