@@ -53,7 +53,43 @@ def inline(spec):
     return bytes(out)
 
 
+def early(spec):
+    """The same in the form of R18: no kind, another order in the header, and the type of each row (H-187)."""
+    made = inline(spec)
+    doc, objects = rows187.Spec(made), b''
+    for i, (a, b) in enumerate(doc.spans):
+        o, _, tokens, _ = doc.row(i)
+        at = lambda kind, role: next(made[t.start:t.end] for t in tokens if t.kind == kind and t.role == role)
+        r = rows187.Row(made, next(t.end for t in tokens if t.kind == 'ident' and t.role == 'own'), b, [])
+        end, mark = o['frames'][1][1], (r.compact(), r.compact(), r.p)[2]
+        head = at('word', 'role')+compact(o['ident'])+compact(o['second'])+compact(o['third'])+b'\x80\1\2\3\4\x49'
+        head += bytes((o['flag'] & ~1 | bool(o['flag'] & 8), 0))+(compact(o['extra']) if o['flag'] & 8 else b'')+b'\xea'+struct.pack('<I', o['serial'])
+        objects += frame(5, made[a+6:a+7]+frame(6, head+made[mark:mark+1]+b'\x81'+made[mark+1:end])+made[end:b])
+    out = made[:doc.objects_at]+frame(4, objects+b'\xde')+made[doc.links_at:doc.directory]
+    directory = len(out)
+    out = bytearray(out+made[doc.directory:])
+    struct.pack_into('<I', out, doc.types_at-4, directory)
+    out[4] = 0x81+30
+    return bytes(out)
+
+
 class Shipped(unittest.TestCase):
+    def test_kinds_of_r18_by_their_types(self):
+        for name in ('native/K5_13', 'ladder/L3_blind'):
+            spec = rows172.specification((ROOT/f'examples/{name}.CATPart').read_bytes())
+            old, new = rows172.Spec(spec), rows187.Spec(early(spec))
+            self.assertTrue(new.early and new.inline)
+            for i in range(len(old.spans)):
+                (o, link, _, _), (p, more, _, _) = old.row(i), new.row(i)
+                self.assertEqual(p['kind'], o['kind'] if 1 <= o['tag'] <= len(old.types) else o['role'])
+                self.assertEqual((link['links'], *(o.get(k) for k in SAME[1:] if k != 'flag')), (more['links'], *(p.get(k) for k in SAME[1:] if k != 'flag')))
+
+    def test_a_type_nobody_met_has_no_kind(self):
+        body = old = bytes.fromhex('110309dc64110000011e35dc47a1000000010700000005000904000000000c0000000000000000000004f9d23248')
+        self.assertEqual(rows187.kind_of(old), 'MechanicalPart')
+        for body in (old[:25]+b'\5'+old[26:], old[:2]+b'\0'+old[3:], old[:-1], old[:18]+b'\x14'+old[19:]):
+            self.assertIsNone(rows187.kind_of(body))
+
     def test_r21_reads_as_before(self):
         self.assertTrue(SHIPPED)
         for path in SHIPPED:

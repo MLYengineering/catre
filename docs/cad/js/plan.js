@@ -455,7 +455,8 @@ export function toFeatures(plan) {
       out.push({ id, type: op.kind, name: op.name, sketch: s, axis: '', angle1: op.angles[0], angle2: op.angles[1], ...thin }); return;
     }
     if (op.kind === 'rib' || op.kind === 'slot') {
-      // The path lies in a sketch of its own, drawn like any other.
+      // The path lies in a sketch of its own, drawn like any other. One that lies in no plane stands in the feature itself.
+      if (op.path.space) { out.push({ id, type: op.kind, name: op.name, sketch: s, along: op.path.space, ...(op.path.twist ? { twist: true } : {}), ...thin }); return; }
       const t = op.path, w = frameOf(t, by), own = frameFor(w.o, w.n), on = PLANES[t.plane] ? t.plane : fixed(w.o, w.n), to = PLANES[t.plane] ? q => q : q => to2(own, to3(w, ...q)).map(tidy), path = fresh('s');
       out.push({ id: path, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support: on, entities: sketchOf(led(t, to)), constraints: [] }, { id, type: op.kind, name: op.name, sketch: s, path, ...thin }); return;
     }

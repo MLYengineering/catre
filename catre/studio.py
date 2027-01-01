@@ -1113,6 +1113,8 @@ def read(raw):
         if s == last and out:
             current = out[-1]['name']
     out, lost = _related(out, owner, moves, left)
+    for op in out:
+        op.pop('turned', None)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
     more = dict(left_out=left) if left else {}
     if current and any(op['name'] == current for op in out):
@@ -1260,7 +1262,7 @@ def _side(ref, op):
     if kind == 'hole':
         return dict(feature=op['name'], face=face) if face in ('wall', 'head', 'sink', 'seat', 'bottom') else None
     if face in ('start', 'end'):
-        return dict(feature=op['name'], face=face) if kind in ('pad', 'pocket') else None
+        return dict(feature=op['name'], face={'start': 'end', 'end': 'start'}[face] if op.get('turned') else face) if kind in ('pad', 'pocket') else None
     if face != 'side' or kind not in ('pad', 'pocket', 'shaft', 'groove'):
         return None
     if 'thin' in op:                                # which of its two walls is meant has no record
@@ -1383,7 +1385,10 @@ def _read_prism(doc, s, kind, name):
     """A Pad or Pocket. It fills its whole sketch, so outlines within outlines are openings of one operation."""
     from tools import forms224
     homes = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
-    demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
+    demand(len(homes) == 1, 'its profile is not one sketch')
+    if doc.objects[homes[0]]['kind'] not in ('PRTSketch', 'Sketch'):
+        from tools import wire224
+        return wire224.prism(doc, s, kind, name, homes[0])
     place, wall = _frame(doc, homes[0]), forms224.wall(doc, s)
     if wall:
         rings = _ring(doc, homes[0], name, True)

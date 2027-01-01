@@ -109,11 +109,11 @@ class Rows:
         from tools import empty192, graft172
         self.regions = None if spec else read_regions(raw)
         self.spec = graft172.SPEC
-        self.doc = empty192.read(spec or self.regions[self.spec].payload)
+        self.doc = empty192.read(spec or self.regions[self.spec].payload, bool(spec))
         self.rows = {o['serial']: o for o in self.doc['rows']}
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
-        self.event = max(s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list))
+        self.event = max((s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list)), default=0)
         self.body = next(s for s, o in self.rows.items() if s == self.link(2, 'MainTool'))
 
     def raw(self):
@@ -746,6 +746,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
         try:
+            demand(not _short(rows, s), 'it holds a short row, which is not read')
             if kind in ('Shaft', 'Groove'):
                 axis = rows.link(s, 'Axis')
                 way = rows.kind(rows.link(axis, 'Direction')) if axis and rows.link(axis, 'Direction') in rows.rows else None
@@ -786,6 +787,23 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
             # A refusal can come from the reader of sketches too. It concerns this one feature.
             notes[s] = str(exc) if type(exc).__name__ == 'Refused' else 'its rows are not read'
     return out, notes
+
+
+def _short(rows, s):
+    """A feature, or a row it owns, leads to a row of which only the start is read (tools.empty192). What is said there would be missing."""
+    todo, seen = [s], {s}
+    while todo:
+        for _, to in rows.rows[todo.pop()]['link']['links']:
+            found = [e['to'] for e in to['entries'] if e] if isinstance(to, dict) and 'entries' in to else [to]
+            for q in (f[0] if isinstance(f, list) else f for f in found):
+                if not isinstance(q, int) or q in seen or q not in rows.rows:
+                    continue
+                if 'opaque' in rows.rows[q]:
+                    return True
+                if rows.rows[q]['link'].get('owner') in seen:
+                    seen.add(q)
+                    todo.append(q)
+    return False
 
 
 def _size(rows, s, path):
@@ -853,6 +871,7 @@ class Places:
         from tools import place198
         if self.part is None:
             self.part = place198.Part.read(self.raw)
+            self.part.held = False
         return self
 
     def _ask(self, how, *args):
