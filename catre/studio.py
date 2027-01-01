@@ -156,6 +156,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
     demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
+    demand(not ref.get('also'), f'{what}: a face that several features share has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
     if ref['face'] == 'side':
         outline = made['profile']
@@ -201,10 +202,10 @@ def _native(op, name, before, called):
     if kind in ('fillet', 'chamfer'):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
-        demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) == 2 for e in edges), f'{name}: an edge is two faces')
+        demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
         edges = [sorted((_wall(f, called, name) for f in e), key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in edges]
         demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
-        demand(all(len(_faces(e)) == 2 for e in edges), f'{name}: an edge lies between two different faces')
+        demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
         return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
     if kind == 'mirror':
         demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
@@ -1052,12 +1053,17 @@ def _related(ops, owner):
     out, called, lost = [], {}, []
     for op in ops:
         def led(ref):
-            for other in out:
-                if owner.get(id(other)) == ref['feature'] and other['kind'] in ('pad', 'pocket'):
-                    try:
-                        return _wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])
-                    except Refused:
-                        continue
+            found = []
+            for one in [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]:
+                for other in out:
+                    if owner.get(id(other)) == one['feature'] and other['kind'] in ('pad', 'pocket'):
+                        try:
+                            found.append(_wall(dict(one, feature=other['name']), {other['name']: other}, op['name']))
+                            break
+                        except Refused:
+                            continue
+            if found:
+                return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
             raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is not read')
         new = op
         if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread'):
