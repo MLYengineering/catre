@@ -417,9 +417,15 @@ python3 -S -m tools.tour</code></pre>
 </details>
 <details id="roots227"><summary>Which bytes can the first feature predict?</summary>
 <p>A Pad and its Solid can refer to the same volume through two different groups. Reusing the feature clock and group metadata reproduced both complete records in 67 of 419 comparisons. Supplying the destination metadata raised that to 419 of 419, including 17 Pads with multiple volumes.</p>
-<p>For 40 R21 Pads with straight edges and flat faces, the smallest box around the vertices plus 0.1 mm on each side predicted all six stored bounds. A 0.01 mm margin matched none. Curved edges still need a separate check.</p>
+<p>For 40 R21 Pads with straight edges and flat faces, the smallest box around the vertices plus 0.1 mm on each side predicted all six stored bounds. A 0.01 mm margin matched none. The next study tests curved edges separately.</p>
 <p>These are offline record comparisons. All eight missing Pad results remain absent. In each case another record already uses the predicted number.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/207498200e9fd62f1668451cac6e256ab0ea0c02/formats/h227.md">Reproduce both records at 2074982</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
+<details id="bounds230"><summary>How far does a trimmed edge reach?</summary>
+<p>On 81 older first features with a box recorded only on the Solid, vertices alone predicted all six bounds in 17 cases. Including the actual arc intervals raised that count to 68. Testing the inside of a torus face added one more.</p>
+<p>The same 0.1 mm margin reproduced 63 of 64 R21 boxes. For the remaining Rib, the two spline grids meet along both sides. No single margin around the control points fits the stored box.</p>
+<p>These are offline box comparisons. With the newer specification reader, 22 more Ribs have one group. The original eight Pad gaps remain unchanged.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/e2c357dddcc8c5bc4d8f6c6e478073e619fb3105/formats/h230.md">Check the two samples at e2c357d</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>

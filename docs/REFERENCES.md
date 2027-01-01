@@ -376,6 +376,12 @@ These are open questions we raised with other projects. A link records a questio
   two revisions of Geometry's reader. The [R21 relocation control in
   cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8283861072)
   changes a group tag while preserving the original volume.
+* [H-230 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8284916134)
+  links the [older chart and station comparison](../formats/h230.md)
+  and its [synthetic arc test](../tools/test_bounds230.py).
+  [Geometry H-233](https://github.com/MLYengineering/catre/issues/18#issuecomment-8284834732)
+  independently checks the orientation signs. The external cadmpeg
+  draft remains unpublished.
 
 ## Source material for reading and writing
 
