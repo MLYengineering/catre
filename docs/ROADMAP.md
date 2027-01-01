@@ -65,8 +65,10 @@ outside both surveys. Its four radius constraints and eight point ties
 leave the tangent transitions under the control of the offline writer.
 
 **Next conversion milestone.** Preserve those transitions through a
-solver edit. Identify a line–arc tangent relation in a known R21
-sketch and reject the closed, kinked H-181 control. In the next combined
+native solver edit. [H-185](../formats/h185.md) identifies the tangent
+relation. The [H-214 branch in #87](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h214.md)
+constrains both spans offline. Retain the closed, kinked H-181 control.
+In the next combined
 authorized run, change only the lower left radius to 2.5 mm, then widen
 the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744
 mm³ respectively, unchanged centers and eight tangent joins after Update,

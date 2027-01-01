@@ -115,7 +115,10 @@ class Judge(unittest.TestCase):
         self.assertIn(('', 'catalogue', '', '2 numbers for one catalogue'), of(told(bytes(wrong))))
 
     def test_a_transplant_from_a_part_that_numbers_otherwise(self):
-        """The transplant of H-172 copies the number of a type from the donor. Its own checks pass, this one does not."""
+        """The transplant of H-172 copied the number of a type from the donor. Since H-208 it gives the host's number.
+
+        Corpus wrote this test to show the defect: the second donor then gave one violation. Fable changed the
+        expectation to none when the transplant was fixed."""
         from tools import graft172
         raw = {name: (table188.ROOT/'examples'/(name+'.CATPart')).read_bytes() for name in ('features/K14_through', 'native/K5_13')}
         host, donor = raw.values()
@@ -127,7 +130,7 @@ class Judge(unittest.TestCase):
             at += 8+len(body)
         other = donor.replace(PLATE, bytes(spec))
         self.assertEqual(of(told(bytes(spec))), {})
-        for source, wrong in (donor, 0), (other, 1):
+        for source, wrong in (donor, 0), (other, 0):
             made, report = graft172.transplant(host, source, 'Pocket_Circle')
             self.assertTrue(all(graft172.check(host, source, made, 'Pocket_Circle')['checks'].values()))
             found = of(told(table188.rows172.specification(made)))

@@ -3,17 +3,18 @@
 // interfaces that have not run there. Each step is named, so a stop says where it was.
 import { add, sub, mul, dot, cross, PLANES } from './geom.js';
 import { table, curve } from './profile.js';
+import { spanOf } from './solver.js';
 
 const n = x => { const r = Math.round(x * 1e9) / 1e9; return Object.is(r, -0) || r === 0 ? '0.0' : /e/.test(String(r)) ? r.toFixed(9) : Number.isInteger(r) ? `${r}.0` : String(r); };
 const xyz = p => p.map(n).join(', ');
 const text = s => `"${String(s).replace(/[^\x20-\x7e]/g, '_').replace(/"/g, "'")}"`;
 // CATIA's numbers for the kinds of constraint.
-const KIND = { distance: 1, distanceX: 1, distanceY: 1, coincident: 2, concentric: 3, tangent: 4, length: 5, angle: 6, parallel: 8, horizontal: 10, perpendicular: 11, vertical: 13, radius: 14, diameter: 14 };
+const KIND = { equidistant: 17, distance: 1, distanceX: 1, distanceY: 1, coincident: 2, concentric: 3, tangent: 4, midpoint: 16, length: 5, angle: 6, parallel: 8, horizontal: 10, perpendicular: 11, vertical: 13, radius: 14, diameter: 14 };
 
 export function macroFor(K, doc, built) {
   const { state, scope } = built, out = [], V = x => typeof x === 'number' ? x : K.value(x, scope);
   const say = s => out.push(s ? `    ${s}` : ''), stage = f => { say(); say(`Stage = ${text(f.name)}`); };
-  const axes = [], bodies = new Map(); let planes = 0, sketches = 0;
+  const axes = [], bodies = new Map([['main', 'Part.MainBody']]), many = doc.features.some(f => f.type === 'body' && !f.suppressed); let planes = 0, sketches = 0;
   const bad = doc.features.find(f => !f.suppressed && built.errors[f.id]);
   if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
 
@@ -34,14 +35,16 @@ export function macroFor(K, doc, built) {
     const id = `Sketch${++sketches}`, t = table(sk.sketch), ids = new Map(), E = [...sk.sketch.entities];
     say(`Set ${id} = NewSketch(${text(name)}, ${plane(f)}, ${xyz(o)}, ${xyz(h)}, ${xyz(v)})`);
     const used = new Set(E.flatMap(e => [e.p1, e.p2, e.c, ...(e.pts || [])])), held = new Set((sk.sketch.constraints || []).flatMap(c => c.refs));
-    for (const e of E) if (e.type === 'point' && (used.has(e.id) || held.has(e.id))) { const q = `P${ids.size}`; ids.set(e.id, q); say(`Set ${q} = Draw.CreatePoint(${n(e.x)}, ${n(e.y)})`); if (e.construction || !used.has(e.id)) say(`${q}.Construction = True`); }
+    // A spline makes its own points. One that something else needs as well is tied to it.
+    const ends = new Set([...E.flatMap(e => [e.p1, e.p2, e.c]), ...held]);
+    for (const e of E) if (e.type === 'point' && ends.has(e.id)) { const q = `P${ids.size}`; ids.set(e.id, q); say(`Set ${q} = Draw.CreatePoint(${n(e.x)}, ${n(e.y)})`); if (e.construction || !used.has(e.id)) say(`${q}.Construction = True`); }
     for (const e of E) {
       if (e.type === 'point') continue;
       const c = curve(e, t), q = `E${ids.size}`; ids.set(e.id, q);
       if (c.kind === 'line') say(`Set ${q} = Draw.CreateLine(${[...c.a, ...c.b].map(n).join(', ')})`);
       if (c.kind === 'circle') say(`Set ${q} = Draw.CreateClosedCircle(${[...c.c, c.r].map(n).join(', ')})`);
       if (c.kind === 'arc') say(`Set ${q} = Draw.CreateCircle(${[...c.c, c.r, c.a0, c.a0 + c.sweep].map(n).join(', ')})`);
-      if (c.kind === 'spline') { say(`ReDim Poles(${c.pts.length - 1})`); c.pts.forEach((p, i) => say(`Set Poles(${i}) = Draw.CreateControlPoint(${n(p[0])}, ${n(p[1])})`)); say(`Set ${q} = Draw.CreateSpline(Poles)`); }
+      if (c.kind === 'spline') { say(`ReDim Poles(${c.pts.length - 1})`); c.pts.forEach((p, i) => say(`Set Poles(${i}) = Draw.CreateControlPoint(${n(p[0])}, ${n(p[1])})`)); say(`Set ${q} = Draw.CreateSpline(Poles)`); if (keep) e.pts.forEach((p, i) => { if (ids.has(p) && e.pts.indexOf(p) === i) say(`Hold2 ${id}, 2, Poles(${i}), ${ids.get(p)}`); }); }
       if (e.c) say(`${q}.CenterPoint = ${ids.get(e.c)}`);
       if (e.p1) { say(`${q}.StartPoint = ${ids.get(e.p1)}`); say(`${q}.EndPoint = ${ids.get(e.p2)}`); }
       if (e.construction) say(`${q}.Construction = True`);
@@ -50,11 +53,17 @@ export function macroFor(K, doc, built) {
     if (axis === 'H' || axis === 'V') say(`${id}.CenterLine = Draw.CreateLine(0.0, 0.0, ${axis === 'H' ? '100.0, 0.0' : '0.0, 100.0'})`);
     if (keep) for (const c of sk.sketch.constraints || []) {
       const at = r => r === 'O' ? `${id}.AbsoluteAxis.Origin` : r === 'H' ? `${id}.AbsoluteAxis.HorizontalReference` : r === 'V' ? `${id}.AbsoluteAxis.VerticalReference` : ids.get(r);
-      let refs = c.refs, kind = KIND[c.type];
-      if (c.type === 'distanceX' || c.type === 'distanceY') { if (!refs.includes('O')) continue; refs = [refs.find(r => r !== 'O'), c.type === 'distanceX' ? 'V' : 'H']; }
-      if (c.type === 'symmetric') { if (refs[2] === 'O') continue; say(`Hold3 ${id}, 15, ${refs.map(at).join(', ')}`); continue; }
-      if (!kind || refs.some(r => !at(r)) || refs.length > 2) continue;
-      if (refs.length === 2 && ['horizontal', 'vertical'].includes(c.type)) continue;
+      // What is skipped here is counted with what CATIA does not accept.
+      const skip = () => say('Lost = Lost + 1');
+      let refs = c.refs, kind = KIND[c.type]; const centre = r => E.find(e => e.id === r)?.c || r;
+      // CATIA decides itself whether it measures to a center or to an edge. So the center is named, and where an edge is
+      // meant the value is compared.
+      if (c.rim) { if (refs.every(at)) { const { d, radii } = spanOf(E, refs); say(`HoldAt ${id}, ${refs.map(at).join(', ')}, ${n(Math.abs(d + c.rim[0] * radii[0] + c.rim[1] * radii[1]))}`); } else skip(); continue; }
+      if (c.type === 'distance') refs = refs.map(centre);
+      if (c.type === 'distanceX' || c.type === 'distanceY') { if (!refs.includes('O')) { skip(); continue; } refs = [centre(refs.find(r => r !== 'O')), c.type === 'distanceX' ? 'V' : 'H']; }
+      if (c.type === 'symmetric' || c.type === 'equidistant') { if (c.type === 'symmetric' && refs[2] === 'O' || !refs.every(at)) { skip(); continue; } say(`Hold3 ${id}, ${kind || 15}, ${refs.map(at).join(', ')}`); continue; }
+      if (!kind || refs.some(r => !at(r)) || refs.length > 2) { skip(); continue; }
+      if (refs.length === 2 && ['horizontal', 'vertical'].includes(c.type)) { skip(); continue; }
       if (refs.length === 2) say(`Hold2 ${id}, ${kind}, ${refs.map(at).join(', ')}`); else say(`Hold1 ${id}, ${kind}, ${at(refs[0])}`);
     }
     say(`EndSketch ${id}`);
@@ -64,6 +73,7 @@ export function macroFor(K, doc, built) {
 
   // One feature that stands on a sketch. `move` makes the copies CATIA's patterns cannot.
   const base = (f, v, move, tag) => {
+    if (f.type === 'solid') throw new Error(`${f.name}: an imported solid has no steps that a macro could repeat`);
     const sk = state.sketches[f.sketch], seen = state.seen[f.id], name = tag ? `${sk.name}.${tag}` : sk.name;
     if (f.type === 'pad' || f.type === 'pocket') {
       if (seen.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to a macro yet`);
@@ -81,7 +91,7 @@ export function macroFor(K, doc, built) {
       const pl = plane({ o: seen.at[0], n: seen.d });
       seen.at.forEach((p, i) => {
         const w = i ? `${v}_${i + 1}` : v, type = ['simple', 'tapered', 'counterbored', 'countersunk', 'counterdrilled'].indexOf(f.holeType || 'simple'), q = move ? move(p) : p;
-        say(`Set ${w} = NewHole(${xyz(q)}, ${move ? plane({ o: q, n: seen.d }) : pl}, ${n(seen.depth)}, ${n(V(f.diameter))})`);
+        say(`Set ${w} = NewHole(${xyz(q)}, ${move ? plane({ o: q, n: sub(move(add(p, seen.d)), q) }) : pl}, ${n(seen.depth)}, ${n(V(f.diameter))})`);
         if (type) say(`${w}.Type = ${type}`);
         if (type === 2 || type === 4) say(`${w}.HeadDiameter.Value = ${n(V(f.headDiameter))}`);
         if (type >= 2) say(`${w}.HeadDepth.Value = ${n(V(f.headDepth))}`);
@@ -108,9 +118,15 @@ export function macroFor(K, doc, built) {
   doc.features.forEach((f, i) => {
     if (f.suppressed || f.type === 'sketch' || f.type === 'plane') return;
     const v = `F${i + 1}`, seen = state.seen[f.id]; at.set(f.id, v); stage(f);
-    const copies = moves => { for (const id of f.features) { const g = doc.features.find(x => x.id === id); if (!seen || !state.sketches[g.sketch] && !g.sketches) throw new Error(`${f.name}: ${g.name} cannot be repeated by a macro`); moves.forEach((m, k) => base(g, `${v}_${at.get(id)}_${k + 1}`, m, `${f.name}.${k + 1}`)); } };
+    // A pattern of a pattern, or of what stands before a transformation, has no single feature in the macro that it could repeat.
+    const turned = doc.features.findLastIndex((g, k) => k < i && !g.suppressed && ['translate', 'rotate', 'symmetry', 'scaling'].includes(g.type));
+    for (const id of f.features || []) { const k = doc.features.findIndex(x => x.id === id), g = doc.features[k]; if (['rectpattern', 'circpattern', 'userpattern', 'mirror'].includes(g?.type)) throw new Error(`${f.name}: a pattern of a pattern is not written to a macro yet`); if (k < turned) throw new Error(`${f.name}: ${g.name} stands before a transformation and cannot be repeated by a macro`); }
+    // Place by place. CATIA's own pattern is made for one feature here, so several go as copies where their order matters.
+    const copies = moves => moves.forEach((m, k) => { for (const id of f.features) { const g = doc.features.find(x => x.id === id); if (!seen || !state.sketches[g.sketch] && !g.sketches) throw new Error(`${f.name}: ${g.name} cannot be repeated by a macro`); base(g, `${v}_${at.get(id)}_${k + 1}`, m, `${f.name}.${k + 1}`); } });
+    const late = ['rectpattern', 'circpattern'].includes(f.type) && f.features?.length > 1 && K.apart(doc.features, doc.parameters, f);
     switch (f.type) {
-      case 'body': say(`Set Body = Part.Bodies.Add()`); say(`Part.InWorkObject = Body`); say(`Body.Name = ${text(f.name)}`); bodies.set(f.id, v); say(`Set ${v} = Body`); return;
+      case 'body': if (f.body) { say(`Set Body = ${bodies.get(f.body)}`); say('Part.InWorkObject = Body'); return; }
+        say(`Set Body = Part.Bodies.Add()`); say(`Part.InWorkObject = Body`); say(`Body.Name = ${text(f.name)}`); bodies.set(f.id, v); say(`Set ${v} = Body`); return;
       case 'booladd': case 'boolremove': case 'boolintersect': say('Set Body = Part.MainBody'); say('Part.InWorkObject = Body'); say(`Set ${v} = Solid.AddNew${{ booladd: 'Add', boolremove: 'Remove', boolintersect: 'Intersect' }[f.type]}(${bodies.get(f.body)})`); break;
       // catPositiveSide is 0 and keeps what lies along the normal. The volume tells whether CATIA sees it the same way.
       case 'split': { const p = plane(seen.plane); say(`Set ${v} = Solid.AddNewSplit(Ref(${p}), 0)`); say('Part.Update'); say(`If Abs(Volume() * 1000000000 - ${n(seen.after)}) > ${n(Math.max(1e-3, seen.after * 1e-6))} Then ${v}.SplittingSide = 1`); break; }
@@ -129,7 +145,7 @@ export function macroFor(K, doc, built) {
         if (f.features?.length) { copies([p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))]); return; }
         say(`Set ${v} = Solid.AddNewMirror(Ref(${plane(seen.plane)}))`); break;
       case 'rectpattern': {
-        const [a, b] = seen.dirs, ids = f.features?.length ? f.features : null;
+        const [a, b] = seen.dirs, ids = f.features?.length ? f.features : null; if (late) { copies(seen.shifts.map(s => p => add(p, s))); return; }
         if (!ids) throw new Error(`${f.name}: a pattern of the whole body is not written to a macro yet`);
         ids.forEach((id, k) => { const g = doc.features.find(x => x.id === id), w = k ? `${v}_${k + 1}` : v, many = state.seen[id]?.at?.length > 1; if (many) throw new Error(`${f.name}: a pattern of a hole with several positions is not written to a macro yet`);
           const o = cross(a.d, Math.abs(a.d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]); say(`Set ${w} = Solid.AddNewRectPattern(${at.get(id)}, ${a.n}, ${b?.n || 1}, ${n(a.s)}, ${n(b?.s || 10)}, 1, 1, Ref(${line([0, 0, 0], a.d)}), Ref(${line([0, 0, 0], b ? b.d : o)}), True, True, 0.0)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); void g; });
@@ -137,6 +153,7 @@ export function macroFor(K, doc, built) {
       }
       case 'circpattern': {
         if (!f.features?.length) throw new Error(`${f.name}: a pattern of the whole body is not written to a macro yet`);
+        if (late) { const x = seen.axis, k = x.d; copies(seen.turns.map(a => p => { const r = a * Math.PI / 180, w = sub(p, x.o); return add(x.o, add(add(mul(w, Math.cos(r)), mul(cross(k, w), Math.sin(r))), mul(k, dot(k, w) * (1 - Math.cos(r))))); })); return; }
         f.features.forEach((id, k) => { const w = k ? `${v}_${k + 1}` : v; if (state.seen[id]?.at?.length > 1) throw new Error(`${f.name}: a pattern of a hole with several positions is not written to a macro yet`);
           const x = line(seen.axis.o, seen.axis.d); say(`Set ${w} = Solid.AddNewCircPattern(${at.get(id)}, 1, ${seen.turns.length + 1}, 20.0, ${n(seen.step)}, 1, 1, Ref(Point3(${xyz(seen.axis.o)})), Ref(${x}), False, 0.0, True)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); });
         say('Part.Update'); return;
@@ -145,8 +162,10 @@ export function macroFor(K, doc, built) {
     }
     named(v, f); say('Part.Update');
   });
-  const p = K.props(state.body.shape);
-  return HEAD.replace('%NAME%', text(doc.name)) + out.join('\r\n') + `\r\n\r\n    Finish ${n(p.volume)}\r\n` + TAIL;
+  // The volume of every body that is left, one after the other.
+  const left = K.solids(state), p = K.props(K.together(left.map(([, b]) => b)));
+  say(); for (const [b] of left) { say(`Set Body = ${bodies.get(b)}`); say('Total = Total + Volume()'); }
+  return HEAD.replace('%NAME%', text(doc.name)).replace('%MANY%', many ? 'True' : 'False') + out.join('\r\n') + `\r\n\r\n    Finish ${n(p.volume)}\r\n` + TAIL;
 }
 
 const lines = s => s.replace(/^\n/, '').replace(/\r?\n/g, '\r\n');
@@ -156,12 +175,14 @@ Language="VBSCRIPT"
 ' Run it with Tools, Macro, Macros. It opens a new part, builds every feature and measures the volume.
 ' It opens, changes and saves no file. If a step stops, a message names it.
 
-Dim Part, Body, Solid, Geo, Draw, Stage, Lost, DocName, Current, Poles()
+Dim Part, Body, Solid, Geo, Draw, Stage, Lost, DocName, Current, Poles(), Total, Many
 
 Sub CATMain()
     DocName = %NAME%
     Stage = "new part"
     Lost = 0
+    Total = 0
+    Many = %MANY%
     On Error Resume Next
     Build
     If Err.Number <> 0 Then MsgBox "Stopped at " & Stage & ": " & Err.Description, 48, "catre CAD"
@@ -228,6 +249,24 @@ Sub Hold3(made, kind, a, b, d)
     Err.Clear
 End Sub
 
+' A distance to the edge of a circle. If CATIA measured another one, it is taken out again and counted.
+Sub HoldAt(made, a, b, wanted)
+    Dim c
+    On Error Resume Next
+    Set c = made.Constraints.AddBiEltCst(1, Ref(a), Ref(b))
+    c.Mode = 0
+    If Err.Number <> 0 Then
+        Lost = Lost + 1
+        Err.Clear
+        Exit Sub
+    End If
+    If Abs(c.Dimension.Value - wanted) > 0.001 Then
+        made.Constraints.Remove c.Name
+        Lost = Lost + 1
+    End If
+    Err.Clear
+End Sub
+
 Function Point3(x, y, z)
     Set Point3 = Geo.AddNewPointCoord(x, y, z)
     Body.InsertHybridShape Point3
@@ -264,9 +303,15 @@ Function Near(a, b)
     Near = (Abs(a - b) < 0.01)
 End Function
 
+' All edges or faces, with several bodies only those of the one that is worked on.
 Function All(kind)
     Current.Selection.Clear
-    Current.Selection.Search "Topology." & kind & ",all"
+    If Many Then
+        Current.Selection.Add Body
+        Current.Selection.Search "Topology." & kind & ",sel"
+    Else
+        Current.Selection.Search "Topology." & kind & ",all"
+    End If
     Set All = Current.Selection
 End Function
 
@@ -323,10 +368,10 @@ End Function
 Sub Finish(expected)
     Dim measured, note
     Stage = "measuring"
-    measured = Volume() * 1000000000
+    measured = Total * 1000000000
     note = DocName & " is built." & Chr(10) & "Volume here: " & measured & " mm3" & Chr(10) & "Volume in catre CAD: " & expected & " mm3"
     If Abs(measured - expected) > expected * 0.00001 Then note = note & Chr(10) & "The two differ. Please check the part."
-    If Lost > 0 Then note = note & Chr(10) & Lost & " sketch constraints were not accepted and left out."
+    If Lost > 0 Then note = note & Chr(10) & Lost & " sketch constraints were left out. The geometry is the same."
     MsgBox note, 64, "catre CAD"
 End Sub
 `);

@@ -24,6 +24,7 @@ function kept(loop, sketch) {
   const P = id => { const e = ent.get(id); return e && [e.x, e.y]; }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
   const spot = id => { const e = ent.get(id); if (!e) return null; if (e.type === 'arc' && at.has(id)) return `c${at.get(id)}`; if (e.type !== 'point') return null; const arc = loop.findIndex(c => c.kind === 'arc' && near(c.c, P(id))); if (arc >= 0) return `c${arc}`; const i = loop.findIndex(c => near(c.a, P(id))); return i < 0 ? null : `p${i}`; };
   for (const c of sketch.constraints) {
+    if (c.rim) continue;
     const [a, b] = c.refs, i = at.get(a);
     if ((c.type === 'horizontal' || c.type === 'vertical') && c.refs.length === 1 && i !== undefined) put([c.type, i]);
     else if (c.type === 'length' && i !== undefined) put(['length', i]);
@@ -73,7 +74,7 @@ function bore(name, at, d, h, size, box) {
 
 // The features of the design, one by one. Throws with the name of the first that has no counterpart.
 export function fromFeatures(K, doc, built) {
-  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape), left = [];
+  const { state, scope } = built, ops = [], rows = {}, box = K.box(state.body.shape), left = [], taken = new Set();
   // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
   const face = name => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
@@ -92,6 +93,7 @@ export function fromFeatures(K, doc, built) {
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
+    if (!op.profile && op.kind !== 'hole') throw new Error('a pattern of a pattern cannot be written yet');
     // The frame moves along. A mirrored one is made right-handed again by turning its vertical direction.
     const p = op.plane === 'frame' ? { o: op.frame[0], h: op.frame[1], v: op.frame[2], n: cross(op.frame[1], op.frame[2]) } : PLANES[op.plane || 'XY'];
     const o = T(p.o), turn = w => sub(T(add(p.o, w)), o), h = turn(p.h), n = turn(p.n), v = cross(n, h), there = { o, h, v, n };
@@ -101,7 +103,7 @@ export function fromFeatures(K, doc, built) {
       return made;
     }
     const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
-    const profile = pr.circle ? { circle: [...m(pr.circle.slice(0, 2)), pr.circle[2]] } : { points: pr.points.map(m), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...m(e.slice(1))]), ...(pr.constraints ? { constraints: pr.constraints } : {}) };
+    const profile = pr.circle ? { circle: [...m(pr.circle.slice(0, 2)), pr.circle[2]] } : { points: pr.points.map(m), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...m(e.slice(1))]), ...(pr.constraints && m([1, 0])[0] - m([0, 0])[0] > 1 - 1e-6 && m([0, 1])[1] - m([0, 0])[1] > 1 - 1e-6 ? { constraints: pr.constraints } : {}) };
     const { frame: _f, ...rest } = op;
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
   });
@@ -144,20 +146,25 @@ export function fromFeatures(K, doc, built) {
       } else if (f.type === 'thread') {
         try { const t = seen.thread; if (t.left) throw new Error('left-hand'); const [wall, cap] = seen.names.map(face); made = [{ kind: 'thread', name: f.name, face: wall, limit: cap, diameter: t.nominal, pitch: clean(t.pitch), depth: clean(t.depth) }]; }
         catch { left.push(f.name); continue; }
+      } else if (f.type === 'shell') {
+        made = [{ kind: 'shell', name: f.name, inside: clean(V(f.thickness)), outside: clean(V(f.outside ?? 0)), faces: seen.names.map(face) }];
       } else if (ring(f, seen)) {
         made = [{ kind: 'circpattern', name: f.name, axis: ring(f, seen), count: seen.turns.length + 1 }];
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
         const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
           : f.type === 'circpattern' ? seen.turns.map(a => turn(seen.axis, a)) : [p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))];
-        made = f.features.flatMap(id => moves.flatMap((T, i) => shifted(rows[id] || [], T, i + 2)));
+        // Place by place, as the modeller and CATIA do it.
+        made = moves.flatMap((T, i) => f.features.flatMap(id => shifted(rows[id] || [], T, i + 2)));
         rows[f.id] = made;
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
       if (!rows[f.id]) rows[f.id] = made;
+      // Names are settled here, because later features refer to them.
+      for (const op of made) { let n = op.name, k = 2; while (taken.has(n)) n = `${op.name}_${k++}`; op.name = n; taken.add(n); }
       ops.push(...made);
     } catch (e) { const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: unique(ops), ...(left.length ? { left } : {}) };
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
@@ -286,6 +293,7 @@ export function toFeatures(plan) {
     const id = fresh('f'), edge = pair => ({ k: 'edge', f: pair.map(named).sort() });
     if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
     if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: 'angle', length: op.length, length2: op.length, angle: 45, edges: op.edges.map(edge) }); return; }
+    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => ({ k: 'face', f: named(t) })) }); return; }
     if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.plane, features: [] }); return; }
     if (op.kind === 'circpattern') { out.push({ id, type: 'circpattern', name: op.name, axis: op.axis, count: op.count, mode: 'full', angle: 360, features: [made.get(plan.operations[n - 1].name).id] }); return; }
     if (op.kind === 'thread') { const wall = named(op.face), limit = op.limit.face, cap = made.get(op.face.feature); out.push({ id, type: 'thread', name: op.name, faces: [{ k: 'face', f: wall }], depth: op.depth, pitch: op.pitch, ...((limit === 'start') === cap.up ? { reverse: true } : {}) }); return; }
@@ -345,8 +353,9 @@ export function planFor(K, doc, built, simple = false) {
     if (proof.ok) return { plan, proof, how: 'features' };
     tried.push(proof.why);
   } catch (e) { tried.push(e.message); }
+  const left = doc.features.filter(f => f.type === 'thread' && !f.suppressed).map(f => f.name);
   try {
-    const plan = recognise(K, shape, doc.name), proof = verify(K, plan, shape);
+    const plan = { ...recognise(K, shape, doc.name), ...(left.length ? { left } : {}) }, proof = verify(K, plan, shape);
     if (proof.ok) return { plan, proof, how: 'solid', because: tried[0] };
     tried.push(proof.why);
   } catch (e) { tried.push(K.why(e)); }

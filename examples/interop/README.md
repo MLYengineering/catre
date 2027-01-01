@@ -4,6 +4,42 @@ Can your reader identify the sketch that drives a Pad, or tell when a radius dis
 
 [Expected observations](expected.json) · [Standalone check](check.py) · [Reader comparison](../../state/h051_parser.json) · [Method and limitations](../../formats/h051.md)
 
+## Hole position before and after conversion
+
+The [K19 and K20 inputs](../features/SHA256SUMS) isolate a question for an exchange tool. Can it distinguish coordinates it reads from dimensions it generates? The [original comparison](../../formats/h079.md) explains why the mesh cannot decide.
+
+From the repository root with Python 3.11+ and SciPy, run the following in Python. Both rewrites stay in memory. The example uses the [Studio plan](../../catre/studio.py), [position links](../../tools/solver77.py) and [H-191 local rank](../../formats/h191.md). These paths share code. A second implementation would help.
+
+```python
+from pathlib import Path
+from catre import studio
+from tools import constraints191, solver77
+
+def position(raw):
+    sketch, = (s for s in solver77.trace(raw) if s["role"] == "position")
+    part = constraints191.Part(constraints191.specification(raw))
+    _, ranks = constraints191.check(part)
+    origin, horizontal, vertical = sketch["axes"]
+    labels = {horizontal: "H", vertical: "V", sketch["point"]: "point"}
+    distances = [(d["mm"], [labels[t] for t in d["targets"]])
+                 for d in sketch["dimensions"]]
+    return sketch["xy"], distances, ranks[sketch["sketch"]]["free"]
+
+plans = []
+for name in ("K19_pocket_hole", "K20_positioned"):
+    original = Path("examples/features", name + ".CATPart").read_bytes()
+    plan, notes = studio.read(original)
+    plans.append(plan)
+    rebuilt, report = studio.write(plan)
+    print(name, "input", position(original), "notes", notes)
+    print(name, report["route"], position(rebuilt))
+print("Equal plans", plans[0] == plans[1])
+```
+
+Read each line as signed center in mm, distances with their targets, then local degrees of freedom of the position sketch. In the originals, expect K19 to have no distance and two free directions. K20 has 55 mm to V and 25 mm to H, with zero free directions. Compare the outputs against their own inputs. A new constraint changes what a designer can edit even when the point stays put.
+
+For a counterexample, exchange the expected axes while keeping the point and both lengths fixed. A comparison of the two bare lengths will still pass. Report the first changed or missing target, your version and which values were inferred. Keep regenerated files local. This exercise cannot show what CATIA will solve.
+
 ## K19 · Does the mode order follow the body roster?
 
 **Answered for the R21 development files.** The order agrees in [35 of 35](../../formats/h084.md). K5.11 follows it. A counterexample from another file is still useful.

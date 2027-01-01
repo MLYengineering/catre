@@ -4,7 +4,9 @@
 import { add, sub, mul, dot, cross, unit, dist, PLANES, frameFor, to2, to3 } from './geom.js';
 import { table, curve, regions } from './profile.js';
 import { evaluate, scopeOf } from './expr.js';
+import { wordOf, spanOf, rimOf } from './solver.js';
 import { unzip, zip } from './zip.js';
+import { THREADS } from './features.js';
 
 let serial = 0;
 const fresh = p => `${p}${Date.now().toString(36)}${(serial++).toString(36)}`, tidy = x => { const r = Math.round(x * 1e9) / 1e9; return Object.is(r, -0) ? 0 : r; };
@@ -88,7 +90,7 @@ export async function read(K, bytes) {
           const o = place(f.at || f.position), dir = unit(place(f.direction)), q = support(frameFor(o, mul(dir, -1)), list), [x, y] = to2(q.mine, o).map(tidy), s = fresh('s'), h = f.hole || { type: 'simple' }, t = { simple: 'simple', drilled: 'simple', counterbore: 'counterbored', countersink: 'countersunk' }[h.type]; if (!t) no(`a hole of the kind ${h.type} is not read yet`); only(h, 'bridge', 'head_clearance');
           const D = V(f.diameter); list.push({ id: s, type: 'sketch', name: unique(`${f.name} sketch`), support: q.id, entities: [{ id: 'p', type: 'point', x, y, hole: true }], constraints: [] });
           list.push({ ...base, type: 'hole', sketch: s, holeType: t, diameter: E(f.diameter), limit: f.depth ? { mode: 'dim', value: E(f.depth) } : { mode: 'last' }, bottom: h.tip_angle ? 'v' : 'flat', bottomAngle: h.tip_angle ? E(h.tip_angle) : 118, headDiameter: h.cb_diameter ? E(h.cb_diameter) : 1.8 * D, headDepth: h.cb_depth ? E(h.cb_depth) : h.cs_diameter ? tidy((V(h.cs_diameter) - D) / 2 / Math.tan(V(h.cs_angle) * Math.PI / 360)) : D / 2, headAngle: h.cs_angle ? E(h.cs_angle) : 90 });
-          if (f.thread) { const m = /^M(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?/.exec(f.thread); if (m && f.thread_depth) list[list.length - 1].thread = { designation: `M${m[1]}`, pitch: m[2] ? +m[2] : 1, depth: E(f.thread_depth) }; else notes.push(`${f.name}: its thread ${f.thread} was left out`); } break;
+          if (f.thread) { const m = /^M(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?/.exec(f.thread); if (m && f.thread_depth) list[list.length - 1].thread = { designation: `M${m[1]}`, pitch: m[2] ? +m[2] : THREADS[`M${m[1]}`]?.[0] ?? 1, depth: E(f.thread_depth) }; else notes.push(`${f.name}: its thread ${f.thread} was left out`); } break;
         }
         case 'fillet': only(f, 'faces', 'edge_radii', 'setbacks'); if (f.style && f.style.type !== 'constant') no('a fillet with a changing radius is not read yet'); if (f.fit && f.fit !== 'exact') notes.push(`${f.name}: SolidCraft may reduce the radius where it does not fit. Here it stays the same everywhere.`); list.push({ ...base, type: 'fillet', radius: E(f.radius), edges: edges(f.edges) }); break;
         case 'chamfer': { const two = f.distance2; list.push({ ...base, type: 'chamfer', edges: edges(f.edges), mode: two ? 'lengths' : 'angle', length: E(f.distance), length2: two ? E(two) : 2, angle: f.angle ? E(f.angle) : 45, ...(f.flip ? { flip: true } : {}) }); break; }
@@ -102,6 +104,8 @@ export async function read(K, bytes) {
         }
         default: no(`${String(f.type).replace(/_/g, ' ')} is not read yet`);
       }
+      // SolidCraft repeats one feature at all places, then the next. Here all features of one place come first.
+      const last = list[list.length - 1], rows = last?.features?.length > 1 && K.apart([...out, ...list], parameters, last); if (rows) { list.pop(); rows.forEach(q => { q.name = unique(q.name); list.push(q); }); notes.push(`${f.name}: one pattern for each of its features, because SolidCraft repeats them one after the other`); }
       const keep = out.length; out.push(...list); const r = K.build({ features: out, parameters }), bad = list.map(g => r.errors[g.id]).find(Boolean); if (bad) { out.length = keep; no(bad); }
       of.set(f.id, { done: id });
     } catch (e) {
@@ -126,7 +130,7 @@ export async function read(K, bytes) {
   function take(f, list) {
     const s = of.get(f.sketch); if (!s?.file) no('its sketch was not read'); const q = s.file.sketch, { id: sup, map, turn, mine } = support(s.own, list), id = fresh('s'), P = q.points.map((p, i) => i === 0 && p.id === 'origin' && !map(p.pos).some(Math.abs) ? 'O' : `p${i}`);
     const pick = f.profiles || { type: 'drawn_material' }, chosen = pick.type === 'curves' ? new Set(pick.loops.flat()) : null; if (!['all', 'curves', 'drawn_material', 'drawn_material_filled'].includes(pick.type)) no(`profiles picked by ${pick.type} are not read yet`);
-    const entities = [], C = q.curves.map((c, i) => `c${i}`), used = new Set();
+    const entities = [], C = q.curves.map((c, i) => `c${i}`), used = new Set(); if (q.curves.some(c => c.type === 'spline')) notes.push(`${s.file.name}: the spline runs through the same points, but as CATIA draws it. SolidCraft uses another curve.`);
     const at = i => { if (P[i] === 'O') return 'O'; used.add(i); return P[i]; }, pt = i => { if (P[i] !== 'O') { used.add(i); return P[i]; } P[i] = `p${i}`; used.add(i); ties.push(i); return P[i]; }, ties = [];
     q.curves.forEach((c, i) => {
       const more = c.construction || c.centerline || (chosen && !chosen.has(c.id)) ? { construction: true } : {}; if (c.infinite) return;
@@ -143,9 +147,11 @@ export async function read(K, bytes) {
     const ok = e => { try { evaluate(e, scope); return true; } catch { return false; } }, hv = (h) => h !== odd ? 'horizontal' : 'vertical', xy = h => h !== odd ? 'distanceX' : 'distanceY', deg = 180 / Math.PI;
     for (const c of q.constraints || []) {
       if (c.driven) continue; const a = at2(c.a), b = at2(c.b), l = at2(c.l), k = at2(c.c), p = at1(c.p), r = at1(c.q);
-      const T = { coincident: () => put('coincident', [p, r]), point_on_curve: () => put('coincident', [p, k]), horizontal: () => put(hv(true), [l]), vertical: () => put(hv(false), [l]), horizontal_points: () => put(hv(true), [p, r]), vertical_points: () => put(hv(false), [p, r]), parallel: () => put('parallel', [a, b]), perpendicular: () => put('perpendicular', [a, b]), tangent: () => put('tangent', [a, b]), equal: () => put('equal', [a, b]), concentric: () => put('concentric', [a, b]), midpoint: () => put('midpoint', [p, l]), symmetric: () => put('symmetric', [p, r, l]), fix: () => p !== 'O' && put('fix', [p]),
-        distance: () => put('distance', [p, r], c.value, c), distance_x: () => put(xy(true), [p, r], Math.abs(c.value), c), distance_y: () => put(xy(false), [p, r], Math.abs(c.value), c), point_line_distance: () => put('distance', [p, l], Math.abs(c.value), c), length: () => put('length', [l], c.value, c), radius: () => put('radius', [k], c.value, c), diameter: () => put('diameter', [k], c.value, c), angle: () => { const w = Math.abs(c.value * deg) % 360; put('angle', [a, b], w > 180 ? 360 - w : w); } }[c.type]; if (T) T(); else lost++;
+      const T = { coincident: () => put('coincident', [p, r]), point_on_curve: () => put('coincident', [p, k]), horizontal: () => put(hv(true), [l]), vertical: () => put(hv(false), [l]), horizontal_points: () => put(hv(true), [p, r]), vertical_points: () => put(hv(false), [p, r]), parallel: () => put('parallel', [a, b]), perpendicular: () => put('perpendicular', [a, b]), tangent: () => put('tangent', [a, b]), equal: () => put('equal', [a, b]), concentric: () => put('concentric', [a, b]), midpoint: () => put('midpoint', [p, l]), symmetric: () => put('symmetric', [p, r, l]), symmetric_lines: () => put('symmetric', [a, b, l]), fix: () => p !== 'O' && put('fix', [p]),
+        distance: () => put('distance', [p, r], c.value, c), distance_x: () => put(xy(true), [p, r], Math.abs(c.value), c), distance_y: () => put(xy(false), [p, r], Math.abs(c.value), c), point_line_distance: () => put('distance', [p, l], Math.abs(c.value), c), line_circle_distance: () => rim([l, k], [0, c.far ? 1 : -1], c), point_circle_distance: () => c.axis && c.axis !== 'aligned' ? lost++ : rim([p, k], [0, c.far ? 1 : -1], c),
+        circle_circle_distance: () => { if (c.axis && c.axis !== 'aligned') { lost++; return; } const w = { overall: [1, 1], far_a: [1, -1], far_b: [-1, 1] }[c.circles]; rim([a, b], w || (c.circles === 'nested' && has.has(a) && has.has(b) ? rimOf(0, spanOf(entities, [a, b]).radii) : [-1, -1]), c); }, length: () => put('length', [l], c.value, c), radius: () => put('radius', [k], c.value, c), diameter: () => put('diameter', [k], c.value, c), angle: () => { const w = Math.abs(c.value * deg) % 360; put('angle', [a, b], w > 180 ? 360 - w : w); } }[c.type]; if (T) T(); else lost++;
     }
+    function rim(refs, sides, c) { if (!(c.value > 0) || refs.some(r => !has.has(r))) { lost++; return; } put('distance', refs, c.value, c); const k = constraints[constraints.length - 1]; k.rim = k.refs[0] === refs[0] ? sides : [...sides].reverse(); }
     function at1(i) { return i === undefined || i === null ? undefined : P[i] === 'O' ? 'O' : used.has(i) ? P[i] : undefined; } function at2(i) { return i === undefined || i === null ? undefined : C[i]; } void at;
     if (lost) notes.push(`${s.file.name}: ${lost} sketch constraints were not taken over. The geometry is unchanged.`);
     list.push({ id, type: 'sketch', name: unique(s.file.name), support: sup, entities, constraints });
@@ -166,24 +172,35 @@ export async function write(K, doc, build) {
     if (made.has(id)) return made.get(id); const sk = full.state.sketches[id], E = sk.sketch.entities, points = [{ id: 'origin', pos: [0, 0], fixed: true }], at = new Map([['O', 0]]), curves = [], row = new Map(), constraints = []; let n = 0;
     for (const e of E) if (e.type === 'point') { at.set(e.id, points.length); points.push({ id: e.id, pos: [e.x, e.y], fixed: false }); }
     for (const e of E) { if (e.type === 'point') continue; row.set(e.id, curves.length); const g = { id: e.id, construction: !!(e.construction || e.axis), ...(e.axis ? { centerline: true } : {}) }, a = at.get(e.p1), b = at.get(e.p2), c = at.get(e.c); curves.push(e.type === 'line' ? { ...g, type: 'line', a, b } : e.type === 'circle' ? { ...g, type: 'circle', c, r: e.r } : e.type === 'arc' ? { ...g, type: 'arc', c, a, b } : { ...g, type: 'spline', pts: e.pts.map(p => at.get(p)) }); }
-    const con = (type, o) => constraints.push({ id: `k${++n}`, type, ...o });
+    const con = (type, o) => constraints.push({ id: `k${++n}`, type, ...o }), loosened = new Set(); if (E.some(e => e.type === 'spline')) notes.push(`${sk.name}: SolidCraft draws another curve through the points of a spline. The shape changes a little there.`);
     for (const c of sk.sketch.constraints || []) {
-      const [x, y, z] = c.refs, p = at.get(x), q = at.get(y), a = row.get(x), b = row.get(y), is = v => v !== undefined, v = c.value === undefined ? 0 : V(c.value), axis = (r, o) => r === 'H' ? { ...o, y: 1 } : { ...o, x: 1 }; void axis;
+      const [x, y, z] = c.refs, p = at.get(x), q = at.get(y), a = row.get(x), b = row.get(y), is = v => v !== undefined, v = c.value === undefined ? 0 : V(c.value), axis = (r, o) => r === 'H' ? { ...o, y: 1 } : { ...o, x: 1 }, held = constraints.length; void axis;
       if (c.type === 'coincident') { if (is(p) && is(q)) con('coincident', { p, q }); else if (is(p) && is(b)) con('point_on_curve', { p, c: b }); else if (is(p) && y === 'H') con('horizontal_points', { p: 0, q: p }); else if (is(p) && y === 'V') con('vertical_points', { p: 0, q: p }); }
       if (c.type === 'horizontal' || c.type === 'vertical') { if (is(a)) con(c.type, { l: a }); else if (is(p) && is(q)) con(`${c.type}_points`, { p, q }); }
       if (['parallel', 'perpendicular', 'tangent', 'equal', 'concentric'].includes(c.type) && is(a) && is(b)) con(c.type, { a, b });
-      if (c.type === 'midpoint' && is(p) && is(b)) con('midpoint', { p, l: b }); if (c.type === 'symmetric' && is(p) && is(q) && is(row.get(z))) con('symmetric', { p, q, l: row.get(z) }); if (c.type === 'fix' && is(p)) con('fix', { p });
+      if (c.type === 'midpoint' && is(p) && is(b)) con('midpoint', { p, l: b }); if (c.type === 'symmetric' && is(row.get(z))) { if (is(p) && is(q)) con('symmetric', { p, q, l: row.get(z) }); else if (is(a) && is(b)) con('symmetric_lines', { a, b, l: row.get(z) }); } if (c.type === 'fix' && is(p)) con('fix', { p });
       if (c.type === 'length' && is(a)) con('length', { l: a, value: v }); if ((c.type === 'radius' || c.type === 'diameter') && is(a)) con(c.type, { c: a, value: v });
-      if (c.type === 'distance') { if (is(p) && is(q)) con('distance', { p, q, value: v }); else if (is(p) && is(b)) con('point_line_distance', { p, l: b, value: v }); else if (is(p) && (y === 'H' || y === 'V')) con(y === 'H' ? 'distance_y' : 'distance_x', { p: 0, q: p, value: (y === 'H' ? E.find(e => e.id === x).y : E.find(e => e.id === x).x) < 0 ? -v : v }); }
+      if (c.type === 'distance' && c.rim) {
+        const { d, radii: [ra, rb] } = spanOf(E, c.refs), [i, j] = c.rim, l = [x, y].findIndex(r => E.find(e => e.id === r)?.type === 'line');
+        if (ra && rb) con('circle_circle_distance', { a, b, value: v, circles: i > 0 && j > 0 ? 'overall' : i < 0 && j < 0 ? (d >= ra + rb ? 'apart' : 'crossing') : (i > 0) === (ra < rb) && d < Math.abs(ra - rb) ? 'nested' : i > 0 ? 'far_a' : 'far_b' });
+        else { const o = ra ? 0 : 1, r = ra || rb, more = { c: [a, b][o], value: v, ...((ra ? i : j) > 0 ? { far: true } : d < r ? { inside: true } : {}) }; if (l >= 0) con('line_circle_distance', { l: [a, b][1 - o], ...more }); else if (is([p, q][1 - o])) con('point_circle_distance', { p: [p, q][1 - o], ...more }); }
+      }
+      else if (c.type === 'distance') {
+        // A circle counts by its center.
+        const pts = [[x, p], [y, q]].map(([r, i]) => i ?? at.get(E.find(e => e.id === r)?.c)), o = is(pts[0]) ? 0 : 1, g = pts[o], other = c.refs[1 - o], h = other === 'H' ? 1 : 0;
+        if (is(pts[0]) && is(pts[1])) con('distance', { p: pts[0], q: pts[1], value: v }); else if (is(g) && is([a, b][1 - o])) con('point_line_distance', { p: g, l: [a, b][1 - o], value: v }); else if (is(g) && (other === 'H' || other === 'V')) con(h ? 'distance_y' : 'distance_x', { p: 0, q: g, value: points[g].pos[h] < 0 ? -v : v });
+      }
       if ((c.type === 'distanceX' || c.type === 'distanceY') && is(p) && is(q)) { const i = c.type === 'distanceX' ? 0 : 1; con(i ? 'distance_y' : 'distance_x', { p, q, value: points[q].pos[i] - points[p].pos[i] < 0 ? -v : v }); }
+      if (constraints.length === held) loosened.add(wordOf(c).label.toLowerCase());
     }
+    if (loosened.size) notes.push(`${sk.name}: these constraints are not written: ${[...loosened].join(', ')}. The geometry is the same.`);
     const k = put({ name: sk.name, type: 'sketch', plane: custom(sk.frame), sketch: { points, curves, constraints, next_id: points.length + curves.length + n + 1 } }); made.set(id, k); return k;
   };
   const loops = id => ({ type: 'curves', loops: regions(full.state.sketches[id].sketch).map(r => r.outer.map(c => c.id)) });
   const inFace = (b, i) => { const m = K.mesh(b), t = K.topology(b), f = m.faces.find(f => f.name === b.names[i] && dist(f.at, t.faceInfo[i].at) < 1e-9); let best = null, big = -1; for (let j = f.start; j < f.start + f.count; j += 3) { const [p, q, r] = [0, 1, 2].map(k => [0, 1, 2].map(c => m.positions[3 * m.indices[j + k] + c])), s = Math.hypot(...cross(sub(q, p), sub(r, p))); if (s > big) { big = s; best = mul(add(add(p, q), r), 1 / 3); } } return best.map(tidy); };
   const op = (f, cut) => cut ? 'cut' : out.some(o => o.operation) ? 'join' : 'new_body', named = f => ({ name: f.name });
   for (const f of all) {
-    if (f.type === 'sketch' || f.type === 'plane') continue; const seen = seenOf(f); let k;
+    if (f.type === 'sketch' || f.type === 'plane' || f.type === 'body') continue; const seen = seenOf(f); let k; if (f.features?.length > 1 && K.apart(doc.features, doc.parameters, f)) throw new Error(`${f.name}: SolidCraft repeats its features one after the other, which comes to another solid here. Make one pattern for each feature first.`); if (seen?.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to SolidCraft yet`); if (f.variable) throw new Error(`${f.name}: a fillet with two radii is not written to SolidCraft yet`);
     if (f.type === 'pad' || f.type === 'pocket') {
       const cut = f.type === 'pocket', s = sketch(f.sketch), [a, b] = seen.range, plain = typeof f.limit1?.value === 'string' && (f.limit1.mode || 'dim') === 'dim' && !a && !f.symmetric, extent = a >= 0 && !(a > 0) ? { distance: plain ? f.limit1.value : S(b), direction: 'positive' } : b <= 0 && b === 0 ? { distance: S(-a), direction: 'negative' } : { distance: S(b - a), direction: 'positive', start_offset: S(a) };
       k = put({ ...named(f), type: 'extrude', sketch: s, profiles: loops(f.sketch), extent, operation: op(f, cut) });

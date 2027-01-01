@@ -4,6 +4,19 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+## January 2027 reading guide
+
+[Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
+
+On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
+
+| File layer | Public observations and reader tools |
+|---|---|
+| References and object fields | [H-187](../formats/h187.md) compares synchronized inputs. [H-188](../formats/h188.md) checks row types and owners. Treat differences as diagnostics. |
+| Feature history | [H-189](../formats/h189.md) compares 2,425 revision pairs. [H-190](../formats/h190.md) follows face and edge names to their sketch elements. |
+| Sketch and specification | [H-191](../formats/h191.md) measures constraint rank. [H-192](../formats/h192.md) rebuilds 3,781 readable specification streams exactly. |
+| Pending state and construction | [H-193](../formats/h193.md) separates inactive, failed and pending features. [H-194](../formats/h194.md) gives 25 recipes. [H-201](../formats/h201.md) describes the browser modeller and [H-212](../formats/h212.md) applies the recipes to its writer. |
+
 ## Reading parameters and associating geometry
 
 | ID | Test and observation | Remaining question |
@@ -341,6 +354,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-186](../formats/h186.md) · Candidate. A dimension stores a kind, what it names and one value, and the value is what the geometry measures: length 823 of 824, radius 495 of 508, distance 406 of 409, the 17 others being saves with a dimension changed and no Update. `blocs` is `elts` in 8,786 of 8,786. Horizontal, vertical, length, radius and distance are written by copying a row of the kind with its parameter. A slot pocket is driven by a radius, a length and two distances, which the editor lists by name. `drive` changes a dimension and leaves the geometry for CATIA to solve.
 
+[H-208](../formats/h208.md) · Candidate, first part. Corpus measured the transplant against public saves before and after a feature was added and found seven deviations. Five are fixed with a check each: the part works on the new feature, the result of a `MechanicalTool` is that of its last feature, a first feature takes the result before it, one number for each catalogue, long words in the dictionary. Of 49 features of CATIA-built parts moved into the shipped plate, 18 arrive and pass all 17 checks, 31 are refused. A second form marks an unbuilt feature as CATIA marks an edit. Open: where a sketch stands across body kinds.
+
 [H-128](../formats/h128.md) · Offline. One [editor](EDITOR.md) identifies 16 generated R21 layouts from the file and regenerates 45 individual dimension changes. K19 and K20 have the same initial solid. Only K20 exposes axis distances. Reopening in this reader does not establish CATIA acceptance.
 
 [H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.
@@ -476,4 +491,4 @@ Acceptance of a native-source edit remains open.
 
 [H-201](../formats/h201.md) · Candidate for writing a whole design. [catre CAD](CAD.md) compiles pads, pockets and holes with free outlines on three planes into one R21 specification and reads the same design back. Its modeller matches 36 of 36 native volumes. Native acceptance of the written tree is open.
 
-[H-212](../formats/h212.md) · Candidate for eight more kinds of feature. Shafts, grooves, edge fillets, chamfers, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.
+[H-212](../formats/h212.md) · Candidate for nine more kinds of feature. Shafts, grooves, edge fillets, chamfers, shells, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.

@@ -11,6 +11,8 @@ Base: about 4,050 specifications of R19 to R34, 2,006 designs, 53 producers,
 2,491 pairs of consecutive saves. Released rule by rule. "Checked" means that
 a second program, written without the first, came to the same result.
 
+**Applying the rules on 1 January.** The original observations below describe the generators at the time of each study. [H-208](../formats/h208.md) now remaps catalogue numbers and repairs the older body result. The [Studio update](https://github.com/MLYengineering/catre/commit/238fa26) adds the two display fields for diameter constraints. Keep historical fixtures separate from freshly generated outputs. [Check both sides of a conversion](../examples/interop/README.md#hole-position-before-and-after-conversion).
+
 ## References between objects · H-187, checked
 
 1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.

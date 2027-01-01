@@ -56,8 +56,30 @@ def word_ref(k):
 
 
 def entry(text):
+    """A word as the dictionary holds it: up to 48 bytes behind a length byte, longer ones behind 00 and four bytes.
+
+    A length byte of 32 or more would read as the index of another word. Corpus found the boundary in H-192.
+    """
     raw = text.encode('utf8')
-    return (bytes([len(raw)+1]) if len(raw) < 255 else b'\0'+pack('<I', len(raw)))+raw
+    return (bytes([len(raw)+1]) if len(raw) < 0x31 else b'\0'+pack('<I', len(raw)))+raw
+
+
+def catalogue(record):
+    """The catalogue a type record belongs to: the bytes behind its number that name the catalogue document."""
+    return bytes(record[3:19])
+
+
+def numbering(doc):
+    """catalogue -> the number it has in a part, and every number the part has given (H-188 of Corpus)."""
+    known = {}
+    for record in doc.cut.types:
+        demand(len(record) > 19 and record[1] == 0xe5 and 0x81 <= record[0] < 0xd1, 'a type record is not in its plain form')
+        known.setdefault(catalogue(record), record[0])
+    taken = set(known.values())
+    for f in doc.rows[0][0]['fields']:
+        if f['name'] == 'catalogLinks' and isinstance(f['value'], list):
+            taken |= {0x81+entry[0] for entry in f['value'] if isinstance(entry, tuple) and isinstance(entry[0], int) and entry[0] < 80}
+    return known, taken
 
 
 class Doc:
@@ -343,11 +365,19 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
         return index[text]
 
     types, tag = list(host.cut.types), {}
+    numbers, taken = numbering(host)
+    for record in donor.cut.types:
+        demand(len(record) > 19 and record[1] == 0xe5 and 0x81 <= record[0] < 0xd1, 'a type record of the donor is not in its plain form')
     new_objects, new_links = [], []
     for s in chosen:
         o, link, otokens, ltokens = donor.rows[donor.index[s]]
         demand(not o.get('opaque'), 'a short row cannot be moved')
         descriptor = donor.cut.types[o['tag']-1]
+        # One number for each catalogue: the host's own, or the next free one. The donor may number otherwise.
+        if catalogue(descriptor) not in numbers:
+            numbers[catalogue(descriptor)] = max(taken | set(numbers.values()), default=0x81)+1
+            demand(numbers[catalogue(descriptor)] < 0xd1, 'too many catalogues')
+        descriptor = bytes([numbers[catalogue(descriptor)]])+descriptor[1:]
         if descriptor not in types:
             types.append(descriptor)
         tag[o['tag']] = types.index(descriptor)+1
@@ -379,9 +409,11 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
 
     # What the donor's part and body say about the group, the host's part and body have to say too.
     edits, object_edits = {}, {}
-    for (row, old), fresh in (relink or {}).items():
-        _, _, _, ltokens = host.rows[host.index[row]]
-        found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old]
+    for key, fresh in (relink or {}).items():
+        row, old = key[:2]
+        _, hlink, _, ltokens = host.rows[host.index[row]]
+        a, b = hlink['spans'][key[2]] if len(key) > 2 else host.cut.link_spans[host.index[row]]
+        found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old and a <= k.start < b]
         demand(found, 'a link that was to lead elsewhere is not there')
         edits.setdefault(row, []).extend((k.start, k.end, compact(serial[fresh])) for k in found)
     for t, h in speak.items():
@@ -456,8 +488,82 @@ def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, re
                               types_added=len(types)-len(cut.types))
 
 
-def transplant(host_raw, donor_raw, feature, rename=None):
-    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
+def lead_result(raw, feature, before):
+    """The input of a feature led to the result before it, where it leads to another feature of the part.
+
+    A dress-up names the feature whose faces it works on. That is bound by name, and its input went with it.
+    The input is the result of the last feature, whatever the faces belong to.
+    """
+    from tools import k24, outline182
+    regions = read_regions(raw)
+    doc = Doc(regions[SPEC].payload)
+    found = doc.links[feature]['links'].get('ResultIN')
+    if not isinstance(found, tuple) or found[0] == before:
+        return raw
+    i = doc.index[feature]
+    o, link, tokens, ltokens = doc.rows[i]
+    a, b = link['spans']['ResultIN']
+    target = [t for t in ltokens if t.kind == 'serial' and a <= t.start < b]
+    field = next(f for f in o['fields'] if f['name'] == 'ResultIN')
+    seen = [t for t in tokens if t.kind == 'ident' and field['at'] < t.start < field['marker_at']]
+    result = next((f for f in doc.objects[before]['fields'] if f['name'] == 'ResultOUT'), None)
+    demand(len(target) == 1 and len(seen) == 1 and result is not None, 'the input of the feature is not in its known form')
+    p, q = doc.cut.spans[i]
+    row = rewrite(doc.spec, p, q, [], o['frames'], None, [(seen[0].start, seen[0].end, compact(result['operand'], seen[0].end-seen[0].start))])
+    p, q = doc.cut.link_spans[i]
+    links = rewrite(doc.spec, p, q, [], link['frames'], None, [(target[0].start, target[0].end, compact(before))])
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row}, {i: links})})
+
+
+def take_result(raw, feature, before):
+    """A feature that was the first of its part takes the result of the feature before it in this one.
+
+    Its field and its link are written as another feature of the part writes its own input.
+    """
+    from tools import k24, outline182
+    regions = read_regions(raw)
+    doc = Doc(regions[SPEC].payload)
+    like = [s for s in doc.objects if s != feature and isinstance(doc.links[s]['links'].get('ResultIN'), tuple)
+            and doc.objects[s]['kind'] != 'MechanicalPartProperties']
+    field = next((f for f in doc.objects[feature]['fields'] if f['name'] == 'ResultIN'), None)
+    result = next((f for f in doc.objects[before]['fields'] if f['name'] == 'ResultOUT'), None)
+    demand(like and field is not None and result is not None, 'no feature of the part shows how an input is written')
+    demand(field is not doc.objects[feature]['fields'][-1],
+           'this feature was the first of its part and its input stands last in its row: giving it one is not written')
+    other = like[0]
+    theirs = next(f for f in doc.objects[other]['fields'] if f['name'] == 'ResultIN')
+    data = outline182.field_bytes(doc, other, 'ResultIN')
+    old, new = compact(theirs['operand'], 5), compact(result['operand'], 5)
+    demand(data.count(old) == 1, 'the input of another feature is not in its known form')
+    i = doc.index[feature]
+    o, link, _, tokens = doc.rows[i]
+    a, b = doc.cut.spans[i]
+    row = rewrite(doc.spec, a, b, [], o['frames'], None,
+                  [(field['at'], field['at']+len(outline182.field_bytes(doc, feature, 'ResultIN')), data.replace(old, new))])
+    word = outline182.name_token(doc, other, 'ResultIN')
+    p, q = doc.links[other]['spans']['ResultIN']
+    target = next(t for t in doc.rows[doc.index[other]][3] if t.kind == 'serial' and p <= t.start < q)
+    text = doc.spec[word.start:target.start]+compact(before)+doc.spec[target.end:q]
+    a, b = doc.cut.link_spans[i]
+    demand(len(link['frames']) == 2 and doc.spec[b-1] == 0xfe, 'a link row does not end as expected')
+    fields = [f['name'] for f in o['fields']]
+    later = [link['spans'][n][0] for n in fields[fields.index('ResultIN')+1:] if n in link['spans']]
+    place = max((t for t in tokens if t.kind == 'word' and t.end <= min(later)), key=lambda t: t.end).start if later else b-1
+    links = rewrite(doc.spec, a, b, [], link['frames'], None, [(place, place, text)])
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row}, {i: links})})
+
+
+FORMS = ('open', 'settled')
+
+
+def transplant(host_raw, donor_raw, feature, rename=None, form='open'):
+    """host with the named feature of the donor appended and marked as pending -> (bytes, report).
+
+    form: how the new feature is marked. 'open': it is stale and every reference of it is open, as if it
+    had seen none of its inputs (H-177). 'settled': as CATIA marks an edit, by tools.unbuilt193 of Corpus:
+    its dimensions get new identifiers and only what leads to them is open. Neither was shown to CATIA.
+    """
+    demand(form in FORMS, 'no such form')
     from tools import k24, pending149
     try:
         host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
@@ -468,18 +574,40 @@ def transplant(host_raw, donor_raw, feature, rename=None):
     bound, body, current = bind(host, outside)
     rename = names(host, donor, chosen, body, rename)
 
+    # How CATIA adds a feature, from public saves before and after (H-189 of Corpus): the part works on the
+    # new feature, and the result of a body of the older kind is the result of its last feature.
+    moved = donor.find(feature)
+    relink, part = {}, host.part()
+    says = lambda row, name: donor.serials(donor.links[row]['links'].get(name)) if row is not None and name in donor.links[row]['links'] else []
+    # Both rules are for a feature with a result. A sketch moved on its own changes neither.
+    solid = 'ResultOUT' in donor.links[moved]['links']
+    if solid and isinstance(current, int) and moved not in says(donor.part(), 'CurrentFeature'):
+        relink[part, current, 'CurrentFeature'] = moved
+    before = last_result(host, body)
+    result = host.links[body]['links'].get('ResultOUT')
+    if host.objects[body]['kind'] == 'MechanicalTool' and isinstance(result, tuple) and isinstance(result[0], int) \
+            and 'ResultOUT' in donor.links[moved]['links'] and moved not in says(donor.owner[moved], 'ResultOUT'):
+        relink[body, result[0], 'ResultOUT'] = moved
     made, serial, counts = append(host_raw, host_regions, host, donor, chosen, bound, rename,
-                                  {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')})
+                                  {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')}, relink)
+    if solid and 'ResultIN' not in donor.links[moved]['links'] and before is not None \
+            and any(f['name'] == 'ResultIN' for f in donor.objects[moved]['fields']):
+        made = take_result(made, serial[moved], before)
+    elif solid and before is not None:
+        made = lead_result(made, serial[moved], before)
     # The feature has never been built in this part: everything that depends on its rows is pending.
     new = [serial[s] for s in chosen]
     out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
+    if form == 'settled':
+        from tools import unbuilt193
+        out = unbuilt193.settle(bytes(out), min(new))
     report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
                   words_added=counts['words_added'], types_added=counts['types_added'],
                   references_marked=len(cleared), objects_marked=len(stale),
                   part_is_marked=any(part.rows[i].kind == 'MechanicalPart' for i in stale),
-                  new_serials=[new[0], new[-1]], catia_tested=False,
+                  new_serials=[new[0], new[-1]], form=form, catia_tested=False,
                   state='the feature is pending: CATIA has to build it at Update. Not tested in CATIA.')
     return bytes(out), report
 
@@ -506,13 +634,13 @@ def normal(doc, serials, label):
                    f['tag'], f['value'] if not isinstance(f['value'], (bytes, bytearray)) else f['value'].hex())
                   for f in o['fields']]
         out.append(dict(kind=o['kind'], role=o['role'], flag=o['flag'] & ~STALE, fields=fields, value=o.get('value'),
-                        magnitude=o.get('magnitude'), kind_of_type=doc.cut.types[o['tag']-1].hex(),
+                        magnitude=o.get('magnitude'), kind_of_type=doc.cut.types[o['tag']-1][1:].hex(),       # without the number of its catalogue
                         owner=serial_of(link['owner']) if link['owner'] is not None else None,
                         links={k: value(v) for k, v in link['links'].items()}))
     return out
 
 
-def check(host_raw, donor_raw, made, feature, rename=None):
+def check(host_raw, donor_raw, made, feature, rename=None, form='open'):
     """Checks of a transplant that read the result anew."""
     from tools import complete169, editor156, pending149
     host_regions, made_regions = read_regions(host_raw), read_regions(made)
@@ -539,6 +667,16 @@ def check(host_raw, donor_raw, made, feature, rename=None):
     swap = lambda text: rename.get(text, text)
     for row in a:
         row['fields'] = [(n_, op, m, t, tag, swap(v) if isinstance(v, str) else v) for n_, op, m, t, tag, v in row['fields']]
+    # The input of the feature is set apart: it is the result before it in this part, whatever it was in the
+    # donor, and has a check of its own below.
+    first = chosen.index(donor.find(feature))
+    for rows in (a, b):
+        rows[first]['fields'] = [f for f in rows[first]['fields'] if f[0] != 'ResultIN']
+        rows[first]['links'].pop('ResultIN', None)
+        if form == 'settled':
+            # Its dimensions carry new identifiers, so what a field last saw is no longer compared.
+            for row in rows:
+                row['fields'] = [(f[0], 'x', *f[2:]) for f in row['fields']]
     checks['the_group_means_what_it_meant_in_the_donor'] = a == b
     # The rows of the host are untouched but for marks, and for the links of part and body.
     same = True
@@ -576,8 +714,26 @@ def check(host_raw, donor_raw, made, feature, rename=None):
     root = new[chosen.index(donor.find(feature))]
     moved_row = result.objects[root]
     # Its references that lead somewhere: none may claim to have seen its target.
-    checks['the_feature_itself_is_pending'] = bool(moved_row['flag'] & STALE) and not any(
-        f['marker'] & SYNCED for f in moved_row['fields'] if f['marker'] & 0x0c and f['name'] in result.links[root]['links'])
+    checks['the_feature_itself_is_pending'] = bool(moved_row['flag'] & STALE) and (form == 'settled' or not any(
+        f['marker'] & SYNCED for f in moved_row['fields'] if f['marker'] & 0x0c and f['name'] in result.links[root]['links']))
+    # Four things CATIA does when it adds a feature, which Corpus found missing here (H-188, H-189).
+    solid = 'ResultOUT' in result.links[root]['links']
+    checks['the_part_works_on_the_new_feature'] = not solid or result.links[result.part()]['links'].get('CurrentFeature') == root
+    out = result.links[body]['links'].get('ResultOUT')
+    checks['the_result_of_an_older_body_is_that_of_its_last_feature'] = result.objects[body]['kind'] != 'MechanicalTool' \
+        or not isinstance(out, tuple) or out[0] == last_result(result, body)
+    earlier = last_result(host, body)
+    taken_in = result.links[root]['links'].get('ResultIN')
+    checks['the_feature_takes_the_result_before_it'] = earlier is None or 'ResultOUT' not in result.links[root]['links'] \
+        or (isinstance(taken_in, tuple) and taken_in[0] == earlier)
+    by_catalogue = {}
+    for record in result.cut.types:
+        by_catalogue.setdefault(catalogue(record), set()).add(record[0])
+    by_number = {}
+    for key, found in by_catalogue.items():
+        for n in found:
+            by_number.setdefault(n, set()).add(key)
+    checks['one_number_for_each_catalogue'] = all(len(v) == 1 for v in by_catalogue.values()) and all(len(v) == 1 for v in by_number.values())
     before = pending149.Part(host_raw)
     for way in ('links', 'identifier'):
         x = complete169.left(complete169.gaps(before, complete169.WAYS[way]))
@@ -593,12 +749,13 @@ def main(argv=None):
     parser.add_argument('feature', help='the name of the feature in the donor, as in the tree')
     parser.add_argument('output', type=Path)
     parser.add_argument('--as', dest='new_name', help='another name for it in the host')
+    parser.add_argument('--form', choices=FORMS, default='open', help='how the new feature is marked')
     args = parser.parse_args(argv)
     host, donor = args.host.read_bytes(), args.donor.read_bytes()
     rename = {args.feature: args.new_name} if args.new_name else None
     try:
-        made, report = transplant(host, donor, args.feature, rename)
-        found = check(host, donor, made, args.feature, rename)
+        made, report = transplant(host, donor, args.feature, rename, args.form)
+        found = check(host, donor, made, args.feature, rename, args.form)
     except (Refused, Stop) as exc:
         parser.exit(2, f'refused: {exc}\n')
     report['checks'] = found['checks']

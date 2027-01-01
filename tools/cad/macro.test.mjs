@@ -13,7 +13,7 @@ AddNewThickness AddObjectToFillet AddSectionToLoft AddTriEltCst AbsoluteAxis Bot
 CreateReferenceFromName CreateReferenceFromObject CreateSpline Diameter Dimension DirectionOrientation DraftDomains EndPoint FirstAngle FirstLimit GetCOG GetMeasurable GetPointsOnCurve GetWorkbench HeadAngle HeadDepth HeadDiameter HorizontalReference
 HybridShape HybridShapeFactory InWorkObject InsertHybridShape LimitMode MainBody Mode Name OpenEdition Origin OriginElements Part PlaneXY PlaneYZ PlaneZX Reference Reverse Search SecondAngle SecondLimit Selection SetAbsoluteAxisData ShapeFactory
 Sketches StartPoint ThreadDepth ThreadDiameter ThreadPitch ThreadingMode Type Update Value VerticalReference Volume Documents Add Count Item Clear Number Description Raise AddNewStiffener AddNewSolidCombine AddNewAdd AddNewRemove AddNewIntersect AddNewSplit AddNewThreadWithRef AddNewTranslate2 AddNewRotate2 AddNewSymmetry2 AddNewScaling AddNewDirectionByCoord
-IsSymmetric Thickness ReverseDepth Bodies SplittingSide Side Depth Pitch VectorType Direction DistanceValue ThreadSide`.split(/\s+/));
+IsSymmetric Thickness ReverseDepth Bodies SplittingSide Side Depth Pitch VectorType Direction DistanceValue ThreadSide Remove`.split(/\s+/));
 const make = (name, features, parameters = []) => { const K = new Kernel(oc), doc = { name, features, parameters }, b = K.build(doc); assert.deepEqual(b.errors, {}); return macroFor(K, doc, b); };
 const block = [sketch('S1', rect(-50, -30, 50, 30)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 20 } }], top = { k: 'face', f: 'P1:end' };
 const all = {
@@ -47,4 +47,5 @@ test('the calls that CATIA ran in the harvest are written the same way', () => {
 test('an imported solid and a broken feature are refused', () => {
   const K = new Kernel(oc), doc = { name: 'x', parameters: [], features: [...block, { id: 'F', type: 'fillet', name: 'F', radius: 300, edges: [top] }] };
   assert.throws(() => macroFor(K, doc, K.build(doc)), /not built/);
+  const L = new Kernel(oc), brep = L.brep(L.build({ features: block, parameters: [] }).state.body.shape), solid = { name: 'y', parameters: [], features: [{ id: 'B', type: 'solid', name: 'Box', brep }] }; assert.throws(() => macroFor(L, solid, L.build(solid)), /Box: an imported solid has no steps/);
 });

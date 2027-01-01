@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEP to CATPart with a feature tree: which parts work</title>
+<meta name="description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See two that work, one that is refused, and how to check yours.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/step-to-catpart.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/step-to-catpart.html">
+<meta property="og:title" content="STEP to CATPart with a feature tree: which parts work">
+<meta property="og:description" content="A STEP plate or housing can become pads, pockets and holes in a CATPart. See two that work, one that is refused, and how to check yours.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="catre CAD in the browser with a flange, its feature tree and the tool bar.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "catre", "item": "https://mlyengineering.github.io/catre/"}, {"@type": "ListItem", "position": 2, "name": "Turn a STEP file into a CATPart with features", "item": "https://mlyengineering.github.io/catre/step-to-catpart.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="cad/">CAD program</a><a href="create-catpart-without-catia.html">Create a CATPart</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">GUIDE &nbsp; / &nbsp; STEP TO CATIA V5</div>
+<h1>Turn a STEP file into a CATPart with features</h1>
+<p class="lead">This works for solids that are a stack of layers along one axis, such as plates and milled housings. <a href="cad/">catre CAD</a> finds pads, pockets and holes in the shape and writes them to a CATPart. It is not a converter for every STEP file.</p>
+<p class="status"><strong>Open question.</strong> No CATIA has opened a CATPart of the general kind yet. Centered plates from this project were opened, edited and saved in CATIA V5R21 SP0 on one installation. Those were research parts, not files saved from this program.</p>
+<p><a class="primary" href="cad/">Open the program →</a></p>
+<h2>Does your part qualify?</h2>
+<ul>
+<li>All walls run parallel to the X, Y or Z axis of the file. They may be flat or cylindrical.</li>
+<li>All steps are flat and lie across that direction.</li>
+<li>No hole comes from the side, and no top edge is rounded, chamfered or slanted.</li>
+</ul>
+<h2>Two parts that work, one that is refused</h2>
+<p>All three are examples in the program. Each was exported as STEP and opened again.</p>
+<div class="scroll"><table><thead><tr><th>Example</th><th>What was found</th><th>Volume</th></tr></thead><tbody>
+<tr><td>Milled housing</td><td>1 pad, 1 pocket, 4 holes</td><td>203,387.82 mm³</td></tr>
+<tr><td>Flange with bolt circle</td><td>2 pads, 2 pockets, 5 holes</td><td>187,650.47 mm³</td></tr>
+<tr><td>Mounting bracket</td><td>refused. Its openings run in two directions</td><td>stays one solid</td></tr>
+</tbody></table></div>
+<figure><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="Milled housing in the program: a deep pocket with a hole in the floor and rounded corners."></figure>
+<p>The features are found in the shape. STEP does not hold the history of a part, so the tree can differ from the one its designer made. Sketches, constraints and parameters of the original are not recovered.</p>
+<h2>Convert it</h2>
+<ol>
+<li>Choose <strong>File, Open</strong> and pick the .step or .stp file.</li>
+<li>The message says whether features were found. Before it accepts them, the program compares them with the STEP solid in both directions.</li>
+<li>Change what you need. The sketches can be edited.</li>
+<li>Choose <strong>Save CATPart</strong> and read <a href="create-catpart-without-catia.html">what the file holds</a>.</li>
+</ol>
+<h2>If it stays one solid</h2>
+<p>You can add features to it and save STEP or STL. It cannot go into a CATPart or a macro. Send the STEP file itself then.</p>
+<p>From FreeCAD, open the .FCStd file instead of STEP. <a href="freecad-to-catpart.html">It keeps the features</a>. To see what can go wrong in the other direction, read <a href="catpart-to-step.html">why a valid STEP solid can hide a sketch problem</a>.</p>
+<p><a href="catpart-research.html#compare">Check which CATPart sketch constraints survive conversion</a> · <a href="catpart-research.html#join">Contribute an example</a></p>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>

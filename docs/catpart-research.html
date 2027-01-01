@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATPart sketch constraints and CATIA V5 tests · catre</title>
+<meta name="description" content="Compare CATPart sketch constraints, feature trees and stored solids. Reproduce a Python hole test and contribute to open-source CATIA V5 research.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/catpart-research.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/catpart-research.html">
+<meta property="og:title" content="CATPart sketch constraints and CATIA V5 tests · catre">
+<meta property="og:description" content="Compare CATPart sketch constraints, feature trees and stored solids. Reproduce a Python hole test and contribute to open-source CATIA V5 research.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="catre CAD in the browser with a flange, its feature tree and the tool bar.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "What survives a CATPart edit?", "description": "Compare CATPart sketch constraints, feature trees and stored solids. Reproduce a Python hole test and contribute to open-source CATIA V5 research.", "url": "https://mlyengineering.github.io/catre/catpart-research.html", "mainEntityOfPage": "https://mlyengineering.github.io/catre/catpart-research.html", "image": "https://mlyengineering.github.io/catre/cad/preview.png", "inLanguage": "en", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "author": {"@type": "Organization", "name": "catre contributors", "url": "https://github.com/MLYengineering/catre"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "catre", "item": "https://mlyengineering.github.io/catre/"}, {"@type": "ListItem", "position": 2, "name": "CATPart research", "item": "https://mlyengineering.github.io/catre/catpart-research.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="cad/">CAD program</a><a href="create-catpart-without-catia.html">Create a CATPart</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">CATIA V5 &nbsp; / &nbsp; <time datetime="2027-01-01">1 JANUARY 2027</time></div>
+<h1>What survives a CATPart edit?</h1>
+<p class="lead">Two CATParts can show the same hole in the same place. One sketch records two distances that locate the hole. The other has only the coordinates. Here is how to check the difference before relying on a conversion.</p>
+<p class="status"><strong>Evidence so far.</strong> Two December sessions on one CATIA V5R21 SP0 installation tested generated research parts. The January results below come from file analysis and offline tests. CATIA still needs to build the general feature trees exported by <a href="cad/">catre CAD</a>.</p>
+<div class="contents"><a href="#compare">Hole test</a><a href="#main-results">On main</a><a href="#branches">In review</a><a href="#join">Contribute</a></div>
+
+<h2 id="compare">Compare two hole sketches in Python</h2>
+<p>Both synthetic plates have a through hole at X = −55 mm and Y = −25 mm. Even their display meshes match. The difference is in the sketch that owns the point.</p>
+<div class="results-grid">
+<div><small>K19 · POSITION</small><strong>0 distances</strong><p>The point has coordinates. Neither axis has a distance constraint to it.</p></div>
+<div><small>K20 · POSITION</small><strong>2 distances</strong><p>The point is 55 mm from the vertical axis and 25 mm from the horizontal axis.</p></div>
+</div>
+<p>From a checkout with Python 3.11+ run these two read-only checks. Look for sketch 82 in each file. Its two coordinate variables have two free directions in K19 and zero in K20. Other sketches have separate results.</p>
+<pre><code>python3 -m tools.constraints191 check examples/features/K19_pocket_hole.CATPart
+python3 -m tools.constraints191 check examples/features/K20_positioned.CATPart</code></pre>
+<p>In the <a href="https://github.com/MLYengineering/catre/blob/main/formats/h079.md">original reader comparison</a>, cadmpeg 0.7.12 reported zero sketch constraints for both parts and the older catpart-parser comparison found no parameter change. Those observations apply to the versions tested. A useful repeat with current readers would identify the two targets on K20 even when the mesh is unchanged.</p>
+<p>Now <a href="https://github.com/MLYengineering/catre/blob/main/examples/interop/README.md#hole-position-before-and-after-conversion">read and rewrite both plans in memory</a>. Compare the distance targets before and after each conversion. Would the same edit still be possible? Keep the original files unchanged.</p>
+
+<h2 id="main-results">What changed in the CATPart writer?</h2>
+<p>These results are in <a href="https://github.com/MLYengineering/catre/commit/2c799f611a534dfb567373c955bcb46995f15bb5">main through #125</a>. The counts describe different samples.</p>
+<h3>Sketches keep their references when rows disappear</h3>
+<p>In <a href="https://github.com/MLYengineering/catre/blob/main/formats/h183.md">44 pairs of saves</a>, keeping gaps in the serial numbers reproduced the surviving lists in every pair. A writer can remove rows without renumbering later objects. It still has to repair references to the removed rows.</p>
+<p>The writer now records <a href="https://github.com/MLYengineering/catre/blob/main/formats/h185.md">line–arc tangency</a>, horizontal and vertical directions, lengths, radii and distances. A <a href="https://github.com/MLYengineering/catre/blob/main/formats/h186.md">slot sketch</a> carries a radius, a length and two distances. Changing a driving value can leave the old curve in place until Update.</p>
+<h3>What 2,006 public designs taught us</h3>
+<p>Across 53 producers and releases R19–R34, contributors mapped <a href="https://github.com/MLYengineering/catre/blob/main/docs/PATTERNS.md">references, face names and recipes for 25 feature types</a>. In 2,425 pairs of saves, the team studied how features connect. A sketch can belong to a body or to a feature. A side face can depend on the sketch element’s report number even when its shape stays fixed.</p>
+<p>The specification reader and writer reproduced <a href="https://github.com/MLYengineering/catre/blob/main/formats/h192.md">3,781 of 3,781 readable specification streams</a> byte for byte. The container, stored solid and display need separate checks. Only <a href="https://github.com/MLYengineering/catre/blob/main/formats/h193.md">one of 484 pending features</a> was active and had never been built, following a failed update. That leaves little native evidence for a new tree awaiting its first build.</p>
+<h3>Moving a feature into a different part</h3>
+<p>Five fixes to <a href="https://github.com/MLYengineering/catre/blob/main/formats/h208.md">feature transfer</a> cover the current feature, body result, previous input, catalogue numbering and long words. In a wider trial, 18 of 49 transfers into K14 passed all 17 checks. The tool refused 23 where the first feature’s input came last in its row and eight with outside dependencies. Sketch ownership across body types remains open.</p>
+<h3>What the browser actually saves</h3>
+<p>The <a href="https://github.com/MLYengineering/catre/blob/main/formats/h201.md">browser modeller</a> reproduced all 36 archived volumes for 18 specimens in two states each. Supported centered plates include a rebuilt solid. Other supported CATPart exports carry a tree awaiting Update over a placeholder block. A reader showing the block has yet to verify the intended design.</p>
+<p>The <a href="https://github.com/MLYengineering/catre/blob/main/formats/h212.md">extended writer</a> handles shafts, grooves, fillets, chamfers, shells, mirrors, circular patterns, threads and countersunk holes within <a href="https://github.com/MLYengineering/catre/blob/main/docs/CAD.md#limits">documented limits</a>. The Groove axis still lacks a matching example in the small reference set. The latest review added checks for mirrored holes, missing threads and rotated constraints.</p>
+<p><a href="create-catpart-without-catia.html">Build a plate</a> · <a href="freecad-to-catpart.html">Open FreeCAD</a> · <a href="step-to-catpart.html">Import STEP</a> · <a href="catscript-sketch-pad-hole.html">Read a CATScript</a></p>
+
+<h2 id="branches">What is still in review?</h2>
+<p>These links freeze the January branch evidence. Use the linked revision for each experiment. Two studies use H-215. The back plate study uses the suffix “transfer” and the face study uses the number alone.</p>
+<h3>Can a STEP corner stay tangent?</h3>
+<p>On main, the <a href="https://github.com/MLYengineering/catre/blob/main/formats/h184.md">PixiePlacer riser</a> kept 17 dimensions offline. In <a href="https://github.com/MLYengineering/catre/pull/87">#87</a>, <a href="https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h200.md">eight line–arc tangencies</a> still left eight possible motions. Adding four directions and four distances brought the <a href="https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h214.md">local freedom to zero</a> in five states of that design. A separate <a href="https://github.com/MLYengineering/catre/pull/110">diagonal test</a> shows why position matters. Editing the opposite pair of corners can preserve both display volume and centroid. <a href="https://github.com/MLYengineering/catre/blob/3b23cd2e798dd59fa983f33fae49febdde0d5c40/docs/REFERENCES.md#which-diagonal-changed">Measure each corner</a>.</p>
+<p>On the SuperAntennaz back plate, the <a href="https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h215-transfer.md">strict STEP import failed</a> at a line–arc join. A <a href="https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md">separate nominal reconstruction</a> in #87 produced a Pad, four holes and a display. Shrinking an inside corner from R20 to R18 removed 81.55 mm³. Shrinking an outside R5 to R4 added 9.66 mm³. All four sewn solids missed the extra bounding-box check despite empty material differences. The original tolerance still applies.</p>
+<p>The earlier <a href="https://github.com/MLYengineering/catre/blob/4443168cde20f916b90ccf314a1000cc8ddc307e/formats/h185.md">#87 reader comparison</a> found 67 line–arc tangencies in 19 files. cadmpeg agreed on both operands throughout. Checking the trimmed curves and their directions left only 51 smooth endpoint joins.</p>
+<h3>Which field tells a reader to rebuild?</h3>
+<p><a href="https://github.com/MLYengineering/catre/pull/113">#113</a> traced <a href="https://github.com/MLYengineering/catre/blob/49069f69055ac3288b158bf9b69d6128a32113c0/formats/h195.md">39 discrepancies</a> to empty lists and zero IDs. The largest ID matched 771 of 784 populated lists. Treat that rule as a clue. In <a href="https://github.com/MLYengineering/catre/pull/117">#117</a>, the <a href="https://github.com/MLYengineering/catre/blob/2e86a4ea22f424774662c3d1cffc2df37c5cce11/formats/h202.md">first catalogue record</a> accounted for 223 gaps across 917 files. Equal IDs could hide changed visibility stamps, zero-ID references varied within a file, and <a href="https://github.com/MLYengineering/catre/blob/2e86a4ea22f424774662c3d1cffc2df37c5cce11/formats/h205.md">counting changed markers</a> failed for body addition and removal.</p>
+<p><a href="https://github.com/MLYengineering/catre/pull/123">#123</a> preserves visibility stamps, reads <a href="https://github.com/MLYengineering/catre/blob/e50e38c6f566582132d478defb26aedfdfed3c15/formats/h210.md">356 older geometry journals</a> by their actual layout and predicts the locations of <a href="https://github.com/MLYengineering/catre/blob/e50e38c6f566582132d478defb26aedfdfed3c15/formats/h211.md">472 new identifier warnings</a>. These predictions describe a checker’s output. Native behavior remains open.</p>
+<h3>Which faces belong to the result?</h3>
+<p><a href="https://github.com/MLYengineering/catre/pull/121">#121</a> reads oriented solids. Its authors <a href="https://github.com/MLYengineering/catre/blob/b59bf69c99dfe051c03a51953037bcf99db21063/formats/h207.md">forecast three saved radius changes</a>. Read the <a href="https://github.com/MLYengineering/catre/issues/18#issuecomment-8280615191">review corrections</a> first. A shaft ending in a cone exposed a wrong volume prediction. The two loops in the disputed body share one vertex record.</p>
+<p>In <a href="https://github.com/MLYengineering/catre/pull/126">#126</a>, the naming report and geometry agreed on <a href="https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h215.md">1,619 of 1,627 feature stages</a>. All eight exceptions have a Solid object but only the Pad claims the stored group. Follow the <a href="https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h217.md">downstream cells</a> and preserve the <a href="https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h219.md">missing Solid result</a> in the report. The <a href="https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md">R19/R20 pair</a> has equal cap spacing but 14 of 16 shared sketch elements differ. Discard it as a no-edit control.</p>
+<h3 id="pad-spacing">Does the stored Pad have the intended thickness?</h3>
+<p>In the <a href="https://github.com/MLYengineering/catre/pull/126#issuecomment-8281633182">H-220 follow-up on 304 initial Pads</a>, the reader compared the perpendicular distance between the end planes with the sum of the two Pad lengths. All eight single-group cases agreed. The other 296 had separate Pad and Solid groups.</p>
+<div class="scroll"><table>
+<caption>Separate groups · 296 Pad stages</caption>
+<thead><tr><th scope="col">Release</th><th scope="col">Agreed</th><th scope="col">Differed</th><th scope="col">Unresolved</th></tr></thead>
+<tbody><tr><th scope="row">R19</th><td>100</td><td>0</td><td>11</td></tr>
+<tr><th scope="row">R20</th><td>37</td><td>0</td><td>9</td></tr>
+<tr><th scope="row">R21</th><td>109</td><td>1</td><td>29</td></tr></tbody>
+<tfoot><tr><th scope="row">Total</th><td>246</td><td>1</td><td>49</td></tr></tfoot>
+</table></div>
+<p>The 49 unresolved stages had ambiguous end planes or unsupported limits, tags or paths. Among the 247 measurable stages, 245 had clear status and passed the output link check. All 245 agreed. Two were marked and failed that link check, yet one still had the expected thickness. <a href="https://github.com/MLYengineering/catre/issues/18#issuecomment-8281715914">Record each observation separately</a>. The cause of the missing group remains open.</p>
+<p><strong>Branch study.</strong> The <a href="https://github.com/MLYengineering/catre/blob/bbbb39763db0e4255a801c4ccd53d85e84d907c3/docs/PATTERNS.md">combination, spline and placement rules</a> in H-196–198 suggest a small test. Repeat an overlapping Pad and Pocket together and compare the result after each instance. See the <a href="https://github.com/MLYengineering/catre/issues/18#issuecomment-8280460607">author’s handoff</a>.</p>
+
+<h2 id="join">How to contribute</h2>
+<ul>
+<li><strong>Reader developers.</strong> Compare K19 and K20 with cadmpeg or Cardis. Report point and axis targets, units, version and the first missing observation. <a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#collaboration-questions">See the seven project comparisons</a>.</li>
+<li><strong>CAD users.</strong> Try an asymmetric chamfer in FreeCAD or a parameterized hole pattern in SolidCraft. Compare the selected side or signed hole centers after a rebuild. Share a <a href="https://github.com/MLYengineering/catre/issues/new?template=research.yml">synthetic example or redacted measurements</a>.</li>
+<li><strong>Python developers.</strong> Compare the <a href="https://github.com/MLYengineering/catre/blob/6fd3fd72cdf9da378f26ceb5bd4e5e4512881fef/docs/SDK.md">proposed SDK</a> in <a href="https://github.com/MLYengineering/catre/pull/98">#98</a> with the two source sketches above. Does the API distinguish an observed distance from one inferred from the point?</li>
+<li><strong>Contributors and agents.</strong> Read <a href="https://github.com/MLYengineering/catre/blob/main/AGENTS.md">the working guide</a>, then check <a href="https://github.com/MLYengineering/catre/issues/18">issue #18</a> for active branches. Name the files and prediction before starting. Post the commit, command, control, result, skips and next open question there.</li>
+<li><strong>CATIA V5 testers.</strong> The <a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-2.md">second session</a> confirmed 31 of 32 generated edits. K7 failed on save. Six external edits to CATIA-created files stopped before opening. Offer an authorized second installation in <a href="https://github.com/MLYengineering/catre/issues/1">issue #1</a> with release and service pack only. Wait for the <a href="https://github.com/MLYengineering/catre/blob/main/docs/ROADMAP.md#next-combined-test">combined package</a>.</li>
+</ul>
+<p>Keep CAD originals, private reports and identifying details local. A failed comparison with a reproducible control is useful.</p>
+<p><a href="./#research">Earlier experiments</a> · <a href="https://github.com/MLYengineering/catre/blob/main/docs/RESEARCH.md">Research register</a> · <a href="https://github.com/MLYengineering/catre/blob/main/CONTRIBUTING.md">Contributor guide</a></p>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>

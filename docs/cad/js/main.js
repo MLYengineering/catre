@@ -1,10 +1,10 @@
 // catre CAD: the document, the tree, the dialogs and the files.
 import { View } from './view.js';
 import { Sketcher, TOOLS, trace } from './sketcher.js';
-import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE } from './features.js';
+import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf } from './features.js';
 import { EXAMPLES } from './examples.js';
 import { evaluate, scopeOf } from './expr.js';
-import { KINDS } from './solver.js';
+import { wordOf } from './solver.js';
 import { PLANES, to3 } from './geom.js';
 import { table, curve } from './profile.js';
 
@@ -33,7 +33,9 @@ const python = new Service('./catpart.worker.js', p => { const b = $('pyload'); 
 
 // ------------------------------------------------------------ state
 let doc = blank(), built = { errors: {}, frames: {}, planes: {}, scope: {} }, selected = [], editing = null, active = null, past = [], future = [], settled = '', upto = null;
-const view = new View($('view'));
+let view;
+try { view = new View($('view')); } catch (e) { $('waittext').textContent = 'This browser shows no 3D graphics (WebGL). The program needs it. Switch on hardware acceleration or try another browser.'; $('waitbar').hidden = true; throw e; }
+const intro = $('intro');
 const app = {
   value: v => evaluate(v, scopeOf(doc.parameters).scope),
   edited(why) { if (why) { remember(); sketchPanel(); } }, changed(what) { if (what === 'tool') bar(); if (active) { hint(TOOLS[sk.tool].hint); sketchPanel(); } },
@@ -99,20 +101,21 @@ function inline(at, value, done, label) {
   box.addEventListener('pointerdown', e => e.stopPropagation());
   $('view').append(box); i.focus(); i.select();
 }
-function dialog(title, ...kids) { const d = $('box'); d.replaceChildren(el('h2', {}, title), ...kids.flat().filter(Boolean)); if (!d.open) d.showModal(); return d; }
+function dialog(title, ...kids) { const d = $('box'); d.replaceChildren(el('h2', {}, title), ...kids.flat().filter(Boolean)); if (!d.open) d.showModal(); d.scrollTop = 0; return d; }
 const closeButton = (label = 'Close') => el('button', { type: 'button', class: 'plain', onclick: () => $('box').close() }, label);
 
 // ------------------------------------------------------------ menus and tools
 const MENUS = {
   File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', () => catpart()], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export SolidCraft', exportSolidcraft], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
-  Edit: () => [['Undo', () => travel(past, future), 'Ctrl+Z', !past.length], ['Redo', () => travel(future, past), 'Ctrl+Y', !future.length], 0, ['Delete', removeSelected, 'Del', !selected.some(s => s.k === 'feature')], ['Parameters…', parameters]],
+  Edit: () => [['Undo', () => travel(past, future), 'Ctrl+Z', !past.length], ['Redo', () => travel(future, past), 'Ctrl+Y', !future.length], 0, ['Delete', removeSelected, 'Del', !selected.some(s => s.k === 'feature')], ['Parameters…', parameters], 0, ['Work in the selected body', () => workIn(chosenBody()), , !chosenBody()]],
   Insert: () => PART_BAR.flatMap((g, i) => [...(i ? [0] : []), ...g.map(t => [t === 'sketch' ? 'Sketch' : FEATURES[t].label, () => start(t)])]),
   View: () => [['Fit all', () => view.fit(), 'F'], ['Isometric', () => view.preset('iso')], ['Shading with edges', () => view.style('edges')], ['Shading', () => view.style('shaded')], ['Transparent', () => view.style('glass')], ['Wireframe', () => view.style('wire')], 0, ['Section…', section], [doc.showPlanes ? 'Hide origin planes' : 'Show origin planes', () => { doc.showPlanes = !doc.showPlanes; scenery(); }], [document.documentElement.dataset.look === 'dark' ? 'Light colors' : 'Dark colors', () => look(document.documentElement.dataset.look === 'dark' ? 'light' : 'dark')]],
   Tools: () => [['Measure…', measure], ['Material and mass…', mass], ['Parameters…', parameters], 0, ['Keys and mouse', help], ['What a CATPart holds', about]],
 };
 function menus() {
   $('menus').replaceChildren(...Object.entries(MENUS).map(([name, items]) => {
-    const b = el('button', { 'aria-expanded': 'false', 'aria-haspopup': 'true', onclick: e => { e.stopPropagation(); const was = b.getAttribute('aria-expanded') === 'true'; shut(); if (was) return; b.setAttribute('aria-expanded', 'true'); b.parentNode.append(el('div', { class: 'menu' }, items().map(i => i ? el('button', { disabled: !!i[3], onclick: () => { shut(); i[1](); } }, i[0], i[2] && el('kbd', {}, i[2])) : el('hr')))); } }, name);
+    const b = el('button', { 'aria-expanded': 'false', 'aria-haspopup': 'true', onclick: e => { e.stopPropagation(); const was = b.getAttribute('aria-expanded') === 'true'; shut(); if (was) return; b.setAttribute('aria-expanded', 'true'); const m = el('div', { class: 'menu' }, items().map(i => i ? el('button', { disabled: !!i[3], onclick: () => { shut(); i[1](); } }, i[0], i[2] && el('kbd', {}, i[2])) : el('hr'))); b.parentNode.append(m);
+      const box = m.getBoundingClientRect(), over = box.right - innerWidth + 6; if (over > 0) m.style.left = `${-Math.min(over, box.left - 6)}px`; m.style.maxHeight = `${innerHeight - box.top - 8}px`; } }, name);
     return el('div', {}, b);
   }));
 }
@@ -129,37 +132,50 @@ function bar() {
 // ------------------------------------------------------------ the tree
 function tree() {
   const used = usedSketches(), on = id => selected.some(s => s.id === id), sel = s => e => { select(s, e.ctrlKey || e.metaKey); };
-  const node = (label, ic, { id, extra, cls = '', pick, open } = {}) => el('button', { class: `node ${cls} ${id && on(id) ? 'on' : ''}`, html: icon(ic), 'data-id': id, onclick: pick, ondblclick: open, oncontextmenu: e => { e.preventDefault(); pick?.(e); if (feature(id)) treeMenu(e, feature(id)); } }, el('span', {}, label), extra && el('i', {}, extra));
+  const node = (label, ic, { id, extra, cls = '', pick, open } = {}) => el('button', { class: `node ${cls} ${id && on(id) ? 'on' : ''}`, html: icon(ic), 'data-id': id, onclick: pick, ondblclick: open, oncontextmenu: e => { e.preventDefault(); pick?.(e); if (feature(id)) treeMenu(e, feature(id)); else if (id === 'main') bodyMenu(e); } }, el('span', {}, label), extra && el('i', {}, extra));
   const row = f => {
     const bad = built.errors[f.id], n = doc.features.indexOf(f);
-    return node(f.name, f.type, { id: f.id, cls: `${bad ? 'bad' : ''} ${f.suppressed || (upto !== null && n >= upto) ? 'off' : ''} ${upto === n + 1 ? 'now' : ''}`, extra: bad ? '!' : '', pick: sel({ k: 'feature', id: f.id }), open: () => edit(f) });
+    return node(f.name, f.type, { id: f.id, cls: `${bad ? 'bad' : ''} ${f.suppressed || (upto !== null && n >= upto) ? 'off' : ''} ${upto === n + 1 || (several && built.at === f.id) ? 'now' : ''}`, extra: bad ? '!' : '', pick: sel({ k: 'feature', id: f.id }), open: () => edit(f) });
   };
+  const several = built.bodies?.length > 1 || (built.at && built.at !== 'main');
   const kids = f => [f.sketch, f.path, ...(f.sketches || [])].filter(Boolean).map(feature).filter(Boolean);
   // What a body holds stands below it. An operation with a body leads back to the PartBody.
-  const groups = new Map([['main', []]]); let at = 'main';
-  for (const f of doc.features) { if (f.type === 'body') { groups.get('main').push(f); groups.set(f.id, []); at = f.id; continue; } if (f.type.startsWith('bool')) at = 'main'; if (f.type !== 'sketch' || !used.has(f.id)) groups.get(at).push(f); }
+  const groups = new Map([['main', []], ...doc.features.filter(f => f.type === 'body' && !f.body).map(f => [f.id, []])]), home = bodiesOf(doc.features);
+  for (const f of doc.features) if (f.type !== 'sketch' || !used.has(f.id)) groups.get(home.get(f.id)).push(f);
   const items = list => list.map(f => el('li', {}, row(f), kids(f).length ? el('ul', {}, kids(f).map(s => el('li', {}, row(s)))) : null, groups.get(f.id)?.length ? el('ul', {}, items(groups.get(f.id))) : null));
   $('tree').replaceChildren(el('ul', {},
     el('li', {}, node(doc.name, 'part')),
     el('ul', {}, ['XY', 'YZ', 'ZX'].map(p => el('li', {}, node(`${p.toLowerCase()} plane`, 'plane', { id: p, pick: sel({ k: 'plane', id: p }) })))),
     doc.parameters.length ? el('li', {}, node('Parameters', 'dim', { pick: parameters, extra: String(doc.parameters.length) })) : null,
-    el('li', {}, node('PartBody', 'body', { cls: '' })),
+    el('li', {}, node('PartBody', 'body', { id: 'main', cls: several && built.at === 'main' ? 'now' : '', pick: sel({ k: 'body', id: 'main' }) })),
     el('ul', {}, items(groups.get('main')))));
   if (upto !== null) $('tree').append(el('button', { class: 'plain', style: 'margin:8px', onclick: () => { upto = null; rebuild(); } }, 'Back to the last feature'));
 }
-function treeMenu(e, f) {
-  shut(); const i = doc.features.indexOf(f), m = el('div', { class: 'menu', style: `position:fixed;left:${Math.min(e.clientX, innerWidth - 270)}px;top:${Math.min(e.clientY, innerHeight - 290)}px` }, [
-    ['Edit', () => edit(f)], ['Rename…', () => rename(f)], [f.suppressed ? 'Activate' : 'Deactivate', () => { f.suppressed = !f.suppressed; if (!f.suppressed) delete f.suppressed; remember(); rebuild(); }], ['Define in work object', () => { upto = i + 1 === doc.features.length ? null : i + 1; rebuild(); }],
-    ['Move up', () => move(i, -1), , !canMove(i, -1)], ['Move down', () => move(i, 1), , !canMove(i, 1)], ['Delete', () => remove([f.id])],
-  ].map(q => el('button', { disabled: !!q[3], onclick: () => { shut(); q[1](); } }, q[0])));
-  document.body.append(m);
+// Features go into the last body. This leads back to another one, and is a step of the design like any other.
+function workIn(id) {
+  let at = upto ?? doc.features.length; const now = () => bodiesOf([...doc.features.slice(0, at), { id: '', type: 'pad' }]).get(''), name = feature(id)?.name || 'PartBody';
+  if (now() === id) { say('New features go into this body already.'); return; }
+  if (doc.features[at - 1]?.type === 'body' && doc.features[at - 1].body) { doc.features.splice(--at, 1); if (upto !== null) upto--; }
+  if (now() !== id) { let own = `Work in ${name}`, n = 2; while (doc.features.some(f => f.name === own)) own = `Work in ${name}.${n++}`; doc.features.splice(at, 0, { id: uid('f'), type: 'body', name: own, body: id }); if (upto !== null) upto++; }
+  remember(); rebuild(); hint(`New features go into ${name} now.`);
 }
+function popup(e, list) { shut(); document.body.append(el('div', { class: 'menu', style: `position:fixed;left:${Math.min(e.clientX, innerWidth - 270)}px;top:${Math.min(e.clientY, innerHeight - 42 * list.length)}px` }, list.map(q => el('button', { disabled: !!q[3], onclick: () => { shut(); q[1](); } }, q[0])))); }
+const bodyMenu = e => popup(e, [['Work in this body', () => workIn('main')]]);
+function treeMenu(e, f) {
+  const i = doc.features.indexOf(f); popup(e, [
+    f.type === 'body' && !f.body && ['Work in this body', () => workIn(f.id)], ['Edit', () => edit(f)], ['Rename…', () => rename(f)], [f.suppressed ? 'Activate' : 'Deactivate', () => { f.suppressed = !f.suppressed; if (!f.suppressed) delete f.suppressed; remember(); rebuild(); }], ['Define in work object', () => { upto = i + 1 === doc.features.length ? null : i + 1; rebuild(); }],
+    ['Move up', () => move(i, -1), , !canMove(i, -1)], ['Move down', () => move(i, 1), , !canMove(i, 1)], ['Delete', () => remove([f.id])],
+  ].filter(Boolean));
+}
+const chosenBody = () => selected.map(s => s.k === 'body' ? s.id : feature(s.id)?.type === 'body' ? feature(s.id).body || s.id : null).find(Boolean);
 const needs = f => JSON.stringify({ ...f, id: 0 });
 function canMove(i, d) { const a = doc.features[i], b = doc.features[i + d]; if (!b) return false; const [first, then] = d < 0 ? [b, a] : [a, b]; return !needs(then).includes(`"${first.id}"`); }
 function move(i, d) { const [f] = doc.features.splice(i, 1); doc.features.splice(i + d, 0, f); remember(); rebuild(); }
 function rename(f) { const i = el('input', { value: f.name, 'aria-label': 'Name' }); dialog('Rename', el('form', { onsubmit: e => { e.preventDefault(); const n = i.value.trim(); if (n && !doc.features.some(g => g !== f && g.name === n)) { f.name = n; remember(); tree(); rebuild(); $('box').close(); } } }, i, el('div', { class: 'buttons' }, closeButton('Cancel'), el('button', { class: 'primary' }, 'OK')))); i.select(); }
 function remove(ids) {
-  const gone = new Set(ids);
+  const gone = new Set(ids), home = bodiesOf(doc.features);
+  // A body goes with everything in it.
+  for (const f of doc.features) if (gone.has(home.get(f.id))) gone.add(f.id);
   for (const f of doc.features) if (gone.has(f.id) && f.type !== 'sketch') for (const s of [f.sketch, f.path, ...(f.sketches || [])]) if (s && !doc.features.some(g => !gone.has(g.id) && [g.sketch, g.path, ...(g.sketches || [])].includes(s))) gone.add(s);
   for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
   doc.features = doc.features.filter(f => !gone.has(f.id)); doc.features.forEach(f => { if (f.features) f.features = f.features.filter(i => !gone.has(i)); });
@@ -177,11 +193,11 @@ function select(ref, more) {
 }
 function describe() {
   const s = selected[selected.length - 1]; if (!s) { hint(doc.features.length ? '' : 'Choose Sketch and then a plane to begin.'); return; }
-  const i = s.info; $('status').textContent = s.k === 'edge' ? (i.kind === 'line' ? `Edge, length ${fmt(i.length)} mm` : i.kind === 'circle' ? `Circular edge, radius ${fmt(i.r)} mm, length ${fmt(i.length)} mm` : `Edge, length ${fmt(i.length)} mm`) : s.k === 'face' ? (i.kind === 'cylinder' ? `Cylindrical face, radius ${fmt(i.r)} mm, area ${fmt(i.area)} mm²` : `${i.kind === 'plane' ? 'Flat' : 'Curved'} face, area ${fmt(i.area)} mm²`) : feature(s.id)?.name || `${s.id} plane`;
+  const i = s.info; $('status').textContent = s.k === 'edge' ? (i.kind === 'line' ? `Edge, length ${fmt(i.length)} mm` : i.kind === 'circle' ? `Circular edge, radius ${fmt(i.r)} mm, length ${fmt(i.length)} mm` : `Edge, length ${fmt(i.length)} mm`) : s.k === 'face' ? (i.kind === 'cylinder' ? `Cylindrical face, radius ${fmt(i.r)} mm, area ${fmt(i.area)} mm²` : `${i.kind === 'plane' ? 'Flat' : 'Curved'} face, area ${fmt(i.area)} mm²`) : feature(s.id)?.name || (s.k === 'body' ? 'PartBody' : `${s.id} plane`);
 }
 function marks() {
   const list = selected.filter(s => s.k === 'face' || s.k === 'edge').map(ref => ({ ref, color: '--pick' }));
-  for (const s of selected) if (s.k === 'feature' && built.mesh) built.mesh.faces.forEach((f, i) => { if (f.name.startsWith(s.id + ':')) list.push({ ref: { k: 'face', i, f: f.name }, color: '--pick' }); });
+  for (const s of selected) if ((s.k === 'feature' || s.k === 'body') && built.mesh) built.mesh.faces.forEach((f, i) => { if (f.name.startsWith(s.id + ':') || f.b === s.id) list.push({ ref: { k: 'face', i, f: f.name }, color: '--pick' }); });
   if (editing) for (const d of FEATURES[editing.draft.type]?.fields || []) { const v = editing.draft[d.key]; for (const ref of [].concat(v || [])) if (ref?.k) list.push({ ref, color: '--pick' }); if (v?.ref?.k) list.push({ ref: v.ref, color: '--pick' }); }
   if (app.over) list.push({ ref: app.over, color: '--hover' });
   view.mark(list);
@@ -213,7 +229,7 @@ function start(type) {
   }
   if (d.fields[0]?.kind === 'sketch' && !f.sketch) { say(`${d.label} needs a sketch. Choose Sketch, pick a plane or a flat face, and draw the outline.`); return; }
   // A pocket or hole drawn on an origin plane cuts to the side where the solid is.
-  if (['pocket', 'hole'].includes(type) && f.sketch && built.mesh && built.frames[f.sketch]) { const fr = built.frames[f.sketch], c = built.props.cog; if ((c[0] - fr.o[0]) * fr.n[0] + (c[1] - fr.o[1]) * fr.n[1] + (c[2] - fr.o[2]) * fr.n[2] > 1e-6) f.reverse = true; }
+  if (['pocket', 'hole'].includes(type) && f.sketch && built.cog && built.frames[f.sketch]) { const fr = built.frames[f.sketch], c = built.cog; if ((c[0] - fr.o[0]) * fr.n[0] + (c[1] - fr.o[1]) * fr.n[1] + (c[2] - fr.o[2]) * fr.n[2] > 1e-6) f.reverse = true; }
   selected = []; open(f, true);
 }
 const plain = ({ k, f, at, kind }) => ({ k, f, at, ...(kind ? { kind } : {}) });
@@ -236,7 +252,7 @@ function panel() {
   const { draft: f } = editing, d = FEATURES[f.type];
   $('panel').hidden = false;
   $('panel').replaceChildren(el('form', { id: 'def', onsubmit: e => { e.preventDefault(); accept(); } }, el('h2', {}, `${d.label} definition`), el('label', { class: 'row' }, el('span', {}, 'Name'), el('input', { value: f.name, onchange: e => { const n = e.target.value.trim(); if (n && !doc.features.some(g => g !== f && g.name === n)) f.name = n; else e.target.value = f.name; tree(); } })),
-    d.fields.filter(q => (!q.when || q.when(f)) && (!q.unless || !q.unless(f))).map(q => field(q, f)), d.text && el('p', { class: 'note' }, d.text), el('p', { class: 'error', id: 'deferr' }), el('div', { class: 'buttons' }, el('button', { type: 'button', onclick: () => { closePanel(true); rebuild(); } }, 'Cancel'), el('button', { class: 'primary' }, 'OK'))));
+    d.fields.filter(q => (!q.when || q.when(f)) && (!q.unless || !q.unless(f))).map(q => field(q, f)), d.text && el('p', { class: 'note' }, typeof d.text === 'function' ? d.text(f) : d.text), el('p', { class: 'error', id: 'deferr' }), el('div', { class: 'buttons' }, el('button', { type: 'button', onclick: () => { closePanel(true); rebuild(); } }, 'Cancel'), el('button', { class: 'primary' }, 'OK'))));
   panelErrors(); hint(editing.field?.kind === 'refs' ? `Click the ${editing.field.label.toLowerCase()} in the view. Click again to take one away.` : '');
 }
 function accept() { clearTimeout(app.later); closePanel(); remember(); selected = []; rebuild(); }
@@ -253,7 +269,7 @@ function field(q, f) {
   switch (q.kind) {
     case 'num': return row(numberInput(() => f[q.key], v => { f[q.key] = v; }, q.unit, q.label));
     case 'bool': return el('div', { class: 'row checks' }, el('span'), el('label', {}, el('input', { type: 'checkbox', checked: !!f[q.key], onchange: e => redo(e.target.checked) }), q.label));
-    case 'choice': return row(choose(f[q.key] || q.options[0][0], q.options, redo));
+    case 'choice': return row(choose(f[q.key] || q.options[0][0], q.options, v => { if (f.type === 'plane' && v === 'fixed' && !f.at && built.planes[f.id]) { const p = built.planes[f.id]; f.at = [...p.o]; f.normal = [...p.n]; } redo(v); }));
     case 'sketch': return row(choose(f[q.key], [['', 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
     case 'sketchaxis': return row(choose(f[q.key] || '', [['', 'Axis of the sketch'], ['H', 'Horizontal axis'], ['V', 'Vertical axis']], set));
     case 'sketches': return row(el('div', { class: 'checks' }, before.filter(g => g.type === 'sketch').map(g => el('label', {}, el('input', { type: 'checkbox', checked: f[q.key].includes(g.id), onchange: e => set(e.target.checked ? [...f[q.key], g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))));
@@ -265,7 +281,7 @@ function field(q, f) {
       const l = f[q.key] || (f[q.key] = { mode: 'dim', value: 0 }), modes = [['dim', 'Dimension'], ['last', 'Up to last'], ['next', 'Up to next'], ['plane', 'Up to plane']].filter(m => !q.modes || q.modes.includes(m[0]));
       return row(choose(l.mode || 'dim', modes, v => redo({ ...l, mode: v, ...(v === 'plane' && !l.ref ? { ref: 'XY', value: 0 } : {}) })), l.mode === 'plane' && choose(typeof l.ref === 'string' ? l.ref : 'face', [...datum, ...(typeof l.ref === 'object' ? [['face', 'Selected face']] : [])], v => v !== 'face' && redo({ ...l, ref: v })), l.mode === 'plane' && picker(editing.field?.key === q.key ? 'Click a flat face' : 'Pick in the view'), !['last', 'next'].includes(l.mode) && numberInput(() => l.value, v => { l.value = v; }, 'mm', `${q.label}, ${l.mode === 'plane' ? 'offset' : 'length'}`));
     }
-    case 'body': { const open = before.filter(g => g.type === 'body' && !before.some(h => h.type.startsWith('bool') && h.body === g.id && !h.suppressed)); if (!f[q.key] && open.length) { f[q.key] = open[open.length - 1].id; change(); } return row(choose(f[q.key], [['', 'Choose a body'], ...open.map(g => [g.id, g.name])], set)); }
+    case 'body': { const open = before.filter(g => g.type === 'body' && !g.body && !before.some(h => h.type.startsWith('bool') && h.body === g.id && !h.suppressed)); if (!f[q.key] && open.length) { f[q.key] = open[open.length - 1].id; change(); } return row(choose(f[q.key], [['', 'Choose a body'], ...open.map(g => [g.id, g.name])], set)); }
     case 'pitch': { const t = f.faces?.[0] && built.mesh?.faces.find(g => g.name === f.faces[0].f), d = t?.r ? 2 * t.r : 0, fit = Object.entries(THREADS).filter(([k, v]) => d && Math.min(Math.abs(Number(k.slice(1)) - d), Math.abs(v[1] - d)) < 0.02); return row(numberInput(() => f.pitch, v => { f.pitch = v; }, 'mm', q.label), d && el('span', { class: 'note' }, `Diameter ${fmt(d)}${fit.length ? `, fits ${fit[0][0]} × ${fit[0][1][0]}` : ''}`)); }
     case 'thread': {
       const t = f.thread?.designation || ''; return row(choose(t, [['', 'No thread'], ...Object.keys(THREADS).map(k => [k, `${k} × ${THREADS[k][0]}`])], v => { if (v) { f.thread = { designation: v, pitch: THREADS[v][0], depth: f.thread?.depth ?? (f.limit.mode === 'last' ? 10 : f.limit.value) }; f.diameter = THREADS[v][1]; } else delete f.thread; panel(); change(); }), t && numberInput(() => f.thread.depth, v => { f.thread.depth = v; }, 'mm', 'Thread depth'));
@@ -274,7 +290,7 @@ function field(q, f) {
 }
 // A click in the view answers the field that waits for one.
 function give(ref) {
-  const { field: q, draft: f } = editing; if (!ref) return;
+  const { field: q, draft: f } = editing; if (!ref || ref.k === 'body') return;
   if (q.kind === 'support') { q.then(ref); return; }
   if (q.kind === 'refs') { if (!(q.want[ref.k])) return; const r = plain(ref), same = s => s.k === r.k && JSON.stringify(s.f) === JSON.stringify(r.f) && (r.k === 'face' || !s.at || Math.hypot(...s.at.map((x, i) => x - r.at[i])) < 0.01), old = f[q.key] || []; f[q.key] = old.some(same) ? old.filter(s => !same(s)) : q.one ? [r] : [...old, r]; if (f.type === 'thread' && ref.info?.r && f[q.key].length) { const fit = Object.entries(THREADS).find(([k, v]) => Math.min(Math.abs(Number(k.slice(1)) - 2 * ref.info.r), Math.abs(v[1] - 2 * ref.info.r)) < 0.02); if (fit) f.pitch = fit[1][0]; } }
   else if (q.kind === 'plane' || q.kind === 'limit') { if (ref.k === 'edge' || (ref.k === 'face' && ref.kind !== 'plane')) { say('This has to be flat.'); return; } const v = ref.k === 'plane' ? ref.id : plain(ref); if (q.kind === 'limit') f[q.key] = { ...f[q.key], ref: v }; else f[q.key] = v; editing.field = null; }
@@ -310,18 +326,20 @@ function sketchPanel() {
   const label = r => r === 'O' ? 'origin' : r === 'H' ? 'H axis' : r === 'V' ? 'V axis' : ({ point: 'point', line: 'line', circle: 'circle', arc: 'arc', spline: 'spline' })[sk.ents.find(e => e.id === r)?.type] || '?';
   $('panel').hidden = false; $('panel').replaceChildren(...[el('h2', {}, active.name), line,
     c.branch ? el('p', { class: 'note' }, 'More than two curves meet at one point.') : c.open ? el('p', { class: 'note' }, `${c.open === 1 ? 'One outline is' : `${c.open} outlines are`} still open.`) : c.loops ? el('p', { class: 'note' }, `${c.loops} closed outline${c.loops > 1 ? 's' : ''}`) : null,
-    sk.picked.length ? el('div', {}, el('h3', {}, 'Constraints for the selection'), offers.length ? el('div', { class: 'kinds' }, offers.map(t => el('button', { 'data-constraint': t, onclick: () => { const k = sk.constrain(t); if (k && KINDS[t].dim) app.askValue(k, sk.dimPlace(k)); } }, KINDS[t].label))) : el('p', { class: 'note' }, 'Nothing fits this selection.'),
+    sk.picked.length ? el('div', {}, el('h3', {}, 'Constraints for the selection'), offers.length ? el('div', { class: 'kinds' }, offers.map(t => el('button', { 'data-constraint': t, onclick: () => { const k = sk.constrain(t); if (k && wordOf(k).dim) app.askValue(k, sk.dimPlace(k)); } }, wordOf({ type: t }).label))) : el('p', { class: 'note' }, 'Nothing fits this selection.'),
       el('div', { class: 'kinds', style: 'margin-top:8px' }, one && one.type !== 'point' && el('button', { onclick: () => sk.toggle('construction') }, one.construction ? 'Make standard' : 'Make construction'), one?.type === 'point' && el('button', { onclick: () => sk.toggle('hole') }, one.hole ? 'No hole here' : 'Hole position'), el('button', { onclick: () => sk.remove(sk.picked) }, 'Delete'))) : null,
-    active.constraints.length ? el('div', {}, el('h3', {}, 'All constraints'), el('ul', { class: 'cons' }, active.constraints.map(k => el('li', { class: `${sk.picked.includes(k.id) ? 'on' : ''} ${st.bad?.[k.id] ? 'bad' : ''} ${st.redundant?.has(k.id) ? 'twice' : ''}` }, el('button', { title: k.refs.map(label).join(', '), onclick: () => { sk.picked = [k.id]; sk.paint(); sketchPanel(); if (KINDS[k.type].dim) app.askValue(k, sk.dimPlace(k)); } }, KINDS[k.type].label + (KINDS[k.type].dim ? ` ${k.value}` : '')), el('button', { 'aria-label': 'Delete constraint', onclick: () => sk.remove([k.id]) }, '×'))))) : null,
+    active.constraints.length ? el('div', {}, el('h3', {}, 'All constraints'), el('ul', { class: 'cons' }, active.constraints.map(k => el('li', { class: `${sk.picked.includes(k.id) ? 'on' : ''} ${st.bad?.[k.id] ? 'bad' : ''} ${st.redundant?.has(k.id) ? 'twice' : ''}` }, el('button', { title: k.refs.map(label).join(', '), onclick: () => { sk.picked = [k.id]; sk.paint(); sketchPanel(); if (wordOf(k).dim) app.askValue(k, sk.dimPlace(k)); } }, wordOf(k).label + (wordOf(k).dim ? ` ${k.value}` : '')), el('button', { 'aria-label': 'Delete constraint', onclick: () => sk.remove([k.id]) }, '×'))))) : null,
     el('div', { class: 'row checks' }, el('label', { style: 'grid-column:1/-1' }, el('input', { type: 'checkbox', checked: sk.grid, onchange: e => { sk.grid = e.target.checked; sk.paint(); } }), 'Snap to grid')), el('div', { class: 'buttons' }, el('button', { class: 'primary', onclick: () => leaveSketch() }, 'Exit sketch'))].filter(Boolean));
 }
 
 // ------------------------------------------------------------ dialogs
+// Every key of a feature that takes a value, from the table the dialogs are made of.
+const NUMBERS = Object.values(FEATURES).flatMap(d => d.fields).filter(q => ['num', 'pitch'].includes(q.kind)).map(q => q.key);
 function parameters() {
   const body = el('tbody'), { scope, errors } = scopeOf(doc.parameters);
   const draw = () => { const { scope, errors } = scopeOf(doc.parameters); body.replaceChildren(...doc.parameters.map((p, i) => el('tr', {}, el('td', {}, el('input', { value: p.name, 'aria-label': 'Name', onchange: e => { const n = e.target.value.trim(); if (/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(n) && !doc.parameters.some(q => q !== p && q.name === n)) { swap(p.name, n); p.name = n; } draw(); } })), el('td', {}, el('input', { value: String(p.value), 'aria-label': 'Value or formula', onchange: e => { const t = e.target.value.trim(); p.value = /^[-+]?[\d.,]+$/.test(t) ? parseFloat(t.replace(',', '.')) : t; draw(); } })), el('td', { class: 'n' }, errors[p.name] ? el('span', { class: 'error' }, errors[p.name]) : fmt(scope[p.name])), el('td', {}, el('button', { class: 'plain', 'aria-label': `Delete ${p.name}`, onclick: () => { doc.parameters.splice(i, 1); draw(); } }, '×'))))); };
   void scope; void errors;
-  const swap = (a, b) => { const re = new RegExp(`(?<![\\w])${a}(?![\\w])`, 'g'), walk = o => { for (const k in o) if (typeof o[k] === 'object' && o[k]) walk(o[k]); else if (['value', 'radius', 'diameter', 'depth', 'length', 'length2', 'angle', 'angle1', 'angle2', 'count', 'count1', 'count2', 'step1', 'step2', 'offset', 'thickness', 'outside', 'headDiameter', 'headDepth', 'headAngle', 'bottomAngle'].includes(k) && typeof o[k] === 'string') o[k] = o[k].replace(re, b); }; walk(doc.features); walk(doc.parameters); };
+  const swap = (a, b) => { const re = new RegExp(`(?<![\\w])${a}(?![\\w])`, 'g'), walk = o => { for (const k in o) if (typeof o[k] === 'object' && o[k]) walk(o[k]); else if (['value', 'radius', 'diameter', 'depth', 'length', 'length2', 'angle', 'angle1', 'angle2', 'count', 'count1', 'count2', 'step1', 'step2', 'offset', 'thickness', 'outside', 'headDiameter', 'headDepth', 'headAngle', 'bottomAngle', ...NUMBERS].includes(k) && typeof o[k] === 'string') o[k] = o[k].replace(re, b); }; walk(doc.features); walk(doc.parameters); };
   draw();
   const d = dialog('Parameters', el('p', { class: 'note' }, 'Use these names in any value, for example Width/2 + 3. Functions such as sin, sqrt and max work too.'), el('table', {}, el('thead', {}, el('tr', {}, ['Name', 'Value or formula', 'Result', ''].map(t => el('th', {}, t)))), body),
     el('div', { class: 'buttons' }, el('button', { onclick: () => { let n = 1; while (doc.parameters.some(p => p.name === `Length${n}`)) n++; doc.parameters.push({ name: `Length${n}`, value: 10 }); draw(); } }, 'Add parameter'), el('button', { class: 'primary', onclick: () => d.close() }, 'Done')));
@@ -331,7 +349,7 @@ function parameters() {
 function resolveSketches() { const keep = sk.feature; for (const f of doc.features) if (f.type === 'sketch' && f.constraints?.some(c => typeof c.value === 'string')) { sk.feature = f; sk.solve(); } sk.feature = keep; if (active) { sk.feature = active; sk.solve(); sk.paint(); sketchPanel(); } }
 function mass() {
   const p = built.props; if (!p) return say('There is no solid yet.'); const rho = MATERIALS[doc.material] || 1000, m = p.volume * 1e-9 * rho, g = m * 1000, row = (a, b) => el('tr', {}, el('th', {}, a), el('td', { class: 'n' }, b));
-  dialog('Material and mass', el('label', { class: 'row' }, el('span', {}, 'Material'), el('select', { onchange: e => { doc.material = e.target.value; remember(); facts(); mass(); } }, Object.entries(MATERIALS).map(([n, r]) => el('option', { selected: n === doc.material, value: n }, `${n}, ${r} kg/m³`)))), el('table', {}, row('Volume', `${fmt(p.volume)} mm³`), row('Surface area', `${fmt(p.area)} mm²`), row('Mass', `${fmt(g)} g`), row('Center of gravity', p.cog.map(x => fmt(x)).join(', ') + ' mm'), row('Moments of inertia there', p.inertia.map(x => fmt(x * 1e-9 * rho, 2)).join(', ') + ' kg·mm²'), row('Size', p.box[1].map((x, i) => fmt(x - p.box[0][i])).join(' × ') + ' mm')), el('div', { class: 'buttons' }, closeButton()));
+  dialog('Material and mass', built.bodies.length > 1 && el('p', { class: 'note' }, `${built.bodies.length} bodies, measured together. Where they overlap, the material counts twice.`), el('label', { class: 'row' }, el('span', {}, 'Material'), el('select', { onchange: e => { doc.material = e.target.value; remember(); facts(); mass(); } }, Object.entries(MATERIALS).map(([n, r]) => el('option', { selected: n === doc.material, value: n }, `${n}, ${r} kg/m³`)))), el('table', {}, row('Volume', `${fmt(p.volume)} mm³`), row('Surface area', `${fmt(p.area)} mm²`), row('Mass', `${fmt(g)} g`), row('Center of gravity', p.cog.map(x => fmt(x)).join(', ') + ' mm'), row('Moments of inertia there', p.inertia.map(x => fmt(x * 1e-9 * rho, 2)).join(', ') + ' kg·mm²'), row('Size', p.box[1].map((x, i) => fmt(x - p.box[0][i])).join(' × ') + ' mm')), el('div', { class: 'buttons' }, closeButton()));
 }
 function measure() {
   const s = selected.filter(q => q.info), row = (a, b) => el('tr', {}, el('th', {}, a), el('td', { class: 'n' }, b)); if (!s.length) { say('Select an edge or a face, or two of them with Ctrl, then choose Measure.'); return; }
@@ -349,13 +367,15 @@ function help() {
 }
 function about() {
   dialog('What a CATPart holds', el('p', {}, 'catre writes the file format of CATIA V5R21 itself, in your browser. There is no CATIA behind it and your design is not sent anywhere.'),
-    el('p', {}, 'The writer knows pads, pockets and holes with outlines of lines and arcs on any plane, holes with threads, heads and pointed bottoms, shafts and grooves, fillets and chamfers on the edges of pads and pockets, mirrors, full circular patterns and threads on round pads and pockets. For everything else there is the CATIA macro: CATIA runs it and builds each feature itself.'),
+    el('p', {}, 'The writer knows pads, pockets and holes with outlines of lines and arcs on any plane, holes with threads, heads and pointed bottoms, shafts and grooves, fillets and chamfers on the edges of pads and pockets, shells, mirrors, full circular patterns and threads on round pads and pockets. For everything else there is the CATIA macro: CATIA runs it and builds each feature itself.'),
     el('p', {}, 'A plate with a centered pocket and holes is stored complete, with solid and display. Parts of these families were opened, edited and saved by CATIA V5R21 on one installation.'),
     el('p', {}, 'Every other design is stored as its feature tree. CATIA has to build it with Update. That way of writing has been checked offline and has not been opened in CATIA yet. Please do not use it for production.'),
-    el('p', {}, el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'Evidence and limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
+    el('p', {}, el('a', { href: '../create-catpart-without-catia.html', target: '_blank' }, 'What goes into the file and what is open'), ' · ', el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'All limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
 }
 function welcome() {
-  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  // The text of the page itself moves into the dialog, so that there is one of it.
+  const box = dialog('catre CAD', el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  box.querySelector('h2').replaceWith(intro);
 }
 
 // ------------------------------------------------------------ files
@@ -421,17 +441,17 @@ async function openFile(file) {
   } catch (e) { dialog('This file could not be opened', el('p', {}, e.message), el('div', { class: 'buttons' }, closeButton())); }
 }
 // What the list of a written CATPart says about a feature.
-const kindOf = o => ({ hole: () => `Hole ⌀${fmt(o.diameter)}${o.thread ? `, thread M${fmt(o.thread.diameter)}` : ''}${o.countersink ? ', countersunk' : o.counterbore ? ', counterbored' : ''}`, shaft: () => 'Shaft', groove: () => 'Groove', fillet: () => `Edge fillet R${fmt(o.radius)}, ${o.edges.length} ${o.edges.length > 1 ? 'edges' : 'edge'}`, chamfer: () => `Chamfer ${fmt(o.length)} × 45°, ${o.edges.length} ${o.edges.length > 1 ? 'edges' : 'edge'}`, mirror: () => `Mirror at the ${o.plane.toLowerCase()} plane`, circpattern: () => `Circular pattern, ${o.count} times about ${o.axis}`, thread: () => `Thread ⌀${fmt(o.diameter)} × ${fmt(o.pitch)}` }[o.kind] || (() => `${o.kind === 'pad' ? 'Pad' : 'Pocket'} on ${o.plane === 'frame' ? 'its own plane' : o.plane.toLowerCase()}`))();
+const kindOf = o => ({ hole: () => `Hole ⌀${fmt(o.diameter)}${o.thread ? `, thread M${fmt(o.thread.diameter)}` : ''}${o.countersink ? ', countersunk' : o.counterbore ? ', counterbored' : ''}`, shaft: () => 'Shaft', groove: () => 'Groove', fillet: () => `Edge fillet R${fmt(o.radius)}, ${o.edges.length} ${o.edges.length > 1 ? 'edges' : 'edge'}`, chamfer: () => `Chamfer ${fmt(o.length)} × 45°, ${o.edges.length} ${o.edges.length > 1 ? 'edges' : 'edge'}`, shell: () => `Shell ${fmt(o.inside)} mm, ${o.faces.length} ${o.faces.length > 1 ? 'faces' : 'face'} open`, mirror: () => `Mirror at the ${o.plane.toLowerCase()} plane`, circpattern: () => `Circular pattern, ${o.count} times about ${o.axis}`, thread: () => `Thread ⌀${fmt(o.diameter)} × ${fmt(o.pitch)}` }[o.kind] || (() => `${o.kind === 'pad' ? 'Pad' : 'Pocket'} on ${o.plane === 'frame' ? 'its own plane' : o.plane.toLowerCase()}`))();
 async function catpart(simple) {
   if (active) leaveSketch(); closePanel(); if (!built.props) return say('There is no solid yet.');
-  const d = dialog('Save CATPart', el('p', { id: 'pystep' }, 'Comparing the feature tree with the solid'), el('progress', { id: 'pyload' })), fail = (title, ...k) => { if (d.open) dialog(title, ...k, el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'plain', onclick: () => { d.close(); exportStep(); } }, 'Export STEP'), el('button', { class: 'primary', onclick: () => exportMacro() }, 'CATIA macro'))); };
+  const d = dialog('Save CATPart', el('p', { id: 'pystep' }, 'Comparing the feature tree with the solid'), el('progress', { id: 'pyload' })), solid = doc.features.some(f => f.type === 'solid' && !f.suppressed), fail = (title, ...k) => { if (d.open) dialog(title, ...k, el('div', { class: 'buttons' }, closeButton(), el('button', { class: solid ? 'primary' : 'plain', onclick: () => { d.close(); exportStep(); } }, 'Export STEP'), !solid && el('button', { class: 'primary', onclick: () => { d.close(); exportMacro(); } }, 'CATIA macro'))); };
   try {
-    const r = await kernel.ask('plan', { simple: simple === true }); if (!r.plan) return fail('This design cannot be written as a CATPart yet', el('p', {}, 'The writer knows pads, pockets, holes, full shafts and grooves, fillets and chamfers on the edges of pads and pockets, mirrors and circular patterns.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, 'Two other ways into CATIA: a macro, with which CATIA builds every feature itself, or STEP, which arrives as one solid without features.'));
+    const r = await kernel.ask('plan', { simple: simple === true }); if (!r.plan) return fail('This design cannot be written as a CATPart yet', !r.bodies && el('p', {}, 'The writer knows pads, pockets, holes, full shafts and grooves, fillets, chamfers and shells on pads and pockets, mirrors and circular patterns.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, solid ? 'An imported solid has no steps that a macro could repeat. STEP takes the part into CATIA as one solid without features.' : 'Two other ways into CATIA: a macro that asks CATIA to build every feature itself, or STEP, which arrives as one solid without features.'));
     if ($('pystep')) $('pystep').textContent = 'Writing the file. The first time this loads the writer, about 11 MB.';
     const { bytes, report } = await python.ask('write', { plan: r.plan }); if (!d.open) return;
     const full = report.route === 'complete', threads = doc.features.some(f => f.thread && !f.suppressed) && !r.plan.operations.some(o => o.thread), outer = r.plan.left?.length, fancy = r.plan.operations.some(o => !['pad', 'pocket', 'hole'].includes(o.kind));
     dialog('CATPart ready', el('p', { class: 'good' }, full ? 'Complete part: features, solid and display' : 'Complete feature tree, to be built by CATIA'),
-      el('p', {}, full ? 'CATIA shows the finished part when it opens. Parts of this family were edited and saved by CATIA V5R21 on one installation. This file was not.' : 'Open the file in CATIA V5R21 or later and choose Update (Ctrl+U). Until then CATIA shows a plain block. This way of writing has been checked offline only. No CATIA has opened such a part yet.'),
+      el('p', {}, full ? 'CATIA shows the finished part when it opens. Plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved by CATIA V5R21 on one installation. Other combinations and this file were not.' : 'Open the file in CATIA V5R21 (later releases are untested) and choose Update (Ctrl+U). Until then CATIA shows a plain block. This way of writing has been checked offline only. No CATIA has opened such a part yet.'),
       r.how === 'solid' ? el('p', {}, `Your features could not be taken over one to one (${r.because}). The tree was rebuilt from the shape of the part.`) : null, threads ? el('p', {}, 'Threads are left out. The holes have the tapping size.') : null, outer ? el('p', {}, `${r.plan.left.join(', ')}: this thread is not in the file. The macro writes it.`) : null,
       el('table', {}, el('tr', {}, ['Feature', 'Kind', 'From', 'To'].map((t, i) => el('th', { class: i > 1 ? 'n' : undefined }, t))), r.plan.operations.slice(0, 60).map(o => el('tr', {}, el('td', {}, o.name), el('td', {}, kindOf(o)), el('td', { class: 'n' }, o.to === undefined ? '' : fmt(o.from)), el('td', { class: 'n' }, o.kind === 'hole' ? (o.depth === null ? 'through' : fmt(o.depth)) : fmt(o.to))))),
       el('p', { class: 'note' }, `The tree was built again and compared with your part: ${fmt(r.proof.volume)} mm³ against ${fmt(r.proof.planned)} mm³. The file was read back and holds the same design.`),
@@ -442,7 +462,7 @@ async function catpart(simple) {
 // ------------------------------------------------------------ start
 menus(); bar(); tree();
 $('compass').append(...[['iso', 'Iso'], ['front', 'Front'], ['top', 'Top'], ['right', 'Right'], ['left', 'Left'], ['back', 'Back']].map(([k, t]) => el('button', { onclick: () => active && k === 'iso' ? view.aim(sk.frame) : view.preset(k) }, active ? t : t)), el('button', { onclick: () => view.fit() }, 'Fit'), el('button', { class: 'treebtn', onclick: () => document.body.classList.toggle('tree') }, 'Tree'));
-$('makepart').onclick = () => catpart(); $('title').value = doc.name; $('title').onchange = e => { doc.name = e.target.value.trim() || 'Part1'; remember(); tree(); };
+$('makepart').onclick = () => catpart(); $('title').value = doc.name; $('title').onchange = e => { doc.name = e.target.value.trim() || 'Part1'; remember(); tree(); if (!active) rebuild(); };
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
 addEventListener('click', e => { if (!e.target.closest('.menu')) shut(); });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });

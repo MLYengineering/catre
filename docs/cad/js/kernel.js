@@ -1,7 +1,7 @@
 // The solid modeller: features of a document in, a named boundary representation out. Runs in a worker or in node.
 import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 } from './geom.js';
 import { evaluate, scopeOf } from './expr.js';
-import { regions, table, curve, chains } from './profile.js';
+import { regions, table, curve, chains, sampled, jets, beziers, splineAt } from './profile.js';
 
 export class Kernel {
   constructor(oc) {
@@ -199,11 +199,17 @@ export class Kernel {
       const m = [c.c[0] + c.r * Math.cos(c.a0 + c.sweep / 2), c.c[1] + c.r * Math.sin(c.a0 + c.sweep / 2)];
       return new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfCircle(P(c.a), P(m), P(c.b)).Value(), a, b).Edge();
     }
-    const pts = new oc.NCollection_HArray1_gp_Pnt(1, c.pts.length);
-    c.pts.forEach((q, i) => pts.SetValue(i + 1, P(q)));
-    const g = new oc.GeomAPI_Interpolate(pts, false, 1e-6);
-    g.Perform();
-    return new oc.BRepBuilderAPI_MakeEdge(g.Curve(), a, b).Edge();
+    const g = this.spline(c.pts, P); return new oc.BRepBuilderAPI_MakeEdge(g, a, b, g.FirstParameter(), g.LastParameter()).Edge();
+  }
+  // The exact curve of a spline as one B-spline of degree 5 over the chord lengths. It is put together from its pieces.
+  // Then the knots between them go down to one each, which changes nothing, because the pieces meet so smoothly.
+  spline(pts, P) {
+    const oc = this.oc, n = pts.length, { u } = jets(pts), all = [pts[0], ...beziers(pts).flatMap(b => b.slice(1))];
+    const poles = new oc.NCollection_Array1_gp_Pnt(1, all.length), knots = new oc.NCollection_Array1_double(1, n), times = new oc.NCollection_Array1_int(1, n);
+    all.forEach((q, i) => poles.SetValue(i + 1, P(q))); u.forEach((v, i) => { knots.SetValue(i + 1, v); times.SetValue(i + 1, i && i < n - 1 ? 5 : 6); });
+    const g = new oc.Geom_BSplineCurve(poles, knots, times, 5, false);
+    for (let i = 2; i < n; i++) for (let m = 1; m < 5; m++) if (g.RemoveKnot(i, m, 1e-8)) break;
+    return g;
   }
   wire(loop, frame, closed = true) {
     const made = [], vertex = p => {
@@ -233,7 +239,7 @@ export class Kernel {
       if (c.kind === 'circle') d = Math.abs(Math.hypot(p2[0] - c.c[0], p2[1] - c.c[1]) - c.r);
       else if (c.kind === 'arc') d = Math.hypot(p2[0] - c.via[0], p2[1] - c.via[1]);
       else if (c.kind === 'line') d = Math.hypot(p2[0] - (c.a[0] + c.b[0]) / 2, p2[1] - (c.a[1] + c.b[1]) / 2);
-      else d = Math.min(...c.pts.map(q => Math.hypot(p2[0] - q[0], p2[1] - q[1]))) * 1e-3;
+      else { const q = splineAt(c.pts, 0.5); d = Math.hypot(p2[0] - q[0], p2[1] - q[1]); }
       if (d < d0) { d0 = d; best = c; }
     }
     return best?.id;
@@ -293,7 +299,7 @@ export class Kernel {
         if (Math.abs(Math.abs(dot(p.n, sk.frame.n)) - 1) > 1e-9) {
           // A plane at a slant: as far as it can matter, then cut off at the plane.
           if (Math.abs(dot(p.n, sk.frame.n)) < 0.02) throw new Error('the limiting plane runs along the direction');
-          const o = add(p.o, mul(p.n, off)), at = sk.sketch.entities.flatMap(e => e.type === 'point' ? [[e.x, e.y]] : e.type === 'circle' ? [-1, 1].flatMap(k => { const c = table(sk.sketch).xy(e.c); return [[c[0] + k * e.r * 1.5, c[1]], [c[0], c[1] + k * e.r * 1.5]]; }) : []);
+          const o = add(p.o, mul(p.n, off)), T = table(sk.sketch), at = sk.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, T)).filter(Boolean).flatMap(c => sampled(c));
           const hit = at.map(q => dot(sub(o, to3(sk.frame, ...q)), p.n) / dot(p.n, sk.frame.n) * d), spread = Math.max(...hit) - Math.min(...hit);
           (slant ||= []).push({ o, n: mul(p.n, Math.sign(dot(p.n, sk.frame.n)) * d) }); this.slant = slant;
           return Math.max(...hit) + spread + 1;
@@ -304,6 +310,7 @@ export class Kernel {
     };
     const d = f.reverse ? -sign : sign;
     const one = reach(f.limit1, d), two = f.symmetric ? one : reach(f.limit2 || { value: 0 }, -d);
+    if (slant && f.symmetric) throw new Error('a mirrored extent needs a limit that is parallel to the sketch');
     return d > 0 ? [-two, one] : [-one, two];
   }
 
@@ -323,14 +330,16 @@ export class Kernel {
   limited(f, tools, sk, state, slant, next) {
     let out = tools;
     for (const q of slant || []) {
-      const far = { shape: this.beyond(q.o, q.n, this.reach(...out.map(t => this.box(t.shape)))), names: [] }; far.names = this.faces(far.shape).map(() => `${f.id}:limit`);
-      out = out.map(t => this.boolean('Cut', t, [far], f.id));
+      const far = { shape: this.beyond(q.o, q.n, this.reach(...out.map(t => this.box(t.shape)))), names: [] }; const end = dot(q.n, sk.frame.n) > 0 ? 'end' : 'start';
+      // The slanted face takes the name of the flat end it replaces, so that what refers to the end still finds it.
+      out = out.map((t, i) => this.boolean('Cut', t, [{ ...far, names: this.faces(far.shape).map(() => `${f.id}:${end}${i ? i + 1 : ''}`) }], f.id));
     }
-    if (next) out = out.map(t => {
+    if (next) out = out.flatMap(t => {
       const cut = this.pieces(this.boolean(f.type === 'pad' ? 'Cut' : 'Common', t, [state.body], `${f.id}:next`)), start = cut.map(c => Math.abs(Math.min(...this.along(c.shape, sk.frame).map(Math.abs))));
-      const best = cut[start.indexOf(Math.min(...start))]; best.names = best.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`);
-      if (f.type === 'pad' && this.along(best.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile');
-      return best;
+      // A wall can divide the profile. Every piece that begins where the first one does belongs to the feature.
+      const first = Math.min(...start), kept = cut.filter((_, i) => start[i] < first + 1e-6);
+      for (const c of kept) { c.names = c.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); if (f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile'); }
+      return kept;
     });
     return out;
   }
@@ -340,12 +349,22 @@ export class Kernel {
     const b = this.box(new this.oc.BRepBuilderAPI_Transform(shape, T, true, false).Shape()); return [b[0][2], b[1][2]];
   }
 
+  // The body that holds a face or an edge. A sketch, a limit or a direction may stand on any body, the current one first.
+  host(ref, state) {
+    const all = [state.body, ...Object.values(state.bodies)].filter(Boolean), find = ref.k === 'edge' ? 'findEdge' : 'findFace'; if (!all.length) throw new Error(`the ${ref.k} is not there`);
+    for (const q of [{ ...ref, at: undefined }, ref]) for (const b of all) try { this[find](b, q); return b; } catch { /* the next one */ }
+    return all[0];
+  }
+  // Every body that holds a solid, the PartBody first: [id, body].
+  solids(state) { const all = { ...state.bodies, [state.at]: state.body }; return Object.entries(all).filter(([, b]) => b).sort(([a], [b]) => (b === 'main') - (a === 'main')); }
+  // Several bodies as one shape, side by side.
+  together(bodies) { if (bodies.length === 1) return bodies[0].shape; const all = new this.oc.TopoDS_Compound(), B = new this.oc.TopoDS_Builder(); B.MakeCompound(all); bodies.forEach(b => B.Add(all, b.shape)); return all; }
+
   plane(ref, state) {
     if (typeof ref === 'string' && PLANES[ref]) return PLANES[ref];
     if (typeof ref === 'string') { const p = state.planes[ref]; if (!p) throw new Error('the plane is not there'); return p; }
     if (ref?.k === 'face') {
-      if (!state.body) throw new Error('the face is not there');
-      const info = this.topology(state.body).faceInfo[this.findFace(state.body, ref)];
+      const on = this.host(ref, state), info = this.topology(on).faceInfo[this.findFace(on, ref)];
       if (info.kind !== 'plane') throw new Error('the selected face is not flat');
       return frameFor(info.at, info.n);
     }
@@ -356,13 +375,13 @@ export class Kernel {
     const A = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
     if (typeof ref === 'string' && A[ref]) return { o: [0, 0, 0], d: A[ref] };
     if (ref?.k === 'edge') {
-      const e = this.topology(state.body).edgeInfo[this.findEdge(state.body, ref)];
+      const on = this.host(ref, state), e = this.topology(on).edgeInfo[this.findEdge(on, ref)];
       if (e.kind === 'line') return { o: e.p1, d: e.d };
       if (e.kind === 'circle') return { o: e.c, d: e.d };
       throw new Error('the selected edge has no direction');
     }
     if (ref?.k === 'face') {
-      const i = this.topology(state.body).faceInfo[this.findFace(state.body, ref)];
+      const on = this.host(ref, state), i = this.topology(on).faceInfo[this.findFace(on, ref)];
       if (i.kind === 'cylinder') return { o: i.o, d: i.d };
       if (i.kind === 'plane') return { o: i.at, d: i.n };
       throw new Error('the selected face has no axis');
@@ -437,12 +456,12 @@ export class Kernel {
         : tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
       return this.boolean('Cut', body(), tools, f.id);
     };
-    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
+    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0] }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
     const note = more => { state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; };
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'fixed') state.planes[f.id] = frameFor(f.at, f.normal);
+        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = frameFor(f.at, f.normal); }
         else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
@@ -502,7 +521,7 @@ export class Kernel {
         } else depth = V(f.limit?.value, 'depth');
         const at = centres.map(c => to3(sk.frame, ...c));
         keep(at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), -1, { at, d, depth, frame: sk.frame, centres });
-        if (f.thread) state.threads = [...state.threads, ...at.map(o => ({ id: f.id, o, d, r: V(f.diameter) / 2, depth: V(f.thread.depth, 'thread depth'), pitch: V(f.thread.pitch, 'pitch'), inner: true, left: !!f.thread.left }))];
+        if (f.thread) state.threads = [...state.threads, ...at.map(o => ({ id: f.id, b: state.at, o, d, r: V(f.diameter) / 2, depth: V(f.thread.depth, 'thread depth'), pitch: V(f.thread.pitch, 'pitch'), inner: true, left: !!f.thread.left }))];
         return;
       }
       case 'rib': case 'slot': {
@@ -590,7 +609,7 @@ export class Kernel {
         let made = s ? skin(b, -s) : null;
         if (out) { const o = skin(b, out); made = made ? this.boolean('Fuse', made, [o], f.id) : o; }
         need(this.volume(made.shape) > 0, 'the wall is too thick for this shape');
-        note({ open: open.map(i => t.faceInfo[i]) });
+        note({ open: open.map(i => t.faceInfo[i]), names: open.map(i => b.names.filter(n => n === b.names[i]).length === 1 ? b.names[i] : null) });
         state.body = made;
         return;
       }
@@ -659,7 +678,9 @@ export class Kernel {
         return;
       }
       case 'body': {
-        state.bodies = { ...state.bodies, [state.at]: state.body }; state.at = f.id; state.body = null;
+        // With a body named it leads back there, else it begins a new one.
+        const all = { ...state.bodies, [state.at]: state.body }, to = f.body || f.id; need(!f.body || to === 'main' || to in all, 'this body is no longer there. An operation took it');
+        state.body = all[to] ?? null; state.at = to; delete all[to]; state.bodies = all;
         return;
       }
       case 'booladd': case 'boolremove': case 'boolintersect': {
@@ -668,6 +689,7 @@ export class Kernel {
         delete all[f.body]; delete all.main;
         if (f.type === 'booladd' && !base) state.body = tool;
         else { need(base, 'the PartBody is empty'); state.body = this.boolean({ booladd: 'Fuse', boolremove: 'Cut', boolintersect: 'Common' }[f.type], base, [tool], f.id); }
+        state.threads = state.threads.map(q => q.b === f.body ? { ...q, b: 'main' } : q); for (const [id, t] of Object.entries(state.tools)) if (t.b === f.body) state.tools[id] = { ...t, b: 'main' };
         state.bodies = all; state.at = 'main';
         return;
       }
@@ -704,7 +726,7 @@ export class Kernel {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
         need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
-        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
+        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
         state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
@@ -713,7 +735,7 @@ export class Kernel {
         const sk = sketchOf(f.sketch), id = (f.features || [])[0]; need(f.features?.length, 'choose the features to repeat'); const from = state.seen[id]; need(from && state.tools[id], 'only features with a sketch of their own can be repeated');
         const points = sk.sketch.entities.filter(e => e.type === 'point' && e.hole).map(e => to3(sk.frame, e.x, e.y)); need(points.length, 'the sketch needs at least one point');
         // The first position of a hole, or the middle of the first tool, is carried to each point, seen along the sketch.
-        const a = from.at?.[0] || this.props(state.tools[id].tools[0].shape).cog, shifts = points.map(p => { const w = sub(p, a); return sub(w, mul(sk.frame.n, dot(w, sk.frame.n))); }).filter(w => Math.hypot(...w) > 1e-6);
+        const a = state.tools[id].anchor || this.props(state.tools[id].tools[0].shape).cog, shifts = points.map(p => { const w = sub(p, a); return sub(w, mul(sk.frame.n, dot(w, sk.frame.n))); }).filter(w => Math.hypot(...w) > 1e-6);
         need(shifts.length, 'every point lies on the original'); note({ shifts, anchor: a });
         this.repeat(f, state, shifts.map(w => { const T = new this.oc.gp_Trsf(); T.SetTranslation(this.vec(w)); return T; }));
         return;
@@ -724,7 +746,9 @@ export class Kernel {
         if (f.type === 'rotate') { const x = this.axis(f.axis, state), a = V(f.angle, 'angle'); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); note({ axis: x, angle: a }); }
         if (f.type === 'symmetry') { const p = this.plane(f.plane, state); T.SetMirror(this.ax2(p.o, p.n)); note({ plane: p }); }
         if (f.type === 'scaling') { const k = V(f.ratio, 'ratio'); need(k > 0 && k <= 1000, 'the ratio has to be positive'); T.SetScale(this.pnt([0, 0, 0]), k); note({ ratio: k }); }
-        const m = this.moved(b, T, f.id); m.names = m.names.map(n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => this.carried(q, T));
+        const m = this.moved(b, T, f.id); m.names = m.names.map(n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
+        // What later features repeat moves along.
+        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(x => this.moved(x, T, f.id)), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
         return;
       }
       default: throw new Error(`unknown feature ${f.type}`);
@@ -756,16 +780,31 @@ export class Kernel {
       state.body = this.boolean('Fuse', state.body, all, f.id);
       return;
     }
-    const made = { tools: [], sign: 0 };
-    for (const id of ids) {
+    const made = { tools: [], sign: 0, b: state.at }, steps = [], copied = [];
+    // All features at one place, then the next place, as CATIA does it. What goes the same way in a row is one step.
+    transforms.forEach((T, i) => ids.forEach(id => {
       const t = state.tools[id];
       if (!t) throw new Error('only features with a sketch of their own can be repeated');
-      const copies = transforms.flatMap((T, i) => t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)));
-      state.body = this.boolean(t.sign > 0 ? 'Fuse' : 'Cut', state.body, copies, f.id);
-      made.tools.push(...copies); made.sign = t.sign;
-      state.threads = [...state.threads, ...state.threads.filter(q => q.id === id).flatMap(q => transforms.map(T => ({ ...this.carried(q, T), id: f.id })))];
-    }
+      const copies = t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)), last = steps[steps.length - 1];
+      if (last?.sign === t.sign) last.copies.push(...copies); else steps.push({ sign: t.sign, copies: [...copies] });
+      made.tools.push(...copies); made.sign = t.sign; copied.push({ id, place: i, sign: t.sign, tools: copies });
+    }));
+    state.copied = { ...state.copied, [f.id]: copied };
+    const threads = transforms.flatMap(T => state.threads.filter(q => ids.includes(q.id)).map(q => ({ ...this.carried(q, T), id: f.id })));
+    for (const q of steps) state.body = this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
+    state.threads = [...state.threads, ...threads];
     if (ids.length === 1) state.tools[f.id] = made;
+  }
+  // FreeCAD and SolidCraft repeat one feature at all places and then the next one. Where that comes to another solid,
+  // this gives the patterns of one feature each that say the same as their way. Else null.
+  apart(features, parameters, f) {
+    const ids = f.features || [], sign = id => { const g = features.find(q => q.id === id); return !g ? 0 : g.features ? sign(g.features[0]) : g.type === 'solid' ? (g.operation || 'add') === 'add' : ['pad', 'shaft', 'rib', 'loft', 'combine', 'stiffener'].includes(g.type); };
+    if (new Set(ids.map(sign)).size < 2) return null;
+    const at = features.indexOf(f), rows = ids.map((id, i) => ({ ...f, id: `${f.id}${i ? `_${i + 1}` : ''}`, name: `${f.name}${i ? `_${i + 1}` : ''}`, features: [id] }));
+    const [one, two] = [[f], rows].map(list => { const r = new this.constructor(this.oc).build({ features: [...features.slice(0, at), ...list], parameters }); return list.some(g => r.errors[g.id]) ? null : r.state.body.shape; });
+    if (!one || !two) return one || two ? rows : null;
+    const more = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a, b).Shape()));
+    return more(one, two) + more(two, one) > 1e-6 * this.volume(one) + 1e-4 ? rows : null;
   }
 
   // ------------------------------------------------------------ the document
@@ -782,11 +821,19 @@ export class Kernel {
       let error = null;
       if (!f.suppressed) {
         try { this.apply(f, next, V); state = next; }
-        catch (e) { error = errors[f.id] = this.why(e); }
+        catch (e) { error = errors[f.id] = this.foreign(f, state) || this.why(e); }
       }
+      // An operation with a body leads back to the PartBody, also where it is switched off or fails. The body then stays as it is.
+      if (/^bool/.test(f.type) && (f.suppressed || error) && state.at !== 'main') { const { main, ...rest } = { ...state.bodies, [state.at]: state.body }; state = { ...state, bodies: rest, body: main ?? null, at: 'main' }; }
       this.cache.push({ key: keyOf(f), state, error });
     }
     return { state, errors, parameterErrors: wrong, scope };
+  }
+
+  // A dress-up works on the current body only. Says so where a face or edge of another one was chosen.
+  foreign(f, state) {
+    const refs = [f.edges, f.faces].flat().filter(r => r?.k), has = (b, r) => { try { this[r.k === 'edge' ? 'findEdge' : 'findFace'](b, r); return true; } catch { return false; } };
+    return refs.some(r => !(state.body && has(state.body, r)) && Object.values(state.bodies).some(b => b && has(b, r))) ? 'a selected face or edge belongs to another body. Work in that body first' : null;
   }
 
   // ------------------------------------------------------------ display
@@ -804,12 +851,25 @@ export class Kernel {
     const edges = [], points = [];
     t.edges.forEach((e, k) => {
       const c = new oc.BRepAdaptor_Curve(e), info = t.edgeInfo[k], a = c.FirstParameter(), b = c.LastParameter();
-      const n = info.kind === 'line' ? 1 : info.kind === 'circle' ? Math.max(4, Math.ceil(Math.abs(b - a) / 0.13)) : 24, start = points.length / 3;
+      const n = info.kind === 'line' ? 1 : info.kind === 'circle' ? Math.max(4, Math.ceil(Math.abs(b - a) / 0.13)) : Math.max(24, 8 * this.spans(c)), start = points.length / 3;
       for (let i = 0; i <= n; i++) points.push(...this.xyz(c.Value(a + (b - a) * i / n)));
       edges.push({ start, count: n + 1, f: this.edgeNames(body, k), smooth: t.sides[k].length === 2 && this.smooth(t, k), ...info });
       c.delete();
     });
     return body.mesh = { tol, positions, normals, indices, faces, edges, points: new Float32Array(points) };
+  }
+  spans(c) { try { return c.NbKnots(); } catch { return 0; } }
+  // All bodies as one picture. Every face and edge knows its body.
+  meshes(solids, tol) {
+    const all = solids.map(([id, b]) => [id, this.mesh(b, tol)]); if (!all.length) return null;
+    const size = k => all.reduce((s, [, m]) => s + m[k].length, 0), out = { positions: new Float32Array(size('positions')), normals: new Float32Array(size('normals')), indices: new Uint32Array(size('indices')), points: new Float32Array(size('points')), faces: [], edges: [] };
+    let p = 0, i = 0, q = 0;
+    for (const [b, m] of all) {
+      out.positions.set(m.positions, p); out.normals.set(m.normals, p); out.indices.set(m.indices.map(k => k + p / 3), i); out.points.set(m.points, q);
+      out.faces.push(...m.faces.map(f => ({ ...f, start: f.start + i, b }))); out.edges.push(...m.edges.map(e => ({ ...e, start: e.start + q / 3, b })));
+      p += m.positions.length; i += m.indices.length; q += m.points.length;
+    }
+    return out;
   }
   smooth(t, k) {
     const [a, b] = t.sides[k].map(i => t.faceInfo[i]);
