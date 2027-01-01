@@ -56,3 +56,26 @@ test('a mirror at a plane of the plan, there and back', () => {
   const features = toFeatures({ name: 'T', operations: [box, { kind: 'plane', name: 'Q', of: 'YZ', offset: -5 }, { kind: 'mirror', name: 'M', plane: 'Q' }] }), r = build(features); near(r.v, 48000); near(r.K.props(r.b.state.body.shape).cog[0], -5);
   const back = fromFeatures(r.K, { features, parameters: [] }, r.b).operations; assert.deepEqual(back.map(o => [o.kind, o.plane]), [['pad', 'XY'], ['plane', undefined], ['mirror', back[1].name]]);
 });
+test('uneven chamfers keep their first length on its face, there and back', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { points: [[0, 0], [60, 0], [60, 40], [0, 40]], edges: [['line'], ['line'], ['line'], ['line']] } };
+  const top = { feature: 'A', face: 'end' }, side = (p, q) => ({ feature: 'A', face: 'side', at: [p, q] }), front = side([0, 0], [60, 0]), right = side([60, 0], [60, 40]);
+  // 6 mm down from the top on one edge, 6 mm into the top on the other: the middle of the solid tells them apart.
+  const middle = [];
+  for (const first of [[0, 0], [1, 1], [0, 1]]) for (const more of [{ length2: 3 }, { angle: 30 }]) {
+    const features = toFeatures({ name: 'T', operations: [box, { kind: 'chamfer', name: 'C', length: 6, ...more, edges: [[front, top], [right, top]], first }] }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b);
+    assert.equal(p.how, 'features', JSON.stringify(p.tried)); const op = p.plan.operations[1]; near(op.length, 6);
+    assert.deepEqual(op.edges.map((e, i) => e[op.first[i]].face).sort(), [front, right].map((_, i) => [front, right][i] && (first[i] ? 'end' : 'side')).sort());
+    if (more.length2) { near(op.length2, 3); middle.push(r.K.props(r.b.state.body.shape).cog); } else near(op.angle, 30);
+    features.at(-1).flip = true; const turned = build(features), q = planFor(turned.K, { name: 'T', features, parameters: [] }, turned.b).plan.operations[1]; near(q.length, more.length2 || 6 * Math.tan(Math.PI / 6));
+  }
+  assert.ok(Math.abs(middle[0][2] - middle[1][2]) > 1e-3);
+});
+test('splines and arcs of ellipses go into the plan, also in a pattern and under a fillet', () => {
+  const wave = { points: [[0, 0], [40, 0], [40, 20], [0, 20]], edges: [['line'], ['line'], ['spline', [30, 26], [15, 15]], ['line']] }, cut = { points: [[30, 4], [36, 4]], edges: [['line'], ['ellipse', [33, 7], [33, 4], [36, 4], [33, 7]]] };
+  const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: wave }, { kind: 'pocket', name: 'B', plane: 'XY', from: 0, to: 10, profile: cut }], turned = [...ops, { kind: 'mirror', name: 'M', plane: 'YZ', features: ['B'] }];
+  const features = toFeatures({ name: 'T', operations: ops }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried));
+  assert.deepEqual(p.plan.operations.map(o => o.profile.edges.map(e => e[0]).sort()), [['line', 'line', 'line', 'spline'], ['ellipse', 'line']]);
+  const pattern = [...features, { id: 'R', type: 'rectpattern', name: 'R', features: [features.at(-1).id], dir1: 'X', flip1: true, count1: 2, step1: 10, dir2: 'Y', count2: 2, step2: 8 }], q = build(pattern), many = planFor(q.K, { name: 'T', features: pattern, parameters: [] }, q.b); assert.equal(many.how, 'features', JSON.stringify(many.tried)); assert.equal(many.plan.operations.length, 5);
+  const wall = features[1].id, round = [...features, { id: 'F', type: 'fillet', name: 'F', radius: 1, edges: [{ k: 'edge', f: r.b.state.body.names.filter(n => /:end$/.test(n) || /side:s/.test(n)).slice(0, 2).sort(), all: true }] }], t = build(round); assert.deepEqual(t.b.errors, {});
+  const named = planFor(t.K, { name: 'T', features: round, parameters: [] }, t.b); assert.equal(named.how, 'features', JSON.stringify(named.tried)); assert.ok(named.plan.operations.at(-1).edges[0].some(f => f.face === 'side'), wall);
+});

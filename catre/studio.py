@@ -103,13 +103,14 @@ def _constraints(found, n, what):
 
 def _profile(p, what):
     demand(type(p) is dict, f'{what}: no profile')
-    demand('ellipse' not in p and all(e[0] != 'ellipse' for e in p.get('edges') or ()), f'{what}: an ellipse is read, not written')
     demand(not p.get('open'), f'{what}: an open outline is read, not written')
     if 'circle' in p:
         demand(len(p['circle']) == 3, f'{what}: a circle is x, y and radius')
         x, y, r = (_number(v, what) for v in p['circle'])
         demand(r >= 0.005, f'{what}: radius below 0.005 mm')
         return dict(circle=[x, y, r])
+    if 'ellipse' in p:
+        return dict(ellipse=_oval(p['ellipse'], what))
     points = [[_number(v, what) for v in q] for q in p.get('points', ())]
     edges = p.get('edges') or [['line']]*len(points)
     demand(len(points) == len(edges) >= 2, f'{what}: one edge per point')
@@ -120,13 +121,36 @@ def _profile(p, what):
         demand(hypot(a[0]-b[0], a[1]-b[1]) >= 0.001, f'{what}: an edge is shorter than 0.001 mm')
         if e[0] == 'line':
             out.append(['line'])
+        elif e[0] == 'spline':
+            on = [[_number(v, what) for v in q] for q in e[1:]]
+            demand(1 <= len(on) <= 200, f'{what}: a spline has 1 to 200 points between its ends')
+            demand(all(hypot(p[0]-q[0], p[1]-q[1]) >= 0.001 for p, q in zip([a, *on], [*on, b])), f'{what}: two points of a spline are one')
+            out.append(['spline', *on])
+        elif e[0] == 'ellipse':
+            demand(len(e) == 5, f'{what}: an arc of an ellipse is a point on the way, its middle and the ends of its half axes')
+            new = ['ellipse', [_number(v, what) for v in e[1]], *_oval(e[2:], what)]
+            held, a0, sweep = oval(a, new, b)
+            demand(all(hypot(p[0]-q[0], p[1]-q[1]) < 1e-4 for p, q in ((a, _on(held, a0)), (b, _on(held, a0+sweep)))), f'{what}: an arc of an ellipse ends beside it')
+            out.append(new)
         else:
-            demand(e[0] != 'spline', f'{what}: a spline is read, not written')
-            demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line or an arc with a point on it')
+            demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line, an arc with a point on it, a spline or an arc of an ellipse')
             out.append(['arc', _number(e[1], what), _number(e[2], what)])
-    demand(len(points) > 2 or any(e[0] == 'arc' for e in out), f'{what}: two lines enclose nothing')
-    kept = _constraints(p.get('constraints'), len(points), what)
+    demand(len(points) > 2 or any(e[0] != 'line' for e in out), f'{what}: two lines enclose nothing')
+    # Nothing holds a corner between two splines or ellipses, because its point is that of the curves.
+    bent = lambda i: out[i][0] in ('spline', 'ellipse')
+    kept = [c for c in _constraints(p.get('constraints'), len(points), what)
+            if not (bent(c[1]) if type(c[1]) is int else c[1][0] == 'p' and bent(int(c[1][1:])) and bent(int(c[1][1:])-1))]
     return _against_the_clock(dict(points=points, edges=out, **({'constraints': kept} if kept else {})))
+
+
+def _oval(held, what):
+    """The middle of an ellipse and the ends of its two half axes."""
+    demand(len(held) == 3, f'{what}: an ellipse is its middle and an end of each half axis')
+    c, a, b = [[_number(v, what) for v in q] for q in held]
+    (ax, ay), (bx, by) = ((q[0]-c[0], q[1]-c[1]) for q in (a, b))
+    demand(min(hypot(ax, ay), hypot(bx, by)) >= 0.005, f'{what}: a half axis below 0.005 mm')
+    demand(abs(ax*bx+ay*by) < 1e-6*hypot(ax, ay)*hypot(bx, by), f'{what}: the axes of an ellipse are at right angles')
+    return [c, a, b]
 
 
 def _against_the_clock(p):
@@ -136,7 +160,7 @@ def _against_the_clock(p):
         return p
     n = len(p['points'])
     edge = lambda r: n-1-r if type(r) is int else f'p{-int(r[1:]) % n}' if r[0] == 'p' else f'c{n-1-int(r[1:])}' if r[0] == 'c' else r
-    return dict(p, points=[p['points'][-i % n] for i in range(n)], edges=p['edges'][::-1], **({'constraints': [[c[0], *map(edge, c[1:])] for c in p['constraints']]} if 'constraints' in p else {}))
+    return dict(p, points=[p['points'][-i % n] for i in range(n)], edges=[[e[0], *e[:0:-1]] if e[0] == 'spline' else e for e in p['edges'][::-1]], **({'constraints': [[c[0], *map(edge, c[1:])] for c in p['constraints']]} if 'constraints' in p else {}))
 
 
 # Features added row by row after the recipes of H-194 (tools.native212).
@@ -158,7 +182,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     new = dict(feature=made['name'], face=ref['face'])
     if ref['face'] == 'side':
         outline = made['profile']
-        demand(('at' in ref) != ('circle' in outline), f'{what}: a side is given by its two ends, or is that of a circle')
+        demand(('at' in ref) == ('points' in outline), f'{what}: a side is given by its two ends, or is that of a circle or an ellipse')
         if 'at' in ref:
             demand(type(ref['at']) in (list, tuple) and len(ref['at']) == 2 and all(type(q) in (list, tuple) and len(q) == 2 for q in ref['at']), f'{what}: a side is given by two points')
             ends = [[_number(v, what) for v in q] for q in ref['at']]
@@ -176,7 +200,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     return new
 
 
-KEYS = dict(shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'edges'),
+KEYS = dict(shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
             mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
@@ -201,10 +225,24 @@ def _native(op, name, before, called):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
         demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
-        edges = [sorted((_wall(f, called, name) for f in e), key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in edges]
+        given = [[_wall(f, called, name) for f in e] for e in edges]
+        edges = [sorted(e, key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in given]
         demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
-        return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
+        new = {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
+        if kind == 'fillet':
+            return new
+        demand(op.get('length2') is None or op.get('angle') is None, f'{name}: a second length or an angle, not both')
+        two = None if op.get('length2') is None else _number(op['length2'], name, 0.001)
+        angle = None if op.get('angle') is None else _number(op['angle'], f'{name}, angle', 0.1, 89.9)
+        if (two is None or abs(two-new['length']) < 1e-9) and (angle is None or abs(angle-45) < 1e-9):
+            return new
+        # Of an uneven one each edge says on which of its two faces the first length lies (H-199).
+        first = op.get('first')
+        demand(all(len(e) == 2 for e in edges), f'{name}: for all edges of one face no five public parts show where the first length lies. Name the edges')
+        demand(type(first) is list and len(first) == len(edges) and all(type(k) is int and k in (0, 1) for k in first), f'{name}: an uneven chamfer says for each edge on which face its length lies')
+        new.update(dict(length2=two) if angle is None else dict(angle=angle), first=[e.index(g[k]) for e, g, k in zip(edges, given, first)])
+        return new
     if kind == 'mirror':
         # A plane of the origin, or another one of the plan: public parts mirror at 17 designs' own planes (H-194).
         at = op.get('plane')
@@ -308,7 +346,7 @@ def checked(plan):
 
 def centred(profile):
     """Width and height where the profile is a rectangle about the origin along the axes, else None."""
-    if 'circle' in profile or len(profile['points']) != 4 or any(e[0] != 'line' for e in profile['edges']):
+    if 'points' not in profile or len(profile['points']) != 4 or any(e[0] != 'line' for e in profile['edges']):
         return None
     w, h = (2*max(abs(p[i]) for p in profile['points']) for i in (0, 1))
     corners = {(round(p[0]*2/w), round(p[1]*2/h)) for p in profile['points']} if w and h else set()
@@ -401,7 +439,7 @@ def _halved(profile):
     for i, e in enumerate(profile['edges']):
         a, b = profile['points'][i], profile['points'][(i+1) % len(profile['points'])]
         points.append(a)
-        if e[0] == 'line':
+        if e[0] != 'arc':
             edges.append(e)
             continue
         cx, cy, r, a0, sweep = arc(a, e[1:], b)
@@ -916,6 +954,9 @@ def _feature(op, height):
     circle = op['profile'].get('circle')
     if circle:
         raw, sketch, pocket = _donor(_round(*circle[:2])), 'Sketch_Circle', 'Pocket_Circle'
+        if op.get('bare'):                          # nothing holds the circle, which becomes an ellipse
+            from tools import outline182
+            raw = _settled(outline182.strip(raw, sketch)[0], sketch)
     else:
         size = centred(op['profile'])
         pocket = 'Pocket_Rect'
@@ -1000,12 +1041,12 @@ def _with_words(spec, words):
 
 def _specification(plan):
     from tools import graft172
-    from tools import body224, native212, plane224
+    from tools import body224, curve224, native212, plane224
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
     stand = lambda op: dict(kind='pad' if op['kind'] == 'shaft' else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
-    ops = [stand(op) if op['kind'] in ('shaft', 'groove') else op for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in ('shaft', 'groove')]
+    ops = [curve224.plain(stand(op) if op['kind'] in ('shaft', 'groove') else op) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in ('shaft', 'groove')]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
     try:
@@ -1026,7 +1067,7 @@ def _specification(plan):
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: plane224.add(rows, plan['operations']))
+        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed)))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -1135,6 +1176,10 @@ def read(raw):
     if current and any(op['name'] == current for op in out):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
+    for op in out:
+        if op['kind'] == 'chamfer' and 'check' in op and len(op['places']) == len(op['edges']):
+            op['first'] = [at.pop('first') for at in op['places']]      # both faces keep their order from here on
+            op['places'] = [at or None for at in op['places']]
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
         more['places'] = places
@@ -1623,10 +1668,36 @@ def _stands(doc, own, rev):
     return ways if max(map(abs, less(start, seen))) < 1e-6 else [*ways, put(seen, way)]
 
 
+def _oval_of(a, b):
+    """Two ellipses are one, whichever ends of their axes are named."""
+    def form(held):
+        (x, y), *ends = held
+        u, v = ((p-x, q-y) for p, q in ends)
+        size = max(hypot(*u), hypot(*v))
+        return [x, y, *((u[i]*u[j]+v[i]*v[j])/size for i, j in ((0, 0), (0, 1), (1, 1)))]
+    return all(abs(p-q) < CLOSE for p, q in zip(form(a), form(b)))
+
+
+def _curve(e, p, f, q, back):
+    """Two edges with the same ends are one curve. Each comes with the corner it starts at and the next one."""
+    near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
+    if e[0] != f[0]:
+        return False
+    if e[0] == 'spline':
+        on = f[:0:-1] if back else f[1:]
+        return len(e)-1 == len(on) and all(map(near, e[1:], on))
+    if e[0] == 'ellipse':
+        middle = lambda e, ends: (lambda held, a0, sweep: _on(held, a0+sweep/2))(*oval(ends[0], e, ends[1]))
+        return _oval_of(e[2:], f[2:]) and near(middle(e, p), middle(f, q))
+    return e[0] == 'line' or near(e[1:], f[1:])
+
+
 def _same(a, b):
     """Two outlines are one: the same corners in order from any of them and either way round, arcs on the same circle."""
     if 'circle' in a and 'circle' in b:
         return all(abs(p-q) < CLOSE for p, q in zip(a['circle'], b['circle']))
+    if 'ellipse' in a or 'ellipse' in b:
+        return 'ellipse' in a and 'ellipse' in b and _oval_of(a['ellipse'], b['ellipse'])
     a, b = _halved(a), _halved(b)
     n = len(a['points'])
     if n != len(b['points']):
@@ -1638,8 +1709,8 @@ def _same(a, b):
             pts = pts[::-1]
             eds = [b['edges'][(n-2-i) % n] for i in range(n)]
         for k in range(n):
-            if all(near(a['points'][i], pts[(i+k) % n]) and a['edges'][i][0] == eds[(i+k) % n][0]
-                   and (a['edges'][i][0] == 'line' or near(a['edges'][i][1:], eds[(i+k) % n][1:])) for i in range(n)):
+            if all(near(a['points'][i], pts[(i+k) % n]) for i in range(n)) and all(
+                    _curve(a['edges'][i], (a['points'][i], a['points'][(i+1) % n]), eds[(i+k) % n], (pts[(i+k) % n], pts[(i+k+1) % n]), back) for i in range(n)):
                 return True
     return False
 
@@ -1734,6 +1805,9 @@ def shown(raw):
 
 def _complete(plan):
     """The bytes of a part with its solid and display, or None and what stands against it."""
+    from tools import curve224
+    if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
+        return None, 'splines and ellipses go the other way'
     try:
         return _design(plan).build()[0], None
     except ValueError as exc:
@@ -1788,6 +1862,9 @@ def write(plan, route=None):
     notes = [note for note in notes if note not in forms224.told(turns)]
     for op in turns:
         op.pop('either')
+    for op in back['operations']:
+        if op['kind'] == 'chamfer':
+            op.pop('check', None)
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),

@@ -678,12 +678,13 @@ export class Kernel {
         const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
         // A part that was read can say on which face of each edge the first length lies.
         const lead = new Map(); for (const r of f.edges) if (r.first) for (const k of this.pickedEdges(b, [r])) { const i = t.sides[k].find(i => r.first.some(n => b.names[i] === n || b.also?.[i]?.includes(n))); if (i !== undefined) lead.set(k, i); }
+        const on = k => lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0]), faced = this.pairs(b, picked);
         const op = this.fitted(b, picked, Math.max(one, two), less => {
           const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0])]);
+          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[on(k)]);
           return op;
         }, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }

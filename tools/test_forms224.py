@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from catre import studio
-from tools import forms224, native212, sketch197, wire224
+from tools import forms224, native212, recipes194, sketch197, wire224
 from tools.test_native212 import BLOCK, DESIGNS, POCKET, cap, changed, pad, plan, rect, side
 
 HOLE = dict(kind='hole', name='H', x=20, y=5, diameter=4, depth=None)
@@ -251,8 +251,7 @@ class Drawn(unittest.TestCase):
             sweep = (b-a)*s % (2*pi)
             self.assertEqual(notes, [])
             self.assertAlmostEqual(self.area(op['profile']), 22.5*(sweep-sin(sweep)), 1)
-            with self.assertRaisesRegex(studio.Refused, 'an ellipse is read, not written'):
-                studio.write(plan([op]))
+            self.assertEqual(studio.agrees(studio.checked(plan([op])), studio.read(studio.write(plan([op]))[0])[0]), [])
         self.assertRegex(self.opened(block, curve(10, 'ellipse', 4, -3, .5, 9, 0, 0, 2*pi, 1))[1][0], 'without width')
 
     def test_led_keeps_an_ellipse(self):
@@ -505,10 +504,33 @@ class Dressings(unittest.TestCase):
         op = back['operations'][-1]
         self.assertEqual((op['angle'], op['check'], notes), (30, [{}, {'flip': True}], []))
         # ReferenceFace says on which face of each edge the first length lies. Turned round, on the other one.
-        sides = [p['first'] for p in back['places']['Chamfer.1']]
+        sides = op['first']
         for r in rows.link(rows.find('Chamfer.1'), 'RibbonList'):
             rows.field(r, 'ReferenceFace')['value'] = 1-rows.field(r, 'ReferenceFace')['value']
-        self.assertEqual([p['first'] for p in studio.read(rows.raw())[0]['places']['Chamfer.1']], [1-k for k in sides])
+        self.assertEqual(studio.read(rows.raw())[0]['operations'][-1]['first'], [1-k for k in sides])
+
+    def test_uneven_chamfers_are_written(self):
+        cap, wall = dict(feature='Pad.1', face='end'), lambda a, b: dict(feature='Pad.1', face='side', at=[a, b])
+        p = [list(map(float, q)) for q in BLOCK['profile']['points']]
+        edges = [[wall(p[0], p[1]), cap], [cap, wall(p[1], p[2])]]
+        for more in (dict(length2=3), dict(angle=30)):
+            for first in ([0, 0], [1, 0], [0, 1], [1, 1]):
+                op = dict(kind='chamfer', name='C', length=6, edges=edges, first=first, **more)
+                raw, _ = studio.write(plan([BLOCK, op]))
+                back, notes = studio.read(raw)
+                got = back['operations'][-1]
+                self.assertEqual(([e[k]['face'] for e, k in zip(got['edges'], got['first'])], notes), ([e[k]['face'] for e, k in zip(edges, first)], []))
+                self.assertEqual([f for _, _, f in recipes194.check(raw) if f], [])
+                rows = native212.Rows(raw)
+                # Left and right are the order of the label, and the walls of both edges lie on the same hand.
+                values = [rows.field(r, 'ReferenceFace')['value'] for r in rows.link(rows.find('C'), 'RibbonList')]
+                self.assertEqual(values[0] == values[1], got['edges'][0][got['first'][0]]['face'] == got['edges'][1][got['first'][1]]['face'])
+        uneven = dict(kind='chamfer', name='C', length=6, length2=3)
+        for op, why in ((dict(uneven, edges=edges), 'on which face'), (dict(uneven, edges=edges, first=[0]), 'on which face'), (dict(uneven, edges=edges, first=[0, 2]), 'on which face'),
+                        (dict(uneven, edges=[[cap]], first=[0]), 'Name the edges'), (dict(uneven, angle=30, edges=edges, first=[0, 0]), 'not both')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, op]))
+        self.assertNotIn('first', studio.checked(plan([BLOCK, dict(uneven, length2=6, edges=edges)]))['operations'][1])
 
     def test_heads_by_any_two_sizes(self):
         sizes = dict(Diameter=6, head=dict(Diameter=10, Depth=2, Angle=90))

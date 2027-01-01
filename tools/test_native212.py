@@ -1,6 +1,7 @@
 """H-212. Features written row by row: each against the recipes of H-194, and read back."""
 import copy
 from math import pi
+from pathlib import Path
 import unittest
 
 from catre import studio
@@ -201,6 +202,17 @@ class Opens(unittest.TestCase):
         self.assertEqual(by['M'], dict(kind='mirror', name='M', plane='Q'))
         with self.assertRaisesRegex(studio.Refused, 'line cannot'):
             studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), by['R']]))
+
+    def test_bodies_close_after_their_features(self):
+        """As in K5.13, which CATIA opened. Before H-232 told of it, every added feature closed after the part."""
+        from tools.test_body224 import DESIGNS as bodies
+        natives = [(Path(__file__).resolve().parents[1]/'examples'/n).read_bytes() for n in ('native/K5_13.CATPart', 'ablate/A8_no_solid.CATPart')]
+        for raw in [*natives, *(studio.write(plan(ops))[0] for ops in (DESIGNS['ring'], DESIGNS['whole'], bodies['beside'], bodies['both']))]:
+            rows = native212.Rows(raw)
+            closed = lambda s: rows.rows[s]['closing'][0]
+            for body in [s for s, o in rows.rows.items() if o['kind'] == 'MechanicalTool']:
+                self.assertGreater(closed(body), max(closed(s) for s in rows.link(body, '_FtrList')))
+            self.assertEqual(max(rows.rows, key=lambda s: (rows.rows[s].get('closing') or [0])[0]), 2)
 
     def test_a_shaft_about_a_line(self):
         raw = studio.write(plan(DESIGNS['shaft']))[0]

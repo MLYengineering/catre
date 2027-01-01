@@ -106,10 +106,10 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 
 ## Limits
 
-- CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
+- CATPart: no drafts and ribs, and no counterdrilled or tapered holes yet.
   Shells open faces of pads and pockets.
-  Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
-  sides. Threads have their sizes but no
+  Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
+  [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
 - CATPart: a pattern of the one feature right before it stays a pattern if it is one row along X or Y, or
   a full or partial turn about an axis of the origin ([H-224](../formats/h224.md)). A second direction, the Z

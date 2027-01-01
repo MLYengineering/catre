@@ -45,7 +45,7 @@ test('fillets and chamfers stay features, or become part of the outline when ask
   const d = make('domed', [...plate(), ...pocket, { id: 'F', type: 'fillet', name: 'F', radius: 1.5, edges: [top] }, { id: 'C', type: 'chamfer', name: 'C', mode: 'angle', angle: 45, length: 2, edges: [foot] }]).r;
   assert.ok(d.plan, JSON.stringify(d.tried)); assert.equal(kinds(d), 'pad pocket fillet chamfer'); assert.deepEqual(d.plan.operations.slice(2).map(o => o.edges.map(e => e.length)), [[1], [1]]); plans.domed = d.plan;
   assert.equal(make('two radii', [...plate(), { id: 'F', type: 'fillet', name: 'F', radius: 3, radius2: 5, variable: true, edges: [{ k: 'edge', at: [0, 40, 20] }] }]).r.plan, null);
-  const uneven = make('uneven', [...plate(), { id: 'C', type: 'chamfer', name: 'C', mode: 'lengths', length: 3, length2: 5, edges: [{ k: 'edge', at: [60, 40, 10] }] }]).r; assert.equal(uneven.how, 'solid'); assert.match(uneven.because, /^C:/);
+  const uneven = make('uneven', [...plate(), { id: 'C', type: 'chamfer', name: 'C', mode: 'lengths', length: 3, length2: 5, edges: [{ k: 'edge', at: [60, 40, 10] }] }]).r; assert.equal(uneven.how, 'features'); assert.deepEqual([uneven.plan.operations.at(-1).length, uneven.plan.operations.at(-1).length2].sort(), [3, 5]); plans.uneven = uneven.plan;
 });
 test('shafts about drawn and given axes, grooves, mirrors, rings and countersunk holes', () => {
   const ring = [...rect(10, 0, 30, 20), { id: 'a0', type: 'point', x: 0, y: 0 }, { id: 'a1', type: 'point', x: 0, y: 40 }, { id: 'ax', type: 'line', p1: 'a0', p2: 'a1', axis: true }], tilted = [...rect(14, 0, 34, 10), { id: 'b0', type: 'point', x: 3, y: 0 }, { id: 'b1', type: 'point', x: 3, y: -9 }, { id: 'bx', type: 'line', p1: 'b0', p2: 'b1', axis: true }];

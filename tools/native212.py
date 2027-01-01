@@ -502,7 +502,7 @@ def dressed(rows, op, after):
         values = {}
     else:
         kind, use, drives = 'Chamfer', 'chamfer', ['.RibbonList[].Length1']
-        two = op.get('length2')
+        two = op.get('length2')                     # with two lengths the angle is not asked
         sizes = {'.RibbonList[].Length1': op['length'], '.RibbonList[].Angle': 45 if two else op.get('angle', 45), '.RibbonList[].Length2': two or 1}
         values = {('.RibbonList[]', 'Mode'): 0 if two else 1}
     at = rows.make(kind, op['name'], values, sizes, drives)
@@ -511,6 +511,9 @@ def dressed(rows, op, after):
     rows.order(features)
     ribbon = at['.RibbonList[]']
     ribbons = []
+    if op.get('first'):
+        from tools import names190
+        part = names190.Part.read(rows.raw())
     for i, edge in enumerate(op['edges']):
         if i:
             # Each further edge has a ribbon of its own, without a size.
@@ -522,6 +525,10 @@ def dressed(rows, op, after):
         named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
+        if op.get('first'):
+            # 0: Length1 lies on the left face of the edge, 1: on the right one (H-199).
+            wanted = _tree(part, rows, edge[op['first'][i]])
+            rows.field(ribbon, 'ReferenceFace')['value'] = _sided(part, rows, edge).index(wanted)
     rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
     at['ribbons'] = ribbons
     for r in ribbons:
@@ -702,6 +709,24 @@ REPORTED = 619
 NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, rectpattern=patterned, circpattern=patterned, thread=threaded, shell=hollowed)
 
 
+def shut(rows):
+    """A body closes after the last feature in it, the properties and the part after that, as in K5.13 and public parts (H-232)."""
+    order, main = [], rows.link(2, 'MainTool')
+
+    def visit(body):
+        for s in rows.link(body, '_FtrList') or []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+                if b not in order and b != body:
+                    visit(b)
+        order.append(body)
+    for body in [s for s, o in rows.rows.items() if o['kind'] == 'MechanicalTool' and s != main]+[main]:
+        if body not in order:
+            visit(body)
+    order.remove(main)
+    for s in [*order, main, *(s for s, o in rows.rows.items() if o['kind'] == 'MechanicalPartProperties'), 2]:
+        rows.rows[s]['closing'] = rows.stamp()
+
+
 def extend(raw, ops, more=None):
     """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
 
@@ -731,6 +756,7 @@ def extend(raw, ops, more=None):
     first = body224.close(rows, before)
     if more:
         more(rows)
+    shut(rows)
     made = rows.raw()
     return unbuilt193.settle(made, first)
 
