@@ -190,6 +190,19 @@ class Translated(unittest.TestCase):
                         found = ['open']
                     self.assertTrue(found)
 
+    def test_the_mark_of_a_cavity(self):
+        """Shell and faces turned together are the same walls around a hole: negative, and marked so."""
+        at = next(i for i, r in enumerate(self.rows) if r[1] == b.SHELL)
+        tag, kind, data = self.rows[at]
+        tags, i = o.names(data)
+        n, i = b.counter(data, i)
+        wide = data[i:i+2] == b'\1\0'
+        bad = data[:i]+(b'\xff\xff' if wide else b'\3')+data[i+1+wide:]
+        new, _, _ = self.read([*self.rows[:at], (tag, kind, bad), *self.rows[at+1:]])
+        s = b.solid(new, self.body.solid.tag)
+        self.assertEqual(s.inner, (tag,))
+        self.assertAlmostEqual(b.shape(new, s).integrate()['volume'], -self.body.integrate()['volume'], 6)
+
     def test_a_number_that_is_no_sign_is_refused(self):
         at = next(i for i, r in enumerate(self.rows) if r[1] == b.LOOP)
         tag, kind, data = self.rows[at]

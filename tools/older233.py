@@ -168,9 +168,10 @@ def shell(tag, d):
     faces, i = names(d)
     n, i = b.counter(d, i)
     lead, i = b.sign(d, i)
-    need(n == len(faces) and lead == 1, 'shell form')
+    need(n == len(faces), 'shell form')
     flags, i = signs(d, i, n)
-    word = 1 | sum(16 << k for k, x in enumerate(flags) if x > 0)
+    # Here the number of a face is relative to that of its shell. Minus one in front marks a cavity.
+    word = (1 if lead > 0 else 8) | sum(16 << k for k, x in enumerate(flags) if x*lead > 0)
     return b''.join([count(n), *(back(tag, t) for t in faces), word.to_bytes((n+11)//8, 'little'), d[i:]])
 
 
@@ -200,7 +201,8 @@ def jet(d):
     n = len(knots)
     need(degree == 5, 'jet form')
     if wide:
-        again = unpack_from('<I', d, i)[0]
+        again, first = unpack_from('<2H', d, i)
+        need(first == lead, 'jet form')
         i += 4
     else:
         again, i = number(d, i)

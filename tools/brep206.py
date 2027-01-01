@@ -545,6 +545,7 @@ class Solid:
     shells: dict                   # shell tag: [Face]
     edges: dict
     points: dict                   # vertex tag: roster tag
+    inner: tuple = ()              # shells that bound a cavity, by their stored mark
 
 
 def stations(book, tag):
@@ -606,15 +607,19 @@ def loop(book, tag, carrier, face_sign):
 def solid(book, tag):
     r = book.get(tag, SOLID)
     regions, _ = refs(r)
-    shells, edges, points = {}, {}, {}
+    shells, edges, points, inner = {}, {}, {}, []
     for region in regions:
         for shell in refs(book.get(region, REGION))[0]:
             s = book.get(shell, SHELL)
             names, i = refs(s)
             n, width = len(names), (len(names)+11)//8
             need(n and len(set(names)) == n and shell not in shells, 'shell roster')
+            # A zero byte can stand before the bits. Their first four are 1 for an outer shell and 8 for a cavity.
+            i += s.data[i:i+1] == b'\0'
             word = int.from_bytes(s.data[i:i+width], 'little')
-            need(len(s.data) > i+width and word & 15 == 1 and not word >> n+4, 'shell bits')
+            need(len(s.data) > i+width and word & 15 in (1, 8) and not word >> n+4, 'shell bits')
+            if word & 15 == 8:
+                inner.append(shell)
             sign(s.data, i+width)
             faces = []
             for k, name in enumerate(names):
@@ -632,7 +637,7 @@ def solid(book, tag):
                             points[v] = refs(book.get(v, VERTEX), 1)[0][0]
                 faces.append(Face(name, carrier, value, -1 if word >> k+4 & 1 else 1, ring))
             shells[shell] = faces
-    return Solid(tag, shells, edges, points)
+    return Solid(tag, shells, edges, points, tuple(inner))
 
 
 def solids(book):
@@ -708,7 +713,12 @@ def in_space(book, edge_):
     A curve of class 24 names one chart curve with its limits. It can stand inside a relation of two."""
     a, b = edge_.stations
     wraps = {w: refs(book.get(w))[0] for w in a if w in b and book.get(w).kind in WRAPPER}
-    inner = {n for names in wraps.values() for n in names}
+    inner, todo = set(), [n for names in wraps.values() for n in names]
+    while todo:
+        n = todo.pop()
+        if n not in inner and book.get(n).kind in WRAPPER:
+            inner.add(n)
+            todo += refs(book.get(n))[0]
     outer = [w for w in wraps if w not in inner]
     need(len(outer) == 1, 'edge without one curve in space')
     return outer[0], [through(book, n) for n in wraps[outer[0]]]
@@ -716,7 +726,7 @@ def in_space(book, edge_):
 
 def through(book, tag):
     """The chart curve behind a curve in space that stands in the place of one. It is the first again, whose parameter it has."""
-    for _ in range(4):
+    for _ in range(16):
         if book.get(tag).kind not in WRAPPER:
             return tag
         tag = refs(book.get(tag))[0][0]
@@ -728,7 +738,7 @@ def on_charts(book, tag, ends, how='space', depth=0):
 
     The first curve of a relation has the same parameter, the second one follows through the relation. Each of them can
     be a relation again. An end between two samples is the pair of both. None where a form is not read."""
-    need(depth < 6, 'chain of curves')
+    need(depth < 16, 'chain of curves')
     out = {}
     for place, name in enumerate(refs(book.get(tag))[0]):
         there, way = ends, how
@@ -755,7 +765,7 @@ def on_charts(book, tag, ends, how='space', depth=0):
 
 def below(book, tag, depth=0):
     """Every chart curve under a curve in space."""
-    need(depth < 6, 'chain of curves')
+    need(depth < 16, 'chain of curves')
     if book.get(tag).kind not in WRAPPER:
         return [tag]
     return [n for name in refs(book.get(tag))[0] for n in below(book, name, depth+1)]
@@ -1199,8 +1209,8 @@ def check(h, book=None):
     if not size['volume'] > 0:
         bad.append('the body encloses no positive volume')
     elif len(s.shells) > 1:
-        bad += [f'shell {t} encloses no positive volume, a cavity or turned inside out'
-                for t, v in size['shells'].items() if not v > 0]
+        bad += [f'shell {t} is marked as {"a cavity" if t in s.inner else "an outer one"} and encloses {v:.6g} mm3'
+                for t, v in size['shells'].items() if not (v < 0 if t in s.inner else v > 0)]
     return bad
 
 

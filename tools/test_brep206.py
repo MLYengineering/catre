@@ -356,6 +356,43 @@ class Inside(unittest.TestCase):
             b.stations(b.Book({2: b.Record(2, b.STATION, 3, 0, 0, len(data), data)}, 0, 0, 0), 2)
 
 
+class Cavity(unittest.TestCase):
+    """The first four bits of a shell: 1 outside, 8 around a cavity. A zero byte can stand before them."""
+    def shell(self, change):
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        tag = next(iter(h.solid.shells))
+        r = book.records[tag]
+        i = b.refs(r)[1]
+        book.records[tag] = replace(r, data=r.data[:i]+change(r.data[i:]))
+        return tag, b.solid(book, h.solid.tag), book
+
+    def test_marks(self):
+        tag, s, _ = self.shell(lambda d: d)
+        self.assertEqual(s.inner, ())
+        tag, s, _ = self.shell(lambda d: bytes([d[0] & 0xf0 | 8])+d[1:])
+        self.assertEqual(s.inner, (tag,))
+        for other in (0, 2, 9):
+            with self.assertRaises(b.Open):
+                self.shell(lambda d: bytes([d[0] & 0xf0 | other])+d[1:])
+
+    def test_a_zero_byte_before_the_bits(self):
+        _, s, book = self.shell(lambda d: b'\0'+d)
+        self.assertEqual(b.check(b.shape(book, s), book), [])
+
+    def test_a_cavity_must_be_negative(self):
+        """A second shell inside: turned inside out it is a cavity, as it is it contradicts its mark."""
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        (tag, faces), = h.solid.shells.items()
+        for member, silent in ((-1, True), (1, False)):
+            small = [replace(f, member=f.member*member) for f in faces]
+            two = replace(h, solid=replace(h.solid, shells={tag: faces, -1: small}, inner=(-1,)), total=None)
+            size = two.integrate()
+            size['volume'] = 1.                                  # the sum of both is zero here, only the marks are asked
+            self.assertEqual(not any('marked as' in x for x in b.check(two)), silent)
+
+
 class Controls(unittest.TestCase):
     """Each control keeps the record lengths, the references and all positions."""
     def setUp(self):
