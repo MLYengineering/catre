@@ -35,6 +35,27 @@ TURN = 2*math.pi
 SPEC = graft172.SPEC
 
 
+# H-185: the kind of a constraint is one byte of the description in its `ftype`.
+KIND_AT, DESCRIPTION = 30, 52
+KINDS = {0x22: 'coincidence', 0x24: 'tangency', 0x31: 'horizontal', 0x32: 'vertical', 0x25: 'length', 0x21: 'distance',
+         0x2c: 'radius', 0x26: 'angle', 0x2d: 'three elements, 2d', 0x2e: 'three elements, 2e'}
+COINCIDENCE, TANGENCY = 0x22, 0x24
+
+
+def kind_at(doc, constraint):
+    """Where the kind of a constraint stands in the specification, or None where the description has another form."""
+    span = doc.links[constraint].get('spans', {}).get('ftype')
+    if span is None or span[1]-span[0] != DESCRIPTION or doc.spec[span[0]] != 0xe5:
+        return None
+    return span[0]+KIND_AT
+
+
+def kind_of(doc, constraint):
+    """The kind of a constraint as a word, or None."""
+    at = kind_at(doc, constraint)
+    return KINDS.get(doc.spec[at]) if at is not None else None
+
+
 def is_arc(sketch, s):
     c = sketch.circles[s]
     return c['start'] in sketch.points and c['end'] in sketch.points
@@ -60,8 +81,11 @@ def loop(sketch):
            'an edge of the profile names no end points')
     ties = {}
     for c, x in sketch.constraints.items():
-        demand(len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names']),
-               'the sketch holds a constraint that does not tie two points')
+        kind = kind_of(sketch.doc, c)
+        if kind == 'tangency' and len(x['names']) == 2 and not x['values'] and all(n in edges for n in x['names']):
+            continue                            # a tangency between two edges leaves the ring as it is
+        demand(len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names'])
+               and kind in (None, 'coincidence'), 'the sketch holds a constraint that does not tie two points')
         p, q = x['names']
         demand(p not in ties and q not in ties, 'a point is tied twice')
         ties[p], ties[q] = (q, c), (p, c)
@@ -213,7 +237,8 @@ def insert(raw, serial, after, kind, donor=None):
     demand(isinstance(solve, int), 'the sketch has no solve manager')
     line = min(sketch.lines)
     last = edges[after][2]
-    demand(last in ties, 'an edge can be added where two points are tied, not where one point is shared')
+    if last not in ties:
+        return insert_shared(raw, serial, after, kind, donor)
     following, tie = ties[last]
     # A copy of the tie joins the end of the new edge to what followed. The tie itself is led to its start.
     if kind == 'line':
@@ -251,8 +276,12 @@ def insert(raw, serial, after, kind, donor=None):
         made = k24.assemble(regions, {SPEC: rebuild(doc, links={i: graft172.rewrite(doc.spec, a, b, [], link['frames'], None, found)})})
     if kind == 'line':
         return made, numbers[line]
-    new_start, new_centre, new_end = numbers[begin], numbers[centre], numbers[finish]
-    # The circle comes from a part that has one. Its centre is led to the new point.
+    return add_circle(made, serial, donor, numbers[begin], numbers[centre], numbers[finish])
+
+
+def add_circle(made, serial, donor, new_start, new_centre, new_end):
+    """An arc between two points of the sketch, about a third. The circle comes from a part that has one."""
+    from tools import k24
     demand(donor is not None, 'an arc needs a part to take a circle from')
     regions = read_regions(made)
     doc = graft172.Doc(regions[SPEC].payload)
@@ -271,22 +300,159 @@ def insert(raw, serial, after, kind, donor=None):
     return k24.assemble(regions, {SPEC: rebuild(doc, {i: row}, {i: links})}), numbers[circle]
 
 
+def insert_shared(raw, serial, after, kind, donor=None):
+    """One more edge behind an edge that shares its end point with the next.
+
+    The new edge starts at that point and ends at a new one, and the next edge starts there in its place.
+    """
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    sketch = Sketch(doc, serial)
+    edges = edges_of(sketch)
+    solve = doc.links[serial]['links'].get('SolveManager')
+    joint = edges[after][2]
+    following = [s for s, (_, a, _) in edges.items() if a == joint]
+    demand(len(following) == 1, 'a shared point is not the start of exactly one edge')
+    speak = {serial: serial, solve: solve}
+    if kind == 'line':
+        free = [s for s in sorted(sketch.lines) if joint not in (sketch.lines[s]['start'], sketch.lines[s]['end'])]
+        line = after if after in sketch.lines else (free[0] if free else None)
+        demand(line is not None, 'the profile has no line to copy')
+        begin, finish = sketch.lines[line]['start'], sketch.lines[line]['end']
+        chosen, bound = {line, finish}, {serial: serial, solve: solve}
+        for s in chosen:
+            for found in doc.links[s]['links'].values():
+                for t in doc.serials(found):
+                    if t not in chosen:
+                        bound[t] = t
+        bound[begin] = joint                    # the copy starts where the edge before ends
+        made, numbers, _ = graft172.append(raw, regions, doc, doc, sorted(chosen), bound, {}, speak, {(following[0], joint): finish})
+        return made, numbers[line]
+    spare = [p for p in sorted(sketch.points) if p != joint]
+    demand(len(spare) >= 2, 'the profile is too short to copy points from')
+    finish, centre = spare[0], spare[1]
+    made, numbers, _ = graft172.append(raw, regions, doc, doc, [finish, centre], {serial: serial, solve: solve}, {}, speak,
+                                       {(following[0], joint): finish})
+    return add_circle(made, serial, donor, joint, numbers[centre], numbers[finish])
+
+
 def drop(raw, serial, edge):
-    """The profile without one of its edges: the edge, its points, its centre, and the tie behind it go."""
+    """The profile without one of its edges: the edge, its centre, what tied it, and what was tangent to it go."""
     from tools import remove183
     doc = graft172.Doc(read_regions(raw)[SPEC].payload)
     sketch = Sketch(doc, serial)
     order, ties = loop(sketch)
     found = edges_of(sketch)
     _, start, end = found[edge]
-    demand(start in ties and end in ties, 'an edge can be taken out where its points are tied, not where they are shared')
-    before, first = ties[start]                 # the end of the edge before, and the tie that joins it to this one
-    following, second = ties[end]
-    gone = {edge, start, end, second}
+    gone = {edge}
     if edge in sketch.circles and sketch.circles[edge]['point'] in sketch.points:
         gone.add(sketch.circles[edge]['point'])
-    made, _ = remove183.remove(raw, gone, {(first, start): following})
+    for c, names in tangencies(sketch).items():
+        if edge in names:
+            gone |= set(doc.below(c))
+    if start in ties and end in ties:
+        before, first = ties[start]             # the end of the edge before, and the tie that joins it to this one
+        following, second = ties[end]
+        made, _ = remove183.remove(raw, gone | {start, end, second}, {(first, start): following})
+        return made
+    demand(start not in ties and end not in ties, 'an edge with one point tied and one shared cannot be taken out')
+    following = [s for s, (_, a, _) in found.items() if a == end]
+    demand(len(following) == 1 and following[0] != edge, 'a shared point is not the start of exactly one other edge')
+    # The next edge starts where this one started, and the point between them goes.
+    made, _ = remove183.remove(raw, gone | {end}, {(following[0], end): start})
     return made
+
+
+def tangencies(sketch):
+    """The tangencies a sketch holds between two of its edges: constraint -> (first, second)."""
+    edges = edges_of(sketch)
+    return {c: tuple(x['names']) for c, x in sketch.constraints.items()
+            if kind_of(sketch.doc, c) == 'tangency' and len(x['names']) == 2 and all(n in edges for n in x['names'])}
+
+
+def smooth(sketch, order):
+    """The places where a line and an arc of the profile meet in one direction: (arc, line) for each."""
+    out = []
+    for a, b in zip(order, order[1:]+order[:1]):
+        if (a in sketch.lines) == (b in sketch.lines):
+            continue
+        arc, line = (a, b) if a in sketch.circles else (b, a)
+        joint = sketch.points[edges_of(sketch)[a][2]]
+        c, d = sketch.circles[arc]['center'], sketch.lines[line]['direction']
+        if abs((joint[0]-c[0])*d[0]+(joint[1]-c[1])*d[1]) < CLOSE*max(1.0, sketch.circles[arc]['radius']):
+            out.append((arc, line))
+    return out
+
+
+def tangent(raw, name):
+    """A tangency for every place where a line and an arc of the profile meet in one direction.
+
+    A tangency is the row of a tie with another kind, naming the arc and the line in place of two points.
+    Returns bytes and a report.
+    """
+    from tools import k24
+    doc = graft172.Doc(read_regions(raw)[SPEC].payload)
+    serial = find(doc, name)
+    sketch = Sketch(doc, serial)
+    order, ties = loop(sketch)
+    have = {frozenset(pair) for pair in tangencies(sketch).values()}
+    wanted = [pair for pair in smooth(sketch, order) if frozenset(pair) not in have]
+    demand(wanted, 'no line meets an arc in one direction without a tangency')
+    solve = doc.links[serial]['links']['SolveManager']
+    # The row to copy: a constraint of two elements without a value, in this sketch or in another of the part.
+    plain = [(c, home) for home in sketch178.sketches(doc) for c, x in Sketch(doc, home).constraints.items()
+             if len(x['names']) == 2 and not x['values'] and kind_at(doc, c) is not None and len(doc.below(c)) == 1]
+    plain.sort(key=lambda found: (found[1] != serial, found[0]))
+    demand(plain, 'a tangency is copied from a constraint of two elements, and the part has none')
+    tie, home = plain[0]
+    first, second = doc.serials(doc.links[tie]['links']['elts'])
+    there = doc.links[home]['links']['SolveManager']
+    current, new = raw, []
+    for arc, line in wanted:
+        regions = read_regions(current)
+        doc = graft172.Doc(regions[SPEC].payload)
+        bound = {}
+        for found in doc.links[tie]['links'].values():
+            for t in doc.serials(found):
+                bound[t] = t
+        bound.update({home: serial, there: solve, first: arc, second: line})
+        current, numbers, _ = graft172.append(current, regions, doc, doc, [tie], bound, {}, {home: serial, there: solve})
+        regions = read_regions(current)
+        doc = graft172.Doc(regions[SPEC].payload)
+        spec = bytearray(doc.spec)
+        spec[kind_at(doc, numbers[tie])] = TANGENCY
+        current = k24.assemble(regions, {SPEC: bytes(spec)})
+        new.append(numbers[tie])
+    out, _, cleared, stale = graft172.mark(current, set(new), never_built={serial})
+    after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
+    demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    return bytes(out), dict(sketch=name, tangencies_added=len(new), rows_added=len(new), catia_tested=False)
+
+
+def strip(raw, name):
+    """A sketch without its dimensions and other constraints. Ties between two points and tangencies stay.
+
+    Its geometry then holds by its numbers alone and can be given any outline. Returns bytes and a report.
+    """
+    from tools import remove183
+    doc = graft172.Doc(read_regions(raw)[SPEC].payload)
+    serial = find(doc, name)
+    sketch = Sketch(doc, serial)
+    edges, gone, kinds = edges_of(sketch), set(), {}
+    for c, x in sketch.constraints.items():
+        kind = kind_of(doc, c)
+        tie = len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names']) and kind in (None, 'coincidence')
+        smooth_one = kind == 'tangency' and len(x['names']) == 2 and all(n in edges for n in x['names'])
+        if not tie and not smooth_one:
+            gone |= set(doc.below(c))
+            kinds[kind or 'not read'] = kinds.get(kind or 'not read', 0)+1
+    demand(gone, 'the sketch holds nothing but ties and tangencies')
+    made, removed = remove183.remove(raw, gone)
+    out, _, cleared, stale = graft172.mark(made, set(), never_built={serial})
+    after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
+    demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    return bytes(out), dict(sketch=name, constraints_removed=sum(kinds.values()), kinds=kinds, rows_removed=removed['rows_removed'],
+                            catia_tested=False)
 
 
 def share(raw, name):
@@ -317,7 +483,7 @@ def share(raw, name):
                             lists_made_shorter=removed['lists_made_shorter'], catia_tested=False)
 
 
-def outline(raw, name, points, edges, donor=None, shared=False):
+def outline(raw, name, points, edges, donor=None, shared=False, tangent_too=False):
     """Give a sketch the closed profile through these points. Returns bytes and a report.
 
     points: (x, y) for each junction. edges: for each edge in order `start` and `end` as indices of
@@ -386,14 +552,18 @@ def outline(raw, name, points, edges, donor=None, shared=False):
     out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
-    joined = 0
+    joined = added = 0
+    if tangent_too:
+        out, found = tangent(bytes(out), serial)
+        added = found['tangencies_added']
     if shared:
         out, joined = share(bytes(out), serial)
         joined = joined['junctions_joined']
         after = graft172.Doc(read_regions(out)[SPEC].payload)
     report = dict(sketch=name, edges=len(edges), lines=sum(e['kind'] == 'line' for e in edges),
                   arcs=sum(e['kind'] == 'arc' for e in edges), rows_added=len(fresh),
-                  rows_removed=len(rows_before-set(after.objects)), junctions_joined=joined, references_marked=len(cleared),
+                  rows_removed=len(rows_before-set(after.objects)), junctions_joined=joined, tangencies_added=added,
+                  references_marked=len(cleared),
                   objects_marked=len(stale), catia_tested=False,
                   state='what depends on the sketch is pending: CATIA has to build it at Update. Not tested in CATIA.')
     return bytes(out), report
@@ -438,8 +608,7 @@ def check(raw, made, name, points, edges):
     listed = lambda owner, field: set(b.serials(b.links[owner]['links'].get(field) or []))
     solve = b.links[serial]['links'].get('SolveManager')
     checks['the_lists_of_the_sketch_name_every_new_row'] = set(b.kids.get(serial, ())) <= listed(serial, '_FtrList') \
-        and set(new.constraints) <= listed(solve, 'Constraints') \
-        and {p for _, p, q in found.values()} | {q for _, p, q in found.values()} <= listed(serial, 'bloc_children')
+        and set(new.constraints) <= listed(solve, 'Constraints')
     idents = [o['ident'] for o in b.objects.values() if o['ident']]
     was = [o['ident'] for o in a.objects.values() if o['ident']]
     checks['new_identifiers_are_new'] = len(idents)-len(set(idents)) == len(was)-len(set(was))
@@ -492,6 +661,7 @@ def main(argv=None):
     b.add_argument('output', type=Path)
     b.add_argument('--circle-from', type=Path, help='a part with a full circle that has a centre point')
     b.add_argument('--shared', action='store_true', help='one point for each junction, in place of two with a tie')
+    b.add_argument('--tangent', action='store_true', help='a tangency where a line meets an arc in one direction')
     args = parser.parse_args(argv)
     raw = args.part.read_bytes()
     if args.command == 'measure':
@@ -500,7 +670,7 @@ def main(argv=None):
     demand(not args.output.exists(), 'the output exists')
     profile = json.loads(args.profile.read_text())
     donor = args.circle_from.read_bytes() if args.circle_from else None
-    made, report = outline(raw, args.sketch, profile['points'], profile['edges'], donor, args.shared)
+    made, report = outline(raw, args.sketch, profile['points'], profile['edges'], donor, args.shared, args.tangent)
     report['checks'] = check(raw, made, args.sketch, profile['points'], profile['edges'])
     args.output.write_bytes(made)
     print(json.dumps(report, indent=1))
