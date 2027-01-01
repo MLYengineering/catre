@@ -37,17 +37,17 @@ What that brings is known after the next count.
 
 | Message | Designs | Alone | Where it stands |
 |---|---:|---:|---|
-| a solid without features: round or curved faces in the form of R20 and before | 127 | 91 | the reader of older streams is in [#132](https://github.com/MLYengineering/catre/pull/132) (H-233). Joining it to the program is next |
-| a solid without features: a shell that is not read, shell bits | 58 | 31 | [#132](https://github.com/MLYengineering/catre/pull/132) |
+| a solid without features: round or curved faces in the form of R20 and before | 127 | 91 | **done** with the reader of older streams, [H-233](../formats/h233.md). Corners that such parts state up to 0.01 mm apart are sewn that wide |
+| a solid without features: a shell that is not read, shell bits | 58 | 31 | **done**, [H-216](../formats/h216.md) and [H-233](../formats/h233.md) |
 | a row does not read: link head, a short row | 58 | 22 | **done**, R17 and R18 in [#139](https://github.com/MLYengineering/catre/pull/139), short rows here |
-| the part shows a solid that none of its bodies names | 23 | 23 | **done**: lofts, cables and ship plates open as solids. Their faces wait for [#132](https://github.com/MLYengineering/catre/pull/132) |
+| the part shows a solid that none of its bodies names | 23 | 23 | **done**: lofts, cables and ship plates open as solids. |
 | its axis is that of no round wall | 33 | 15 | **done** |
 | no record shows to which side. The stored solid decides | 31 | 12 | **done** where the stored solid does not read but the displayed mesh does |
 | one part object is needed | 11 | 11 | **done**, R17 and R18 |
 | the place of what it refers to is not known: face of another feature | 38 | 10 | **done** where the part keeps the solid the face was picked on |
 | its section does not stand on its point, its position sketch does not hold one point | 28 | 10 | **done**, the section decides |
 | MultiPad: the profile is open or branches, a domain does not pick one outline | 23 | 12 | **done** where one region has a piece of every picked element. No MultiPad could open before, by a fault of the reader |
-| the stored solid: a loop is refused, a curve is not one of its edge, corners apart | 17 | 15 | open, partly [#132](https://github.com/MLYengineering/catre/pull/132) |
+| the stored solid: a loop is refused, a curve is not one of its edge, corners apart | 17 | 15 | **done** in part, [H-216](../formats/h216.md) |
 | its outline or its path is not one sketch | 8 | 5 | **done** for lines, circles, helices, splines through points, joins, flat faces of a Pad |
 | the modeller: the radius does not fit, an edge that was selected is no longer there, nothing of the part is left | 7, 7, 4 | 5, 4, 4 | **done** in part: faces at the wrong end, fillets that meet in a line |
 | ThickSurface, StrFunRibSweep, CloseSurface, GSMLoft | 6, 6, 13, 8 | 5, 4, 0, 1 | **done** for ThickSurface and CloseSurface of flat and extruded outlines. Others open |
