@@ -68,11 +68,13 @@ def edges_of(sketch):
     return out
 
 
-def loop(sketch):
+def loop(sketch, only_ties=True):
     """The edges of a closed profile in order, and point -> (the point it is tied to, the constraint).
 
     The end of an edge is the start of the next: the same point, or two points joined by a tie.
     Beside the edges the sketch may hold the centre points of its arcs and nothing else.
+    only_ties: refuse a sketch that holds other constraints than ties and tangencies, as a writer of
+    geometry has to. A reader passes False and gets the ring whatever else holds it.
     """
     demand(not sketch.other, 'the profile holds an element that is not read')
     edges = edges_of(sketch)
@@ -84,8 +86,11 @@ def loop(sketch):
         kind = kind_of(sketch.doc, c)
         if kind == 'tangency' and len(x['names']) == 2 and not x['values'] and all(n in edges for n in x['names']):
             continue                            # a tangency between two edges leaves the ring as it is
-        demand(len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names'])
-               and kind in (None, 'coincidence'), 'the sketch holds a constraint that does not tie two points')
+        tie = len(x['names']) == 2 and not x['values'] and all(n in sketch.points for n in x['names']) \
+            and kind in (None, 'coincidence')
+        demand(tie or not only_ties, 'the sketch holds a constraint that does not tie two points')
+        if not tie:
+            continue
         p, q = x['names']
         demand(p not in ties and q not in ties, 'a point is tied twice')
         ties[p], ties[q] = (q, c), (p, c)
