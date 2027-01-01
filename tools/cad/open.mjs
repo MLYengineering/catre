@@ -1,0 +1,37 @@
+// Opens CATParts the way the program does and says for each whether its features give the solid stored in it.
+//
+//     node tools/cad/open.mjs PART [PART ...]
+//
+// One line of JSON for each: what was read, what was not, and `same`, which is true where volume, area and middle of the
+// rebuilt solid are those of the stored one. Files are named by their place in the list only. PYTHON names the interpreter.
+import { spawnSync } from 'node:child_process';
+import { Kernel, oc, lib } from './load.mjs';
+
+const { settle } = await lib('settle'), { loose } = await lib('planes'), WORD = 'The stored solid decides';
+const ask = `import sys, json
+from catre import studio
+raw = open(sys.argv[1], 'rb').read()
+out = dict(plan=None, notes=[], solid=None, unread=None)
+try:
+    out['plan'], out['notes'] = studio.read(raw)
+except ValueError as exc:
+    out['refused'] = str(exc)
+try:
+    out['solid'] = studio.solid(raw)
+except ValueError as exc:
+    out['unread'] = str(exc)
+print(json.dumps(out))`;
+
+export function opened(file) {
+  const r = spawnSync(process.env.PYTHON || 'python3', ['-c', ask, file], { cwd: new URL('../..', import.meta.url).pathname, maxBuffer: 1 << 30, encoding: 'utf8' });
+  if (r.status) return { state: 'failed', notes: [r.stderr.trim().split('\n').at(-1)] };
+  const { plan, notes, solid: data, unread, refused } = JSON.parse(r.stdout), K = new Kernel(oc);
+  let solid = null, why = unread; if (data) try { solid = K.fromFaces(data); } catch (e) { why = e.message; }
+  if (refused) return { state: 'refused', notes: [refused], solid: !!solid, unread: why };
+  if (!plan.operations.length) return { state: 'no feature', notes, solid: !!solid, unread: why };
+  const made = settle(K, plan, solid, loose), left = notes.filter(n => !made.same || !n.endsWith(WORD)), errors = Object.values(made.errors);
+  return { state: left.length ? 'in part' : errors.length ? 'not built' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, notes: left, errors, solid: !!solid, unread: why,
+    volume: made.shape && solid ? [K.volume(made.shape), K.volume(solid)].map(v => Math.round(v * 1000) / 1000) : null };
+}
+
+if (process.argv[1]?.endsWith('open.mjs')) process.argv.slice(2).forEach((file, i) => { let r; try { r = opened(file); } catch (e) { r = { state: 'failed', notes: [String(e?.message || e)] }; } console.log(JSON.stringify({ part: i + 1, ...r })); });
