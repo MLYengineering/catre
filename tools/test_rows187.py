@@ -93,6 +93,23 @@ class Shipped(unittest.TestCase):
         doc.row(3)
         self.assertEqual(len(doc.types), types)
 
+    def test_a_stamp_written_short(self):
+        """A stamp below 5,120 takes one or two bytes, as every number does."""
+        spec = rows172.specification((ROOT/'examples/native/K5_13.CATPart').read_bytes())
+        doc = rows187.Spec(spec)
+        a, b = doc.spans[5]
+        o, _, tokens, _ = doc.row(5)
+        stamp = next(t for t in tokens if t.kind == 'stamp' and t.role == 'head')
+        self.assertEqual(stamp.end-stamp.start, 5)
+        row = bytearray(spec[a:stamp.start]+b'\xd5\xe0'+spec[stamp.end:b])
+        struct.pack_into('<I', row, 2, len(row))
+        struct.pack_into('<I', row, 9, struct.unpack_from('<I', row, 9)[0]-3)
+        found = rows187.Row(bytes(row), 0, len(row), doc.words, list(doc.types)).object()
+        self.assertEqual({k: found.get(k) for k in ('kind', 'role', 'serial', 'ident')}, {k: o.get(k) for k in ('kind', 'role', 'serial', 'ident')})
+        row[11+stamp.start-a-11] = 0xfe             # no number at all
+        with self.assertRaises(rows187.Stop):
+            rows187.Row(bytes(row), 0, len(row), doc.words, list(doc.types)).object()
+
     def test_a_type_that_no_row_brought_is_refused(self):
         made = bytearray(inline(rows172.specification((ROOT/'examples/native/K5_13.CATPart').read_bytes())))
         doc = rows187.Spec(bytes(made))
