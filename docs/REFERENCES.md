@@ -453,6 +453,10 @@ digests, aggregate results and independent synthetic tests are shared.
 [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
 reads each distinct profile. The 231d154 display reader exposed a
 64-run cap limit. Neither check establishes CATIA regeneration.
+The [Corpus observation on side bytes](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286200500)
+also exposed [44 reversed plane annotations](../formats/h238.md#a-correct-triangle-can-carry-the-wrong-face-side)
+in five generated documents with matching triangles. The slotted
+writer now carries each face side from the shell.
 
 [H-231](../formats/h231.md) uses A14 and A15 with A16 as the earlier
 control from [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43).

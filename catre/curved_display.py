@@ -130,7 +130,9 @@ def components(mesh,*,section=False,slotted=False):
             x,y,rad=walls[tag]
             reps.extend(X('1a003333')+pack('>6f',x,y,ctr[2],0.,0.,signs[tag]*rad))
             prefix=X('014201ff')+LE(len(strip))
-        if planar:
+        if slotted:
+            direction=solid.shell_sides[tag]
+        elif planar:
             direction=-1 if normal(*strip[:3])==(0.,0.,-1.) else 1
         else:direction=signs[tag]
         reps.extend(floats(*ctr,*half,*ctr,r)+bytes((direction&255,)))

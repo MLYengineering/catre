@@ -159,7 +159,21 @@ def _measure(data, solid, feature, *, slotted=False):
     need(unpack(header, 27, '6f') == bounds, 'section display bounds')
     smooth, triangles = set(), []
     maximum = 0.
-    for ids, chart in _triangles(scene, p, faces, points, bounds[5], {}, {}, check_normals=True):
+    reversed_planes = set()
+    if slotted:
+        # Independent of the stored shell. Only tangent planes on a slot
+        # meet an inward cylinder along a straight edge. The bore seam
+        # joins two cylinders and the end caps meet the arcs on curves.
+        for _, arc, pair in edges:
+            if arc:
+                continue
+            for i, j in (pair, pair[::-1]):
+                need(i < len(faces) and j < len(faces), 'invalid display adjacency')
+                opposite = faces[j][1]
+                if not faces[i][1] and opposite and opposite[-1] < 0:
+                    reversed_planes.add(faces[i][0])
+    for ids, chart in _triangles(scene, p, faces, points, bounds[5], {}, {}, check_normals=True,
+                                 reversed_planes=reversed_planes):
         triangles.append(ids)
         if chart:
             cx, cy, _, ax, ay, r = chart

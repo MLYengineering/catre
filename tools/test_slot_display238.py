@@ -40,6 +40,34 @@ class SlotDisplay(TestCase):
                 self.assertAlmostEqual(report['volume_mm3'], area*plan.length, delta=.002)
                 self.assertTrue(display.validate_cache(raw, read_regions(raw)))
 
+    def test_one_side_byte_leaves_the_mesh_unchanged(self):
+        from tools import brep206, display232
+        plan, raw, _ = _render(5., True)
+        nested = read_regions(raw)[36]
+        regions = read_regions(nested.payload)
+        reps = regions[13]
+        (view,), _ = display232.read(display232.unpacked(nested.payload))
+        body = brep206.shown(raw)[1]
+        self.assertEqual(display232.check(view, body, view.tags.group), [])
+        faces = display_check.records(reps.payload)[0]
+        reversed_planes = [tag for tag, chart, side in faces if not chart and side == 255]
+        self.assertEqual(len(reversed_planes), 1+2*len(plan.slots))
+        # Skip the stock entrance and select a reversed planar tool wall.
+        i = 14
+        for tag, chart, side in faces:
+            i += 73 if chart else 49
+            if tag == reversed_planes[-1]:
+                break
+        pos = nested.offset+reps.offset+i-1
+        self.assertEqual(raw[pos], 255)
+        stale = raw[:pos]+bytes([1])+raw[pos+1:]
+        data = read_regions(stale)[36].payload
+        self.assertEqual(read_regions(data)[12].payload, regions[12].payload)
+        (bad,), _ = display232.read(display232.unpacked(data))
+        self.assertEqual(display232.check(bad, body, view.tags.group), ['1 faces with the other side'])
+        with self.assertRaisesRegex(ValueError, 'display face direction'):
+            slot_display.verify(stale, plan)
+
     def test_equal_volume_move_is_not_the_same_slot(self):
         plan, raw, _ = _render(0., False)
         moved = replace(plan.slots[0], start=(-25, -19), end=(-16, -19))

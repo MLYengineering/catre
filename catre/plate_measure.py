@@ -190,7 +190,7 @@ def _facet_normal(a, b, c, normal, chart):
              'display plane normal')
 
 
-def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False):
+def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False, reversed_planes=()):
     """Decode byte-sized run lengths with u8 or big-endian u16 point ranks."""
     width = 2 if len(points) >= 255 else 1
     need(scene[p+4:p+8] in (bytes.fromhex('00 03 02 0a'), bytes.fromhex('00 04 02 0a')) and scene[p+8] == len(faces),
@@ -204,6 +204,9 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check
         if check_normals:
             normal = None if chart else unpack(scene, p+8, '3f')
             sign = chart[-1] if chart else normal[2]
+            if face in reversed_planes:
+                need(not chart and normal[2] == 0., 'expected vertical slot wall')
+                sign = -1
             need(direction == (255 if sign < 0 else 1), 'display face direction')
         if face in floor_ranks:
             need(not chart and direction == 255 and unpack(scene, p+8, '3f') == (0, 0, -1),

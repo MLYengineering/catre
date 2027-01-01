@@ -188,6 +188,10 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
     mask=int.from_bytes(bits[:-2],'little')
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
     flip={tag:(mask>>(4+i))&1 for i,tag in enumerate(roster)}
+    if slotted:
+        # The display describes the side of each underlying chart. A
+        # vertical tangent plane of the tool turns inward in the result.
+        result.shell_sides = {tag: 1-2*bit for tag, bit in flip.items()}
     nodes={f:face_cycles(book,f) for f in sorted(roster)}
     anchors=_sharp_anchors(book,nodes,sharp_sides) if sharp_sides else {}
     coords,edges,faces,radials,walls={},{},{},{},{}
