@@ -64,7 +64,9 @@ export const lies = (op, ops) => op.axis === undefined || Math.abs(dot(planeOf(o
 // The same plan with every sketch in a frame of its own and no planes.
 export function loose(plan) {
   const ops = new Map(plan.operations.map(o => [o.name, o]));
-  return { ...plan, operations: plan.operations.filter(o => o.kind !== 'plane').map(o => {
+  // A limit at a face goes to the plane that face lies in.
+  const at = o => o.upto ? { ...o, upto: Object.fromEntries(Object.entries(o.upto).map(([k, { at }]) => [k, { at }])) } : o;
+  return { ...plan, operations: plan.operations.filter(o => o.kind !== 'plane').map(at).map(o => {
     if (!o.on && !ops.get(o.plane)) return o;
     const f = frameOf(o, ops), { on, down, ...rest } = o, v = down ? mul(f.v, -1) : f.v;
     return { ...rest, plane: 'frame', frame: [f.o, f.h, v], ...(down ? { y: -o.y } : {}) };
