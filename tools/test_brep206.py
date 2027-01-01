@@ -1,4 +1,5 @@
 """H-206. The stored boundary and controls that break one relation at a time. Standard library only."""
+from collections import Counter
 import json
 from math import pi
 import os
@@ -178,6 +179,219 @@ class Relations(unittest.TestCase):
     def test_rounding_below_zero_is_no_error(self):
         from struct import pack
         self.assertEqual(self.relation(b'\x0a\x01\0'+pack('<6d', -1, 1, -1e-15, 0, 1, 1e-15), 0x24).slack, 1e-15)
+
+
+    def test_between_two_samples(self):
+        from struct import pack
+        body = b'\x0a\x05\0'+pack('<5d', 0, 2, .028, 0, 5)+b'\x83'+pack('<3d', 0, 1, 2)+pack('<3d', 5, 3, 0)
+        link = self.relation(body+pack('<3d', 0, 2, .028))
+        self.assertEqual((link.bracket(.5), link.bracket(1.5), link.bracket(1), link.bracket(2.0001)), ((3, 5), (0, 3), (3, 3), (0, 3)))
+        with self.assertRaises(b.Open):
+            link.bracket(2.5)
+
+
+class Lines(unittest.TestCase):
+    """Class 18 with its mode as two bytes and as one compact byte."""
+    def line(self, body):
+        data = b'\x05'+body                                  # from record 2: one back
+        return b.pcurve(b.Book({2: b.Record(2, b.LINE, 3, 0, 0, len(data), data)}, 0, 0, 0), 2)
+
+    def test_modes(self):
+        from struct import pack
+        for wide, short, body in ((b'\0\0', b'\1', pack('<6d', 1, 2, 0, 1, -3, 4)), (b'\1\0', b'\5', pack('<3d', 1, -3, 4)),
+                                  (b'\2\0', b'\x09', pack('<3d', 2, -3, 4))):
+            self.assertEqual(self.line(wide+body), self.line(short+body))
+        self.assertEqual(self.line(b'\5'+pack('<3d', 1, -3, 4)).at(2), (1, 2))
+        self.assertEqual(self.line(b'\x09'+pack('<3d', 1, -3, 4)).at(2), (2, 1))
+
+    def test_other_modes_are_refused(self):
+        from struct import pack
+        for mode in (b'\0', b'\2', b'\x0d', b'\3\0'):
+            with self.assertRaises(b.Open):
+                self.line(mode+pack('<3d', 1, -3, 4))
+
+    def test_speed(self):
+        """On an offset surface the parameter is not the length in the chart."""
+        from struct import pack
+        self.assertEqual(self.line(b'\0\0'+pack('<6d', 1, 2, 0, .5, -3, 4)).at(2), (1, 3))
+        with self.assertRaises(b.Open):
+            self.line(b'\0\0'+pack('<6d', 1, 2, 0, 0, -3, 4))
+
+
+class Forms(unittest.TestCase):
+    """Records made here: a circle with arc numbers, a cylinder with the chart of its source, a signed arc number."""
+    def book(self, kind, data):
+        return b.Book({2: b.Record(2, kind, 3, 0, 0, len(data), data)}, 0, 0, 0)
+
+    def test_circle_with_arc_numbers(self):
+        from struct import pack
+        head, rest = b'\x05'+pack('<2d', 1, 2), pack('<3d', 5, 0, 3)+b'\1'+pack('<d', 0)
+        plain = b.pcurve(self.book(b.CIRCLE, head+rest), 2)
+        self.assertEqual(b.pcurve(self.book(b.CIRCLE, head+pack('<2I', 1, 1)+rest), 2), plain)
+        with self.assertRaises(b.Open):
+            b.pcurve(self.book(b.CIRCLE, head+pack('<2I', 1, 2)+rest), 2)
+
+    def test_offset_cylinder_keeps_the_chart(self):
+        """A quarter of a turn on the source of radius 2 is a quarter of a turn on the result of radius 5."""
+        from struct import pack
+        body = pack('<3d', 0, 0, 0)+b'\0'+pack('<6d', 1, 0, 0, 0, 1, 0)+pack('<5d', 5, 0, 4*pi, -1, 1)
+        s = b.surface(self.book(b.CYLINDER, body+b'\6'+pack('<d', 2.5)), 2)
+        self.assertLess(abs(s.at(pi, 0)[1]-5), 1e-12)
+        own = b.surface(self.book(b.CYLINDER, body+b'\x07'), 2)
+        self.assertGreater(abs(own.at(pi, 0)[1]-5), 1)
+
+    def test_signed_arc_number(self):
+        from struct import pack
+        data = b'\x81\x05'+pack('<di', .5, -1)
+        self.assertEqual(b.stations(self.book(b.STATION, data), 2), {1: (.5, -1)})
+        c = b.Pcurve(1, b.JET, 0, (), knots=(-4., -2., -1., 0., 3.), lead=3)
+        self.assertEqual(c.parameter(.5, -1), -1.5)
+
+
+class InSpace(unittest.TestCase):
+    """The curve in space has the parameter of the chart curve that its record names first."""
+    def setUp(self):
+        self.book, self.h = b.shown((ROOT/'examples/native/K5_13.CATPart').read_bytes())
+
+    def test_first_and_not_second(self):
+        edges = self.h.solid.edges.values()
+        self.assertEqual(Counter(b.leading(self.book, e) for e in edges), {True: 14, None: 4})
+
+    def test_read_on_the_second_curve_it_misses(self):
+        """The same number on the second chart curve gives another point, here 70 mm away."""
+        from math import dist
+        far = []
+        for f in (f for faces in self.h.solid.shells.values() for f in faces):
+            for q in f.loops:
+                for k, u in enumerate(q.uses):
+                    e = self.h.solid.edges[u.edge]
+                    w, names = b.in_space(self.book, e)
+                    c = self.h.curves[u.curve]
+                    far.append((names[0] == u.curve, dist(self.h.surfaces[f.tag].at(*c.at(e.stations[0][w][0])), self.h.places[e.start])))
+        self.assertLess(max(d for first, d in far if first), 1e-9)
+        self.assertGreater(max(d for first, d in far if not first), 10)
+
+    def test_a_corner_between_samples_stays_between_them(self):
+        face = next(s for s in self.h.surfaces.values() if s.kind == b.PLANE)
+        line = b.Pcurve(1, b.LINE, 0, (0., 0.), (1., 0.), span=(0., 1.))
+        self.assertAlmostEqual(b.nearest(face, line, face.at(5., 0.), (4., 6.)), 5, 9)        # outside of its stored span
+        with self.assertRaises(b.Open):
+            b.nearest(face, line, face.at(5., 0.), (1., 2.))
+
+    def test_another_parameter_is_found(self):
+        from dataclasses import replace
+        e = next(e for e in self.h.solid.edges.values() if b.leading(self.book, e))
+        w, _ = b.in_space(self.book, e)
+        value, arc = e.stations[0][w]
+        self.h.solid.edges[e.tag] = replace(e, stations=({**e.stations[0], w: (value+.01, arc)}, e.stations[1]))
+        self.assertTrue(any('another parameter in space' in x for x in b.check(self.h, self.book)))
+
+    def test_it_replaces_a_missing_station(self):
+        """Without the station on the first chart curve the same limits follow."""
+        from dataclasses import replace
+        for e in list(self.h.solid.edges.values()):
+            w, names = b.in_space(self.book, e)
+            if b.leading(self.book, e):
+                c = b.pcurve(self.book, names[0])
+                bare = replace(e, stations=tuple({w: x[w]} for x in e.stations))
+                self.assertEqual(b.mapped(self.book, bare, c)[:2], b.mapped(self.book, e, c)[:2])
+                self.assertEqual(b.mapped(self.book, bare, c)[2], 'space')
+
+
+class Inside(unittest.TestCase):
+    """What the corners do not show. Found by a review of H-216."""
+    @staticmethod
+    def edge(bulge):
+        """One edge on two planes at a right angle: a line, and a spline of 13 knots that leaves it in one interval only."""
+        from types import SimpleNamespace as Any
+        knots = tuple(float(k) for k in range(13))
+        rows = tuple((k, 0., 1., 0., 0., bulge if k == 4 else 0.) for k in knots)
+        faces = [Any(tag=t, loops=[Any(tag=t, uses=[Any(edge=1, curve=t)])]) for t in (5, 6)]
+        return Any(solid=Any(shells={0: faces}), limits={(5, 0): (0., 12., ''), (6, 0): (12., 0., '')},
+                   surfaces={5: b.Surface(5, b.PLANE, (0., 0., 0.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.)),
+                             6: b.Surface(6, b.PLANE, (0., 0., 0.), (1., 0., 0.), (0., 0., 1.), (0., -1., 0.))},
+                   curves={5: b.Pcurve(5, b.JET, 5, rows, knots=knots, span=(0., 12.)),
+                           6: b.Pcurve(6, b.LINE, 6, (0., 0.), (1., 0.), span=(0., 12.))})
+
+    def test_a_spline_that_is_wrong_between_two_knots(self):
+        self.assertLess(b.apart(self.edge(0.), 1), 1e-7)
+        self.assertGreater(b.apart(self.edge(.5), 1), .005)
+
+    def test_a_sliver_says_nothing_about_its_sign(self):
+        """Two long edges 0.0005 mm apart: nothing is reported. At 0.05 mm the wrong direction is."""
+        from types import SimpleNamespace as Any
+        for width, silent in ((5e-4, True), (.05, False)):
+            lines = [b.Pcurve(1, b.LINE, 5, (0., 0.), (1., 0.)), b.Pcurve(2, b.LINE, 5, (10., 0.), (0., 1.)),
+                     b.Pcurve(3, b.LINE, 5, (10., width), (-1., 0.)), b.Pcurve(4, b.LINE, 5, (0., width), (0., -1.))]
+            h = Any(way=lambda q: [(c, 0., 10. if k % 2 == 0 else width) for k, c in enumerate(lines)])
+            self.assertAlmostEqual(b._ring_area(h, None), 10*width, 12)
+            self.assertEqual(abs(b._ring_area(h, None)) <= .001*b._ring_length(h, None), silent)
+
+    def test_open_boundary_has_three_volumes(self):
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        self.assertLess(h.integrate()['spread'], 1e-6)
+        cap = next(t for t, s in h.surfaces.items() if s.kind == b.PLANE)
+        s = h.surfaces[cap]
+        h.surfaces[cap], h.total = replace(s, origin=tuple(o+.1*z for o, z in zip(s.origin, s.z))), None
+        self.assertGreater(h.integrate()['spread'], 1)
+        self.assertTrue(any('do not close' in x for x in b.check(h)))
+
+    def test_the_point_of_reference_does_not_matter(self):
+        """Faces read once for several volumes are taken about one far point. A body with a gap must give the same numbers."""
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        cap = next(t for t, s in h.surfaces.items() if s.kind == b.PLANE)
+        s = h.surfaces[cap]
+        h.surfaces[cap] = replace(s, origin=tuple(o+.01*z for o, z in zip(s.origin, s.z)))
+        near, h.total, h.memo = h.integrate(), None, {'origin': (9e3, -7e3, 5e3)}
+        far = h.integrate()
+        self.assertAlmostEqual(near['spread'], far['spread'], 4)
+        self.assertAlmostEqual(near['volume'], far['volume'], 4)
+        self.assertLess(b.dist(near['centroid'], far['centroid']), 1e-6)
+
+    def test_infinite_station_ends_in_open(self):
+        from struct import pack
+        data = b'\x81\x05'+pack('<di', 1.7e308, 1)
+        with self.assertRaises(b.Open):
+            b.stations(b.Book({2: b.Record(2, b.STATION, 3, 0, 0, len(data), data)}, 0, 0, 0), 2)
+
+
+class Cavity(unittest.TestCase):
+    """The first four bits of a shell: 1 outside, 8 around a cavity. A zero byte can stand before them."""
+    def shell(self, change):
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        tag = next(iter(h.solid.shells))
+        r = book.records[tag]
+        i = b.refs(r)[1]
+        book.records[tag] = replace(r, data=r.data[:i]+change(r.data[i:]))
+        return tag, b.solid(book, h.solid.tag), book
+
+    def test_marks(self):
+        tag, s, _ = self.shell(lambda d: d)
+        self.assertEqual(s.inner, ())
+        tag, s, _ = self.shell(lambda d: bytes([d[0] & 0xf0 | 8])+d[1:])
+        self.assertEqual(s.inner, (tag,))
+        for other in (0, 2, 9):
+            with self.assertRaises(b.Open):
+                self.shell(lambda d: bytes([d[0] & 0xf0 | other])+d[1:])
+
+    def test_a_zero_byte_before_the_bits(self):
+        _, s, book = self.shell(lambda d: b'\0'+d)
+        self.assertEqual(b.check(b.shape(book, s), book), [])
+
+    def test_a_cavity_must_be_negative(self):
+        """A second shell inside: turned inside out it is a cavity, as it is it contradicts its mark."""
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        (tag, faces), = h.solid.shells.items()
+        for member, silent in ((-1, True), (1, False)):
+            small = [replace(f, member=f.member*member) for f in faces]
+            two = replace(h, solid=replace(h.solid, shells={tag: faces, -1: small}, inner=(-1,)), total=None)
+            size = two.integrate()
+            size['volume'] = 1.                                  # the sum of both is zero here, only the marks are asked
+            self.assertEqual(not any('marked as' in x for x in b.check(two)), silent)
 
 
 class Controls(unittest.TestCase):

@@ -262,5 +262,6 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-198 | [Where does a sketch lie, and what has to be stored for a new plane?](H-198.md) |
 | H-225 | [Does CATIA build a feature tree that was written and never built?](H-225.md) |
 | H-226 | [What does a file store for a built feature, and how do we get there?](H-226.md) |
+| H-233 | [Do the sign rules hold in the older object streams?](H-233.md) |
 | H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |
 | H-234 | [Does the displayed mesh say whether a rebuilt solid is the right one?](H-234.md) |

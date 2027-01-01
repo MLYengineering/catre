@@ -32,7 +32,7 @@ from OCP.gp import gp_Ax2, gp_Ax22d, gp_Ax3, gp_Circ2d, gp_Dir, gp_Dir2d, gp_Pln
 from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal, TColStd_Array2OfReal
 from OCP.TColgp import TColgp_Array1OfPnt2d, TColgp_Array2OfPnt
 from OCP.TopAbs import TopAbs_SHELL
-from OCP.TopExp import TopExp_Explorer
+from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS, TopoDS_Solid
 
 from tools import brep206, radius207
@@ -79,6 +79,7 @@ def free(s):
         return Geom_BSplineSurface(grid, weight, ku, kv, mu, mv, *s.degree, False, False), (1., 1.)
     need(s.kind == 0x2c, f'{brep206.NAMES[s.kind]} in the kernel')
     plane = s.plane
+    need(plane.kind == PLANE, 'profile on a curved face in the kernel')
     frame = gp_Ax3(gp_Pnt(*plane.origin), gp_Dir(*plane.z), gp_Dir(*plane.x))
     line, _, _ = drawn(s.profile, (1., 1.), *s.profile.span)
     scale = 1/s.profile.radius if s.profile.kind == brep206.CIRCLE else 1.
@@ -138,7 +139,7 @@ def spline(c, scale):
 def face(h, f):
     """Trim the carrier with the stored loops. Loops are handed over in the direction the body runs them."""
     surface, scale = carrier(h.surfaces[f.tag])
-    wires = []
+    wires, room = [], min(TOLERANCE, max(1e-7, 2*h.gap, 2*h.slack))
     for q in sorted(f.loops, key=lambda q: not q.outer):
         wire = BRepBuilderAPI_MakeWire()
         order = list(range(len(q.uses)))
@@ -150,6 +151,9 @@ def face(h, f):
             need(e.IsDone(), 'edge refused')
             e = e.Edge()
             BRepLib.BuildCurves3d_s(e)
+            # The corners of the file meet within h.gap, which can be just above the fixed 1e-7 of the kernel.
+            for v in (TopExp.FirstVertex_s(e), TopExp.LastVertex_s(e)):
+                BRep_Builder().UpdateVertex(v, room)
             if (b > a) != (f.sign > 0):
                 e = TopoDS.Edge_s(e.Reversed())
             wire.Add(e)
@@ -183,10 +187,17 @@ def body(h, tolerance=TOLERANCE):
     return solid
 
 
-def volume(shape):
+def volume(shape, free=False):
+    """Three ways of the kernel. The plain one was off by 2.7 percent on faces with many knots, so it is not used.
+
+    The adaptive one is right there, but on an extruded spline it does not converge: against the area times
+    the height of a plate 1.16 percent above at 1e-3 and 0.68 below at 1e-9. For freeform faces it is Gauss-Kronrod, which is slow.
+    """
     p = GProp_GProps()
-    # Adaptive. The plain form was off by 2.7 percent on a patch of 25 m with many knots.
-    BRepGProp.VolumeProperties_s(shape, p, 1e-9, True, False)
+    if free:
+        need(BRepGProp.VolumePropertiesGK_s(shape, p, 1e-7, True, True, True) >= 0, 'volume in the kernel')
+    else:
+        BRepGProp.VolumeProperties_s(shape, p, 1e-9, True, False)
     c = p.CentreOfMass()
     return p.Mass(), (c.X(), c.Y(), c.Z())
 
@@ -209,7 +220,7 @@ def difference(a, b):
 
 def inspect(h):
     solid = body(h)
-    mine, (theirs, centre) = h.integrate(), volume(solid)
+    mine, (theirs, centre) = h.integrate(), volume(solid, any(s.kind in brep206.FREE for s in h.surfaces.values()))
     return dict(valid=BRepCheck_Analyzer(solid).IsValid(), volume_mm3=theirs,
                 volume_error_mm3=abs(theirs-mine['volume']), centroid_error_mm=brep206.dist(centre, mine['centroid']))
 

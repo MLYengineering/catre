@@ -45,6 +45,23 @@ def bits(book, h, count):
                     count['bit1', (1 if u.bits & 2 else -1) == grows*space] += 1
 
 
+def differ(book, e):
+    """Is the parameter on the second chart curve another number than in space? By its station, or else by the relation."""
+    try:
+        w, names = brep206.in_space(book, e)
+        if len(names) != 2:
+            return False
+        a, b = e.stations
+        if names[1] in a and names[1] in b:
+            return not brep206.leading(book, e, 1)
+        link, c = brep206.relation(book, w), brep206.pcurve(book, names[0])
+        there = [c.parameter(*x[w]) for x in (a, b)]
+        here = [link.other(names[0], t) for t in there] if link else [None]
+        return None not in here and max(abs(p-q) for p, q in zip(there, here)) > .001
+    except Open:
+        return False
+
+
 def slack(book, h, count, seen):
     """The two curves of an edge, lifted through their own surfaces, against the distance the edge allows itself."""
     cache = {}
@@ -129,6 +146,16 @@ def volume(book, tag, count, shown, seen, memo):
                   (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
             if h.surfaces[f.tag].kind in brep206.FREE:
                 count['loop of a freeform face has its sign', (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
+    for e in s.edges.values():
+        first, second = (brep206.leading(book, e, place) for place in (0, 1))
+        for name, same in (('first', first), ('second', second)):
+            if same is not None:
+                count['parameter in space is that of the chart curve named', name, same] += 1
+        if ('edge', e.tag) not in seen:             # once per stream. An edge tells only where the two numbers differ.
+            seen.add(('edge', e.tag))
+            count['distinct edge', 'all'] += 1
+            count['distinct edge', 'parameter on the first curve stated too', str(first)] += 1
+            count['distinct edge', 'first and second curve have different parameters', str(first)] += differ(book, e)
     for source, n in h.how.items():
         count['limits from', source] += n
     for f in (f for fs in s.shells.values() for f in fs):
@@ -140,6 +167,7 @@ def volume(book, tag, count, shown, seen, memo):
     for shell, v in h.integrate()['shells'].items():
         count['shell volume positive', v > 0] += 1
     count['findings', bool(bad)] += 1
+    count['with a cavity'] += bool(s.inner)
     count['volume positive', h.integrate()['volume'] > 0] += 1
     if shown:
         count['shown', 'placed'] += 1
