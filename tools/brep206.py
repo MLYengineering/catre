@@ -723,24 +723,62 @@ def through(book, tag):
     raise Open('chain of curves')
 
 
+def on_charts(book, tag, ends, how='space', depth=0):
+    """{chart curve: (both ends, how)} for a curve in space with the parameters of its ends.
+
+    The first curve of a relation has the same parameter, the second one follows through the relation. Each of them can
+    be a relation again. An end between two samples is the pair of both. None where a form is not read."""
+    need(depth < 6, 'chain of curves')
+    out = {}
+    for place, name in enumerate(refs(book.get(tag))[0]):
+        there, way = ends, how
+        if place:
+            link = relation(book, tag)
+            if link:
+                there = [link.other(link.first, t) for t in ends]
+                way = 'samples' if link.form == 5 else 'map'
+                if None in there:
+                    there, way = [link.bracket(t) for t in ends], 'between samples'
+            else:
+                there, way = None, 'corner'
+        if book.get(name).kind not in WRAPPER:
+            found = {name: (there, way)}
+        elif there is None or way == 'between samples':
+            found = {n: (None, 'corner') for n in below(book, name)}
+        else:
+            found = on_charts(book, name, there, way, depth+1)
+        for n, row in found.items():
+            if out.get(n, (None,))[0] is None:
+                out[n] = row
+    return out
+
+
+def below(book, tag, depth=0):
+    """Every chart curve under a curve in space."""
+    need(depth < 6, 'chain of curves')
+    if book.get(tag).kind not in WRAPPER:
+        return [tag]
+    return [n for name in refs(book.get(tag))[0] for n in below(book, name, depth+1)]
+
+
+def located(book, edge_, curve):
+    a, b = edge_.stations
+    w, names = in_space(book, edge_)
+    need(curve in below(book, w), 'curve is not one of the edge')
+    first = pcurve(book, names[0])
+    at = names[0] if names[0] in a and names[0] in b and names[0] != curve else w
+    return on_charts(book, w, [first.parameter(*x[at]) for x in (a, b)])[curve]
+
+
 def mapped(book, edge_, chart):
     """Start and end parameter on a chart curve, and how they are stored."""
     a, b = edge_.stations
     curve = chart.tag
     if curve in a and curve in b:
         return chart.parameter(*a[curve]), chart.parameter(*b[curve]), 'station'
-    w, names = in_space(book, edge_)
-    need(curve in names, 'curve is not one of the edge')
-    if curve == names[0]:
-        # The curve in space has the parameter of its first chart curve, in every form of the relation.
-        return chart.parameter(*a[w]), chart.parameter(*b[w]), 'space'
-    link = relation(book, w)
-    if link:
-        twin = pcurve(book, names[0])
-        ends = [link.other(twin.tag, twin.parameter(*x[twin.tag if twin.tag in a and twin.tag in b else w])) for x in (a, b)]
-        if None not in ends:
-            return *ends, 'samples' if link.form == 5 else 'map'
-    return None
+    # The curve in space has the parameter of its first chart curve, in every form of the relation.
+    ends, how = located(book, edge_, curve)
+    return (*ends, how) if ends and how != 'between samples' else None
 
 
 def leading(book, edge_, place=0):
@@ -761,14 +799,9 @@ def leading(book, edge_, place=0):
 
 
 def brackets(book, edge_, curve):
-    """For the second curve of a sampled relation: between which samples both ends of the edge lie."""
-    a, b = edge_.stations
-    w, _ = in_space(book, edge_)
-    link = relation(book, w)
-    if not link or link.form != 5 or link.second != curve:
-        return None
-    first = pcurve(book, link.first)
-    return [link.bracket(first.parameter(*x[w])) for x in (a, b)]
+    """For a curve behind a sampled relation: between which samples both ends of the edge lie."""
+    ends, how = located(book, edge_, curve)
+    return ends if how == 'between samples' else None
 
 
 def growth(book, edge_, use):
@@ -1132,7 +1165,8 @@ def check(h, book=None):
                 if any(a[1] != b[0] for a, b in zip(ring, ring[1:]+ring[:1])):
                     bad.append(f'loop {q.tag} is open')
                 size = _ring_area(h, q)
-                if not size*f.sign*(1 if q.outer else -1) > 0:
+                # A sliver no wider than 0.001 mm has an area of either sign. Then the loop says nothing.
+                if not size*f.sign*(1 if q.outer else -1) > 0 and not abs(size) <= .001*_ring_length(h, q):
                     bad.append(f'loop {q.tag} runs against its face sign')
                 for k, u in enumerate(q.uses):
                     lo, hi, _ = h.limits[q.tag, k]
@@ -1195,6 +1229,16 @@ def _ring_area(h, q):
                 t = (a+b)/2+x*(b-a)/2
                 total.append((c.at(t)[0]-first)*c.slope(t)[1]*(b-a)/2*w)
     return fsum(total)
+
+
+def _ring_length(h, q):
+    """Length of a loop in the chart, from nine points per piece."""
+    total = 0.
+    for c, lo, hi in h.way(q):
+        for a, b in c.pieces(lo, hi):
+            points = [c.at(a+(b-a)*k/8) for k in range(9)]
+            total += sum(dist(x, y) for x, y in zip(points, points[1:]))
+    return total
 
 
 def summary(h, book=None):

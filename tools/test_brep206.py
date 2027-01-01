@@ -317,6 +317,16 @@ class Inside(unittest.TestCase):
         self.assertLess(b.apart(self.edge(0.), 1), 1e-7)
         self.assertGreater(b.apart(self.edge(.5), 1), .005)
 
+    def test_a_sliver_says_nothing_about_its_sign(self):
+        """Two long edges 0.0005 mm apart: nothing is reported. At 0.05 mm the wrong direction is."""
+        from types import SimpleNamespace as Any
+        for width, silent in ((5e-4, True), (.05, False)):
+            lines = [b.Pcurve(1, b.LINE, 5, (0., 0.), (1., 0.)), b.Pcurve(2, b.LINE, 5, (10., 0.), (0., 1.)),
+                     b.Pcurve(3, b.LINE, 5, (10., width), (-1., 0.)), b.Pcurve(4, b.LINE, 5, (0., width), (0., -1.))]
+            h = Any(way=lambda q: [(c, 0., 10. if k % 2 == 0 else width) for k, c in enumerate(lines)])
+            self.assertAlmostEqual(b._ring_area(h, None), 10*width, 12)
+            self.assertEqual(abs(b._ring_area(h, None)) <= .001*b._ring_length(h, None), silent)
+
     def test_open_boundary_has_three_volumes(self):
         from dataclasses import replace
         book, h = b.shown(K5)

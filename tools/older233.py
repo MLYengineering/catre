@@ -1,10 +1,10 @@
-"""H-233. The A8/B5 object streams of R20, written again in the compact form that tools.brep206 reads.
+"""H-233. The object streams before R21, A8/B5 and E5, written again in the compact form that tools.brep206 reads.
 
     python3 -S -m tools.older233 PART          one line per volume
     python3 -S -m tools.older233 survey DEV MANIFEST.csv
 
-The older stream holds the same classes. It names records by object ID where the compact form counts
-back, and writes each sign as plus or minus one where the compact form has a bit. So every record is
+The older streams hold the same things, E5 under other class numbers. They name records by object ID where the compact form counts
+back, and write each sign as plus or minus one where the compact form has a bit. So every record is
 translated, and the graph, the checks and the integrals of H-206 run on it unchanged. Nothing is
 decided here: a record of another form keeps its bytes, and the reader refuses it.
 
@@ -24,6 +24,12 @@ from tools import brep206 as b
 from tools.brep206 import Open, need
 
 ENVELOPE = b'\xa8\x06\x7a'
+ENVELOPE_E5 = bytes.fromhex('e50d060100')
+# Class of the E5 streams: class of the compact form.
+E5 = {0x1f4: 0x5b, 0x20d: 0x65, 0x201: 0x60, 0x208: 0x61, 0x200: 0x5f, 0x209: 0x62, 0x1ff: 0x5e, 0x1fe: 0x5d, 0x0d: 0x05, 0x0e: 0x06,
+      0x96: 0x18, 0x97: 0x19, 0x98: 0x1a, 0x9b: 0x1d, 0xa0: 0x20, 0xaa: 0x21, 0xbf: 0x23, 0xc0: 0x24, 0xc1: 0x25,
+      0xc8: 0x27, 0xc9: 0x28, 0xca: 0x29, 0xcb: 0x2a, 0xcc: 0x2b, 0xd2: 0x2c, 0xd3: 0x2d, 0xd4: 0x2e, 0xd6: 0x30, 0xd7: 0x31,
+      0xd8: 0x32, 0xe7: 0x34, 0xf1: 0x37, 0xf4: 0x37, 0xf3: 0x39, 0xfb: 0x3b}
 WIDTH = {0xb5: 8, 0xa8: 11, 0xb7: 10}
 COUNTED = (b.SOLID, b.REGION, 0x5b, 0x05, 0x37, 0x3b, 0x40)        # references with a count in both forms
 SINGLE = (0x2e, 0x5d, 0x31, 0x18)                                  # the compact form writes no count, the rest is the same
@@ -32,36 +38,48 @@ SINGLE = (0x2e, 0x5d, 0x31, 0x18)                                  # the compact
 # The journal ----------------------------------------------------------------------------------
 
 def journal(stream):
-    """Object ID: (class, start, payload start, end). Every record is counted, nothing is searched."""
+    """Object ID: (class of the compact form, start, payload start, end), the listed groups, and if it is E5.
+
+    Every record is counted, nothing is searched. An E5 class without a counterpart gets 1000 hex added."""
     need(len(stream) > 9 and stream[0] == 1 and unpack_from('<I', stream, 1)[0] == len(stream)-5, 'not an object stream')
     first = 9+unpack_from('<I', stream, 5)[0]
     found = []
     for p in (first, first+4+unpack_from('<I', stream, first)[0] if first+4 <= len(stream) else -1):
-        if 0 < p < len(stream)-3 and stream[p:p+2] in (b'\x0b\0', b'\x01\0') and stream[p+2]:
+        if 0 < p < len(stream)-3 and stream[p:p+2] in (b'\x0b\0', b'\x01\0', b'\x03\0') and stream[p+2]:
             found.append(p)
     need(len(found) == 1, 'preface')
+    e5 = stream[found[0]] == 3
     count, p = b.counter(stream, found[0]+2)
     listed, p = b.counter(stream, p)
     shown = []
     for _ in range(listed):
         tag, p = b.counter(stream, p)
         shown.append(tag)
-    need(stream[p:p+2] in (b'\x17\0', b'\x17\1') and stream[p+2:p+5] == ENVELOPE, 'no A8/B5 journal')
-    p += 13
+    head = ENVELOPE_E5 if e5 else ENVELOPE
+    need(stream[p:p+2] in (b'\x17\0', b'\x17\1') and stream[p+2:p+2+len(head)] == head, 'no older journal')
+    p += 15 if e5 else 13
+    need(p <= len(stream), 'journal size')
     end, out = p+unpack_from('<I', stream, p-4)[0], {}
     need(end <= len(stream), 'journal size')
     for _ in range(count):
-        need(p+11 <= end, 'journal size')
+        need(p+13 <= end or not e5 and p+8 <= end, 'journal size')
         lead, flags, kind = stream[p:p+3]
-        need(lead in WIDTH and flags in ((11,) if lead == 0xb7 else (3, 19, 131, 147)), 'journal record')
-        body = p+WIDTH[lead]
-        size = unpack_from('<I', stream, p+3)[0] if lead == 0xa8 else stream[p+3]
-        tag = unpack_from('<I', stream, p+(7 if lead == 0xa8 else 4))[0]
+        if e5:
+            need(lead == 0xe5 and (flags == 13 and kind in (3, 0x13, 0x43, 0x53, 0x83, 0xc3) or flags == 15 and kind in (0x0b, 0x4b)), 'journal record')
+            body = p+flags
+            kind, size, tag = unpack_from('<HII', stream, p+3)
+            kind = E5.get(kind, 0x1000+kind)
+        else:
+            need(lead in WIDTH and flags in ((11,) if lead == 0xb7 else (3, 19, 131, 147)), 'journal record')
+            body = p+WIDTH[lead]
+            need(body <= end, 'journal size')
+            size = unpack_from('<I', stream, p+3)[0] if lead == 0xa8 else stream[p+3]
+            tag = unpack_from('<I', stream, p+(7 if lead == 0xa8 else 4))[0]
         need(body+size <= end and tag not in out, 'journal record')
         out[tag] = kind, p, body, body+size
         p = body+size
     need(p == end, 'journal size')
-    return out, tuple(shown)
+    return out, tuple(shown), e5
 
 
 # One record -----------------------------------------------------------------------------------
@@ -246,7 +264,10 @@ def relation(tag, d):
         size = {1: 48, 2: 64, 3: 80}.get(form, 0)
         need(len(body) == size+4, 'relation form')
         return head+bytes([10, form, 0])+body[:size]
-    form, i = number(d, i+1)
+    if d[i+1:i+3] == b'\5\0' and len(d) > i+44 and len(d)-i not in (51, 55, 71, 87):
+        form, i = 5, i+3
+    else:
+        form, i = number(d, i+1)
     size = {1: 48, 2: 64, 3: 80}.get(form)
     if size:
         need(len(d) == i+size+1, 'relation form')
@@ -257,7 +278,19 @@ def relation(tag, d):
     return head+b'\x0a\5\0'+d[i:i+40]+count(n)+d[at:at+16*n+24]
 
 
-def payload(tag, kind, d):
+def e5(kind, d):
+    """What an E5 record leaves out or writes wider than an A8/B5 one of the same class."""
+    if kind == b.PLANE:
+        origin, mask = d[1:25], d[25]
+        at = 26+8*(6-bin(mask & 63).count('1'))
+        need(d[:1] == b'\x80' and mask < 64 and len(d) == at+48 and unpack_from('<2d', d, at) == (1., 1.), 'plane form')
+        return origin+bytes([mask | 0x40])+d[26:at]+d[at+16:]
+    return d
+
+
+def payload(tag, kind, d, wide=False):
+    if wide and kind == b.PLANE:
+        return e5(kind, d)
     if kind in COUNTED:
         links, i = names(d)
         return count(len(links))+b''.join(back(tag, t) for t in links)+d[i:]
@@ -272,7 +305,7 @@ def payload(tag, kind, d):
         return station(tag, d)
     if kind in b.WRAPPER:
         return relation(tag, d)
-    if kind in (b.EDGE, 0x30, *SINGLE, b.CIRCLE, b.JET, 0x1d, 0x2c):
+    if kind in (b.EDGE, 0x30, *SINGLE, b.CIRCLE, b.JET, 0x1a, 0x1d, 0x21, 0x2c, 0x2d):
         links, i = names(d)
         need(len(links) in {b.EDGE: (4, 5), 0x30: (2,)}.get(kind, (1,)), 'references')
         head, rest = b''.join(back(tag, t) for t in links), d[i:]
@@ -280,10 +313,25 @@ def payload(tag, kind, d):
             rest = circle(rest)
         elif kind == b.JET:
             rest = spline(tag, rest)
+        elif kind == b.LINE and wide:
+            need(len(rest) == 48, 'line form')
+            rest = b'\0\0'+rest
+        elif kind == 0x1a and wide:
+            need(len(rest) == 80 and rest[16:24] == b'\1\0\0\0\1\0\0\0', 'ellipse form')
+            rest = rest[:16]+b'\5\5'+rest[24:]
+        elif kind == 0x1d and wide:
+            need(len(rest) == 101 and rest[32:35] == b'\1\0\x81' and rest[59:61] == b'\7\0', 'great circle form')
+            rest = rest[:32]+b'\x41\1\0\x81'+rest[35:59]+b'\x41\7\0'+rest[61:]
+        elif kind == 0x21 and wide:
+            need(rest[:2] == b'\0\0', 'spline form')
+            degree, knots, many, lead, i, _ = axis(rest, 2)
+            n = len(knots)
+            rest = (b'\0\0'+pack('<2I', degree, n)+b'\0'+pack('<I', lead)+pack(f'<{n}d', *knots)+b'\0'+pack(f'<{n}I', *many)
+                    + rest[i:]+b'\xfe\xff')
         elif kind == 0x1d:
             need(len(rest) == 99 and rest[32:34] == b'\5\x81' and rest[58:59] == b'\x1d', 'great circle form')
             rest = rest[:32]+b'\x41\1\0\x81'+rest[34:58]+b'\x41\7\0'+rest[59:]
-        elif kind == 0x2c:
+        elif kind == 0x2c and not wide:
             a, j = number(rest, 72)
             c, j = number(rest, j)
             need(j == len(rest), 'extrusion form')
@@ -314,11 +362,11 @@ def book(stream):
     """The whole stream as a Book of tools.brep206, and the groups its preface lists.
 
     A record that does not translate keeps its class and gets an empty payload. Whoever needs it is refused."""
-    found, shown = journal(stream)
+    found, shown, wide = journal(stream)
     out, why = {}, {}
     for tag, (kind, start, body, end) in found.items():
         try:
-            data = payload(tag, kind, stream[body:end])
+            data = payload(tag, kind, stream[body:end], wide)
         except (Open, StructError, IndexError) as error:
             data, why[tag] = b'', f'class {kind:02x}: {error}'
         out[tag] = b.Record(tag, kind, 3, start, body, end, data)
@@ -349,9 +397,10 @@ def one(job):
     try:
         stream, _, _ = b.extents(raw)
         new, listed, why = book(stream)
+        family = 'E5' if journal(stream)[2] else 'A8/B5'
     except Open as error:
         return Counter({('file', str(error)): 1})
-    count['file', 'A8/B5 journal'] += 1
+    count['file', 'journal'] += 1
     final, memo = set(last(new, listed)), {}
     count['files with a last group'] += bool(final)
     for text in why.values():
@@ -379,6 +428,7 @@ def one(job):
                        for v in runs.values())
             name = ' x '.join(['sense', *(n for i, n in enumerate(('shell number', 'face sign', 'loop sign')) if k >> i & 1)])
             count['each way once with', name, good] += 1
+        count['as often one way as the other', all(sum(x[0]*x[1]*x[2] for x in v) == 0 for v in runs.values())] += 1
         try:
             h = b.shape(new, s, memo=memo)
         except Open as error:
@@ -387,6 +437,8 @@ def one(job):
         count['placed'] += 1
         bad = b.check(h, new)
         count['without finding', not bad] += 1
+        for kind in {''.join(c for c in text if c.isalpha() or c == ' ').strip()[:40] for text in bad}:
+            count['finding', kind] += 1
         count['volume positive', h.integrate()['volume'] > 0] += 1
         for m in mine:
             count[m, 'placed'] += 1
@@ -397,7 +449,7 @@ def one(job):
             same = b.leading(new, e)
             if same is not None:
                 count['parameter in space is that of the first chart curve', same] += 1
-    return count
+    return Counter({(family, *(k if isinstance(k, tuple) else (k,))): n for k, n in count.items()})
 
 
 def survey(folder, manifest, workers=4):

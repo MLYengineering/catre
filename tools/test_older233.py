@@ -69,6 +69,51 @@ def older(book, r):
     return many(tags)+rest
 
 
+NUMBER = {0x5b: 0x1f4, b.SOLID: 0x20d, b.REGION: 0x201, b.SHELL: 0x208, b.FACE: 0x200, b.LOOP: 0x209, b.EDGE: 0x1ff, b.VERTEX: 0x1fe,
+          b.POINT: 0x0d, b.STATION: 0x0e, b.LINE: 0x96, b.CIRCLE: 0x97, 0x23: 0xbf, 0x24: 0xc0, 0x25: 0xc1, b.PLANE: 0xc8, b.CYLINDER: 0xc9}
+
+
+def oldest(book, r):
+    """One compact record of K5.13 in the E5 form: everything wide, lines without a mode, planes without their zeros."""
+    data = older(book, r)
+    if r.kind == b.PLANE:
+        s = b.surface(book, r.tag)
+        parts = (*s.x, *s.y)
+        mask = sum(1 << k for k, x in enumerate(parts) if x == 0)
+        return (b'\x80'+pack('<3d', *s.origin)+bytes([mask])+b''.join(pack('<d', x) for x in parts if x != 0)
+                + pack('<2d', 1, 1)+pack('<4d', *(s.domain or (-1., 1., -1., 1.))))
+    if r.kind in (b.LINE, b.CIRCLE):
+        c = b.pcurve(book, r.tag)
+        if r.kind == b.LINE:
+            return many([c.support])+pack('<6d', *c.a, *c.b, *c.span)
+        return many([c.support])+pack('<2d', *c.a)+pack('<2I', 1, 1)+pack('<5d', c.radius, *c.span, c.turn, 0)
+    if r.kind == b.FACE:
+        tags, i = o.names(data)
+        return data[:i]+one(b.sign(data, i)[0] > 0)
+    tags, i = o.names(data) if r.kind != b.PLANE else ([], 0)
+    if r.kind == b.SHELL:
+        n, j = b.counter(data, i)
+        return data[:j]+one(True)+data[j+1:-1]+b'\xff\xff'
+    if r.kind == b.LOOP:
+        n, j = b.counter(data, i)
+        return data[:j]+b''.join(one(x == 5) for x in data[j:j+3])+data[j+3:-1]+bytes(2)
+    if r.kind == b.STATION:
+        rows = b''.join(pack('<di', value, arc) for value, arc in b.stations(book, r.tag).values())
+        return many(tags)+ident(len(tags))+rows
+    if r.kind in b.WRAPPER:
+        if len(tags) != 2:
+            return many(tags)+b'\x81\0\0'+bytes(28)
+        return data[:i+1]+bytes([data[i+1] >> 2, 0])+data[i+2:-1]+bytes(4)
+    return data
+
+
+def journal_e5(rows, listed):
+    body = b''.join(b'\xe5\x0d\3'+pack('<HII', NUMBER[kind], len(data), tag)+data for tag, kind, data in rows)
+    text = b'V5R19'
+    out = pack('<I', len(text))+text+b'\3\0'+ident(len(rows))+many(listed)+b'\x17\0'+o.ENVELOPE_E5+bytes(4)+pack('<I', len(body))+body
+    return b'\1'+pack('<I', len(out))+out
+
+
 def journal(rows, listed):
     """B5 frames, or A8 ones where the payload is long, in the envelope of H-210."""
     body = b''
@@ -131,7 +176,8 @@ class Translated(unittest.TestCase):
             tag, _, data = self.rows[at]
             tags, i = o.names(data)
             n, i = b.counter(data, i)
-            i += 1 if kind == b.SHELL else 3
+            wide = data[i:i+2] == b'\1\0' or data[i:i+2] == b'\xff\xff'
+            i += (1 if kind == b.SHELL else 3)*(1+wide)
             for k in range(n if kind == b.SHELL else 3*n):
                 bad = bytearray(data)
                 bad[i+2*k:i+2*k+2] = one(bad[i+2*k] != 1)
@@ -147,18 +193,30 @@ class Translated(unittest.TestCase):
     def test_a_number_that_is_no_sign_is_refused(self):
         at = next(i for i, r in enumerate(self.rows) if r[1] == b.LOOP)
         tag, kind, data = self.rows[at]
-        bad = data[:-3]+b'\2\0'+data[-1:]
+        end = 2 if data[-2:] == bytes(2) else 1
+        bad = data[:-2-end]+b'\2\0'+data[-end:]
         new, _, why = self.read([*self.rows[:at], (tag, kind, bad), *self.rows[at+1:]])
         self.assertIn(tag, why)
         with self.assertRaises(b.Open):
             b.solid(new, self.body.solid.tag)
 
 
+class TranslatedE5(Translated):
+    """The same tests on the E5 form."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = [(t, k, oldest(cls.book, cls.book.records[t]) if t != cls.group else d) for t, k, d in cls.rows]
+
+    def read(self, rows=None, listed=None):
+        return o.book(journal_e5(rows or self.rows, [self.group] if listed is None else listed))
+
+
 class Journal(unittest.TestCase):
     ROWS = [(5, 0x5b, b'\x80'), (300, 0x05, b'\x81\x85'), (7, 0x34, bytes(300))]
 
     def test_frames(self):
-        found, shown = o.journal(journal(self.ROWS, [5, 300]))
+        found, shown, wide = o.journal(journal(self.ROWS, [5, 300]))
         self.assertEqual(shown, (5, 300))
         self.assertEqual({t: (r[0], r[3]-r[2]) for t, r in found.items()}, {5: (0x5b, 1), 300: (5, 2), 7: (0x34, 300)})
 
@@ -204,10 +262,11 @@ class Numbers(unittest.TestCase):
 @unittest.skipUnless(os.getenv('CATRE_DEV206') and os.getenv('CATRE_MANIFEST206'), 'no development parts')
 class Development(unittest.TestCase):
     def test_counts(self):
-        c = o.survey(os.environ['CATRE_DEV206'], os.environ['CATRE_MANIFEST206'])['counts']
-        self.assertEqual(c['each way once with']['sense x shell number x face sign'], {'True': c['graphs']})
-        self.assertEqual(c['without finding'], {'True': c['placed']})
-        self.assertEqual(c['volume positive'], {'True': c['placed']})
+        counts = o.survey(os.environ['CATRE_DEV206'], os.environ['CATRE_MANIFEST206'])['counts']
+        for c in (counts['A8/B5'], counts['E5']):
+            self.assertEqual(c['as often one way as the other'], {'True': c['graphs']})
+            self.assertEqual(c['volume positive'], {'True': c['placed']})
+        self.assertEqual(counts['A8/B5']['without finding'], {'True': counts['A8/B5']['placed']})
 
 
 if __name__ == '__main__':
