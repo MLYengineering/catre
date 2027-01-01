@@ -94,3 +94,18 @@ test('what has no counterpart is refused or noted, never changed in silence', as
   assert.throws(() => macroFor(...of([...body, ring, { ...row, features: ['c'] }])), /pattern of a pattern/); assert.throws(() => macroFor(...of([...body, { id: 't', type: 'translate', name: 'T', dx: 5 }, row])), /stands before a transformation/);
   const order = [{ id: 'a', type: 'pad' }, { id: 'B', type: 'body' }, { id: 'b', type: 'pad' }, { id: 'o', type: 'booladd', body: 'B' }, { id: 'c', type: 'pad' }]; assert.deepEqual([...bodiesOf(order).values()], ['main', 'main', 'B', 'main', 'main']);
 });
+test('mirrored holes, lost threads, turned constraints and plain thread names', async () => {
+  const { lib } = await import('./load.mjs'), { planFor } = await lib('plan'), { macroFor } = await lib('macro'), { read } = await lib('solidcraft');
+  const of = features => { const b = good(...features), doc = { name: 't', features, parameters: [] }; return [b.K, doc, b]; };
+  const cube = [rect('s1', -40, -40, 80, 80), pad('p1', 's1', 20)];
+  // A hole along X, mirrored at a plane that swaps X and Y, has to run along Y.
+  const b0 = good(...cube), wall = face(b0, 0, 40), spot = { id: 's2', type: 'sketch', name: 's2', support: wall, constraints: [], entities: [P('m', 20, 0, { hole: true })] }, hole = { id: 'h', type: 'hole', name: 'H', sketch: 's2', diameter: 4, limit: dim(10) };
+  const text = macroFor(...of([...cube, spot, hole, fixed('q', [0, 0, 0], [Math.SQRT1_2, -Math.SQRT1_2, 0]), { id: 'm', type: 'mirror', name: 'M', features: ['h'], plane: 'q' }])), calls = text.split('\n').filter(l => /NewHole\(/.test(l) && !/^(Function|Sub)/.test(l)), planes = calls.map(l => text.split('\n').find(q => q.includes(`${/Plane\w+/.exec(l)[0]} = `)) || l);
+  assert.equal(calls.length, 2); assert.match(planes[0], /PlaneYZ/); assert.match(planes[1], /PlaneZX/);
+  const bolt = [disc('s1', 0, 0, 5), pad('p1', 's1', 20), { id: 't', type: 'thread', name: 'Thread.1', faces: [{ k: 'face', f: 'p1:side:k', at: [5, 0, 10], kind: 'cylinder' }], limitFace: { k: 'face', f: 'p1:end' }, designation: 'M10', pitch: 1.5, depth: 10 }, { id: 'x', type: 'translate', name: 'X', dx: 5 }];
+  const r = planFor(...of(bolt)); assert.equal(r.how, 'solid'); assert.deepEqual(r.plan.left, ['Thread.1']);
+  const held = rect('s2', 20, -5, 10, 10); held.constraints = [{ id: 'c1', type: 'horizontal', refs: ['ab'] }, { id: 'c2', type: 'vertical', refs: ['bc'] }];
+  const ops = planFor(...of([...cube, held, pocket('k', 's2', 5, { reverse: true }), { id: 'c', type: 'circpattern', name: 'C', features: ['k'], axis: 'Z', count: 3, angle: 180 }])).plan.operations.filter(o => o.kind === 'pocket'); assert.ok(ops.length > 1 && ops[0].profile.constraints?.length); assert.ok(ops.slice(1).every(o => !o.profile.constraints));
+  const bytes = new TextEncoder().encode(JSON.stringify({ format: 'solidcraft/40', name: 't', units: 'mm', params: [], features: [{ id: 1, name: 'B', type: 'box', suppressed: false, operation: 'new_body', corner: [0, 0, 0], length: '40', width: '30', height: '20' }, { id: 2, name: 'H', type: 'hole', suppressed: false, position: [20, 15, 20], direction: [0, 0, -1], diameter: '6.8', depth: '10', thread: 'M8', thread_depth: '8', hole: { type: 'simple' } }] }));
+  assert.equal((await read(new Kernel(oc), bytes)).features.find(f => f.type === 'hole').thread.pitch, 1.25);
+});
