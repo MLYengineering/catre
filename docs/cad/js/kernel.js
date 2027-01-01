@@ -157,6 +157,11 @@ export class Kernel {
     return body.topo = { faces, edges, sides, faceInfo: faces.map(f => this.faceInfo(f)), edgeInfo: edges.map(e => this.edgeInfo(e)) };
   }
   edgeNames(body, k) { const t = this.topology(body); return t.sides[k].map(i => body.names[i]).sort(); }
+  // The faces beside each of these edges by name, or null where the names do not tell the edge from another one.
+  pairs(body, picked) {
+    const t = this.topology(body), all = t.edges.map((_, k) => this.edgeNames(body, k).join('|'));
+    return picked.map(k => t.sides[k].length === 2 && all.every((n, j) => n !== all[k] || picked.includes(j)) ? this.edgeNames(body, k) : null);
+  }
   findFace(body, ref) {
     const t = this.topology(body);
     let found = body.names.map((n, i) => [n, i]).filter(([n]) => n === ref.f).map(([, i]) => i);
@@ -544,7 +549,7 @@ export class Kernel {
         need(r2 > 0, 'the radius has to be positive');
         for (const k of picked) if (f.variable) op.Add(f.flip ? r2 : r, f.flip ? r : r2, t.edges[k]); else op.Add(r, t.edges[k]);
         this.finish(op, 'the radius does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -555,7 +560,7 @@ export class Kernel {
         const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
         for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
         this.finish(op, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two] });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -699,9 +704,9 @@ export class Kernel {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
         need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
-        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left };
+        const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow, up = big > 0 !== !!f.reverse, one = { id: f.id, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
         state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
-        note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat] });
+        note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
       }
       case 'userpattern': {
