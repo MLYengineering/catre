@@ -255,7 +255,14 @@ class Native(unittest.TestCase):
         if change:
             ff.carrier = lambda *a: change(old(*a))
         try:
-            return [b.shape(book, b.solid(book, tag)).gap for book, tag in self.found[kind]]
+            out = []
+            for book, tag in self.found[kind]:
+                try:
+                    out.append(b.shape(book, b.solid(book, tag)).gap)
+                except b.Open:
+                    self.assertIsNotNone(change)        # only a changed body may be refused
+                    out.append(float('inf'))
+            return out
         finally:
             ff.carrier = old
 
