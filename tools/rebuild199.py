@@ -10,11 +10,11 @@ document alone, and compare it with the geometry CATIA stored in the same file.
     python3 -m tools.rebuild199 rules                   the choices the survey decided, from the record
 
 Parts that do not know each other. `Reader` needs the standard library and the rows of H-187. It never asks for
-the solid. Where a feature refers to a plane, line or point that has no definition in the rows, it takes the stored
+the solid of a feature. Where a feature refers to a plane, line or point that has no definition in the rows, it takes the stored
 place of that element and says so under `given`. `Builder` needs OCP and reads the document only. It does what
 docs/cad/js/kernel.js does, so a document without an entry under `beyond` opens in the program. `compare` holds the
-solid beside the stored mesh, `Exact` beside the stored planes and cylinders. What the reader does not cover it
-refuses with a reason.
+solid beside the stored mesh, `Exact` beside the stored planes and cylinders, `Masses` beside volume, area, centroid and
+corners of the exact solid. Where that one reads, it decides. What the reader does not cover it refuses with a reason.
 
 Nothing here ran in CATIA. An equal solid says that our reading of the features explains the stored geometry.
 """
@@ -222,7 +222,7 @@ class Reader:
         self.p, self.choice = part, dict(choice or {})
         self.features, self.beyond, self.seen, self.used = [], [], {}, []
         self.frames, self.planes, self.sketches, self.outlines, self.from3d = {}, {}, {}, {}, {}
-        self.data, self.store, self.taken_over = {}, None, []
+        self.data, self.store, self.taken_over, self.defined = {}, None, [], set()
         found = [s for s in part.rows if part.kind(s) == 'MechanicalPart']
         demand(len(found) == 1, 'not one part')
         self.root = found[0]
@@ -294,7 +294,8 @@ class Reader:
         """What an element without a definition is: a plane, line or face taken over from another part, or one cut loose from
         what made it. Its rows say nothing, so this is read from the stored geometry of that element alone. The same for a
         definition the reader does not compute. It is an input
-        of the features, never their solid. ('plane', normal, distance), ('axis', point, direction) or ('point', point)."""
+        of the features, never their solid. ('plane', normal, distance), ('axis', point, direction) or ('point', point).
+        `defined` keeps those whose rows do have a definition."""
         if s not in self.data:
             self.data[s] = None
             try:
@@ -304,6 +305,8 @@ class Reader:
                 pass
         demand(self.data[s], why or f'{self.kind(s)} without a definition', where)
         self.taken_over.append(s)
+        if self.kind(s) in ('GSMPlane', 'GSMLine', 'GSMPoint') and self.kind(self.link(s, 'TypeObject')) not in (None, '', 'GSMInternal'):
+            self.defined.add(s)
         return self.data[s]
 
     def plane_of(self, s, where):
@@ -619,7 +622,13 @@ class Reader:
             demand(not off, f'offset on a limit of type {kind}', where)
             if mode != 'last':
                 self.beyond.append(f'limit {mode}')
-            return dict(mode=mode)
+            out = dict(mode=mode)
+            if name == ('StartLimit' if self.kind(f) == 'Hole' else 'EndLimit') and where in ('Pocket', 'Hole', 'MultiPocket'):
+                # Seen in the stored solids: where nothing lies ahead CATIA cut the other way, against Rev. Only the solid so far
+                # says whether that is so, so the document allows it and the builder keeps a list of where it happened
+                if self.rule(f, f'{where} limit type {kind} turns round where nothing lies ahead', True):
+                    out['turns'] = True
+            return out
         if kind == 4:
             return dict(mode='plane', ref=self.plane_ref(self.link(row, 'Init'), where), value=float(off or 0))
         raise Refused(f'limit type {kind}', where)
@@ -1149,8 +1158,31 @@ class Reader:
         demand(len(faces) == 2, 'edge not between two faces', where)
         normal = [self.flat(t, where)[0] for t in faces]
         demand(size(cross(*normal)) > 1e-9, 'edge between two faces that are one', where)
-        # Found by fitting Sens1 and Sens2 to the stored solids: an edge runs along right x left, outward normals
-        return unit(cross(normal[1], normal[0])), faces, 'edge' if faces[0][1] == faces[1][1] else 'edge of two features'
+        # Found by fitting Sens1 and Sens2 to the stored solids: an edge runs along right x left, outward normals. In a hollow,
+        # as between wall and floor of a Pocket, it is left x right. Two designs say so, and the 68 places where the edge is known to stand out all say
+        # the first. Between two features the rows do not tell which it is, so the first is assumed
+        d = unit(cross(normal[1], normal[0]))
+        if faces[0][1] != faces[1][1]:
+            return d, faces, 'edge of two features'
+        return (mul(d, -1), faces, 'edge in a hollow') if self.hollow_edge(faces, normal) else (d, faces, 'edge')
+
+    def hollow_edge(self, faces, normal):
+        """Do two faces of one Pad or Pocket meet with the material around the edge? Walls meet a cap so in a Pocket only, two walls where the outline says."""
+        while any(t[0] == 'S' for t in faces):
+            faces = [t[3] if t[0] == 'S' else t for t in faces]
+        f = faces[0][1]
+        if self.kind(f) not in PRISM:
+            return False
+        pocket = self.kind(f) == 'Pocket'
+        if any(t[2] != '0' for t in faces):
+            return pocket
+        sk = self.profile(f, self.kind(f))
+        frame = self.native_frame(self.link(sk, 'AbsoluteAxis'), self.kind(f))
+        ends = [[(d[0]+k*d[2], d[1]+k*d[3]) for k in d[4:6]] for d in (self.p.value(self.p.elements(sk)[int(t[3][2])], 'DataBloc') for t in faces)]
+        x, y = min(((a, b) for a in ends[0] for b in ends[1]), key=lambda q: math.dist(*q))[0]
+        side = sub(*normal)
+        at = x+1e-4*dot(side, frame[1]), y+1e-4*dot(side, frame[2])
+        return sum(inside(at, ring) for ring in self.rings(sk)) % 2 == (0 if pocket else 1)
 
     def flat(self, t, where):
         """(outward normal, a function that gives a point) of a flat face of a Pad or Pocket, from its sketch."""
@@ -1395,10 +1427,10 @@ class Reader:
             # counts, where the two faces do not meet at a right angle
             if len(names) == 2:
                 left = self.rule(f, f'chamfer ReferenceFace {side}', side == 0)
-                ref = dict(ref, first=names[0 if left else 1])
+                ref = dict(ref, first=[names[0 if left else 1]])
             elif not even:                                  # all edges of one face
                 own = self.rule(f, f'chamfer of a face, ReferenceFace {side}', side == 0)
-                ref = dict(ref, first=names[0]) if own else dict(ref, second=names[0])
+                ref = dict(ref, first=[names[0]]) if own else dict(ref, second=[names[0]])
             if not even:
                 self.beyond.append('side of a chamfer')
             out['edges'].append(ref)
@@ -1487,7 +1519,7 @@ class Reader:
         if alone:
             self.beyond.append('several bodies')
         demand(any(f['type'] not in ('plane', 'sketch', 'body') for f in self.features), 'every feature is off')
-        return dict(parameters=[], features=self.features, beyond=sorted(set(self.beyond)), last=self.last, given=len(set(self.taken_over)),
+        return dict(parameters=[], features=self.features, beyond=sorted(set(self.beyond)), last=self.last, given=len(set(self.taken_over)), given_though_defined=len(self.defined),
                     bodies=dict({'main': self.body} if main else {}, **{f'b{b}': b for b in alone}))
 
 
@@ -1519,14 +1551,15 @@ class Body:
 
 class Builder:
     def __init__(self):
-        from OCP import BRep, BRepAdaptor, BRepAlgoAPI, BRepBndLib, BRepBuilderAPI, BRepClass3d, BRepFilletAPI, BRepGProp, BRepMesh
+        from OCP import BRep, BRepAdaptor, BRepAlgoAPI, BRepBndLib, BRepBuilderAPI, BRepCheck, BRepClass3d, BRepFilletAPI, BRepGProp, BRepMesh
         from OCP import BRepOffset, BRepOffsetAPI, BRepPrimAPI, Bnd, GC, GProp, GeomAbs, IntCurvesFace, TopAbs, TopExp, TopLoc, TopTools, TopoDS, gp
-        self.o = type('Occt', (), {k: v for m in (BRep, BRepAdaptor, BRepAlgoAPI, BRepBndLib, BRepBuilderAPI, BRepClass3d, BRepFilletAPI,
+        self.o = type('Occt', (), {k: v for m in (BRep, BRepAdaptor, BRepAlgoAPI, BRepBndLib, BRepBuilderAPI, BRepCheck, BRepClass3d, BRepFilletAPI,
                                                   BRepGProp, BRepMesh, BRepOffset, BRepOffsetAPI, BRepPrimAPI, Bnd, GC, GProp, GeomAbs, IntCurvesFace, TopAbs, TopExp, TopLoc,
                                                   TopTools, TopoDS, gp)
                                    for k, v in vars(m).items() if not k.startswith('__')})
         self.tools, self.planes, self.sketches, self.body, self.steps, self.slack = {}, {}, {}, None, [], []
         self.at, self.hollow, self.bodies, self.before, self.home, self.change, self.step_in, self.anchor, self.round = 'main', False, {}, [], {}, {}, {}, {}, {}
+        self.turned = []                                        # (feature, limit, why): cut against the side the document names
 
     def home_of(self, fid): return self.step_in.get(fid)
 
@@ -1573,6 +1606,18 @@ class Builder:
         g = self.o.GProp_GProps()
         self.o.BRepGProp.VolumeProperties_s(shape, g)
         return g.Mass()
+
+    def mass(self, shape):
+        """(volume, area, centroid), each to one in a thousand million."""
+        g, q = self.o.GProp_GProps(), self.o.GProp_GProps()
+        self.o.BRepGProp.VolumeProperties_s(shape, g, 1e-9)
+        self.o.BRepGProp.SurfaceProperties_s(shape, q, 1e-9)
+        c = g.CentreOfMass()
+        return g.Mass(), q.Mass(), (c.X(), c.Y(), c.Z())
+
+    def valid(self):
+        """What BRepCheck says to every body. A solid that fails is none, whatever its volume."""
+        return bool(self.bodies) and all(self.o.BRepCheck_Analyzer(b.shape).IsValid() for b in self.bodies.values())
 
     def box(self, shape):
         b = self.o.Bnd_Box()
@@ -1948,13 +1993,14 @@ class Builder:
             for t in out:
                 t.names = [{f"{f['id']}:{ends[n]}" if n in ends else n for n in held} for held in t.names]
             return out
-        if sign < 0 and mode(one) == 'last' and reach(one, d) < 1e-6:
+        if sign < 0 and mode(one) == 'last' and one.get('turns') and reach(one, d) < 1e-6:
             d = -d                                          # nothing lies ahead: CATIA cut the other way
+            self.turned.append((f['id'], 'last', 'nothing ahead'))
         if {mode(one), mode(two)} & {'next', 'thru'}:
             out = []
             for limit, way in ((one, d), (two, -d)):
                 best = []
-                for w in (way, -way) if limit is one and sign < 0 else (way,):
+                for w in (way, -way) if limit is one and sign < 0 and one.get('turns') else (way,):
                     size_ = reach(limit, w)
                     made = tool(*((0, size_) if w > 0 else (-size_, 0)), d) if size_ > 1e-6 else []
                     found = made
@@ -1963,6 +2009,8 @@ class Builder:
                         made = [q for t in each for q in t]
                         found = all(each) and each
                     best = made if found or w == way else best
+                    if found and w != way:
+                        self.turned.append((f['id'], mode(one), 'nothing ahead' if reach(limit, way) < 1e-6 else 'no wall ahead closes the profile'))
                     if found or mode(limit) == 'dim':
                         break
                 out += best
@@ -1973,9 +2021,10 @@ class Builder:
                 if sign > 0 or 'thru' not in (mode(one), mode(two)):
                     raise Failed('the next wall is not there')
                 a, b = reach(one, d), reach(two, -d)
-                if a+b < 1e-6:
+                if a+b < 1e-6 and one.get('turns'):
                     a = reach(one, -d)
                     d = -d
+                    self.turned.append((f['id'], mode(one), 'nothing ahead'))
                 if a+b < 1e-6:
                     raise Failed('the next wall is not there')
                 return tool(*((-b, a) if d > 0 else (-a, b)), d)
@@ -1983,8 +2032,11 @@ class Builder:
         a, b = reach(one, d), reach(two, -d)
         a, b = (-b, a) if d > 0 else (-a, b)
         if 'plane' in (mode(one), mode(two)):
-            d = d if b > a else -d                          # a plane may lie on the other side. kernel.js stops here
-            a, b = min(a, b), max(a, b)
+            if b <= a:                                      # a plane may lie on the other side. The whole feature turns, offset and second limit as well
+                d = -d
+                a, b = reach(one, d), reach(two, -d)
+                a, b = (-b, a) if d > 0 else (-a, b)
+                self.turned.append((f['id'], 'plane', 'the plane lies behind'))
         if b-a < 1e-6:
             raise Failed('the limits leave no thickness')
         return self.around(tool(a, b, d), frame, a, b, f['id']) if f.get('outer') else tool(a, b, d)
@@ -2039,8 +2091,9 @@ class Builder:
                 raise Failed('the limiting plane is not parallel to the sketch')
             depth = dot(sub(p[0], frame[0]), d)+f['limit'].get('value', 0)
         else:
-            if self.far(frame, d)[1] < 1e-6:                # as for a Pocket: nothing ahead, so the other way
+            if f['limit'].get('turns') and self.far(frame, d)[1] < 1e-6:     # as for a Pocket: nothing ahead, so the other way
                 d = mul(d, -1)
+                self.turned.append((f['id'], mode, 'nothing ahead'))
             depth = max(1., self.far(frame, d)[1]+1)
         tip = f.get('bottom') == 'v' and mode == 'dim'
         kind, hd = f.get('holeType', 'simple'), f.get('headDepth', 0)
@@ -2252,7 +2305,7 @@ class Builder:
                 return op
             op, one = self.o.BRepFilletAPI_MakeChamfer(self.body.shape), f['length']*(1-less)
             for e, faces, names, ref in some:
-                home = faces[1 if ref.get('first') in names[1] else 0] if 'second' not in ref else faces[0 if ref['second'] in names[1] else 1]
+                home = faces[self.leading(ref, names)]
                 if f['mode'] == 'lengths':
                     op.Add(one, f['length2']*(1-less), e, home)
                 else:                                       # kernel.js takes length times tangent: right for square edges only
@@ -2294,6 +2347,12 @@ class Builder:
             self.corners(f, before, picked)
         self.change[f['id']] = before, self.body
 
+    def leading(self, ref, names):
+        """Which of the two faces of an edge the first length lies on: one that `first` names, or the one beside that which `second` names."""
+        if 'second' in ref:
+            return 0 if names[1] & set(ref['second']) else 1
+        return 1 if names[1] & set(ref.get('first', ())) else 0
+
     def corners(self, f, before, picked):
         """Where three even chamfers meet at a square corner CATIA runs them on until they meet in a point, half the length
         from each face. OCCT cuts the corner off flat below that, so the small pyramid is put back."""
@@ -2334,7 +2393,7 @@ class Builder:
         """A chamfer cut with a wedge of its own: a straight edge of two flat faces, or the rim of a round one."""
         e, faces, names, ref = picked
         c, info = self.o.BRepAdaptor_Curve(e), [self.face_info(q) for q in faces]
-        first = (1 if ref.get('first') in names[1] else 0) if 'second' not in ref else (0 if ref['second'] in names[1] else 1)
+        first = self.leading(ref, names)
         one = f['length']
         T = self.o.GeomAbs_CurveType
         a, b = c.Value(c.FirstParameter()), c.Value(c.LastParameter())
@@ -2816,7 +2875,9 @@ def compare(shape, points, triangles, most=4000):
     """The rebuilt solid beside the stored mesh. Equal needs all of this, a volume alone proves nothing:
     the points of the mesh lie on the solid, the three corners of a triangle on one face of it, every face of the
     solid carries points of the mesh, no point of the solid lies further from the mesh than a chord of the nearest
-    triangle may, and box, volume and centroid are the same once the rounding below the chords is added."""
+    triangle may, and box, volume and centroid are the same once the rounding below the chords is added. The volume has
+    `room`: one in 100,000, half a thousandth of a millimetre on the surface, and a tenth of what was added for the chords.
+    On a coarse mesh that tenth is most of it, so `Masses` decides where it can."""
     import numpy as np
     from OCP.BRep import BRep_Tool
     from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
@@ -2919,7 +2980,7 @@ def compare(shape, points, triangles, most=4000):
                stored_off_share=len(off)/max(1, len(home)), stray_share=stray/max(1, seen), rebuilt_off=sag,
                rebuilt_off_share=float((there[:, 0] > room).mean()),
                bare=sum(carried[k] < (3 if step == 1 else 1) and not thin(b, f) for k, f in enumerate(faces)), faces=len(faces), span=span,
-               solids=len(b.parts(shape, 'SOLID')))
+               solids=len(b.parts(shape, 'SOLID')), room=slack, room_of_chords=.1*abs(lost))
     row['part'] = bool(not off and not stray)               # what is stored lies on the solid. It may be less than the whole
     # every point right, both ways. A coarse mesh may leave the volume open: then it only has to be right within the chords
     row['points'] = bool(row['part'] and not row['rebuilt_off_share'] and not row['bare'] and row['box'] <= TOUCH+sag and abs(vol-volume) <= slack+sag*area)
@@ -3074,6 +3135,109 @@ def exact(raw, part, doc, builder):
     return dict(out, equal=not out['lacks'] and not out['extra'])
 
 
+# ---------------------------------------------------------------- the third route: the exact solid itself
+
+ROOM = 1e-5, 1e-5, 3e-3, TOUCH                              # volume and area as a share, centroid and corners in mm
+
+
+class Masses:
+    """Volume, area, centroid and corners of the solids CATIA stored, integrated over their exact faces with the readers of H-206
+    and, for the older form, H-233. No modeller, no mesh, no display. Shares no code with the builder."""
+    def __init__(self, raw, part):
+        from tools import brep206, older233, place198
+        raw = raw if isinstance(raw, (bytes, bytearray)) else Path(raw).read_bytes()
+        self.b, self.part, self.memo, self.made = brep206, part, {}, {}
+        self.errors = (ValueError, struct.error, IndexError, KeyError, TypeError, ArithmeticError, RecursionError)
+        try:
+            stream, _, history = brep206.extents(raw)
+            try:
+                self.book = brep206.walk(stream)
+            except brep206.Open:
+                self.book = older233.book(stream)[0]
+            self.results = place198.kernel_tags(history)[0]
+        except self.errors as why:
+            raise Refused(f'exact solid does not read: {type(why).__name__}', 'solid') from None
+
+    def of(self, row):
+        """(volume, area, centroid, corners) of the newest result of a Solid row."""
+        found = self.part.results_of.get(row)
+        demand(found and self.results.get(found[-1]), 'no result of its own', 'solid')
+        try:
+            todo, tags, seen = list(self.results[found[-1]]), [], set()
+            while todo:
+                t = todo.pop()
+                if t in seen or t not in self.book.records:
+                    continue
+                seen.add(t)
+                kind = self.book.records[t].kind
+                if kind == self.b.SOLID:
+                    tags.append(t)
+                elif kind == self.b.BODY:
+                    todo += self.b.refs(self.book.records[t])[0]
+            demand(tags, 'no solid behind the row', 'solid')
+            volume, area, first, corners = 0., 0., (0., 0., 0.), []
+            for t in tags:
+                if t not in self.made:
+                    self.made[t] = self.b.shape(self.book, self.b.solid(self.book, t), memo=self.memo)
+                got = self.made[t].integrate()
+                volume, area, first = volume+got['volume'], area+got['area'], add(first, mul(got['centroid'], got['volume']))
+                corners += self.made[t].places.values()
+        except self.errors as why:
+            raise why if isinstance(why, Refused) else Refused(f'exact solid does not read: {why}'[:60], 'solid') from None
+        demand(volume > 0, 'exact solid without a volume', 'solid')
+        return volume, area, mul(first, 1/volume), corners
+
+
+def beside(builder, shape, solid):
+    """How far a rebuilt shape is from an exact solid: volume, area, both as a share, centroid and the corner furthest from it, in mm."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    ours, skin = builder.mass(shape), builder.skin(shape)
+    off = [abs(abs(ours[0])/solid[0]-1), abs(ours[1]/solid[1]-1), math.dist(ours[2], solid[2])]
+    if any(x > y for x, y in zip(off, ROOM)):
+        return [*off, None]                                 # enough to say no
+    far = [BRepExtrema_DistShapeShape(builder.o.BRepBuilderAPI_MakeVertex(builder.pnt(p)).Vertex(), skin).Value() for p in solid[3]]
+    return [*off, max(far, default=0.)]
+
+
+def agrees(off):
+    return all(x is not None and x <= y for x, y in zip(off, ROOM))
+
+
+def as_stored(raw, part, doc, builder):
+    """Each body beside the exact solid behind its last feature: dict(equal=True, False or None where one does not read, off=the largest of each)."""
+    try:
+        store, rows = Masses(raw, part), []
+        link = lambda s, n: (lambda x: x[0] if isinstance(x, tuple) else x)(part.link(s, n))
+        for name in doc['bodies']:
+            last = [f for f, *_ in builder.steps if builder.home_of(f) == name]
+            demand(last, 'nothing was built', 'solid')
+            rows.append(beside(builder, builder.bodies[name].shape, store.of(link(int(last[-1][1:].split('_')[0]), 'ResultOUT'))))
+    except (Refused, KeyError) as why:
+        return dict(equal=None, why=str(why))
+    return dict(equal=all(map(agrees, rows)), off=[None if None in q else max(q) for q in zip(*rows)])
+
+
+EXACT, MESH, FACES = RIGHT = 'equal to the exact solid', 'equal by mesh', 'equal by surfaces'
+
+
+def judged(valid, own, fine, got=None, closed=False):
+    """One word for a design. `own` is what `as_stored` says, None where the exact solid does not read. `valid` is BRepCheck: what fails there
+    is not equal, whatever its figures are. The mesh is asked only without an exact solid: `got` from `compare`, and where it lacks faces or is too coarse, `fine`: the same planes and cylinders."""
+    if own is not None and not own:
+        return 'different'
+    if not valid:
+        return 'not a valid solid'
+    if own:
+        return EXACT
+    if got is None:
+        return FACES if fine else 'no geometry'
+    if got['equal']:
+        return MESH
+    if fine and (got['points'] or not closed and got['part']):
+        return FACES
+    return 'mesh incomplete' if not closed and got['part'] else 'different'
+
+
 # ---------------------------------------------------------------- the program itself, as a second modeller
 
 PROGRAM = """
@@ -3111,30 +3275,50 @@ def other(value):
 
 
 def decide(raw, part, most=40):
-    """Each choice of the reader against the solid CATIA stored behind that one feature: [(rule, value, taken fits, other fits)].
-    A choice where both fit, or none, decides nothing. Needs no mesh, and nothing behind the feature has to work."""
+    """Each choice of the reader against the solid CATIA stored behind that one feature: [(rule, value, taken fits, other fits, turned)].
+    A choice where both fit, or none, decides nothing. `turned`: the feature cut against its side, because nothing lay ahead. Needs no
+    mesh, and nothing behind the feature has to work. Planes and cylinders have to be the same, and the exact solid where it reads."""
     doc, reader = read(part)
     store, out, seen = Exact(raw, part), [], set()
+    try:
+        solids = Masses(raw, part)
+    except Refused:
+        solids = None
     link = lambda s, n: (lambda x: x[0] if isinstance(x, tuple) else x)(part.link(s, n))
 
     def fits(choice, f):
+        """[fits the exact solid, or None where it does not read, fits the planes and cylinders], and did it turn round."""
         try:
             made, _ = read(part, choice)
             at = [i for i, q in enumerate(made['features']) if re.match(rf'f{f}(_|$)', q['id'])]
             if not at:
-                return False
+                return [False, False], False
             builder = Builder()
             builder.build(made, at[-1]+1)
-            lacks, extra = unmatched(store.solid(link(f, 'ResultOUT')), surfaces(builder, builder.body.shape))
-            return not lacks and not extra
+            turned = any(re.match(rf'f{f}(_|$)', q[0]) for q in builder.turned)
+            try:
+                own = agrees(beside(builder, builder.body.shape, solids.of(link(f, 'ResultOUT')))) if solids else None
+            except Refused:
+                own = None
+            try:
+                flat = unmatched(store.solid(link(f, 'ResultOUT')), surfaces(builder, builder.body.shape)) == ([], [])
+            except Refused:
+                flat = False
+            return [own, flat], turned
         except (Failed, Refused):
-            return False
+            return [False, False], False
     for f, name, value in dict.fromkeys(reader.used):
         turn = other(value)
         if turn is None or (f, name) in seen or len(seen) >= most or part.kind(f) not in COVERED:
             continue
         seen.add((f, name))
-        out.append((name, value, fits({}, f), fits({(f, name): turn}, f)))
+        (ours, turned), (theirs, _) = fits({}, f), fits({(f, name): turn}, f)
+        # Both measures together. The exact solid alone forgives one in 100,000, and behind a fillet of another shape it fits
+        # neither way, so then the one of them that fits at all is asked
+        for a, b in ((all(ours), all(theirs)), *zip(ours, theirs)):
+            if a or b:
+                break
+        out.append((name, value, bool(a), bool(b), turned))
     return out
 
 
@@ -3253,12 +3437,12 @@ def sharpness(got, who, most, folder):
     import pickle
     from tools import corpus187
     held, lines = corpus187.parts(), defaultdict(list)
-    for k in sorted(k for k, r in got.items() if r['state'] == 'equal' and r['got']['faces'] < 60 and not r['doc']['given']):
+    for k in sorted(k for k, r in got.items() if r['state'] in RIGHT and (r.get('got') or dict(equal=False))['equal'] and r['got']['faces'] < 60 and not r['doc']['given']):
         lines[who[k][1]].append(k)
     chosen = [q[i] for i in range(max(map(len, lines.values()))) for _, q in sorted(lines.items()) if i < len(q)][:most]
     at = Path(folder)/'sharpness.pickle'
     done = pickle.loads(at.read_bytes()) if at.exists() else {}
-    with Pool(3, maxtasksperchild=4) as pool:
+    with Pool(2, maxtasksperchild=4) as pool:
         for k, r in pool.imap_unordered(_spoil, [(k, held[k]['file']) for k in chosen if k not in done]):
             done[k] = r
             at.write_bytes(pickle.dumps(done))
@@ -3304,6 +3488,33 @@ def walk(raw, part, builder):
     return out
 
 
+def assess(raw, part, doc, builder):
+    """Everything that is asked about a solid that was built, and the one word for it."""
+    out = dict(valid=builder.valid(), turned=builder.turned, mass=[sum(x) for x in zip(*(builder.mass(b.shape)[:2] for b in builder.bodies.values()))])
+    if builder.turned:
+        out['beyond'] = doc['beyond'] = sorted({*doc['beyond'], 'limit turned round'})
+    try:
+        out['exact'] = exact(raw, part, doc, builder)
+    except (Refused, Failed) as why:
+        out['exact'] = dict(equal=None, why=str(why))
+    out['own'] = as_stored(raw, part, doc, builder)
+    fine, got, mesh = bool(out['exact']['equal'] and out['exact']['known']), None, (None,)*5
+    try:
+        mesh = (*stored(raw), shown(raw, doc['bodies']) if len(doc['bodies']) > 1 else None)
+        got = compare(builder.whole(mesh[4]), *mesh[:2])
+        out.update(got=got, mesh=mesh[2], closed=mesh[3], bodies=mesh[4], full_round=len(builder.slack))
+    except (Refused, Failed) as why:
+        out['no_mesh'] = str(why)
+    return dict(out, state=judged(out['valid'], out['own']['equal'], fine, got, mesh[3]))
+
+
+def say(name, ours, other_, turned):
+    """One word for a choice. A side that fits both ways because the cut turned round is an observation of its own, not a silence."""
+    if turned and ours and other_ and re.search(r'\bRev\b', name):
+        return 'turned'
+    return 'yes' if ours and not other_ else 'no' if other_ and not ours else 'both' if ours else 'none'
+
+
 def _one(job):
     """One design: read, build, compare. Then each choice that was found by fitting is turned round alone: first against the
     exact surfaces of that one feature, and where they do not care, against the mesh of the whole."""
@@ -3341,30 +3552,14 @@ def _one(job):
             out['steps'] = []
         if 'state' in out:
             return out
+        out.update(assess(raw, part, doc, builder))
         try:
-            out['exact'] = exact(raw, part, doc, builder)
-        except (Refused, Failed) as why:
-            out['exact'] = dict(equal=None, why=str(why))
-        fine = bool(out['exact']['equal'] and out['exact']['known'])
-        try:
-            mesh = (*stored(raw), shown(raw, doc['bodies']) if len(doc['bodies']) > 1 else None)
-        except Refused as why:
-            return dict(out, state='equal by surfaces' if fine else 'no geometry', why=[why.where, why.why])
-        try:
-            got = compare(builder.whole(mesh[4]), *mesh[:2])
-        except Failed as why:
-            return dict(out, state='not built', why=str(why).split(': ', 1))
-        state = 'equal' if got['equal'] else 'equal by surfaces' if fine and (got['points'] or not mesh[3] and got['part']) else \
-            'mesh incomplete' if not mesh[3] and got['part'] else 'different'
-        out.update(state=state, got=got, mesh=mesh[2], closed=mesh[3], bodies=mesh[4], full_round=len(builder.slack))
-        try:
-            out['decided'] = [[name, value, 'yes' if a and not b else 'no' if b and not a else 'both' if a else 'none', 'surfaces']
-                              for name, value, a, b in decide(raw, part)]
+            out['decided'] = [[name, value, say(name, a, b, turned), 'feature'] for name, value, a, b, turned in decide(raw, part)]
         except (Refused, Failed):
             out['decided'] = []
-        if state == 'equal':                                # the other choice is wrong where its solid is not ours, for ours is the stored one
-            sure = {(n, v) for n, v, w, _ in out['decided'] if w in ('yes', 'no')}
-            ours = builder.figures(builder.whole())
+        if out['state'] in (EXACT, MESH):                   # the other choice is wrong where its solid is not ours, for ours is the stored one
+            sure = {(n, v) for n, v, w, _ in out['decided'] if w in ('yes', 'no', 'turned')}
+            ours, turned = builder.figures(builder.whole()), {int(f[1:].split('_')[0]) for f, *_ in builder.turned}
             for f, name, value in dict.fromkeys(reader.used):
                 turn = other(value)
                 if turn is None or (name, value) in sure:
@@ -3375,7 +3570,7 @@ def _one(job):
                     same = near(ours, there.figures(there.build(read(part, {(f, name): turn})[0])), 1e-3)
                 except (Refused, Failed):
                     same = False
-                out['decided'].append([name, value, 'both' if same else 'yes', 'solid'])
+                out['decided'].append([name, value, say(name, True, same, f in turned), 'whole'])
         return out
     except TimeoutError:
         return dict(out, state=out.get('state', 'not built'), why=out.get('why', ['time', 'more than the survey gives a part']))
@@ -3464,9 +3659,6 @@ def survey(folder, processes=3, step=1):
     return got, rows, who
 
 
-RIGHT = ('equal', 'equal by surfaces')
-
-
 def record(got, rows, who):
     """Counts only. A reason or a kind that fewer than three producers have is not named."""
     spread = lambda keys: dict(designs=len(set(keys)), producers=len({who[k][1] for k in keys}))
@@ -3491,8 +3683,18 @@ def record(got, rows, who):
     states = defaultdict(set)
     for k in features:
         states[got[k]['state']].add(k)
-    right = states['equal'] | states['equal by surfaces']
-    shape = lambda k: tuple(round(got[k]['got'][x], 1) for x in ('volume', 'area', 'span')) if 'got' in got[k] else (k,)
+    right = set().union(*(states[s] for s in RIGHT))
+    shape = lambda k: tuple(round(x, 2) for x in got[k]['mass'])
+    meshed, ruled = {k for k in features if got[k].get('got')}, {k for k in features if (got[k].get('own') or {}).get('equal') is not None}
+    both = lambda a, b: sum(got[k]['got']['equal'] == a and got[k]['own']['equal'] == b for k in meshed & ruled)
+    free = {k: got[k]['got']['room']/abs(got[k]['got']['volume']) for k in meshed if got[k]['got']['equal']}
+    chords = lambda k: got[k]['got']['room_of_chords'] > got[k]['got']['room']/2
+    middle = lambda x: sorted(x)[len(x)//2] if x else None
+    turned = defaultdict(set)
+    for k in features:
+        for f, mode, why in got[k].get('turned') or ():
+            kind = next(q['type'] for q in got[k]['doc']['features'] if q['id'] == f)
+            turned[f'{kind}, limit {mode}: {why}'].add(k)
     parity = lambda keys, n: {k for k in keys if who[k][1] % 2 == n}
     rules = defaultdict(lambda: defaultdict(set))
     for k, r in got.items():
@@ -3517,6 +3719,8 @@ def record(got, rows, who):
 
     def sort(k):
         r = got[k]
+        if r['own'].get('off') and max(r['own']['off'][:2]) <= 1e-4:
+            return 'within one in ten thousand of the exact solid'
         if r['pending']:
             return 'saved with an update pending'
         if k in wrong:
@@ -3530,11 +3734,21 @@ def record(got, rows, who):
                   with_solid_features=spread(features), of_them_with_an_imported_solid=spread({k for k in features if 'Solid' in got[k]['tree']})),
         states={s: spread(k) for s, k in sorted(states.items(), key=lambda q: -len(q[1]))},
         tried=spread([k for k in features if got[k]['state'] != 'refused']), equal=spread(right), distinct_solids_equal=len({shape(k) for k in right}),
+        distinct_solids_equal_to_the_exact_solid=len({shape(k) for k in states[EXACT]}),
         equal_by_half=dict(odd=spread(parity(right, 1)), even=spread(parity(right, 0))),
-        equal_with_mesh={q: sum(got[k].get('mesh') == q for k in states['equal']) for q in ('complete', 'inferred', 'partial+inferred')},
-        also_equal_by_surfaces=dict(yes=sum(bool((got[k].get('exact') or {}).get('equal')) for k in states['equal']),
-                                    no=sum((got[k].get('exact') or {}).get('equal') is False for k in states['equal']),
-                                    not_read=sum((got[k].get('exact') or {}).get('equal') is None for k in states['equal'])),
+        of_the_equal=dict(
+            not_to_one_in_a_million=sum(max(got[k]['own']['off'][:2]) > 1e-6 for k in states[EXACT]),
+            exact_solid_and_mesh={f'{"equal" if b else "another"} to the exact solid, mesh {"equal" if a else "another"}': both(a, b) for b in (True, False) for a in (True, False)},
+            planes_and_cylinders_of_those_equal_to_the_exact_solid=dict(Counter(
+                {True: 'the same', False: 'one or more differ', None: 'do not read'}[got[k]['exact']['equal']] for k in states[EXACT])),
+            several_bodies=spread([k for k in right if len(got[k]['doc']['bodies']) > 1]),
+            several_bodies_chosen_by_the_display=spread([k for k in states[MESH] if len(got[k]['doc']['bodies']) > 1])),
+        room_of_the_volume_by_mesh={name: dict(designs=len(keys), middle_share=middle([free[k] for k in keys]), largest_share=max((free[k] for k in keys), default=None),
+                                               above_one_in_a_thousand=sum(free[k] > 1e-3 for k in keys), mostly_for_the_chords=sum(map(chords, keys)))
+                                    for name, keys in (('equal by the mesh', set(free)), ('equal by the mesh alone', states[MESH]))},
+        equal_with_mesh={q: sum(got[k].get('mesh') == q for k in states[MESH]) for q in ('complete', 'inferred', 'partial+inferred')},
+        near_the_exact_solid_and_not_counted=sum(max(got[k]['own']['off'][:2]) <= 1e-4 for k in states['different'] if got[k]['own'].get('off')),
+        turned_round=dict(equal={n: spread(v & right) for n, v in sorted(turned.items()) if v & right}, tried={n: spread(v) for n, v in sorted(turned.items())}),
         steps={k: dict(v) for k, v in sorted(steps.items())},
         refused=table(lambda r: [': '.join(r['why'])] if r['state'] == 'refused' and set(r.get('tree', ())) - {'Solid'} else []),
         not_built=table(lambda r: [': '.join(r['why'])] if r['state'] == 'not built' else []),
@@ -3542,16 +3756,17 @@ def record(got, rows, who):
         beyond_in_equal=table(lambda r: r['beyond'] if r['state'] in RIGHT else [], 1),
         equal_without_beyond=spread([k for k in right if not got[k]['beyond']]),
         equal_with_a_stored_reference_element=spread([k for k in right if got[k].get('given')]),
+        of_them_with_a_definition_in_the_rows=spread([k for k in right if got[k].get('given') and got[k]['doc'].get('given_though_defined')]),
         different=dict(Counter(map(sort, states['different'])).most_common()),
         pending_among_equal=sum(bool(got[k].get('pending')) for k in right),
-        rules={n: {**{w: dict(spread(k), odd=len(parity(k, 1)), even=len(parity(k, 0))) for w, k in sorted(v.items()) if w in ('yes', 'no')},
-                   'no say': len(v['both'] - v['yes'] - v['no'])} for n, v in sorted(rules.items())},
+        rules={n: {**{w: dict(spread(k), odd=len(parity(k, 1)), even=len(parity(k, 0))) for w, k in sorted(v.items()) if w in ('yes', 'no', 'turned')},
+                   'no say': len(v['both'] - v['yes'] - v['no'] - v['turned'])} for n, v in sorted(rules.items())},
         rows={n: dict(rows=c, **spread(k)) for n, (c, k) in sorted(flat.items())})
 
 
 def with_program(got, folder):
     """The documents the program has words for, built by its own modeller. Against the solid CATIA stored, by volume."""
-    docs = {k: r['doc'] for k, r in got.items() if r.get('doc') and r['state'] in (*RIGHT, 'different', 'not built', 'mesh incomplete') and not r['beyond']}
+    docs = {k: r['doc'] for k, r in got.items() if r.get('doc') and r['state'] in (*RIGHT, 'different', 'not built', 'mesh incomplete', 'not a valid solid') and not r['beyond']}
     made, sums = program(docs, folder), Counter()
     for k, r in made.items():
         good = got[k]['state'] in RIGHT
@@ -3560,8 +3775,8 @@ def with_program(got, folder):
             where, why = next(iter(r['errors'].items()))
             sums['documents of equal solids' if good else 'other documents', f'{kind.get(where, where)}: {why}'] += 1
         elif good:
-            v = got[k]['got']['volume'] if 'got' in got[k] else None
-            word = 'no volume to compare' if v is None else 'same solid, volume to 1e-6' if abs(r['volume']-v) <= 1e-6*abs(v) else 'another volume'
+            v = (got[k].get('got') or dict(volume=got[k]['mass'][0]))['volume']
+            word = 'same solid, volume to 1e-6' if abs(r['volume']-v) <= 1e-6*abs(v) else 'another volume'
             sums['documents of equal solids', word] += 1
         else:
             sums['other documents', 'builds'] += 1
@@ -3588,19 +3803,22 @@ def main(argv=None):
             print(json.dumps(read(args.part)[0], indent=1))
         elif args.command == 'compare':
             raw = Path(args.part).read_bytes()
-            doc, _ = read(raw)
+            part = load(raw)
+            doc, _ = read(part)
             points, triangles, quality, closed = stored(raw)
             builder = Builder()
             builder.build(doc)
             whole = builder.whole(shown(raw, doc['bodies']) if len(doc['bodies']) > 1 else None)
-            print(json.dumps(dict(compare(whole, points, triangles), mesh=quality, closed=closed, beyond=doc['beyond']), indent=1))
+            own = as_stored(raw, part, doc, builder)
+            print(json.dumps(dict(compare(whole, points, triangles), mesh=quality, closed=closed, beyond=doc['beyond'], turned=builder.turned,
+                                  valid=builder.valid(), exact_solid=own), indent=1))
         elif args.command in ('steps', 'decide', 'sharp'):
             raw = Path(args.part).read_bytes()
             part, builder = load(raw), Builder()
             if args.command == 'sharp':
                 print(json.dumps(sensitivity(raw), indent=1))
             elif args.command == 'decide':
-                for name, value, a, b in decide(raw, part):
+                for name, value, a, b, _ in decide(raw, part):
                     print(f"{name} = {value}:", 'decided' if a and not b else 'THE OTHER ONE FITS' if b and not a else 'both fit' if a else 'neither fits')
             else:
                 try:

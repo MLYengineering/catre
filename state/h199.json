@@ -23,31 +23,31 @@
   }
  },
  "states": {
-  "equal": {
-   "designs": 578,
+  "equal to the exact solid": {
+   "designs": 643,
    "producers": 40
   },
   "refused": {
    "designs": 283,
    "producers": 29
   },
-  "equal by surfaces": {
-   "designs": 82,
-   "producers": 16
-  },
   "not built": {
    "designs": 45,
    "producers": 15
   },
   "different": {
-   "designs": 42,
-   "producers": 16
+   "designs": 43,
+   "producers": 18
   },
-  "no geometry": {
-   "designs": 1,
-   "producers": 1
+  "not a valid solid": {
+   "designs": 9,
+   "producers": 7
   },
-  "mesh incomplete": {
+  "equal by mesh": {
+   "designs": 8,
+   "producers": 5
+  },
+  "equal by surfaces": {
    "designs": 1,
    "producers": 1
   }
@@ -57,37 +57,126 @@
   "producers": 43
  },
  "equal": {
-  "designs": 660,
+  "designs": 652,
   "producers": 41
  },
- "distinct_solids_equal": 559,
+ "distinct_solids_equal": 547,
+ "distinct_solids_equal_to_the_exact_solid": 538,
  "equal_by_half": {
   "odd": {
-   "designs": 309,
+   "designs": 307,
    "producers": 23
   },
   "even": {
-   "designs": 351,
+   "designs": 345,
    "producers": 18
   }
  },
- "equal_with_mesh": {
-  "complete": 185,
-  "inferred": 391,
-  "partial+inferred": 2
+ "of_the_equal": {
+  "not_to_one_in_a_million": 5,
+  "exact_solid_and_mesh": {
+   "equal to the exact solid, mesh equal": 564,
+   "equal to the exact solid, mesh another": 81,
+   "another to the exact solid, mesh equal": 8,
+   "another to the exact solid, mesh another": 31
+  },
+  "planes_and_cylinders_of_those_equal_to_the_exact_solid": {
+   "the same": 633,
+   "do not read": 8,
+   "one or more differ": 2
+  },
+  "several_bodies": {
+   "designs": 12,
+   "producers": 6
+  },
+  "several_bodies_chosen_by_the_display": {
+   "designs": 3,
+   "producers": 2
+  }
  },
- "also_equal_by_surfaces": {
-  "yes": 562,
-  "no": 4,
-  "not_read": 12
+ "room_of_the_volume_by_mesh": {
+  "equal by the mesh": {
+   "designs": 581,
+   "middle_share": 0.0005509171137469379,
+   "largest_share": 0.013700576766852617,
+   "above_one_in_a_thousand": 172,
+   "mostly_for_the_chords": 187
+  },
+  "equal by the mesh alone": {
+   "designs": 8,
+   "middle_share": 0.0001966830988092034,
+   "largest_share": 0.0011093556827357761,
+   "above_one_in_a_thousand": 2,
+   "mostly_for_the_chords": 1
+  }
+ },
+ "equal_with_mesh": {
+  "complete": 6,
+  "inferred": 2,
+  "partial+inferred": 0
+ },
+ "near_the_exact_solid_and_not_counted": 10,
+ "turned_round": {
+  "equal": {
+   "hole, limit thru: nothing ahead": {
+    "designs": 1,
+    "producers": 1
+   },
+   "pad, limit plane: the plane lies behind": {
+    "designs": 9,
+    "producers": 6
+   },
+   "pocket, limit last: nothing ahead": {
+    "designs": 6,
+    "producers": 4
+   },
+   "pocket, limit plane: the plane lies behind": {
+    "designs": 1,
+    "producers": 1
+   },
+   "pocket, limit thru: no wall ahead closes the profile": {
+    "designs": 3,
+    "producers": 3
+   },
+   "pocket, limit thru: nothing ahead": {
+    "designs": 4,
+    "producers": 3
+   }
+  },
+  "tried": {
+   "hole, limit thru: nothing ahead": {
+    "designs": 1,
+    "producers": 1
+   },
+   "pad, limit plane: the plane lies behind": {
+    "designs": 11,
+    "producers": 7
+   },
+   "pocket, limit last: nothing ahead": {
+    "designs": 6,
+    "producers": 4
+   },
+   "pocket, limit plane: the plane lies behind": {
+    "designs": 1,
+    "producers": 1
+   },
+   "pocket, limit thru: no wall ahead closes the profile": {
+    "designs": 4,
+    "producers": 4
+   },
+   "pocket, limit thru: nothing ahead": {
+    "designs": 5,
+    "producers": 4
+   }
+  }
  },
  "steps": {
   "Add": {
    "right": 41
   },
   "Chamfer": {
-   "right": 207,
-   "first wrong one": 3
+   "right": 209,
+   "first wrong one": 2
   },
   "CircPattern": {
    "right": 142,
@@ -114,7 +203,7 @@
    "neither flat nor round": 5
   },
   "Hole": {
-   "right": 290
+   "right": 291
   },
   "Intersect": {
    "right": 28
@@ -131,18 +220,18 @@
    "right": 6
   },
   "Pad": {
-   "right": 1238,
+   "right": 1241,
    "neither flat nor round": 39,
-   "first wrong one": 5
+   "first wrong one": 4
   },
   "Pocket": {
-   "right": 522,
+   "right": 529,
    "neither flat nor round": 8,
    "first wrong one": 5
   },
   "RectPattern": {
-   "right": 77,
-   "first wrong one": 2
+   "right": 78,
+   "first wrong one": 1
   },
   "Remove": {
    "right": 72,
@@ -166,7 +255,7 @@
    "right": 1
   },
   "UserPattern": {
-   "right": 10
+   "right": 11
   }
  },
  "refused": {
@@ -231,43 +320,43 @@
  },
  "kinds_in_equal": {
   "Pad": {
-   "designs": 543,
+   "designs": 536,
    "producers": 40
   },
   "Pocket": {
-   "designs": 225,
+   "designs": 226,
    "producers": 30
   },
   "Shaft": {
-   "designs": 146,
-   "producers": 17
+   "designs": 143,
+   "producers": 18
   },
   "EdgeFillet": {
-   "designs": 133,
+   "designs": 132,
    "producers": 22
   },
   "Hole": {
-   "designs": 132,
+   "designs": 126,
    "producers": 14
   },
   "Chamfer": {
-   "designs": 126,
+   "designs": 123,
    "producers": 21
   },
   "CircPattern": {
-   "designs": 77,
-   "producers": 12
+   "designs": 73,
+   "producers": 13
   },
   "Remove": {
    "designs": 48,
    "producers": 8
   },
   "Mirror": {
-   "designs": 45,
+   "designs": 44,
    "producers": 12
   },
   "MultiPad": {
-   "designs": 39,
+   "designs": 38,
    "producers": 4
   },
   "RectPattern": {
@@ -275,23 +364,23 @@
    "producers": 8
   },
   "Intersect": {
-   "designs": 28,
+   "designs": 27,
    "producers": 5
   },
   "Add": {
-   "designs": 25,
+   "designs": 24,
    "producers": 4
   },
   "Groove": {
-   "designs": 12,
+   "designs": 10,
    "producers": 7
-  },
-  "Rib": {
-   "designs": 7,
-   "producers": 3
   },
   "UserPattern": {
    "designs": 7,
+   "producers": 3
+  },
+  "Rib": {
+   "designs": 6,
    "producers": 3
   },
   "Shell": {
@@ -305,32 +394,36 @@
  },
  "beyond_in_equal": {
   "limit thru": {
-   "designs": 76,
+   "designs": 73,
    "producers": 20
   },
   "body inside a body": {
-   "designs": 32,
+   "designs": 31,
    "producers": 5
   },
   "side of a chamfer": {
    "designs": 27,
    "producers": 9
   },
+  "limit turned round": {
+   "designs": 23,
+   "producers": 14
+  },
   "several bodies": {
    "designs": 16,
    "producers": 7
   },
   "limit next": {
-   "designs": 9,
-   "producers": 6
+   "designs": 10,
+   "producers": 7
+  },
+  "body that starts with a cut": {
+   "designs": 8,
+   "producers": 5
   },
   "wall of several outlines": {
    "designs": 8,
    "producers": 2
-  },
-  "body that starts with a cut": {
-   "designs": 7,
-   "producers": 4
   },
   "outer side of a profile": {
    "designs": 6,
@@ -344,60 +437,76 @@
    "designs": 3,
    "producers": 3
   },
-  "free axis": {
-   "designs": 2,
-   "producers": 2
-  },
   "projected outline of a face": {
-   "designs": 2,
-   "producers": 2
+   "designs": 3,
+   "producers": 3
   },
-  "spline as CATIA draws it": {
+  "free axis": {
    "designs": 2,
    "producers": 2
   },
   "scaled about another point": {
    "designs": 1,
    "producers": 1
+  },
+  "spline as CATIA draws it": {
+   "designs": 1,
+   "producers": 1
   }
  },
  "equal_without_beyond": {
-  "designs": 489,
+  "designs": 473,
   "producers": 38
  },
  "equal_with_a_stored_reference_element": {
-  "designs": 25,
+  "designs": 26,
   "producers": 5
  },
+ "of_them_with_a_definition_in_the_rows": {
+  "designs": 4,
+  "producers": 2
+ },
  "different": {
-  "flat and round faces right, a fillet, chamfer, draft or shell has another shape": 25,
-  "flat and round faces right, the rest not explained": 6,
+  "flat and round faces right, a fillet, chamfer, draft or shell has another shape": 16,
+  "within one in ten thousand of the exact solid": 10,
+  "flat and round faces right, the rest not explained": 5,
+  "saved with an update pending": 3,
   "first wrong at a Pocket": 3,
-  "saved with an update pending": 2,
-  "first wrong at a Chamfer": 2,
   "first wrong at a EdgeFillet": 2,
-  "first wrong at a RectPattern": 1,
-  "first wrong at a Pad": 1
+  "first wrong at a Chamfer": 2,
+  "first wrong at a CircPattern": 2
  },
  "pending_among_equal": 40,
  "rules": {
   "Hole StartLimit type 3 = last": {
    "yes": {
-    "designs": 8,
-    "producers": 4,
-    "odd": 2,
-    "even": 6
+    "designs": 15,
+    "producers": 5,
+    "odd": 5,
+    "even": 10
    },
-   "no say": 54
+   "no say": 48
   },
   "Hole StartLimit type 6 = thru": {
    "yes": {
-    "designs": 5,
+    "designs": 8,
     "producers": 2,
     "odd": 0,
-    "even": 5
+    "even": 8
    },
-   "no say": 33
+   "no say": 30
+  },
+  "Hole limit type 3 turns round where nothing lies ahead = True": {
+   "no say": 63
+  },
+  "Hole limit type 6 turns round where nothing lies ahead = True": {
+   "yes": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
+   },
+   "no say": 37
   },
   "Hole own plane, Rev 1, section side = False": {
    "no say": 2
@@ -412,29 +521,35 @@
    "no say": 12
   },
   "Hole plain, Rev -1, section side = True": {
+   "turned": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
+   },
    "yes": {
-    "designs": 5,
-    "producers": 4,
+    "designs": 4,
+    "producers": 3,
     "odd": 2,
-    "even": 3
+    "even": 2
    },
    "no say": 4
   },
   "Hole plain, Rev 1, section side = False": {
    "yes": {
-    "designs": 68,
-    "producers": 13,
+    "designs": 73,
+    "producers": 14,
     "odd": 28,
-    "even": 40
+    "even": 45
    },
-   "no say": 60
+   "no say": 56
   },
   "MultiPad Rev 0 = False": {
    "yes": {
-    "designs": 30,
+    "designs": 31,
     "producers": 4,
     "odd": 2,
-    "even": 28
+    "even": 29
    },
    "no say": 0
   },
@@ -458,39 +573,51 @@
   },
   "MultiPocket Rev 1 = False": {
    "yes": {
-    "designs": 2,
+    "designs": 3,
     "producers": 1,
     "odd": 0,
-    "even": 2
+    "even": 3
    },
-   "no say": 1
+   "no say": 0
   },
   "Pad EndLimit type 2 = next": {
    "yes": {
-    "designs": 3,
-    "producers": 2,
-    "odd": 2,
-    "even": 1
+    "designs": 5,
+    "producers": 4,
+    "odd": 3,
+    "even": 2
    },
-   "no say": 2
+   "no say": 0
   },
   "Pad Rev 0 = False": {
-   "yes": {
-    "designs": 476,
-    "producers": 39,
-    "odd": 254,
-    "even": 222
+   "turned": {
+    "designs": 10,
+    "producers": 6,
+    "odd": 7,
+    "even": 3
    },
-   "no say": 72
+   "yes": {
+    "designs": 483,
+    "producers": 39,
+    "odd": 257,
+    "even": 226
+   },
+   "no say": 65
   },
   "Pad Rev 1 = True": {
-   "yes": {
-    "designs": 107,
-    "producers": 25,
-    "odd": 62,
-    "even": 45
+   "turned": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 1,
+    "even": 0
    },
-   "no say": 46
+   "yes": {
+    "designs": 111,
+    "producers": 25,
+    "odd": 64,
+    "even": 47
+   },
+   "no say": 44
   },
   "Pad StartLimit type 2 = next": {
    "yes": {
@@ -502,19 +629,13 @@
    "no say": 1
   },
   "Pocket EndLimit type 3 = last": {
-   "no": {
-    "designs": 1,
-    "producers": 1,
-    "odd": 0,
-    "even": 1
-   },
    "yes": {
-    "designs": 15,
-    "producers": 6,
-    "odd": 7,
-    "even": 8
+    "designs": 19,
+    "producers": 7,
+    "odd": 9,
+    "even": 10
    },
-   "no say": 79
+   "no say": 81
   },
   "Pocket EndLimit type 6 = thru": {
    "no": {
@@ -524,9 +645,9 @@
     "even": 1
    },
    "yes": {
-    "designs": 7,
+    "designs": 9,
     "producers": 5,
-    "odd": 7,
+    "odd": 9,
     "even": 0
    },
    "no say": 40
@@ -538,25 +659,37 @@
     "odd": 1,
     "even": 0
    },
-   "yes": {
-    "designs": 41,
-    "producers": 13,
-    "odd": 19,
-    "even": 22
+   "turned": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 1,
+    "even": 0
    },
-   "no say": 14
+   "yes": {
+    "designs": 44,
+    "producers": 15,
+    "odd": 21,
+    "even": 23
+   },
+   "no say": 13
   },
   "Pocket Rev 1 = False": {
-   "yes": {
-    "designs": 128,
-    "producers": 24,
-    "odd": 58,
-    "even": 70
+   "turned": {
+    "designs": 12,
+    "producers": 8,
+    "odd": 4,
+    "even": 8
    },
-   "no say": 94
+   "yes": {
+    "designs": 143,
+    "producers": 24,
+    "odd": 61,
+    "even": 82
+   },
+   "no say": 77
   },
   "Pocket StartLimit type 2 = next": {
-   "no say": 5
+   "no say": 6
   },
   "Pocket StartLimit type 3 = last": {
    "yes": {
@@ -568,7 +701,37 @@
    "no say": 8
   },
   "Pocket StartLimit type 6 = thru": {
+   "no": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
+   },
    "no say": 2
+  },
+  "Pocket limit type 3 turns round where nothing lies ahead = True": {
+   "yes": {
+    "designs": 6,
+    "producers": 4,
+    "odd": 1,
+    "even": 5
+   },
+   "no say": 94
+  },
+  "Pocket limit type 6 turns round where nothing lies ahead = True": {
+   "no": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
+   },
+   "yes": {
+    "designs": 6,
+    "producers": 5,
+    "odd": 3,
+    "even": 3
+   },
+   "no say": 43
   },
   "Shaft part of a turn, Rev 0 = False": {
    "yes": {
@@ -581,21 +744,27 @@
   },
   "a place with 3 in Posj = filled": {
    "yes": {
-    "designs": 2,
-    "producers": 1,
-    "odd": 2,
+    "designs": 3,
+    "producers": 2,
+    "odd": 3,
     "even": 0
    },
    "no say": 0
   },
   "chamfer ReferenceFace 0 = True": {
+   "no": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
+   },
    "yes": {
-    "designs": 16,
+    "designs": 17,
     "producers": 6,
     "odd": 4,
-    "even": 12
+    "even": 13
    },
-   "no say": 104
+   "no say": 103
   },
   "chamfer ReferenceFace 1 = False": {
    "yes": {
@@ -621,6 +790,15 @@
     "producers": 1,
     "odd": 0,
     "even": 5
+   },
+   "no say": 0
+  },
+  "circ axis AxialSens 0 = True": {
+   "yes": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 0,
+    "even": 1
    },
    "no say": 0
   },
@@ -665,30 +843,36 @@
   },
   "circ plane AxialSens 1 = False": {
    "yes": {
-    "designs": 6,
+    "designs": 4,
     "producers": 1,
     "odd": 0,
-    "even": 6
+    "even": 4
    },
    "no say": 2
   },
   "circ round face AxialSens 1 = False": {
    "yes": {
-    "designs": 1,
-    "producers": 1,
-    "odd": 0,
+    "designs": 2,
+    "producers": 2,
+    "odd": 1,
     "even": 1
    },
-   "no say": 6
+   "no say": 5
   },
   "draft Orientation 4294967295 = True": {
+   "no": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 1,
+    "even": 0
+   },
    "yes": {
     "designs": 1,
     "producers": 1,
     "odd": 1,
     "even": 0
    },
-   "no say": 2
+   "no say": 1
   },
   "rect1 axis Sens 0 = True": {
    "yes": {
@@ -718,17 +902,20 @@
    "no say": 0
   },
   "rect1 edge Sens 1 = False": {
-   "no": {
-    "designs": 1,
-    "producers": 1,
-    "odd": 1,
-    "even": 0
-   },
    "yes": {
     "designs": 14,
     "producers": 3,
     "odd": 2,
     "even": 12
+   },
+   "no say": 0
+  },
+  "rect1 edge in a hollow Sens 1 = False": {
+   "yes": {
+    "designs": 1,
+    "producers": 1,
+    "odd": 1,
+    "even": 0
    },
    "no say": 0
   },
@@ -917,30 +1104,27 @@
   }
  },
  "program": {
-  "documents": 520,
+  "documents": 509,
   "documents of equal solids": {
-   "same solid, volume to 1e-6": 439,
-   "fillet: an edge that was selected is no longer there": 10,
-   "fillet: the radius does not fit on these edges": 8,
-   "pad: the limits leave no thickness": 6,
-   "chamfer: an edge that was selected is no longer there": 6,
-   "no volume to compare": 6,
-   "another volume": 5,
-   "pocket: the limits leave no thickness": 5,
-   "pad: a face that was selected is no longer there": 1,
-   "chamfer: a face that was selected is no longer there": 1,
-   "fillet: a face that was selected is no longer there": 1,
-   "chamfer: the chamfer does not fit on these edges": 1
+   "same solid, volume to 1e-6": 454,
+   "another volume": 9,
+   "fillet: an edge that was selected is no longer there": 4,
+   "chamfer: an edge that was selected is no longer there": 4,
+   "fillet: the radius does not fit on these edges": 1,
+   "chamfer: a face that was selected is no longer there": 1
   },
   "other documents": {
-   "builds": 11,
-   "fillet: an edge that was selected is no longer there": 7,
-   "fillet: the radius does not fit on these edges": 5,
+   "builds": 16,
+   "fillet: the radius does not fit on these edges": 6,
    "chamfer: an edge that was selected is no longer there": 3,
+   "fillet: an edge that was selected is no longer there": 3,
    "booladd: nothing was added": 2,
-   "chamfer: the chamfer does not fit on these edges": 1,
    "pad: nothing of the part is left": 1,
-   "fillet: a face that was selected is no longer there": 1
+   "circpattern: the result is a broken solid": 1,
+   "pocket: the result is a broken solid": 1,
+   "fillet: a face that was selected is no longer there": 1,
+   "hole: the result is a broken solid": 1,
+   "chamfer: the chamfer does not fit on these edges": 1
   }
  },
  "sharpness": {
