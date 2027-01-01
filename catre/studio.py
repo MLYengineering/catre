@@ -104,6 +104,7 @@ def _constraints(found, n, what):
 def _profile(p, what):
     demand(type(p) is dict, f'{what}: no profile')
     demand('ellipse' not in p and all(e[0] != 'ellipse' for e in p.get('edges') or ()), f'{what}: an ellipse is read, not written')
+    demand(not p.get('open'), f'{what}: an open outline is read, not written')
     if 'circle' in p:
         demand(len(p['circle']) == 3, f'{what}: a circle is x, y and radius')
         x, y, r = (_number(v, what) for v in p['circle'])

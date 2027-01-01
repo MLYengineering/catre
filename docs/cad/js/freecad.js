@@ -176,7 +176,9 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
   for (const c of cs) { const t = +c.Type; if ((t === 1 || ((t === 5 || t === 10) && +c.FirstPos && +c.SecondPos))) join(pt(c.First, c.FirstPos), pt(c.Second, c.SecondPos)); }
   for (const e of E) for (const k of ['p1', 'p2', 'c']) if (e[k]) e[k] = root(e[k]);
   const entities = E.filter(e => !up.has(e.id)).map(({ swap, ...e }) => e), constraints = [], lost = new Map();
-  const put = (type, refs, value) => { if (refs.some(r => !r)) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
+  // What FreeCAD ties to an ellipse itself has no counterpart here. Its ends stay on it all the same.
+  const oval = new Set(E.filter(e => e.type === 'ellipse').map(e => e.id));
+  const put = (type, refs, value) => { if (refs.some(r => !r || oval.has(r))) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
   for (const e of new Set(ties.map(root))) put('coincident', [e, 'O']);
   const quarter = Math.round(turn / (Math.PI / 2)), square = Math.abs(turn - quarter * Math.PI / 2) < 1e-9, odd = square && quarter % 2;
   const N = { 2: 'horizontal', 3: 'vertical', 4: 'parallel', 10: 'perpendicular', 12: 'equal' };

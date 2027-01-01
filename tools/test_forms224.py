@@ -272,6 +272,9 @@ class Drawn(unittest.TestCase):
         self.assertEqual((len(notes), ['inner' in o for o in ops], [o['name'] for o in ops]), (2, [False, False], ['N', 'N_2']))
         with self.assertRaisesRegex(studio.Refused, "'either' is read|'thin' is read"):
             studio.write(plan([op]))
+        for outline in (op['profile'], dict(points=[[0, 0], [30, 0], [30, 20]], open=True)):         # without edges it would be closed by a line
+            with self.assertRaisesRegex(studio.Refused, 'an open outline is read, not written'):
+                studio.write(plan([pad('N', outline, 10)]))
         for field, why in (('MergeThin', 'run on into'), ('NeutralFiber', 'lies evenly')):
             self.assertRegex(self.opened(block, *chain((0, 0), (30, 0)), change=thin(**{field: 1}))[1][0], why)
         (op,), notes = self.opened(self.SHAFT, *chain((5, 0), (5, 30)), change=thin())

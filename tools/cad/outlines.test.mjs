@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oc, Kernel, lib, id, poly, rect, circle, sketch } from './load.mjs';
 
-const { chains, curve, table, regions, walls } = await lib('profile'), { toFeatures, fromFeatures, planFor } = await lib('plan'), { settle } = await lib('settle'), { Solver, settle: solve } = await lib('solver');
+const { chains, curve, table, regions, walls } = await lib('profile'), { toFeatures, fromFeatures, planFor } = await lib('plan'), { settle } = await lib('settle'), { loose } = await lib('planes'), { Solver, settle: solve } = await lib('solver');
 const { macroFor } = await lib('macro'), freecad = await lib('freecad'), solidcraft = await lib('solidcraft'), { trace } = await lib('sketcher').catch(() => ({}));
 const PI = Math.PI, near = (a, b, e = 1e-7) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} against ${b}`);
 const build = features => { const K = new Kernel(oc), b = K.build({ features, parameters: [] }); return { K, b, v: b.state.body ? K.volume(b.state.body.shape) : 0 }; };
@@ -64,6 +64,11 @@ test('an ellipse in files of other programs', async () => {
     assert.throws(() => fromFeatures(K, doc, all), /an ellipse cannot be written to a CATPart/); assert.equal(planFor(K, doc, all).plan, null);
   }
 });
+test('a sketch of FreeCAD that ties something to an ellipse can still be solved', async () => {
+  const P = (i, x, y) => ({ id: i, type: 'point', x, y }), s = sketch('S', [P('c', 0, 0), { id: 'E', type: 'ellipse', c: 'c', r1: 9, r2: 5, turn: 0 }, P('q', 0, 5), P('r', 20, 5), { id: 'L', type: 'line', p1: 'q', p2: 'r', construction: true }]); s.constraints = [{ id: 'a', type: 'tangent', refs: ['L', 'E'] }, { id: 'b', type: 'coincident', refs: ['q', 'E'] }, { id: 'd', type: 'horizontal', refs: ['L'] }];
+  const K = new Kernel(oc), doc = { name: 'E', parameters: [], features: [s, { id: 'P', type: 'pad', name: 'Pad.1', sketch: 'S', limit1: { value: 10 } }] }, { bytes } = await freecad.write(K, doc, n => K.build(doc, n)), back = await freecad.read(new Kernel(oc), bytes, 'x'), t = back.features[0];
+  assert.deepEqual(t.constraints.map(c => c.type), ['horizontal']); assert.match(back.notes[0], /2 sketch constraints were not taken over/); assert.equal(solve(t, x => x).ok, true); near(good(back.features).v, PI * 450);
+});
 
 test('a thin wall along a closed outline, inside and outside', () => {
   const box = rect(0, 0, 40, 20), v = (one, two) => ((40 + 2 * two) * (20 + 2 * two) - (40 - 2 * one) * (20 - 2 * one)) * 10;
@@ -92,6 +97,15 @@ test('a wall that is too thick, or along a curve without one, is refused', () =>
   assert.match(why(rect(0, 0, 40, 20), { thin1: 10 }), /too thick/); assert.match(why(rect(0, 0, 40, 20), { thin1: 15 }), /too thick/); assert.match(why(circle(0, 0, 5), { thin1: 5 }), /too thick/); assert.match(why(oval(0, 0, 9, 5), {}), /along an ellipse/); assert.match(why(rect(0, 0, 40, 20), { thin1: 0 }), /needs a thickness/);
   // A narrow neck: each side is long enough, but the two walls run through each other.
   assert.match(why(poly([[0, 0], [20, 0], [20, 9], [40, 9], [40, 0], [60, 0], [60, 20], [40, 20], [40, 11], [20, 11], [20, 20], [0, 20]]), { thin1: 2 }), /too thick/);
+});
+test('a wall that runs through itself far from the middle of its sides is refused', () => {
+  const why = (entities, one, two) => Object.values(build(pad(entities, 10, { thin: true, thin1: one, thin2: two })).b.errors)[0];
+  assert.match(why(open([[22, 1], [33, 14], [0, 2], [32, 20], [38, 13]]), 2.9, 1.4), /too thick/); assert.match(why(poly([[16, 4], [23, 5], [6, 6], [31, 20], [40, 1]]), 1.5, 0.5), /too thick/);
+  good(pad(open([[22, 1], [33, 14], [0, 2], [32, 20], [38, 13]]), 10, { thin: true, thin1: 0.3, thin2: 0.3 }));
+});
+test('a sketch on the end of a wall along an open outline', () => {
+  const ell = op('pad', { name: 'L', thin: [2, 0], profile: { points: [[0, 20], [0, 0], [30, 0]], edges: [['line'], ['line']], open: true } }), pin = op('pad', { plane: 'face', on: { feature: 'L', face: 'end' }, to: 5, profile: { circle: [1, 1, 0.5] } });
+  near(made(ell, pin).v, 960 + PI * 1.25); const r = settle(new Kernel(oc), plan(ell, pin), null, loose); assert.deepEqual(r.errors, {}); assert.deepEqual(loose(plan(ell, pin)).operations[1].frame[0], [0, 0, 10]);
 });
 test('a thin wall goes to no file that cannot hold it', async () => {
   const K = new Kernel(oc), doc = { name: 'W', parameters: [], features: pad(rect(0, 0, 40, 20), 10, { thin: true, thin1: 2, thin2: 0 }) }, build = n => K.build(doc, n), all = build();

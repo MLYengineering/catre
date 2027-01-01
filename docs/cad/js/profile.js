@@ -212,6 +212,8 @@ export function walls(sketch, what, one, two) {
     const left = named(good(run, one, false), 1).map(reversed).reverse(), right = named(good(run, -two, false), 2), cap = (a, b, k) => ({ id: `${first.id}:${k}`, kind: 'line', a, b });
     const ring = [...right, cap(right[right.length - 1].b, left[0].a, 'till'), ...left, cap(left[left.length - 1].b, right[0].a, 'from')]; out.push({ outer: ring, holes: [] });
   }
+  // Far from every point looked at above, two pieces of a wall can still run through each other.
+  for (const r of out) { const all = [r.outer, ...r.holes].map(l => l.flatMap(c => sampled(c))); if (all.some((p, i) => all.slice(i).some(q => cuts(p, q)))) throw new Error('the wall is too thick for its outline'); }
   return out.map(r => ({ ...r, size: Math.abs(size(r.outer)), depth: 0 })).sort((a, b) => b.size - a.size);
 }
 // The curves that run at a distance to the left of a chain, each up to where it meets the next.
