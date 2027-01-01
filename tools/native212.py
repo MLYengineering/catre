@@ -103,12 +103,13 @@ def catalogued(old, types, rows):
 
 class Rows:
     """A specification as plain rows, to which features can be added."""
-    def __init__(self, raw):
+    def __init__(self, raw, spec=None):
+        """spec: the bytes of the specification alone, for a part that is only read."""
         from catre.check_document import read_regions
         from tools import empty192, graft172
-        self.regions = read_regions(raw)
+        self.regions = None if spec else read_regions(raw)
         self.spec = graft172.SPEC
-        self.doc = empty192.read(self.regions[self.spec].payload)
+        self.doc = empty192.read(spec or self.regions[self.spec].payload)
         self.rows = {o['serial']: o for o in self.doc['rows']}
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
@@ -659,6 +660,24 @@ def native(rows):
         rows.drop(s)
 
 
+def mirrored_extent(rows, s):
+    """The second limit follows the first (H-194): the switch of the relation is 2, the length names the relation and is not driven."""
+    first, second = (rows.link(rows.link(s, limit), 'Length') for limit in ('EndLimit', 'StartLimit'))
+    relation = rows.link(s, 'SymRel')
+    rows.rows[rows.link(relation, 'active')]['parameter']['value'] = 2
+    rows.rows[second]['parameter']['value'] = rows.rows[first]['parameter']['value']
+    if not rows.ident(second):
+        rows.rows[second].update(ident=rows.number(), changed=rows.now)
+        rows.rows[second]['parameter']['number'] = 1
+    rows.put(second, 'Valby', LINK, 0xc4, '', 'link E8', ('to', relation))
+    drives = [k for k, o in rows.rows.items() if o['kind'] == 'MFparameter' and rows.link(k, 'MAvalue') == second]
+    kept = [k for k in rows.link(s, '_FtrList') if k not in drives]
+    rows.put(s, '_FtrList', LIST, rows.field(s, '_FtrList')['marker'] & ~SYNCED, '', 'link E8', [('to', k) for k in kept])
+    for k in drives:
+        rows.drop(k)
+    rows.doc['count'] = max(rows.rows)
+
+
 def sunk(rows, op):
     """A simple Hole gets a countersunk head, given by depth and angle."""
     s = rows.find(op['name'])
@@ -706,6 +725,8 @@ def extend(raw, ops, more=None):
             before = rows.find(op['name'])
             if op.get('countersink'):
                 sunk(rows, op)
+            if op.get('mirrored'):
+                mirrored_extent(rows, rows.find(op['name']))
     native(rows)
     first = body224.close(rows, before)
     if more:
@@ -714,9 +735,9 @@ def extend(raw, ops, more=None):
     return unbuilt193.settle(made, first)
 
 
-def read(raw, bodies=()):
+def read(raw, bodies=(), spec=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
-    rows = Rows(raw)
+    rows = Rows(raw, spec)
     out, notes = {}, {}
     name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
     size = lambda s, *path: _size(rows, s, path)
