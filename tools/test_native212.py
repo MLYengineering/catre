@@ -126,6 +126,13 @@ def changed(raw, name, *path, **values):
 
 
 class Reads(unittest.TestCase):
+    def test_a_thread_longer_than_its_wall(self):
+        pad_, thread = DESIGNS['bolt']
+        back, notes = studio.read(studio.write(plan([pad_, dict(thread, depth=41.5)]))[0])
+        self.assertEqual((back['operations'][1]['depth'], back['operations'][1]['length'], notes), (41.5, 40, []))
+        with self.assertRaisesRegex(studio.Refused, 'longer than its face'):
+            studio.write(plan([pad_, dict(thread, depth=44)]))
+
     def test_a_limit_is_read_for_what_it_is(self):
         raw = studio.write(plan([BLOCK, POCKET, dict(kind='hole', name='Hole.1', x=20, y=5, diameter=4, depth=8)]), 'specification')[0]
         again = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=1))

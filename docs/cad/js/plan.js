@@ -2,6 +2,7 @@
 // outlines on the three origin planes. Every plan is built again here and compared with the solid it came from.
 import { add, sub, mul, dot, dist, cross, unit, PLANES, to3, to2, frameFor, arc3 } from './geom.js';
 import { regions, chains, curve, nested, reversed, ovalAt, table } from './profile.js';
+import { ties } from './ties.js';
 import { RESERVED, alone, frameOf, lies, planeOp } from './planes.js';
 
 const AXES = [['XY', 2], ['ZX', 1], ['YZ', 0]];
@@ -178,12 +179,13 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     if (op.axis) {
       // A turned feature keeps its outline and its axis, in a frame of its own. Mirrored, a turn about H goes the other way round.
       const m = q => to2(there, at(q)).map(clean), flip = op.axis === 'H' && dot(v, turn(p.v)) < 0;
-      return { ...op, name, plane: 'frame', frame: framed(there), angles: flip ? [...op.angles].reverse() : op.angles,
+      const { ties: _t, aids: _a, ...kept } = op;
+      return { ...kept, name, plane: 'frame', frame: framed(there), angles: flip ? [...op.angles].reverse() : op.angles,
         profile: bare(led(pr, m)) };
     }
     const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
     const profile = pr.circle || pr.ellipse ? led(pr, m) : { ...bare(led(pr, m)), ...(pr.constraints && m([1, 0])[0] - m([0, 0])[0] > 1 - 1e-6 && m([0, 1])[1] - m([0, 0])[1] > 1 - 1e-6 ? { constraints: pr.constraints } : {}) };
-    const { frame: _f, on: _o, inner, ...rest } = op;
+    const { frame: _f, on: _o, inner, ties: _t, aids: _a, ...rest } = op;
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile, ...(inner ? { inner: inner.map(q => led(q, m)) } : {}) };
   });
   // A pattern of the one feature right before it stays a pattern where the writer knows its direction.
@@ -218,6 +220,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
+        regions(sk.sketch, sk.name).forEach((r, i) => Object.assign(made[i], ties(sk.sketch, [r.outer, ...r.holes], stand(f.sketch).map, V)));
         // As long to both sides of its sketch: one length, and the other follows it.
         if (limits) for (const op of made) ending(op, f, seen, stand(f.sketch));
         if (f.outside) { if (made.length !== 1) throw new Error('what lies outside several outlines cannot be written as one pocket'); made[0].outside = true; }
@@ -246,7 +249,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         let turn = q => where.map(to2(own, to3(sk.frame, ...q))), angles = seen.angles;
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
-        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean) }];
+        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V) }];
       } else if (f.type === 'rib' || f.type === 'slot') {
         // An outline and the one curve of a second sketch, each in its own plane.
         if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');

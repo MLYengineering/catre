@@ -63,6 +63,15 @@ from the solid instead: layers along an axis, each with its outlines. A slanted 
 rounded top cannot be expressed that way. The program then says so and offers STEP. The same
 simpler tree of pads, pockets and holes can be chosen for any part that allows it.
 
+## Sketches of an opened part
+
+An opened sketch keeps its constraints and dimensions, as [tools.sketch197](../tools/sketch197.py) reads them. Each element is found again by its
+place, construction geometry included, and a constraint is taken only if the drawing fulfils it. So a sketch that is fully constrained in
+CATIA is so here. The dialog says how many came along and how many did not. Ellipses and splines come without theirs. The same kinds go back into a CATPart by
+[tools.held224](../tools/held224.py), with the help lines they need, and what only repeats others stays out. An independent count gives each written sketch the same
+freedom as the drawing. Equal lengths and radii are not written, and a complete plate keeps the constraints of its generator. The dialog after saving
+says where the file holds fewer. No CATIA has solved a sketch made this way.
+
 ## Change a number and keep the file
 
 An opened CATPart can keep everything it holds. **File, Change dimensions in the opened CATPart** lists its lengths and angles by

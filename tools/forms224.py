@@ -293,14 +293,17 @@ def frame_of(place):
     return o, h, v, cross(h, v)
 
 
-def ends_at(doc, limit, place, rings):
-    """How high above the sketch a plane or flat face stands that a limit names, and the place itself."""
+def ends_at(doc, limit, place, rings, far=False):
+    """How high above the sketch a plane or flat face stands that a limit names, and the place itself.
+
+    `far` takes one that ends at a distance from there, which is then `past` in the place."""
     from catre import studio as S
     from tools import native212
     link, lay = doc.links[limit]['links'], doc.places
     at = link.get('Init')
     demand(isinstance(at, int), 'a limit that names no plane and no face')
-    demand(abs(S._length(doc, link.get('OffsetFromSurface')) or 0) < 1e-9, 'a limit at a distance from a face')
+    past = S._length(doc, link.get('OffsetFromSurface')) or 0.0
+    demand(far or abs(past) < 1e-9, 'a limit at a distance from a face')
     p, h, v = lay().frame_of(at)
     n, (o, x, y, up) = cross(h, v), frame_of(place)
     lean = dot(n, up)
@@ -308,6 +311,8 @@ def ends_at(doc, limit, place, rings):
     spots = [(0, 0)] if abs(lean) > 1-1e-9 else [(a, b) for r in rings for q in [S.bounds(r)] for a in (q[0], q[2]) for b in (q[1], q[3])]
     z = [dot(less(p, [o[k]+a*x[k]+b*y[k] for k in range(3)]), n)/lean for a, b in spots]
     new = dict(at=[p, n])
+    if abs(past) > 1e-9:
+        return z, dict(new, past=past)              # no face lies there, so it has a place and no name
     try:
         new['face'] = native212._face(lay.rows, at, doc.called)
     except (Refused, KeyError, TypeError, IndexError):
@@ -327,7 +332,7 @@ def limits(doc, holder, kind, place, rings, flag):
             size.append(S._length(doc, link['Length']) or 0.0)
         elif mode in (TO_PLANE, TO_SURFACE):
             size.append(None)
-            upto[side] = ends_at(doc, limit, place, rings)
+            upto[side] = ends_at(doc, limit, place, rings, far=True)
         else:
             demand((kind, mode) in (('pocket', AT_LAST), ('pocket', THROUGH), ('pad', AT_NEXT)), 'a limit that depends on other geometry')
             through = True
@@ -362,21 +367,34 @@ def prism(doc, s, kind, name, place, rings, holder=None):
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
     ends, either = {'from': a, 'to': b}, {}
     demand(not up or all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit beside one at the next face')
-    for side, (z, _) in upto.items():
-        ends[side] = (max if side == 'to' else min)(z)
+    plain = {k: v for k, v in ends.items() if k not in upto}
+    named = upto
+    ends, upto = _reached(plain, named, place)
     if upto and ends['from'] > ends['to']:          # the face lies on the other side of the sketch
         demand(all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit behind the sketch')
-        either = dict(either=[{}]) if all(map(abs, ends.values())) else {}      # from the sketch to the face is clear, past it is not
-        ends, turned = {'from': ends['to'], 'to': ends['from']}, not turned
-        upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
-        turned = not turned
+        # The whole feature turns: a distance counts on past the face, and the second length goes the other way (H-199). Two
+        # designs show that, so with a second length what lies between the two ends stays a reading.
+        other = {'from': 'to', 'to': 'from'}
+        between = [dict(zip(('from', 'to'), (ends['to'], ends['from'])))] if any(plain.values()) and not any('past' in v for _, v in upto.values()) else []
+        ends, upto = _reached({other[k]: -v or 0.0 for k, v in plain.items()}, {other[k]: v for k, v in named.items()}, place)
+        either = dict(either=[{}, *between]) if any(plain.values()) else {}
     elif not through and ends['from'] > ends['to']:
         # A length below zero. Each end lies where its length says (H-198), and the only solid with both ends lies between.
         ends, either, turned = {'from': ends['to'], 'to': ends['from']}, dict(either=[{}]), not turned
     demand(ends['to']-ends['from'] > 1e-6, 'its limits leave nothing between them')
     # `turned`: what CATIA calls the end lies at `from` (H-198). studio.read takes that in.
     return {**ends, **({'turned': True} if turned else {}), **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
-            **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {}), **either}
+            **({'upto': {k: {q: w for q, w in v.items() if q != 'past'} for k, (_, v) in upto.items()}} if upto else {}), **either}
+
+
+def _reached(plain, upto, place):
+    """Both ends, and the limits at planes with the distance behind each taken in: outwards, as its side goes."""
+    ends, out, n = dict(plain), {}, frame_of(place)[3]
+    for side, (z, at) in upto.items():
+        way = at.get('past', 0.0)*(1 if side == 'to' else -1)
+        ends[side] = (max if side == 'to' else min)(z)+way
+        out[side] = z, dict(at, at=[[p+way*q for p, q in zip(at['at'][0], n)], at['at'][1]]) if way else at
+    return ends, out
 
 
 def domains(doc, s, kind, name):

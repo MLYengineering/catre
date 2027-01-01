@@ -850,13 +850,15 @@ export class Kernel {
       case 'thread': {
         const b = body(), t = this.topology(b), i = this.findFace(b, (f.faces || [])[0] || need(false, 'choose a cylindrical face')), info = t.faceInfo[i]; need(info.kind === 'cylinder', 'a thread needs a cylindrical face');
         const ends = this.edges(t.faces[i]).flatMap(e => { const q = this.edgeInfo(e); return [q.p1, q.p2, q.at]; }).filter(Boolean).map(p => dot(sub(p, info.o), info.d)), lo = Math.min(...ends), hi = Math.max(...ends), depth = V(f.depth, 'depth'), pitch = V(f.pitch, 'pitch');
-        need(pitch > 0 && depth > 0, 'pitch and depth have to be positive'); need(depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
+        need(pitch > 0 && depth > 0, 'pitch and depth have to be positive');
+        // A part can state more than its wall is long, by up to 3 mm in 16 public designs, and its solid is the same. Then the thread runs as far as the wall.
+        need(f.limit || depth <= hi - lo + 1e-6, `the face is only ${Math.round((hi - lo) * 1000) / 1000} mm long`);
         const big = info.d.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0), inner = info.hollow;
         // One that was read from a part starts at the end where its limit is. `reverse` takes the other end.
         // A bore that goes through has no face at its end. `top` says which way that was.
         let first = big > 0; if (f.limit) try { const z = dot(sub(t.faceInfo[this.findFace(b, f.limit)].at, info.o), info.d); first = Math.abs(z - hi) < Math.abs(z - lo); } catch (e) { if (f.limit.top === undefined) throw e; first = big > 0 === f.limit.top; }
         const up = first !== !!f.reverse, one = { id: f.id, b: state.at, o: add(info.o, mul(info.d, up ? hi : lo)), d: mul(info.d, up ? -1 : 1), r: info.r, depth, pitch, inner, left: !!f.left, nominal: Math.round((2 * info.r + (inner ? 1.082532 * pitch : 0)) * 100) / 100 };
-        state.threads = [...state.threads, one]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
+        state.threads = [...state.threads, { ...one, depth: Math.min(depth, hi - lo) }]; const flat = t.edges.map((_, k) => k).filter(k => t.sides[k].includes(i)).flatMap(k => t.sides[k]).filter(j => j !== i && t.faceInfo[j].kind === 'plane' && Math.abs(dot(t.faceInfo[j].n, info.d)) > 1 - 1e-9).find(j => Math.abs(dot(sub(t.faceInfo[j].at, one.o), info.d)) < 1e-6);
         note({ thread: one, face: info, limit: flat === undefined ? null : t.faceInfo[flat], names: [b.names[i], flat === undefined ? null : b.names[flat]] });
         return;
       }
