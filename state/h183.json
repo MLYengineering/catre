@@ -1,0 +1,97 @@
+{
+ "schema": "catre.remove/1",
+ "hypothesis": "H-183",
+ "status": "candidate",
+ "catia_tested": true,
+ "note": "catia_tested: the rule is measured on parts CATIA saved, and the removal is compared with rows CATIA V5R21 SP0 removed between two saves in the second native session. No part made here was shown to CATIA.",
+ "rule": [
+  "serials are not given again: the rows that stay keep theirs",
+  "the count of the part stays at the highest serial ever given",
+  "a later row gets a serial above the count",
+  "a list that named a removed row holds the rest in the same order",
+  "no link leads to a missing row",
+  "the display section holds one entry for each row that is there"
+ ],
+ "gaps_catia_left": {
+  "native": {
+   "parts": 682,
+   "with_gaps": 158,
+   "serials_rise": 682,
+   "rows_missing": 1118,
+   "links_to_a_missing_row": 0,
+   "count_is_the_highest_serial": 677,
+   "count_above_the_highest_serial": 5,
+   "display_section_read": 677
+  },
+  "public": {
+   "parts": 114,
+   "with_gaps": 82,
+   "serials_rise": 114,
+   "rows_missing": 107852,
+   "links_to_a_missing_row": 0,
+   "count_is_the_highest_serial": 86,
+   "count_above_the_highest_serial": 28,
+   "display_section_read": 3
+  }
+ },
+ "between_two_saves_of_catia": {
+  "pairs_of_saves": 44,
+  "rows_removed": 236,
+  "rows_added": 232,
+  "kinds_removed": {
+   "2DPoint": 136,
+   "2DLine": 96,
+   "MFparameter": 4
+  },
+  "count_stays_or_grows": 44,
+  "added_rows_all_above_the_old_count": 44,
+  "lists_that_named_a_removed_row": 44,
+  "rest_in_the_same_order": 44,
+  "single_links_to_a_removed_row": 0
+ },
+ "what_catia_removed_removed_here": {
+  "pairs_of_saves": 44,
+  "rows": 236,
+  "removed_here_too": 44,
+  "pass_every_check": 44,
+  "lists_made_shorter": 44,
+  "the_same_entries_as_catia_kept_in_its_order": 44
+ },
+ "empty_lists": {
+  "what": "a list of references (type 17) without entries is written E9 with mode 4 in its field and has no entry in the link row. A filled one is written E8.",
+  "native_empty_with_e9_4": 20454,
+  "native_empty_otherwise": 0,
+  "native_filled_with_e8": 19394,
+  "native_filled_otherwise": 28,
+  "source": "682 parts of the second session",
+  "native_filled_otherwise_is": "E9 with mode 8"
+ },
+ "display_attribute": {
+  "what": "VPGlobal, VPLine and VPPoint say their own length: 8E, then E6 plus the number of bytes that follow. The reader took fixed widths and stopped on a symbol of three bytes.",
+  "native_sections_read_before": 621,
+  "native_sections_read_now": 677
+ },
+ "open": {
+  "the_number_in_front_of_a_list": "a stamp of the history of the list. In a sketch it grew from 12 to 17 when CATIA replaced five rows, in a body it is the identifier of the last feature. Writers here leave it as it was when they add or remove entries. Whether CATIA reads it is not known."
+ },
+ "written": {
+  "host": "K14, the shipped plate",
+  "slot": {
+   "rows_added": 10,
+   "rows_removed": 8
+  },
+  "triangle": {
+   "rows_added": 0,
+   "rows_removed": 4
+  },
+  "rounded_plate_with_shared_points": {
+   "points": 12,
+   "ties": 0,
+   "junctions_joined": 8
+  },
+  "a_feature_moved_into_the_triangle": {
+   "first_new_serial": 88,
+   "pass_every_check": true
+  }
+ }
+}

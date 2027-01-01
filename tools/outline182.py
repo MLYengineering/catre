@@ -50,7 +50,7 @@ def edges_of(sketch):
 def loop(sketch):
     """The edges of a closed profile in order, and point -> (the point it is tied to, the constraint).
 
-    Every edge has two points of its own. A tie joins the end of an edge to the start of the next.
+    The end of an edge is the start of the next: the same point, or two points joined by a tie.
     Beside the edges the sketch may hold the centre points of its arcs and nothing else.
     """
     demand(not sketch.other, 'the profile holds an element that is not read')
@@ -70,8 +70,8 @@ def loop(sketch):
     order = [min(sketch.lines)]
     while True:
         end = edges[order[-1]][2]
-        demand(end in ties and ties[end][0] in start_of, 'the profile is not closed by ties from end to start')
-        following = start_of[ties[end][0]]
+        demand(end in start_of or (end in ties and ties[end][0] in start_of), 'the profile is not closed from end to start')
+        following = start_of[end] if end in start_of else start_of[ties[end][0]]
         if following == order[0]:
             break
         demand(following not in order, 'the profile crosses itself in its ties')
@@ -213,6 +213,7 @@ def insert(raw, serial, after, kind, donor=None):
     demand(isinstance(solve, int), 'the sketch has no solve manager')
     line = min(sketch.lines)
     last = edges[after][2]
+    demand(last in ties, 'an edge can be added where two points are tied, not where one point is shared')
     following, tie = ties[last]
     # A copy of the tie joins the end of the new edge to what followed. The tie itself is led to its start.
     if kind == 'line':
@@ -270,7 +271,53 @@ def insert(raw, serial, after, kind, donor=None):
     return k24.assemble(regions, {SPEC: rebuild(doc, {i: row}, {i: links})}), numbers[circle]
 
 
-def outline(raw, name, points, edges, donor=None):
+def drop(raw, serial, edge):
+    """The profile without one of its edges: the edge, its points, its centre, and the tie behind it go."""
+    from tools import remove183
+    doc = graft172.Doc(read_regions(raw)[SPEC].payload)
+    sketch = Sketch(doc, serial)
+    order, ties = loop(sketch)
+    found = edges_of(sketch)
+    _, start, end = found[edge]
+    demand(start in ties and end in ties, 'an edge can be taken out where its points are tied, not where they are shared')
+    before, first = ties[start]                 # the end of the edge before, and the tie that joins it to this one
+    following, second = ties[end]
+    gone = {edge, start, end, second}
+    if edge in sketch.circles and sketch.circles[edge]['point'] in sketch.points:
+        gone.add(sketch.circles[edge]['point'])
+    made, _ = remove183.remove(raw, gone, {(first, start): following})
+    return made
+
+
+def share(raw, name):
+    """Every junction of a profile as one point: the next edge starts at the end of the one before.
+
+    The start point of the next edge and the tie go. Returns bytes and a report.
+    """
+    from tools import remove183
+    doc = graft172.Doc(read_regions(raw)[SPEC].payload)
+    serial = find(doc, name)
+    sketch = Sketch(doc, serial)
+    order, ties = loop(sketch)
+    found = edges_of(sketch)
+    start_of = {a: s for s, (_, a, _) in found.items()}
+    gone, relink = set(), {}
+    for edge in order:
+        end = found[edge][2]
+        if end in ties:
+            start, tie = ties[end]
+            gone |= {start, tie}
+            relink[start_of[start], start] = end
+    demand(gone, 'every junction of the profile is one point already')
+    made, removed = remove183.remove(raw, gone, relink)
+    out, _, cleared, stale = graft172.mark(made, {s for s, _ in relink}, never_built={serial})
+    after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
+    demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    return bytes(out), dict(sketch=name, junctions_joined=len(relink), rows_removed=removed['rows_removed'],
+                            lists_made_shorter=removed['lists_made_shorter'], catia_tested=False)
+
+
+def outline(raw, name, points, edges, donor=None, shared=False):
     """Give a sketch the closed profile through these points. Returns bytes and a report.
 
     points: (x, y) for each junction. edges: for each edge in order `start` and `end` as indices of
@@ -290,15 +337,21 @@ def outline(raw, name, points, edges, donor=None):
     have = [edges_of(sketch)[s][0] for s in order]
     demand(have[0] == edges[0]['kind'], 'the profile has to start with the kind of edge the sketch starts with')
     # Which edges the sketch has, and which have to be made: behind the edge before them.
-    current, i, placed = raw, 0, []
+    current, i, placed, surplus = raw, 0, [], []
     for k, e in enumerate(edges):
+        # An edge of the sketch of another kind goes, if one of the wanted kind comes behind it.
+        while i < len(order) and have[i] != e['kind'] and e['kind'] in have[i:]:
+            surplus.append(order[i])
+            i += 1
         if i < len(order) and have[i] == e['kind']:
             placed.append(order[i])
             i += 1
             continue
         current, new = insert(current, serial, placed[-1], e['kind'], donor)
         placed.append(new)
-    demand(i == len(order), 'the sketch has more edges than the profile: taking rows out is not written')
+    surplus += order[i:]
+    for edge in surplus:
+        current = drop(current, serial, edge)
 
     regions = read_regions(current)
     doc = graft172.Doc(regions[SPEC].payload)
@@ -333,8 +386,14 @@ def outline(raw, name, points, edges, donor=None):
     out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
+    joined = 0
+    if shared:
+        out, joined = share(bytes(out), serial)
+        joined = joined['junctions_joined']
+        after = graft172.Doc(read_regions(out)[SPEC].payload)
     report = dict(sketch=name, edges=len(edges), lines=sum(e['kind'] == 'line' for e in edges),
-                  arcs=sum(e['kind'] == 'arc' for e in edges), rows_added=len(fresh), references_marked=len(cleared),
+                  arcs=sum(e['kind'] == 'arc' for e in edges), rows_added=len(fresh),
+                  rows_removed=len(rows_before-set(after.objects)), junctions_joined=joined, references_marked=len(cleared),
                   objects_marked=len(stale), catia_tested=False,
                   state='what depends on the sketch is pending: CATIA has to build it at Update. Not tested in CATIA.')
     return bytes(out), report
@@ -373,7 +432,7 @@ def check(raw, made, name, points, edges):
         on_arc(new.circles[s], tuple(map(float, e['via']))) for s, e in wanted.items())
     checks['every_arc_has_its_centre_point_at_its_centre'] = all(
         new.circles[s]['point'] in new.points and near(new.circles[s]['center'], new.points[new.circles[s]['point']]) for s in arcs)
-    checks['every_tie_joins_two_points_at_one_place'] = bool(ties) and all(near(new.points[p], new.points[q]) for p, (q, _) in ties.items())
+    checks['every_tie_joins_two_points_at_one_place'] = all(near(new.points[p], new.points[q]) for p, (q, _) in ties.items())
     numbers = [n for _, n in sketch178.report_numbers(b, serial).values()]
     checks['every_report_number_is_its_own'] = len(numbers) == len(set(numbers))
     listed = lambda owner, field: set(b.serials(b.links[owner]['links'].get(field) or []))
@@ -390,9 +449,9 @@ def check(raw, made, name, points, edges):
         [f['name'] for f in b.objects[s]['fields']] == shape and list(b.links[s]['links']) == ['StartPoint', 'Center', 'EndPoint']
         for s in arcs)
     inside = set(a.below(find(a, name)))
-    same = True
+    same = set(a.objects)-inside <= set(b.objects)
     for s in a.objects:
-        if s in inside:
+        if s in inside or s not in b.objects:
             continue
         p, q = a.cut.spans[a.index[s]]
         r, t = b.cut.spans[b.index[s]]
@@ -432,6 +491,7 @@ def main(argv=None):
     b.add_argument('profile', type=Path, help='JSON with "points" and "edges"')
     b.add_argument('output', type=Path)
     b.add_argument('--circle-from', type=Path, help='a part with a full circle that has a centre point')
+    b.add_argument('--shared', action='store_true', help='one point for each junction, in place of two with a tie')
     args = parser.parse_args(argv)
     raw = args.part.read_bytes()
     if args.command == 'measure':
@@ -440,7 +500,7 @@ def main(argv=None):
     demand(not args.output.exists(), 'the output exists')
     profile = json.loads(args.profile.read_text())
     donor = args.circle_from.read_bytes() if args.circle_from else None
-    made, report = outline(raw, args.sketch, profile['points'], profile['edges'], donor)
+    made, report = outline(raw, args.sketch, profile['points'], profile['edges'], donor, args.shared)
     report['checks'] = check(raw, made, args.sketch, profile['points'], profile['edges'])
     args.output.write_bytes(made)
     print(json.dumps(report, indent=1))
