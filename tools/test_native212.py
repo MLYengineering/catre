@@ -1,5 +1,6 @@
 """H-212. Features written row by row: each against the recipes of H-194, and read back."""
 import copy
+from math import pi
 import unittest
 
 from catre import studio
@@ -135,7 +136,15 @@ class Reads(unittest.TestCase):
             self.assertEqual(notes, ['Hole.1: its depth depends on other geometry'])
         back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=6))
         self.assertIsNone(back['operations'][2]['depth'])
-        self.assertIn('up through next', notes[0])
+        self.assertEqual((back['operations'][2]['next'], notes), (True, []))
+        with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+            studio.write(back)
+        for name, limit, kind, up in (('Pocket.1', 'EndLimit', 6, 'to'), ('Pocket.1', 'StartLimit', 6, 'from'), ('Pad.1', 'EndLimit', 2, 'to')):
+            back, notes = studio.read(changed(raw, name, limit, 'Type', value=kind))
+            op = next(o for o in back['operations'] if o['name'] == name)
+            self.assertEqual((op.get('next'), op['through'], abs(op[up]), notes), (up, True, studio.LIMIT, []))
+        both = changed(changed(raw, 'Pocket.1', 'EndLimit', 'Type', value=6), 'Pocket.1', 'StartLimit', 'Type', value=6)
+        self.assertIn('up through next', studio.read(both)[1][0])
         self.assertEqual(studio.read(changed(raw, 'Pad.1', Thin=1))[1], ['Pad.1: it is a thin wall along its outline'])
 
     def test_what_a_dress_up_works_on_has_to_be_read(self):
@@ -164,19 +173,74 @@ class Opens(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, 'does not read'):
                 studio.read(bad)
 
-    def test_a_construction_element_is_no_part_of_the_outline(self):
-        raw = studio.write(plan([BLOCK, POCKET]), 'specification')[0]
-        for bits, left in ((b'\x08', 4), (b'\x80', 4), (b'\x01', 0), (b'\x02', 0), (b'\x42', 0)):
-            doc = studio._opened(raw)
-            sketch = doc.serials(doc.links[doc.links[doc.find('Pocket.1')]['links']['Profile']]['links']['ProfileList'])[0]
-            for s in doc.below(sketch):
-                if doc.objects[s]['kind'] == '2DLine':
-                    doc.objects[s]['fields'].append(dict(name='MngFlgs', value=bits))
+    def outline(self, *rows):
+        """What the reader makes of a sketch with these elements."""
+        from tools import sketch197
+        doc = studio._opened(studio.write(plan([BLOCK]), 'specification')[0])
+        doc.curves = sketch197.Part.made([sketch197.Row(s, kind, owner, 0, None, None, fields, {}, links, None) for s, kind, owner, fields, links in rows])
+        return studio._ring(doc, 1, 'K')
+
+    def test_a_mirror_at_a_plane_and_a_ring_about_a_wall(self):
+        raw = studio.write(plan([dict(kind='plane', name='Q', of='YZ', offset=-45), BLOCK, {**POCKET, 'profile': dict(circle=[12, 5, 4])}, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None),
+                                 dict(kind='circpattern', name='R', axis='Z', count=5), dict(kind='mirror', name='M', plane='YZ')]))[0]
+        rows = native212.Rows(raw)
+        mirror, ring = rows.find('M'), rows.find('R')
+        rows.put(mirror, 'SymPlane', native212.LINK, 0xc4, '', 'link E8', ('to', rows.find('Q')))
+        wall = native212._named(rows, 'circular pattern', ring, [dict(feature='Pocket.1', face='side')], None)[0]
+        rows.put(ring, 'Direction', native212.LINK, 0xc4, '', 'link E8', ('to', wall))
+        back, notes = studio.read(rows.raw())
+        by = {o['name']: o for o in back['operations']}
+        self.assertEqual(notes, [])
+        self.assertEqual((by['R']['line'], by['R']['count'], 'axis' in by['R']), ([[12, 5, 0], [0, 0, 1]], 5, False))
+        self.assertEqual(by['M']['frame'], [[-45, 0, 0], [0, 1, 0], [0, 0, 1]])
+        for op, why in ((by['R'], 'line cannot'), (by['M'], 'frame cannot')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), op]))
+
+    def test_a_shaft_about_a_line(self):
+        raw = studio.write(plan(DESIGNS['shaft']))[0]
+        p, d = native212.Places(raw)().axis_of(native212.Rows(raw).find('Shaft.1'))
+        self.assertEqual((p[:2], [abs(x) for x in d]), ([0, 0], [0, 0, 1]))
+        op, outline = dict(kind='shaft', name='S', line=[[0, 12, 7], [0, 0, 1]], angles=[360, 0]), rect(20, 3, 5, 9)
+        new = studio._about(op, dict(plane='YZ'), outline, 'S')
+        self.assertEqual((new['frame'], new['axis'], 'line' in new), ([[0, 12, 0], [0, 1, 0], [0, 0, 1]], 'V', False))
+        self.assertEqual(studio.bounds(new['profile']), (8, 3, 13, 12))
+        studio.write(plan([new]))
+        with self.assertRaisesRegex(studio.Refused, 'does not lie in its sketch'):
+            studio._about(dict(op, line=[[5, 0, 0], [0, 0, 1]]), dict(plane='YZ'), outline, 'S')
+
+    def test_outlines_of_every_curve(self):
+        from tools import sketch197
+        corners = [(0, 0), (30, 0), (30, 20), (0, 20)]
+        line = lambda s, a, b, **more: (s, '2DLine', 1, dict(DataBloc=[*a, *((q-p)/20 for p, q in zip(a, b)), 0., 20., 1.], **more), {})
+        box = [line(10+i, corners[i], corners[(i+1) % 4]) for i in range(4)]
+        for bits, left in ((b'\x08', 1), (b'\x80', 1), (b'\x01', 0), (b'\x02', 0), (b'\x42', 0)):
+            extra = [line(20, (0, 0), (30, 20), MngFlgs=bits)]
             if left:
-                self.assertEqual([len(r['points']) for r in studio._ring(doc, sketch, 'K')], [left])
+                with self.assertRaisesRegex(studio.Refused, 'open or branches'):
+                    self.outline(*box, *extra)
             else:
-                with self.assertRaisesRegex(studio.Refused, 'curves that are not read'):
-                    studio._ring(doc, sketch, 'K')
+                self.assertEqual([len(r['points']) for r in self.outline(*box, *extra)], [4])
+        hole = (21, '2DCircle', 1, dict(DataBloc=[10., 10., 0., 3., 0., 2*pi, 1.]), {})
+        self.assertEqual(sorted(len(r) for r in self.outline(*box, hole)), [1, 2])
+        # A spline in place of one side, and the same taken from its other end.
+        through = [(30, 0), (38, 6), (26, 13), (30, 20)]
+        for way in (1, -1):
+            held = [(30+i, '2DCstPoint', 22, dict(DataBloc=list(map(float, p))), {}) for i, p in enumerate(through[::way])]
+            ring, = self.outline(box[0], *box[2:], (22, '2DSplineCurve', 1, dict(DataBloc=[0., 1., 1.]), dict(_FtrList=[30, 31, 32, 33])), *held)
+            at = next(i for i, e in enumerate(ring['edges']) if e[0] == 'spline')
+            points = ring['edges'][at][1:]
+            self.assertEqual(sorted(map(tuple, points)), [(26, 13), (38, 6)])
+            order = [tuple(ring['points'][at]), *map(tuple, points), tuple(ring['points'][(at+1) % 4])]
+            self.assertIn(order, (through, through[::-1]))
+            self.assertGreater(studio.bounds(ring)[2], 32)
+            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+                studio.write(plan([pad('P', ring, 5)]))
+        # An edge that was taken from the solid, and an ellipse.
+        taken = [(40, 'R7ProjectedGeometrySet', 1, {}, dict(_FtrList=[41])), (41, 'R7Imported3DGeometry', 40, dict(DataBloc=[30., 0., 0., 1., 0., 20., 1.], DataType=2), {})]
+        self.assertEqual([len(r['points']) for r in self.outline(box[0], *box[2:], *taken)], [4])
+        with self.assertRaisesRegex(studio.Refused, 'an ellipse'):
+            self.outline((50, '2DEllipse', 1, dict(DataBloc=[0., 0., 0., 9., 5., 0., 2*pi, 1.]), {}))
 
     def test_features_of_one_name_or_of_none_stay_apart(self):
         """Corpus: 30 public parts went round in a circle here. A fillet went to the first feature of its name."""
@@ -219,6 +283,19 @@ class Opens(unittest.TestCase):
         self.assertEqual((notes, [t['feature'] for t in edge if t['face'] == 'end'], [(t['feature'], [q['feature'] for q in t['also']]) for t in edge if t['face'] == 'side']), ([], ['Pad.2'], [('Pad.1', ['Pad.2'])]))
         with self.assertRaisesRegex(studio.Refused, 'several features share'):
             studio.write(back)
+
+    def test_places_that_were_found_again_are_no_part_of_a_name(self):
+        raw = studio.write(plan(DESIGNS['fillet']))[0]
+        rows = native212.Rows(raw)
+        wrapper = rows.link(rows.link(rows.find('EdgeFillet.1'), 'RibbonList')[0], 'ObjectList')[0]
+        self.assertEqual(rows.kind(wrapper), 'FeatureIntersectionEdge')
+        spot = native212._below(rows, wrapper, 'ShortBrpLocation')[0]
+        again = rows.add('ShortBrpLocation', wrapper, flag=12)
+        for name in ('_Label', '_SpecList'):
+            f = rows.field(spot, name)
+            rows.put(again, name, f['type'], 0xe4 if name == '_SpecList' else f['marker'], '', 'link E8', [('to', s) for s in rows.link(spot, name)] if name == '_SpecList' else f['value'])
+        self.assertEqual(len(native212._below(rows, wrapper, 'ShortBrpLocation')), 3)
+        self.assertEqual(studio.read(rows.raw()), studio.read(raw))
 
     def test_a_ribbon_that_holds_only_the_size(self):
         raw = studio.write(plan(DESIGNS['fillet']))[0]

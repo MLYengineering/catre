@@ -97,6 +97,7 @@ export function macroFor(K, doc, built) {
         if (type >= 2) say(`${w}.HeadDepth.Value = ${n(V(f.headDepth))}`);
         if (type === 1 || type >= 3) say(`${w}.HeadAngle.Value = ${n(V(f.headAngle))}`);
         if (f.limit?.mode === 'last') say(`${w}.BottomLimit.LimitMode = 2`);
+        if (f.limit?.mode === 'next') say(`${w}.BottomLimit.LimitMode = 1`);
         else if (f.bottom === 'v') { say(`${w}.BottomType = 1`); say(`${w}.BottomAngle.Value = ${n(V(f.bottomAngle ?? 120))}`); }
         if (f.thread) { say(`${w}.ThreadingMode = 0`); say(`${w}.ThreadDiameter.Value = ${n(Number(String(f.thread.designation).replace(/^M/, '')))}`); say(`${w}.ThreadPitch.Value = ${n(V(f.thread.pitch))}`); say(`${w}.ThreadDepth.Value = ${n(V(f.thread.depth))}`); if (f.thread.left) say(`${w}.ThreadSide = 1`); }
         named(w, f, [tag, i ? i + 1 : ''].filter(Boolean).join('.'));
