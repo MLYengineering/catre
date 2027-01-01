@@ -1782,7 +1782,7 @@ def _read_hole(doc, s, name, head=None):
     demand(mode in (0, 1, 3, 4, 5, 6), 'its depth depends on other geometry')
     diameter = _length(doc, own['Diameter'])
     demand(diameter, 'its diameter is not read')
-    ways = _stands(doc, own, flag('Rev'))
+    ways, sure = _stands(doc, own, flag('Rev'))
     x, y, place = ways[0]
     if mode in (4, 5):
         from tools import forms224
@@ -1802,9 +1802,9 @@ def _read_hole(doc, s, name, head=None):
     if place['plane'] != 'XY':
         op.update(place)
     if len(ways) > 1:
-        demand(mode not in (4, 5), 'it ends at other geometry, and where it starts is not sure')
+        demand(sure or mode not in (4, 5), 'it ends at other geometry, and where it starts is not sure')
         whole = lambda w: w.get('frame') or [[0.0]*3, *map(list, FRAMES[w['plane']])]
-        op['either'] = [{} if n == 0 else dict(x=x, y=y, plane='frame', frame=whole(where), on=None, down=None) for n, (x, y, where) in enumerate(ways) if where]
+        op['check' if sure else 'either'] = [{} if n == 0 else dict(x=x, y=y, plane='frame', frame=whole(where), on=None, down=None) for n, (x, y, where) in enumerate(ways) if where]
     if flag('Type') == 2:
         low = [doc.objects[t] for t in doc.below(own['TypeObject'])]
         op['counterbore'] = [next(_length(doc, o['serial']) for o in low if o['role'] == r) for r in ('Diameter', 'Depth')]
@@ -1824,11 +1824,13 @@ def _read_hole(doc, s, name, head=None):
 
 
 def _stands(doc, own, rev):
-    """Where a hole starts and which way it runs, as [(x, y, its frame)], the likeliest first. More than one where that is not sure.
+    """Where a hole starts and which way it runs, as ([(x, y, its frame)], sure), the likeliest first. More than one where others are possible.
 
     Its section says both: nine numbers with the start and the axis, which runs along the drill (H-198).
     The sketch that places it has one point of its own, marked 80 in MngFlgs (H-197), and agrees in all but a few parts. `Rev`
-    agrees less often, so it speaks only where there is no section.
+    agrees less often, so it speaks only where there is no section. Then 1 drills against the normal of the sketch and -1 along it, in 73 and 4
+    designs with none against (H-199). Where a section starts beside that point, the hole has a RefPlane and the section is right, in 9 with
+    none against. Those two come with True: sure by a rule, and the others are asked only if the stored solid is another one.
     """
     from tools import sketch178
     held = doc.links.get(own['Profile'], {}).get('links', {})
@@ -1855,17 +1857,18 @@ def _stands(doc, own, rev):
     seen = [o[k]+points[0][0]*h[k]+points[0][1]*v[k] for k in range(3)] if points else None
     if not values:
         way = [c*(1 if rev != 1 else -1) for c in n]
-        return [put(seen, way), put(seen, [-c for c in way])]
+        return [put(seen, way), put(seen, [-c for c in way])], not isinstance(held.get('AbsoluteAxis'), int) and not isinstance(own.get('RefPlane'), int) and rev in (1, -1, 0xffffffff)
     drawn = sketch178.Sketch(doc, own['Profile'])
     along = [p[0] for s in drawn.lines for p in drawn.end_points(s)] or [0]
     start, way = [float(c) for c in values[6:]], [float(c) for c in values[:3]]
-    ways = [put(start, way)]
+    ways, sure = [put(start, way)], True
     if -min(along) > max(along)+1e-6:               # no record shows such a section, so the axis itself stays a reading
         way = [0.0-c for c in way]
         ways.insert(0, put(start, way))
+        sure = False
     if not points:
-        return [*ways, (0, 0, None)]                # not sure, and maybe no other reading
-    return ways if max(map(abs, less(start, seen))) < 1e-6 else [*ways, put(seen, way)]
+        return [*ways, (0, 0, None)], False         # not sure, and maybe no other reading
+    return (ways, sure) if max(map(abs, less(start, seen))) < 1e-6 else ([*ways, put(seen, way)], sure and isinstance(own.get('RefPlane'), int))
 
 
 def _oval_of(a, b):
@@ -2144,6 +2147,21 @@ def saved(plan, route=None):
         bare = dict(plan, operations=[{k: f for k, f in ((k, {d: t for d, t in v.items() if not d.startswith('tie')} if k == 'formulas' else v) for k, v in op.items()) if k not in ('ties', 'aids')} for op in plan['operations']])
         raw, report = write(bare, route)
         return raw, dict(report, constraints_not_taken=str(exc))
+
+
+def pictured(raw, report, pixels):
+    """The same file with a small picture of the part, as 197 of 197 public parts of R21 have one (H-099). K5.13 has one too, and CATIA took
+    it. pixels: 130 by 110 times red, green and blue. Without them, or where the file keeps its streams otherwise, it stays as it is."""
+    from . import preview
+    size = preview.WIDTH*preview.HEIGHT
+    if len(pixels) != 3*size:
+        return raw, dict(report, picture=False)
+    jpeg = preview.jpeg([tuple(pixels[i:i+3]) for i in range(0, 3*size, 3)], preview.WIDTH, preview.HEIGHT)
+    try:
+        made = preview.attach(raw, bytes(4)+jpeg)
+    except (ValueError, KeyError, IndexError, StructError):
+        return raw, dict(report, picture=False)
+    return made, dict(report, picture=True, bytes=len(made), sha256=sha256(made).hexdigest())
 
 
 def dimensions(raw):

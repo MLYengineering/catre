@@ -1,0 +1,58 @@
+"""The designs for a native session: written, read back, and their volumes by hand."""
+from importlib.util import find_spec
+import json
+from math import pi
+from pathlib import Path
+import tempfile
+import unittest
+
+from catre import studio
+from tools import built226, combine196, constraints191, designs225
+
+
+@unittest.skipUnless(find_spec('scipy'), 'the writer needs SciPy for its plate')
+class Designs(unittest.TestCase):
+    def test_each_is_written_and_reads_back_as_it_was_meant(self):
+        with tempfile.TemporaryDirectory() as folder:
+            listed = designs225.build(folder)
+            self.assertEqual([one['part'] for one in listed], list(designs225.DESIGNS))
+            self.assertEqual(json.loads(Path(folder, 'designs225.json').read_text(encoding='ascii')), listed)
+            for name in designs225.DESIGNS:
+                with self.subTest(name):
+                    raw = Path(folder, f'{name}.CATPart').read_bytes()
+                    back, notes = studio.read(raw)
+                    self.assertEqual((notes, studio.agrees(studio.checked(designs225.plan(name)), back)), ([], []))
+                    self.assertEqual((combine196.check(combine196.Tree.read(raw)), built226.check(raw)['between_the_streams']), ([], {}))
+
+    def test_a_picture_goes_into_the_file_and_changes_nothing_else(self):
+        from catre import preview
+        from catre.check_document import read_regions
+        block = dict(schema=studio.SCHEMA, name='Block', operations=[designs225.pad('Pad.1', designs225.rect(-30, -20, 60, 40), 10)])
+        for plan, route in ((designs225.plan('D4_last'), 'specification'), (block, None)):
+            raw, report = studio.write(plan, route)
+            made, told = studio.pictured(raw, report, bytes((190, 190, 228))*(preview.WIDTH*preview.HEIGHT))
+            old, new = ([(r.name, r.payload) for r in read_regions(x).values() if r.kind == 2] for x in (raw, made))
+            added, = [r for r in new if r not in old]
+            self.assertEqual((added[0], added[1][:6], len(new), told['picture'], told['bytes']), ('CATPreview', b'\0\0\0\0\xff\xd8', len(old)+1, True, len(made)))
+            self.assertEqual([r for r in new if r != added], old)
+            self.assertEqual(studio.read(made), studio.read(raw))
+            # No picture, half a one, or a file that has one: it stays as it is.
+            self.assertEqual([studio.pictured(x, report, p)[0] == x for x, p in ((raw, b''), (raw, bytes(300)), (made, bytes(3*preview.WIDTH*preview.HEIGHT)))], [True]*3)
+
+    def test_the_sketch_is_fixed_and_says_nothing_twice(self):
+        raw = studio.write(designs225.plan('D2_held'), 'specification')[0]
+        part = constraints191.Part(constraints191.specification(raw))
+        sketch, = part.sketches
+        unknowns, equations, rank = constraints191.freedom(part, sketch)
+        # That reader counts the distance and the direction at each tangent corner. The two are one there.
+        self.assertEqual((unknowns-rank, equations-rank), (0, 2))
+
+    def test_what_the_edits_give_by_hand(self):
+        after = {name: d[4] for name, d in designs225.DESIGNS.items()}
+        self.assertAlmostEqual(after['D2_held'], 10*(70*40-100+25*pi))
+        self.assertAlmostEqual(after['D5_plane'], 20*3600+pi*100*(40-20))
+        self.assertEqual((after['D1_thin'], after['D4_last'], after['D6_off']), (5*6400+25*(40*30-34*24), 30*3500, 71000))
+
+
+if __name__ == '__main__':
+    unittest.main()

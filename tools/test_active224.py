@@ -24,8 +24,20 @@ class Switches(unittest.TestCase):
         pad, pocket = (f['serial'] for f in found)
         self.assertEqual(active224.switched(K5, {pocket: False}, marked=False), ablated('A4_pocket_off.CATPart'))
         self.assertEqual(active224.switched(K5, {pad: False, pocket: False}, marked=False), ablated('A5_all_off.CATPart'))
-        # And back again.
-        self.assertEqual(active224.switched(ablated('A5_all_off.CATPart'), {pad: True, pocket: True}, marked=False), K5)
+        # Switched on again it is the same part, but for the count of switches, which never goes back.
+        again = active224.switched(ablated('A5_all_off.CATPart'), {pad: True, pocket: True}, marked=False)
+        self.assertEqual(sorted((a-b) for a, b in zip(again, K5) if a != b), [2, 2])
+        self.assertEqual([f['on'] for f in active224.switches(again)], [True, True])
+
+    def test_the_number_in_front_counts_the_switches(self):
+        number = lambda raw, s: next(f['operand'] for f in active224._open(raw).objects[s]['fields'] if f['name'] == 'NewActivity')
+        pocket, raw, seen = active224.switches(K5)[1]['serial'], K5, []
+        for on in (False, True, False):
+            raw = active224.switched(raw, {pocket: on})
+            seen.append(number(raw, pocket))
+        self.assertEqual(seen, [1021, 1022, 1023])              # even is on, odd is off
+        written = studio.write(plan([BLOCK, dict(POCKET, off=True)]), 'specification')[0]
+        self.assertEqual([number(written, f['serial']) for f in active224.switches(written)], [1020, 1021])
 
     def test_marked_it_asks_for_an_update_and_changes_nothing_else(self):
         pad, pocket = (f['serial'] for f in active224.switches(K5))

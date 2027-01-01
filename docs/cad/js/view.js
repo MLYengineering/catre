@@ -78,6 +78,14 @@ export class View {
     this.size = Math.max(5, 1.25 * Math.max(ext(this.rot.u), ext(s) * this.h / this.w));
     this.draw();
   }
+  // The part alone from the corner, as RGB bytes of a small picture. What the view shows stays as it is.
+  picture(w, h, ground, times = 4) {
+    const { target, size, rot, listeners } = this, [W, H] = [this.w, this.h], ratio = this.r.getPixelRatio(), groups = [this.extra, this.marks, this.datum], shown = groups.map(g => g.visible), out = document.createElement('canvas'); Object.assign(out, { width: w, height: h });
+    try {
+      groups.forEach(g => { g.visible = false; }); this.listeners = []; this.r.setPixelRatio(1); this.r.setSize(w * times, h * times, false); this.w = w * times; this.h = h * times; this.look([0.62, -0.62, 0.48]); this.fit(); this.render();
+      const c = out.getContext('2d'); c.fillStyle = `rgb(${ground})`; c.fillRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(this.r.domElement, 0, 0, w, h); return c.getImageData(0, 0, w, h).data.filter((_, i) => i % 4 < 3);
+    } finally { groups.forEach((g, i) => { g.visible = shown[i]; }); Object.assign(this, { target, size, rot, listeners, w: W, h: H }); this.r.setPixelRatio(ratio); this.r.setSize(W, H, false); this.render(); }
+  }
   pan(dx, dy) { const k = this.size / this.h, s = cross(this.rot.f, this.rot.u); this.target = add(this.target, add(mul(s, -dx * k), mul(this.rot.u, dy * k))); this.draw(); }
   turn(dx, dy) {
     this.ticket = null;
