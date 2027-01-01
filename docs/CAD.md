@@ -40,7 +40,7 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 ## Two routes to a CATPart
 
 The program first turns the design into a **plan**: pads, pockets and holes with
-outlines of lines and arcs, on planes parallel to the origin planes. It builds the
+outlines of lines and arcs, on any plane. It builds the
 plan again and compares both solids in both directions. Only an equal solid goes on.
 
 | Route | When | What the file holds | What CATIA has confirmed |
@@ -58,11 +58,13 @@ rounded top cannot be expressed that way. The program then says so and offers ST
 
 ## Limits
 
-- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs, splines or
-  slanted planes. A thread is written with its
-  sizes on a Hole that starts on the xy plane or runs through. A pattern arrives as separate features.
-- Most outlines are written without driving dimensions. Centered rectangles and
-  circles keep theirs.
+- CATPart: no shafts, fillets along a top edge, drafts, shells, ribs or splines, and
+  no countersunk, counterdrilled or tapered holes yet. A pattern arrives as separate
+  features. Threads have their sizes but no designation from a table of standards.
+- A sketch on a face, an offset or a slanted plane stands in the CATPart by its
+  position. It does not follow the face when that moves.
+- Horizontal, vertical, length, radius and distances to the axes arrive as driving
+  constraints. Other constraints hold by the numbers of the geometry.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
   understood. What is missing is listed.
 - One body per part. No assemblies and no drawings.

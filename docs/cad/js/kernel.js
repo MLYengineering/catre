@@ -395,7 +395,8 @@ export class Kernel {
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'angle') {
+        if (f.mode === 'fixed') state.planes[f.id] = frameFor(f.at, f.normal);
+        else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
           state.planes[f.id] = frameFor(x.o, turn(p.n));
