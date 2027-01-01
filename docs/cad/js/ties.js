@@ -92,7 +92,7 @@ function one(f, frame, from, shared) {
 // first, `map` leads from the sketch to the plan. A sketch without any gives nothing, and the writer places it as it always did.
 // What follows from others is left out, because CATIA calls a sketch that says something twice wrong.
 const TAKES = { coincident: 'PP PL PC', concentric: 'PC CC', tangent: 'CL LC CC', parallel: 'LL', perpendicular: 'LL', horizontal: 'L', vertical: 'L', midpoint: 'PL', symmetric: 'PPL LLL', equidistant: 'LLP PPP', fix: 'P L C', length: 'L', distance: 'PP PL LL CC CL LC CP PC', distanceX: 'PP', distanceY: 'PP', radius: 'C', diameter: 'C', angle: 'LL' };
-export function ties(sketch, rings, map, V) {
+export function ties(sketch, rings, map, V, told = () => {}) {
   if (!sketch.constraints?.length) return {};
   const ent = new Map(sketch.entities.map(e => [e.id, e])), P = id => map([ent.get(id).x, ent.get(id).y]), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, aids = [], out = [], round = v => Math.round(v * 1e9) / 1e9;
   // H and V of this sketch in the plan: the same, each other, or no axis there.
@@ -122,6 +122,8 @@ export function ties(sketch, rings, map, V) {
     if (!good.includes(kinds)) { refs = [...refs].reverse(); kinds = refs.map(sort).join(''); } if (!good.includes(kinds)) { drop(); continue; }
     if (type === 'distanceX' || type === 'distanceY') { const a = way[type === 'distanceX' ? 'H' : 'V']; if (!a) { drop(); continue; } type = 'distance'; refs.push(a); }
     const t = [type, ...refs, ...(c.value === undefined ? [] : [round(V(c.value))])], key = JSON.stringify(t); if (seen.has(key)) { drop(); continue; } seen.add(key); out.push(t);
+    // For a formula: a diameter is stored as a radius.
+    if (typeof c.value === 'string') told(out.length - 1, type === 'diameter' ? `(${c.value})/2` : c.value, type === 'angle' ? 'ANGLE' : 'LENGTH', type === 'diameter' ? V(c.value) / 2 : V(c.value));
   }
   return { ties: out, ...(aids.length ? { aids: aids.map(([k, ...v]) => [k, ...v.map(round)]) } : {}) };
 }
