@@ -156,6 +156,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
     demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
+    demand(not ref.get('also'), f'{what}: a face that several features share has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
     if ref['face'] == 'side':
         outline = made['profile']
@@ -201,10 +202,10 @@ def _native(op, name, before, called):
     if kind in ('fillet', 'chamfer'):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
-        demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) == 2 for e in edges), f'{name}: an edge is two faces')
+        demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
         edges = [sorted((_wall(f, called, name) for f in e), key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in edges]
         demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
-        demand(all(len(_faces(e)) == 2 for e in edges), f'{name}: an edge lies between two different faces')
+        demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
         return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
     if kind == 'mirror':
         demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
@@ -411,7 +412,21 @@ def _opened(raw):
     from tools import graft172, profile98, rows187
     found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
     demand(len(found) == 1, 'it holds no specification of a part')
-    return graft172.Doc(bytes(found[0]), rows187.Spec)
+    doc = graft172.Doc(bytes(found[0]), rows187.Spec)
+    # Two features of a part can have one name, or none. A plan needs one for each, or a face is taken from the wrong one.
+    names, used = {}, {}
+    for s, o in doc.objects.items():
+        if 'ResultOUT' not in doc.links[s]['links']:
+            continue
+        name = base = doc.alias(s) or f'{o["role"]}.{o.get("extra") or 1}'
+        while name in used:
+            used[base] += 1
+            name = f'{base}_{used[base]}'
+        used[name] = 1
+        names[s] = name
+    plain = doc.called
+    doc.called = lambda s: names.get(s) or plain(s)
+    return doc
 
 
 def _value(doc, serial, value, ident):
@@ -977,10 +992,10 @@ def read(raw):
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
         try:
             from tools import native212
-            extra, why = native212.read(raw, bodies, doc.spec)
+            extra, why = native212.read(raw, bodies, doc.spec, doc.called)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count = []
+    count, taken = [], {doc.called(s) for s in chain}
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1011,6 +1026,12 @@ def read(raw):
                 notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
         except (Refused, graft172.Refused, KeyError, StopIteration) as exc:
             notes.append(f'{name}: {exc}')
+        # A sketch with several outlines gives several operations. The further ones take names no feature has.
+        for op in out[before+1:]:
+            base, k = name, 2
+            while op['name'] in taken:
+                op['name'], k = f'{base}_{k}', k+1
+            taken.add(op['name'])
         if len(out) > before:
             if kind in ('Pocket', 'Hole') and _next(doc, s):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
@@ -1032,12 +1053,17 @@ def _related(ops, owner):
     out, called, lost = [], {}, []
     for op in ops:
         def led(ref):
-            for other in out:
-                if owner.get(id(other)) == ref['feature'] and other['kind'] in ('pad', 'pocket'):
-                    try:
-                        return _wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])
-                    except Refused:
-                        continue
+            found = []
+            for one in [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]:
+                for other in out:
+                    if owner.get(id(other)) == one['feature'] and other['kind'] in ('pad', 'pocket'):
+                        try:
+                            found.append(_wall(dict(one, feature=other['name']), {other['name']: other}, op['name']))
+                            break
+                        except Refused:
+                            continue
+            if found:
+                return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
             raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is not read')
         new = op
         if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread'):
@@ -1283,6 +1309,43 @@ def agrees(plan, other):
             if not _same(a['profile'], b['profile']):
                 out.append(f'{a["name"]}: profile')
     return out
+
+
+# ---------------------------------------------------------------- the stored solid
+
+def solid(raw):
+    """The solid a part stores, as trimmed faces a modeller can build: carrier, sides and loops of chart curves (H-206).
+
+    Lengths are in mm. A chart curve runs from `from` to `to`. Refuses what H-206 does not read.
+    """
+    from struct import error
+    from tools import brep206
+    try:
+        book, h = brep206.shown(raw)
+        wrong, total = brep206.check(h, book), h.integrate()
+    except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, error) as exc:
+        raise Refused(f'the stored solid is not read: {exc}') from exc
+    demand(not wrong, f'the stored solid does not hold together: {wrong[0] if wrong else ""}')
+    demand(h.gap < 0.01, 'corners of the stored solid are stated at different places')
+    demand(total['volume'] > 0, 'the stored solid has no volume')
+    kinds = {brep206.PLANE: 'plane', brep206.CYLINDER: 'cylinder', brep206.CONE: 'cone', brep206.SPHERE: 'sphere', brep206.TORUS: 'torus'}
+    demand(all(s.kind in kinds for s in h.surfaces.values()), 'the stored solid has freeform faces, which are not opened yet')
+    curves = {brep206.LINE: 'line', brep206.CIRCLE: 'circle', brep206.JET: 'jet'}
+    shells = []
+    for faces in h.solid.shells.values():
+        out = []
+        for f in faces:
+            s = h.surfaces[f.tag]
+            loops = []
+            for q in sorted(f.loops, key=lambda q: not q.outer):
+                uses = []
+                for k, u in enumerate(q.uses):
+                    c, (a, b, _) = h.curves[u.curve], h.limits[q.tag, k]
+                    uses.append({'kind': curves[c.kind], 'a': c.a, 'b': c.b, 'radius': c.radius, 'turn': c.turn, 'knots': c.knots, 'from': a, 'to': b})
+                loops.append(uses)
+            out.append(dict(kind=kinds[s.kind], origin=s.origin, x=s.x, y=s.y, z=s.z, radius=s.radius, minor=s.minor, angle=s.angle, scale=s.scale, sign=f.sign, member=f.member, loops=loops))
+        shells.append(out)
+    return dict(shells=shells, volume=total['volume'], area=total['area'], centroid=total['centroid'], faces=sum(map(len, shells)))
 
 
 # ---------------------------------------------------------------- the one call

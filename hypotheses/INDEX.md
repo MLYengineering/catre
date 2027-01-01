@@ -254,6 +254,9 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-192 | [What does CATIA write for an empty part, a first sketch and a first pad?](H-192.md) |
 | H-193 | [What does CATIA store for features it has not built?](H-193.md) |
 | H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
+| H-206 | [Do the stored signs fix the orientation of a body without a choice?](H-206.md) |
+| H-207 | [What does a change of one radius change in the stored body?](H-207.md) |
+| H-216 | [Do the sign rules hold where the faces are freeform?](H-216.md) |
 | H-196 | [How do features work together in a native part?](H-196.md) |
 | H-197 | [What does a sketch hold beyond lines, arcs and circles, and what does a feature take from it?](H-197.md) |
 | H-198 | [Where does a sketch lie, and what has to be stored for a new plane?](H-198.md) |

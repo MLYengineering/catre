@@ -31,6 +31,7 @@ DESIGNS = dict(
     bolt=[pad('Pad.1', dict(circle=[0, 0, 5]), 40), dict(kind='thread', name='Thread.1', face=dict(feature='Pad.1', face='side'), limit=cap('Pad.1'), diameter=10, pitch=1.5, depth=25)],
     nut=[BLOCK, {'kind': 'pocket', 'name': 'Pocket.1', 'plane': 'XY', 'from': 0, 'to': 20, 'profile': dict(circle=[0, 0, 4.188])},
          dict(kind='thread', name='Thread.1', face=dict(feature='Pocket.1', face='side'), limit=cap('Pocket.1'), diameter=10, pitch=1.5, depth=20)],
+    whole=[BLOCK, dict(kind='fillet', name='EdgeFillet.1', radius=3, edges=[[cap('Pad.1')], [CORNER[0], cap('Pad.1', 'start')]]), dict(kind='chamfer', name='Chamfer.1', length=1, edges=[[CORNER[1]]])],
     mirrored=[{**BLOCK, 'from': -20, 'mirrored': True}, {**POCKET, 'plane': 'YZ', 'from': -7, 'to': 7, 'mirrored': True}],
 )
 plan = lambda ops: dict(schema='catre.plan/1', name='T', operations=copy.deepcopy(ops))
@@ -57,7 +58,7 @@ class Writes(unittest.TestCase):
             found = catalog151.inspect(raw)
             self.assertEqual((found['unresolved'], found['wrong_usage']), ([], []), name)
             places = len(catalog151.locators(catalog151.streams(raw)[1]))
-            self.assertEqual(places, 17 if name in ('fillet', 'chamfer', 'shell', 'bolt', 'nut') else 16, name)
+            self.assertEqual(places, 17 if name in ('fillet', 'chamfer', 'shell', 'bolt', 'nut', 'whole') else 16, name)
 
     def test_the_results_form_one_chain(self):
         for name, raw in self.parts.items():
@@ -177,6 +178,56 @@ class Opens(unittest.TestCase):
                 with self.assertRaisesRegex(studio.Refused, 'curves that are not read'):
                     studio._ring(doc, sketch, 'K')
 
+    def test_features_of_one_name_or_of_none_stay_apart(self):
+        """Corpus: 30 public parts went round in a circle here. A fillet went to the first feature of its name."""
+        boss = dict(kind='pad', name='Pad.2', on=dict(feature='Pad.1', face='end'), profile=rect(-10, -10, 20, 20), **{'from': 0, 'to': 10})
+        raw = studio.write(plan([BLOCK, boss, dict(kind='fillet', name='F', radius=2, edges=[[side('Pad.2', [-10, -10], [10, -10]), side('Pad.2', [10, -10], [10, 10])]])]))[0]
+        for alias in ('Pad.1', None):
+            rows = native212.Rows(raw)
+            for s in [rows.find(n) for n in ('Pad.1', 'Pad.2')]:
+                if alias:
+                    rows.field(s, 'MMAlias')['value'] = alias
+                else:
+                    rows.rows[s]['fields'] = [f for f in rows.rows[s]['fields'] if f['name'] != 'MMAlias']
+            back, notes = studio.read(rows.raw())
+            self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1', 'Pad.1_2', 'F'], []))
+            self.assertEqual((back['operations'][1]['on']['feature'], {t['feature'] for t in back['operations'][2]['edges'][0]}), ('Pad.1', {'Pad.1_2'}))
+            studio.write(back)
+
+    def test_the_outlines_of_one_sketch_take_no_name_of_a_feature(self):
+        raw = studio.write(plan([BLOCK, {**POCKET, 'name': 'Pad.1_2'}]), 'specification')[0]
+        real, studio._ring = studio._ring, lambda doc, home, name: [rect(0, 0, 9, 9), rect(20, 0, 5, 5)] if name == 'Pad.1' else real(doc, home, name)
+        try:
+            self.assertEqual([o['name'] for o in studio.read(raw)[0]['operations']], ['Pad.1', 'Pad.1_3', 'Pad.1_2'])
+        finally:
+            studio._ring = real
+
+    def test_a_face_that_two_pads_share_keeps_all_its_names(self):
+        wall = {**BLOCK, 'name': 'Pad.2', 'from': 20, 'to': 50, 'profile': rect(-30, -30, 10, 60)}
+        flank = lambda feature: side(feature, [-30, 30], [-30, -30])
+        raw = studio.write(plan([BLOCK, wall, dict(kind='chamfer', name='C', length=2, edges=[[cap('Pad.2'), flank('Pad.2')]])]))[0]
+        rows = native212.Rows(raw)
+        pads = [rows.find(n) for n in ('Pad.1', 'Pad.2')]
+        sketches = [rows.uses(s)[0] for s in pads]
+        spot = next(q for q in native212._below(rows, rows.link(rows.link(rows.find('C'), 'RibbonList')[0], 'ObjectList')[0], 'ShortBrpLocation') if len(rows.link(q, '_SpecList')) == 2)
+        label = bytes.fromhex(rows.field(spot, '_Label')['value']['hex']).decode()
+        one = label[1:]
+        rows.field(spot, '_Label')['value'] = dict(hex=f'2(S{one}{one})'.encode().hex())
+        rows.put(spot, '_SpecList', rows.field(spot, '_SpecList')['type'], 0xe4, '', 'link E8', [('to', s) for s in (pads[0], sketches[0], pads[1], sketches[1])])
+        back, notes = studio.read(rows.raw())
+        edge, = back['operations'][2]['edges']
+        self.assertEqual((notes, [t['feature'] for t in edge if t['face'] == 'end'], [(t['feature'], [q['feature'] for q in t['also']]) for t in edge if t['face'] == 'side']), ([], ['Pad.2'], [('Pad.1', ['Pad.2'])]))
+        with self.assertRaisesRegex(studio.Refused, 'several features share'):
+            studio.write(back)
+
+    def test_a_ribbon_that_holds_only_the_size(self):
+        raw = studio.write(plan(DESIGNS['fillet']))[0]
+        rows = native212.Rows(raw)
+        first = rows.link(rows.find('EdgeFillet.1'), 'RibbonList')[0]
+        rows.put(first, 'ObjectList', native212.LINK, 0xe4, '', 'empty E9 04', None)
+        back, notes = studio.read(rows.raw())
+        self.assertEqual((notes, back['operations'][1]['radius'], len(back['operations'][1]['edges'])), ([], 3, 1))
+
     def test_islands_are_told_from_openings(self):
         doc = studio._opened(studio.write(plan([BLOCK, POCKET]), 'specification')[0])
         pad_, pocket = doc.find('Pad.1'), doc.find('Pocket.1')
@@ -235,6 +286,9 @@ class Edges(unittest.TestCase):
                                ([BLOCK], CORNER[:1]*2, 'two different faces')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops+[dict(kind='fillet', radius=1, edges=[edge])]))
+        for face in ([], [cap('Pad.1')]*2, [cap('Pad.1'), *CORNER]):
+            with self.assertRaises(studio.Refused):
+                studio.write(plan([BLOCK, dict(kind='fillet', radius=1, edges=[face])]))
         with self.assertRaisesRegex(studio.Refused, 'named twice'):
             studio.write(plan([BLOCK, dict(kind='fillet', radius=1, edges=[CORNER, CORNER[::-1]])]))
 

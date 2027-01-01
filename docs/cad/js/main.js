@@ -426,9 +426,19 @@ async function openFile(file) {
     if (ext === 'json') { const d = JSON.parse(new TextDecoder().decode(bytes)); if (d.schema !== 'catre.cad/1' || !Array.isArray(d.features)) throw new Error('This is not a design of catre CAD.'); openDocument(d); return; }
     dialog(`Opening ${file.name}`, el('progress', { id: 'pyload' }), el('p', { class: 'note' }, 'Files stay on this computer.'));
     if (ext === 'catpart') {
-      const { plan, notes } = await python.ask('read', { bytes }); if (!plan.operations.length) throw new Error(notes.length ? `Nothing in this part can be taken over yet. ${notes[0]}` : 'This part holds no features.');
-      const { features } = await kernel.ask('importPlan', { plan }); openDocument({ ...blank(), name, features });
-      dialog('CATPart opened', el('p', {}, `${plan.operations.length} features were read from the specification tree.`), notes.length ? el('div', {}, el('p', { class: 'error' }, 'Not taken over:'), el('ul', {}, notes.map(n => el('li', {}, n)))) : null, el('div', { class: 'buttons' }, closeButton()));
+      const list = (title, n) => n.length ? el('div', {}, el('p', {}, title), el('ul', {}, n.map(t => el('li', {}, t)))) : null;
+      let tree = null, solid = null, unread = '', why = [];
+      try { const r = await python.ask('read', { bytes }); why = r.notes; if (r.plan.operations.length) tree = r.plan; } catch (e) { why = [e.message]; }
+      // The stored solid is wanted where the tree is not fully understood, and as a check where it is.
+      try { solid = await kernel.ask('importSolid', { data: await python.ask('solid', { bytes }), name }); } catch (e) { unread = e.message; if (!tree || why.length) why.push(e.message); }
+      if (tree && !(why.length && solid)) {
+        const { features, volume } = await kernel.ask('importPlan', { plan: tree }); openDocument({ ...blank(), name, features });
+        dialog('CATPart opened', el('p', {}, `${tree.operations.length} features were read from the specification tree.`), solid && Math.abs(volume - solid.volume) > 1e-5 * solid.volume ? el('p', {}, `They give ${fmt(volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), el('div', { class: 'buttons' }, closeButton()));
+      } else if (solid) {
+        openDocument({ ...blank(), name, features: solid.features });
+        dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), list('What stopped the tree:', why),
+          tree && el('p', { class: 'note' }, 'The part could also be opened from its tree, without the features named above.'), el('div', { class: 'buttons' }, tree && el('button', { class: 'plain', onclick: async () => { const { features } = await kernel.ask('importPlan', { plan: tree }); openDocument({ ...blank(), name, features }); $('box').close(); } }, 'Use the tree'), closeButton()));
+      } else throw new Error(`Nothing in this part can be taken over yet. ${why.join('. ')}`);
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
       dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
@@ -445,9 +455,14 @@ async function catpart(simple) {
   if (active) leaveSketch(); closePanel(); if (!built.props) return say('There is no solid yet.');
   const d = dialog('Save CATPart', el('p', { id: 'pystep' }, 'Comparing the feature tree with the solid'), el('progress', { id: 'pyload' })), solid = doc.features.some(f => f.type === 'solid' && !f.suppressed), fail = (title, ...k) => { if (d.open) dialog(title, ...k, el('div', { class: 'buttons' }, closeButton(), el('button', { class: solid ? 'primary' : 'plain', onclick: () => { d.close(); exportStep(); } }, 'Export STEP'), !solid && el('button', { class: 'primary', onclick: () => { d.close(); exportMacro(); } }, 'CATIA macro'))); };
   try {
-    const r = await kernel.ask('plan', { simple: simple === true }); if (!r.plan) return fail('This design cannot be written as a CATPart yet', !r.bodies && el('p', {}, 'The writer knows pads, pockets, holes, full shafts and grooves, fillets, chamfers and shells on pads and pockets, mirrors, rows along X or Y, full circular patterns, planes, and bodies that are added or taken away.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, solid ? 'An imported solid has no steps that a macro could repeat. STEP takes the part into CATIA as one solid without features.' : 'Two other ways into CATIA: a macro that asks CATIA to build every feature itself, or STEP, which arrives as one solid without features.'));
+    let r = await kernel.ask('plan', { simple: simple === true }); if (!r.plan) return fail('This design cannot be written as a CATPart yet', !r.bodies && el('p', {}, 'The writer knows pads, pockets, holes, full shafts and grooves, fillets, chamfers and shells on pads and pockets, mirrors, rows along X or Y, full circular patterns, planes, and bodies that are added or taken away.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, solid ? 'An imported solid has no steps that a macro could repeat. STEP takes the part into CATIA as one solid without features.' : 'Two other ways into CATIA: a macro that asks CATIA to build every feature itself, or STEP, which arrives as one solid without features.'));
     if ($('pystep')) $('pystep').textContent = 'Writing the file. The first time this loads the writer, about 11 MB.';
-    const { bytes, report } = await python.ask('write', { plan: r.plan }); if (!d.open) return;
+    let made; try { made = await python.ask('write', { plan: r.plan }); } catch (e) {
+      // The writer knows more reasons than the plan, such as a face that two features share. Then the finished shape is written from pads, pockets and holes.
+      if (r.how !== 'features' || simple === true) throw e;
+      const other = await kernel.ask('plan', { simple: true }); if (!other.plan) throw e; r = { ...other, because: e.message }; made = await python.ask('write', { plan: r.plan });
+    }
+    const { bytes, report } = made; if (!d.open) return;
     const full = report.route === 'complete', threads = doc.features.some(f => f.thread && !f.suppressed) && !r.plan.operations.some(o => o.thread), outer = r.plan.left?.length, fancy = r.plan.operations.some(o => !['pad', 'pocket', 'hole'].includes(o.kind));
     dialog('CATPart ready', el('p', { class: 'good' }, full ? 'Complete part: features, solid and display' : 'Complete feature tree, to be built by CATIA'),
       el('p', {}, full ? 'CATIA shows the finished part when it opens. Plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved by CATIA V5R21 on one installation. Other combinations and this file were not.' : 'Open the file in CATIA V5R21 (later releases are untested) and choose Update (Ctrl+U). Until then CATIA shows a plain block. This way of writing has been checked offline only. No CATIA has opened such a part yet.'),

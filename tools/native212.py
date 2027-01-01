@@ -519,7 +519,7 @@ def dressed(rows, op, after):
             for name, type_, marker, tag, state, holds in r['fields']:
                 rows.put(ribbon, name, type_, marker, tag, state if re.fullmatch(r'-?\d+', holds) else 'empty E9 04', int(holds) if re.fullmatch(r'-?\d+', holds) else None)
         ribbons.append(ribbon)
-        named = _named(rows, use, head, edge, after)
+        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
     rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
@@ -735,11 +735,11 @@ def extend(raw, ops, more=None):
     return unbuilt193.settle(made, first)
 
 
-def read(raw, bodies=(), spec=None):
+def read(raw, bodies=(), spec=None, called=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
     rows = Rows(raw, spec)
     out, notes = {}, {}
-    name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
+    name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
@@ -753,7 +753,9 @@ def read(raw, bodies=(), spec=None):
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
                 demand(not any(rows.link(q, 'Radius' if kind == 'EdgeFillet' else 'Length1') for q in ribbons[1:]), 'its edges have different sizes')
-                edges = [_edge(rows, r, name) for r in ribbons]
+                # From R27 on the first ribbon can hold the size alone (H-194).
+                edges = [e for r in ribbons for e in _edges(rows, r, name)]
+                demand(edges, 'it names no edge')
                 if kind == 'EdgeFillet':
                     out[s] = dict(kind='fillet', name=name(s), radius=size(ribbons[0], 'Radius'), edges=edges)
                 else:
@@ -802,34 +804,66 @@ def _face(rows, s, name):
     return _located(rows, found[0], name)
 
 
+def _edges(rows, ribbon, name):
+    """What a ribbon works on: edges as their two faces, and whole faces, which stand for every edge around them."""
+    out = []
+    for s in rows.link(ribbon, 'ObjectList') or []:
+        found = _below(rows, s, 'ShortBrpLocation')
+        demand(len(found) in (1, 2), 'a name of neither an edge nor a face')
+        out.append(sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at')))))
+    return out
+
+
 def _edge(rows, ribbon, name):
-    listed = rows.link(ribbon, 'ObjectList')
-    demand(listed and len(listed) == 1, 'a ribbon with several edges')
-    found = _below(rows, listed[0], 'ShortBrpLocation')
-    demand(len(found) == 2, 'it rounds more than single edges')
-    return sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at'))))
+    found = _edges(rows, ribbon, name)
+    demand(len(found) == 1, 'a ribbon with several edges')
+    return found[0]
 
 
 def _located(rows, s, name):
-    """A face by its name: the feature, and its start, its end or the ends of a side in the sketch."""
-    from tools import names190, sketch178
-    label = bytes.fromhex(rows.field(s, '_Label')['value']['hex']).decode('ascii')
-    makers = rows.link(s, '_SpecList')
-    found = re.fullmatch(r'2\(E,([12])\)', label)
-    if found:
-        return dict(feature=name(makers[0]), face={'2': 'end', '1': 'start'}[found[1]])
-    found = re.fullmatch(r'2\(E,0\(E,(\d+)\)\)', label)
-    demand(found and len(makers) == 2, f'the face {label} is not understood')
-    for e in rows.link(makers[1], '_FtrList'):
+    """A face by its name: the feature, and its start, its end or the ends of a side in the sketch (H-190).
+
+    A face that several became holds all their names. The others stand in `also`.
+    """
+    from tools import names190
+    label = bytes.fromhex(rows.field(s, '_Label')['value']['hex'])
+    try:
+        tree = names190.parse(label, rows.link(s, '_SpecList'))
+    except names190.Refused as exc:
+        raise Refused(f'the face {label.decode("latin1")} is not understood') from exc
+    found, why = [], 'no name'
+    todo = [tree]
+    while todo:
+        t = todo.pop(0)
+        if t[0] == 'S':
+            todo = list(t[3:])+todo
+            continue
+        try:
+            found.append(_made(rows, t, name))
+        except Refused as exc:
+            why = exc
+    demand(found, why)
+    return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
+
+
+def _made(rows, tree, name):
+    """One face that one feature made."""
+    _, maker, key, *inside = tree
+    if key in ('1', '2') and not inside:
+        return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
+    demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], 'a face that no outline or limit made')
+    _, sketch, number = inside[0]
+    for e in rows.link(sketch, '_FtrList'):
         report = rows.field(e, 'ReportName')
-        if report and report.get('value') and report['value'][-1] == int(found[1]) and rows.kind(e) in ('2DLine', '2DCircle'):
-            v = rows.field(e, 'DataBloc')['value']
+        if report and report.get('value') and report['value'][-1] == int(number) and rows.kind(e) in ('2DLine', '2DCircle'):
+            v = (rows.field(e, 'DataBloc') or {}).get('value')
+            demand(v, 'the side of a sketch element without numbers of its own')
             if rows.kind(e) == '2DLine':
-                return dict(feature=name(makers[0]), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
+                return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
             from math import cos, pi, sin
             if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
-                return dict(feature=name(makers[0]), face='side')
-            return dict(feature=name(makers[0]), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+                return dict(feature=name(maker), face='side')
+            return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
     raise Refused('the side of a sketch element that is gone')
 
 

@@ -37,7 +37,7 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Bodies | further bodies, side by side or combined by add, remove and intersect, split at a plane. A right click on a body in the tree goes on working in it |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes and the features it writes), FreeCAD, SolidCraft, STEP |
+| Opens | its own designs, CATPart (pads, pockets, holes and the features it writes, otherwise [its stored solid](../formats/h206.md)), FreeCAD, SolidCraft, STEP |
 | Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
 
 ## Two routes to a CATPart
@@ -118,7 +118,9 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
   arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
 - A CATPart from elsewhere opens from R19 on, and only as far as its features are
-  understood. What is missing is listed. The stored solid is not compared with them.
+  understood, and is compared with the volume of the solid stored in the file. If a feature is
+  not understood, that solid is opened instead, where it has only planes, cylinders, cones,
+  spheres and rings and is stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
 - CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
   took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
   rebuilt from pads and pockets, and so does a part whose PartBody starts with a body or where a fillet works

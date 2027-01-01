@@ -136,6 +136,8 @@ export function fromFeatures(K, doc, built, follow = true) {
     }
     throw new Error('one of its faces is no side of an outline');
   };
+  // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
+  const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [face(n)]).concat(edges(w.pairs)); } catch { /* edge by edge */ } return edges(seen.pairs); };
   const edges = pairs => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(face)); } } return out; };
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
@@ -210,7 +212,7 @@ export function fromFeatures(K, doc, built, follow = true) {
         made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean) }];
       } else if (f.type === 'fillet' || (f.type === 'chamfer' && Math.abs(seen.lengths[0] - seen.lengths[1]) < 1e-9)) {
         if (f.variable) throw new Error('a fillet with two radii cannot be written yet');
-        made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), edges: edges(seen.pairs) }];
+        made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), edges: rounded(seen) }];
       } else if ((f.type === 'mirror') && !f.features?.length && origin(seen.plane)) {
         made = [{ kind: 'mirror', name: f.name, plane: origin(seen.plane) }];
       } else if (f.type === 'thread') {
@@ -364,13 +366,15 @@ export function toFeatures(plan) {
     const e = E.find(q => q.type !== 'point' && (!ends ? q.type === 'circle' : q.type !== 'circle' && (near(P(q.p1), ends[0]) && near(P(q.p2), ends[1]) || near(P(q.p1), ends[1]) && near(P(q.p2), ends[0])))); return `${m.id}:side:${e.id}`;
   };
   plan.operations.forEach((op, n) => {
-    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, edge = pair => ({ k: 'edge', f: pair.map(named).sort() });
+    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => { try { return [named(q)]; } catch { return []; } });
+    // One face stands for all edges around it. A face that several features share can have any of their names here.
+    const edge = list => { const [a, b] = list.map(every); if (!b) return { k: 'face', f: a[0], ...(a.length > 1 ? { or: a.slice(1) } : {}) }; const all = a.flatMap(p => b.map(q => [p, q].sort())); return { k: 'edge', f: all[0], ...(all.length > 1 ? { or: all.slice(1) } : {}) }; };
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
     if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`) }); return; }
     if (op.kind === 'plane') { made.set(op.name, { id }); out.push({ id, type: 'plane', name: op.name, ref: refer(op.of), ...(op.axis ? { mode: 'angle', axis: op.axis, angle: op.angle } : { mode: 'offset', offset: Math.abs(op.offset), ...(op.offset < 0 ? { reverse: true } : {}) }) }); return; }
     if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
     if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: 'angle', length: op.length, length2: op.length, angle: 45, edges: op.edges.map(edge) }); return; }
-    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => ({ k: 'face', f: named(t) })) }); return; }
+    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => edge([t])) }); return; }
     if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.plane, features: [] }); return; }
     if (op.kind === 'rectpattern' || op.kind === 'circpattern') {
       const features = [made.get(plan.operations.slice(0, n).findLast(o => o.kind !== 'plane').name).id];
@@ -423,9 +427,23 @@ export function verify(K, plan, shape, others = []) {
   if (bad || !got.main) return { ok: false, why: bad || 'nothing was built' };
   if (got.others.length !== others.length) return { ok: false, why: `${got.others.length} further bodies were built, not ${others.length}` };
   const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s), 0), w = mine.reduce((n, s) => n + K.volume(s), 0);
+  // Two solids with the same faces and edges at the same places are one. This comes first: to cut a rounded solid
+  // from itself can keep the kernel busy for ever. Another volume says enough too.
+  if (mine.every((s, i) => alike(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };
+  if (Math.abs(v - w) > 2e-6 * v + 2e-4) return { ok: false, volume: v, planned: w, why: `the rebuilt solid differs by ${Math.abs(v - w).toFixed(3)} mm³` };
   const left = (a, b) => { const op = new K.oc.BRepAlgoAPI_Cut(a, b); return Math.abs(K.volume(op.Shape())); };
   const more = mine.reduce((n, s, i) => n + left(s, all[i]), 0), less = all.reduce((n, s, i) => n + left(s, mine[i]), 0), ok = more < 1e-6 * v + 1e-4 && less < 1e-6 * v + 1e-4;
   return { ok, volume: v, planned: w, more, less, ...(ok ? {} : { why: `the rebuilt solid differs by ${(more + less).toFixed(3)} mm³` }) };
+}
+
+// Every face of one solid has its like in the other: its kind, its area and the place of its middle. So has every edge.
+export function alike(K, a, b) {
+  const [p, q] = [a, b].map(s => K.props(s)), size = dist(...p.box), close = (x, y, e) => Math.abs(x - y) < e;
+  if (!close(p.volume, q.volume, 1e-8 * size ** 3) || !close(p.area, q.area, 1e-7 * size ** 2) || dist(p.cog, q.cog) > 1e-6 * size || p.inertia.some((x, i) => !close(x, q.inertia[i], 1e-7 * size ** 5))) return false;
+  const paired = (one, two, same) => { if (one.length !== two.length) return false; const rest = [...two]; return one.every(x => { const k = rest.findIndex(y => same(x, y)); if (k < 0) return false; rest.splice(k, 1); return true; }); };
+  const face = (x, y) => x.kind === y.kind && close(x.area, y.area, 1e-6 * size ** 2) && dist(x.at, y.at) < 1e-5 * size;
+  const edge = (x, y) => x.kind === y.kind && close(x.length, y.length, 1e-6 * size) && (Math.max(dist(x.p1, y.p1), dist(x.p2, y.p2)) < 1e-5 * size || Math.max(dist(x.p1, y.p2), dist(x.p2, y.p1)) < 1e-5 * size);
+  return paired(K.faces(a).map(f => K.faceInfo(f)), K.faces(b).map(f => K.faceInfo(f)), face) && paired(K.edges(a).map(e => K.edgeInfo(e)), K.edges(b).map(e => K.edgeInfo(e)), edge);
 }
 
 // The strongest plan there is: the features themselves, else layers read from the solid.

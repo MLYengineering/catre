@@ -165,6 +165,8 @@ export class Kernel {
   findFace(body, ref) {
     const t = this.topology(body);
     let found = body.names.map((n, i) => [n, i]).filter(([n]) => n === ref.f).map(([, i]) => i);
+    // A face that several features share has one of their names here.
+    for (const other of found.length ? [] : ref.or || []) if (body.names.includes(other)) { found = [body.names.indexOf(other)]; break; }
     if (!found.length && ref.at) {
       found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
     }
@@ -172,8 +174,8 @@ export class Kernel {
     return ref.at ? found.sort((a, b) => dist(t.faceInfo[a].at, ref.at) - dist(t.faceInfo[b].at, ref.at))[0] : found[0];
   }
   findEdge(body, ref) {
-    const t = this.topology(body), key = [...(ref.f || [])].sort().join('|');
-    let found = t.edges.map((_, k) => k).filter(k => key && this.edgeNames(body, k).join('|') === key);
+    const t = this.topology(body), all = ref.f ? t.edges.map((_, k) => this.edgeNames(body, k).join('|')) : [], of = pair => { const key = [...(pair || [])].sort().join('|'); return all.flatMap((n, k) => key && n === key ? [k] : []); };
+    let found = of(ref.f); for (const pair of ref.or || []) if (!found.length) found = of(pair);
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
     return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at))[0] : found[0];
@@ -187,6 +189,11 @@ export class Kernel {
     }
     if (!out.size) throw new Error('no edge is selected');
     return [...out];
+  }
+  // The faces that were picked whole, by name, and the faces beside the edges picked one by one. Null for what its name does not tell.
+  wholes(body, refs) {
+    const faces = refs.filter(r => r.k === 'face').map(r => body.names[this.findFace(body, r)]), rest = refs.filter(r => r.k !== 'face');
+    return { faces: faces.map(n => body.names.filter(m => m === n).length === 1 ? n : null), pairs: rest.length ? this.pairs(body, this.pickedEdges(body, rest)) : [] };
   }
 
   // ------------------------------------------------------------ sketches
@@ -568,7 +575,7 @@ export class Kernel {
         need(r2 > 0, 'the radius has to be positive');
         for (const k of picked) if (f.variable) op.Add(f.flip ? r2 : r, f.flip ? r : r2, t.edges[k]); else op.Add(r, t.edges[k]);
         this.finish(op, 'the radius does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -579,7 +586,7 @@ export class Kernel {
         const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
         for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
         this.finish(op, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -898,6 +905,51 @@ export class Kernel {
       if (shape.IsNull() || !this.explore(shape, 'SOLID').length) throw new Error('the STEP file holds no solid');
       return shape;
     } finally { oc.FS.unlink('in.step'); }
+  }
+  // A solid from trimmed faces, as catre.studio.solid reads them from a CATPart. Each face is cut from its surface with
+  // the curves of its chart, then the faces are sewn. Nothing is moved or healed. (After tools/kernel206.py.)
+  fromFaces(data) {
+    const oc = this.oc, solids = data.shells.map(faces => {
+      const sew = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false); for (const f of faces) sew.Add(this.trimmed(f)); sew.Perform(new oc.Message_ProgressRange());
+      if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
+      const shells = this.explore(sew.SewedShape(), 'SHELL'); if (shells.length !== 1) throw new Error('the faces of the stored solid do not form one shell'); return shells[0];
+    });
+    if (solids.length !== 1) throw new Error('a stored solid with inner walls is not read yet');
+    let shape = new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(solids[0])).Solid(); if (this.volume(shape) < 0) shape = shape.Reversed();
+    const v = this.volume(shape); if (!(Math.abs(v - data.volume) < 1e-5 * data.volume)) throw new Error(`the rebuilt solid has ${v.toFixed(3)} mm³ instead of ${data.volume.toFixed(3)}`);
+    return shape;
+  }
+  trimmed(f) {
+    const oc = this.oc, frame = new oc.gp_Ax3(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)); if (dot(cross(f.x, f.y), f.z) < 0) frame.YReverse();
+    // Angles here, arc lengths in the file.
+    const [su, sv] = f.scale, R = Math.PI, whole = face => oc.BRep_Tool.Surface(face);
+    const [surface, k] = f.kind === 'plane' ? [whole(new oc.BRepBuilderAPI_MakeFace(new oc.gp_Pln(frame)).Face()), [1, 1]] : f.kind === 'cylinder' ? [new oc.Geom_CylindricalSurface(frame, f.radius), [1 / su, 1]]
+      : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
+      : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
+    const wires = f.loops.map(loop => {
+      const w = new oc.BRepBuilderAPI_MakeWire();
+      for (const c of f.sign > 0 ? loop : [...loop].reverse()) {
+        const lo = Math.min(c.from, c.to), hi = Math.max(c.from, c.to), [curve, a, b] = this.charted(c, k, lo, hi), m = new oc.BRepBuilderAPI_MakeEdge(curve, surface, a, b); if (!m.IsDone()) throw new Error('an edge of the stored solid is refused');
+        let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) throw new Error('a loop of the stored solid is refused');
+      }
+      return w.Wire();
+    });
+    const made = new oc.BRepBuilderAPI_MakeFace(surface, wires[0], false); for (const w of wires.slice(1)) made.Add(w); if (!made.IsDone()) throw new Error('a face of the stored solid is refused');
+    return f.member < 0 ? made.Face().Reversed() : made.Face();
+  }
+  charted(c, [ku, kv], lo, hi) {
+    const oc = this.oc, P = (u, v) => new oc.gp_Pnt2d(u, v);
+    if (c.kind === 'line') { const du = c.b[0] * ku, dv = c.b[1] * kv, s = Math.hypot(du, dv); return [new oc.Geom2d_Line(P(c.a[0] * ku, c.a[1] * kv), new oc.gp_Dir2d(du, dv)), lo * s, hi * s]; }
+    if (c.kind === 'circle') { if (ku !== 1 || kv !== 1) throw new Error('a circle in a curved chart'); return [new oc.Geom2d_Circle(new oc.gp_Circ2d(new oc.gp_Ax22d(P(...c.a), new oc.gp_Dir2d(1, 0), c.turn > 0), c.radius)), lo / c.radius, hi / c.radius]; }
+    // One quintic between two knots: six poles from the position and two derivatives at both ends.
+    const n = c.knots.length, poles = [];
+    for (let j = 0; j + 1 < n; j++) {
+      const h = c.knots[j + 1] - c.knots[j], p = c.a[j], q = c.a[j + 1], row = [0, 1].map(i => { const u = p[2 + i] * h / 5, v = q[2 + i] * h / 5, x = p[4 + i] * h * h / 20, y = q[4 + i] * h * h / 20; return [p[i], p[i] + u, p[i] + 2 * u + x, q[i] - 2 * v + y, q[i] - v, q[i]]; });
+      for (let i = j ? 1 : 0; i < 6; i++) poles.push([row[0][i], row[1][i]]);
+    }
+    const grid = new oc.NCollection_Array1_gp_Pnt2d(1, poles.length), knots = new oc.NCollection_Array1_double(1, n), times = new oc.NCollection_Array1_int(1, n);
+    poles.forEach(([u, v], i) => grid.SetValue(i + 1, P(u * ku, v * kv))); c.knots.forEach((t, i) => { knots.SetValue(i + 1, t); times.SetValue(i + 1, i === 0 || i === n - 1 ? 6 : 5); });
+    return [new oc.Geom2d_BSplineCurve(grid, knots, times, 5, false), lo, hi];
   }
   brep(shape) { return this.oc.BRepToolsWrapper.Write(shape); }
   fromBrep(text) { return this.oc.BRepToolsWrapper.Read(text); }
