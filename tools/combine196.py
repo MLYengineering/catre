@@ -33,7 +33,7 @@ PATTERNS = ('RectPattern', 'CircPattern', 'UserPattern')
 REPEATS = PATTERNS+('Mirror',)
 DRESS = ('EdgeFillet', 'TritangentFillet', 'Chamfer', 'Shell', 'Draft', 'Thickness')
 NAMES = ('FeatureREDGE', 'FeatureRSUR', 'FeatureBORDERREDGE', 'FeatureWIREREDGE')
-OFF = 3                         # in Site.Posj: this place is left empty
+OFF = 3                         # in Site.Posj. Read as an empty place at first. By the solids a copy stands there (H-199)
 MINUS = 0xffffffff
 # Horizontal and vertical direction of a reference plane (H-192).
 FRAMES = {'xy-plane': ((1, 0, 0), (0, 1, 0)), 'yz-plane': ((0, 1, 0), (0, 0, 1)), 'zx-plane': ((-1, 0, 0), (0, 0, 1))}

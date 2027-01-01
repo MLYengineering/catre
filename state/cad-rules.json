@@ -1,6 +1,6 @@
 {
  "schema": "catre.cad-rules/1",
- "updated": "2027-01-01",
+ "updated": "2027-01-01, after the check of H-199",
  "levels": {
   "checked": "a second agent counted or read it again with its own code",
   "counted": "decided by at least five public designs, no second agent yet",
@@ -213,12 +213,12 @@
    "field": "Rev",
    "reads": "0 along the normal of the sketch, 1 against it",
    "writes": "the same",
-   "level": "counted",
+   "level": "checked",
    "designs": [
-    476,
-    107
+    553,
+    135
    ],
-   "producers": 39,
+   "producers": 30,
    "against": 0,
    "source": "h199"
   },
@@ -226,15 +226,30 @@
    "id": "pocket-rev",
    "operation": "pocket",
    "field": "Rev",
-   "reads": "0 along the normal of the sketch, 1 against it. Most public Pockets hold 1",
+   "reads": "0 along the normal of the sketch, 1 against it, where the limits are lengths",
    "writes": "the same",
+   "level": "checked",
+   "designs": [
+    38,
+    157
+   ],
+   "producers": 23,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pocket-turns",
+   "operation": "pocket, hole",
+   "field": "Rev with limit Type 3 or 6",
+   "reads": "as with lengths in 102 and 76 designs. In 14 and 11 the cut runs the other way, where nothing lies ahead of the sketch",
+   "writes": "let Rev point at the material",
    "level": "counted",
    "designs": [
-    41,
-    128
+    14,
+    11
    ],
-   "producers": 27,
-   "against": 1,
+   "producers": null,
+   "against": 0,
    "source": "h199"
   },
   {
@@ -253,7 +268,7 @@
    "id": "limit-next",
    "operation": "pad",
    "field": "limit Type 2",
-   "reads": "to the next wall",
+   "reads": "to the next wall, 4 designs against Type 3. No design separates it from Type 6",
    "writes": "no driving row, Init unset, OffsetFromSurface 0",
    "level": "lead",
    "designs": 4,
@@ -279,13 +294,13 @@
    "field": "limit Type 3",
    "reads": "through to the last face",
    "writes": "as Type 2",
-   "level": "counted",
+   "level": "checked",
    "designs": [
     16,
-    8
+    15
    ],
-   "producers": 8,
-   "against": 1,
+   "producers": 7,
+   "against": 0,
    "source": "h199"
   },
   {
@@ -316,12 +331,12 @@
    "id": "limit-through-next",
    "operation": "pocket, hole",
    "field": "limit Type 6",
-   "reads": "to the next wall that closes the whole profile, to the last where none does",
+   "reads": "to the next wall that closes the whole profile, to the last where none does. No design separates it from Type 2",
    "writes": "as Type 2",
    "level": "counted",
    "designs": [
-    7,
-    5
+    10,
+    9
    ],
    "producers": 6,
    "against": 1,
@@ -342,12 +357,24 @@
   {
    "id": "pad-thin",
    "operation": "pad",
-   "field": "ThickThin1, ThickThin2",
-   "reads": "1 lies inside the outline, 2 outside",
+   "field": "ThickThin1",
+   "reads": "lies inside the outline",
    "writes": "the same",
+   "level": "checked",
+   "designs": 7,
+   "producers": 3,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "pad-thin-out",
+   "operation": "pad",
+   "field": "ThickThin2",
+   "reads": "lies outside the outline",
+   "writes": "the same, and try it in CATIA first",
    "level": "lead",
-   "designs": 4,
-   "producers": 2,
+   "designs": 1,
+   "producers": 1,
    "against": 0,
    "source": "h199"
   },
@@ -369,11 +396,8 @@
    "field": "Rev",
    "reads": "1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead",
    "writes": "write Rev and the section so that they agree",
-   "level": "counted",
-   "designs": [
-    68,
-    5
-   ],
+   "level": "checked",
+   "designs": 68,
    "producers": 13,
    "against": 0,
    "source": "h199"
@@ -405,8 +429,8 @@
   {
    "id": "shaft-part",
    "operation": "shaft",
-   "field": "EndAngle, StartAngle with Rev 0",
-   "reads": "EndAngle turns to the right about the axis as drawn, StartAngle the other way",
+   "field": "EndAngle with Rev 0",
+   "reads": "EndAngle turns to the right about the axis as drawn",
    "writes": "the same, and try it in CATIA first",
    "level": "lead",
    "designs": 2,
@@ -417,12 +441,12 @@
   {
    "id": "shaft-part-rev",
    "operation": "shaft, groove",
-   "field": "part of a turn with Rev 1, or a Groove",
-   "reads": "no design decides it",
+   "field": "StartAngle, Rev 1, part of a turn of a Groove",
+   "reads": "StartAngle is 0 in all designs that decide. One more design with Rev 1 turns to the left",
    "writes": "do not write it",
    "level": "open",
-   "designs": 0,
-   "producers": 0,
+   "designs": 1,
+   "producers": 1,
    "against": 0,
    "source": "h199"
   },
@@ -444,12 +468,12 @@
    "field": "ReferenceFace",
    "reads": "0: Length1 lies on the left face of the stored edge, 1: on the right one",
    "writes": "left and right are the order of the label",
-   "level": "counted",
+   "level": "checked",
    "designs": [
-    16,
-    19
+    14,
+    20
    ],
-   "producers": 6,
+   "producers": 7,
    "against": 0,
    "source": "h199"
   },
@@ -458,7 +482,7 @@
    "operation": "chamfer",
    "field": "ReferenceFace on all edges of a face",
    "reads": "0: Length1 on that face, 1: on the neighbour",
-   "writes": "the same",
+   "writes": "the same, and try it in CATIA first",
    "level": "lead",
    "designs": [
     1,
@@ -497,8 +521,8 @@
    "operation": "draft, split",
    "field": "PullDir Orientation -1, SplitType 0",
    "reads": "SplitType 0 keeps the side the normal points to",
-   "writes": "do not write them yet",
-   "level": "lead",
+   "writes": "do not write them",
+   "level": "open",
    "designs": 1,
    "producers": 1,
    "against": 0,
@@ -510,27 +534,39 @@
    "field": "Sens1, Sens2",
    "reads": "1 along the direction, 0 against it",
    "writes": "1, and turn the direction",
-   "level": "counted",
+   "level": "checked",
    "designs": [
-    14,
-    10
+    18,
+    12
    ],
-   "producers": 3,
+   "producers": 5,
    "against": 1,
    "source": "h199"
   },
   {
    "id": "rect-edge",
    "operation": "rectpattern",
-   "field": "Line1 is an edge",
+   "field": "Line1 is an edge of one Pad",
    "reads": "the direction is right x left, the outward normals of its two faces",
    "writes": "prefer a reference plane",
-   "level": "counted",
+   "level": "checked",
    "designs": [
-    14,
-    10
+    18,
+    12
    ],
-   "producers": 3,
+   "producers": 5,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "rect-edge-other",
+   "operation": "rectpattern",
+   "field": "Line1 is an edge of a Pocket, or between two features",
+   "reads": "the same rule fails at the only Pocket edge and at one edge between two Pads",
+   "writes": "do not write it, take a reference plane",
+   "level": "open",
+   "designs": 2,
+   "producers": null,
    "against": 0,
    "source": "h199"
   },
@@ -567,9 +603,9 @@
    "level": "counted",
    "designs": [
     9,
-    1
+    2
    ],
-   "producers": null,
+   "producers": 2,
    "against": 0,
    "source": "h199"
   },
@@ -601,11 +637,11 @@
    "id": "pattern-off",
    "operation": "rectpattern, circpattern",
    "field": "3 in Site.Posj",
-   "reads": "two readings: a place left empty (H-196, by rows) or a copy that stands there (H-199, two designs by the solid)",
-   "writes": "do not write 3",
-   "level": "open",
-   "designs": 2,
-   "producers": 1,
+   "reads": "a copy stands there as at any other place. H-196 took it for an empty place, from the rows alone, and was wrong",
+   "writes": "-1, CATIA writes that nearly always",
+   "level": "checked",
+   "designs": 8,
+   "producers": 3,
    "against": 0,
    "source": "h199"
   },

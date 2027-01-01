@@ -126,7 +126,7 @@ carry over to other producers.
 3. `Rev` 0 grows the first limit to the side of the sketch normal, 1 to the other: 271 of 275 against the stored solid. Mirrored extent: `SymRel` holds 2, the second length names it in `Valby` and has no driving row. `Sym` stays 0.
 4. **Shaft, Groove:** first angle 360, second 0, both driven. `Axis` is unset only if the sketch has a centre line.
 5. **EdgeFillet, Chamfer:** the first ribbon holds the size, each ribbon names one edge. Chamfer `Mode` 1 is length and angle, 0 two lengths.
-6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the seed's, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
+6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the seed's, 3 in a few. A copy stands at a 3 too, in 8 of 8 designs decided by the stored solid ([H-199](../formats/h199.md)). The first reading, a place left empty, was wrong. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
 7. **Bodies:** a boolean holds one body in `ToolList`. In a `HybridBody` the boolean owns that body, in a `MechanicalTool` the part keeps it.
 8. **Hole:** `StartLimit.OffsetFromSurface` is always there, 3,315 of 3,315, and missing in our eight. `BottomType` is 2 when the hole ends at something.
 
