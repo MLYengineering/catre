@@ -21,7 +21,7 @@ seen to write, not what it accepts.
 
 ## First, in this order
 
-Compared with the program at [0c5f403](https://github.com/MLYengineering/catre/pull/140). Names of merged faces and the order of
+Compared with the program at [1448ef2](https://github.com/MLYengineering/catre/pull/140). Names of merged faces and the order of
 copies are done there already.
 
 1. **Call `unbuilt229.consistent(raw)` as the last step of the specification route.** The general parts name a stock sketch that is

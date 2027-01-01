@@ -280,8 +280,11 @@ class Imported(unittest.TestCase):
     def test_a_part_with_neither(self):
         rows, _ = bare(part('native/K5_13'))
         rows.put(rows.body, '_FtrList', LIST, 0xe4, '', 'link E8', [])
-        self.assertEqual(studio.read(rows.raw())[1], ['the part shows a solid that none of its bodies names, and it holds no feature that is read'])
-        with mock.patch.object(solid224.Stored, 'holds', lambda self: False):
+        # A solid that no body names belongs to a row of another kind, a loft or a cable. It opens as a solid, by the name of that row.
+        back, notes = studio.read(rows.raw())
+        self.assertEqual(([o['kind'] for o in back['operations']], notes), (['solid'], []))
+        self.assertAlmostEqual(back['operations'][0]['solid']['volume'], studio.solid(rows.raw())['volume'], 6)
+        with mock.patch.object(solid224.Stored, 'holds', lambda self: False), mock.patch.object(solid224.Stored, 'rows_shown', lambda self: []):
             self.assertEqual(studio.read(rows.raw())[1], ['the part holds no solid and no feature, only 2 sketches'])
 
 
@@ -352,6 +355,69 @@ class Older(unittest.TestCase):
             solid224.Flat(place198.Kernel(older(part('native/K5_13'), 'B5')[0])).volume(tag)
 
 
+class OlderRound(unittest.TestCase):
+    """K5.13, a plate with a round pocket, in both older forms as tools.test_older233 writes them, found by the history of the part."""
+    def forms(self, change=lambda tag, kind, data: data):
+        from tools import older233, test_older233 as T
+        history = solid224.Stored(part('native/K5_13')).read()[1]
+        for case, journal in ((T.Translated, T.journal), (T.TranslatedE5, T.journal_e5)):
+            case.setUpClass()
+            group, = [s['body'] for scopes in history.values() for s in scopes if s['shown'] and case.body.solid.tag in brep206.refs(case.book.get(s['body']))[0]]
+            rows = [(group if kind == brep206.BODY else tag, kind, change(tag, kind, data)) for tag, kind, data in case.rows]
+            stored = solid224.Stored(b'')
+            stored._read = solid224.Compact(older233.book(journal(rows, [group]))[0]), history
+            yield stored
+
+    def test_the_same_solid(self):
+        want = studio.solid(part('native/K5_13'))
+        for stored in self.forms():
+            got = stored.shown()
+            self.assertEqual((got['tags'], got['faces'], got['bodies']), (want['tags'], want['faces'], want['bodies']))
+            self.assertAlmostEqual(got['volume'], want['volume'], 6)
+            self.assertAlmostEqual(got['area'], want['area'], 6)
+            self.assertLess(got['width'], 1e-9)
+
+    def test_corners_a_little_apart_are_sewn_that_wide(self):
+        """One face stands off by a few thousandths of a mm, as corners of R19 parts do. Further off it is refused."""
+        def off(by):
+            def change(tag, kind, data):
+                if kind != brep206.PLANE or tag != first[0]:
+                    return data
+                x, y, z = struct.unpack_from('<3d', data, 1)
+                return data[:1]+struct.pack('<3d', x+by, y+by, z+by)+data[25:]
+            return change
+        book = solid224.Stored(part('native/K5_13')).read()[0].book
+        first = [next(brep206.refs(book.get(f.tag))[0][0] for faces in brep206.shown(part('native/K5_13'))[1].solid.shells.values() for f in faces if book.get(brep206.refs(book.get(f.tag))[0][0]).kind == brep206.PLANE)]
+        built = {}
+        for name, stored in zip(('B5', 'E5'), self.forms(off(.003))):
+            got = stored.shown()
+            self.assertTrue(.002 < got['width'] < .008, got['width'])
+            built[name] = json.loads(json.dumps(got))
+        script = '''import { Kernel, oc } from './tools/cad/load.mjs';
+let text = ''; for await (const c of process.stdin) text += c;
+const out = {}; for (const [n, d] of Object.entries(JSON.parse(text))) { const K = new Kernel(oc), { shape } = K.fromStored(d); out[n] = [new oc.BRepCheck_Analyzer(shape, true, false).IsValid(), K.volume(shape), K.explore(shape, 'FACE').length]; }
+console.log(JSON.stringify(out));'''
+        done = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(built), capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(done.returncode, 0, done.stderr[-600:])
+        for name, (valid, volume, faces) in json.loads(done.stdout).items():
+            self.assertTrue(valid, name)
+            self.assertLess(abs(volume-built[name]['volume']), .008*built[name]['area'])
+        for stored in self.forms(off(.02)):
+            with self.assertRaisesRegex(brep206.Open, 'corners apart|does not place|not hold together'):
+                stored.shown()
+
+    def test_the_way_in(self):
+        """A stream that the compact reader refuses goes to the older one, and its history says what is shown."""
+        from tools import older233, profile98, test_older233 as T
+        raw = part('native/K5_13')
+        T.Translated.setUpClass()
+        stream = T.journal(T.Translated.rows, [T.Translated.group])
+        real = profile98.catalog
+        with mock.patch.object(profile98, 'catalog', lambda r: ([dict(e, payload=stream) if e['type'] == 'CGMGeom' else e for e in real(r)[0]], *real(r)[1:])):
+            form, _ = solid224.Stored(raw).read()
+        self.assertEqual((type(form).__name__, sorted(older233.b.solids(form.book))), ('Compact', [T.Translated.body.solid.tag]))
+
+
 class Cubes:
     """What solid224.Flat asks of a kernel, for upright blocks (low corner, high corner). `regions` says which shells one holds."""
     form = 'B5'
@@ -412,6 +478,8 @@ class Names(unittest.TestCase):
         name = lambda s: 'I'
         for key, tag in self.keys.items():
             self.assertEqual(native212._made(rows, ('E', self.solid, key), name), dict(feature='I', face='stored', tag=tag, row=self.solid))
+            # Where the face lies is found by the same name.
+            self.assertEqual(self.places.traces.cells(('E', self.solid, key), self.part.result_of[self.solid]), [tag])
         with self.assertRaisesRegex(native212.Refused, 'does not have'):
             native212._made(rows, ('E', self.solid, '99'), name)
         stored = solid224.stored(self.places.raw)

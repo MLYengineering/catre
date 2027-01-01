@@ -4,7 +4,7 @@ import { Sketcher, TOOLS, trace } from './sketcher.js';
 import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf, workAfter } from './features.js';
 import { EXAMPLES } from './examples.js';
 import { evaluate, scopeOf } from './expr.js';
-import { kindOf } from './words.js';
+import { were, kindOf } from './words.js';
 import { wordOf } from './solver.js';
 import { PLANES, to3 } from './geom.js';
 import { table, curve } from './profile.js';
@@ -271,7 +271,7 @@ function field(q, f) {
     case 'num': return row(numberInput(() => f[q.key] ?? q.start, v => { f[q.key] = v; }, q.unit, q.label));
     case 'bool': return el('div', { class: 'row checks' }, el('span'), el('label', {}, el('input', { type: 'checkbox', checked: !!f[q.key], onchange: e => redo(e.target.checked) }), q.label));
     case 'choice': return row(choose(f[q.key] || q.options[0][0], q.options, v => { if (f.type === 'plane' && v === 'fixed' && !f.at && built.planes[f.id]) { const p = built.planes[f.id]; f.at = [...p.o]; f.normal = [...p.n]; } redo(v); }));
-    case 'sketch': return row(choose(f[q.key], [['', 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
+    case 'sketch': return row(choose(f[q.key], [['', q.key === 'path' && f.along ? 'The curve in space it came with' : 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
     case 'sketchaxis': return row(choose(f[q.key] || '', [['', 'Axis of the sketch'], ['H', 'Horizontal axis'], ['V', 'Vertical axis']], set));
     case 'sketches': return row(el('div', { class: 'checks' }, before.filter(g => g.type === 'sketch').map(g => el('label', {}, el('input', { type: 'checkbox', checked: f[q.key].includes(g.id), onchange: e => set(e.target.checked ? [...f[q.key], g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))));
     case 'features': return row(el('div', { class: 'checks' }, before.filter(g => ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'loft', 'removedloft', 'combine', 'stiffener', 'rectpattern', 'circpattern', 'userpattern', 'solid'].includes(g.type)).map(g => el('label', {}, el('input', { type: 'checkbox', checked: (f[q.key] || []).includes(g.id), onchange: e => redo(e.target.checked ? [...(f[q.key] || []), g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))), el('span', { class: 'note' }, (f[q.key] || []).length ? '' : `Nothing chosen: ${q.all.toLowerCase()}`));
@@ -427,12 +427,14 @@ async function openFile(file) {
     dialog(`Opening ${file.name}`, el('progress', { id: 'pyload' }), el('p', { class: 'note' }, 'Files stay on this computer.'));
     if (ext === 'catpart') {
       const list = (title, n) => n.length ? el('div', {}, el('p', {}, title), el('ul', {}, n.map(t => el('li', {}, t)))) : null;
-      let tree = null, solid = null, data = null, unread = '', why = [], made = null;
+      let tree = null, solid = null, data = null, mesh = null, unread = '', why = [], made = null;
       try { const r = await python.ask('read', { bytes }); why = r.notes; if (r.plan.operations.length) tree = r.plan; } catch (e) { why = [e.message]; }
       // The stored solid is wanted where the tree is not fully understood, and as a check where it is.
       try { data = await python.ask('solid', { bytes }); solid = await kernel.ask('importSolid', { data, name }); } catch (e) { unread = e.message; if (!tree || why.length) why.push(e.message); }
+      // Where that does not read, what the part displays can tell as well.
+      if (tree && !solid) try { mesh = await python.ask('mesh', { bytes }); } catch { /* then nothing is compared */ }
       // Where the tree leaves a side open, the reading that gives the stored solid is taken.
-      if (tree) try { made = await kernel.ask('importPlan', { plan: tree, data: solid && data }); } catch (e) { if (!solid) throw e; why.push(e.message); tree = null; }
+      if (tree) try { made = await kernel.ask('importPlan', { plan: tree, data: solid && data, mesh }); } catch (e) { if (!solid) throw e; why.push(e.message); tree = null; }
       if (made?.same) why = why.filter(t => !t.endsWith('The stored solid decides'));
       if (made) why.push(...made.doubts);
       // Nothing stands on an imported solid that was not built. Then the solid that is shown is taken, where it reads.
@@ -444,9 +446,11 @@ async function openFile(file) {
         dialog('CATPart opened', el('p', {}, `The part holds ${several(solids)} and no features. CATIA has no steps for ${solids === 1 ? 'it' : 'them'} either.`), el('p', {}, layers ? `The solid is a stack of layers. It was rebuilt as ${solid.count} features with editable sketches, and the result has the same shape.` : 'You can add features, measure and export it as STEP or STL. Without features of its own it cannot be written as a CATPart yet.'), list('Not taken over:', why),
           el('div', { class: 'buttons' }, layers && el('button', { class: 'plain', onclick: keep }, 'Keep it as one solid'), closeButton()));
       } else if (made?.imported && !solid) throw new Error(`Nothing in this part can be taken over yet. ${[...why, ...made.why].join('. ')}`);
-      else if (tree && (made.same || !(why.length && solid))) {
+      // A part that waits for an Update stores the solid from before. It cannot tell a side, so the first reading stands and is named.
+      else if (tree && (made.same || !(why.length && solid) || tree.pending && why.every(t => t.endsWith('The stored solid decides')))) {
         openDocument({ ...blank(), name, features: made.features }, made.upto);
-        dialog('CATPart opened', el('p', {}, `${tree.operations.length - solids === 1 ? '1 feature was' : `${tree.operations.length - solids} features were`} read from the specification tree.${solids ? ` They stand on ${several(solids)}, for which CATIA has no steps either.` : ''}${made.same ? ' They give the solid that is stored in the part.' : ''}${tree.operations.some(o => o.off) ? ` ${tree.operations.filter(o => o.off).length} of them are switched off, as in the part.` : ''}${made.upto ? ` The work object of the part is ${tree.current}. What follows it is in the tree and not built.` : ''}`), solid && !made.same ? el('p', {}, `They give ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), list('Switched off in the part and left out. They change nothing:', tree.left_out || []), el('div', { class: 'buttons' }, closeButton()));
+        const count = tree.operations.length - solids, one = count === 1, off = tree.operations.filter(o => o.off).length, gives = one ? 'It gives' : 'They give';
+        dialog('CATPart opened', el('p', {}, `${were(count)} read from the specification tree.${solids ? ` ${one ? 'It stands' : 'They stand'} on ${several(solids)}, for which CATIA has no steps either.` : ''}${made.same ? ` ${gives} the solid that is ${made.by === 'mesh' ? 'displayed' : 'stored'} in the part.` : ''}${off ? ` ${one ? 'It is' : off === 1 ? 'One of them is' : `${off} of them are`} switched off, as in the part.` : ''}${made.upto ? ` The work object of the part is ${tree.current}. What follows it is in the tree and not built.` : ''}`), solid && !made.same ? el('p', {}, `${gives} ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && !made.same && el('p', { class: 'note' }, made.judged ? 'The part displays another shape. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.' : `The solid stored in the part was not compared: ${unread}`), list(tree.pending && why.length && why.every(t => t.endsWith('The stored solid decides')) ? 'Taken in one of two ways. The part waits for an Update, so its stored solid cannot tell:' : 'Not taken over:', why), list('Switched off in the part and left out. They change nothing:', tree.left_out || []), el('div', { class: 'buttons' }, closeButton()));
       } else if (solid) {
         openDocument({ ...blank(), name, features: solid.features });
         dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), data?.bodies > 1 && el('p', { class: 'note' }, `The part shows ${data.bodies} bodies side by side. They came in as one.`), list('What stopped the tree:', why),
@@ -454,10 +458,10 @@ async function openFile(file) {
       } else throw new Error(`Nothing in this part can be taken over yet. ${why.join('. ')}`);
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
-      dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+      dialog('FreeCAD file opened', el('p', {}, `${were(features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length)} read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
     } else if (ext === 'sc' || ext === 'solidcraft') {
       const { features, parameters, notes } = await kernel.ask('importSolidcraft', { bytes }); openDocument({ ...blank(), name, features, parameters });
-      dialog('SolidCraft file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+      dialog('SolidCraft file opened', el('p', {}, `${were(features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length)} read.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
     } else {
       const r = await kernel.ask('importStep', { bytes, name }); openDocument({ ...blank(), name, features: r.features });
       dialog('STEP opened', el('p', {}, r.how === 'features' ? `The solid is a stack of layers. It was rebuilt as ${r.count} features with editable sketches, and the result has the same shape.` : 'The solid came in as one body. You can add features to it. Its own faces cannot be taken apart into features, so it cannot be written as a CATPart yet.'), el('div', { class: 'buttons' }, closeButton()));

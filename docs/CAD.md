@@ -160,3 +160,7 @@ python3 -m unittest tools.test_studio
 node --test tools/cad/*.test.mjs
 python3 -m http.server --directory docs     # then open /cad/
 ```
+
+`docs/cad/py/catre.zip` is a built file. Only a pull request of the program renews it, else every merge puts all others in conflict.
+Leave it out of other changes, and in a merge take the one of main. Before a pull request of the program run
+`CATRE_ARCHIVE=1 python3 -m unittest tools.test_studio`.

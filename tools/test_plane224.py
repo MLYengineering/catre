@@ -189,7 +189,9 @@ class Reads(unittest.TestCase):
         plane224._numbers(rows, rows.link(rows.link(s, 'Profile'), 'AbsoluteAxis'), [0, 0, -1, 1, 0, 0, 20, 5, 0])
         plan_, notes = studio.read(rows.raw())
         self.assertEqual((plan_['operations'][1]['frame'], plan_['operations'][1]['y'], notes), ([[0, 0, 0], [1, 0, 0], [0, -1, 0]], -5, []))
-        self.assertEqual(studio.read(changed(raw, 'Hole.1', Rev=1))[1], ['Hole.1: its section does not stand on its point'])
+        # In some parts Rev says the other way. The section then says where the hole goes (H-198).
+        plan_, notes = studio.read(changed(raw, 'Hole.1', Rev=1))
+        self.assertEqual(([plan_['operations'][1].get(k) for k in ('x', 'y', 'plane')], notes), ([20, 5, None], []))
 
     def test_the_comparison_finds_each_difference(self):
         for name, feature, change, what in (('first', 'Low', dict(offset=-6), ['Low: plane']), ('tilted', 'Tilt', dict(angle=31), ['Tilt: plane']), ('first', 'Hole.1', dict(down=False), ['Hole.1: plane']), ('first', 'Base', dict(plane='Plane.1'), ['Base: plane']),
