@@ -341,7 +341,8 @@ def _native(op, name, before, called):
     limit = _wall(op.get('limit'), called, name, ('end', 'start'))
     length, support = made['to']-made['from'], 2*made['profile']['circle'][2]
     new = dict(kind=kind, name=name, face=face, limit=limit, length=length, support=support, **{k: _number(op.get(k), f'{name}, {k}', 0.01) for k in ('diameter', 'pitch', 'depth')})
-    demand(new['depth'] <= length+CLOSE, f'{name}: the thread is longer than its face')
+    # It can be longer than its wall, in 16 public designs by up to 3 mm. Why is not known.
+    demand(new['depth'] <= length+3+CLOSE, f'{name}: the thread is longer than its face')
     demand(new['diameter'] > support if made['kind'] == 'pocket' else abs(new['diameter']-support) < CLOSE, f'{name}: a thread is as wide as its shaft and wider than its bore')
     demand(not op.get('left'), f'{name}: no public part shows how a left-hand thread is stored')
     return new

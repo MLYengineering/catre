@@ -20,6 +20,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a cut up to next in front of which something stands that does not close its outline, [H-199](../formats/h199.md), 4 public designs | that piece was cut | the cut goes the other way, where the stored solid bears it out |
 | a limit at a distance from a plane or face | refused | read. What it was measured from is then a fixed place |
 | a plane behind the sketch with a second length, two designs | the space between the two ends | the whole feature turns. The other reading is tried too |
+| a thread whose stored depth is longer than its wall, 16 public designs | the feature failed | drawn as far as the wall, its number stays |
 | formulas of an opened part | their values, without a word | the same, and the program says how many |
 
 ## Open, by what it would bring

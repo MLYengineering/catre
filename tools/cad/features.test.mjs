@@ -45,6 +45,8 @@ test('threads mark a face and travel with patterns and moves', () => {
   const rod = [disc('s', 0, 0, 5), pad('p', 's', 40)], b = good(...rod), t = b.K.topology(b.state.body), i = t.faceInfo.findIndex(f => f.kind === 'cylinder'), ref = { k: 'face', f: b.state.body.names[i], at: t.faceInfo[i].at };
   const th = { id: 't', type: 'thread', name: 't', faces: [ref], depth: 25, pitch: 1.5 }, c = good(...rod, th); near(c.v, b.v); const [q] = c.state.threads; assert.equal(q.inner, false); assert.equal(q.r, 5); near(q.o[2], 40); near(q.d[2], -1);
   const m = good(...rod, th, { id: 'm', type: 'translate', name: 'm', dx: 7 }, { id: 'z', type: 'scaling', name: 'z', ratio: 2 }); near(m.state.threads[0].o[0], 14); near(m.state.threads[0].depth, 50); near(m.v, 8 * b.v); bad('t', /only 40 mm long/, ...rod, { ...th, depth: 41 });
+  // One that was read from a part may state more than its wall is long. It is drawn as far as the wall goes, and keeps its number.
+  const long = good(...rod, { ...th, depth: 41.5, limit: { k: 'face', f: 'p:end' } }); near(long.v, b.v); assert.equal(long.state.threads[0].depth, 40); assert.equal(long.state.seen.t.thread.depth, 41.5);
   const hole = { id: 'h', type: 'hole', name: 'h', sketch: 'hs', holeType: 'simple', diameter: 5, limit: dim(10), reverse: true, thread: { designation: 'M6', pitch: 1, depth: 8 } }, hs = { id: 'hs', type: 'sketch', name: 'hs', support: 'XY', constraints: [], entities: [P('o', 10, 10, { hole: true })] };
   const g = good(...block, hs, hole, { id: 'r', type: 'rectpattern', name: 'r', features: ['h'], dir1: 'X', count1: 3, step1: 8 }); assert.equal(g.state.threads.length, 3); assert.ok(g.state.threads.every(x => x.inner)); near(g.state.threads[2].o[0], 26);
 });
