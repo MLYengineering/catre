@@ -391,5 +391,374 @@
    "pending": 0,
    "off": 0
   }
+ },
+ "second_reader": {
+  "tool": "tools.judge232, counted by python3 -m tools.swap232 rules",
+  "release": "R21",
+  "largest_bytes": 200000,
+  "parts": 526,
+  "read": 512,
+  "edges_not_followed": {
+   "edge on other curves": 6518,
+   "edge with another curve": 193942
+  },
+  "columns": [
+   "parts asked",
+   "parts that leave it",
+   "producers of those",
+   "times asked",
+   "times left"
+  ],
+  "rules": {
+   "a box that does not hold its corners": [
+    494,
+    0,
+    0,
+    5817,
+    0
+   ],
+   "a chart curve on another surface than its loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "a corner at two places": [
+    512,
+    0,
+    0,
+    246978,
+    0
+   ],
+   "a corner does not list the station of its edge": [
+    512,
+    0,
+    0,
+    206923,
+    0
+   ],
+   "a face without area": [
+    512,
+    0,
+    0,
+    28395,
+    0
+   ],
+   "a hole that runs the wrong way": [
+    251,
+    0,
+    0,
+    5326,
+    0
+   ],
+   "a loop counts other edges": [
+    512,
+    0,
+    0,
+    222250,
+    0
+   ],
+   "a loop marked as outline where it is a hole, or the other way": [
+    512,
+    0,
+    0,
+    222250,
+    0
+   ],
+   "a loop runs on a curve that the tie of its edge does not name": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "a loop with a gap": [
+    512,
+    0,
+    0,
+    37548,
+    0
+   ],
+   "a loop with a gap in its chart": [
+    512,
+    0,
+    0,
+    35203,
+    0
+   ],
+   "a record that is named and not there": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "a shell that is inside out": [
+    282,
+    0,
+    0,
+    727,
+    0
+   ],
+   "a station names a curve that the tie does not": [
+    512,
+    0,
+    0,
+    114713,
+    0
+   ],
+   "a tag above the last one of the foot": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "an edge that is not run once each way": [
+    293,
+    0,
+    0,
+    15419,
+    0
+   ],
+   "an edge without two corners and two stations": [
+    512,
+    0,
+    0,
+    315173,
+    0
+   ],
+   "an outer loop that runs the wrong way": [
+    512,
+    0,
+    0,
+    29877,
+    0
+   ],
+   "an outline with a gap": [
+    356,
+    0,
+    0,
+    10117,
+    0
+   ],
+   "bit 1 of a loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "bit 2 of a loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "the byte of an edge says another way than its curve": [
+    512,
+    0,
+    0,
+    114713,
+    0
+   ],
+   "the foot states other tolerances": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the frame of the file": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the head counts other records": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the head says another length of the foot": [
+    208,
+    0,
+    0,
+    208,
+    0
+   ],
+   "the stations of an edge have no curve in common": [
+    444,
+    0,
+    0,
+    193942,
+    0
+   ],
+   "the tie states a part that its first range leaves": [
+    406,
+    0,
+    0,
+    62264,
+    0
+   ],
+   "the tie states a range of the second curve that the edge leaves": [
+    368,
+    0,
+    0,
+    38270,
+    0
+   ],
+   "the tie states a range that the edge leaves": [
+    406,
+    0,
+    0,
+    62264,
+    0
+   ],
+   "the tie states another gap than that of its curves": [
+    375,
+    0,
+    0,
+    35080,
+    0
+   ],
+   "the two curves of an edge lie apart": [
+    375,
+    0,
+    0,
+    35080,
+    0
+   ],
+   "two faces see one edge at two places": [
+    312,
+    0,
+    0,
+    38221,
+    0
+   ]
+  },
+  "leads": {
+   "a station with two parameters for one point": [
+    512,
+    1,
+    1,
+    479577,
+    2
+   ],
+   "a wall ends before its face": [
+    273,
+    8,
+    4,
+    7779,
+    44
+   ],
+   "the head shows a body that is not there": [
+    512,
+    9,
+    4,
+    512,
+    9
+   ],
+   "an edge beyond the range of its only curve": [
+    512,
+    13,
+    6,
+    52449,
+    38
+   ],
+   "the tie states a part that does not hold its edge": [
+    406,
+    14,
+    6,
+    62264,
+    105
+   ],
+   "a chart curve ends before its edge": [
+    512,
+    39,
+    9,
+    123489,
+    1975
+   ],
+   "a plane ends before its face": [
+    256,
+    90,
+    13,
+    9984,
+    2038
+   ],
+   "a corner lists the station of an edge that ends elsewhere": [
+    512,
+    110,
+    16,
+    206923,
+    2506
+   ],
+   "a corner lists a station that no edge has": [
+    512,
+    126,
+    14,
+    206923,
+    1574
+   ]
+  },
+  "other_rules": {
+   "modes": {
+    "read": 512,
+    "left": 0
+   },
+   "history": {
+    "read": 512,
+    "left": 0
+   },
+   "catalogue": {
+    "read": 524,
+    "left": 0
+   },
+   "product_use_count": {
+    "read": 524,
+    "left": 2,
+    "producers": 1
+   },
+   "preview": {
+    "read": 526,
+    "left": 0
+   },
+   "mesh": {
+    "meshes": 1120,
+    "designs": 461,
+    "left": 0
+   }
+  },
+  "points_of_class_64": {
+   "records": 3310,
+   "names_one_corner": 3310,
+   "tail_0300": 2567,
+   "tail_0D": 743,
+   "parts_that_name_a_missing_record_if_read_as_two": 63,
+   "now": 0
+  }
+ },
+ "planted_by_a_second_check": {
+  "ring": {
+   "faults": 36,
+   "passed_before": 17,
+   "pass_now": 0
+  },
+  "L1_body": {
+   "faults": 32,
+   "passed_before": 17,
+   "pass_now": 0
+  },
+  "L2_body": {
+   "faults": 36,
+   "passed_before": 20,
+   "pass_now": 0
+  }
  }
 }

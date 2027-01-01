@@ -1,7 +1,8 @@
 """H-232. A ring as a whole CATPart: one Pad from two circles, with every result stored, or with none of the Pad.
 
     python3 -m tools.ring232 write OUT [--outer 20 --inner 12 --height 30] [--layout native | --pending | --off]
-    python3 -m tools.ring232 check PART        what every reader here says of a ring, and what does not agree
+    python3 -m tools.ring232 check PART        what every reader here says of a ring, and what does not agree. Under `leads`
+                                               stand rules that native parts leave too
     python3 -m tools.ring232 natives           the public rings, stream by stream, needs the index of tools.corpus187
 
     raw = write(outer=20, inner=12, height=30, built=True)
@@ -34,7 +35,7 @@ from catre.product import Identity, product
 from catre.properties import FIN, REGISTRATION, SYMBOLS, X, blob, project_options, storage, string, summary, symbol
 from catre.results import layers, see_flags
 from catre.spec_stream import dictionary
-from tools import body232, brep206, display232, empty192, place198
+from tools import body232, brep206, display232, empty192, judge232, place198
 
 CIRCLE, WIRE, MAP, STATION, POINT, VERTEX, EDGE = 0x19, 0x5c, 0x24, 6, 5, 0x5d, 0x5e
 LARGEST, SMALLEST = 1e4, .01       # mm, for the radii, the height and the wall, whoever writes the solid
@@ -866,6 +867,92 @@ def marks(state):
     return bad
 
 
+def paired(blob, doc):
+    """CATBRepModeContainer names bodies, and behind them the solid that each one has. That is never the Pad or another
+    feature with a tool of its own, in 512 of 512 native parts of R21."""
+    from tools.built226 import TOOL, vectors
+    heads, kind = vectors(blob)[0], {o['serial']: o['kind'] for o in doc['rows']}
+    bad = ['a body without a place for its solid']*(len(heads[1]) != len(heads[2]))
+    return bad+[f'{kind.get(a)} {a} is paired with {kind[b]} {b} and not with its solid' for a, b in zip(heads[1], heads[2]) if kind.get(b) in TOOL]
+
+
+def ages(blob, doc):
+    """When the results of the history were made: a second, and behind it its millionths. The last one is the youngest, and
+    some row is as young. Both hold in 512 of 512 native parts of R21."""
+    from tools.built226 import results
+    count, p = struct.unpack_from('<I', blob, 11 if blob[0] >= 16 else 7)[0], 15 if blob[0] >= 16 else 11
+    results(blob)                               # raises where the rows do not read
+    when = []
+    for _ in range(count):
+        when.append((struct.unpack_from('<I', blob, p+2)[0], struct.unpack_from('<II', blob, p+11)))
+        p += 10+struct.unpack_from('<I', blob, p+6)[0]
+    if not when:
+        return []
+    bad = ['the last result is older than one before it']*(max(when)[1] < max(x for _, x in when))
+    return bad+['a result is younger than every row']*(max(x[0] for _, x in when) > max(o['changed'] for o in doc['rows']))
+
+
+# Files of catalogues by the identifier of their family, one name for each in 524 native parts of R21, and the use counts that
+# they show for the entries that no row of a ring uses: (least, most).
+FAMILY_FILES = {'09dc64110000011e35dc47a100000001': 'MechMod', '09dc64110000011835dc4aa700000001': 'ProductModel',
+                '8086f01c00006ef135daebc0000b71b7': 'Literals', '809be8250000584b36fa40d80008119e': 'CATHybridShape',
+                '808998c700004e46364c066900098f57': 'BrepAccess', '09dc6411000000e935dc497800000001': 'PartDesign',
+                'ac9606a2000001f53769f5c900000001': 'ObjectSpecsModeler', '09dc64110000010335dc485300000001': 'PRTSKETCH',
+                '09dc6411000000eb35dc480000000001': 'WF2D'}
+COUNTS_SEEN = {('Literals', 'generic'): (2, 9), ('ProductModel', 'generic'): (1, 2), ('MechMod', 'generic'): (1, 3), ('CATHybridShape', 'generic'): (1, 1),
+               ('PartDesign', 'generic'): (1, 1), ('PRTSKETCH', 'generic'): (1, 1), ('WF2D', 'generic'): (1, 3),
+               ('ObjectSpecsModeler', 'family'): (1, 37)}
+
+
+def catalogued(blob, node):
+    """(what does not hold in CATDocumentProperty, leads). built226 asks for the places that rows use, this for all. `node` is CATProdCont."""
+    from catre.product import FAMILY
+    from tools.built226 import places
+    found, called, bad, leads, there = places(blob), empty192.catalogues(blob), [], [], set()
+    for i, (name, form_) in called.items():
+        family, n = found[i]
+        want, plain = FAMILY_FILES.get(family.hex() if family else None), (name or '').removesuffix('.feat')
+        if not i:
+            bad += ['the document has a use count']*(n != 0)
+            continue
+        if want and plain != want:
+            bad.append(f'the catalogue of the family {want} is called {name}')
+        types = node.count(FAMILY)
+        if want == 'ProductModel' and (n != 2*types if types < 4 else n < 2*types):         # 522 of 524 native parts
+            leads.append(f'use count {n} of {name}, and the product has {types} types')
+        low, high = COUNTS_SEEN.get((plain, form_), (n, n))
+        if not low <= n <= high:
+            leads.append(f'use count {n} of {name}, {form_}, {low} to {high} in native parts')
+        there.add((want if form_ == 'family' else plain, form_))
+    for name in ('Literals', 'ProductModel', 'MechMod', 'CATHybridShape', 'PartDesign', 'PRTSKETCH', 'WF2D'):
+        both = [(name, x) in there for x in ('generic', 'family')]
+        if both[0] != both[1]:
+            # A part without a sketch or a feature can hold one of the two entries of the last three.
+            sure = both[1] and name == 'PartDesign' or name in ('Literals', 'ProductModel', 'MechMod', 'CATHybridShape') or both[0] and name in ('PRTSKETCH', 'WF2D')
+            (bad if sure else leads).append(f'the catalogue {name} has one entry and not two')
+    return bad, leads
+
+
+def pictured(blob):
+    """CATPreview is a JPEG whose segments run through and whose code tables hold each value once. 526 of 526 native parts."""
+    d, p = blob[4:], 2
+    if d[:2] != b'\xff\xd8' or d.rstrip(b'\0')[-2:] != b'\xff\xd9':
+        return ['the preview is no picture']
+    while p+4 <= len(d):
+        mark, size = d[p:p+2], int.from_bytes(d[p+2:p+4], 'big')
+        held, p = d[p+4:p+2+size], p+2+size
+        if mark[0] != 0xff:
+            break
+        while mark[1] == 0xc4 and held:
+            counts = held[1:17]
+            row, held = held[17:17+sum(counts)], held[17+sum(counts):]
+            if len(row) != sum(counts) or len(set(row)) != len(row) or sum(n << 15-i for i, n in enumerate(counts)) > 1 << 16:
+                return ['the preview has a wrong code table']
+        if mark[1] == 0xda:
+            return []
+    return ['the preview does not read']
+
+
 def at_once(number):
     """A count of events as one number, or None for a unique name."""
     return number[0]+(number[1] << 32) if isinstance(number, list) else None
@@ -887,10 +974,18 @@ def volume(outer, inner, height):
 
 
 def check(raw):
+    """`_check`, and a stream no reader gets through is a finding and not an error."""
+    try:
+        return _check(raw)
+    except (ValueError, LookupError, struct.error, StopIteration, TypeError, ZeroDivisionError) as why:
+        return {'frame': [f'a stream is not read: {type(why).__name__} {why}']}
+
+
+def _check(raw):
     """What the streams of a ring say about its size, and what each reader here finds. Empty lists: nothing found.
 
     {reader: [findings]}. The sizes are asked for in the circles, their dimensions, the stored outline, the solid and
-    the mesh. built226 compares names and never asks that."""
+    the mesh. built226 compares names and never asks that. Under `leads` stand rules that native parts leave as well."""
     from tools import built226, combine196, recipes194, seen187, table188, unbuilt229
     held, out = {k: v[0] for k, v in built226.streams(raw).items()}, {}
     try:
@@ -908,7 +1003,7 @@ def check(raw):
     out['built226'] = [] if waits else found+list(report['between_the_streams'])
     if waits and report['between_the_streams']:
         out['built226'] = list(report['between_the_streams'])
-    size = out['sizes'] = []
+    size, leads = out.setdefault('sizes', []), []
     if any(r is not None and r != c for c, r in zip(circles, asked)):
         size.append(f'circles of {circles} under radii of {asked}')
     centres = []
@@ -920,8 +1015,12 @@ def check(raw):
             if {e['to'] for x in ('elts', 'blocs') for e in to[x]['entries']} != {to['father']}:
                 size.append(f"{label[o['serial']]} acts on another circle than its own")
     sketch = part.history[row['sketch']][-1]
-    stored = outlines(held['CGMGeom'], sketch['body'])
-    if [(*c, r) for c, r in zip(centres, circles)] != [c for c, _ in stored]:
+    try:
+        stored = outlines(held['CGMGeom'], sketch['body'])
+    except (brep206.Open, Refused, KeyError, ValueError) as why:
+        stored = []
+        size.append(f'the stored outline is not read: {why}')
+    if stored and [(*c, r) for c, r in zip(centres, circles)] != [c for c, _ in stored]:
         size.append(f'the stored outline holds {[c for c, _ in stored]}, the rows {[(*c, r) for c, r in zip(centres, circles)]}')
     if part.history.get(row['pad']) and len(stored) == 2:
         try:
@@ -937,6 +1036,20 @@ def check(raw):
     solid_ = part.history.get(row['solid'])
     if solid_ and solid_[-1]['second'] != next(o['changed'] for o in doc['rows'] if o['serial'] == row['solid']):
         out['closing'].append('the Solid and its result are of two seconds')
+    for name, work in (('modes', lambda: (paired(held['CATBRepModeContainer'], doc), [])), ('history', lambda: (ages(held['CATMFBRP'], doc), [])),
+                       ('catalogue', lambda: catalogued(held['CATDocumentProperty'], held['CATProdCont'])), ('preview', lambda: (pictured(held['CATPreview']), [])),
+                       ('file', lambda: (judge232.frame(raw), []))):
+        try:
+            out[name], more = work()
+            leads += more
+        except built226.ERRORS as why:
+            out[name] = [f'not read: {why}']
+    try:
+        own_ = judge232.judge(held['CGMGeom'])
+        out['judge232'], leads = own_.bad, leads+own_.leads
+    except judge232.Unread as why:
+        out['judge232'] = [f'not read: {why}']
+    out['leads'] = [f'built226: {k}' for k in report['leads']]+leads
     out['recipes194'] = [str(x) for _, _, found in recipes194.check(raw) for x in found]
     out['table188'] = [str(x) for x in table188.judge(held['CATPrtCont'], table188.recorded()['table'])[0]]
     out['seen187'] = [f"{o['kind']} {o['serial']} {name}" for o, name, number, idents, _ in seen187.inputs(seen187.read(held['CATPrtCont']))
@@ -959,17 +1072,20 @@ def framed(cgm, sketch, stored, plane, raw=None):
     box = struct.unpack_from('<6f', data, 5) if len(data) == 31 else None
     o, h, v, _ = plane
     far = []
-    for k in range(3):                      # a circle reaches as far along an axis as its plane leans that way
+    for k in range(3) if stored else ():    # a circle reaches as far along an axis as its plane leans that way
         at = [(o[k]+x*h[k]+y*v[k], r*hypot(h[k], v[k])) for (x, y, r), _ in stored]
         far += [min(m-r for m, r in at)-MARGIN, max(m+r for m, r in at)+MARGIN]
-    if box and any(abs(x-y) > .0005+1e-6*abs(y) for x, y in zip(box, far)):
+    if box and stored and any(abs(x-y) > .0005+1e-6*abs(y) for x, y in zip(box, far)):
         bad.append('the box of the outline is not that of its circles')
     if raw:
         try:
             _, h = brep206.shown(raw)
         except brep206.Open:
             return bad                          # the reader of the solid says so
-        bad += body232.boxes(book, h, close=True)
+        try:
+            bad += body232.boxes(book, h, close=True)
+        except brep206.Open as why:             # a loop or a side that does not fit. The box holds no answer then
+            bad.append(f'the box of the body is not compared: {why}')
     return bad
 
 
@@ -1111,7 +1227,7 @@ def records(cgm):
     """[(class, flags, references by place, number of bytes behind them, those bytes)] of the solid stream."""
     book = brep206.walk(cgm)
     at, out = {t: i for i, t in enumerate(book.records)}, []
-    bare = {2: 0, 14: 0, 0x18: 1, CIRCLE: 1, 0x27: 0, 0x28: 0, VERTEX: 1, EDGE: 4, 0x64: 2}
+    bare = {2: 0, 14: 0, 0x18: 1, CIRCLE: 1, 0x27: 0, 0x28: 0, VERTEX: 1, EDGE: 4, 0x64: 1}
     for r in book.records.values():
         named, end = brep206.refs(r, bare.get(r.kind))
         out.append((r.kind, r.flags, [at.get(t, 'outside') for t in named], len(r.data)-end, r.data[end:]))
@@ -1265,6 +1381,11 @@ def main(argv=None):
         return _run(args)
     except Refused as why:
         print(f'refused: {why}')
+        return 2
+    except (*empty192.ERRORS, TypeError) as why:
+        if args.command != 'check':
+            raise
+        print(f'not read, {type(why).__name__}: {why}')         # a stream without which there is nothing to compare
         return 2
 
 
