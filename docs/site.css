@@ -36,7 +36,7 @@ figcaption{font-size:16px;border-bottom:1px solid #d5dfeb}
 figcaption strong{font:600 14px var(--mono);color:#2548b1}
 figcaption small{margin-left:auto;color:var(--muted)}
 .drawing{background-image:linear-gradient(#cfdbea65 1px,transparent 1px),linear-gradient(90deg,#cfdbea65 1px,transparent 1px);background-size:27px 27px;background-position:center}
-.drawing svg,noscript img{width:100%;display:block}
+.drawing svg,noscript img{width:100%;height:auto;display:block}
 .fan-demo text{font:600 22px Arial,sans-serif;text-anchor:middle}
 .fan-key{padding:15px 21px;border-top:1px solid #d5dfeb;background:white;color:var(--muted);font-size:15px}
 #display p:last-child{margin-bottom:0}
@@ -60,7 +60,8 @@ h3{font-size:21px;letter-spacing:-.035em}
 .results h3{font:600 clamp(21px,2.1vw,32px)/1.3 var(--mono);letter-spacing:-.045em;color:var(--blue)}
 .scope{max-width:900px;margin-bottom:26px}
 #contribute .steps{margin-bottom:28px}
-#contribute .steps div{border-top-color:var(--blue)}
+#contribute .steps div{border-top-color:var(--blue);display:flex;flex-direction:column}
+#contribute .steps a{margin-top:auto;align-self:start}
 .steps p,.pair p,details p{margin:13px 0 18px}
 details{border-top:1px solid var(--line);padding-block:18px}
 summary{cursor:pointer;font-weight:bold}
@@ -84,13 +85,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 footer .wrap{padding:29px 0;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 footer span{margin-right:auto}
 article{max-width:780px;width:89%;margin:76px auto}
-article h1{font-size:clamp(41px,5.1vw,69px)}
+article h1{text-wrap:balance;font-size:clamp(41px,5.1vw,69px)}
 article h2{font-size:clamp(28px,3.2vw,39px);margin-top:42px}
 article p{margin:20px 0;font-size:19px}
 article strong{color:var(--ink)}
 article pre{padding:24px;color:white;background:#102039;border-radius:8px}
 article .primary{margin-top:18px}
-article img{width:100%;display:block}
+article img{width:100%;height:auto;display:block}
+article figure{margin:28px 0}
+article :is(ol,ul){padding-left:1.3em;font-size:19px}
+article li{margin:9px 0}
+article h3{margin-top:28px}
+article pre{white-space:pre;overflow-x:auto;overflow-wrap:normal}
+article .status{border-left:4px solid #ef7c08;padding:2px 0 2px 18px}
+article .scroll{overflow-x:auto;margin:22px 0}
 @media(max-width:980px){
 .hero,.pair{grid-template-columns:1fr;gap:38px}
 .hero,.pair{max-width:700px}
@@ -99,9 +107,13 @@ h1{font-size:clamp(44px,9vw,67px)}
 .steps{grid-template-columns:1fr;gap:28px}
 section{padding-block:54px}
 }
+@media(min-width:571px) and (max-width:820px){
+nav{height:auto;min-height:75px;flex-wrap:wrap;gap:8px 18px;font-size:14px;padding-block:12px}
+}
 @media(max-width:570px){
 body{font-size:16px}
-nav{gap:14px;font-size:13px;height:65px}
+nav{gap:8px 14px;font-size:13px;height:auto;min-height:65px;flex-wrap:wrap;padding-block:10px}
+.brand{flex-basis:100%}
 .brand{font-size:25px;gap:4px}
 .brand img{width:24px}
 .git{border:0;padding:0}
@@ -119,7 +131,7 @@ button{padding:9px 7px;font-size:13px}
 .note small{grid-column:1/-1}
 .terminal,article pre{padding:15px}
 article{margin-block:42px}
-article p{font-size:17px}
+article :is(p,ol,ul){font-size:17px}
 td,th{font-size:13px;padding:9px 3px}
 footer .wrap{gap:8px 18px}
 }
@@ -150,3 +162,14 @@ footer .wrap{gap:8px 18px}
 @media(max-width:520px){#mount-controls{grid-template-columns:auto}#mount-controls span{text-align:center}}
 #mount-controls div{display:flex;flex-wrap:wrap;justify-content:center}
 #mount-controls button{padding-inline:clamp(6px,1vw,12px)}
+
+.update{background:#edf3ff;border-block:1px solid var(--line)}
+.update .wrap{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap;padding-block:20px}
+.update a:first-of-type{color:var(--ink);margin-right:auto}
+.update span{color:var(--blue)}
+article .contents{display:flex;gap:8px 20px;flex-wrap:wrap;padding-block:16px;border-block:1px solid var(--line)}
+article .results-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.results-grid div{background:#f0f5fa;padding:18px 22px}
+.results-grid strong{display:block;color:var(--blue);font:600 24px/1.4 var(--mono)}
+.results-grid p{margin:6px 0;font-size:17px}
+@media(max-width:570px){article .results-grid{grid-template-columns:1fr}.update .wrap{gap:6px}}

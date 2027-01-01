@@ -36,6 +36,8 @@ export class Sketcher {
     this.feature = null; this.tool = 'select'; this.picked = []; this.grid = true; this.steps = []; this.chain = null;
     view.onDraw(() => this.feature && this.paint());
     const at = e => { const b = this.canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    // A field that opens under the pointer keeps the focus.
+    this.canvas.addEventListener('mousedown', e => e.preventDefault());
     this.canvas.addEventListener('pointerdown', e => { if (e.button === 0) { this.down(at(e), e); this.canvas.setPointerCapture(e.pointerId); } });
     this.canvas.addEventListener('pointermove', e => { if (!(e.buttons & 6)) this.move(at(e), e); });
     this.canvas.addEventListener('pointerup', e => { if (e.button === 0) this.up(at(e), e); });

@@ -1,37 +1,25 @@
-# Call for CATIA V5 testers
+# Help verify editable CATIA V5 parts
 
-[Run the macro](TWIN.md) · [Test the generated part with a macro](ACCEPT.md) · [Seven parts in one run, from a plain block](LADDER.md) · [The same test by hand](CATIA-TESTING.md#circle-test) · [Conditions](CATIA-TESTING.md#before-opening-a-file) · [Shared test thread](https://github.com/MLYengineering/catre/issues/1)
+[Current evidence](NATIVE-RUN-2.md) · [Combined plan](ROADMAP.md#next-combined-test) · [Conditions](CATIA-TESTING.md#before-opening-a-file) · [Offer a second installation](https://github.com/MLYengineering/catre/issues/1) · [Offline comparison](../examples/interop/README.md#hole-position-before-and-after-conversion)
 
-Drafts for a forum or community post. The project owner posts them. Adapt the length to the rules of each community and answer replies yourself. Post each text once per community.
+These drafts replace the December request for a first macro run. The project owner can adapt them to a community’s rules. Keep results together in catre. Wait for the coordinated package before testing.
 
-## English, for example r/CATIA, r/cad, Eng-Tips or the COE forum
+## English
 
-**Title.** Open-source CATPart writer needs one macro run in CATIA V5. About five minutes, and no file from us is opened.
+**Can you help repeat a CATPart edit on a second CATIA V5 installation?**
 
-catre is an open-source Python project that writes native CATIA V5 parts without CATIA. An early generated plate reportedly opened with the right feature tree and volume, and failed at the first edit. For the current files we have no CATIA result yet. Whether a designer can keep editing them is a question only CATIA can answer, and we need independent runs.
+catre is an open-source Python project that writes CATPart files without a running CATIA installation. On one V5R21 SP0 installation a tester edited a generated pocket from R15 to R18 mm. The new shape survived Update, save and a restart. A second session there confirmed 31 of 32 generated edits. A separate copy problem stopped all six trials on CATIA-created files before they opened.
 
-**The small ask.** Run one readable macro in an empty CATIA V5 session. It builds a 140 × 80 × 16 mm plate with an R15 pocket, saves nine small parts into an empty folder you choose, and writes a text report with volumes and update flags. It opens no file from us, changes no setting and deletes nothing. Paste the report into our test thread. R21 is ideal. Any V5 release helps.
+We need an independent installation and a test of a CATIA-created part changed externally. If you have permission to run such tests, please offer just the release and service pack in [issue #1](https://github.com/MLYengineering/catre/issues/1). Wait for the combined package. Experimental files can cause warnings or a crash. Use an empty session outside PLM and production work, with fresh copies. Stop on the first warning. Share redacted measurements only.
 
-**The bigger ask.** Let a second macro open our generated part. It changes the pocket radius from 15 to 18, updates, saves a copy, reopens it and measures, and writes each step into a text report. This file was not written by CATIA, so CATIA may refuse it or crash. A failure at the first step is as useful as a success.
+Without CATIA, you can [compare two hole sketches](../examples/interop/README.md#hole-position-before-and-after-conversion). Both holes are in the same place. Can your reader tell which one has positioning dimensions?
 
-**Honest status.** The macro has not run in CATIA yet. You may be the first, and it may stop at the first call. Use a seat you are allowed to use for this, with no other document open and outside PLM. Text reports only, no company data.
+## Deutsch
 
-Macro and steps: https://github.com/MLYengineering/catre/blob/main/docs/TWIN.md
-Edit test: https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md
-Results: https://github.com/MLYengineering/catre/issues/1
+**Wer kann eine CATPart-Änderung auf einer zweiten CATIA-V5-Installation prüfen?**
 
-## Deutsch, zum Beispiel cad.de oder eine CATIA-Gruppe
+Das Open-Source-Projekt catre schreibt CATParts mit Python ohne laufendes CATIA. Auf einer V5R21-SP0-Installation änderte ein Tester den Taschenradius eines erzeugten Teils von 15 auf 18 mm. Die Geometrie blieb nach Aktualisieren, Speichern und Neustart erhalten. Ein zweiter Test auf derselben Installation bestätigte 31 von 32 Änderungen an erzeugten Teilen. Bei sechs Versuchen mit ursprünglich in CATIA erstellten Dateien scheiterte das Kopieren schon vor dem Öffnen.
 
-**Titel.** Open-Source-Projekt schreibt CATParts ohne CATIA. Wer lässt einmal ein Makro in CATIA V5 laufen? Etwa fünf Minuten, es wird keine fremde Datei geöffnet.
+Wir suchen eine zweite Installation und möchten eine extern geänderte CATIA-Datei prüfen. Wer solche Tests durchführen darf, nennt bitte zunächst nur Release und Service Pack in [Issue #1](https://github.com/MLYengineering/catre/issues/1) und wartet auf das gemeinsame Testpaket. Experimentelle Dateien können Warnungen oder Abstürze auslösen. Bitte nur mit frischen Kopien in einer leeren Sitzung außerhalb von PLM und produktiven Projekten testen. Bei der ersten Warnung abbrechen und nur anonymisierte Messwerte teilen.
 
-catre ist ein quelloffenes Python-Projekt, das native CATIA-V5-Teile ohne CATIA erzeugt. Eine frühe erzeugte Platte öffnete laut Rückmeldung mit richtigem Strukturbaum und Volumen und scheiterte bei der ersten Änderung. Für die aktuellen Dateien liegt noch kein CATIA-Ergebnis vor. Ob ein Konstrukteur sie weiterbearbeiten kann, lässt sich nur in CATIA klären, und dafür brauchen wir unabhängige Läufe.
-
-**Die kleine Bitte.** Ein lesbares Makro in einer leeren CATIA-V5-Sitzung ausführen. Es baut eine Platte 140 × 80 × 16 mm mit einer Tasche R15, speichert neun kleine Teile in einen leeren Ordner eurer Wahl und schreibt einen Textbericht mit Volumen und Aktualisierungsstatus. Es öffnet keine Datei von uns, ändert keine Einstellung und löscht nichts. Den Bericht bitte in unseren Test-Thread kopieren. R21 ist ideal, jedes V5-Release hilft.
-
-**Die größere Bitte.** Ein zweites Makro unser erzeugtes Teil öffnen lassen. Es ändert den Taschenradius von 15 auf 18, aktualisiert, speichert eine Kopie, öffnet sie wieder, misst nach und schreibt jeden Schritt in einen Textbericht. Diese Datei hat nicht CATIA geschrieben, CATIA kann sie also ablehnen oder abstürzen. Ein Abbruch beim ersten Schritt ist genauso wertvoll wie ein Erfolg.
-
-**Ehrlicher Stand.** Das Makro ist noch nie in CATIA gelaufen. Ihr seid womöglich die Ersten, und es kann beim ersten Aufruf stehen bleiben. Bitte nur auf einem Platz, den ihr dafür nutzen dürft, ohne andere geöffnete Dokumente und außerhalb von PLM. Nur Textberichte, keine Firmendaten.
-
-Makro und Schritte: https://github.com/MLYengineering/catre/blob/main/docs/TWIN.md
-Änderungstest: https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md
-Ergebnisse: https://github.com/MLYengineering/catre/issues/1
+Auch ohne CATIA könnt ihr [zwei Bohrungsskizzen vergleichen](../examples/interop/README.md#hole-position-before-and-after-conversion). Beide Bohrungen liegen an derselben Stelle. Erkennt euer Reader, welche Skizze Abstandsmaße enthält?

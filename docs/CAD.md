@@ -2,6 +2,8 @@
 
 [**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
 
+Guides: [create a CATPart without CATIA](https://mlyengineering.github.io/catre/create-catpart-without-catia.html) · [from FreeCAD](https://mlyengineering.github.io/catre/freecad-to-catpart.html) · [from STEP](https://mlyengineering.github.io/catre/step-to-catpart.html) · [a CATScript example](https://mlyengineering.github.io/catre/catscript-sketch-pad-hole.html)
+
 catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
 outline, give it constraints, build features, and save the part as a native CATIA
 V5R21 CATPart, as STEP or as STL. Nothing is installed and nothing is uploaded: the
@@ -47,8 +49,8 @@ plan again and compares both solids in both directions. Only an equal solid goes
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
-| complete | a centered plate with a centered pocket and holes | features, solid and display that agree | parts of these families were opened, edited and saved on [one installation](NATIVE-RUN-2.md) |
-| specification | any other plan, also with [shafts, fillets, chamfers, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations were not |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -96,18 +98,23 @@ use only these features, 123 open completely. Most of the others are made to be 
 The four examples go out and back with the same volume. SolidCraft itself has not opened a file
 written here yet.
 
+## Check what survives a conversion
+
+The [two-hole comparison](../examples/interop/README.md#hole-position-before-and-after-conversion) checks the source, the Studio plan and the new CATPart. Compare authored sketch dimensions separately from the coordinates of the hole. For [FreeCAD and SolidCraft comparisons](REFERENCES.md#what-to-reuse-and-what-to-test), record the feature that first becomes a solid or loses a reference.
+
 ## Limits
 
-- CATPart: no drafts, shells, ribs or splines, and no counterdrilled or tapered holes yet.
+- CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
+  Shells open faces of pads and pockets.
   Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
   sides. A rectangular pattern arrives as separate features. Threads have their sizes but no
   designation from a table of standards.
 - A sketch on a face, an offset or a slanted plane stands in the CATPart by its
   position. It does not follow the face when that moves.
-- Horizontal, vertical, length, radius and distances to the axes arrive as driving
-  constraints. Other constraints hold by the numbers of the geometry.
+- In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
+  arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
-  understood. What is missing is listed.
+  understood. What is missing is listed. The stored solid is not compared with them.
 - CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
   where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.

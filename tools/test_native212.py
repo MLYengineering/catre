@@ -3,7 +3,7 @@ import copy
 import unittest
 
 from catre import studio
-from tools import catalog151, names190, native212, recipes194, rows172, table188, unbuilt193
+from tools import catalog151, constraints191, names190, native212, recipes194, rows172, seen187, table188, unbuilt193
 from tools.graft172 import SPEC
 from catre.check_document import read_regions
 
@@ -27,6 +27,7 @@ DESIGNS = dict(
     shaft=[dict(kind='shaft', name='Shaft.1', plane='YZ', profile=rect(5, 0, 20, 40)), dict(kind='groove', name='Groove.1', plane='YZ', profile=rect(22, 10, 5, 4), angles=[90, 30])],
     tilted=[dict(kind='shaft', name='Shaft.1', plane='frame', frame=[[0, 0, 5], [.6, .8, 0], [0, 0, 1]], profile=rect(0, 0, 20, 40), axis='V')],
     ring=[BLOCK, dict(kind='hole', name='Hole.1', x=20, y=0, diameter=5, depth=None, countersink=[2, 90]), dict(kind='circpattern', name='CircPattern.1', axis='Z', count=4), dict(kind='mirror', name='Mirror.1', plane='XY')],
+    shell=[BLOCK, dict(kind='shell', name='Shell.1', inside=2, outside=1, faces=[cap('Pad.1'), CORNER[0]])],
     bolt=[pad('Pad.1', dict(circle=[0, 0, 5]), 40), dict(kind='thread', name='Thread.1', face=dict(feature='Pad.1', face='side'), limit=cap('Pad.1'), diameter=10, pitch=1.5, depth=25)],
     nut=[BLOCK, {'kind': 'pocket', 'name': 'Pocket.1', 'plane': 'XY', 'from': 0, 'to': 20, 'profile': dict(circle=[0, 0, 4.188])},
          dict(kind='thread', name='Thread.1', face=dict(feature='Pocket.1', face='side'), limit=cap('Pocket.1'), diameter=10, pitch=1.5, depth=20)],
@@ -48,14 +49,14 @@ class Writes(unittest.TestCase):
                 # The record of the Groove rests on few designs. None of them turns about V of its sketch.
                 found = [f for f in found if not (kind == 'Groove' and f[1:3] == ('.Axis', 'Direction'))]
                 self.assertEqual(found, [], (name, kind))
-        self.assertEqual(kinds, {'Pad', 'Pocket', 'Hole', 'EdgeFillet', 'Chamfer', 'Shaft', 'Groove', 'CircPattern', 'Mirror', 'Thread'})
+        self.assertEqual(kinds, {'Pad', 'Pocket', 'Hole', 'EdgeFillet', 'Chamfer', 'Shaft', 'Groove', 'CircPattern', 'Mirror', 'Thread', 'Shell'})
 
     def test_every_type_leads_to_its_catalogue_and_the_uses_are_counted(self):
         for name, raw in self.parts.items():
             found = catalog151.inspect(raw)
             self.assertEqual((found['unresolved'], found['wrong_usage']), ([], []), name)
             places = len(catalog151.locators(catalog151.streams(raw)[1]))
-            self.assertEqual(places, 17 if name in ('fillet', 'chamfer', 'bolt', 'nut') else 16, name)
+            self.assertEqual(places, 17 if name in ('fillet', 'chamfer', 'shell', 'bolt', 'nut') else 16, name)
 
     def test_the_results_form_one_chain(self):
         for name, raw in self.parts.items():
@@ -84,6 +85,14 @@ class Writes(unittest.TestCase):
         found = {kind: f for _, kind, f in recipes194.check(rows.raw())}
         self.assertIn('axis', [f[2] for f in found['Shaft']])
 
+    def test_sketches_and_inputs_keep_the_rules_of_public_parts(self):
+        for name, raw in self.parts.items():
+            spec = rows172.specification(raw)
+            late = [(o['kind'], field) for o, field, number, idents, _ in seen187.inputs(seen187.read(spec)) if seen187.verdict(number, idents) in ('later', 'earlier')]
+            self.assertEqual(late, [], name)
+            broken = {rule: v for rule, v in constraints191.check(constraints191.Part(spec))[0].items() if v[0] != v[1]}
+            self.assertEqual(broken, {}, name)
+
     def test_rows_round_trip(self):
         for name, raw in self.parts.items():
             again = native212.Rows(raw).raw()
@@ -96,20 +105,123 @@ class Writes(unittest.TestCase):
             self.assertEqual([f for f in found if f[0] == 'contradiction'], [], name)
 
 
+def changed(raw, name, *path, **values):
+    """The part with another number in one row, as a control for the reader."""
+    rows = native212.Rows(raw)
+    s = rows.find(name)
+    for step in path:
+        s = rows.link(s, step)
+    for field, value in values.items():
+        if field == 'value':
+            rows.rows[s]['parameter']['value'] = value
+        else:
+            f = rows.field(s, field)
+            f.pop('mode', None)
+            f['value'] = value
+    return rows.raw()
+
+
+class Reads(unittest.TestCase):
+    def test_a_limit_is_read_for_what_it_is(self):
+        raw = studio.write(plan([BLOCK, POCKET, dict(kind='hole', name='Hole.1', x=20, y=5, diameter=4, depth=8)]), 'specification')[0]
+        again = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=1))
+        self.assertEqual((again[1], studio.agrees(studio.read(raw)[0], again[0])), ([], []))
+        for kind in (2, 4, 5):
+            back, notes = studio.read(changed(raw, 'Pocket.1', 'StartLimit', 'Type', value=kind))
+            self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1', 'Hole.1'], ['Pocket.1: a limit that depends on other geometry']))
+            back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=kind))
+            self.assertEqual(notes, ['Hole.1: its depth depends on other geometry'])
+        back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=6))
+        self.assertIsNone(back['operations'][2]['depth'])
+        self.assertIn('up through next', notes[0])
+        self.assertEqual(studio.read(changed(raw, 'Pad.1', Thin=1))[1], ['Pad.1: it is a thin wall along its outline'])
+
+    def test_what_a_dress_up_works_on_has_to_be_read(self):
+        bolt = studio.write(plan(DESIGNS['bolt']))[0]
+        self.assertEqual(studio.read(changed(bolt, 'Thread.1', SensThread=1))[1], ['Thread.1: a thread with another sense'])
+        ring = studio.write(plan(DESIGNS['ring'][:3]))[0]
+        back, notes = studio.read(changed(ring, 'Hole.1', Type=4))
+        self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
+        rounded = studio.write(plan(DESIGNS['fillet']))[0]
+        back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))
+        self.assertEqual((back['operations'], len(notes)), ([], 2))
+
+
+class Edges(unittest.TestCase):
+    def left(self, ops, edge):
+        """The face on the left of the first edge of the last feature."""
+        raw = studio.write(plan(ops+[dict(kind='chamfer', name='C', length=1, edges=[edge])]))[0]
+        rows = native212.Rows(raw)
+        made, = [q for q in rows.group(rows.find('C')) if rows.kind(q) == 'BrpIRedge']
+        found = native212._below(rows, rows.link(made, '_LeftSupport'), 'ShortBrpLocation')
+        return native212._located(rows, found[0], lambda s: next(f['value'] for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'))['feature']
+
+    def test_a_floor_looks_like_a_top(self):
+        small = dict(POCKET, name='P', profile=rect(-5, -5, 10, 10))
+        wall = side('P', [-5, -5], [5, -5])
+        top = self.left([BLOCK, small], [cap('Pad.1'), wall])
+        floor = self.left([BLOCK, POCKET, {**small, 'from': 4, 'to': 10}], [cap('Pocket.1', 'start'), wall])
+        self.assertEqual((top, floor), ('Pad.1', 'Pocket.1'))
+        boss = {**small, 'kind': 'pad'}
+        self.assertEqual((self.left([BLOCK, {**boss, 'from': 20, 'to': 30}], [cap('Pad.1'), wall]), self.left([BLOCK, POCKET, {**boss, 'from': 10, 'to': 15}], [cap('Pocket.1', 'start'), wall])), ('Pad.1', 'Pocket.1'))
+        down = {**small, 'plane': 'frame', 'frame': [[0, 0, 20], [1, 0, 0], [0, -1, 0]], 'from': 0, 'to': 10}
+        # Seen from its own sketch this pocket opens at its start, where the rule of H-190 puts the wall first.
+        self.assertEqual(self.left([BLOCK, down], [cap('Pad.1'), side('P', [-5, -5], [5, -5])]), 'P')
+
+    def test_faces_that_do_not_meet_are_refused(self):
+        far = {'kind': 'pad', 'name': 'Far', 'plane': 'YZ', 'from': 0, 'to': 5, 'profile': rect(0, 50, 9, 9)}
+        for ops, edge, why in (([BLOCK, POCKET], [cap('Pad.1', 'start'), side('Pocket.1', [-10, -10], [10, -10])], 'do not meet'), ([BLOCK, far], [cap('Pad.1'), side('Far', [0, 50], [9, 50])], 'lies across'),
+                               ([BLOCK], CORNER[:1]*2, 'two different faces')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan(ops+[dict(kind='fillet', radius=1, edges=[edge])]))
+        with self.assertRaisesRegex(studio.Refused, 'named twice'):
+            studio.write(plan([BLOCK, dict(kind='fillet', radius=1, edges=[CORNER, CORNER[::-1]])]))
+
+
+class Plans(unittest.TestCase):
+    def same(self, *ops, route=None):
+        raw = studio.write(plan(list(ops)), route)[0]
+        back, notes = studio.read(raw)
+        self.assertEqual((notes, studio.agrees(studio.checked(plan(list(ops))), back)), ([], []))
+        return back
+
+    def test_planes_names_and_routes(self):
+        frame = [[0, 0, 0], [0, 1, 0], [0, 0, 1]]
+        self.same(dict(kind='shaft', name='S', profile=rect(0, 0, 10, 20)))
+        for where in (dict(plane='YZ'), dict(plane='ZX'), dict(plane='frame', frame=frame)):
+            self.same(BLOCK, dict(kind='hole', name='H', x=5, y=5, diameter=3, depth=None, **where))
+            self.same(BLOCK, {'kind': 'pad', 'name': 'P', 'from': 0, 'to': 50, 'profile': rect(0, 0, 9, 9), **where})
+        self.same(BLOCK, dict(kind='hole', name='H', x=20, y=10, diameter=5, depth=None, countersink=[2, 90]))
+        for name in ('T\u00fcr.1', 'a/b', 'Direction', '7'):
+            self.same(dict(BLOCK, name=name), dict(kind='fillet', name='Rundung', radius=2, edges=[[cap(name), side(name, [-30, -30], [30, -30])]]))
+
+    def test_nothing_is_dropped_in_silence(self):
+        edge = [[cap('Pad.1'), CORNER[0]]]
+        long = {'points': [[0, 0], [10, 0], [10, 10], [0, 10]], 'edges': [['line'], ['arc', 20, 5], ['line'], ['line']]}
+        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'length2 cannot'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features cannot')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, op]))
+        for ops, why in (([BLOCK, dict(BLOCK), dict(kind='fillet', radius=1, edges=edge)], 'more than one feature'), ([BLOCK, 5], 'operation is an object'), ([dict(DESIGNS['shaft'][0], angles=[90])], 'second angle'),
+                         ([BLOCK, dict(kind='fillet', radius=1, edges=[[cap('Pad.1'), dict(feature='Pad.1', face='side', at=[[1], [2]])]])], 'two points'),
+                         ([pad('P', long, 20), dict(kind='fillet', radius=1, edges=[[cap('P'), side('P', [10, 0], [10, 10])]])], 'more than half a turn')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan(ops))
+
+
 class Refuses(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
         hole = dict(kind='hole', name='Hole.1', x=0, y=0, diameter=5, depth=None)
         for ops, why in (([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), cap('Pad.1', 'start')]])], 'start and end have no edge'),
                          ([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), side('Pad.1', [0, 0], [1, 1])]])], 'no such side'),
                          ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad or pocket'),
-                         ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
+                         ([BLOCK, dict(kind='shell', inside=0, faces=[cap('Pad.1')])], 'no thickness'), ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
                          ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats the feature before'),
                          ([dict(DESIGNS['bolt'][0]), dict(DESIGNS['bolt'][1], diameter=12)], 'as wide as its shaft'), ([dict(kind='fillet', radius=2, edges=[])], 'first operation')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))
 
     def test_the_comparison_finds_each_difference(self):
-        for name, key, change in (('fillet', 1, dict(radius=4)), ('ring', 2, dict(count=5)), ('ring', 3, dict(plane='YZ')), ('bolt', 1, dict(pitch=1.25)), ('shaft', 1, dict(angles=[90, 31])), ('ring', 1, dict(countersink=[2, 91]))):
+        for name, key, change in (('fillet', 1, dict(radius=4)), ('ring', 2, dict(count=5)), ('ring', 3, dict(plane='YZ')), ('bolt', 1, dict(pitch=1.25)), ('shell', 1, dict(outside=2)), ('shell', 1, dict(faces=[cap('Pad.1')])), ('shaft', 1, dict(angles=[90, 31])), ('ring', 1, dict(countersink=[2, 91]))):
             a = studio.checked(plan(DESIGNS[name]))
             b = copy.deepcopy(a)
             b['operations'][key].update(change)

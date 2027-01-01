@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to create a CATPart without CATIA · catre</title>
+<meta name="description" content="Draw a part in free browser CAD and save it as a V5R21 CATPart. See what the file holds, what CATIA has confirmed so far, and when to send STEP instead.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/create-catpart-without-catia.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/create-catpart-without-catia.html">
+<meta property="og:title" content="How to create a CATPart without CATIA · catre">
+<meta property="og:description" content="Draw a part in free browser CAD and save it as a V5R21 CATPart. See what the file holds, what CATIA has confirmed so far, and when to send STEP instead.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="catre CAD in the browser with a flange, its feature tree and the tool bar.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "catre", "item": "https://mlyengineering.github.io/catre/"}, {"@type": "ListItem", "position": 2, "name": "How to create a CATPart without CATIA", "item": "https://mlyengineering.github.io/catre/create-catpart-without-catia.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="cad/">CAD program</a><a href="create-catpart-without-catia.html">Create a CATPart</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">GUIDE &nbsp; / &nbsp; CATPART V5R21</div>
+<h1>How to create a CATPart without CATIA</h1>
+<p class="lead">Draw the part in <a href="cad/">catre CAD</a>, a free parametric CAD program that runs in your browser, and choose Save CATPart. It writes the V5R21 file format itself. Nothing is installed and your files are not uploaded.</p>
+<p class="status"><strong>Open question.</strong> No CATIA has opened a CATPart of the general kind yet. Centered plates from this project were opened, edited and saved in CATIA V5R21 SP0 on one installation. Those were research parts, not files saved from this program.</p>
+<p><a class="primary" href="cad/">Open the program →</a></p>
+<h2>Draw the part and save it</h2>
+<p>A plate shows the whole way. It belongs to the kind of part that is written complete.</p>
+<ol>
+<li>Choose <strong>File, New</strong>, then <strong>Sketch</strong> and the xy plane. Draw a centered rectangle of 120 × 80 mm and leave the sketch.</li>
+<li>Choose <strong>Pad</strong> with a length of 16 mm.</li>
+<li>Choose <strong>Sketch</strong> and the xy plane again, not the top face. Draw a circle of 30 mm diameter in the middle and make a <strong>Pocket</strong>, 10 mm deep. On the top face the same pocket is saved as a feature tree only.</li>
+<li>On the xy plane, sketch two points at 40 mm left and right, 20 mm up, and choose <strong>Hole</strong>: 8 mm, up to last.</li>
+<li>Choose <strong>Save CATPart</strong>. The program builds its own plan again, compares both solids and reads the finished file back. Here both have 144,922.921 mm³.</li>
+</ol>
+<figure><img src="cad/saved.webp" width="1200" height="880" loading="lazy" alt="The dialog after saving: complete part with features, solid and display, a pad, a pocket and two holes, 144,922.921 cubic millimetres on both sides."></figure>
+<p>These checks are the program's own. They show that the file holds your design. They do not show that CATIA accepts it.</p>
+<h2>What is inside the CATPart</h2>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>When</th><th>What the file holds</th><th>What CATIA has confirmed</th></tr></thead><tbody>
+<tr><td>Complete</td><td>A centered rectangular plate with at most one centered pocket and plain holes, all cut from the xy plane</td><td>Features, solid and display that agree</td><td>Plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on one installation. A pocket with two or more holes, as in this example, was not</td></tr>
+<tr><td>Feature tree</td><td>Every other part that can be written</td><td>The whole tree, marked as not built, over a plain block. CATIA has to build it with Update</td><td>Nothing yet</td></tr>
+</tbody></table></div>
+<p>Until CATIA updates a part of the second kind, its stored solid is that plain block. A viewer that reads the stored solid shows the block and not your part.</p>
+<h2>CATPart, macro or STEP: which one to send</h2>
+<div class="scroll"><table><thead><tr><th>The receiver</th><th>Send</th></tr></thead><tbody>
+<tr><td>needs a feature tree and can try the file first</td><td>the CATPart, and STEP beside it</td></tr>
+<tr><td>has CATIA and may run a script</td><td><a href="catscript-sketch-pad-hole.html">the CATIA macro</a>. It is made so that CATIA builds every feature itself. It has not run in CATIA yet</td></tr>
+<tr><td>needs the shape, and it has to arrive</td><td>STEP</td></tr>
+</tbody></table></div>
+<h2>What can be modelled, and what the CATPart can hold</h2>
+<div class="scroll"><table><thead><tr><th>Feature</th><th>In the CATPart</th></tr></thead><tbody>
+<tr><td>Pad, pocket, on any plane</td><td>yes</td></tr>
+<tr><td>Hole: simple, counterbored, countersunk, flat or pointed, threaded</td><td>yes</td></tr>
+<tr><td>Hole: tapered, counterdrilled</td><td>macro only</td></tr>
+<tr><td>Shaft, groove</td><td>yes</td></tr>
+<tr><td>Edge fillet, chamfer with equal sides, shell</td><td>yes, on pads and pockets</td></tr>
+<tr><td>Fillet with two radii</td><td>no, and not in the macro. Send STEP</td></tr>
+<tr><td>Chamfer with two lengths</td><td>only as part of an outline. The macro keeps it as a chamfer</td></tr>
+<tr><td>Mirror of the part at an origin plane, full circular pattern of one feature</td><td>yes</td></tr>
+<tr><td>Rectangular pattern</td><td>as separate features</td></tr>
+<tr><td>Right-hand thread on a round pad or pocket</td><td>yes</td></tr>
+<tr><td>Draft, rib, slot, multi-sections, stiffener</td><td>as a feature only in the macro</td></tr>
+<tr><td>Spline outlines</td><td>macro only</td></tr>
+</tbody></table></div>
+<p>A part that cannot be expressed is refused with the reason. The example <em>Turned shaft with fillets</em> in the program is one: the names of edges on shafts are not known yet.</p>
+<p>The target is V5R21. Other releases are untested. Parameters and formulas arrive as numbers, and a sketch on a face does not follow that face. There are no assemblies and no drawings.</p>
+<h2>Coming from another CAD program</h2>
+<p>A <a href="freecad-to-catpart.html">FreeCAD part keeps its sketches and features</a>. SolidCraft designs open as well. From anything else, export STEP and see <a href="step-to-catpart.html">whether the part can get a feature tree</a>.</p>
+<h2>Questions</h2>
+<h3>Can I open a CATPart here?</h3>
+<p>As far as its pads, pockets, holes and the features above are understood. What is missing is listed. It is no viewer for any file.</p>
+<h3>Can I practise part design at home?</h3>
+<p>The basic steps have the same names: sketch, constraint, pad, pocket, shaft, groove, specification tree. It is a different program and does not teach the screens of CATIA.</p>
+<h3>Where do my files go?</h3>
+<p>Nowhere. Modelling and writing happen in your browser. The current design is kept in the storage of this browser. <strong>Save design</strong> gives you a file that lasts.</p>
+<h2>Help test a part</h2>
+<p>One saved part opened in CATIA would answer more than anything above. Use a fresh copy in an empty session, away from PLM and production data. <a href="https://github.com/MLYengineering/catre/blob/main/docs/CATIA-TESTING.md">How to test and report</a> · <a href="https://github.com/MLYengineering/catre/blob/main/docs/CAD.md">All details and limits</a></p>
+<p><a href="catpart-research.html#compare">Check which CATPart sketch constraints survive conversion</a> · <a href="catpart-research.html#join">Contribute an example</a></p>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>
