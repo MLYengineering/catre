@@ -592,8 +592,8 @@ def driven(rows, feature, size):
     return q
 
 
-def holes(rows):
-    """Points in which the generated Holes differ from every public one (H-188, H-194)."""
+def native(rows):
+    """Points in which the generated Holes and radius dimensions differ from every public one (H-188, H-191, H-194)."""
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'Hole']:
         limit = rows.link(s, 'StartLimit')
         mode = rows.rows[rows.link(limit, 'Type')]['parameter']['value']
@@ -617,6 +617,14 @@ def holes(rows):
     for s, o in rows.rows.items():
         if o['kind'] == 'String' and o['role'] == 'ThreadDescription' and not o['fields']:
             rows.put(s, 'ListOfValues', 0x12, 0xe0, '', 'empty E8', None)
+    # A driving radius that is shown as a diameter has a tolerance and a range, both unset.
+    for s, o in list(rows.rows.items()):
+        shown = rows.link(s, 'CstAttr_Dimension') if o['kind'] == 'ConstraintDYS' else None
+        if shown and rows.rows[shown]['parameter']['value'] == 1:
+            for size in rows.link(s, 'values'):
+                if rows.rows[size]['role'] == 'Radius' and not rows.field(size, 'Range'):
+                    rows.put(size, 'Tolerance', 0x07, 0xe0, '', 'empty E8', None)
+                    rows.put(size, 'Range', 0x07, 0xe0, '', 'value E8', [0, 0, 0, 0])
     # A second HoleLimit that nothing owns, with its rows.
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'HoleLimit' and o['link'].get('owner') is None]:
         demand(not any(s in (rows.link(q, n) if isinstance(rows.link(q, n), list) else [rows.link(q, n)]) for q in rows.rows for n, _ in rows.rows[q]['link']['links'] if q != s), 'the spare limit is in use')
@@ -664,7 +672,7 @@ def extend(raw, ops):
             before = rows.find(op['name'])
             if op.get('countersink'):
                 sunk(rows, op)
-    holes(rows)
+    native(rows)
     made = rows.raw()
     first = min(rows.features()+[s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch'])
     return unbuilt193.settle(made, first)

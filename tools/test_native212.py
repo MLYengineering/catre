@@ -3,7 +3,7 @@ import copy
 import unittest
 
 from catre import studio
-from tools import catalog151, names190, native212, recipes194, rows172, table188, unbuilt193
+from tools import catalog151, constraints191, names190, native212, recipes194, rows172, seen187, table188, unbuilt193
 from tools.graft172 import SPEC
 from catre.check_document import read_regions
 
@@ -84,6 +84,14 @@ class Writes(unittest.TestCase):
         rows.put(rows.find('Shaft.1'), 'Axis', native212.LINK, 0xc4, '', 'empty E9 04', None)
         found = {kind: f for _, kind, f in recipes194.check(rows.raw())}
         self.assertIn('axis', [f[2] for f in found['Shaft']])
+
+    def test_sketches_and_inputs_keep_the_rules_of_public_parts(self):
+        for name, raw in self.parts.items():
+            spec = rows172.specification(raw)
+            late = [(o['kind'], field) for o, field, number, idents, _ in seen187.inputs(seen187.read(spec)) if seen187.verdict(number, idents) in ('later', 'earlier')]
+            self.assertEqual(late, [], name)
+            broken = {rule: v for rule, v in constraints191.check(constraints191.Part(spec))[0].items() if v[0] != v[1]}
+            self.assertEqual(broken, {}, name)
 
     def test_rows_round_trip(self):
         for name, raw in self.parts.items():
