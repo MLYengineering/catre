@@ -101,3 +101,13 @@ test('an imported solid has no steps for a macro', () => {
 test('the solids Python read from parts', { skip: !process.env.CATRE_SOLIDS }, () => {
   for (const [name, d] of Object.entries(JSON.parse(readFileSync(process.env.CATRE_SOLIDS, 'utf8')))) { const p = K.props(K.fromFaces(d)); near(p.volume, d.volume, 1e-7); near(p.area, d.area, 1e-7); p.cog.forEach((x, i) => assert.ok(Math.abs(x - d.centroid[i]) < 1e-6, name)); }
 });
+test('corners that two edges state apart are one corner, as far as the part itself says', () => {
+  // A cube of 10 mm. Each side of each face is moved a little, every one another way, as older parts state their corners.
+  const side = (origin, x, y, z) => ({ kind: 'plane', origin, x, y, z, radius: 0, minor: 0, angle: 0, scale: [1, 1] }), X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], m = v => v.map(c => -c);
+  const cube = gap => { let n = 0; const moved = p => p.map(c => c + gap * Math.sin(++n * 2.4)), apart = (a, b) => line(moved(a), moved(b)), face = f => patch(f, [0, 10, 0, 10], apart);
+    return { volume: 1000, area: 600, width: 2 * gap, shells: [[side([0, 0, 0], Y, X, m(Z)), side([0, 0, 10], X, Y, Z), side([0, 0, 0], X, Z, m(Y)), side([0, 10, 0], Z, X, Y), side([0, 0, 0], Z, Y, m(X)), side([10, 0, 0], Y, Z, X)].map(face)] }; };
+  for (const gap of [0, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 5e-3]) near(K.volume(K.fromFaces(cube(gap))), 1000, 1e-6 + 2 * gap);
+  // What stands further apart than the part says is no loop.
+  assert.throws(() => K.fromFaces({ ...cube(5e-3), width: 0 }), /a loop of the stored solid is refused/);
+  near(oc.BRepLib.Precision(), 1e-7, 1e-12);
+});

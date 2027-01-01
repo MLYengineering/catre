@@ -211,7 +211,8 @@ class Part:
         for o, _ in rows:
             exact(o, doc.data)
         past = history(streams['CATMFBRP'][0]) if len(streams['CATMFBRP']) == 1 else None
-        return cls([r for r in rows if not r[0].get('opaque')], past)
+        from tools import early_names                # parts first written long ago name faces in short rows
+        return cls([r for r in rows if not r[0].get('opaque')]+early_names.rows(rows, doc.data), past)
 
     def kind(self, s):
         return self.rows[s][0]['kind'] if isinstance(s, int) and s in self.rows else None

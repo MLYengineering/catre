@@ -64,6 +64,19 @@ class Writes(unittest.TestCase):
                 self.assertEqual([[ok for _, _, ok in j] for j in judged], [[True], [False]], name)
             self.assertTrue(isclose(t.number(head, 'Step1'), op['step']))
 
+    def test_a_second_direction(self):
+        for axis, way, plane in (('X', [0, 1, 0], 'XY'), ('X', [0, -1, 0], 'XY'), ('X', [0, 0, 1], 'YZ'), ('Y', [0, 0, -1], 'YZ')):
+            raw = made([BLOCK, HOLE, row(axis=axis, dir2=way, count2=2, step2=6)])
+            rows = native212.Rows(raw)
+            s = rows.find('R')
+            self.assertEqual((rows.link(s, 'Line2'), rows.field(s, 'Sens2')['value']), (native212._plane(rows, plane), int(sum(way) > 0)))
+            n = row()['count']
+            self.assertEqual(rows.field(rows.link(s, 'Site'), 'Posj')['value'], [n, 2]+[pattern224.MINUS]*(2*n-1))
+            self.assertEqual([f for _, _, f in recipes194.check(raw) if f], [])
+            self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
+            back, notes = studio.read(raw)
+            self.assertEqual(([x+0. for x in back['operations'][-1]['dir2']], notes), (way, []))
+
     def test_a_row_written_with_the_other_sense_is_found(self):
         straight = pattern224.straight
         with mock.patch.object(pattern224, 'straight', lambda rows, op, after: straight(rows, dict(op, sense=-op['sense']), after)):
@@ -90,7 +103,7 @@ class Writes(unittest.TestCase):
 
 class Refuses(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
-        for op, why in ((row(axis='Z'), 'direction is X or Y'), (row(sense=0), 'sense is 1 or -1'), (row(step=-5), 'step'), (row(step=None), 'step'), (row(count=1), 'instances'), (row(count2=2), 'count2 cannot'),
+        for op, why in ((row(axis='Z'), 'direction is X or Y'), (row(sense=0), 'sense is 1 or -1'), (row(step=-5), 'step'), (row(step=None), 'step'), (row(count=1), 'instances'), (row(count2=2), 'second direction has an axis'), (row(dir2=[1, 0, 0], count2=2, step2=5), 'y beside x, or z'), (row(dir2=[0, .6, .8], count2=2, step2=5), 'along an axis'), (row(dir2=[0, 1, 0], count2=1, step2=5), '2 instances'), (row(dir2=[0, 1, 0], count2=2), 'second step'),
                         (ring(step=130), 'past its first place'), (ring(step=0), 'no angle')):
             with self.assertRaisesRegex(studio.Refused, why):
                 made([BLOCK, HOLE, op])
@@ -155,10 +168,15 @@ class Reads(unittest.TestCase):
         self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'YZ')), (row(axis='Y'), []))
         self.assertEqual(self.last(self.led(raw, 'R', 'ListSpec', ['H'], True)), (row(), []))
 
+    def test_a_three_in_the_places_is_a_copy_like_any_other(self):
+        """8 of 8 designs by the solid (H-199). H-196 had taken it for an empty place."""
+        raw = made([BLOCK, HOLE, row()])
+        self.assertEqual(self.last(changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS])), self.last(raw))
+
     def test_what_is_not_known_is_named(self):
         raw, turn = made(DESIGNS['x']), made(DESIGNS['full'])
         cases = [(changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
-                 (changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS]), 'switched off'), (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
+                 (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
                  (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
         for part, why in cases:
             back, notes = studio.read(part)

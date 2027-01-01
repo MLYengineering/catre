@@ -3,6 +3,8 @@ import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 
 import { evaluate, scopeOf } from './expr.js';
 import { regions, table, curve, chains, sampled, jets, beziers, splineAt, walls, whole, ovalAt, ovalOff } from './profile.js';
 
+// How far apart two edges may state one corner of a stored face, tried from near to far. In mm.
+const REACH = [1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 3e-2];
 export class Kernel {
   constructor(oc) {
     this.oc = oc;
@@ -112,6 +114,10 @@ export class Kernel {
     else if (c.GetType() === T.GeomAbs_Circle) {
       const q = c.Circle(), x = q.Axis();
       Object.assign(info, { kind: 'circle', r: q.Radius(), c: this.xyz(q.Location()), d: this.xyz(x.Direction()), full: b - a > 2 * Math.PI - 1e-6 });
+    }
+    else {
+      // The integral of the kernel is off by up to 1.5 % on a smooth curve of many pieces. Chords of two widths tell the length better.
+      const along = n => { let l = 0, p = info.p1; for (let i = 1; i <= n; i++) { const q = at(a + (b - a) * i / n); l += dist(p, q); p = q; } return l; }, one = along(96), two = along(192); info.length = two + (two - one) / 3;
     }
     return info;
   }
@@ -574,6 +580,13 @@ export class Kernel {
           // Where both ends are flat the feature is the same as one with dimensions.
           const plain = this.prism(f, sk, ...range).reduce((v, t) => v + this.volume(t.shape), 0), real = tools.reduce((v, t) => v + this.volume(t.shape), 0); shaped = Math.abs(plain - real) > 1e-6 * plain;
         }
+        if (f.outside) {
+          // What lies outside the outline goes: a block around everything less what the outline holds.
+          need(sign < 0, 'only a pocket takes away what lies outside'); need(!shaped, 'what lies outside ends at a flat limit'); const far = 2 * this.reach(state.body ? this.box(state.body.shape) : [], [sk.frame.o], ...tools.map(t => this.box(t.shape))) + 1, P = (i, x, y) => ({ id: i, type: 'point', x, y }), L = (i, p1, p2) => ({ id: i, type: 'line', p1, p2 });
+          const [block] = this.prism({ id: `${f.id}:around` }, { ...sk, parts: undefined, sketch: { entities: [P('a', -far, -far), P('b', far, -far), P('c', far, far), P('d', -far, far), L('1', 'a', 'b'), L('2', 'b', 'c'), L('3', 'c', 'd'), L('4', 'd', 'a')] } }, ...range);
+          // Its two ends are those of the pocket.
+          tools = [this.boolean('Cut', { ...block, names: block.names.map(n => n.replace(':around:', ':')) }, tools, f.id)];
+        }
         keep(tools, sign, { range, frame: sk.frame, ...(shaped ? { shaped } : {}) });
         return;
       }
@@ -667,6 +680,7 @@ export class Kernel {
           return op;
         }, 'the radius does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
+        state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -678,12 +692,14 @@ export class Kernel {
         const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
         // A part that was read can say on which face of each edge the first length lies.
         const lead = new Map(); for (const r of f.edges) if (r.first) for (const k of this.pickedEdges(b, [r])) { const i = t.sides[k].find(i => r.first.some(n => b.names[i] === n || b.also?.[i]?.includes(n))); if (i !== undefined) lead.set(k, i); }
+        const on = k => lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0]), faced = this.pairs(b, picked);
         const op = this.fitted(b, picked, Math.max(one, two), less => {
           const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0])]);
+          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[on(k)]);
           return op;
         }, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), wholes: this.wholes(b, f.edges) });
+        state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two } };
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -902,7 +918,8 @@ export class Kernel {
     const made = { tools: [], sign: 0, b: state.at }, steps = [], copied = [];
     // All features at one place, then the next place, as CATIA does it. What goes the same way in a row is one step.
     transforms.forEach((T, i) => ids.forEach(id => {
-      const t = state.tools[id];
+      const t = state.tools[id], worn = state.worn?.[id];
+      if (worn) { steps.push({ worn, T }); return; }
       if (!t) throw new Error('only features with a sketch of their own can be repeated');
       const copies = t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)), last = steps[steps.length - 1];
       if (last?.sign === t.sign) last.copies.push(...copies); else steps.push({ sign: t.sign, copies: [...copies] });
@@ -910,9 +927,21 @@ export class Kernel {
     }));
     state.copied = { ...state.copied, [f.id]: copied };
     const threads = transforms.flatMap(T => state.threads.filter(q => ids.includes(q.id)).map(q => ({ ...this.carried(q, T), id: f.id })));
-    for (const q of steps) state.body = this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
+    for (const q of steps) state.body = q.worn ? this.worn(state.body, q.worn, q.T, f.id) : this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
     state.threads = [...state.threads, ...threads];
     if (ids.length === 1) state.tools[f.id] = made;
+  }
+  // A fillet or chamfer once more, on the edges that lie where its own lead to at another place.
+  worn(body, { kind, edges, size, two }, T, id) {
+    if (Math.abs(size - two) > 1e-9) throw new Error('a fillet or chamfer with two sizes is not repeated yet');
+    const to = p => this.xyz(this.pnt(p).Transformed(T)), t = this.topology(body), near = (p, q) => dist(p, q) < 1e-4;
+    const picked = edges.map(e => { const [a, b, m] = [e.p1, e.p2, e.at].map(to), k = e.full ? t.edgeInfo.findIndex(q => q.full && near(q.c, to(e.c)) && Math.abs(q.r - e.r) < 1e-4) : t.edgeInfo.findIndex(q => near(q.at, m) && (near(q.p1, a) && near(q.p2, b) || near(q.p1, b) && near(q.p2, a))); if (k < 0) throw new Error(`an edge of the ${kind} is not there at each place`); return k; });
+    const op = this.fitted(body, picked, size, less => {
+      const op = kind === 'fillet' ? new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational) : new this.oc.BRepFilletAPI_MakeChamfer(body.shape);
+      for (const k of picked) if (kind === 'fillet') op.Add(size - less, t.edges[k]); else op.Add(size - less, size - less, t.edges[k], t.faces[t.sides[k][0]]);
+      return op;
+    }, `the ${kind} does not fit at each place`);
+    return this.dressed(op, body, picked, id);
   }
   // FreeCAD and SolidCraft repeat one feature at all places and then the next one. Where that comes to another solid,
   // this gives the patterns of one feature each that say the same as their way. Else null.
@@ -1032,9 +1061,10 @@ export class Kernel {
     const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
-    const loose = data.width > 1e-3, slack = loose ? data.width * data.area : 0;
+    // `reach`: the whole solid was checked with that distance and not with less.
+    const reach = Math.max(data.reach || 0, 3 * (data.width || 0)), loose = reach > 3e-3, slack = loose ? (data.width || 0) * data.area : 0;
     const shells = data.shells.map(faces => {
-      const sew = new oc.BRepBuilderAPI_Sewing(loose ? 3 * data.width : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
+      const sew = new oc.BRepBuilderAPI_Sewing(loose ? reach : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, reach), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
       const all = this.explore(sew.SewedShape(), 'SHELL'); if (all.length !== 1) throw new Error('the faces of the stored solid do not form one shell');
       for (const [f, tag] of mine) made.push([sew.IsModified(f) ? sew.Modified(f) : f, tag]); return all[0];
@@ -1057,15 +1087,15 @@ export class Kernel {
     if (!box) return null; const own = this.box(shape);
     return [0, 1, 2].every(k => own[0][k] > box[0][k] - 1e-3 && own[1][k] < box[1][k] + 1e-3);
   }
-  trimmed(f) {
-    if (f.kind === 'spline') return this.cutOut(f, this.patch(f), [1, 1]);
+  trimmed(f, wide) {
+    if (f.kind === 'spline') return this.cutOut(f, this.patch(f), [1, 1], wide);
     const oc = this.oc, frame = new oc.gp_Ax3(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)); if (dot(cross(f.x, f.y), f.z) < 0) frame.YReverse();
     // Angles here, arc lengths in the file.
     const [su, sv] = f.scale, R = Math.PI, whole = face => oc.BRep_Tool.Surface(face);
     const [surface, k] = f.kind === 'plane' ? [whole(new oc.BRepBuilderAPI_MakeFace(new oc.gp_Pln(frame)).Face()), [1, 1]] : f.kind === 'cylinder' ? [new oc.Geom_CylindricalSurface(frame, f.radius), [1 / su, 1]]
       : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
       : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
-    return this.cutOut(f, surface, k);
+    return this.cutOut(f, surface, k, wide);
   }
   // A spline surface over the same chart, as tools/solid224.py hands it over.
   patch(f) {
@@ -1077,16 +1107,24 @@ export class Kernel {
   lane({ knots: k, times: t }) {
     const oc = this.oc, knots = new oc.NCollection_Array1_double(1, k.length), times = new oc.NCollection_Array1_int(1, k.length); k.forEach((x, i) => { knots.SetValue(i + 1, x); times.SetValue(i + 1, t[i]); }); return [knots, times];
   }
-  cutOut(f, surface, k) {
-    const oc = this.oc, wires = f.loops.map(loop => {
+  cutOut(f, surface, k, wide) {
+    const oc = this.oc, usual = oc.BRepLib.Precision(), round = loop => {
       const w = new oc.BRepBuilderAPI_MakeWire(), way = loop.filter(c => !c.pole);
       for (const c of f.sign > 0 ? way : way.reverse()) {
         const lo = Math.min(c.from, c.to), hi = Math.max(c.from, c.to), [curve, a, b] = this.charted(c, k, lo, hi), m = new oc.BRepBuilderAPI_MakeEdge(curve, surface, a, b); if (!m.IsDone()) throw new Error('an edge of the stored solid is refused');
-        let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) throw new Error('a loop of the stored solid is refused');
+        let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) return null;
       }
-      if (way.length === loop.length) return w.Wire();
+      const made = w.Wire(), shut = made.Closed() || way.length < 2;
+      if (way.length === loop.length) return [made, shut];
       // A chart that closes to a point: the way goes on there without an edge. The kernel wants an empty one.
-      const fix = new oc.ShapeFix_Wire(w.Wire(), new oc.BRepBuilderAPI_MakeFace(surface, w.Wire(), false).Face(), 1e-5); return fix.FixDegenerated() ? fix.Wire() : w.Wire();
+      const fix = new oc.ShapeFix_Wire(made, new oc.BRepBuilderAPI_MakeFace(surface, made, false).Face(), 1e-5); return [fix.FixDegenerated() ? fix.Wire() : made, true];
+    };
+    // The corners of a loop are stated by both edges. They are one corner as far as the part itself states them apart, no further.
+    const wires = f.loops.map(loop => {
+      let left = null; const far = Math.max(wide || 0, 1e-6);
+      for (const reach of REACH.filter((_, i) => !i || REACH[i - 1] < far)) try { oc.BRepLib.Precision(reach); const [w, shut] = round(loop) || []; if (shut) return w; left ||= w; } finally { oc.BRepLib.Precision(usual); }
+      if (left) return left;
+      throw new Error('a loop of the stored solid is refused');
     });
     const made = new oc.BRepBuilderAPI_MakeFace(surface, wires[0], false); for (const w of wires.slice(1)) made.Add(w); if (!made.IsDone()) throw new Error('a face of the stored solid is refused');
     return f.member < 0 ? made.Face().Reversed() : made.Face();

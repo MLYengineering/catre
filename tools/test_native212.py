@@ -1,6 +1,7 @@
 """H-212. Features written row by row: each against the recipes of H-194, and read back."""
 import copy
 from math import pi
+from pathlib import Path
 import unittest
 
 from catre import studio
@@ -202,6 +203,17 @@ class Opens(unittest.TestCase):
         with self.assertRaisesRegex(studio.Refused, 'line cannot'):
             studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), by['R']]))
 
+    def test_bodies_close_after_their_features(self):
+        """As in K5.13, which CATIA opened. Before H-232 told of it, every added feature closed after the part."""
+        from tools.test_body224 import DESIGNS as bodies
+        natives = [(Path(__file__).resolve().parents[1]/'examples'/n).read_bytes() for n in ('native/K5_13.CATPart', 'ablate/A8_no_solid.CATPart')]
+        for raw in [*natives, *(studio.write(plan(ops))[0] for ops in (DESIGNS['ring'], DESIGNS['whole'], bodies['beside'], bodies['both']))]:
+            rows = native212.Rows(raw)
+            closed = lambda s: rows.rows[s]['closing'][0]
+            for body in [s for s, o in rows.rows.items() if o['kind'] == 'MechanicalTool']:
+                self.assertGreater(closed(body), max(closed(s) for s in rows.link(body, '_FtrList')))
+            self.assertEqual(max(rows.rows, key=lambda s: (rows.rows[s].get('closing') or [0])[0]), 2)
+
     def test_a_shaft_about_a_line(self):
         raw = studio.write(plan(DESIGNS['shaft']))[0]
         p, d = native212.Places(raw)().axis_of(native212.Rows(raw).find('Shaft.1'))
@@ -239,8 +251,7 @@ class Opens(unittest.TestCase):
             order = [tuple(ring['points'][at]), *map(tuple, points), tuple(ring['points'][(at+1) % 4])]
             self.assertIn(order, (through, through[::-1]))
             self.assertGreater(studio.bounds(ring)[2], 32)
-            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
-                studio.write(plan([pad('P', ring, 5)]))
+            self.assertEqual(studio.agrees(studio.checked(plan([pad('P', ring, 5)])), studio.read(studio.write(plan([pad('P', ring, 5)]))[0])[0]), [])
         # An edge that was taken from the solid.
         taken = [(40, 'R7ProjectedGeometrySet', 1, {}, dict(_FtrList=[41])), (41, 'R7Imported3DGeometry', 40, dict(DataBloc=[30., 0., 0., 1., 0., 20., 1.], DataType=2), {})]
         self.assertEqual([len(r['points']) for r in self.outline(box[0], *box[2:], *taken)], [4])
@@ -393,7 +404,7 @@ class Plans(unittest.TestCase):
     def test_nothing_is_dropped_in_silence(self):
         edge = [[cap('Pad.1'), CORNER[0]]]
         long = {'points': [[0, 0], [10, 0], [10, 10], [0, 10]], 'edges': [['line'], ['arc', 20, 5], ['line'], ['line']]}
-        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'length2 cannot'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features. is read, not written')):
+        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'on which face its length lies|Name the edges'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features. is read, not written')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, op]))
         for ops, why in (([BLOCK, dict(BLOCK), dict(kind='fillet', radius=1, edges=edge)], 'more than one feature'), ([BLOCK, 5], 'operation is an object'), ([dict(DESIGNS['shaft'][0], angles=[90])], 'second angle'),

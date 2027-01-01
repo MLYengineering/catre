@@ -21,8 +21,14 @@ test('a row along X or Y goes out as one pattern, with its sense', () => {
     const bad = wrong(q, p => ({ sense: -p.sense })); assert.equal(bad.ok, false); near(bad.planned, PLATE - bore);
   }
 });
+test('a second direction goes along, whichever of the two comes first', () => {
+  for (const [more, want] of [[{ count1: 2, dir2: 'Y', count2: 2, step2: -20 }, ['X', 1, 2, 30, [0, -1, 0], 2, 20]], [{ dir1: 'Y', step1: 20, flip1: true, count1: 2, dir2: 'X', count2: 3, step2: 30 }, ['X', 1, 3, 30, [0, -1, 0], 2, 20]]]) {
+    const q = plan([...plate(-45, 10), row(more)]), o = q.ops.at(-1); assert.equal(kinds(q.ops), 'pad hole rectpattern'); assert.deepEqual([o.axis, o.sense, o.count, o.step, o.dir2, o.count2, o.step2], want); near(q.v, PLATE - want[2] * want[5] * bore);
+    const bad = wrong(q, p => ({ dir2: p.dir2.map(x => -x) })); assert.equal(bad.ok, false);
+  }
+});
 test('what the writer does not know goes out as separate features', () => {
-  for (const [more, n] of [[{ count1: 2, dir2: 'Y', count2: 2, step2: -20 }, 4], [{ dir1: 'Z', count1: 2, step1: 5 }, 2], [{ dir1: { k: 'edge', at: [60, 40, 10] }, count1: 2, step1: 5 }, 2]]) { const q = plan([...plate(-45, 10), row(more)]); assert.equal(kinds(q.ops), `pad${' hole'.repeat(n)}`); }
+  for (const [more, n] of [[{ dir1: 'Z', count1: 2, step1: 5 }, 2], [{ dir1: { k: 'edge', at: [60, 40, 10] }, count1: 2, step1: 5 }, 2]]) { const q = plan([...plate(-45, 10), row(more)]); assert.equal(kinds(q.ops), `pad${' hole'.repeat(n)}`); }
   const later = plan([...plate(-45, 10), sketch('S3', rect(-5, -5, 5, 5), top), { id: 'K', type: 'pocket', name: 'K', sketch: 'S3', limit1: { value: 4 } }, row()]); assert.equal(kinds(later.ops), 'pad hole pocket hole hole hole');
   const two = of([...plate(-45, 10), ring({ count: 4, mode: 'full', angle: 360 }), ring({ id: 'D', name: 'D', features: ['C'], axis: 'Z', count: 2, mode: 'full', angle: 360 })]); assert.equal(kinds(fromFeatures(two.K, two.doc, two.b).operations), 'pad hole circpattern hole hole hole');
 });

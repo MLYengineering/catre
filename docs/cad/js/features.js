@@ -12,7 +12,7 @@ const thin = [{ key: 'thin', kind: 'bool', label: 'Thick' }, num('thin1', 'Thick
 const blind = f => !['last', 'next'].includes(f.limit?.mode);
 export const FEATURES = {
   pad: { label: 'Pad', make: () => ({ limit1: { mode: 'dim', value: 20 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('First limit'), ...thin] },
-  pocket: { label: 'Pocket', make: () => ({ limit1: { mode: 'dim', value: 10 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('Depth'), ...thin] },
+  pocket: { label: 'Pocket', make: () => ({ limit1: { mode: 'dim', value: 10 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('Depth'), { key: 'outside', kind: 'bool', label: 'Reverse side: remove what lies outside', unless: f => f.thin }, ...thin] },
   shaft: { label: 'Shaft', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°'), ...thin] },
   groove: { label: 'Groove', make: () => ({ angle1: 360, angle2: 0, axis: '' }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, { key: 'axis', kind: 'sketchaxis', label: 'Axis' }, num('angle1', 'First angle', '°'), num('angle2', 'Second angle', '°'), ...thin] },
   hole: {

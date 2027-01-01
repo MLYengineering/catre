@@ -52,7 +52,7 @@ plan again and compares the solids in both directions, body by body. Only equal 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
 | complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with four rounded corners and one to four through holes | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations and rounded corners were not |
-| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [ribs, slots, splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -106,14 +106,14 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 
 ## Limits
 
-- CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
+- CATPart: no drafts, and no counterdrilled or tapered holes yet. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
-  Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
-  sides. Threads have their sizes but no
+  Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
+  [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
-- CATPart: a pattern of the one feature right before it stays a pattern if it is one row along X or Y, or
-  a full or partial turn about an axis of the origin ([H-224](../formats/h224.md)). A second direction, the Z
-  direction and patterns of several features arrive as separate features, all of one place and then the next.
+- CATPart: a pattern of the one feature right before it stays a pattern if it is a row along X or Y,
+  also with a second direction along Y or Z, or a full or partial turn about an axis of the origin
+  ([H-224](../formats/h224.md)). A row along Z alone and patterns of several features arrive as separate features, all of one place and then the next.
 - Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.
   So does a sketch on a flat face of a pad or pocket, unless another face lies in the same plane or the face
   was divided. Any other sketch stands there by its position.
