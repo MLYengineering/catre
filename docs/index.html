@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>catre · Read and write CATIA V5 CATPart files with Python</title>
-<meta name="description" content="Python generated a CATPart from dimensions. CATIA V5R21 SP0 rebuilt a radius edit and kept it after restart on one installation. Explore the plate and help replicate the result.">
+<title>Read and write CATIA V5 CATPart files in Python · catre</title>
+<meta name="description" content="Open-source Python that reads, edits and writes a documented subset of V5R21 CATParts without CATIA, plus a free CAD program that runs in the browser.">
 <link rel="canonical" href="https://mlyengineering.github.io/catre/">
 <meta property="og:url" content="https://mlyengineering.github.io/catre/">
-<meta property="og:title" content="catre · Read and write CATIA V5 CATPart files with Python">
-<meta property="og:description" content="Python generated a CATPart from dimensions. CATIA V5R21 SP0 rebuilt a radius edit and kept it after restart on one installation. Explore the plate and help replicate the result.">
+<meta property="og:title" content="Read and write CATIA V5 CATPart files in Python · catre">
+<meta property="og:description" content="Open-source Python that reads, edits and writes a documented subset of V5R21 CATParts without CATIA, plus a free CAD program that runs in the browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://mlyengineering.github.io/catre/preview.png">
 <meta property="og:image:alt" content="A generated CATPart plate with a centered pocket shown at 30 and 36 mm diameter.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "catre", "url": "https://mlyengineering.github.io/catre/"}, {"@type": "SoftwareSourceCode", "name": "catre", "description": "Reads, edits and writes a documented subset of CATIA V5R21 CATPart files.", "codeRepository": "https://github.com/MLYengineering/catre", "programmingLanguage": "Python", "license": "https://www.apache.org/licenses/LICENSE-2.0"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
-<a href="cad/">CAD program</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+<a href="cad/">CAD program</a><a href="create-catpart-without-catia.html">Create a CATPart</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
 </nav></header>
 <main id="main">
 <div class="hero wrap">
@@ -33,8 +34,8 @@
 
 <figure id="model">
 <figcaption><strong>K5.13</strong> <span>Pocket geometry</span><small>mm</small></figcaption>
-<noscript><img src="k59.svg" alt="Axial section with a 10 mm deep pocket and a 6 mm roof."></noscript>
-<div id="viewer" hidden>
+<noscript><style>#viewer{display:none}</style><img src="k59.svg" width="1000" height="346" alt="Axial section with a 10 mm deep pocket and a 6 mm roof."></noscript>
+<div id="viewer">
 <div class="drawing">
 <svg viewBox="0 0 700 446" role="img" aria-labelledby="model-title model-desc">
 <title id="model-title">Predicted geometry shared by K5.9 and K5.13</title>
@@ -59,6 +60,19 @@
 </div>
 <script src="plate.js" defer></script>
 
+<section id="design"><div class="wrap pair">
+<div>
+<div class="label">CAD PROGRAM &nbsp; / &nbsp; IN THE BROWSER</div>
+<h2>Design a part. Save it as a CATPart.</h2>
+<p>Sketch with constraints, then build pads, pockets, shafts, threaded holes, fillets, shells and patterns. Nothing to install, and your files stay on your computer.</p>
+<p><strong>Opens</strong> FreeCAD, SolidCraft, STEP and CATParts.<br><strong>Saves</strong> CATPart V5R21, a CATIA macro, FreeCAD, SolidCraft, STEP and STL.</p>
+<p>Simple centered plates cut from the xy plane are written as complete parts. Every other part is a feature tree that CATIA has to build with Update. No CATIA has opened one of those yet, so the first reports help most.</p>
+<p><a class="primary" href="cad/">Open the program <span>→</span></a></p>
+<p><a href="create-catpart-without-catia.html">How to create a CATPart</a> · <a href="freecad-to-catpart.html">From FreeCAD</a> · <a href="step-to-catpart.html">From STEP</a> · <a href="catscript-sketch-pad-hole.html">CATIA macro example</a></p>
+</div>
+<figure><a href="cad/"><img src="cad/screen.webp" width="1770" height="1080" loading="lazy" alt="The program with a milled housing: the feature tree on the left, the solid with a deep pocket, a hole in its floor and rounded corners in the middle." style="display:block;width:100%;height:auto"></a></figure>
+</div></section>
+
 <section id="test"><div class="wrap">
 <div class="label">01 &nbsp; / &nbsp; FIRST NATIVE RUN &nbsp; / &nbsp; 27 DEC 2026</div>
 <h2>One plate passed the full edit test.</h2>
@@ -74,7 +88,7 @@
 <p>The volume fell from 172,131.42 mm³ to the predicted value. It held after reopening and again in the reported fresh session.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/state/native/2026-12-27-r21sp0/accept_restart.txt">Check the restart report ↗</a></div>
 </div>
-<p class="scope"><a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">Evidence and limits ↗</a> &nbsp; One installation and one circular-pocket design passed the full test. Other releases, Hole features and edits made by patching a native file offline still need confirmation.</p>
+<p class="scope"><a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-1.md">Evidence and limits ↗</a> &nbsp; One installation and one circular-pocket design passed the full test. In the <a href="https://github.com/MLYengineering/catre/blob/main/docs/NATIVE-RUN-2.md">second session</a> plates with holes passed on the same installation. Other releases still need confirmation.</p>
 <details><summary>How do the predicted dimensions compare?</summary>
 <p>The plate measures 140 × 80 × 16 mm. These design predictions include margins from the circle to each edge. The native report gives the center, depth and roof.</p>
 <table><thead><tr><th>Prediction</th><th>Ø30 mm</th><th>Ø36 mm</th></tr></thead><tbody>

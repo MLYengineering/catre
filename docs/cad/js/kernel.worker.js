@@ -17,7 +17,7 @@ const ready = (async () => {
 
 const need = () => {
   if (!built?.state.body) throw new Error('There is no solid yet.');
-  if (built.state.at !== 'main') throw new Error('A second body is still open. Add, remove or intersect it first, so that the part is one solid.');
+  if (built.state.at !== 'main' || Object.values(built.state.bodies).some(Boolean)) throw new Error('There is a second body that is not combined with the part. Add, remove or intersect it first, so that the part is one solid.');
   return built.state.body;
 };
 const calls = {

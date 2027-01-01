@@ -226,8 +226,11 @@ export async function write(K, doc, build) {
   const V = x => typeof x === 'number' ? x : K.value(x, full.scope), after = f => build(doc.features.indexOf(f) + 1).state;
   // What FreeCAD cannot express is taken in as one solid with everything before it.
   const plainHole = f => ['simple', 'counterbored', 'countersunk', undefined].includes(f.holeType);
-  const can = f => ['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]);
-  const lastOdd = all.reduce((k, f, i) => can(f) ? k : i, -1); let start = 0, body0 = null;
+  const can = f => !(full.state.seen[f.id]?.shaped || f.variable) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
+  let lastOdd = all.reduce((k, f, i) => can(f) ? k : i, -1);
+  // A pattern can only repeat what is a feature in the file.
+  for (let again = true; again;) { again = false; all.forEach((f, i) => { if (i > lastOdd && (f.features || []).some(id => all.findIndex(g => g.id === id) <= lastOdd)) { lastOdd = i; again = true; } }); }
+  let start = 0, body0 = null;
   const body = object('PartDesign::Body', doc.name || 'Body', []), origin = object('App::Origin', 'Origin', []), roles = {};
   for (const [r, q] of [['X_Axis', undefined], ['Y_Axis', [0.5, 0.5, 0.5, 0.5]], ['Z_Axis', [0.5, -0.5, 0.5, 0.5]]]) roles[r] = object('App::Line', r.replace('_', '-'), [P.text('Role', r), P.place('Placement', undefined, q)]);
   const XZ = [Math.SQRT1_2, 0, 0, Math.SQRT1_2], YZ = [0.5, 0.5, 0.5, 0.5]; for (const [r, q] of [['XY_Plane', undefined], ['XZ_Plane', XZ], ['YZ_Plane', YZ]]) roles[r] = object('App::Plane', r.replace('_', '-'), [P.text('Role', r), P.place('Placement', undefined, q)]);

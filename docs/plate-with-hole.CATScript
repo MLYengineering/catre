@@ -1,0 +1,219 @@
+Language="VBSCRIPT"
+' A part of catre CAD as a macro for CATIA V5. https://mlyengineering.github.io/catre/cad/
+' Run it with Tools, Macro, Macros. It opens a new part, builds every feature and measures the volume.
+' It opens, changes and saves no file. If a step stops, a message names it.
+
+Dim Part, Body, Solid, Geo, Draw, Stage, Lost, DocName, Current, Poles()
+
+Sub CATMain()
+    DocName = "Plate_with_hole"
+    Stage = "new part"
+    Lost = 0
+    On Error Resume Next
+    Build
+    If Err.Number <> 0 Then MsgBox "Stopped at " & Stage & ": " & Err.Description, 48, "catre CAD"
+End Sub
+
+Sub Build()
+    Set Current = CATIA.Documents.Add("Part")
+    Set Part = Current.Part
+    Set Body = Part.MainBody
+    Set Solid = Part.ShapeFactory
+    Set Geo = Part.HybridShapeFactory
+
+    Stage = "Pad.1"
+    Set Sketch1 = NewSketch("Sketch.1", Part.OriginElements.PlaneXY, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+    Set P0 = Draw.CreatePoint(0.0, 0.0)
+    Set P1 = Draw.CreatePoint(80.0, 0.0)
+    Set P2 = Draw.CreatePoint(80.0, 50.0)
+    Set P3 = Draw.CreatePoint(0.0, 50.0)
+    Set E4 = Draw.CreateLine(0.0, 0.0, 80.0, 0.0)
+    E4.StartPoint = P0
+    E4.EndPoint = P1
+    Set E5 = Draw.CreateLine(80.0, 0.0, 80.0, 50.0)
+    E5.StartPoint = P1
+    E5.EndPoint = P2
+    Set E6 = Draw.CreateLine(80.0, 50.0, 0.0, 50.0)
+    E6.StartPoint = P2
+    E6.EndPoint = P3
+    Set E7 = Draw.CreateLine(0.0, 50.0, 0.0, 0.0)
+    E7.StartPoint = P3
+    E7.EndPoint = P0
+    Hold2 Sketch1, 2, P0, Sketch1.AbsoluteAxis.Origin
+    Hold1 Sketch1, 10, E4
+    Hold1 Sketch1, 13, E5
+    Hold1 Sketch1, 10, E6
+    Hold1 Sketch1, 13, E7
+    Hold1 Sketch1, 5, E4
+    Hold1 Sketch1, 5, E5
+    EndSketch Sketch1
+    Set F2 = Solid.AddNewPad(Sketch1, 1000.0)
+    F2.FirstLimit.Dimension.Value = 12.0
+    F2.SecondLimit.Dimension.Value = 0.0
+    F2.Name = "Pad.1"
+    Part.Update
+
+    Stage = "Hole.1"
+    Set Plane1 = Geo.AddNewPlaneOffset(Ref(Part.OriginElements.PlaneXY), 12.0, False)
+    Body.InsertHybridShape Plane1
+    Part.Update
+    Set F4 = NewHole(25.0, 20.0, 12.0, Plane1, 13.0, 10.0)
+    F4.BottomLimit.LimitMode = 2
+    F4.Name = "Hole.1"
+    Part.Update
+
+    Finish 47057.522203923
+End Sub
+
+Function Ref(thing)
+    Set Ref = Part.CreateReferenceFromObject(thing)
+End Function
+
+' A sketch whose origin and directions are given, so that its numbers mean the same as in the program.
+Function NewSketch(name, support, ox, oy, oz, hx, hy, hz, vx, vy, vz)
+    Dim made, place(8)
+    place(0) = ox : place(1) = oy : place(2) = oz
+    place(3) = hx : place(4) = hy : place(5) = hz
+    place(6) = vx : place(7) = vy : place(8) = vz
+    Set made = Body.Sketches.Add(Ref(support))
+    made.SetAbsoluteAxisData place
+    made.Name = name
+    Part.InWorkObject = made
+    Set Draw = made.OpenEdition()
+    Set NewSketch = made
+End Function
+
+Sub EndSketch(made)
+    made.CloseEdition
+    Part.InWorkObject = Body
+    Part.Update
+End Sub
+
+' A constraint takes its value from the drawing. One that CATIA does not accept is counted and left out.
+Sub Hold1(made, kind, a)
+    Dim c
+    On Error Resume Next
+    Set c = made.Constraints.AddMonoEltCst(kind, Ref(a))
+    c.Mode = 0
+    If Err.Number <> 0 Then Lost = Lost + 1
+    Err.Clear
+End Sub
+
+Sub Hold2(made, kind, a, b)
+    Dim c
+    On Error Resume Next
+    Set c = made.Constraints.AddBiEltCst(kind, Ref(a), Ref(b))
+    c.Mode = 0
+    If Err.Number <> 0 Then Lost = Lost + 1
+    Err.Clear
+End Sub
+
+Sub Hold3(made, kind, a, b, d)
+    Dim c
+    On Error Resume Next
+    Set c = made.Constraints.AddTriEltCst(kind, Ref(a), Ref(b), Ref(d))
+    If Err.Number <> 0 Then Lost = Lost + 1
+    Err.Clear
+End Sub
+
+Function Point3(x, y, z)
+    Set Point3 = Geo.AddNewPointCoord(x, y, z)
+    Body.InsertHybridShape Point3
+    Part.Update
+End Function
+
+Function Line3(x1, y1, z1, x2, y2, z2)
+    Set Line3 = Geo.AddNewLinePtPt(Ref(Point3(x1, y1, z1)), Ref(Point3(x2, y2, z2)))
+    Body.InsertHybridShape Line3
+    Part.Update
+End Function
+
+' A flat blind hole. If it removes nothing it is turned round, as in the harvest macro.
+Function NewHole(x, y, z, support, depth, diameter)
+    Dim before, made
+    before = Volume()
+    Set made = Solid.AddNewHoleFromPoint(x, y, z, Ref(support), depth)
+    made.Type = 0
+    made.BottomType = 0
+    made.Diameter.Value = diameter
+    Part.Update
+    If before - Volume() < before * 0.0000001 Then
+        made.Reverse
+        Part.Update
+    End If
+    Set NewHole = made
+End Function
+
+Function Volume()
+    Volume = Current.GetWorkbench("SPAWorkbench").GetMeasurable(Ref(Body)).Volume
+End Function
+
+Function Near(a, b)
+    Near = (Abs(a - b) < 0.01)
+End Function
+
+Function All(kind)
+    Current.Selection.Clear
+    Current.Selection.Search "Topology." & kind & ",all"
+    Set All = Current.Selection
+End Function
+
+' The edge with this middle, or with these ends.
+Function EdgeAt(mx, my, mz, ax, ay, az, bx, by, bz)
+    Dim found, i, p(8), spa, one
+    Set EdgeAt = Nothing
+    Set spa = Current.GetWorkbench("SPAWorkbench")
+    Set found = All("CGMEdge")
+    For i = 1 To found.Count
+        Set one = found.Item(i).Reference
+        spa.GetMeasurable(one).GetPointsOnCurve p
+        If Near(p(3), mx) And Near(p(4), my) And Near(p(5), mz) Then
+            If (Near(p(0), ax) And Near(p(1), ay) And Near(p(2), az)) Or (Near(p(0), bx) And Near(p(1), by) And Near(p(2), bz)) Then Set EdgeAt = one
+        End If
+    Next
+    found.Clear
+    If EdgeAt Is Nothing Then Err.Raise 5, , "an edge was not found"
+End Function
+
+Function RoundEdge(cx, cy, cz, dx, dy, dz, r)
+    Dim found, i, k, p(8), spa, one, fits, x, y, z
+    Set RoundEdge = Nothing
+    Set spa = Current.GetWorkbench("SPAWorkbench")
+    Set found = All("CGMEdge")
+    For i = 1 To found.Count
+        Set one = found.Item(i).Reference
+        spa.GetMeasurable(one).GetPointsOnCurve p
+        fits = True
+        For k = 0 To 2
+            x = p(3 * k) - cx : y = p(3 * k + 1) - cy : z = p(3 * k + 2) - cz
+            If Not Near(Sqr(x * x + y * y + z * z), r) Or Not Near(x * dx + y * dy + z * dz, 0) Then fits = False
+        Next
+        If fits Then Set RoundEdge = one
+    Next
+    found.Clear
+    If RoundEdge Is Nothing Then Err.Raise 5, , "a round edge was not found"
+End Function
+
+Function FaceAt(x, y, z, area)
+    Dim found, i, c(2), spa, one
+    Set FaceAt = Nothing
+    Set spa = Current.GetWorkbench("SPAWorkbench")
+    Set found = All("CGMFace")
+    For i = 1 To found.Count
+        Set one = found.Item(i).Reference
+        spa.GetMeasurable(one).GetCOG c
+        If Near(c(0), x) And Near(c(1), y) And Near(c(2), z) Then Set FaceAt = one
+    Next
+    found.Clear
+    If FaceAt Is Nothing Then Err.Raise 5, , "a face was not found"
+End Function
+
+Sub Finish(expected)
+    Dim measured, note
+    Stage = "measuring"
+    measured = Volume() * 1000000000
+    note = DocName & " is built." & Chr(10) & "Volume here: " & measured & " mm3" & Chr(10) & "Volume in catre CAD: " & expected & " mm3"
+    If Abs(measured - expected) > expected * 0.00001 Then note = note & Chr(10) & "The two differ. Please check the part."
+    If Lost > 0 Then note = note & Chr(10) & Lost & " sketch constraints were not accepted and left out."
+    MsgBox note, 64, "catre CAD"
+End Sub
