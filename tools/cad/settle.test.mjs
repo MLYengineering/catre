@@ -121,3 +121,15 @@ test('without a stored solid the displayed mesh decides', () => {
   // No mesh, or one of nothing, says nothing.
   for (const mesh of [null, { points: [], triangles: [] }]) { const r = settle(new Kernel(oc), plan, null, undefined, 1, mesh); assert.deepEqual([r.same, r.judged, r.tried], [false, false, 2]); }
 });
+test('a cut to the last or next face that meets nothing ahead goes the other way', () => {
+  const stored = ops => { const r = built(ops); assert.deepEqual(r.errors, []); return [r.K, r.shape]; }, cut = { kind: 'pocket', name: 'B', plane: 'XY', through: true, profile: { circle: [20, 20, 5] } }, bore = { kind: 'hole', name: 'H', x: 20, y: 20, diameter: 10, depth: null, plane: 'XY' };
+  const want = built([BLOCK, { ...cut, from: 0, to: 1e4 }]).v; near(want, V - 250 * PI);
+  // The sketch lies on the floor of the block. Down from there is nothing.
+  for (const op of [{ ...cut, from: -1e4, to: 0 }, { ...cut, from: -1e4, to: 0, next: 'from' }, { ...bore, plane: 'frame', frame: [[0, 0, 0], [0, 1, 0], [1, 0, 0]] }]) {
+    const [K, shape] = stored([BLOCK, { ...cut, from: 0, to: 1e4 }]), plan = { name: 'T', operations: [BLOCK, op] };
+    for (const solid of [shape, null]) { const r = settle(K, plan, solid, loose); assert.deepEqual(r.errors, {}, JSON.stringify(op)); near(K.volume(r.shape), want); if (solid) assert.equal(r.same, true); assert.equal(r.features.at(-1).reverse, !toFeatures(plan).at(-1).reverse); }
+  }
+  // One that cuts something stays as it is, and so does one that meets nothing either way.
+  const [K, shape] = stored([BLOCK, { ...cut, from: 0, to: 1e4 }]);
+  for (const op of [{ ...cut, plane: 'frame', frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]], from: -1e4, to: 0 }, { ...cut, profile: { circle: [200, 0, 5] }, from: -1e4, to: 0 }]) { const plan = { name: 'T', operations: [BLOCK, op] }, r = settle(K, plan, shape, loose); assert.equal(r.same, false); assert.equal(r.features.at(-1).reverse, toFeatures(plan).at(-1).reverse); }
+});

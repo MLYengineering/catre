@@ -522,7 +522,7 @@ def along(rows, line, sense, second, place, item=None):
     """The direction a Line1 or Line2 gives: ([[x, y, z], …], is the first one known by a rule).
 
     Sens 1 goes along it, 0 against it. An edge runs along the cross product of the outward normals of its right and its left
-    face. The end of a Pad gives the horizontal direction of its sketch and then the vertical one (H-199, 14 and 10 designs).
+    face of one Pad. The end of a Pad gives the horizontal direction of its sketch and then the vertical one (H-199, 14 and 10 designs).
     So do XY and YZ. ZX is a lead, and so is what a plane or another face says. The others follow, for the stored solid to
     choose from. Where no line is named, the two directions of the sketch of the repeated feature are tried.
     """
@@ -556,9 +556,11 @@ def along(rows, line, sense, second, place, item=None):
     d = [way*x for x in place().line_of(line)[1]]
     if rows.kind(line) in place198.EDGE:
         try:
-            left, right = (part.made_face(t).n for t in part.faces_of(line))
+            faces = part.faces_of(line)
+            left, right = (part.made_face(t).n for t in faces)
             d = [way*x for x in place198.unit(place198.cross(right, left))]
-            return [d, back(d)], True
+            # Of one Pad that holds in 18 and 12 designs. It fails at the only edge of a Pocket and at one between two Pads.
+            return [d, back(d)], part.kind(faces[0][1]) == 'Pad' and faces[0][1] == faces[1][1]
         except (*place198.ERRORS, Refused):
             pass
     return [d, back(d)], False

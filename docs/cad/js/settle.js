@@ -32,6 +32,19 @@ function lies(K, a, b) {
   return left.every(([, p]) => K.gap(new K.oc.BRepBuilderAPI_MakeVertex(K.pnt(p)).Vertex(), skin) < NEAR);
 }
 
+// A Pocket or Hole that runs to the last or next face, with a length or nothing on its other side.
+const open = l => l?.mode === 'last' || l?.mode === 'next', runs = f => !f.suppressed && (f.type === 'pocket' ? !f.symmetric && open(f.limit1) !== open(f.limit2) : f.type === 'hole' && open(f.limit));
+// Where such a cut meets nothing ahead of its sketch CATIA cuts the other way, in 14 and 11 public designs (H-199). Gives the
+// features with those turned round, or null where each of them cuts something, or nothing either way.
+export function ahead(K, features, upto = features.length) {
+  let list = features, found = false; const size = k => { const s = K.cache[k]?.state.body?.shape; return s ? K.volume(s) : 0; };
+  const idle = k => { K.build({ features: list, parameters: [] }, k + 1); const c = K.cache[k], v = k ? size(k - 1) : 0; return /meets no material|leave no thickness|nothing of the part is left/.test(c?.error || '') || !c?.error && v > 0 && Math.abs(size(k) - v) < 1e-9 * v; };
+  for (let k = 0; k < upto; k++) if (runs(list[k]) && idle(k)) {
+    const kept = list; list = list.map((f, i) => i === k ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else found = true;
+  }
+  return found ? list : null;
+}
+
 // The same plan with every solid that has no features built from its faces, once, for all readings. What does not close says why.
 export function embodied(K, plan) {
   return { ...plan, operations: plan.operations.map(({ solid, ...op }) => {
@@ -56,8 +69,11 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, check, ...op }) => ({ ...op, ...either?.[0], ...check?.[0] })) }];
   let first = null;
   const build = (p, whole = true) => {
-    const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
-    return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length };
+    const plain = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? plain.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, shown = features => { const { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
+    return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
+    const r = shown(plain); if (by && r.shape && !r.count && right(r.shape)) return { ...r, right: true };
+    const turned = plain.some(runs) && ahead(K, plain, upto); if (!turned) return r;
+    const q = shown(turned); return { ...q, right: !!by && !!q.shape && !q.count && right(q.shape) };
   };
   // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
   const placed = by && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];
@@ -65,7 +81,7 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     let r = build(p, whole);
     // A sketch whose face has another name here stands in its own place instead.
     if (r.count) { const q = build(loose(p), whole); if (q.count < r.count) r = q; }
-    if (by && r.shape && !r.count && right(r.shape)) return { ...r, same: true, by, judged, tried: ways.length, doubts };
+    const { right: fits, ...rest } = r; r = rest; if (fits) return { ...r, same: true, by, judged, tried: ways.length, doubts };
     if (!first || r.count < first.count) first = r;
   }
   return { ...first, same: false, by, judged, tried: ways.length, doubts };

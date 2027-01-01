@@ -489,6 +489,22 @@ class Repeats(unittest.TestCase):
         rows.field(rows.find('R'), 'Sens1')['value'] = 5
         self.assertEqual(studio.read(rows.raw())[1], ['R: its sense or its step is not in a known form'])
 
+    def test_an_edge_gives_its_direction_only_if_one_pad_made_it(self):
+        """Checked for an edge of one Pad. It failed at the only edge of a Pocket and between two Pads (H-199)."""
+        def along(feature, a, b):
+            rows = native212.Rows(self.raw)
+            s = rows.find('R')
+            edge = native212._named(rows, 'chamfer', s, [dict(feature=feature, face='side', at=[a, b]), dict(feature=feature, face='end')], None)[0]
+            rows.put(s, 'Line1', native212.LINK, 0xc4, '', 'link E8', ('to', edge))
+            return self.last(rows.raw())
+        p, q = ([list(map(float, x)) for x in o['profile']['points']] for o in (BLOCK, POCKET))
+        op, notes = along('Pad.1', p[0], p[1])
+        self.assertEqual((notes, 'check' in op, 'either' in op), ([], True, False))
+        way = [b-a for a, b in zip(p[0], p[1])]
+        self.assertEqual(sorted(map(abs, op['dir'])), sorted(abs(x)/max(map(abs, way)) for x in [*way, 0]))
+        op, notes = along('Pocket.1', q[0], q[1])
+        self.assertEqual((notes, 'check' in op, 'either' in op), (['R: '+forms224.DECIDES], False, True))
+
     def test_another_plane(self):
         op, notes = self.last(led(self.raw, 'R', 'Line1', 'Q'))
         self.assertEqual((op['dir'], len(op['either']), len(notes)), ([1, 0, 0], 4, 1))      # of planes other than XY and YZ there are too few

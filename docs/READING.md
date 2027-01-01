@@ -47,7 +47,7 @@ the next count.
 | a loop of the stored solid is refused | 66 | 57 | **done** in #145. Two edges of a face state their corner up to 0.01 mm apart in older parts. The modeller closed a loop within 0.0000001 mm only. Now it goes as far as the part itself says |
 | it holds a short row, which is not read | 30 | 29 | Corpus works on it |
 | no answer within 90 s, on a busy machine | 16 | 16 | open |
-| no record shows to which side. The stored solid decides | 44 | 15 | **done** in part, [#143](https://github.com/MLYengineering/catre/pull/143): rings, uneven chamfers and rows have a counted rule ([H-199](../formats/h199.md)) |
+| no record shows to which side. The stored solid decides | 44 | 15 | **done** in part, [#143](https://github.com/MLYengineering/catre/pull/143): rings, uneven chamfers and rows along an edge of one Pad have a counted rule ([H-199](../formats/h199.md)) |
 | a solid without features: station form | 11 | 7 | **done** with [#142](https://github.com/MLYengineering/catre/pull/142), [H-240](../formats/h240.md) |
 | Pad: the sketch holds curves that are not read | 12 | 6 | open |
 | the place of what it refers to is not known: face of another feature | 14 | 5 | open |
@@ -58,7 +58,7 @@ the next count.
 | edges of the stored solid do not close | 7 | 4 | sewn up to 0.01 mm now where the whole solid holds together with that distance |
 | it does not hold together: an edge is stated further apart than its corners | 3 | 3 | **done** in #145, the same distance |
 | a domain names a curve that its sketch does not hold once | 5 | 4 | open |
-| nothing of the part is left | 4 | 4 | open |
+| nothing of the part is left | 4 | 4 | **done** in part: a Pocket or Hole to the last or next face that meets nothing ahead goes the other way, as in 14 and 11 public designs ([H-199](../formats/h199.md)) |
 | no record shows that CATIA builds it as it is built here | 25 | 3 | a body assembled with a cut. One cut in front is known now ([H-199](../formats/h199.md)) |
 | it repeats a chamfer | 3 | 3 | **done**: a pattern or mirror takes even chamfers and fillets along, place by place |
 | only one piece of an edge or a face is meant | 7 | 6 | open |

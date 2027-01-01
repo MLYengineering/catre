@@ -20,7 +20,7 @@ ACROSS = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}          # the plane whose normal is 
 TURN = 1                                            # 1 if AxialSens 1 turns to the right about the normal of a plane, -1 if to the left
 SEEDS = ('pad', 'pocket', 'hole', 'shaft', 'groove')
 ROUND = 1e-6                                        # degrees. Closer than this to a full turn is a full turn, in a plan and in a part
-MINUS, OFF = 0xffffffff, 3                          # a place of Site.Posj, and one that is switched off
+MINUS = 0xffffffff                                  # a place of Site.Posj
 UNKNOWN_TURN = 'it is a partial turn, and no record shows to which side AxialSens turns'
 
 
@@ -228,7 +228,7 @@ def read(rows, s, name, place=None):
     items = listed or ([item] if item else None)
     spacings = ('InstanceSpacingList1', 'InstanceSpacingList2') if rect else ('InstanceAngularSpacingList',)
     demand(not any(rows.link(s, k) or own(s, k) for k in spacings), 'its steps differ from place to place')
-    demand(OFF not in (own(rows.link(s, 'Site'), 'Posj') or [])[2:], 'some of its places are switched off')
+    # A 3 in Site.Posj is a place like any other, in 8 of 8 designs by the solid (H-199). H-196 took it for an empty one.
     demand(not size('AngleXY'), 'it is turned as a whole')
     if rect:
         demand(size('Nu') == 1 and size('i') == 1, 'the feature it repeats is not its first place')

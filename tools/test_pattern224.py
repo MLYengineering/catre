@@ -168,10 +168,15 @@ class Reads(unittest.TestCase):
         self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'YZ')), (row(axis='Y'), []))
         self.assertEqual(self.last(self.led(raw, 'R', 'ListSpec', ['H'], True)), (row(), []))
 
+    def test_a_three_in_the_places_is_a_copy_like_any_other(self):
+        """8 of 8 designs by the solid (H-199). H-196 had taken it for an empty place."""
+        raw = made([BLOCK, HOLE, row()])
+        self.assertEqual(self.last(changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS])), self.last(raw))
+
     def test_what_is_not_known_is_named(self):
         raw, turn = made(DESIGNS['x']), made(DESIGNS['full'])
         cases = [(changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
-                 (changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS]), 'switched off'), (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
+                 (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
                  (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
         for part, why in cases:
             back, notes = studio.read(part)
