@@ -445,6 +445,12 @@ python3 -S -m tools.tour</code></pre>
 <p>On 18 saved volumes, combining stored spline bounds with the outlines on the end planes reproduced all 108 box values byte for byte. One allowance fits a single shallow arc. This offline test leaves recomputation after an edit open.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/796a3d6b83b96c893c2ac989a78fce3e0f91cf80/formats/h241.md">Check the evidence at 796a3d6</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="rebound243"><summary>Can we find the new bounds after moving a control point?</summary>
+<p>On 50 spline patches we cleared the stored boxes in memory and moved an interior control point on each patch. Every move put the middle of the patch above its old upper limit. The new boxes captured all 50 changes.</p>
+<p>The calculation uses the control points, weights and knots. It narrows the gap between a measured point and an outer bound to a millionth of a millimeter on each side before rounding. A separate SciPy check covered 169,000 points on 40 synthetic surfaces.</p>
+<p>CATIA saves extra space around these surfaces. Our estimate of that allowance reproduces 23 of 50 patch boxes and 5 of 18 volume boxes byte for byte. The experiment is offline. No edited part was saved.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/4d0181a9ea9137570360687093571a07708fc45c/formats/h243.md">Try the example at 4d0181a</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

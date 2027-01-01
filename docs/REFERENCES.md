@@ -398,6 +398,12 @@ These are open questions we raised with other projects. A link records a questio
   The [first Rib comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289043019)
   and [ID and arc controls](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289164484)
   distinguish saved data from fitted allowances.
+* [H-243 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289985261)
+  measures [spline bounds after pole changes](https://github.com/MLYengineering/catre/blob/4d0181a9ea9137570360687093571a07708fc45c/formats/h243.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [knot window test](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290027760)
+  and [geometry comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290129420)
+  give separate counts for calculated extents and saved bytes.
 
 ## Source material for reading and writing
 
