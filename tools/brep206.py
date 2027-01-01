@@ -168,7 +168,8 @@ def walk(cgm):
         out[tag] = Record(tag, kind, flags, pos, body, body+size, cgm[body:body+size])
         pos = body+size
     need(pos == end, 'number of allocations')
-    return Book(out, begin, pos, len(cgm), listed)
+    from tools import short240
+    return short240.widen(Book(out, begin, pos, len(cgm), listed))
 
 
 def token(tag, data, i):

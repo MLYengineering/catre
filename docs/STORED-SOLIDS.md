@@ -36,10 +36,11 @@ Where nothing is listed, in many parts before R12, `visible` raises `Open`: only
 | | Parts |
 |---|---:|
 | a solid before | 457 |
-| **a solid with this reader** | **554** |
+| **a solid with this reader** | **586** |
 | of the 457, the same volume after | 457 |
 
-81 of the 97 are older parts that gave "round or curved faces in the form of R20 and before".
+81 of the 129 are older parts that gave "round or curved faces in the form of R20 and before", 40 stopped at "station form", "no
+allocation run" or "a loop of less than three edges".
 
 **Two things would bring more.**
 
@@ -49,7 +50,7 @@ Where nothing is listed, in many parts before R12, `visible` raises `Open`: only
 2. `loosely` can go. `brep206.check(h, book, .01)` is the whole check with 0.01 mm as the allowed distance, closure, poles, limits
    and cavities included.
 
-What is left of the 813: 117 show no volume, 100 are point 1, 32 hold the short records of H-240, 10 have other reasons.
+What is left of the 813: 117 show no volume, 100 are point 1, 10 have other reasons.
 
 ## What to know when you build faces from it
 
