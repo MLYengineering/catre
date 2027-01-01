@@ -104,10 +104,15 @@ wire on eight edges, versus three with the wrong corner.
 **One rounded CATPart, [H-184](formats/h184.md).** The riser now has a
 Pad, four positioned Holes and 17 offline dimensions. It survives the
 two predicted edits and a return through STEP. It is separate from the
-two STEP groups. Next distinguish a true line–arc tangent constraint
-from eight coincident point pairs using the kinked control. The writer
-recomputes tangent points. CATIA edit, Update, save and fresh-session
-reopen remain open for this design.
+two STEP groups. The writer recomputes tangent points. CATIA edit,
+Update, save and fresh-session reopen remain open for this design.
+
+**Line–arc tangency, [H-185](formats/h185.md).** The R21 development
+sample gives 39 direct type 36 pairs, including 26 smooth joins. Two
+of the 26 use different endpoint handles. Matching the constraint code
+alone would also admit 13 other configurations. Next generate eight
+additional relations while retaining all point ties, radii and Hole
+owners. Check both operand lists and the derivatives after the edit.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
@@ -312,8 +317,9 @@ records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/
 edits on 394 public inputs. Native transport still comes first.
 [M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
 in fourteen layouts. [H-168](formats/h168.md) closes the offline
-through Hole case inside a Pocket. Next check a [blind end at fixed
-Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
+through Hole case inside a Pocket. [H-180](formats/h180.md) checked
+the blind end at fixed Z offline. The next conversion step is the
+[tangent constraint build](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

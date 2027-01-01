@@ -341,6 +341,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-185](../formats/h185.md) · In 12 R21 development parts, all 39 direct
+type 36 line–arc pairs agree with supporting-line tangency. Only 26
+give smooth endpoint joins. A one-byte operand conflict and a shortened
+line separate declaration, contact and profile continuity. Native
+solver behavior is open.
+
 [H-184](../formats/h184.md) · One generated R21 riser joins the sketch,
 five saved solids, history and display. The STEP return preserves 17
 dimensions after a radius and a diameter edit. A wrong corner preserves

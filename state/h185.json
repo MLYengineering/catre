@@ -1,0 +1,145 @@
+{
+  "hypothesis": "H-185",
+  "release": "R21",
+  "native_edit_verified": false,
+  "reader": "cadmpeg 1fed3346eac4a45d8a6cb8d328f78701f07c82ae",
+  "h183": "30438c141f32b45f6922757deb312b4d8dbec143",
+  "survey": {
+    "r21": {
+      "inputs": 62,
+      "unreadable": 37,
+      "documents_read": 25,
+      "with_pairs": 12,
+      "pairs": 39,
+      "line_first": 9,
+      "clockwise": 20,
+      "source_repositories_with_pairs": 2
+    },
+    "contact": {
+      "smooth_join": 26,
+      "trimmed_interior": 1,
+      "same_ray": 5,
+      "degenerate_line": 2,
+      "extension": 5
+    },
+    "shared_point": {
+      "smooth_join": 24,
+      "same_ray": 5,
+      "degenerate_line": 2
+    },
+    "cadmpeg": {
+      "ordered_match": 39,
+      "documents_checked": 12,
+      "documents_with_findings": 4,
+      "all_findings": 87,
+      "constraint_warnings": 0
+    }
+  },
+  "earlier_partial_comparison": {
+    "ordered_match": 35,
+    "documents_checked": 11,
+    "documents_with_findings": 3,
+    "all_findings": 86,
+    "constraint_warnings": 0,
+    "unavailable_pairs": 4
+  },
+  "controls": {
+    "original_direct_pairs": 0,
+    "original_joins": {
+      "smooth_join": 8
+    },
+    "substitutions": {
+      "direct": {
+        "contact": "smooth_join",
+        "findings": [],
+        "operands": [
+          21,
+          22
+        ],
+        "rust": {
+          "ordered_match": 1
+        }
+      },
+      "other_arc": {
+        "contact": "not_tangent",
+        "findings": [
+          [
+            "warning",
+            "design.solved-sketch-geometry-misses-constraint"
+          ]
+        ],
+        "operands": [
+          21,
+          24
+        ],
+        "rust": {
+          "ordered_match": 1
+        }
+      },
+      "reversed": {
+        "contact": "smooth_join",
+        "findings": [],
+        "operands": [
+          22,
+          21
+        ],
+        "rust": {
+          "ordered_match": 1
+        }
+      },
+      "shortened": {
+        "contact": "extension",
+        "findings": [],
+        "operands": [
+          21,
+          22
+        ],
+        "rust": {
+          "ordered_match": 1
+        }
+      },
+      "stale_blocs": {
+        "changed_byte": 32377,
+        "findings": [],
+        "refused": true,
+        "rust": {
+          "ordered_match": 1
+        }
+      }
+    }
+  },
+  "sketch": {
+    "kink": {
+      "h183": {
+        "measured": {
+          "not_tangent": 2,
+          "smooth_join": 6
+        },
+        "rows_removed": 16,
+        "shared": 8
+      },
+      "max_sine": 0.17559264205519606,
+      "measured": {
+        "not_tangent": 2,
+        "smooth_join": 6
+      },
+      "occt_smooth": 6,
+      "ties": 8
+    },
+    "original": {
+      "h183": {
+        "measured": {
+          "smooth_join": 8
+        },
+        "rows_removed": 16,
+        "shared": 8
+      },
+      "max_sine": 1.7763568394002505e-15,
+      "measured": {
+        "smooth_join": 8
+      },
+      "occt_smooth": 8,
+      "ties": 8
+    }
+  }
+}

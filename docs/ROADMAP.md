@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-168](../formats/h168.md) adds one through Hole inside a centered rectangular Pocket. Its sketch stays at Z = 0. | [Give the inside Hole a blind end](#next-offline-build) tied to its own limit. |
-| M6 · Regeneration | A 3 mm deeper Pocket moves one of six circular rims. The floor and exit have separate parents. | Hold the blind end fixed while the floor moves. Check remaining material and reject vanishing walls. |
+| M5 · Construction | [H-184](../formats/h184.md) builds a rounded Pad and four positioned Holes from STEP. | [Add explicit tangent relations](#next-offline-build) without losing any dimension or join. |
+| M6 · Regeneration | [H-185](../formats/h185.md) identifies 26 smooth joins among 39 type 36 pairs. | Require all eight smooth joins after a radius edit and reject the closed kink. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -65,8 +65,8 @@ outside both surveys. Its four radius constraints and eight point ties
 leave the tangent transitions under the control of the offline writer.
 
 **Next conversion milestone.** Preserve those transitions through a
-solver edit. Identify a line–arc tangent relation in a known R21
-sketch and reject the closed, kinked H-181 control. In the next combined
+solver edit. [H-185](../formats/h185.md) identifies the direct R21
+relation and distinguishes the closed kink. In the next combined
 authorized run, change only the lower left radius to 2.5 mm, then widen
 the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744
 mm³ respectively, unchanged centers and eight tangent joins after Update,
@@ -80,15 +80,24 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-**Next decision.** Can both ends of a Hole inside a Pocket follow
-independent features? Use the same inner position (10, 4) and Ø10 as
+Add eight type 36 relations to the H-184 riser. Preserve the eight
+type 34 point ties, four type 44 radii and every Hole owner. Reject a
+disagreement between the two operand lists. After changing R2 to R2.5,
+require eight smooth junctions on the trimmed curves, the same four
+Hole centers and agreement with a separately filleted solid. Keep the
+original riser as a control. No native claim until the combined test.
+
+### Completed offline · blind Hole inside the Pocket
+
+[H-180](../formats/h180.md) checks the same inner position (10, 4) and Ø10 as
 H-168, with a **blind limit at Z = 16 mm measured from XY**. Only
 the remaining material below the Pocket is removed. Keep the end fixed
 as the floor moves from 6 to 9. The wall shortens from 10 to 7 mm.
 The Pad height change from 20 to 24 leaves 4 and 8 mm of material
 behind the Hole.
 
-These are future reference solids only. In the separate OCP construction
+The [regression cases](../tools/test_floor_blind180.py) include a
+floor-only edit to 380,300.885142 mm³. In the separate OCP construction
 below replace the last cylinder tuple with `(10, 4, 16)` and the last
 term `first+13+height` with `first+13+16-window`. The two cuts give
 **384,565.265693** and **459,186.725877 mm³**. Require both starts

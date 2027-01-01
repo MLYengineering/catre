@@ -34,7 +34,7 @@ jobs:
       - name: Rebuild a rounded Pad and positioned Holes as one R21 document
         run: >-
           python -m unittest -v tools.test_rounded_sketch184 tools.test_rounded_history184
-          tools.test_rounded_check184 tools.test_rounded_part184
+          tools.test_rounded_check184 tools.test_rounded_part184 tools.test_tangent185
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
         run: |
           python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"

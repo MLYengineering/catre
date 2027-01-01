@@ -362,11 +362,63 @@ The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) 
 * [catpart-parser issue 86](https://github.com/MadManJohnSmith/cardis/issues/86) asks about stale geometry after a parameter patch. Editing a dimension inside CATIA tests a separate path.
 * The [twin macro](TWIN.md) uses 53 automation members. Each was looked up in the pycatia 0.11.1 wrapper that documents it. The lookup checks names and three enumeration values. It is no substitute for a live run. See [H-096](../formats/h096.md).
 
+## Public STEP development inputs
+[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
+The notices below identify upstream repository terms. Check the rights
+to each model separately for your use. No original files, derived CAD
+models or author metadata accompany the measurements.
+
+The fixed group used all `.stp` and `.step` files, ignoring case,
+up to 80,000 bytes under these directories at the linked revisions.
+
+| Upstream | Directory | Count | Repository notice |
+|---|---|---:|---|
+| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
+| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
+| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
+| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
+
+The separate targeted group contains ten files. Use a separate input
+directory so the two denominators stay visible.
+
+* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
+* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
+
+The [independent adapter](../tools/axis178.py) consumes the JSON from
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
+
+### Whole component checks for H-180
+
+Local geometry comparisons only. Links identify the inputs and repository
+notices. The sample was selected during development. No original or rebuilt
+third-party models are included here.
+
+* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
+* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
+* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. [H-184](../formats/h184.md) combines those streams with the sketch and four positioned Holes in one offline CATPart.
+* [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
+
+The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).
+
 ## Joint reader experiments
 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.
 * [cadmpeg #3938, maintainer response](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7842472074) identifies shared sketches, sub-selection, other bodies and replacement as ambiguity cases. The new [incidence tests](../tools/test_bridge49.py) exercise graph analogues. No native fixture or cadmpeg run is implied.
 * [cadmpeg, CATIA V5 format specification, section 7.4](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia.md#74-7c0b-visualization-value-blocks) documents the group grammar and the value packets of the `7C0B` value block, licensed CC BY 4.0. [H-100](../formats/h100.md) walks 913 public parts with it, adds four inline markers and a counted list, and counts the ordinal base that its [open item DI-30](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia-open-items.md) asks for.
+
+### Direct line–arc tangency in R21
+
+[H-185](../formats/h185.md) compares the two ordered operand lists with
+[cadmpeg's constraint reader at 1fed334](https://github.com/cadmpeg/cadmpeg/blob/1fed3346eac4a45d8a6cb8d328f78701f07c82ae/crates/cadmpeg-codec-catia/src/sketch/constraints.rs#L674-L690).
+The synthetic control changes just one serial in `blocs`. A second
+control shortens a line by 1 mm without moving its supporting line.
+These are offline probes of different questions. A correct relation
+can apply beyond a trim, whereas two disagreeing lists need review.
+The public subset uses the H-156 development selection and the R21
+release in the [pinned manifest](https://github.com/MadManJohnSmith/cardis/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv).
 
 ### Same display, different solid
 
@@ -536,45 +588,3 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
-
-## Public STEP development inputs
-
-[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
-The notices below identify upstream repository terms. Check the rights
-to each model separately for your use. No original files, derived CAD
-models or author metadata accompany the measurements.
-
-The fixed group used all `.stp` and `.step` files, ignoring case,
-up to 80,000 bytes under these directories at the linked revisions.
-
-| Upstream | Directory | Count | Repository notice |
-|---|---|---:|---|
-| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
-| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
-| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
-| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
-
-The separate targeted group contains ten files. Use a separate input
-directory so the two denominators stay visible.
-
-* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
-* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
-* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
-
-The [independent adapter](../tools/axis178.py) consumes the JSON from
-[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
-The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
-
-### Whole component checks for H-180
-
-Local geometry comparisons only. Links identify the inputs and repository
-notices. The sample was selected during development. No original or rebuilt
-third-party models are included here.
-
-* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
-* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
-* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. [H-184](../formats/h184.md) combines those streams with the sketch and four positioned Holes in one offline CATPart.
-* [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
-* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
-
-The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).
