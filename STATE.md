@@ -331,6 +331,14 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-241](formats/h241.md).** Trace all four cutout faces to their
+source geometry and preserve their null cell keys. For listed groups,
+result tags independently exclude all 43 unallocated entries. Two
+have a plausible cross-file history. Reusing the stored patch bounds
+and projecting the planar ends predicts all twelve first Rib boxes.
+Next vary the shallow arc and regenerate loop bounds from changed
+poles before testing edits.
+
 **[H-239](formats/h239.md).** The counted compact reader closes all
 246 R21 allocation runs. With main at fed824d all 1,716 volume-bearing
 shown groups have complete owner chains. The last nonempty group misses

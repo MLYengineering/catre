@@ -1,0 +1,125 @@
+{
+  "boxes": {
+    "AB.all": {
+      "candidate_boxes": 10,
+      "candidate_fields": 60,
+      "clipped": 2,
+      "no_monotonicity_boxes": 8,
+      "no_monotonicity_fields": 54,
+      "no_shallow_boxes": 10,
+      "no_shallow_fields": 60,
+      "patch_only_boxes": 0,
+      "patch_only_fields": 29,
+      "patches": 22,
+      "stages": 10
+    },
+    "AB.first": {
+      "candidate_boxes": 7,
+      "candidate_fields": 42,
+      "clipped": 0,
+      "no_monotonicity_boxes": 6,
+      "no_monotonicity_fields": 39,
+      "no_shallow_boxes": 7,
+      "no_shallow_fields": 42,
+      "patch_only_boxes": 0,
+      "patch_only_fields": 21,
+      "patches": 14,
+      "stages": 7
+    },
+    "compact.all": {
+      "candidate_boxes": 8,
+      "candidate_fields": 48,
+      "clipped": 6,
+      "no_monotonicity_boxes": 8,
+      "no_monotonicity_fields": 48,
+      "no_shallow_boxes": 7,
+      "no_shallow_fields": 46,
+      "patch_only_boxes": 5,
+      "patch_only_fields": 42,
+      "patches": 28,
+      "stages": 8
+    },
+    "compact.first": {
+      "candidate_boxes": 5,
+      "candidate_fields": 30,
+      "clipped": 2,
+      "no_monotonicity_boxes": 5,
+      "no_monotonicity_fields": 30,
+      "no_shallow_boxes": 4,
+      "no_shallow_fields": 28,
+      "non_patch": 4,
+      "patch_only_boxes": 2,
+      "patch_only_fields": 24,
+      "patches": 22,
+      "stages": 5
+    }
+  },
+  "counts": {
+    "CATStrCutoutFeature": 2,
+    "ThickSurface": 2,
+    "cells": 144237,
+    "faces": 144241,
+    "outside": 32,
+    "selected": 917
+  },
+  "hypothesis": "H-241",
+  "identifiers": {
+    "AB": {
+      "above_live": 2,
+      "absent": 2,
+      "absolute_hits": 2,
+      "affected": 1,
+      "extra_lists": 0,
+      "extra_refs": 0,
+      "files": 75,
+      "groups": 6625,
+      "groups_without_result": 1,
+      "listed": 1638,
+      "resolved": 1636,
+      "tight": 22,
+      "word_hits": 0
+    },
+    "E5": {
+      "above_live": 0,
+      "absent": 32,
+      "absolute_hits": 32,
+      "affected": 24,
+      "extra_lists": 5,
+      "extra_refs": 35,
+      "files": 564,
+      "groups": 17722,
+      "groups_without_result": 0,
+      "listed": 1818,
+      "resolved": 1786,
+      "tight": 263,
+      "word_hits": 0
+    },
+    "compact": {
+      "above_live": 0,
+      "absent": 9,
+      "absolute_hits": 9,
+      "affected": 5,
+      "extra_lists": 0,
+      "extra_refs": 0,
+      "files": 246,
+      "groups": 36435,
+      "groups_without_result": 3,
+      "listed": 4860,
+      "resolved": 4851,
+      "tight": 97,
+      "word_hits": 0
+    }
+  },
+  "parallels": {
+    "other_GSMLine": 1,
+    "other_Solid": 1,
+    "overlap_pairs": 23,
+    "replacement_listed": 1,
+    "shared_serial_kind": 649,
+    "similar_pairs": 1
+  },
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ]
+}
