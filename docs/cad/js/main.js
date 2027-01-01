@@ -1,7 +1,7 @@
 // catre CAD: the document, the tree, the dialogs and the files.
 import { View } from './view.js';
 import { Sketcher, TOOLS, trace } from './sketcher.js';
-import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf } from './features.js';
+import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE, bodiesOf, workAfter } from './features.js';
 import { EXAMPLES } from './examples.js';
 import { evaluate, scopeOf } from './expr.js';
 import { kindOf } from './words.js';
@@ -58,7 +58,7 @@ function remember() {
   future = []; settled = now; store();
 }
 function store() { try { localStorage.setItem('catre.cad', settled); $('saved').textContent = 'Saved in this browser'; } catch { $('saved').textContent = ''; } }
-function travel(from, to) { if (!from.length) return; const keep = active; to.push(settled); settled = from.pop(); doc = JSON.parse(settled); store(); closePanel(); if (keep && feature(keep.id)) { active = feature(keep.id); sk.feature = active; sk.solve(); sk.picked = []; sketchPanel(); sk.paint(); tree(); } else { if (active) leaveSketch(false); rebuild(); } $('title').value = doc.name; }
+function travel(from, to) { if (!from.length) return; const keep = active, last = doc.features; to.push(settled); settled = from.pop(); doc = JSON.parse(settled); upto = app.back = workAfter(last, upto, doc.features); store(); closePanel(); if (keep && feature(keep.id)) { active = feature(keep.id); sk.feature = active; sk.solve(); sk.picked = []; sketchPanel(); sk.paint(); tree(); } else { if (active) leaveSketch(false); rebuild(); } $('title').value = doc.name; }
 
 // ------------------------------------------------------------ building
 let queue = null, running = false;
@@ -178,7 +178,7 @@ function remove(ids) {
   // A body goes with everything in it.
   for (const f of doc.features) if (gone.has(home.get(f.id))) gone.add(f.id);
   for (const f of doc.features) if (gone.has(f.id) && f.type !== 'sketch') for (const s of [f.sketch, f.path, ...(f.sketches || [])]) if (s && !doc.features.some(g => !gone.has(g.id) && [g.sketch, g.path, ...(g.sketches || [])].includes(s))) gone.add(s);
-  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
+  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.into, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
   doc.features = doc.features.filter(f => !gone.has(f.id)); doc.features.forEach(f => { if (f.features) f.features = f.features.filter(i => !gone.has(i)); });
   selected = []; upto = null; closePanel(); remember(); rebuild();
   if (gone.size > ids.length) hint(`${gone.size} elements were deleted together, because they belong to each other. Ctrl+Z brings them back.`);

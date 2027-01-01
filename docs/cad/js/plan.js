@@ -166,7 +166,7 @@ export function fromFeatures(K, doc, built, follow = true) {
   const single = f => f.features?.length === 1 && rows[f.features[0]]?.length === 1 && held[home].at(-1) === rows[f.features[0]][0] && REPEATED.includes(held[home].at(-1).kind);
   const pattern = (f, seen) => { const p = !single(f) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; return p && { kind: f.type, name: f.name, ...p }; };
   for (const f of doc.features) {
-    if (f.type in TAKES) home = f.into || 'main';
+    if (f.type in TAKES) home = held[f.into] ? f.into : 'main';
     if (f.suppressed || f.type === 'sketch') continue;
     if (f.type === 'plane') {
       const op = follow && !built.errors[f.id] ? planeOp(f, planes, V) : null; if (!op || !lies(op, by())) continue;

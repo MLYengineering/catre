@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kernel, oc, lib } from './load.mjs';
-const { toFeatures, planFor } = await lib('plan'), { settle } = await lib('settle'), { bodiesOf } = await lib('features'), { macroFor } = await lib('macro'), freecad = await lib('freecad'), PI = Math.PI;
+const { toFeatures, planFor } = await lib('plan'), { settle } = await lib('settle'), { bodiesOf, workAfter } = await lib('features'), { macroFor } = await lib('macro'), freecad = await lib('freecad'), PI = Math.PI;
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} against ${b}`);
 const box = (x0, y0, x1, y1) => ({ points: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], edges: [['line'], ['line'], ['line'], ['line']] });
 const prism = (name, profile, from, to, kind = 'pad', more = {}) => ({ kind, name, plane: 'XY', from, to, profile, ...more }), body = name => ({ kind: 'body', name }), take = (kind, name, of, into) => ({ kind, name, body: of, ...(into ? { into } : {}) });
@@ -42,6 +42,8 @@ test('the whole solid is moved, turned, mirrored and scaled', () => {
 test('the stored solid tells to which side a solid was moved', () => {
   const by = [0, 0, 25], back = [0, 0, -25], T = { kind: 'translate', name: 'T', by, either: [{}, { by: back }] };
   for (const want of [by, back]) { const r = settle(new Kernel(oc), { name: 'T', operations: [BLOCK, T] }, built([BLOCK, { ...T, by: want }]).shape); assert.equal(r.same, true); assert.deepEqual(r.plan.operations[1].by, want); }
+  // At the end of a HybridBody it can be a copy beside the body. Then the solid is where it was.
+  for (const [want, off] of [[{}, undefined], [{ off: true }, true]]) { const S = { kind: 'symmetry', name: 'T', at: [[0, 0, 0], [1, 0, 0]] }, r = settle(new Kernel(oc), { name: 'T', operations: [BLOCK, { ...S, either: [{}, { off: true }] }] }, built([BLOCK, { ...S, ...want }]).shape); assert.equal(r.same, true); assert.equal(r.plan.operations[1].off, off); near(new Kernel(oc).props(r.shape).cog[0], off ? 30 : -30); }
   // A part that was not moved is not settled by either.
   assert.equal(settle(new Kernel(oc), { name: 'T', operations: [BLOCK, T] }, built([BLOCK]).shape).same, false);
 });
@@ -59,6 +61,16 @@ test('a body inside a further body', () => {
   const wrong = built([...all, take('remove', 'R', 'C', 'B'), take('add', 'S', 'B')]).d; wrong.features.find(f => f.name === 'R').into = wrong.features.find(f => f.name === 'C').id; assert.match(Object.values(new Kernel(oc).build(wrong).errors)[0], /choose the body to take/);
   // The writer does not hold it. It says so and writes the solid.
   const again = new Kernel(oc), p = planFor(again, r.d, again.build(r.d)); assert.equal(p.how, 'solid'); assert.match(p.because, /R: a body inside a further body cannot be written yet/);
+});
+test('where the further body and what works in it are both switched off, the part is written from its features', () => {
+  const r = built([BLOCK, body('B'), prism('P', box(0, 0, 20, 20), 0, 30), body('C'), prism('Q', box(0, 0, 5, 5), 0, 30), { ...take('remove', 'R', 'C', 'B'), off: true }, bore]), f = r.d.features;
+  for (const name of ['B', 'P']) f.find(q => q.name === name).suppressed = true;
+  const K = new Kernel(oc), p = planFor(K, r.d, K.build(r.d)); assert.equal(p.how, 'features'); assert.deepEqual(p.plan.operations.map(o => o.name), ['A', 'K', 'C', 'Q']);
+});
+test('a step back does not leave the work object in another document', () => {
+  const of = s => [...s].map(id => ({ id }));
+  assert.equal(workAfter(of('abcdef'), 4, of('xy')), null); assert.equal(workAfter(of('abcdef'), 2, of('abcde')), 2); assert.equal(workAfter(of('abcdef'), 3, of('abdef')), 2);
+  assert.equal(workAfter(of('abc'), 2, of('ab')), null); assert.equal(workAfter(of('abc'), null, of('ab')), null);
 });
 test('other formats keep the order of bodies', async () => {
   const all = [BLOCK, body('B'), prism('P', box(0, 0, 20, 20), 0, 30), body('C'), prism('Q', { circle: [10, 10, 4] }, 0, 30), take('remove', 'R', 'C', 'B')], last = take('add', 'S', 'B');

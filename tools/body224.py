@@ -21,6 +21,7 @@ MOVES = ('GSMTranslate', 'GSMRotate', 'GSMSymmetry', 'GSMScaling', 'GSMAffinity'
 MOVED = ('translate', 'rotate', 'symmetry', 'scaling')
 DRAWN = ('PRTSketch', 'Sketch')
 LOOKS = ('GSMIntersect', 'GSMProject', 'GSMExtract', 'GSMMultiExtract', 'GSMBoundary', 'GSMExtremum')      # they take a curve or a point from a solid
+PLACES = ('GSMPlane', 'GSMPoint', 'GSMLine', 'GSMAxis', 'GSMCircle', 'GSMCurve', 'GSMSpline', 'GSMTool', 'AxisSystem')      # how kinds begin that give a place or a curve, or hold such
 CUTS = ('pocket', 'hole', 'groove', 'slot', 'split', 'remove', 'intersect')
 # R21 rows of a boolean in its newer form (H-194, H-188): field, type, marker, tag, state, what it holds.
 FIELDS = [
@@ -202,8 +203,16 @@ def off(doc, s):
     its rows do not say for sure."""
     flag = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity'), None)
     out = _first(doc, s, 'ResultOUT')
-    if flag == 0 or out in doc.objects and doc.owner[out] != s:
+    if flag == 0:
         return True
+    if out in doc.objects and doc.owner[out] != s:  # the result of its input: nothing is done. Any other is not known
+        of, came, seen = lambda q: doc.owner[q] if q in doc.objects and doc.objects[q]['kind'] == 'Solid' else q, _first(doc, s, 'ResultIN'), set()
+        while came in doc.objects and came not in seen:
+            seen.add(came)
+            if of(came) == of(out):
+                return True
+            came = _first(doc, of(came), 'ResultOUT') if of(came) in doc.objects else None
+        return 'off?'
     row = doc.links[s]['links'].get('Activity')     # the older form. Where a feature is on, it holds 0 (H-194)
     if flag is not None or not isinstance(row, int) or row not in doc.objects:
         return False
@@ -223,6 +232,11 @@ def idle(op, sure):
 def sure(op):
     """The operation is there and is done: nothing leaves open whether it is on."""
     return not any('off' in way for way in (op, *op.get('either', ())))
+
+
+def shifts(op):
+    """The operation moves the solid of its body, or may."""
+    return op['kind'] in MOVED and not op.get('off')
 
 
 def behind(op):
@@ -280,7 +294,7 @@ def layout(doc, main):
             # its solid is, so there what stands at its end can be it.
             free = i > ends and kind(b) == 'HybridBody'
             moves = takes in doc.objects and (s in fed or free) and (kind(takes) in (*BOXES, 'Solid') or _makes(doc, takes) or takes == before)
-            tail = free and before is not None and k not in (*LOOKS, *MOVES, *BOXES, *DRAWN) and (
+            tail = free and before is not None and k not in (*LOOKS, *MOVES, *BOXES, *DRAWN) and not k.startswith(PLACES) and (
                 doc.objects[s].get('opaque') or {before, solid} & {q for v in doc.links[s]['links'].values() for q in doc.serials(v)})
             if k in (*BOXES, *DRAWN) or not (k == 'Solid' or _makes(doc, s) or moves or s in fed or tail):
                 continue
@@ -358,8 +372,20 @@ def layout(doc, main):
     return out, marks, [b for b in bodies if held[b]], notes, last
 
 
+def _taken(doc, s, seen=()):
+    """A body or a feature takes up what this surface operation gives, itself or through a further one."""
+    return any(s in (_first(doc, q, n) for n in ('ResultIN', 'ResultOUT', 'SecondOperand')) or doc.objects[q]['kind'] in MOVES and q not in seen
+               and _first(doc, q, 'ToTransfor') == s and _taken(doc, q, (*seen, s)) for q in doc.objects)
+
+
 def moved(doc, s, name):
-    """What a surface operation does to the whole solid. To which side a length or an angle goes, the solid decides."""
+    """What a surface operation does to the whole solid, which the stored solid confirms: no record shows more than the
+    names of its fields. At the end of a HybridBody it can also be a copy that is no part of the body."""
+    op = _moved(doc, s, name)
+    return [op] if _taken(doc, s) else [dict(op, either=op['either']+[dict(off=True)])]
+
+
+def _moved(doc, s, name):
     from tools.native212 import Refused
     place, kind = doc.places(), doc.objects[s]['kind']
     there, field = doc.links[s]['links'], lambda n: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == n), None)
@@ -382,18 +408,18 @@ def moved(doc, s, name):
         else:
             only('Direction', 'Distance')
             by = [size('Distance')*x for x in ask('direction', 'Direction')]
-        return [dict(kind='translate', name=name, by=by, either=[{}, dict(by=[0.0-x for x in by])])]
+        return dict(kind='translate', name=name, by=by, either=[{}, dict(by=[0.0-x for x in by])])
     if kind == 'GSMRotate':
         only('Axis', 'Angle')
         line, angle = ask('axis', 'Axis'), size('Angle')
-        return [dict(kind='rotate', name=name, line=[list(line.p), list(line.d)], angle=angle, either=[{}, dict(angle=-angle)])]
+        return dict(kind='rotate', name=name, line=[list(line.p), list(line.d)], angle=angle, either=[{}, dict(angle=-angle)])
     if kind == 'GSMSymmetry':
         only('Reference')
         at = ask('support_plane', 'Reference')
-        return [dict(kind='symmetry', name=name, at=[list(at.p), list(at.n)])]
+        return dict(kind='symmetry', name=name, at=[list(at.p), list(at.n)], either=[{}])
     if kind == 'GSMScaling':
         only('Ratio', 'Reference')
-        return [dict(kind='scaling', name=name, about=list(ask('point', 'Reference')), ratio=size('Ratio'))]
+        return dict(kind='scaling', name=name, about=list(ask('point', 'Reference')), ratio=size('Ratio'), either=[{}])
     raise Refused(f'{kind[3:]} is not read yet')
 
 

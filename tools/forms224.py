@@ -16,7 +16,9 @@ from tools.native212 import Refused, demand
 
 KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern')
 DECIDES = 'no record shows to which side. The stored solid decides'
+MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
 ACTIVE = 'its rows leave open whether it is switched off. The stored solid decides'
+PART = 'its rows leave open whether it is a part of the body or a copy beside it. The stored solid decides'
 CONFIRM = 'no record shows that this form is read rightly. The stored solid decides'
 REPEATS = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')       # what a list of a pattern or mirror may hold
 AT_NEXT, AT_LAST, TO_PLANE, TO_SURFACE, THROUGH = 2, 3, 4, 5, 6
@@ -254,4 +256,4 @@ def along(rows, line, sense, second, place):
 
 def told(ops):
     """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {ACTIVE if any("off" in way for way in op["either"]) else CONFIRM if op["either"] == [{}] else DECIDES}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {(PART if op["kind"] in MOVED else ACTIVE) if any("off" in way for way in op["either"]) else CONFIRM if op["either"] == [{}] else DECIDES}' for op in ops if 'either' in op]

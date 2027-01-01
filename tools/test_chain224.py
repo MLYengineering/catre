@@ -89,6 +89,8 @@ class SwitchedOff(unittest.TestCase):
     def test_one_that_is_not_read_is_left_out_beside_the_notes(self):
         back, notes = Part([BLOCK, POCKET]).number('Pocket.1', NewActivity=0, Thin=1).read()
         self.assertEqual((len(back['operations']), notes, back['left_out']), (1, [], ['Pocket.1: it is a thin wall along its outline']))
+        with self.assertRaisesRegex(studio.Refused, 'switched off and not read cannot be written'):
+            studio.write(back)
         self.assertEqual(Part([BLOCK, POCKET]).number('Pocket.1', Thin=1).read()[1], ['Pocket.1: it is a thin wall along its outline'])
 
     def test_what_refers_to_it(self):
@@ -131,6 +133,14 @@ class SwitchedOff(unittest.TestCase):
         part = Part([BLOCK, POCKET, HOLE])
         part.rows.put(part.find('Pocket.1'), 'ResultOUT', LINK, 0xc8, '', 'link E8', ('to', part.find('Pad.1'), 'ResultOUT'))
         self.assertEqual(part.kinds(), ('pad -pocket hole', []))
+        # Two in a row that are off lead to the same solid. A result that is not that of its input is not known.
+        part = Part([BLOCK, POCKET, HOLE])
+        for name in ('Pocket.1', 'H'):
+            part.rows.put(part.find(name), 'ResultOUT', LINK, 0xc8, '', 'link E8', ('to', part.find('Pad.1'), 'ResultOUT'))
+        self.assertEqual(part.kinds(), ('pad -pocket -hole', []))
+        part = Part([BLOCK, POCKET, HOLE])
+        part.rows.put(part.find('H'), 'ResultOUT', LINK, 0xc8, '', 'link E8', ('to', part.find('Pad.1'), 'ResultOUT'))
+        self.assertEqual(part.kinds(), ('pad pocket hole', ['H: its rows leave open whether it is switched off. The stored solid decides']))
 
 
 class Moves(unittest.TestCase):
@@ -169,7 +179,7 @@ class Moves(unittest.TestCase):
         self.assertEqual((op['line'], op['angle'], op['either']), ([[0, 0, 0], [0, 1, 0]], 30, [{}, dict(angle=-30)]))
         part, s = self.moved('GSMSymmetry')
         back, notes = part.led(s, 'Reference', native212._plane(part.rows, 'YZ')).read()
-        self.assertEqual((back['operations'][-1]['at'], notes, bool(sketch)), ([[0, 0, 0], [1, 0, 0]], [], True))
+        self.assertEqual((back['operations'][-1]['at'], notes, bool(sketch)), ([[0, 0, 0], [1, 0, 0]], ['GSMSymmetry.1: no record shows that this form is read rightly. The stored solid decides'], True))
 
     def test_those_that_are_refused_by_name(self):
         for kind in ('GSMAffinity', 'GSMAxisToAxis'):
@@ -200,11 +210,17 @@ class Moves(unittest.TestCase):
     def test_at_the_end_of_a_body_without_a_result(self):
         part, s = self.moved()
         self.hybrid(self.along(part, s))
-        self.assertEqual(part.kinds(), ('pad pocket translate', ['GSMTranslate.1: no record shows to which side. The stored solid decides']))
+        # It can also be a copy beside the body. Then the part is as it was before it.
+        self.assertEqual(part.kinds(), ('pad pocket translate', ['GSMTranslate.1: its rows leave open whether it is a part of the body or a copy beside it. The stored solid decides']))
+        self.assertEqual(part.read()[0]['operations'][-1]['either'], [{}, dict(by=[0, 0, -25]), dict(off=True)])
         two = part.add('GSMTranslate', part.rows.body, ToTransfor=s)
         part.rows.put(part.rows.body, '_FtrList', LIST, 0xe4, '', 'link E8', [('to', k) for k in (part.find('Pad.1'), part.find('Pocket.1'), s, two)])
         self.along(part, two, 'YZ', 7.0)
-        self.assertEqual([o.get('by') for o in part.read()[0]['operations'][2:]], [[0, 0, 25], [7, 0, 0]])
+        self.assertEqual([(o.get('by'), o['either'][-1]) for o in part.read()[0]['operations'][2:]], [([0, 0, 25], dict(off=True)), ([7, 0, 0], dict(off=True))])
+        # What a feature takes up is no copy.
+        part, s = self.moved(ops=(BLOCK, HOLE))
+        self.hybrid(self.along(part.holds('PartBody', 'Pad.1', s, 'H'), s))
+        self.assertEqual(part.read()[0]['operations'][1]['either'], [{}, dict(by=[0, 0, -25])])
         # Another kind that works on the solid there is named, one that takes a curve from it is not.
         for kind, notes in (('GSMUnknown', ['GSMUnknown: GSMUnknown is not read yet']), ('GSMIntersect', [])):
             part = Part([BLOCK, POCKET])
@@ -212,12 +228,20 @@ class Moves(unittest.TestCase):
             part.holds('PartBody', 'Pad.1', 'Pocket.1', s, chain=False)
             self.assertEqual(self.hybrid(part).kinds(), ('pad pocket', notes))
 
+    def test_places_at_the_end_of_a_body_are_harmless(self):
+        """A plane, a point, a line or a set may name the solid it lies on. It changes none."""
+        for kind in ('GSMPlane', 'GSMPlaneOffset', 'GSMPointOnCurve', 'GSMLinePtDir', 'GSMTool'):
+            part = Part([BLOCK, POCKET])
+            s = part.add(kind, part.rows.body, Element1=('to', part.find('Pocket.1'), 'ResultOUT'))
+            part.holds('PartBody', 'Pad.1', 'Pocket.1', s, chain=False)
+            self.assertEqual(self.hybrid(part).kinds(), ('pad pocket', []), kind)
+
     def test_three_in_a_row(self):
         part, s = self.moved()
         two = part.add('GSMSymmetry', part.rows.body, Reference=native212._plane(part.rows, 'YZ'))
         three = part.add('GSMSymmetry', part.rows.body, Reference=native212._plane(part.rows, 'XY'))
         self.along(part.holds('PartBody', 'Pad.1', 'Pocket.1', s, two, three), s)
-        self.assertEqual((part.kinds()[0], len(part.read()[1])), ('pad pocket translate symmetry symmetry', 1))
+        self.assertEqual((part.kinds()[0], len(part.read()[1])), ('pad pocket translate symmetry symmetry', 3))
 
     def test_what_follows_takes_the_moved_solid(self):
         ops = (BLOCK, POCKET, HOLE, pad('Knob', dict(circle=[0, 0, 2]), 0, 5, plane='face', on=top('Pad.1')))

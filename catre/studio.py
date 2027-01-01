@@ -233,6 +233,7 @@ def checked(plan):
     ops = plan.get('operations')
     demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
     demand(not plan.get('current'), 'a work object before later features is read, not written')
+    demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
@@ -1043,7 +1044,7 @@ def read(raw):
             said.append(f'{name}: {exc}')
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError):
             said.append(f'{name}: its rows are not read')
-        if any(op['kind'] in body224.MOVED for op in out[:before]):
+        if any(map(body224.shifts, out[:before])):
             out[before:] = [body224.behind(op) for op in out[before:]]
         if idle is not False:
             out[before:] = [body224.idle(op, idle) for op in out[before:]]

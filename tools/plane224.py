@@ -21,7 +21,6 @@ RECORD = ROOT/'state/h224.json'
 ROLES = dict(GSMTool='Open_body', LENGTH='Offset', ANGLE='Angle')
 KINDS = ('GSMTool|Open_body', 'GSMPlane', 'GSMPlaneOffset', 'GSMPlaneAngle', 'GSMAxisExplicit', 'GSMInternal')
 SKETCHED = ('pad', 'pocket', 'hole', 'shaft', 'groove')
-MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
 LEVEL = 1e-6                                        # a normal this close to z takes h along x (H-198)
 NEAR = 1e-6
 
@@ -433,7 +432,7 @@ def standing(raw, doc, ops, homes, owner):
                     tries = []
                     for other in out:
                         # A face that is off is not there, and one that was moved with the solid lies elsewhere now.
-                        if not body224.sure(other) and not op.get('off') or any(q['kind'] in MOVED for q in out[out.index(other)+1:]):
+                        if not body224.sure(other) and not op.get('off') or any(map(body224.shifts, out[out.index(other)+1:])):
                             continue
                         if other['kind'] in ('pad', 'pocket') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
