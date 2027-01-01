@@ -1,0 +1,100 @@
+{
+ "schema": "catre.transplant/2",
+ "hypothesis": "H-208",
+ "status": "candidate",
+ "catia_tested": false,
+ "part": "first of two",
+ "note": "The findings are those of the Corpus agent on public parts (H-188, H-189, H-192, H-193). Nothing made here was shown to CATIA.",
+ "found_by_corpus": [
+  {
+   "finding": "ResultOUT of a MechanicalTool does not lead to the last solid feature",
+   "source": "H-189",
+   "here": "fixed"
+  },
+  {
+   "finding": "a feature that came first in its donor arrives without an input",
+   "source": "H-189",
+   "here": "fixed where the field does not stand last, else refused"
+  },
+  {
+   "finding": "CurrentFeature is not led to the new feature",
+   "source": "H-189",
+   "here": "fixed"
+  },
+  {
+   "finding": "two numbers for one catalogue",
+   "source": "H-188",
+   "here": "fixed"
+  },
+  {
+   "finding": "a word of 49 to 254 bytes written with a one-byte length",
+   "source": "H-192",
+   "here": "fixed"
+  },
+  {
+   "finding": "the sketch is owned as in the donor, not as the body kind of the host has it",
+   "source": "H-189",
+   "here": "open"
+  },
+  {
+   "finding": "inputs opened without a native reason",
+   "source": "H-193",
+   "here": "a second form, 'settled'"
+  }
+ ],
+ "checks": 17,
+ "scenario": {
+  "what": "every feature of the 28 parts CATIA built in the session, moved into the shipped plate K14",
+  "tried": 49,
+  "moved": 18,
+  "pass_every_check": 18,
+  "sketch_still_owned_by_its_feature": 13,
+  "refused": [
+   {
+    "why": "this feature was the first of its part and its input stands ",
+    "features": 23
+   },
+   {
+    "why": "SketchSupport holds the identifier of an object that does no",
+    "features": 3
+   },
+   {
+    "why": "Length.Valby leads to RelationExpFct Formula_Height, which i",
+    "features": 1
+   },
+   {
+    "why": "Sketch_Block holds the identifier of an object that does not",
+    "features": 1
+   },
+   {
+    "why": "Pocket_Circle holds the identifier of an object that does no",
+    "features": 1
+   },
+   {
+    "why": "Line holds the identifier of an object that does not move",
+    "features": 1
+   },
+   {
+    "why": "ConstraintDYS holds the identifier of an object that does no",
+    "features": 1
+   }
+  ]
+ },
+ "forms": {
+  "open": {
+   "references_of_the_new_rows_left_open": 28,
+   "states_corpus_never_saw": 18
+  },
+  "settled": {
+   "references_of_the_new_rows_left_open": 20,
+   "states_corpus_never_saw": 6
+  },
+  "default": "open",
+  "on": "K14 with the pocket of K5.13"
+ },
+ "open": [
+  "where the sketch stands across body kinds",
+  "a first feature whose input stands last in its row",
+  "the byte behind a parameter value"
+ ]
+}
