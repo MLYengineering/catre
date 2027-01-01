@@ -6,7 +6,7 @@
 
 The history is asked for one thing, which volumes the part shows. The specification, the
 display and STEP are not consulted. Positions are zero-based and half-open in the logical
-CGMGeom stream. Lengths are in mm. A carrier (surface, curve) is unbounded or wider than the
+CGMGeom stream. Lengths are in mm. A carrier (surface, curve) is mostly wider than the
 face, a face is what its loops leave of it. Unsupported records raise `Open`, nothing is
 guessed from coordinates.
 
@@ -65,7 +65,7 @@ def guarded(work):
     def run(*args, **more):
         try:
             return work(*args, **more)
-        except (ValueError, OverflowError, ZeroDivisionError, StructError, IndexError) as error:
+        except (ValueError, OverflowError, ZeroDivisionError, StructError, IndexError, RecursionError) as error:
             if isinstance(error, Open):
                 raise
             raise Open(f'numbers: {error}') from None
@@ -214,7 +214,7 @@ class Surface:
     minor: float = 0.
     angle: float = 0.
     scale: tuple = (1., 1.)
-    domain: tuple = None           # stored chart rectangle, wider than the face
+    domain: tuple = None           # stored chart rectangle, mostly wider than the face
     via: tuple = ()                # construction records between face and carrier
 
     def at(self, u, v):
@@ -559,7 +559,8 @@ def stations(book, tag):
         if step == 9:
             need(arc & 3 == 1, 'station form')
             arc >>= 2
-        need(isfinite(value) and out.setdefault(name, (value, arc)) == (value, arc), 'station')
+        sound(value)
+        need(out.setdefault(name, (value, arc)) == (value, arc), 'station')
     return out
 
 
@@ -838,16 +839,34 @@ def _gauss(n):
 GAUSS = {n: _gauss(n) for n in (3, 8, 16)}
 
 
+def crossings(c, lo, hi, breaks):
+    """Parameters between two limits of one smooth piece where a chart curve meets a knot line of its surface."""
+    out = set()
+    for k in (0, 1):
+        lines = breaks[k]
+        if not lines:
+            continue
+        if c.kind == LINE:
+            if abs(c.b[k]) > 1e-9:
+                out |= {t for t in ((x-c.a[k])/c.b[k] for x in lines) if min(lo, hi) < t < max(lo, hi)}
+            continue
+        steps = [lo+(hi-lo)*i/8 for i in range(9)]
+        seen = [c.at(t)[k] for t in steps]
+        for a, b, x, y in zip(steps, steps[1:], seen, seen[1:]):
+            for line in lines[bisect_right(lines, min(x, y)):bisect_right(lines, max(x, y))]:
+                p, q = a, b
+                for _ in range(44):
+                    m = (p+q)/2
+                    p, q = (m, q) if (c.at(m)[k] < line) == (x < y) else (p, m)
+                out.add((p+q)/2)
+    return out
+
+
 def crossed(c, a, b, breaks):
-    """Pieces of the way from a to b, cut also where a straight chart curve meets a knot line of the surface."""
+    """Pieces of the way from a to b, cut also where the chart curve meets a knot line of the surface."""
     out = []
     for lo, hi in c.pieces(a, b):
-        cuts = {lo, hi}
-        if c.kind == LINE:
-            for k in (0, 1):
-                if abs(c.b[k]) > 1e-9:
-                    cuts |= {t for t in ((x-c.a[k])/c.b[k] for x in breaks[k]) if min(lo, hi) < t < max(lo, hi)}
-        row = sorted(cuts, reverse=lo > hi)
+        row = sorted({lo, hi} | crossings(c, lo, hi, breaks), reverse=lo > hi)
         out += zip(row, row[1:])
     return out
 
@@ -881,7 +900,7 @@ class Shape:
     @guarded
     def _integrate(self):
         origin = once(self.memo, 'origin', lambda: next(iter(self.places.values())))
-        total, moment, per_face, per_shell = [], [[], [], []], {}, {}
+        total, lanes, per_face, per_shell = [], [[] for _ in range(9)], {}, {}
         for shell, faces in self.solid.shells.items():
             per_shell[shell] = 0.
             for f in faces:
@@ -889,22 +908,26 @@ class Shape:
                 per_face[f.tag] = a*f.sign
                 total.append(v*f.sign*f.member)
                 per_shell[shell] += v*f.sign*f.member
-                for i in range(3):
-                    moment[i].append(m[i]*f.sign*f.member)
-        volume = fsum(total)
-        return dict(volume=volume, area=fsum(per_face.values()), faces=per_face, shells=per_shell,
-                    centroid=tuple(origin[i]+fsum(moment[i])/volume for i in range(3)) if volume else None)
+                for lane, x in zip(lanes, m):
+                    lane.append(x*f.sign*f.member)
+        volume, sums = fsum(total), [fsum(x) for x in lanes]
+        middle = [sums[i]/volume for i in range(3)] if volume else [0.]*3
+        # The volume along x, y and z, taken about the middle of the body. Equal for a closed boundary. Faces that do
+        # not quite close have a sum of normals, and then the values would depend on the point they are taken about.
+        flux = [sums[3+i]-middle[i]*sums[6+i] for i in range(3)]
+        return dict(volume=fsum(flux)/3, area=fsum(per_face.values()), faces=per_face, shells=per_shell, spread=max(flux)-min(flux),
+                    centroid=tuple(origin[i]+middle[i] for i in range(3)) if volume else None)
 
     def _trim(self, loops):
         return tuple((q.tag, tuple(self.limits[q.tag, k][:2] for k in range(len(q.uses)))) for q in loops)
 
     def _face(self, f, origin):
-        """Integrals over one face along its chart normal: p.n/3, area and p_i^2 n_i/2, by Green's theorem in the chart."""
+        """Integrals over one face along its chart normal: p.n/3, area, p_i^2 n_i/2, p_i n_i and n_i, by Green's theorem in the chart."""
         s = self.surfaces[f.tag]
         rings = [self.way(q) for q in f.loops]
         base = rings[0][0][0].at(rings[0][0][1])[0]
         flat, free = s.kind == PLANE, s.kind in FREE
-        sums = [[] for _ in range(5)]
+        sums = [[] for _ in range(11)]
         inner = GAUSS[3 if flat else 8 if free else 16]
         for c, a, b in ((c, *piece) for ring in rings for c, a, b in ring for piece in crossed(c, a, b, s.breaks)):
             for x, w in GAUSS[3 if flat and c.kind == LINE else 8 if free else 16]:
@@ -925,6 +948,8 @@ class Shape:
                         sums[1].append(k*sqrt(dot(n, n)))
                         for i in range(3):
                             sums[2+i].append(k*p[i]*p[i]*n[i]/2)
+                            sums[5+i].append(k*p[i]*n[i])
+                            sums[8+i].append(k*n[i])
         return tuple(map(fsum, sums))
 
 
@@ -1050,36 +1075,44 @@ def circulation(s):
     return dict(out)
 
 
-def between(face, curve, lo, hi, point):
-    """Distance of a point from the part of a chart curve between two limits, lifted to space."""
+def reach(face, curve, lo, hi):
+    """Gives the distance of a point from the part of a chart curve between two limits, lifted to space."""
     lo, hi = min(lo, hi), max(lo, hi)
     n = 24+4*len(curve.knots)
     step = (hi-lo)/n
-    reach = lambda t: dist(face.at(*curve.at(t)), point)
-    k = min(range(n+1), key=lambda k: reach(lo+k*step))
-    a, b = lo+max(k-1, 0)*step, lo+min(k+1, n)*step
-    for _ in range(40):                                   # golden section, the distance has one minimum here
-        p, q = b-(b-a)*.6180339887, a+(b-a)*.6180339887
-        a, b = (a, q) if reach(p) < reach(q) else (p, b)
-    return min(reach((a+b)/2), reach(lo), reach(hi))
+    at = lambda t: face.at(*curve.at(t))
+    grid = [at(lo+k*step) for k in range(n+1)]
+
+    def far(point):
+        k = min(range(n+1), key=lambda k: dist(grid[k], point))
+        a, b = lo+max(k-1, 0)*step, lo+min(k+1, n)*step
+        for _ in range(32):                               # golden section, the distance has one minimum here
+            p, q = b-(b-a)*.6180339887, a+(b-a)*.6180339887
+            a, b = (a, q) if dist(at(p), point) < dist(at(q), point) else (p, b)
+        return min(dist(at((a+b)/2), point), dist(grid[0], point), dist(grid[n], point))
+    return far
 
 
 @guarded
 def apart(h, edge_):
-    """Largest distance between the two statements of one edge, at its quarters. End points alone are not enough:
-    both halves of a circle share them."""
+    """Largest distance between the statements of one edge. End points alone are not enough: both halves of a circle
+    share them. A spline can be wrong in one knot interval only, so each of them is looked at, from both sides."""
     uses = []
     for f in (f for faces in h.solid.shells.values() for f in faces):
         for q in f.loops:
             uses += [(h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)
                      if u.edge == edge_]
     far = 0.
-    for s, c, a, b in uses[:1]:
-        for t, d, lo, hi in uses[1:]:
-            far = max(far, *(between(t, d, lo, hi, s.at(*c.at(a+(b-a)*x))) for x in (.25, .5, .75)))
+    for other in uses[1:]:
+        for (s, c, a, b), (t, d, lo, hi) in ((uses[0], other), (other, uses[0])):
+            pieces = c.pieces(a, b)
+            marks = (1/3, 2/3) if len(pieces) > 1 else (.25, .5, .75)
+            test = reach(t, d, lo, hi)
+            far = max(far, *(test(s.at(*c.at(p+(q-p)*x))) for p, q in pieces for x in marks))
     return far
 
 
+@guarded
 def check(h, book=None):
     """The relations of the note on one placed solid. Returns what fails.
 
@@ -1126,6 +1159,9 @@ def check(h, book=None):
         if not far <= 1.05*allowed:
             bad.append(f'edge {e.tag} is stated {far:.6g} mm apart')
     size = h.integrate()
+    # A closed boundary has one volume along x, y and z. Faces that are off by 0.001 mm change it by that times the area.
+    if not size['spread'] <= .001*size['area']:
+        bad.append(f'the faces do not close: the volumes along the three axes differ by {size["spread"]:.6g} mm3')
     if not size['volume'] > 0:
         bad.append('the body encloses no positive volume')
     elif len(s.shells) > 1:

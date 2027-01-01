@@ -49,6 +49,17 @@
     "-8": 76,
     "-9": 1697
    },
+   "distinct edge": {
+    "all": 78730,
+    "first and second curve have different parameters": {
+     "None": 12991,
+     "True": 27847
+    },
+    "parameter on the first curve stated too": {
+     "None": 24795,
+     "True": 53935
+    }
+   },
    "distinct sampled edge": {
     "all": 8273,
     "stored with a minus sign first": 783,
@@ -251,8 +262,8 @@
  "open_cascade": {
   "visible_bodies": {
    "bodies": 360,
-   "built": 223,
-   "valid": 221,
+   "built": 225,
+   "valid": 223,
    "with_freeform_faces": {
     "built": 17,
     "valid": 17
@@ -270,13 +281,12 @@
    "not_built": {
     "ruled in the kernel": 4,
     "pole of a chart": 70,
-    "circle in a curved chart": 2,
     "wire refused": 2,
     "revolution in the kernel": 3,
     "rolling ball in the kernel": 53,
     "profile on a curved face in the kernel": 3
    },
-   "largest_relative_volume_error": 2.5e-05,
+   "largest_relative_volume_error": 4.3e-05,
    "largest_centroid_error_mm": 0.0081
   },
   "plates": {
@@ -325,7 +335,7 @@
    "volume.orientation-conflict": 2,
    "aggregate.member-unavailable": 9
   },
-  "largest_relative_difference": 0.00022,
+  "largest_relative_difference": 0.00024,
   "conflicts": [
    {
     "sha256": "358626639832",

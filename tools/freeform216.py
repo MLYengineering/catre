@@ -8,7 +8,8 @@ Record framing follows cadmpeg docs/formats/catia.md sections 6.1 and 6.2 (CC BY
 """
 from bisect import bisect_right
 from dataclasses import dataclass
-from math import atan, cos, dist, hypot, isfinite, sin, tau
+from functools import cached_property
+from math import atan, cos, dist, hypot, isfinite, sin, sqrt, tau
 from struct import unpack_from
 
 from tools import brep206 as api
@@ -256,7 +257,31 @@ def ball(tag, d, via):
     for value, *_ in rows:
         r, q = dist(value[:3], value[6:9]), dist(value[3:6], value[6:9])
         need(abs(r-q) < 1e-3*max(1., r) and -1e-9 < value[9] < 3.14, 'ball does not touch both rails')
+    # The angle is stored beside the rails. Its second derivative is off in native files too and is not compared.
+    for row in rows:
+        angle, slope, _ = angle_error(row)
+        need(angle < 1e-7 and slope*(knots[-1]-knots[0]) < 1e-3, 'angle that is not between the rails')
     return Ball(tag, knots, rows, size, (u0, u1, v0, v1), via)
+
+
+def angle_error(row):
+    """How far the stored angle of one knot and its two derivatives are from those of the rails about the centre."""
+    a = [add(k[:3], k[6:9], -1) for k in row]
+    b = [add(k[3:6], k[6:9], -1) for k in row]
+    dot = lambda p, q: sum(x*y for x, y in zip(p, q))
+    times = lambda p, q: (dot(p[0], q[0]), dot(p[1], q[0])+dot(p[0], q[1]), dot(p[2], q[0])+2*dot(p[1], q[1])+dot(p[0], q[2]))
+    c, q, w = times(a, b), times(a, a), times(b, b)
+    n = q[0]*w[0], q[1]*w[0]+q[0]*w[1], q[2]*w[0]+2*q[1]*w[1]+q[0]*w[2]
+    if not n[0] > 0:
+        return 0., 0., 0.
+    s0 = sqrt(n[0])
+    s1 = n[1]/(2*s0)
+    s2 = (n[2]-2*s1*s1)/(2*s0)
+    g0 = c[0]/s0
+    g1 = (c[1]-g0*s1)/s0
+    g2 = (c[2]-2*g1*s1-g0*s2)/s0
+    t, t1, t2 = (k[9] for k in row)
+    return abs(g0-cos(t)), abs(g1+sin(t)*t1), abs(g2+cos(t)*t1*t1+sin(t)*t2)
 
 
 def axis(d, at):
@@ -310,6 +335,7 @@ def patch(tag, d, via):
         need(wide and len(d) >= at+8*nu*nv, 'packed weights')
         weight = [list(unpack_from(f'<{nv}d', d, at+8*nv*i)) for i in range(nu)]
         at += 8*nu*nv
+    need(len(d)-at in (152, 154), 'patch size')                # limits and their knots, not read here
     need(all(0 < w < 1e6 for r in weight for w in r), 'patch weights')
     need(all(isfinite(x) for r in grid for p_ in r for x in p_), 'patch poles')
     poles = tuple(tuple((*(w*x for x in xyz), w) for xyz, w in zip(a, b)) for a, b in zip(grid, weight))
@@ -338,6 +364,8 @@ class Chart:
     def parameter(self, value, arc):
         """A station counts from the knot that its arc number names."""
         if not self.knots:
+            if arc != 1:
+                raise api.Open('arc number of a curve without knots')
             return value
         k = self.lead+arc-1
         if not 0 <= k < len(self.knots):
@@ -468,9 +496,16 @@ class Swept(Derived):
         size = p.radius if p.kind == 0x19 else hypot(*p.axes) if p.kind == 0x1a else None
         return tau*size if size else None, tau*self.scale if self.kind == 0x2d else None
 
-    @property
+    @cached_property
     def breaks(self):
-        return self.profile.knots, ()
+        """Knots of the profile, and where it crosses a knot line of the surface it is drawn on."""
+        p, lines = self.profile, self.plane.breaks
+        if not any(lines):
+            return p.knots, ()
+        # A face can leave the stored limits. A line is cut everywhere, other profiles end at their knots or repeat.
+        lo, hi = (-1e9, 1e9) if p.kind == api.LINE else (min(p.span[0], self.domain[0]), max(p.span[1], self.domain[1]))
+        cuts = {t for a, b in p.pieces(lo, hi) for t in api.crossings(p, a, b, lines)}
+        return tuple(sorted({*p.knots, *cuts})), ()
 
     def line(self, t):
         a, b = self.profile.at(t), self.profile.slope(t)
@@ -524,7 +559,7 @@ def carrier(book, record, via):
         return ball(record.tag, record.data, via)
     if record.kind == PATCH:
         return patch(record.tag, record.data, via)
-    if record.kind == 0x40:            # two counted rows of rulings follow, which say the same again
+    if record.kind == 0x40:  # a profile curve, four limits and rulings follow, not used and not compared
         names, _ = api.refs(record)
         need(len(names) == 2, 'ruled form')
         return guide(record.tag, book.get(names[0], 0x39).data, via)

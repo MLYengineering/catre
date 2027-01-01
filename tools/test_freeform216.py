@@ -208,6 +208,51 @@ class RuledAndOffset(unittest.TestCase):
         self.assertAlmostEqual(dist(s.at(1., 1.), other.at(1., 1.)), 4, 9)
 
 
+class ReviewOfH216(unittest.TestCase):
+    def test_angle_that_is_not_between_the_rails(self):
+        ff.carrier(None, record(ff.BALL, ball_bytes()), ())
+        for angle in (pi/2+1e-3, pi/2-1e-3):
+            with self.assertRaises(b.Open):
+                ff.carrier(None, record(ff.BALL, ball_bytes(angle=angle)), ())
+
+    def test_slope_of_the_angle(self):
+        data = bytearray(ball_bytes())
+        at = 13+8*3+1+80*3+72                                    # first derivative of the angle at the first knot
+        self.assertEqual(data[at:at+8], pack('<d', 0.))
+        data[at:at+8] = pack('<d', .01)
+        with self.assertRaises(b.Open):
+            ff.carrier(None, record(ff.BALL, bytes(data)), ())
+
+    def test_sweep_is_cut_at_the_knots_under_its_profile(self):
+        """A straight profile on a zigzag of 40 knots. Without the cuts its length comes out wrong."""
+        knots = tuple(float(k) for k in range(41))
+        grid = [[(k, k % 2, 0.), (k, k % 2, 1.)] for k in range(41)]
+        base = ff.carrier(None, record(ff.PATCH, patch_bytes(grid, None, (1, 1), (knots, (0., 1.)))), ())
+        line = b.Pcurve(2, b.LINE, 1, (0., .5), (1., 0.), span=(0., 40.))
+        s = ff.Swept(3, 0x2c, base, line, (0., 40., 0., 1.), way=(0., 0., 1.))
+        self.assertEqual([round(x, 9) for x in s.breaks[0]], list(knots))
+        area = sum((q-p)/2*w*dist(s.jacobian((p+q)/2+x*(q-p)/2, .5), (0., 0., 0.))
+                   for p, q in zip(s.breaks[0], s.breaks[0][1:]) for x, w in b.GAUSS[8])
+        self.assertAlmostEqual(area, 40*sqrt(2), 9)
+
+    def test_curved_line_across_knots(self):
+        circle = b.Pcurve(1, b.CIRCLE, 0, (0., 0.), radius=2., span=(0., 4*pi))
+        found = sorted(b.crossings(circle, 0., 4*pi, ((1.,), (0., 1.))))
+        self.assertEqual([round(t/2*180/pi, 6) for t in found], [30, 60, 150, 180, 300])
+
+    def test_a_surface_that_names_itself(self):
+        data = b'\x01'+pack('<5d', 1., 0., 0., 1., 1.)
+        book = b.Book({3: b.Record(3, 0x31, 3, 0, 0, len(data), data)}, 0, 0, 0)
+        with self.assertRaises(b.Open):
+            b.surface(book, 3)
+
+    def test_arc_number_without_knots(self):
+        c = ff.Ellipse(1, 7, (0., 1.))
+        self.assertEqual(c.parameter(.5, 1), .5)
+        with self.assertRaises(b.Open):
+            c.parameter(.5, 7)
+
+
 class PlaneCurves(unittest.TestCase):
     def test_circle_with_its_own_factor_is_a_circle(self):
         """Backwards with the factor -1. Other code may rely on the one class for all circles."""

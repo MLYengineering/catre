@@ -298,6 +298,54 @@ class InSpace(unittest.TestCase):
                 self.assertEqual(b.mapped(self.book, bare, c)[2], 'space')
 
 
+class Inside(unittest.TestCase):
+    """What the corners do not show. Found by a review of H-216."""
+    @staticmethod
+    def edge(bulge):
+        """One edge on two planes at a right angle: a line, and a spline of 13 knots that leaves it in one interval only."""
+        from types import SimpleNamespace as Any
+        knots = tuple(float(k) for k in range(13))
+        rows = tuple((k, 0., 1., 0., 0., bulge if k == 4 else 0.) for k in knots)
+        faces = [Any(tag=t, loops=[Any(tag=t, uses=[Any(edge=1, curve=t)])]) for t in (5, 6)]
+        return Any(solid=Any(shells={0: faces}), limits={(5, 0): (0., 12., ''), (6, 0): (12., 0., '')},
+                   surfaces={5: b.Surface(5, b.PLANE, (0., 0., 0.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.)),
+                             6: b.Surface(6, b.PLANE, (0., 0., 0.), (1., 0., 0.), (0., 0., 1.), (0., -1., 0.))},
+                   curves={5: b.Pcurve(5, b.JET, 5, rows, knots=knots, span=(0., 12.)),
+                           6: b.Pcurve(6, b.LINE, 6, (0., 0.), (1., 0.), span=(0., 12.))})
+
+    def test_a_spline_that_is_wrong_between_two_knots(self):
+        self.assertLess(b.apart(self.edge(0.), 1), 1e-7)
+        self.assertGreater(b.apart(self.edge(.5), 1), .005)
+
+    def test_open_boundary_has_three_volumes(self):
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        self.assertLess(h.integrate()['spread'], 1e-6)
+        cap = next(t for t, s in h.surfaces.items() if s.kind == b.PLANE)
+        s = h.surfaces[cap]
+        h.surfaces[cap], h.total = replace(s, origin=tuple(o+.1*z for o, z in zip(s.origin, s.z))), None
+        self.assertGreater(h.integrate()['spread'], 1)
+        self.assertTrue(any('do not close' in x for x in b.check(h)))
+
+    def test_the_point_of_reference_does_not_matter(self):
+        """Faces read once for several volumes are taken about one far point. A body with a gap must give the same numbers."""
+        from dataclasses import replace
+        book, h = b.shown(K5)
+        cap = next(t for t, s in h.surfaces.items() if s.kind == b.PLANE)
+        s = h.surfaces[cap]
+        h.surfaces[cap] = replace(s, origin=tuple(o+.01*z for o, z in zip(s.origin, s.z)))
+        near, h.total, h.memo = h.integrate(), None, {'origin': (9e3, -7e3, 5e3)}
+        far = h.integrate()
+        self.assertAlmostEqual(near['spread'], far['spread'], 4)
+        self.assertAlmostEqual(near['volume'], far['volume'], 4)
+
+    def test_infinite_station_ends_in_open(self):
+        from struct import pack
+        data = b'\x81\x05'+pack('<di', 1.7e308, 1)
+        with self.assertRaises(b.Open):
+            b.stations(b.Book({2: b.Record(2, b.STATION, 3, 0, 0, len(data), data)}, 0, 0, 0), 2)
+
+
 class Controls(unittest.TestCase):
     """Each control keeps the record lengths, the references and all positions."""
     def setUp(self):
