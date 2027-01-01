@@ -371,6 +371,11 @@ These are open questions we raised with other projects. A link records a questio
   records the [cap spacing and return protocol](../formats/h220.md).
   [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8281521920)
   received the generated height comparison. No new native session ran.
+* [H-227 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8283899636)
+  compares the [first-Solid record encoder](../formats/h227.md) with
+  two revisions of Geometry's reader. The [R21 relocation control in
+  cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8283861072)
+  changes a group tag while preserving the original volume.
 
 ## Source material for reading and writing
 

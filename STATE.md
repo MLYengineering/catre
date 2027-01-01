@@ -334,7 +334,7 @@ and check the [moving floor](formats/h168.md#native-gate) separately.
 **[H-227](formats/h227.md).** First-Solid rows and group records replay
 on 419 controls with explicit destination metadata. The independent
 geometry check recovers 40 R21 boxes. Next test curved edge intervals
-on the 17 curved cases. Keep missing results absent. All eight Pad
+on the 24 curved cases identified with Geometry at bb17e85. Keep missing results absent. All eight Pad
 gaps already use the predicted next key elsewhere.
 
 **[H-220](formats/h220.md).** The eight [H-219](formats/h219.md)
