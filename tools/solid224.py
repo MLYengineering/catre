@@ -176,7 +176,7 @@ def together(found):
     size = sum(v['volume'] for v in found)
     return dict(shells=shells, lumps=lumps, volume=size, area=sum(v['area'] for v in found),
                 centroid=[sum(v['volume']*v['centroid'][i] for v in found)/size for i in range(3)], faces=sum(map(len, shells)),
-                width=max(v.get('width', 0.) for v in found))
+                width=max(v.get('width', 0.) for v in found), **({'reach': LOOSE} if any('reach' in v for v in found) else {}))
 
 
 class Compact:
@@ -205,12 +205,12 @@ def volume(book, tag):
     """The faces of one volume. Shells are grouped: first the outer one, then the walls of its cavities."""
     s = brep206.solid(book, tag)
     h = brep206.shape(book, s)
-    wrong, total = [w for w in brep206.check(h, book) if CAVITY not in w], h.integrate()
-    # A corner can be stated up to 0.01 mm apart, in one volume of ten of R19 (H-233). That alone is no fault: everything else
-    # is asked again with this width, and the faces are sewn with it. `width` says how far they stand apart.
-    width = max(h.gap, h.slack)
-    if len(wrong) == 1 and wrong[0].startswith('corners apart') and .001 < width <= LOOSE:
-        wrong = loosely(h, book, width)
+    asked = lambda *close: [w for w in brep206.check(h, book, *close) if CAVITY not in w]
+    wrong, total, width, reach = asked(), h.integrate(), max(h.gap, h.slack), None
+    # One place can be stated up to 0.01 mm apart, in one volume of ten of R19 (H-233). Then everything is asked with that
+    # distance, and the faces are sewn with it. `width` says how far the corners stand apart.
+    if wrong and width <= LOOSE:
+        wrong, reach = asked(LOOSE), LOOSE
     need(not wrong, f'it does not hold together: {wrong[0] if wrong else ""}')
     need(width <= LOOSE, 'its corners are stated at different places')
     need(total['volume'] > 0, 'it has no volume')
@@ -222,24 +222,7 @@ def volume(book, tag):
         need(total['shells'][mine[0]] > 0 and all(total['shells'][t] < 0 for t in mine[1:]), 'it has a shell that is turned inside out')
         lumps.append([order.index(t) for t in mine])
     shells = [[face(h, f) for f in faces] for faces in s.shells.values()]
-    return dict(shells=shells, lumps=lumps, volume=total['volume'], area=total['area'], centroid=list(total['centroid']), width=width)
-
-
-def loosely(h, book, width):
-    """What brep206.check leaves out once it finds corners apart: whether the edges meet and the faces close, within `width`."""
-    wrong, held = [], {}
-    for f, q in ((f, q) for faces in h.solid.shells.values() for f in faces for q in f.loops):
-        for e in {u.edge for u in q.uses}:
-            held.setdefault(e, []).append((f, q))
-    for e in h.solid.edges.values():
-        if brep206.leading(book, e) is False:
-            wrong.append(f'edge {e.tag} has another parameter in space than on its first curve')
-        elif not brep206.apart(h, e.tag, held[e.tag]) <= 2*width:
-            wrong.append(f'edge {e.tag} is stated further apart than its corners')
-    size = h.integrate()
-    if not size['spread'] <= width*size['area']:
-        wrong.append('the faces do not close')
-    return wrong
+    return dict(shells=shells, lumps=lumps, volume=total['volume'], area=total['area'], centroid=list(total['centroid']), width=width, **({'reach': reach} if reach else {}))
 
 
 def face(h, f):

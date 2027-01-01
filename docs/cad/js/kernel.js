@@ -1035,9 +1035,10 @@ export class Kernel {
     const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
-    const loose = data.width > 1e-3, slack = loose ? data.width * data.area : 0;
+    // `reach`: the whole solid was checked with that distance and not with less.
+    const reach = Math.max(data.reach || 0, 3 * (data.width || 0)), loose = reach > 3e-3, slack = loose ? (data.width || 0) * data.area : 0;
     const shells = data.shells.map(faces => {
-      const sew = new oc.BRepBuilderAPI_Sewing(loose ? 3 * data.width : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, data.width), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
+      const sew = new oc.BRepBuilderAPI_Sewing(loose ? reach : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, reach), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
       const all = this.explore(sew.SewedShape(), 'SHELL'); if (all.length !== 1) throw new Error('the faces of the stored solid do not form one shell');
       for (const [f, tag] of mine) made.push([sew.IsModified(f) ? sew.Modified(f) : f, tag]); return all[0];
@@ -1094,7 +1095,7 @@ export class Kernel {
     };
     // The corners of a loop are stated by both edges. They are one corner as far as the part itself states them apart, no further.
     const wires = f.loops.map(loop => {
-      let left = null; const far = Math.max(3 * (wide || 0), 1e-6);
+      let left = null; const far = Math.max(wide || 0, 1e-6);
       for (const reach of REACH.filter((_, i) => !i || REACH[i - 1] < far)) try { oc.BRepLib.Precision(reach); const [w, shut] = round(loop) || []; if (shut) return w; left ||= w; } finally { oc.BRepLib.Precision(usual); }
       if (left) return left;
       throw new Error('a loop of the stored solid is refused');

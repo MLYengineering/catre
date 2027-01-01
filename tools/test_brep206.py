@@ -337,6 +337,32 @@ class Inside(unittest.TestCase):
         self.assertGreater(h.integrate()['spread'], 1)
         self.assertTrue(any('do not close' in x for x in b.check(h)))
 
+    def test_a_relation_that_is_not_read_does_not_stop_the_check(self):
+        """Findings are returned, never raised. An edge has then no more room than any other."""
+        book, h = b.shown(K5)
+        e = next(e for e in h.solid.edges.values() if any(w in e.stations[1] and book.get(w).kind in b.WRAPPER for w in e.stations[0]))
+        real, calls = b.relation, []
+
+        def refused(*args):
+            calls.append(args)
+            raise b.Open('sampled map')
+        b.relation = refused
+        try:
+            self.assertEqual(b._slack(book, e), 0.)
+            self.assertEqual(b.check(h, book), [])
+        finally:
+            b.relation = real
+        self.assertTrue(calls)
+
+    def test_a_wider_tolerance_is_asked_for(self):
+        """Corners 0.005 mm apart: a finding as it stands, none for a caller that allows 0.01, and all else is still looked at."""
+        book, h = b.shown(K5)
+        h.gap = .005
+        self.assertTrue(any('corners apart' in x for x in b.check(h, book)))
+        self.assertEqual(b.check(h, book, .01), [])
+        h.total = dict(h.integrate(), volume=-1.)
+        self.assertEqual(b.check(h, book, .01), ['the body encloses no positive volume'])
+
     def test_the_point_of_reference_does_not_matter(self):
         """Faces read once for several volumes are taken about one far point. A body with a gap must give the same numbers."""
         from dataclasses import replace
@@ -519,6 +545,40 @@ class Controls(unittest.TestCase):
                 except b.Open:
                     continue
         self.assertGreater(read, 20)
+
+    def test_the_run_is_counted(self):
+        """Number and size of the preface must both hold, later marks before them change nothing, a step may go back (H-239, H-240)."""
+        stream = b.extents(K5)[0]
+        book = b.walk(stream)
+        at = 5
+        for _ in range(2):
+            at += 4+int.from_bytes(stream[at:at+4], 'little')
+        count, listed, begin = b.preface(stream, at)
+        self.assertEqual((count, listed, begin), (len(book.records), book.listed, book.begin))
+        self.assertEqual(b.visible(book), b.current(book, b.extents(K5)[2]))
+
+        def made(front, run, size=None):
+            out = stream[5:at]+front+b'\x17\0\xa8\6\x7a'+bytes(4)+(len(run) if size is None else size).to_bytes(4, 'little')+run
+            return b'\1'+len(out).to_bytes(4, 'little')+out
+
+        # Three empty records: 5, then back to 3 (-1-1), then on to 9.
+        run = b'\xb2\3\x5b\0'+bytes([5 << 2 | 1])+b'\xb2\3\x5b\0'+bytes([1 << 2 | 3])+b'\xb2\3\x5b\0'+bytes([6 << 2 | 1])
+        number = lambda n: bytes([128+n])
+        for front in (b'\xb5\x75%b%b%b', b'\xb5\x77%b%b%b', b'\xbf\x77%b%b%b', b'\6\xb5\x75\1%b%b%b', b'\x08\xb5\x75\xc1\7\4\0\0\0%b\0%b%b',
+                      b'\x08\xb5\x75\xc1\7'+bytes(range(60, 68))+b'\4\0\0\0%b\0%b%b', b'\x08\xb5\x75\xc1\x0f'+bytes(range(60, 78))+b'\4\0\0\0%b\0%b%b\0'):
+            with self.subTest(front=front[:5]):
+                new = b.walk(made(front % (number(3), number(1), number(9)), run))
+                self.assertEqual((sorted(new.records), new.listed), ([3, 5, 9], (9,)))
+        plain = b'\xb5\x75%b%b%b'
+        for n, size in ((2, None), (4, None), (3, len(run)-1), (3, len(run)+1)):
+            with self.subTest(n=n, size=size), self.assertRaises(b.Open):
+                b.walk(made(plain % (number(n), number(1), number(9)), run, size))
+        twice = run[:10]+b'\xb2\3\x5b\0'+bytes([2 << 2 | 1])        # 5, 3, 5
+        with self.assertRaisesRegex(b.Open, 'allocation step'):
+            b.walk(made(plain % (number(3), number(1), number(9)), twice))
+        # Flag 0B: two more bytes behind the step, which belong to nothing that is known.
+        new = b.walk(made(plain % (number(1), number(1), number(5)), b'\xb4\x0b\x5e\1'+bytes([5 << 2 | 1, 7, 9])+b'\x80'))
+        self.assertEqual((new.records[5].data, new.records[5].flags), (b'\x80', 11))
 
     def test_older_stream_is_refused(self):
         with self.assertRaises(b.Open):

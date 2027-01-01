@@ -48,14 +48,15 @@ the next count.
 | it holds a short row, which is not read | 30 | 29 | Corpus works on it |
 | no answer within 90 s, on a busy machine | 16 | 16 | open |
 | no record shows to which side. The stored solid decides | 44 | 15 | **done** in part, [#143](https://github.com/MLYengineering/catre/pull/143): rings, uneven chamfers and rows have a counted rule ([H-199](../formats/h199.md)) |
-| a solid without features: station form | 11 | 7 | read by [#142](https://github.com/MLYengineering/catre/pull/142), not in main yet |
+| a solid without features: station form | 11 | 7 | **done** with [#142](https://github.com/MLYengineering/catre/pull/142), [H-240](../formats/h240.md) |
 | Pad: the sketch holds curves that are not read | 12 | 6 | open |
 | the place of what it refers to is not known: face of another feature | 14 | 5 | open |
 | its points are not those of the sketch | 7 | 5 | open |
 | its surface is a GSMBiDim | 6 | 5 | open |
 | the radius does not fit on these edges | 6 | 5 | open, the modeller |
 | StrFunRibSweep | 7 | 4 | open |
-| edges of the stored solid do not close | 7 | 4 | open |
+| edges of the stored solid do not close | 7 | 4 | sewn up to 0.01 mm now where the whole solid holds together with that distance |
+| it does not hold together: an edge is stated further apart than its corners | 3 | 3 | **done** in #145, the same distance |
 | a domain names a curve that its sketch does not hold once | 5 | 4 | open |
 | nothing of the part is left | 4 | 4 | open |
 | no record shows that CATIA builds it as it is built here | 25 | 3 | a body assembled with a cut. One cut in front is known now ([H-199](../formats/h199.md)) |

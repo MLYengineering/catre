@@ -135,7 +135,8 @@ def stream(written):
     first = Journal()
     first.add('plane', brep206.PLANE, (), doubles(0, 0, 0)+b'\xee'+doubles(1, 1), False)
     records = first.encode()+written.records
-    head = (struct.pack('<I', 4)+b'H232')*2+b'\xa8\x06\x7a'+bytes(4)+struct.pack('<I', len(records))
+    # The number of records, and no group that is shown (H-239).
+    head = (struct.pack('<I', 4)+b'H232')*2+b'\xb5\x75'+count(written.count+1)+b'\x80\x17\0\xa8\x06\x7a'+bytes(4)+struct.pack('<I', len(records))
     return b'\1'+struct.pack('<I', len(head)+len(records))+head+records
 
 

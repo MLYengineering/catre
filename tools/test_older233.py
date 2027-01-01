@@ -107,6 +107,39 @@ def oldest(book, r):
     return data
 
 
+def first(book, r):
+    """One compact record of K5.13 as R6 to R17 write it: nothing left out, and the surface of a loop named by the face only."""
+    data = oldest(book, r)
+    if r.kind == b.PLANE:
+        s = b.surface(book, r.tag)
+        return b'\x80'+pack('<9d', *s.origin, *s.x, *s.y)+pack('<2d', 1, 1)+pack('<4d', *(s.domain or (-1., 1., -1., 1.)))
+    tags, i = o.names(data) if r.kind != b.CYLINDER else ([], 0)
+    if r.kind == b.LINE:
+        c = b.pcurve(book, r.tag)
+        return many(tags)+pack('<8d', *c.a, -6.6e302, *c.b, *c.span, 1)
+    if r.kind == b.CIRCLE:
+        return data[:-8]
+    if r.kind == b.CYLINDER:
+        return data[:-8]
+    if r.kind == b.FACE:
+        return data+b'\0'
+    if r.kind == b.EDGE:
+        return data[:i]+b'\1\0\x80'
+    if r.kind == b.LOOP:
+        return many(tags[:-1])+data[i:]
+    if r.kind == b.STATION:
+        return many(tags)+pack('<I', len(tags))+data[i+len(ident(len(tags))):]
+    return data
+
+
+def journal_first(rows, listed, texts=1):
+    """One text and no mark before the numbers."""
+    body = b''.join(b'\xe5\x0d\3'+pack('<HII', NUMBER[kind], len(data), tag)+data for tag, kind, data in rows)
+    text = b'CXR6'
+    out = (pack('<I', len(text))+text)*texts+ident(len(rows))+(many(listed) if listed is not None else b'')+b'\x17\0'+o.ENVELOPE_E5+bytes(4)+pack('<I', len(body))+body
+    return b'\1'+pack('<I', len(out))+out
+
+
 def journal_e5(rows, listed):
     body = b''.join(b'\xe5\x0d\3'+pack('<HII', NUMBER[kind], len(data), tag)+data for tag, kind, data in rows)
     text = b'V5R19'
@@ -155,7 +188,7 @@ class Translated(unittest.TestCase):
 
     def test_the_same_body_comes_back(self):
         new, shown, why = self.read()
-        self.assertEqual((shown, why, o.last(new, shown)), ((self.group,), {}, [self.body.solid.tag]))
+        self.assertEqual((shown, why, b.visible(new)), ((self.group,), {}, [self.body.solid.tag]))
         h = b.shape(new, b.solid(new, self.body.solid.tag))
         self.assertEqual(b.check(h, new), [])
         a, c = h.integrate(), self.body.integrate()
@@ -163,6 +196,42 @@ class Translated(unittest.TestCase):
         self.assertLess(b.dist(a['centroid'], c['centroid']), 1e-9)
         for tag, place in self.body.places.items():
             self.assertLess(b.dist(place, h.places[tag]), 1e-9)
+
+    def test_the_first_releases(self):
+        """R6 to R17: wider records, one text, no mark. The same body, and the list may be missing."""
+        kinds = {t: k for t, k, _ in self.rows}
+        rows = [(t, k, first(self.book, self.book.records[t]) if t != self.group else d) for t, k, d in self.rows]
+        for texts in (1, 2):
+            new, shown, why = o.book(journal_first(rows, [self.group], texts))
+            self.assertEqual((shown, why, b.visible(new)), ((self.group,), {}, [self.body.solid.tag]))
+            h = b.shape(new, b.solid(new, self.body.solid.tag))
+            self.assertEqual(b.check(h, new), [])
+            self.assertAlmostEqual(h.integrate()['volume'], self.body.integrate()['volume'], 6)
+        new, shown, _ = o.book(journal_first(rows, None))
+        self.assertEqual((shown, b.solids(new)), ((), [self.body.solid.tag]))
+        with self.assertRaisesRegex(b.Open, 'lists no group'):        # not "nothing is shown"
+            b.visible(new)
+        # A line whose last number is not one, and a loop that no face names, are refused.
+        line = next(t for t, k in kinds.items() if k == b.LINE)
+        bad = [(t, k, d[:-8]+pack('<d', 2) if t == line else d) for t, k, d in rows]
+        self.assertIn(line, o.book(journal_first(bad, [self.group]))[2])
+        _, _, why = o.book(journal_first([r for r in rows if r[1] != b.FACE], [self.group]))
+        self.assertEqual({t for t, k in kinds.items() if k == b.LOOP}, set(why))
+
+    def test_one_call_reads_every_form(self):
+        wide = [(t, k, oldest(self.book, self.book.records[t]) if t != self.group else d) for t, k, d in self.rows]
+        for stream in (b.extents(K5)[0], journal(self.rows, [self.group]), journal_e5(wide, [self.group])):
+            new = b.read(stream)
+            self.assertEqual(b.visible(new), [self.body.solid.tag])
+        with self.assertRaises(b.Open):
+            b.read(b'\1'+pack('<I', 4)+bytes(4))
+
+    def test_the_count_of_a_part(self):
+        from tools import survey240
+        got = survey240.table(survey240.count(K5))
+        self.assertEqual(got['compact']['files'], {'all': 1, 'show a volume': 1})
+        self.assertEqual(got['compact']['shown'], {k: 1 for k in ('volumes', 'product holds', 'placed', 'clean at 0.001 mm', 'clean at 0.01 mm')})
+        self.assertEqual(survey240.count(b'no part'), {'no geometry': 1})
 
     def test_order_and_numbers_of_the_records_do_not_matter(self):
         new, _, _ = self.read(self.rows[::-1])
