@@ -14,7 +14,7 @@ const { settle, imported } = await lib('settle'), { loose } = await lib('planes'
 const ask = `import sys, json
 from catre import studio
 raw = open(sys.argv[1], 'rb').read()
-out = dict(plan=None, notes=[], solid=None, unread=None)
+out = dict(plan=None, notes=[], solid=None, unread=None, mesh=None)
 try:
     out['plan'], out['notes'] = studio.read(raw)
 except ValueError as exc:
@@ -23,17 +23,21 @@ try:
     out['solid'] = studio.solid(raw)
 except ValueError as exc:
     out['unread'] = str(exc)
+try:
+    out['mesh'] = studio.shown(raw)
+except ValueError as exc:
+    out['no_mesh'] = str(exc)
 print(json.dumps(out))`;
 
 export function opened(file) {
   const r = spawnSync(process.env.PYTHON || 'python3', ['-c', ask, file], { cwd: new URL('../..', import.meta.url).pathname, maxBuffer: 1 << 30, encoding: 'utf8' });
   if (r.status) return { state: 'failed', notes: [r.stderr.trim().split('\n').at(-1)] };
-  const { plan, notes, solid: data, unread, refused } = JSON.parse(r.stdout), K = new Kernel(oc);
+  const { plan, notes, solid: data, unread, refused, mesh } = JSON.parse(r.stdout), K = new Kernel(oc);
   let solid = null, why = unread; if (data) try { solid = K.fromFaces(data); } catch (e) { why = e.message; }
   if (refused) return { state: 'refused', notes: [refused], solid: !!solid, unread: why };
   if (!plan.operations.length) return { state: 'no feature', notes, solid: !!solid, unread: why };
-  const made = settle(K, plan, solid, loose, data?.bodies), left = [...notes.filter(n => !made.same || !n.endsWith(WORD)), ...made.doubts], errors = Object.values(made.errors);
-  return { state: left.length ? 'in part' : errors.length ? 'not built' : imported(plan) ? 'solid' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, off: plan.operations.filter(o => o.off).length, left_out: plan.left_out || [], ...(plan.pending ? { pending: true } : {}), ...(plan.operations.some(o => o.kind === 'solid') ? { solids: plan.operations.filter(o => o.kind === 'solid').length } : {}), notes: left, errors, solid: !!solid, unread: why,
+  const made = settle(K, plan, solid, loose, data?.bodies, mesh), left = [...notes.filter(n => !made.same || !n.endsWith(WORD)), ...made.doubts], errors = Object.values(made.errors);
+  return { state: left.length ? 'in part' : errors.length ? 'not built' : imported(plan) ? 'solid' : 'completely', same: made.judged ? made.same : null, by: made.by, tried: made.tried, operations: plan.operations.length, off: plan.operations.filter(o => o.off).length, left_out: plan.left_out || [], ...(plan.pending ? { pending: true } : {}), ...(plan.operations.some(o => o.kind === 'solid') ? { solids: plan.operations.filter(o => o.kind === 'solid').length } : {}), notes: left, errors, solid: !!solid, unread: why,
     volume: made.shape && solid ? [K.volume(made.shape), K.volume(solid)].map(v => Math.round(v * 1000) / 1000) : null };
 }
 

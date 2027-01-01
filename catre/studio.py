@@ -1135,6 +1135,8 @@ def read(raw):
     if places:
         more['places'] = places
     notes += forms224.told(out)+lost+empty
+    if not out and not notes and not left:
+        out = _other_shown(raw, doc, notes)
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out, **more), notes if out or notes or left else [_bare(raw, doc)]
 
 
@@ -1149,6 +1151,24 @@ def _since(doc, ops, made):
                 s, rest = spot['result'], {k: v for k, v in spot.items() if k != 'result'}
                 name = made.get(s) or made.get(doc.owner.get(s))
                 op['places'][n] = rest if not several else dict(rest, after=name) if name else {k: v for k, v in rest.items() if k != 'on'} or None
+
+
+def _other_shown(raw, doc, notes):
+    """The solid of a row of another workbench, such as a loft, a cable or a ship plate, where no body holds a feature or a
+    solid. The history says which row it belongs to. Nothing in it can be edited here, so it is a solid like an imported one."""
+    from tools import solid224
+    stored = solid224.stored(raw)
+    rows = stored.rows_shown()
+    if not rows:
+        return []
+    o = doc.objects.get(rows[0], {})
+    name = doc.alias(rows[0]) if o else None
+    name = name or (f'{o["role"]}.{o.get("extra") or 1}' if o else 'Solid.1')
+    try:
+        return [dict(kind='solid', name=name, solid=stored.shown())]
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        notes.append(f'{name}: a solid without features, which is not read: {exc}')
+        return []
 
 
 def _bare(raw, doc):
@@ -1695,6 +1715,15 @@ def solid(raw):
         return solid224.stored(raw).shown()
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise Refused(f'the stored solid is not read: {exc}') from exc
+
+
+def shown(raw):
+    """The displayed mesh of a part, as points and triangles in mm: what was shown when it was saved (H-234)."""
+    from tools import shown234
+    try:
+        return shown234.mesh(raw)
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise Refused(f'the displayed mesh is not read: {exc}') from exc
 
 
 # ---------------------------------------------------------------- the one call

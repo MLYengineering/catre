@@ -80,6 +80,14 @@ class Stored:
         except ERRORS:
             return False
 
+    def rows_shown(self):
+        """The rows whose results are shown and hold a volume, the last result first."""
+        try:
+            form, history = self.read()
+            return [n for n, scopes in reversed(list(history.items())) if any(s['shown'] and form.volumes(s['body'])[0] for s in scopes)]
+        except ERRORS:
+            return []
+
     def shown(self):
         """All volumes among the results that are marked as shown, as one: `bodies` says of how many results. Two rows can have
         one result, such as a body and its last solid."""

@@ -10,57 +10,14 @@ at. It reads only.
 from collections import Counter
 import struct
 
-from tools import older162, rows172
+from tools import early237, older162, rows172
 from tools.older162 import LIST, Stop
 
 EMPTY_TABLE = b'\x7c\x03\x07\0\0\0\xfe'
+PACKED = 28          # the last version whose link rows keep the head of the older form
 
 # A kind of row has one type, and a type one kind, in all public parts of R19 to R21 (H-188, H-194): a catalogue and a
 # number. R18 writes the type of a row in the same form and no kind, so its kind is read here.
-CODES = {
-    '09dc6411000000eb35dc480000000001':
-        '''8:2DAxis_HDirection 9:2DAxis_VDirection 10:SolveManager 11:SketchSupport 12:2DPoint 13:2DLine 14:2DCircle
-        15:2DEllipse 18:2DSplineCurve 19:2DCstPoint 25:Intersected3DGeometrySet 27:Imported3DGeometry 28:2DAxis_Origin
-        34:2DDatum 36:R6ProjectedGeometrySet 38:R6SilhouetteGeometrySet 39:R7ProjectedGeometrySet
-        40:R7IntersectedGeometrySet 42:OffsetGeometrySet 43:R7Imported3DGeometry 53:Imported3DArc''',
-    '8086f01c00006ef135daebc0000b71b7':
-        '''3:Real 4:Integer 5:String 33:Check 34:Program 35:Formula 38:RelationExpFct 39:RelationExpPg 40:CheckSeverity
-        42:RelationSymetric 43:RelationSet 44:Boolean 56:LENGTH 60:ANGLE 72:MASS 79:VOLUME 89:AREA 173:DesignTable
-        174:DTSheet 175:DTTextSheet 177:ParameterSet''',
-    '09dc6411000000e935dc497800000001':
-        '''2:Site 4:Axis1 5:SweepLimitType 6:SimpleLimit 7:PrismLimitType 8:HoleLimitType 9:Limit 10:ChamferRibbon 11:Chamfer
-        12:CircPattern 18:CstEdgeRibbon 22:EdgeFillet 25:HoleCounterSunkType 26:HoleCounterBoredType 28:HoleLimit 29:Hole
-        30:Mirror 32:Pad 33:Pocket 34:RectPattern 36:Shaft 37:Groove 39:Shell 40:Split 43:Rib 44:Slot 47:Add 48:Remove
-        49:Intersect 50:Assemble 53:Profile 54:CenterCurve 55:UserPattern 57:CloseSurface 60:GenerativeTool 63:Thread
-        67:ExtrusionDomain 69:MultiPad''',
-    '8301432b000001b13918213200000001':
-        '''2:AxisSystem''',
-    '808998c700004e46364c066900098f57':
-        '''2:BrpBRedge 4:BrpIRedge 5:BrpRsur 6:BrpVertex 7:BrpWire 8:ShortBrpLocation''',
-    '09dc64110000011e35dc47a100000001':
-        '''4:MechanicalPart 7:GeometricalElement3D 10:Solid 13:MechanicalShapeFeature 16:FeatureAXIS 18:FeatureFSUR
-        19:FeatureRSUR 20:FeatureFEDGE 21:FeatureREDGE 22:FeatureFVERTEX 23:FeatureBORDERREDGE 24:FeatureWIREREDGE
-        25:FeatureBORDERFVERTEX 26:FeatureWIREFVERTEX 30:ConstraintDYS 54:CstAttr_Mode 55:CstAttr_Side
-        56:CstAttr_Orientation 57:CstAttr_Parallelism 59:CstAttr_Dimension 60:CstAttr_DimensionAxis 62:MechanicalTool
-        68:DefaultValuesBag 69:MechanicalPartProperties 71:dimension3d 72:iconicDimension3d 74:MFparameter 76:MFiconsPlug
-        77:GSMTool 87:MfInput 106:HybridBody 120:FeatureIntersectionEdge''',
-    '809be8250000584b36fa40d80008119e':
-        '''4:GSMMonoDim 5:GSMBiDim 9:GSMInternal 10:GSMPoint 11:GSMPointCoord 12:GSMPointOnSurface 13:GSMPointOnPlane
-        14:GSMPointOnCurve 15:GSMPointCenter 17:GSMLine 18:GSMLinePtPt 19:GSMLinePtDir 22:GSMLineNormal 24:GSMCircle
-        25:GSMCircleCtrRad 33:GSMCurve 38:GSMDirection 40:GSMPlane 43:GSMPlane2Lines 46:GSMPlaneTangent 47:GSMPlaneNormal
-        48:GSMPlaneOffset 49:GSMPlaneOffsetPt 50:GSMPlaneAngle 59:GSMLoft 64:GSMIntersect 65:GSMProject 66:GSMAssemble
-        68:GSMSplit 73:GSMScaling 74:GSMSymmetry 76:GSMTranslate 92:GSMHelix 128:GSMLineCorner 187:GSMAxisExplicit''',
-    '09dc64110000010335dc485300000001':
-        '''2:PRTSketch''',
-}
-CODES = {bytes.fromhex(family): {int(n): kind for n, _, kind in (w.partition(':') for w in text.split())} for family, text in CODES.items()}
-
-
-def kind_of(body):
-    """The kind that the record of a type stands for, or None."""
-    return CODES.get(body[2:18], {}).get(struct.unpack_from('<I', body, 25)[0]) if len(body) == 46 and body[18:25] == b'\7\0\0\0\5\0\t' else None
-
-
 def record(r):
     """E5, a length and the bytes of a type."""
     r.need(r.byte() == 0xe5, 'type record')
@@ -113,19 +70,19 @@ class Row(rows172.Row):
         self.need(self.p == end, 'header end')
 
     def early_header(self, o, end):
-        """R18 keeps the order of the older form: three numbers, a stamp, the flag, the serial. No kind, but the type
-        of the row says which it is. Where that is not known the role stands for it."""
+        """R17 and R18 keep the order of the older form: three numbers, a stamp, the flag, the serial. No kind."""
         o['first'] = 0
         o['role'] = o['kind'] = self.word('role')
         o['ident'] = self.compact('ident', 'own')
         o['second'], o['third'] = self.compact(), self.compact()
+        stamp = self.p
         if self.b[self.p:self.p+2] == b'\xfe\xf6':
             self.p += 18
         else:
             self.need(self.peek() == 0x80, 'stamp')
             self.compact()
             self.p += 1
-        o['flag_at'] = self.p
+        o['flag_at'], o['stamp_span'] = self.p, (stamp, self.p)
         o['flag'] = self.byte()
         o['flag2'] = self.byte()
         if o['flag'] & older162.EXTRA:
@@ -134,8 +91,11 @@ class Row(rows172.Row):
         o['serial'] = self.uint()
         o['mark'] = self.byte()
         o['names'] = [self.word() for _ in range(self.compact())]
+        o['type_at'] = self.p
         self.type(o)
-        o['kind'] = o['tag'] and 1 <= o['tag'] <= len(self.types) and kind_of(self.types[o['tag']-1][1]) or o['role']
+        # H-237: bit 01 says here what 08 says later, bit 04 is the same. The type says the kind.
+        o['early_flag'], o['flag'] = o['flag'], o['flag'] & 4 | (o['flag'] & older162.EXTRA) << 3
+        o['kind'] = early237.kind_of(self.types[o['tag']-1][1]) if o['tag'] else o['role']
         o['first'] = int(o['serial'] == 1)
         self.need(self.p == end, 'header end')
 
@@ -240,6 +200,8 @@ class Row(rows172.Row):
         """The link row. R19 and R20 say in the head what R21 says in a mark: a type, an object it is
         made after, or both."""
         lead = self.b[self.p+6]
+        if self.early == PACKED:
+            return self.packed_link(o)
         if o.get('opaque') or lead == 1:
             return super().link(o)
         out = dict(at=self.p, owner=None, links={}, spans={})
@@ -263,6 +225,52 @@ class Row(rows172.Row):
         if head & 0x10:
             out['owner'] = self.compact('serial', 'owner')
         if head & 0x40:
+            out['position'] = self.compact()
+        self.entries(o, out, end)
+        return out
+
+    def packed_link(self, o):
+        """H-237. Version 28 keeps the head of the older form: the place of the type above four flag bits."""
+        out = dict(at=self.p, owner=None, links={}, spans={})
+        end = self.frame(9)
+        self.need(end == self.stop, 'row end')
+        if o.get('opaque'):
+            self.need(self.byte() == 0xfe, 'short link row')
+            out.update(opaque=True, owner=None if self.peek() == 0xfe else self.compact('serial', 'owner'))
+            self.p = end
+            return out
+        head = out['head'] = self.byte()
+        index = head >> 4
+        if not index and self.peek() == 0xfd:
+            self.p += 1
+            index = self.compact('tag', 'link')
+        self.need(not head & 8, 'link head bits')
+        self.need(index == o['tag'], 'type of the link row')
+        if index:
+            out['tag'] = index
+        elif self.peek() == 0xe5:
+            out['type'] = record(self)      # the type stands here and nowhere else
+            self.compact()
+        else:
+            # No type: the kind is named here, behind the type it is made after, if any.
+            self.need(self.byte() == 0xfe, 'named kind')
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['model'] = self.target()
+            out['kind_name'] = self.word('kind')
+        if head & 1:
+            out['model'] = self.target()
+        if head & 2:
+            out['extra'] = self.compact()
+        if head & 4:
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['owner'] = self.compact('serial', 'owner')
+        if self.peek() == 0xfe:
+            self.p += 1
+        else:
             out['position'] = self.compact()
         self.entries(o, out, end)
         return out
@@ -314,11 +322,13 @@ class Spec(rows172.Spec):
         r = Row(b, 4, len(b), [])
         self.version = r.compact()
         old = b.find(EMPTY_TABLE, 0, 512)
+        if self.version < 31 and old < 0:
+            old = b.find(b'\x7c\x03', 0, 512)        # not empty: catalogues from outside CATIA (H-237)
         new = b.find(b'\x7c\x0c', 0, 512)
         self.inline = old > 0 and not 0 < new < old
         self.types_at = old if self.inline else new
         need(self.types_at > 8, 'type table')
-        self.early = self.version < 31
+        self.early = self.version if self.version < 31 else 0
         self.directory = struct.unpack_from('<I', b, self.types_at-4)[0]
         need(b[self.directory:self.directory+2] == b'\x7c\x02', 'directory')
         self.dictionary_end = self.directory+struct.unpack_from('<I', b, self.directory+2)[0]
@@ -330,6 +340,7 @@ class Spec(rows172.Spec):
             n = r.compact()
             self.types_count_at = (self.types_at+6, r.p)
             self.types = self._types(r, n, types_end)
+        self.made_from = early237.made_from(b[self.types_at:types_end]) if self.early else {}
         r = Row(b, types_end, len(b), self.words)
         self.count = r.compact()
         self.count_at = (types_end, r.p)
@@ -385,5 +396,7 @@ class Spec(rows172.Spec):
         c, d = self.link_spans[index]
         k = self.row_class(self.data, c, d, self.words, self.types, self.inline, self.early)
         link = k.link(o)
+        if self.early and ('kind_name' in link or 'type' in link):
+            o['kind'] = link.get('kind_name') or early237.kind_of(link['type'])
         o['frames'], link['frames'] = r.frames, k.frames
         return o, link, r.tokens, k.tokens

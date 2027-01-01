@@ -280,8 +280,11 @@ class Imported(unittest.TestCase):
     def test_a_part_with_neither(self):
         rows, _ = bare(part('native/K5_13'))
         rows.put(rows.body, '_FtrList', LIST, 0xe4, '', 'link E8', [])
-        self.assertEqual(studio.read(rows.raw())[1], ['the part shows a solid that none of its bodies names, and it holds no feature that is read'])
-        with mock.patch.object(solid224.Stored, 'holds', lambda self: False):
+        # A solid that no body names belongs to a row of another kind, a loft or a cable. It opens as a solid, by the name of that row.
+        back, notes = studio.read(rows.raw())
+        self.assertEqual(([o['kind'] for o in back['operations']], notes), (['solid'], []))
+        self.assertAlmostEqual(back['operations'][0]['solid']['volume'], studio.solid(rows.raw())['volume'], 6)
+        with mock.patch.object(solid224.Stored, 'holds', lambda self: False), mock.patch.object(solid224.Stored, 'rows_shown', lambda self: []):
             self.assertEqual(studio.read(rows.raw())[1], ['the part holds no solid and no feature, only 2 sketches'])
 
 

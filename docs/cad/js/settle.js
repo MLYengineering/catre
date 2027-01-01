@@ -1,6 +1,7 @@
 // Where a CATPart does not say to which side something goes, its stored solid does: every reading is built and the one
 // that gives that solid is taken. What no reading gives stays open, and the plan says so.
 import { toFeatures } from './plan.js';
+import { judge } from './shown.js';
 
 const MOST = 64;                                   // readings that are built for one part
 
@@ -44,24 +45,27 @@ export const imported = plan => plan.operations.length > 0 && plan.operations.ev
 // how many bodies it is. One is that of the PartBody, or of the only body there is. Several are compared together.
 // Where the work object stands before later features, a part stores the solid up to there. `upto` counts the features of
 // the document that stand before it.
-export function settle(K, plan, solid, loose = p => p, bodies = 1) {
+// Where the stored solid does not read, `mesh` is what the part displays (H-234), all its bodies together. It can tell as well.
+export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) {
+  const by = solid ? 'solid' : mesh?.triangles?.length ? 'mesh' : null; let judged = !!solid;
+  const right = shape => { if (solid) return same(K, shape, solid); const { verdict } = judge(K, shape, mesh); if (verdict) judged = true; return verdict === 'same'; };
   plan = embodied(K, plan);
   // A solid that reaches out of the box stored beside it was not read rightly.
   const doubts = plan.operations.filter(op => op.box === false).map(op => `${op.name}: its faces reach out of the box that CATIA stored beside them`);
   const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, ...op }) => ({ ...op, ...either?.[0] })) }];
   let first = null;
   const build = (p, whole = true) => {
-    const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = bodies > 1 && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
+    const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
     return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length };
   };
   // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
-  const placed = solid && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];
-  for (const p of solid ? [...ways, ...placed] : ways.slice(0, 1)) for (const whole of plan.current ? [false, true] : [true]) {
+  const placed = by && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];
+  for (const p of by ? [...ways, ...placed] : ways.slice(0, 1)) for (const whole of plan.current ? [false, true] : [true]) {
     let r = build(p, whole);
     // A sketch whose face has another name here stands in its own place instead.
     if (r.count) { const q = build(loose(p), whole); if (q.count < r.count) r = q; }
-    if (solid && r.shape && !r.count && same(K, r.shape, solid)) return { ...r, same: true, tried: ways.length, doubts };
+    if (by && r.shape && !r.count && right(r.shape)) return { ...r, same: true, by, judged, tried: ways.length, doubts };
     if (!first || r.count < first.count) first = r;
   }
-  return { ...first, same: false, tried: ways.length, doubts };
+  return { ...first, same: false, by, judged, tried: ways.length, doubts };
 }

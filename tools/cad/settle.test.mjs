@@ -113,3 +113,11 @@ test('a broken solid is an error of the feature that broke it', () => {
   assert.equal(K.broke(f, { ...good, body: bad }, { ...good, body: { ...bad } }), false); assert.equal(K.broke(f, good, { ...good, body: bad, tools: { x: { tools: [bad] } } }), false);
   const edge = [side([0, 0], [60, 0]), { feature: 'A', face: 'end' }]; gives([BLOCK, { kind: 'fillet', name: 'F', radius: 2, edges: [edge] }], V - (4 - PI) * 60);
 });
+test('without a stored solid the displayed mesh decides', () => {
+  const shown = r => { const m = r.K.mesh(r.state.body), points = [], at = new Map(), ids = []; for (let i = 0; i < m.positions.length; i += 3) { const p = [...m.positions.slice(i, i + 3)], k = p.map(x => x.toFixed(4)).join(); if (!at.has(k)) { at.set(k, points.length); points.push(p); } ids.push(at.get(k)); } const triangles = []; for (let i = 0; i < m.indices.length; i += 3) triangles.push([...m.indices.slice(i, i + 3)].map(j => ids[j])); return { points, triangles, closed: true }; };
+  const cut = { kind: 'chamfer', name: 'C', length: 2, length2: 3, edges: [[side([0, 0], [60, 0]), { feature: 'A', face: 'end' }]], either: [{}, { flip: true }] }, plan = { name: 'T', operations: [BLOCK, cut] };
+  for (const flip of [false, true]) { const r = settle(new Kernel(oc), plan, null, undefined, 1, shown(built([BLOCK, { ...cut, either: undefined, ...(flip ? { flip } : {}) }]))); assert.deepEqual([r.same, r.by, r.judged, !!r.plan.operations[1].flip], [true, 'mesh', true, flip]); }
+  const other = settle(new Kernel(oc), plan, null, undefined, 1, shown(built([BLOCK]))); assert.deepEqual([other.same, other.judged], [false, true]);
+  // No mesh, or one of nothing, says nothing.
+  for (const mesh of [null, { points: [], triangles: [] }]) { const r = settle(new Kernel(oc), plan, null, undefined, 1, mesh); assert.deepEqual([r.same, r.judged, r.tried], [false, false, 2]); }
+});

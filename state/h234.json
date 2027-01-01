@@ -49,5 +49,23 @@
    135
   ]
  },
- "native": "none"
+ "native": "none",
+ "final_form": {
+  "reader": "c22a066",
+  "parts": 172,
+  "stored solid equal": {
+   "same": 97,
+   "other": 0
+  },
+  "stored solid differs": {
+   "same": 0,
+   "other": 2
+  },
+  "stored solid not read": {
+   "same": 67,
+   "other": 3,
+   "none": 3
+  },
+  "largest_spare_of_a_right_part": 0.55
+ }
 }

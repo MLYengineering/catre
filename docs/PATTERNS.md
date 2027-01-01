@@ -172,7 +172,7 @@ What a file holds once CATIA has built a feature. `python3 -m tools.built226 PAR
 
 ## Is a rebuilt solid the right one? · H-234, adjusted on the parts it is measured on
 
-Do not compare volumes with CATIA's mesh: it may show a circle as an octagon. Its corners lie exactly on the faces. So ask whether all corners are on the skin, whether the corners of each triangle share a face, and whether every sharp edge has corners. `judge` in `tools/cad/shown.mjs`, [note](../formats/h234.md).
+Do not compare volumes with CATIA's mesh: it may show a circle as an octagon. Its corners lie exactly on the faces. So ask whether all corners are on the skin, whether the corners of each triangle share a face, and whether every sharp edge has corners. Where the mesh is closed, also whether every face holds a triangle and the volume is right but for the chords. `judge` in `tools/cad/shown.mjs`, [note](../formats/h234.md).
 
 ## Placement · H-198, reference planes checked
 
