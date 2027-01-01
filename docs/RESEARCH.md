@@ -473,3 +473,5 @@ Acceptance of a native-source edit remains open.
 [H-151](../formats/h151.md) · Candidate for the K7 save failure. Six unresolved descriptors across 112 inputs all belong to three variants of the same two-Pad design. An additional BrepAccess symbol resolves the two types at both heights. The solid, display and cadmpeg checks cannot distinguish the two catalogs. A clean native save and edit remain open.
 
 [H-201](../formats/h201.md) · Candidate for writing a whole design. [catre CAD](CAD.md) compiles pads, pockets and holes with free outlines on three planes into one R21 specification and reads the same design back. Its modeller matches 36 of 36 native volumes. Native acceptance of the written tree is open.
+
+[H-212](../formats/h212.md) · Candidate for eight more kinds of feature. Shafts, grooves, edge fillets, chamfers, mirrors, circular patterns, threads and countersunk holes are written row by row from the recipes of public parts and keep them in every check. None has been opened in CATIA.

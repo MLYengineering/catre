@@ -15,6 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT/'docs/cad/py/catre.zip'
 PACKAGES = ('catre', 'tools', 'examples')
+DATA = ('state/h212.json',)                         # read by tools.native212
 
 
 def reached(start='catre.studio'):
@@ -44,7 +45,7 @@ def reached(start='catre.studio'):
 def build():
     out = BytesIO()
     with zipfile.ZipFile(out, 'w') as z:
-        for path in reached():
+        for path in [*reached(), *(ROOT/name for name in DATA)]:
             z.writestr(zipfile.ZipInfo(path.relative_to(ROOT).as_posix(), (1980, 1, 1, 0, 0, 0)),
                        path.read_text(encoding='utf-8'), zipfile.ZIP_DEFLATED, 9)
     return out.getvalue()
