@@ -569,6 +569,21 @@ def threaded(rows, op, after):
     return at
 
 
+def hollowed(rows, op, after):
+    """A Shell that opens faces of earlier pads and pockets."""
+    features = rows.features()
+    at = rows.make('Shell', op['name'], {('the feature', 'FaceList'): None}, {'.IntOffset': op['inside'], '.ExtOffset': op['outside'], '.MaxDeviation': 0.1}, ['.ExtOffset', '.IntOffset'])
+    head = at['the feature']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    faces = [_named(rows, 'shell', head, [ref], after)[0] for ref in op['faces']]
+    rows.put(head, 'FaceList', LINK, 0xe4, '', 'link E8', [('to', s) for s in faces])
+    listed = [s for s in rows.link(head, '_FtrList') if s not in faces]
+    k = next((i for i, s in enumerate(listed) if rows.kind(s) == 'MFparameter'), len(listed))
+    rows.put(head, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', s) for s in listed[:k]+faces+listed[k:]])
+    return at
+
+
 def driven(rows, feature, size):
     """The row that puts a dimension of a feature in force."""
     q = rows.add('MFparameter', feature)
@@ -628,7 +643,7 @@ def sunk(rows, op):
     rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
 
 
-NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded)
+NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded, shell=hollowed)
 
 
 def extend(raw, ops):
@@ -688,6 +703,8 @@ def read(raw):
                 n, step = size(s, 'AngularNumber'), size(s, 'AngularStep')
                 demand(size(s, 'RadialNumber') == 1 and abs(abs(n*step)-360) < 1e-6, 'it is not one even ring')
                 out[s] = dict(kind='circpattern', name=name(s), axis={'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[_named_plane(rows, rows.link(s, 'Direction'))], count=n)
+            elif kind == 'Shell':
+                out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), faces=[_face(rows, q, name) for q in rows.link(s, 'FaceList')])
             elif kind == 'Thread':
                 out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
                               face=_face(rows, rows.link(s, 'FaceSupport'), name), limit=_face(rows, rows.link(s, 'FaceLimit'), name))

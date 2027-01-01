@@ -590,7 +590,7 @@ export class Kernel {
         let made = s ? skin(b, -s) : null;
         if (out) { const o = skin(b, out); made = made ? this.boolean('Fuse', made, [o], f.id) : o; }
         need(this.volume(made.shape) > 0, 'the wall is too thick for this shape');
-        note({ open: open.map(i => t.faceInfo[i]) });
+        note({ open: open.map(i => t.faceInfo[i]), names: open.map(i => b.names.filter(n => n === b.names[i]).length === 1 ? b.names[i] : null) });
         state.body = made;
         return;
       }

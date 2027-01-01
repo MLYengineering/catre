@@ -122,7 +122,7 @@ def _profile(p, what):
 
 
 # Features added row by row after the recipes of H-194 (tools.native212).
-NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'circpattern', 'thread')
+NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'circpattern', 'thread', 'shell')
 
 
 def _wall(ref, before, what, words=('end', 'start', 'side')):
@@ -170,6 +170,12 @@ def _native(op, name, before):
         demand(type(op.get('count')) is int and 2 <= op['count'] <= 200, f'{name}: 2 to 200 instances')
         demand(before[-1]['kind'] in ('pad', 'pocket', 'hole', 'shaft', 'groove'), f'{name}: it repeats the feature before it')
         return dict(kind=kind, name=name, axis=op['axis'], count=op['count'])
+    if kind == 'shell':
+        faces = op.get('faces')
+        demand(type(faces) is list and 1 <= len(faces) <= 50, f'{name}: a shell opens at least one face')
+        new = dict(kind=kind, name=name, inside=_number(op.get('inside', 0), name, 0), outside=_number(op.get('outside', 0), name, 0), faces=[_wall(f, before, name) for f in faces])
+        demand(new['inside']+new['outside'] > 0, f'{name}: the wall has no thickness')
+        return new
     face = _wall(op.get('face'), before, name, ('side',))
     made = next(o for o in before if o['name'] == face['feature'])
     demand('circle' in made['profile'], f'{name}: a thread needs the wall of a round pad or pocket')
@@ -1097,6 +1103,8 @@ def agrees(plan, other):
                     same = _level(a, b)
                 elif k == 'edges':
                     same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))
+                elif k == 'faces':
+                    same = _faces(a[k]) == _faces(b[k])
                 elif k in ('face', 'limit'):
                     same = _faces([a[k]]) == _faces([b[k]])
                 else:

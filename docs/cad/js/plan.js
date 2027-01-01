@@ -144,6 +144,8 @@ export function fromFeatures(K, doc, built) {
       } else if (f.type === 'thread') {
         try { const t = seen.thread; if (t.left) throw new Error('left-hand'); const [wall, cap] = seen.names.map(face); made = [{ kind: 'thread', name: f.name, face: wall, limit: cap, diameter: t.nominal, pitch: clean(t.pitch), depth: clean(t.depth) }]; }
         catch { left.push(f.name); continue; }
+      } else if (f.type === 'shell') {
+        made = [{ kind: 'shell', name: f.name, inside: clean(V(f.thickness)), outside: clean(V(f.outside ?? 0)), faces: seen.names.map(face) }];
       } else if (ring(f, seen)) {
         made = [{ kind: 'circpattern', name: f.name, axis: ring(f, seen), count: seen.turns.length + 1 }];
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
@@ -286,6 +288,7 @@ export function toFeatures(plan) {
     const id = fresh('f'), edge = pair => ({ k: 'edge', f: pair.map(named).sort() });
     if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
     if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: 'angle', length: op.length, length2: op.length, angle: 45, edges: op.edges.map(edge) }); return; }
+    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => ({ k: 'face', f: named(t) })) }); return; }
     if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.plane, features: [] }); return; }
     if (op.kind === 'circpattern') { out.push({ id, type: 'circpattern', name: op.name, axis: op.axis, count: op.count, mode: 'full', angle: 360, features: [made.get(plan.operations[n - 1].name).id] }); return; }
     if (op.kind === 'thread') { const wall = named(op.face), limit = op.limit.face, cap = made.get(op.face.feature); out.push({ id, type: 'thread', name: op.name, faces: [{ k: 'face', f: wall }], depth: op.depth, pitch: op.pitch, ...((limit === 'start') === cap.up ? { reverse: true } : {}) }); return; }

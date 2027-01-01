@@ -120,10 +120,15 @@ main{grid-template-columns:minmax(0,1fr)}
 #makepart{margin-left:auto}
 #bar button{min-width:50px;min-height:44px}
 .node{min-height:40px}
-#menus>div>button{padding:9px 7px}
+#menus>div>button{padding:9px 6px}
+#makepart{padding:8px 10px;white-space:nowrap}
+header{gap:4px;padding-left:8px;padding-right:8px}
 .menu button{min-height:42px;align-items:center}
 .brand{font-size:0;margin-right:0}
-#compass{grid-template-columns:repeat(2,auto)}
+#compass{grid-template-columns:repeat(2,auto);right:8px}
 #compass button:nth-child(n+5){display:none}
 footer #coords{display:none}
+body,main,#view{min-width:0;max-width:100vw}
+footer{gap:10px;padding:4px 8px}footer #status{overflow:hidden;text-overflow:ellipsis}
 }
+@media(max-width:380px){#menus>div>button{padding:9px 3px}#makepart{padding:8px}}
