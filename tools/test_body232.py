@@ -240,14 +240,22 @@ class Bodies(unittest.TestCase):
         self.assertEqual(seen, 22)
 
     def test_records_stand_behind_those_of_a_part(self):
-        """Distances only: the same bytes behind the records of K5.13. The head and foot of that stream are left alone,
-        so this is no stream for a part."""
+        """Distances only: the same bytes behind the records of K5.13. The preface states how many records there are and
+        their size. Left as it was, nobody sees the new ones. The foot is left alone, so this is no stream for a part."""
         cgm, _, _ = brep206.extents((ROOT/'examples/native/K5_13.CATPart').read_bytes())
         book = brep206.walk(cgm)
         body, want = link()
         made = write(body)
-        whole = cgm[5:book.end]+made.records+cgm[book.end:]
-        whole = b'\1'+len(whole).to_bytes(4, 'little')+whole
+        framed = lambda inner: b'\1'+len(inner).to_bytes(4, 'little')+inner
+        self.assertEqual(set(brep206.walk(framed(cgm[5:book.end]+made.records+cgm[book.end:])).records), set(book.records))
+        at = 5
+        for _ in range(2):
+            at += 4+int.from_bytes(cgm[at:at+4], 'little')
+        at += 2
+        _, behind = brep206.counter(cgm, at)
+        size = (book.end-book.begin+len(made.records)).to_bytes(4, 'little')
+        head = cgm[5:at]+count(len(book.records)+made.count)+cgm[behind:book.begin-4]+size
+        whole = framed(head+cgm[book.begin:book.end]+made.records+cgm[book.end:])
         more, up = brep206.walk(whole), made.after(max(book.records))
         self.assertEqual(len(more.records), len(book.records)+made.count)
         self.assertAlmostEqual(brep206.shape(more, brep206.solid(more, up.solid)).integrate()['volume']/want, 1, 12)
