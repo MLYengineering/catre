@@ -19,8 +19,9 @@ from .through63 import Through
 def _stock(plan, *, signed=False, polygon=False, slot_stock=False):
     need(not slot_stock or polygon, 'extended drilling requires a convex polygon')
     wires = mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
+    limit = 'eleven' if slot_stock else 'seven'
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
-         and len(plan.bores) <= len(wires), 'expected a Pad within the through Hole limit')
+         and len(plan.bores) <= len(wires), f'expected a Pad with up to {limit} bores only')
     counts = section_profile.SHARP_SIDES if polygon else (4, 6, 8) if signed else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
