@@ -48,8 +48,12 @@ export function ahead(K, features, upto = features.length, closing = false) {
     return tools.some(t => { const [lo, hi] = K.along(t.shape, frame), up = hi > -lo, end = up ? hi : lo; let rest; try { rest = K.pieces(K.boolean('Cut', t, [before], `${f.id}:through`)); } catch { return false; /* all of it is material */ } return rest.some(q => { const [a, b] = K.along(q.shape, frame); return up ? a < 1e-4 && b > end - 1e-4 : b > -1e-4 && a < end + 1e-4; }); });
   };
   const idle = k => nothing(k) || closing && through(k);
-  for (let k = 0; k < upto; k++) if (runs(list[k]) && idle(k)) {
-    const kept = list; list = list.map((f, i) => i === k ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else found = true;
+  // Several outlines of one sketch are one feature in CATIA and several here, named B, B_2, B_3. CATIA decides for the whole profile:
+  // where one of them turns they all do, also those with a wall ahead. So it was in a public design with four circles (H-199).
+  const ends = f => JSON.stringify([f.type, f.reverse, f.limit, f.limit1, f.limit2]), base = k => { const m = /^(.*)_\d+$/.exec(list[k].name || ''); return m && list.slice(0, k).some(g => g.name === m[1] && ends(g) === ends(list[k])) ? m[1] : list[k].name; }, done = new Set();
+  for (let k = 0; k < upto; k++) if (runs(list[k]) && !done.has(k) && idle(k)) {
+    const kept = list, own = base(k), all = list.map((_, i) => i).filter(i => i === k || i < upto && runs(list[i]) && ends(list[i]) === ends(list[k]) && base(i) === own);
+    list = list.map((f, i) => all.includes(i) ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else { found = true; all.forEach(i => done.add(i)); }
   }
   return found ? list : null;
 }

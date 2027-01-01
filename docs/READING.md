@@ -30,8 +30,9 @@ and all three were wrong.
 **The other 314** at fcd3bad: 145 open in part, 68 are read but the modeller reports an error, 84 have no feature that is read,
 empty parts and bare wireframe included, 17 are refused or gave no answer on a busy machine.
 
-**Counted since:** at 92de8f0 ([#148](https://github.com/MLYengineering/catre/pull/148)) 280 of the 295 are right and 7 are not the same. In #150 the 16 with a long
-thread are complete and right, the full count is running.
+**Counted since:** at 92de8f0 ([#148](https://github.com/MLYengineering/catre/pull/148)) 280 of the 295 are right and 7 are not the same. **At 98b9527
+([#150](https://github.com/MLYengineering/catre/pull/150)): 312 completely, 297 right, 7 not the same, 8 without a verdict, and 213 imported solids. Together 525 of 823.** 16,581
+constraints of sketches are taken over and 99 left out, in 423 designs. In #152 the six with gaps and the import beside its copy are right, the full count is running.
 
 **What came after this count, and is not in it:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
 constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148) and [#150](https://github.com/MLYengineering/catre/pull/150).
@@ -41,7 +42,7 @@ constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148
 | Built, stored, mm³ | Cause | Where it stands |
 |---|---|---|
 | 4,896.9 / 4,851.4 and 17,310.7 / 17,143.4 | a body of a Hole and its copies is taken away, and only the first was | **done** in #148 |
-| 94,464.2 / 94,214.1 | four circles cut up to next. A rib stands in front of a part of two of them | **done** in #150 |
+| 94,464.2 / 94,214.1 | four circles cut up to next. A rib stands in front of two of them, and CATIA turns the whole profile | **done**: where one outline of a sketch turns, all of them do. In #150 each was still decided alone |
 | 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | **done**: the import is built from its own faces, so the other body is held against what is shown |
 | 62,601.8 / 62,647.7 | a CircPattern of a threaded Hole | open |
 | 15,229.8 / 15,244.7 | a Rib along CATIA's spline | open |

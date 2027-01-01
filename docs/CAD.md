@@ -79,7 +79,11 @@ parameters and one relation for each formula, in the form of 12,005 public ones.
 its unit. Where the kinds do not fit, as in a length times a length, the text makes plain numbers first and gives what the program gives. Each
 formula is worked out again by a reader made from public parts ([tools.formulas246](../tools/formulas246.py)), and one that gives another number is left out
 and named. `round`, `floor` and `ceil` stay numbers. A complete plate holds the numbers alone. Its dialog offers the tree with formulas as a second file. No
-CATIA has built a part with formulas made this way. Those of an opened part are counted and not taken over yet.
+CATIA has built a part with formulas made this way.
+
+An opened part brings its parameters and formulas along. What CATIA adds in metres gets its factor, and a dimension that other dimensions
+follow becomes a parameter here, because a formula of this program can name nothing else. A formula counts only if it gives the number
+the part stores. The dialog says how many came along. Rules and programs do not.
 
 ## Change a number and keep the file
 

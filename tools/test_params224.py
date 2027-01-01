@@ -46,7 +46,26 @@ class Written(unittest.TestCase):
         spec = rows172.specification(raw)
         self.assertEqual([f[0]['kind'] for f in seen187.inputs(seen187.read(spec)) if seen187.verdict(f[2], f[3]) in ('later', 'earlier')], [])
         back, notes = studio.read(raw)
-        self.assertEqual((notes, back['formulas'], studio.agrees(studio.checked(design(PAD, self.hole(), ROW, ROUND)), back)), ([], 9, []))
+        self.assertEqual((notes, back.get('formulas'), studio.agrees(studio.checked(design(PAD, self.hole(), ROW, ROUND)), back)), ([], None, []))
+
+    def test_they_are_read_with_what_they_drive(self):
+        raw = studio.write(design(PAD, self.hole(), ROW, ROUND), 'specification')[0]
+        back = studio.read(raw)[0]
+        self.assertEqual([(p['name'], p['kind'], p['value']) for p in back['parameters']], [(p['name'], p['kind'], p['value']) for p in PARAMETERS])
+        where = lambda w: w.get('name') or (f'{w["op"][0]}.{w["dimension"]}' if 'op' in w else 'sketch')
+        self.assertEqual([(where(r['to']), r['body'], [where(w) for w in r['on']]) for r in back['relations']],
+                         [('Height', '#1_ /3', ['Width']), ('Pad.1.to', '#1_ ', ['Height']), ('sketch', '#1_ ', ['Width']), ('sketch', '#1_ ', ['Turn']), ('H.diameter', '#1_ /12', ['Width']),
+                          ('H.depth', '#1_ -12mm', ['Height']), ('R.count', '#1_ ', ['N']), ('R.step', '#1_ *#2_ ', ['Width', 'Part']), ('F.radius', '#1_ /10', ['Height'])])
+        # The same text in the reader made from public parts, and what both take for the number.
+        self.assertEqual([(r['body'], r['to']['value']) for r in back['relations']], [(r['body'], r['stored']) for r in relations(raw)])
+        # One that is switched off drives nothing. One with an unknown value beside it is counted.
+        rows = native212.Rows(raw)
+        first, second = [s for s, o in rows.rows.items() if o['kind'] == 'RelationExpFct'][:2]
+        rows.rows[rows.link(first, 'active')]['parameter']['value'] = 1
+        text = rows.link(second, 'expression')
+        rows.rows[text]['fields'] = [f for f in rows.rows[text]['fields'] if f['name'] != 'body']
+        back = studio.read(rows.raw())[0]
+        self.assertEqual((len(back['relations']), back['formulas']), (7, 1))
 
     def test_the_rows_of_one_formula(self):
         rows = native212.Rows(studio.write(design(PAD), 'specification')[0])

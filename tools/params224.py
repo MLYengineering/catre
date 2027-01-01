@@ -156,3 +156,87 @@ def _row(rows, op, dimension):
         s = rows.link(s, 'TypeObject')
     found = [q for q in rows.group(s) if 'parameter' in rows.rows[q] and rows.rows[q]['role'] == where] if isinstance(s, int) else []
     return found[0] if len(found) == 1 else None
+
+
+# ---------------------------------------------------------------- reading
+
+ROLES = {'Hole': dict(Diameter='diameter'), 'EdgeFillet': dict(Radius='radius'), 'Chamfer': dict(Length1='length'), 'GSMPlane': dict(Offset='offset'),
+         'RectPattern': dict(Step1='step', Step2='step2', Nb1='count', Nb2='count2'), 'CircPattern': dict(AngularStep='step', AngularNumber='count'),
+         **{k: dict(FirstAngle='angle0', SecondAngle='angle1') for k in ('Shaft', 'Groove')}}
+MOST = 2000
+
+
+def _many(found):
+    return [t[0] if isinstance(t, tuple) else t for t in (found if isinstance(found, list) else [] if found is None else [found])]
+
+
+def read(doc, features, sketches):
+    """`parameters` and `relations` of an opened part, and how many relations are not among them.
+
+    features: [(serial, kind, [names of its operations])], sketches: the keys of the sketches that are handed over.
+    A value is named as {name} for a parameter, {op, dimension}, or {sketch, constraint}. An input that has no name in the plan
+    leaves its relation out. Each relation keeps the text of CATIA. The numbers in it beside lengths are metres (H-246).
+    """
+    from tools.sketch178 import SHORT
+    objects, links = doc.objects, doc.links
+    kind = lambda s: objects[s]['kind'] if s in objects else None
+    text = lambda s, name: next((f['value'] for f in objects[s]['fields'] if f['name'] == name), None)
+    home = {s: (k, names) for s, k, names in features}
+
+    def number(s):
+        o = objects[s]
+        v = o.get('value')
+        if v is None and 'value_at' in o:
+            v = SHORT.get(doc.spec[o['value_at']])
+        return v-2**32 if kind(s) == 'Integer' and isinstance(v, (int, float)) and v >= 2**31 else v
+
+    def named(s):
+        up = doc.owner.get(s)
+        if kind(up) == 'ParameterSet':
+            return dict(name=text(s, 'name') or objects[s]['role'])
+        if kind(up) == 'ConstraintDYS':
+            key = str(doc.owner.get(up))
+            return dict(sketch=key, constraint=f'k{up}') if key in sketches else None
+        below, role = s, objects[s]['role']
+        for _ in range(8):
+            if up in home or up is None:
+                break
+            below, up = up, doc.owner.get(up)
+        if up not in home:
+            return None
+        k, names = home[up]
+        own = links[up]['links']
+        if k in ('Pad', 'Pocket', 'Hole'):
+            for end, dimension in (('EndLimit', 'to'), ('StartLimit', 'from')):
+                if below == own.get(end):
+                    return dict(op=names, dimension='depth' if k == 'Hole' else dimension) if links[below]['links'].get('Length') == s else None
+            for i in (0, 1):
+                if k != 'Hole' and own.get(f'ThickThin{i+1}') == s:
+                    return dict(op=names, dimension=f'thin{i}')
+            if k == 'Hole' and below == own.get('TypeObject'):
+                found = {'Diameter': 'head0', 'Depth': 'head1'}.get(role)
+                return dict(op=names, dimension=found) if found else None
+            if k != 'Hole' or own.get('Diameter') != s:
+                return None
+        found = ROLES.get(k, {}).get(role)
+        return dict(op=names, dimension=found) if found else None
+
+    relations, left, used = [], 0, set()
+    for s, o in objects.items():
+        if o['kind'] not in ('RelationExpFct', 'RelationExpPg') or kind(doc.owner.get(s)) != 'RelationSet':
+            continue
+        held = links[s]['links']
+        body, switch, targets, inputs = held.get('expression'), held.get('active'), _many(held.get('paramout')), _many(held.get('paramin'))
+        if isinstance(switch, int) and switch in objects and number(switch) == 1:
+            continue                                # switched off: it drives nothing
+        ways = [named(t) for t in targets+inputs if t in objects]
+        if o['kind'] != 'RelationExpFct' or kind(body) != 'Formula' or not text(body, 'body') or len(targets) != 1 or len(ways) != 1+len(inputs) or None in ways or len(relations) >= MOST \
+                or any(kind(t) not in CODES or number(t) is None for t in targets+inputs):
+            left += 1
+            continue
+        say = lambda t, way: dict(way, kind=kind(t), value=number(t))
+        relations.append(dict(body=text(body, 'body'), to=say(targets[0], ways[0]), on=[say(t, w) for t, w in zip(inputs, ways[1:])]))
+        used |= set(targets+inputs)
+    own = [s for s in objects if kind(doc.owner.get(s)) == 'ParameterSet' and kind(s) in CODES and number(s) is not None]
+    parameters = [dict(name=text(s, 'name') or objects[s]['role'], kind=kind(s), value=number(s)) for s in sorted(own, key=lambda s: (s not in used, s))[:MOST]]
+    return dict({'parameters': parameters} if parameters else {}, **({'relations': relations} if relations else {})), left

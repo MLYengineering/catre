@@ -140,9 +140,13 @@ test('a piece ahead that does not close the outline is no wall, where the stored
   // Two circles meet nothing in front, two a rib that ends within them.
   const half = [plate, { ...rib(30), profile: box(8, 20, 30, 40) }], want = built([...half, ...spots.map(([x, y], i) => ({ kind: 'pocket', name: `C${i}`, plane: 'XY', from: -8, to: 0, profile: { circle: [x, y, 2.5] } }))]);
   const r = settle(want.K, { name: 'T', operations: [...half, ...cut(true)] }, want.shape, loose); assert.equal(r.same, true); near(want.K.volume(r.shape), want.v);
-  // A rib that stands in front of a whole circle is a wall, and that circle is cut there.
+  // Where the rib covers two of the circles, those would have a wall of their own. The profile turns as a whole all the same, 94,214 mm³ of Corpus.
+  const over = [plate, rib(40)], turnedAll = built([...over, ...spots.map(([x, y], i) => ({ kind: 'pocket', name: `C${i}`, plane: 'XY', from: -8, to: 0, profile: { circle: [x, y, 2.5] } }))]);
+  const w = settle(turnedAll.K, { name: 'T', operations: [...over, ...cut(true)] }, turnedAll.shape, loose); assert.equal(w.same, true); assert.equal(new Set(w.features.filter(f => f.type === 'pocket').map(f => f.reverse)).size, 1);
+  // Circles that are features of their own are decided one by one.
   const walled = [plate, rib(40)], mixed = built([...walled, ...spots.map(([x, y], i) => ({ kind: 'pocket', name: `C${i}`, plane: 'XY', ...(i < 2 ? { from: -8, to: 0 } : { from: 0, to: 3 }), profile: { circle: [x, y, 2.5] } }))]);
-  const q = settle(mixed.K, { name: 'T', operations: [...walled, ...cut(true)] }, mixed.shape, loose); assert.equal(q.same, true); near(mixed.K.volume(q.shape), mixed.v);
-  // Without a stored solid nothing bears it out, and the piece is cut as before.
-  assert.ok(Math.abs(want.K.volume(settle(want.K, { name: 'T', operations: [...half, ...cut(true)] }, null, loose).shape) - want.v) > 1);
+  const q = settle(mixed.K, { name: 'T', operations: [...walled, ...cut(true).map((o, i) => ({ ...o, name: `Q${'abcd'[i]}` }))] }, mixed.shape, loose); assert.equal(q.same, true); near(mixed.K.volume(q.shape), mixed.v);
+  // Without a stored solid nothing bears a piece out as no wall, and on its own it is cut as before. One profile turns by its circles that meet nothing.
+  const alone = cut(true).map((o, i) => ({ ...o, name: `Q${'abcd'[i]}` })), free = ops => want.K.volume(settle(want.K, { name: 'T', operations: [...half, ...ops] }, null, loose).shape);
+  assert.ok(Math.abs(free(alone) - want.v) > 1); near(free(cut(true)), want.v);
 });

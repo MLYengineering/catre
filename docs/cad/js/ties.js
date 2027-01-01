@@ -8,18 +8,19 @@ const NEAR = 1e-4, HOLDS = 1e-3;                   // mm
 const TURNED = { horizontal: 'vertical', vertical: 'horizontal', distanceX: 'distanceY', distanceY: 'distanceX' };
 let serial = 0; const fresh = p => `${p}t${Date.now().toString(36)}${(serial++).toString(36)}`;
 
-// { features, taken, left }. `frames` are the planes of the sketches as they were built. Nothing that is drawn moves.
+// { features, taken, left, places }. `places` leads from `sketch constraint` of the part to what was made from it. `frames` are the planes of the sketches as they were built. Nothing that is drawn moves.
 export function tied(features, frames, plan) {
   const count = {}; for (const k of Object.values(plan.drawn || {})) count[k] = (count[k] || 0) + 1;
-  let taken = 0, left = 0; const of = new Map(features.filter(f => f.sketch).map(f => [f.sketch, f.name])), done = new Set(), lost = new Map();
+  let taken = 0, left = 0; const places = {}, of = new Map(features.filter(f => f.sketch).map(f => [f.sketch, f.name])), done = new Set(), lost = new Map();
   const out = features.map(f => {
     const key = f.type === 'sketch' && plan.drawn?.[of.get(f.id)], from = key && plan.sketches?.[key]; if (!from || !frames[f.id]) return f;
     const made = one(f, frames[f.id], from, count[key] > 1); if (!made) return f;
     done.add(key); taken += made.told; lost.set(key, Math.min(made.left, lost.get(key) ?? Infinity));
+    for (const [a, b] of made.from) (places[`${key} ${a}`] ||= []).push([f.id, b]);
     return { ...f, entities: made.entities, constraints: made.constraints };
   });
   for (const [k, s] of Object.entries(plan.sketches || {})) left += done.has(k) ? lost.get(k) + (s.left || 0) : s.constraints.length + (s.left || 0);
-  return { features: out, taken, left };
+  return { features: out, taken, left, places };
 }
 
 // One sketch. `shared`: other operations were made from other outlines of it, so their elements are not missing here.
@@ -67,7 +68,7 @@ function one(f, frame, from, shared) {
     const p1 = fixed('O') === 'O' ? at(o) : still.O, p2 = at([o[0] + 20 * dirs[i][0], o[1] + 20 * dirs[i][1]]), n = { id: fresh('l'), type: 'line', p1, p2, construction: true }; entities.push(n); return still[k] = n.id;
   };
   // `minted` ties are no rows of the part: the middle of a circle is the origin itself, or an element stands still because 3D holds it.
-  const swapped = along[0] === 'V', level = !!along[0] && !!along[1], ofLine = id => entities.find(e => e.id === id), seen = new Set(); let left = 0, told = 0;
+  const swapped = along[0] === 'V', level = !!along[0] && !!along[1], ofLine = id => entities.find(e => e.id === id), seen = new Set(), pairs = []; let left = 0, told = 0;
   // Each is taken if it says something here, and if the drawing fulfils it.
   const holds = c => { const s = new Solver({ entities, constraints: [c] }, Number); if (Object.keys(s.bad).length) return false; const row = s.rows.find(r => r.id === c.id); return !row || row.f(s.x).every(v => Math.abs(v) < HOLDS); };
   for (const c of from.constraints) {
@@ -80,11 +81,11 @@ function one(f, frame, from, shared) {
     if (new Set(refs).size < refs.length) { back(false); continue; }
     if (type === 'coincident' || type === 'concentric') { const [a, b] = refs.map(ofLine), has = (l, p) => l && p && [l.p1, l.p2, ...(type === 'concentric' ? [l.c] : [])].includes(p.id); if (has(a, b) || has(b, a)) { back(false); continue; } }
     const n = { id: fresh('c'), type, refs, ...(c.value === undefined ? {} : { value: Math.round(c.value * 1e9) / 1e9 }), ...(c.rim ? { rim: c.rim } : {}), ...(c.reference ? { reference: true } : {}) }, key = JSON.stringify([type, [...refs].sort(), n.value]);
-    if (seen.has(key)) { back(false); continue; } if (!holds({ ...n, reference: undefined })) { back(true); continue; } seen.add(key); constraints.push(n); if (!c.minted) told++;
+    if (seen.has(key)) { back(false); continue; } if (!holds({ ...n, reference: undefined })) { back(true); continue; } seen.add(key); constraints.push(n); pairs.push([c.id, n.id]); if (!c.minted) told++;
   }
   // A distance of two lines came with `parallel`, because the solver keeps the two apart. Where both are level anyway it says nothing.
   const idle = new Solver({ entities, constraints }, Number).analyse().redundant, apart = new Set(constraints.filter(c => c.type === 'distance').map(c => [...c.refs].sort().join()));
-  return { entities, constraints: constraints.filter(c => !(c.type === 'parallel' && idle.has(c.id) && apart.has([...c.refs].sort().join()))), left, told };
+  return { entities, constraints: constraints.filter(c => !(c.type === 'parallel' && idle.has(c.id) && apart.has([...c.refs].sort().join()))), left, told, from: pairs };
 }
 
 // ------------------------------------------------------------ and back into a part
