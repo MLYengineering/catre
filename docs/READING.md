@@ -60,6 +60,7 @@ the next count.
 | a domain names a curve that its sketch does not hold once | 5 | 4 | open |
 | nothing of the part is left | 4 | 4 | open |
 | no record shows that CATIA builds it as it is built here | 25 | 3 | a body assembled with a cut. One cut in front is known now ([H-199](../formats/h199.md)) |
+| it repeats a chamfer | 3 | 3 | **done**: a pattern or mirror takes even chamfers and fillets along, place by place |
 | only one piece of an edge or a face is meant | 7 | 6 | open |
 | the history of its results does not read | | | 36 of 813 more solids with a second reader, found by Geometry, in #145 |
 | no solid and no feature: empty, sketches, wireframe or surfaces | 46 | 46 | nothing to open |

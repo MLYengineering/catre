@@ -669,6 +669,7 @@ export class Kernel {
           return op;
         }, 'the radius does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
+        state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -687,6 +688,7 @@ export class Kernel {
           return op;
         }, 'the chamfer does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), wholes: this.wholes(b, f.edges) });
+        state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two } };
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -905,7 +907,8 @@ export class Kernel {
     const made = { tools: [], sign: 0, b: state.at }, steps = [], copied = [];
     // All features at one place, then the next place, as CATIA does it. What goes the same way in a row is one step.
     transforms.forEach((T, i) => ids.forEach(id => {
-      const t = state.tools[id];
+      const t = state.tools[id], worn = state.worn?.[id];
+      if (worn) { steps.push({ worn, T }); return; }
       if (!t) throw new Error('only features with a sketch of their own can be repeated');
       const copies = t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)), last = steps[steps.length - 1];
       if (last?.sign === t.sign) last.copies.push(...copies); else steps.push({ sign: t.sign, copies: [...copies] });
@@ -913,9 +916,21 @@ export class Kernel {
     }));
     state.copied = { ...state.copied, [f.id]: copied };
     const threads = transforms.flatMap(T => state.threads.filter(q => ids.includes(q.id)).map(q => ({ ...this.carried(q, T), id: f.id })));
-    for (const q of steps) state.body = this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
+    for (const q of steps) state.body = q.worn ? this.worn(state.body, q.worn, q.T, f.id) : this.boolean(q.sign > 0 ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
     state.threads = [...state.threads, ...threads];
     if (ids.length === 1) state.tools[f.id] = made;
+  }
+  // A fillet or chamfer once more, on the edges that lie where its own lead to at another place.
+  worn(body, { kind, edges, size, two }, T, id) {
+    if (Math.abs(size - two) > 1e-9) throw new Error('a fillet or chamfer with two sizes is not repeated yet');
+    const to = p => this.xyz(this.pnt(p).Transformed(T)), t = this.topology(body), near = (p, q) => dist(p, q) < 1e-4;
+    const picked = edges.map(e => { const [a, b, m] = [e.p1, e.p2, e.at].map(to), k = e.full ? t.edgeInfo.findIndex(q => q.full && near(q.c, to(e.c)) && Math.abs(q.r - e.r) < 1e-4) : t.edgeInfo.findIndex(q => near(q.at, m) && (near(q.p1, a) && near(q.p2, b) || near(q.p1, b) && near(q.p2, a))); if (k < 0) throw new Error(`an edge of the ${kind} is not there at each place`); return k; });
+    const op = this.fitted(body, picked, size, less => {
+      const op = kind === 'fillet' ? new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational) : new this.oc.BRepFilletAPI_MakeChamfer(body.shape);
+      for (const k of picked) if (kind === 'fillet') op.Add(size - less, t.edges[k]); else op.Add(size - less, size - less, t.edges[k], t.faces[t.sides[k][0]]);
+      return op;
+    }, `the ${kind} does not fit at each place`);
+    return this.dressed(op, body, picked, id);
   }
   // FreeCAD and SolidCraft repeat one feature at all places and then the next one. Where that comes to another solid,
   // this gives the patterns of one feature each that say the same as their way. Else null.

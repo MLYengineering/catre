@@ -1303,7 +1303,7 @@ def _repeated(op, out, homes, before, idle=False):
         made = [q for q in out if homes.get(id(q)) == s]
         demand(made, 'what it repeats is not read')
         demand(idle is True or not any(q.get('off') for q in made), 'what it repeats is switched off')
-        demand(all(q['kind'] in forms224.REPEATS for q in made), f'it repeats a {made[0]["kind"]}')
+        demand(all(q['kind'] in (*forms224.REPEATS, 'fillet', 'chamfer') for q in made), f'it repeats a {made[0]["kind"]}')
         names += [q['name'] for q in made]
     last = out[-1]
     alone = op['kind'] in ('rectpattern', 'circpattern') and items == [before] and names == [last['name']]

@@ -101,3 +101,13 @@ test('outlines within another stay one feature, and an island stands in its pock
   const features = toFeatures({ name: 'T', operations: [{ ...pad, inner: hole }, { kind: 'fillet', name: 'F', radius: 1, edges: [[{ feature: 'A', face: 'side', circle: [40, 0, 5] }, { feature: 'A', face: 'end' }]] }] }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.deepEqual(r.b.errors, {}); assert.ok(r.v < 96000 - 500 * PI);
   assert.equal(p.how, 'features', JSON.stringify(p.tried)); assert.deepEqual(p.plan.operations[1].edges[0].find(f => f.face === 'side').circle, [40, 0, 5]);
 });
+test('a pattern and a mirror take a chamfer and a fillet along', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { points: [[-60, -40], [60, -40], [60, 40], [-60, 40]], edges: [['line'], ['line'], ['line'], ['line']] } }, bore = { kind: 'pocket', name: 'B', plane: 'XY', from: 0, to: 20, profile: { circle: [-40, 20, 5] } }, rim = [[{ feature: 'B', face: 'side' }, { feature: 'A', face: 'end' }]];
+  const cone = PI * 25 * 20 + PI * (36 + 30 + 25) / 3 - 25 * PI, one = build(toFeatures({ name: 'T', operations: [box, bore, { kind: 'chamfer', name: 'C', length: 1, edges: rim }] })); near(one.v, 192000 - cone);
+  const with_ = (dress, more) => build(toFeatures({ name: 'T', operations: [box, bore, dress, { name: 'R', features: ['B', dress.name], ...more }] }));
+  const row = { kind: 'rectpattern', axis: 'X', sense: 1, count: 3, step: 30 }, r = with_({ kind: 'chamfer', name: 'C', length: 1, edges: rim }, row); assert.deepEqual(r.b.errors, {}); near(r.v, 192000 - 3 * cone);
+  const ring = with_({ kind: 'chamfer', name: 'C', length: 1, edges: rim }, { kind: 'circpattern', axis: 'Z', count: 2 }); near(ring.v, 192000 - 2 * cone);
+  const single = build(toFeatures({ name: 'T', operations: [box, bore, { kind: 'fillet', name: 'F', radius: 1, edges: rim }] })).v, m = with_({ kind: 'fillet', name: 'F', radius: 1, edges: rim }, { kind: 'mirror', plane: 'YZ' }); assert.deepEqual(m.b.errors, {}); near(m.v, 192000 - 2 * (192000 - single));
+  // Without the hole there is no edge at the other places.
+  const alone = new Kernel(oc).build({ features: toFeatures({ name: 'T', operations: [box, bore, { kind: 'chamfer', name: 'C', length: 1, edges: rim }, { name: 'R', ...row, features: ['C'] }] }), parameters: [] }); assert.match(Object.values(alone.errors)[0], /an edge of the chamfer is not there at each place/);
+});
