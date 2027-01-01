@@ -361,6 +361,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-227](../formats/h227.md) · A first feature predicts both Solid records with feature metadata on 67/419 controls. With explicit destination metadata 419/419 agree byte for byte. Planar geometry predicts 40 target-only R21 boxes. All 17 missing results remain absent.
 
+[H-230](../formats/h230.md) · On the H-227 inputs the interval check predicts 69/81 older target-only boxes and 63/64 compact boxes. Four paired Rib grids agree at their seams. A common extra margin around the poles fails on all four. Newer row coverage is reported separately.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

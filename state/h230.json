@@ -1,0 +1,263 @@
+{
+  "counts": {
+    "compact_shared": 53,
+    "first": 436,
+    "missing": 17,
+    "no_box": 70,
+    "outside": 32,
+    "read": 811,
+    "selected": 917,
+    "unsupported": 74
+  },
+  "gaps": {
+    "E5.Pad": {
+      "candidate": 6,
+      "features": 6,
+      "occupied": 6,
+      "one_root": 6
+    },
+    "E5.Rib": {
+      "candidate": 7,
+      "features": 7,
+      "occupied": 0,
+      "one_root": 7
+    },
+    "compact.Pad": {
+      "candidate": 2,
+      "features": 2,
+      "occupied": 2,
+      "one_root": 2
+    },
+    "compact.Shaft": {
+      "candidate": 2,
+      "features": 2,
+      "occupied": 2,
+      "one_root": 2
+    }
+  },
+  "groups": {
+    "compact.target": {
+      "common_pole_margin": 0,
+      "edge_only": 63,
+      "exact": 63,
+      "features": 64,
+      "measured": 63,
+      "narrower": 0,
+      "one_step": 0,
+      "open_patch": 1,
+      "opposite_seams": 1,
+      "outside_poles": 1,
+      "patch_pairs": 1,
+      "same_seams": 0,
+      "vertices": 46,
+      "wider": 0
+    },
+    "compact.target.compact.Pad": {
+      "edge_only": 56,
+      "exact": 56,
+      "features": 56,
+      "measured": 56,
+      "narrower": 0,
+      "one_step": 0,
+      "vertices": 46,
+      "wider": 0
+    },
+    "compact.target.compact.Rib": {
+      "common_pole_margin": 0,
+      "edge_only": 4,
+      "exact": 4,
+      "features": 5,
+      "measured": 4,
+      "narrower": 0,
+      "one_step": 0,
+      "open_patch": 1,
+      "opposite_seams": 1,
+      "outside_poles": 1,
+      "patch_pairs": 1,
+      "same_seams": 0,
+      "vertices": 0,
+      "wider": 0
+    },
+    "compact.target.compact.Shaft": {
+      "edge_only": 3,
+      "exact": 3,
+      "features": 3,
+      "measured": 3,
+      "narrower": 0,
+      "one_step": 0,
+      "vertices": 0,
+      "wider": 0
+    },
+    "older.shared": {
+      "changed_parameter": 403,
+      "edge_only": 132,
+      "edges": 3085,
+      "exact": 133,
+      "features": 151,
+      "mapping_instead": 128,
+      "measured": 150,
+      "narrower": 0,
+      "one_step": 9,
+      "open_patch": 1,
+      "same_curve": 3085,
+      "vertices": 26,
+      "wider": 0
+    },
+    "older.shared.AB.Pad": {
+      "changed_parameter": 0,
+      "edge_only": 10,
+      "edges": 174,
+      "exact": 10,
+      "features": 10,
+      "mapping_instead": 10,
+      "measured": 10,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 174,
+      "vertices": 4,
+      "wider": 0
+    },
+    "older.shared.AB.Rib": {
+      "changed_parameter": 5,
+      "edges": 28,
+      "features": 1,
+      "open_patch": 1,
+      "same_curve": 28
+    },
+    "older.shared.AB.Shaft": {
+      "changed_parameter": 7,
+      "edge_only": 0,
+      "edges": 28,
+      "exact": 1,
+      "features": 1,
+      "mapping_instead": 1,
+      "measured": 1,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 28,
+      "vertices": 0,
+      "wider": 0
+    },
+    "older.shared.E5.Pad": {
+      "changed_parameter": 67,
+      "edge_only": 70,
+      "edges": 1662,
+      "exact": 70,
+      "features": 72,
+      "mapping_instead": 70,
+      "measured": 72,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 1662,
+      "vertices": 22,
+      "wider": 0
+    },
+    "older.shared.E5.Shaft": {
+      "changed_parameter": 324,
+      "edge_only": 52,
+      "edges": 1193,
+      "exact": 52,
+      "features": 67,
+      "mapping_instead": 47,
+      "measured": 67,
+      "narrower": 0,
+      "one_step": 9,
+      "same_curve": 1193,
+      "vertices": 0,
+      "wider": 0
+    },
+    "older.target": {
+      "changed_parameter": 350,
+      "common_pole_margin": 0,
+      "edge_only": 68,
+      "edges": 1827,
+      "exact": 69,
+      "features": 81,
+      "mapping_instead": 64,
+      "measured": 78,
+      "narrower": 0,
+      "one_step": 2,
+      "open_patch": 3,
+      "opposite_seams": 3,
+      "outside_poles": 0,
+      "patch_pairs": 3,
+      "same_curve": 1825,
+      "same_seams": 0,
+      "vertices": 17,
+      "wider": 3
+    },
+    "older.target.AB.Pad": {
+      "changed_parameter": 0,
+      "edge_only": 6,
+      "edges": 147,
+      "exact": 6,
+      "features": 6,
+      "mapping_instead": 6,
+      "measured": 6,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 147,
+      "vertices": 4,
+      "wider": 0
+    },
+    "older.target.AB.Rib": {
+      "changed_parameter": 0,
+      "common_pole_margin": 0,
+      "edges": 18,
+      "features": 3,
+      "open_patch": 3,
+      "opposite_seams": 3,
+      "outside_poles": 0,
+      "patch_pairs": 3,
+      "same_curve": 18,
+      "same_seams": 0
+    },
+    "older.target.AB.Shaft": {
+      "changed_parameter": 4,
+      "edge_only": 0,
+      "edges": 28,
+      "exact": 1,
+      "features": 1,
+      "mapping_instead": 1,
+      "measured": 1,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 28,
+      "vertices": 0,
+      "wider": 0
+    },
+    "older.target.E5.Pad": {
+      "changed_parameter": 155,
+      "edge_only": 46,
+      "edges": 1176,
+      "exact": 46,
+      "features": 49,
+      "mapping_instead": 45,
+      "measured": 49,
+      "narrower": 0,
+      "one_step": 0,
+      "same_curve": 1174,
+      "vertices": 13,
+      "wider": 3
+    },
+    "older.target.E5.Shaft": {
+      "changed_parameter": 191,
+      "edge_only": 16,
+      "edges": 458,
+      "exact": 16,
+      "features": 22,
+      "mapping_instead": 12,
+      "measured": 22,
+      "narrower": 0,
+      "one_step": 2,
+      "same_curve": 458,
+      "vertices": 0,
+      "wider": 0
+    }
+  },
+  "hypothesis": "H-230",
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ]
+}

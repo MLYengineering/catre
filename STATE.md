@@ -331,11 +331,12 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
-**[H-227](formats/h227.md).** First-Solid rows and group records replay
-on 419 controls with explicit destination metadata. The independent
-geometry check recovers 40 R21 boxes. Next test curved edge intervals
-on the 24 curved cases identified with Geometry at bb17e85. Keep missing results absent. All eight Pad
-gaps already use the predicted next key elsewhere.
+**[H-230](formats/h230.md).** The named chart intervals and torus
+interiors give 69 exact older boxes with 0.1 mm padding. The 63 compact
+matches survive the Geometry review. Next isolate the conservative
+extension on the four spherical Shaft cases and compare the Rib patch
+boxes with a related save. The [H-227](formats/h227.md) record replay
+still takes explicit metadata. Keep all missing results absent.
 
 **[H-220](formats/h220.md).** The eight [H-219](formats/h219.md)
 Pads have measured cap separation consistent with the specification.
