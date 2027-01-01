@@ -122,8 +122,10 @@ def prism(doc, s, kind, name, place, rings, holder=None):
         demand(all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit behind the sketch')
         ends = {'from': ends['to'], 'to': ends['from']}
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
+        turned = not turned
     demand(ends['to']-ends['from'] > 1e-6, 'its limits leave nothing between them')
-    return {**ends, **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
+    # `turned`: the face at its EndLimit, which names call its end, is the one at `from`. studio.read takes that in.
+    return {**ends, **({'turned': True} if turned else {}), **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
             **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {})}
 
 
@@ -179,16 +181,16 @@ def lean(doc, rows, s, name, place):
     demand(not any(rows.link(s, k) for k in ('Parting', 'DraftLimitingElementList', 'DraftSubDomainList', 'Neutral2')), 'it has a parting or limiting element')
     from tools import native212
     at, h, v = place().frame_of(rows.link(s, 'Neutral'))
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'SupportToDraft') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='draft', name=name, faces=faces, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
+    found = native212._faces(rows, rows.link(s, 'SupportToDraft'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='draft', name=name, **found, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
 
 
 def thicker(doc, rows, s, name, place):
     from tools import native212
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'FaceList') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='thickness', name=name, faces=faces, thickness=S_size(rows, s, 'Thickness'))]
+    found = native212._faces(rows, rows.link(s, 'FaceList'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='thickness', name=name, **found, thickness=S_size(rows, s, 'Thickness'))]
 
 
 def split(doc, rows, s, name, place):

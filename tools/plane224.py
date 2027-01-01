@@ -400,7 +400,7 @@ def _planes(doc, taken):
     return out
 
 
-def standing(raw, doc, ops, homes, owner):
+def standing(raw, doc, ops, homes, owner, turned=()):
     """A plan that was read, with the planes of the part, and each sketch on the plane or face it follows.
 
     Only where the nine numbers are those of the plane. A sketch that was moved or turned keeps its frame: it
@@ -432,7 +432,8 @@ def standing(raw, doc, ops, homes, owner):
                     for other in out:
                         if other['kind'] in ('pad', 'pocket') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
-                                tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])))
+                                to = {'start': 'end', 'end': 'start'}.get(ref['face'], ref['face']) if other['name'] in turned else ref['face']
+                                tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name'], face=to), {other['name']: other}, op['name'])))
                             except S.Refused:
                                 pass
                     new = _led(op, tries, named)
