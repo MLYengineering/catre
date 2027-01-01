@@ -14,7 +14,7 @@ without a direct tangent relation and the H-181 closed kink as a negative
 control. Compare with independent geometry or a second reader. No native
 solver or persistence claim follows from this check.
 
-**Result.** [H-185](../formats/h185.md) finds 39 direct type 36
+**Result.** [H-185](../formats/h185-tangency.md) finds 39 direct type 36
 line–arc pairs in 12 readable R21 files. All satisfy the supporting
 line distance check. Only 26 form smooth endpoint joins. Five use the
 same outgoing ray, five fall outside a trim, one has interior contact

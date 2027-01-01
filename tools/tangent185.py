@@ -300,6 +300,36 @@ def controls(cadmpeg=None):
     return dict(original_joins=joins, original_direct_pairs=0, substitutions=results)
 
 
+def _written_profile(host, args, donor, shared, expected):
+    """Cross-check #112 on the pending K14 sketch, including the solver summary."""
+    from tools import outline182
+    raw, report = outline182.outline(host, *args, donor, shared=shared, tangent_too=True)
+    need(outline182.check(host, raw, *args)['ok'], 'written outline differs')
+    doc = specification(raw)
+    sketch = doc.find(args[0])
+    order, ties = outline182.loop(outline182.Sketch(doc, sketch))
+    need(len(ties) == (0 if shared else 16) and _profile(doc, order) == expected,
+         'tangencies changed the profile')
+    wanted = set()
+    for a, b in zip(order, order[1:] + order[:1]):
+        line, arc = (a, b) if doc.objects[a]['kind'] == '2DLine' else (b, a)
+        if inspect_pair(doc, line, arc)['contact'] == 'smooth_join':
+            wanted.add((line, arc))
+    pairs = [(line, arc) for serial, _, line, arc in relations(doc) if doc.owner[serial] == sketch]
+    need(len(pairs) == len(wanted) == report['tangencies_added'] and set(pairs) == wanted,
+         'declared tangencies differ from smooth neighbours')
+    solver = doc.links[sketch]['links']['SolveManager']
+    members = doc.links[solver]['links']['Constraints']
+    field, = [f for f in doc.objects[solver]['fields'] if f['name'] == 'Constraints']
+    # H-077 checked synchronized files. Record a pending difference without
+    # assuming the operand must advance before a native Update.
+    ids = [doc.objects[i]['ident'] for i in members]
+    return dict(tangencies=len(pairs), ties=len(ties)//2, constraints=len(ids),
+                marker=field['marker'], operand=field['operand'], last_id=ids[-1],
+                operand_in_list=field['operand'] in ids,
+                operand_in_part=any(o['ident'] == field['operand'] for o in doc.objects.values()))
+
+
 def kink():
     """Optional H-182 host. Check stored curves, then take derivatives on fresh OCCT arcs."""
     from OCP.GC import GC_MakeArcOfCircle
@@ -348,6 +378,10 @@ def kink():
                  and shared_counts == measured, 'sharing points changed tangency')
             result[label]['h183'] = dict(shared=report['junctions_joined'], measured=shared_counts,
                                          rows_removed=report['rows_removed'])
+        if hasattr(outline182, 'tangent'):
+            result[label]['writer'] = {
+                name: _written_profile(host, args, donor, share, measured)
+                for name, share in [('tied', False), ('shared', True)]}
     return result
 
 

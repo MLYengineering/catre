@@ -180,5 +180,56 @@
       "same_ray": 2,
       "degenerate_line": 1
     }
+  },
+  "pending_writer": {
+    "commit": "9296338d995243a83b7a6c4be61919e8833cf32b",
+    "host": "K14_through",
+    "sketch": "Sketch_Block",
+    "cases": {
+      "kink": {
+        "shared": {
+          "constraints": 6,
+          "last_id": 4228,
+          "marker": 244,
+          "operand": 4129,
+          "operand_in_list": false,
+          "operand_in_part": false,
+          "tangencies": 6,
+          "ties": 0
+        },
+        "tied": {
+          "constraints": 14,
+          "last_id": 4228,
+          "marker": 244,
+          "operand": 4129,
+          "operand_in_list": true,
+          "operand_in_part": true,
+          "tangencies": 6,
+          "ties": 8
+        }
+      },
+      "original": {
+        "shared": {
+          "constraints": 8,
+          "last_id": 4230,
+          "marker": 244,
+          "operand": 4129,
+          "operand_in_list": false,
+          "operand_in_part": false,
+          "tangencies": 8,
+          "ties": 0
+        },
+        "tied": {
+          "constraints": 16,
+          "last_id": 4230,
+          "marker": 244,
+          "operand": 4129,
+          "operand_in_list": true,
+          "operand_in_part": true,
+          "tangencies": 8,
+          "ties": 8
+        }
+      }
+    }
   }
 }

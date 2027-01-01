@@ -411,7 +411,7 @@ The other H-180 tests reuse the [two STEP groups above](#public-step-development
 
 ### Direct line–arc tangency in R21
 
-[H-185](../formats/h185.md) compares the two ordered operand lists with
+[H-185](../formats/h185-tangency.md) compares the two ordered operand lists with
 [cadmpeg's constraint reader at 1fed334](https://github.com/cadmpeg/cadmpeg/blob/1fed3346eac4a45d8a6cb8d328f78701f07c82ae/crates/cadmpeg-codec-catia/src/sketch/constraints.rs#L674-L690).
 The synthetic control changes just one serial in `blocs`. A second
 control shortens a line by 1 mm without moving its supporting line.

@@ -119,3 +119,11 @@ class Stored(TestCase):
                 self.assertEqual(case['h183']['shared'], 8)
                 self.assertEqual(case['h183']['rows_removed'], 16)
                 self.assertEqual(case['h183']['measured'], case['measured'])
+        if hasattr(outline182, 'tangent'):
+            for case in results.values():
+                for mode, ties in [('tied', 8), ('shared', 0)]:
+                    check = case['writer'][mode]
+                    self.assertEqual(check['ties'], ties)
+                    self.assertEqual(check['tangencies'], case['occt_smooth'])
+                    self.assertEqual(check['constraints'], ties + case['occt_smooth'])
+                    self.assertEqual(check['marker'], 0xf4)

@@ -341,7 +341,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
-[H-185](../formats/h185.md) · The H-183 reader expands the comparison
+[H-185](../formats/h185-tangency.md) · The H-183 reader expands the comparison
 from 39 type 36 line–arc pairs in 12 parts to 67 in 19. Only 51
 give smooth endpoint joins. A one-byte operand conflict and a shortened
 line separate declaration, contact and profile continuity. Native

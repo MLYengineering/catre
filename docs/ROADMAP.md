@@ -8,7 +8,7 @@
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
 | M5 · Construction | [H-184](../formats/h184.md) builds a rounded Pad and four positioned Holes from STEP. | [Add explicit tangent relations](#next-offline-build) without losing any dimension or join. |
-| M6 · Regeneration | [H-185](../formats/h185.md) identifies 26 smooth joins among 39 type 36 pairs, or 51 of 67 with the H-183 reader. | Require all eight smooth joins after a radius edit and reject the closed kink. |
+| M6 · Regeneration | [H-185](../formats/h185-tangency.md) identifies 26 smooth joins among 39 type 36 pairs, or 51 of 67 with the H-183 reader. | Require all eight smooth joins after a radius edit and reject the closed kink. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -65,7 +65,7 @@ outside both surveys. Its four radius constraints and eight point ties
 leave the tangent transitions under the control of the offline writer.
 
 **Next conversion milestone.** Preserve those transitions through a
-solver edit. [H-185](../formats/h185.md) identifies the direct R21
+solver edit. [H-185](../formats/h185-tangency.md) identifies the direct R21
 relation and distinguishes the closed kink. In the next combined
 authorized run, change only the lower left radius to 2.5 mm, then widen
 the Hole at (−10, −10) to 3.5 mm. Require 6,099.681646 and 6,090.209744

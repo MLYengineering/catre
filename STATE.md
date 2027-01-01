@@ -107,11 +107,15 @@ two predicted edits and a return through STEP. It is separate from the
 two STEP groups. The writer recomputes tangent points. CATIA edit,
 Update, save and fresh-session reopen remain open for this design.
 
-**Line–arc tangency, [H-185](formats/h185.md).** The R21 development
+**Line–arc tangency, [H-185](formats/h185-tangency.md).** The R21 development
 sample gives 39 direct type 36 pairs, including 26 smooth joins.
 With the H-183 reader these counts increase to 67 and 51 respectively.
 Two smooth joins use different endpoint handles. Matching the constraint
-code alone would also admit 16 other cases. Next generate eight
+code alone would also admit 16 other cases. The [pending sketch check](formats/h185-tangency.md#checking-the-pending-writer-from-112)
+matches all eight smooth joins and only six on the kink with #112.
+The shared versions retain a deleted constraint's ID in the solver
+summary. Check it after native Update before changing this policy.
+Next generate eight
 additional relations while retaining all point ties, radii and Hole
 owners. Check both operand lists and the derivatives after the edit.
 

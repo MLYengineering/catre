@@ -1,6 +1,6 @@
 # Hypothesis index
 
-M5 and M6 · [H-185 · Does a line–arc tangent have a distinct pair of operands?](H-185.md)
+M5 and M6 · [H-185 · Does a line–arc tangent have a distinct pair of operands?](H-185-tangency.md)
 
 M5 and M6 · [H-184 · Will a rounded four-Hole plate survive two edits as one document?](H-184.md)
 

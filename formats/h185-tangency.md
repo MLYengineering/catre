@@ -1,6 +1,6 @@
 # H-185 · A tangent constraint can miss the corner
 
-[Prediction](../hypotheses/H-185.md) · [Reader](../tools/tangent185.py) · [Tests](../tools/test_tangent185.py) · [Measurements](../state/h185.json)
+[Prediction](../hypotheses/H-185-tangency.md) · [Reader](../tools/tangent185.py) · [Tests](../tools/test_tangent185.py) · [Measurements](../state/h185-tangency.json)
 
 **Candidate for R21.** In the direct descriptor layout, type 36 names
 a tangent between a line and a circular arc in either operand order.
@@ -152,7 +152,49 @@ by eight shared points. Each sketch loses 16 rows. The smooth counts
 remain eight and six respectively. Shared points enforce closure
 without repairing the kink.
 
-**Next experiment.** Write eight additional type 36 relations on the
+## Checking the pending writer from #112
+
+The [writer at 9296338](https://github.com/MLYengineering/catre/commit/9296338d995243a83b7a6c4be61919e8833cf32b)
+and this reader share the R21 record parser. The reader measures the
+stored endpoints and trims independently of the writer's selection rule.
+Open CASCADE checks the smooth count on the input curves. The K14 host
+keeps its previous solid. This exercise covers the pending sketch only.
+
+| Input | Endpoints | Smooth joins (OCCT) | Type 36 pairs | All solver members | Last member ID | F4 operand |
+|---|---|---:|---:|---:|---:|---:|
+| Original | Tied | 8 | 8 | 16 | 4230 | 4129 |
+| Original | Shared | 8 | 8 | 8 | 4230 | 4129 |
+| Kink | Tied | 6 | 6 | 14 | 4228 | 4129 |
+| Kink | Shared | 6 | 6 | 6 | 4228 | 4129 |
+
+Each declaration names exactly one smooth neighbouring pair. Neither
+side of the displaced arc receives a declaration. Both shared versions
+remove the constraint with ID 4129. Its ID remains in the 7C07
+`SolveManager.Constraints` operand even though no object in the
+specification has it. With ties retained it is still a member.
+These are synthetic object IDs. The synchronized examples in
+[H-077](h077.md#a-bounded-solver-rule) point to the last member.
+An outstanding edit can retain the [last seen ID](h102.md#identifiers-are-what-an-owner-saw-last).
+Whether CATIA needs that old ID during Update remains open. Record it
+separately from ordinary field stamps and the 7C0A member list.
+
+Run `python3 -m tools.tangent185 --kink` with both changes present.
+For a replay from #87 before integration, use a disposable checkout of
+the reader with the five modules from #112. The output under
+`h182.original.writer` and `h182.kink.writer` should match
+[`pending_writer.cases`](../state/h185-tangency.json).
+
+```sh
+git restore --source=9296338d995243a83b7a6c4be61919e8833cf32b --worktree -- \
+  tools/outline182.py tools/graft172.py tools/rows172.py tools/remove183.py tools/sketch178.py
+python3 -m tools.tangent185 --kink
+python3 -m unittest tools.test_tangent185
+```
+
+**Next experiment.** Compare the pending and updated summaries after a
+native save with shared points. Record any warning and verify the eight
+targets after reopen before changing the operand policy.
+For a full generated document, write eight additional type 36 relations on the
 H-184 riser while retaining all point ties and radius bindings. Reject
 any change of signed Hole centers or loss of a smooth join after R2 →
 R2.5. Test the closed kink and stale operand list separately. This
