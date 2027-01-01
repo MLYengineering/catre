@@ -260,3 +260,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-196 | [How do features work together in a native part?](H-196.md) |
 | H-197 | [What does a sketch hold beyond lines, arcs and circles, and what does a feature take from it?](H-197.md) |
 | H-198 | [Where does a sketch lie, and what has to be stored for a new plane?](H-198.md) |
+| H-225 | [Does CATIA build a feature tree that was written and never built?](H-225.md) |
