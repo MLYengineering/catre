@@ -506,6 +506,16 @@ def spots(part, home, count):
     raise Refused('its points are not those of the sketch')
 
 
+def _goes_to(doc, place, s):
+    """The points a UserPattern names one by one, in its order (H-194: 734 of 734), or None."""
+    from tools import place198
+    try:
+        found = [doc.curves.numbers(q) for q in place().part.places(s)] if place else []
+    except place198.ERRORS:
+        return None
+    return [list(map(float, v[:2])) for v in found] if found and all(v and len(v) >= 2 and None not in v[:2] for v in found) else None
+
+
 def strewn(doc, rows, s, name, place):
     """A UserPattern: one feature again at the points of a sketch."""
     from catre import studio as S
@@ -514,7 +524,9 @@ def strewn(doc, rows, s, name, place):
     homes = [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) in ('PRTSketch', 'Sketch')]
     demand(len(homes) == 1, 'its points are not in one sketch')
     S._loops(doc, homes[0], name, True)             # the rows of the sketches are read once
-    points, sure = spots(doc.curves, homes[0], S_size(rows, s, 'NbCopy')-1)
+    points, sure = _goes_to(doc, place, s), True
+    if not points:                                  # without those names the number of copies has to do
+        points, sure = spots(doc.curves, homes[0], S_size(rows, s, 'NbCopy')-1)
     # A Hole has a point of its own. Which point of another feature goes to the places, no record shows.
     return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **({} if sure and rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
 
