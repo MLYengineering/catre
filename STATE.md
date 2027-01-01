@@ -135,8 +135,10 @@ rounded importer preserves eight tangencies, eight ties and four
 driving radii through both edits. All 17 dimensions return through
 STEP. cadmpeg matches 32/32 ordered pairs across four states of one
 design. A repeated pair leaves eight smooth contacts at seven distinct
-joins. The synchronized riser and the pending K14 comparison are
-separate cases. Neither has a native solver result.
+joins. Two calculations leave [eight local freedoms](formats/h200.md#eight-remaining-freedoms)
+in the outline. Its size and placement still need drivers. The
+synchronized riser and the pending K14 comparison are separate cases.
+Neither has a native solver result.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 

@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-200](../formats/h200.md) stores eight tangent relations on a rounded Pad with four positioned Holes. | [Test a second component](#next-offline-build) without tuning the writer. |
+| M5 · Construction | [H-200](../formats/h200.md) stores eight tangent relations. The outline retains eight local freedoms. | [Constrain the outline and test a second component](#next-offline-build). |
 | M6 · Regeneration | The radius edit and a second diameter edit preserve all eight joins. A duplicate covers only seven. | Check the same edits after a native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -79,6 +79,13 @@ Update, save, restart and measure all four holes. Require three unchanged
 diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
+
+Keep H-200 as the control. First drive the four side directions,
+width and height between opposite support lines, and two position
+offsets. Require the [predicted rank](../formats/h200.md#eight-remaining-freedoms)
+of 24 from the actual written relations. Replacing height with width
+must give 23. Stop if the 36.3 × 29 mm bounds move in a radius edit,
+if a Hole moves or if the negative control passes.
 
 Test a second independently sourced component with unequal corner
 radii and an asymmetric bore pattern. Record the input and prediction

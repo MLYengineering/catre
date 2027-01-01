@@ -6,16 +6,49 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
-from catre import editor, rounded_part, step_import
+from catre import editor, rounded_check, rounded_part, step_import
 from catre.check_document import read_regions
 from catre.links import vector
 from catre.product import Identity
-from tools import k24, riser200, tangent185
+from tools import k24, report97, riser200, tangent185
 from tools.test_section_solid181 import block
 
 
 UID = Identity(1600000000, 7211)
 PAIRS = [[22, 21], [22, 23], [24, 23], [24, 53], [54, 53], [54, 55], [56, 55], [56, 21]]
+
+
+def outline_ranks(raw):
+    """Local Jacobian for this verified loop. Only the first rank uses stored relations alone."""
+    import numpy as np
+
+    book = rounded_check._Rounded(read_regions(raw))
+    sketch = book.extract(15)
+    order = report97.compare(book)['geometry']
+    curves = {e['ea']: e for e in sketch['lines'] + sketch['circles']}
+    # Collapse the eight tied endpoint pairs. Keep 8 joins and 4 centers.
+    points = np.array([curves[s]['a'] for s in order] +
+                      [curves[s]['xy'] for s in order[1::2]])
+    dp = np.eye(points.size).reshape(12, 2, -1)
+    rows = []
+    for i in range(4):
+        center = 8+i
+        # Arc i joins the end of side i to the start of side i+1.
+        for join, other in ((2*i+1, 2*i), ((2*i+2) % 8, (2*i+3) % 8)):
+            r, dr = points[join]-points[center], dp[join]-dp[center]
+            v, dv = points[other]-points[join], dp[other]-dp[join]
+            # Gradients of |r|²/2 (fixed radius) and r·v (tangency).
+            rows.extend([r @ dr, r @ dv + v @ dr])
+    # Left, bottom, right and top. Use the separations of the supports,
+    # so the overall width and height survive an edit of one corner.
+    side_axes = [dp[i+1, axis]-dp[i, axis] for i, axis in ((0, 0), (2, 1), (4, 0), (6, 1))]
+    width, height = dp[4, 0]-dp[0, 0], dp[6, 1]-dp[2, 1]
+    position = [dp[0, 0], dp[2, 1]]
+    aligned = rows + side_axes
+    sized = aligned + [width, height]
+    duplicate = aligned + [width, width] + position
+    return [int(np.linalg.matrix_rank(a, tol=1e-8))
+            for a in (rows, aligned, sized, sized + position, duplicate)]
 
 
 @skipUnless(find_spec('scipy'), 'display triangulation needs SciPy')
@@ -37,6 +70,15 @@ class Tangencies(TestCase):
         self.assertFalse(report['native_edit_verified'])
         reversed_part, _ = editor._regenerate(edited, [('round1.radius', 2.), ('bore1.diameter', 3.2)], uid=UID)
         self.assertEqual(self.raw, reversed_part)
+
+    def test_tangencies_leave_eight_local_freedoms(self):
+        left = editor.edit(self.raw, 'round1.radius', 2.5)
+        both = editor.edit(left, 'bore1.diameter', 3.5)
+        right = editor.edit(self.raw, 'round3.radius', 2.5)
+        for raw in (self.raw, left, both, right):
+            self.assertTrue(editor.inspect(raw)['tangent_constraint_verified'])
+            # Only the existing relations are written. The rest are predictions.
+            self.assertEqual(outline_ranks(raw), [16, 20, 22, 24, 23])
 
     def test_duplicate_smooth_pair_is_not_full_coverage(self):
         bad = riser200.duplicate(self.raw)

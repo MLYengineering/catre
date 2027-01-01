@@ -355,7 +355,9 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 ordered line–arc pairs agree with cadmpeg across four generated states.
 Eight smooth declarations can cover only seven distinct joins. A second
 control preserves the largest ID but breaks roster order. The stored
-solid, display and STEP checks pass offline. Native solver response is open.
+solid, display and STEP checks pass offline. The outline still has
+[eight local freedoms](../formats/h200.md#eight-remaining-freedoms).
+Native solver response is open.
 
 [H-185](../formats/h185-tangency.md) · The H-183 reader expands the comparison
 from 39 type 36 line–arc pairs in 12 parts to 67 in 19. Only 51
