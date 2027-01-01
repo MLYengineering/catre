@@ -2,6 +2,8 @@
 
 **Second native result.** On 29 December 2026 the same tester ran the [session macro](docs/SESSION-2.md) in CATIA V5R21 SP0: two runs with a restart, 250 of 264 cases complete, no crash. [Record and limits](docs/NATIVE-RUN-2.md). 31 of 32 offline edits across twelve layouts are confirmed on both sides: CATIA makes the same edit, and CATIA takes the editor's part. All 28 native features of the harvest were built and saved in five states. A marked pending edit is taken by a plain update. A stale solid without the mark is never noticed, and a Pocket switched off and on is built from the stored profile. A part without a stored solid is built from its specification. E29, the K7 layout, fails with `ERR_OSM_DA01`. The patch of a native file was not tested because the copy routine of the macro was faulty. It is still one installation, a student edition whose licence was not confirmed to us.
 
+**catre CAD, [H-195](formats/h195.md).** [A parametric CAD program in the browser](docs/CAD.md) writes whole designs of pads, pockets and holes as CATParts. Plates of the tested families are complete. All other parts are a feature tree marked as not built, which no CATIA has opened. Its modeller gives the volumes CATIA measured on 18 native specimens in two states. The next native session has to show a second Pad, a negative second limit, sketches on YZ and ZX, and one whole design.
+
 **Package A, [H-149](formats/h149.md).** The propagation of H-102 predicts the pending mark exactly in 23 of 28 native features. Written into CATIA's built save it gives CATIA's pending specification byte for byte in 21. All 32 pairs exist as pending parts with the solid of the original. Open: a session that opens them, the extra reference of a sketch constraint, sketch geometry, limit types and integers.
 
 **Package B, [H-151](formats/h151.md).** Two types under the K7 face support
@@ -13,7 +15,9 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
-**Constraint kinds, [H-185](formats/h185.md).** One byte says the kind of a sketch constraint. `outline182.tangent` writes tangency, `outline182.strip` takes the dimensions out of a sketch, and a pocket moved in from another part then takes any outline of lines and arcs at any place. Next: horizontal, vertical and dimensions written, so that a written sketch is driven by parameters again, and a feature on another plane than its donor's.
+**Dimensions written, [H-186](formats/h186.md).** `constrain186.add` writes horizontal, vertical, length, radius and distance, `align` holds every flat or upright line, `drive` changes a dimension and leaves the solving to CATIA. A stripped and rewritten sketch is driven by parameters again. Next: a feature on another plane than its donor's, and one command that takes a description of a part and writes it.
+
+**Constraint kinds, [H-185](formats/h185.md).** One byte says the kind of a sketch constraint. `outline182.tangent` writes tangency, `outline182.strip` takes the dimensions out of a sketch, and a pocket moved in from another part then takes any outline of lines and arcs at any place.
 
 **Taking rows out, [H-183](formats/h183.md).** `remove183.remove` drops rows the way CATIA does, without renumbering. `outline182.outline` now takes surplus edges out and, with `shared=True`, writes every junction as one point.
 

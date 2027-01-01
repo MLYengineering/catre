@@ -178,6 +178,7 @@ jobs:
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Open, change and create parts through one interface
+<<<<<<< HEAD
         run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178 tools.test_outline182 tools.test_remove183 tools.test_constraint185
 
   cad:
@@ -196,3 +197,6 @@ jobs:
         run: python -m unittest -v tools.test_studio
       - name: Compare the modeller with the volumes CATIA measured, solve sketches and plan parts
         run: node --test tools/cad/*.test.mjs
+=======
+        run: python -m unittest -v tools.test_universal171 tools.test_graft172 tools.test_schema173 tools.test_table176 tools.test_same177 tools.test_sketch178 tools.test_outline182 tools.test_remove183 tools.test_constraint185 tools.test_constrain186
+>>>>>>> origin/main
