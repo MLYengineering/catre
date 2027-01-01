@@ -42,11 +42,22 @@ Where nothing is listed, in many parts before R12, `visible` raises `Open`: only
 81 of the 129 are older parts that gave "round or curved faces in the form of R20 and before", 40 stopped at "station form", "no
 allocation run" or "a loop of less than three edges".
 
-**Two things would bring more.**
+**Two changes would bring more.**
 
-1. In 100 of the 813 `unbuilt193.history` does not read, and the program refuses the solid. `brep206.visible(book)` says what is shown
-   without the history. Only the row of the specification is not known then, so the solid opens without a name. In 36 of the
-   100 that gives one or more sound solids, 14 show nothing, 24 list no group, and 26 have a stream that does not read either.
+1. In 100 of the 813 `unbuilt193.history` gives None, and the program refuses the solid. In 38 of them it stops at a result without
+   a body. `built226.results`, by the Corpus study, reads these. 36 of the 38 then give a solid, and all 36 with the row it belongs to:
+   **622 of 813**. Keep the first reader in front, it takes 176 parts that the second refuses.
+
+   ```python
+   history = unbuilt193.history(past)
+   if history is None:
+       try:
+           history = built226.results(past)[0]
+       except (built226.Open, LookupError, struct.error):
+           pass
+   need(history is not None, 'the history of its results does not read')
+   ```
+   The other 62 are mostly parts of R10 and before. Their history has no mark for what is shown, and their preface lists nothing.
 2. `loosely` can go. `brep206.check(h, book, .01)` is the whole check with 0.01 mm as the allowed distance, closure, poles, limits
    and cavities included.
 
