@@ -1,0 +1,1343 @@
+{
+ "hypothesis": "H-187",
+ "status": "candidate",
+ "catia_tested": false,
+ "corpus": {
+  "distinct_specifications": 4112,
+  "designs": 2006,
+  "producers": 53,
+  "pairs_of_saves": 2491,
+  "pairs_before_the_size_limit": 2762,
+  "largest_specification_read": 600000
+ },
+ "releases": {
+  "R17": {
+   "parts": 31,
+   "cut": 31,
+   "rows": 3992,
+   "rows_read": 151,
+   "parts_read_to_the_last_byte": 0
+  },
+  "R18": {
+   "parts": 32,
+   "cut": 30,
+   "rows": 4845,
+   "rows_read": 3367,
+   "parts_read_to_the_last_byte": 23
+  },
+  "R19": {
+   "parts": 821,
+   "cut": 820,
+   "rows": 198020,
+   "rows_read": 197959,
+   "parts_read_to_the_last_byte": 808
+  },
+  "R20": {
+   "parts": 466,
+   "cut": 466,
+   "rows": 235702,
+   "rows_read": 235685,
+   "parts_read_to_the_last_byte": 458
+  },
+  "R21": {
+   "parts": 2530,
+   "cut": 2529,
+   "rows": 1257207,
+   "rows_read": 1256949,
+   "parts_read_to_the_last_byte": 2465
+  },
+  "R23": {
+   "parts": 14,
+   "cut": 14,
+   "rows": 2629,
+   "rows_read": 2626,
+   "parts_read_to_the_last_byte": 12
+  },
+  "R24": {
+   "parts": 22,
+   "cut": 22,
+   "rows": 4945,
+   "rows_read": 4933,
+   "parts_read_to_the_last_byte": 16
+  },
+  "R25": {
+   "parts": 1,
+   "cut": 1,
+   "rows": 298,
+   "rows_read": 298,
+   "parts_read_to_the_last_byte": 1
+  },
+  "R26": {
+   "parts": 2,
+   "cut": 2,
+   "rows": 103,
+   "rows_read": 103,
+   "parts_read_to_the_last_byte": 2
+  },
+  "R27": {
+   "parts": 17,
+   "cut": 17,
+   "rows": 3463,
+   "rows_read": 3463,
+   "parts_read_to_the_last_byte": 17
+  },
+  "R28": {
+   "parts": 56,
+   "cut": 56,
+   "rows": 30354,
+   "rows_read": 30347,
+   "parts_read_to_the_last_byte": 49
+  },
+  "R29": {
+   "parts": 2,
+   "cut": 2,
+   "rows": 628,
+   "rows_read": 628,
+   "parts_read_to_the_last_byte": 2
+  },
+  "R30": {
+   "parts": 42,
+   "cut": 42,
+   "rows": 19652,
+   "rows_read": 19632,
+   "parts_read_to_the_last_byte": 38
+  },
+  "R31": {
+   "parts": 6,
+   "cut": 6,
+   "rows": 1712,
+   "rows_read": 1712,
+   "parts_read_to_the_last_byte": 6
+  },
+  "R32": {
+   "parts": 46,
+   "cut": 46,
+   "rows": 6162,
+   "rows_read": 6162,
+   "parts_read_to_the_last_byte": 46
+  },
+  "R33": {
+   "parts": 23,
+   "cut": 23,
+   "rows": 8453,
+   "rows_read": 8453,
+   "parts_read_to_the_last_byte": 23
+  },
+  "R34": {
+   "parts": 1,
+   "cut": 1,
+   "rows": 593,
+   "rows_read": 593,
+   "parts_read_to_the_last_byte": 1
+  }
+ },
+ "not_cut": {
+  "type table": 3,
+  "directory": 1
+ },
+ "links": {
+  "sample": "every third part whose rows all read",
+  "R19": {
+   "parts": 285,
+   "owners": [
+    72038,
+    72038
+   ],
+   "targets": [
+    192570,
+    192956
+   ],
+   "fields_named": [
+    2189,
+    2189
+   ]
+  },
+  "R20": {
+   "parts": 158,
+   "owners": [
+    84789,
+    84791
+   ],
+   "targets": [
+    238699,
+    238768
+   ],
+   "fields_named": [
+    4450,
+    4450
+   ]
+  },
+  "R21": {
+   "parts": 808,
+   "owners": [
+    400353,
+    400353
+   ],
+   "targets": [
+    1069044,
+    1069223
+   ],
+   "fields_named": [
+    25569,
+    25586
+   ]
+  }
+ },
+ "same_as_rows172": [
+  159253,
+  159253
+ ],
+ "kinds_of_three_producers_or_more": {
+  "GSMInternal": {
+   "rows": 17191,
+   "designs": 1638,
+   "producers": 51
+  },
+  "DefaultValuesBag": {
+   "rows": 4070,
+   "designs": 1638,
+   "producers": 51
+  },
+  "MechanicalPartProperties": {
+   "rows": 4070,
+   "designs": 1638,
+   "producers": 51
+  },
+  "GSMPlane": {
+   "rows": 15076,
+   "designs": 1618,
+   "producers": 51
+  },
+  "CATCatalogManager": {
+   "rows": 4044,
+   "designs": 1616,
+   "producers": 50
+  },
+  "MechanicalPart": {
+   "rows": 4044,
+   "designs": 1616,
+   "producers": 50
+  },
+  "VOLUME": {
+   "rows": 4062,
+   "designs": 1616,
+   "producers": 50
+  },
+  "AREA": {
+   "rows": 4064,
+   "designs": 1616,
+   "producers": 50
+  },
+  "MASS": {
+   "rows": 4048,
+   "designs": 1616,
+   "producers": 50
+  },
+  "Solid": {
+   "rows": 34508,
+   "designs": 1534,
+   "producers": 51
+  },
+  "LENGTH": {
+   "rows": 174385,
+   "designs": 1191,
+   "producers": 50
+  },
+  "SolveManager": {
+   "rows": 20907,
+   "designs": 1063,
+   "producers": 50
+  },
+  "SketchSupport": {
+   "rows": 20907,
+   "designs": 1063,
+   "producers": 50
+  },
+  "PRTSketch": {
+   "rows": 20848,
+   "designs": 1057,
+   "producers": 49
+  },
+  "2DAxis_Origin": {
+   "rows": 20875,
+   "designs": 1057,
+   "producers": 49
+  },
+  "2DAxis_HDirection": {
+   "rows": 20875,
+   "designs": 1057,
+   "producers": 49
+  },
+  "2DAxis_VDirection": {
+   "rows": 20875,
+   "designs": 1057,
+   "producers": 49
+  },
+  "BrpRsur": {
+   "rows": 127328,
+   "designs": 1021,
+   "producers": 46
+  },
+  "MFparameter": {
+   "rows": 49664,
+   "designs": 990,
+   "producers": 50
+  },
+  "Profile": {
+   "rows": 12487,
+   "designs": 987,
+   "producers": 49
+  },
+  "HybridBody": {
+   "rows": 3462,
+   "designs": 982,
+   "producers": 41
+  },
+  "Axis1": {
+   "rows": 11719,
+   "designs": 974,
+   "producers": 49
+  },
+  "ConstraintDYS": {
+   "rows": 161749,
+   "designs": 957,
+   "producers": 49
+  },
+  "GSMTool": {
+   "rows": 4150,
+   "designs": 953,
+   "producers": 31
+  },
+  "Boolean": {
+   "rows": 57903,
+   "designs": 940,
+   "producers": 48
+  },
+  "ShortBrpLocation": {
+   "rows": 146475,
+   "designs": 937,
+   "producers": 47
+  },
+  "2DPoint": {
+   "rows": 127535,
+   "designs": 908,
+   "producers": 49
+  },
+  "Limit": {
+   "rows": 22672,
+   "designs": 873,
+   "producers": 48
+  },
+  "PrismLimitType": {
+   "rows": 22572,
+   "designs": 872,
+   "producers": 48
+  },
+  "2DLine": {
+   "rows": 64786,
+   "designs": 849,
+   "producers": 49
+  },
+  "RelationSymetric": {
+   "rows": 10908,
+   "designs": 844,
+   "producers": 48
+  },
+  "2DCircle": {
+   "rows": 20652,
+   "designs": 811,
+   "producers": 46
+  },
+  "ANGLE": {
+   "rows": 17067,
+   "designs": 802,
+   "producers": 45
+  },
+  "Pad": {
+   "rows": 7262,
+   "designs": 796,
+   "producers": 48
+  },
+  "Real": {
+   "rows": 19920,
+   "designs": 762,
+   "producers": 46
+  },
+  "FeatureFSUR": {
+   "rows": 13738,
+   "designs": 723,
+   "producers": 45
+  },
+  "CstAttr_Dimension": {
+   "rows": 10201,
+   "designs": 690,
+   "producers": 42
+  },
+  "CstAttr_DimensionAxis": {
+   "rows": 10201,
+   "designs": 690,
+   "producers": 42
+  },
+  "BrpIRedge": {
+   "rows": 42758,
+   "designs": 680,
+   "producers": 39
+  },
+  "MechanicalTool": {
+   "rows": 5305,
+   "designs": 664,
+   "producers": 23
+  },
+  "FeatureRSUR": {
+   "rows": 24849,
+   "designs": 646,
+   "producers": 37
+  },
+  "R7Imported3DGeometry": {
+   "rows": 30822,
+   "designs": 529,
+   "producers": 38
+  },
+  "String": {
+   "rows": 7636,
+   "designs": 512,
+   "producers": 31
+  },
+  "FeatureFEDGE": {
+   "rows": 19382,
+   "designs": 501,
+   "producers": 37
+  },
+  "FeatureREDGE": {
+   "rows": 23376,
+   "designs": 497,
+   "producers": 35
+  },
+  "R7ProjectedGeometrySet": {
+   "rows": 28147,
+   "designs": 492,
+   "producers": 37
+  },
+  "Pocket": {
+   "rows": 3634,
+   "designs": 415,
+   "producers": 37
+  },
+  "Formula": {
+   "rows": 33719,
+   "designs": 363,
+   "producers": 28
+  },
+  "RelationExpFct": {
+   "rows": 33672,
+   "designs": 358,
+   "producers": 28
+  },
+  "RelationSet": {
+   "rows": 1971,
+   "designs": 354,
+   "producers": 26
+  },
+  "ParameterSet": {
+   "rows": 2983,
+   "designs": 348,
+   "producers": 21
+  },
+  "Integer": {
+   "rows": 20824,
+   "designs": 347,
+   "producers": 32
+  },
+  "GSMPoint": {
+   "rows": 5001,
+   "designs": 314,
+   "producers": 22
+  },
+  "EdgeFillet": {
+   "rows": 3650,
+   "designs": 310,
+   "producers": 33
+  },
+  "CstEdgeRibbon": {
+   "rows": 14857,
+   "designs": 310,
+   "producers": 33
+  },
+  "SimpleLimit": {
+   "rows": 3799,
+   "designs": 297,
+   "producers": 24
+  },
+  "SweepLimitType": {
+   "rows": 3799,
+   "designs": 297,
+   "producers": 24
+  },
+  "GSMDirection": {
+   "rows": 1747,
+   "designs": 286,
+   "producers": 24
+  },
+  "CstAttr_Orientation": {
+   "rows": 2133,
+   "designs": 285,
+   "producers": 35
+  },
+  "CstAttr_Side": {
+   "rows": 2122,
+   "designs": 285,
+   "producers": 35
+  },
+  "FeatureWIREREDGE": {
+   "rows": 2594,
+   "designs": 250,
+   "producers": 33
+  },
+  "Site": {
+   "rows": 3337,
+   "designs": 246,
+   "producers": 27
+  },
+  "MechanicalShapeFeature": {
+   "rows": 3336,
+   "designs": 245,
+   "producers": 27
+  },
+  "BrpWire": {
+   "rows": 4432,
+   "designs": 240,
+   "producers": 33
+  },
+  "MfInput": {
+   "rows": 2269,
+   "designs": 240,
+   "producers": 15
+  },
+  "Chamfer": {
+   "rows": 1781,
+   "designs": 235,
+   "producers": 29
+  },
+  "ChamferRibbon": {
+   "rows": 7181,
+   "designs": 235,
+   "producers": 29
+  },
+  "Hole": {
+   "rows": 3315,
+   "designs": 232,
+   "producers": 19
+  },
+  "HoleLimit": {
+   "rows": 3315,
+   "designs": 232,
+   "producers": 19
+  },
+  "HoleLimitType": {
+   "rows": 3315,
+   "designs": 232,
+   "producers": 19
+  },
+  "GSMPlaneOffset": {
+   "rows": 1376,
+   "designs": 220,
+   "producers": 29
+  },
+  "GSMBiDim": {
+   "rows": 8151,
+   "designs": 216,
+   "producers": 19
+  },
+  "AxisSystem": {
+   "rows": 462,
+   "designs": 215,
+   "producers": 16
+  },
+  "Shaft": {
+   "rows": 852,
+   "designs": 200,
+   "producers": 25
+  },
+  "R7IntersectedGeometrySet": {
+   "rows": 1939,
+   "designs": 183,
+   "producers": 21
+  },
+  "FeatureIntersectionEdge": {
+   "rows": 13136,
+   "designs": 179,
+   "producers": 19
+  },
+  "GSMMonoDim": {
+   "rows": 3084,
+   "designs": 167,
+   "producers": 19
+  },
+  "CircPattern": {
+   "rows": 821,
+   "designs": 158,
+   "producers": 20
+  },
+  "GSMLine": {
+   "rows": 1263,
+   "designs": 157,
+   "producers": 18
+  },
+  "BrpVertex": {
+   "rows": 1245,
+   "designs": 147,
+   "producers": 25
+  },
+  "BrpBRedge": {
+   "rows": 4280,
+   "designs": 139,
+   "producers": 21
+  },
+  "CstAttr_Mode": {
+   "rows": 8719,
+   "designs": 126,
+   "producers": 9
+  },
+  "FeatureBORDERFVERTEX": {
+   "rows": 3363,
+   "designs": 124,
+   "producers": 19
+  },
+  "Imported3DGeometry": {
+   "rows": 1740,
+   "designs": 122,
+   "producers": 15
+  },
+  "GSMPointCoord": {
+   "rows": 3194,
+   "designs": 118,
+   "producers": 16
+  },
+  "GSMPointOnCurve": {
+   "rows": 629,
+   "designs": 108,
+   "producers": 8
+  },
+  "Mirror": {
+   "rows": 372,
+   "designs": 101,
+   "producers": 22
+  },
+  "DesignTable": {
+   "rows": 562,
+   "designs": 95,
+   "producers": 10
+  },
+  "FeatureFVERTEX": {
+   "rows": 733,
+   "designs": 92,
+   "producers": 22
+  },
+  "PartAlgoConfigs": {
+   "rows": 560,
+   "designs": 85,
+   "producers": 16
+  },
+  "2DDatum": {
+   "rows": 156,
+   "designs": 82,
+   "producers": 8
+  },
+  "GenerativeTool": {
+   "rows": 275,
+   "designs": 81,
+   "producers": 18
+  },
+  "GSMPlaneAngle": {
+   "rows": 152,
+   "designs": 80,
+   "producers": 12
+  },
+  "GSMCircle": {
+   "rows": 968,
+   "designs": 79,
+   "producers": 6
+  },
+  "RectPattern": {
+   "rows": 2313,
+   "designs": 79,
+   "producers": 14
+  },
+  "CenterCurve": {
+   "rows": 242,
+   "designs": 78,
+   "producers": 14
+  },
+  "GSMLinePtDir": {
+   "rows": 176,
+   "designs": 74,
+   "producers": 10
+  },
+  "DTTextSheet": {
+   "rows": 419,
+   "designs": 72,
+   "producers": 8
+  },
+  "Thread": {
+   "rows": 703,
+   "designs": 71,
+   "producers": 9
+  },
+  "GSMLoft": {
+   "rows": 305,
+   "designs": 71,
+   "producers": 9
+  },
+  "Program": {
+   "rows": 942,
+   "designs": 71,
+   "producers": 7
+  },
+  "HoleCounterSunkType": {
+   "rows": 1860,
+   "designs": 70,
+   "producers": 7
+  },
+  "GSMLoftSection": {
+   "rows": 605,
+   "designs": 67,
+   "producers": 7
+  },
+  "RelationExpPg": {
+   "rows": 928,
+   "designs": 67,
+   "producers": 5
+  },
+  "GeometricalElement3D": {
+   "rows": 391,
+   "designs": 67,
+   "producers": 7
+  },
+  "Remove": {
+   "rows": 882,
+   "designs": 66,
+   "producers": 11
+  },
+  "EdgeWirePropagation": {
+   "rows": 390,
+   "designs": 66,
+   "producers": 6
+  },
+  "FeatureSuperBRep": {
+   "rows": 390,
+   "designs": 66,
+   "producers": 6
+  },
+  "ExtrusionDomain": {
+   "rows": 390,
+   "designs": 66,
+   "producers": 6
+  },
+  "FeatureWIREFVERTEX": {
+   "rows": 512,
+   "designs": 64,
+   "producers": 10
+  },
+  "GSMAssemble": {
+   "rows": 132,
+   "designs": 60,
+   "producers": 10
+  },
+  "GSMPlaneTangent": {
+   "rows": 223,
+   "designs": 58,
+   "producers": 7
+  },
+  "MultiPad": {
+   "rows": 71,
+   "designs": 58,
+   "producers": 6
+  },
+  "GSMCurve": {
+   "rows": 129,
+   "designs": 57,
+   "producers": 8
+  },
+  "Rib": {
+   "rows": 126,
+   "designs": 56,
+   "producers": 11
+  },
+  "Add": {
+   "rows": 546,
+   "designs": 54,
+   "producers": 12
+  },
+  "GSMPlaneNormal": {
+   "rows": 191,
+   "designs": 53,
+   "producers": 8
+  },
+  "GSMCurvePt": {
+   "rows": 191,
+   "designs": 52,
+   "producers": 3
+  },
+  "GSMAxisExplicit": {
+   "rows": 2523,
+   "designs": 51,
+   "producers": 13
+  },
+  "dimension3d": {
+   "rows": 1489,
+   "designs": 48,
+   "producers": 7
+  },
+  "GSMPointCenter": {
+   "rows": 157,
+   "designs": 48,
+   "producers": 6
+  },
+  "FeatureAXIS": {
+   "rows": 210,
+   "designs": 47,
+   "producers": 16
+  },
+  "GSMPointOnPlane": {
+   "rows": 225,
+   "designs": 45,
+   "producers": 5
+  },
+  "MFiconsPlug": {
+   "rows": 1872,
+   "designs": 43,
+   "producers": 8
+  },
+  "Imported3DArc": {
+   "rows": 373,
+   "designs": 40,
+   "producers": 9
+  },
+  "iconicDimension3d": {
+   "rows": 1946,
+   "designs": 38,
+   "producers": 7
+  },
+  "GSMLinePtPt": {
+   "rows": 417,
+   "designs": 37,
+   "producers": 10
+  },
+  "Projected3DGeometrySet": {
+   "rows": 118,
+   "designs": 36,
+   "producers": 7
+  },
+  "GSMSplit": {
+   "rows": 132,
+   "designs": 36,
+   "producers": 8
+  },
+  "GSMExtrude": {
+   "rows": 134,
+   "designs": 34,
+   "producers": 9
+  },
+  "CloseSurface": {
+   "rows": 119,
+   "designs": 32,
+   "producers": 10
+  },
+  "Split": {
+   "rows": 93,
+   "designs": 32,
+   "producers": 9
+  },
+  "GSMCircleCtrRad": {
+   "rows": 112,
+   "designs": 31,
+   "producers": 5
+  },
+  "UserPattern": {
+   "rows": 203,
+   "designs": 29,
+   "producers": 8
+  },
+  "Intersect": {
+   "rows": 59,
+   "designs": 28,
+   "producers": 5
+  },
+  "GSMTranslate": {
+   "rows": 78,
+   "designs": 28,
+   "producers": 9
+  },
+  "GSMLineNormal": {
+   "rows": 97,
+   "designs": 27,
+   "producers": 8
+  },
+  "R6ProjectedGeometrySet": {
+   "rows": 307,
+   "designs": 27,
+   "producers": 10
+  },
+  "GSMPointOnSurface": {
+   "rows": 161,
+   "designs": 27,
+   "producers": 6
+  },
+  "DTSheet": {
+   "rows": 137,
+   "designs": 26,
+   "producers": 4
+  },
+  "OffsetGeometrySet": {
+   "rows": 434,
+   "designs": 25,
+   "producers": 5
+  },
+  "R21ProjectedGeometrySet": {
+   "rows": 285,
+   "designs": 25,
+   "producers": 5
+  },
+  "Check": {
+   "rows": 129,
+   "designs": 25,
+   "producers": 5
+  },
+  "RelationExpCtr": {
+   "rows": 129,
+   "designs": 25,
+   "producers": 5
+  },
+  "CheckSeverity": {
+   "rows": 129,
+   "designs": 25,
+   "producers": 5
+  },
+  "GSMPlaneOffsetPt": {
+   "rows": 96,
+   "designs": 24,
+   "producers": 7
+  },
+  "Groove": {
+   "rows": 93,
+   "designs": 24,
+   "producers": 15
+  },
+  "GSMProject": {
+   "rows": 162,
+   "designs": 24,
+   "producers": 5
+  },
+  "2DCstPoint": {
+   "rows": 571,
+   "designs": 23,
+   "producers": 11
+  },
+  "2DSplineCurve": {
+   "rows": 105,
+   "designs": 23,
+   "producers": 11
+  },
+  "catalogManager": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "xy-plane": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "yz-plane": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "zx-plane": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "Volume": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "WetArea": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "Mass": {
+   "rows": 26,
+   "designs": 23,
+   "producers": 5
+  },
+  "Shell": {
+   "rows": 56,
+   "designs": 22,
+   "producers": 11
+  },
+  "VarEdgeRibbon": {
+   "rows": 427,
+   "designs": 21,
+   "producers": 8
+  },
+  "FeatureBORDERREDGE": {
+   "rows": 872,
+   "designs": 19,
+   "producers": 10
+  },
+  "Slot": {
+   "rows": 33,
+   "designs": 18,
+   "producers": 5
+  },
+  "GSMExtremum": {
+   "rows": 404,
+   "designs": 18,
+   "producers": 5
+  },
+  "R6SilhouetteGeometrySet": {
+   "rows": 40,
+   "designs": 18,
+   "producers": 5
+  },
+  "GSMFill": {
+   "rows": 118,
+   "designs": 17,
+   "producers": 5
+  },
+  "Skt2DWire": {
+   "rows": 52,
+   "designs": 16,
+   "producers": 7
+  },
+  "GSMScaling": {
+   "rows": 44,
+   "designs": 15,
+   "producers": 5
+  },
+  "ThickSurface": {
+   "rows": 25,
+   "designs": 14,
+   "producers": 3
+  },
+  "Intersected3DGeometrySet": {
+   "rows": 21,
+   "designs": 13,
+   "producers": 7
+  },
+  "GSMIntersect": {
+   "rows": 223,
+   "designs": 13,
+   "producers": 4
+  },
+  "2DEllipse": {
+   "rows": 44,
+   "designs": 13,
+   "producers": 7
+  },
+  "GSMPlane3Points": {
+   "rows": 57,
+   "designs": 13,
+   "producers": 4
+  },
+  "Assemble": {
+   "rows": 34,
+   "designs": 13,
+   "producers": 7
+  },
+  "GSMSymmetry": {
+   "rows": 52,
+   "designs": 12,
+   "producers": 8
+  },
+  "HoleCounterBoredType": {
+   "rows": 32,
+   "designs": 12,
+   "producers": 7
+  },
+  "Open_body": {
+   "rows": 13,
+   "designs": 12,
+   "producers": 4
+  },
+  "2DFrozenSpline": {
+   "rows": 56,
+   "designs": 11,
+   "producers": 3
+  },
+  "GSMRotate": {
+   "rows": 35,
+   "designs": 11,
+   "producers": 5
+  },
+  "Thickness": {
+   "rows": 33,
+   "designs": 10,
+   "producers": 3
+  },
+  "CstAttr_Parallelism": {
+   "rows": 74,
+   "designs": 10,
+   "producers": 6
+  },
+  "GSMZeroDim": {
+   "rows": 26,
+   "designs": 10,
+   "producers": 6
+  },
+  "GSMPointBetween": {
+   "rows": 43,
+   "designs": 10,
+   "producers": 4
+  },
+  "OutputManager": {
+   "rows": 10,
+   "designs": 9,
+   "producers": 5
+  },
+  "EquivalentDimensions": {
+   "rows": 144,
+   "designs": 8,
+   "producers": 3
+  },
+  "Draft": {
+   "rows": 24,
+   "designs": 8,
+   "producers": 6
+  },
+  "PullDir": {
+   "rows": 48,
+   "designs": 8,
+   "producers": 6
+  },
+  "Part1": {
+   "rows": 10,
+   "designs": 8,
+   "producers": 4
+  },
+  "GSMLineAngle": {
+   "rows": 46,
+   "designs": 8,
+   "producers": 3
+  },
+  "GSMPlane2Lines": {
+   "rows": 58,
+   "designs": 8,
+   "producers": 5
+  },
+  "GSMPlane1Curve": {
+   "rows": 12,
+   "designs": 8,
+   "producers": 3
+  },
+  "2DOutputProfile": {
+   "rows": 8,
+   "designs": 7,
+   "producers": 3
+  },
+  "ThickThin1": {
+   "rows": 35,
+   "designs": 6,
+   "producers": 3
+  },
+  "ThickThin2": {
+   "rows": 35,
+   "designs": 6,
+   "producers": 3
+  },
+  "SymRel": {
+   "rows": 31,
+   "designs": 6,
+   "producers": 3
+  },
+  "Activity": {
+   "rows": 32,
+   "designs": 6,
+   "producers": 3
+  },
+  "GSMHelix": {
+   "rows": 11,
+   "designs": 6,
+   "producers": 4
+  },
+  "Sketch": {
+   "rows": 59,
+   "designs": 6,
+   "producers": 3
+  },
+  "Origin": {
+   "rows": 59,
+   "designs": 6,
+   "producers": 3
+  },
+  "HDirection": {
+   "rows": 59,
+   "designs": 6,
+   "producers": 3
+  },
+  "VDirection": {
+   "rows": 59,
+   "designs": 6,
+   "producers": 3
+  },
+  "Point": {
+   "rows": 225,
+   "designs": 6,
+   "producers": 3
+  },
+  "Length": {
+   "rows": 54,
+   "designs": 6,
+   "producers": 3
+  },
+  "GSMLineCorner": {
+   "rows": 21,
+   "designs": 6,
+   "producers": 3
+  },
+  "BrpLocation": {
+   "rows": 55,
+   "designs": 6,
+   "producers": 5
+  },
+  "GSMRevol": {
+   "rows": 11,
+   "designs": 5,
+   "producers": 5
+  },
+  "TTRSSet": {
+   "rows": 10,
+   "designs": 5,
+   "producers": 4
+  },
+  "GSMSweep": {
+   "rows": 17,
+   "designs": 5,
+   "producers": 5
+  },
+  "Line": {
+   "rows": 111,
+   "designs": 5,
+   "producers": 3
+  },
+  "FeatureEXTREMITY": {
+   "rows": 5,
+   "designs": 4,
+   "producers": 3
+  },
+  "Part2": {
+   "rows": 4,
+   "designs": 4,
+   "producers": 3
+  },
+  "GSMSweepUnspec": {
+   "rows": 9,
+   "designs": 4,
+   "producers": 4
+  },
+  "GSMSweepUnspecPosInputs": {
+   "rows": 9,
+   "designs": 4,
+   "producers": 4
+  },
+  "GSMPositionTransfo": {
+   "rows": 9,
+   "designs": 4,
+   "producers": 4
+  },
+  "RevolLimitType": {
+   "rows": 100,
+   "designs": 4,
+   "producers": 3
+  },
+  "GSMPlaneEquation": {
+   "rows": 120,
+   "designs": 3,
+   "producers": 3
+  },
+  "GSMSphere": {
+   "rows": 13,
+   "designs": 3,
+   "producers": 3
+  }
+ },
+ "number_in_front_of_a_synchronized_input": {
+  "parts": {
+   "R19": 395,
+   "R20": 180,
+   "R21": 961,
+   "R23": 6,
+   "R24": 7,
+   "R26": 1,
+   "R27": 8,
+   "R28": 28,
+   "R29": 2,
+   "R30": 20,
+   "R31": 4,
+   "R32": 22,
+   "R33": 9
+  },
+  "shapes": {
+   "one object": {
+    "producers": 43,
+    "highest": 122871,
+    "no identifier to hold": 10550,
+    "earlier": 47
+   },
+   "a field of one object": {
+    "producers": 43,
+    "highest": 13869,
+    "no identifier to hold": 107
+   },
+   "list": {
+    "producers": 43,
+    "highest": 10778,
+    "no identifier to hold": 36,
+    "earlier": 28
+   },
+   "list whose highest is not its last": {
+    "producers": 40,
+    "highest": 3073,
+    "earlier": 22
+   }
+  },
+  "earlier_by_release_and_producer": {
+   "R19 producer 4": 11,
+   "R30 producer 18": 24,
+   "R24 producer 3": 36,
+   "R23 producer 3": 4
+  },
+  "no_identifier_in": {
+   "Type": 3200,
+   "ThickThin2": 1889,
+   "Length": 1454,
+   "CstAttr_DimensionAxis": 1450,
+   "OffsetFromSurface": 881,
+   "values": 445,
+   "StartAngle": 218,
+   "RatioY": 165,
+   "RatioX": 124,
+   "ResultIN": 99,
+   "CstAttr_Dimension": 86,
+   "ThickThin1": 86,
+   "CstAttr_Orientation": 84,
+   "Values": 66,
+   "CstAttr_Side": 42,
+   "Length2": 31,
+   "Length1": 28,
+   "ExtOffset": 24,
+   "RatioZ": 23,
+   "paramin": 14,
+   "Diameter": 11,
+   "DiameterThread": 9,
+   "ThreadDepth": 9,
+   "BottomAngle": 9,
+   "Distance": 7,
+   "ConicRatio": 5,
+   "Radius": 5
+  }
+ }
+}
