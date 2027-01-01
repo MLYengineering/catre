@@ -32,6 +32,19 @@ ERRORS = (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, Overfl
 CAVITY = 'encloses no positive volume'
 
 
+def _history(past):
+    """Serial of an object -> its results, or None. The first reader stops at a result without a body, such as that of an
+    imported curve. The second knows those and fewer releases (Geometry, 36 of 813 public parts more)."""
+    from tools import built226, unbuilt193
+    found = unbuilt193.history(past)
+    if found is None:
+        try:
+            found = {k: [s for s in v if s['body'] is not None] for k, v in built226.results(past)[0].items()}
+        except (built226.Open, *ERRORS):
+            pass
+    return found
+
+
 class Stored:
     """The geometry of one part. Read where something asks for it, and then once."""
     def __init__(self, raw):
@@ -48,13 +61,13 @@ class Stored:
         return self._read
 
     def _open(self):
-        from tools import profile98, unbuilt193
+        from tools import profile98
         held = {}
         for e in profile98.catalog(self.raw)[0]:
             held.setdefault(e['type'], []).append(bytes(e['payload']))
         need(all(len(held.get(k, ())) == 1 for k in ('CGMGeom', 'CATMFBRP')), 'it stores no geometry, or more than one')
         geometry, past = held['CGMGeom'][0], held['CATMFBRP'][0]
-        history = unbuilt193.history(past)
+        history = _history(past)
         need(history is not None, 'the history of its results does not read')
         try:
             return Compact(brep206.walk(geometry)), history

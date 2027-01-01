@@ -3,6 +3,8 @@ import { add, sub, mul, dot, cross, len, unit, dist, PLANES, frameFor, to3, to2 
 import { evaluate, scopeOf } from './expr.js';
 import { regions, table, curve, chains, sampled, jets, beziers, splineAt, walls, whole, ovalAt, ovalOff } from './profile.js';
 
+// How far apart two edges may state one corner of a stored face, tried from near to far. In mm.
+const REACH = [1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 3e-2];
 export class Kernel {
   constructor(oc) {
     this.oc = oc;
@@ -1035,7 +1037,7 @@ export class Kernel {
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
     const loose = data.width > 1e-3, slack = loose ? data.width * data.area : 0;
     const shells = data.shells.map(faces => {
-      const sew = new oc.BRepBuilderAPI_Sewing(loose ? 3 * data.width : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
+      const sew = new oc.BRepBuilderAPI_Sewing(loose ? 3 * data.width : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, data.width), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
       const all = this.explore(sew.SewedShape(), 'SHELL'); if (all.length !== 1) throw new Error('the faces of the stored solid do not form one shell');
       for (const [f, tag] of mine) made.push([sew.IsModified(f) ? sew.Modified(f) : f, tag]); return all[0];
@@ -1058,15 +1060,15 @@ export class Kernel {
     if (!box) return null; const own = this.box(shape);
     return [0, 1, 2].every(k => own[0][k] > box[0][k] - 1e-3 && own[1][k] < box[1][k] + 1e-3);
   }
-  trimmed(f) {
-    if (f.kind === 'spline') return this.cutOut(f, this.patch(f), [1, 1]);
+  trimmed(f, wide) {
+    if (f.kind === 'spline') return this.cutOut(f, this.patch(f), [1, 1], wide);
     const oc = this.oc, frame = new oc.gp_Ax3(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)); if (dot(cross(f.x, f.y), f.z) < 0) frame.YReverse();
     // Angles here, arc lengths in the file.
     const [su, sv] = f.scale, R = Math.PI, whole = face => oc.BRep_Tool.Surface(face);
     const [surface, k] = f.kind === 'plane' ? [whole(new oc.BRepBuilderAPI_MakeFace(new oc.gp_Pln(frame)).Face()), [1, 1]] : f.kind === 'cylinder' ? [new oc.Geom_CylindricalSurface(frame, f.radius), [1 / su, 1]]
       : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
       : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
-    return this.cutOut(f, surface, k);
+    return this.cutOut(f, surface, k, wide);
   }
   // A spline surface over the same chart, as tools/solid224.py hands it over.
   patch(f) {
@@ -1078,16 +1080,24 @@ export class Kernel {
   lane({ knots: k, times: t }) {
     const oc = this.oc, knots = new oc.NCollection_Array1_double(1, k.length), times = new oc.NCollection_Array1_int(1, k.length); k.forEach((x, i) => { knots.SetValue(i + 1, x); times.SetValue(i + 1, t[i]); }); return [knots, times];
   }
-  cutOut(f, surface, k) {
-    const oc = this.oc, wires = f.loops.map(loop => {
+  cutOut(f, surface, k, wide) {
+    const oc = this.oc, usual = oc.BRepLib.Precision(), round = loop => {
       const w = new oc.BRepBuilderAPI_MakeWire(), way = loop.filter(c => !c.pole);
       for (const c of f.sign > 0 ? way : way.reverse()) {
         const lo = Math.min(c.from, c.to), hi = Math.max(c.from, c.to), [curve, a, b] = this.charted(c, k, lo, hi), m = new oc.BRepBuilderAPI_MakeEdge(curve, surface, a, b); if (!m.IsDone()) throw new Error('an edge of the stored solid is refused');
-        let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) throw new Error('a loop of the stored solid is refused');
+        let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) return null;
       }
-      if (way.length === loop.length) return w.Wire();
+      const made = w.Wire(), shut = made.Closed() || way.length < 2;
+      if (way.length === loop.length) return [made, shut];
       // A chart that closes to a point: the way goes on there without an edge. The kernel wants an empty one.
-      const fix = new oc.ShapeFix_Wire(w.Wire(), new oc.BRepBuilderAPI_MakeFace(surface, w.Wire(), false).Face(), 1e-5); return fix.FixDegenerated() ? fix.Wire() : w.Wire();
+      const fix = new oc.ShapeFix_Wire(made, new oc.BRepBuilderAPI_MakeFace(surface, made, false).Face(), 1e-5); return [fix.FixDegenerated() ? fix.Wire() : made, true];
+    };
+    // The corners of a loop are stated by both edges. They are one corner as far as the part itself states them apart, no further.
+    const wires = f.loops.map(loop => {
+      let left = null; const far = Math.max(3 * (wide || 0), 1e-6);
+      for (const reach of REACH.filter((_, i) => !i || REACH[i - 1] < far)) try { oc.BRepLib.Precision(reach); const [w, shut] = round(loop) || []; if (shut) return w; left ||= w; } finally { oc.BRepLib.Precision(usual); }
+      if (left) return left;
+      throw new Error('a loop of the stored solid is refused');
     });
     const made = new oc.BRepBuilderAPI_MakeFace(surface, wires[0], false); for (const w of wires.slice(1)) made.Add(w); if (!made.IsDone()) throw new Error('a face of the stored solid is refused');
     return f.member < 0 ? made.Face().Reversed() : made.Face();
