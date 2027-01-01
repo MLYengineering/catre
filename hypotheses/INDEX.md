@@ -200,6 +200,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-167 | [Can a pending edit be written into a part before R18?](H-167.md) |
 | H-169 | [Are the marks of our public edits complete?](H-169.md) |
 | H-170 | [Does the plan complete the marks if it follows a reference without a link?](H-170.md) |
+| H-195 | [Which object does a synchronized geometry import remember?](H-195.md) |
 | H-171 | [Can one interface open, change and create parts across everything we have?](H-171.md) |
 | H-172 | [Can a feature be moved from one part into another?](H-172.md) |
 | H-173 | [What does CATIA write for each kind of object, and where do our parts differ?](H-173.md) |
