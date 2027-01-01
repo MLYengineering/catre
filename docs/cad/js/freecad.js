@@ -2,7 +2,7 @@
 // Reading compares every feature with the shape FreeCAD stored for it. Where they differ, or a kind is not known, the
 // stored shape is taken over as a solid and the features behind it go on from there.
 import { add, sub, mul, dot, cross, unit, dist, PLANES, frameFor, to2, to3 } from './geom.js';
-import { table, curve } from './profile.js';
+import { table, curve, ovalAt } from './profile.js';
 import { wordOf, spanOf, rimOf } from './solver.js';
 import { bodiesOf } from './features.js';
 import { unzip, zip } from './zip.js';
@@ -161,6 +161,10 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
     if (/LineSegment/.test(t)) return add({ type: 'line', p1: P(a.StartX, a.StartY), p2: P(a.EndX, a.EndY) });
     if (/GeomCircle/.test(t)) return add({ type: 'circle', c: P(a.CenterX, a.CenterY), r: +a.Radius });
     if (/GeomArcOfCircle/.test(t)) { const r = +a.Radius, w = +(a.AngleXU || 0), back = +a.NormalZ < 0, q = s => { const k = (back ? -1 : 1) * (+s) + w; return P(+a.CenterX + r * Math.cos(k), +a.CenterY + r * Math.sin(k)); }, one = q(a.StartAngle), two = q(a.EndAngle); return { ...add({ type: 'arc', c: P(a.CenterX, a.CenterY), p1: back ? two : one, p2: back ? one : two }), swap: back }; }
+    if (/GeomEllipse|GeomArcOfEllipse/.test(t)) {
+      const o = at(+a.CenterX, +a.CenterY), w = +(a.AngleXU || 0), q = at(+a.CenterX + Math.cos(w), +a.CenterY + Math.sin(w)), e = { c: o, r1: +a.MajorRadius, r2: +a.MinorRadius, turn: Math.atan2(q[1] - o[1], q[0] - o[0]) }, back = +a.NormalZ < 0, held = { ...e, type: 'ellipse', c: P(a.CenterX, a.CenterY) }; if (/GeomEllipse/.test(t)) return add(held);
+      const end = s => { const [x, y] = ovalAt(e, (back ? -1 : 1) * +s), k = { id: fresh('p'), type: 'point', x, y }; E.push(k); return k.id; }, one = end(a.StartAngle), two = end(a.EndAngle); return { ...add({ ...held, p1: back ? two : one, p2: back ? one : two }), swap: back };
+    }
     if (/GeomPoint/.test(t)) { const e = E.find(e => e.id === P(a.X, a.Y)); if (!help) e.hole = true; return e; }
     if (/BSpline/.test(t) && !help) throw new Error('a sketch with a B-spline is not read yet'); if (!help) throw new Error(`a sketch with ${t.replace(/^.*Geom/, '')} is not read yet`);
     return null;
@@ -172,7 +176,9 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
   for (const c of cs) { const t = +c.Type; if ((t === 1 || ((t === 5 || t === 10) && +c.FirstPos && +c.SecondPos))) join(pt(c.First, c.FirstPos), pt(c.Second, c.SecondPos)); }
   for (const e of E) for (const k of ['p1', 'p2', 'c']) if (e[k]) e[k] = root(e[k]);
   const entities = E.filter(e => !up.has(e.id)).map(({ swap, ...e }) => e), constraints = [], lost = new Map();
-  const put = (type, refs, value) => { if (refs.some(r => !r)) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
+  // What FreeCAD ties to an ellipse itself has no counterpart here. Its ends stay on it all the same.
+  const oval = new Set(E.filter(e => e.type === 'ellipse').map(e => e.id));
+  const put = (type, refs, value) => { if (refs.some(r => !r || oval.has(r))) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
   for (const e of new Set(ties.map(root))) put('coincident', [e, 'O']);
   const quarter = Math.round(turn / (Math.PI / 2)), square = Math.abs(turn - quarter * Math.PI / 2) < 1e-9, odd = square && quarter % 2;
   const N = { 2: 'horizontal', 3: 'vertical', 4: 'parallel', 10: 'perpendicular', 12: 'equal' };
@@ -233,9 +239,11 @@ export async function write(K, doc, build) {
   const plainHole = f => ['simple', 'counterbored', 'countersunk', undefined].includes(f.holeType);
   // Where the order of a pattern matters, its copies are written one by one, if they are pads and pockets.
   const late = new Set(live.filter(f => f.features?.length > 1 && K.apart(doc.features, doc.parameters, f)).map(f => f.id)), taken = new Set(), home = bodiesOf(doc.features, taken), one = K.solids(full.state).length === 1;
+  // A body that was taken counts to the one that took it.
+  const host = h => { while (taken.has(h)) h = live.find(f => f.type.startsWith('bool') && f.body === h).into || 'main'; return h; };
   for (const [own, solid] of K.solids(full.state)) {
-  const group = [], names = new Map(), all = live.filter(f => f.type !== 'body' && (taken.has(home.get(f.id)) ? 'main' : home.get(f.id)) === own); let base = null;
-  const can = f => f && !(late.has(f.id) && !(f.type !== 'mirror' && f.features.every(i => ['pad', 'pocket'].includes(all.find(g => g.id === i)?.type)))) && !(full.state.seen[f.id]?.shaped || f.variable) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
+  const group = [], names = new Map(), all = live.filter(f => f.type !== 'body' && host(home.get(f.id)) === own); let base = null;
+  const can = f => f && !(late.has(f.id) && !(f.type !== 'mirror' && f.features.every(i => ['pad', 'pocket'].includes(all.find(g => g.id === i)?.type)))) && !(full.state.seen[f.id]?.shaped || f.variable || f.thin) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
   let lastOdd = all.reduce((k, f, i) => can(f) ? k : i, -1);
   // A pattern can only repeat what is a feature in the file.
   for (let again = true; again;) { again = false; all.forEach((f, i) => { if (i > lastOdd && (f.features || []).some(id => all.findIndex(g => g.id === id) <= lastOdd)) { lastOdd = i; again = true; } }); }
@@ -260,6 +268,7 @@ export async function write(K, doc, build) {
       if (e.type === 'point') continue; const c = curve(e, t), i = geo.length, help = e.construction || e.axis ? 1 : 0;
       const body = c.kind === 'line' ? ['LineSegment', `<LineSegment StartX="${f16(c.a[0])}" StartY="${f16(c.a[1])}" StartZ="0" EndX="${f16(c.b[0])}" EndY="${f16(c.b[1])}" EndZ="0"/>`]
         : c.kind === 'spline' ? ['BSplineCurve', bspline(K.spline(c.pts, q => K.pnt([...q, 0])))]
+        : c.kind === 'ellipse' ? ellipse(c, z.replace(/ AngleXU.*/, ''))
         : c.kind === 'circle' ? ['Circle', `<Circle CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${z} Radius="${f16(c.r)}"/>`] : ['ArcOfCircle', `<ArcOfCircle CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${z} Radius="${f16(c.r)}" StartAngle="${f16(c.a0)}" EndAngle="${f16(c.a0 + c.sweep)}"/>`];
       geo.push(shaped(geo.length + 1, body[0], body[1], help)); line.push(e.id);
       if (e.pts) { spot(e.pts[0], [i, 1], e.id); spot(e.pts[e.pts.length - 1], [i, 2], e.id); loosened.add('the points a spline runs through'); }
@@ -338,5 +347,7 @@ export async function write(K, doc, build) {
 }
 // The places of a pattern as functions of a point.
 const moves = seen => seen.shifts ? seen.shifts.map(s => p => add(p, s)) : seen.turns.map(a => p => { const r = a * Math.PI / 180, x = seen.axis, k = x.d, w = sub(p, x.o); return add(x.o, add(add(mul(w, Math.cos(r)), mul(cross(k, w), Math.sin(r))), mul(k, dot(k, w) * (1 - Math.cos(r))))); });
+// FreeCAD counts from the larger radius.
+const ellipse = (c, normal) => { const k = c.r1 >= c.r2 ? 0 : Math.PI / 2, head = `CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${normal} MajorRadius="${f16(Math.max(c.r1, c.r2))}" MinorRadius="${f16(Math.min(c.r1, c.r2))}" AngleXU="${f16(c.turn + k)}"`; return c.a ? ['ArcOfEllipse', `<ArcOfEllipse ${head} StartAngle="${f16(c.a0 - k)}" EndAngle="${f16(c.a0 - k + c.sweep)}"/>`] : ['Ellipse', `<Ellipse ${head}/>`]; };
 const bspline = g => { const row = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)).join(''); return `<BSplineCurve PolesCount="${g.NbPoles()}" KnotsCount="${g.NbKnots()}" Degree="${g.Degree()}" IsPeriodic="0">${row(g.NbPoles(), i => { const p = g.Pole(i); return `<Pole X="${f16(p.X())}" Y="${f16(p.Y())}" Z="0" Weight="1"/>`; })}${row(g.NbKnots(), i => `<Knot Value="${f16(g.Knot(i))}" Mult="${g.Multiplicity(i)}"/>`)}</BSplineCurve>`; };
 const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]];

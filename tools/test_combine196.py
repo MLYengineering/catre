@@ -101,6 +101,15 @@ class BodyTests(TestCase):
             d = next(d for d in C.describe(rows.tree()) if d['what'] == 'boolean')
             self.assertEqual((d['operand'], d['form'], d['depth'], d['operand_starts_with']), (50, form, 1, 'Pad'))
 
+    def test_a_feature_is_switched_off_in_two_ways(self):
+        """NewActivity where it is set, the own Boolean where it is not."""
+        rows = boolean_part()
+        for new, old, on in ((1, None, True), (0, None, False), (None, 0, True), (None, 1, False), (None, 2, True), (1, 1, True), (None, None, True)):
+            rows.set(20, 'NewActivity', new)
+            rows.link(20, 'Activity', None if old is None else 29)
+            rows.put(29, 'Boolean', 20, value=old)
+            self.assertEqual(rows.tree().active(20), on, (new, old))
+
     def test_a_body_kept_where_the_other_form_keeps_it_is_refused(self):
         """The counterexample: each form alone is right, mixed they are not."""
         rows = boolean_part('HybridBody')
