@@ -735,11 +735,11 @@ def extend(raw, ops, more=None):
     return unbuilt193.settle(made, first)
 
 
-def read(raw, bodies=(), spec=None):
+def read(raw, bodies=(), spec=None, called=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
     rows = Rows(raw, spec)
     out, notes = {}, {}
-    name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
+    name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)

@@ -24,6 +24,10 @@ const calls = {
     const report = JSON.parse(py.runPython("raw, report = studio.write(json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
     return { bytes: py.FS.readFile('/tmp/out'), report };
   },
+  solid({ bytes }) {
+    py.FS.writeFile('/tmp/in', bytes);
+    return JSON.parse(py.runPython("json.dumps(studio.solid(open('/tmp/in', 'rb').read()))"));
+  },
   read({ bytes }) {
     py.FS.writeFile('/tmp/in', bytes);
     return JSON.parse(py.runPython("plan, notes = studio.read(open('/tmp/in', 'rb').read()); json.dumps(dict(plan=plan, notes=notes))"));
