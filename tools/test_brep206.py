@@ -148,6 +148,34 @@ class Jets(unittest.TestCase):
         self.assertGreater(abs(b.pcurve(self.record(swap=True), 1).at(1.)[1]-3), 1)
 
 
+class Relations(unittest.TestCase):
+    """Class 24 and 25 from numbers made here. Tags 1 and 2 are the two chart curves."""
+    def relation(self, body, kind=0x25):
+        data = b'\x82\x09\x05'+body                         # from record 3: two back, one back
+        return b.relation(b.Book({3: b.Record(3, kind, 3, 0, 0, len(data), data)}, 0, 0, 0), 3)
+
+    def test_affine(self):
+        from struct import pack
+        link = self.relation(b'\x0b\x03\0'+pack('<9d', -1e7, 1e7, 0, -1e7, 1e7, 1, -40, -40, 40), 0x24)
+        self.assertEqual((link.first, link.second, link.form), (1, 2, 3))
+        self.assertEqual(link.other(1, -40), 0)
+        self.assertEqual(link.other(2, 80), 40)
+
+    def test_samples_and_their_tolerance(self):
+        from struct import pack
+        body = b'\x0a\x05\0'+pack('<5d', 0, 2, .028, 0, 5)+b'\x83'+pack('<3d', 0, 1, 2)+pack('<3d', 5, 3, 0)
+        link = self.relation(body+pack('<3d', 0, 2, .028))
+        self.assertEqual((link.slack, link.other(1, 1), link.other(2, 0)), (.028, 3, 2))
+        self.assertIsNone(link.other(1, 1.5))                       # between two samples nothing is stated
+        bent = b'\x0a\x05\0'+pack('<5d', 0, 2, .028, 0, 5)+b'\x83'+pack('<3d', 0, 1, 2)+pack('<3d', 5, 6, 0)
+        with self.assertRaises(b.Open):
+            self.relation(bent+pack('<3d', 0, 2, .028))
+
+    def test_rounding_below_zero_is_no_error(self):
+        from struct import pack
+        self.assertEqual(self.relation(b'\x0a\x01\0'+pack('<6d', -1, 1, -1e-15, 0, 1, 1e-15), 0x24).slack, 1e-15)
+
+
 class Controls(unittest.TestCase):
     """Each control keeps the record lengths, the references and all positions."""
     def setUp(self):

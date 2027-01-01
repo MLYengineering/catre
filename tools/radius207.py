@@ -156,6 +156,7 @@ def outward(h, face):
     u, v = h.curves[q.uses[0].curve].at(h.limits[q.tag, 0][0])
     n = s.jacobian(u, v)
     size = dot(n, n)**.5
+    need(size > 0, 'no normal at a pole')
     return tuple(f.member*x/size for x in n)
 
 
@@ -223,8 +224,8 @@ def compare(before, after, plan=None):
             (resized if s.kind == t.kind == CYLINDER and same_carrier(replace(s, radius=t.radius), t) else moved).append(a)
         elif abs(sizes['faces'][a]-later['faces'][b]) > EPS:
             regions.append(a)
-        m, n = outward(before, old[a]), outward(after, new[b])
-        turned += dot(m, n) < 1-1e-6 if s.kind == PLANE else 0
+        if s.kind == PLANE:
+            turned += dot(outward(before, old[a]), outward(after, new[b])) < 1-1e-6
     out = dict(same_boundary=True, faces=len(link['faces']), corners=len(link['corners']),
                radius_changed=len(resized), carrier_moved=len(moved), only_trim_changed=len(regions),
                untouched=len(link['faces'])-len(resized)-len(moved)-len(regions), planes_turned=turned,

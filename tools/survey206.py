@@ -13,7 +13,7 @@ import csv
 from hashlib import sha256
 from itertools import product
 import json
-from math import log10
+from math import dist, log10
 from multiprocessing import Pool
 from pathlib import Path
 import re
@@ -42,6 +42,32 @@ def bits(book, h, count):
                 if len(wraps) == 1:
                     space = 1 if b[wraps[0]][::-1] > a[wraps[0]][::-1] else -1
                     count['bit1', (1 if u.bits & 2 else -1) == grows*space] += 1
+
+
+def slack(book, h, count):
+    """The two curves of an edge, lifted through their own surfaces, against the distance the edge allows itself."""
+    cache = {}
+
+    def lift(tag, t):
+        if tag not in cache:
+            c = brep206.pcurve(book, tag)
+            cache[tag] = c, brep206.surface(book, c.support)
+        c, face = cache[tag]
+        return face.at(*c.at(t))
+    for e in h.solid.edges.values():
+        for w in (w for w in e.stations[0] if book.get(w).kind in WRAPPER):
+            try:
+                link = brep206.relation(book, w)
+                if not link or link.form != 5:
+                    continue
+                far = max(dist(lift(link.first, a), lift(link.second, b)) for a, b in link.samples)
+            except Open:
+                continue
+            count['sampled edge within its own tolerance', far <= link.slack*1.01+1e-9] += 1
+            if link.slack > 1e-3:
+                count['sampled edge with a tolerance above 0.001 mm'] += 1
+            if far > link.slack/2:
+                count['sampled edge uses more than half of it'] += 1
 
 
 def volume(book, tag, count, shown):
@@ -86,6 +112,7 @@ def volume(book, tag, count, shown):
         return
     count['placed'] += 1
     bits(book, h, count)
+    slack(book, h, count)
     for f in (f for fs in s.shells.values() for f in fs):
         count['face', NAMES[h.surfaces[f.tag].kind]] += 1
         for q in f.loops:

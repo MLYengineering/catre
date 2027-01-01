@@ -570,6 +570,50 @@ def solids(book):
 WRAPPER = (0x23, 0x24, 0x25)       # an edge in space, given by its curves on the two faces
 
 
+@dataclass(frozen=True)
+class Relation:
+    """How the two chart curves of an edge share its parameter, class 23 to 25."""
+    first: int
+    second: int
+    form: int                      # 1, 2 the same parameter. 3 first = shift + k * second. 5 pairs of samples
+    slack: float                   # the distance between both curves in mm that the file allows itself
+    k: float = 1.
+    shift: float = 0.
+    samples: tuple = ()
+
+    def other(self, curve, t):
+        """Parameter on the other curve, or None between two samples."""
+        if self.form < 3:
+            return t
+        if self.form == 3:
+            return (t-self.shift)/self.k if curve == self.first else self.k*t+self.shift
+        i = 0 if curve == self.first else 1
+        row = min(self.samples, key=lambda p: abs(p[i]-t))
+        return row[1-i] if abs(row[i]-t) < 1e-9*max(1., abs(t)) else None
+
+
+def relation(book, tag):
+    """None for the forms that are not read: one curve, three curves, abbreviated numbers."""
+    r = book.get(tag, *WRAPPER)
+    names, i = refs(r)
+    d = r.data[i:]
+    if len(names) != 2 or d[:1] not in (b'\x0a', b'\x0b') or d[2:3] != b'\0':
+        return None
+    form, closing = d[1], 8*(d[0] == 10)
+    if form in (1, 2, 3) and len(d) == 3+{1: 40, 2: 56, 3: 72}[form]+closing:
+        v = unpack_from('<7d', d, 3) if form == 3 else (*unpack_from('<3d', d, 3), 0., 0., 1., 0.)
+        need(v[5], 'map')
+        return Relation(*names, form, abs(v[2]), v[5], v[6])      # rounding can leave -1e-15
+    if form == 5 and d[0] == 10 and len(d) > 50:
+        slack = unpack_from('<d', d, 19)[0]
+        n, at = counter(d, 43)
+        need(n > 1 and len(d) == at+16*n+24, 'sampled map')
+        a, b = unpack_from(f'<{n}d', d, at), unpack_from(f'<{n}d', d, at+8*n)
+        need(all(x < y for x, y in zip(a, a[1:])) and len({x < y for x, y in zip(b, b[1:])}) == 1, 'sampled map')
+        return Relation(*names, form, abs(slack), samples=tuple(zip(a, b)))
+    return None
+
+
 def mapped(book, edge_, chart):
     """Start and end parameter on a chart curve, and how they are stored."""
     a, b = edge_.stations
@@ -579,21 +623,16 @@ def mapped(book, edge_, chart):
     wraps = [w for w in a if w in b and book.get(w).kind in WRAPPER]
     need(len(wraps) == 1, 'edge without one curve in space')
     w = book.get(wraps[0])
-    names, i = refs(w)
-    need(curve in names, 'curve is not one of the edge')
-    d = w.data[i:]
-    if w.kind == 0x24 and len(names) == 2 and len(d) > 40 and len(d) % 8 == 3 and d[1:3] in (b'\1\0', b'\2\0', b'\3\0'):
-        other = names[1-names.index(curve)]
+    need(curve in refs(w)[0], 'curve is not one of the edge')
+    link = relation(book, w.tag)
+    if link:
+        other = link.second if link.first == curve else link.first
         if other in a and other in b:
-            v = unpack_from(f'<{(len(d)-3)//8}d', d, 3)
             twin = pcurve(book, other)
-            lo, hi = twin.parameter(*a[other]), twin.parameter(*b[other])
-            if d[1] < 3:           # both curves share the parameter
-                return lo, hi, 'map'
-            k, shift = v[5:7]      # first = shift + k * second
-            need(k, 'map')
-            return ((lo-shift)/k, (hi-shift)/k, 'map') if names[1] == curve else (k*lo+shift, k*hi+shift, 'map')
-    return None                    # a sampled map. See ends()
+            ends = [link.other(other, twin.parameter(*x[other])) for x in (a, b)]
+            if None not in ends:
+                return *ends, 'samples' if link.form == 5 else 'map'
+    return None
 
 
 def growth(book, edge_, use):
@@ -730,8 +769,8 @@ def shape(book, s, tolerance=.01):
                     where[v].append(face.at(*c.at(t)))
             else:
                 late.append((f, q, k, u, c, e))
-    # A sampled map states no parameter for the second curve. There the corner comes from the
-    # other faces, and the distance that remains is a check of this curve, not of its limits.
+    # Where no record states the parameter on the second curve, the corner comes from the other
+    # faces, and the distance that remains is a check of this curve, not of its limits.
     anchor = {v: tuple(fsum(p[i] for p in w)/len(w) for i in range(3)) for v, w in where.items()}
     for f, q, k, u, c, e in late:
         need(e.start in anchor and e.end in anchor, 'corner that no station places')
