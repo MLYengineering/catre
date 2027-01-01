@@ -139,8 +139,7 @@ class Reads(unittest.TestCase):
         back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=6))
         self.assertIsNone(back['operations'][2]['depth'])
         self.assertEqual((back['operations'][2]['next'], notes), (True, []))
-        with self.assertRaisesRegex(studio.Refused, 'read, not written'):
-            studio.write(back)
+        self.assertEqual(studio.agrees(studio.checked(back), studio.read(studio.write(back)[0])[0]), [])
         for name, limit, kind, up in (('Pocket.1', 'EndLimit', 6, 'to'), ('Pocket.1', 'StartLimit', 6, 'from'), ('Pad.1', 'EndLimit', 2, 'to')):
             back, notes = studio.read(changed(raw, name, limit, 'Type', value=kind))
             op = next(o for o in back['operations'] if o['name'] == name)

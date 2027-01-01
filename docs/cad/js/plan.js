@@ -113,11 +113,12 @@ const TAKES = { booladd: 'add', boolremove: 'remove', boolintersect: 'intersect'
 
 // The features of the design, one by one. Throws with the name of the first that has no counterpart.
 // follow: sketches stay on the planes and flat faces they were drawn on. Without it each stands by its place alone.
-export function fromFeatures(K, doc, built, follow = true) {
-  const { state, scope } = built, rows = {}, left = [], taken = new Set(), held = { main: [] }, lives = {}, how = {}, every = [];
+// limits: a pad, pocket or hole that ends at geometry says so. Without it each has the length it has now.
+export function fromFeatures(K, doc, built, follow = true, limits = follow) {
+  const { state, scope } = built, rows = {}, left = [], asleep = [], taken = new Set(), held = { main: [] }, lives = {}, how = {}, every = [];
   // With several bodies no hole counts on where the part begins: each gets a frame of its own.
   const box = doc.features.some(f => f.type === 'body' && !f.suppressed) ? [[0, 0, -Infinity]] : K.box(state.body.shape);
-  let home = 'main';
+  let home = 'main', sleeps = false;                  // behind a body that is switched off
   const planes = new Map(), stands = new Map(), by = () => new Map(every.map(o => [o.name, o])), final = Object.values({ ...state.bodies, [state.at]: state.body }).flatMap(b => b?.names || []);
   // Where a sketch stands, settled when it is first used: what follows may change a face.
   const stand = id => {
@@ -145,6 +146,19 @@ export function fromFeatures(K, doc, built, follow = true) {
       if (pts.some((p, i) => { const q = pts[(i + 1) % pts.length]; return near(p, a) && near(q, b) || near(p, b) && near(q, a); })) return { feature: op.name, face: 'side', at: [a, b] };
     }
     throw new Error('one of its faces is no side of an outline');
+  };
+  // Where a pad or pocket ends. What the writer does not know stays the length it has.
+  const ending = (op, f, seen, where) => {
+    const sign = f.type === 'pad' ? 1 : -1, first = (f.reverse ? -sign : sign) * where.way > 0 ? 'to' : 'from', other = first === 'to' ? 'from' : 'to', kind = l => l?.mode || 'dim', far = k => { op[k] = k === 'to' ? 1e4 : -1e4; };
+    if (f.symmetric || seen.shaped) return;
+    for (const [k, l] of [[first, f.limit1], [other, f.limit2]]) {
+      if (kind(l) === 'last' && f.type === 'pocket') { far(k); op.through = true; }
+      else if (kind(l) === 'next' && k === first) { far(k); op.next = k; }
+      else if (kind(l) === 'plane' && !V(l.value ?? 0)) {
+        let to = null; try { to = l.ref?.k === 'face' ? { face: face(l.ref.f) } : f.type === 'pad' && k === 'to' ? planes.has(l.ref) ? { plane: planes.get(l.ref) } : PLANES[l.ref] ? { plane: l.ref } : null : null; } catch { /* it has no name here */ }
+        if (to) op.upto = { ...op.upto, [k]: to };
+      }
+    }
   };
   // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
   const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [face(n)]).concat(edges(w.pairs)); } catch { /* edge by edge */ } return edges(seen.pairs); };
@@ -177,13 +191,18 @@ export function fromFeatures(K, doc, built, follow = true) {
   const pattern = (f, seen) => { const p = !single(f) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; return p && { kind: f.type, name: f.name, ...p }; };
   for (const f of doc.features) {
     if (f.type in TAKES) home = held[f.into] ? f.into : 'main';
-    if (f.suppressed || f.type === 'sketch') continue;
+    if (f.type === 'sketch') continue;
     if (f.type === 'plane') {
       const op = follow && !built.errors[f.id] ? planeOp(f, planes, V) : null; if (!op || !lies(op, by())) continue;
       let n = op.name, k = 2; while (taken.has(n) || RESERVED.has(n)) n = `${op.name}_${k++}`;
       op.name = n; taken.add(n); planes.set(f.id, n); every.push(op); continue;
     }
-    const seen = state.seen[f.id];
+    let seen = state.seen[f.id]; const off = !!f.suppressed; if (f.type === 'body') sleeps = off;
+    if (off) {
+      // What is switched off was not built. It is built once by itself to see what it would be, and goes along as it is.
+      const k = doc.features.indexOf(f), alone = !sleeps && held[home].length && !(f.type in TAKES) && f.type !== 'body' ? new K.constructor(K.oc).build({ features: [...doc.features.slice(0, k), { ...f, suppressed: undefined }], parameters: doc.parameters || [] }) : null;
+      seen = alone && !alone.errors[f.id] ? alone.state.seen[f.id] : null; if (!seen) { asleep.push(f.name); continue; }
+    }
     try {
       if (built.errors[f.id]) throw new Error('it was not built');
       if (f.thin) throw new Error('a thin wall cannot be written to a CATPart yet');
@@ -200,6 +219,7 @@ export function fromFeatures(K, doc, built, follow = true) {
         let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
         // As long to both sides of its sketch: one length, and the other follows it.
+        if (limits) for (const op of made) ending(op, f, seen, stand(f.sketch));
         if (f.outside) { if (made.length !== 1) throw new Error('what lies outside several outlines cannot be written as one pocket'); made[0].outside = true; }
         if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
       } else if (f.type === 'hole') {
@@ -214,6 +234,9 @@ export function fromFeatures(K, doc, built, follow = true) {
           const w = stand(f.sketch), down = w.led && dot(seen.d, w.p.n) < 0; if (!w.led || w.on.on && (!op.plane || !down)) return op;
           const { frame: _f, ...rest } = op, [x, y] = to2(w.p, seen.at[i]).map(clean); return { ...rest, x, y, plane: w.name, ...w.on, ...(down ? { down } : {}) };
         });
+        // A point that no dimension holds stays free in the file as well.
+        const on = doc.features.find(g => g.id === f.sketch)?.constraints || []; for (const op of made) if (!on.some(c => /^distance|^coincident|^fix|^midpoint|^symmetric|^concentric/.test(c.type))) op.free = true;
+        if (next && limits) for (const op of made) Object.assign(op, { depth: null, next: true });
       } else if (f.type === 'shaft' || f.type === 'groove') {
         // The writer turns about an axis of the sketch, so the sketch gets a frame with its V axis on the axis.
         const sk = state.sketches[f.sketch], x = seen.axis, o = add(x.o, mul(x.d, dot(sub(sk.frame.o, x.o), x.d))), own = { o, h: cross(x.d, sk.frame.n), v: x.d, n: sk.frame.n }, parts = regions(sk.sketch, sk.name);
@@ -258,16 +281,16 @@ export function fromFeatures(K, doc, built, follow = true) {
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
       if (!rows[f.id]) rows[f.id] = made;
       // Names are settled here, because later features refer to them.
-      for (const op of made) { let n = op.name, k = 2; while (taken.has(n)) n = `${op.name}_${k++}`; op.name = n; taken.add(n); }
+      for (const op of made) { if (off) op.off = true; let n = op.name, k = 2; while (taken.has(n)) n = `${op.name}_${k++}`; op.name = n; taken.add(n); }
       lives[f.id] = home; if (f.type !== 'body') held[home].push(...made); every.push(...made);
-    } catch (e) { const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
+    } catch (e) { if (off) { asleep.push(f.name); continue; } const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
   // A body stands right before what takes it, one that nothing takes stands at the end.
   const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0], ...held[id]); }, ids = Object.keys(held).slice(1);
   for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
   if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}) };
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {
@@ -504,8 +527,10 @@ export function toFeatures(plan) {
       map = q => to2(own, add3(o, h, v, q)).map(tidy);
     }
     if (op.kind === 'hole') {
-      const [x, y] = map([op.x, op.y]);
-      put(support, [{ id: fresh('p'), type: 'point', x, y, hole: true }]);
+      const [x, y] = map([op.x, op.y]), q = fresh('p');
+      put(support, [{ id: q, type: 'point', x, y, hole: true }]);
+      // Where its distances to both axes hold its place in the file, they do so here.
+      if (op.held) out.at(-1).constraints = [['V', x], ['H', y]].filter(([, v]) => Math.abs(v) > 1e-9).map(([axis, v]) => ({ id: fresh('c'), type: 'distance', refs: [q, axis], value: Math.abs(v) }));
       made.set(op.name, { id });
       out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: !op.down, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.next ? { mode: 'next' } : op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
         ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.counterdrill ? { holeType: 'counterdrilled', headDiameter: op.counterdrill[0], headDepth: op.counterdrill[1], headAngle: op.counterdrill[2] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch, ...(op.thread.left ? { left: true } : {}) } } : {}) });
@@ -535,7 +560,7 @@ export function toFeatures(plan) {
     if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
     // Up to a face that has a name here, or to a plane that is fixed where that face lay.
     if (op.upto) {
-      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; const names = u.face ? every(u.face) : []; return { mode: 'plane', ref: names.length ? { k: 'face', f: names[0], ...(names.length > 1 ? { or: names.slice(1) } : {}) } : fixed(...u.at), value: 0 }; };
+      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; const names = u.face ? every(u.face) : []; return { mode: 'plane', ref: names.length ? { k: 'face', f: names[0], ...(names.length > 1 ? { or: names.slice(1) } : {}) } : u.plane ? refer(u.plane) : fixed(...u.at), value: 0 }; };
       const limit1 = end('to', one), limit2 = end('from', two); out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: !pad, limit1, limit2 }); return;
     }
     if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, ...side, ...thin, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
@@ -582,8 +607,8 @@ export function planFor(K, doc, built, simple = false) {
   const shape = main.shape;
   if (simple) tried.push('only pads, pockets and holes were asked for');
   // First with sketches that follow their planes and faces, then with each in its own place.
-  else for (const follow of [true, false]) try {
-    const plan = fromFeatures(K, doc, built, follow), proof = verify(K, plan, shape, others);
+  else for (const [follow, limits] of [[true, true], [true, false], [false, false]]) try {
+    const plan = fromFeatures(K, doc, built, follow, limits), proof = verify(K, plan, shape, others);
     if (proof.ok) return { plan, proof, how: 'features' };
     if (!tried.includes(proof.why)) tried.push(proof.why);
   } catch (e) { if (!tried.includes(e.message)) tried.push(e.message); }

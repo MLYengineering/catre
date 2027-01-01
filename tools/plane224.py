@@ -324,6 +324,9 @@ def add(rows, ops):
     for op in ops:
         if op['kind'] in SKETCHED and op.get('plane', 'XY') not in (*S.FRAMES, 'frame'):
             _stand(rows, op, named, made)
+        if op['kind'] in ('pad', 'pocket', 'hole'):
+            from tools import limits224
+            limits224.write(rows, op, {**{w: N._plane(rows, w) for w in S.FRAMES}, **made})
         if op['kind'] == 'mirror' and op['plane'] not in S.FRAMES:
             s = rows.find(op['name'])
             f = rows.field(s, 'SymPlane')

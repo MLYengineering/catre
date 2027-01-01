@@ -357,7 +357,7 @@ class Limits(unittest.TestCase):
             back, notes = studio.read(there)
             op = next(o for o in back['operations'] if o['name'] == name)
             self.assertEqual((op[key], op['from'], op['upto'][key]['at'], notes), (14, other, [[0, 0, 14], [0, 0, 1]], []))
-            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+            with self.assertRaisesRegex(studio.Refused, 'a plane or a flat face with a name'):       # read by its place alone
                 studio.write(back)
         # The hole goes up from xy here, and down from the top in the second part.
         for hole, depth in ((dict(HOLE, depth=8), 14), (dict(HOLE, depth=8, plane='frame', frame=[[0, 0, 20], [1, 0, 0], [0, -1, 0]]), 6)):

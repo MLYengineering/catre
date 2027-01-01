@@ -1,0 +1,47 @@
+# What the repository knows and catre CAD does not use yet
+
+On 1 January 2027 every note (H-035 to H-240), the 64 rules of [FOR-CAD.md](FOR-CAD.md), [what native parts show](PATTERNS.md) and the open
+pull requests were held against the code of [catre CAD](CAD.md). About 135 of the 170 older notes are used, superseded or say nothing
+for such a program, judged mostly by their summaries. This page lists the rest. Update it when a gap closes or a finding comes in.
+
+## Closed by this comparison
+
+| Finding | Before | Now |
+|---|---|---|
+| plates CATIA opened, edited and saved: counterbored hole (K15), metric hole M8, M10, M12 (K16), rectangular pocket with one to six round ones (K9, K11, K12), [second session](NATIVE-RUN-2.md) | written as a tree without a solid | complete, with solid and display. 31 of the 32 originals of that session, 22 before. The one left is K7, whose Update failed in CATIA |
+| slotted, polygonal and notched plates, [#87](https://github.com/MLYengineering/catre/pull/87) | not in main | complete |
+| change a number in a foreign file and keep all other bytes, H-149, H-156, H-171 | no way in | **Change dimensions in the file**, also for files whose tree does not read |
+| limits to the last face, to the next one, to a plane or face, H-194 (165 and 100 public designs) | a fixed length, which does not follow the part | written as such limits |
+| features that are switched off, H-193 | left out without a word | written switched off, or named |
+| free and dimensioned holes, H-223 | a free hole came back with two dimensions, and nothing said so | each stays as it is, or the program says what it added |
+| formulas of an opened part | their values, without a word | the same, and the program says how many |
+
+## Open, by what it would bring
+
+| Finding | What the program does today | What it needs |
+|---|---|---|
+| **Constraints of sketches**, 15 kinds with their complete rows, [H-191](../formats/h191.md), [H-185](../formats/h185.md) | an opened sketch has no constraints. Five kinds are written | reading the five first, then the other ten both ways |
+| **A whole tree without a solid**, [H-229](../formats/h229.md), A8 in [H-132](../formats/h132.md) | every feature is on and never built. In A8, which CATIA built, both were off and their sketches solved | a native test of both forms, also of `consistent(raw, stock=True)`. Nothing offline can decide it |
+| several features, or the whole solid, in a pattern or mirror, rules `pattern-several`, `pattern-solid`, `mirror-copy` | read. Written as separate features, place by place | `ListSpec` and a copy of each row |
+| features added to or taken out of a foreign file, H-172, H-183 | a new part from what was read | `graft172.transplant` and `remove183.remove` behind the dialog for dimensions. R21 only |
+| formulas and user parameters, H-091, H-114, some 220 public designs | values only, both ways | the rows of `RelationSet` and `Formula`. For the macro it is small |
+| thin walls, rules `pad-thin`, `pad-thin-out` | read, refused by the writer | the first thickness is known, the second rests on one design |
+| an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | `body232.write` joined with the specification. Planes, cylinders, cones and tori |
+| the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
+| counterdrilled and tapered holes, drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |
+| the preview picture, H-099. 197 of 197 public parts have one | none | `preview.attach` with a picture of the page. K5.9 passed without |
+| `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |
+| use counts of two catalogues, which CATIA's checker calls too high, [STATE.md](../STATE.md) | as the generators count | the true rule is not known |
+| a hole through the floor of a pocket, complete, [H-168](../formats/h168.md), and plates that do not stand about the origin | a tree without a solid | `Design.floor_hole`, `step_frame` |
+
+**Not to be written, by the same rules:** part of a turn with `StartAngle`, a Split, a row along an edge of a Pocket, a MultiPad, a UserPattern, a
+move, a body that starts with a cut. The rules also say so of a Pocket that takes away what lies outside (`Outer`). The program writes that
+one, because eight R21 designs hold the field in one form. It is as untested as every tree without a solid.
+
+**A sketch on the face of a Pad** is the one layout that failed in CATIA (K7). Its likely cause, a missing catalogue, is mended
+([H-151](../formats/h151.md)), and no CATIA has seen the mended form.
+
+## On open branches
+
+Nothing there opens clearly more parts, main has caught up. For later: boxes and records of stored solids
+([#126](https://github.com/MLYengineering/catre/pull/126)) for a general writer of solids, and the checks of #98, #123 and #84 for edits that change the width of a number.

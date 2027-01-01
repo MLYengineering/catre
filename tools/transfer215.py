@@ -222,7 +222,7 @@ def _read(raw, cadmpeg=None, *, tied=False):
             edges.append((a, b, (x, y), radius, abs(sweep)))
     section, _ = _corners(edges, 1e-7)
     need(all(h['kind'] == 'hole' and h['depth'] is None and
-             set(h) == {'kind', 'name', 'x', 'y', 'diameter', 'depth'} for h in holes),
+             set(h)-{'free', 'held'} == {'kind', 'name', 'x', 'y', 'diameter', 'depth'} for h in holes),      # what holds the place cuts nothing
          'expected plain through bores')
     bores = tuple(Bore(2, (h['x'], h['y']), h['diameter']) for h in holes)
     local_pose = ((1., 0., 0., 0.), (0., 1., 0., 0.), (0., 0., 1., 0.))
