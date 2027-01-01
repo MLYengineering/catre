@@ -33,6 +33,27 @@ no promise: the one design that failed in CATIA has none. [Counts](../formats/h1
 5. One catalogue has one number in front of its type records within a part. Parts differ in that number, so a row moved from another part needs the number of its new part. `graft172.append` copies the donor's.
 6. Type, tag and marker of a field are the same from R19 to R34. Later releases add fields.
 
+## Empty part, sketch, pad, and a writer for any specification · H-192, round trip checked
+
+`tools.empty192.read(spec)` takes a specification stream apart into plain
+values, `write(doc)` puts it together again: byte for byte in 3,781 of 3,781
+parts that read. So a list of rows is a complete description of that stream.
+
+```sh
+python3 -m tools.empty192 write -h      # an empty part, with a sketch, with a circular pad
+python3 -m tools.empty192 rows PART
+```
+
+This is the specification stream only. Solid, history and the container with
+the current identifiers have to match it. [Template, streams, counts](../formats/h192.md).
+
+1. An empty R21 part is 14 rows, 15 with a geometrical set. The first sketch adds 6, always in this order: `PRTSketch`, `SolveManager`, `SketchSupport`, `2DAxis_Origin`, `2DAxis_HDirection`, `2DAxis_VDirection`. The first pad adds 16.
+2. Sketch axes: XY is H (1,0,0), V (0,1,0). YZ is H (0,1,0), V (0,0,1). **ZX is H (−1,0,0), V (0,0,1).** 3,355 of 3,426 sketches, the rest were turned or moved by hand. The plane is written twice, as link `GenerElts` and as nine numbers in `DataBloc`.
+3. A pad that owns its sketch lists it in `_FtrList`, and the body does not. A sketch that stays in the body is not listed in the pad. Both are native.
+4. Numbers below 5,120 take one or two bytes, the numbers 1, 0 and −1 one byte, a word of 49 bytes or more `00` and a four byte length. Dictionary and type table stand in order of first use. Our shipped parts write identifiers near 4,200 in five bytes, which no native part does.
+5. The number in front of a type record is the place of the catalogue in `CATDocumentProperty`. Before the first sketch or pad its catalogue has to be added there.
+6. Smallest part for geometry without a history, such as an import: the empty part and one `Solid` owned by the body.
+
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
 `python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
@@ -79,6 +100,6 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 ## Coming
 
 What changes when a feature arrives (H-189), names of
-faces and edges (H-190), the empty part (H-192), recipes for Shaft, patterns,
+faces and edges (H-190), recipes for Shaft, patterns,
 dress-ups and bodies (H-194), then combinations, sketch content, placement and
 the rebuild of public parts (H-196 to H-199).
