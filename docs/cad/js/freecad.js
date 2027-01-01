@@ -322,7 +322,7 @@ export async function write(K, doc, build) {
     } else if (late.has(f.id)) {
       const grow = growth(f, st);
       for (const [i, m] of moves(seen).entries()) for (const id of f.features) { const g = all.find(q => q.id === id); names.set(f.id, pad(g, st.seen[id], st.sketches[g.sketch], `${f.name} ${i + 2}${id === f.features[0] ? '' : ` ${g.name}`}`, m, grow(id, i))); }
-    } else if (f.type === 'shell') names.set(f.id, feature('Thickness', f.name, [P.sub('Base', prev, index(here, f.faces.map(r => K.findFace(here, r)), 'FACE')), P.len('Value', V(f.thickness)), P.bool('Reversed', true), P.pick('Mode', 0), P.pick('Join', 1)], st));
+    } else if (f.type === 'shell') names.set(f.id, feature('Thickness', f.name, [P.sub('Base', prev, index(here, K.picked(here, f.faces), 'FACE')), P.len('Value', V(f.thickness)), P.bool('Reversed', true), P.pick('Mode', 0), P.pick('Join', 1)], st));
     else if (f.type === 'circpattern' && Math.abs(Math.abs(unit(seen.axis.d).find(x => Math.abs(x) > 0.5)) - 1) < 1e-9 && Math.hypot(...cross(seen.axis.o, seen.axis.d)) < 1e-9 && f.mode !== 'step') {
       const i = seen.axis.d.findIndex(x => Math.abs(x) > 0.5), a = V(f.angle ?? 360); names.set(f.id, feature('PolarPattern', f.name, [P.links('Originals', f.features.map(q => names.get(q))), P.sub('Axis', roles[`${'XYZ'[i]}_Axis`], ['']), P.ang('Angle', Math.abs(a)), P.count('Occurrences', seen.turns.length + 1), P.bool('Reversed', (a < 0) !== (seen.axis.d[i] < 0))], st));
     } else if (f.type === 'rectpattern' && seen.dirs.length === 1 && Math.abs(Math.max(...seen.dirs[0].d.map(Math.abs)) - 1) < 1e-9) {

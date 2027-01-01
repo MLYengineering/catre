@@ -85,9 +85,9 @@ test('a small hole in a large plate is not lost in the sums', () => {
 });
 test('a limit at a face that became part of another goes to its place', () => {
   const next = { ...BLOCK, name: 'B', profile: box(60, 0, 80, 40) }, on = (feature, more = {}) => ({ kind: 'pad', name: 'D', plane: 'XY', from: 0, to: 10, profile: box(20, 40, 30, 50), upto: { to: { at: [[0, 0, 10], [0, 0, 1]], face: { feature, face: 'end' } } }, ...more });
-  let lost = 0;
-  for (const f of ['A', 'B']) { const ops = [BLOCK, next, on(f)], r = settle(new Kernel(oc), { name: 'T', operations: ops }, null, loose); lost += built(ops).errors.length; assert.deepEqual(r.errors, {}); near(new Kernel(oc).volume(r.shape), 32000 + 1000); }
-  assert.equal(lost, 1);
+  // One that became part of another keeps its name. One that is covered is gone.
+  for (const f of ['A', 'B']) gives([BLOCK, next, on(f)], 32000 + 1000);
+  const ops = [BLOCK, { ...BLOCK, name: 'B', from: 10, to: 20 }, on('A')], r = settle(new Kernel(oc), { name: 'T', operations: ops }, null, loose); assert.equal(built(ops).errors.length, 1); assert.deepEqual(r.errors, {}); near(new Kernel(oc).volume(r.shape), 2 * V + 1000);
 });
 test('the inner wall of a tube is not its outer one', () => {
   const tube = { kind: 'pad', name: 'T', plane: 'XY', from: 0, to: 20, profile: { circle: [0, 0, 20] }, inner: [{ circle: [0, 0, 10] }] }, V = PI * 300 * 20;

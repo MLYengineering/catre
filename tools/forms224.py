@@ -363,8 +363,10 @@ def prism(doc, s, kind, name, place, rings, holder=None):
         either = dict(either=[{}]) if all(map(abs, ends.values())) else {}      # from the sketch to the face is clear, past it is not
         ends = {'from': ends['to'], 'to': ends['from']}
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
+        turned = not turned
     demand(ends['to']-ends['from'] > 1e-6, 'its limits leave nothing between them')
-    return {**ends, **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
+    # `turned`: the face at its EndLimit, which names call its end, is the one at `from`. studio.read takes that in.
+    return {**ends, **({'turned': True} if turned else {}), **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
             **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {}), **either}
 
 
@@ -425,18 +427,18 @@ def lean(doc, rows, s, name, place):
     demand(not any(rows.link(s, k) for k in ('Parting', 'DraftLimitingElementList', 'DraftSubDomainList', 'Neutral2')), 'it has a parting or limiting element')
     from tools import native212
     at, h, v = place().frame_of(rows.link(s, 'Neutral'))
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'SupportToDraft') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='draft', name=name, faces=faces, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
+    found = native212._faces(rows, rows.link(s, 'SupportToDraft'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='draft', name=name, **found, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
 
 
 def thicker(doc, rows, s, name, place):
     """A Thickness. The program sets a plate on each face and leaves the corner between two of them out."""
     from tools import native212
     demand(not rows.link(s, 'NonOffset') and not rows.link(s, 'ThickSkin'), 'some of its faces are left out or have a thickness of their own')
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'FaceList') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='thickness', name=name, faces=faces, thickness=S_size(rows, s, 'Thickness'), either=[{}])]
+    found = native212._faces(rows, rows.link(s, 'FaceList'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='thickness', name=name, **found, thickness=S_size(rows, s, 'Thickness'), either=[{}])]
 
 
 def split(doc, rows, s, name, place):
@@ -499,6 +501,10 @@ def along(rows, line, sense, second, place):
 
 
 def told(ops):
-    """A note for each operation that can be meant in several ways."""
+    """A note for each operation that can be meant in several ways, and for each thread in a sense no public part has.
+
+    `SensThread` 1 can be the hand or the way a thread runs: `RotationSide` stands beside it and is 1 in all 625 (H-194).
+    A thread changes no solid, so nothing decides."""
     why = lambda op, ways: (PART if op['kind'] in MOVED else ACTIVE) if any('off' in way for way in ways) else DOUBTED if len(ways) < 2 else SIDES if 'thin' in op else ENDS if 'profile' in ways[0] else DECIDES
-    return [f'{op["name"]}: {why(op, op["either"])}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {why(op, op["either"])}' for op in ops if 'either' in op]+[
+        f'{op["name"]}: its thread has another sense, and no record shows which. It is taken as left-hand' for op in ops if not op.get('off') and (op.get('left') or (op.get('thread') or {}).get('left'))]
