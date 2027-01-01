@@ -371,6 +371,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-243](../formats/h243.md) · Recompute rectangular spline bounds from poles, weights and knots. The new extrema enclose 4,050 development samples and respond to 50 pole moves. The separate native box estimate matches 23/50 loop boxes and 5/18 group boxes.
 
+[H-244](../formats/h244.md) · Recover the remaining 49 spline fields and replay all 50 loop boxes and 18 volume boxes. Screen 60,516 further loop occurrences. An isolated writer accepts 14 small moves and refuses five stress moves with nonpositive volume.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

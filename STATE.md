@@ -331,6 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-244](formats/h244.md).** Intersect two bounds on each span.
+All 49 remaining loop fields now match. The detached writer restores
+50 loop boxes and 21 group boxes for 18 volumes. All 14 one mm pole
+moves pass locally. Five larger moves fail the positive volume check.
+Next trace shared carriers across solids and check the two trim rules
+on independent cases before extending the writer.
+
 **[H-243](formats/h243.md).** Compute bounds for rectangular rational
 spline patches from geometry. All 50 in-memory pole changes outgrow
 the previous geometric Z limit and yield fresh bounds. The estimated

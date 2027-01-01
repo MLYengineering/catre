@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "boxed_groups": 21,
+    "clipped_only": 4,
+    "early_changed": 2,
+    "elevated_changed": 14,
+    "fields": 408,
+    "files": 13,
+    "late_changed": 1,
+    "loops": 50,
+    "no_tail_changed": 33,
+    "one_mm_changed_loops": 2,
+    "one_mm_changed_volumes": 1,
+    "one_mm_pole_trials": 14,
+    "outside": 32,
+    "restored_bytes": 1704,
+    "selected": 917,
+    "stress_changed_loops": 9,
+    "stress_changed_volumes": 9,
+    "stress_pole_trials": 9,
+    "stress_shape_refused": 5,
+    "volumes": 18
+  },
+  "hypothesis": "H-244",
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ]
+}

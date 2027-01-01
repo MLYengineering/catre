@@ -51,6 +51,22 @@ def reference(group, volume, family):
     return scalar(volume-group-1, True) if volume > group else scalar(group-volume)
 
 
+def group_payload(family, group, volumes, short_count, box, terminal):
+    """Fixed group contents shared by the H-227 encoder and H-244 replay."""
+    m = len(volumes)
+    need(1 <= m <= 3 and len(set(volumes)) == m, 'volumes')
+    payload = absolute(m) + b''.join(reference(group, t, family) for t in volumes)
+    payload += scalar(m) if short_count else struct.pack('<I', m)
+    payload += bytes([box is not None])
+    if box is not None:
+        need(len(box) == 6 and all(isfinite(x) for x in box)
+             and all(x <= y for x, y in zip(box[::2], box[1::2])), 'bounds')
+        payload += struct.pack('<6f', *box)
+    need(len(terminal) in ((1, 2) if short_count else (2,)), 'terminal')
+    payload += terminal
+    return payload
+
+
 def encode(f, d):
     """No target record, member list, result key or references are supplied by the Solid."""
     v, n = f.version, len(f.members)
@@ -68,17 +84,7 @@ def encode(f, d):
         body += bytes(4)
     row = struct.pack('<HII', 2, f.key+n+1, len(body)) + body
 
-    m = len(f.volumes)
-    need(1 <= m <= 3 and len(set(f.volumes)) == m, 'volumes')
-    payload = absolute(m) + b''.join(reference(d.group, t, f.family) for t in f.volumes)
-    payload += scalar(m) if f.short_count else struct.pack('<I', m)
-    payload += bytes([d.box is not None])
-    if d.box is not None:
-        need(len(d.box) == 6 and all(isfinite(x) for x in d.box)
-             and all(x <= y for x, y in zip(d.box[::2], d.box[1::2])), 'bounds')
-        payload += struct.pack('<6f', *d.box)
-    need(len(d.terminal) in ((1, 2) if f.short_count else (2,)), 'terminal')
-    payload += d.terminal
+    payload = group_payload(f.family, d.group, f.volumes, f.short_count, d.box, d.terminal)
     if f.family == 'E5':
         need(f.flags in (0x13, 0x53), 'flags')
         header = struct.pack('<BBBHII', 0xe5, 13, f.flags, 0x1f4, len(payload), d.group)

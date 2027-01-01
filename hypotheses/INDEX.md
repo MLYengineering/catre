@@ -255,6 +255,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-239 | [Which result owns each shown volume?](H-239.md) |
 | H-241 | [What remains outside the shown result join?](H-241.md) |
 | H-243 | [Can a changed spline supply its own limits?](H-243.md) |
+| H-244 | [Which spline support limits survive native packing?](H-244.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |

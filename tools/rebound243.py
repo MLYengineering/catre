@@ -75,7 +75,7 @@ def end_extent(h, face, s, g):
     return lim.combine(bounds)
 
 
-def shape(x, volume, adapter):
+def geometry_book(x, adapter):
     g = adapter.b
     if x.family == 'compact':
         records = {t: g.Record(t, r.kind, x.cgm[r.start+1], r.start, r.payload, r.end,
@@ -84,6 +84,12 @@ def shape(x, volume, adapter):
                       max(r.end for r in records.values()), len(x.cgm))
     else:
         book = adapter.book(x.cgm)[0]
+    return book
+
+
+def shape(x, volume, adapter):
+    g = adapter.b
+    book = geometry_book(x, adapter)
     h = g.shape(book, g.solid(book, volume))
     need(not g.check(h, book), 'shape')
     return h

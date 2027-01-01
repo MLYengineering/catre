@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "E5": 564,
+    "outside": 32,
+    "selected": 917
+  },
+  "hypothesis": "H-244",
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ],
+  "wider": {
+    "other_documents": {
+      "carriers": 13441,
+      "exact": 59933,
+      "files": 26,
+      "four_lines": 66759,
+      "occurrences": 59933,
+      "other_alias_loops": 153087,
+      "other_layout": 396,
+      "other_surface": 6242,
+      "other_trim": 188,
+      "support_only_exact": 59819,
+      "v_degree_2": 59656,
+      "v_degree_4": 130,
+      "v_degree_5": 147
+    },
+    "same_documents": {
+      "carriers": 507,
+      "exact": 583,
+      "files": 6,
+      "four_lines": 1935,
+      "occurrences": 583,
+      "other_alias_loops": 2419,
+      "other_layout": 1302,
+      "other_surface": 16,
+      "other_trim": 34,
+      "support_only_exact": 531,
+      "v_degree_2": 521,
+      "v_degree_4": 42,
+      "v_degree_5": 20
+    }
+  }
+}
