@@ -94,5 +94,21 @@
   "Angle and the kinds of three elements are not written.",
   "A part that is pending cannot take an edit through the editor of dimensions, which asks for a part that is up to date. `drive` writes the number directly.",
   "Nothing checks whether a set of constraints leaves the sketch under- or over-constrained."
- ]
+ ],
+ "solver_of_a_sketch": {
+  "raised_by": "Astra and Codex (the old identifier stays in front of SolveManager.Constraints), Corpus (an up-to-date list holds the highest identifier it names, H-187)",
+  "catia_with_a_sketch_dimension_changed_and_no_update": {
+   "parts": [
+    "the circle with a changed radius",
+    "the sketch with a changed constraint"
+   ],
+   "sketch": "marked",
+   "solver": "marked",
+   "reference_to_the_constraints": "open, with the identifier it held before"
+  },
+  "catia_after_update": "synchronized, the highest identifier in front, which in one of the two is not that of the last entry",
+  "written_here_before": "sketch marked, solver not marked, reference synchronized with an old identifier",
+  "written_here_now": "sketch and solver marked, reference open, the old identifier kept. The other references of the solver stay synchronized.",
+  "independent_readback": "catre.sketch_dimension.inspect_dimension reads a written length as line, parameter, 140 mm and match once the one open mark on `values` is set as in an up-to-date part. On the pending part it stops at that mark."
+ }
 }
