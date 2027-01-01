@@ -60,7 +60,7 @@ class Writes(unittest.TestCase):
         del smooth['operations'][1]['thread']
         self.assertEqual(studio.agrees(studio.checked(p), studio.read(studio.write(smooth)[0])[0]), ['Hole.2: thread'])
         fields = {f['name']: f['value'] for d in [studio._doc(raw)] for f in d.objects[d.find('Hole.3')]['fields']}
-        self.assertEqual((fields['ThdBottomType'], fields['ThreadType'], fields['BottomType']), (0, 1, 0))
+        self.assertEqual((fields['ThdBottomType'], fields['ThreadType'], fields['BottomType']), (0, 1, 2))
         # The same fields and parameters as the shipped threaded hole, apart from its table of standards.
         kinds = lambda raw, name: sorted((d.objects[s]['kind'], d.objects[s]['role']) for d in [studio._doc(raw)] for s in d.below(d.find(name)) if d.owner[s] == d.find(name))
         k16 = (Path(__file__).resolve().parents[1]/'examples/features/K16_thread.CATPart').read_bytes()
@@ -109,7 +109,7 @@ class Refuses(unittest.TestCase):
     def test_plans_outside_the_writer(self):
         for bad, why in ((plan(op('pocket', circle(0, 0, 5), 0, 5)), 'first operation'), (plan(op('pad', circle(0, 0, 5), 5, 5)), 'thickness'),
                          (plan(op('pad', circle(0, 0, float('nan')), 0, 5)), 'number'), (plan(op('pad', dict(points=[[0, 0], [1, 1]]), 0, 5)), 'enclose'),
-                         (plan(PLATE, dict(kind='shaft')), 'cannot be written'), ({}, 'schema')):
+                         (plan(PLATE, dict(kind='draft')), 'cannot be written'), (plan(PLATE, dict(kind='shaft', profile=circle(3, 0, 5))), 'crosses the axis'), ({}, 'schema')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(bad)
         with self.assertRaises(studio.Refused):
