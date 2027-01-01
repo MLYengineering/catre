@@ -10,14 +10,23 @@ from .scope import need, read_graph, unpack
 
 def history(cgm, spec, identity, j):
     """Use the directed sketch loop for labels 1..8 and retain each cut result."""
-    need('outer7' in j.ids and 'base_result' in j.ids and 'section' in j.ids,
+    return _history(cgm, spec, identity, j, 8)
+
+
+def _history(cgm, spec, identity, j, profile_edges):
+    need(f'outer{profile_edges-1}' in j.ids and 'base_result' in j.ids and 'section' in j.ids,
          'expected a rounded Pad with through Holes')
-    holes = partial(mixed_geometry._holes, pocket=False, ids=j.ids, profile_edges=8)
-    return k1.graph(cgm, spec, identity, j, after_pockets=holes, profile_edges=8)
+    holes = partial(mixed_geometry._holes, pocket=False, ids=j.ids, profile_edges=profile_edges)
+    return k1.graph(cgm, spec, identity, j, after_pockets=holes, profile_edges=profile_edges)
 
 
 def verify(cgm, spec, graph):
     """Trace ancestry through shell and curve references without the writer's journal."""
+    report, _ = _verify(objects(cgm), spec, graph, (8,))
+    return report
+
+
+def _verify(book, spec, graph, allowed_sizes):
     chain = confirmed(spec, graph)
     need(2 <= len(chain) <= 5 and chain[0].kind == 'Pad'
          and all(s.kind == 'Hole' for s in chain[1:]), 'rounded feature chain')
@@ -26,7 +35,6 @@ def verify(cgm, spec, graph):
     need(len(scopes) == len(by_feature) and
          all(k in by_feature for step in chain for k in (step.sketch, step.operation, step.result)),
          'ambiguous feature scope')
-    book = objects(cgm)
 
     def tag(i):
         data = cells[i].details
@@ -50,20 +58,27 @@ def verify(cgm, spec, graph):
 
     first = chain[0]
     profile, pad, stock = (by_feature[k] for k in (first.sketch, first.operation, first.result))
+    profile_edges = len(profile.nodes)
+    need(profile_edges in allowed_sizes, 'unexpected rounded profile size')
     shell(pad)
     shell(stock)
-    need(pad.nodes == stock.nodes and len(stock.nodes) == 10 and pad.inputs == (profile.serial,),
+    need(pad.nodes == stock.nodes and len(stock.nodes) == profile_edges+2 and pad.inputs == (profile.serial,),
          'first Pad ownership')
     edges = wire(profile)
-    need(len(edges) == 8 and edges == list(map(tag, profile.nodes)), 'sketch edge order')
+    need(len(edges) == profile_edges and edges == list(map(tag, profile.nodes)), 'sketch edge order')
     # Each lower trim and its generating sketch edge share a 2D carrier.
     # An equal radius or matching coordinates cannot identify that carrier.
     upper, lower, *walls = stock.nodes
     (_, rim), = face_cycles(book, tag(lower))
-    need(len(rim) == 8, 'stock rim')
+    need(len(rim) == profile_edges, 'stock rim')
     edge_parents = {}
     for label, (node, edge, trim) in enumerate(zip(profile.nodes, edges, rim, strict=True), 1):
-        need(cells[node].details[:8] == b'\0\5\0\1\0\0\0'+bytes([48+label]), 'profile label')
+        data = cells[node].details
+        flag, size, width = unpack(data, 0, 'BHI')
+        digits = data[7:7+width]
+        # A three-byte header, the counted name and a 14-byte target record.
+        need(flag == 0 and size == 4+width and width in (1, 2) and len(data) == 3+size+14
+             and digits.isdigit() and digits[0] != 48 and int(digits) == label, 'profile label')
         (_, _, a, b), _ = decode_targets(edge, payload(book, edge, 94), 4)
         need(all(children(k, 6)[1:] == [trim[3]] for k in (a, b)), 'Pad rim carrier')
         edge_parents[trim[0]] = node
@@ -110,4 +125,4 @@ def verify(cgm, spec, graph):
     need([s.flag for s in stages] == [0]*(len(stages)-1)+[1], 'solid visibility')
     return dict(scope_count=len(scopes), cell_count=len(cells), sketch_body=profile.body,
                 result_bodies=tuple(s.body for s in stages), face_counts=tuple(len(s.nodes) for s in stages),
-                wall_parents=tuple(parents))
+                wall_parents=tuple(parents)), profile

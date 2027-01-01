@@ -80,12 +80,23 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Build a matching CGM result and display for the eight-turn nominal
-specification in [H-215-transfer](../formats/h215-transfer.md). Start
-with the two re-entrant arcs. Check orientation and trim on both end
-loops, then four through Holes and the R5 → R4 edit. Require the same
-signed centers and material as a separate extrusion from the nominal
-rows. Stop at an inverted wall, a missing trim or a stale display.
+Isolate the first 10⁻⁷ mm bounding-box expansion in the independent
+H-206 reconstruction. Compare one inward quarter and its two neighbors
+before and after sewing. Record extrema, both material differences
+and any change to the actual curve limits. Preserve the failing strict
+test. Stop if a trim moves or any residual face appears. Then try the
+unchanged six- or eight-turn route on an independently sourced part
+with asymmetric radii and signed bores. Report its first refusal.
+
+### Completed offline · body and display from a fitted specification
+
+[H-218](../formats/h218.md) builds the nominal SuperAntennaz back
+plate without consulting STEP again. The outer R5 → R4, inside
+R20 → R18 and four Ø5 → Ø6 edits each regenerate the five stored
+stages and display. All 20 stages agree with a separate solid. A
+reversed inward wall and a stale display both fail. The new family
+still needs a permitted native edit, Update, save and fresh reopen.
+Use a synthetic case in a combined session, keeping source files local.
 
 ### Transfer to a second part · complete conversion refused
 

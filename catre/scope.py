@@ -167,7 +167,7 @@ def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circula
     intermediate solid. The gap before the support is a fitted counter.
     Stamps are administrative inputs, one pair for each of the ten scopes.
     """
-    need(profile_edges in (4,8) and (not circular or profile_edges==4), 'unsupported Pad profile')
+    need(profile_edges in (4,8,12,16) and (not circular or profile_edges==4), 'unsupported Pad profile')
     bodies=[]
     for f in frames:
         if f.kind==0x5b:
@@ -214,7 +214,9 @@ def rect_links(frames, features, stamps, *, first=2, gap=6, final=False, circula
             links=tuple(range(key+1,key+1+len(tags)))
             for n,tag,label in zip(links,tags,labels,strict=True):
                 parents=(sketch.pop(),) if j==8 and label==0 else ()
-                detail=b'' if label is None else struct.pack('<IB',1,48+label)
+                # H-113: label 10 is two decimal digits, not the byte after '9'.
+                digits=b'' if label is None else str(label).encode('ascii')
+                detail=struct.pack('<I',len(digits))+digits if digits else b''
                 raw=struct.pack('<IH',key,len(parents))+numbers(parents)
                 raw+=struct.pack('<BH',0,len(detail))+detail
                 raw+=struct.pack('<HBHHHIB',0,int(j<3 or bool(parents)),0,1,4,tag,0)

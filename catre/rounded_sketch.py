@@ -69,6 +69,8 @@ def _numbers(segment):
         return x-segment.lo*dx, y-segment.lo*dy, dx, dy, segment.lo, segment.hi, 1
     # Snap to quadrant boundaries only after the H-181 tangent and via checks.
     q = round(2*segment.lo/(pi*segment.radius))
+    if segment.reverse:
+        return *segment.center, 0, segment.radius, (q+1)*pi/2, q*pi/2, -1
     return *segment.center, 0, segment.radius, q*pi/2, (q+1)*pi/2, 1
 
 

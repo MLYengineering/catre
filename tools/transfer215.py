@@ -165,10 +165,10 @@ def _radius_defaults(part, owner):
     return count
 
 
-def _audit(raw, n, cadmpeg=None):
+def _audit(raw, n, cadmpeg=None, *, tied=False):
     """Measure the serialized constraints. Do not infer success from the request."""
     doc = tangent185.specification(raw)
-    owner = doc.find('Sketch.Pad.1')
+    owner = doc.find('Sketch_Block' if tied else 'Sketch.Pad.1')
     drawn = outline182.Sketch(doc, owner)
     order, _ = outline182.loop(drawn, only_ties=False)
     contacts = outline182.smooth(drawn, order)
@@ -186,10 +186,11 @@ def _audit(raw, n, cadmpeg=None):
     need(_radius_defaults(part, owner) == n, 'radius coverage')
     need(all(not failures for _, _, failures in rules.values()), 'broken constraint references')
     fit_count, total, _ = rules['the geometry fits the constraint']
-    need(not rank['free'] and fit_count == total and len(part.constraints(owner)) == 5*n,
+    need(not rank['free'] and fit_count == total and len(part.constraints(owner)) == (7 if tied else 5)*n,
          'constraint fit or outline rank')
     counts = Counter(outline182.kind_of(doc, s) for s in drawn.constraints)
-    need(counts == Counter(tangency=2*n, radius=n, distance=n, vertical=n//2, horizontal=n//2),
+    need(counts == Counter(tangency=2*n, radius=n, distance=n, vertical=n//2, horizontal=n//2,
+                           coincidence=2*n if tied else 0),
          'lost a driving relation')
     result = dict(outline=rank, constraints=dict(counts), smooth_pairs=len(hits),
                   checked_pad_relations=len(part.constraints(owner)), radius_field_pairs=n,
@@ -202,7 +203,7 @@ def _audit(raw, n, cadmpeg=None):
     return result
 
 
-def _read(raw, cadmpeg=None):
+def _read(raw, cadmpeg=None, *, tied=False):
     """Recover a local plan from this experiment's serialized specification."""
     design, notes = studio.read(raw)
     need(not notes and design['operations'], 'unread feature')
@@ -234,7 +235,7 @@ def _read(raw, cadmpeg=None):
     for bore in bores:
         actual = machining._sub(actual, machining._bore(bore, pad['to']))
     machining.compare(actual, plan.local())
-    return plan, _audit(raw, len(section), cadmpeg)
+    return plan, _audit(raw, len(section), cadmpeg, tied=tied)
 
 
 def _same(expected, actual):

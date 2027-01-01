@@ -92,8 +92,9 @@ K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
 | [M5.7](M5.md#choose-each-hole-and-edit-several-dimensions-together) | Same diameters, offsets and Pad and Pocket controls, plus an independent depth for each blind Hole. Use `hole.depth` for one Hole. |
 | [M5.8](M5.md#a-mounting-plate-with-a-rectangular-pocket) | `pad.height`, `pocket.width`, `pocket.length`, `pocket.depth` and the positioned Hole dimensions from M5.7. The rectangular Pocket has no diameter. |
 | [M5.9](M5.md#drill-through-a-moving-pocket-floor) | M5.8 controls. The last Hole starts at the Pocket floor and stays through. Its visible length is `pad.height - pocket.depth`. |
+| [M5.12](../formats/h218.md) | For signed sections, use `roundN.radius` in virtual corner order and `boreN.diameter` in Hole order, including for a single bore. Requires SciPy and cadquery-ocp. |
 
-For a single positioned Hole use `hole.*` and inspect `hole_slots` for
+For a single positioned Hole in M5.2 through M5.9 use `hole.*` and inspect `hole_slots` for
 its original number. For multiple Holes use the exact numbered keys from
 `inspect`. After removing Hole 2 from a triple, `hole3.diameter` remains
 editable. The editor rejects `hole2.diameter` even though a second

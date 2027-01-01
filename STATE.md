@@ -134,13 +134,22 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Stored back plate, [H-218](formats/h218.md).** M5.12 builds the
+nominal Pad, two inside turns and four through Holes from the prior
+specification alone. All 20 saved stages of four states agree with a
+separate filleted solid. All 16 tangencies, 500 display triangles and
+244 normals read in each. Editing one inside radius from 20 to 18 mm
+removes 81.548698 mm³. H-206 sews the final surface trims, but its
+bounding box fails the strict check against the exported STEP. The
+original STEP fit and native acceptance remain open.
+
 **Transfer to a second part, [H-215-transfer](formats/h215-transfer.md).**
 The full importer refuses the SuperAntennaz back plate. The experimental
 Studio bridge keeps two inside and six outside turns, rank 88/88 and
 all 16 ordered tangent pairs in three nominal states. The known reverse
 edit reproduces the four diameter changes in the fitted model. The
 strict volume check on the original recut fails despite two empty
-Boolean differences. No matching stored body, display or native result.
+Boolean differences. The unbuilt file alone supplies no verified geometry.
 
 **Constrained Pad outline, [H-214](formats/h214.md).** The opt-in
 `--rounded --constrain-outline` path adds four directions and four
@@ -367,9 +376,10 @@ in fourteen layouts. [H-168](formats/h168.md) closes the offline
 through Hole case inside a Pocket. [H-180](formats/h180.md) checked
 the blind end at fixed Z offline. [H-200](formats/h200.md) completes
 the tangent constraint build offline. [H-214](formats/h214.md) drives
-the signed outline. [H-215-transfer](formats/h215-transfer.md) keeps
-a second part at the specification stage. Next build and measure the
-[eight-turn nominal shell and display](docs/ROADMAP.md#next-offline-build).
+the signed outline. [H-218](formats/h218.md) builds the fitted
+eight-turn plate and its display. Next isolate the box discrepancy on
+a [single sewn quarter](docs/ROADMAP.md#next-offline-build) before
+testing the unchanged writer on a different public part.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

@@ -28,15 +28,26 @@ def _prepare(raw, place_like):
     except ImportError as exc:
         raise ValueError('STEP export requires cadquery-ocp') from exc
 
-    from . import rounded_part
+    from . import machining, rounded_part, signed_part
     from .check_document import read_regions
     from .spec_stream import parse
 
     try:
         regions = read_regions(raw)
-        if 16 in regions and b'2DCircle' in regions[16].payload and rounded_part.matches(parse(regions[16].payload)):
+        if 16 in regions and b'2DCircle' in regions[16].payload:
             from . import rounded_step
-            return rounded_step.export(raw, place_like)
+            stream = parse(regions[16].payload)
+            if signed_part.matches(stream):
+                need(place_like is None, 'signed section export requires the local Pad frame')
+                plan, report = signed_part.inspect(raw)
+                solid = rounded_step.stored_solid(raw, report)
+                data = _write(solid)
+                comparison = machining.compare(solid, step_import._load_step(data))
+                comparison.update(local_to_output_mm=plan.pose, placement_reference_checked=False)
+                return data, dict(step=comparison, structure=report['structure'],
+                                  history_exported=False, native_edit_verified=False)
+            if rounded_part.matches(stream):
+                return rounded_step.export(raw, place_like)
     except (Standard_Failure, RuntimeError, OverflowError, KeyError, IndexError) as exc:
         raise ValueError('could not verify STEP export') from exc
     design, measured = generator.inspect(raw)

@@ -411,7 +411,12 @@ The other H-180 tests reuse the [two STEP groups above](#public-step-development
 of one component locally. [V0.3](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.3/Back_Plate.step)
 is the source and [V0.2](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.2/Back%20Plate.step)
 is the known reference for the reverse edit. See [SHA-256 and measurements](../state/h215-transfer.json).
-Only synthetic controls are part of the test suite. No original or
+[H-218](../formats/h218.md) reuses the fitted specification and tests
+the saved body in four states with the readers from
+[#121](https://github.com/MLYengineering/catre/pull/121) and
+[#126](https://github.com/MLYengineering/catre/pull/126). The comparison
+to the source remains negative. Only synthetic controls are part of
+the test suite. No original or
 reconstructed third-party CAD model is included.
 
 ## Joint reader experiments

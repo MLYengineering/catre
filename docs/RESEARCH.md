@@ -353,6 +353,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-218](../formats/h218.md) · Offline candidate. Recompile a nominal
+six- or eight-turn specification into a driven R21 part. All five
+saved stages of the back plate match a filleted control in four
+states. The inside and outside edits change material in opposite
+directions. The independent H-206 reconstruction sews, but its
+optimal box fails a strict comparison to the local STEP.
+
 [H-215-transfer](../formats/h215-transfer.md) · Negative for complete
 conversion of the SuperAntennaz back plate. A separate nominal
 specification retains 16 ordered tangencies with local Pad rank 88/88

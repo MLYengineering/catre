@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-218 · Can a signed outline drive the stored result?](H-218.md)
+
 M5 and M6 · [H-215-transfer · Does the driven outline transfer to a second part?](H-215-transfer.md)
 
 M5 and M6 · [H-214 · Can the stored Pad relations remove the eight remaining freedoms?](H-214.md)

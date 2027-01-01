@@ -17,7 +17,7 @@ def normal(a,b,c):
     need(l>0,'degenerate face')
     return tuple(v/l for v in n)
 
-def enforce_edges(points,tris,rings):
+def enforce_edges(points,tris,rings,*,sequential=False):
     """Recover missing polygon segments by convex flips, keeping all existing constraints."""
     def side(i,j,k):
         a,b,c=points[i],points[j],points[k]
@@ -42,6 +42,9 @@ def enforce_edges(points,tris,rings):
                 (i,x),(j,y)=adj
                 if crosses(u,v,x,y) and not crosses(a,b,x,y):
                     candidates.append((i,j,x,y,u,v))
+            # Opposite sides of a notch can undo each other's flips. Finish
+            # one constraint at a time so its crossing count only decreases.
+            if sequential:break
         need(candidates,'no safe edge flip for aperture')
         i,j,x,y,u,v=min(candidates)
         tris[i]=oriented(x,y,u)
@@ -49,8 +52,18 @@ def enforce_edges(points,tris,rings):
     raise ValueError('triangulation budget exceeded')
 
 
-def circular_cap(contours):
-    """Disjoint convex openings inside a rectangle, with mandatory perimeter edges."""
+def _inside_outer(tri, outer):
+    """Constrained triangles cannot cross the rim. Test one interior point."""
+    x,y=(sum(p[i] for p in tri)/3 for i in (0,1))
+    crossings=0
+    for (u,v,_),(s,t,_) in zip(outer,outer[1:]+outer[:1]):
+        if (v>y)!=(t>y) and x<u+(y-v)*(s-u)/(t-v):
+            crossings+=1
+    return crossings%2
+
+
+def circular_cap(contours, *, concave=False):
+    """Disjoint convex openings inside a constrained polygon."""
     from scipy.spatial import Delaunay
     outer,*holes=contours
     if len(holes)>1 and any(len(h)==4 for h in holes):holes.sort(key=len)
@@ -58,11 +71,14 @@ def circular_cap(contours):
     trs=[]
     sets=[set(h) for h in holes]
     triangles=Delaunay([p[:2] for p in points]).simplices.tolist()
-    for ids in enforce_edges(points,triangles,contours):
+    for ids in enforce_edges(points,triangles,contours,sequential=concave):
         tri=[points[i] for i in ids]
-        if not any(set(tri)<=h for h in sets):
+        if not any(set(tri)<=h for h in sets) and (not concave or _inside_outer(tri,outer)):
             trs.append(tri)
-    if normal(*outer[:3])[2]<0:
+    # A re-entrant turn at the first vertex reverses the local cross product.
+    direction=(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(outer,outer[1:]+outer[:1]))
+               if concave else normal(*outer[:3])[2])
+    if direction<0:
         trs=[tri[::-1] for tri in trs]
     return trs
 
@@ -161,9 +177,13 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
             need(coords.setdefault(tag,p)==p,'vertex mismatch')
         line=pts if dr==7 else pts[::-1]
         need(edges.setdefault(e,line)==line,'inconsistent edge samples')
+    concave=False
     for f,paths in nodes.items():
         surface,loop=paths[0]
         blend=book[surface][0]==55
+        # A reversed quadrant and a bore both face inwards. Only the quadrant
+        # has the bounded chart with the additional phase double.
+        quarter=rounded_section and book[surface][0]==40 and len(book[surface][1])==90
         if blend:
             links,desc=counted(surface,payload(book,surface,55))
             chart,pa,pb,ca,cb=links
@@ -172,9 +192,10 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
                  and unpack('<HHdhhdHH',desc)[2]==r,'blend cylinder')
             for plane,c in ((pa,ca),(pb,cb)):lift(book,plane,c)
         elif book[surface][0]==40:
-            if rounded_section and not flip[f]:
+            if quarter:
                 from .section_solid import quarter_cylinder
                 x,y,z,r,lo,hi,u0,u1=quarter_cylinder(book,surface)
+                concave=concave or bool(flip[f])
             else:
                 x,y,z,r,lo,hi=cylinder(book,surface)
         else:continue
@@ -182,7 +203,6 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
         start=payload(book,loop[0][3],24)
         (su,),line=decode_targets(loop[0][3],start,1)
         mode,u,_,_=unpack('<H3d',line)
-        quarter=rounded_section and not flip[f]
         if quarter:
             need(not blend and mode==1 and su==surface and u==u0,'section cylinder')
             half=round(4*u/(tau*r))
@@ -222,6 +242,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
         strip=[v for pair in zip(bottom,top) for v in (pair if flip[f] else pair[::-1])]
         walls[f]=(x,y,r)
         faces[f]=[strip]
+    if rounded_section:need(len(radials)<255,'8-bit display rank limit')
     for f,paths in nodes.items():
         contours=[]
         for su,loop in paths:
@@ -244,7 +265,9 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
                     z=f32(unpack('<3d',plane[:24]))[2]
                     need(all(p[2]==z for p in points),'display rim outside horizontal plane')
             contours.append(points[::-1] if flip[f] else points)
-        if f not in walls:faces[f]=flat(contours)
+        if f not in walls:
+            faces[f]=(circular_cap(contours,concave=True) if concave and len(contours[0])>4
+                      else flat(contours))
         expected=Counter()
         for loop in contours:
             expected.update(zip(loop,loop[1:]+loop[:1]))

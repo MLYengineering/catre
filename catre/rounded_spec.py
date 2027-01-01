@@ -12,7 +12,7 @@ from .spec_stream import assemble, dictionary
 from .through63 import Through
 
 
-def _dimension(base, objects, links, arc, value, index, length_id):
+def _dimension(base, objects, links, arc, value, index, length_id, *, defaults=False):
     """Emit the K5.9 radius layout with this sketch's own type numbers and references."""
     word = base.ref
     length = len(objects)+1
@@ -33,7 +33,8 @@ def _dimension(base, objects, links, arc, value, index, length_id):
     def owned(i):
         return integer(length_id+i)+integer(base.group)+b'\x81'
 
-    append('LENGTH', 'Radius', owned(0), 0, b'\xfe',
+    attrs = fields(base, [('Tolerance', '81e8e00737fe'), ('Range', '81e8e007378581e8e8e8e8')]) if defaults else b'\xfe'
+    append('LENGTH', 'Radius', owned(0), 0, attrs,
            b'\x84\x96\x82'+word('LENGTH')+scalar(value)+b'\x81I', (20, key))
     items = (('_FtrList', vector(key+1, key+2, length)), ('ftype', radius.TYPE44),
              ('elts', vector(arc)), ('blocs', vector(arc)), ('values', indexed([(length, length_id)])),
@@ -78,15 +79,13 @@ def _outline(base, objects, links, drivers):
         links.append(_link(base, 28, (15, 2), items))
 
 
-def compose(block, *, identity, plan, tangencies=False, constrain_outline=False):
-    from . import rounded_sketch
-
+def _start(block, identity, plan, extra=()):
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
     feature_groups.validate_groups(groups)
     need(1 <= len(groups) <= 4, 'expected one to four through Holes')
     feature_groups._validate_cuts(block, None, groups)
     names = (PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block', '2DCircle', 'Circle',
-             'Center', 'Radius', radius.DIM, radius.AXIS, 'Offset')
+             'Center', 'Radius', radius.DIM, radius.AXIS, 'Offset') + extra
              +tuple('Bore_Through' if w == 'Bore_Blind' else w for w in WORDS))
     for number, _ in groups[1:]:
         names += (f'Bore_Through_{number}', f'Position_Bore_{number}')
@@ -94,6 +93,13 @@ def compose(block, *, identity, plan, tangencies=False, constrain_outline=False)
     base, root = identity({w:52+i for i, w in enumerate(words)})
     base = replace(base, stamp=base.stamp-300-100*len(groups))
 
+    return groups, words, base, root
+
+
+def compose(block, *, identity, plan, tangencies=False, constrain_outline=False):
+    from . import rounded_sketch
+
+    groups, words, base, root = _start(block, identity, plan)
     dimensions = [(74+4*i, base.ident+71+4*i) for i in range(4)]
     tangents = ()
     if tangencies:
@@ -116,6 +122,10 @@ def compose(block, *, identity, plan, tangencies=False, constrain_outline=False)
         links.append(link)
 
     _outline(base, objects, links, drivers)
+    return _finish(block, groups, words, base, root, objects, links)
+
+
+def _finish(block, groups, words, base, root, objects, links):
     previous = (25, base.ident+48)
     members = [(15, base.ident+39), previous]
     private = []

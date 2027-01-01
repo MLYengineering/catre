@@ -18,6 +18,10 @@ edit. Each produces a new specification. The tool does not write a
 verified CGM result or display for this part. Never use any cached
 geometry of the unbuilt file as evidence of its shape.
 
+[H-218](h218.md) later builds a separate document from this
+specification and checks both result and display. The source-fit
+and reverse-edit limitations below still apply.
+
 ## Reproduce
 
 Use Python with SciPy and cadquery-ocp. Set V03 and V02 to the local
