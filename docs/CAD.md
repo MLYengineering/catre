@@ -48,7 +48,7 @@ plan again and compares both solids in both directions. Only an equal solid goes
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
 | complete | a centered plate with a centered pocket and holes | features, solid and display that agree | parts of these families were opened, edited and saved on [one installation](NATIVE-RUN-2.md) |
-| specification | any other plan, also with [shafts, fillets, chamfers, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -98,7 +98,8 @@ written here yet.
 
 ## Limits
 
-- CATPart: no drafts, shells, ribs or splines, and no counterdrilled or tapered holes yet.
+- CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
+  Shells open faces of pads and pockets.
   Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
   sides. A rectangular pattern arrives as separate features. Threads have their sizes but no
   designation from a table of standards.
