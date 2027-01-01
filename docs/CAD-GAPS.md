@@ -36,7 +36,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
-| an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | `body232.write` joined with the specification. Planes, cylinders, cones and tori |
+| an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | the solid itself goes through: `docs/cad/js/neutral.js` gives it to `body232.write`, and 138 of 138 rebuilt solids of public parts came back with the same volume and area. The tree around it is being written as H-247. Planes, cylinders, cones and tori |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | counterdrilled and tapered holes, drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |
 | the preview picture, H-099. 197 of 197 public parts have one | none | `preview.attach` with a picture of the page. K5.9 passed without |

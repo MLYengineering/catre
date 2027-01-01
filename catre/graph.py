@@ -86,6 +86,8 @@ class Node:
 REFERENCE=re.compile(rb'(?:^|\xfe)(?P<tag>\x32....|[\x34-\xfd])(?P<id>'+COMPACT+
                      rb')\xe8[\xd4\xd8\xf4]\x17[\x36\x37](?=\xfe|$)',re.S)
 
+ALIAS=re.compile(rb'(?:^|\xfe)(\x32....|[\x34-\xfd])..\xe8\xc0\x12[\x36\x37]',re.S)
+
 
 def _header(h,words,*,extended=False,long_only=False):
     """Consume the entire header before trusting an identifier of any width."""
@@ -128,6 +130,21 @@ def header_id(h,words,*,extended=False):
         raise ValueError('truncated object header') from exc
 
 
+def _named(pattern,attr,group,words):
+    """Matches whose field name is a word. Another one is a value that looks like a field, and must not hide the field behind it.
+
+    A time of saving that ends in FE 32 did: one second in every 18 hours."""
+    at=0
+    while m:=pattern.search(attr,at):
+        try:
+            key,_=word(attr,m.start(group),words)
+        except (ValueError,IndexError,struct.error):
+            at=m.start()+1
+            continue
+        at=m.end()
+        yield m,key
+
+
 def decode(b,i,stop,words,*,long_only=False):
     if (not 0<=i<=stop-19 or stop>len(b) or b[i:i+2]!=b'|\x05' or
             b[i+6] not in (0,2) or b[i+7:i+9]!=b'|\x06'):
@@ -148,16 +165,13 @@ def decode(b,i,stop,words,*,long_only=False):
     short=set()
     alias=''
     attr=b[j+6:k]
-    for m in REFERENCE.finditer(attr):
+    for m,key in _named(REFERENCE,attr,'tag',words):
         if long_only and m['id'][0]!=0x80: continue
-        try: key,_=word(attr,m.start('tag'),words)
-        except (ValueError,IndexError,struct.error): continue
         refs[key]=None if key in refs else compact_at(m['id'],0)[0]
         if m['id'][0]!=0x80: short.add(key)
-    for m in re.finditer(rb'(?:^|\xfe)(\x32....|[\x34-\xfd])..\xe8\xc0\x12[\x36\x37]',attr,re.S):
+    for m,key in _named(ALIAS,attr,1,words):
         try:
-            if word(attr,m.start(1),words)[0]=='MMAlias':
-                alias,_=word(attr,m.end(),words)
+            if key=='MMAlias': alias,_=word(attr,m.end(),words)
         except (ValueError,IndexError,struct.error): continue
     val=site=xy=None
     if kind=='LENGTH' and b[k-1:k]==b'\xfe' and end-k in (13,15) and b[k+4]==0xe6:

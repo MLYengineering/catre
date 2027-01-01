@@ -825,7 +825,10 @@ def extend(raw, ops, more=None):
             if op.get('mirrored'):
                 mirrored_extent(rows, rows.find(op['name']))
         if op.get('off'):
-            rows.put(before, 'NewActivity', 8, 0xc4, '', 'value E8', 0)     # and nothing else (H-193)
+            # Nothing else says it (H-193). The number in front counts the switches: even where a feature is on, odd where it is off.
+            f = rows.field(before, 'NewActivity')
+            count = f['seen'] if f else 1020
+            rows.put(before, 'NewActivity', 8, 0xc4, '', 'value E8', 0)['seen'] = count+1
     native(rows)
     first = body224.close(rows, before)
     if more:

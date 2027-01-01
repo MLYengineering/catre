@@ -32,7 +32,10 @@ empty parts and bare wireframe included, 17 are refused or gave no answer on a b
 
 **Counted since:** at 92de8f0 ([#148](https://github.com/MLYengineering/catre/pull/148)) 280 of the 295 are right and 7 are not the same. **At 98b9527
 ([#150](https://github.com/MLYengineering/catre/pull/150)): 312 completely, 297 right, 7 not the same, 8 without a verdict, and 213 imported solids. Together 525 of 823.** 16,581
-constraints of sketches are taken over and 99 left out, in 423 designs. In #152 the six with gaps and the import beside its copy are right, the full count is running.
+constraints of sketches are taken over and 99 left out, in 423 designs. 
+**At 0fc1b2a ([#152](https://github.com/MLYengineering/catre/pull/152)): 312 completely, 298 right, 6 not the same, 8 without a verdict, and 220 imported solids, 219 right. Together 532 of 823 open
+to the end, and 517 of them are shown to be right.** In part 142, the modeller reports an error in 47, no feature is read in 84, and 18 are refused or gave no answer.
+Eleven gave none within 90 seconds. They hold 1 to 6 MB. Given 400 seconds, five of them still did not end. No part fell back.
 
 **What came after this count, and is not in it:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
 constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148) and [#150](https://github.com/MLYengineering/catre/pull/150).
