@@ -1,0 +1,248 @@
+"""H-232. Meshes of shipped parts and of the plain bodies of test_body232, written, read back and held against the body."""
+from math import cos, pi, sin
+from pathlib import Path
+import unittest
+
+from tools import body232, brep206, built226, profile98
+from tools.combine196 import scene
+from tools.display232 import (LINE, PLANE, Open, Tags, View, again, alike, check, container, decode_block, decode_reps, direction, ears,
+                              encode_block, mesh, normal, read, spans, tags_of, unpacked, volume, write)
+from tools.test_body232 import MADE, link, moved, ring
+
+ROOT = Path(__file__).resolve().parents[1]
+raw = lambda name: (ROOT/'examples'/(name+'.CATPart')).read_bytes()
+PATH = (2, 3, 25)
+
+
+def display(data):
+    return next(e['payload'] for e in profile98.catalog(data)[0] if e['type'] == 'CATCGRCont')
+
+
+def made(body, sag=.1, last=1):
+    tags = body232.write(body).after(last)
+    return mesh(body, sag), tags
+
+
+def shape(body):
+    """The body as it stands in a stream of its own, with the tags of made(body)."""
+    return body232.read(body232.write(body))[1]
+
+
+class Written(unittest.TestCase):
+    def test_bodies_of_known_volume(self):
+        for name, make in MADE.items():
+            for tilt in (False, True):
+                with self.subTest(name, tilted=tilt):
+                    body, want = make()
+                    body = moved(body) if tilt else body
+                    m, tags = made(body)
+                    (view,), shut = read(write([(m, tags, PATH)]))
+                    self.assertEqual(shut, [])
+                    self.assertEqual((view.path, view.tags.group, view.tags.faces), (PATH, tags.group, tags.faces))
+                    self.assertEqual(check(view, shape(body), tags.group), [])
+                    inside, torn = volume(view.mesh)
+                    self.assertEqual(torn, 0)
+                    self.assertLess(abs(inside/want-1), .01)
+
+    def test_a_finer_mesh_comes_closer(self):
+        for make in MADE.values():
+            body, want = make()
+            off = [abs(volume(mesh(body, sag))[0]-want) for sag in (.1, .01, .001)]
+            self.assertTrue(off[0] > off[1] > off[2])
+            self.assertLess(off[2], off[0]/10)
+
+    def test_ring_by_its_polygon(self):
+        """Both circles are polygons with corners at the same angles, so the volume of the mesh has a formula too."""
+        m = mesh(ring()[0])
+        n = len(m.lines['a1'].points)-1, len(m.lines['c1'].points)-1
+        want = 30*(n[0]*20*20*sin(pi/n[0])-n[1]*12*12*sin(pi/n[1]))
+        self.assertAlmostEqual(volume(m)[0]/want, 1, 6)
+        self.assertEqual({l.smooth for e, l in m.lines.items() if e in ('abp', 'abm', 'cdp', 'cdm')}, {True})
+        self.assertEqual({l.smooth for e, l in m.lines.items() if e[1] in '12'}, {False})
+
+    def test_a_round_edge_is_smooth(self):
+        lines = mesh(MADE['rounded']()[0]).lines
+        self.assertTrue(lines['b1'].smooth and lines['c1'].smooth)
+        self.assertFalse(lines['a1'].smooth)
+
+    def test_the_tree_and_the_tags_as_other_readers_see_them(self):
+        """tools.combine196 reads the scene, tools.built226 the tags, tools.profile98 the container. None knows this writer."""
+        from catre.product import Identity
+        m, tags = made(link()[0])
+        other, more = made(ring()[0], last=5000)
+        streams = write([(m, tags, PATH), (other, more, (2, 90, 91))])
+        self.assertEqual(scene(streams['scene']), [(2, None, True, 0), (3, 2, True, 0), (25, 3, True, 1), (90, 2, True, 0), (91, 90, True, 1)])
+        payload = container(streams, Identity(1600000000, 1), 132444736000000000)
+        self.assertEqual(unpacked(payload), dict(scene=streams['scene'], reps=streams['reps']))
+        hangs, sets = built226.drawn(payload)
+        self.assertEqual((hangs[25], hangs[91], hangs[3]), (1, 1, 0))
+        self.assertEqual(sets, [set(tags.faces), set(more.faces)])
+        views, shut = read(unpacked(payload))
+        self.assertEqual((shut, [v.tags.group for v in views]), ([], [tags.group, more.group]))
+        self.assertGreater(decode_block(views[1].block)['reps'], 255)    # the second place takes five bytes
+
+    def test_a_mesh_from_elsewhere(self):
+        """Any triangles do. Here those of a body that was written and read, with edges under other names."""
+        body = body232.neutral(shape(ring()[0]))
+        m, tags = made(body)
+        (view,), _ = read(write([(m, tags, PATH)]))
+        (back,), _ = read(write([(view.mesh, view.tags, PATH)]))
+        self.assertTrue(alike(view, back))
+        self.assertEqual((view.block, view.reps), (back.block, back.reps))
+
+
+class Shipped(unittest.TestCase):
+    def test_bytes_and_plain_mesh(self):
+        seen = 0
+        for folder in ('native', 'features', 'ladder', 'ablate'):
+            for path in sorted((ROOT/'examples'/folder).glob('*.CATPart')):
+                views, shut = read(unpacked(display(path.read_bytes())))
+                self.assertEqual(shut, [])
+                for v in views:
+                    with self.subTest(path.name):
+                        self.assertEqual(again(v), (True, True))
+                        seen += 1
+        self.assertGreater(seen, 20)
+
+    def test_against_the_body(self):
+        for name in ('native/K5_13', 'features/K14_through', 'features/K15_counterbore', 'features/K20_positioned'):
+            with self.subTest(name):
+                data = raw(name)
+                book, h = brep206.shown(data)
+                (view,), _ = read(unpacked(display(data)))
+                self.assertEqual(check(view, h, view.tags.group), [])
+                self.assertEqual(brep206.refs(book.records[view.tags.group])[0], [h.solid.tag])
+
+    def test_new_display_of_a_shipped_body(self):
+        data = raw('native/K5_13')
+        book, h = brep206.shown(data)
+        (old,), _ = read(unpacked(display(data)))
+        body = body232.neutral(h)                       # its names are the tags of the stored body
+        (view,), _ = read(write([(mesh(body), tags_of(h, old.tags.group), old.path)]))
+        self.assertEqual(check(view, h, old.tags.group), [])
+        self.assertEqual((set(view.tags.faces), set(view.tags.edges), set(view.tags.points)),
+                         (set(old.tags.faces), set(old.tags.edges), set(old.tags.points)))
+        shape_of = lambda v: {t: (f.code, side, tuple(round(abs(x), 4) for x in f.values[:2]+f.values[3:])) 
+                              for t, side, f in zip(v.tags.faces, v.tags.sides, v.mesh.faces)}
+        self.assertEqual(shape_of(view), shape_of(old))
+
+    def test_the_wrong_display_of_A1(self):
+        """A mesh of other dimensions with the right names. built226 says that it does not see it. Here it shows."""
+        data = raw('ablate/A1_display')
+        (view,), _ = read(unpacked(display(data)))
+        found = check(view, brep206.shown(data)[1], view.tags.group)
+        self.assertIn('a corner at another place', found)
+        self.assertTrue(any('beside the surface' in w for w in found))
+
+    def test_the_side_of_two_faces_in_L1(self):
+        """Found here: 36,282 native planes hold the side their shell gives them. Two faces of our block do not."""
+        data = raw('ladder/L1_block')
+        (view,), _ = read(unpacked(display(data)))
+        self.assertEqual(check(view, brep206.shown(data)[1], view.tags.group), ['2 faces with the other side'])
+
+
+class Controls(unittest.TestCase):
+    """One thing wrong each. The first two are mistakes of a caller, the others of a writer."""
+    @classmethod
+    def setUpClass(cls):
+        cls.body = link()[0]
+        cls.mesh, cls.tags = made(cls.body)
+        cls.shape = shape(cls.body)
+
+    def findings(self, m=None, tags=None):
+        (view,), _ = read(write([(m or self.mesh, tags or self.tags, PATH)]))
+        return check(view, self.shape, self.tags.group)
+
+    def patch(self, i, **change):
+        faces = list(self.mesh.faces)
+        faces[i] = faces[i]._replace(**change)
+        return self.mesh._replace(faces=faces)
+
+    def test_tags_of_another_body(self):
+        found = self.findings(tags=body232.write(self.body).after(900))
+        self.assertEqual(found[0], 'the mesh names another body')
+        self.assertTrue(all('of another body' in w and ' 0 of ' in w for w in found[1:]))
+        with self.assertRaisesRegex(Open, 'one tag for each face'):
+            write([(self.mesh, body232.write(ring()[0]), PATH)])
+
+    def test_two_faces_exchanged(self):
+        t = list(self.tags.faces)
+        t[3], t[4] = t[4], t[3]
+        tags = Tags(self.tags.group, tuple(t), self.tags.edges, self.tags.points, self.tags.sides)
+        found = self.findings(tags=tags)
+        self.assertIn('an edge between two other faces', found)
+        self.assertTrue(any('beside the surface' in w for w in found))
+
+    def test_a_turned_wall(self):
+        wall = self.mesh.faces[5]
+        found = self.findings(self.patch(5, triangles=[t[::-1] for t in wall.triangles]))
+        self.assertEqual(found[0], f'{len(wall.triangles)} triangles turned round')
+        self.assertIn('without a partner', found[1])
+
+    def test_a_triangle_short(self):
+        held = self.mesh.faces[0].triangles
+        k = next(k for k, t in enumerate(held) if all(sum(c in q for q in held) > 1 for c in t))
+        found = self.findings(self.patch(0, triangles=held[:k]+held[k+1:]))
+        self.assertEqual(found, ['3 sides of triangles without a partner'])
+
+    def test_the_other_side(self):
+        t = self.tags
+        sides = (*t.sides[:7], -t.sides[7], *t.sides[8:])
+        self.assertEqual(self.findings(tags=Tags(t.group, t.faces, t.edges, t.points, sides)), ['1 faces with the other side'])
+
+    def test_an_edge_off_its_faces(self):
+        lines = dict(self.mesh.lines)
+        l = lines['ab0']
+        lines['ab0'] = l._replace(points=[l.points[0], tuple(x+.5 for x in l.points[1])])
+        self.assertEqual(self.findings(self.mesh._replace(lines=lines)), ['an edge beside its faces'])
+
+    def test_a_round_face_needs_normals(self):
+        bare = [tuple((p, None) for p, _ in t) for t in self.mesh.faces[5].triangles]
+        with self.assertRaisesRegex(Open, 'without normals'):
+            write([(self.patch(5, triangles=bare), self.tags, PATH)])
+
+    def test_cut_bytes(self):
+        streams = write([(self.mesh, self.tags, PATH)])
+        (view,), _ = read(streams)
+        for block in (view.block[:-1], view.block[:400], view.block+b'\0'):
+            with self.assertRaises((Open, IndexError, brep206.StructError)):
+                decode_block(block)
+        for reps in (view.reps[:-1], view.reps[:60]+view.reps[61:]):
+            with self.assertRaises(Open):
+                decode_reps(reps)
+        with self.assertRaises(Open):
+            read(dict(streams, scene=streams['scene'][:200]))
+
+
+class Pieces(unittest.TestCase):
+    def test_normals(self):
+        for v in ((0., 0., 1.), (0., -1., 0.), (.6, .8, 0.), (-.6, 0., .8), (1/3, -2/3, 2/3)):
+            code, rest = normal(v)
+            self.assertEqual(code >= 6, max(map(abs, v)) == 1)
+            self.assertLess(brep206.dist(direction(code, rest), v), 1e-4)
+
+    def test_flat_faces(self):
+        square = [(0., 0.), (10., 0.), (10., 10.), (0., 10.)]
+        hole = lambda x, y, r, n=12: [(x+r*cos(2*pi*k/n), y-r*sin(2*pi*k/n)) for k in range(n)]
+        comb = [(0., 0.), (9., 0.), (9., 5.), (8., 5.), (8., 1.), (6., 1.), (6., 5.), (5., 5.), (5., 1.), (3., 1.), (3., 5.), (0., 5.)]
+        for rings, holes in (([square], 0), ([comb], 0), ([square, hole(5, 5, 3)], 1), ([square]+[hole(x, y, 1) for x in (2, 5, 8) for y in (2, 5, 8)], 9)):
+            n = sum(map(len, rings))
+            self.assertEqual(len(ears(rings)), n-2+2*holes)
+        with self.assertRaises(Open):
+            ears([square, hole(50, 5, 3)])
+        with self.assertRaises(Open):
+            ears([square[::-1]])
+
+    def test_rows_that_are_not_read(self):
+        m, tags = made(ring()[0])
+        (view,), _ = read(write([(m, tags, PATH)]))
+        q = decode_block(view.block)
+        self.assertEqual(encode_block(q), view.block)
+        self.assertEqual(len(spans(write([(m, tags, PATH)])['scene'])), 1)
+        self.assertEqual({f.code for f in view.mesh.faces}, {PLANE, 0x33})
+        self.assertIsInstance(view, View)
+        self.assertEqual({c for _, c, _, _ in decode_reps(view.reps)['edges']}, {LINE, 0x37})
+
+
+if __name__ == '__main__':
+    unittest.main()
