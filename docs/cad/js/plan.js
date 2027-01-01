@@ -367,18 +367,21 @@ export function toFeatures(plan) {
     const m = made.get(t.feature);
     // The same face of a copy in a row, a ring or a mirror. Which place comes next in two directions is not known.
     if (t.copy) { const { copy: [p, i], ...own } = t, q = made.get(p); if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}.${i}`; }
-    // The new face between two others, of a fillet or chamfer.
-    if (t.between) return `${m.id}:(${t.between.map(named).sort().join('|')})`;
     if (!t.face) throw new Error('a face without a name');
     if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${m.swapped ? { start: 'end', end: 'start' }[t.face] : t.face}`;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
     const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? q.type === 'circle' && (!t.circle || near(P(q.c), m.map(t.circle))) : q.type !== 'circle' && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)))); return `${m.id}:side:${e.id}`;
   };
   plan.operations.forEach((op, n) => {
-    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => { try { return [named(q)]; } catch { return []; } });
+    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => {
+      // The new face between two others, of a fillet or chamfer, goes by any of their names.
+      if (q.between) { const [a, b] = q.between.map(every), m = made.get(q.feature); return m ? a.flatMap(x => b.map(y => `${m.id}:(${[x, y].sort().join('|')})`)) : []; }
+      try { return [named(q)]; } catch { return []; }
+    });
     // One face stands for all edges around it. A face that several features share can have any of their names here. `places` says
     // where the face or edge lay when it was picked, for one without a name here, and `one` that a single piece is meant.
-    const edge = (list, spot) => { const [a, b] = list.map(every), more = { all: true, ...(spot?.one ? { one: true } : {}), ...(spot?.on ? { on: spot.on } : {}) }; return !spot?.on?.[0]?.points && (b || !list.length) ? { k: 'edge', ...(a?.length && b.length ? { f: [a[0], b[0]].sort(), of: [a, b] } : {}), ...more } : { k: 'face', ...(a?.length ? { f: a[0] } : {}), ...(a?.length > 1 ? { or: a.slice(1) } : {}), ...more }; };
+    // `placed` goes by the places alone.
+    const edge = (list, spot) => { const [a, b] = (plan.placed && spot?.on ? list.map(() => []) : list.map(every)), more = { all: true, ...(list.some(t => t.more) ? { more: list.map(t => !!t.more) } : {}), ...(spot?.one ? { one: true } : {}), ...(spot?.on ? { on: spot.on } : {}) }; return !spot?.on?.[0]?.points && (b || !list.length) ? { k: 'edge', ...(a?.length && b.length ? { f: [a[0], b[0]].sort(), of: [a, b] } : {}), ...more } : { k: 'face', ...(a?.length ? { f: a[0] } : {}), ...(a?.length > 1 ? { or: a.slice(1) } : {}), ...more }; };
     const spots = plan.places?.[op.name] || [], edges = () => op.edges.map((e, i) => edge(e, spots[i])), faces = () => op.faces.map((t, i) => edge([t], spots[i]));
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
     if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`) }); return; }
@@ -427,8 +430,8 @@ export function toFeatures(plan) {
       put(support, op.points.map(map).map(([x, y]) => ({ id: fresh('p'), type: 'point', x, y, hole: true })));
       out.push({ id, type: 'userpattern', name: op.name, features: op.features.map(q => made.get(q).id), sketch: s }); return;
     }
-    const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map))), top = place.n;
-    put(support, entities); made.set(op.name, { id, entities, map, up: top.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0) > 0 });
+    const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map)));
+    put(support, entities); made.set(op.name, { id, entities, map, swapped: op.swapped });
     if (op.kind === 'shaft' || op.kind === 'groove') {
       // The axis of the writer is an axis of its sketch. Drawn here as a line, because a plane of its own may turn the directions.
       const a = map([0, 0]), b = map(op.axis === 'H' ? [10, 0] : [0, 10]), p = [fresh('p'), fresh('p')];
@@ -445,7 +448,7 @@ export function toFeatures(plan) {
     if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
     // Up to a face that has a name here, or to a plane that is fixed where that face lay.
     if (op.upto) {
-      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; let ref; try { ref = { k: 'face', f: named(u.face) }; } catch { ref = fixed(...u.at); } return { mode: 'plane', ref, value: 0 }; };
+      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; let ref; const names = u.face ? every(u.face) : []; ref = names.length ? { k: 'face', f: names[0], ...(names.length > 1 ? { or: names.slice(1) } : {}) } : fixed(...u.at); return { mode: 'plane', ref, value: 0 }; };
       const limit1 = end('to', one), limit2 = end('from', two); out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1, limit2 }); return;
     }
     if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }

@@ -1111,19 +1111,20 @@ def _related(ops, owner, turned=(), moved=None):
 
     def led(ref, name):
         """Everything here that is this face."""
-        found = []
-        for one in [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]:
+        found, more = [], ref.get('more', False)
+        for one in [{k: v for k, v in ref.items() if k not in ('also', 'more')}, *ref.get('also', ())]:
             if 'between' in one:                    # a face that rounds or cuts the edge between two others
-                made = next((q for q in out if owner.get(id(q)) == one['feature'] and q['kind'] in ('fillet', 'chamfer')), None)
                 try:
-                    found += [dict(feature=made['name'], between=[joined(led(t, name)) for t in one['between']])] if made else []
+                    two = [joined(led(t, name)) for t in one['between']]
+                    found += [dict(feature=q['name'], between=two) for q in out if owner.get(id(q)) == one['feature'] and q['kind'] in ('fillet', 'chamfer')]
                 except Refused:
-                    pass
+                    more = True
                 continue
             hits = [t for other in out if owner.get(id(other)) == one.get('feature') for t in [_side(one, other, turned, moved or {})] if t]
             found += [dict(t, **({'copy': one['copy']} if 'copy' in one else {})) for t in (hits if one.get('face') in ('start', 'end') else hits[:1])]
+            more = more or not hits
         if found:
-            return found
+            return [dict(found[0], **({'more': True} if more else {})), *found[1:]]
         raise Refused(f'{name}: it works on a face of {ref["feature"]} that is not read' if 'feature' in ref else f'{name}: it works on a face without a name')
 
     joined = lambda found: dict(found[0], also=found[1:]) if len(found) > 1 else found[0]

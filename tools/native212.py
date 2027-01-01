@@ -757,7 +757,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
                     line = place().axis_of(s)
                     out[s] = dict(kind=kind.lower(), name=name(s), line=line, angles=angles)
                     if abs(sum(angles)-360) > 1e-6 and angles[0] != angles[1]:
-                        out[s]['either'] = [{}, dict(angles=angles[::-1])]
+                        out[s]['either'] = [{}, dict(angles=angles[::-1], swapped=True)]     # its two ends change places too
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
                 out[s] = _dressed(rows, kind, ribbons, name(s), name, size, place, s)
@@ -876,6 +876,7 @@ class Places:
         """Where the named face or the pieces of the named edge lay in the solid they were picked on, or None."""
         from tools import trace224
         try:
+            self()
             return self.traces.edge(s, user) if len(self.part.faces_of(self.traces._inner(s))) == 2 else self.traces.face(s, user)
         except trace224.ERRORS:
             return None
@@ -965,7 +966,7 @@ def _picked(rows, s, name, place=None, user=None):
         why = exc
     if _limited(rows, s):
         spot['one'] = True
-    on = place().spot(s, user) if place else None
+    on = place.spot(s, user) if place else None
     if on:
         spot['on'] = on
     demand(found or on, why)
@@ -1013,7 +1014,7 @@ def _located(rows, s, name):
         tree = names190.parse(label, rows.link(s, '_SpecList'))
     except names190.Refused as exc:
         raise Refused(f'the face {label.decode("latin1")} is not understood') from exc
-    found, why = [], 'no name'
+    found, why, lost = [], 'no name', False
     todo = [tree]
     while todo:
         t = todo.pop(0)
@@ -1023,9 +1024,10 @@ def _located(rows, s, name):
         try:
             found.append(_made(rows, t, name))
         except Refused as exc:
-            why = exc
+            why, lost = exc, True
     demand(found, why)
-    return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
+    # `more`: it has names besides, of a copy say, that are not known here. So a face with more names is meant.
+    return dict(found[0], **({'also': found[1:]} if len(found) > 1 else {}), **({'more': True} if lost else {}))
 
 
 def _of(rows, tree, name):

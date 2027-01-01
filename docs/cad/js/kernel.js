@@ -159,15 +159,18 @@ export class Kernel {
     ix.free();
     return body.topo = { faces, edges, sides, faceInfo: faces.map(f => this.faceInfo(f)), edgeInfo: edges.map(e => this.edgeInfo(e)) };
   }
+  // All pairs of names an edge goes by, where a face beside it is one that several became.
+  between(body, k) { const [a, b] = this.topology(body).sides[k].map(i => [body.names[i], ...(body.also?.[i] || [])]); return b && a.length * b.length > 1 ? a.flatMap(x => b.map(y => [x, y].sort().join('|'))).slice(0, 24) : []; }
   edgeNames(body, k) { const t = this.topology(body); return t.sides[k].map(i => body.names[i]).sort(); }
   // The faces beside each of these edges by name, or null where the names do not tell the edge from another one.
   pairs(body, picked) {
     const t = this.topology(body), all = t.edges.map((_, k) => this.edgeNames(body, k).join('|'));
     return picked.map(k => t.sides[k].length === 2 && all.every((n, j) => n !== all[k] || picked.includes(j)) ? this.edgeNames(body, k) : null);
   }
-  // The faces whose names fit best those a reference gives: first most names in common, then fewest besides.
-  fitting(body, want) {
-    return body.names.map((m, i) => { const has = [m, ...(body.also?.[i] || [])], n = has.filter(x => want.includes(x)).length; return n && n - (has.length - n) / 1000; });
+  // The faces whose names fit best those a reference gives: first most names in common, then fewest besides. `more`: then most,
+  // because the face that is meant has names besides that the reference could not give.
+  fitting(body, want, more) {
+    return body.names.map((m, i) => { const has = [m, ...(body.also?.[i] || [])], n = has.filter(x => want.includes(x)).length; return n && n - (has.length - n) / (more ? -1000 : 1000); });
   }
   // `any`: all that fit at all, because a place tells them apart.
   best(fit, any) { const top = any ? 0 : Math.max(0, ...fit); return fit.flatMap((v, i) => v && v > top - 1e-9 ? [i] : []); }
@@ -177,8 +180,8 @@ export class Kernel {
   // say where the piece lay (`on`: points of it). That counts where the name alone does not do.
   findFaces(body, ref) {
     const t = this.topology(body), lies = ({ kind, points }) => t.faceInfo.flatMap((f, i) => (!kind || f.kind === kind) && points.every(p => this.touches(t.faces[i], p)) ? [i] : []);
-    let found = ref.f ? this.best(this.fitting(body, [ref.f, ...(ref.or || [])]), ref.at) : [];
-    if (ref.on && (!found.length || ref.one)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = found.length ? only.filter(i => found.includes(i)) : only; }
+    let found = ref.f ? this.best(this.fitting(body, [ref.f, ...(ref.or || [])], ref.more?.[0]), ref.at) : [];
+    if (ref.on && (!found.length || ref.one || ref.more)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = ref.more ? only.length ? only : found : found.length ? only.filter(i => found.includes(i)) : only; }
     else if (ref.one && found.length > 1) throw new Error('only one piece of a face is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
     if (!found.length) throw new Error('a face that was selected is no longer there');
@@ -191,10 +194,12 @@ export class Kernel {
     const on = list => { const out = ref.on.map(q => list.filter(k => q.every(p => this.near(t, k, p) && this.touches(t.edges[k], p)))); return out.every(k => k.length === 1) ? [...new Set(out.flat())] : []; };
     let found = [];
     for (const pair of pairs) if (!found.length) {
-      const [a, b] = pair.map(want => this.fitting(body, want));
+      const [a, b] = pair.map((want, i) => this.fitting(body, want, ref.more?.[i]));
       found = this.best(t.sides.map(s => s.length !== 2 ? 0 : Math.max(0, ...[[0, 1], [1, 0]].map(([i, j]) => a[s[i]] && b[s[j]] ? a[s[i]] + b[s[j]] : 0))), ref.at);
     }
-    if (ref.on && (!found.length || ref.one)) found = on(found.length ? found : t.edges.map((_, k) => k));
+    const every = t.edges.map((_, k) => k);
+    if (ref.on && ref.more) { const there = on(every); if (there.length) found = there; }
+    else if (ref.on && (!found.length || ref.one)) found = on(found.length ? found : every);
     else if (ref.one && found.length > 1) throw new Error('only one piece of an edge is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
@@ -606,11 +611,13 @@ export class Kernel {
       case 'fillet': {
         const b = body(), r = V(f.radius, 'radius'), picked = this.pickedEdges(b, f.edges), t = this.topology(b);
         need(r > 0, 'the radius has to be positive');
-        const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
         const r2 = f.variable ? V(f.radius2, 'second radius') : r;
         need(r2 > 0, 'the radius has to be positive');
-        for (const k of picked) if (f.variable) op.Add(f.flip ? r2 : r, f.flip ? r : r2, t.edges[k]); else op.Add(r, t.edges[k]);
-        this.finish(op, 'the radius does not fit on these edges');
+        const op = this.fitted(b, picked.map(k => t.edgeInfo[k]), Math.max(r, r2), less => {
+          const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
+          for (const k of picked) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, t.edges[k]); else op.Add(r - less, t.edges[k]);
+          return op;
+        }, 'the radius does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
@@ -619,9 +626,13 @@ export class Kernel {
         const b = body(), picked = this.pickedEdges(b, f.edges), t = this.topology(b), one = V(f.length, 'length');
         const two = f.mode === 'lengths' ? V(f.length2, 'length 2') : one * Math.tan(V(f.angle ?? 45, 'angle') * Math.PI / 180);
         need(one > 0 && two > 0, 'the lengths have to be positive');
-        const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-        for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
-        this.finish(op, 'the chamfer does not fit on these edges');
+        // Where all edges lie on one face, and a part that was read says so, the first length is on that face.
+        const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
+        const op = this.fitted(b, picked.map(k => t.edgeInfo[k]), Math.max(one, two), less => {
+          const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
+          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[t.sides[k].includes(rim) ? rim : t.sides[k][0]]);
+          return op;
+        }, 'the chamfer does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
@@ -805,6 +816,13 @@ export class Kernel {
     const o = this.xyz(this.pnt(q.o).Transformed(T)), e = this.xyz(this.pnt(add(q.o, q.d)).Transformed(T)), k = dist(o, e), turned = T.IsNegative?.();
     return { ...q, o, d: unit(sub(e, o)), r: q.r * k, depth: q.depth * k, pitch: q.pitch * k, left: turned ? !q.left : q.left };
   }
+  // Two rounds that meet in one line leave the kernel without a face between them. A few millionths of a millimetre are enough for it.
+  // It also hands out solids that lost far more than a rim. `most` is more than any rounding of these edges can take or add.
+  fitted(body, edges, size, make, why) {
+    const v = this.volume(body.shape), most = edges.reduce((n, e) => n + e.length, 0) * size * size * 12 + 60 * size ** 3;
+    for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most) return op; } catch { /* a little smaller */ }
+    throw new Error(why);
+  }
   finish(op, why) { try { op.Build(); } catch { throw new Error(why); } if (!op.IsDone()) throw new Error(why); }
   dressed(op, b, picked, id) {
     const shape = op.Shape(), t = this.topology(b), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null), also = [];
@@ -813,7 +831,7 @@ export class Kernel {
       const now = this.items(op.Modified(f));
       for (const k of now.length ? now : op.IsDeleted(f) ? [] : [f]) { const i = ix.of(k); if (i >= 0) this.join(names, also, i, name, more); }
     }
-    t.edges.forEach((e, k) => { for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && !names[i]) names[i] = `${id}:(${this.edgeNames(b, k).join('|')})`; } });
+    t.edges.forEach((e, k) => { for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && !names[i]) this.join(names, also, i, `${id}:(${this.edgeNames(b, k).join('|')})`, this.between(b, k).map(n => `${id}:(${n})`)); } });
     let n = 0;
     for (let i = 0; i < names.length; i++) names[i] ??= `${id}:${++n}`;
     ix.free();

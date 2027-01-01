@@ -215,7 +215,7 @@ export class View {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', this.solid.geometry.attributes.position); g.setIndex(new THREE.BufferAttribute(this.mesh.indices.subarray(f.start, f.start + f.count), 1));
         this.marks.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: css(color), transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthFunc: THREE.LessEqualDepth })));
       } else if (ref.k === 'edge') {
-        const key = (ref.f || []).join('|'), e = this.mesh.edges.filter(e => e.f.join('|') === key).sort((a, b) => Math.hypot(...sub(a.at, ref.at)) - Math.hypot(...sub(b.at, ref.at)))[0];
+        const key = (ref.f || []).join('|'), e = this.mesh.edges.filter(e => e.f.join('|') === key).sort((a, b) => ref.at ? Math.hypot(...sub(a.at, ref.at)) - Math.hypot(...sub(b.at, ref.at)) : 0)[0];
         if (!e) continue;
         const w = this.size / this.h * 1.6, pts = []; for (let j = e.start; j < e.start + e.count; j++) pts.push(new THREE.Vector3(this.mesh.points[3 * j], this.mesh.points[3 * j + 1], this.mesh.points[3 * j + 2]));
         const path = new THREE.CurvePath(); for (let j = 0; j + 1 < pts.length; j++) path.add(new THREE.LineCurve3(pts[j], pts[j + 1]));
