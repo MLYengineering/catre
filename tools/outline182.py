@@ -38,7 +38,9 @@ SPEC = graft172.SPEC
 # H-185: the kind of a constraint is one byte of the description in its `ftype`.
 KIND_AT, DESCRIPTION = 30, 52
 KINDS = {0x22: 'coincidence', 0x24: 'tangency', 0x31: 'horizontal', 0x32: 'vertical', 0x25: 'length', 0x21: 'distance',
-         0x2c: 'radius', 0x26: 'angle', 0x2d: 'symmetry about a line', 0x2e: 'equidistance from a point'}
+         0x2c: 'radius', 0x26: 'angle', 0x2d: 'symmetry about a line', 0x2e: 'equidistance from a point',
+         # The next five as Corpus reads them in H-191, from what they name in 155,951 public constraints.
+         0x23: 'concentric', 0x28: 'parallel', 0x2a: 'perpendicular', 0x33: 'midpoint', 0x20: 'fix'}
 # The names follow the cadmpeg reader and Astra's centering check. Between two lines, 22 can mean collinear.
 # catre/studio.py matches the words of some refusals below: keep them.
 COINCIDENCE, TANGENCY = 0x22, 0x24
