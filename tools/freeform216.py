@@ -385,23 +385,6 @@ class GreatCircle(Chart):
 
 
 @dataclass(frozen=True)
-class Arc(Chart):
-    """Class 19 with its own factor between parameter and angle, one or minus one up to rounding."""
-    centre: tuple = (0., 0.)
-    radius: float = 1.
-    turn: float = 1.
-    kind: int = 0x19
-
-    def at(self, t):
-        q = self.turn*t/self.radius
-        return self.centre[0]+self.radius*cos(q), self.centre[1]+self.radius*sin(q)
-
-    def slope(self, t):
-        q = self.turn*t/self.radius
-        return -self.turn*sin(q), self.turn*cos(q)
-
-
-@dataclass(frozen=True)
 class Ellipse(Chart):
     """Class 1A. The parameter is the angle on the half axes times the root of the sum of their squares."""
     centre: tuple = (0., 0.)
@@ -457,7 +440,7 @@ def curve(record, support, d):
         need(len(d) == 57 and d[40] == 0, 'circle form')
         u, v, r, lo, hi, turn, _ = unpack_from('<5d', d)+unpack_from('<2d', d, 41)
         need(r > 0 and lo < hi and abs(abs(turn)-1) < 1e-9, 'circle')
-        return Arc(tag, support, (lo, hi), (), 0, (u, v), r, turn)
+        return api.Pcurve(tag, api.CIRCLE, support, (u, v), radius=r, turn=1 if turn > 0 else -1, span=(lo, hi))
     raise api.Open(f'curve class {record.kind:02x}')
 
 

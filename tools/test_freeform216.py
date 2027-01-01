@@ -209,6 +209,13 @@ class RuledAndOffset(unittest.TestCase):
 
 
 class PlaneCurves(unittest.TestCase):
+    def test_circle_with_its_own_factor_is_a_circle(self):
+        """Backwards with the factor -1. Other code may rely on the one class for all circles."""
+        body = pack('<5d', 1., 2., 3., 0., 6.)+b'\0'+pack('<2d', -1., 0.)
+        c = ff.curve(record(0x19, b''), 7, body)
+        self.assertEqual(c, b.Pcurve(1, b.CIRCLE, 7, (1., 2.), radius=3., turn=-1, span=(0., 6.)))
+        self.assertLess(dist(c.at(pi/2*3), (1., -1.)), 1e-12)
+
     def test_ellipse(self):
         """On both half axes after a quarter of the angle, whose parameter is not a length."""
         from math import hypot
