@@ -242,6 +242,14 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-185 | [What says the kind of a sketch constraint, and can tangency be written?](H-185.md) |
 | H-186 | [Can horizontal, vertical and dimensions be written, so that a written sketch is driven again?](H-186.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
+| H-209 | [Which post-ID number moves with a visibility stamp or an object tail?](H-209.md) |
+| H-210 | [Can the older CGM journals close by record count and by byte length?](H-210.md) |
+| H-211 | [Can we locate a missing update marker before accepting an edit?](H-211.md) |
+| H-215 | [Which faces belong to a feature's stored Solid?](H-215.md) |
+| H-217 | [Where do the eight Pads with missing Solid results lead?](H-217.md) |
+| H-219 | [Does a first Pad need a separate volume for its Solid?](H-219.md) |
+| H-220 | [When can a separate Solid group first be observed?](H-220.md) |
+| H-227 | [Which bytes of a first Solid can the feature predict?](H-227.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |
@@ -251,11 +259,3 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-192 | [What does CATIA write for an empty part, a first sketch and a first pad?](H-192.md) |
 | H-193 | [What does CATIA store for features it has not built?](H-193.md) |
 | H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
-| H-209 | [Which post-ID number moves with a visibility stamp or an object tail?](H-209.md) |
-| H-210 | [Can the older CGM journals close by record count and by byte length?](H-210.md) |
-| H-211 | [Can we locate a missing update marker before accepting an edit?](H-211.md) |
-| H-215 | [Which faces belong to a feature's stored Solid?](H-215.md) |
-| H-217 | [Where do the eight Pads with missing Solid results lead?](H-217.md) |
-| H-219 | [Does a first Pad need a separate volume for its Solid?](H-219.md) |
-| H-220 | [When can a separate Solid group first be observed?](H-220.md) |
-| H-227 | [Which bytes of a first Solid can the feature predict?](H-227.md) |
