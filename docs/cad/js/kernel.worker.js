@@ -15,7 +15,11 @@ const ready = (async () => {
   URL.revokeObjectURL(at);
 })();
 
-const need = () => { if (!built?.state.body) throw new Error('There is no solid yet.'); return built.state.body; };
+const need = () => {
+  if (!built?.state.body) throw new Error('There is no solid yet.');
+  if (built.state.at !== 'main') throw new Error('A second body is still open. Add, remove or intersect it first, so that the part is one solid.');
+  return built.state.body;
+};
 const calls = {
   async ping() { return true; },
   build({ document, upto }) {
@@ -23,18 +27,18 @@ const calls = {
     built = K.build(doc, upto ?? doc.features.length);
     const { state, errors, parameterErrors, scope } = built, body = state.body, frames = {};
     for (const [id, s] of Object.entries(state.sketches)) frames[id] = s.frame;
-    const m = K.mesh(body);
-    return { errors, parameterErrors, scope, frames, planes: state.planes, mesh: m && { ...m }, props: body ? K.props(body.shape) : null };
+    const m = K.mesh(body), others = [...Object.entries(state.bodies)].filter(([, b]) => b).map(([id, b]) => { const g = K.mesh(b); return { id, positions: g.positions, normals: g.normals, indices: g.indices, edges: g.edges, points: g.points }; });
+    return { errors, parameterErrors, scope, frames, planes: state.planes, threads: state.threads, others, at: state.at, mesh: m && { ...m }, props: body ? K.props(body.shape) : null };
   },
   step({ name }) { return K.step(need().shape, name); },
   mesh({ tol }) { const m = K.mesh(need(), tol); return { positions: m.positions, indices: m.indices }; },
   plan() {
     const b = K.build(doc), bad = Object.values(b.errors)[0];
-    built = b;
+    built = b; need();
     if (bad) throw new Error(`A feature is not built: ${bad}`);
     return planFor(K, doc, b);
   },
-  macro() { built = K.build(doc); if (!built.state.body) throw new Error('There is no solid yet.'); return macroFor(K, doc, built); },
+  macro() { built = K.build(doc); need(); return macroFor(K, doc, built); },
   // A STEP file as features where its solid is a stack of layers, else as one solid.
   importStep({ bytes, name }) {
     const shape = K.fromStep(bytes);

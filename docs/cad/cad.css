@@ -21,6 +21,7 @@ header{display:flex;align-items:center;gap:6px;padding:5px 12px;border-bottom:1p
 .menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--soft)}
 .menu button:disabled{opacity:.45;cursor:default}
 .menu kbd{font:12px/1.5 inherit;color:var(--muted)}
+.menu button:has(svg){justify-content:flex-start;gap:12px;align-items:center}.menu svg{width:22px;height:22px;flex:none}
 .menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 #title{margin-left:auto;width:min(220px,26vw);border:1px solid transparent;background:none;text-align:right;padding:6px 8px;border-radius:5px}
 #title:hover,#title:focus{border-color:var(--line);background:var(--panel)}
