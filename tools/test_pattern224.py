@@ -1,0 +1,172 @@
+"""H-224. Patterns of one feature, written row by row, read back, and held against the tools of the public parts."""
+import copy
+import unittest
+from unittest import mock
+
+from catre import studio
+from tools import catalog151, constraints191, native212, pattern224, recipes194, rows172, seen187, table188, unbuilt193
+try:
+    from tools import combine196, place198
+except ImportError:
+    combine196 = place198 = None
+from tools.test_native212 import BLOCK, changed, plan, rect
+
+HOLE = dict(kind='hole', name='H', x=-20, y=-20, diameter=5, depth=None)
+CUT = {'kind': 'pocket', 'name': 'K', 'plane': 'XY', 'from': 12, 'to': 20, 'profile': rect(10, 10, 6, 4)}
+row = lambda **k: dict(dict(kind='rectpattern', name='R', axis='X', sense=1, count=3, step=15), **k)
+ring = lambda **k: dict(dict(kind='circpattern', name='C', axis='Z', count=4), **k)
+DESIGNS = dict(x=[BLOCK, HOLE, row()], back=[BLOCK, dict(HOLE, y=20), row(axis='Y', sense=-1, step=12.5)], pocket=[BLOCK, CUT, row(axis='Y', sense=-1, count=2)],
+               pad=[BLOCK, {'kind': 'pad', 'name': 'B', 'plane': 'YZ', 'from': 0, 'to': 40, 'profile': rect(-25, 5, 4, 4)}, row(axis='Y')],
+               two=[BLOCK, HOLE, row(), CUT, ring()], full=[BLOCK, HOLE, ring()])
+made = lambda ops: studio.write(plan(ops))[0]
+
+
+class Writes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = {n: made(ops) for n, ops in DESIGNS.items()}
+
+    @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
+    def test_every_tool_of_the_public_parts_finds_what_it_should(self):
+        table = table188.recorded()
+        for name, raw in self.parts.items():
+            spec = rows172.specification(raw)
+            self.assertEqual([(k, f) for _, k, f in recipes194.check(raw) if f], [], name)
+            self.assertEqual([f for f in table188.judge(spec, table)[0] if f[0] == 'contradiction'], [], name)
+            self.assertEqual([f[0]['kind'] for f in seen187.inputs(seen187.read(spec)) if seen187.verdict(f[2], f[3]) in ('later', 'earlier')], [], name)
+            self.assertEqual(combine196.check(combine196.Tree.read(raw)), [], name)
+            self.assertEqual([f for f in place198.judge(place198.Part.read(raw)) if f[2] is not None and f[2] > place198.CLOSE and 'waits' not in f[3]], [], name)
+            self.assertEqual({k: v for k, v in constraints191.check(constraints191.Part(spec))[0].items() if v[0] != v[1]}, {}, name)
+            found = catalog151.inspect(raw)
+            self.assertEqual((found['unresolved'], found['wrong_usage']), ([], []), name)
+
+    def test_the_states_are_those_of_the_ring_and_no_others(self):
+        """H-193 knows no part like this. A row may bring no state that the full ring of H-212 does not have."""
+        def states(raw):
+            found = unbuilt193.compare(raw)
+            return {k.replace('CircPattern', 'P').replace('RectPattern', 'P') for k in found['never_seen'] if k.split('.')[-1].split('|')[0] not in
+                    ('Nb1', 'Nb2', 'Nu', 'Nv', 'Step1', 'Step2', 'AngularNumber', 'AngularPosition', 'AngularStep', 'RadialNumber', 'RadialPosition', 'RadialStep')}
+        self.assertEqual(states(self.parts['x']), states(self.parts['full']))
+        for name, raw in self.parts.items():
+            self.assertTrue(unbuilt193.State.of(raw).pending, name)
+
+    @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
+    def test_the_sense_is_the_one_the_checker_of_public_parts_holds(self):
+        """combine196 compares the sketch of each copy with step and sense. Here it is given the copies as the plan means them."""
+        from math import isclose
+        for name, way in (('x', (1, 0, 0)), ('back', (0, -1, 0)), ('pad', (0, 1, 0))):
+            op, t = DESIGNS[name][2], combine196.Tree.read(self.parts[name])
+            head = next(s for s in t.rows if t.kind(s) == 'RectPattern')
+            was = [1, 0, 0, 0, 1, 0, 7, 8, 9]
+            for place in range(op['count']-1):
+                now = lambda sign: was[:6]+[a+sign*(place+1)*op['step']*b for a, b in zip(was[6:], way)]
+                judged = [list(combine196._placed(t, head, 0, place, now(sign), was)) for sign in (1, -1)]
+                self.assertEqual([[ok for _, _, ok in j] for j in judged], [[True], [False]], name)
+            self.assertTrue(isclose(t.number(head, 'Step1'), op['step']))
+
+    def test_a_row_written_with_the_other_sense_is_found(self):
+        straight = pattern224.straight
+        with mock.patch.object(pattern224, 'straight', lambda rows, op, after: straight(rows, dict(op, sense=-op['sense']), after)):
+            with self.assertRaisesRegex(studio.Refused, 'does not read back as the plan: R: sense'):
+                made(DESIGNS['x'])
+
+    def test_it_repeats_the_feature_in_front_and_holds_no_copies(self):
+        for name, raw in self.parts.items():
+            rows = native212.Rows(raw)
+            features = rows.features()
+            self.assertEqual([rows.link(s, 'ResultIN') for s in features], [None]+features[:-1], name)
+            self.assertFalse([o for o in rows.rows.values() if o['kind'] == 'GenerativeTool'])
+            for before, s in zip(features, features[1:]):
+                if 'Pattern' in rows.kind(s):
+                    self.assertEqual((rows.link(s, 'Item'), rows.link(s, 'ListSpec')), (before, None), name)
+
+    def test_the_comparison_finds_each_difference(self):
+        a = studio.checked(plan(DESIGNS['x']))
+        for change in (dict(axis='Y'), dict(sense=-1), dict(count=4), dict(step=15.1)):
+            b = copy.deepcopy(a)
+            b['operations'][2].update(change)
+            self.assertEqual(len(studio.agrees(a, b)), 1, change)
+
+
+class Refuses(unittest.TestCase):
+    def test_requests_outside_what_is_known(self):
+        for op, why in ((row(axis='Z'), 'direction is X or Y'), (row(sense=0), 'sense is 1 or -1'), (row(step=-5), 'step'), (row(step=None), 'step'), (row(count=1), 'instances'), (row(count2=2), 'count2 cannot'),
+                        (ring(step=30), 'no record shows to which side'), (ring(step=-30), 'no record shows to which side'), (ring(step=130), 'past its first place'), (ring(step=0), 'no angle')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                made([BLOCK, HOLE, op])
+        for ops in ([BLOCK, HOLE, row(), ring()], [BLOCK, dict(kind='mirror', plane='XY'), row()]):
+            with self.assertRaisesRegex(studio.Refused, 'repeats the feature before'):
+                made(ops)
+
+    def test_a_step_that_goes_all_the_way_round_is_the_full_turn(self):
+        for step in (90, -90):
+            self.assertEqual(studio.checked(plan([BLOCK, HOLE, ring(step=step)])), studio.checked(plan(DESIGNS['full'])))
+
+
+class Turns(unittest.TestCase):
+    """The partial turn is built and waits for a record of its side. These tests say what follows from either answer."""
+    @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
+    def test_a_partial_turn_goes_through_once_the_side_is_known(self):
+        for side in (1, -1):
+            with mock.patch.object(pattern224, 'TURN', side):
+                for step in (30, -30):
+                    raw = made([BLOCK, HOLE, ring(step=step)])
+                    rows = native212.Rows(raw)
+                    self.assertEqual(rows.field(rows.find('C'), 'AxialSens')['value'], int(step*side > 0))
+                    self.assertEqual([f for _, _, f in recipes194.check(raw) if f], [])
+                    self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
+            with mock.patch.object(pattern224, 'TURN', -side):
+                back, notes = studio.read(raw)
+                self.assertEqual((back['operations'][2]['step'], notes), (30, []))         # the other answer reads the other way
+            self.assertEqual(studio.read(raw)[1], ['C: '+pattern224.UNKNOWN_TURN])
+
+    @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
+    def test_the_checker_of_public_parts_cannot_tell_the_side(self):
+        """Why the record does not back AxialSens: a copy turned to either side passes."""
+        from math import cos, radians, sin
+        with mock.patch.object(pattern224, 'TURN', 1):
+            t = combine196.Tree.read(made([BLOCK, HOLE, ring(step=30)]))
+        head = next(s for s in t.rows if t.kind(s) == 'CircPattern')
+        turned = lambda a: [cos(a), sin(a), 0, -sin(a), cos(a), 0, 0, 0, 0]
+        self.assertEqual([list(combine196._placed(t, head, 0, 0, turned(radians(a)), turned(0)))[0][2] for a in (30, -30, 40)], [True, True, False])
+
+
+class Reads(unittest.TestCase):
+    def last(self, raw):
+        back, notes = studio.read(raw)
+        return back['operations'][-1], notes
+
+    def led(self, raw, name, field, value, many=False):
+        rows = native212.Rows(raw)
+        find = lambda v: native212._plane(rows, v) if v in studio.FRAMES else rows.find(v)
+        rows.put(rows.find(name), field, native212.LINK, 0xe4 if many else 0xc4, '', 'link E8' if value else 'empty E9 04', [('to', find(v)) for v in value] if many else ('to', find(value)) if value else None)
+        return rows.raw()
+
+    def test_forms_of_public_parts_are_read_for_what_they_are(self):
+        raw = made(DESIGNS['x'])
+        op, notes = self.last(raw)
+        self.assertEqual((op, notes), (row(), []))
+        self.assertEqual(self.last(changed(raw, 'R', Sens1=0)), (row(sense=-1), []))
+        self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'ZX')), (row(sense=-1), []))           # zx runs against x
+        self.assertEqual(self.last(self.led(raw, 'R', 'Line1', 'YZ')), (row(axis='Y'), []))
+        self.assertEqual(self.last(self.led(raw, 'R', 'ListSpec', ['H'], True)), (row(), []))
+
+    def test_what_is_not_known_is_named(self):
+        raw, turn, two = made(DESIGNS['x']), made(DESIGNS['full']), made([BLOCK, CUT, HOLE, row()])
+        cases = [(changed(raw, 'R', 'Nb2', value=2), 'two directions'), (changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
+                 (changed(raw, 'R', 'Site', Posj=[3, 1, 3, pattern224.MINUS]), 'switched off'), (self.led(raw, 'R', 'Item', None), 'the whole solid'), (self.led(raw, 'R', 'Item', 'Pad.1'), 'something else'),
+                 (self.led(two, 'R', 'ListSpec', ['K', 'H'], True), 'several features'), (self.led(raw, 'R', 'Line1', 'H'), 'not given by a plane'),
+                 (changed(turn, 'C', 'AngularStep', value=30), 'to which side'), (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
+        for part, why in cases:
+            back, notes = studio.read(part)
+            self.assertNotIn(back['operations'][-1]['kind'], ('rectpattern', 'circpattern'), why)
+            self.assertEqual(len(notes), 1, why)
+            self.assertRegex(notes[0], why)
+
+    def test_a_pattern_goes_when_what_it_repeats_is_not_read(self):
+        back, notes = studio.read(changed(made(DESIGNS['x']), 'H', Type=4))
+        self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
+
+
+if __name__ == '__main__':
+    unittest.main()

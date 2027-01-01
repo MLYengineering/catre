@@ -259,6 +259,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-212 | [Can features be written from what public parts show about them?](H-212.md) |
+| H-224 | [How much more of a design can be written from what public parts show?](H-224.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |
 | H-189 | [What does CATIA write when a designer changes a real part?](H-189.md) |

@@ -2,6 +2,7 @@
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
+import { loose } from './planes.js';
 import * as freecad from './freecad.js';
 import * as solidcraft from './solidcraft.js';
 import { macroFor } from './macro.js';
@@ -15,30 +16,28 @@ const ready = (async () => {
   URL.revokeObjectURL(at);
 })();
 
-const need = () => {
-  if (!built?.state.body) throw new Error('There is no solid yet.');
-  if (built.state.at !== 'main' || Object.values(built.state.bodies).some(Boolean)) throw new Error('There is a second body that is not combined with the part. Add, remove or intersect it first, so that the part is one solid.');
-  return built.state.body;
-};
+const solids = (b = built) => { const all = b ? K.solids(b.state) : []; if (!all.length) throw new Error('There is no solid yet.'); return all; };
+// For a file that holds the PartBody only.
+const apartFrom = (what, b) => solids(b).every(([id]) => id === 'main') ? null : `${what} holds the PartBody only, and this design has other bodies that no operation took. Add, remove or intersect them first. STEP, FreeCAD and the CATIA macro keep the bodies apart.`;
 const calls = {
   async ping() { return true; },
   build({ document, upto }) {
     doc = document;
     built = K.build(doc, upto ?? doc.features.length);
-    const { state, errors, parameterErrors, scope } = built, body = state.body, frames = {};
+    const { state, errors, parameterErrors, scope } = built, all = K.solids(state), frames = {};
     for (const [id, s] of Object.entries(state.sketches)) frames[id] = s.frame;
-    const m = K.mesh(body), others = [...Object.entries(state.bodies)].filter(([, b]) => b).map(([id, b]) => { const g = K.mesh(b); return { id, positions: g.positions, normals: g.normals, indices: g.indices, edges: g.edges, points: g.points }; });
-    return { errors, parameterErrors, scope, frames, planes: state.planes, threads: state.threads, others, at: state.at, mesh: m && { ...m }, props: body ? K.props(body.shape) : null };
+    // All bodies are shown and measured together. `cog` is the middle of the one that is worked on.
+    return { errors, parameterErrors, scope, frames, planes: state.planes, threads: state.threads, at: state.at, bodies: all.map(([id]) => id), cog: state.body ? K.props(state.body.shape).cog : null, mesh: K.meshes(all), props: all.length ? K.props(K.together(all.map(([, b]) => b))) : null };
   },
-  step({ name }) { return K.step(need().shape, name); },
-  mesh({ tol }) { const m = K.mesh(need(), tol); return { positions: m.positions, indices: m.indices }; },
+  step({ name }) { return K.step(K.together(solids().map(([, b]) => b)), name); },
+  mesh({ tol }) { const m = K.meshes(solids(), tol); return { positions: m.positions, indices: m.indices }; },
   plan({ simple } = {}) {
     const b = K.build(doc), bad = Object.values(b.errors)[0];
-    built = b; need();
+    built = b; solids(b);
     if (bad) throw new Error(`A feature is not built: ${bad}`);
     return planFor(K, doc, b, simple);
   },
-  macro() { built = K.build(doc); need(); return macroFor(K, doc, built); },
+  macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
   // A STEP file as features where its solid is a stack of layers, else as one solid.
   importStep({ bytes, name }) {
     const shape = K.fromStep(bytes);
@@ -49,10 +48,15 @@ const calls = {
     return { features: [{ id: `f${Date.now().toString(36)}`, type: 'solid', name: 'Solid.1', brep: K.brep(shape) }], how: 'solid', count: 1 };
   },
   importFreecad({ bytes, name }) { return freecad.read(new Kernel(K.oc), bytes, name); },
-  freecad() { if (!need()) return null; return freecad.write(K, doc, n => K.build(doc, n)); },
+  freecad() { solids(K.build(doc)); return freecad.write(K, doc, n => K.build(doc, n)); },
   importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
-  solidcraft() { if (!need()) return null; return solidcraft.write(K, doc, n => K.build(doc, n)); },
-  importPlan({ plan }) { return { features: toFeatures(plan) }; },
+  solidcraft() { const more = apartFrom('A SolidCraft file from here', K.build(doc)); if (more) throw new Error(more); return solidcraft.write(K, doc, n => K.build(doc, n)); },
+  importPlan({ plan }) {
+    let features, main;
+    // A sketch whose face has another name here stands in its own place instead.
+    for (const p of [plan, loose(plan)]) { const all = new Kernel(K.oc), { state, errors } = all.build({ features: features = toFeatures(p), parameters: [] }); main = all.solids(state).find(([id]) => id === 'main'); if (!Object.keys(errors).length) break; }
+    return { features, volume: main ? K.volume(main[1].shape) : 0 };
+  },
 };
 
 onmessage = async ({ data: { id, call, args } }) => {
