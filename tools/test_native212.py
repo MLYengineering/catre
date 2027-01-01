@@ -198,10 +198,9 @@ class Opens(unittest.TestCase):
         by = {o['name']: o for o in back['operations']}
         self.assertEqual(notes, [])
         self.assertEqual((by['R']['line'], by['R']['count'], 'axis' in by['R']), ([[12, 5, 0], [0, 0, 1]], 5, False))
-        self.assertEqual(by['M']['frame'], [[-45, 0, 0], [0, 1, 0], [0, 0, 1]])
-        for op, why in ((by['R'], 'line cannot'), (by['M'], 'frame cannot')):
-            with self.assertRaisesRegex(studio.Refused, why):
-                studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), op]))
+        self.assertEqual(by['M'], dict(kind='mirror', name='M', plane='Q'))
+        with self.assertRaisesRegex(studio.Refused, 'line cannot'):
+            studio.write(plan([BLOCK, dict(kind='hole', name='H', x=20, y=5, diameter=2, depth=None), by['R']]))
 
     def test_a_shaft_about_a_line(self):
         raw = studio.write(plan(DESIGNS['shaft']))[0]

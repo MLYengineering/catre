@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oc, Kernel, lib, rect, circle, spot, sketch } from './load.mjs';
 
-const { planFor, toFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
+const { planFor, toFeatures, fromFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
 const run = f => { const K = new Kernel(oc), doc = { name: 'T', features: f, parameters: [] }, b = K.build(doc); return { K, doc, b, v: b.state.body && K.volume(b.state.body.shape) }; }, build = f => { const m = run(f); assert.deepEqual(m.b.errors, {}); return m; };
 const dim = value => ({ mode: 'dim', value }), next = { mode: 'next' };
 // A bracket in the form of a U: two shelves 60 x 40 x 10 with 20 between them, on a wall of 10. Each shelf is 50 x 40 free.
@@ -53,6 +53,6 @@ test('a mirror at any plane and a ring about a wall that Python read', () => {
 });
 test('a mirror at a plane of the plan, there and back', () => {
   const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [60, 0], [60, 40], [0, 40]], edges: [['line'], ['line'], ['line'], ['line']] } };
-  const ops = [box, { kind: 'plane', name: 'Q', of: 'YZ', offset: -5 }, { kind: 'mirror', name: 'M', plane: 'Q' }], r = build(toFeatures({ name: 'T', operations: ops })); near(r.v, 48000); near(r.K.props(r.b.state.body.shape).cog[0], -5);
-  const back = fromFeatures(r.K, { features: toFeatures({ name: 'T', operations: ops }), parameters: [] }, r.K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] })).operations; assert.deepEqual(back.map(o => [o.kind, o.plane]), [['pad', 'XY'], ['plane', undefined], ['mirror', back[1].name]]);
+  const features = toFeatures({ name: 'T', operations: [box, { kind: 'plane', name: 'Q', of: 'YZ', offset: -5 }, { kind: 'mirror', name: 'M', plane: 'Q' }] }), r = build(features); near(r.v, 48000); near(r.K.props(r.b.state.body.shape).cog[0], -5);
+  const back = fromFeatures(r.K, { features, parameters: [] }, r.b).operations; assert.deepEqual(back.map(o => [o.kind, o.plane]), [['pad', 'XY'], ['plane', undefined], ['mirror', back[1].name]]);
 });

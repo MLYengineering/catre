@@ -1029,19 +1029,8 @@ def _specification(plan):
         raw = native212.extend(raw, placed, lambda rows: plane224.add(rows, plan['operations']))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
-    return _agreed(raw)
+    return raw
 
-
-def _agreed(raw):
-    """The same specification with streams that no longer speak of the plate it was begun with (H-229)."""
-    try:
-        from tools import unbuilt229
-    except ImportError:                             # not in this checkout
-        return raw
-    try:
-        return unbuilt229.consistent(raw)
-    except unbuilt229.Refused:
-        return raw
 
 
 # ---------------------------------------------------------------- reading

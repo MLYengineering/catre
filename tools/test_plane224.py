@@ -211,7 +211,7 @@ class Plans(unittest.TestCase):
                          ([BLOCK, plane('P1', axis='Z', angle=10)], 'run along XY'), ([BLOCK, plane('P1', axis='X', angle=30), plane('P2', 'P1', axis='Y', angle=10)], 'run along P1'), ([BLOCK, plane('P1', offset=float('nan'))], 'is not a number'),
                          ([BLOCK, dict(boss, plane='P1')], 'on an earlier plane'), ([BLOCK, plane('P1', offset=3), dict(boss, plane='P1', on=cap('Pad.1'))], 'one thing'), ([BLOCK, dict(boss, on=side('Pad.1', [0, 0], [1, 1]))], 'no such side'),
                          ([on('pad', 'Pad.1', dict(circle=[0, 0, 9]), 0, 5), dict(boss, on=dict(feature='Pad.1', face='side'))], 'flat face'), ([BLOCK, hole('H', 1, 2, on=cap('Pad.1'), down=False)], 'into the material'),
-                         ([BLOCK, hole('H', 1, 2, down=True)], 'along the normal'), ([BLOCK, plane('P1', offset=3), dict(boss, plane='P1', down=True)], 'only a hole'), ([BLOCK, beside, dict(boss, on=cap('Pad.1'))], 'lies in the same plane'), ([BLOCK, plane('P1', offset=3), dict(kind='mirror', plane='P1')], 'plane of the origin')):
+                         ([BLOCK, hole('H', 1, 2, down=True)], 'along the normal'), ([BLOCK, plane('P1', offset=3), dict(boss, plane='P1', down=True)], 'only a hole'), ([BLOCK, beside, dict(boss, on=cap('Pad.1'))], 'lies in the same plane'), ([BLOCK, plane('P1', offset=3), dict(kind='mirror', plane='Pad.1')], 'plane of the origin or an earlier plane')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))
 
