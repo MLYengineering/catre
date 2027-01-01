@@ -426,9 +426,19 @@ async function openFile(file) {
     if (ext === 'json') { const d = JSON.parse(new TextDecoder().decode(bytes)); if (d.schema !== 'catre.cad/1' || !Array.isArray(d.features)) throw new Error('This is not a design of catre CAD.'); openDocument(d); return; }
     dialog(`Opening ${file.name}`, el('progress', { id: 'pyload' }), el('p', { class: 'note' }, 'Files stay on this computer.'));
     if (ext === 'catpart') {
-      const { plan, notes } = await python.ask('read', { bytes }); if (!plan.operations.length) throw new Error(notes.length ? `Nothing in this part can be taken over yet. ${notes[0]}` : 'This part holds no features.');
-      const { features } = await kernel.ask('importPlan', { plan }); openDocument({ ...blank(), name, features });
-      dialog('CATPart opened', el('p', {}, `${plan.operations.length} features were read from the specification tree.`), notes.length ? el('div', {}, el('p', { class: 'error' }, 'Not taken over:'), el('ul', {}, notes.map(n => el('li', {}, n)))) : null, el('div', { class: 'buttons' }, closeButton()));
+      const list = (title, n) => n.length ? el('div', {}, el('p', {}, title), el('ul', {}, n.map(t => el('li', {}, t)))) : null;
+      let tree = null, solid = null, unread = '', why = [];
+      try { const r = await python.ask('read', { bytes }); why = r.notes; if (r.plan.operations.length) tree = r.plan; } catch (e) { why = [e.message]; }
+      // The stored solid is wanted where the tree is not fully understood, and as a check where it is.
+      try { solid = await kernel.ask('importSolid', { data: await python.ask('solid', { bytes }), name }); } catch (e) { unread = e.message; if (!tree || why.length) why.push(e.message); }
+      if (tree && !(why.length && solid)) {
+        const { features, volume } = await kernel.ask('importPlan', { plan: tree }); openDocument({ ...blank(), name, features });
+        dialog('CATPart opened', el('p', {}, `${tree.operations.length} features were read from the specification tree.`), solid && Math.abs(volume - solid.volume) > 1e-5 * solid.volume ? el('p', {}, `They give ${fmt(volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), el('div', { class: 'buttons' }, closeButton()));
+      } else if (solid) {
+        openDocument({ ...blank(), name, features: solid.features });
+        dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), list('What stopped the tree:', why),
+          tree && el('p', { class: 'note' }, 'The part could also be opened from its tree, without the features named above.'), el('div', { class: 'buttons' }, tree && el('button', { class: 'plain', onclick: async () => { const { features } = await kernel.ask('importPlan', { plan: tree }); openDocument({ ...blank(), name, features }); $('box').close(); } }, 'Use the tree'), closeButton()));
+      } else throw new Error(`Nothing in this part can be taken over yet. ${why.join('. ')}`);
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
       dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));

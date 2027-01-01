@@ -1285,6 +1285,41 @@ def agrees(plan, other):
     return out
 
 
+# ---------------------------------------------------------------- the stored solid
+
+def solid(raw):
+    """The solid a part stores, as trimmed faces a modeller can build: carrier, sides and loops of chart curves (H-206).
+
+    Lengths are in mm. A chart curve runs from `from` to `to`. Refuses what H-206 does not read.
+    """
+    from struct import error
+    from tools import brep206
+    try:
+        _, h = brep206.shown(raw)
+        total = h.integrate()
+    except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, error) as exc:
+        raise Refused(f'the stored solid is not read: {exc}') from exc
+    demand(h.gap < 0.01, 'corners of the stored solid are stated at different places')
+    demand(total['volume'] > 0, 'the stored solid has no volume')
+    kinds = {brep206.PLANE: 'plane', brep206.CYLINDER: 'cylinder', brep206.CONE: 'cone', brep206.SPHERE: 'sphere', brep206.TORUS: 'torus'}
+    curves = {brep206.LINE: 'line', brep206.CIRCLE: 'circle', brep206.JET: 'jet'}
+    shells = []
+    for faces in h.solid.shells.values():
+        out = []
+        for f in faces:
+            s = h.surfaces[f.tag]
+            loops = []
+            for q in sorted(f.loops, key=lambda q: not q.outer):
+                uses = []
+                for k, u in enumerate(q.uses):
+                    c, (a, b, _) = h.curves[u.curve], h.limits[q.tag, k]
+                    uses.append({'kind': curves[c.kind], 'a': c.a, 'b': c.b, 'radius': c.radius, 'turn': c.turn, 'knots': c.knots, 'from': a, 'to': b})
+                loops.append(uses)
+            out.append(dict(kind=kinds[s.kind], origin=s.origin, x=s.x, y=s.y, z=s.z, radius=s.radius, minor=s.minor, angle=s.angle, scale=s.scale, sign=f.sign, member=f.member, loops=loops))
+        shells.append(out)
+    return dict(shells=shells, volume=total['volume'], area=total['area'], centroid=total['centroid'], faces=sum(map(len, shells)))
+
+
 # ---------------------------------------------------------------- the one call
 
 def write(plan, route=None):

@@ -1,5 +1,6 @@
 """Plans of catre CAD written as CATParts and read back."""
 import copy
+import json
 from math import cos, pi, sin
 import os
 from pathlib import Path
@@ -103,6 +104,23 @@ class Writes(unittest.TestCase):
             ring = dict(points=points, edges=edges)
             self.both(plan(op('pad', copy.deepcopy(ring), 0, 20, plane=r.choice(['XY', 'YZ', 'ZX'])), op(r.choice(['pad', 'pocket']), ring, 3.5, 30, plane=r.choice(['XY', 'YZ', 'ZX']))),
                       'specification')
+
+
+class Solids(unittest.TestCase):
+    def test_the_stored_solid_of_shipped_parts(self):
+        root = Path(__file__).resolve().parents[1]/'examples'
+        k13 = studio.solid((root/'native/K5_13.CATPart').read_bytes())
+        self.assertEqual((k13['faces'], [f['kind'] for f in k13['shells'][0]].count('cylinder')), (9, 2))
+        self.assertAlmostEqual(k13['volume'], 140*80*16-pi*15**2*10, 6)
+        json.dumps(k13)
+
+    def test_a_part_that_waits_for_an_update_stores_the_old_solid(self):
+        raw, _ = studio.write(plan(op('pad', rect(0, 0, 40, 30), 0, 20), op('pocket', circle(9, 9, 4), 0, 20)), 'specification')
+        self.assertNotAlmostEqual(studio.solid(raw)['volume'], 40*30*20-pi*16*20, 0)
+
+    def test_what_is_no_part_is_refused(self):
+        with self.assertRaisesRegex(studio.Refused, 'stored solid is not read'):
+            studio.solid(b'no part')
 
 
 class Refuses(unittest.TestCase):

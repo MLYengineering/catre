@@ -38,6 +38,12 @@ const calls = {
     return planFor(K, doc, b, simple);
   },
   macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
+  // The solid a CATPart stores: as features where it is a stack of layers, else as one solid.
+  importSolid({ data, name }) {
+    const shape = K.fromFaces(data);
+    try { const plan = recognise(K, shape, name), proof = verify(K, plan, shape); if (proof.ok) return { features: toFeatures(plan), how: 'features', count: plan.operations.length, volume: data.volume }; } catch { /* keep the solid */ }
+    return { features: [{ id: `f${Date.now().toString(36)}`, type: 'solid', name: 'Solid.1', brep: K.brep(shape) }], how: 'solid', count: 1, volume: data.volume };
+  },
   // A STEP file as features where its solid is a stack of layers, else as one solid.
   importStep({ bytes, name }) {
     const shape = K.fromStep(bytes);
