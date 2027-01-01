@@ -126,4 +126,12 @@ class Stored(TestCase):
                     self.assertEqual(check['ties'], ties)
                     self.assertEqual(check['tangencies'], case['occt_smooth'])
                     self.assertEqual(check['constraints'], ties + case['occt_smooth'])
-                    self.assertEqual(check['marker'], 0xf4)
+                    # H-186 (#116) opens the list and marks its solver. The
+                    # operand is what the host last saw, even after sharing.
+                    self.assertEqual(check['marker'], 0xe4)
+                    self.assertFalse(check['synced_bit'])
+                    self.assertTrue(check['solver_stale'])
+                    self.assertEqual(check['stale_members'], [])
+                    self.assertEqual(check['operand'], 4129)
+                    self.assertEqual(check['operand_in_list'], mode == 'tied')
+                    self.assertEqual(check['operand_in_part'], mode == 'tied')

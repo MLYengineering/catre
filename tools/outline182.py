@@ -38,7 +38,11 @@ SPEC = graft172.SPEC
 # H-185: the kind of a constraint is one byte of the description in its `ftype`.
 KIND_AT, DESCRIPTION = 30, 52
 KINDS = {0x22: 'coincidence', 0x24: 'tangency', 0x31: 'horizontal', 0x32: 'vertical', 0x25: 'length', 0x21: 'distance',
-         0x2c: 'radius', 0x26: 'angle', 0x2d: 'three elements, 2d', 0x2e: 'three elements, 2e'}
+         0x2c: 'radius', 0x26: 'angle', 0x2d: 'symmetry about a line', 0x2e: 'equidistance from a point',
+         # The next five as Corpus reads them in H-191, from what they name in 155,951 public constraints.
+         0x23: 'concentric', 0x28: 'parallel', 0x2a: 'perpendicular', 0x33: 'midpoint', 0x20: 'fix'}
+# The names follow the cadmpeg reader and Astra's centering check. Between two lines, 22 can mean collinear.
+# catre/studio.py matches the words of some refusals below: keep them.
 COINCIDENCE, TANGENCY = 0x22, 0x24
 
 
@@ -428,7 +432,7 @@ def tangent(raw, name):
         spec[kind_at(doc, numbers[tie])] = TANGENCY
         current = k24.assemble(regions, {SPEC: bytes(spec)})
         new.append(numbers[tie])
-    out, _, cleared, stale = graft172.mark(current, set(new), never_built={serial})
+    out, cleared, stale = sketch178.settle(current, serial, set(new))
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     return bytes(out), dict(sketch=name, tangencies_added=len(new), rows_added=len(new), catia_tested=False)
@@ -453,7 +457,7 @@ def strip(raw, name):
             kinds[kind or 'not read'] = kinds.get(kind or 'not read', 0)+1
     demand(gone, 'the sketch holds nothing but ties and tangencies')
     made, removed = remove183.remove(raw, gone)
-    out, _, cleared, stale = graft172.mark(made, set(), never_built={serial})
+    out, cleared, stale = sketch178.settle(made, serial, set())
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     return bytes(out), dict(sketch=name, constraints_removed=sum(kinds.values()), kinds=kinds, rows_removed=removed['rows_removed'],
@@ -481,7 +485,7 @@ def share(raw, name):
             relink[start_of[start], start] = end
     demand(gone, 'every junction of the profile is one point already')
     made, removed = remove183.remove(raw, gone, relink)
-    out, _, cleared, stale = graft172.mark(made, {s for s, _ in relink}, never_built={serial})
+    out, cleared, stale = sketch178.settle(made, serial, {s for s, _ in relink})
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     return bytes(out), dict(sketch=name, junctions_joined=len(relink), rows_removed=removed['rows_removed'],
@@ -554,7 +558,7 @@ def outline(raw, name, points, edges, donor=None, shared=False, tangent_too=Fals
     sketch.places.setdefault(serial, [])
     made = k24.assemble(regions, {SPEC: sketch178.write_rows(doc, sketch, new, pieces)})
     fresh = [s for s in doc.below(serial) if s not in rows_before]
-    out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
+    out, cleared, stale = sketch178.settle(made, serial, set(new) | set(fresh))
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     joined = added = 0

@@ -4,9 +4,9 @@
       "tangencies": 8,
       "ties": 8,
       "constraints": 16,
-      "marker": 244,
-      "synced_bit": true,
-      "solver_stale": false,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
       "stale_members": [],
       "ordered_pairs": [
         [
@@ -104,9 +104,9 @@
       "tangencies": 8,
       "ties": 0,
       "constraints": 8,
-      "marker": 244,
-      "synced_bit": true,
-      "solver_stale": false,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
       "stale_members": [],
       "ordered_pairs": [
         [
@@ -166,9 +166,9 @@
       "tangencies": 6,
       "ties": 8,
       "constraints": 14,
-      "marker": 244,
-      "synced_bit": true,
-      "solver_stale": false,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
       "stale_members": [],
       "ordered_pairs": [
         [
@@ -256,9 +256,9 @@
       "tangencies": 6,
       "ties": 0,
       "constraints": 6,
-      "marker": 244,
-      "synced_bit": true,
-      "solver_stale": false,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
       "stale_members": [],
       "ordered_pairs": [
         [

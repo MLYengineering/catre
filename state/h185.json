@@ -15,8 +15,8 @@
    "21": "distance",
    "2c": "radius",
    "26": "angle",
-   "2d": "three elements, 2d",
-   "2e": "three elements, 2e"
+   "2d": "symmetry about a line",
+   "2e": "equidistance from a point"
   },
   "constraints": 9292,
   "with_a_description_of_52_bytes": 8945,
@@ -113,7 +113,7 @@
     }
    ]
   },
-  "three elements, 2d": {
+  "symmetry about a line": {
    "constraints": 630,
    "names": [
     {
@@ -154,7 +154,7 @@
     }
    ]
   },
-  "three elements, 2e": {
+  "equidistance from a point": {
    "constraints": 625,
    "names": [
     {

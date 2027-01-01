@@ -125,8 +125,10 @@ With the H-183 reader these counts increase to 67 and 51 respectively.
 Two smooth joins use different endpoint handles. Matching the constraint
 code alone would also admit 16 other cases. The [pending sketch check](formats/h185-tangency.md#checking-the-pending-writer-from-112)
 matches all eight smooth joins and only six on the kink with #112.
-The shared versions retain a deleted constraint's ID in the solver
-summary. Check it after native Update before changing this policy.
+With [#116](https://github.com/MLYengineering/catre/pull/116), all four
+pending controls mark the solver stale and open the list reference.
+The shared versions retain the deleted constraint's last seen ID.
+Check the operand after native Update and save.
 
 **Complete tangent profile, [H-200](formats/h200.md).** The opt-in
 rounded importer preserves eight tangencies, eight ties and four

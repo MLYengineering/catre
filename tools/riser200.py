@@ -54,7 +54,18 @@ def writer_control(legacy, expected):
     stripped, removed = outline182.strip(legacy, 15)
     need(removed['kinds'] == {'radius': 4}, 'expected four discarded radius bindings')
     pending, report = outline182.tangent(stripped, 15)
-    hits = tangent185.inspect(tangent185.specification(pending))
+    # #116 opens the list once. Adding the tangencies must not advance
+    # its operand to the largest surviving tie or a new tangent ID.
+    before = tangent185.solver_summary(tangent185.specification(legacy), 15)
+    need(before['synced_bit'] and not before['solver_stale'] and before['operand_in_list'],
+         'expected the synchronized H-184 host')
+    after = tangent185.specification(pending)
+    for doc in (tangent185.specification(stripped), after):
+        state = tangent185.solver_summary(doc, 15)
+        need(not state['synced_bit'] and state['solver_stale']
+             and state['operand'] == before['operand'] and not state['operand_in_part'],
+             'pending list lost its last seen radius ID')
+    hits = tangent185.inspect(after)
     need(report['tangencies_added'] == 8 and
          [list(h['operands']) for h in hits] == expected, 'pending writer pair order')
     return len(hits)

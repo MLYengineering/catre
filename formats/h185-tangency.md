@@ -178,15 +178,14 @@ An outstanding edit can retain the [last seen ID](h102.md#identifiers-are-what-a
 Whether CATIA needs that old ID during Update remains open. Record it
 separately from ordinary field stamps and the 7C0A member list.
 
-Run `python3 -m tools.tangent185 --kink` with both changes present.
-For a replay from #87 before integration, use a disposable checkout of
-the reader with the five modules from #112. The output under
-`h182.original.writer` and `h182.kink.writer` should match
-[`pending_writer.cases`](../state/h185-tangency.json).
+[`pending_writer.cases`](../state/h185-tangency.json) records the
+original #112 writer. [#116](https://github.com/MLYengineering/catre/pull/116)
+changed the pending marker to `E4` and marked the solver stale.
+The table's counts and operands still agree. Compare the current
+`h182.original.writer` and `h182.kink.writer` entries with the
+[H-200 replay](../state/h200-pending.json).
 
 ```sh
-git restore --source=9296338d995243a83b7a6c4be61919e8833cf32b --worktree -- \
-  tools/outline182.py tools/graft172.py tools/rows172.py tools/remove183.py tools/sketch178.py
 python3 -m tools.tangent185 --kink
 python3 -m unittest tools.test_tangent185
 ```
@@ -194,9 +193,6 @@ python3 -m unittest tools.test_tangent185
 **Next experiment.** Compare the pending and updated summaries after a
 native save with shared points. Record any warning and verify the eight
 targets after reopen before changing the operand policy.
-For a full generated document, write eight additional type 36 relations on the
-H-184 riser while retaining all point ties and radius bindings. Reject
-any change of signed Hole centers or loss of a smooth join after R2 →
-R2.5. Test the closed kink and stale operand list separately. This
-experiment changed no writer. Native Edit, Update, save and fresh-session
-reopen remain open for the riser.
+[H-200](h200.md) now checks the full generated riser with eight
+additional type 36 relations, all point ties and radius bindings.
+Native Edit, Update, save and fresh-session reopen remain open.

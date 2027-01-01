@@ -150,7 +150,7 @@ def drive(raw, name, constraint, value):
     demand(len(owned) == 1 and value > 0, 'the dimension has no single value, or the new one is not positive')
     was = doc.objects[owned[0]].get('value')
     made = number(raw, owned[0], value)
-    out, _, cleared, stale = graft172.mark(made, {owned[0]}, never_built={serial})
+    out, cleared, stale = sketch178.settle(made, serial, {owned[0]})
     return bytes(out), dict(sketch=name, constraint=constraint, parameter=owned[0], was=was, now=float(value), catia_tested=False,
                             state='the geometry still has the old size: CATIA has to solve the sketch at Update. Not tested in CATIA.')
 
@@ -213,7 +213,7 @@ def add(raw, name, kind, elements, donor=None):
         owned = [s for s in doc.serials(doc.links[numbers[source]]['links'].get('values') or [])]
         demand(len(owned) == 1, 'the copied dimension has no number to set')
         made = number(made, owned[0], value)
-    out, _, cleared, stale = graft172.mark(made, set(new), never_built={serial})
+    out, cleared, stale = sketch178.settle(made, serial, set(new))
     after = graft172.Doc(read_regions(bytes(out))[SPEC].payload)
     demand(sketch178.built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     report = dict(sketch=name, kind=kind, constraint=numbers[source], rows_added=len(new), value=value,
