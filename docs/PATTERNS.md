@@ -1,0 +1,70 @@
+# What native parts show, as rules for a writer
+
+[Research register](RESEARCH.md) · [The corpus](../formats/h187.md#the-corpus) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
+
+One page for whoever writes a CATPart: what CATIA wrote in public parts, said
+as a rule, with the command that prints the rows and the note that holds the
+counts. Offline. CATIA opened none of our files for this page. A rule says
+what native files look like. It does not say that CATIA refuses the rest.
+
+Base: about 4,050 specifications of R19 to R34, 2,006 designs, 53 producers,
+2,491 pairs of consecutive saves. Released rule by rule. "Checked" means that
+a second program, written without the first, came to the same result.
+
+## References between objects · H-187, checked
+
+1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.
+2. A target with identifier 0 has nothing to hold. Its owner mostly holds 1.
+3. Check a part: `python3 -m tools.seen187 PART`. [Counts](../formats/h187.md#the-number-in-front-of-a-synchronized-input).
+
+Codex found rule 1 independently in [H-195](https://github.com/MLYengineering/catre/blob/0c1f06c1ae184edbd98eb8ea842ccd232e4823e1/formats/h195.md).
+
+## Sketch constraints and dimensions · H-191, kinds checked in a sample
+
+`python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
+with `--reference` for a reference dimension. `check PART` judges a part.
+[Counts and exceptions](../formats/h191.md).
+
+| Solver of catre CAD | In the file, R19 to R22 | Names, in this order |
+|---|---|---|
+| `coincident` | `22` | point and point, line or circle. Two lines: collinear |
+| `horizontal`, `vertical` | `31`, `32` | the line, then the H or V axis of the sketch |
+| `parallel`, `perpendicular` | `28`, `2a` | two lines |
+| `tangent` | `24` | circle and line, or two circles |
+| `concentric` | `23` | two circles, or point and circle |
+| `midpoint` | `33` | point, line |
+| `symmetric` | `2d` | two elements of one kind, then the line |
+| `fix` | `20` | one element. No geometry can confirm this one |
+| `equal` | none before R28 | in R21 two dimensions have to say it |
+| `length` | `25` | the line, which is also the `father` |
+| `distance` | `21` | two elements. Two lines: also keeps them parallel |
+| `distanceX`, `distanceY` | `21` | two points, then the axis they are measured along |
+| `radius`, `diameter` | `2c` | the circle, which is also the `father`. The value is always the radius |
+| `angle` | `26` | two lines. [Side and orientation](../formats/h191.md#the-row) say which angle |
+| no name yet | `2e` | two lines or points at equal distance from a point |
+
+1. The kind is byte 30 of the 52 byte description. In the 65 byte form, R23 and later, it is byte 46 and three higher.
+2. `blocs` repeats `elts`. `father` is the sketch, except for length and radius.
+3. A driving dimension has `mode_integer` 1 and `values` with marker F4. A reference has 2 and E0, and its value leads back to the constraint by `Valby`.
+4. A circle that shows a diameter has `CstAttr_Dimension` 1 and then also `Tolerance`, an empty list, and `Range`, four zeros. An arc mostly has 2 and neither. Our generators write 1 without the two fields.
+5. New constraints go to the end of the sketch's list and of the solver's list.
+6. R21 has no mark for a solved or fully constrained sketch. A sketch with freedom left is normal: 7,004 of 19,398.
+7. Rectangle about the origin: four shared points, four lines, 2 × `31`, 2 × `32`, 2 × `2e` with the origin, 2 × `25`. Located circle: a point, `21` to V, `21` to H, and `2c`.
+
+## Features that are not built yet · H-193, rule 1 checked in a sample
+
+`python3 -m tools.unbuilt193 state PART` lists what is pending, failed or off.
+`compare PART` lists states no public part was seen to hold. [Counts](../formats/h193.md).
+
+1. Open an input only if its target is stale or has another identifier than the one held. The transplant opens more: `python3 -m tools.unbuilt193 settle IN OUT --from SERIAL` takes those marks back. Two checks of `graft172` then fail by design.
+2. A pending feature that is on and was never built is rare in native files: 1 of 484, after a failed update. Of 70 features that were new in a pending save, 69 had a result. So a part that holds only a specification for its features is a state CATIA hardly ever saves. Whether it takes one is the open native question.
+3. A feature that is off, `NewActivity` 0, passes the solid before it through: 1,427 of 1,427. A new feature inserted switched off is a second form to test. It needs an entry in the history with the cells of the feature before.
+4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
+5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
+
+## Coming
+
+Tables per kind (H-188), what changes when a feature arrives (H-189), names of
+faces and edges (H-190), the empty part (H-192), recipes for Shaft, patterns,
+dress-ups and bodies (H-194), then combinations, sketch content, placement and
+the rebuild of public parts (H-196 to H-199).

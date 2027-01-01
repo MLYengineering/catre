@@ -1,0 +1,1364 @@
+{
+ "schema": "catre.constraints/1",
+ "hypothesis": "H-191",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "Counts over public parts that CATIA wrote. Producers and designs are numbers. Nothing here ran in CATIA.",
+ "parts": 4049,
+ "parts_read": 4047,
+ "description": {
+  "forms": {
+   "52 bytes": {
+    "rows": 152303,
+    "designs": 875,
+    "producers": 34
+   },
+   "65 bytes": {
+    "rows": 5945,
+    "designs": 79,
+    "producers": 18
+   },
+   "no description": {
+    "rows": 3162,
+    "designs": 68,
+    "producers": 17
+   }
+  },
+  "per_release": {
+   "R19": {
+    "form": {
+     "52 bytes": 20884,
+     "no description": 970
+    },
+    "catalogue": {
+     "a947dc35": 20884
+    }
+   },
+   "R20": {
+    "form": {
+     "52 bytes": 24871,
+     "no description": 653
+    },
+    "catalogue": {
+     "a947dc35": 24871
+    }
+   },
+   "R21": {
+    "form": {
+     "52 bytes": 106490,
+     "no description": 1537
+    },
+    "catalogue": {
+     "a947dc35": 106490
+    }
+   },
+   "R23": {
+    "form": {
+     "52 bytes": 58,
+     "65 bytes": 28
+    },
+    "catalogue": {
+     "a947dc35": 86
+    }
+   },
+   "R24": {
+    "form": {
+     "65 bytes": 113
+    },
+    "catalogue": {
+     "a947dc35": 113
+    }
+   },
+   "R25": {
+    "form": {
+     "65 bytes": 8
+    },
+    "catalogue": {
+     "a947dc35": 8
+    }
+   },
+   "R26": {
+    "form": {
+     "65 bytes": 8
+    },
+    "catalogue": {
+     "a947dc35": 8
+    }
+   },
+   "R27": {
+    "form": {
+     "65 bytes": 95
+    },
+    "catalogue": {
+     "a947dc35": 95
+    }
+   },
+   "R28": {
+    "form": {
+     "65 bytes": 2668,
+     "no description": 2
+    },
+    "catalogue": {
+     "a947dc35": 2662,
+     "afd16c58": 6
+    }
+   },
+   "R29": {
+    "form": {
+     "65 bytes": 81
+    },
+    "catalogue": {
+     "a947dc35": 81
+    }
+   },
+   "R30": {
+    "form": {
+     "65 bytes": 1465
+    },
+    "catalogue": {
+     "d277de5c": 1457,
+     "afd16c58": 8
+    }
+   },
+   "R31": {
+    "form": {
+     "65 bytes": 142
+    },
+    "catalogue": {
+     "a947dc35": 142
+    }
+   },
+   "R32": {
+    "form": {
+     "65 bytes": 307
+    },
+    "catalogue": {
+     "1a019960": 307
+    }
+   },
+   "R33": {
+    "form": {
+     "65 bytes": 974
+    },
+    "catalogue": {
+     "1a019960": 964,
+     "afd16c58": 10
+    }
+   },
+   "R34": {
+    "form": {
+     "65 bytes": 56
+    },
+    "catalogue": {
+     "ded13f64": 56
+    }
+   }
+  }
+ },
+ "kinds": {
+  "coincidence": {
+   "rows": 33409,
+   "designs": 796,
+   "producers": 48,
+   "number": "22",
+   "geometry": {
+    "current fits": 33101,
+    "not covered": 215,
+    "current off": 22,
+    "stale fits": 71
+   },
+   "operands": {
+    "point, point": 5181,
+    "line, projected": 5082,
+    "point, line": 4632,
+    "line, point": 3664,
+    "circle, point": 2666,
+    "point, V": 2356
+   }
+  },
+  "distance": {
+   "rows": 31632,
+   "designs": 750,
+   "producers": 45,
+   "number": "21",
+   "geometry": {
+    "current fits": 30956,
+    "stale off": 281,
+    "not covered": 100,
+    "stale fits": 295
+   },
+   "operands": {
+    "line, line": 7816,
+    "point, projected": 4784,
+    "line, projected": 4750,
+    "point, point": 1839,
+    "projected, line": 1795,
+    "projected, point": 1525
+   }
+  },
+  "symmetry": {
+   "rows": 21087,
+   "designs": 349,
+   "producers": 36,
+   "number": "2d",
+   "geometry": {
+    "current fits": 21013,
+    "not covered": 48,
+    "stale fits": 26
+   },
+   "operands": {
+    "point, point, V": 4394,
+    "point, point, H": 2807,
+    "line, line, V": 2361,
+    "circle, circle, H": 2089,
+    "point, point, line": 2078,
+    "circle, circle, V": 1780
+   }
+  },
+  "vertical": {
+   "rows": 18876,
+   "designs": 727,
+   "producers": 45,
+   "number": "32",
+   "geometry": {
+    "current fits": 18729,
+    "stale fits": 80,
+    "not covered": 67
+   },
+   "operands": {
+    "line, V": 18836,
+    "line, line": 32
+   }
+  },
+  "horizontal": {
+   "rows": 18662,
+   "designs": 721,
+   "producers": 46,
+   "number": "31",
+   "geometry": {
+    "current fits": 18511,
+    "not covered": 71,
+    "stale fits": 80
+   },
+   "operands": {
+    "line, H": 18623,
+    "line, line": 27
+   }
+  },
+  "radius": {
+   "rows": 9839,
+   "designs": 685,
+   "producers": 41,
+   "number": "2c",
+   "geometry": {
+    "current fits": 9773,
+    "stale fits": 19,
+    "not covered": 29,
+    "stale off": 18
+   },
+   "operands": {
+    "circle": 9831
+   }
+  },
+  "tangency": {
+   "rows": 9730,
+   "designs": 408,
+   "producers": 35,
+   "number": "24",
+   "geometry": {
+    "current fits": 9698,
+    "stale fits": 3,
+    "not covered": 29
+   },
+   "operands": {
+    "circle, line": 6992,
+    "line, circle": 1097,
+    "circle, circle": 1026,
+    "circle, projected": 358,
+    "line, projected": 180,
+    "projected, circle": 30
+   }
+  },
+  "length": {
+   "rows": 7234,
+   "designs": 558,
+   "producers": 44,
+   "number": "25",
+   "geometry": {
+    "current fits": 7071,
+    "stale off": 104,
+    "stale fits": 27,
+    "not covered": 32
+   },
+   "operands": {
+    "line": 7211
+   }
+  },
+  "angle": {
+   "rows": 2072,
+   "designs": 282,
+   "producers": 34,
+   "number": "26",
+   "geometry": {
+    "current fits": 2063,
+    "stale fits": 8,
+    "stale off": 1
+   },
+   "operands": {
+    "line, line": 1658,
+    "line, H": 176,
+    "line, V": 86,
+    "V, line": 74,
+    "line, projected": 53,
+    "H, line": 16
+   }
+  },
+  "equidistance": {
+   "rows": 1672,
+   "designs": 193,
+   "producers": 21,
+   "number": "2e",
+   "geometry": {
+    "current fits": 1670,
+    "stale fits": 2
+   },
+   "operands": {
+    "line, line, origin": 922,
+    "line, line, point": 619,
+    "projected, projected, point": 93,
+    "point, point, point": 18
+   }
+  },
+  "concentricity": {
+   "rows": 1190,
+   "designs": 192,
+   "producers": 28,
+   "number": "23",
+   "geometry": {
+    "current fits": 1188,
+    "stale fits": 2
+   },
+   "operands": {
+    "point, projected": 430,
+    "circle, projected": 375,
+    "circle, circle": 190,
+    "projected, circle": 60,
+    "projected, point": 52,
+    "circle, origin": 40
+   }
+  },
+  "midpoint": {
+   "rows": 966,
+   "designs": 210,
+   "producers": 24,
+   "number": "33",
+   "geometry": {
+    "current fits": 948,
+    "stale fits": 18
+   },
+   "operands": {
+    "point, line": 790,
+    "projected, line": 85,
+    "line, point": 34,
+    "point, projected": 27,
+    "line, origin": 18
+   }
+  },
+  "parallel": {
+   "rows": 732,
+   "designs": 139,
+   "producers": 21,
+   "number": "28",
+   "geometry": {
+    "current fits": 725,
+    "stale off": 4,
+    "stale fits": 1,
+    "not covered": 2
+   },
+   "operands": {
+    "line, line": 536,
+    "line, projected": 185,
+    "projected, line": 9
+   }
+  },
+  "fixed": {
+   "rows": 630,
+   "designs": 54,
+   "producers": 14,
+   "number": "20",
+   "geometry": {
+    "not covered": 5
+   },
+   "operands": {
+    "line": 257,
+    "point": 224,
+    "circle": 90
+   }
+  },
+  "perpendicular": {
+   "rows": 446,
+   "designs": 109,
+   "producers": 23,
+   "number": "2a",
+   "geometry": {
+    "current fits": 434,
+    "not covered": 12
+   },
+   "operands": {
+    "line, line": 403,
+    "line, projected": 25
+   }
+  },
+  "first radius of an ellipse": {
+   "rows": 28,
+   "designs": 8,
+   "producers": 6,
+   "number": "35",
+   "geometry": {
+    "current fits": 28
+   },
+   "operands": {
+    "ellipse": 28
+   }
+  },
+  "equality": {
+   "rows": 24,
+   "designs": 6,
+   "producers": 3,
+   "number": "31",
+   "geometry": {
+    "current fits": 24
+   },
+   "operands": {
+    "line, line": 18
+   }
+  },
+  "second radius of an ellipse": {
+   "rows": 19,
+   "designs": 4,
+   "producers": 3,
+   "number": "34",
+   "geometry": {
+    "current fits": 19
+   },
+   "operands": {
+    "ellipse": 19
+   }
+  }
+ },
+ "mode": {
+  "driving": {
+   "rows": 149107,
+   "designs": 841,
+   "producers": 48
+  },
+  "as parameters, the older form": {
+   "rows": 8711,
+   "designs": 126,
+   "producers": 9
+  },
+  "reference": {
+   "rows": 430,
+   "designs": 42,
+   "producers": 15
+  }
+ },
+ "driving_value": {
+  "its own": {
+   "rows": 30826,
+   "designs": 775,
+   "producers": 46
+  },
+  "from a relation": {
+   "rows": 16992,
+   "designs": 186,
+   "producers": 18
+  }
+ },
+ "rows": {
+  "plain | rows": {
+   "rows": 101289,
+   "designs": 780,
+   "producers": 47
+  },
+  "plain | the fields of the recipe and no other, any order": {
+   "rows": 94583,
+   "designs": 717,
+   "producers": 36
+  },
+  "plain | the links of the recipe in order": {
+   "rows": 61408,
+   "designs": 501,
+   "producers": 45
+  },
+  "plain | the recipe, field for field in order": {
+   "rows": 36733,
+   "designs": 468,
+   "producers": 35
+  },
+  "valued | rows": {
+   "rows": 36716,
+   "designs": 704,
+   "producers": 46
+  },
+  "valued | the fields of the recipe and no other, any order": {
+   "rows": 34223,
+   "designs": 631,
+   "producers": 34
+  },
+  "valued | the links of the recipe in order": {
+   "rows": 12987,
+   "designs": 370,
+   "producers": 39
+  },
+  "valued | the recipe, field for field in order": {
+   "rows": 10908,
+   "designs": 386,
+   "producers": 32
+  },
+  "radius | rows": {
+   "rows": 9609,
+   "designs": 583,
+   "producers": 40
+  },
+  "radius | the fields of the recipe and no other, any order": {
+   "rows": 9113,
+   "designs": 547,
+   "producers": 32
+  },
+  "radius | the links of the recipe in order": {
+   "rows": 3546,
+   "designs": 291,
+   "producers": 32
+  },
+  "radius | the recipe, field for field in order": {
+   "rows": 3285,
+   "designs": 305,
+   "producers": 26
+  },
+  "angle | rows": {
+   "rows": 1923,
+   "designs": 230,
+   "producers": 33
+  },
+  "angle | the fields of the recipe and no other, any order": {
+   "rows": 1856,
+   "designs": 214,
+   "producers": 25
+  },
+  "angle | the links of the recipe in order": {
+   "rows": 729,
+   "designs": 105,
+   "producers": 28
+  },
+  "angle | the recipe, field for field in order": {
+   "rows": 484,
+   "designs": 106,
+   "producers": 20
+  }
+ },
+ "rules": {
+  "the solver lists the constraints of the sketch in the order of the sketch": {
+   "held": {
+    "rows": 20835,
+    "designs": 1056,
+    "producers": 49,
+    "even_producers": 7893,
+    "odd_producers": 12942
+   },
+   "broken": {
+    "rows": 13,
+    "designs": 8,
+    "producers": 5,
+    "even_producers": 10,
+    "odd_producers": 3
+   }
+  },
+  "the constraints stand in the order of their serials": {
+   "held": {
+    "rows": 20848,
+    "designs": 1057,
+    "producers": 49,
+    "even_producers": 7903,
+    "odd_producers": 12945
+   }
+  },
+  "the solver gives out origin, H and V first": {
+   "broken": {
+    "rows": 379,
+    "designs": 74,
+    "producers": 9,
+    "even_producers": 87,
+    "odd_producers": 292
+   },
+   "held": {
+    "rows": 20469,
+    "designs": 992,
+    "producers": 49,
+    "even_producers": 7816,
+    "odd_producers": 12653
+   }
+  },
+  "the geometry fits the constraint": {
+   "held": {
+    "rows": 155951,
+    "designs": 950,
+    "producers": 48,
+    "even_producers": 60736,
+    "odd_producers": 95215
+   },
+   "broken": {
+    "rows": 22,
+    "designs": 2,
+    "producers": 2,
+    "even_producers": 6,
+    "odd_producers": 16
+   }
+  },
+  "`blocs` repeats `elts`": {
+   "held": {
+    "rows": 157894,
+    "designs": 951,
+    "producers": 48,
+    "even_producers": 61420,
+    "odd_producers": 96474
+   },
+   "broken": {
+    "rows": 338,
+    "designs": 53,
+    "producers": 5,
+    "even_producers": 13,
+    "odd_producers": 325
+   }
+  },
+  "father: the measured element of a length or radius, else the sketch": {
+   "held": {
+    "rows": 157268,
+    "designs": 951,
+    "producers": 48,
+    "even_producers": 61047,
+    "odd_producers": 96221
+   },
+   "broken": {
+    "rows": 964,
+    "designs": 31,
+    "producers": 10,
+    "even_producers": 386,
+    "odd_producers": 578
+   }
+  },
+  "horizontal and vertical name the line, then the axis": {
+   "held": {
+    "rows": 37471,
+    "designs": 758,
+    "producers": 46,
+    "even_producers": 12305,
+    "odd_producers": 25166
+   }
+  },
+  "a reference dimension computes its value, a driving one does not": {
+   "held": {
+    "rows": 48238,
+    "designs": 796,
+    "producers": 46,
+    "even_producers": 15177,
+    "odd_producers": 33061
+   }
+  },
+  "the mark of `values`: E0 on a reference, F4 or E4 on a driving one": {
+   "held": {
+    "rows": 48199,
+    "designs": 794,
+    "producers": 46,
+    "even_producers": 15174,
+    "odd_producers": 33025
+   },
+   "broken": {
+    "rows": 39,
+    "designs": 7,
+    "producers": 2,
+    "even_producers": 3,
+    "odd_producers": 36
+   }
+  },
+  "a radius with CstAttr_Dimension 1 has Tolerance and Range, with 2 it has not": {
+   "held": {
+    "rows": 7319,
+    "designs": 516,
+    "producers": 38,
+    "even_producers": 3400,
+    "odd_producers": 3919
+   },
+   "broken": {
+    "rows": 167,
+    "designs": 43,
+    "producers": 19,
+    "even_producers": 62,
+    "odd_producers": 105
+   }
+  }
+ },
+ "radius_shown_as": {
+  "full circle | 1": {
+   "rows": 4551,
+   "designs": 498,
+   "producers": 34
+  },
+  "arc | 2": {
+   "rows": 3581,
+   "designs": 296,
+   "producers": 34
+  },
+  "arc | 1": {
+   "rows": 880,
+   "designs": 132,
+   "producers": 22
+  },
+  "full circle | 2": {
+   "rows": 798,
+   "designs": 104,
+   "producers": 22
+  }
+ },
+ "sketches": {
+  "constrained": {
+   "rows": 16019,
+   "designs": 951,
+   "producers": 48
+  },
+  "without constraints": {
+   "rows": 4829,
+   "designs": 418,
+   "producers": 31
+  }
+ },
+ "freedom": {
+  "none | none left": {
+   "rows": 12394,
+   "designs": 794,
+   "producers": 35
+  },
+  "none | some left": {
+   "rows": 7004,
+   "designs": 598,
+   "producers": 39
+  },
+  "none | not read": {
+   "rows": 983,
+   "designs": 210,
+   "producers": 26
+  },
+  "3 | some left": {
+   "rows": 211,
+   "designs": 31,
+   "producers": 8
+  },
+  "4 | none left": {
+   "rows": 190,
+   "designs": 24,
+   "producers": 8
+  },
+  "none | too large": {
+   "rows": 52,
+   "designs": 18,
+   "producers": 2
+  },
+  "4 | not read": {
+   "rows": 9,
+   "designs": 2,
+   "producers": 2
+  },
+  "3 | not read": {
+   "rows": 3,
+   "designs": 2,
+   "producers": 2
+  },
+  "4 | some left": {
+   "rows": 2,
+   "designs": 1,
+   "producers": 1
+  }
+ },
+ "needed": {
+  "centre": {
+   "rows": 95,
+   "designs": 20,
+   "producers": 8
+  },
+  "coincidence": {
+   "rows": 93,
+   "designs": 19,
+   "producers": 8
+  },
+  "distance": {
+   "rows": 83,
+   "designs": 19,
+   "producers": 7
+  },
+  "radius": {
+   "rows": 80,
+   "designs": 16,
+   "producers": 7
+  },
+  "horizontal": {
+   "rows": 64,
+   "designs": 14,
+   "producers": 7
+  },
+  "length": {
+   "rows": 49,
+   "designs": 15,
+   "producers": 7
+  },
+  "vertical": {
+   "rows": 45,
+   "designs": 14,
+   "producers": 8
+  },
+  "tangency": {
+   "rows": 32,
+   "designs": 10,
+   "producers": 7
+  },
+  "symmetry": {
+   "rows": 25,
+   "designs": 8,
+   "producers": 5
+  },
+  "concentricity": {
+   "rows": 24,
+   "designs": 7,
+   "producers": 1
+  },
+  "angle": {
+   "rows": 23,
+   "designs": 8,
+   "producers": 5
+  },
+  "midpoint": {
+   "rows": 18,
+   "designs": 5,
+   "producers": 4
+  },
+  "equidistance": {
+   "rows": 8,
+   "designs": 2,
+   "producers": 1
+  },
+  "perpendicular": {
+   "rows": 7,
+   "designs": 3,
+   "producers": 2
+  },
+  "fixed": {
+   "rows": 2,
+   "designs": 1,
+   "producers": 1
+  }
+ },
+ "references": {
+  "some left": {
+   "rows": 133,
+   "designs": 27,
+   "producers": 12
+  },
+  "none left": {
+   "rows": 102,
+   "designs": 16,
+   "producers": 9
+  }
+ },
+ "angle": {
+  "fits with its orientation and side": {
+   "rows": 2063,
+   "designs": 281,
+   "producers": 34
+  },
+  "fits if both are left aside": {
+   "rows": 538,
+   "designs": 124,
+   "producers": 27
+  }
+ },
+ "distance_to_an_axis": {
+  "the axis second | point": {
+   "rows": 2475,
+   "designs": 210,
+   "producers": 30
+  },
+  "the axis second | line": {
+   "rows": 2417,
+   "designs": 215,
+   "producers": 28
+  },
+  "the axis first | line": {
+   "rows": 948,
+   "designs": 113,
+   "producers": 24
+  },
+  "the axis first | point": {
+   "rows": 125,
+   "designs": 58,
+   "producers": 14
+  },
+  "the axis first | point of a spline": {
+   "rows": 19,
+   "designs": 3,
+   "producers": 2
+  },
+  "the axis second | circle": {
+   "rows": 16,
+   "designs": 11,
+   "producers": 5
+  },
+  "the axis second | point of a spline": {
+   "rows": 10,
+   "designs": 2,
+   "producers": 2
+  },
+  "the axis first | circle": {
+   "rows": 8,
+   "designs": 6,
+   "producers": 2
+  },
+  "the axis second | projected": {
+   "rows": 3,
+   "designs": 2,
+   "producers": 2
+  }
+ },
+ "between_two_saves": {
+  "Constraints | changed": {
+   "rows": 165,
+   "designs": 83,
+   "producers": 20
+  },
+  "Constraints | the entries that stay keep their order": {
+   "rows": 165,
+   "designs": 83,
+   "producers": 20
+  },
+  "Constraints | new ones stand at the end": {
+   "rows": 159,
+   "designs": 79,
+   "producers": 20
+  },
+  "bloc_children | changed": {
+   "rows": 147,
+   "designs": 73,
+   "producers": 19
+  },
+  "bloc_children | the entries that stay keep their order": {
+   "rows": 144,
+   "designs": 72,
+   "producers": 19
+  },
+  "bloc_children | new ones stand at the end": {
+   "rows": 140,
+   "designs": 70,
+   "producers": 19
+  }
+ },
+ "two_lines_at_a_distance": {
+  "parallel": {
+   "rows": 17717,
+   "designs": 577,
+   "producers": 40
+  }
+ },
+ "contact_of_a_tangency": {
+  "none given": {
+   "rows": 6767,
+   "designs": 317,
+   "producers": 34
+  },
+  "the angle is where they touch": {
+   "rows": 1878,
+   "designs": 174,
+   "producers": 25
+  },
+  "it is not": {
+   "rows": 2,
+   "designs": 1,
+   "producers": 1
+  }
+ },
+ "bloc_children": {
+  "in the order the constraints name them": {
+   "rows": 3053,
+   "designs": 837,
+   "producers": 47
+  },
+  "otherwise": {
+   "rows": 1154,
+   "designs": 549,
+   "producers": 40
+  }
+ },
+ "full_profiles_use": {
+  "circle | radius": {
+   "rows": 487,
+   "designs": 285,
+   "producers": 32
+  },
+  "rectangle | vertical": {
+   "rows": 393,
+   "designs": 218,
+   "producers": 29
+  },
+  "rectangle | horizontal": {
+   "rows": 388,
+   "designs": 214,
+   "producers": 29
+  },
+  "rectangle | distance": {
+   "rows": 254,
+   "designs": 144,
+   "producers": 28
+  },
+  "rectangle | length": {
+   "rows": 247,
+   "designs": 165,
+   "producers": 25
+  },
+  "rectangle | coincidence": {
+   "rows": 228,
+   "designs": 126,
+   "producers": 23
+  },
+  "circle | coincidence": {
+   "rows": 158,
+   "designs": 108,
+   "producers": 23
+  },
+  "circle | distance": {
+   "rows": 141,
+   "designs": 85,
+   "producers": 23
+  },
+  "rectangle | equidistance": {
+   "rows": 94,
+   "designs": 65,
+   "producers": 12
+  },
+  "rounded rectangle | vertical": {
+   "rows": 80,
+   "designs": 75,
+   "producers": 9
+  },
+  "rounded rectangle | horizontal": {
+   "rows": 80,
+   "designs": 75,
+   "producers": 9
+  },
+  "rectangle | symmetry": {
+   "rows": 80,
+   "designs": 58,
+   "producers": 15
+  },
+  "rounded rectangle | tangency": {
+   "rows": 78,
+   "designs": 73,
+   "producers": 8
+  },
+  "rounded rectangle | radius": {
+   "rows": 78,
+   "designs": 73,
+   "producers": 9
+  },
+  "rounded rectangle | coincidence": {
+   "rows": 75,
+   "designs": 71,
+   "producers": 8
+  },
+  "rounded rectangle | distance": {
+   "rows": 73,
+   "designs": 68,
+   "producers": 8
+  },
+  "circle | concentricity": {
+   "rows": 59,
+   "designs": 40,
+   "producers": 15
+  },
+  "rounded rectangle | symmetry": {
+   "rows": 40,
+   "designs": 40,
+   "producers": 4
+  },
+  "rounded rectangle | equidistance": {
+   "rows": 35,
+   "designs": 31,
+   "producers": 5
+  },
+  "slot | distance": {
+   "rows": 21,
+   "designs": 20,
+   "producers": 9
+  },
+  "rectangle | midpoint": {
+   "rows": 21,
+   "designs": 14,
+   "producers": 5
+  },
+  "slot | tangency": {
+   "rows": 20,
+   "designs": 19,
+   "producers": 8
+  },
+  "circle | tangency": {
+   "rows": 19,
+   "designs": 15,
+   "producers": 9
+  },
+  "rectangle | tangency": {
+   "rows": 19,
+   "designs": 18,
+   "producers": 9
+  },
+  "slot | vertical": {
+   "rows": 15,
+   "designs": 14,
+   "producers": 6
+  },
+  "slot | coincidence": {
+   "rows": 15,
+   "designs": 14,
+   "producers": 4
+  },
+  "slot | length": {
+   "rows": 12,
+   "designs": 11,
+   "producers": 7
+  },
+  "rectangle | perpendicular": {
+   "rows": 11,
+   "designs": 7,
+   "producers": 3
+  },
+  "slot | horizontal": {
+   "rows": 11,
+   "designs": 11,
+   "producers": 4
+  },
+  "slot | symmetry": {
+   "rows": 8,
+   "designs": 8,
+   "producers": 5
+  },
+  "circle | midpoint": {
+   "rows": 7,
+   "designs": 5,
+   "producers": 3
+  },
+  "circle | horizontal": {
+   "rows": 7,
+   "designs": 4,
+   "producers": 1
+  },
+  "circle | vertical": {
+   "rows": 7,
+   "designs": 5,
+   "producers": 4
+  },
+  "slot | radius": {
+   "rows": 7,
+   "designs": 7,
+   "producers": 5
+  },
+  "slot | equidistance": {
+   "rows": 6,
+   "designs": 6,
+   "producers": 3
+  },
+  "circle | angle": {
+   "rows": 4,
+   "designs": 3,
+   "producers": 1
+  },
+  "rectangle | parallel": {
+   "rows": 3,
+   "designs": 3,
+   "producers": 3
+  },
+  "rectangle | angle": {
+   "rows": 3,
+   "designs": 2,
+   "producers": 2
+  },
+  "rectangle | concentricity": {
+   "rows": 3,
+   "designs": 3,
+   "producers": 3
+  },
+  "circle | equidistance": {
+   "rows": 3,
+   "designs": 2,
+   "producers": 1
+  },
+  "circle | symmetry": {
+   "rows": 2,
+   "designs": 2,
+   "producers": 2
+  },
+  "rounded rectangle | length": {
+   "rows": 1,
+   "designs": 1,
+   "producers": 1
+  },
+  "slot | midpoint": {
+   "rows": 1,
+   "designs": 1,
+   "producers": 1
+  },
+  "rectangle | radius": {
+   "rows": 1,
+   "designs": 1,
+   "producers": 1
+  },
+  "rounded rectangle | parallel": {
+   "rows": 1,
+   "designs": 1,
+   "producers": 1
+  },
+  "circle | perpendicular": {
+   "rows": 1,
+   "designs": 1,
+   "producers": 1
+  }
+ },
+ "a_mark_before_R29": {
+  "full_sketches": 2828,
+  "free_sketches": 1244,
+  "best_to_tell_them_apart": [
+   {
+    "trait": "('2DLine', 'flag', 12)",
+    "in_full": 1225,
+    "in_free": 928,
+    "apart": 0.313
+   },
+   {
+    "trait": "('ConstraintDYS', 'Activity', 'mark', 212, None)",
+    "in_full": 2382,
+    "in_free": 719,
+    "apart": 0.264
+   },
+   {
+    "trait": "('SolveManager', 'ImportedGeometries', 'mark', 244, 4)",
+    "in_full": 943,
+    "in_free": 716,
+    "apart": 0.242
+   }
+  ]
+ },
+ "profiles": {
+  "circle | none left": {
+   "rows": 517,
+   "designs": 292,
+   "producers": 33
+  },
+  "rectangle | none left": {
+   "rows": 418,
+   "designs": 227,
+   "producers": 30
+  },
+  "circle | some left": {
+   "rows": 299,
+   "designs": 113,
+   "producers": 22
+  },
+  "rectangle | some left": {
+   "rows": 227,
+   "designs": 105,
+   "producers": 28
+  },
+  "rounded rectangle | none left": {
+   "rows": 80,
+   "designs": 75,
+   "producers": 9
+  },
+  "slot | none left": {
+   "rows": 25,
+   "designs": 24,
+   "producers": 10
+  },
+  "slot | some left": {
+   "rows": 11,
+   "designs": 10,
+   "producers": 6
+  },
+  "rounded rectangle | some left": {
+   "rows": 5,
+   "designs": 5,
+   "producers": 3
+  }
+ },
+ "held_by": {
+  "rectangle": {
+   "2 x horizontal (line, H), 2 x vertical (line, V) | 4 left": {
+    "rows": 146,
+    "designs": 43,
+    "producers": 10
+   },
+   "2 x equidistance (line, line, origin), 2 x horizontal (line, H), 2 x length (line), 2 x vertical (line, V) | none left": {
+    "rows": 31,
+    "designs": 30,
+    "producers": 7
+   },
+   "2 x horizontal (line, H), 2 x length (line), symmetry (line, line, H), symmetry (line, line, V), 2 x vertical (line, V) | none left": {
+    "rows": 10,
+    "designs": 10,
+    "producers": 6
+   },
+   "2 x horizontal (line, H), 2 x length (line), 2 x vertical (line, V) | none left": {
+    "rows": 7,
+    "designs": 6,
+    "producers": 6
+   }
+  },
+  "circle": {
+   "centre named: origin, radius (circle) | none left": {
+    "rows": 257,
+    "designs": 159,
+    "producers": 26
+   },
+   "centre named: origin | 1 left": {
+    "rows": 94,
+    "designs": 17,
+    "producers": 5
+   },
+   "centre named: point | 3 left": {
+    "rows": 63,
+    "designs": 24,
+    "producers": 5
+   },
+   "centre named: point, distance (point, H), distance (point, V), radius (circle) | none left": {
+    "rows": 28,
+    "designs": 6,
+    "producers": 5
+   },
+   "centre named: point, concentricity (circle, projected), radius (circle) | none left": {
+    "rows": 25,
+    "designs": 19,
+    "producers": 9
+   },
+   "centre named: point, coincidence (point, H), distance (point, V), radius (circle) | none left": {
+    "rows": 17,
+    "designs": 8,
+    "producers": 3
+   },
+   "centre named: point, coincidence (point, V), distance (point, projected), radius (circle) | none left": {
+    "rows": 14,
+    "designs": 14,
+    "producers": 6
+   },
+   "centre named: point, coincidence (point, H), distance (point, projected), radius (circle) | none left": {
+    "rows": 13,
+    "designs": 12,
+    "producers": 4
+   }
+  },
+  "slot": {},
+  "rounded rectangle": {}
+ }
+}
