@@ -1,0 +1,193 @@
+{
+  "additional": {
+    "other_digest_set": "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853",
+    "other_saves": {
+      "R19": {
+        "above_clock": 0,
+        "below_clock": 67,
+        "equal_clock": 237,
+        "parts": 309,
+        "stamps": 304,
+        "with_stamp": 304
+      },
+      "R20": {
+        "above_clock": 0,
+        "below_clock": 6,
+        "equal_clock": 24,
+        "parts": 30,
+        "stamps": 30,
+        "with_stamp": 30
+      }
+    },
+    "pairs": {},
+    "selection": {
+      "available": 1,
+      "eligible": 186,
+      "eligible_transitions": 6,
+      "local": 356,
+      "other_unreadable": 17,
+      "pairs": 0
+    }
+  },
+  "catia_tested": false,
+  "hypothesis": "H-203",
+  "initial": {
+    "other_digest_set": "94ee27a27612f8a6caef091455ba70b7a7802752bf7c0e1bf4712b9c01540e88",
+    "other_saves": {
+      "R19": {
+        "above_clock": 0,
+        "below_clock": 103,
+        "equal_clock": 111,
+        "parts": 215,
+        "stamps": 214,
+        "with_stamp": 214
+      },
+      "R20": {
+        "above_clock": 0,
+        "below_clock": 23,
+        "equal_clock": 40,
+        "parts": 66,
+        "stamps": 63,
+        "with_stamp": 63
+      },
+      "R21": {
+        "above_clock": 0,
+        "below_clock": 385,
+        "equal_clock": 403,
+        "parts": 236,
+        "stamps": 788,
+        "with_stamp": 228
+      },
+      "R23": {
+        "above_clock": 0,
+        "below_clock": 1,
+        "equal_clock": 4,
+        "parts": 7,
+        "stamps": 5,
+        "with_stamp": 3
+      },
+      "R24": {
+        "above_clock": 0,
+        "below_clock": 33,
+        "equal_clock": 23,
+        "parts": 20,
+        "stamps": 56,
+        "with_stamp": 20
+      },
+      "R25": {
+        "above_clock": 0,
+        "below_clock": 2,
+        "equal_clock": 0,
+        "parts": 1,
+        "stamps": 2,
+        "with_stamp": 1
+      },
+      "R26": {
+        "above_clock": 0,
+        "below_clock": 0,
+        "equal_clock": 4,
+        "parts": 2,
+        "stamps": 4,
+        "with_stamp": 2
+      },
+      "R28": {
+        "above_clock": 0,
+        "below_clock": 0,
+        "equal_clock": 1,
+        "parts": 1,
+        "stamps": 1,
+        "with_stamp": 1
+      },
+      "R32": {
+        "above_clock": 0,
+        "below_clock": 20,
+        "equal_clock": 9,
+        "parts": 1,
+        "stamps": 29,
+        "with_stamp": 1
+      }
+    },
+    "pairs": {
+      "R19_different_dictionary": {
+        "added": 0,
+        "common": 46,
+        "equal_clock": 2,
+        "pairs": 1,
+        "removed": 0,
+        "same_both_exact": 28,
+        "same_id": 45,
+        "same_link_changed": 10,
+        "same_link_moved": 0,
+        "same_only_stamp_in_value": 0,
+        "same_tail_changed": 4,
+        "same_value_changed": 17,
+        "same_value_moved": 0,
+        "same_zero_id": 9,
+        "stamps": 2,
+        "without_id": 1,
+        "zero_both_exact": 9,
+        "zero_link_changed": 0,
+        "zero_value_changed": 0
+      },
+      "R21_different_dictionary": {
+        "added": 88,
+        "common": 89,
+        "different_kind_or_role": 1,
+        "equal_clock": 4,
+        "new_both_exact": 15,
+        "new_id": 76,
+        "new_link_changed": 42,
+        "new_link_moved": 76,
+        "new_only_stamp_in_value": 0,
+        "new_tail_changed": 76,
+        "new_value_changed": 61,
+        "new_value_moved": 76,
+        "pairs": 1,
+        "removed": 0,
+        "same_both_exact": 11,
+        "same_id": 11,
+        "same_link_changed": 0,
+        "same_link_moved": 11,
+        "same_only_stamp_in_value": 0,
+        "same_tail_changed": 11,
+        "same_value_changed": 0,
+        "same_value_moved": 11,
+        "same_zero_id": 11,
+        "stamps": 4,
+        "without_id": 1,
+        "zero_both_exact": 11,
+        "zero_link_changed": 0,
+        "zero_value_changed": 0
+      },
+      "R21_same_dictionary": {
+        "added": 0,
+        "common": 388,
+        "equal_clock": 16,
+        "pairs": 4,
+        "removed": 0,
+        "same_both_exact": 376,
+        "same_id": 384,
+        "same_link_changed": 0,
+        "same_link_moved": 0,
+        "same_only_stamp_in_value": 8,
+        "same_tail_changed": 248,
+        "same_value_changed": 8,
+        "same_value_moved": 0,
+        "same_zero_id": 80,
+        "stamps": 16,
+        "without_id": 4,
+        "zero_both_exact": 80,
+        "zero_link_changed": 0,
+        "zero_value_changed": 0
+      }
+    },
+    "selection": {
+      "available": 133,
+      "eligible": 186,
+      "eligible_transitions": 6,
+      "local": 561,
+      "pairs": 6,
+      "paths": 6
+    }
+  }
+}

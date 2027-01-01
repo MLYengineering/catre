@@ -341,6 +341,14 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-186](../formats/h186.md) · Candidate. A dimension stores a kind, what it names and one value, and the value is what the geometry measures: length 823 of 824, radius 495 of 508, distance 406 of 409, the 17 others being saves with a dimension changed and no Update. `blocs` is `elts` in 8,786 of 8,786. Horizontal, vertical, length, radius and distance are written by copying a row of the kind with its parameter. A slot pocket is driven by a radius, a length and two distances, which the editor lists by name. `drive` changes a dimension and leaves the geometry for CATIA to solve.
 
+[H-202](../formats/h202.md) · Candidate. A read-only map checks all 917 development files. The first catalog record gives all 223 physical gaps. Of 305 split streams, 287 move backwards at least once.
+
+[H-203](../formats/h203.md) · Negative. Equal IDs and dictionaries still leave eight changed value bodies in 384 comparisons. The stamp never exceeds the owner clock in 1,496 further observations.
+
+[H-204](../formats/h204.md) · Candidate. Two header numbers on the target and one on the sender predict the observed zero-ID operands in R20 and R21. The new eligible sample tests only R19.
+
+[H-205](../formats/h205.md) · Negative. Add and Remove break the match between cleared outputs and stale MainBody shapes in the archived R21 SP0 session. A moved Hole preserves volume while the centroid recovers its displacement.
+
 [H-128](../formats/h128.md) · Offline. One [editor](EDITOR.md) identifies 16 generated R21 layouts from the file and regenerates 45 individual dimension changes. K19 and K20 have the same initial solid. Only K20 exposes axis distances. Reopening in this reader does not establish CATIA acceptance.
 
 [H-127](../formats/h127.md) · Offline. Item 5 adds a second Pad, a rectangular recess with two through cuts, six radius constraints and a positioned circle. Four edits from generated files matched fresh builds and four inverse edits restored the originals. All 34 CGM tool stages matched the predicted volume and centroid. Wrong-circle and wrong-axis controls preserve volume. The K9 order control also preserves the final centroid. The combined native session remains open.

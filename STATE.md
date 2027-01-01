@@ -318,6 +318,18 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 ## Next work
 
+**Physical map and pending saves · [H-202](formats/h202.md) to [H-205](formats/h205.md).**
+Use the logical stream coordinates in the range map for CGM work.
+287/305 split streams step backwards at least once. Check whether
+another release or a matched save changes the first catalog record's
+exact correspondence with the 223 observed gaps. Preserve the gaps.
+For [H-203](formats/h203.md), seek a visibility change with matching
+dictionary and compare the stamp with both post-ID numbers. For
+[H-204](formats/h204.md), test the fixed rule on a new R20/R21 series
+with repeated owned zero-ID targets. In the next combined native test
+observe both bodies in Add and Remove and separate pending SaveAs
+from Update. Reopen after restart. The archived results cover one session.
+
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and
 records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected
