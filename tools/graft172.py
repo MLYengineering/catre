@@ -83,11 +83,11 @@ def numbering(doc):
 
 
 class Doc:
-    """A specification with every row read."""
-    def __init__(self, spec):
+    """A specification with every row read. form: the reader of its rows, tools.rows187.Spec where it is only read."""
+    def __init__(self, spec, form=rows172.Spec):
         try:
             self.spec = spec
-            self.cut = rows172.Spec(spec)
+            self.cut = form(spec)
             self.rows = [self.cut.row(i) for i in range(len(self.cut.spans))]
         except (Stop, IndexError) as exc:
             raise Refused('a row does not read: '+getattr(exc, 'why', type(exc).__name__)) from exc

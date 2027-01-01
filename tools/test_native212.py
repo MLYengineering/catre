@@ -31,6 +31,7 @@ DESIGNS = dict(
     bolt=[pad('Pad.1', dict(circle=[0, 0, 5]), 40), dict(kind='thread', name='Thread.1', face=dict(feature='Pad.1', face='side'), limit=cap('Pad.1'), diameter=10, pitch=1.5, depth=25)],
     nut=[BLOCK, {'kind': 'pocket', 'name': 'Pocket.1', 'plane': 'XY', 'from': 0, 'to': 20, 'profile': dict(circle=[0, 0, 4.188])},
          dict(kind='thread', name='Thread.1', face=dict(feature='Pocket.1', face='side'), limit=cap('Pocket.1'), diameter=10, pitch=1.5, depth=20)],
+    mirrored=[{**BLOCK, 'from': -20, 'mirrored': True}, {**POCKET, 'plane': 'YZ', 'from': -7, 'to': 7, 'mirrored': True}],
 )
 plan = lambda ops: dict(schema='catre.plan/1', name='T', operations=copy.deepcopy(ops))
 
@@ -147,6 +148,66 @@ class Reads(unittest.TestCase):
         self.assertEqual((back['operations'], len(notes)), ([], 2))
 
 
+class Opens(unittest.TestCase):
+    """What a part from elsewhere can hold and ours do not."""
+    OPS = [BLOCK, POCKET, dict(kind='hole', name='Hole.1', x=20, y=5, diameter=4, depth=8)]
+
+    def test_a_file_with_a_gap(self):
+        raw = studio.write(plan(self.OPS), 'specification')[0]
+        end = int.from_bytes(raw[8:12], 'big')
+        gap = raw[:8]+(end+512).to_bytes(4, 'big')+raw[12:end]+bytes(512)+raw[end:]
+        with self.assertRaises(ValueError):
+            read_regions(gap)
+        self.assertEqual(studio.read(gap), studio.read(raw))
+        for bad in (b'', raw[:5000], raw[:8]+bytes(4)+raw[12:]):
+            with self.assertRaisesRegex(studio.Refused, 'does not read'):
+                studio.read(bad)
+
+    def test_a_construction_element_is_no_part_of_the_outline(self):
+        raw = studio.write(plan([BLOCK, POCKET]), 'specification')[0]
+        for bits, left in ((b'\x08', 4), (b'\x80', 4), (b'\x01', 0), (b'\x02', 0), (b'\x42', 0)):
+            doc = studio._opened(raw)
+            sketch = doc.serials(doc.links[doc.links[doc.find('Pocket.1')]['links']['Profile']]['links']['ProfileList'])[0]
+            for s in doc.below(sketch):
+                if doc.objects[s]['kind'] == '2DLine':
+                    doc.objects[s]['fields'].append(dict(name='MngFlgs', value=bits))
+            if left:
+                self.assertEqual([len(r['points']) for r in studio._ring(doc, sketch, 'K')], [left])
+            else:
+                with self.assertRaisesRegex(studio.Refused, 'curves that are not read'):
+                    studio._ring(doc, sketch, 'K')
+
+    def test_islands_are_told_from_openings(self):
+        doc = studio._opened(studio.write(plan([BLOCK, POCKET]), 'specification')[0])
+        pad_, pocket = doc.find('Pad.1'), doc.find('Pocket.1')
+        big, hole, other = rect(0, 0, 40, 40), dict(circle=[10, 10, 3]), dict(circle=[60, 10, 3])
+        real = studio._ring
+        try:
+            studio._ring = lambda *a: [dict(big), dict(hole), dict(other)]
+            self.assertEqual([(o['kind'], o['name']) for o in studio._read_prism(doc, pad_, 'pad', 'P')], [('pad', 'P'), ('pad', 'P_2'), ('pocket', 'P_3')])
+            with self.assertRaisesRegex(studio.Refused, 'an island in an opening'):
+                studio._read_prism(doc, pocket, 'pocket', 'K')
+            studio._ring = lambda *a: [dict(hole), dict(other)]
+            self.assertEqual(len(studio._read_prism(doc, pocket, 'pocket', 'K')), 2)
+        finally:
+            studio._ring = real
+        notch = dict(points=[[0, 0], [30, 0], [30, 20], [20, 20], [10, 20], [0, 20]], edges=[['line']]*3+[['arc', 15, 15]]+[['line']]*2)
+        self.assertEqual([studio._inside(dict(circle=c), notch) for c in ([15, 18, 1], [15, 10, 1], [40, 10, 1])], [False, True, False])
+
+    def test_the_second_length_follows_the_first(self):
+        raw = studio.write(plan(DESIGNS['mirrored']))[0]
+        rows = native212.Rows(raw)
+        for name in ('Pad.1', 'Pocket.1'):
+            s = rows.find(name)
+            first, second = (rows.link(rows.link(s, k), 'Length') for k in ('EndLimit', 'StartLimit'))
+            driven = [rows.link(k, 'MAvalue') for k in rows.link(s, '_FtrList') if rows.kind(k) == 'MFparameter']
+            self.assertEqual((rows.link(second, 'Valby'), first in driven, second in driven), (rows.link(s, 'SymRel'), True, False))
+        rows.rows[rows.link(rows.link(rows.find('Pad.1'), 'EndLimit'), 'Length')]['parameter']['value'] = 9.0
+        self.assertEqual([studio.read(rows.raw())[0]['operations'][0][k] for k in ('from', 'to')], [-9, 9])
+        with self.assertRaisesRegex(studio.Refused, 'as long to both sides'):
+            studio.write(plan([{**BLOCK, 'mirrored': True}]))
+
+
 class Edges(unittest.TestCase):
     def left(self, ops, edge):
         """The face on the left of the first edge of the last feature."""
@@ -206,6 +267,36 @@ class Plans(unittest.TestCase):
                          ([pad('P', long, 20), dict(kind='fillet', radius=1, edges=[[cap('P'), side('P', [10, 0], [10, 10])]])], 'more than half a turn')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))
+
+
+class Outlines(unittest.TestCase):
+    L = [[0, 0], [40, 0], [40, 10], [10, 10], [10, 30], [0, 30]]
+    NOTCH = {'points': [[0, 0], [30, 0], [30, 20], [20, 20], [10, 20], [0, 20]], 'edges': [['line'], ['line'], ['line'], ['arc', 15, 15], ['line'], ['line']]}
+
+    def raw(self, profile):
+        return studio.write(plan([pad('P', profile, 10)]), 'specification')[0]
+
+    def test_the_last_number_is_counted_from_619(self):
+        for profile in (dict(points=self.L), self.NOTCH, dict(points=self.L[:3]), dict(circle=[3, 4, 5])):
+            rows = native212.Rows(self.raw(profile))
+            f = rows.field(rows.uses(rows.find('P'))[0], 'LastReportName')
+            self.assertEqual(f['seen'], 619+f['value'])
+            self.assertGreaterEqual(f['value'], len(profile.get('points', [0])))
+
+    def test_an_outline_runs_against_the_clock(self):
+        try:
+            from tools import sketch197
+        except ImportError:
+            self.skipTest('the reader of H-197 is not in this checkout')
+        held = dict(points=self.L[::-1], constraints=[['horizontal', 4], ['length', 4], ['vertical', 5], ['distance', 'p5', 'V']])
+        for profile in (dict(points=self.L), held, self.NOTCH, dict(points=self.NOTCH['points'][::-1], edges=[['line'], ['arc', 15, 15], ['line'], ['line'], ['line'], ['line']])):
+            raw = self.raw(profile)
+            rows = native212.Rows(raw)
+            found = sketch197.outlines(sketch197.Part.read(raw), rows.uses(rows.find('P'))[0])
+            self.assertEqual([(q['sense'], all(way == 1 for _, way in q['elements'])) for q in found['loops']], [(1, True)])
+            self.assertEqual(studio.agrees(studio.checked(plan([pad('P', profile, 10)])), studio.read(raw)[0]), [])
+        flat = studio.checked(plan([pad('P', held, 10)]))['operations'][0]['profile']
+        self.assertEqual((flat['points'][:3], flat['constraints']), ([[0, 30], [0, 0], [40, 0]], [['horizontal', 1], ['length', 1], ['vertical', 0], ['distance', 'p1', 'V']]))
 
 
 class Refuses(unittest.TestCase):

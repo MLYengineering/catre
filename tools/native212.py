@@ -103,12 +103,13 @@ def catalogued(old, types, rows):
 
 class Rows:
     """A specification as plain rows, to which features can be added."""
-    def __init__(self, raw):
+    def __init__(self, raw, spec=None):
+        """spec: the bytes of the specification alone, for a part that is only read."""
         from catre.check_document import read_regions
         from tools import empty192, graft172
-        self.regions = read_regions(raw)
+        self.regions = None if spec else read_regions(raw)
         self.spec = graft172.SPEC
-        self.doc = empty192.read(self.regions[self.spec].payload)
+        self.doc = empty192.read(spec or self.regions[self.spec].payload)
         self.rows = {o['serial']: o for o in self.doc['rows']}
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
@@ -467,7 +468,7 @@ def _named(rows, use, owner, trees, support):
     top, serials = rows.top, []
     for m in made:
         up = owner if m['owner'] == 'owner' else serials[int(m['owner'][1:])]
-        s = rows.add(m['kind'], up, flag=m['flag'] & ~4, position=m['position'])
+        s = rows.add(m['kind'], up, flag=m['flag'], position=owner if m['position'] == 'owner' else m['position'])
         rows.rows[s]['extra'] = rows.rows[s]['extra'] if m['position'] else m['extra']
         rows.rows[s]['ident'] = top+m['identifier']
         serials.append(s)
@@ -563,6 +564,11 @@ def turned(rows, op, after):
     return at
 
 
+def patterned(rows, op, after):
+    from tools import pattern224                    # a module of its own, which stands on this one
+    return pattern224.write(rows, op, after)
+
+
 def threaded(rows, op, after):
     """A Thread on the wall of a round Pad or Pocket. It changes no geometry."""
     features = rows.features()
@@ -609,6 +615,14 @@ def driven(rows, feature, size):
 
 def native(rows):
     """Points in which the generated Holes and radius dimensions differ from every public one (H-188, H-191, H-194)."""
+    for s, o in rows.rows.items():
+        # An outline with more edges raised the last number. The count behind it starts at 619 in R21 (H-192).
+        f = next((f for f in o['fields'] if f['name'] == 'LastReportName'), None) if o['kind'] == 'PRTSketch' else None
+        if f and isinstance(f.get('value'), int):
+            f['seen'] = REPORTED+f['value']
+        # An arc that runs with the clock in an outline against it says so: Sense times its own way is 1 (H-197).
+        if o['kind'] == '2DCircle' and rows.field(s, 'Sense') and (rows.field(s, 'DataBloc') or {}).get('value'):
+            rows.field(s, 'Sense')['value'] = 1 if rows.field(s, 'DataBloc')['value'][-1] > 0 else 0xffffffff
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'Hole']:
         limit = rows.link(s, 'StartLimit')
         mode = rows.rows[rows.link(limit, 'Type')]['parameter']['value']
@@ -646,6 +660,24 @@ def native(rows):
         rows.drop(s)
 
 
+def mirrored_extent(rows, s):
+    """The second limit follows the first (H-194): the switch of the relation is 2, the length names the relation and is not driven."""
+    first, second = (rows.link(rows.link(s, limit), 'Length') for limit in ('EndLimit', 'StartLimit'))
+    relation = rows.link(s, 'SymRel')
+    rows.rows[rows.link(relation, 'active')]['parameter']['value'] = 2
+    rows.rows[second]['parameter']['value'] = rows.rows[first]['parameter']['value']
+    if not rows.ident(second):
+        rows.rows[second].update(ident=rows.number(), changed=rows.now)
+        rows.rows[second]['parameter']['number'] = 1
+    rows.put(second, 'Valby', LINK, 0xc4, '', 'link E8', ('to', relation))
+    drives = [k for k, o in rows.rows.items() if o['kind'] == 'MFparameter' and rows.link(k, 'MAvalue') == second]
+    kept = [k for k in rows.link(s, '_FtrList') if k not in drives]
+    rows.put(s, '_FtrList', LIST, rows.field(s, '_FtrList')['marker'] & ~SYNCED, '', 'link E8', [('to', k) for k in kept])
+    for k in drives:
+        rows.drop(k)
+    rows.doc['count'] = max(rows.rows)
+
+
 def sunk(rows, op):
     """A simple Hole gets a countersunk head, given by depth and angle."""
     s = rows.find(op['name'])
@@ -666,21 +698,26 @@ def sunk(rows, op):
     rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
 
 
-NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded, shell=hollowed)
+REPORTED = 619
+NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, rectpattern=patterned, circpattern=patterned, thread=threaded, shell=hollowed)
 
 
-def extend(raw, ops):
+def extend(raw, ops, more=None):
     """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
 
     `raw` holds every Pad, Pocket and Hole of `ops`, and a Pad or Pocket in place of each Shaft and Groove.
+    more: called with the rows before they are marked.
     """
-    from tools import unbuilt193
+    from tools import body224, unbuilt193
     rows = Rows(raw)
     rows.plan = {op['name']: op for op in ops}
+    body224.divide(rows, ops)
     before = None
     for op in ops:
         kind = op['kind']
-        if kind in ('shaft', 'groove'):
+        if kind in body224.KINDS:
+            before = body224.turn(rows, op, before)
+        elif kind in ('shaft', 'groove'):
             before = revolved(rows, op, rows.find(op['name']))['the feature']
         elif kind in NATIVE:
             before = NATIVE[kind](rows, op, before)['the feature']
@@ -688,19 +725,23 @@ def extend(raw, ops):
             before = rows.find(op['name'])
             if op.get('countersink'):
                 sunk(rows, op)
+            if op.get('mirrored'):
+                mirrored_extent(rows, rows.find(op['name']))
     native(rows)
+    first = body224.close(rows, before)
+    if more:
+        more(rows)
     made = rows.raw()
-    first = min(rows.features()+[s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch'])
     return unbuilt193.settle(made, first)
 
 
-def read(raw):
+def read(raw, bodies=(), spec=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
-    rows = Rows(raw)
+    rows = Rows(raw, spec)
     out, notes = {}, {}
     name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
     size = lambda s, *path: _size(rows, s, path)
-    for s in rows.features():
+    for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
         try:
             if kind in ('Shaft', 'Groove'):
@@ -722,12 +763,9 @@ def read(raw):
             elif kind == 'Mirror':
                 demand(not rows.link(s, 'ListSpec'), 'it mirrors single features')
                 out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, rows.link(s, 'SymPlane')))
-            elif kind == 'CircPattern':
-                features = rows.features()
-                demand(features.index(s) and rows.link(s, 'Item') == features[features.index(s)-1], 'it repeats something else than the feature before')
-                n, step = size(s, 'AngularNumber'), size(s, 'AngularStep')
-                demand(size(s, 'RadialNumber') == 1 and abs(abs(n*step)-360) < 1e-6, 'it is not one even ring')
-                out[s] = dict(kind='circpattern', name=name(s), axis={'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[_named_plane(rows, rows.link(s, 'Direction'))], count=n)
+            elif kind in ('RectPattern', 'CircPattern'):
+                from tools import pattern224
+                out[s] = pattern224.read(rows, s, name(s))
             elif kind == 'Shell':
                 out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), faces=[_face(rows, q, name) for q in rows.link(s, 'FaceList')])
             elif kind == 'Thread':

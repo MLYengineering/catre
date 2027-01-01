@@ -13,7 +13,7 @@ AddNewThickness AddObjectToFillet AddSectionToLoft AddTriEltCst AbsoluteAxis Bot
 CreateReferenceFromName CreateReferenceFromObject CreateSpline Diameter Dimension DirectionOrientation DraftDomains EndPoint FirstAngle FirstLimit GetCOG GetMeasurable GetPointsOnCurve GetWorkbench HeadAngle HeadDepth HeadDiameter HorizontalReference
 HybridShape HybridShapeFactory InWorkObject InsertHybridShape LimitMode MainBody Mode Name OpenEdition Origin OriginElements Part PlaneXY PlaneYZ PlaneZX Reference Reverse Search SecondAngle SecondLimit Selection SetAbsoluteAxisData ShapeFactory
 Sketches StartPoint ThreadDepth ThreadDiameter ThreadPitch ThreadingMode Type Update Value VerticalReference Volume Documents Add Count Item Clear Number Description Raise AddNewStiffener AddNewSolidCombine AddNewAdd AddNewRemove AddNewIntersect AddNewSplit AddNewThreadWithRef AddNewTranslate2 AddNewRotate2 AddNewSymmetry2 AddNewScaling AddNewDirectionByCoord
-IsSymmetric Thickness ReverseDepth Bodies SplittingSide Side Depth Pitch VectorType Direction DistanceValue ThreadSide`.split(/\s+/));
+IsSymmetric Thickness ReverseDepth Bodies SplittingSide Side Depth Pitch VectorType Direction DistanceValue ThreadSide Remove`.split(/\s+/));
 const make = (name, features, parameters = []) => { const K = new Kernel(oc), doc = { name, features, parameters }, b = K.build(doc); assert.deepEqual(b.errors, {}); return macroFor(K, doc, b); };
 const block = [sketch('S1', rect(-50, -30, 50, 30)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 20 } }], top = { k: 'face', f: 'P1:end' };
 const all = {
