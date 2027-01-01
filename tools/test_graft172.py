@@ -56,7 +56,7 @@ class TransplantTests(TestCase):
         self.assertTrue(report['part_is_marked'])
         found = graft172.check(HOLED, PLATE, made, 'Pocket_Circle')
         self.assertTrue(found['ok'], found)
-        self.assertEqual(len(found['checks']), 13)
+        self.assertEqual(len(found['checks']), 17)
         # Only the specification and one bit of the product differ. Solid and display are the host's.
         a, b = read_regions(HOLED), read_regions(made)
         self.assertEqual([i for i in a if a[i].kind == 2 and a[i].payload != b[i].payload], [12, 16])
@@ -105,10 +105,87 @@ class TransplantTests(TestCase):
         graft172.last_result = lambda doc, body: None      # the binding before H-177: the current feature
         try:
             wrong, _ = graft172.transplant(first, rect, 'Pocket_Rect')
-            found = graft172.check(first, rect, wrong, 'Pocket_Rect')
         finally:
             graft172.last_result = keep
-        self.assertEqual([k for k, v in found['checks'].items() if not v], ['no_result_is_taken_twice'])
+        found = graft172.check(first, rect, wrong, 'Pocket_Rect')
+        failed = [k for k, v in found['checks'].items() if not v]
+        self.assertIn('no_result_is_taken_twice', failed)
+        self.assertIn('the_feature_takes_the_result_before_it', failed)
+
+    def test_what_catia_does_when_it_adds_a_feature(self):
+        # H-208, after H-188 and H-189 of Corpus. The donor's pocket is not its last feature, so the donor's
+        # body and part say nothing about it that the host could repeat.
+        donor = (ROOT/'examples/features/K19_pocket_hole.CATPart').read_bytes()
+        made, _ = graft172.transplant(HOLED, donor, 'Pocket_Circle')
+        self.assertTrue(graft172.check(HOLED, donor, made, 'Pocket_Circle')['ok'])
+        doc = graft172.Doc(read_regions(made)[16].payload)
+        body = doc.links[doc.part()]['links']['MainTool']
+        self.assertEqual(doc.called(doc.links[doc.part()]['links']['CurrentFeature']), 'Pocket_Circle')
+        self.assertEqual((doc.objects[body]['kind'], doc.called(doc.links[body]['links']['ResultOUT'][0])),
+                         ('MechanicalTool', 'Pocket_Circle'))
+        # The list of the body still names the hole before the pocket: only the one link was led elsewhere.
+        self.assertEqual([n for n, _ in graft172.features(doc.spec)][-3:], ['Bore_Through', 'Sketch_Circle', 'Pocket_Circle'])
+
+    def test_a_feature_that_was_first_takes_a_result_here(self):
+        made, _ = graft172.transplant(PLATE, HOLED, 'Pad_Block')
+        found = graft172.check(PLATE, HOLED, made, 'Pad_Block')
+        self.assertTrue(found['ok'], found)
+        doc = graft172.Doc(read_regions(made)[16].payload)
+        chain = {doc.called(k): [doc.called(t) for t in v] for k, v in graft172.takers(doc).items()}
+        self.assertEqual(chain, {'Pad_Block': ['Pocket_Circle'], 'Pocket_Circle': ['Pad_Block_2']})
+        donor = graft172.Doc(read_regions(HOLED)[16].payload)
+        self.assertNotIn('ResultIN', donor.links[donor.find('Pad_Block')]['links'])
+        self.assertEqual(rows172.measure(doc.spec)['every_row_read'], 1)
+
+    def test_a_donor_that_numbers_its_catalogues_otherwise(self):
+        from tools import k24
+        regions = read_regions(PLATE)
+        doc = graft172.Doc(regions[16].payload)
+        spec = bytearray(doc.spec)
+        at = spec.index(doc.cut.types[0])
+        one = doc.cut.types[0][0]
+        kinds = [r for r in doc.cut.types if r[0] == one]
+        for k, record in enumerate(doc.cut.types):
+            if record[0] == one:
+                spec[at+sum(map(len, doc.cut.types[:k]))] = one+0x10      # the same catalogue under another number
+        donor = k24.assemble(regions, {16: bytes(spec)})
+        self.assertEqual(len({r[0] for r in graft172.Doc(read_regions(donor)[16].payload).cut.types}),
+                         len({r[0] for r in doc.cut.types}))
+        made, _ = graft172.transplant(HOLED, donor, 'Pocket_Circle')
+        self.assertTrue(graft172.check(HOLED, donor, made, 'Pocket_Circle')['checks']['one_number_for_each_catalogue'])
+        result = graft172.Doc(read_regions(made)[16].payload)
+        self.assertNotIn(one+0x10, {r[0] for r in result.cut.types})
+        self.assertTrue(kinds)
+
+    def test_a_long_word_is_written_as_catia_writes_one(self):
+        self.assertEqual(graft172.entry('a'*48)[:1], bytes([49]))
+        self.assertEqual(graft172.entry('a'*49)[:5], b'\x00\x31\x00\x00\x00')
+        name = 'Pocket_'+'x'*60
+        made, report = graft172.transplant(HOLED, PLATE, 'Pocket_Circle', {'Pocket_Circle': name})
+        doc = graft172.Doc(read_regions(made)[16].payload)
+        self.assertEqual(doc.alias(doc.find(name)), name)
+        self.assertEqual(rows172.measure(doc.spec)['every_row_read'], 1)
+
+    def test_two_forms_of_a_feature_that_was_never_built(self):
+        # H-193 of Corpus: CATIA leaves an input open only where it has a reason. The settled form follows that.
+        count = lambda raw, first: sum(1 for s, o in graft172.Doc(read_regions(raw)[16].payload).objects.items() if s >= first
+                                       for f in o['fields'] if f['marker'] & 0x0c and not f['marker'] & 0x10)
+        opened, report = graft172.transplant(HOLED, PLATE, 'Pocket_Circle')
+        settled, other = graft172.transplant(HOLED, PLATE, 'Pocket_Circle', form='settled')
+        self.assertEqual((report['form'], other['form'], len(opened)), ('open', 'settled', len(settled)))
+        first = report['new_serials'][0]
+        self.assertEqual((count(opened, first), count(settled, first)), (28, 20))
+        self.assertTrue(graft172.check(HOLED, PLATE, opened, 'Pocket_Circle')['ok'])
+        self.assertTrue(graft172.check(HOLED, PLATE, settled, 'Pocket_Circle', form='settled')['ok'])
+        # Each form fails the checks of the other where they differ, and only there.
+        found = graft172.check(HOLED, PLATE, settled, 'Pocket_Circle')
+        self.assertEqual([k for k, v in found['checks'].items() if not v],
+                         ['the_group_means_what_it_meant_in_the_donor', 'the_feature_itself_is_pending'])
+        for raw in (opened, settled):
+            doc = graft172.Doc(read_regions(raw)[16].payload)
+            self.assertTrue(doc.objects[doc.find('Pocket_Circle')]['flag'] & graft172.STALE)
+        with self.assertRaises(Refused):
+            graft172.transplant(HOLED, PLATE, 'Pocket_Circle', form='other')
 
     def test_a_name_the_host_has_gets_a_number(self):
         made, report = graft172.transplant(PLATE, PLATE, 'Pocket_Circle')

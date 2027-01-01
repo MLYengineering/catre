@@ -17,6 +17,8 @@ and restart. Stop at any warning.
 
 **Reach, [H-154](formats/h154.md).** 32 of 32 further native pairs are predicted exactly. In the native parts the mark is written for all 379 scalars that something depends on. Of 1,246 public parts the objects of 903 are read, R19 to R32, after the reader was freed from a list of five field heads that had held it at 85. A mark can be written in 105, all R21. Next for parts from elsewhere: the product node outside R21, references that end in `missing indirect result`, other header forms, and evidence that the bits of R21 mean the same in R19.
 
+**The transplant after Corpus, [H-208](formats/h208.md).** Five of seven deviations that Corpus found are fixed, 17 checks. `transplant(..., form='settled')` marks the new feature as CATIA marks an edit. Open: the owner of a sketch across body kinds, and a first feature whose input stands last in its row.
+
 **Dimensions written, [H-186](formats/h186.md).** `constrain186.add` writes horizontal, vertical, length, radius and distance, `align` holds every flat or upright line, `drive` changes a dimension and leaves the solving to CATIA. A stripped and rewritten sketch is driven by parameters again. Next: a feature on another plane than its donor's, and one command that takes a description of a part and writes it.
 
 **Constraint kinds, [H-185](formats/h185.md).** One byte says the kind of a sketch constraint. `outline182.tangent` writes tangency, `outline182.strip` takes the dimensions out of a sketch, and a pocket moved in from another part then takes any outline of lines and arcs at any place.
