@@ -85,9 +85,9 @@ test('a small hole in a large plate is not lost in the sums', () => {
 });
 test('a limit at a face that became part of another goes to its place', () => {
   const next = { ...BLOCK, name: 'B', profile: box(60, 0, 80, 40) }, on = (feature, more = {}) => ({ kind: 'pad', name: 'D', plane: 'XY', from: 0, to: 10, profile: box(20, 40, 30, 50), upto: { to: { at: [[0, 0, 10], [0, 0, 1]], face: { feature, face: 'end' } } }, ...more });
-  let lost = 0;
-  for (const f of ['A', 'B']) { const ops = [BLOCK, next, on(f)], r = settle(new Kernel(oc), { name: 'T', operations: ops }, null, loose); lost += built(ops).errors.length; assert.deepEqual(r.errors, {}); near(new Kernel(oc).volume(r.shape), 32000 + 1000); }
-  assert.equal(lost, 1);
+  // One that became part of another keeps its name. One that is covered is gone.
+  for (const f of ['A', 'B']) gives([BLOCK, next, on(f)], 32000 + 1000);
+  const ops = [BLOCK, { ...BLOCK, name: 'B', from: 10, to: 20 }, on('A')], r = settle(new Kernel(oc), { name: 'T', operations: ops }, null, loose); assert.equal(built(ops).errors.length, 1); assert.deepEqual(r.errors, {}); near(new Kernel(oc).volume(r.shape), 2 * V + 1000);
 });
 test('the inner wall of a tube is not its outer one', () => {
   const tube = { kind: 'pad', name: 'T', plane: 'XY', from: 0, to: 20, profile: { circle: [0, 0, 20] }, inner: [{ circle: [0, 0, 10] }] }, V = PI * 300 * 20;
@@ -104,4 +104,20 @@ test('ribs along a path that bends, with an outline beside it, at a slant and in
   gives([{ ...rib, path: line([-20, 0], [30, 0]) }], 400, [5, 0, 0]); gives([{ ...rib, profile: box(4, 0, 6, 4), path: line([0, 0], [30, 0], [30, 20]) }], 8 * (25 + 15));
   gives([{ ...rib, path: quarter }], 8 * PI / 2 * 30); gives([{ ...rib, profile: box(4, 0, 6, 4), path: quarter }], 8 * PI / 2 * 25);
   gives([{ ...turned, path: line([0, 0], [30, 0]) }], 8 * c * 30, [15, 0, 0]);
+});
+test('a broken solid is an error of the feature that broke it', () => {
+  const K = new Kernel(oc), good = K.build({ features: toFeatures({ name: 'T', operations: [BLOCK] }), parameters: [] }).state;
+  assert.equal(K.sound(good.body), true); const bad = { shape: good.body.shape, names: good.body.names, sound: false }, f = { id: 'x', type: 'fillet' };
+  assert.equal(K.broke(f, good, { ...good, body: bad }), true); assert.equal(K.broke(f, good, good), false);
+  // It was broken before, or the tool itself touches itself.
+  assert.equal(K.broke(f, { ...good, body: bad }, { ...good, body: { ...bad } }), false); assert.equal(K.broke(f, good, { ...good, body: bad, tools: { x: { tools: [bad] } } }), false);
+  const edge = [side([0, 0], [60, 0]), { feature: 'A', face: 'end' }]; gives([BLOCK, { kind: 'fillet', name: 'F', radius: 2, edges: [edge] }], V - (4 - PI) * 60);
+});
+test('without a stored solid the displayed mesh decides', () => {
+  const shown = r => { const m = r.K.mesh(r.state.body), points = [], at = new Map(), ids = []; for (let i = 0; i < m.positions.length; i += 3) { const p = [...m.positions.slice(i, i + 3)], k = p.map(x => x.toFixed(4)).join(); if (!at.has(k)) { at.set(k, points.length); points.push(p); } ids.push(at.get(k)); } const triangles = []; for (let i = 0; i < m.indices.length; i += 3) triangles.push([...m.indices.slice(i, i + 3)].map(j => ids[j])); return { points, triangles, closed: true }; };
+  const cut = { kind: 'chamfer', name: 'C', length: 2, length2: 3, edges: [[side([0, 0], [60, 0]), { feature: 'A', face: 'end' }]], either: [{}, { flip: true }] }, plan = { name: 'T', operations: [BLOCK, cut] };
+  for (const flip of [false, true]) { const r = settle(new Kernel(oc), plan, null, undefined, 1, shown(built([BLOCK, { ...cut, either: undefined, ...(flip ? { flip } : {}) }]))); assert.deepEqual([r.same, r.by, r.judged, !!r.plan.operations[1].flip], [true, 'mesh', true, flip]); }
+  const other = settle(new Kernel(oc), plan, null, undefined, 1, shown(built([BLOCK]))); assert.deepEqual([other.same, other.judged], [false, true]);
+  // No mesh, or one of nothing, says nothing.
+  for (const mesh of [null, { points: [], triangles: [] }]) { const r = settle(new Kernel(oc), plan, null, undefined, 1, mesh); assert.deepEqual([r.same, r.judged, r.tried], [false, false, 2]); }
 });

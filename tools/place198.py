@@ -362,6 +362,8 @@ class Part(names190.Part):
     """Rows by serial, the history, and the geometry beside them. `inputs` says where a definition gets what it
     refers to: 'rows' computes that too, 'stored' takes what the geometry holds and tests one definition alone."""
     inputs = 'rows'
+    # A reader sets `held` to False. Then what the rows do not say is taken from the geometry CATIA stored, and `held` is True.
+    held = None
 
     def __init__(self, rows, past=None, results=None, cells=None, kernel=None, unread=0):
         super().__init__(rows, past)
@@ -578,11 +580,23 @@ def support_plane(part, s):
     return _input(part, s, plane, lambda: part.geometry(s, Plane))
 
 
+def stored(part, s, want, why):
+    """Where the rows do not say it: what the newest result of this object holds, if it is up to date."""
+    demand(part.held is not None and part.inputs == 'rows' and (part.kind(s) or '').startswith('GSM') and not part.waits(s), why)
+    try:
+        found = part.geometry(s, want)
+    except ERRORS as exc:
+        raise Refused(why) from exc
+    part.held = True
+    return found
+
+
 def plane(part, s):
     """A GSMPlane from its definition, without looking at the geometry."""
     if part.role(s) in BASE and part.kind(part.link(s, 'TypeObject')) == 'GSMInternal':
         return BASE[part.role(s)]
-    demand(part.kind(s) == 'GSMPlane', 'not a plane')
+    if part.kind(s) != 'GSMPlane':
+        return stored(part, s, Plane, 'not a plane')
     d = part.one(s, 'TypeObject')
     kind, rev = part.kind(d), part.value(d, 'Orientation') == 1
     if kind == 'GSMPlaneOffset':
@@ -613,7 +627,7 @@ def plane(part, s):
         through = part.link(d, 'RefPoint')
         p = point(part, through) if through is not None else tuple(x*part.size(d, 'Length')/math.sqrt(dot(n, n)) for x in unit(n))
         return Plane(p, unit(n))
-    raise Refused(f'{kind} says nothing about its place')
+    return stored(part, s, Plane, f'{kind} says nothing about its place')
 
 
 def point(part, s):
@@ -630,7 +644,8 @@ def _point(part, s):
     if kind == '2DPoint':
         f, v = frame(part, part.rows[s][1]['owner']), part.value(s, 'DataBloc')
         return add(add(f.o, f.h, v[0]), f.v, v[1])
-    demand(kind == 'GSMPoint', 'not a point')
+    if kind != 'GSMPoint':
+        return stored(part, s, tuple, 'not a point')
     d = part.one(s, 'TypeObject')
     kind = part.kind(d)
     if kind == 'GSMPointCoord':
@@ -653,7 +668,7 @@ def _point(part, s):
         demand(part.link(d, 'Support') is None and not part.value(d, 'Orientation'), 'between on a support')
         a, b = (point(part, part.one(d, n)) for n in ('FirstPoint', 'SecondPoint'))
         return add(a, sub(b, a), part.size(d, 'Ratio'))
-    raise Refused(f'{kind} needs the geometry')
+    return stored(part, s, tuple, f'{kind} needs the geometry')
 
 
 def axis(part, s):
@@ -688,7 +703,8 @@ def axis(part, s):
 
 
 def _axis(part, s):
-    demand(part.kind(s) == 'GSMLine', 'not a line')
+    if part.kind(s) != 'GSMLine':
+        return stored(part, s, Line, 'not a line')
     d = part.one(s, 'TypeObject')
     kind, way = part.kind(d), -1 if part.value(d, 'Orientation') == 1 else 1
     if kind == 'GSMLinePtPt':
@@ -703,7 +719,7 @@ def _axis(part, s):
         base, n = axis(part, part.one(d, 'Curve')), tuple(part.value(d, f'NormalPlane{c}') for c in 'XYZ')
         demand(None not in n, 'an angle without the normal it is turned about')
         return Line(point(part, part.one(d, 'RefPoint')), rotate(base.d, n, way*part.size(d, 'Angle')))
-    raise Refused(f'{kind} needs the geometry')
+    return stored(part, s, Line, f'{kind} needs the geometry')
 
 
 def turns(part, feature):

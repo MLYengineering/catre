@@ -400,7 +400,16 @@ def _planes(doc, taken):
     return out
 
 
-def standing(raw, doc, ops, homes, owner):
+def _support(doc, s, field):
+    """What the sketch of a feature slides on. Nothing where its outline is no sketch, or a surface makes the solid.
+    A MultiPad names its sketch itself, the others through a row of their own."""
+    links = lambda q: doc.links[q]['links'] if q in doc.links else {}
+    found = doc.serials(links(s).get(field))
+    found = [q for t in found for q in ([t] if doc.objects[t]['kind'] in ('PRTSketch', 'Sketch') else doc.serials(links(t).get('ProfileList')))]
+    return links(links(found[0]).get('AbsoluteAxis')).get('GenerElts') if found else None
+
+
+def standing(raw, doc, ops, homes, owner, turned=()):
     """A plan that was read, with the planes of the part, and each sketch on the plane or face it follows.
 
     Only where the nine numbers are those of the plane. A sketch that was moved or turned keeps its frame: it
@@ -419,9 +428,7 @@ def standing(raw, doc, ops, homes, owner):
     for op in ops:
         new = op
         if op['kind'] in SKETCHED and id(op) in homes:
-            links = doc.links[homes[id(op)]]['links']
-            sketch = links.get('Sketch') if op['kind'] == 'hole' else (doc.serials(doc.links[links['Profile']]['links'].get('ProfileList')) or [None])[0]
-            to = doc.links[doc.links[sketch]['links']['AbsoluteAxis']]['links'].get('GenerElts')
+            to = _support(doc, homes[id(op)], 'Sketch' if op['kind'] == 'hole' else 'Profile')
             kind = doc.objects.get(to, {}).get('kind') if isinstance(to, int) else None
             if to in planes:
                 new = _led(op, [dict(plane=planes[to]['name'])], named)
@@ -436,7 +443,8 @@ def standing(raw, doc, ops, homes, owner):
                             continue
                         if other['kind'] in ('pad', 'pocket') and not ('thin' in other and ref['face'] == 'side') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
-                                tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])))
+                                to = {'start': 'end', 'end': 'start'}.get(ref['face'], ref['face']) if other['name'] in turned else ref['face']
+                                tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name'], face=to), {other['name']: other}, op['name'])))
                             except S.Refused:
                                 pass
                     new = _led(op, tries, named)

@@ -198,7 +198,7 @@ export function fromFeatures(K, doc, built, follow = true) {
         if (type !== 'simple' && type !== 'counterbored' && type !== 'countersunk') throw new Error(`a ${type} hole cannot be written yet`);
         const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last && !next ? clean(V(f.bottomAngle ?? 120)) : null,
           sunk: type === 'countersunk' ? [clean(V(f.headDepth)), clean(V(f.headAngle))] : null,
-          thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) } : null };
+          thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth), ...(f.thread.left ? { left: true } : {}) } : null };
         made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box)).map((op, i) => {
           // A plain through hole from a face is the same seen from xy, and stays there.
           const w = stand(f.sketch), down = w.led && dot(seen.d, w.p.n) < 0; if (!w.led || w.on.on && (!op.plane || !down)) return op;
@@ -346,6 +346,13 @@ function same(a, b) {
 
 // ------------------------------------------------------------ a plan as features of a document
 let serial = 0;
+// Where an operation that moves the whole solid takes a point, and the component of a direction that says whether it looks up.
+const MOVES = {
+  translate: o => p => add(p, o.by), scaling: o => p => add(o.about, mul(sub(p, o.about), o.ratio)),
+  symmetry: ({ at: [q, d] }) => p => { const n = unit(d); return sub(p, mul(n, 2 * dot(sub(p, q), n))); },
+  rotate: ({ line: [q, d], angle }) => p => { const k = unit(d), w = sub(p, q), a = angle * Math.PI / 180, c = Math.cos(a); return add(q, add(add(mul(w, c), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - c)))); },
+};
+const lead = n => n.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0);
 const fresh = p => `${p}${Date.now().toString(36)}${(serial++).toString(36)}`;
 export function sketchOf(profile) {
   const entities = [], point = (x, y) => { const e = { id: fresh('p'), type: 'point', x, y }; entities.push(e); return e.id; };
@@ -376,29 +383,65 @@ export function toFeatures(plan) {
   // The name of a face of an earlier pad or pocket as the modeller gives it.
   const named = t => {
     const m = made.get(t.feature);
-    // The new face between two others, of a fillet or chamfer.
-    if (t.between) return `${m.id}:(${t.between.map(named).sort().join('|')})`;
     if (t.face === 'stored') return `${m.id}:${t.tag}`;
-    if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${t.face}`;
+    // The same face of a copy in a row, a ring or a mirror. Which place comes next in two directions is not known.
+    if (t.copy) { const { copy: [p, i], ...own } = t, q = made.get(p); if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}.${i}`; }
+    if (!t.face) throw new Error('a face without a name');
+    if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${(m.both ? ['first', 'last'] : ['start', 'end'])[(t.face === 'end') === !m.swapped ? 1 : 0]}`;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), ring = t.circle || t.ellipse, tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
-    const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? (q.type === 'circle' || q.type === 'ellipse' && !q.p1) && (!ring || near(P(q.c), m.map(ring)) && (!t.circle || q.type === 'circle' && Math.abs(q.r - t.circle[2]) < 1e-5)) : q.type !== 'circle' && (q.type !== 'ellipse' || q.p1) && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)))); return `${m.id}:side:${e.id}`;
+    // Two curves between the same ends are told apart by their middle. Both round ones run against the clock from p1 to p2.
+    const middle = q => {
+      const a = P(q.p1), b = P(q.p2); if (q.type === 'line') return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (q.type === 'spline') return [Infinity, 0];
+      const c = P(q.c), R = Math.hypot(a[0] - c[0], a[1] - c[1]), [r1, r2, turn] = q.type === 'ellipse' ? [q.r1, q.r2, q.turn] : [R, R, 0], C = Math.cos(turn), S = Math.sin(turn), g = ([x, y]) => Math.atan2((C * (y - c[1]) - S * (x - c[0])) / r2, (C * (x - c[0]) + S * (y - c[1])) / r1), s = g(a), w = s + ((g(b) - s + 4 * Math.PI) % (2 * Math.PI)) / 2;
+      return [c[0] + r1 * Math.cos(w) * C - r2 * Math.sin(w) * S, c[1] + r1 * Math.cos(w) * S + r2 * Math.sin(w) * C];
+    };
+    const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? (q.type === 'circle' || q.type === 'ellipse' && !q.p1) && (!ring || near(P(q.c), m.map(ring)) && (!t.circle || q.type === 'circle' && Math.abs(q.r - t.circle[2]) < 1e-5))
+      : q.type !== 'circle' && (q.type !== 'ellipse' || q.p1) && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)) && (!t.via || near(middle(q), m.map(t.via))))); return `${m.id}:side:${e.id}`;
+  };
+  // How points went that lay in the solid behind the operation `after`, up to the n-th one: what moved that solid takes them along.
+  // Null where that solid is not in the body the n-th works in, or is a later one that was moved first.
+  const since = (after, n) => {
+    const ops = plan.operations, from = ops.findIndex(o => o.name === after), way = []; if (from < 0) return null;
+    let at = '', its = null, mine = null;
+    for (let i = 0; i <= Math.max(from, n); i++) {
+      const o = ops[i], moves = !o.off && MOVES[o.kind]; if (o.kind === 'body') at = o.name; else if (o.body) { at = o.into || ''; if (o.body === its && !o.off) its = at; }
+      if (i === from) its = at; if (i === n) mine = at;
+      if (moves && at === (from < n ? its : mine)) { if (from > n) return null; if (i > from) way.push(moves(o)); }
+    }
+    return its === mine ? p => way.reduce((q, f) => f(q), p) : null;
+  };
+  // The same for what a feature made, or for a copy of it, which a mirror or ring turned.
+  const went = ({ feature, copy }, n) => {
+    if (!copy) return since(feature, n);
+    const [name, i] = copy, o = by.get(name); if (!['rectpattern', 'circpattern', 'mirror'].includes(o?.kind)) return null;
+    const to = since(feature, plan.operations.indexOf(o)), on = since(name, n), axis = a => ['X', 'Y', 'Z'].map(x => +(x === a));
+    const place = o.kind === 'rectpattern' ? q => q : o.kind === 'mirror' ? MOVES.symmetry({ at: o.frame ? [o.frame[0], cross(o.frame[1], o.frame[2])] : [[0, 0, 0], PLANES[o.plane].n] }) : MOVES.rotate({ line: o.line || [[0, 0, 0], axis(o.axis)], angle: i * (o.step ?? 360 / o.count) });
+    return to && on && (q => on(place(to(q))));
   };
   const one = (op, n) => {
-    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => { try { return [named(q)]; } catch { return []; } });
-    // One face stands for all edges around it. A face that several features share can have any of their names here.
-    const edge = list => { const [a, b] = list.map(every); if (!b) return { k: 'face', f: a[0], ...(a.length > 1 ? { or: a.slice(1) } : {}) }; const all = a.flatMap(p => b.map(q => [p, q].sort())); return { k: 'edge', f: all[0], ...(all.length > 1 ? { or: all.slice(1) } : {}) }; };
+    const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => {
+      // The new face between two others, of a fillet or chamfer, goes by any of their names.
+      if (q.between) { const [a, b] = q.between.map(every), m = made.get(q.feature); return m ? a.flatMap(x => b.map(y => `${m.id}:(${[x, y].sort().join('|')})`)) : []; }
+      try { return [named(q)]; } catch { return []; }
+    });
+    // One face stands for all edges around it. A face that several features share can have any of their names here. `places` says
+    // where the face or edge lay when it was picked, for one without a name here, and `one` that a single piece is meant.
+    // `placed` goes by the places alone.
+    const edge = (list, spot) => { const [a, b] = (plan.placed && spot?.on ? list.map(() => []) : list.map(every)), more = { all: true, ...(list.some(t => t.more) ? { more: list.map(t => !!t.more) } : {}), ...(spot?.one ? { one: true } : {}), ...(spot?.on ? { on: spot.on } : {}) }; return !spot?.on?.[0]?.points && (b || !list.length) ? { k: 'edge', ...(a?.length && b.length ? { f: [a[0], b[0]].sort(), of: [a, b] } : {}), ...more } : { k: 'face', ...(a?.length ? { f: a[0] } : {}), ...(a?.length > 1 ? { or: a.slice(1) } : {}), ...more }; };
+    const carried = spot => { if (!spot?.on || !spot.after) return spot; const f = since(spot.after, n); return { ...spot, on: f ? spot.on.map(q => q.points ? { ...q, points: q.points.map(f) } : q.map(f)) : [] }; };
+    const spots = (plan.places?.[op.name] || []).map(carried), edges = () => op.edges.map((e, i) => edge(e, spots[i])), faces = () => op.faces.map((t, i) => edge([t], spots[i]));
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
     if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`), ...(op.into ? { into: made.get(`body ${op.into}`) } : {}) }); return; }
     // A solid without features. settle.js built its faces and left them as `brep`, or why it could not.
     if (op.kind === 'solid') { made.set(op.name, { id }); out.push({ id, type: 'solid', name: op.name, operation: 'add', brep: op.brep || '', ...(op.tags ? { faces: op.tags } : {}), ...(op.why ? { why: op.why } : {}) }); return; }
     if (op.kind === 'plane') { made.set(op.name, { id }); out.push({ id, type: 'plane', name: op.name, ref: refer(op.of), ...(op.axis ? { mode: 'angle', axis: op.axis, angle: op.angle } : { mode: 'offset', offset: Math.abs(op.offset), ...(op.offset < 0 ? { reverse: true } : {}) }) }); return; }
     if (op.kind === 'fillet' || op.kind === 'chamfer') made.set(op.name, { id });
-    if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
-    if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: op.length2 ? 'lengths' : 'angle', length: op.length, length2: op.length2 || op.length, angle: op.angle || 45, ...(op.flip ? { flip: true } : {}), edges: op.edges.map(edge) }); return; }
-    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: op.faces.map(t => edge([t])) }); return; }
+    if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: edges() }); return; }
+    if (op.kind === 'chamfer') { out.push({ id, type: 'chamfer', name: op.name, mode: op.length2 ? 'lengths' : 'angle', length: op.length, length2: op.length2 || op.length, angle: op.angle || 45, ...(op.flip ? { flip: true } : {}), edges: edges() }); return; }
+    if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: faces() }); return; }
     // A plane or an axis that lies anywhere becomes a plane that is fixed where it is.
     const fixed = (o, n) => { const own = AXES.find(([q]) => dist(n, PLANES[q].n) < 1e-9 && Math.hypot(...o) < 1e-9)?.[0]; if (own) return own; const q = fresh('f'); out.push({ id: q, type: 'plane', name: free(), mode: 'fixed', at: o, normal: n }); return q; };
-    if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : op.plane, features: (op.features || []).map(q => made.get(q).id) }); return; }
+    if (op.kind === 'mirror') { made.set(op.name, { id }); out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : op.plane, features: (op.features || []).map(q => made.get(q).id) }); return; }
     // What moves the whole solid. About another point, a scaling is one about the origin and a shift.
     if (op.kind === 'translate') { const [dx, dy, dz] = op.by; out.push({ id, type: 'translate', name: op.name, dx, dy, dz }); return; }
     if (op.kind === 'rotate') { out.push({ id, type: 'rotate', name: op.name, axis: fixed(...op.line), angle: op.angle }); return; }
@@ -408,17 +451,21 @@ export function toFeatures(plan) {
       if (dx || dy || dz) out.push({ id: fresh('f'), type: 'translate', name: `${op.name} about its point`, dx, dy, dz }); return;
     }
     if (op.kind === 'split') { out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
-    if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: op.faces.map(t => edge([t])), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
-    if (op.kind === 'thickness') { out.push({ id, type: 'thickness', name: op.name, faces: op.faces.map(t => edge([t])), thickness: op.thickness }); return; }
+    if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: faces(), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
+    if (op.kind === 'thickness') { out.push({ id, type: 'thickness', name: op.name, faces: faces(), thickness: op.thickness }); return; }
     if (op.kind === 'rectpattern' || op.kind === 'circpattern') {
-      const features = op.features ? op.features.map(q => made.get(q).id) : [made.get(plan.operations.slice(0, n).findLast(o => o.kind !== 'plane').name).id]; made.set(op.name, { id });
+      const features = op.features ? op.features.map(q => made.get(q).id) : [made.get(plan.operations.slice(0, n).findLast(o => o.kind !== 'plane').name).id]; made.set(op.name, { id, grid: op.count2 > 1 });
       // A direction that is no axis of the origin is the normal of a plane.
       const way = (d, one) => { const k = one ? null : ['X', 'Y', 'Z'].find((_, i) => Math.abs(Math.abs(d[i]) - 1) < 1e-9); return k ? [k, d['XYZ'.indexOf(k)] < 0] : [fixed([0, 0, 0], d), false]; };
       const [dir1, flip1] = op.dir ? way(op.dir) : [op.axis, op.sense < 0], [dir2, flip2] = op.dir2 ? way(op.dir2) : ['', false];
       out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1, flip1, count1: op.count, step1: op.step, dir2, ...(flip2 ? { flip2 } : {}), count2: op.count2 || 1, step2: op.step2 || 20 }
         : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }) }); return;
     }
-    if (op.kind === 'thread') { const wall = named(op.face), limit = op.limit.face, cap = made.get(op.limit.feature); out.push({ id, type: 'thread', name: op.name, faces: [{ k: 'face', f: wall }], depth: op.depth, pitch: op.pitch, ...((limit === 'start') === cap.up ? { reverse: true } : {}) }); return; }
+    // A thread starts at the face that limits it.
+    if (op.kind === 'thread') {
+      const { all, ...wall } = edge([op.face], spots[0]), { all: _, ...limit } = edge([op.limit], spots[1]), cap = op.limit.face, way = op.limit.feature === op.face.feature && `${op.limit.copy}` === `${op.face.copy}` && ['start', 'end'].includes(cap) ? made.get(op.limit.feature)?.way : undefined, f = way && went(op.limit, n);
+      out.push({ id, type: 'thread', name: op.name, faces: [wall], limit: f ? { ...limit, top: (cap === 'end') === lead(sub(f(add(way.o, way.n)), f(way.o))) > 0 } : limit, depth: op.depth, pitch: op.pitch, ...(op.left ? { left: true } : {}) }); return;
+    }
     const s = fresh('s'), put = (support, entities) => out.push({ id: s, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support, entities, constraints: [] });
     // The ends of an arc of an ellipse have to lie on it more closely than rounded numbers would.
     const tidy = JSON.stringify(op).includes('"ellipse"') ? x => x : clean;
@@ -437,7 +484,7 @@ export function toFeatures(plan) {
       put(support, [{ id: fresh('p'), type: 'point', x, y, hole: true }]);
       made.set(op.name, { id });
       out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: !op.down, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.next ? { mode: 'next' } : op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
-        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.counterdrill ? { holeType: 'counterdrilled', headDiameter: op.counterdrill[0], headDepth: op.counterdrill[1], headAngle: op.counterdrill[2] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
+        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.counterdrill ? { holeType: 'counterdrilled', headDiameter: op.counterdrill[0], headDepth: op.counterdrill[1], headAngle: op.counterdrill[2] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch, ...(op.thread.left ? { left: true } : {}) } } : {}) });
       return;
     }
     const led = (pr, map) => pr.circle ? { circle: [...map(pr.circle), pr.circle[2]] } : pr.ellipse ? { ellipse: pr.ellipse.map(map) } : { ...pr, points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : e[0] === 'arc' ? ['arc', ...map(e.slice(1))] : [e[0], ...e.slice(1).map(map)]) };
@@ -446,8 +493,8 @@ export function toFeatures(plan) {
       put(support, op.points.map(map).map(([x, y]) => ({ id: fresh('p'), type: 'point', x, y, hole: true })));
       out.push({ id, type: 'userpattern', name: op.name, features: op.features.map(q => made.get(q).id), sketch: s }); return;
     }
-    const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map))), top = place.n;
-    put(support, entities); made.set(op.name, { id, entities, map, up: top.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0) > 0 });
+    const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map)));
+    put(support, entities); made.set(op.name, { id, entities, map, swapped: op.swapped, both: !!op.angles?.[1], way: op.angles ? undefined : place });
     if (op.kind === 'shaft' || op.kind === 'groove') {
       // The axis of the writer is an axis of its sketch. Drawn here as a line, because a plane of its own may turn the directions.
       const a = map([0, 0]), b = map(op.axis === 'H' ? [10, 0] : [0, 10]), p = [fresh('p'), fresh('p')];
@@ -455,7 +502,8 @@ export function toFeatures(plan) {
       out.push({ id, type: op.kind, name: op.name, sketch: s, axis: '', angle1: op.angles[0], angle2: op.angles[1], ...thin }); return;
     }
     if (op.kind === 'rib' || op.kind === 'slot') {
-      // The path lies in a sketch of its own, drawn like any other.
+      // The path lies in a sketch of its own, drawn like any other. One that lies in no plane stands in the feature itself.
+      if (op.path.space) { out.push({ id, type: op.kind, name: op.name, sketch: s, along: op.path.space, ...(op.path.twist ? { twist: true } : {}), ...thin }); return; }
       const t = op.path, w = frameOf(t, by), own = frameFor(w.o, w.n), on = PLANES[t.plane] ? t.plane : fixed(w.o, w.n), to = PLANES[t.plane] ? q => q : q => to2(own, to3(w, ...q)).map(tidy), path = fresh('s');
       out.push({ id: path, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support: on, entities: sketchOf(led(t, to)), constraints: [] }, { id, type: op.kind, name: op.name, sketch: s, path, ...thin }); return;
     }
@@ -464,7 +512,7 @@ export function toFeatures(plan) {
     if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
     // Up to a face that has a name here, or to a plane that is fixed where that face lay.
     if (op.upto) {
-      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; let ref; try { ref = { k: 'face', f: named(u.face) }; } catch { ref = fixed(...u.at); } return { mode: 'plane', ref, value: 0 }; };
+      const end = (k, z) => { const u = op.upto[k]; if (!u) return { mode: op.through && z > 5000 ? 'last' : 'dim', value: z > 5000 ? 0 : z }; const names = u.face ? every(u.face) : []; return { mode: 'plane', ref: names.length ? { k: 'face', f: names[0], ...(names.length > 1 ? { or: names.slice(1) } : {}) } : fixed(...u.at), value: 0 }; };
       const limit1 = end('to', one), limit2 = end('from', two); out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: !pad, limit1, limit2 }); return;
     }
     if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, ...thin, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }

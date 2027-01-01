@@ -15,7 +15,7 @@ from math import atan2, cos, hypot, pi, sin
 
 from tools.native212 import Refused, demand
 
-KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern')
+KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern', 'CloseSurface', 'ThickSurface')
 DECIDES = 'no record shows to which side. The stored solid decides'
 DOUBTED = 'no record shows that CATIA builds it as it is built here. The stored solid decides'     # a single reading
 MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
@@ -45,6 +45,12 @@ def regions(rings):
     rings = sorted(rings, key=area, reverse=True)
     depth = [sum(S._inside(r, q) for q in rings[:n]) for n, r in enumerate(rings)]
     return [(r, [q for q, e in zip(rings, depth) if e == d+1 and S._inside(q, r)]) for r, d in zip(rings, depth) if d % 2 == 0]
+
+
+def next_inside(rings):
+    """Those that lie in none of the others."""
+    from catre import studio as S
+    return [r for r in rings if not any(q is not r and S._inside(r, q) for q in rings)]
 
 
 def twins(part, home):
@@ -361,10 +367,15 @@ def prism(doc, s, kind, name, place, rings, holder=None):
     if upto and ends['from'] > ends['to']:          # the face lies on the other side of the sketch
         demand(all(len(z) == 1 for z, _ in upto.values()), 'a leaning limit behind the sketch')
         either = dict(either=[{}]) if all(map(abs, ends.values())) else {}      # from the sketch to the face is clear, past it is not
-        ends = {'from': ends['to'], 'to': ends['from']}
+        ends, turned = {'from': ends['to'], 'to': ends['from']}, not turned
         upto = {{'from': 'to', 'to': 'from'}[k]: v for k, v in upto.items()}
+        turned = not turned
+    elif not through and ends['from'] > ends['to']:
+        # A length below zero. Each end lies where its length says (H-198), and the only solid with both ends lies between.
+        ends, either, turned = {'from': ends['to'], 'to': ends['from']}, dict(either=[{}]), not turned
     demand(ends['to']-ends['from'] > 1e-6, 'its limits leave nothing between them')
-    return {**ends, **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
+    # `turned`: what CATIA calls the end lies at `from` (H-198). studio.read takes that in.
+    return {**ends, **({'turned': True} if turned else {}), **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {}),
             **({'upto': {k: v for k, (_, v) in upto.items()}} if upto else {}), **either}
 
 
@@ -374,33 +385,38 @@ def domains(doc, s, kind, name):
     links = doc.links[s]['links']
     homes = doc.serials(links.get('Profile'))
     demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
-    place, loops, out = S._frame(doc, homes[0]), S._loops(doc, homes[0], name), []
-    from tools import sketch197
-    inside = lambda q, r: S._inside(q, r)
+    from tools import regions224, sketch197
+    home, place, out = homes[0], S._frame(doc, homes[0]), []
+    found = S._curves(doc, home)
+    clean = not (found['unread'] or found['open'] or found['branch'])
+    loops = S._loops(doc, home, name) if clean else []
     for d in doc.serials(links.get('DomainList')):
-        picked = sketch197.taken(doc.curves, d)
-        demand(picked and all(home == homes[0] for home, _ in picked), 'an outline is picked in a form that is not read')
-        names = {int(n) for _, n in picked if str(n).isdigit()}
-        mine = [r for r, held in loops if names & {doc.curves.report(e) for e in held}]
-        demand(len(mine) == 1, 'a domain does not pick one outline')
         ends = doc.links[d]['links']
         if all(not doc.objects[doc.links[q]['links']['Type']].get('value') and not S._length(doc, doc.links[q]['links']['Length']) for q in (ends['EndLimit'], ends['StartLimit'])):
             continue                                # a domain of no length, in 37 of 58 designs (H-194). It adds nothing
-        demand(mine[0] not in [shape['profile'] for shape, _ in out], 'two domains pick one outline')
-        within = [r for r, _ in loops if r is not mine[0] and inside(r, mine[0])]
-        inner = [r for r in within if not any(q is not r and inside(r, q) for q in within)]
-        out.append(({'profile': mine[0], **({'inner': inner} if inner else {})}, prism(doc, s, kind, name, place, mine, d)))
+        picked = sketch197.taken(doc.curves, d)
+        names = {int(n) for _, n in picked or () if str(n).isdigit()}
+        demand(names and all(at == home and str(n).isdigit() for at, n in picked), 'an outline is picked in a form that is not read')
+        mine = [r for r, held in loops if names & {doc.curves.report(e) for e in held}]
+        if len(mine) == 1:
+            shapes, sure = [(mine[0], next_inside([r for r, _ in loops if r is not mine[0] and S._inside(r, mine[0])]))], True
+        else:
+            # Lines that cross or branch, or several outlines. Its region is what the picked curves enclose.
+            rings, held, entire = regions224.bounded(doc.curves, home, names)
+            shapes, sure = [], entire and len(rings) == 1
+            for outer, inner in regions(rings):
+                more, runs = regions224.others(doc.curves, home, held, outer, lambda e: S._drawn(doc, e, name))
+                shapes.append((outer, next_inside(inner+more)))
+                sure = sure and not runs
+        rest = prism(doc, s, kind, name, place, [r for r, _ in shapes], d)
+        for outer, inner in shapes:
+            demand(outer not in [shape['profile'] for shape, _ in out], 'two domains pick one outline')
+            out.append(({'profile': outer, **({'inner': inner} if inner else {})}, rest if sure else either({**rest}, [{}])))
     demand(out, 'it has no domain')
     return [{'kind': kind, 'name': name if n == 0 else f'{name}_{n+1}', **place, **rest, **shape} for n, (shape, rest) in enumerate(out)]
 
 
 # ---------------------------------------------------------------- the others
-
-def sketch_in(doc, row, field):
-    found = doc.serials(doc.links[row]['links'].get(field))
-    demand(len(found) == 1 and doc.objects[found[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its outline or its path is not one sketch')
-    return found[0]
-
 
 def swept(doc, rows, s, kind, name):
     """A Rib or Slot: an outline and the curve it is carried along."""
@@ -411,11 +427,15 @@ def swept(doc, rows, s, kind, name):
     demand(not rows.link(rows.link(s, 'Direction'), 'Direction'), 'its outline keeps a pulling direction')
     for end in ('EndLimit', 'StartLimit'):
         demand(not rows.rows[rows.link(rows.link(s, end), 'Type')].get('value'), 'it ends at other geometry')
-    shape, path = sketch_in(doc, rows.link(s, 'ExtendedProfile'), 'ProfileList'), sketch_in(doc, rows.link(s, 'ExtendedCenterCurve'), 'Item')
-    place, rest = S._frame(doc, shape), dict(path=dict(S._frame(doc, path), **S._path(doc, path, name)))
-    if sizes:
-        return walls(dict(kind=kind, name=name, **place, **rest), S._ring(doc, shape, name, True), sizes)
-    return prisms(kind, name, place, regions(S._ring(doc, shape, name)), rest)
+    from tools import wire224
+    shape, path = (doc.serials(doc.links[rows.link(s, a)]['links'].get(b)) for a, b in (('ExtendedProfile', 'ProfileList'), ('ExtendedCenterCurve', 'Item')))
+    demand(len(shape) == len(path) == 1, 'its outline or its path is not one object')
+    drawn = lambda q: doc.objects[q]['kind'] in ('PRTSketch', 'Sketch')
+    paths = [dict(S._frame(doc, path[0]), **S._path(doc, path[0], name))] if drawn(path[0]) else wire224.path(doc, path[0])
+    place, rings = (S._frame(doc, shape[0]), S._ring(doc, shape[0], name, bool(sizes))) if drawn(shape[0]) else wire224.outline(doc, shape[0])
+    ops = walls(dict(kind=kind, name=name, **place, path=paths[0]), rings, sizes) if sizes else prisms(kind, name, place, regions(rings), dict(path=paths[0]))
+    # A path or an outline that is no sketch has to be confirmed.
+    return ops if drawn(path[0]) and drawn(shape[0]) else [either(op, [dict(path=p) for p in paths]) for op in ops]
 
 
 def lean(doc, rows, s, name, place):
@@ -425,24 +445,44 @@ def lean(doc, rows, s, name, place):
     demand(not any(rows.link(s, k) for k in ('Parting', 'DraftLimitingElementList', 'DraftSubDomainList', 'Neutral2')), 'it has a parting or limiting element')
     from tools import native212
     at, h, v = place().frame_of(rows.link(s, 'Neutral'))
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'SupportToDraft') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='draft', name=name, faces=faces, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
+    found = native212._faces(rows, rows.link(s, 'SupportToDraft'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='draft', name=name, **found, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
 
 
 def thicker(doc, rows, s, name, place):
     """A Thickness. The program sets a plate on each face and leaves the corner between two of them out."""
     from tools import native212
     demand(not rows.link(s, 'NonOffset') and not rows.link(s, 'ThickSkin'), 'some of its faces are left out or have a thickness of their own')
-    faces = [native212._face(rows, q, doc.called) for q in rows.link(s, 'FaceList') or []]
-    demand(faces, 'it names no face')
-    return [dict(kind='thickness', name=name, faces=faces, thickness=S_size(rows, s, 'Thickness'), either=[{}])]
+    found = native212._faces(rows, rows.link(s, 'FaceList'), doc.called, place, s)
+    demand(found['faces'], 'it names no face')
+    return [dict(kind='thickness', name=name, **found, thickness=S_size(rows, s, 'Thickness'), either=[{}])]
 
 
 def split(doc, rows, s, name, place):
     at, h, v = place().frame_of(rows.link(s, 'SplitPlane'))
     demand(own(rows, s, 'SplitType') in (0, 1), 'its side is not in a known form')
     return [dict(kind='split', name=name, at=[at, cross(h, v)], either=[{}, dict(reverse=True)])]
+
+
+def spots(part, home, count):
+    """The points of a sketch that a UserPattern goes to, and whether they are the ones a feature is offered. NbCopy
+    counts them and one more (H-194). Where those points are not as many, another sort of point can be meant."""
+    own = part.owned.get(home, ())
+    held = [*own, *(u for _, taken in part.sets(home) for u in taken)]
+    curves = [c for e in held for c in [part.curve(e)] if c]
+    tips = [q for e in own for c in [part.curve(e)] if c for q in (c.start, c.end)]
+    near = lambda v, all: any(hypot(v[0]-q[0], v[1]-q[1]) < 1e-6 for q in all)
+    ends, middles = [q for c in curves for q in (c.start, c.end)], [c.numbers[:2] for c in curves if c.kind in ('circle', 'ellipse')]
+    every = [(v[:2], part.flags(e) & 3, e in own) for e in held if part.shape(e) == 'point' for v in [part.numbers(e)] if v and len(v) >= 2]
+    free = [(v, help, mine) for v, help, mine in every if not near(v, ends)]
+    sorts = [[v for v, help, mine in every if mine and not help and not near(v, tips)], [v for v, help, _ in free if not help], [v for v, help, _ in free if not help and not near(v, middles)],
+             [v for v, _, _ in free if not near(v, middles)], [v for v, _, _ in free], [v for v, help, _ in every if not help], [v for v, _, _ in every]]
+    for n, found in enumerate(sorts):
+        found = [list(map(float, v)) for i, v in enumerate(found) if not n or not near(v, found[:i])]
+        if found and len(found) == count:
+            return found, not n
+    raise Refused('its points are not those of the sketch')
 
 
 def strewn(doc, rows, s, name, place):
@@ -453,15 +493,9 @@ def strewn(doc, rows, s, name, place):
     homes = [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) in ('PRTSketch', 'Sketch')]
     demand(len(homes) == 1, 'its points are not in one sketch')
     S._loops(doc, homes[0], name, True)             # the rows of the sketches are read once
-    part, points = doc.curves, []
-    ends = [q for e in part.owned.get(homes[0], ()) for c in [part.curve(e)] if c for q in (c.start, c.end)]
-    for e in part.owned.get(homes[0], ()):
-        v = part.numbers(e) if part.shape(e) == 'point' and not part.flags(e) & 3 else None
-        if v and len(v) >= 2 and not any(hypot(v[0]-q[0], v[1]-q[1]) < 1e-6 for q in ends):
-            points.append([float(v[0]), float(v[1])])
-    demand(points and S_size(rows, s, 'NbCopy')-1 == len(points), 'its points are not those of the sketch')
+    points, sure = spots(doc.curves, homes[0], S_size(rows, s, 'NbCopy')-1)
     # A Hole has a point of its own. Which point of another feature goes to the places, no record shows.
-    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **({} if rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
+    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **({} if sure and rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
 
 
 def S_size(rows, s, *path):
@@ -476,29 +510,61 @@ def read(doc, rows, s, name, place):
         return domains(doc, s, kind[5:].lower(), name)
     if kind in ('Rib', 'Slot'):
         return swept(doc, rows, s, kind.lower(), name)
+    if kind in ('CloseSurface', 'ThickSurface'):
+        from tools import wire224
+        return (wire224.closed if kind == 'CloseSurface' else wire224.thick)(doc, s, name)
     return dict(Draft=lean, Thickness=thicker, Split=split, UserPattern=strewn)[kind](doc, rows, s, name, place)
 
 
 # ---------------------------------------------------------------- directions of a RectPattern
 
-def along(rows, line, sense, second, place):
+def along(rows, line, sense, second, place, item=None):
     """The direction a Line1 or Line2 gives, and how it can be meant otherwise: [[x, y, z], …], the likelier first.
 
     At a plane Line1 is its horizontal direction and Sens1 1 goes along it (H-196). That alone is known. Line2 is taken
-    as the vertical one. The sense of an edge, and which direction of a face is meant, no record shows.
+    as the vertical one. The sense of an edge, and which direction of a face is meant, no record shows. Where no line is
+    named, the two directions of the sketch of the repeated feature are tried.
     """
     way = 1 if sense else -1
     demand(place, 'its direction is not given by a plane of the origin')
+    if line not in rows.rows:
+        homes = [q for q in [rows.link(item, 'Sketch'), *rows.uses(item)] if q in rows.rows and rows.kind(q) in ('PRTSketch', 'Sketch')] if item in rows.rows else []
+        demand(homes, 'its direction is not given')
+        f = place()._ask(lambda m: m.frame(place().part, homes[0]))
+        one, other = ([way*x for x in d] for d in ((f.v, f.h) if second else (f.h, f.v)))
+        return [one, back(one), other, back(other)]
     if rows.kind(line) in ('GSMPlane', 'FeatureFSUR', 'FeatureRSUR'):
+        place().part.held = False
         _, h, v = place().frame_of(line)
         one, other = ([way*x for x in d] for d in ((v, h) if second else (h, v)))
-        sure = not second and rows.kind(line) == 'GSMPlane'
+        sure = not second and rows.kind(line) == 'GSMPlane' and not place().part.held       # the side of a stored one is that of its record
         return [one] if sure else [one, back(one), other, back(other)]
     one = [way*x for x in place().line_of(line)[1]]
     return [one, back(one)]
 
 
+def short(doc, s):
+    """A feature leads to a row of which only the start is read: itself, through a row it owns, or through what its sketches draw."""
+    from tools import sketch197 as K
+    lost = {q for q, o in doc.objects.items() if o.get('opaque')}
+    if not lost:
+        return False
+    links = doc.links[s]['links']
+    thin = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'Thin'), None)
+    idle = set() if thin else {links.get(k) for k in ('ThickThin1', 'ThickThin2')}         # of a wall that is none
+    leads = lambda q: {t for to in doc.links[q]['links'].values() for t in doc.serials(to)} if q in doc.links else set()
+    near = {t for q in doc.below(s) for t in leads(q)}-idle-{q for q in lost if doc.objects[q]['kind'] == 'MFparameter'}        # names a size once more
+    kind = lambda q: K.EARLY.get(doc.objects[q]['kind'], doc.objects[q]['kind']) if q in doc.objects else ''
+    drawn = lambda q: K.SHAPES.get(kind(q)) not in (None, 'point') or 'Geom' in kind(q) or 'mported3D' in kind(q)
+    held = {q for t in near if kind(t) in K.SKETCHES for q in leads(t) if drawn(q)}
+    return bool(lost & (near | held | {q for t in held for q in doc.serials(doc.links[t]['links'].get('_FtrList'))}))
+
+
 def told(ops):
-    """A note for each operation that can be meant in several ways."""
+    """A note for each operation that can be meant in several ways, and for each thread in a sense no public part has.
+
+    `SensThread` 1 can be the hand or the way a thread runs: `RotationSide` stands beside it and is 1 in all 625 (H-194).
+    A thread changes no solid, so nothing decides."""
     why = lambda op, ways: (PART if op['kind'] in MOVED else ACTIVE) if any('off' in way for way in ways) else DOUBTED if len(ways) < 2 else SIDES if 'thin' in op else ENDS if 'profile' in ways[0] else DECIDES
-    return [f'{op["name"]}: {why(op, op["either"])}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {why(op, op["either"])}' for op in ops if 'either' in op]+[
+        f'{op["name"]}: its thread has another sense, and no record shows which. It is taken as left-hand' for op in ops if not op.get('off') and (op.get('left') or (op.get('thread') or {}).get('left'))]

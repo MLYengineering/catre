@@ -12,8 +12,9 @@ solid after the features that follow is never mistaken for it.
 The boundary is that of tools.brep206 (H-206), also where a newer version of it reads more curves and surfaces. Planes,
 cylinders, cones, spheres, tori and spline patches are handed over as they are. Every other surface and curve becomes a
 spline over the same chart, exact where it is one, else within TIGHT of what is stored, measured between the places
-where it was fitted. In the forms of R20 and before only bodies with flat faces are read. Refuses what does not close,
-or what no record states. Lengths are in mm.
+where it was fitted. The forms of R20 and before are translated into the compact one by tools.older233 (H-233). Where that
+does not read the stream, bodies with flat faces are read without any sign. Refuses what does not close, or what no record
+states. Lengths are in mm.
 """
 from functools import lru_cache
 from math import isfinite
@@ -26,6 +27,7 @@ from tools.brep206 import (BODY, CIRCLE, CONE, CYLINDER, EDGE, FACE, JET, LINE, 
 KINDS = {PLANE: 'plane', CYLINDER: 'cylinder', CONE: 'cone', SPHERE: 'sphere', TORUS: 'torus'}
 CURVES = {LINE: 'line', CIRCLE: 'circle', JET: 'jet'}
 PATCH, TIGHT, MOST = 0x34, 1e-6, 60000       # MOST: poles of one fitted surface
+LOOSE = .01                                  # mm. Corners further apart are refused
 ERRORS = (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, OverflowError, AttributeError, error)
 CAVITY = 'encloses no positive volume'
 
@@ -57,11 +59,17 @@ class Stored:
         try:
             return Compact(brep206.walk(geometry)), history
         except Open as exc:
+            first = exc
+        try:
+            from tools import older233
+            # Which results are shown is said by the history. The groups of the preface are not asked.
+            return Compact(older233.book(geometry)[0]), history
+        except ERRORS:
             from tools import place198
             kernel = place198.Kernel(geometry)
             if kernel.form == 'B2':
-                raise
-            need(kernel.book, str(exc))
+                raise first
+            need(kernel.book, str(first))
             return Flat(kernel), history
 
     def of(self, serial):
@@ -79,6 +87,14 @@ class Stored:
             return any(form.volumes(s['body'])[0] for scopes in history.values() for s in scopes if s['shown'])
         except ERRORS:
             return False
+
+    def rows_shown(self):
+        """The rows whose results are shown and hold a volume, the last result first."""
+        try:
+            form, history = self.read()
+            return [n for n, scopes in reversed(list(history.items())) if any(s['shown'] and form.volumes(s['body'])[0] for s in scopes)]
+        except ERRORS:
+            return []
 
     def shown(self):
         """All volumes among the results that are marked as shown, as one: `bodies` says of how many results. Two rows can have
@@ -146,11 +162,12 @@ def together(found):
         n += len(v['shells'])
     size = sum(v['volume'] for v in found)
     return dict(shells=shells, lumps=lumps, volume=size, area=sum(v['area'] for v in found),
-                centroid=[sum(v['volume']*v['centroid'][i] for v in found)/size for i in range(3)], faces=sum(map(len, shells)))
+                centroid=[sum(v['volume']*v['centroid'][i] for v in found)/size for i in range(3)], faces=sum(map(len, shells)),
+                width=max(v.get('width', 0.) for v in found))
 
 
 class Compact:
-    """The form of R21 and later, and of some earlier parts, as tools.brep206 reads it."""
+    """The form of R21 and later, and of some earlier parts, as tools.brep206 reads it. Older ones translated into it."""
     def __init__(self, book):
         self.book = book
 
@@ -176,8 +193,13 @@ def volume(book, tag):
     s = brep206.solid(book, tag)
     h = brep206.shape(book, s)
     wrong, total = [w for w in brep206.check(h, book) if CAVITY not in w], h.integrate()
+    # A corner can be stated up to 0.01 mm apart, in one volume of ten of R19 (H-233). That alone is no fault: everything else
+    # is asked again with this width, and the faces are sewn with it. `width` says how far they stand apart.
+    width = max(h.gap, h.slack)
+    if len(wrong) == 1 and wrong[0].startswith('corners apart') and .001 < width <= LOOSE:
+        wrong = loosely(h, book, width)
     need(not wrong, f'it does not hold together: {wrong[0] if wrong else ""}')
-    need(h.gap < .01, 'its corners are stated at different places')
+    need(width <= LOOSE, 'its corners are stated at different places')
     need(total['volume'] > 0, 'it has no volume')
     tags = [f.tag for faces in s.shells.values() for f in faces]
     need(len(set(tags)) == len(tags), 'it has a wall between two cells')
@@ -187,7 +209,24 @@ def volume(book, tag):
         need(total['shells'][mine[0]] > 0 and all(total['shells'][t] < 0 for t in mine[1:]), 'it has a shell that is turned inside out')
         lumps.append([order.index(t) for t in mine])
     shells = [[face(h, f) for f in faces] for faces in s.shells.values()]
-    return dict(shells=shells, lumps=lumps, volume=total['volume'], area=total['area'], centroid=list(total['centroid']))
+    return dict(shells=shells, lumps=lumps, volume=total['volume'], area=total['area'], centroid=list(total['centroid']), width=width)
+
+
+def loosely(h, book, width):
+    """What brep206.check leaves out once it finds corners apart: whether the edges meet and the faces close, within `width`."""
+    wrong, held = [], {}
+    for f, q in ((f, q) for faces in h.solid.shells.values() for f in faces for q in f.loops):
+        for e in {u.edge for u in q.uses}:
+            held.setdefault(e, []).append((f, q))
+    for e in h.solid.edges.values():
+        if brep206.leading(book, e) is False:
+            wrong.append(f'edge {e.tag} has another parameter in space than on its first curve')
+        elif not brep206.apart(h, e.tag, held[e.tag]) <= 2*width:
+            wrong.append(f'edge {e.tag} is stated further apart than its corners')
+    size = h.integrate()
+    if not size['spread'] <= width*size['area']:
+        wrong.append('the faces do not close')
+    return wrong
 
 
 def face(h, f):

@@ -58,11 +58,11 @@ const calls = {
   freecad() { solids(K.build(doc)); return freecad.write(K, doc, n => K.build(doc, n)); },
   importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
   solidcraft() { const more = apartFrom('A SolidCraft file from here', K.build(doc)); if (more) throw new Error(more); return solidcraft.write(K, doc, n => K.build(doc, n)); },
-  importPlan({ plan, data }) {
+  importPlan({ plan, data, mesh }) {
     const k = new Kernel(K.oc); let solid = null; k.stored = K.stored;
     if (data) try { solid = k.fromFaces(data); } catch { /* it was said where it was opened */ }
-    const r = settle(k, plan, solid, loose, data?.bodies);
-    return { features: r.features, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
+    const r = settle(k, plan, solid, loose, data?.bodies, mesh);
+    return { features: r.features, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, by: r.by, judged: r.judged, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
   },
 };
 

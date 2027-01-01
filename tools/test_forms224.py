@@ -1,9 +1,11 @@
 """H-224: features that are read and not written. Rows of parts written here, led to other planes, faces and kinds."""
 from math import cos, pi, sin
+from pathlib import Path
 import unittest
+from unittest import mock
 
 from catre import studio
-from tools import forms224, native212, sketch197
+from tools import forms224, native212, sketch197, wire224
 from tools.test_native212 import BLOCK, DESIGNS, POCKET, cap, changed, pad, plan, rect, side
 
 HOLE = dict(kind='hole', name='H', x=20, y=5, diameter=4, depth=None)
@@ -84,6 +86,13 @@ class Kinds(unittest.TestCase):
         row['fields'] = [f for f in row['fields'] if f['name'] != 'Thin']+[dict(name='Thin', value=1)]
         thin, = self.as_(doc, rows, s, 'Rib')
         self.assertEqual((thin['thin'], thin['either'], thin['profile']), ([1, 0], [dict(thin=[1, 0]), dict(thin=[0, 1])], op['profile']))
+        # Along a curve that is no sketch every reading waits for the stored solid.
+        row['fields'][-1]['value'] = 0
+        doc.objects[9000], doc.links[path] = dict(kind='GSMHelix'), dict(owner=s, links=dict(Item=9000))
+        ways = [dict(space=[['helix']]), dict(space=[['helix']], twist=True)]
+        with mock.patch.object(wire224, 'path', lambda d, q: ways):
+            op, = self.as_(doc, rows, s, 'Rib')
+        self.assertEqual((op['path'], op['either'], forms224.told([op])), (ways[0], [dict(path=w) for w in ways], [f'N: {forms224.DECIDES}']))
 
 
 class Domains(unittest.TestCase):
@@ -94,20 +103,19 @@ class Domains(unittest.TestCase):
         s = doc.find('Pad.1')
         home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links']['ProfileList'])
         loops = [(rect(0, 0, 40, 40), [1]), (dict(circle=[20, 20, 9]), [2]), (dict(circle=[20, 20, 3]), [3]), (dict(circle=[60, 10, 3]), [4])]
-        real, taken = studio._loops, sketch197.taken
+        real, curves, taken = studio._loops, studio._curves, sketch197.taken
+        doc.taken = lambda *a: dict(unread=[], open=[], branch=[], loops=loops)
         doc.links[s]['links'].update(Profile=home[0], DomainList=[s, s, s])
         doc.links[doc.links[s]['links']['Direction']]['links']['Direction'] = home[0]
         doc.serials = lambda x: x if isinstance(x, list) else [x]
         doc.curves = type('C', (), dict(report=staticmethod(lambda e: e)))
-        picks = iter([[(home[0], '1')], [(home[0], '3')], [(home[0], '4')], [(home[0], '9')]])
+        picks = iter([[(home[0], '1')], [(home[0], '3')], [(home[0], '4')]])
         try:
-            studio._loops, sketch197.taken = lambda *a: loops, lambda part, d: next(picks)
+            studio._loops, studio._curves, sketch197.taken = lambda *a: loops, doc.taken, lambda part, d: next(picks)
             ops = forms224.domains(doc, s, 'pad', 'N')
             self.assertEqual([(o['name'], len(o.get('inner', []))) for o in ops], [('N', 1), ('N_2', 0), ('N_3', 0)])
             self.assertEqual(ops[0]['inner'], [dict(circle=[20, 20, 9])])
             self.assertEqual((ops[1]['from'], ops[1]['to']), (0, 20))
-            with self.assertRaisesRegex(native212.Refused, 'does not pick one outline'):
-                forms224.domains(doc, s, 'pad', 'N')
             # A domain of no length adds nothing, and its outline is an opening all the same.
             real_length, studio._length = studio._length, lambda doc, q: 0
             try:
@@ -117,7 +125,7 @@ class Domains(unittest.TestCase):
             finally:
                 studio._length = real_length
         finally:
-            studio._loops, sketch197.taken = real, taken
+            studio._loops, studio._curves, sketch197.taken = real, curves, taken
 
     def test_an_island_in_an_opening_is_said(self):
         big, hole, island = rect(0, 0, 40, 40), dict(circle=[20, 20, 9]), dict(circle=[20, 20, 3])
@@ -219,7 +227,7 @@ class Drawn(unittest.TestCase):
 
     def test_both_kinds_of_reading_go_together(self):
         (op,), notes = self.opened(dict(self.SHAFT, angles=[90, 30]), *chain((5, 0), (20, 0), (20, 30), (5, 40)))
-        self.assertEqual((op['angles'], len(op['either'])), ([90, 30], 2))
+        self.assertEqual((op['angles'], len(op['either'])), ([90, 30], 4))
         self.assertEqual(forms224.either(dict(either=[{}, dict(angles=[30, 90])]), [dict(profile=1), dict(profile=2)])['either'],
                          [dict(profile=1), dict(profile=2), dict(angles=[30, 90], profile=1), dict(angles=[30, 90], profile=2)])
 
@@ -322,6 +330,26 @@ class Drawn(unittest.TestCase):
         self.assertIsNone(studio._side(dict(ref, at=[[1, 2], [6, 2]]), dict(op, thin=[1, 0])))
 
 
+class Spots(unittest.TestCase):
+    def test_which_points_a_user_pattern_means(self):
+        dot = lambda s, x, y, **more: lambda home: sketch197.Row(s, '2DPoint', home, 0, None, None, dict(DataBloc=[float(x), float(y)], **({'MngFlgs': bytes([more['flags']])} if more else {})), {}, {}, None)
+        free, help, ends, middle = [dot(10, 0, 0), dot(11, 5, 0)], [dot(12, 9, 9, flags=2)], [line(20, (30, 0), (40, 0)), dot(21, 30, 0), dot(22, 40, 0)], [curve(30, 'circle', 7, 7, 0, 2, 0, 2*pi, 1), dot(31, 7, 7)]
+        sketch = lambda *e: sketch197.Part.made([q(1) for q in e])
+        found = lambda count, *e: forms224.spots(sketch(*e), 1, count)
+        self.assertEqual(found(2, *free, *help, *ends), ([[0, 0], [5, 0]], True))
+        self.assertEqual(found(3, *free, *middle), ([[0, 0], [5, 0], [7, 7]], True))
+        self.assertEqual(found(2, *free, *middle), ([[0, 0], [5, 0]], False))
+        self.assertEqual(found(1, *help), ([[9, 9]], False))
+        self.assertEqual(found(4, *free, *ends), ([[0, 0], [5, 0], [30, 0], [40, 0]], False))
+        self.assertEqual(found(2, *free, dot(13, 5, 0)), ([[0, 0], [5, 0]], False))
+        # A point at the end of an edge that was taken from the solid is one of its own all the same.
+        edge = [lambda home: sketch197.Row(40, 'R7ProjectedGeometrySet', home, 0, None, None, {}, {}, dict(_FtrList=[41]), None),
+                lambda home: sketch197.Row(41, 'Imported3DGeometry', 40, 0, None, None, dict(DataType=2, DataBloc=[5.0, 0.0, 1.0, 0.0, 0.0, 9.0, 1]), {}, {}, None)]
+        self.assertEqual(found(2, *free, *edge), ([[0, 0], [5, 0]], True))
+        with self.assertRaisesRegex(native212.Refused, 'not those of the sketch'):
+            found(7, *free, *ends, *middle)
+
+
 class Limits(unittest.TestCase):
     def test_up_to_a_plane(self):
         raw = studio.write(plan([LEVEL, BLOCK, {**POCKET, 'from': 3}, dict(HOLE, depth=8)]), 'specification')[0]
@@ -353,6 +381,24 @@ class Limits(unittest.TestCase):
                 op = next(o for o in back['operations'] if o['name'] == 'B')
                 self.assertEqual((op['from'], op['to'], bool(notes)), want)
 
+    def test_lengths_below_zero(self):
+        # first length, second length, Rev: from, to, whether the end lies at `from`. A note stays where the order is turned.
+        for one, two, rev, want in ((-27, 0, 0, (-27, 0, 'start', 1)), (-27, 0, 1, (0, 27, 'end', 1)), (30, -10, 0, (10, 30, 'end', 0)), (10, -30, 0, (10, 30, 'start', 1)),
+                                    (-10, 30, 0, (-30, -10, 'end', 0)), (30, -10, 1, (-30, -10, 'start', 0)), (20, 0, 1, (-20, 0, 'start', 0))):
+            with self.subTest(one=one, two=two, rev=rev):
+                edge = dict(kind='fillet', name='F', radius=1, edges=[[cap('B'), side('B', [0, 0], [9, 0])]])
+                raw = studio.write(plan([pad('B', rect(0, 0, 9, 9), 7, **{'from': -5}), edge]), 'specification')[0]
+                rows = native212.Rows(raw)
+                for limit, value in (('EndLimit', one), ('StartLimit', two)):
+                    rows.rows[rows.link(rows.link(rows.find('B'), limit), 'Length')]['parameter']['value'] = float(value)
+                rows.field(rows.link(rows.find('B'), 'Direction'), 'Rev')['value'] = rev
+                back, notes = studio.read(rows.raw())
+                op, fillet = back['operations']
+                self.assertEqual((op['from'], op['to'], fillet['edges'][0][0]['face'], len(notes)), want)
+                self.assertNotIn('turned', op)
+        raw = changed(studio.write(plan([pad('B', rect(0, 0, 9, 9), 7), BLOCK]), 'specification')[0], 'B', 'EndLimit', 'Length', value=0.0)
+        self.assertEqual(studio.read(raw)[1], ['B: its limits leave nothing between them'])
+
     def test_a_direction_of_its_own(self):
         raw = studio.write(plan([LEVEL, BLOCK, POCKET]), 'specification')[0]
         sketch = native212.Rows(raw).uses(native212.Rows(raw).find('Pad.1'))[0]
@@ -379,7 +425,9 @@ class Limits(unittest.TestCase):
         out, lost = studio._related([low, high, edge], {id(low): 'P', id(high): 'P', id(edge): 'F'})
         first, second = out[-1]['edges'][0]
         self.assertEqual(([first['feature'], first['also'][0]['feature'], second['feature']], lost), (['P', 'P_2', 'P_2'], []))
-        self.assertEqual(studio._related([low, high, dict(edge, edges=[[cap('P')]])], {id(low): 'P', id(high): 'P'})[1], ['F: it works on a face of P, and several outlines made one'])
+        # Beside no side all of them are meant, each as a face of its own.
+        out, lost = studio._related([low, high, dict(edge, edges=[[cap('P')]])], {id(low): 'P', id(high): 'P'})
+        self.assertEqual((out[2]['edges'], lost), ([[cap('P')], [cap('P_2')]], []))
 
     def test_a_limit_that_leans(self):
         raw = studio.write(plan([dict(kind='plane', name='Q', of='XY', axis='Y', angle=10), BLOCK, POCKET]), 'specification')[0]
@@ -428,6 +476,14 @@ class Repeats(unittest.TestCase):
             self.assertIn([1, 0, 0], [list(map(abs, w['dir2'])) for w in op['either']])
         raw = changed(raw, 'R', 'Nb1', value=2)
         self.assertEqual(studio.read(led(led(raw, 'R', 'Line1', x), 'R', 'Line2', x))[1], ['R: its two directions are one'])
+
+    def test_no_line_is_named(self):
+        op, notes = self.last(led(self.raw, 'R', 'Line1'))
+        self.assertEqual((op['dir'], [w['dir'] for w in op['either']], len(notes)), ([1, 0, 0], [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]], 1))
+        self.assertEqual(self.last_notes(led(led(self.raw, 'R', 'Line1'), 'R', 'Item')), ['R: its direction is not given by a plane of the origin'])
+
+    def last_notes(self, raw):
+        return studio.read(raw)[1]
 
     def test_a_sense_that_is_no_sense(self):
         rows = native212.Rows(led(self.raw, 'R', 'Line1', 'Q'))
@@ -507,6 +563,24 @@ class Dressings(unittest.TestCase):
         self.assertIsNone(studio._side(cap('P'), dict(kind='hole', name='H')))
         self.assertTrue(pad('P', rect(0, 0, 1, 1), 1))
 
+
+
+class Turns(unittest.TestCase):
+    def test_the_side_of_a_partial_turn_is_never_silent(self):
+        shaft = dict(kind='shaft', name='S', plane='YZ', axis='V', profile=rect(5, 0, 20, 40))
+        for angles, ways in (([90, 30], 2), ([45, 45], 0), ([360, 0], 0), ([0, 120], 2)):
+            raw, report = studio.write(plan([dict(shaft, angles=angles)]))       # the way of the writer is the first reading
+            back, notes = studio.read(raw)
+            op, = back['operations']
+            self.assertEqual((op['angles'], len(op.get('either', [])), len(notes)), (angles, ways, int(ways > 0)))
+            self.assertTrue(report['read_back'])
+            if ways:
+                self.assertEqual(op['either'][1]['angles'], angles[::-1])
+
+    def test_a_part_that_waits_for_an_update_says_so(self):
+        built, waits = Path(__file__).resolve().parents[1].joinpath('examples/native/K5_13.CATPart').read_bytes(), studio.write(plan(DESIGNS['fillet']))[0]
+        self.assertNotIn('pending', studio.read(built)[0])
+        self.assertTrue(studio.read(waits)[0]['pending'])
 
 if __name__ == '__main__':
     unittest.main()
