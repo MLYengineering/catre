@@ -207,7 +207,7 @@ class Reads(unittest.TestCase):
         rows = native212.Rows(self.cut)
         s = rows.add('Solid', rows.find('Body.2'))
         rows.put(rows.find('Body.2'), '_FtrList', LIST, 0xe4, '', 'link E8', [('to', s)])
-        self.assertEqual(kinds(rows.raw()), ('pad', ['Body.2: it holds a solid without features, which is not read', 'Remove.1: its body holds nothing that is read']))
+        self.assertEqual(kinds(rows.raw()), ('pad', ['Solid.1: a solid without features, which is not read: no stored result belongs to it', 'Body.2: none of its features is read']))
 
     def test_a_part_body_that_starts_with_a_boolean(self):
         rows = native212.Rows(studio.write(plan(DESIGNS['add']))[0])

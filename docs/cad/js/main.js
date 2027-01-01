@@ -434,9 +434,17 @@ async function openFile(file) {
       // Where the tree leaves a side open, the reading that gives the stored solid is taken.
       if (tree) made = await kernel.ask('importPlan', { plan: tree, data: solid && data });
       if (made?.same) why = why.filter(t => !t.endsWith('The stored solid decides'));
-      if (tree && (made.same || !(why.length && solid))) {
+      if (made) why.push(...made.doubts);
+      // Solids without features, such as an import. CATIA has no steps for them either, so nothing is missing.
+      const solids = tree ? tree.operations.filter(o => o.kind === 'solid').length : 0, several = n => n === 1 ? 'one imported solid' : `${n} imported solids`;
+      if (made?.imported && !made.errors) {
+        const layers = tree.operations.length === 1 && solid?.how === 'features', keep = () => { openDocument({ ...blank(), name, features: made.features }); $('box').close(); }; openDocument({ ...blank(), name, features: layers ? solid.features : made.features });
+        dialog('CATPart opened', el('p', {}, `The part holds ${several(solids)} and no features. CATIA has no steps for ${solids === 1 ? 'it' : 'them'} either.`), el('p', {}, layers ? `The solid is a stack of layers. It was rebuilt as ${solid.count} features with editable sketches, and the result has the same shape.` : 'You can add features, measure and export it as STEP or STL. Without features of its own it cannot be written as a CATPart yet.'), list('Not taken over:', why),
+          el('div', { class: 'buttons' }, layers && el('button', { class: 'plain', onclick: keep }, 'Keep it as one solid'), closeButton()));
+      } else if (made?.imported && !solid) throw new Error(`Nothing in this part can be taken over yet. ${[...why, ...made.why].join('. ')}`);
+      else if (tree && (made.same || !(why.length && solid))) {
         openDocument({ ...blank(), name, features: made.features });
-        dialog('CATPart opened', el('p', {}, `${tree.operations.length} features were read from the specification tree.${made.same ? ' They give the solid that is stored in the part.' : ''}`), solid && !made.same ? el('p', {}, `They give ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), el('div', { class: 'buttons' }, closeButton()));
+        dialog('CATPart opened', el('p', {}, `${tree.operations.length - solids === 1 ? '1 feature was' : `${tree.operations.length - solids} features were`} read from the specification tree.${solids ? ` They stand on ${several(solids)}, for which CATIA has no steps either.` : ''}${made.same ? ' They give the solid that is stored in the part.' : ''}`), solid && !made.same ? el('p', {}, `They give ${fmt(made.volume, 1)} mm³, the solid stored in the part has ${fmt(solid.volume, 1)} mm³. That is normal for a part that waits for an Update in CATIA. Otherwise a feature was understood wrongly.`) : null, !solid && el('p', { class: 'note' }, `The solid stored in the part was not compared: ${unread}`), list('Not taken over:', why), el('div', { class: 'buttons' }, closeButton()));
       } else if (solid) {
         openDocument({ ...blank(), name, features: solid.features });
         dialog('CATPart opened', el('p', {}, solid.how === 'features' ? `The solid stored in the part was read and rebuilt as ${solid.count} features with editable sketches.` : 'The solid stored in the part was read. You can add features, measure it and export it as STEP or STL.'), el('p', {}, 'Its own feature tree is not understood completely, so it was left out. If the part waited for an Update in CATIA, this is the shape before it.'), list('What stopped the tree:', why),

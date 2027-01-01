@@ -23,20 +23,34 @@ export function same(K, a, b) {
     && [...p.inertia, ...p.leaning].every((x, i) => Math.abs(x - [...q.inertia, ...q.leaning][i]) < 1e-4 * most);
 }
 
-// { plan, features, shape, errors, same, tried }. `solid` is the stored solid, or null where it does not read.
-export function settle(K, plan, solid, loose = p => p) {
+// The same plan with every solid that has no features built from its faces, once, for all readings. What does not close says why.
+export function embodied(K, plan) {
+  return { ...plan, operations: plan.operations.map(({ solid, ...op }) => {
+    if (op.kind !== 'solid') return op;
+    try { const { shape, tags } = K.fromStored(solid); return { ...op, brep: K.brep(shape), tags, box: K.inside(shape, solid.box) }; } catch (e) { return { ...op, why: `its faces do not give a solid: ${K.why(e)}` }; }
+  }) };
+}
+// Solids alone, which are no features in CATIA either.
+export const imported = plan => plan.operations.length > 0 && plan.operations.every(op => op.kind === 'solid' || op.kind === 'body');
+
+// { plan, features, shape, errors, same, tried, doubts }. `solid` is the stored solid, or null where it does not read. `bodies` says of
+// how many bodies it is. One is that of the PartBody, or of the only body there is. Several are compared together.
+export function settle(K, plan, solid, loose = p => p, bodies = 1) {
+  plan = embodied(K, plan);
+  // A solid that reaches out of the box stored beside it was not read rightly.
+  const doubts = plan.operations.filter(op => op.box === false).map(op => `${op.name}: its faces reach out of the box that CATIA stored beside them`);
   const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, ...op }) => op) }];
   let first = null;
   const build = p => {
-    const features = toFeatures(p), { state, errors } = K.build({ features, parameters: [] }), shape = K.solids(state).find(([id]) => id === 'main')?.[1].shape || null;
+    const features = toFeatures(p), { state, errors } = K.build({ features, parameters: [] }), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = bodies > 1 && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
     return { plan: p, features, shape, errors, count: Object.keys(errors).length };
   };
   for (const p of solid ? ways : ways.slice(0, 1)) {
     let r = build(p);
     // A sketch whose face has another name here stands in its own place instead.
     if (r.count) { const q = build(loose(p)); if (q.count < r.count) r = q; }
-    if (solid && r.shape && !r.count && same(K, r.shape, solid)) return { ...r, same: true, tried: ways.length };
+    if (solid && r.shape && !r.count && same(K, r.shape, solid)) return { ...r, same: true, tried: ways.length, doubts };
     if (!first || r.count < first.count) first = r;
   }
-  return { ...first, same: false, tried: ways.length };
+  return { ...first, same: false, tried: ways.length, doubts };
 }

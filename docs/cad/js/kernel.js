@@ -7,6 +7,7 @@ export class Kernel {
   constructor(oc) {
     this.oc = oc;
     this.cache = [];
+    this.stored = new Map();
     this.T = oc.TopAbs_ShapeEnum;
   }
 
@@ -58,6 +59,13 @@ export class Kernel {
     // About the axes between two of them, which tells a solid from its mirror image.
     const leaning = about([[1, 1, 0], [1, 0, 1], [0, 1, 1]]);
     return { volume, area: a.Mass(), cog, inertia, leaning, box: this.box(shape) };
+  }
+  // The volume and the area, by the first integral of the kernel that gives what is expected, else by the last. The quick one
+  // can be off on faces with many knots, where the adaptive ones are slow.
+  measured(shape, volume, area) {
+    const G = this.oc.BRepGProp, first = (want, ...ways) => { let v; for (const way of ways) { const g = new this.oc.GProp_GProps(); way(g); v = g.Mass(); if (Math.abs(v - want) < 1e-5 * want) break; } return v; };
+    return [first(volume, g => G.VolumeProperties(shape, g, false, false, false), g => G.VolumeProperties(shape, g, 1e-7, false, false), g => G.VolumePropertiesGK(shape, g, 1e-7, true, true, true, false, false)),
+      area ? first(area, g => G.SurfaceProperties(shape, g, false, false), g => G.SurfaceProperties(shape, g, 1e-7, false)) : area];
   }
   volume(shape) { const g = new this.oc.GProp_GProps(); this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false); return g.Mass(); }
   box(shape) {
@@ -691,7 +699,8 @@ export class Kernel {
         return;
       }
       case 'solid': {
-        const shape = this.oc.BRepToolsWrapper.Read(f.brep), made = { shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) };
+        need(f.brep, f.why || 'the imported solid does not read');
+        const shape = this.oc.BRepToolsWrapper.Read(f.brep), made = { shape, names: this.faces(shape).map((_, i) => `${f.id}:${f.faces?.[i] ?? i}`) };
         need(!shape.IsNull(), 'the imported solid does not read');
         const how = f.operation || 'add';
         if (how === 'intersect') state.body = this.boolean('Common', body(), [made], f.id);
@@ -922,31 +931,65 @@ export class Kernel {
   }
   // A solid from trimmed faces, as catre.studio.solid reads them from a CATPart. Each face is cut from its surface with
   // the curves of its chart, then the faces are sewn. Nothing is moved or healed. (After tools/kernel206.py.)
-  fromFaces(data) {
-    const oc = this.oc, solids = data.shells.map(faces => {
-      const sew = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false); for (const f of faces) sew.Add(this.trimmed(f)); sew.Perform(new oc.Message_ProgressRange());
+  fromFaces(data) { return this.fromStored(data).shape; }
+  // The same with the record of every face, in the order of the faces of the shape. What was built once is kept.
+  fromStored(data) {
+    const key = data.tags && `${data.tags}:${data.volume}`; if (key && this.stored.has(key)) return this.stored.get(key);
+    const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
+    const shells = data.shells.map(faces => {
+      const sew = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
-      const shells = this.explore(sew.SewedShape(), 'SHELL'); if (shells.length !== 1) throw new Error('the faces of the stored solid do not form one shell'); return shells[0];
+      const all = this.explore(sew.SewedShape(), 'SHELL'); if (all.length !== 1) throw new Error('the faces of the stored solid do not form one shell');
+      for (const [f, tag] of mine) made.push([sew.IsModified(f) ? sew.Modified(f) : f, tag]); return all[0];
     });
-    if (solids.length !== 1) throw new Error('a stored solid with inner walls is not read yet');
-    let shape = new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(solids[0])).Solid(); if (this.volume(shape) < 0) shape = shape.Reversed();
-    const v = this.volume(shape); if (!(Math.abs(v - data.volume) < 1e-5 * data.volume)) throw new Error(`the rebuilt solid has ${v.toFixed(3)} mm³ instead of ${data.volume.toFixed(3)}`);
-    return shape;
+    const lumps = (data.lumps || shells.map((_, i) => [i])).map(([outer, ...walls]) => {
+      const whole = turned(shells[outer], 1); if (!walls.length) return solid(whole);
+      // The walls of a cavity look the other way. The cavity has to lie inside.
+      const op = new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(whole));
+      for (const w of walls) { const own = solid(turned(shells[w], 1)), v = this.volume(own); if (!(Math.abs(this.volume(new oc.BRepAlgoAPI_Common(solid(whole), own).Shape()) - v) < 1e-5 * v)) throw new Error('a cavity of the stored solid does not lie inside of it'); op.Add(oc.TopoDS.Shell(turned(shells[w], -1))); }
+      return op.Solid();
+    });
+    const shape = this.together(lumps.map(shape => ({ shape }))), off = (a, b) => !(Math.abs(a - b) < 1e-5 * b), [v, size] = this.measured(shape, data.volume, data.area);
+    if (off(v, data.volume)) throw new Error(`the rebuilt solid has ${v.toFixed(3)} mm³ instead of ${data.volume.toFixed(3)}`);
+    if (data.area && off(size, data.area)) throw new Error(`the rebuilt solid has ${size.toFixed(3)} mm² of surface instead of ${data.area.toFixed(3)}`);
+    const faces = this.faces(shape), ix = this.index(faces), tags = new Array(faces.length).fill(null); for (const [f, tag] of made) { const i = ix.of(f); if (i >= 0) tags[i] = tag ?? null; } ix.free();
+    const out = { shape, tags }; if (key) this.stored.set(key, out); return out;
+  }
+  // Does a stored solid stay inside the box that stands beside it in the file? Null without one.
+  inside(shape, box) {
+    if (!box) return null; const own = this.box(shape);
+    return [0, 1, 2].every(k => own[0][k] > box[0][k] - 1e-3 && own[1][k] < box[1][k] + 1e-3);
   }
   trimmed(f) {
+    if (f.kind === 'spline') return this.cutOut(f, this.patch(f), [1, 1]);
     const oc = this.oc, frame = new oc.gp_Ax3(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)); if (dot(cross(f.x, f.y), f.z) < 0) frame.YReverse();
     // Angles here, arc lengths in the file.
     const [su, sv] = f.scale, R = Math.PI, whole = face => oc.BRep_Tool.Surface(face);
     const [surface, k] = f.kind === 'plane' ? [whole(new oc.BRepBuilderAPI_MakeFace(new oc.gp_Pln(frame)).Face()), [1, 1]] : f.kind === 'cylinder' ? [new oc.Geom_CylindricalSurface(frame, f.radius), [1 / su, 1]]
       : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
       : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
-    const wires = f.loops.map(loop => {
-      const w = new oc.BRepBuilderAPI_MakeWire();
-      for (const c of f.sign > 0 ? loop : [...loop].reverse()) {
+    return this.cutOut(f, surface, k);
+  }
+  // A spline surface over the same chart, as tools/solid224.py hands it over.
+  patch(f) {
+    const oc = this.oc, n = f.poles.length, m = f.poles[0].length, grid = new oc.NCollection_Array2_gp_Pnt(1, n, 1, m), lanes = [f.u, f.v].map(q => this.lane(q));
+    f.poles.forEach((row, i) => row.forEach((p, j) => grid.SetValue(i + 1, j + 1, this.pnt(p)))); const rest = [lanes[0][0], lanes[1][0], lanes[0][1], lanes[1][1], ...f.degree, false, false];
+    if (!f.weights) return new oc.Geom_BSplineSurface(grid, ...rest);
+    const weights = new oc.NCollection_Array2_double(1, n, 1, m); f.weights.forEach((row, i) => row.forEach((w, j) => weights.SetValue(i + 1, j + 1, w))); return new oc.Geom_BSplineSurface(grid, weights, ...rest);
+  }
+  lane({ knots: k, times: t }) {
+    const oc = this.oc, knots = new oc.NCollection_Array1_double(1, k.length), times = new oc.NCollection_Array1_int(1, k.length); k.forEach((x, i) => { knots.SetValue(i + 1, x); times.SetValue(i + 1, t[i]); }); return [knots, times];
+  }
+  cutOut(f, surface, k) {
+    const oc = this.oc, wires = f.loops.map(loop => {
+      const w = new oc.BRepBuilderAPI_MakeWire(), way = loop.filter(c => !c.pole);
+      for (const c of f.sign > 0 ? way : way.reverse()) {
         const lo = Math.min(c.from, c.to), hi = Math.max(c.from, c.to), [curve, a, b] = this.charted(c, k, lo, hi), m = new oc.BRepBuilderAPI_MakeEdge(curve, surface, a, b); if (!m.IsDone()) throw new Error('an edge of the stored solid is refused');
         let e = m.Edge(); oc.BRepLib.BuildCurves3d(e); if (c.to > c.from !== f.sign > 0) e = oc.TopoDS.Edge(e.Reversed()); w.Add(e); if (!w.IsDone()) throw new Error('a loop of the stored solid is refused');
       }
-      return w.Wire();
+      if (way.length === loop.length) return w.Wire();
+      // A chart that closes to a point: the way goes on there without an edge. The kernel wants an empty one.
+      const fix = new oc.ShapeFix_Wire(w.Wire(), new oc.BRepBuilderAPI_MakeFace(surface, w.Wire(), false).Face(), 1e-5); return fix.FixDegenerated() ? fix.Wire() : w.Wire();
     });
     const made = new oc.BRepBuilderAPI_MakeFace(surface, wires[0], false); for (const w of wires.slice(1)) made.Add(w); if (!made.IsDone()) throw new Error('a face of the stored solid is refused');
     return f.member < 0 ? made.Face().Reversed() : made.Face();
@@ -955,6 +998,7 @@ export class Kernel {
     const oc = this.oc, P = (u, v) => new oc.gp_Pnt2d(u, v);
     if (c.kind === 'line') { const du = c.b[0] * ku, dv = c.b[1] * kv, s = Math.hypot(du, dv); return [new oc.Geom2d_Line(P(c.a[0] * ku, c.a[1] * kv), new oc.gp_Dir2d(du, dv)), lo * s, hi * s]; }
     if (c.kind === 'circle') { if (ku !== 1 || kv !== 1) throw new Error('a circle in a curved chart'); return [new oc.Geom2d_Circle(new oc.gp_Circ2d(new oc.gp_Ax22d(P(...c.a), new oc.gp_Dir2d(1, 0), c.turn > 0), c.radius)), lo / c.radius, hi / c.radius]; }
+    if (c.kind === 'spline') { const grid = new oc.NCollection_Array1_gp_Pnt2d(1, c.poles.length); c.poles.forEach(([u, v], i) => grid.SetValue(i + 1, P(u * ku, v * kv))); return [new oc.Geom2d_BSplineCurve(grid, ...this.lane(c), c.degree, false), lo, hi]; }
     // One quintic between two knots: six poles from the position and two derivatives at both ends.
     const n = c.knots.length, poles = [];
     for (let j = 0; j + 1 < n; j++) {

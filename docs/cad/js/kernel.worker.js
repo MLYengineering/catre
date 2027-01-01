@@ -1,7 +1,7 @@
 // Runs the modeller beside the page.
 import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
-import { settle } from './settle.js';
+import { settle, imported } from './settle.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
 import { loose } from './planes.js';
 import * as freecad from './freecad.js';
@@ -59,10 +59,10 @@ const calls = {
   importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
   solidcraft() { const more = apartFrom('A SolidCraft file from here', K.build(doc)); if (more) throw new Error(more); return solidcraft.write(K, doc, n => K.build(doc, n)); },
   importPlan({ plan, data }) {
-    const k = new Kernel(K.oc); let solid = null;
+    const k = new Kernel(K.oc); let solid = null; k.stored = K.stored;
     if (data) try { solid = k.fromFaces(data); } catch { /* it was said where it was opened */ }
-    const r = settle(k, plan, solid, loose);
-    return { features: r.features, volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, errors: Object.keys(r.errors).length };
+    const r = settle(k, plan, solid, loose, data?.bodies);
+    return { features: r.features, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, doubts: r.doubts, errors: Object.keys(r.errors).length };
   },
 };
 

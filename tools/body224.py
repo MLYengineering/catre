@@ -212,7 +212,11 @@ def layout(doc, main):
         held[b] = []
         for s in listed(b):
             if kind(s) == 'Solid':
-                notes.append(f'{names.get(b, "PartBody")}: it holds a solid without features, which is not read')
+                # It names no solid before it, so what stood there before would be lost or stand beside it: nothing says which.
+                if held[b]:
+                    notes.append(f'{doc.called(s)}: a solid without features that stands behind others, which is not read')
+                else:
+                    held[b].append(s)
             elif kind(s) not in BOXES and link(s, 'ResultOUT') is not None:
                 held[b].append(s)
     taken, out = set(), []
