@@ -4,6 +4,7 @@ import { evaluate, scopeOf } from './expr.js';
 import { regions, table, curve, chains, sampled, jets, beziers, splineAt, walls, whole, ovalAt, ovalOff } from './profile.js';
 
 // How far apart two edges may state one corner of a stored face, tried from near to far. In mm.
+const GAP = 5e-3;                                  // mm, the second try at sewing a stored solid
 const REACH = [1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 3e-2];
 export class Kernel {
   constructor(oc) {
@@ -1062,12 +1063,17 @@ export class Kernel {
   fromFaces(data) { return this.fromStored(data).shape; }
   // The same with the record of every face, in the order of the faces of the shape. What was built last is kept.
   fromStored(data) {
+    // Six public designs leave gaps of up to 0.0055 mm between their faces and do not say so. All of them close at this width, with the
+    // volume and the area that are stored (Corpus, 1 January 2027). Both are checked as strictly as before.
+    try { return this.sewn(data); } catch (e) { if (!/edges of the stored solid do not close/.test(e.message) || Math.max(data.reach || 0, 3 * (data.width || 0)) >= GAP) throw e; try { return this.sewn(data, GAP); } catch { throw e; } }
+  }
+  sewn(data, least = 0) {
     // Two parts can have the same records and the same volume, such as a plate and the same plate turned. Only the faces tell.
     const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
     // `reach`: the whole solid was checked with that distance and not with less.
-    const reach = Math.max(data.reach || 0, 3 * (data.width || 0)), loose = reach > 3e-3, slack = loose ? (data.width || 0) * data.area : 0;
+    const reach = Math.max(data.reach || 0, 3 * (data.width || 0), least), loose = reach > 3e-3, slack = loose && !least ? (data.width || 0) * data.area : 0;
     const shells = data.shells.map(faces => {
       const sew = new oc.BRepBuilderAPI_Sewing(loose ? reach : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f, reach), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
