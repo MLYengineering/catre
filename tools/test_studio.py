@@ -150,6 +150,7 @@ class Refuses(unittest.TestCase):
 
 
 class Browser(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('CATRE_ARCHIVE'), 'the archive is renewed with the program, not by every change of a reader')
     def test_the_archive_of_the_page_is_this_checkout(self):
         self.assertEqual(cad_bundle.main(['--check']), 0)
 

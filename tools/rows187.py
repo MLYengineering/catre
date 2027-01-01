@@ -16,7 +16,8 @@ from tools.older162 import LIST, Stop
 EMPTY_TABLE = b'\x7c\x03\x07\0\0\0\xfe'
 PACKED = 28          # the last version whose link rows keep the head of the older form
 
-
+# A kind of row has one type, and a type one kind, in all public parts of R19 to R21 (H-188, H-194): a catalogue and a
+# number. R18 writes the type of a row in the same form and no kind, so its kind is read here.
 def record(r):
     """E5, a length and the bytes of a type."""
     r.need(r.byte() == 0xe5, 'type record')

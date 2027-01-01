@@ -256,6 +256,18 @@ class Moves(unittest.TestCase):
         # The end face lay at 10 before, so a sketch there is on no face of the moved block by its name.
         self.assertEqual((back['operations'][-1]['plane'], back['operations'][-1]['frame'][0]), ('frame', [0, 0, 10]))
 
+    def test_a_hole_up_to_a_place_behind_a_move(self):
+        """The plane or face it ends at can have gone with the solid, and then the depth is another one."""
+        from tools.test_forms224 import led
+        from tools.test_native212 import changed
+        for before in (True, False):
+            part = Part((dict(kind='plane', name='Q', of='XY', offset=6), BLOCK, HOLE))
+            s = part.add('GSMTranslate', part.rows.body)
+            self.along(part.holds('PartBody', *(('Pad.1', s, 'H') if before else ('Pad.1', 'H', s))), s)
+            back, notes = studio.read(led(changed(part.rows.raw(), 'H', 'StartLimit', 'Type', value=4), 'H', 'Init', 'Q', path=('StartLimit',)))
+            hole = next(o for o in back['operations'] if o['kind'] == 'hole')
+            self.assertEqual((hole['depth'], hole.get('either'), len(notes)), (6, [{}] if before else None, 2 if before else 1))
+
     def test_off(self):
         part, s = self.moved()
         part.rows.put(s, 'NewActivity', 8, 0xc4, '', 'value E8', 0)

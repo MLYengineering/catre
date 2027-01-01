@@ -28,6 +28,10 @@ const calls = {
     py.FS.writeFile('/tmp/in', bytes);
     return JSON.parse(py.runPython("json.dumps(studio.solid(open('/tmp/in', 'rb').read()))"));
   },
+  mesh({ bytes }) {
+    py.FS.writeFile('/tmp/in', bytes);
+    return JSON.parse(py.runPython("json.dumps(studio.shown(open('/tmp/in', 'rb').read()))"));
+  },
   read({ bytes }) {
     py.FS.writeFile('/tmp/in', bytes);
     return JSON.parse(py.runPython("plan, notes = studio.read(open('/tmp/in', 'rb').read()); json.dumps(dict(plan=plan, notes=notes))"));

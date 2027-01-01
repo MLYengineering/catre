@@ -15,45 +15,47 @@ these parts locally. No file and no name of one is in this repository. Each line
 | features of one name told apart, [#131](https://github.com/MLYengineering/catre/pull/131) | **122** | not checked |
 | fillets and chamfers on whole faces, [#133](https://github.com/MLYengineering/catre/pull/133) | **131** | not checked |
 | next faces, splines, any plane, [#134](https://github.com/MLYengineering/catre/pull/134) | **159** | at least 19 were wrong |
-| further forms, [#136](https://github.com/MLYengineering/catre/pull/136) at [e030bcc](https://github.com/MLYengineering/catre/commit/e030bcc) | **169** | **139 right, 25 wrong**, 5 without a verdict |
-| switched-off features, moves, imported solids, open Shafts, thin walls | not counted yet | |
+| further forms, [#136](https://github.com/MLYengineering/catre/pull/136) at [e030bcc](https://github.com/MLYengineering/catre/commit/e030bcc) | **169** | 139 right, 25 wrong, 5 without a verdict |
+| switched-off features, moves, imported solids, open Shafts, thin walls, [#137](https://github.com/MLYengineering/catre/pull/137) | **189**, and **42** imported solids | **177 right**, 7 wrong, 5 without a verdict. Of the solids 41 right, 1 without a verdict |
 
-*Completely* means every feature in the tree of the part became a feature here, with at least one. *Right* means the solid these
-features give is the one CATIA stored (38) or the one it displayed (101), by the judge of H-234. Of the 25 wrong ones 16 hold
-features that are switched off in a second way, which the program did not know. That is mended, and so are the two with a moved solid.
+*Completely* means every feature in the tree of the part became a feature here, with at least one. An *imported solid* has no
+steps in CATIA either. It opens as a solid and is counted apart. *Right* means the solid these features give is the one CATIA
+stored (79) or, where that does not read, the one it displayed (98), by the judge of [H-234](../formats/h234.md).
 
-**The other 654** at e030bcc: 227 open in part, 27 are read but the modeller reports an error, 296 hold no feature that is read,
-58 are empty, 40 are refused, 6 gave no answer. Without the empty ones the base is 765.
+**The other 592** at #137: 237 open in part, 32 are read but the modeller reports an error, 274 have no feature that is read, 40 are
+refused, 9 gave no answer. 35 of them hold no solid and no feature in CATIA either.
+
+**The 7 wrong ones.** Three hold a Shaft with a pattern or a Pocket behind it. The side of a partial turn is on no record
+([H-212](../formats/h212.md)), and the program took one without a note. It builds both now. In another the modeller left a broken
+solid at the fillets and reported no error. It does now. The other three are not explained yet.
 
 ## What stops the others
 
-Messages of the program at e030bcc, by designs out of the 823. *Alone* counts the designs in which a message is the only one:
-what one form can complete by itself. *Done* says that the program reads the form now, a test holds it and a second agent attacked
-it. What that brings is known after the next count.
+Messages of the program at #137, by designs out of the 823. *Alone* counts the designs in which a message is the only one: what
+one form can complete by itself. *Done* says that the program reads the form now, a test holds it and a second agent attacked it.
+What that brings is known after the next count.
 
 | Message | Designs | Alone | Where it stands |
 |---|---:|---:|---|
-| it holds a solid without features, which is not read | 269 | 228 | **done** for R21 and later where the faces read, and for flat bodies of earlier releases. Such a solid is an operation now and features can stand on it. Open: round faces of R20 and before |
-| a row does not read: link head | 19 | 19 | in work by Corpus, and R17 and R18 with it ([H-237](https://github.com/MLYengineering/catre/issues/18)) |
-| no record shows to which side. The stored solid decides | 30 | 11 | the reader alone cannot settle it. The program does where the stored solid reads |
-| its axis is that of no round wall | 29 | 11 | built, being checked |
-| one part object is needed | 11 | 11 | open |
-| switched off in the part, left out | 19 | 10 | **done**, it stays in the tree, switched off |
-| its section does not stand on its point | 15 | 8 | built, being checked |
-| the place of what it refers to is not known: face of another feature | 37 | 7 | built, being checked |
-| its outline or its path is not one sketch | 8 | 5 | open |
-| ThickSurface, StrFunRibSweep, CloseSurface | 6, 6, 13 | 5, 4, 3 | open, they need surfaces |
-| its limits leave nothing between them | 11 | 4 | in part: a limit behind the sketch |
-| Shaft: the profile is open or branches | 11 | 4 | **done** where it ends on its axis. Beside it the stored solid decides |
-| a domain does not pick one outline | 8 | 3 | open |
-| the sketch holds curves that are not read, an ellipse | 15 | 4 | **done** for ellipses and their arcs |
-| it is a thin wall along its outline | 5 | 2 | **done**, except walls that run on into the material |
-| it works inside a further body | 16 | | **done**, at any depth |
-| Assemble is not read yet | 6 | | **done** where its body starts with material |
-| a face that no outline or limit made, faces of a Shaft, Pad, Mirror | 6 to 20 each | 2 | built, being checked |
-| none of its features is read, Chamfer, Shaft, EdgeFillet, Thread not read | 22 to 40 each | | mostly follow from another message |
-| a short row at # | 39 | | R17 and R18, in work by Corpus |
-| a translation, rotation, symmetry or scaling of the solid | no message | | **done**. It was passed over in silence, which gave wrong solids |
+| a solid without features: round or curved faces in the form of R20 and before | 127 | 91 | **done** with the reader of older streams, [H-233](../formats/h233.md). Corners that such parts state up to 0.01 mm apart are sewn that wide |
+| a solid without features: a shell that is not read, shell bits | 58 | 31 | **done**, [H-216](../formats/h216.md) and [H-233](../formats/h233.md) |
+| a row does not read: link head, a short row | 58 | 22 | **done**, R17 and R18 in [#139](https://github.com/MLYengineering/catre/pull/139), short rows here |
+| the part shows a solid that none of its bodies names | 23 | 23 | **done**: lofts, cables and ship plates open as solids. |
+| its axis is that of no round wall | 33 | 15 | **done** |
+| no record shows to which side. The stored solid decides | 31 | 12 | **done** where the stored solid does not read but the displayed mesh does |
+| one part object is needed | 11 | 11 | **done**, R17 and R18 |
+| the place of what it refers to is not known: face of another feature | 38 | 10 | **done** where the part keeps the solid the face was picked on |
+| its section does not stand on its point, its position sketch does not hold one point | 28 | 10 | **done**, the section decides |
+| MultiPad: the profile is open or branches, a domain does not pick one outline | 23 | 12 | **done** where one region has a piece of every picked element. No MultiPad could open before, by a fault of the reader |
+| the stored solid: a loop is refused, a curve is not one of its edge, corners apart | 17 | 15 | **done** in part, [H-216](../formats/h216.md) |
+| its outline or its path is not one sketch | 8 | 5 | **done** for lines, circles, helices, splines through points, joins, flat faces of a Pad |
+| the modeller: the radius does not fit, an edge that was selected is no longer there, nothing of the part is left | 7, 7, 4 | 5, 4, 4 | **done** in part: faces at the wrong end, fillets that meet in a line |
+| ThickSurface, StrFunRibSweep, CloseSurface, GSMLoft | 6, 6, 13, 8 | 5, 4, 0, 1 | **done** for ThickSurface and CloseSurface of flat and extruded outlines. Others open |
+| its points are not those of the sketch | 8 | 4 | **done** |
+| Pad: the sketch holds curves that are not read | 12 | 2 | open |
+| its limits leave nothing between them | 7 | 2 | **done** for lengths below zero |
+| it works on a face of a Pad that is not read, a face that no outline or limit made | 8 to 14 each | 1 | **done**, by name or by place |
+| none of its features is read, Chamfer, Shaft, EdgeFillet, Thread not read | 22 to 91 each | | mostly follow from another message |
 
 **Where no record shows a side.** The second direction of a pattern, a partial turn, the side of a Split, a Draft, an unequal
 chamfer, the two thicknesses of a wall, the way an open outline is closed: the field is read, but no evidence says which value means
@@ -67,7 +69,7 @@ node tools/cad/open.mjs PART [PART ...]
 ```
 
 opens parts the way the program does. For each it prints one line: `completely`, `solid`, `in part`, `not built`, `no feature`,
-`refused`, what was not read, and **`same`**: whether the features give the solid CATIA stored, by volume, area, middle, moments
+`refused`, what was not read, and **`same`**: whether the features give the solid CATIA stored, or `by: mesh` the one it displays, by volume, area, middle, moments
 about six axes, and by where every edge lies. A file is named by its place in the list only.
 
 `solid` is a part that holds imported solids and no feature, in CATIA too. It is counted apart. *Completely* with `same: false` is

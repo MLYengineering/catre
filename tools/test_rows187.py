@@ -53,6 +53,26 @@ def inline(spec):
     return bytes(out)
 
 
+def early(spec):
+    """The same in the form of R18: no kind, another order in the header, and the type of each row (H-187)."""
+    made = inline(spec)
+    doc, objects = rows187.Spec(made), b''
+    for i, (a, b) in enumerate(doc.spans):
+        o, _, tokens, _ = doc.row(i)
+        at = lambda kind, role: next(made[t.start:t.end] for t in tokens if t.kind == kind and t.role == role)
+        r = rows187.Row(made, next(t.end for t in tokens if t.kind == 'ident' and t.role == 'own'), b, [])
+        end, mark = o['frames'][1][1], (r.compact(), r.compact(), r.p)[2]
+        head = at('word', 'role')+compact(o['ident'])+compact(o['second'])+compact(o['third'])+b'\x80\1\2\3\4\x49'
+        head += bytes((o['flag'] & ~1 | bool(o['flag'] & 8), 0))+(compact(o['extra']) if o['flag'] & 8 else b'')+b'\xea'+struct.pack('<I', o['serial'])
+        objects += frame(5, made[a+6:a+7]+frame(6, head+made[mark:mark+1]+b'\x81'+made[mark+1:end])+made[end:b])
+    out = made[:doc.objects_at]+frame(4, objects+b'\xde')+made[doc.links_at:doc.directory]
+    directory = len(out)
+    out = bytearray(out+made[doc.directory:])
+    struct.pack_into('<I', out, doc.types_at-4, directory)
+    out[4] = 0x81+30
+    return bytes(out)
+
+
 class Shipped(unittest.TestCase):
     def test_r21_reads_as_before(self):
         self.assertTrue(SHIPPED)

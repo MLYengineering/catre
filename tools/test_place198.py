@@ -166,6 +166,27 @@ class Shipped(unittest.TestCase):
         self.assertGreater(place198.compare(frame(part, s), place198.expected(part, s))['tilt'], 1)
 
 
+class Stored(unittest.TestCase):
+    def test_a_plane_whose_rows_do_not_say_where_it_lies(self):
+        """The three planes under another name: their definition is GSMInternal, and the geometry of CATIA holds them."""
+        part = Part.read((ROOT/'examples/native/K5_13.CATPart').read_bytes())
+        made = {s: BASE[part.role(s)] for s in part.of_kind('GSMPlane')}
+        for s in made:
+            part.rows[s][0]['role'] = 'Plane.9'
+            with self.assertRaisesRegex(Refused, 'GSMInternal says nothing'):
+                plane(part, s)                      # the measurements compare rows with geometry, and do not mix them
+        part.held = False
+        for s, want in made.items():
+            found = plane(part, s)
+            self.assertLess(max(far(found.p, want.p), far(found.n, want.n)), 1e-9)
+            self.assertTrue(part.held)
+        part.rows[s][0]['flag'] |= 4                # it waits for an update
+        with self.assertRaises(Refused):
+            plane(part, s)
+        with self.assertRaisesRegex(Refused, 'not a line'):
+            place198.axis(part, part.of_kind('PRTSketch')[0])
+
+
 class Record(unittest.TestCase):
     def test_only_what_three_producers_have(self):
         self.assertLess(place198.RECORD.stat().st_size, 400_000)

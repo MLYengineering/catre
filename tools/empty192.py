@@ -38,7 +38,9 @@ class Refused(ValueError):
 # ---------------------------------------------------------------- bytes to rows
 
 class Plain(rows187.Row):
-    """One row, taken apart into plain values. Every byte ends up in one of them."""
+    """One row, taken apart into plain values. Every byte ends up in one of them, unless it is read `loose`."""
+    loose = False
+
     def stamp(self):
         """A count of events with one byte behind it, or the sixteen bytes of a unique name."""
         if self.b[self.p:self.p+2] == b'\xfe\xf6':
@@ -115,8 +117,17 @@ class Plain(rows187.Row):
         end = self.frame(5)
         self.need(end == self.stop, 'row end')
         o['lead'] = self.byte()
+        if o['lead'] == 3 and self.loose:           # its start alone is known (H-172). What it holds stays unread
+            o.update(kind=self.word(), role=self.word(), flag=0, opaque=True, stamp=None, ident=NONE, changed=NONE, tag=0, fields=[])
+            self.need(self.byte() == 0xea, 'serial')
+            o['serial'] = self.uint()
+            return o
         self.need(o['lead'] in (0, 2), 'a short row')
         head = self.frame(6)
+        if self.early:
+            self.early_header(o, head)
+            o.update(stamp=None, changed=o.pop('second'), made=o.pop('third'))
+            return self.plain_fields(o, end)
         o['first'], o['flag'] = self.byte(), self.byte()
         self.need(o['first'] in (0, 1, 8), 'header')
         o['kind'], o['role'] = self.word(), self.word()
@@ -135,6 +146,9 @@ class Plain(rows187.Row):
         if len(self.types) > known:
             o['brings'] = [self.types[-1][0], self.types[-1][1].hex()]
         self.need(self.p == head, 'header end')
+        return self.plain_fields(o, end)
+
+    def plain_fields(self, o, end):
         inner = self.frame(7)
         o['fields'] = []
         while self.peek() != 0xfe:
@@ -270,8 +284,21 @@ class Plain(rows187.Row):
         return [kind, self.one(older162.REAL) if kind == 6 else self.word() if kind in (11, 14) else self.compact()]
 
 
-def read(spec):
-    """A framed specification as plain data. Raises Stop where a byte is left over."""
+class Loose(Plain):
+    """A row that is only read: a short row keeps its start, and R18 has another header. None of this can be written."""
+    loose = True
+
+
+def read(spec, loose=False):
+    """A framed specification as plain data. Raises Stop where a byte is left over. `loose` gives the rows alone."""
+    if loose:
+        doc, types, rows = rows187.Spec(spec), [], []
+        kept = None if doc.inline else [[number, body.hex()] for number, body in doc.types]
+        for (a, b), (c, d) in zip(doc.spans, doc.link_spans):
+            o = Loose(spec, a, b, doc.words, types, doc.inline, doc.early).plain_object()
+            o['link'] = dict(owner=None, links=[]) if 'opaque' in o else Loose(spec, c, d, doc.words, types, doc.inline, doc.early).plain_link(o)
+            rows.append(dict(o, display=[]))
+        return dict(rows=rows, types=kept, count=doc.count)
     doc = rows187.Spec(spec)
     r = Plain(spec, 4, len(spec), doc.words)
     out = dict(form=r.compact())
