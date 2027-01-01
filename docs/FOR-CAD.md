@@ -114,7 +114,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| Rev with limit Type 3 or 6 | as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. A piece ahead that does not close the whole outline did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained | let Rev point at the material | **counted** | 6 and 7, 1 against | [H-199](../formats/h199.md) |
+| Rev with limit Type 3 or 6 | as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. The whole profile turns at once: a wall ahead has to close all outlines of the sketch together. One that closes only some of them did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained | let Rev point at the material | **counted** | 6 and 7, 1 against | [H-199](../formats/h199.md) |
 | limit Type 3 | through to the last face | as Type 2 | **checked** | 19 and 15 | [H-199](../formats/h199.md) |
 | limit Type 6 | to the next wall that closes the whole profile, to the last where none does. No design separates it from Type 2 | as Type 2 | **counted** | 9 and 8, 2 against | [H-199](../formats/h199.md) |
 

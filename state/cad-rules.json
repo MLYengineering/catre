@@ -241,7 +241,7 @@
    "id": "pocket-turns",
    "operation": "pocket, hole",
    "field": "Rev with limit Type 3 or 6",
-   "reads": "as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. A piece ahead that does not close the whole outline did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained",
+   "reads": "as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. The whole profile turns at once: a wall ahead has to close all outlines of the sketch together. One that closes only some of them did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained",
    "writes": "let Rev point at the material",
    "level": "counted",
    "designs": [
