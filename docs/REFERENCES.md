@@ -355,6 +355,12 @@ These are open questions we raised with other projects. A link records a questio
   received the identical stored face traces on the synthetic K5.13,
   A6 and A7 controls. Whether CATIA rebuilds each copy remains open.
 
+* [H-217 follow-up in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8280780884)
+  records the seven downstream chains, the Shaft tool and the three
+  selections on the eighth Pad. [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8280775452)
+  received the synthetic edge check. The [measured comparison](../formats/h217.md)
+  distinguishes source lists from edge incidence on one E5 layout.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |

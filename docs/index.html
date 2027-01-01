@@ -397,6 +397,12 @@ python3 -S -m tools.tour</code></pre>
 <p>Counting alone can mislead. In 15 of 1,294 comparisons the tool and the Solid have the same number of faces with different IDs. These offline checks include intermediate results. They cannot tell us whether CATIA has rebuilt a part.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/7e80e5046f6b8e0629110aa79cd381580cdf6bb9/formats/h215.md">Trace the nine faces at 7e80e50</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="pads217"><summary>Where do the eight missing Pad results lead?</summary>
+<p>Seven Pads feed later features. We followed their 74 starting faces through 27 steps. At the end, 50 keep their cell ID and 23 have a chain of source links to the original Pad. One face appears in a Shaft tool and drops out of the resulting Solid.</p>
+<p>One example shows why counts can mislead. Eight starting cells lead to eight descendants. One cell splits and another leaves the result. On the eighth Pad, which is already the body output, two surface selections and one edge selection account for all nine faces.</p>
+<p>This offline check explains the stored links. The original Solid entries are still missing from the naming report.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/164e995de170f456a89ad63f6abd1197c6d195e3/formats/h217.md">Follow each chain at 164e995</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>
