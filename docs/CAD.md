@@ -85,13 +85,17 @@ An opened part brings its parameters and formulas along. What CATIA adds in metr
 follow becomes a parameter here, because a formula of this program can name nothing else. A formula counts only if it gives the number
 the part stores. The dialog says how many came along. Rules and programs do not.
 
-## Change a number and keep the file
+## Change the file itself and keep the rest
 
-An opened CATPart can keep everything it holds. **File, Change dimensions in the opened CATPart** lists its lengths and angles by
+An opened CATPart can keep everything it holds. **File, Change the opened CATPart itself** lists its lengths and angles by
 their names in CATIA and writes the same file with other numbers, by [catre.universal](UNIVERSAL.md). Features this program does not
 read stay untouched. Plates of this project get a new solid and display at once: CATIA confirmed 31 of 32 such edits. In any other part the number is
 set and marked, and CATIA builds the shape at Update. One edit of that kind was taken by CATIA, on one installation. Of 995 in 372 public parts all were checked
 offline ([H-156](../formats/h156.md)).
+
+Features can be switched off and on there too, as with Deactivate in CATIA ([tools.active224](../tools/active224.py)). The two bytes it changes are
+those of the parts A4 and A5, which CATIA read as inactive and built again when they were switched on
+([second session](NATIVE-RUN-2.md)). Here the feature is marked for an Update besides, and that has not been seen by CATIA.
 
 ## Every other feature, by a macro
 

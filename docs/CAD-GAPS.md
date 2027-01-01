@@ -10,7 +10,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 |---|---|---|
 | plates CATIA opened, edited and saved: counterbored hole (K15), metric hole M8, M10, M12 (K16), rectangular pocket with one to six round ones (K9, K11, K12), [second session](NATIVE-RUN-2.md) | written as a tree without a solid | complete, with solid and display. 31 of the 32 originals of that session, 22 before. The one left is K7, whose Update failed in CATIA |
 | slotted, polygonal and notched plates, [#87](https://github.com/MLYengineering/catre/pull/87) | not in main | complete |
-| change a number in a foreign file and keep all other bytes, H-149, H-156, H-171 | no way in | **Change dimensions in the file**, also for files whose tree does not read |
+| change a number in a foreign file and keep all other bytes, H-149, H-156, H-171 | no way in | **Change the file itself**, also for files whose tree does not read |
 | limits to the last face, to the next one, to a plane or face, H-194 (165 and 100 public designs) | a fixed length, which does not follow the part | written as such limits |
 | features that are switched off, H-193 | left out without a word | written switched off, or named |
 | free and dimensioned holes, H-223 | a free hole came back with two dimensions, and nothing said so | each stays as it is, or the program says what it added |
@@ -24,6 +24,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a pattern of several features, of one further back, or of the whole solid, [H-196](../formats/h196.md) | separate copies, or refused | patterns with `Item`, or with neither field, as in 205 and 36 public designs |
 | thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
+| a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
 
 ## Open, by what it would bring
@@ -32,7 +33,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 |---|---|---|
 | **A whole tree without a solid**, [H-229](../formats/h229.md), A8 in [H-132](../formats/h132.md) | every feature is on and never built. In A8, which CATIA built, both were off and their sketches solved | a native test of both forms, also of `consistent(raw, stock=True)`. Nothing offline can decide it |
 | several features in one list, `ListSpec`, rules `pattern-several`, `mirror-copy` | read. A pattern of several features is written as one pattern for each, a mirror of features as copies | a copy of each row, which names its original. In R21 7 designs of 3 producers hold such a pattern and 37 such a mirror. Only where a pad and a pocket overlap does the solid need it |
-| features added to or taken out of a foreign file, H-172, H-183 | a new part from what was read | `graft172.transplant` and `remove183.remove` behind the dialog for dimensions. R21 only |
+| features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
 | an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | `body232.write` joined with the specification. Planes, cylinders, cones and tori |
