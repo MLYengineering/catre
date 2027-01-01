@@ -411,7 +411,21 @@ def _opened(raw):
     from tools import graft172, profile98, rows187
     found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
     demand(len(found) == 1, 'it holds no specification of a part')
-    return graft172.Doc(bytes(found[0]), rows187.Spec)
+    doc = graft172.Doc(bytes(found[0]), rows187.Spec)
+    # Two features of a part can have one name, or none. A plan needs one for each, or a face is taken from the wrong one.
+    names, used = {}, {}
+    for s, o in doc.objects.items():
+        if 'ResultOUT' not in doc.links[s]['links']:
+            continue
+        name = base = doc.alias(s) or f'{o["role"]}.{o.get("extra") or 1}'
+        while name in used:
+            used[base] += 1
+            name = f'{base}_{used[base]}'
+        used[name] = 1
+        names[s] = name
+    plain = doc.called
+    doc.called = lambda s: names.get(s) or plain(s)
+    return doc
 
 
 def _value(doc, serial, value, ident):
@@ -977,10 +991,10 @@ def read(raw):
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
         try:
             from tools import native212
-            extra, why = native212.read(raw, bodies, doc.spec)
+            extra, why = native212.read(raw, bodies, doc.spec, doc.called)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count = []
+    count, taken = [], {doc.called(s) for s in chain}
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1011,6 +1025,12 @@ def read(raw):
                 notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
         except (Refused, graft172.Refused, KeyError, StopIteration) as exc:
             notes.append(f'{name}: {exc}')
+        # A sketch with several outlines gives several operations. The further ones take names no feature has.
+        for op in out[before+1:]:
+            base, k = name, 2
+            while op['name'] in taken:
+                op['name'], k = f'{base}_{k}', k+1
+            taken.add(op['name'])
         if len(out) > before:
             if kind in ('Pocket', 'Hole') and _next(doc, s):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
