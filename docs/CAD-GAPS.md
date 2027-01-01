@@ -15,6 +15,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | features that are switched off, H-193 | left out without a word | written switched off, or named |
 | free and dimensioned holes, H-223 | a free hole came back with two dimensions, and nothing said so | each stays as it is, or the program says what it added |
 | constraints of sketches, [H-191](../formats/h191.md), [H-197](../formats/h197.md) | none. An opened sketch was a bare drawing | dimensions and ties come along and drive the sketch. 650 in the 142 parts at hand, and four stay out: their number was changed and their drawing was not |
+| writing them, the rows of [H-191](../formats/h191.md) | five kinds, copied from a generated part | 15 kinds, built row by row, with help lines. A sketch is as free or as fixed in the file as it was drawn. Equality is not written, R21 has no such row |
 | a further body made of cuts alone, two public designs | only the first cut was taken away, not its copies | all of them |
 | a cut up to next in front of which something stands that does not close its outline, [H-199](../formats/h199.md), 4 public designs | that piece was cut | the cut goes the other way, where the stored solid bears it out |
 | a limit at a distance from a plane or face | refused | read. What it was measured from is then a fixed place |
@@ -25,7 +26,6 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 
 | Finding | What the program does today | What it needs |
 |---|---|---|
-| **Writing the constraints of sketches**, 15 kinds with their complete rows, [H-191](../formats/h191.md), [H-185](../formats/h185.md) | 18 kinds are read. Five are written, and the program says how many a file leaves out | the rows of `constraints191.recipe`. Symmetry, coincidence, tangency and parallel would bring the most |
 | **A whole tree without a solid**, [H-229](../formats/h229.md), A8 in [H-132](../formats/h132.md) | every feature is on and never built. In A8, which CATIA built, both were off and their sketches solved | a native test of both forms, also of `consistent(raw, stock=True)`. Nothing offline can decide it |
 | several features, or the whole solid, in a pattern or mirror, rules `pattern-several`, `pattern-solid`, `mirror-copy` | read. Written as separate features, place by place | `ListSpec` and a copy of each row |
 | features added to or taken out of a foreign file, H-172, H-183 | a new part from what was read | `graft172.transplant` and `remove183.remove` behind the dialog for dimensions. R21 only |

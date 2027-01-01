@@ -360,7 +360,7 @@ def checked(plan):
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
-    from tools import body224
+    from tools import body224, held224
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
@@ -382,7 +382,7 @@ def checked(plan):
         elif kind == 'plane':
             new = plane224.checked(op, name, called)
         elif kind in NATIVE:
-            new = _native({k: v for k, v in op.items() if k != 'off'}, name, before, called)
+            new = _native({k: v for k, v in op.items() if k not in ('off', 'ties', 'aids')}, name, before, called)
         elif kind == 'hole':
             new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
                        diameter=_number(op.get('diameter'), name, 0.01),
@@ -427,6 +427,10 @@ def checked(plan):
                 demand(abs(a+b) < CLOSE and not ends, f'{name}: a mirrored extent is as long to both sides')
                 new['mirrored'] = True
             new.update(ends)
+        if op.get('ties') is not None and 'profile' in new:
+            new.update(held224.checked(op, new, name))
+            for p in (new['profile'], *new.get('inner', [])):
+                p.pop('constraints', None)           # said once
         new.update(stand)
         if op.get('off'):
             demand(kind not in ('plane', 'body') and len(out) > 0, f'{name}: it cannot be switched off')
@@ -1175,7 +1179,7 @@ def _with_words(spec, words):
 
 def _specification(plan):
     from tools import graft172
-    from tools import body224, curve224, limits224, native212, plane224
+    from tools import body224, curve224, held224, limits224, native212, plane224
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
@@ -1203,7 +1207,7 @@ def _specification(plan):
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed)))
+        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed)))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -1921,7 +1925,8 @@ def _faces(refs):
 
 
 def agrees(plan, other):
-    """The differences between two plans. Nothing is left out: an empty list means one design."""
+    """The differences between two plans. An empty list means one design. What holds a sketch is not compared, it
+    is counted in the report of `write`."""
     from tools import body224, plane224
     mine, theirs = (body224.canonical(p['operations']) for p in (plan, other))
     if len(mine) != len(theirs):
@@ -1934,7 +1939,7 @@ def agrees(plan, other):
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
         elif a['kind'] in (*NATIVE, *body224.KINDS):
             flat = lambda v: sum(map(flat, v), []) if isinstance(v, (list, tuple)) else flat([v[k] for k in sorted(v)]) if isinstance(v, dict) else [v]
-            for k in sorted(set(a) | set(b)):
+            for k in sorted((set(a) | set(b))-{'ties', 'aids'}):
                 if k == 'profile':
                     same = _same(a[k], b[k])
                 elif k == 'path':
@@ -2033,6 +2038,7 @@ def _complete(plan):
 
 def _sized(plan):
     """The plan with the thickness of its plate where a pocket runs to the last face. The writers of complete parts take numbers."""
+    plan = dict(plan, operations=[{k: v for k, v in op.items() if k not in ('ties', 'aids')} for op in plan['operations']])       # it holds its sketches in a way of its own
     first = plan['operations'][0]
     if first['kind'] != 'pad' or first.get('plane') != 'XY' or not any(op.get('through') for op in plan['operations']):
         return plan
@@ -2103,6 +2109,19 @@ def write(plan, route=None):
         if pattern224.simpler(plan):
             report['complete_with_single_holes'] = True
     return raw, report
+
+
+def saved(plan):
+    """`write` for the program. A constraint that cannot be written does not keep a part from being saved: then the sketches get
+    the constraints the generators give them, and `constraints_not_taken` of the report says why."""
+    try:
+        return write(plan)
+    except Refused as exc:
+        if not any('ties' in op for op in plan.get('operations', ())):
+            raise
+        bare = dict(plan, operations=[{k: v for k, v in op.items() if k not in ('ties', 'aids')} for op in plan['operations']])
+        raw, report = write(bare)
+        return raw, dict(report, constraints_not_taken=str(exc))
 
 
 def dimensions(raw):

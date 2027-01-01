@@ -82,5 +82,46 @@ function one(f, frame, from, shared) {
     const n = { id: fresh('c'), type, refs, ...(c.value === undefined ? {} : { value: Math.round(c.value * 1e9) / 1e9 }), ...(c.rim ? { rim: c.rim } : {}), ...(c.reference ? { reference: true } : {}) }, key = JSON.stringify([type, [...refs].sort(), n.value]);
     if (seen.has(key)) { back(false); continue; } if (!holds({ ...n, reference: undefined })) { back(true); continue; } seen.add(key); constraints.push(n); if (!c.minted) told++;
   }
-  return { entities, constraints, left, told };
+  // A distance of two lines came with `parallel`, because the solver keeps the two apart. Where both are level anyway it says nothing.
+  const idle = new Solver({ entities, constraints }, Number).analyse().redundant, apart = new Set(constraints.filter(c => c.type === 'distance').map(c => [...c.refs].sort().join()));
+  return { entities, constraints: constraints.filter(c => !(c.type === 'parallel' && idle.has(c.id) && apart.has([...c.refs].sort().join()))), left, told };
+}
+
+// ------------------------------------------------------------ and back into a part
+// The constraints of a sketch for one operation of a plan, as tools.held224 takes them. `rings` are its outlines, the outer one
+// first, `map` leads from the sketch to the plan. A sketch without any gives nothing, and the writer places it as it always did.
+// What follows from others is left out, because CATIA calls a sketch that says something twice wrong.
+const TAKES = { coincident: 'PP PL PC', concentric: 'PC CC', tangent: 'CL LC CC', parallel: 'LL', perpendicular: 'LL', horizontal: 'L', vertical: 'L', midpoint: 'PL', symmetric: 'PPL LLL', equidistant: 'LLP PPP', fix: 'P L C', length: 'L', distance: 'PP PL LL CC CL LC CP PC', distanceX: 'PP', distanceY: 'PP', radius: 'C', diameter: 'C', angle: 'LL' };
+export function ties(sketch, rings, map, V) {
+  if (!sketch.constraints?.length) return {};
+  const ent = new Map(sketch.entities.map(e => [e.id, e])), P = id => map([ent.get(id).x, ent.get(id).y]), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, aids = [], out = [], round = v => Math.round(v * 1e9) / 1e9;
+  // H and V of this sketch in the plan: the same, each other, or no axis there.
+  const o = map([0, 0]), axis = [[1, 0], [0, 1]].map(d => { const p = map(d), w = [p[0] - o[0], p[1] - o[1]], i = Math.abs(w[1]) < 1e-9 ? 0 : Math.abs(w[0]) < 1e-9 ? 1 : -1; return i < 0 ? null : 'HV'[i]; }), way = { H: axis[0], V: axis[1] };
+  const fixed = k => k === 'O' ? (near(o, [0, 0]) ? 'O' : null) : way[k] && Math.abs(o[way[k] === 'H' ? 1 : 0]) < 1e-9 ? way[k] : null;
+  const names = rings.map((_, k) => k || ''), edge = id => { for (const [k, ring] of rings.entries()) { const i = ring.findIndex(c => c.id === id); if (i >= 0) return `${names[k]}e${i}`; } return null; };
+  const centre = id => { const e = ent.get(id); return edge(id) ? edge(id).replace('e', 'c') : e.type === 'circle' && name(id) ? `${name(id)}c` : null; };
+  const aid = (...a) => { const k = aids.findIndex(b => JSON.stringify(b) === JSON.stringify(a)); return `a${k < 0 ? aids.push(a) - 1 : k}`; };
+  function name(id) {
+    if (FIXED[id]) return fixed(id); const e = ent.get(id); if (!e) return null;
+    if (e.type !== 'point') return edge(id) || (!e.construction && !e.axis ? null : e.type === 'line' ? aid('line', ...P(e.p1), ...P(e.p2)) : e.type === 'circle' ? aid('circle', ...P(e.c), e.r) : null);
+    for (const [k, ring] of rings.entries()) for (const [i, c] of ring.entries()) {
+      if (c.a && ring.length > 1 && near(map(c.a), P(id))) return `${names[k]}p${i}`;
+      if ((c.kind === 'arc' || c.kind === 'circle') && near(map(c.c), P(id))) return `${names[k]}c${i}`;
+    }
+    return aid('point', ...P(id));
+  }
+  const sort = r => r === 'O' || /[pqc]\d*$/.test(r) && !/^a\d+$/.test(r) ? 'P' : r === 'H' || r === 'V' ? 'L' : r[0] === 'a' ? { line: 'L', point: 'P', circle: 'C' }[aids[+r.slice(1)][0]] : (([, k, i]) => rings[+k || 0][+i].kind === 'line' ? 'L' : ['arc', 'circle'].includes(rings[+k || 0][+i].kind) ? 'C' : '?')(r.match(/^(\d*)e(\d+)$/));
+  const solver = new Solver(sketch, V), idle = solver.analyse().redundant, pair = refs => [...refs].sort().join(), apart = new Set(sketch.constraints.filter(c => c.type === 'distance' && !c.reference).map(c => pair(c.refs))), seen = new Set();
+  for (const c of sketch.constraints) {
+    // A distance of two lines keeps them parallel in CATIA.
+    if (c.reference || idle.has(c.id) || solver.bad[c.id] || c.type === 'parallel' && apart.has(pair(c.refs))) continue;
+    const before = aids.length, drop = () => { aids.length = before; }; let type = c.type, refs = c.refs.map(r => type === 'distance' && !c.rim && !FIXED[r] && ['circle', 'arc'].includes(ent.get(r)?.type) ? centre(r) : name(r));
+    if (refs.some(r => !r) || new Set(refs).size < refs.length) { drop(); continue; }
+    if (type === 'horizontal' || type === 'vertical') { const a = way[type === 'horizontal' ? 'H' : 'V']; if (!a || refs.length > 1) { drop(); continue; } type = a === 'H' ? 'horizontal' : 'vertical'; }
+    let kinds = refs.map(sort).join(''); const good = TAKES[type]?.split(' ') || [];
+    if (!good.includes(kinds)) { refs = [...refs].reverse(); kinds = refs.map(sort).join(''); } if (!good.includes(kinds)) { drop(); continue; }
+    if (type === 'distanceX' || type === 'distanceY') { const a = way[type === 'distanceX' ? 'H' : 'V']; if (!a) { drop(); continue; } type = 'distance'; refs.push(a); }
+    const t = [type, ...refs, ...(c.value === undefined ? [] : [round(V(c.value))])], key = JSON.stringify(t); if (seen.has(key)) { drop(); continue; } seen.add(key); out.push(t);
+  }
+  return { ties: out, ...(aids.length ? { aids: aids.map(([k, ...v]) => [k, ...v.map(round)]) } : {}) };
 }
