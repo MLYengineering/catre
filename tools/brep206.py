@@ -1,0 +1,846 @@
+"""H-206. Read one stored solid of CGMGeom as an oriented boundary graph. Read-only.
+
+    python3 -S -m tools.brep206 PART            every solid of the stream, one summary each
+    python3 -S -m tools.brep206 PART --full     the last solid with byte ranges and references
+
+The specification, the history, the display and STEP are not consulted.
+Positions are zero-based and half-open in the logical CGMGeom stream.
+Lengths are in mm. A carrier (surface, curve) is unbounded or wider than the
+face, a face is what its loops leave of it. Unsupported records raise
+`Open`, nothing is guessed from coordinates.
+
+Record framing and the compact references follow cadmpeg docs/formats/catia.md
+sections 5.9 to 5.14 and 6.7 (CC BY 4.0). The orientation rules are measured
+here, see formats/h206.md.
+"""
+import argparse
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+import json
+from math import acos, asin, atan2, cos, dist, fsum, hypot, isfinite, pi, sin, sqrt, tau
+from pathlib import Path
+from struct import error as StructError, unpack_from
+
+PLANE, CYLINDER, CONE, SPHERE, TORUS = 0x27, 0x28, 0x29, 0x2a, 0x2b
+NAMES = {PLANE: 'plane', CYLINDER: 'cylinder', CONE: 'cone', SPHERE: 'sphere', TORUS: 'torus'}
+# A fillet, chamfer, offset or alias names the surface it results in first.
+CONSTRUCTION = {0x2e: 'alias', 0x30: 'offset', 0x37: 'fillet', 0x38: 'chart alias', 0x3b: 'chamfer'}
+LINE, CIRCLE = 0x18, 0x19
+SOLID, REGION, SHELL, FACE, LOOP, EDGE, VERTEX = 0x65, 0x60, 0x61, 0x5f, 0x62, 0x5e, 0x5d
+POINT, STATION, BODY = 5, 6, 0x5b
+
+
+class Open(ValueError):
+    """A record this reader does not claim to understand."""
+
+
+def need(ok, why):
+    if not ok:
+        raise Open(why)
+
+
+@dataclass(frozen=True)
+class Record:
+    tag: int
+    kind: int
+    flags: int
+    start: int            # of the framed record
+    body: int             # of the payload
+    end: int
+    data: bytes
+
+
+@dataclass
+class Book:
+    records: dict
+    begin: int            # first record
+    end: int              # first byte that is not a record
+    size: int
+
+    def get(self, tag, *kinds):
+        need(tag in self.records, 'reference to no record')
+        r = self.records[tag]
+        need(not kinds or r.kind in kinds, f'class {r.kind:02x} where {"/".join("%02x" % k for k in kinds)} is expected')
+        return r
+
+
+def walk(cgm):
+    """The run of allocations. Keeps the place where it stops, which is not always the end."""
+    need(len(cgm) > 9 and cgm[0] == 1 and unpack_from('<I', cgm, 1)[0] == len(cgm)-5, 'not a CGM allocation stream')
+    pos = 5
+    for _ in range(2):
+        need(pos+4 <= len(cgm), 'stream header')
+        pos += 4+unpack_from('<I', cgm, pos)[0]
+    first = [i for i in range(pos, min(pos+4096, len(cgm)-8))
+             if cgm[i:i+3] in (b'\xb2\x03\x27', b'\xb2\x13\x27') and cgm[i-11:i-8] == b'\xa8\x06\x7a']
+    need(len(first) == 1, 'no allocation run, an older object stream')
+    begin = pos = first[0]
+    tag, out = 0, {}
+    while pos+5 <= len(cgm):
+        lead, flags, kind = cgm[pos:pos+3]
+        if 0xb2 <= lead <= 0xb5:
+            width, base, size = lead-0xb1, pos+4, cgm[pos+3]
+        elif 0xa5 <= lead <= 0xa8 and pos+7 <= len(cgm):
+            width, base, size = lead-0xa4, pos+7, unpack_from('<I', cgm, pos+3)[0]
+        else:
+            break
+        end, token = base+width+size, cgm[base:base+width]
+        if flags not in (3, 19, 131, 147) or end > len(cgm) or len(token) < width:
+            break
+        if width == 1 and token[0] & 3 == 1:
+            step = token[0] >> 2
+        elif width > 1 and token[0] == 4*(width-1):
+            step = int.from_bytes(token[1:], 'little')
+        else:
+            break
+        if not step:
+            break
+        tag += step
+        out[tag] = Record(tag, kind, flags, pos, base+width, end, cgm[base+width:end])
+        pos = end
+    return Book(out, begin, pos, len(cgm))
+
+
+def token(tag, data, i):
+    """One reference, a distance back or forward from the record that holds it."""
+    need(i < len(data), 'reference outside record')
+    f = data[i]
+    i += 1
+    if f & 1:
+        n = f >> 2
+    else:
+        width = f >> 2
+        need(1 <= width <= 3 and i+width <= len(data), 'reference width')
+        n = int.from_bytes(data[i:i+width], 'little')
+        i += width
+    return (tag+1+n if f & 2 else tag-n), i
+
+
+def counter(data, i):
+    """A list length: 80+n in one byte, else a mask of the bytes that follow."""
+    need(i < len(data), 'empty record')
+    lead = data[i]
+    i += 1
+    if lead >= 0x80:
+        return lead-0x80, i
+    need(lead & 7 == 0 and 1 <= lead >> 3 <= 7, 'count')
+    n = 0
+    for k in range(3):
+        if lead >> 3+k & 1:
+            need(i < len(data), 'count')
+            n |= data[i] << 8*k
+            i += 1
+    return n, i
+
+
+def refs(r, n=None):
+    """The references at the head of a record and the position behind them. n=None reads a counted list."""
+    i = 0
+    if n is None:
+        n, i = counter(r.data, 0)
+    out = []
+    for _ in range(n):
+        target, i = token(r.tag, r.data, i)
+        out.append(target)
+    return out, i
+
+
+def sign(data, i):
+    """A stored plus or minus one, as i16 or in one byte. Returns value and end."""
+    if data[i:i+2] in (b'\x01\0', b'\xff\xff'):
+        return (1 if data[i] == 1 else -1), i+2
+    if data[i:i+1] in (b'\x05', b'\x03'):
+        return (1 if data[i] == 5 else -1), i+1
+    raise Open('sign')
+
+
+# Carriers ------------------------------------------------------------------------------------
+
+def add(a, b, k=1.):
+    return tuple(x+k*y for x, y in zip(a, b))
+
+
+def dot(a, b):
+    return fsum(x*y for x, y in zip(a, b))
+
+
+def cross(a, b):
+    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+
+@dataclass(frozen=True)
+class Surface:
+    """S(u, v) in mm. u and v are lengths, for the curved kinds an arc length on `scale`."""
+    tag: int
+    kind: int
+    origin: tuple
+    x: tuple
+    y: tuple
+    z: tuple                       # chart normal of a plane, axis of the others
+    radius: float = 0.
+    minor: float = 0.
+    angle: float = 0.
+    scale: tuple = (1., 1.)
+    domain: tuple = None           # stored chart rectangle, wider than the face
+    via: tuple = ()                # construction records between face and carrier
+
+    def at(self, u, v):
+        o, x, y, z = self.origin, self.x, self.y, self.z
+        if self.kind == PLANE:
+            return tuple(o[i]+u*x[i]+v*y[i] for i in range(3))
+        a = u/self.scale[0]
+        c, s = cos(a), sin(a)
+        e = tuple(c*x[i]+s*y[i] for i in range(3))
+        if self.kind == CYLINDER:
+            return tuple(o[i]+self.radius*e[i]+v*z[i] for i in range(3))
+        if self.kind == CONE:
+            r, h = self.radius+v*cos(self.angle), v*sin(self.angle)
+        else:
+            b = v/self.scale[1]
+            r, h = self.radius+self.minor*cos(b), self.minor*sin(b)
+        return tuple(o[i]+r*e[i]+h*z[i] for i in range(3))
+
+    def jacobian(self, u, v):
+        """dS/du x dS/dv, the chart normal times the area it covers."""
+        x, y, z = self.x, self.y, self.z
+        if self.kind == PLANE:
+            return cross(x, y)
+        k = 1/self.scale[0]
+        c, s = cos(u*k), sin(u*k)
+        e = tuple(c*x[i]+s*y[i] for i in range(3))
+        t = tuple(k*(c*y[i]-s*x[i]) for i in range(3))
+        if self.kind == CYLINDER:
+            return cross(tuple(self.radius*q for q in t), z)
+        if self.kind == CONE:
+            ca, sa = cos(self.angle), sin(self.angle)
+            return cross(tuple((self.radius+v*ca)*q for q in t), tuple(ca*e[i]+sa*z[i] for i in range(3)))
+        b = v/self.scale[1]
+        w = self.minor/self.scale[1]
+        return cross(tuple((self.radius+self.minor*cos(b))*q for q in t),
+                     tuple(w*(cos(b)*z[i]-sin(b)*e[i]) for i in range(3)))
+
+    @property
+    def period(self):
+        return None if self.kind == PLANE else tau*self.scale[0]
+
+
+def masked(data):
+    """Origin and two directions. A set bit of the low six says that component is zero and absent."""
+    need(len(data) >= 25, 'carrier size')
+    origin, mask = unpack_from('<3d', data), data[24]
+    at, parts = 25, []
+    for bit in range(6):
+        if mask >> bit & 1:
+            parts.append(0.)
+        else:
+            need(at+8 <= len(data), 'direction outside record')
+            parts.append(unpack_from('<d', data, at)[0])
+            at += 8
+    x, y = tuple(parts[:3]), tuple(parts[3:])
+    need(all(map(isfinite, origin)) and abs(dot(x, x)-1) < 1e-9 and abs(dot(y, y)-1) < 1e-9
+         and abs(dot(x, y)) < 1e-9, 'directions')
+    return origin, mask, x, y, at
+
+
+def frame(x, y, z):
+    need(all(abs(dot(a, a)-1) < 1e-9 for a in (x, y, z)) and
+         max(abs(dot(x, y)), abs(dot(y, z)), abs(dot(x, z))) < 1e-9, 'frame')
+
+
+def surface(book, tag):
+    """Follow a face to the surface that carries it."""
+    via = []
+    while True:
+        r = book.get(tag)
+        if r.kind not in CONSTRUCTION:
+            break
+        need(len(via) < 8 and r.data, 'construction chain')
+        via.append((tag, r.kind))
+        # An alias and an offset write their references without a count.
+        (tag, *_), _ = refs(r, {0x2e: 1, 0x30: 2}.get(r.kind))
+    d, via = r.data, tuple(via)
+    if r.kind == PLANE:
+        origin, mask, x, y, at = masked(d)
+        need(mask >> 6 in (1, 3) and len(d) == at+(32 if mask >> 6 == 1 else 0), 'plane form')
+        domain = unpack_from('<4d', d, at) if mask >> 6 == 1 else None
+        return Surface(tag, r.kind, origin, x, y, cross(x, y), domain=domain, via=via)
+    if r.kind == CYLINDER:
+        origin, mask, x, y, at = masked(d)
+        need(mask >> 6 == 0 and len(d) >= at+41, 'cylinder form')
+        radius, *domain = unpack_from('<5d', d, at)
+        tail = d[at+40:]
+        need(radius > 0 and (tail == b'\x07' or len(tail) == 9 and tail[0] == 3), 'cylinder form')
+        return Surface(tag, r.kind, origin, x, y, cross(x, y), radius, scale=(radius, 1.), domain=tuple(domain), via=via)
+    if r.kind == CONE:
+        need(len(d) == 184, 'cone form')
+        v = unpack_from('<23d', d)
+        x, y, z = v[3:6], v[6:9], v[9:12]
+        frame(x, y, z)
+        need(0 < v[12] < pi/2 and v[18] > 0 and v[19:21] == (1., 0.), 'cone form')
+        return Surface(tag, r.kind, v[:3], x, y, z, v[13], angle=v[12], scale=(v[18], 1.), domain=v[14:18], via=via)
+    if r.kind == SPHERE:
+        need(len(d) == 152, 'sphere form')
+        v = unpack_from('<19d', d)
+        rad, k = v[12], v[17]
+        need(rad > 0 and k > 0, 'sphere form')
+        x, y, z = (tuple(q/rad for q in v[i:i+3]) for i in (3, 6, 9))
+        frame(x, y, z)
+        return Surface(tag, r.kind, v[:3], x, y, z, 0., rad, scale=(k, k), domain=tuple(k*q for q in v[13:17]), via=via)
+    if r.kind == TORUS:
+        need(len(d) == 200, 'torus form')
+        v = unpack_from('<25d', d)
+        x, y, z = v[3:6], v[6:9], v[9:12]
+        frame(x, y, z)
+        need(v[13] > 0 and v[22] > 0 and v[23] > 0, 'torus form')
+        return Surface(tag, r.kind, v[:3], x, y, z, v[12], v[13], scale=(v[22], v[23]),
+                       domain=(v[14]*v[22], v[15]*v[22], v[18]*v[23], v[19]*v[23]), via=via)
+    raise Open(f'surface class {r.kind:02x}')
+
+
+@dataclass(frozen=True)
+class Pcurve:
+    """A curve in the chart of its surface, parameter in mm. Full for a circle, endless for a line."""
+    tag: int
+    kind: int
+    support: int
+    a: tuple                       # line: point, direction. circle: centre
+    b: tuple = ()
+    radius: float = 0.
+    turn: int = 1
+    span: tuple = ()
+
+    def at(self, t):
+        if self.kind == LINE:
+            return self.a[0]+t*self.b[0], self.a[1]+t*self.b[1]
+        q = self.turn*t/self.radius
+        return self.a[0]+self.radius*cos(q), self.a[1]+self.radius*sin(q)
+
+    def slope(self, t):
+        if self.kind == LINE:
+            return self.b
+        q = self.turn*t/self.radius
+        return -self.turn*sin(q), self.turn*cos(q)
+
+
+def pcurve(book, tag):
+    r = book.get(tag)
+    need(r.kind in (LINE, CIRCLE), f'curve class {r.kind:02x}')
+    (support,), i = refs(r, 1)
+    d = r.data[i:]
+    if r.kind == LINE:
+        need(len(d) >= 2, 'line form')
+        mode = unpack_from('<H', d)[0]
+        need(mode in (0, 1, 2) and len(d) == (50 if mode == 0 else 26), 'line form')
+        if mode == 0:
+            u, v, du, dv, lo, hi = unpack_from('<6d', d, 2)
+        else:
+            c, lo, hi = unpack_from('<3d', d, 2)
+            u, v, du, dv = (c, 0., 0., 1.) if mode == 1 else (0., c, 1., 0.)
+        need(all(map(isfinite, (u, v, du, dv, lo, hi))) and abs(hypot(du, dv)-1) < 1e-9 and lo < hi, 'line')
+        return Pcurve(tag, LINE, support, (u, v), (du, dv), span=(lo, hi))
+    need(len(d) == 49 and d[40] in (1, 0xff), 'circle form')
+    u, v, rad, lo, hi = unpack_from('<5d', d)
+    need(all(map(isfinite, (u, v, rad, lo, hi))) and rad > 0 and lo < hi, 'circle')
+    return Pcurve(tag, CIRCLE, support, (u, v), radius=rad, turn=1 if d[40] == 1 else -1, span=(lo, hi))
+
+
+# Boundary graph ------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Edge:
+    tag: int
+    curve: int                     # record of the shared 3D curve, None when the edge names none
+    start: int                     # vertex tags
+    end: int
+    stations: tuple                # {curve tag: parameter} at start and at end
+
+
+@dataclass(frozen=True)
+class Use:
+    """One member of one loop."""
+    edge: int
+    curve: int
+    bits: int                      # the three stored bits
+    forward: bool                  # from the start to the end of the edge
+
+
+@dataclass(frozen=True)
+class Loop:
+    tag: int
+    control: int
+    uses: tuple                    # in the order in which they follow each other
+    reverse: bool                  # that order is the stored one backwards
+
+    @property
+    def outer(self):
+        return not self.control & 0x10
+
+    @property
+    def turned(self):
+        return bool(self.control & 0x80)
+
+
+@dataclass(frozen=True)
+class Face:
+    tag: int
+    surface: int
+    sign: int                      # the sign at the end of the face record
+    member: int                    # the sign its shell gives it, +1 when the bit is clear
+    loops: tuple
+
+
+@dataclass
+class Solid:
+    tag: int                       # class 65
+    shells: dict                   # shell tag: [Face]
+    edges: dict
+    points: dict                   # vertex tag: roster tag
+
+
+def stations(book, tag):
+    r = book.get(tag, STATION)
+    names, i = refs(r)
+    # The arc number takes four bytes or one, 4n+1.
+    step = next((w for w in (12, 9) if names and len(r.data) == i+w*len(names)), None)
+    need(step, 'station form')
+    out = {}
+    for k, name in enumerate(names):
+        value, arc = unpack_from('<dI' if step == 12 else '<dB', r.data, i+step*k)
+        if step == 9:
+            need(arc & 3 == 1, 'station form')
+            arc >>= 2
+        need(isfinite(value) and out.setdefault(name, (value, arc)) == (value, arc), 'station')
+    return out
+
+
+def edge(book, tag):
+    r = book.get(tag, EDGE)
+    ends, i = [], 0
+    while i < len(r.data)-1:
+        target, i = token(tag, r.data, i)
+        ends.append(target)
+    need(i == len(r.data)-1 and len(ends) in (4, 5), 'edge form')
+    curve = ends.pop(0) if len(ends) == 5 else None
+    a, b, low, high = ends
+    for v, s in ((a, low), (b, high)):
+        vertex = book.get(v, VERTEX)
+        (point,), _ = refs(vertex, 1)
+        uses, _ = refs(book.get(point, POINT))
+        need(s in uses, 'vertex does not list the station of its edge')
+    return Edge(tag, curve, a, b, (stations(book, low), stations(book, high)))
+
+
+def loop(book, tag, carrier, face_sign):
+    r = book.get(tag, LOOP)
+    names, i = refs(r)
+    n, odd = divmod(len(names), 2)
+    need(odd and n and names[-1] == carrier, 'loop names another surface than its face')
+    again, i = counter(r.data, i)
+    width = (3*n+7)//8
+    need(again == n and i+1+width <= len(r.data), 'loop count')
+    control = r.data[i]
+    need(control in (0x41, 0x50, 0xc1, 0xd0), 'loop control')
+    word = int.from_bytes(r.data[i+1:i+1+width], 'little')
+    need(not word >> 3*n, 'loop bits')
+    uses = []
+    for k in range(n):
+        bits = word >> 3*k & 7
+        uses.append(Use(names[2*k+1], names[2*k], bits, bool(bits & 1)))
+    # Measured: the senses run with the stored order exactly when these two signs agree.
+    reverse = (face_sign < 0) != bool(control & 0x80)
+    return Loop(tag, control, tuple(uses[::-1] if reverse else uses), reverse)
+
+
+def solid(book, tag):
+    r = book.get(tag, SOLID)
+    regions, _ = refs(r)
+    shells, edges, points = {}, {}, {}
+    for region in regions:
+        for shell in refs(book.get(region, REGION))[0]:
+            s = book.get(shell, SHELL)
+            names, i = refs(s)
+            n, width = len(names), (len(names)+11)//8
+            need(n and len(set(names)) == n and shell not in shells, 'shell roster')
+            word = int.from_bytes(s.data[i:i+width], 'little')
+            need(len(s.data) > i+width and word & 15 == 1 and not word >> n+4, 'shell bits')
+            sign(s.data, i+width)
+            faces = []
+            for k, name in enumerate(names):
+                f = book.get(name, FACE)
+                (carrier, *loops), j = refs(f)
+                value, end = sign(f.data, j)
+                need(loops and len(set(loops)) == len(loops) and end == len(f.data), 'face form')
+                ring = tuple(loop(book, t, carrier, value) for t in loops)
+                for use in (u for q in ring for u in q.uses):
+                    if use.edge not in edges:
+                        e = edges[use.edge] = edge(book, use.edge)
+                        for v in (e.start, e.end):
+                            points[v] = refs(book.get(v, VERTEX), 1)[0][0]
+                faces.append(Face(name, carrier, value, -1 if word >> k+4 & 1 else 1, ring))
+            shells[shell] = faces
+    return Solid(tag, shells, edges, points)
+
+
+def solids(book):
+    """Tags of the volumes in stored order. An R21 stream keeps the results of every step."""
+    return [t for t, r in book.records.items() if r.kind == SOLID]
+
+
+# Measurement ---------------------------------------------------------------------------------
+
+WRAPPER = (0x23, 0x24, 0x25)       # an edge in space, given by its curves on the two faces
+
+
+def mapped(book, edge_, curve):
+    """Start and end parameter on a chart curve, and how they are stored."""
+    a, b = edge_.stations
+    if curve in a and curve in b:
+        return a[curve][0], b[curve][0], 'station'
+    wraps = [w for w in a if w in b and book.get(w).kind in WRAPPER]
+    need(len(wraps) == 1, 'edge without one curve in space')
+    w = book.get(wraps[0])
+    names, i = refs(w)
+    need(curve in names, 'curve is not one of the edge')
+    d = w.data[i:]
+    if w.kind == 0x24 and len(names) == 2 and len(d) > 40 and len(d) % 8 == 3 and d[1:3] in (b'\1\0', b'\2\0', b'\3\0'):
+        other = names[1-names.index(curve)]
+        if other in a and other in b:
+            v = unpack_from(f'<{(len(d)-3)//8}d', d, 3)
+            lo, hi = a[other][0], b[other][0]
+            if d[1] < 3:           # both curves share the parameter
+                return lo, hi, 'map'
+            k, shift = v[5:7]      # first = shift + k * second
+            need(k, 'map')
+            return ((lo-shift)/k, (hi-shift)/k, 'map') if names[1] == curve else (k*lo+shift, k*hi+shift, 'map')
+    return None                    # a sampled map. See ends()
+
+
+def growth(book, edge_, use):
+    """+1 when the chart curve runs from the start of the edge to its end. Bit 1 compares it with the curve in space."""
+    a, b = edge_.stations
+    w, = (w for w in a if w in b and book.get(w).kind in WRAPPER)
+    return (1 if b[w] > a[w] else -1)*(1 if use.bits & 2 else -1)
+
+
+def unwind(face, curve, a, b, direction):
+    """Points repeat after a full turn. Take the pair that runs in the stored direction and stays on the chart."""
+    if curve.kind == CIRCLE:
+        turn = tau*curve.radius
+        return a, a+direction*((b-a)*direction % turn or turn)
+    if not face.period or abs(curve.b[0]) < .999999:
+        return a, b
+    turn, (lo, hi) = face.period, face.domain[:2]
+    fits = [(x, y) for x in (a, a-turn, a+turn) for y in (b, b-turn, b+turn) if (y-x)*direction > 0
+            and all(lo-1e-6 <= curve.at(t)[0] <= hi+1e-6 for t in (x, y))]
+    need(len(fits) == 1, 'turn of a chart curve')
+    return fits[0]
+
+
+def nearest(face, curve, point):
+    """Parameter inside the stored span where the chart curve passes closest to a point."""
+    lo, hi = curve.span
+    reach = lambda t: dist(face.at(*curve.at(t)), point)
+    n = 32
+    t = min((lo+(hi-lo)*k/n for k in range(n+1)), key=reach)
+    for _ in range(40):
+        h = (hi-lo)*1e-5
+        p, q = face.at(*curve.at(t-h)), face.at(*curve.at(t+h))
+        d = tuple((b-a)/(2*h) for a, b in zip(p, q))
+        size = dot(d, d)
+        need(size > 0, 'chart curve stands still')
+        step = dot(add(point, face.at(*curve.at(t)), -1), d)/size
+        t += step
+        if abs(step) < 1e-12*max(1., abs(t)):
+            break
+    return t
+
+
+def _gauss(n):
+    nodes = []
+    for k in range(n):
+        x = cos(pi*(k+.75)/(n+.5))
+        for _ in range(50):
+            p, q = 1., 0.
+            for j in range(n):
+                p, q = ((2*j+1)*x*p-j*q)/(j+1), p
+            slope = n*(x*p-q)/(x*x-1)
+            x -= p/slope
+            if abs(p/slope) < 1e-16:
+                break
+        nodes.append((x, 2/((1-x*x)*slope*slope)))
+    return nodes
+
+
+GAUSS = {n: _gauss(n) for n in (3, 16)}
+
+
+@dataclass
+class Shape:
+    """A solid with its carriers and chart curves, everything in mm."""
+    solid: Solid
+    surfaces: dict                 # face tag: Surface
+    curves: dict                   # curve tag: Pcurve
+    limits: dict                   # (loop, place): (from, to, how), in the direction of the senses
+    places: dict                   # vertex tag: point
+    gap: float                     # largest distance between two statements of one vertex
+    slack: float                   # largest step between two members of a loop in the chart, poles aside
+    poles: int = 0                 # loop corners where the chart jumps and the point does not
+    how: Counter = field(default_factory=Counter)
+    total: dict = None
+
+    def integrate(self):
+        """Volume, centroid and area by integrals along the loops. No sign is chosen."""
+        if self.total is None:
+            self.total = self._integrate()
+        return self.total
+
+    def _integrate(self):
+        origin = next(iter(self.places.values()))
+        total, moment, area, per_face = [], [[], [], []], [], {}
+        for faces in self.solid.shells.values():
+            for f in faces:
+                s = self.surfaces[f.tag]
+                rings = [[(self.curves[u.curve], *self.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)]
+                         for q in f.loops]
+                base = rings[0][0][0].at(rings[0][0][1])[0]
+                flat = s.kind == PLANE
+                sums = [[] for _ in range(6)]
+                inner = GAUSS[3 if flat else 16]
+                for c, a, b in (m for ring in rings for m in ring):
+                    for x, w in GAUSS[3 if flat and c.kind == LINE else 16]:
+                        t, half = (a+b)/2+x*(b-a)/2, (b-a)/2
+                        u, v = c.at(t)
+                        dv = c.slope(t)[1]*half*w
+                        if not dv or u == base:
+                            continue
+                        mid, reach = (base+u)/2, (u-base)/2
+                        for y, z in inner:
+                            p, n = add(s.at(mid+y*reach, v), origin, -1), s.jacobian(mid+y*reach, v)
+                            k = dv*reach*z
+                            sums[0].append(k*dot(p, n)/3)
+                            sums[1].append(k*sqrt(dot(n, n)))
+                            for i in range(3):
+                                sums[2+i].append(k*p[i]*p[i]*n[i]/2)
+                v, a, *m = map(fsum, sums[:5])
+                per_face[f.tag] = a*f.sign
+                total.append(v*f.sign*f.member)
+                area.append(a*f.sign)
+                for i in range(3):
+                    moment[i].append(m[i]*f.sign*f.member)
+        volume = fsum(total)
+        return dict(volume=volume, area=fsum(area), faces=per_face,
+                    centroid=tuple(origin[i]+fsum(moment[i])/volume for i in range(3)) if volume else None)
+
+
+def shape(book, s, tolerance=.01):
+    """Place a solid in space. Every face states its corners again, so every vertex is stated several times."""
+    surfaces, curves, stated, where, late = {}, {}, {}, defaultdict(list), []
+    rings = [(f, q) for faces in s.shells.values() for f in faces for q in f.loops]
+    for f, q in rings:
+        face = surfaces[f.tag] = surfaces.get(f.tag) or surface(book, f.surface)
+        for k, u in enumerate(q.uses):
+            c = curves[u.curve] = curves.get(u.curve) or pcurve(book, u.curve)
+            need(c.support in (f.surface, face.tag), 'chart curve on another surface')
+            e = s.edges[u.edge]
+            found = mapped(book, e, u.curve)
+            if found:
+                stated[q.tag, k] = found
+                for v, t in zip((e.start, e.end), found):
+                    where[v].append(face.at(*c.at(t)))
+            else:
+                late.append((f, q, k, u, c, e))
+    # A sampled map states no parameter for the second curve. There the corner comes from the
+    # other faces, and the distance that remains is a check of this curve, not of its limits.
+    anchor = {v: tuple(fsum(p[i] for p in w)/len(w) for i in range(3)) for v, w in where.items()}
+    for f, q, k, u, c, e in late:
+        need(e.start in anchor and e.end in anchor, 'corner that no station places')
+        face = surfaces[f.tag]
+        a, b = (nearest(face, c, anchor[v]) for v in (e.start, e.end))
+        a, b = unwind(face, c, a, b, growth(book, e, u))
+        stated[q.tag, k] = a, b, 'corner'
+        where[e.start].append(face.at(*c.at(a)))
+        where[e.end].append(face.at(*c.at(b)))
+    limits, slack, poles = {}, 0., 0
+    for f, q in rings:
+        face, trail = surfaces[f.tag], []
+        for k, u in enumerate(q.uses):
+            a, b, source = stated[q.tag, k]
+            limits[q.tag, k] = (a, b, source) if u.forward else (b, a, source)
+            c = curves[u.curve]
+            trail.append((c.at(limits[q.tag, k][0]), c.at(limits[q.tag, k][1])))
+        for (_, x), (y, _) in zip(trail, trail[1:]+trail[:1]):
+            step = dist(x, y)
+            # Where a sphere or cone closes, one point has every u.
+            if step > tolerance and abs(x[1]-y[1]) < tolerance and dist(face.at(*x), face.at(*y)) < tolerance \
+                    and dist(face.at(*x), face.at((x[0]+y[0])/2, x[1])) < tolerance:
+                poles += 1
+            else:
+                slack = max(slack, step)
+    gap = max(dist(p, anchor[v]) for v, w in where.items() for p in w)
+    return Shape(s, surfaces, curves, limits, anchor, gap, slack, poles, Counter(x[2] for x in stated.values()))
+
+
+# One part ------------------------------------------------------------------------------------
+
+def extents(raw):
+    """The logical CGMGeom stream, its physical pieces as half-open file ranges, and the history stream."""
+    from catre.scope import named_stream
+    from tools import profile98
+    try:
+        rows = profile98.entries(raw)
+    except (ValueError, IndexError, StructError) as error:
+        raise Open(f'catalog: {error}') from None
+    found = defaultdict(list)
+    for name, kind, payload, _, parent in rows:
+        if name == 'CATStorageProperty':
+            found[profile98.storage_type(payload)].append(parent)
+    out = {}
+    for kind in ('CGMGeom', 'CATMFBRP'):
+        need(len(found[kind]) == 1, f'{len(found[kind])} {kind} containers')
+        body = [(n, p) for n, _, p, _, parent in rows if parent == found[kind][0] and n.startswith('Cont_')]
+        need(len(body) == 1, 'container without one stream')
+        out[kind] = body[0]
+    name, stream = out['CGMGeom']
+    try:
+        uid = b''.join(int(x, 16).to_bytes(4, 'big') for x in name[5:].split('_'))
+        again, pieces = named_stream(raw, uid)
+        need(again == stream, 'stream extents')
+    except (ValueError, OverflowError):
+        pieces = None
+    return stream, pieces, out['CATMFBRP'][1]
+
+
+def current(book, history):
+    """Volumes under the results that the history marks as shown. The only use of the history here."""
+    from catre.scope import read_graph
+    try:
+        scopes, _, _ = read_graph(history)
+    except (ValueError, StructError) as error:
+        raise Open(f'history: {error}') from None
+    out = []
+    for s in scopes.values():
+        if s.flag == 1 and s.body in book.records and book.records[s.body].kind == BODY:
+            out += [t for t in refs(book.records[s.body])[0] if book.get(t).kind == SOLID]
+    return out
+
+
+def shown(raw):
+    """Book and shape of the one volume the part shows."""
+    stream, _, history = extents(raw)
+    book = walk(stream)
+    found = current(book, history)
+    need(len(found) == 1, f'{len(found)} shown volumes')
+    return book, shape(book, solid(book, found[0]))
+
+
+def circulation(s):
+    """(shell, edge): the ways it is run there, as bit 0 x face sign x shell member, and the face of each use.
+
+    Count per shell. A wall between two cells stands in both shells, with opposite shell members.
+    """
+    out = defaultdict(list)
+    for shell, faces in s.shells.items():
+        for f in faces:
+            for q in f.loops:
+                for u in q.uses:
+                    out[shell, u.edge].append(((1 if u.forward else -1)*f.sign*f.member, f.tag))
+    return dict(out)
+
+
+def check(h):
+    """Every relation of the note on one placed solid. Returns what fails."""
+    s, bad = h.solid, []
+    runs = circulation(s)
+    for (shell, e), uses in runs.items():
+        if sorted(way for way, _ in uses) != [-1, 1]:
+            bad.append(f'edge {e} is not run once each way in shell {shell}')
+    for faces in s.shells.values():
+        for f in faces:
+            for q in f.loops:
+                ring = [(s.edges[u.edge].start, s.edges[u.edge].end)[::1 if u.forward else -1] for u in q.uses]
+                if any(a[1] != b[0] for a, b in zip(ring, ring[1:]+ring[:1])):
+                    bad.append(f'loop {q.tag} is open')
+                size = _ring_area(h, q)
+                if size*f.sign*(1 if q.outer else -1) <= 0:
+                    bad.append(f'loop {q.tag} runs against its face sign')
+            if sum(q.outer for q in f.loops) != 1 and h.surfaces[f.tag].kind == PLANE:
+                bad.append(f'face {f.tag} has not one outer loop')
+    if h.gap > .001 or h.slack > .001:
+        bad.append(f'corners apart by {h.gap:.6g} mm, in the chart by {h.slack:.6g} mm')
+    elif h.integrate()['volume'] <= 0:
+        bad.append('the body encloses no positive volume')
+    return bad
+
+
+def _ring_area(h, q):
+    """Signed chart area of a loop, integral of u dv in the direction of the senses."""
+    total = []
+    first = h.curves[q.uses[0].curve].at(h.limits[q.tag, 0][0])[0]
+    for k, u in enumerate(q.uses):
+        a, b, _ = h.limits[q.tag, k]
+        c = h.curves[u.curve]
+        for x, w in GAUSS[16]:
+            t = (a+b)/2+x*(b-a)/2
+            total.append((c.at(t)[0]-first)*c.slope(t)[1]*(b-a)/2*w)
+    return fsum(total)
+
+
+def summary(h):
+    m = h.integrate()
+    runs = circulation(h.solid)
+    faces = [f for fs in h.solid.shells.values() for f in fs]
+    degree = Counter(len(v) for v in runs.values())
+    shared = Counter(f.tag for f in faces)
+    return dict(solid=h.solid.tag, shells=len(h.solid.shells), faces=len(faces),
+                kinds=dict(sorted(Counter(NAMES[h.surfaces[f.tag].kind] for f in faces).items())),
+                loops=sum(len(f.loops) for f in faces), edges=len(h.solid.edges), vertices=len(h.places),
+                uses_per_edge_and_shell={str(k): v for k, v in sorted(degree.items())},
+                walls_between_shells=sum(n > 1 for n in shared.values()),
+                seams=sum(len({t for _, t in v}) < len(v) for v in runs.values()), poles=h.poles,
+                volume_mm3=m['volume'], centroid_mm=list(m['centroid']), area_mm2=m['area'],
+                corner_gap_mm=h.gap, chart_gap_mm=h.slack, limits_from=dict(h.how), findings=check(h))
+
+
+def table(book, h):
+    """Every link of one solid with its bytes: [record start, end), payload start, references, signs."""
+    def span(tag):
+        r = book.get(tag)
+        return [r.start, r.end]
+    out = []
+    for shell, faces in h.solid.shells.items():
+        for f in faces:
+            s = h.surfaces[f.tag]
+            out.append(dict(shell=shell, shell_bytes=span(shell), face=f.tag, face_bytes=span(f.tag), face_sign=f.sign,
+                            shell_member=f.member, named_surface=f.surface, carrier=s.tag, carrier_bytes=span(s.tag),
+                            kind=NAMES[s.kind], carrier_chart_mm=list(s.domain or ()),
+                            loops=[dict(loop=q.tag, bytes=span(q.tag), control=f'{q.control:02x}', outer=q.outer,
+                                        runs_backwards=q.reverse,
+                                        uses=[dict(edge=u.edge, edge_bytes=span(u.edge), chart_curve=u.curve,
+                                                   curve_bytes=span(u.curve), bits=u.bits,
+                                                   ends=[h.solid.edges[u.edge].start, h.solid.edges[u.edge].end],
+                                                   limits_mm=list(h.limits[q.tag, k][:2]), limits_from=h.limits[q.tag, k][2])
+                                              for k, u in enumerate(q.uses)]) for q in f.loops]))
+    return dict(faces=out, vertices={str(v): dict(bytes=span(v), at_mm=list(p)) for v, p in h.places.items()})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('part', type=Path)
+    parser.add_argument('--full', action='store_true')
+    parser.add_argument('--all', action='store_true', help='also tools and earlier results')
+    args = parser.parse_args()
+    stream, pieces, history = extents(args.part.read_bytes())
+    book = walk(stream)
+    out = dict(stream_bytes=len(stream), file_ranges=pieces, records=len(book.records),
+               record_bytes=[book.begin, book.end], solids=[])
+    for tag in solids(book) if args.all else current(book, history):
+        try:
+            h = shape(book, solid(book, tag))
+            out['solids'].append(dict(summary(h), **table(book, h)) if args.full else summary(h))
+        except Open as why:
+            out['solids'].append(dict(solid=tag, open=str(why)))
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == '__main__':
+    main()

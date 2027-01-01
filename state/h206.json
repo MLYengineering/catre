@@ -1,0 +1,241 @@
+{
+ "survey": {
+  "hypothesis": "H-206",
+  "catia_tested": false,
+  "input": {
+   "opened": 1266,
+   "not_listed_left_closed": 41,
+   "distinct_streams": 234,
+   "producers": 8,
+   "paths": 237
+  },
+  "counts": {
+   "bit1": {
+    "True": 214662
+   },
+   "bit2": {
+    "True": 214662
+   },
+   "bits": {
+    "0": 2062,
+    "1": 5455,
+    "2": 178289,
+    "3": 170065,
+    "4": 3038,
+    "5": 3511,
+    "6": 158176,
+    "7": 193646
+   },
+   "chart gap below 1e": {
+    "-3": 225,
+    "-4": 5,
+    "-6": 17,
+    "-7": 4,
+    "-8": 1,
+    "-9": 1273
+   },
+   "corner gap below 1e": {
+    "-3": 225,
+    "-5": 5,
+    "-6": 17,
+    "-7": 4,
+    "-8": 1,
+    "-9": 1273
+   },
+   "each way once with": {
+    "bit 0": {
+     "False": 2776,
+     "True": 157
+    },
+    "bit 0 x face sign": {
+     "False": 2871,
+     "True": 62
+    },
+    "bit 0 x face sign x loop sign": {
+     "False": 2868,
+     "True": 65
+    },
+    "bit 0 x loop sign": {
+     "False": 2751,
+     "True": 182
+    },
+    "bit 0 x shell bit": {
+     "False": 2431,
+     "True": 502
+    },
+    "bit 0 x shell bit x face sign": {
+     "True": 2933
+    },
+    "bit 0 x shell bit x face sign x loop sign": {
+     "False": 1497,
+     "True": 1436
+    },
+    "bit 0 x shell bit x loop sign": {
+     "False": 1902,
+     "True": 1031
+    }
+   },
+   "face": {
+    "cone": 39,
+    "cylinder": 23090,
+    "plane": 31803,
+    "sphere": 950,
+    "torus": 16480
+   },
+   "face in two shells, opposite shell bits": {
+    "True": 492
+   },
+   "file": {
+    "0 CGMGeom containers": 1,
+    "2 CGMGeom containers": 1,
+    "allocation stream": 237,
+    "catalog: trailer": 4,
+    "no allocation run, an older object stream": 1012,
+    "not a CGM allocation stream": 11
+   },
+   "findings": {
+    "False": 1525
+   },
+   "graph open": {
+    "reference to no record": 2,
+    "shell bits": 128,
+    "station form": 230
+   },
+   "graphs": 2933,
+   "history": {
+    "history: body link": 5,
+    "history: scope version": 39
+   },
+   "inner loop area has the other sign": {
+    "True": 11544
+   },
+   "limits from": {
+    "corner": 106562,
+    "map": 78599,
+    "station": 135914
+   },
+   "loop area has the face sign": {
+    "True": 72362
+   },
+   "loop closes": {
+    "True": 174604
+   },
+   "older or other form": {
+    "R15": 15,
+    "R16": 69,
+    "R17": 40,
+    "R18": 29,
+    "R19": 535,
+    "R20": 83,
+    "R21": 25,
+    "unknown": 233
+   },
+   "other order closes": {
+    "False": 146790
+   },
+   "place open": {
+    "circle form": 60,
+    "corner that no station places": 55,
+    "curve class 1d": 7,
+    "curve class 20": 410,
+    "curve class 21": 62,
+    "curve is not one of the edge": 150,
+    "cylinder form": 12,
+    "line form": 65,
+    "surface class 2c": 36,
+    "surface class 2d": 9,
+    "surface class 32": 205,
+    "surface class 34": 298,
+    "surface class 40": 8,
+    "turn of a chart curve": 31
+   },
+   "placed": 1525,
+   "poles": 932,
+   "release": {
+    "R17": 6,
+    "R21": 198,
+    "R23": 14,
+    "R24": 14,
+    "R25": 1,
+    "R26": 2,
+    "R28": 1,
+    "R32": 1
+   },
+   "shells": {
+    "1": 2820,
+    "2": 78,
+    "3": 35
+   },
+   "shown": {
+    "graphs": 360,
+    "placed": 126,
+    "without finding": 126
+   },
+   "stream read": {
+    "all but the closing block": 192,
+    "stops early": 45
+   },
+   "uses per edge and shell": {
+    "2": 357121
+   },
+   "volume positive": {
+    "True": 1525
+   },
+   "volumes": 3293
+  }
+ },
+ "open_cascade": {
+  "visible_bodies": {
+   "bodies": 126,
+   "built": 125,
+   "valid": 124,
+   "not_valid": [
+    [
+     "6926497c09e1",
+     40026
+    ]
+   ],
+   "not_built": {
+    "pole of a chart": 1
+   },
+   "largest_relative_volume_error": 1.2e-09,
+   "largest_centroid_error_mm": 2.6e-08
+  },
+  "plates": {
+   "v1": {
+    "valid": true,
+    "volume_mm3": 342189.206325908,
+    "volume_error_mm3": 4.1e-10,
+    "centroid_error_mm": 1.5e-14,
+    "against_the_construction_mm3": [
+     0.0,
+     0.0
+    ],
+    "bore_1_mm_off": {
+     "volume_change_mm3": 1.2e-10,
+     "difference_mm3": [
+      499.791588472,
+      499.791588472
+     ]
+    }
+   },
+   "v2": {
+    "valid": true,
+    "volume_mm3": 430304.250733754,
+    "volume_error_mm3": 4.1e-10,
+    "centroid_error_mm": 1.2e-14,
+    "against_the_construction_mm3": [
+     0.0,
+     0.0
+    ],
+    "bore_1_mm_off": {
+     "volume_change_mm3": 1.2e-10,
+     "difference_mm3": [
+      619.741569705,
+      619.741569705
+     ]
+    }
+   }
+  }
+ }
+}

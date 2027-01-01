@@ -243,3 +243,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-186 | [Can horizontal, vertical and dimensions be written, so that a written sketch is driven again?](H-186.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
+| H-206 | [Do the stored signs fix the orientation of a body without a choice?](H-206.md) |
+| H-207 | [What does a change of one radius change in the stored body?](H-207.md) |
