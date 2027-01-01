@@ -331,6 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-243](formats/h243.md).** Compute bounds for rectangular rational
+spline patches from geometry. All 50 in-memory pole changes outgrow
+the previous geometric Z limit and yield fresh bounds. The estimated
+native padding recovers 251/300 loop fields and 76/108 volume fields.
+Keep it out of the writer. Next isolate the reductions at interior
+weighted poles and compare the clipped spans separately.
+
 **[H-241](formats/h241.md).** Trace all four cutout faces to their
 source geometry and preserve their null cell keys. For listed groups,
 result tags independently exclude all 43 unallocated entries. Two
