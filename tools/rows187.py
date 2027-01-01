@@ -311,6 +311,18 @@ class Row(rows172.Row):
         return out
 
 
+def _places(b, code):
+    at = b.find(code, 9, 512)
+    while at > 0:
+        yield at
+        at = b.find(code, at+1, 512)
+
+
+def _leads(b, p):
+    to, size = struct.unpack_from('<I', b, p-4)[0], struct.unpack_from('<I', b, p+2)[0]
+    return p+size <= to < len(b) and b[to:to+2] == b'\x7c\x02'
+
+
 class Spec(rows172.Spec):
     row_class = Row
 
@@ -320,13 +332,12 @@ class Spec(rows172.Spec):
         need(b[:4] == b'OSMX', 'not the framed form')
         r = Row(b, 4, len(b), [])
         self.version = r.compact()
-        old = b.find(EMPTY_TABLE, 0, 512)
-        if self.version < 31 and old < 0:
-            old = b.find(b'\x7c\x03', 0, 512)        # not empty: catalogues from outside CATIA (H-237)
-        new = b.find(b'\x7c\x0c', 0, 512)
-        self.inline = old > 0 and not 0 < new < old
-        self.types_at = old if self.inline else new
-        need(self.types_at > 8, 'type table')
+        # The table of types is the section behind a pointer that leads to the dictionary. 7C 03 is mostly empty, but not
+        # where catalogues from outside CATIA were used, and its two bytes can stand in the pointer itself (H-239).
+        found = [p for code in (b'\x7c\x03', b'\x7c\x0c') for p in _places(b, code) if _leads(b, p)]
+        need(len(found) == 1, 'type table')
+        self.types_at = found[0]
+        self.inline = b[self.types_at+1] == 3
         self.early = self.version if self.version < 31 else 0
         self.directory = struct.unpack_from('<I', b, self.types_at-4)[0]
         need(b[self.directory:self.directory+2] == b'\x7c\x02', 'directory')

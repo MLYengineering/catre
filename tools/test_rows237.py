@@ -153,11 +153,11 @@ class Made(unittest.TestCase):
         self.assertEqual(pick(found), pick(self.rows))
         with self.assertRaises(rows187.Stop):                   # a record without its prototype
             rows(older(self.r19, 30, table=table(1, new)))
-        with self.assertRaises(rows187.Stop):                   # R19 itself is read as before: such a table stops it
-            at = self.doc.types_at
-            more = table(1, new+old)
-            spec = self.r19[:at-4]+struct.pack('<I', self.doc.directory+len(more)-7)+more+self.r19[at+7:]
-            rows(spec)
+        at, more = self.doc.types_at, table(1, new+old)         # R19 has such a table too (H-239)
+        spec = lambda to: self.r19[:at-4]+struct.pack('<I', to)+more+self.r19[at+7:]
+        self.assertEqual(pick(rows(spec(self.doc.directory+len(more)-7))[1]), pick(self.rows))
+        with self.assertRaises(rows187.Stop):                   # the pointer in front has to lead to the dictionary
+            rows(spec(self.doc.directory+len(more)-6))
 
     def test_kinds(self):
         """One kind per catalogue and number. The same number in another catalogue is another kind."""
