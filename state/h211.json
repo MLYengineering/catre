@@ -1,0 +1,72 @@
+{
+  "catia_tested": false,
+  "controls": {
+    "A6_pending": {
+      "changed_value": true,
+      "flags": 9,
+      "id_gaps": 0,
+      "markers": 14,
+      "pending": true,
+      "plan_matches": true
+    },
+    "A7_number_only": {
+      "changed_value": true,
+      "flags": 0,
+      "id_gaps": 0,
+      "markers": 0,
+      "pending": false,
+      "plan_matches": false
+    }
+  },
+  "digest_set": "c188d9949c785c4b466013f14aab80fb357de9401b69934273b52d78c4746f2a",
+  "first": {
+    "affected_parts": 4,
+    "backward_confirmed": 22,
+    "earlier_hit.absent": 16,
+    "earlier_hit.zero_count": 6,
+    "edits": 164,
+    "edits.absent": 9,
+    "edits.zero_count": 3,
+    "edits_with_new_markers": 12,
+    "exact_sets": 164,
+    "extra": 0,
+    "initial_gaps": 19,
+    "links_with_gaps": 0,
+    "markers.absent": 16,
+    "markers.zero_count": 6,
+    "missing": 0,
+    "new_markers": 22,
+    "parts": 60,
+    "predicted": 12,
+    "removed": 0
+  },
+  "hypothesis": "H-211",
+  "remaining": {
+    "affected_parts": 21,
+    "backward_confirmed": 450,
+    "direct_still_current": 172,
+    "earlier_hit.absent": 262,
+    "earlier_hit.direct_zero_id": 148,
+    "earlier_hit.zero_count": 16,
+    "edits": 903,
+    "edits.absent": 24,
+    "edits.absent+direct_zero_id": 16,
+    "edits.direct_zero_id": 9,
+    "edits.direct_zero_id+zero_count": 3,
+    "edits.zero_count": 8,
+    "edits_with_new_markers": 60,
+    "exact_sets": 903,
+    "extra": 0,
+    "initial_gaps": 85,
+    "links_with_gaps": 0,
+    "markers.absent": 262,
+    "markers.direct_zero_id": 172,
+    "markers.zero_count": 16,
+    "missing": 0,
+    "new_markers": 450,
+    "parts": 334,
+    "predicted": 60,
+    "removed": 0,
+    "same_role": 0
+  }
+}
