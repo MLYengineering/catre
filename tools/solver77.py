@@ -210,6 +210,10 @@ class Sketches:
         need(serial_fields(self.rows[axis], self.w)['_FtrList'] == axes, 'axis support')
         return axes
 
+    def tangent(self, rel, targets):
+        """Only specialized readers with trimmed geometry can validate this relation."""
+        raise ValueError('unsupported constraint')
+
     def inspect(self, sketch):
         rows, n, w = self.rows, self.nodes, self.w
         f = serial_fields(rows[sketch], w)
@@ -266,6 +270,8 @@ class Sketches:
                      'axis alignment')
             elif code == 46:
                 need(distances(self.data, rows, targets)['centered'], 'line symmetry')
+            elif code == 36:
+                self.tangent(rel, targets)
             else:
                 need(code == 34, 'unsupported constraint')
                 a, b = targets

@@ -61,7 +61,7 @@ test('an ellipse in files of other programs', async () => {
     const doc = { name: 'E', parameters: [], features: pad(entities, 10) }, build = n => K.build(doc, n), all = build();
     const { bytes } = await freecad.write(K, doc, build), back = await freecad.read(new Kernel(oc), bytes, 'x'), again = good(back.features); near(again.v, v, 1e-6); assert.ok(back.features.some(f => f.entities?.some(e => e.type === 'ellipse')));
     assert.throws(() => macroFor(K, doc, all), /an ellipse is not written to a macro/); await assert.rejects(solidcraft.write(K, doc, build), /an ellipse is not written to SolidCraft/);
-    assert.throws(() => fromFeatures(K, doc, all), /an ellipse cannot be written to a CATPart/); assert.equal(planFor(K, doc, all).plan, null);
+    const p = planFor(K, doc, all); assert.equal(p.how, 'features'); near(good(toFeatures(p.plan)).v, v, 1e-6);
   }
 });
 test('a sketch of FreeCAD that ties something to an ellipse can still be solved', async () => {

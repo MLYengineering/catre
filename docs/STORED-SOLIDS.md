@@ -76,15 +76,18 @@ What is left of the 813: 117 show no volume, 100 are point 1, 10 have other reas
 * **Charts are in mm**, also around a cylinder: the angle is `u / scale[0]`. Use `scale`, not the radius. They differ on offset
   cylinders.
 * **The stored limits of a surface or curve are not the trim.** A face can reach past them.
-* **Older parts are less exact.** Of 1,040 shown E5 volumes 106 have a finding at 0.001 mm, 2 at 0.01.
+* **Older parts are less exact.** Of 1,469 shown E5 volumes 278 have a finding at 0.001 mm, 4 at 0.01.
 * **An edge can be used four times**, where a body touches itself. `check` reports it. The body is still closed.
 
 ## For a writer
 
-The same rules hold in every native body that reads, more than 7,000 volumes of R6 to R32, without an exception:
+Three rules of native bodies, each with what it was counted on:
 
-1. sense of an edge use × sign of the face × number of the face in its shell: each edge of a shell as often one way as the other.
-2. The curve in space of an edge has the parameter of its **first** chart curve.
-3. Every listed group of the preface is shown, and every shown result is listed.
+1. Sense of an edge use × sign of the face × number of the face in its shell: each edge of a shell as often one way as the other.
+   In 9,499 of 9,499 volumes of R6 to R32.
+2. The curve in space of an edge has the parameter of its **first** chart curve. On 58,854 of 58,854 distinct edges that state
+   both numbers ([H-216](../formats/h216.md)). In the short records of later parts one bit says just this.
+3. Every result that is shown stands in the preface, and no other. In 954 of 957 parts below 700 kB. The three others are of R11
+   and list nothing.
 
 A body that breaks one of them is unlike anything CATIA wrote here. `check` tests the first two.

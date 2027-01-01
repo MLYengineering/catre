@@ -34,15 +34,53 @@ def positions(points,radials):
     return raw+count(2*n)+values+codes
 
 
-def components(mesh):
+def _strips(tris, limit):
+    """Fit a perforated cap in 64 runs without degenerate joining triangles.
+
+    Follow the next directed edge with alternating winding. At every step
+    pick the longest strip available over all starting triangles and edges.
+    """
+    steps = {(t[j-2], t[j-1]): (t[j], i) for i, t in enumerate(tris) for j in range(3)}
+    need(len(steps) == 3*len(tris), 'repeated directed cap edge')
+    pending = set(range(len(tris)))
+    result = []
+    while pending:
+        if len(result) >= limit:
+            return []
+        chosen = set()
+        for i in sorted(pending):
+            t = tris[i]
+            for j in range(3):
+                path = [t[j-2], t[j-1]]
+                used = set()
+                while len(path) < 254:
+                    a, b = path[-2:]
+                    c, k = steps.get((b, a) if len(path)%2 else (a, b), (None, None))
+                    if k not in pending or k in used or c in path:
+                        break
+                    path.append(c)
+                    used.add(k)
+                if len(used) > len(chosen):
+                    best, chosen = path, used
+        result.append(best)
+        pending -= chosen
+    return result
+
+
+def components(mesh,*,section=False,slotted=False):
     solid,vertices,edges,uses,faces,radials,walls=mesh
     need(walls and radials,'requires curved surface')
     need(len(faces)<255,'small models only')
     pts={v for edge in edges.values() for v in edge}
     points=sorted(radials)+sorted(pts-set(radials))
-    need(set(points)==pts and len(points)<255,'unsupported points')
+    wide=len(points)>=255
+    need(set(points)==pts and (not wide or section and len(points)<=65535),'unsupported points')
     rank={v:i for i,v in enumerate(points)}
-    def ids(seq):return bytes(rank[v] for v in seq)
+    # Lengths count references. Only the point ranks in the face and edge
+    # runs grow to big-endian pairs. The face pairs in SurfacicReps stay u8.
+    def ids(seq):
+        refs=(rank[v] for v in seq)
+        return pack(f'>{len(seq)}H',*refs) if wide else bytes(refs)
     lo,hi,mid,_,radius=box(points)
     signs={}
     for tag,(cx,cy,r) in walls.items():
@@ -73,20 +111,43 @@ def components(mesh):
         if planar and len(runs)==1 and len(runs[0])>4:
             actual=list(triangles(runs[0]))
             if len(actual)<len(runs[0])-2:runs=actual
+        # A cap around several obrounds and bores can exceed 64 fans.
         fans=as_fans(runs,limit=64) if len(runs)>1 else []
-        need(fans or len(runs)==1,'cap representation')
-        groups=fans or runs
-        strip=[p for seq in groups for p in seq]
+        # A fan and a strip each cost two extra indices per run. Pick the
+        # shorter encoding on wide slotted caps, retaining fans for ties.
+        strips,singles=[],[]
+        if slotted and wide and len(runs)>1:
+            # A sharp polygon leaves two points per corner outside the
+            # smooth prefix. Preserve the existing rectangular encoding.
+            polygon=len(points)-len(radials)>8
+            strips=_strips(runs,len(fans)-1 if fans else (254 if polygon else 64))
+            if len(strips)>64:
+                # The short-record reader caps the size table at 64. Use
+                # the mixed planar form (0x4b) for this whole face. Place
+                # individual triples first, then up to 64 connected strips.
+                other,strips=strips,[]
+                for run in other:
+                    if len(run)>3 and len(strips)<64:
+                        strips.append(run)
+                    else:
+                        singles.extend(triangles(run))
+                need(0<len(singles)<255,'cap triangle limit')
+        need(strips or fans or len(runs)==1,'cap representation')
+        groups=strips or fans or runs
+        strip=[p for seq in singles+groups for p in seq]
         _,_,ctr,half,r=box(strip)
         reps.extend(LE(tag))
         if planar:
             reps.extend(X('02003332'))
-            prefix=bytes((1,76 if fans else 74,len(groups),255))+LE(len(strip))+floats(*normal(*strip[:3]))
+            header=(1,75,len(singles),len(strips),255) if singles else (1,76 if fans and not strips else 74,len(groups),255)
+            prefix=bytes(header)+LE(len(strip))+floats(*normal(*strip[:3]))
         else:
             x,y,rad=walls[tag]
             reps.extend(X('1a003333')+pack('>6f',x,y,ctr[2],0.,0.,signs[tag]*rad))
             prefix=X('014201ff')+LE(len(strip))
-        if planar:
+        if slotted:
+            direction=solid.shell_sides[tag]
+        elif planar:
             direction=-1 if normal(*strip[:3])==(0.,0.,-1.) else 1
         else:direction=signs[tag]
         reps.extend(floats(*ctr,*half,*ctr,r)+bytes((direction&255,)))

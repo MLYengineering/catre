@@ -382,11 +382,157 @@ The optional [pycatia 0.11.1 package](https://pypi.org/project/pycatia/0.11.1/) 
 * [catpart-parser issue 86](https://github.com/MadManJohnSmith/cardis/issues/86) asks about stale geometry after a parameter patch. Editing a dimension inside CATIA tests a separate path.
 * The [twin macro](TWIN.md) uses 53 automation members. Each was looked up in the pycatia 0.11.1 wrapper that documents it. The lookup checks names and three enumeration values. It is no substitute for a live run. See [H-096](../formats/h096.md).
 
+## Public STEP development inputs
+[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
+The notices below identify upstream repository terms. Check the rights
+to each model separately for your use. No original files, derived CAD
+models or author metadata accompany the measurements.
+
+The fixed group used all `.stp` and `.step` files, ignoring case,
+up to 80,000 bytes under these directories at the linked revisions.
+
+| Upstream | Directory | Count | Repository notice |
+|---|---|---:|---|
+| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
+| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
+| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
+| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
+
+The separate targeted group contains ten files. Use a separate input
+directory so the two denominators stay visible.
+
+* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
+* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
+
+The [independent adapter](../tools/axis178.py) consumes the JSON from
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
+The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
+
+### Whole component checks for H-180
+
+Local geometry comparisons only. Links identify the inputs and repository
+notices. The sample was selected during development. No original or rebuilt
+third-party models are included here.
+
+* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
+* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
+* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. [H-184](../formats/h184.md) combines those streams with the sketch and four positioned Holes in one offline CATPart.
+* [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
+* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
+
+The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).
+
+### Antenna rotator back plate
+
+[SuperAntennaz](https://github.com/YohanHadji/SuperAntennaz/tree/436c490bd300e56e94dcd91bab36b4b11235b599),
+[GPL-3.0 repository notice](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/LICENSE).
+[H-215-transfer](../formats/h215-transfer.md) uses two public revisions
+of one component locally. [V0.3](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.3/Back_Plate.step)
+is the source and [V0.2](https://github.com/YohanHadji/SuperAntennaz/blob/436c490bd300e56e94dcd91bab36b4b11235b599/Separated%20Parts/V0.2/Back%20Plate.step)
+is the known reference for the reverse edit. See [SHA-256 and measurements](../state/h215-transfer.json).
+[H-218](../formats/h218.md) reuses the fitted specification and tests
+the saved body in four states with the readers from
+[#121](https://github.com/MLYengineering/catre/pull/121) and
+[#126](https://github.com/MLYengineering/catre/pull/126). The comparison
+to the source remains negative. Only synthetic controls are part of
+the test suite. No original or
+reconstructed third-party CAD model is included.
+
+### Public transfer sample
+
+[H-221](../formats/h221.md) records 61 distinct public STEP digests
+and [repository commits and notice locations](../state/h221.json).
+Repository notices describe the sources. They do not establish the
+licence of every contributed file. No model or derivative is included.
+
+[H-238](../formats/h238.md) uses A27 and A18 from
+[M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
+under the same repository notice. [H-242](../formats/h242.md) uses A19
+from that commit, a SolidWorks 2014 STEP export. Its five states share
+one source. The [synthetic controls](../tools/test_stand_part242.py)
+use different dimensions, positions and slot directions. Only the
+digests, aggregate results and independent synthetic tests are shared.
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+reads each distinct profile. The 231d154 display reader exposed a
+64-run cap limit. Neither check establishes CATIA regeneration.
+The [Corpus observation on side bytes](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286200500)
+also exposed [44 reversed plane annotations](../formats/h238.md#a-correct-triangle-can-carry-the-wrong-face-side)
+in five generated documents with matching triangles. The slotted
+writer now carries each face side from the shell.
+
+[H-231](../formats/h231.md) uses A14 and A15 with A16 as the earlier
+control from [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43).
+The repository carries a CERN-OHL-W-2.0 notice. Compare each STEP
+digest with [the manifest](../state/h221.json). The
+[equal-moment test](../tools/test_sides_part231.py) uses a separate
+synthetic octagon. The source parts stay local.
+
+[H-228](../formats/h228.md) reuses A29, A28 and A16 from
+[M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
+(CERN-OHL-W-2.0 repository notice). Check the three STEP digests
+against the H-221 manifest. The [separate Hole constraint control](../examples/interop/hole_axis228.py)
+uses only synthetic dimensions and runs in memory.
+
+[H-222](../formats/h222.md) reuses B09,
+[Source Robotics, Jaw_plate.STEP](https://github.com/Source-Robotics/SSG-48-adaptive-electric-gripper/tree/d2b5f6a081e678145433f531055852dfdb2a6641/STEP%20files/Jaws)
+(CERN-OHL-S-2.0 repository notice), and B10,
+[FSund, rotaryencoder-plate.step](https://github.com/FSund/pteron-keyboard/blob/f89f207e0c58a1c0975aae33f042d84e285a3423/case/38key/stls/rotaryencoder-plate.step)
+(CC-BY-SA-4.0 repository notice). Verify the H-221 digests locally.
+Only measurements and synthetic tests are published here.
+
+* A covers the existing STEP inventories of 4Pi-SMS CAD-files,
+  M3-CRETE and Radboud FUS. Match plate, bracket, brace or block in
+  the basename, ignoring case. Exclude the two H-178-step joining
+  strips and the stop block. These inventories may omit other files.
+* B starts with 141 previously inventoried files with pinned paths.
+  93 had a matching repository notice at the recorded commit. After
+  digest deduplication 88 remained. Require one MANIFOLD_SOLID_BREP
+  (82), at least six planes, at least one cylinder and no toroidal
+  or conical surface (35). Exclude 13 previous or sibling examples
+  and nine example, teaching or test paths. No assembly is split.
+* C selects six candidates by public hardware provenance, file
+  names and STEP entity counts. A seventh hit matched B09 by digest.
+  The two eight-turn examples are the
+  [CUAV](https://github.com/goodrobots/devFrame/tree/c9938178f9b1a9a901f1514f938382c84368daa1/step/Accessory%20Mounts/CUAV)
+  and [Seeed](https://github.com/goodrobots/devFrame/tree/c9938178f9b1a9a901f1514f938382c84368daa1/step/Accessory%20Mounts/Seeed)
+  flat mounts in [devFrame](https://github.com/goodrobots/devFrame/blob/c9938178f9b1a9a901f1514f938382c84368daa1/README.md).
+  D keeps the last four results of this directed search separate.
+  Neither group changes the A+B denominator.
+
 ## Joint reader experiments
 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.
 * [cadmpeg #3938, maintainer response](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-7842472074) identifies shared sketches, sub-selection, other bodies and replacement as ambiguity cases. The new [incidence tests](../tools/test_bridge49.py) exercise graph analogues. No native fixture or cadmpeg run is implied.
 * [cadmpeg, CATIA V5 format specification, section 7.4](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia.md#74-7c0b-visualization-value-blocks) documents the group grammar and the value packets of the `7C0B` value block, licensed CC BY 4.0. [H-100](../formats/h100.md) walks 913 public parts with it, adds four inline markers and a counted list, and counts the ordinal base that its [open item DI-30](https://github.com/cadmpeg/cadmpeg/blob/825d89f5bf70157b81832990a626dffcfbe53404/docs/formats/catia-open-items.md) asks for.
+
+### Direct line–arc tangency in R21
+
+[H-214](../formats/h214.md) uses [H-191](../formats/h191.md) to read
+the actual rows. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+agrees on all 20 new distances and 20 side directions across five
+states. Its current status also holds for a square with duplicate
+width. This control distinguishes an up-to-date record from a fully
+constrained sketch. The separate [H-206 reader at c244b54](https://github.com/MLYengineering/catre/blob/c244b54125217f6129472d1ecf1f094f7aab2193/tools/brep206.py)
+confirms all five volumes offline.
+
+[H-200](../formats/h200.md) uses the same public riser and the
+[H-186 traversal](https://github.com/MLYengineering/catre/blob/8119061f9db4a59fc169c3c1e83c118cb026814a/tools/outline182.py#L71-L110).
+cadmpeg 1fed334 agrees on 32/32 ordered references over four states.
+A synthetic duplicate in both lists remains geometrically smooth.
+Only the assumed one-relation-per-junction contract exposes the gap.
+For the [H-195 ordering control](https://github.com/MLYengineering/catre/pull/87#issuecomment-8279096142),
+the largest ID survives a permutation that breaks roster agreement.
+Neither observation establishes a native update rule.
+
+[H-185](../formats/h185-tangency.md) compares the two ordered operand lists with
+[cadmpeg's constraint reader at 1fed334](https://github.com/cadmpeg/cadmpeg/blob/1fed3346eac4a45d8a6cb8d328f78701f07c82ae/crates/cadmpeg-codec-catia/src/sketch/constraints.rs#L674-L690).
+The synthetic control changes just one serial in `blocs`. A second
+control shortens a line by 1 mm without moving its supporting line.
+These are offline probes of different questions. A correct relation
+can apply beyond a trim, whereas two disagreeing lists need review.
+The public subset uses the H-156 development selection and the R21
+release in the [pinned manifest](https://github.com/MadManJohnSmith/cardis/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv).
 
 ### Same display, different solid
 
@@ -556,45 +702,3 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
-
-## Public STEP development inputs
-
-[H-178-step](../formats/h178-step.md) used local, unmodified STEP inputs.
-The notices below identify upstream repository terms. Check the rights
-to each model separately for your use. No original files, derived CAD
-models or author metadata accompany the measurements.
-
-The fixed group used all `.stp` and `.step` files, ignoring case,
-up to 80,000 bytes under these directories at the linked revisions.
-
-| Upstream | Directory | Count | Repository notice |
-|---|---|---:|---|
-| [Gmsh mirror](https://github.com/live-clones/gmsh/tree/122b00ddc4b2dadb0cf4e6de0b070678c977e8ae/benchmarks/autoextrude) | benchmarks/autoextrude | 15 | GPL v2 or later with exception |
-| [Elmer](https://github.com/ElmerCSC/elmerfem/tree/c75b8792b50df68d019ef22d8e8d98cc2c391c1f/ElmerWorkflows/FreeCADBatchFEMTools/tests/stepfiles) | FreeCADBatchFEMTools/tests/stepfiles | 1 | GPL v2 |
-| [trimesh](https://github.com/mikedh/trimesh/tree/87548dfe8c31cc4d084ebb75873c43290f2bddf4/models) | models | 4 | MIT |
-| [cad_to_dagmc](https://github.com/fusion-energy/cad_to_dagmc/tree/e7b9510aa1761e9ad43e4bf796fe26fecace79be/tests) | tests | 4 | MIT |
-
-The separate targeted group contains ten files. Use a separate input
-directory so the two denominators stay visible.
-
-* [M3-CRETE](https://github.com/sunnyday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43/CAD/Advanced/Plates), CERN-OHL-W-2.0. Joining Strip Plate 2 Hole and 3 Hole, both STEP.
-* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef/data/mold), Apache-2.0. The STEP files `parts/hole`, `parts/hole_edge` and `test-parts/{hole_edge_far,holes_mixed,holes_apart,holes_close}`. Also [through_holes.step](https://github.com/mkinney/CamCraftLabs/tree/b37816e4c3e9a9798fd719a7e5accc1264eaddf1/data/machinability/parts) at the separate revision.
-* [Radboud FUS measurement kit](https://github.com/Donders-Institute/Radboud-FUS-measurement-kit/tree/9ea450d8f22042f6dcfe7d452cbf5e85add7933e/SonoRover%20One/hardware/Step), MIT. The stop block STEP ending in `87-stop block.STEP` is the unresolved-reference control.
-
-The [independent adapter](../tools/axis178.py) consumes the JSON from
-[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae).
-The R21 reference checks use the [published H-176 aggregates](../state/h176.json).
-
-### Whole component checks for H-180
-
-Local geometry comparisons only. Links identify the inputs and repository
-notices. The sample was selected during development. No original or rebuilt
-third-party models are included here.
-
-* [Modulathe v2 head plate](https://github.com/kachurovskiy/modulathe/blob/12fb197bc0caeaf15062fc1c5869d2be6af981cf/v2/step/Head-Plate.step), FreeCAD, OCCT 7.8, MIT repository. 34,120 bytes, SHA-256 `8986bd93be9b6459c2ae8c32f58b4576c63ae552d61cae95fd57254c8d11ab0e`. Separate from both H-178-step groups.
-* [OpenWorkstation, OpenBuilds library](https://github.com/SebastianEggert/OpenWorkstation_hardware/tree/d0669b64a01a182b8d977d9daba7d86911306e9d/OpenBuilds/STEP%20Parts%20Library%201/8%20-%20Plates), Joining Strip Plate 3 Hole. CC BY-SA 4.0 repository. Same geometry as the M3-CRETE three-Hole strip. No extra independent design counted.
-* [PixiePlacer Z-axis riser](https://github.com/PixiePlacer/PixiePlacer/tree/87bffc013bbd635a1baa26d848d688d89592b233/Hardware/4.%20Z-Axis/Manufacturing%20Files%20Z-Axis_Mounting_Plate), CC0-1.0 repository. [H-181](../formats/h181.md) uses `Z-Axis_Riser_Block.step`, SHA-256 `77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212`. [H-184](../formats/h184.md) combines those streams with the sketch and four positioned Holes in one offline CATPart.
-* [Rotor arm connector plate](https://github.com/antonjan/CNC-Plasma-Cutter/tree/a9d2e0664886f2cb3f68af0ae22341def1e6a88e/CNC%20Plate%20Step%20Files), GPL-3.0 repository. Neutral reconstruction only.
-* [CamCraftLabs](https://github.com/mkinney/CamCraftLabs/tree/f848eae0df88890da03eeba0b1e004ff46a845ef), Apache-2.0. Neutral controls at `data/machinability/make-it/holes/wall_hole.step` and `crates/make-parametric-plugin/replay/plate.step`.
-
-The other H-180 tests reuse the [two STEP groups above](#public-step-development-inputs).

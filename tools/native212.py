@@ -10,6 +10,7 @@ Nothing here ran in CATIA.
 import json
 from pathlib import Path
 import re
+from struct import error as struct_error
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,10 +112,30 @@ class Rows:
         self.spec = graft172.SPEC
         self.doc = empty192.read(spec or self.regions[self.spec].payload, bool(spec))
         self.rows = {o['serial']: o for o in self.doc['rows']}
+        if spec:
+            self._early(spec)
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
         self.event = max((s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list)), default=0)
         self.body = next(s for s, o in self.rows.items() if s == self.link(2, 'MainTool'))
+
+    def _early(self, spec):
+        """Names of faces in the short rows of parts first written long ago, in the form of the others. For reading alone."""
+        if not any('opaque' in o for o in self.rows.values()):
+            return
+        from tools import early_names, rows187
+        doc = rows187.Spec(bytes(spec))
+        found = []
+        for i in range(len(doc.spans)):
+            try:
+                found.append(doc.row(i)[:2])
+            except (ValueError, KeyError, IndexError, struct_error):
+                pass
+        for o, link in early_names.rows([r for r in found if r[0].get('opaque')], doc.data):
+            row = self.rows[o['serial']]
+            row.pop('opaque', None)
+            row.update(kind=o['kind'], role=o['role'], fields=[dict(name='_Label', seen=0, marker=0xe0, type=10, tag='', value=dict(hex=o['fields'][0]['value'].hex()))])
+            row['link'].update(owner=link['owner'], links=[['_SpecList', dict(place=0, entries=[dict(to=s, seen=0) for s in link['links']['_SpecList']])]])
 
     def raw(self):
         from tools import empty192, k24
@@ -361,6 +382,8 @@ class Rows:
                 l[1] = features[-1]
 
     def uses(self, s):
+        if self.kind(s) in ('Rib', 'Slot'):
+            return [*self.link(self.link(s, 'ExtendedProfile'), 'ProfileList'), self.link(self.link(s, 'ExtendedCenterCurve'), 'Item')]
         profile = self.link(s, 'Profile')
         found = self.link(profile, 'ProfileList') if isinstance(profile, int) and self.kind(profile) == 'Profile' else profile
         return found if isinstance(found, list) else [found]
@@ -408,9 +431,14 @@ def _tree(part, rows, ref):
     sketch, = rows.uses(s)
     near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
     found = []
+    round_ = ref.get('circle') or ref.get('ellipse')
     for number, e in part.elements(sketch).items():
         points = part._points(e)
-        if 'at' not in ref:
+        if round_:                                  # an ellipse is still the circle that stands in for it
+            v = rows.field(e, 'DataBloc')['value'] if rows.kind(e) == '2DCircle' else None
+            if v and near(v, round_) and ('circle' not in ref or abs(v[3]-round_[2]) < 1e-4):
+                found.append(number)
+        elif 'at' not in ref:
             found.append(number)
         elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
             found.append(number)
@@ -502,7 +530,7 @@ def dressed(rows, op, after):
         values = {}
     else:
         kind, use, drives = 'Chamfer', 'chamfer', ['.RibbonList[].Length1']
-        two = op.get('length2')
+        two = op.get('length2')                     # with two lengths the angle is not asked
         sizes = {'.RibbonList[].Length1': op['length'], '.RibbonList[].Angle': 45 if two else op.get('angle', 45), '.RibbonList[].Length2': two or 1}
         values = {('.RibbonList[]', 'Mode'): 0 if two else 1}
     at = rows.make(kind, op['name'], values, sizes, drives)
@@ -511,6 +539,9 @@ def dressed(rows, op, after):
     rows.order(features)
     ribbon = at['.RibbonList[]']
     ribbons = []
+    if op.get('first'):
+        from tools import names190
+        part = names190.Part.read(rows.raw())
     for i, edge in enumerate(op['edges']):
         if i:
             # Each further edge has a ribbon of its own, without a size.
@@ -522,6 +553,10 @@ def dressed(rows, op, after):
         named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
+        if op.get('first'):
+            # 0: Length1 lies on the left face of the edge, 1: on the right one (H-199).
+            wanted = _tree(part, rows, edge[op['first'][i]])
+            rows.field(ribbon, 'ReferenceFace')['value'] = _sided(part, rows, edge).index(wanted)
     rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
     at['ribbons'] = ribbons
     for r in ribbons:
@@ -702,6 +737,24 @@ REPORTED = 619
 NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, rectpattern=patterned, circpattern=patterned, thread=threaded, shell=hollowed)
 
 
+def shut(rows):
+    """A body closes after the last feature in it, the properties and the part after that, as in K5.13 and public parts (H-232)."""
+    order, main = [], rows.link(2, 'MainTool')
+
+    def visit(body):
+        for s in rows.link(body, '_FtrList') or []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+                if b not in order and b != body:
+                    visit(b)
+        order.append(body)
+    for body in [s for s, o in rows.rows.items() if o['kind'] == 'MechanicalTool' and s != main]+[main]:
+        if body not in order:
+            visit(body)
+    order.remove(main)
+    for s in [*order, main, *(s for s, o in rows.rows.items() if o['kind'] == 'MechanicalPartProperties'), 2]:
+        rows.rows[s]['closing'] = rows.stamp()
+
+
 def extend(raw, ops, more=None):
     """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
 
@@ -719,10 +772,19 @@ def extend(raw, ops, more=None):
             before = body224.turn(rows, op, before)
         elif kind in ('shaft', 'groove'):
             before = revolved(rows, op, rows.find(op['name']))['the feature']
+        elif kind in ('rib', 'slot'):
+            from tools import curve224
+            before = curve224.swept(rows, op, rows.find(op['name']), rows.find(op['name']+curve224.PATH))['the feature']
         elif kind in NATIVE:
             before = NATIVE[kind](rows, op, before)['the feature']
         else:
             before = rows.find(op['name'])
+            if op.get('inner'):
+                from tools import curve224
+                curve224.joined(rows, op)
+            if op.get('outside'):
+                s = before
+                rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
             if op.get('countersink'):
                 sunk(rows, op)
             if op.get('mirrored'):
@@ -731,6 +793,7 @@ def extend(raw, ops, more=None):
     first = body224.close(rows, before)
     if more:
         more(rows)
+    shut(rows)
     made = rows.raw()
     return unbuilt193.settle(made, first)
 

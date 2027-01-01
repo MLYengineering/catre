@@ -1,5 +1,27 @@
 # Hypothesis index
 
+M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
+
+M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
+
+M5 and M6 · [H-231 · Can the driven outline follow the number of straight sides?](H-231.md)
+
+M5 and M6 · [H-228 · Does the last Hole still drive the result after the display outgrows one-byte indices?](H-228.md)
+
+M5 and M6 · [H-222 · Can a sharp oblique sketch drive the complete drilled part?](H-222.md)
+
+M5 and M6 · [H-221 · Does the back plate generator transfer to other machines?](H-221.md)
+
+M5 and M6 · [H-218 · Can a signed outline drive the stored result?](H-218.md)
+
+M5 and M6 · [H-215-transfer · Does the driven outline transfer to a second part?](H-215-transfer.md)
+
+M5 and M6 · [H-214 · Can the stored Pad relations remove the eight remaining freedoms?](H-214.md)
+
+M5 and M6 · [H-200 · Can all eight explicit tangencies survive a complete rounded Pad edit?](H-200.md)
+
+M5 and M6 · [H-185 · Does a line–arc tangent have a distinct pair of operands?](H-185-tangency.md)
+
 M5 and M6 · [H-184 · Will a rounded four-Hole plate survive two edits as one document?](H-184.md)
 
 M5 and M6 · [H-181 · Can a curved plate be recovered from its saved geometry alone?](H-181.md)

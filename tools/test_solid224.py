@@ -336,6 +336,15 @@ class Older(unittest.TestCase):
                 self.assertLess(dist(got['centroid'], want['centroid']), 1e-9)
                 self.assertEqual({f['tag']: f['member'] for f in got['shells'][0]}, {f['tag']: f['member'] for f in want['shells'][0]})
 
+    def test_the_second_reader_of_the_history_finds_the_same(self):
+        """Where the first one stops. On a part that both read they have to agree."""
+        from tools import unbuilt193
+        raw = (Path(__file__).resolve().parents[1]/'examples/native/K5_13.CATPart').read_bytes()
+        want = solid224.Stored(raw).shown()
+        with mock.patch.object(unbuilt193, 'history', lambda blob: None):
+            self.assertEqual(solid224.Stored(raw).shown(), want)
+            self.assertIsNone(solid224._history(b'no history'))
+
     def test_it_is_found_by_the_history_and_surfaces_are_no_solids(self):
         geometry, history = older(part('native/K5_7'), 'E5')
         stored = solid224.Stored(b'')

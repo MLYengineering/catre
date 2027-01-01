@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-168](../formats/h168.md) adds one through Hole inside a centered rectangular Pocket. Its sketch stays at Z = 0. | [Give the inside Hole a blind end](#next-offline-build) tied to its own limit. |
-| M6 · Regeneration | A 3 mm deeper Pocket moves one of six circular rims. The floor and exit have separate parents. | Hold the blind end fixed while the floor moves. Check remaining material and reject vanishing walls. |
+| M5 · Construction | [A19](../formats/h242.md) combines six straight sides, eleven Holes and five slots. | [Test one allocation scheme across complete parts](#next-offline-build). |
+| M6 · Regeneration | On A19, swapping diagonal slot pairs preserves volume, centroid and bounds. The two cuts differ by 84.111288 mm³ each way. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -61,12 +61,13 @@ eight edges before and after an edit. These are separate streams.
 [H-184](../formats/h184.md) joins the PixiePlacer riser in one R21
 document. A Pad and four Holes survive the two planned edits offline.
 All 17 dimensions return through STEP. This is one additional component
-outside both surveys. Its four radius constraints and eight point ties
-leave the tangent transitions under the control of the offline writer.
+outside both surveys. [H-200](../formats/h200.md) adds eight explicit
+tangencies and leaves the original H-184 layout available as a control.
 
 **Next conversion milestone.** Preserve those transitions through a
 native solver edit. [H-185](../formats/h185.md) identifies the tangent
-relation. The [H-214 branch in #87](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h214.md)
+relation. The [separate operand check](../formats/h185-tangency.md)
+distinguishes the closed kink. The [H-214 branch in #87](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h214.md)
 constrains both spans offline. Retain the closed, kinked H-181 control.
 In the next combined
 authorized run, change only the lower left radius to 2.5 mm, then widen
@@ -82,15 +83,127 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-**Next decision.** Can both ends of a Hole inside a Pocket follow
-independent features? Use the same inner position (10, 4) and Ø10 as
+Use the [H-221](../state/h221.json) A20 Open Rail gantry plate to test
+one allocator for both slotted and unslotted stock. Its rounded Pad
+has thirteen through Holes. The old seven-Hole layout and the new
+slotted polygon layout reserve different ID ranges. Compute disjoint
+ranges from the requested operations and their private sketches before
+emitting any row. Keep existing documents readable and reversible.
+
+Require 14 stored stages on A20. Edit a middle diameter and the last
+diameter separately from the CATPart. Compare each against a fresh
+plug and recut on the STEP source. Exchange two equal-diameter picks
+as the negative control. Reject any shared private row, lost pick,
+changed prefix or nonempty material difference. Recheck A19, A18 and
+A27 with the same commands before admitting a larger design.
+
+### Completed offline · a middle cut on a NEMA 23 stand-off
+
+[H-242](../formats/h242.md) transfers A19 and takes the targeted sample
+to **18 of 61** whole STEP inputs. A 38.2 → 37.2 mm third slot changes
+the last three results by 403.314129 mm³ each. All 85 stages across
+five states and the five placed exports match separate constructions.
+The previous [prediction](https://github.com/MLYengineering/catre/blob/924745fa51f3baf843aace75b11034103ef49851/docs/ROADMAP.md#next-offline-build)
+covered the single width edit. The joint edit and the two wrong-pair
+controls add coverage on the same input. A native run must still
+confirm the two radius constraints, all tangent joins and both subsequent
+cuts after Update, save and fresh reopen.
+
+### Completed offline · through slots
+
+[H-238](../formats/h238.md) transfers the A27 limit switch plate
+with five slots and the A18 motor mount with seven Holes and four
+diagonal slots. All 36 original and edited stages and four placed
+exports agree with separate solids. A wrong diagonal slot yields
+the expected volume but changes 7.352445 mm³ each way. The cumulative
+targeted result then reached 17 of 61. In the combined native run, check both
+arc radii, all tangent joins and the two centres after Update, save
+and fresh reopen. No native result for this family.
+
+### Completed offline · variable sharp sides
+
+[H-231](../formats/h231.md) completes A14 and A15, with A16 as a
+six-side control. The 14 original and 14 edited stages on the new
+parts agree with separate construction. Two different contour edits
+on A15 retain the same scalar measurements but differ by 160 mm³ in
+each direction. Across all three parts the separate sewn-shell check
+misses the strict bounds on 34/40 stages. The cumulative targeted
+result is 15 of 61. This is separate from the native CATPart reader
+survey. No native verdict.
+
+### Completed offline · longer Hole series
+
+[H-228](../formats/h228.md) adds the spacer, idler plate and T plate.
+All 40 original and edited stages agree with separate construction.
+A second reconstruction agrees in material but fails the additional
+box comparison in 38. The three selected cases bring the prior
+sample to 13 offline transfers out of 61. No native session.
+
+### Completed offline · driven slopes
+
+[H-222](../formats/h222.md) resolves two previously selected refusals
+from different projects. The gripper jaw and encoder plate pass whole
+STEP, independent recut and moved-slope comparisons. All 24 stages
+agree with a separate solid. A second chart reader still fails the
+strict box comparison in 11. The combined sample now has ten offline
+transfers. No additional native result.
+
+### Completed offline · whole component transfer
+
+[H-221](../formats/h221.md) locates the first box expansion on a
+straight seam before sewing. The unchanged generators then complete
+one of 51 initial files and seven of ten directed discoveries. Both
+eight-turn transfers come from the same project. All 16 final
+states agree in material with the additional chart reconstruction.
+Its strict bounds still fail on 14. Keep the threshold and the native
+gate. Five of eleven readable plans without a complete writer have
+sharp, nonrectangular profiles and bores alone.
+
+### Completed offline · body and display from a fitted specification
+
+[H-218](../formats/h218.md) builds the nominal SuperAntennaz back
+plate without consulting STEP again. The outer R5 → R4, inside
+R20 → R18 and four Ø5 → Ø6 edits each regenerate the five stored
+stages and display. All 20 stages agree with a separate solid. A
+reversed inward wall and a stale display both fail. The new family
+still needs a permitted native edit, Update, save and fresh reopen.
+Use a synthetic case in a combined session, keeping source files local.
+
+### Antenna back plate · exact conversion refused
+
+The frozen importer rejected the SuperAntennaz back plate. A separate
+Studio specification retained 16 tangent pairs and zero local Pad
+freedoms. Keep the 0.001453 mm³ nominal deviation and the strict
+recut failure visible. Do not relax the complete writer or score the
+nominal fit as a second completed part. A four-corner public input
+with unequal radii and asymmetric bores is still wanted.
+
+### Completed offline · driven outline
+
+[H-214](../formats/h214.md) writes the [eight additional relations](../formats/h200.md#eight-remaining-freedoms).
+The full sketch rank is 60 and drops to 59 if width replaces length.
+Keep H-200 as a control in the combined native test. Measure the
+36.3 × 29 mm bounds and both origin offsets as well as the holes.
+A standalone native width edit has no formula for recentering.
+
+### Completed offline · full tangent profile
+
+[H-200](../formats/h200.md) preserved all eight tangent relations
+through both edits and three inverse checks. A same-identity display
+swap, duplicate pair and reordered solver list all failed inspection.
+The next native decision for this design remains the two edits above.
+
+### Completed offline · blind Hole inside the Pocket
+
+[H-180](../formats/h180.md) checks the same inner position (10, 4) and Ø10 as
 H-168, with a **blind limit at Z = 16 mm measured from XY**. Only
 the remaining material below the Pocket is removed. Keep the end fixed
 as the floor moves from 6 to 9. The wall shortens from 10 to 7 mm.
 The Pad height change from 20 to 24 leaves 4 and 8 mm of material
 behind the Hole.
 
-These are future reference solids only. In the separate OCP construction
+The [regression cases](../tools/test_floor_blind180.py) include a
+floor-only edit to 380,300.885142 mm³. In the separate OCP construction
 below replace the last cylinder tuple with `(10, 4, 16)` and the last
 term `first+13+height` with `first+13+16-window`. The two cuts give
 **384,565.265693** and **459,186.725877 mm³**. Require both starts

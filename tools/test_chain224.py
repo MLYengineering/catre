@@ -373,5 +373,22 @@ class Assembled(unittest.TestCase):
         self.assertEqual([o['name'] for o in body224.split(part.read()[0]['operations'])[1]['']], ['Pad.1', 'Add.1', 'H'])
 
 
+
+class Apart(unittest.TestCase):
+    def test_a_solid_in_a_set_of_the_body_is_named(self):
+        """A ThickSurface stood so in a public part. The part shows it beside the body, and nothing was said."""
+        raw = studio.write(plan([BLOCK, dict(kind='plane', name='Q', of='XY', offset=5), pad('Pin', dict(circle=[0, 0, 4]), 0, 30)]))[0]
+        rows = native212.Rows(raw)
+        pin, tool = rows.find('Pin'), next(s for s, o in rows.rows.items() if o['kind'] == 'GSMTool')
+        listed = rows.link(rows.body, '_FtrList')
+        rows.order([s for s in rows.features() if s != pin])
+        rows.rows[pin]['link']['owner'] = tool
+        f = rows.field(rows.body, '_FtrList')
+        rows.put(rows.body, '_FtrList', f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in listed if s != pin]+[('to', tool)])
+        back, notes = studio.read(rows.raw())
+        self.assertEqual(([o['kind'] for o in back['operations'] if o['kind'] != 'plane'], notes), (['pad'], ['Pin: a Pad in a set of the body is not read']))
+        rows.field(pin, 'NewActivity')['value'] = 0
+        self.assertEqual(studio.read(rows.raw())[1], [])
+
 if __name__ == '__main__':
     unittest.main()

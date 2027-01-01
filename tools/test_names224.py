@@ -3,6 +3,7 @@ import json
 from math import pi
 from pathlib import Path
 from shutil import which
+import struct
 import subprocess
 import unittest
 from unittest import mock
@@ -347,6 +348,15 @@ class Crossings(unittest.TestCase):
         self.near(again, self.cut)
         self.near(middle[1], 50, .01)
 
+    def test_a_side_whose_corner_two_curves_state_apart(self):
+        """Curves of a sketch meet within 0.001 mm. The outline holds one point for both, and the name that of its own curve."""
+        line = ['line']
+        op = dict(kind='pad', name='P', profile=dict(points=[[0, 0], [9, 0], [9, 5], [0, 5]], edges=[line, ['arc', 11, 2.5], line, line]))
+        side = lambda a, b: studio._side(dict(feature='P', face='side', at=[a, b]), op)
+        self.assertEqual(side([9, 0.0007], [9.0004, 5]), dict(feature='P', face='side', at=[[9, 0], [9, 5]]))
+        self.assertEqual(side([9.0004, 5], [9, 0.0007])['at'], [[9, 5], [9, 0]])
+        self.assertIsNone(side([9, 0.01], [9, 5]))
+
     def test_two_faces_of_an_import_that_share_two_edges(self):
         rows, face = self.part.rows, lambda tag: dict(feature='I', face='stored', tag=tag, row=7)
         real, stated, place = native212._located, native212._stated, type('P', (), dict(raw=b'', spot=lambda self, s, user: self.on))()
@@ -413,6 +423,48 @@ class Crossings(unittest.TestCase):
         hole = dict(kind='hole', name='H')
         self.assertEqual([body224.behind(hole), body224.behind(hole, True)], [hole, dict(hole, either=[{}])])
 
+
+
+def aged(raw):
+    """(the part with its names of faces made of nothing else in the short rows of parts first written long ago, how many)."""
+    from catre.check_document import read_regions
+    from tools import graft172, k24, names190, outline182
+    from tools.test_early_names import number
+    regions = read_regions(raw)
+    doc = graft172.Doc(studio._with_words(regions[studio.SPEC].payload, ['BrpLocation', 'CATEarlySpecBrpLocation']))
+    word, framed = lambda w: graft172.word_ref(doc.words.index(w)), lambda code, body: b'\x7c'+bytes([code])+struct.pack('<I', len(body)+6)+body
+    rows, links = {}, {}
+    for s, o in doc.objects.items():
+        if o['kind'] != 'ShortBrpLocation':
+            continue
+        tree = names190.parse(next(f['value'] for f in o['fields'] if f['name'] == '_Label'), doc.serials(doc.links[s]['links']['_SpecList']))
+        if tree[0] != 'E' or len(tree) > 3:
+            continue
+        kind, key = word('BrpLocation')+word('CATEarlySpecBrpLocation'), bytes(ord(c)+0x81 for c in tree[2])
+        rows[doc.index[s]] = framed(5, b'\x03'+kind+b'\xea'+struct.pack('<I', s)+b'\x81\x00\x82\x81\x00\x82\xec'+b'\x81'*4+b'\x85'+bytes([0x81+len(key)])+b'\x81'*3+key+b'\x81\x20\xdd\x00\x81\x83\x8b\x86')
+        links[doc.index[s]] = framed(9, b'\x10'+number(doc.links[s]['owner'])+b'\x82'+kind+b'\x82'+number(tree[1])+b'\x81\x06')
+    return k24.assemble(regions, {studio.SPEC: outline182.rebuild(doc, rows, links)}), len(rows)
+
+
+class Early(unittest.TestCase):
+    """Names of faces in the short rows of old parts, which stopped 29 public designs. The rows are made here from ours."""
+    def test_every_reader_takes_them(self):
+        from tools import early_names
+        top = dict(feature='Pad.1', face='end')
+        points = [list(map(float, q)) for q in BLOCK['profile']['points']]
+        edge = [dict(feature='Pad.1', face='side', at=points[:2]), top]
+        for dress in (dict(kind='fillet', name='F', radius=2, edges=[edge]), dict(kind='fillet', name='F', radius=2, edges=[[top]]), dict(kind='chamfer', name='F', length=3, length2=1, edges=[edge], first=[1]), dict(kind='shell', name='F', inside=2, outside=0, faces=[top])):
+            raw = studio.write(plan([BLOCK, dress]))[0]
+            old, count = aged(raw)
+            self.assertGreater(count, 0)
+            self.assertEqual(studio.read(old), studio.read(raw))
+            with mock.patch.object(early_names, 'rows', lambda found, data: []):
+                self.assertIn('short row', studio.read(old)[1][0])
+
+    def test_a_sketch_on_such_a_face(self):
+        raw = studio.write(plan([BLOCK, dict(kind='pad', name='B', plane='XY', on=dict(feature='Pad.1', face='end'), profile=dict(circle=[0, 0, 4]), **{'from': 0, 'to': 5})]))[0]
+        old, count = aged(raw)
+        self.assertEqual((studio.read(old), count > 0), (studio.read(raw), True))
 
 if __name__ == '__main__':
     unittest.main()

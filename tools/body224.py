@@ -21,6 +21,7 @@ MOVES = ('GSMTranslate', 'GSMRotate', 'GSMSymmetry', 'GSMScaling', 'GSMAffinity'
 MOVED = ('translate', 'rotate', 'symmetry', 'scaling')
 DRAWN = ('PRTSketch', 'Sketch')
 LOOKS = ('GSMIntersect', 'GSMProject', 'GSMExtract', 'GSMMultiExtract', 'GSMBoundary', 'GSMExtremum')      # they take a curve or a point from a solid
+APART = ('Pad', 'Pocket', 'Shaft', 'Rib', 'Loft', 'ThickSurface', 'CloseSurface', 'MultiPad')       # what makes a solid without one before it
 PLACES = ('GSMPlane', 'GSMPoint', 'GSMLine', 'GSMAxis', 'GSMCircle', 'GSMCurve', 'GSMSpline', 'GSMTool', 'AxisSystem')      # how kinds begin that give a place or a curve, or hold such
 CUTS = ('pocket', 'hole', 'groove', 'slot', 'split', 'remove', 'intersect')
 # R21 rows of a boolean in its newer form (H-194, H-188): field, type, marker, tag, state, what it holds.
@@ -91,7 +92,7 @@ def reach(op, name, out, called):
     at, held = split(out)
     if len(held) == 1 or op['kind'] in (*KINDS, 'plane'):
         return out
-    demand(held[at] or op['kind'] in ('pad', 'shaft'), f'{name}: the first operation of a body has to be a pad or a shaft')
+    demand(held[at] or op['kind'] in ('pad', 'shaft', 'rib'), f'{name}: the first operation of a body has to be a pad, a shaft or a rib')
     how = {o['body']: o['kind'] for o in held[at] if o['kind'] in KINDS}
     near = {id(o) for b in (at, *(b for b, k in how.items() if k == 'add')) for o in held[b]}
     gone = {id(o) for b, k in how.items() if k != 'add' for o in held[b]}
@@ -335,6 +336,10 @@ def layout(doc, main):
         return out
     for b in bodies:
         held[b] = chain(b)
+        # A set in the body can hold solids of its own, which the part shows beside that of the body (a ThickSurface, H-199).
+        for t in listed(b):
+            notes += [f'{doc.called(s)}: a {kind(s)} in a set of the body is not read' for s in (doc.below(t) if kind(t) == 'GSMTool' else ())
+                      if kind(s) in APART and off(doc, s) is not True and isinstance(_first(doc, s, 'ResultOUT'), int)]
     if main in held:
         # The work object: what stands behind it is in the part, and the part shows the solid up to there (H-196).
         now, rows = _first(doc, doc.part(), 'CurrentFeature'), listed(main)
