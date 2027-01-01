@@ -108,7 +108,10 @@ def turned(rows, op, after):
 def _round(rows, about, place):
     """The axis of a round wall, which is the most common axis of a ring: [point, direction]."""
     from tools import names190
-    demand(place and about in rows.rows and rows.kind(about) in ('FeatureFSUR', 'FeatureRSUR'), 'it stands on no plane of the origin and no round wall')
+    demand(place and about in rows.rows, 'it has no axis')
+    if rows.kind(about) not in ('FeatureFSUR', 'FeatureRSUR', 'GSMPlane'):
+        return place().line_of(about)
+    demand(rows.kind(about) != 'GSMPlane', 'it stands on no plane of the origin and no round wall')
     spot, *more = native212._stated(rows, about)
     demand(not more, 'its axis is that of no round wall')
     tree = names190.parse(bytes.fromhex(rows.field(spot, '_Label')['value']['hex']), rows.link(spot, '_SpecList'))
@@ -122,28 +125,41 @@ def read(rows, s, name, place=None):
     """A pattern of any public part as an operation, or a refusal that says what it holds besides."""
     own = lambda row, field: (rows.field(row, field) or {}).get('value')
     size = lambda *path: native212._size(rows, s, path)
-    rect, features = rows.kind(s) == 'RectPattern', rows.features()
-    before = features[features.index(s)-1] if features.index(s) else None
-    item, listed = rows.link(s, 'Item'), [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) != 'PRTSketch']
-    demand(item or listed, 'it repeats the whole solid in front of it')
-    demand(len(listed) < 2, 'it repeats several features')
-    demand(item == before and listed in ([], [before]), 'it repeats something else than the feature before')
-    demand(rows.kind(before).lower() in SEEDS, f'it repeats a {rows.kind(before)}')
+    rect = rows.kind(s) == 'RectPattern'
+    item, listed = rows.link(s, 'Item'), [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) not in ('PRTSketch', 'Sketch')]
+    # A list, one feature, or neither, which is the solid so far (H-196). Studio puts the names.
+    items = listed or ([item] if item else None)
     spacings = ('InstanceSpacingList1', 'InstanceSpacingList2') if rect else ('InstanceAngularSpacingList',)
     demand(not any(rows.link(s, k) or own(s, k) for k in spacings), 'its steps differ from place to place')
     demand(OFF not in (own(rows.link(s, 'Site'), 'Posj') or [])[2:], 'some of its places are switched off')
     demand(not size('AngleXY'), 'it is turned as a whole')
     if rect:
-        demand(size('Nb2') == 1, 'it has two directions, and no record shows where the second one goes')
         demand(size('Nu') == 1 and size('i') == 1, 'the feature it repeats is not its first place')
         demand(not own(s, 'StaggerChoice'), 'its rows are staggered')
-        line = rows.link(s, 'Line1')
-        demand(line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane', 'zx-plane'), 'its direction is not given by a plane of the origin')
-        axis, way = {'xy': ('X', 1), 'yz': ('Y', 1), 'zx': ('X', -1)}[rows.rows[line]['role'][:2]]
-        sense, step, count = own(s, 'Sens1'), size('Step1'), size('Nb1')
-        demand(sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
-        demand(count > 1, 'it has one place only')
-        return dict(kind='rectpattern', name=name, axis=axis, sense=way if sense else -way, count=count, step=step)
+        from tools import forms224
+        line, sense, step, count, more = rows.link(s, 'Line1'), own(s, 'Sens1'), size('Step1'), size('Nb1'), size('Nb2')
+        demand(count*more > 1, 'it has one place only')
+        new = dict(kind='rectpattern', name=name, items=items)
+        if line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane', 'zx-plane'):
+            axis, way = {'xy': ('X', 1), 'yz': ('Y', 1), 'zx': ('X', -1)}[rows.rows[line]['role'][:2]]
+            demand(sense in (0, 1) and (step > 0 or count == 1), 'its sense or its step is not in a known form')
+            new.update(axis=axis, sense=way if sense else -way, count=count, step=step)
+            one = [{}]
+        else:
+            demand(count == 1 or line in rows.rows, 'its direction is not given by a plane of the origin')
+            demand(count == 1 or sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
+            one = [dict(dir=d) for d in forms224.along(rows, line, sense, False, place)] if count > 1 else [dict(dir=[1.0, 0.0, 0.0])]
+            new.update(one[0], count=count, step=step or 1.0)
+        two = [{}]
+        if more > 1:
+            at = rows.link(s, 'Line2') or line
+            demand(at in rows.rows, 'its second direction is not read')
+            two = [dict(dir2=d) for d in forms224.along(rows, at, own(s, 'Sens2'), True, place)]
+            new.update(two[0], count2=more, step2=size('Step2'))
+        flat = lambda a, b: abs(sum(x*y for x, y in zip(a, b))) < 1-1e-6
+        either = [{**a, **b} for b in two for a in one if count == 1 or 'dir2' not in b or 'dir' not in a or flat(a['dir'], b['dir2'])]
+        demand(either, 'its two directions are one')
+        return dict(new, **({'either': either} if len(either) > 1 else {}))
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
     demand(not rows.link(s, 'OriginPoint'), 'its axis goes through a point of its own')
@@ -154,9 +170,12 @@ def read(rows, s, name, place=None):
         axis, line = None, _round(rows, about, place)
     count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
     demand(count > 1, 'it has one place only')
-    new = dict(kind='circpattern', name=name, count=count, **(dict(line=line) if line else dict(axis=axis)))
+    new = dict(kind='circpattern', name=name, items=items, count=count, **(dict(line=line) if line else dict(axis=axis)))
     if abs(abs(count*step)-360) < ROUND:
         return new
-    demand(TURN, UNKNOWN_TURN)
     demand(sense in (0, 1) and size('AngularPosition') == 1, 'its sense or its first place is not in a known form')
-    return dict(new, step=step*(TURN if sense else -TURN))
+    # Said of 18 copies at faces, not kept in the record (H-196): 1 turns to the right about the normal.
+    step = step if sense else -step
+    if TURN:
+        return dict(new, step=step*TURN)
+    return dict(new, step=step, either=[{}, dict(step=-step)])
