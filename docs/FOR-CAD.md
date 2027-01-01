@@ -114,7 +114,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| Rev with limit Type 3 or 6 | as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. A piece ahead that does not close the whole outline did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained | let Rev point at the material | **counted** | 6 and 7, 1 against | [H-199](../formats/h199.md) |
+| Rev with limit Type 3 or 6 | as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. The whole profile turns at once: a wall ahead has to close all outlines of the sketch together. One that closes only some of them did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained | let Rev point at the material | **counted** | 6 and 7, 1 against | [H-199](../formats/h199.md) |
 | limit Type 3 | through to the last face | as Type 2 | **checked** | 19 and 15 | [H-199](../formats/h199.md) |
 | limit Type 6 | to the next wall that closes the whole profile, to the last where none does. No design separates it from Type 2 | as Type 2 | **counted** | 9 and 8, 2 against | [H-199](../formats/h199.md) |
 
@@ -261,6 +261,18 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | text of ShortBrpLocation | 2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n | keep the report numbers of a sketch that is edited | **checked** | not counted apart | [H-190](../formats/h190.md) `names190 faces` |
 | two faces that became one | CATIA finds the face under each of its names | the program has to keep all names of a merged face: 19 equal designs stop there | **counted** | 19 | [H-199](../formats/h199.md) |
+
+### parameter, formula
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| body of Formula | metres and radians. A LENGTH is stored in mm and an ANGLE in degrees. A bare number beside a length is in metres | always put the unit behind a number: 5mm, 30deg | **checked** | 346, 3 against | [H-246](../formats/h246.md) `formulas246.value` |
+| #n_ in body, paramin | the n-th input. Numbers rise by first use | one number for each input, also where it is used twice | **counted** | 363 | [H-246](../formats/h246.md) |
+| param of Formula | the signature, (#1_ :  #In LENGTH) : LENGTH and a line feed | write it from the kinds of the inputs and of the result | **counted** | 363 | [H-246](../formats/h246.md) `formulas246.signature` |
+| Boolean under active, 2 on, 1 off | on: the result names the relation in Valby. Off: it never does | write both together | **counted** | 380 | [H-246](../formats/h246.md) |
+| paramin F4 and Valby D4, or E4 and C4 | settled, nothing stale. Or open, and relation and result both stale | store the computed number with F4 and D4, or leave both open and stale. Not tested in CATIA | **counted** | 126, 1 against | [H-246](../formats/h246.md) `formulas246.state` |
+| value row owned by a ParameterSet | role is the kind, flag 8, the name in the field name | write this form. The ParameterSet stands in _FtrList of the part | **counted** | 190 | [H-246](../formats/h246.md) |
+| Integer under paramout | the result is cut, not rounded | round inside the formula if that is meant | **lead** | 1 | [H-246](../formats/h246.md) |
 <!-- end -->
 
 ## Kept up to date

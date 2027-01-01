@@ -1,9 +1,11 @@
 """H-232. Write the stored bodies of a part anew with tools.body232, and leave the rest of the part as it is.
 
-    python3 -m tools.swap232 write PART OUT [--tags-only]   OUT must not exist. --tags-only keeps the bodies and renumbers them
+    python3 -m tools.swap232 write PART OUT [--tags-only] [--own]   OUT must not exist. --tags-only keeps the bodies and renumbers
+                                                            them. --own makes OUT a document of its own, else it has the identity of PART
     python3 -m tools.swap232 compare PART [--tags-only]     what changes, stream by stream and byte range by byte range
     python3 -m tools.swap232 check PART [BEFORE]            what the readers say, and whether every name leads where it led in BEFORE
     python3 -m tools.swap232 survey [--every 12]            both for public parts of R21, needs the index of tools.corpus187
+    python3 -m tools.swap232 rules [--every 1]              how often those keep each rule of tools.judge232, same need
 
     raw = write(raw)                   the new part alone
     made = swap(raw)                   made.raw, made.tags {old tag: new tag}, made.gone
@@ -26,12 +28,12 @@ from pathlib import Path
 import re
 import struct
 
-from tools import body232, brep206, built226, display232
+from tools import body232, brep206, built226, display232, judge232
 from tools.brep206 import BODY, CIRCLE, EDGE, FACE, LINE, LOOP, REGION, SHELL, SOLID, VERTEX, Open, need
 
 FOOT = bytes.fromhex('0000010100000080010100000080')        # behind the last number of a foot without attributes
 NONE = {0x27, 0x28, 0x29, 0x2a, 0x2b, 0x0e, 0x02}           # records that name no other
-ONE = {LINE, CIRCLE, 0x20, VERTEX, 0x2e, 0x30}
+ONE = {LINE, CIRCLE, 0x20, VERTEX, 0x2e, 0x30, 0x64}        # 64, a point, has the number 3 behind its corner: 03 00, or 0D in short
 COUNTED = {BODY, SOLID, REGION, SHELL, FACE, LOOP, 0x5c, 0x23, 0x24, 0x25, 5, 6, 0x37, 0x38, 0x3b}
 STREAMS = ('CGMGeom', 'CATMFBRP', 'CATSeeBodyCont', 'CATCGRCont')
 ERRORS = (*built226.ERRORS, OverflowError)
@@ -109,6 +111,62 @@ def containers(raw):
     return {k: v[0] for k, v in found.items()}
 
 
+# The identity of the document ------------------------------------------------------------------------
+
+def identities(raw):
+    """The numbers with which CATIA names the document and each container: [(machine, number)], the document first.
+
+    They stand in the names of the directories, as text, and the one of the document as the bytes of its first directory."""
+    out = []
+    for rows in [layout(raw)]+[layout(r[3]) for r in layout(raw).values() if r[3][:7] == b'V5_CFV2']:
+        for name, *_ in rows.values():
+            if re.fullmatch(r'\.[0-9a-f]{32}', name):
+                out.append(tuple(int.from_bytes(bytes.fromhex(name[k:k+8]), 'little') for k in (1, 9)))
+            elif re.fullmatch('_'.join(['[0-9a-f]{1,8}']*4), name):
+                out.append(tuple(int(x, 16) for x in name.split('_')[:2]))
+    need(out, 'no identity')
+    return list(dict.fromkeys(out))
+
+
+def spellings(pair):
+    """The ways in which a file writes such a pair: as bytes, and as text in both forms of a directory name."""
+    a, b = pair
+    little = ''.join(x.to_bytes(4, 'little').hex() for x in pair)
+    return (struct.pack('>II', a, b), *(text.encode('utf-16le') for text in (f'{a:x}_{b:x}_', little)))
+
+
+def renamed_to(raw, pairs):
+    """The file with other identities, {(machine, number): (machine, number)}, at every place where one stands. No length changes."""
+    for old, new in pairs.items():
+        for x, y in zip(spellings(old), spellings(new)):
+            need(len(x) == len(y), 'an identity of another length')
+            raw = raw.replace(x, y)
+    return raw
+
+
+def own(raw):
+    """The same part as a document of its own. CATIA takes two files of one identity for one document.
+
+    Every number in the names of its directories becomes another one of as many digits. Two proofs: none of the old ones
+    is left in the file, and the way back gives the same bytes."""
+    from zlib import crc32
+    taken, pairs = set(identities(raw)), {}
+    for a, b in identities(raw):
+        low = 16**(len(f'{b:x}')-1) if b > 15 else 0
+        for k in range(1000):
+            new = a, low+crc32(f'H232 own {k} {b}'.encode(), crc32(raw)) % (15*low or 16)
+            if new not in taken and not any(x in raw for x in spellings(new)):
+                break
+        else:
+            raise Open('no free identity')
+        pairs[a, b] = new
+        taken.add(new)
+    made = renamed_to(raw, pairs)
+    need(not any(x in made for p in pairs for x in spellings(p)), 'an identity that is left')
+    need(renamed_to(made, {n: o for o, n in pairs.items()}) == raw, 'an identity that does not lead back')
+    return made
+
+
 # The records --------------------------------------------------------------------------------------
 
 def links(r):
@@ -118,7 +176,7 @@ def links(r):
     if r.kind in COUNTED or r.kind in ONE:
         found, i = brep206.refs(r, 1 if r.kind in ONE else None)
         return found, r.data[i:]
-    need(r.kind in (EDGE, 0x64), f'a record of class {r.kind:02x}')
+    need(r.kind == EDGE, f'a record of class {r.kind:02x}')
     found, i = [], 0
     while i < len(r.data)-1:
         t, i = brep206.token(r.tag, r.data, i)
@@ -283,6 +341,22 @@ def _wider(a, b):
     return a.tail[:-41]+struct.pack('<4d', low, high, min(p[2], q[2]), max(p[3], q[3]))+b'\3'+struct.pack('<d', (low+high)/2-brep206.pi*radius)
 
 
+def stale(book, gone):
+    """A corner that stays, because a sketch or an axis uses it too, lists the stations of edges that go.
+
+    Native parts do hold such rests, 126 of 512 that were read (formats/h232.md). But no pair of saves shows what CATIA
+    leaves in the list when it makes a body anew, so this is refused."""
+    used = defaultdict(list)
+    for t, r in book.records.items():
+        if r.kind == EDGE:
+            for s in links(r)[0][-2:]:
+                used[s].append(t in gone)
+    for t, r in book.records.items():
+        if r.kind == VERTEX and t not in gone:
+            need(not any(used[s] and all(used[s]) for s in links(book.get(links(r)[0][0]))[0]),
+                 'a corner that stays lists the station of an edge that goes')
+
+
 @dataclass(frozen=True)
 class Head:
     count_at: int                      # where the count of records begins, behind the version texts
@@ -332,6 +406,7 @@ def geometry(cgm, history, anew=True):
     kept = below(book, [t for t in book.records if t not in held])
     gone = held-kept
     need(not gone & set(top.listed)-set(groups), 'the head lists a record inside a body')
+    stale(book, gone)
     if anew:
         made, tags, shapes = bodies(book, sorted(set(groups.values())), groups, top.limit+1)
     else:
@@ -488,9 +563,10 @@ def swap(raw, anew=True):
         raise Open(f'{type(why).__name__}: {why}') from None
 
 
-def write(raw, anew=True):
-    """The same part with every stored body of a feature written anew."""
-    return swap(raw, anew).raw
+def write(raw, anew=True, apart=False):
+    """The same part with every stored body of a feature written anew. apart=True gives it an identity of its own."""
+    made = swap(raw, anew).raw
+    return own(made) if apart else made
 
 
 # What is the same, and what is not -------------------------------------------------------------------
@@ -643,15 +719,107 @@ def _views(streams):
     return found
 
 
+def untouched(raw, before):
+    """What differs from the part before, beyond its bodies and the tags that name them. [text], empty as it has to be.
+
+    A part with an identity of its own gets the old one back first. So a place that was forgotten shows as well."""
+    ours, theirs = identities(raw), identities(before)
+    bad = []
+    if ours != theirs:
+        need(len(ours) == len(theirs), 'another number of identities')
+        bad += ['identity: one of the document before is left']*any(x in raw for p in set(theirs)-set(ours) for x in spellings(p))
+        raw = renamed_to(raw, dict(zip(ours, theirs)))
+    a, b, held, made = layout(before), layout(raw), containers(before), containers(raw)
+    if a.keys() != b.keys() or any(a[s][:3] != b[s][:3] for s in a):
+        return bad+['another directory']
+    bad += [f'another stream {a[s][0]}' for s in a if a[s][3] != b[s][3] and s not in {held[k][0] for k in STREAMS}]
+
+    def blank(blob, at):
+        out = bytearray(blob)
+        for p in at:
+            out[p:p+4] = bytes(4)
+        return bytes(out)
+    for k, at in (('CATMFBRP', lambda x: [p for p, _ in history_places(x)]), ('CATSeeBodyCont', seen_places)):
+        bad += [f'another {k}, apart from its tags']*(blank(held[k][1], at(held[k][1])) != blank(made[k][1], at(made[k][1])))
+    one, two = brep206.walk(held['CGMGeom'][1]), brep206.walk(made['CGMGeom'][1])
+    first, second = head(held['CGMGeom'][1], one), head(made['CGMGeom'][1], two)
+    bad += ['another head or foot of the solid stream']*((first.rest, first.foot) != (second.rest, second.foot))
+    said = lambda r: (r.kind, r.flags, r.data)
+    bad += ['a record of a sketch or a plane is another one']*any(said(r) != said(two.records[t]) for t, r in one.records.items() if t in two.records)
+    a, b = layout(held['CATCGRCont'][1]), layout(made['CATCGRCont'][1])
+    drawn, texts = lambda s: s == 'SurfacicReps' or s == 'MainDataStream', []
+    if a.keys() != b.keys() or any(a[s][:3] != b[s][:3] or a[s][3] != b[s][3] and not drawn(a[s][0]) for s in a):
+        return bad+['another display, apart from its meshes']
+    for payload in (held['CATCGRCont'][1], made['CATCGRCont'][1]):
+        streams_ = display232.unpacked(payload)
+        scene, reps, out, p = streams_['scene'], streams_['reps'], [], 0
+        for _, x, y in display232.spans(scene):
+            q = display232.decode_block(scene[x:y])
+            out.append(scene[p:x])
+            r = display232.decode_reps(reps[q['reps']:q['reps']+u32(reps, q['reps']+1)])
+            # Rows go by tag, so they can stand in another order. The side of a face is that of the new shell.
+            out.append([{k: v for k, v in q.items() if k not in ('tag', 'faces', 'looks', 'groups')}, sorted(map(repr, q['faces'])), sorted(map(repr, q['looks'])),
+                        [(g, sorted(map(repr, rows))) for g, rows in q['groups']], r['head'], sorted(repr(f[1:-1]) for f in r['faces']),
+                        sorted(repr(e[1:3]) for e in r['edges']), len(r['corners'])])
+            p = y
+        texts.append(out+[scene[p:]])
+    return bad+['another mesh, apart from its tags']*(texts[0] != texts[1])
+
+
+def rested(raw, before):
+    """Leads of tools.judge232 in the new part that the part before does not explain.
+
+    A record that stayed has those that it had. New ones have none, or as many as the old ones, where only the tags are new."""
+    one, two = (containers(x)['CGMGeom'][1] for x in (before, raw))
+    then, now = judge232.judge(one), judge232.judge(two)
+    a, b = set(brep206.walk(one).records), set(brep206.walk(two).records)
+    bad = []
+    for rule in judge232.LEADS:
+        old, new = then.where[rule], now.where[rule]
+        more, fewer = [t for t in new if t not in a], [t for t in old if t not in b]
+        if set(new) & a & b-set(old) or len(more) not in (0, len(fewer)):
+            bad.append(f'{rule}, {len(new)} times, {len(old)} before')
+    return bad
+
+
+def boxed(raw, before=None):
+    """Boxes of bodies. Each holds its corners. With the part before it is also that of the faces, or the one it was."""
+    book, held, history, _ = shapes_of(raw)
+    if before is None:
+        return [x for h in {h.solid.tag: h for h in held.values()}.values() for x in body232.boxes(book, h)]
+    was, _, then, _ = shapes_of(before)
+    old = {v['key']: v['body'] for all_ in then[0].values() for v in all_}
+    same = {v['body'] for all_ in history[0].values() for v in all_ if v['body'] in held and v['key'] in old and
+            body232.held_box(book.get(v['body'])) == body232.held_box(was.get(old[v['key']]))}
+    return [x for h in {h.solid.tag: h for h in held.values()}.values() for x in body232.boxes(book, h, close=True)
+            if 'elsewhere' in x or not any(f' {g} ' in x for g in same)]
+
+
 def check(raw, before=None):
+    """`_check`, and a stream no reader gets through is a finding and not an error."""
+    try:
+        return _check(raw, before)
+    except (ValueError, LookupError, struct.error, StopIteration, TypeError, ZeroDivisionError) as why:
+        return {'bad': [f'a stream is not read: {type(why).__name__} {why}']}
+
+
+def _check(raw, before=None):
     """What every reader says. Empty `bad` says that the streams agree, not that CATIA takes the part."""
     from catre.check_document import read_regions
-    from tools import recipes194, unbuilt229
+    from tools import recipes194, ring232, unbuilt229
     out, bad = {}, []
     try:
         read_regions(raw)
     except ValueError as why:                               # CATIA leaves gaps and splits streams, so a native part may say this
         bad.append(f'regions: {why}')
+    try:
+        bad += ['file: '+x for x in judge232.frame(raw)]
+        own_ = judge232.judge(containers(raw)['CGMGeom'][1])
+        bad += ['judge232: '+x for x in own_.bad]
+        if own_.leads:
+            out['leads'] = own_.leads           # native parts leave these rules too
+    except ERRORS as why:
+        bad.append(f'judge232: not read, {why}')
     try:
         built = built226.check(raw)
         out['built226'] = built['verdict']
@@ -668,10 +836,19 @@ def check(raw, before=None):
                 bad += ['display232: '+x for x in display232.check(view, held[view.tags.group], view.tags.group)]
             elif view.tags.group not in book.records:
                 bad.append('display232: a mesh on a record that is not there')
+        bad += ['box: '+x for x in boxed(raw, before)]
+        plain = {k: v[0] for k, v in built226.streams(raw).items()}
+        rows = ring232.empty192.read(plain['CATPrtCont'], loose=True)
+        bad += ['modes: '+x for x in ring232.paired(plain['CATBRepModeContainer'], rows)]
+        bad += ['history: '+x for x in ring232.ages(plain['CATMFBRP'], rows)]
+        bad += ['catalogue: '+x for x in ring232.catalogued(plain['CATDocumentProperty'], plain['CATProdCont'])[0]]
+        bad += ['preview: '+x for x in ring232.pictured(plain['CATPreview'])] if 'CATPreview' in plain else []
         if before is not None:
             grid = Grid()
             then, now = places(before, grid), places(raw, grid)
             bad += [f'places: {k} leads elsewhere' for k in dict.fromkeys(k[0] for k in then if now.get(k) != then[k])]
+            bad += ['before: '+x for x in untouched(raw, before)]
+            bad += ['leads: '+x for x in rested(raw, before)]
     except ERRORS as why:
         bad.append(f'open: {why}')
     return dict(out, bad=bad)
@@ -714,26 +891,53 @@ def survey(every=12, most=1_500_000):
                 forms={k: dict(designs=n, producers=len(who[k])) for k, n in seen.most_common()}, catia_tested=False)
 
 
+def rules(every=1, most=200_000):
+    """How often native parts of R21 keep each rule of tools.judge232: {rule: [parts asked, parts that leave it, producers of those,
+    times asked, times left]}, and what was not read. One save of each public design up to `most` bytes, half a minute."""
+    from tools import corpus187
+    table, unread, not_read, parts = defaultdict(lambda: [0, 0, set(), 0, 0]), Counter(), Counter(), 0
+    for r in [r for r in body232.last() if r['release'] == 'R21' and r['bytes'] < most][::every]:
+        raw = (corpus187.WORK/r['file']).read_bytes()
+        parts += 1
+        try:
+            found = judge232.judge(judge232.geometry(raw))
+            found.asked['the frame of the file'] += 1
+            found.where['the frame of the file'] += judge232.frame(raw)
+        except (judge232.Unread, struct.error, IndexError) as why:
+            not_read[str(why)] += 1
+            continue
+        unread.update(found.unread)
+        for rule, n in found.asked.items():
+            row, left = table[rule], len(found.where[rule])
+            row[0], row[1], row[3], row[4] = row[0]+1, row[1]+(left > 0), row[3]+n, row[4]+left
+            row[2] |= {r['producer']} if left else set()
+    return dict(parts=parts, read=parts-sum(not_read.values()), not_read=dict(not_read), skipped=dict(unread),
+                rules={k: [v[0], v[1], len(v[2]), v[3], v[4]] for k, v in sorted(table.items(), key=lambda x: (x[1][1], x[0]))})
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('what', choices=('write', 'compare', 'check', 'survey'))
+    parser.add_argument('what', choices=('write', 'compare', 'check', 'survey', 'rules'))
     parser.add_argument('files', nargs='*', type=Path)
-    parser.add_argument('--every', type=int, default=12, help='survey: each n-th design')
+    parser.add_argument('--every', type=int, help='survey, rules: each n-th design, 12 and 1 where nothing is said')
+    parser.add_argument('--own', action='store_true', help='write: a document of its own, so that CATIA can open it beside PART')
     parser.add_argument('--tags-only', action='store_true', help='write, compare: the old bodies under new tags')
     args = parser.parse_args(argv)
-    if len(args.files) not in dict(write=(2,), compare=(1,), check=(1, 2), survey=(0,))[args.what]:
+    if len(args.files) not in dict(write=(2,), compare=(1,), check=(1, 2), survey=(0,), rules=(0,))[args.what]:
         parser.error('files')
     raw, *more = [p.read_bytes() for p in args.files[:1 if args.what == 'write' else 2]] or [None]
     if args.what == 'survey':
-        out = survey(args.every)
+        out = survey(args.every or 12)
+    elif args.what == 'rules':
+        out = rules(args.every or 1)
     elif args.what == 'check':
         out = check(raw, *more)
     else:
-        new = write(raw, not args.tags_only)
+        new = write(raw, not args.tags_only, args.own)
         if args.what == 'write':
             with args.files[1].open('xb') as f:
                 f.write(new)
-            out = check(new, raw)
+            out = dict(check(new, raw), identity='its own' if args.own else 'that of the part before, so close one before the other is opened')
         else:
             out = dict(compare(raw, new), forms=dict(before=forms(raw), after=forms(new)))
     print(json.dumps(out, indent=1))

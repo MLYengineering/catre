@@ -1,0 +1,133 @@
+{
+ "hypothesis": "H-225",
+ "catia_tested": false,
+ "released": false,
+ "parts": {
+  "B1": {
+   "bytes": 51112,
+   "sha256": "d86649966e830aae3990933d2d689657cf729085c42853fbd8ef81e985a91f8e",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "B2": {
+   "bytes": 51112,
+   "sha256": "3b0c4e67858640c0251691014961d2a8ffa591e771942b01e0230bc92db06861",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "B3": {
+   "bytes": 51112,
+   "sha256": "14530169afb36ebf6a2e9fcd2cd823d79ed608e6005fc44df66dc5bb1ece12cf",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C1": {
+   "bytes": 40761,
+   "sha256": "842b38e9cd29d8e109bd997d03b7161aa19058e0ed2e745c6b7e1c089c2e5a91",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C2": {
+   "bytes": 48667,
+   "sha256": "fc48f9e03d182324966485a85078bdb42b507a081d1079d7257bf054a188fdf0",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C3": {
+   "bytes": 47804,
+   "sha256": "4d1bbe6367ca556238323d7884bdb28f3b76f92cefd06e4a56f276ab70aaa023",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C4": {
+   "bytes": 55524,
+   "sha256": "ecc6b49f8badb46125d73d4cfcec983590dc5fcfdde32e08ff44a3aab5b37732",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C5": {
+   "bytes": 42352,
+   "sha256": "11b8f71939d592e5ca8dbbcb9fb378387ebfdf85e722070f8258727b0e9df503",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C6": {
+   "bytes": 51810,
+   "sha256": "56a23255dab6918b1f0f44823b80dc411d1600a8f67f70cc98ffe8a477b1f4da",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "A0": {
+   "bytes": 53027,
+   "sha256": "56c9e99ace85b32b0da38360e3ffe0394ffaaaf83d86a4a300edafbcc465f45d",
+   "findings": [
+    "display232: 2 faces with the other side"
+   ],
+   "opens_as_asked": true
+  },
+  "A1": {
+   "bytes": 53065,
+   "sha256": "76486989ca8ecb8306a1f33586c43d219db5ce4e516b3c5503b3b6f63b190960",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "A2": {
+   "bytes": 63246,
+   "sha256": "64d284cd466c09fca52ec9f388ce664b3eb438b6029d3bdd84f5f69c483730f7",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R1": {
+   "bytes": 52989,
+   "sha256": "ff5688219d8eb01e737ab689137f589a0da30390a54fee7dca16d5edbaafd473",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R2": {
+   "bytes": 54289,
+   "sha256": "be8822fe05664f0ae8e0ed2bf82fb22f3d18948399fcad34dbd73d92d2964811",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R3": {
+   "bytes": 45739,
+   "sha256": "8a23d0fd64691e148dff90af45684a29cf052668c190d43a8e101fc81b4a8f78",
+   "findings": []
+  },
+  "R4": {
+   "bytes": 45739,
+   "sha256": "7f0a9805ec207379027440bacdde95d24399d5988d1cc42bbc52b52aaf4826fc",
+   "findings": []
+  },
+  "F1": {
+   "bytes": 45889,
+   "sha256": "f985caf0353c743b5c31fdc969d5c768ca7d3af209b3a14f3fb7abc2ed1c5d79",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "F2": {
+   "bytes": 45889,
+   "sha256": "fa09f3317b3ade076ddb0379a02ec2fdf409dc33eeb3a07f1c6cd17a7a2a7e8c",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "F3": {
+   "bytes": 45896,
+   "sha256": "56a4fa5f6263497d02c659e1a78da29ad8454e3d0c463eea012c34e1321709fc",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  }
+ }
+}

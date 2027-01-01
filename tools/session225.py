@@ -13,6 +13,7 @@ import hashlib
 import json
 from math import pi
 from pathlib import Path
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT/'state/h225.json'
@@ -70,13 +71,34 @@ class Case:
     form: str = 'settled'               # settled: as catre CAD writes it. open, off: made from the same file
     decides: str = ''
     switched: str = ''                  # the feature CATIA has to switch on, for the form `off`
-    more: dict = field(default_factory=dict)
+    opens: tuple = ()                   # volume and centroid before any Update, where the file holds a solid
+    source: str = 'design'              # design: catre CAD writes it. file, body, ring: see `make`
+    parameters: tuple = ()
+    wrong: dict = field(default_factory=dict)       # {volume: what it would say}, where a failure has a number of its own
 
 
 PLATE = prism('pad', 'Plate', rect(-50, -30, 100, 60), 0, 20)
 BLOCK = prism('pad', 'Block', rect(-30, -30, 60, 60), 0, 20)
 WELL = prism('pocket', 'Well', dict(circle=[20, 10, 12]), 12, 20)
 plate, block = box(-50, -30, 0, 100, 60, 20), box(-30, -30, 0, 60, 60, 20)
+
+
+# The shipped plate of the ladder, and the ring. L2 has a bore through the middle.
+def ladder(height, bore=0):
+    return total((1, box(-70, -40, 0, 140, 80, height)), *([(-1, rod(0, 0, 0, bore, height))] if bore else []))
+
+
+def tube(outer, inner, height):
+    return total((1, rod(0, 0, 0, outer, height)), (-1, rod(0, 0, 0, inner, height)))
+
+
+def tall(height):
+    return box(-30, -30, 0, 60, 60, height)
+
+
+def driven(body, height):
+    """The block under a parameter Width of 60. `body` gives its height."""
+    return dict(operations=(dict(BLOCK, to=height, formulas=dict(to=dict(body=body, on=['Width']))),), parameters=(dict(name='Width', kind='LENGTH', value=60),), block='F')
 
 
 def well(depth):
@@ -110,6 +132,24 @@ def cases():
                          dict(kind='remove', name='Cut', body='Tool')),
              total((1, block), (-1, rod(8, 5, 5, 9, 15))), decides='a second body is built and taken away'),
     ]
+    higher = dict(edit=('Pad_Block', 'height', 16, 22))
+    taller = dict(edit=('Ring', 'height', 30, 35), after=tube(20, 12, 35), block='R', operations=())
+    grown = dict(edit=('Width', 'value', 60, 66))
+    out += [
+        Case('A0', 'L1_block', (), ladder(16), opens=ladder(16), source='file', after=ladder(22), decides='the control: a file CATIA took before, in the same session', **higher),
+        Case('A1', 'L1_block', (), ladder(16), opens=ladder(16), source='body', after=ladder(22), decides='CATIA takes a stored body we wrote, planes alone', **higher),
+        Case('A2', 'L2_through', (), ladder(16, 15), opens=ladder(16, 15), source='body', after=ladder(22, 15), decides='the same with a bore, whose wall is two cylinders', **higher),
+        Case('R1', before=tube(20, 12, 30), opens=tube(20, 12, 30), source='ring', form='native', decides='a whole file of ours opens, its solid in the order native parts have', **taller),
+        Case('R2', before=tube(20, 12, 30), opens=tube(20, 12, 30), source='ring', form='general', decides='the same file with the solid in the order of our general writer', **taller),
+        Case('R3', before=tube(20, 12, 30), source='ring', form='pending', decides='the tree of R2 without a result is built by an Update', **taller),
+        Case('R4', before=tube(20, 12, 30), source='ring', form='off', switched='Ring', decides='the same tree, switched off and then on', **taller),
+        Case('F1', before=tall(20), after=tall(22), decides='CATIA takes a formula we wrote, settled, and follows its parameter', wrong={tall(20)[0]: 'the edit did not reach the Pad'},
+             **driven('#1_ /3', 20), **grown),
+        Case('F2', before=tall(22), form='late', decides='a formula left open, its parameter changed in the file, is computed by an Update', wrong={tall(20)[0]: 'the formula was not run'},
+             **driven('#1_ /3', 20)),
+        Case('F3', before=tall(22), after=tall(24), decides='a number without a unit beside a length is in metres', wrong={tall(20.002)[0]: 'it was read in mm', tall(22.002)[0]: 'it was read in mm'},
+             **driven('#1_ /3 +0.002', 22), **grown),
+    ]
     assert len({c.key for c in out}) == len(out)
     return out
 
@@ -136,12 +176,23 @@ _MADE = {}
 def make(case):
     """The part of a case. Cases with the same operations come from one file and differ in their form alone."""
     from catre import studio
-    key = json.dumps(case.operations, sort_keys=True)
+    if case.source in ('file', 'body'):
+        from tools import swap232
+        raw = (ROOT/f'examples/ladder/{case.block}.CATPart').read_bytes()
+        return swap232.write(raw) if case.source == 'body' else raw
+    if case.source == 'ring':
+        from tools import ring232
+        return ring232.write(20, 12, 30, built=case.form in ('native', 'general'), layout='native' if case.form == 'native' else 'general', off=case.form == 'off', name=case.key)
+    key = json.dumps([case.operations, case.parameters], sort_keys=True)
     if key not in _MADE:
-        _MADE[key] = studio.write(dict(schema=studio.SCHEMA, name=case.block, operations=[dict(o) for o in case.operations]),
-                                  'specification')[0]
+        _MADE[key] = studio.write(plan(case), 'specification')[0]
     raw = _MADE[key]
-    return opened(raw) if case.form == 'open' else switched_off(raw, case.switched) if case.form == 'off' else raw
+    return opened(raw) if case.form == 'open' else switched_off(raw, case.switched) if case.form == 'off' else late(raw, 'Width', 66.) if case.form == 'late' else raw
+
+
+def plan(case):
+    from catre import studio
+    return dict(schema=studio.SCHEMA, name=case.block, operations=[dict(o) for o in case.operations], **(dict(parameters=[dict(p) for p in case.parameters]) if case.parameters else {}))
 
 
 def opened(raw):
@@ -160,6 +211,34 @@ def opened(raw):
                 out[base+f['marker_at']] &= ~SYNCED & 0xff
                 count += 1
     demand(count, 'nothing was synchronized')
+    return bytes(out)
+
+
+def late(raw, name, number):
+    """A parameter of another number, and what depends on it waits: the marks of H-246, at fixed width.
+
+    Both inputs lose the synchronized bit, the relation and its result become stale, and the number of the result stays."""
+    from catre.synchro import STALE, SYNCED
+    from tools import rows172
+    spec, out = rows172.specification(raw), bytearray(raw)
+    demand(raw.count(spec) == 1, 'the specification is split')
+    base, doc = raw.index(spec), rows172.Spec(spec)
+    rows = [doc.row(i) for i in range(len(doc.spans))]
+    mine = [o for o, *_ in rows if any(f['name'] == 'name' and f['value'] == name for f in o['fields'])]
+    demand(len(mine) == 1 and isinstance(mine[0].get('value'), float), f'no one parameter {name} with a number of its own')
+    at = mine[0]['value_at']+1                  # E6, then eight octets. Small whole numbers can have a shorter form
+    demand(spec[at-1] == 0xe6 and struct.unpack_from('<d', spec, at)[0] == mine[0]['value'], 'the number is not where it is expected')
+    out[base+at:base+at+8] = struct.pack('<d', number)
+    count = 0
+    for o, *_ in rows:
+        for f in o['fields']:
+            if (o['kind'], f['name']) == ('RelationExpFct', 'paramin') or f['name'] == 'Valby' and f['marker'] == 0xd4:
+                demand(f['marker'] & SYNCED and not o['flag'] & STALE, 'it waits already')
+                out[base+f['marker_at']] &= ~SYNCED & 0xff
+                demand(out[base+o['flag_at']] == o['flag'], 'the flag is not where it is expected')
+                out[base+o['flag_at']] |= STALE
+                count += 1
+    demand(count == 2, 'one relation with one result is asked for')
     return bytes(out)
 
 
@@ -183,14 +262,29 @@ def checks(case, raw):
     """What can be said offline: the design reads back, recipes, table, numbers in front of inputs."""
     from catre import studio
     from tools import recipes194, rows172, seen187
+    if case.source != 'design':
+        from tools import brep206, ring232, swap232
+        if case.source == 'ring':
+            said = ring232.check(raw)
+            found = dict(findings=sorted(k for k, v in said.items() if v and k not in ('leads', 'catia_tested')))
+        else:
+            found = dict(findings=swap232.check(raw)['bad'])
+        if case.opens:
+            size = brep206.shown(raw)[1].integrate()
+            found['opens_as_asked'] = abs(size['volume']-case.opens[0]) < 1e-6*case.opens[0] and max(abs(a-b) for a, b in zip(size['centroid'], case.opens[1])) < 1e-6
+        return found
     back, notes = studio.read(raw)
     # A feature that is off stays in the plan, off. All else has to agree, for this form too.
-    apart = studio.agrees(studio.checked(dict(schema=studio.SCHEMA, name=case.block, operations=[dict(o) for o in case.operations])), back)
+    apart = studio.agrees(studio.checked(plan(case)), back)
     found = dict(reads_back=not notes and apart == ([f'{case.switched}: switched off in one of them'] if case.form == 'off' else []))
     found['recipes'] = sorted({str(f) for _, _, fs in recipes194.check(raw) for f in fs})
     rows = seen187.read(rows172.specification(raw))
     found['inputs_off_the_rule'] = sum(seen187.verdict(n, i) in ('later', 'earlier') for _, _, n, i, _ in seen187.inputs(rows))
     return found
+
+
+# What was accepted before comes first, then one new thing at a time. docs/SESSION-3.md says when to stop.
+ORDER = 'A0 A1 A2 R1 R2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 F1 F3 F2'.split()
 
 
 def build(folder):
@@ -213,10 +307,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == 'build':
         print(json.dumps(build(args.folder), indent=1))
-    for case in cases() if args.command != 'build' else ():
+    for case in sorted(cases(), key=lambda c: ORDER.index(c.key)) if args.command != 'build' else ():
         line = dict(case=case.key, form=case.form, decides=case.decides) if args.command == 'list' else \
-            dict(case=case.key, volume=round(case.before[0], 3), centroid=[round(x, 4) for x in case.before[1]],
-                 **(dict(edit=case.edit, volume_after=round(case.after[0], 3), centroid_after=[round(x, 4) for x in case.after[1]]) if case.edit else {}))
+            dict(case=case.key, **(dict(opens_with=round(case.opens[0], 3)) if case.opens else {}), volume=round(case.before[0], 3), centroid=[round(x, 4) for x in case.before[1]],
+                 **(dict(edit=case.edit, volume_after=round(case.after[0], 3), centroid_after=[round(x, 4) for x in case.after[1]]) if case.edit else {}),
+                 **(dict(wrong={str(round(v, 3)): why for v, why in case.wrong.items()}) if case.wrong else {}))
         print(json.dumps(line))
 
 
