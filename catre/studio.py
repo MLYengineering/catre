@@ -2149,6 +2149,21 @@ def saved(plan, route=None):
         return raw, dict(report, constraints_not_taken=str(exc))
 
 
+def pictured(raw, report, pixels):
+    """The same file with a small picture of the part, as 197 of 197 public parts of R21 have one (H-099). K5.13 has one too, and CATIA took
+    it. pixels: 130 by 110 times red, green and blue. Without them, or where the file keeps its streams otherwise, it stays as it is."""
+    from . import preview
+    size = preview.WIDTH*preview.HEIGHT
+    if len(pixels) != 3*size:
+        return raw, dict(report, picture=False)
+    jpeg = preview.jpeg([tuple(pixels[i:i+3]) for i in range(0, 3*size, 3)], preview.WIDTH, preview.HEIGHT)
+    try:
+        made = preview.attach(raw, bytes(4)+jpeg)
+    except (ValueError, KeyError, IndexError, StructError):
+        return raw, dict(report, picture=False)
+    return made, dict(report, picture=True, bytes=len(made), sha256=sha256(made).hexdigest())
+
+
 def dimensions(raw):
     """Every length and angle of a part that can be changed in the file itself, as plain values, and how many cannot be.
 

@@ -24,6 +24,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a pattern of several features, of one further back, or of the whole solid, [H-196](../formats/h196.md) | separate copies, or refused | patterns with `Item`, or with neither field, as in 205 and 36 public designs |
 | thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
+| the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
 
@@ -39,7 +40,6 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | the solid itself goes through: `docs/cad/js/neutral.js` gives it to `body232.write`, and 138 of 138 rebuilt solids of public parts came back with the same volume and area. The tree around it is being written as H-247. Planes, cylinders, cones and tori |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | counterdrilled and tapered holes, drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |
-| the preview picture, H-099. 197 of 197 public parts have one | none | `preview.attach` with a picture of the page. K5.9 passed without |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |
 | use counts of two catalogues, which CATIA's checker calls too high, [STATE.md](../STATE.md) | as the generators count | the true rule is not known |
 | a hole through the floor of a pocket, complete, [H-168](../formats/h168.md), and plates that do not stand about the origin | a tree without a solid | `Design.floor_hole`, `step_frame` |

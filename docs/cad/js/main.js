@@ -500,10 +500,11 @@ async function catpart(simple) {
   try {
     let r = await kernel.ask('plan', { simple: simple === true }); if (!r.plan) return fail('This design cannot be written as a CATPart yet', !r.bodies && el('p', {}, 'The writer knows pads, pockets, holes, shafts and grooves with outlines of lines, arcs, splines and ellipses, ribs and slots along a sketch, fillets, chamfers and shells on pads and pockets, mirrors, rows along X or Y, circular patterns, planes, and bodies that are added or taken away.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, solid ? 'An imported solid has no steps that a macro could repeat. STEP takes the part into CATIA as one solid without features.' : 'Two other ways into CATIA: a macro that asks CATIA to build every feature itself, or STEP, which arrives as one solid without features.'));
     if ($('pystep')) $('pystep').textContent = 'Writing the file. The first time this loads the writer, about 11 MB.';
-    const route = simple === 'formulas' ? 'specification' : undefined; let made; try { made = await python.ask('write', { plan: r.plan, route }); } catch (e) {
+    const route = simple === 'formulas' ? 'specification' : undefined; let made, picture = null; try { picture = view.picture(130, 110, [52, 51, 102]); } catch { /* the file goes without one */ }
+    try { made = await python.ask('write', { plan: r.plan, route, picture }); } catch (e) {
       // The writer knows more reasons than the plan, such as a face that two features share. Then the finished shape is written from pads, pockets and holes.
       if (r.how !== 'features' || simple === true) throw e;
-      const other = await kernel.ask('plan', { simple: true }); if (!other.plan) throw e; r = { ...other, because: e.message }; made = await python.ask('write', { plan: r.plan });
+      const other = await kernel.ask('plan', { simple: true }); if (!other.plan) throw e; r = { ...other, because: e.message }; made = await python.ask('write', { plan: r.plan, picture });
     }
     const { bytes, report } = made; if (!d.open) return;
     const used = new Set(doc.features.filter(f => f.type !== 'sketch').flatMap(f => [f.sketch, f.path])), ties = doc.features.filter(f => f.type === 'sketch' && used.has(f.id)).reduce((n, f) => n + f.constraints.filter(c => !c.reference).length, 0);

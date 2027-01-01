@@ -63,6 +63,9 @@ from the solid instead: layers along an axis, each with its outlines. A slanted 
 rounded top cannot be expressed that way. The program then says so and offers STEP. The same
 simpler tree of pads, pockets and holes can be chosen for any part that allows it.
 
+Either file carries a small picture of the part for the file dialog, as all 197 public parts of R21 do ([H-099](../formats/h099.md)).
+K5.13, which CATIA confirmed, has one too. CATIA draws its own at the next save.
+
 ## Sketches of an opened part
 
 An opened sketch keeps its constraints and dimensions, as [tools.sketch197](../tools/sketch197.py) reads them. Each element is found again by its
