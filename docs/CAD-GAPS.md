@@ -16,6 +16,9 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | free and dimensioned holes, H-223 | a free hole came back with two dimensions, and nothing said so | each stays as it is, or the program says what it added |
 | constraints of sketches, [H-191](../formats/h191.md), [H-197](../formats/h197.md) | none. An opened sketch was a bare drawing | dimensions and ties come along and drive the sketch. 650 in the 142 parts at hand, and four stay out: their number was changed and their drawing was not |
 | a further body made of cuts alone, two public designs | only the first cut was taken away, not its copies | all of them |
+| a cut up to next in front of which something stands that does not close its outline, [H-199](../formats/h199.md), 4 public designs | that piece was cut | the cut goes the other way, where the stored solid bears it out |
+| a limit at a distance from a plane or face | refused | read. What it was measured from is then a fixed place |
+| a plane behind the sketch with a second length, two designs | the space between the two ends | the whole feature turns. The other reading is tried too |
 | formulas of an opened part | their values, without a word | the same, and the program says how many |
 
 ## Open, by what it would bring

@@ -369,8 +369,9 @@ class Limits(unittest.TestCase):
         self.assertEqual(notes, ['H: it ends at a face behind its start'])
 
     def test_sides_of_a_limit(self):
-        # z of the plane, length of the other limit, Rev: from, to, and whether the far end is past the sketch.
-        for z, other, rev, want in ((30, 5, 0, (-5, 30, False)), (30, 0, 1, (0, 30, False)), (-30, 5, 0, (-30, -5, True)), (-30, 0, 0, (-30, 0, False)), (-30, 5, 1, (-30, 5, False)), (30, 5, 1, (5, 30, True))):
+        # z of the plane, length of the other limit, Rev: from, to, and whether another reading stays.
+        # A plane behind the sketch turns the whole feature, its second length too (H-199).
+        for z, other, rev, want in ((30, 5, 0, (-5, 30, False)), (30, 0, 1, (0, 30, False)), (-30, 5, 0, (-30, 5, True)), (-30, 0, 0, (-30, 0, False)), (-30, 5, 1, (-30, 5, False)), (30, 5, 1, (-5, 30, True))):
             with self.subTest(z=z, other=other, rev=rev):
                 raw = studio.write(plan([dict(LEVEL, offset=z), BLOCK, pad('B', rect(0, 0, 9, 9), 7, **{'from': -other})]), 'specification')[0]
                 raw = led(changed(raw, 'B', 'EndLimit', 'Type', value=4), 'B', 'Init', 'Q', path=('EndLimit',))
@@ -379,6 +380,25 @@ class Limits(unittest.TestCase):
                 back, notes = studio.read(rows.raw())
                 op = next(o for o in back['operations'] if o['name'] == 'B')
                 self.assertEqual((op['from'], op['to'], bool(notes)), want)
+                if want[2]:                                  # what lies between the two ends alone
+                    self.assertEqual(op['either'][1], {'from': -30, 'to': -5} if z < 0 else {'from': 5, 'to': 30})
+
+    def test_a_distance_from_a_plane(self):
+        # Two lengths of public parts. It counts on past the plane, away from the sketch, and turns with the feature.
+        raw = studio.write(plan([dict(LEVEL, offset=30), BLOCK, pad('B', rect(0, 0, 9, 9), 30, **{'from': -5}, upto=dict(to=dict(plane='Q')))]), 'specification')[0]
+        for past, rev, want in ((2, 0, (-5, 32)), (-3, 0, (-5, 27)), (2, 1, (-5, 32))):
+            with self.subTest(past=past, rev=rev):
+                rows = native212.Rows(raw)
+                limit = rows.link(rows.link(rows.find('B'), 'EndLimit'), 'OffsetFromSurface')
+                rows.rows[limit]['parameter']['value'] = float(past)
+                rows.field(rows.link(rows.find('B'), 'Direction'), 'Rev')['value'] = rev
+                back, notes = studio.read(rows.raw())
+                op = next(o for o in back['operations'] if o['name'] == 'B')
+                self.assertEqual((op['from'], op['to'], bool(notes)), (*want, rev == 1))
+                self.assertEqual(op['upto'], {'to': {'at': [[0, 0, want[1]], [0, 0, 1]]}})       # a place. No face has that name
+        level = dict(plane='XY')
+        ends, _ = forms224._reached({'to': 4.0}, {'from': ([-30.0], dict(at=[[0, 0, -30], [0, 0, 1]], past=2.0))}, level)
+        self.assertEqual(ends, {'to': 4.0, 'from': -32.0})
 
     def test_lengths_below_zero(self):
         # first length, second length, Rev: from, to, whether the end lies at `from`. A note stays where the order is turned.

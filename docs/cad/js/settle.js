@@ -36,9 +36,18 @@ function lies(K, a, b) {
 const open = l => l?.mode === 'last' || l?.mode === 'next', runs = f => !f.suppressed && (f.type === 'pocket' ? !f.symmetric && open(f.limit1) !== open(f.limit2) : f.type === 'hole' && open(f.limit));
 // Where such a cut meets nothing ahead of its sketch CATIA cuts the other way, in 14 and 11 public designs (H-199). Gives the
 // features with those turned round, or null where each of them cuts something, or nothing either way.
-export function ahead(K, features, upto = features.length) {
+// `closing`: what lies ahead counts only where it closes the whole outline. CATIA cut the other way past a slanted rib that
+// stood in front of a part of the outline, in 4 public designs (H-199).
+export function ahead(K, features, upto = features.length, closing = false) {
   let list = features, found = false; const size = k => { const s = K.cache[k]?.state.body?.shape; return s ? K.volume(s) : 0; };
-  const idle = k => { K.build({ features: list, parameters: [] }, k + 1); const c = K.cache[k], v = k ? size(k - 1) : 0; return /meets no material|leave no thickness|nothing of the part is left/.test(c?.error || '') || !c?.error && v > 0 && Math.abs(size(k) - v) < 1e-9 * v; };
+  const nothing = k => { K.build({ features: list, parameters: [] }, k + 1); const c = K.cache[k], v = k ? size(k - 1) : 0; return /meets no material|leave no thickness|nothing of the part is left/.test(c?.error || '') || !c?.error && v > 0 && Math.abs(size(k) - v) < 1e-9 * v; };
+  // The cut as far as it can go, without the material it meets: is there a way through from the sketch to its end?
+  const through = k => {
+    const f = list[k], last = l => open(l) ? { mode: 'last', value: 0 } : l, far = list.map((g, i) => i === k ? { ...g, ...(g.limit ? { limit: last(g.limit) } : { limit1: last(g.limit1), limit2: last(g.limit2) }) } : g);
+    K.build({ features: far, parameters: [] }, k + 1); const c = K.cache[k], before = k && K.cache[k - 1]?.state.body, tools = !c?.error && c?.state.tools[f.id]?.tools, frame = c?.state.sketches[f.sketch]?.frame; if (!before || !tools || !frame) return false;
+    return tools.some(t => { const [lo, hi] = K.along(t.shape, frame), up = hi > -lo, end = up ? hi : lo; let rest; try { rest = K.pieces(K.boolean('Cut', t, [before], `${f.id}:through`)); } catch { return false; /* all of it is material */ } return rest.some(q => { const [a, b] = K.along(q.shape, frame); return up ? a < 1e-4 && b > end - 1e-4 : b > -1e-4 && a < end + 1e-4; }); });
+  };
+  const idle = k => nothing(k) || closing && through(k);
   for (let k = 0; k < upto; k++) if (runs(list[k]) && idle(k)) {
     const kept = list; list = list.map((f, i) => i === k ? { ...f, reverse: !f.reverse } : f); if (idle(k) || K.cache[k]?.error) list = kept; else found = true;
   }
@@ -72,8 +81,10 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     const plain = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? plain.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, shown = features => { const { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
     return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
     const r = shown(plain); if (by && r.shape && !r.count && right(r.shape)) return { ...r, right: true };
-    const turned = plain.some(runs) && ahead(K, plain, upto); if (!turned) return r;
-    const q = shown(turned); return { ...q, right: !!by && !!q.shape && !q.count && right(q.shape) };
+    if (!plain.some(runs)) return r;
+    let q = r; const turned = ahead(K, plain, upto); if (turned) { q = shown(turned); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
+    const closed = by && ahead(K, plain, upto, true); if (closed) { const c = shown(closed); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }
+    return q;
   };
   // Names first. Where they lead to no such solid, the places where faces and edges lay when they were picked.
   const placed = by && plan.places ? ways.slice(0, 16).map(p => ({ ...p, placed: true })) : [];
