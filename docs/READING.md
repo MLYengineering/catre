@@ -37,7 +37,10 @@ constraints of sketches are taken over and 99 left out, in 423 designs.
 to the end, and 517 of them are shown to be right.** In part 142, the modeller reports an error in 47, no feature is read in 84, and 18 are refused or gave no answer.
 Eleven gave none within 90 seconds. They hold 1 to 6 MB. Given 400 seconds, five of them still did not end. No part fell back.
 
-**What came after this count, and is not in it:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
+**What came after this count:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
+says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
+
+**What came after the count at fcd3bad:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
 constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148) and [#150](https://github.com/MLYengineering/catre/pull/150).
 
 **The nine that are not the same,** by the step at which they part from the solids CATIA keeps behind each feature:

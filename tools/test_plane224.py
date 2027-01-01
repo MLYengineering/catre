@@ -193,6 +193,30 @@ class Reads(unittest.TestCase):
         plan_, notes = studio.read(changed(raw, 'Hole.1', Rev=1))
         self.assertEqual(([plan_['operations'][1].get(k) for k in ('x', 'y', 'plane')], notes), ([20, 5, None], []))
 
+    def test_what_tells_the_way_of_a_hole_where_its_section_does_not(self):
+        raw = studio.write(plan([BLOCK, hole('Hole.1', 20, 5, depth=8)]), 'specification')[0]
+        # No section and no RefPlane: 1 drills against the normal of the sketch, -1 along it (H-199). No note, and the other way is a check.
+        for rev, along in ((1, -1), (0xffffffff, 1)):
+            rows = native212.Rows(raw)
+            s = rows.find('Hole.1')
+            rows.field(s, 'Rev')['value'] = rev
+            section = rows.link(s, 'Profile')
+            rows.rows[section]['link']['links'] = [l for l in rows.rows[section]['link']['links'] if l[0] != 'AbsoluteAxis']
+            back, notes = studio.read(rows.raw())
+            op = back['operations'][1]
+            self.assertEqual((notes, 'either' in op, len(op['check'])), ([], False, 2))
+            self.assertEqual(op.get('frame', [0, 0, [0, 1, 0]])[2][1], along)
+        # A section that starts beside the point of the sketch is right where the hole has a RefPlane. Without one it stays a doubt.
+        for given in (True, False):
+            rows = native212.Rows(raw)
+            s = rows.find('Hole.1')
+            plane224._numbers(rows, rows.link(rows.link(s, 'Profile'), 'AbsoluteAxis'), [0, 0, 1, 1, 0, 0, 21, 5, 0])
+            if given:
+                rows.put(s, 'RefPlane', native212.LINK, 0xc4, '', 'link E8', ('to', native212._plane(rows, 'XY')))
+            back, notes = studio.read(rows.raw())
+            op = back['operations'][1]
+            self.assertEqual(('check' in op, 'either' in op, len(notes), op['x']), (given, not given, int(not given), 21))
+
     def test_the_comparison_finds_each_difference(self):
         for name, feature, change, what in (('first', 'Low', dict(offset=-6), ['Low: plane']), ('tilted', 'Tilt', dict(angle=31), ['Tilt: plane']), ('first', 'Hole.1', dict(down=False), ['Hole.1: plane']), ('first', 'Base', dict(plane='Plane.1'), ['Base: plane']),
                                             ('faces', 'Boss', dict(on=cap('Pad.1')), ['Boss: plane']), ('turned', 'Shaft.1', dict(plane='YZ'), ['Shaft.1: plane'])):

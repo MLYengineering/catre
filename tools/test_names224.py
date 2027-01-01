@@ -207,8 +207,9 @@ class Holes(unittest.TestCase):
 
     def test_no_section(self):
         op, notes = self.hole(lambda rows, s, section: rows.put(rows.link(s, 'Profile'), 'AbsoluteAxis', native212.LINK, 0xc4, '', 'empty E9 04', None))
-        self.assertEqual((op['x'], op['y'], len(op['either']), len(notes)), (20, 5, 2, 1))
-        self.assertEqual(op['either'][1]['frame'][2], [0, -1, 0])
+        # Rev tells the way then, by a counted rule (H-199). The other one is asked only if the stored solid is another.
+        self.assertEqual((op['x'], op['y'], len(op['check']), 'either' in op, notes), (20, 5, 2, False, []))
+        self.assertEqual(op['check'][1]['frame'][2], [0, -1, 0])
 
     def test_a_left_hand_thread(self):
         raw = studio.write(plan([BLOCK, dict(HOLE, thread=dict(diameter=5, pitch=.8, depth=6))]))[0]

@@ -70,6 +70,12 @@ class Kinds(unittest.TestCase):
         self.assertEqual((op['points'], op['items'], op['plane']), ([[20, 5]], [hole], 'XY'))
         with self.assertRaisesRegex(native212.Refused, 'not those of the sketch'):
             self.as_(doc, rows, s, 'UserPattern', sizes=dict(NbCopy=5), Item=hole, ListSpec=[home])
+        # Where the pattern names its points, their number says nothing (H-194). names190.Part.places has the rows.
+        point = next(q for q in doc.curves.owned[home] if doc.curves.shape(q) == 'point')
+        part = doc.places().part
+        with mock.patch.object(part, 'places', return_value=[point]):
+            op, = self.as_(doc, rows, s, 'UserPattern', sizes=dict(NbCopy=5), Item=hole, ListSpec=[home])
+        self.assertEqual((op['points'], 'either' in op), ([[20, 5]], False))
 
     def test_rib(self):
         doc, rows = self.opened([BLOCK, POCKET])
