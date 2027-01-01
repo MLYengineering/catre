@@ -1,0 +1,803 @@
+"""Whole prismatic designs as CATParts, and back.
+
+A plan is plain data: pads, pockets and holes, each with its own closed
+profile, on the three origin planes. `write` turns a plan into a V5R21
+CATPart, `read` turns a part into a plan. catre CAD runs this module in
+the browser. Nothing here needs CATIA, a template or a network.
+
+Two routes write a plan, and the report says which one was taken:
+
+    complete         specification, solid and display agree. For a plate
+                     with a centred pocket and holes (catre.generator).
+    specification    the feature tree is complete and every feature is
+                     marked as not built. The stored solid is a plain
+                     block. CATIA has to build the part at Update.
+
+No CATIA has been shown a part of the second route. See docs/CAD.md.
+"""
+from hashlib import sha256
+from math import atan2, cos, hypot, isfinite, pi, sin
+import json
+import re
+
+SCHEMA = 'catre.plan/1'
+SPEC = 16
+# Horizontal and vertical direction of a sketch on each origin plane, as CATIA lays them.
+FRAMES = {
+    'XY': ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+    'YZ': ((0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+    'ZX': ((-1.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+}
+ROLES = {'XY': 'xy-plane', 'YZ': 'yz-plane', 'ZX': 'zx-plane'}
+CLOSE = 1e-6
+LIMIT = 10000.0
+# Names the tree already holds inside features.
+TAKEN = {'FirstLimit', 'SecondLimit', 'Direction', 'PartBody', 'Part1', 'Position_Bore'}
+EVIDENCE = {
+    'complete': 'specification, solid and display agree and were read again. Parts of these families were opened, '
+                'edited and saved by CATIA V5R21 SP0 on one installation. This file was not.',
+    'specification': 'every row was read again and the design came back. CATIA has to build it at Update. '
+                     'No CATIA has been shown a part written this way.',
+}
+
+
+class Refused(ValueError):
+    """The plan or the part is outside what this module writes or reads."""
+
+
+def demand(ok, why):
+    if not ok:
+        raise Refused(why)
+
+
+# ---------------------------------------------------------------- the plan
+
+def _number(x, what, low=-LIMIT, high=LIMIT):
+    demand(type(x) in (int, float) and isfinite(x) and low <= x <= high, f'{what}: {x!r} is not a number between {low} and {high}')
+    return float(x)
+
+
+def _profile(p, what):
+    demand(type(p) is dict, f'{what}: no profile')
+    if 'circle' in p:
+        demand(len(p['circle']) == 3, f'{what}: a circle is x, y and radius')
+        x, y, r = (_number(v, what) for v in p['circle'])
+        demand(r >= 0.005, f'{what}: radius below 0.005 mm')
+        return dict(circle=[x, y, r])
+    points = [[_number(v, what) for v in q] for q in p.get('points', ())]
+    edges = p.get('edges') or [['line']]*len(points)
+    demand(len(points) == len(edges) >= 2, f'{what}: one edge per point')
+    demand(len(points) <= 200, f'{what}: more than 200 edges')
+    out = []
+    for i, e in enumerate(edges):
+        a, b = points[i], points[(i+1) % len(points)]
+        demand(hypot(a[0]-b[0], a[1]-b[1]) >= 0.001, f'{what}: an edge is shorter than 0.001 mm')
+        if e[0] == 'line':
+            out.append(['line'])
+        else:
+            demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line or an arc with a point on it')
+            out.append(['arc', _number(e[1], what), _number(e[2], what)])
+    demand(len(points) > 2 or any(e[0] == 'arc' for e in out), f'{what}: two lines enclose nothing')
+    return dict(points=points, edges=out)
+
+
+def checked(plan):
+    """The plan in its plain form, or a refusal that says what is wrong with it."""
+    demand(type(plan) is dict and plan.get('schema') == SCHEMA, f'expected a plan with schema {SCHEMA}')
+    ops = plan.get('operations')
+    demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
+    demand(ops[0].get('kind') == 'pad', 'the first operation has to be a pad')
+    out, used = [], set()
+    for n, op in enumerate(ops, 1):
+        kind = op.get('kind')
+        demand(kind in ('pad', 'pocket', 'hole'), f'operation {n}: {kind!r} cannot be written')
+        name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
+        base, k = name, 2
+        while name in used or 'Sketch.'+name in used or name in TAKEN:
+            name, k = f'{base}_{k}', k+1
+        used |= {name, 'Sketch.'+name}
+        if kind == 'hole':
+            new = dict(kind='hole', name=name, x=_number(op.get('x'), name), y=_number(op.get('y'), name),
+                       diameter=_number(op.get('diameter'), name, 0.01),
+                       depth=None if op.get('depth') is None else _number(op['depth'], name, 0.01))
+            if op.get('counterbore'):
+                d, t = (_number(v, name, 0.01) for v in op['counterbore'])
+                demand(d > new['diameter'] and new['depth'] is not None and t < new['depth'],
+                       f'{name}: a counterbore is wider and shorter than its blind hole')
+                new['counterbore'] = [d, t]
+        else:
+            plane = op.get('plane', 'XY')
+            demand(plane in FRAMES, f'{name}: a sketch lies on XY, YZ or ZX')
+            a, b = _number(op.get('from', 0), name), _number(op.get('to'), name)
+            demand(b-a >= 0.001, f'{name}: it has no thickness')
+            new = {'kind': kind, 'name': name, 'plane': plane, 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
+        out.append(new)
+    return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out)
+
+
+def centred(profile):
+    """Width and height where the profile is a rectangle about the origin along the axes, else None."""
+    if 'circle' in profile or len(profile['points']) != 4 or any(e[0] != 'line' for e in profile['edges']):
+        return None
+    w, h = (2*max(abs(p[i]) for p in profile['points']) for i in (0, 1))
+    corners = {(round(p[0]*2/w), round(p[1]*2/h)) for p in profile['points']} if w and h else set()
+    flat = all(abs(abs(p[0])-w/2) < 1e-9 and abs(abs(p[1])-h/2) < 1e-9 for p in profile['points'])
+    return (w, h) if flat and len(corners) == 4 else None
+
+
+def bounds(profile):
+    if 'circle' in profile:
+        x, y, r = profile['circle']
+        return x-r, y-r, x+r, y+r
+    pts = [tuple(p) for p in profile['points']]
+    for i, e in enumerate(profile['edges']):
+        if e[0] == 'arc':
+            cx, cy, r, a0, sweep = arc(profile['points'][i], e[1:], profile['points'][(i+1) % len(profile['points'])])
+            pts += [(cx+r*cos(a0+sweep*k/24), cy+r*sin(a0+sweep*k/24)) for k in range(25)]
+    xs, ys = zip(*pts)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def arc(a, via, b):
+    """Centre, radius, first angle and signed sweep of the arc from a through via to b."""
+    (ax, ay), (mx, my), (bx, by) = a, via, b
+    d = 2*(ax*(my-by)+mx*(by-ay)+bx*(ay-my))
+    demand(abs(d) > 1e-12, 'the three points of an arc lie on a line')
+    sa, sm, sb = ax*ax+ay*ay, mx*mx+my*my, bx*bx+by*by
+    cx = (sa*(my-by)+sm*(by-ay)+sb*(ay-my))/d
+    cy = (sa*(bx-mx)+sm*(ax-bx)+sb*(mx-ax))/d
+    a0, am, a1 = (atan2(y-cy, x-cx) for x, y in ((ax, ay), (mx, my), (bx, by)))
+    sweep = (a1-a0) % (2*pi)
+    if (am-a0) % (2*pi) > sweep:
+        sweep -= 2*pi
+    return cx, cy, hypot(ax-cx, ay-cy), a0, sweep
+
+
+def _halved(profile):
+    """The same outline with no arc longer than half a turn. A circle becomes two arcs."""
+    if 'circle' in profile:
+        x, y, r = profile['circle']
+        return dict(points=[[x-r, y], [x+r, y]], edges=[['arc', x, y-r], ['arc', x, y+r]])
+    points, edges = [], []
+    for i, e in enumerate(profile['edges']):
+        a, b = profile['points'][i], profile['points'][(i+1) % len(profile['points'])]
+        points.append(a)
+        if e[0] == 'line':
+            edges.append(e)
+            continue
+        cx, cy, r, a0, sweep = arc(a, e[1:], b)
+        at = lambda k: [cx+r*cos(a0+sweep*k), cy+r*sin(a0+sweep*k)]
+        if abs(sweep) <= pi+1e-9:
+            edges.append(['arc', *at(.5)])
+        else:
+            edges += [['arc', *at(.25)], ['arc', *at(.75)]]
+            points.append(at(.5))
+    return dict(points=points, edges=edges)
+
+
+# ---------------------------------------------------------------- the complete route
+
+def _design(plan):
+    """The same design for catre.generator, or the reason why it has no such form."""
+    from . import generator
+    pad, *rest = plan['operations']
+    demand(pad['plane'] == 'XY' and pad['from'] == 0, 'the plate does not start on XY')
+    size = centred(pad['profile'])
+    demand(size is not None, 'the plate is not a centred rectangle')
+    height = pad['to']
+    design = generator.pad(*size, height)
+    demand(all(op['kind'] == 'hole' for op in rest[1:]), 'more than one pocket')
+    if rest and rest[0]['kind'] == 'pocket':
+        op = rest[0]
+        demand(op['plane'] == 'XY' and op['from'] == 0 and op['to'] < height, 'the pocket is not blind from XY')
+        window = centred(op['profile'])
+        if window:
+            design = design.rectangular_pocket(*window, op['to'])
+        else:
+            demand('circle' in op['profile'] and op['profile']['circle'][:2] == [0, 0], 'the pocket is not centred')
+            design = design.pocket(op['profile']['circle'][2], op['to'])
+    elif rest:
+        demand(rest[0]['kind'] == 'hole', 'a second pad')
+    holes = [op for op in rest if op['kind'] == 'hole']
+    demand(not any('counterbore' in op for op in holes), 'a counterbored hole')
+    if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
+        demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
+        design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
+    else:
+        for n, op in enumerate(holes, 1):
+            design = (design.hole(op['x'], op['y'], op['diameter'], positioned=True, number=n) if op['depth'] is None
+                      else design.blind_hole(op['x'], op['y'], op['diameter'], op['depth'], number=n))
+    return design
+
+
+# ---------------------------------------------------------------- the specification route
+
+def _doc(raw):
+    from tools import graft172
+    from .check_document import read_regions
+    return graft172.Doc(read_regions(raw)[SPEC].payload)
+
+
+def _value(doc, serial, value, ident):
+    """Replacements that give a length a number. An unset length also gets an identifier and a time."""
+    from tools.graft172 import compact
+    from tools.sketch178 import encode
+    o, _, tokens, _ = doc.rows[doc.index[serial]]
+    at = o['value_at']
+    if _length(doc, serial) is not None:
+        size = 9 if doc.spec[at] == 0xe6 else 1
+        return [(at, at+size, encode(value))], None
+    demand(doc.spec[at] == 0xe8 and o['ident'] == 0 and o['value_number'] == 0, 'an unset length is not in its known form')
+    own = next(t for t in tokens if t.kind == 'ident' and t.role == 'own')
+    second = next(t for t in tokens if t.start == own.end)
+    flag = next(t for t in tokens if t.end == at-1)
+    made = compact(max(o['second'] for o in doc.objects.values() if isinstance(o.get('second'), int)))
+    return [(own.start, own.end, compact(ident)), (second.start, second.end, made),
+            (flag.start, flag.end, compact(1)), (at, at+1, encode(value))], ident
+
+
+def _reals(doc, serial, values):
+    from tools.sketch178 import bloc, encode
+    _, places = bloc(doc, serial)
+    demand(places is not None and len(places) == len(values), 'an element does not hold the numbers of its kind')
+    return [(at, at+(9 if doc.spec[at] == 0xe6 else 1), encode(v)) for at, v in zip(places, values)]
+
+
+def _target(doc, row, name, new):
+    """Replacements that lead a link to another object: in the link row, and the identifier the field last saw."""
+    from tools.graft172 import compact
+    o, link, tokens, ltokens = doc.rows[doc.index[row]]
+    a, b = link['spans'][name]
+    found = [t for t in ltokens if t.kind == 'serial' and t.role == 'target' and a <= t.start < b]
+    demand(len(found) == 1, f'{name} does not lead to one object')
+    field = next(f for f in o['fields'] if f['name'] == name)
+    pieces = []
+    if field['operand'] == doc.objects[found[0].value]['ident'] and field['operand']:
+        seen = [t for t in tokens if t.kind == 'ident' and t.role == 'operand' and t.value == field['operand']
+                and field['at'] < t.start < field['marker_at']]
+        demand(len(seen) == 1, f'the identifier of {name} is not found')
+        pieces = [(seen[0].start, seen[0].end, compact(doc.objects[new]['ident']))]
+    ends = [(found[0].start, found[0].end, compact(new))]
+    # An entry of a list carries the identifier last seen there.
+    seen = [t for t in ltokens if t.kind == 'ident' and t.role == 'seen' and t.start == found[0].end]
+    if seen and seen[0].value:
+        ends.append((seen[0].start, seen[0].end, compact(doc.objects[new]['ident'])))
+    return pieces, ends
+
+
+def _adapt(raw, feature, op, sketch, behind=None):
+    """A feature with the limits, plane and sketch of an operation. Returns bytes and the changed rows.
+
+    behind: a feature of the same part whose result this one shall take, for a pad that is not the first.
+    """
+    from tools import graft172, k24, outline182
+    from .check_document import read_regions
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    rows, links = {}, {}
+    me = doc.find(feature)
+    own = doc.links[me]['links']
+
+    first, second = own['EndLimit'], own['StartLimit']
+    put = lambda s, new: rows.setdefault(s, []).extend(new)
+    fresh = max(o['ident'] for o in doc.objects.values())+1
+    for limit, value in ((first, op['to']), (second, -op['from'])):
+        length = doc.links[limit]['links']['Length']
+        if value == 0 and _length(doc, length) is None:
+            continue
+        pieces, ident = _value(doc, length, value, fresh)
+        put(length, pieces)
+        if ident is not None:
+            field = next(f for f in doc.objects[limit]['fields'] if f['name'] == 'Length')
+            _, _, tokens, _ = doc.rows[doc.index[limit]]
+            seen = next(t for t in tokens if t.kind == 'ident' and field['at'] < t.start < field['marker_at'])
+            put(limit, [(seen.start, seen.end, graft172.compact(ident))])
+            fresh += 1
+
+    home = doc.find(sketch)
+    if op['plane'] != 'XY':
+        support = doc.links[home]['links']['AbsoluteAxis']
+        h, v = FRAMES[op['plane']]
+        put(support, _reals(doc, support, [*h, *v, 0.0, 0.0, 0.0]))
+        plane = next(s for s, o in doc.objects.items() if o['kind'] == 'GSMPlane' and o['role'] == ROLES[op['plane']])
+        a, b = _target(doc, support, 'GenerElts', plane)
+        put(support, a)
+        links.setdefault(support, []).extend(b)
+
+    profile = own['Profile']
+    if doc.links[profile]['links']['ProfileList'] != [home]:
+        a, b = _target(doc, profile, 'ProfileList', home)
+        put(profile, a)
+        links.setdefault(profile, []).extend(b)
+
+    if 'circle' in op['profile']:
+        x, y, r = op['profile']['circle']
+        for s in doc.below(home):
+            o = doc.objects[s]
+            if o['kind'] == '2DCircle':
+                put(s, _reals(doc, s, [x, y, 0.0, r, 0.0, 2*pi, 1.0]))
+            elif o['kind'] == '2DPoint':
+                put(s, _reals(doc, s, [x, y]))
+            elif o['kind'] == 'LENGTH' and o['role'] == 'Radius':
+                put(s, _value(doc, s, r, None)[0])
+            elif o['kind'] == 'LENGTH' and o['role'] == 'Offset':
+                axis = {doc.objects[t]['kind'] for t in doc.serials(doc.links[doc.owner[s]]['links']['elts'])}
+                put(s, _value(doc, s, abs(x) if '2DAxis_VDirection' in axis else abs(y), None)[0])
+
+    if behind is not None:
+        other = doc.find(behind)
+        demand('ResultIN' not in own and 'ResultIN' in doc.links[other]['links'], 'the pad has an input already')
+        # The input is the result of the other feature, written as a pocket writes its own input.
+        field = next(f for f in doc.objects[me]['fields'] if f['name'] == 'ResultIN')
+        data = bytearray(outline182.field_bytes(doc, other, 'ResultIN'))
+        theirs = next(f for f in doc.objects[other]['fields'] if f['name'] == 'ResultIN')
+        result = next(f for f in doc.objects[other]['fields'] if f['name'] == 'ResultOUT')
+        old, new = graft172.compact(theirs['operand'], 5), graft172.compact(result['operand'], 5)
+        demand(data.count(old) == 1, 'the input of the pocket is not in its known form')
+        put(me, [(field['at'], field['at']+len(outline182.field_bytes(doc, me, 'ResultIN')), bytes(data).replace(old, new))])
+        _, link, _, ltokens = doc.rows[doc.index[other]]
+        word = outline182.name_token(doc, other, 'ResultIN')
+        a, b = link['spans']['ResultIN']
+        target = next(t for t in ltokens if t.kind == 'serial' and t.role == 'target' and a <= t.start < b)
+        text = doc.spec[word.start:target.start]+graft172.compact(other)+doc.spec[target.end:b]
+        behind_out = doc.links[me]['spans']['ResultOUT'][1]
+        links.setdefault(me, []).append((behind_out, behind_out, text))
+
+    def made(serial, pieces, spans):
+        i = doc.index[serial]
+        a, b = spans[i]
+        frames = doc.objects[serial]['frames'] if spans is doc.cut.spans else doc.links[serial]['frames']
+        return i, graft172.rewrite(doc.spec, a, b, [], frames, None, pieces)
+
+    spec = outline182.rebuild(doc, dict(made(s, p, doc.cut.spans) for s, p in rows.items()),
+                              dict(made(s, p, doc.cut.link_spans) for s, p in links.items()))
+    return k24.assemble(regions, {SPEC: spec}), set(rows) | set(links)
+
+
+_CACHE = {}
+
+
+def _donor(kind):
+    """A generated part to take a feature from. The same for every call."""
+    if kind not in _CACHE:
+        from . import generator, mounting
+        from .product import Identity
+        uid = Identity(1798797137, 5001)
+        plate = generator.pad(120, 80, 20)
+        if kind == 'window':
+            raw = plate.rectangular_pocket(30, 20, 8).build(identity=uid)[0]
+        elif kind == 'centre':
+            raw = plate.pocket(15, 8).build(identity=uid)[0]
+        else:
+            x, y = {'free': (50, 35), '++': (50, 35), '+-': (50, -35), '-+': (-50, 35), '--': (-50, -35)}[kind]
+            sketch = lambda name, shape, size, **at: dict(name=name, shape=shape, dimensions=size, **at)
+            raw = mounting.compile_design(mounting.parse_design(json.dumps(dict(
+                unit='mm', plane='XY',
+                sketches=[sketch('outline', 'rectangle', [200, 120]), sketch('window', 'rectangle', [20, 16]),
+                          sketch('circleA', 'circle', [7], x=x, y=y)],
+                operations=[dict(name='base', kind='Pad', sketch='outline', previous=None, length=20),
+                            dict(name='recess', kind='Pocket', sketch='window', previous='base.ResultOUT', length=6),
+                            dict(name='cutA', kind='Pocket', sketch='circleA', previous='recess.ResultOUT', length=9)]))),
+                uid, radial_chain=True, positioned=kind != 'free')[0]
+        _CACHE[kind] = raw
+    return _CACHE[kind]
+
+
+def _round(x, y):
+    """Which generated circle has the constraints for a centre: on the origin, on an axis, or in a quadrant."""
+    if x == y == 0:
+        return 'centre'
+    return 'free' if x == 0 or y == 0 else ('+' if x > 0 else '-')+('+' if y > 0 else '-')
+
+
+def _outlined(raw, sketch, profile):
+    """The sketch with a closed outline of lines and arcs, and a tangency where one runs smoothly into the other."""
+    from tools import graft172, outline182
+    shape = _halved(profile)
+    n = len(shape['points'])
+    first = next((i for i, e in enumerate(shape['edges']) if e[0] == 'line'), None)
+    demand(first is not None, 'an outline of arcs alone is not written')
+    shape = {k: v[first:]+v[:first] for k, v in shape.items()}
+    edges = [dict(kind=e[0], start=i, end=(i+1) % n, **({'via': tuple(e[1:])} if e[0] == 'arc' else {}))
+             for i, e in enumerate(shape['edges'])]
+    try:
+        raw = outline182.strip(raw, sketch)[0]
+    except graft172.Refused as exc:
+        demand('nothing but ties' in str(exc), str(exc))
+    raw = outline182.outline(raw, sketch, [tuple(p) for p in shape['points']], edges, _donor('centre'))[0]
+    try:
+        raw = outline182.tangent(raw, sketch)[0]
+    except graft172.Refused as exc:
+        demand('without a tangency' in str(exc), str(exc))
+    return _settled(raw, sketch)
+
+
+def _settled(raw, sketch):
+    """The list of constraints names the one it last saw, or nothing where the list is empty.
+
+    Taking constraints out leaves the identifier of one that is gone. It could be given to another object.
+    """
+    from tools import graft172, k24, outline182
+    from .check_document import read_regions
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    solve = doc.links[doc.find(sketch)]['links']['SolveManager']
+    i = doc.index[solve]
+    o, link, tokens, _ = doc.rows[i]
+    left = doc.serials(link['links'].get('Constraints', []))
+    field = next(f for f in o['fields'] if f['name'] == 'Constraints')
+    if field['operand'] in {doc.objects[c]['ident'] for c in left}:
+        return raw
+    seen = next(t for t in tokens if t.kind == 'ident' and field['at'] < t.start < field['marker_at'])
+    a, b = doc.cut.spans[i]
+    row = graft172.rewrite(doc.spec, a, b, [], o['frames'], None,
+                           [(seen.start, seen.end, graft172.compact(doc.objects[left[-1]]['ident'] if left else 0))])
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row})})
+
+
+def _feature(op, height):
+    """A part that holds the operation as one feature -> (bytes, name of the feature, name of its sketch)."""
+    from . import counterbore, generator
+    from .construct import Block
+    from .product import Identity
+    if op['kind'] == 'hole':
+        x, y, d = op['x'], op['y'], op['diameter']
+        side = 4*(max(abs(x), abs(y))+d)+1
+        if 'counterbore' in op:
+            wide, deep = op['counterbore']
+            raw = counterbore.create(Block(side+4*wide, side+4*wide, max(height, op['depth']+1)),
+                                     counterbore.Counterbore(x, y, d, op['depth'], wide, deep), Identity(1798797137, 5002))
+            return raw, 'Bore_Counterbored', None
+        if op['depth'] is None:
+            stock = generator.pad(side, side, height)
+            design = stock.axis_hole(x, y, d) if x == 0 or y == 0 else stock.hole(x, y, d, positioned=True)
+            return design.build()[0], 'Bore_Through', None
+        demand(x and y, f'{op["name"]}: a blind hole on a sketch axis')
+        raw = generator.pad(side, side, max(height, op['depth']+1)).blind_hole(x, y, d, op['depth'], number=1).build()[0]
+        return raw, 'Bore_Blind', None
+    circle = op['profile'].get('circle')
+    if circle:
+        raw, sketch, pocket = _donor(_round(*circle[:2])), 'Sketch_Circle', 'Pocket_Circle'
+    else:
+        size = centred(op['profile'])
+        pocket = 'Pocket_Rect'
+        sketch = 'Sketch_Rect'
+        raw = _donor('window')
+        if size and min(size) >= 0.02:
+            raw = generator.pad(3*size[0], 3*size[1], 20).rectangular_pocket(*size, 8).build()[0]
+        else:
+            raw = _outlined(raw, sketch, op['profile'])
+    if op['kind'] == 'pocket':
+        raw, _ = _adapt(raw, pocket, op, sketch)
+        return raw, pocket, sketch
+    raw, _ = _adapt(raw, 'Pad_Block', op, sketch, behind=pocket)
+    return raw, 'Pad_Block', sketch
+
+
+def _moved(raw, donor, feature, names):
+    """A transplant with every check of its own, or a refusal."""
+    from tools import graft172
+    made, _ = graft172.transplant(raw, donor, feature, names)
+    found = graft172.check(raw, donor, made, feature, names)
+    wrong = [k for k, v in found['checks'].items() if not v]
+    demand(not wrong, 'the written feature fails a check: '+', '.join(wrong))
+    return bytes(made)
+
+
+def _base(op):
+    """A plain block whose pad is given the first operation. Its stored solid stays the block.
+
+    The sketch comes from a donor, with its constraints, and takes the place of the sketch of the block.
+    """
+    from . import generator
+    from tools import graft172, remove183
+    a, b, c, d = bounds(op['profile'])
+    size = (max(2*max(abs(a), abs(c)), 0.1), max(2*max(abs(b), abs(d)), 0.1)) if op['plane'] == 'XY' else (100, 100)
+    raw = generator.pad(*size, max(op['to'], 0.1) if op['plane'] == 'XY' else 20).build()[0]
+    donor, _, sketch = _feature(dict(op, kind='pocket'), 20)
+    raw = _moved(raw, donor, sketch, {sketch: 'Profile_1'})
+    raw, changed = _adapt(raw, 'Pad_Block', op, 'Profile_1')
+    doc = _doc(raw)
+    raw, _ = remove183.remove(raw, doc.below(doc.find('Sketch_Block')))
+    me = _doc(raw).find('Pad_Block')
+    return bytes(graft172.mark(raw, changed | {me}, never_built={me})[0])
+
+
+def _renamed(raw, names):
+    """Other names for objects of the tree: old -> new."""
+    from tools import graft172, k24, outline182
+    from .check_document import read_regions
+    regions = read_regions(raw)
+    spec = regions[SPEC].payload
+    known = set(graft172.Doc(spec).words)
+    fresh = [n for n in names.values() if n not in known]
+    if fresh:
+        spec = _with_words(spec, fresh)
+    doc = graft172.Doc(spec)
+    rows = {}
+    for old, new in names.items():
+        i = doc.index[doc.find(old)]
+        o, _, tokens, _ = doc.rows[i]
+        field = next(f for f in o['fields'] if f['name'] == 'MMAlias')
+        word = next(t for t in tokens if t.kind == 'word' and t.start == field['places'][0])
+        a, b = doc.cut.spans[i]
+        rows[i] = graft172.rewrite(spec, a, b, [], o['frames'], None,
+                                   [(word.start, word.end, graft172.word_ref(doc.words.index(new)))])
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, rows)})
+
+
+def _with_words(spec, words):
+    """The specification with words added to its dictionary."""
+    from tools import graft172, rows172
+    doc = graft172.Doc(spec)
+    cut = doc.cut
+    after = rows172.Row(spec, cut.directory+6, cut.dictionary_end, [])
+    rows172.older162.Reader.compact(after)
+    body = graft172.compact(len(cut.words)+len(words))+spec[after.p:cut.dictionary_end]+b''.join(map(graft172.entry, words))
+    return spec[:cut.directory]+graft172.framed(2, body)+spec[cut.dictionary_end:]
+
+
+def _specification(plan):
+    from tools import graft172
+    ops = plan['operations']
+    top = max([1.0]+[op['to'] for op in ops if op['kind'] != 'hole' and op['plane'] == 'XY'])
+    step = None
+    try:
+        # Plain running names while building: the checks of a transplant compare names without their numbers.
+        step = ops[0]['name']
+        raw = _base(ops[0])
+        names = {'Pad_Block': ops[0]['name'], 'Profile_1': 'Sketch.'+ops[0]['name']}
+        for n, op in enumerate(ops[1:], 2):
+            step = op['name']
+            donor, feature, sketch = _feature(op, top)
+            raw = _moved(raw, donor, feature, {feature: f'Step_{n}', **({sketch: f'Profile_{n}'} if sketch else {})})
+            names[f'Step_{n}'] = op['name']
+            if sketch:
+                names[f'Profile_{n}'] = 'Sketch.'+op['name']
+        step = None
+        raw = _renamed(raw, names)
+    except (ValueError, graft172.Stop) as exc:
+        raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
+    return raw
+
+
+# ---------------------------------------------------------------- reading
+
+def read(raw):
+    """The plan of a part, and what of it could not be expressed: (plan, notes)."""
+    from tools import graft172
+    try:
+        doc = _doc(raw)
+    except ValueError as exc:
+        raise Refused(f'this part does not read: {exc}') from exc
+    main = doc.links[doc.part()]['links'].get('MainTool')
+    demand(isinstance(main, int), 'the part has no main body')
+    named = doc.links[main]['links'].get('_FtrList')
+    chain = [s for s in (named if isinstance(named, list) else []) if 'ResultOUT' in doc.links[s]['links']]
+    out, notes = [], []
+    for s in chain:
+        kind, name = doc.objects[s]['kind'], doc.called(s)
+        active = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity'), 1)
+        if active == 0:
+            notes.append(f'{name}: switched off in the part, left out')
+            continue
+        try:
+            if kind in ('Pad', 'Pocket'):
+                out += _read_prism(doc, s, kind.lower(), name)
+            elif kind == 'Hole':
+                out += _read_hole(doc, s, name)
+            else:
+                notes.append(f'{name}: {kind} is not read yet')
+        except (Refused, graft172.Refused, KeyError, StopIteration) as exc:
+            notes.append(f'{name}: {exc}')
+    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes
+
+
+def _length(doc, serial):
+    """The number of a length. 1, 0 and -1 stand as one byte, which the row reader leaves unread."""
+    from tools.sketch178 import SHORT
+    o = doc.objects.get(serial) if isinstance(serial, int) else None
+    if o is None or 'value_at' not in o:
+        return None
+    return o['value'] if o['value'] is not None else SHORT.get(doc.spec[o['value_at']])
+
+
+def _ring(doc, home, name):
+    """The closed outlines of a sketch."""
+    from tools import outline182, sketch178
+    sketch = sketch178.Sketch(doc, home)
+    if not sketch.lines and len(sketch.circles) >= 1 and not any(outline182.is_arc(sketch, s) for s in sketch.circles):
+        return [dict(circle=[*c['center'], c['radius']]) for c in sketch.circles.values()]
+    ends = {}
+    for s in sketch.lines:
+        ends[s] = (*sketch.end_points(s), ['line'])
+    for s, c in sketch.circles.items():
+        demand(outline182.is_arc(sketch, s), f'{name}: circles and lines in one sketch')
+        ends[s] = (sketch.at_angle(s, c['angle'][0]), sketch.at_angle(s, c['angle'][1]), ['arc', *outline182.middle(c)])
+    demand(ends and not sketch.other, f'{name}: the sketch holds curves that are not read')
+    near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < 1e-4
+    rings = []
+    while ends:
+        s, (start, at, how) = ends.popitem()
+        points, edges = [start], [how]
+        while not near(at, start):
+            found = [(t, e) for t, e in ends.items() if near(e[0], at) or near(e[1], at)]
+            demand(len(found) == 1, f'{name}: the profile is open or branches')
+            t, (a, b, how) = found[0]
+            del ends[t]
+            points.append(at)
+            edges.append(how)
+            at = b if near(a, at) else a
+        rings.append(dict(points=[list(p) for p in points], edges=edges))
+    return rings
+
+
+def _frame(doc, home):
+    from tools import sketch178
+    values, _ = sketch178.bloc(doc, doc.links[home]['links']['AbsoluteAxis'])
+    demand(values is not None and len(values) == 9, 'the position of the sketch is not read')
+    h, v, o = tuple(values[:3]), tuple(values[3:6]), tuple(values[6:])
+    for plane, (a, b) in FRAMES.items():
+        if max(map(abs, [*(p-q for p, q in zip(h, a)), *(p-q for p, q in zip(v, b)), *o])) < 1e-9:
+            return dict(plane=plane)
+    return dict(plane='frame', frame=[list(o), list(h), list(v)])
+
+
+def _read_prism(doc, s, kind, name):
+    own = doc.links[s]['links']
+    homes = doc.serials(doc.links[own['Profile']]['links'].get('ProfileList'))
+    demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] == 'PRTSketch', 'its profile is not one sketch')
+    flag = lambda row, field: next((f['value'] for f in doc.objects[row]['fields'] if f['name'] == field), None)
+    size, through = [], False
+    for limit in (own['EndLimit'], own['StartLimit']):
+        link = doc.links[limit]['links']
+        mode = doc.objects[link['Type']].get('value') or 0
+        if mode == 0:
+            size.append(_length(doc, link['Length']) or 0.0)
+        else:
+            demand(kind == 'pocket', 'a limit that depends on other geometry')
+            through = True
+            size.append(LIMIT)
+    if flag(s, 'Sym') == 1:
+        size[1] = size[0]
+    a, b = -size[1], size[0]
+    axis = own.get('Direction')
+    if axis and flag(axis, 'Rev') == 1:
+        a, b = -b, -a
+    rings = _ring(doc, homes[0], name)
+    place = _frame(doc, homes[0])
+    op = lambda k, ring, n: {'kind': k, 'name': name if n == 0 else f'{name}_{n+1}', **place, 'from': a, 'to': b, 'profile': ring,
+                             **({'through': True} if through else {})}
+    area = lambda r: (lambda q: (q[2]-q[0])*(q[3]-q[1]))(bounds(r))
+    rings.sort(key=area, reverse=True)
+    if kind == 'pad' and len(rings) > 1:
+        x0, y0, x1, y1 = bounds(rings[0])
+        demand(all(x0 <= q[0] and y0 <= q[1] and x1 >= q[2] and y1 >= q[3] for q in map(bounds, rings[1:])), 'a pad of several islands')
+        return [op('pad', rings[0], 0)]+[op('pocket', r, n) for n, r in enumerate(rings[1:], 1)]
+    return [op(kind, r, n) for n, r in enumerate(rings)]
+
+
+def _read_hole(doc, s, name):
+    from tools import sketch178
+    own = doc.links[s]['links']
+    flag = lambda field: next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == field), None)
+    limit = doc.links[own['StartLimit']]['links']
+    mode = doc.objects[limit['Type']].get('value') or 0
+    diameter = _length(doc, own['Diameter'])
+    demand(diameter, 'its diameter is not read')
+    section = doc.links[own['Profile']]['links']['AbsoluteAxis']
+    values, _ = sketch178.bloc(doc, section)
+    demand(values is not None, 'its axis is not read')
+    axis, origin = [round(v, 12)+0.0 for v in values[:3]], values[6:]
+    op = dict(kind='hole', name=name, diameter=diameter, depth=None if mode == 3 else _length(doc, limit['Length']))
+    if axis == [0, 0, 1] and abs(origin[2]) < 1e-9:
+        op.update(x=origin[0], y=origin[1])
+    else:
+        op.update(origin=list(origin), axis=axis, x=0.0, y=0.0, placed=True)
+    if flag('Type') == 2:
+        low = [doc.objects[t] for t in doc.below(own['TypeObject'])]
+        op['counterbore'] = [next(o['value'] for o in low if o['role'] == r) for r in ('Diameter', 'Depth')]
+    else:
+        demand(not flag('Type'), 'its head form is not read yet')
+    if flag('ThreadType') == 1:
+        op['thread'] = dict(diameter=_length(doc, own['DiameterThread']), depth=_length(doc, own['ThreadDepth']),
+                            pitch=_length(doc, own['Pas']))
+    return [op]
+
+
+def _same(a, b):
+    """Two outlines are one: the same corners in order from any of them and either way round, arcs on the same circle."""
+    if 'circle' in a and 'circle' in b:
+        return all(abs(p-q) < CLOSE for p, q in zip(a['circle'], b['circle']))
+    a, b = _halved(a), _halved(b)
+    n = len(a['points'])
+    if n != len(b['points']):
+        return False
+    near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < CLOSE
+    for back in (False, True):
+        pts, eds = b['points'], b['edges']
+        if back:
+            pts = pts[::-1]
+            eds = [b['edges'][(n-2-i) % n] for i in range(n)]
+        for k in range(n):
+            if all(near(a['points'][i], pts[(i+k) % n]) and a['edges'][i][0] == eds[(i+k) % n][0]
+                   and (a['edges'][i][0] == 'line' or near(a['edges'][i][1:], eds[(i+k) % n][1:])) for i in range(n)):
+                return True
+    return False
+
+
+def agrees(plan, other):
+    """The differences between two plans. Nothing is left out: an empty list means one design."""
+    mine, theirs = plan['operations'], other['operations']
+    if len(mine) != len(theirs):
+        return [f'{len(mine)} operations against {len(theirs)}']
+    out = []
+    for a, b in zip(mine, theirs):
+        if a['kind'] != b['kind']:
+            out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
+        elif a['kind'] == 'hole':
+            for k in ('x', 'y', 'diameter', 'depth', 'counterbore'):
+                p, q = a.get(k), b.get(k)
+                if (p is None) != (q is None) or p is not None and any(
+                        abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
+                    out.append(f'{a["name"]}: {k} {p} against {q}')
+        else:
+            if a['plane'] != b['plane'] or abs(a['from']-b['from']) > CLOSE or abs(a['to']-b['to']) > CLOSE:
+                out.append(f'{a["name"]}: plane or limits')
+            if not _same(a['profile'], b['profile']):
+                out.append(f'{a["name"]}: profile')
+    return out
+
+
+# ---------------------------------------------------------------- the one call
+
+def write(plan, route=None):
+    """A CATPart for a plan -> (bytes, report). route: None takes the strongest, or name one."""
+    plan = checked(plan)
+    demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
+    why = None
+    raw = None
+    if route != 'specification':
+        try:
+            raw = _design(plan).build()[0]
+            taken = 'complete'
+        except ValueError as exc:
+            why = str(exc)
+            demand(route is None, f'no complete part: {why}')
+    if raw is None:
+        raw, taken = _specification(plan), 'specification'
+    back, notes = read(raw)
+    found = agrees(plan, back)
+    demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
+    report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
+                  release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    if why:
+        report['not_complete_because'] = why
+    return raw, report
+
+
+def main(argv=None):
+    import argparse
+    from pathlib import Path
+    cli = argparse.ArgumentParser(prog='python3 -m catre.studio', description=__doc__.split('\n')[0])
+    sub = cli.add_subparsers(dest='do', required=True)
+    w = sub.add_parser('write', help='a plan as JSON to a CATPart')
+    w.add_argument('plan', type=Path)
+    w.add_argument('part', type=Path)
+    w.add_argument('--route', choices=('complete', 'specification'))
+    r = sub.add_parser('read', help='a CATPart to a plan as JSON')
+    r.add_argument('part', type=Path)
+    args = cli.parse_args(argv)
+    if args.do == 'write':
+        if args.part.exists():
+            cli.error('the output exists already')
+        raw, report = write(json.loads(args.plan.read_text()), args.route)
+        args.part.write_bytes(raw)
+        print(json.dumps(report, indent=2))
+    else:
+        plan, notes = read(args.part.read_bytes())
+        print(json.dumps(dict(plan, notes=notes), indent=2))
+
+
+if __name__ == '__main__':
+    main()
