@@ -335,8 +335,9 @@ and check the [moving floor](formats/h168.md#native-gate) separately.
 All 49 remaining loop fields now match. The detached writer restores
 50 loop boxes and 21 group boxes for 18 volumes. All 14 one mm pole
 moves pass locally. Five larger moves fail the positive volume check.
-Next trace shared carriers across solids and check the two trim rules
-on independent cases before extending the writer.
+The ownership check blocks five shared targets even for small moves.
+Next trace indirect construction references and check the two trim
+rules on independent cases before extending the writer.
 
 **[H-243](formats/h243.md).** Compute bounds for rectangular rational
 spline patches from geometry. All 50 in-memory pole changes outgrow

@@ -1,6 +1,6 @@
 """H-244. Write spline loop and group boxes in a detached CGMGeom buffer only."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from copy import copy
 import json
 from pathlib import Path
@@ -121,16 +121,45 @@ def change_pole(x, s, i, j, delta):
     return out, (*(a*p[3] for a in updated), p[3])
 
 
+def direct_owners(x, adapter):
+    """Cover every class 65 solid, including results outside the preface."""
+    book = r.geometry_book(x, adapter)
+    faces, volumes = defaultdict(set), defaultdict(set)
+    for tag, record in x.records.items():
+        if record.kind == 0x65:
+            for region in r.o.children(x, tag):
+                for shell in r.o.children(x, region):
+                    for face in r.o.children(x, shell):
+                        volumes[face].add(tag)
+        elif record.kind == 0x5f:
+            support = r.o.children(x, tag)[0]
+            seen = set()
+            while x.records[support].kind == 0x2e:
+                need(support not in seen, 'alias_cycle')
+                seen.add(support)
+                support = adapter.b.refs(book.get(support), 1)[0][0]
+            if x.records[support].kind == 0x34:
+                faces[support].add(tag)
+    return faces, volumes
+
+
+def sharing(owners, volume, face, patch):
+    faces, volumes = owners
+    need(face in faces[patch] and volume in volumes[face], 'owner')
+    related = set().union(*(volumes[f] for f in faces[patch]))
+    return len(faces[patch]) > 1, len(related) > 1
+
+
 def trial(x, volume, adapter, change=None, stats=None):
     """Return a detached logical stream. No container, display, feature update or native save."""
     need(volume in dict(r.selected(x, comparison=False)), 'selection')
     base = baseline(x, volume, adapter, stats)
     if change is None:
         return base[3]
-    return edited_stream(x, volume, adapter, base, change, stats)
+    return _edit(x, volume, adapter, base, change, stats, direct_owners(x, adapter))
 
 
-def edited_stream(x, volume, adapter, base, change, stats):
+def _edit(x, volume, adapter, base, change, stats, owners, *, measure_only=False):
     h, original, old_group, _ = base
     tag, i, j, delta = change
     need(tag in original, 'loop')
@@ -138,6 +167,9 @@ def edited_stream(x, volume, adapter, base, change, stats):
     s = h.surfaces[face.tag]
     need(r.saved.z.rectangle(h, face, s, adapter.b.LINE) == s.domain, 'clipped_change')
     need(sum(a.tag == s.tag for a in h.surfaces.values()) == 1, 'shared_patch')
+    shared = any(sharing(owners, volume, face.tag, s.tag))
+    if not measure_only:
+        need(not shared, 'shared_owner')
     edited, expected = change_pole(r.masked(x, volume), s, i, j, delta)
     changed = r.shape(edited, volume, adapter)
     need(changed.surfaces[face.tag].poles[i][j] == expected != s.poles[i][j], 'pole_readback')
@@ -151,7 +183,9 @@ def edited_stream(x, volume, adapter, base, change, stats):
     if stats is not None:
         stats.update(pole_trials=1, changed_loops=int(loops[tag] != original[tag]),
                      changed_volumes=int(group != old_group))
-    return out.cgm
+        stats['eligible_after_ownership_check'] += int(not shared)
+    if not measure_only:
+        return out.cgm
 
 
 def stimulus(h, g, high):
@@ -184,16 +218,29 @@ def survey(inputs, adapter):
             rows = list(r.selected(x))
             if rows:
                 counts['files'] += 1
+                owners = direct_owners(x, adapter)
+                counts['scanned_volumes'] += sum(rec.kind == 0x65 for rec in x.records.values())
             for v, _ in rows:
                 base = baseline(x, v, adapter, counts)
                 change = stimulus(base[0], adapter.b, unpack(base[2])[5])
+                h = base[0]
+                for fs in h.solid.shells.values():
+                    for face in fs:
+                        s = h.surfaces[face.tag]
+                        if s.kind != 0x34:
+                            continue
+                        more, other = sharing(owners, v, face.tag, s.tag)
+                        counts['another_face'] += more
+                        counts['another_volume'] += other
+                        if change and change[0] == face.loops[0].tag:
+                            counts['shared_targets'] += more or other
                 if change is None:
                     counts['clipped_only'] += 1
                     continue
                 for name, move in [('one_mm', (*change[:3], (0, 0, 1.))), ('stress', change)]:
                     result = Counter()
                     try:
-                        edited_stream(x, v, adapter, base, move, result)
+                        _edit(x, v, adapter, base, move, result, owners, measure_only=True)
                     except Open as exc:
                         if str(exc) != 'shape':
                             raise

@@ -1,5 +1,7 @@
 {
   "counts": {
+    "another_face": 22,
+    "another_volume": 30,
     "boxed_groups": 21,
     "clipped_only": 4,
     "early_changed": 2,
@@ -11,12 +13,16 @@
     "no_tail_changed": 33,
     "one_mm_changed_loops": 2,
     "one_mm_changed_volumes": 1,
+    "one_mm_eligible_after_ownership_check": 9,
     "one_mm_pole_trials": 14,
     "outside": 32,
     "restored_bytes": 1704,
+    "scanned_volumes": 457,
     "selected": 917,
+    "shared_targets": 5,
     "stress_changed_loops": 9,
     "stress_changed_volumes": 9,
+    "stress_eligible_after_ownership_check": 4,
     "stress_pole_trials": 9,
     "stress_shape_refused": 5,
     "volumes": 18

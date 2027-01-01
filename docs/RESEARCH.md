@@ -371,7 +371,7 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-243](../formats/h243.md) · Recompute rectangular spline bounds from poles, weights and knots. The new extrema enclose 4,050 development samples and respond to 50 pole moves. The separate native box estimate matches 23/50 loop boxes and 5/18 group boxes.
 
-[H-244](../formats/h244.md) · Recover the remaining 49 spline fields and replay all 50 loop boxes and 18 volume boxes. Screen 60,516 further loop occurrences. An isolated writer accepts 14 small moves and refuses five stress moves with nonpositive volume.
+[H-244](../formats/h244.md) · Recover the remaining 49 spline fields and replay all 50 loop boxes and 18 volume boxes. Screen 60,516 further loop occurrences. Local geometry accepts 14 small moves. The writer blocks five shared targets. Five stress moves give nonpositive volume.
 
 ## Surface references
 

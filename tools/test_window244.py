@@ -105,6 +105,24 @@ class Writer(unittest.TestCase):
         self.assertEqual(out.cgm, expected)
         self.assertEqual(x.cgm, raw)
 
+    def test_shared_owners(self):
+        # The same face may appear in two solids. Two different faces may
+        # also reach one carrier, even if only one face belongs to a solid.
+        x = NS(cgm=b'', family='AB', records={})
+        for tag, kind, child in [(1, 0x65, 2), (2, 0x60, 3), (3, 0x61, 4), (4, 0x5f, 5),
+                                 (5, 0x34, 0), (6, 0x65, 2), (7, 0x5f, 5)]:
+            x.records[tag] = NS(kind=kind, payload=len(x.cgm), end=len(x.cgm)+2)
+            x.cgm += bytes([129, 128+child])
+        adapter = NS(book=lambda data: (None,), b=None)
+        owners = writer.direct_owners(x, adapter)
+        self.assertEqual(writer.sharing(owners, 1, 4, 5), (True, True))
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            writer.sharing(owners, 1, 7, 5)
+        del x.records[7]
+        self.assertEqual(writer.sharing(writer.direct_owners(x, adapter), 1, 4, 5), (False, True))
+        del x.records[6]
+        self.assertEqual(writer.sharing(writer.direct_owners(x, adapter), 1, 4, 5), (False, False))
+
     def test_refuse_shared_group(self):
         with self.assertRaisesRegex(ValueError, 'shared_group'):
             writer.render(fixture((1, 6)), 1, {2: bytes(24)}, bytes(24))
