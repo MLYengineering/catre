@@ -411,6 +411,12 @@ These are open questions we raised with other projects. A link records a questio
   separates repeated loops from carriers. The [edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290703146)
   measure the selected solid before the [ownership check](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290830398)
   excludes shared geometry.
+* [H-245 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291333184)
+  traces [construction inputs and boundary contacts](https://github.com/MLYengineering/catre/blob/eb3e4a9a290eb062aaf08093a28ca35ec7b0df2b/formats/h245.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [shared edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291411435)
+  and [path comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291466275)
+  account for both face orientations in the same design.
 
 ## Source material for reading and writing
 
