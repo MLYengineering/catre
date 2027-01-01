@@ -73,14 +73,21 @@ export const FEATURES = {
 export const PART_BAR = [['sketch'], ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'stiffener', 'loft', 'removedloft', 'combine'], ['fillet', 'chamfer', 'draft', 'shell', 'thickness', 'thread'], ['mirror', 'rectpattern', 'circpattern', 'userpattern'], ['translate', 'rotate', 'symmetry', 'scaling'], ['body', 'booladd', 'boolremove', 'boolintersect', 'split'], ['plane']];
 // What the bar shows side by side. The rest is one click further, under More, and in the Insert menu.
 export const MORE = new Set(['draft', 'removedloft', 'combine', 'stiffener', 'thickness', 'userpattern', 'translate', 'rotate', 'symmetry', 'scaling', 'boolintersect', 'split']);
+// Where the work object stands after a step back or forth: behind the same feature, else behind the nearest before it that
+// is still there. Another document has none of them, so nothing of it is left out.
+export function workAfter(before, upto, now) {
+  if (!upto) return upto;
+  for (let k = upto; k > 0; k--) { const i = now.findIndex(f => f.id === before[k - 1]?.id); if (i >= 0) return i + 1 === now.length ? null : i + 1; }
+  return null;
+}
 // The body each feature belongs to. A body holds what follows it until an operation takes it or the work goes on elsewhere.
-// An operation and what follows it belong to the PartBody. `taken` gets the bodies that an operation took.
+// An operation and what follows it belong to the PartBody, or to the body it works in. `taken` gets the bodies that an operation took.
 export function bodiesOf(features, taken = new Set()) {
   const of = new Map(), known = new Set(['main']); let at = 'main';
   for (const f of features) {
     if (f.type === 'body' && !f.body) { of.set(f.id, 'main'); if (!f.suppressed) { known.add(f.id); at = f.id; } continue; }
     if (f.type === 'body' && !f.suppressed && known.has(f.body) && !taken.has(f.body)) at = f.body;
-    if (f.type.startsWith('bool')) { at = 'main'; if (!f.suppressed && f.body) taken.add(f.body); }
+    if (f.type.startsWith('bool')) { at = known.has(f.into) && !taken.has(f.into) ? f.into : 'main'; if (!f.suppressed && f.body) taken.add(f.body); }
     of.set(f.id, at);
   }
   return of;

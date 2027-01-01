@@ -193,20 +193,15 @@ class Reads(unittest.TestCase):
         return rows.raw()
 
     def test_what_is_not_read_has_a_reason(self):
-        self.assertEqual(kinds(self.changed('Remove.1', NewActivity=0)), ('pad body pad', ['Remove.1: switched off in the part, left out']))
-        self.assertEqual(kinds(self.changed('Remove.1', 'Assemble')), ('pad body pad', ['Remove.1: Assemble is not read yet']))
+        self.assertEqual(kinds(self.changed('Remove.1', NewActivity=0)), ('pad body pad remove', []))
+        self.assertEqual(kinds(self.changed('Remove.1', 'Assemble')), ('pad body pad add', []))
         self.assertEqual(kinds(self.changed('Pad.2', Thin=1)), ('pad', ['Pad.2: it is a thin wall along its outline', 'Body.2: none of its features is read']))
 
-    def test_a_boolean_inside_a_further_body_and_a_loose_solid(self):
-        rows = native212.Rows(studio.write(plan([BLOCK, *ROD, take('remove', 'Remove.1', 'Body.2'), body('Body.3'), pad('Pad.3', rect(0, 0, 9, 9), 0, 9)]))[0])
-        add, b = rows.find('Remove.1'), rows.find('Body.3')
-        for s, features in ((rows.body, [rows.find('Pad.1')]), (b, [rows.find('Pad.3'), add])):
-            rows.put(s, '_FtrList', LIST, 0xe4, '', 'link E8', [('to', k) for k in features])
-        rows.rows[add]['link']['owner'] = b
-        self.assertEqual(kinds(rows.raw()), ('pad body pad body pad', ['Remove.1: it works inside a further body, which a plan does not hold']))
+    def test_a_loose_solid(self):
         rows = native212.Rows(self.cut)
         s = rows.add('Solid', rows.find('Body.2'))
         rows.put(rows.find('Body.2'), '_FtrList', LIST, 0xe4, '', 'link E8', [('to', s)])
+        rows.put(rows.find('Body.2'), 'ResultOUT', LINK, 0xc8, '', 'link E8', ('to', s))
         self.assertEqual(kinds(rows.raw()), ('pad', ['Body.2: it holds a solid without features, which is not read', 'Remove.1: its body holds nothing that is read']))
 
     def test_a_part_body_that_starts_with_a_boolean(self):

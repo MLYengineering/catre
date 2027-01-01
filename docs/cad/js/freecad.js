@@ -233,8 +233,10 @@ export async function write(K, doc, build) {
   const plainHole = f => ['simple', 'counterbored', 'countersunk', undefined].includes(f.holeType);
   // Where the order of a pattern matters, its copies are written one by one, if they are pads and pockets.
   const late = new Set(live.filter(f => f.features?.length > 1 && K.apart(doc.features, doc.parameters, f)).map(f => f.id)), taken = new Set(), home = bodiesOf(doc.features, taken), one = K.solids(full.state).length === 1;
+  // A body that was taken counts to the one that took it.
+  const host = h => { while (taken.has(h)) h = live.find(f => f.type.startsWith('bool') && f.body === h).into || 'main'; return h; };
   for (const [own, solid] of K.solids(full.state)) {
-  const group = [], names = new Map(), all = live.filter(f => f.type !== 'body' && (taken.has(home.get(f.id)) ? 'main' : home.get(f.id)) === own); let base = null;
+  const group = [], names = new Map(), all = live.filter(f => f.type !== 'body' && host(home.get(f.id)) === own); let base = null;
   const can = f => f && !(late.has(f.id) && !(f.type !== 'mirror' && f.features.every(i => ['pad', 'pocket'].includes(all.find(g => g.id === i)?.type)))) && !(full.state.seen[f.id]?.shaped || f.variable) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
   let lastOdd = all.reduce((k, f, i) => can(f) ? k : i, -1);
   // A pattern can only repeat what is a feature in the file.

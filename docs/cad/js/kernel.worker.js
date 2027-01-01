@@ -62,7 +62,7 @@ const calls = {
     const k = new Kernel(K.oc); let solid = null;
     if (data) try { solid = k.fromFaces(data); } catch { /* it was said where it was opened */ }
     const r = settle(k, plan, solid, loose);
-    return { features: r.features, volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, errors: Object.keys(r.errors).length };
+    return { features: r.features, volume: r.shape ? k.volume(r.shape) : 0, same: r.same, tried: r.tried, upto: r.upto ?? null, errors: Object.keys(r.errors).length };
   },
 };
 

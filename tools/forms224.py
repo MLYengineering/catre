@@ -17,6 +17,9 @@ from tools.native212 import Refused, demand
 KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern')
 DECIDES = 'no record shows to which side. The stored solid decides'
 DOUBTED = 'no record shows that CATIA builds it as it is built here. The stored solid decides'     # a single reading
+MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
+ACTIVE = 'its rows leave open whether it is switched off. The stored solid decides'
+PART = 'its rows leave open whether it is a part of the body or a copy beside it. The stored solid decides'
 REPEATS = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')       # what a list of a pattern or mirror may hold
 AT_NEXT, AT_LAST, TO_PLANE, TO_SURFACE, THROUGH = 2, 3, 4, 5, 6
 
@@ -158,6 +161,7 @@ def domains(doc, s, kind, name):
         ends = doc.links[d]['links']
         if all(not doc.objects[doc.links[q]['links']['Type']].get('value') and not S._length(doc, doc.links[q]['links']['Length']) for q in (ends['EndLimit'], ends['StartLimit'])):
             continue                                # a domain of no length, in 37 of 58 designs (H-194). It adds nothing
+        demand(mine[0] not in [shape['profile'] for shape, _ in out], 'two domains pick one outline')
         within = [r for r, _ in loops if r is not mine[0] and inside(r, mine[0])]
         inner = [r for r in within if not any(q is not r and inside(r, q) for q in within)]
         out.append(({'profile': mine[0], **({'inner': inner} if inner else {})}, prism(doc, s, kind, name, place, mine, d)))
@@ -270,4 +274,4 @@ def along(rows, line, sense, second, place):
 
 def told(ops):
     """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {DECIDES if len(op["either"]) > 1 else DOUBTED}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {(PART if op["kind"] in MOVED else ACTIVE) if any("off" in way for way in op["either"]) else DECIDES if len(op["either"]) > 1 else DOUBTED}' for op in ops if 'either' in op]

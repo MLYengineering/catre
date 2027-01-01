@@ -166,7 +166,7 @@ export function fromFeatures(K, doc, built, follow = true) {
   const single = f => f.features?.length === 1 && rows[f.features[0]]?.length === 1 && held[home].at(-1) === rows[f.features[0]][0] && REPEATED.includes(held[home].at(-1).kind);
   const pattern = (f, seen) => { const p = !single(f) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; return p && { kind: f.type, name: f.name, ...p }; };
   for (const f of doc.features) {
-    if (f.type in TAKES) home = 'main';
+    if (f.type in TAKES) home = held[f.into] ? f.into : 'main';
     if (f.suppressed || f.type === 'sketch') continue;
     if (f.type === 'plane') {
       const op = follow && !built.errors[f.id] ? planeOp(f, planes, V) : null; if (!op || !lies(op, by())) continue;
@@ -181,6 +181,7 @@ export function fromFeatures(K, doc, built, follow = true) {
       if (f.type === 'body' && f.body) { home = f.body; continue; }
       if (f.type === 'body') { held[home = f.id] = []; made = [{ kind: 'body', name: f.name }]; }
       else if (f.type in TAKES) {
+        if (f.into) throw new Error(`${f.name}: a body inside a further body cannot be written yet`);
         if (f.type === 'boolintersect') throw new Error('an intersection of bodies cannot be written yet');
         how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name }];
       } else if (f.type === 'pad' || f.type === 'pocket') {
@@ -371,12 +372,12 @@ export function toFeatures(plan) {
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
     const e = E.find(q => q.type !== 'point' && !q.axis && (!ends ? q.type === 'circle' && (!t.circle || near(P(q.c), m.map(t.circle)) && Math.abs(q.r - t.circle[2]) < 1e-5) : q.type !== 'circle' && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)))); return `${m.id}:side:${e.id}`;
   };
-  plan.operations.forEach((op, n) => {
+  const one = (op, n) => {
     const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => { try { return [named(q)]; } catch { return []; } });
     // One face stands for all edges around it. A face that several features share can have any of their names here.
     const edge = list => { const [a, b] = list.map(every); if (!b) return { k: 'face', f: a[0], ...(a.length > 1 ? { or: a.slice(1) } : {}) }; const all = a.flatMap(p => b.map(q => [p, q].sort())); return { k: 'edge', f: all[0], ...(all.length > 1 ? { or: all.slice(1) } : {}) }; };
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
-    if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`) }); return; }
+    if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`), ...(op.into ? { into: made.get(`body ${op.into}`) } : {}) }); return; }
     if (op.kind === 'plane') { made.set(op.name, { id }); out.push({ id, type: 'plane', name: op.name, ref: refer(op.of), ...(op.axis ? { mode: 'angle', axis: op.axis, angle: op.angle } : { mode: 'offset', offset: Math.abs(op.offset), ...(op.offset < 0 ? { reverse: true } : {}) }) }); return; }
     if (op.kind === 'fillet' || op.kind === 'chamfer') made.set(op.name, { id });
     if (op.kind === 'fillet') { out.push({ id, type: 'fillet', name: op.name, radius: op.radius, radius2: op.radius, edges: op.edges.map(edge) }); return; }
@@ -385,6 +386,14 @@ export function toFeatures(plan) {
     // A plane or an axis that lies anywhere becomes a plane that is fixed where it is.
     const fixed = (o, n) => { const own = AXES.find(([q]) => dist(n, PLANES[q].n) < 1e-9 && Math.hypot(...o) < 1e-9)?.[0]; if (own) return own; const q = fresh('f'); out.push({ id: q, type: 'plane', name: free(), mode: 'fixed', at: o, normal: n }); return q; };
     if (op.kind === 'mirror') { out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : op.plane, features: (op.features || []).map(q => made.get(q).id) }); return; }
+    // What moves the whole solid. About another point, a scaling is one about the origin and a shift.
+    if (op.kind === 'translate') { const [dx, dy, dz] = op.by; out.push({ id, type: 'translate', name: op.name, dx, dy, dz }); return; }
+    if (op.kind === 'rotate') { out.push({ id, type: 'rotate', name: op.name, axis: fixed(...op.line), angle: op.angle }); return; }
+    if (op.kind === 'symmetry') { out.push({ id, type: 'symmetry', name: op.name, plane: fixed(...op.at) }); return; }
+    if (op.kind === 'scaling') {
+      const [dx, dy, dz] = op.about.map(x => clean(x * (1 - op.ratio))); out.push({ id, type: 'scaling', name: op.name, ratio: op.ratio });
+      if (dx || dy || dz) out.push({ id: fresh('f'), type: 'translate', name: `${op.name} about its point`, dx, dy, dz }); return;
+    }
     if (op.kind === 'split') { out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: op.faces.map(t => edge([t])), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'thickness') { out.push({ id, type: 'thickness', name: op.name, faces: op.faces.map(t => edge([t])), thickness: op.thickness }); return; }
@@ -445,7 +454,9 @@ export function toFeatures(plan) {
     if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
     out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });
-  });
+  };
+  // What is switched off in the part is so here. Its sketches and planes stay.
+  plan.operations.forEach((op, n) => { const from = out.length; one(op, n); if (op.off) for (const f of out.slice(from)) if (f.type !== 'sketch' && f.type !== 'plane') f.suppressed = true; });
   return out;
 }
 const add3 = (o, h, v, q) => add(add(o, mul(h, q[0])), mul(v, q[1]));

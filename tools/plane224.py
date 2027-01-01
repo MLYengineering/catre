@@ -407,6 +407,7 @@ def standing(raw, doc, ops, homes, owner):
     cannot be said otherwise. A hole needs its point and direction alone, so it is put into the frame of the plane.
     homes: id of an operation -> its feature. owner: id of an operation -> the name of that feature.
     """
+    from tools import body224
     planes = _planes(doc, {op['name'] for op in ops})
     named, out, placed, rows = {op['name']: op for op in planes.values()}, [], set(), None
 
@@ -430,6 +431,9 @@ def standing(raw, doc, ops, homes, owner):
                     ref = N._face(rows, to, doc.called)
                     tries = []
                     for other in out:
+                        # A face that is off is not there, and one that was moved with the solid lies elsewhere now.
+                        if not body224.sure(other) and not op.get('off') or any(map(body224.shifts, out[out.index(other)+1:])):
+                            continue
                         if other['kind'] in ('pad', 'pocket') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
                                 tries.append(dict(plane='face', on=S._wall(dict(ref, feature=other['name']), {other['name']: other}, op['name'])))

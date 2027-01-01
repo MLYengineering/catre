@@ -232,6 +232,8 @@ def checked(plan):
     from tools import plane224
     ops = plan.get('operations')
     demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
+    demand(not plan.get('current'), 'a work object before later features is read, not written')
+    demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
     demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
@@ -239,7 +241,7 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('inner', 'upto', 'either', 'features', 'counterdrill'):
+        for k in ('inner', 'upto', 'either', 'features', 'counterdrill', 'off', 'into'):
             demand(k not in op, f'operation {n}: {k!r} is read, not written')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -417,14 +419,14 @@ def _doc(raw):
 
 def _opened(raw):
     """A part that is only read: also one that was saved many times and has gaps, and the rows of R19 to R34 (H-187)."""
-    from tools import graft172, profile98, rows187
+    from tools import body224, graft172, profile98, rows187
     found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
     demand(len(found) == 1, 'it holds no specification of a part')
     doc = graft172.Doc(bytes(found[0]), rows187.Spec)
     # Two features of a part can have one name, or none. A plan needs one for each, or a face is taken from the wrong one.
     names, used = {}, {}
     for s, o in doc.objects.items():
-        if 'ResultOUT' not in doc.links[s]['links']:
+        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES:
             continue
         name = base = doc.alias(s) or f'{o["role"]}.{o.get("extra") or 1}'
         while name in used:
@@ -985,7 +987,11 @@ def _specification(plan):
 # ---------------------------------------------------------------- reading
 
 def read(raw):
-    """The plan of a part, and what of it could not be expressed: (plan, notes)."""
+    """The plan of a part, and what of it could not be expressed: (plan, notes).
+
+    A feature that is switched off in the part stays one (`off`). Where it is not read, `left_out` of the plan names it:
+    it changes no solid. `current` is the operation the work object stands at, where more follows.
+    """
     from tools import graft172
     try:
         doc = _opened(raw)
@@ -994,12 +1000,19 @@ def read(raw):
     main = doc.links[doc.part()]['links'].get('MainTool')
     demand(isinstance(main, int), 'the part has no main body')
     from tools import body224, plane224
-    chain, marks, bodies, notes = body224.layout(doc, main)
-    out = []
+    chain, marks, bodies, notes, last = body224.layout(doc, main)
+    out, left, current = [], [], None
     extra, why, owner, homes, drawn = {}, {}, {}, {}, {}
+
+    def changed(how, start):
+        """Operations in another form. What is kept beside them goes along."""
+        for k in range(start, len(out)):
+            old, out[k] = out[k], how(out[k])
+            if id(old) in drawn:
+                drawn[id(out[k])] = drawn.pop(id(old))
     from tools import forms224, native212
     doc.places = native212.Places(raw, doc.spec)
-    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
+    if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', *body224.MOVES) for s in chain if s not in marks):
         try:
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
@@ -1008,22 +1021,23 @@ def read(raw):
     for s in chain:
         if s in marks:
             out.append(marks[s])
+            current = out[-1]['name'] if s == last else current
             continue
         before = len(out)
         kind, name = doc.objects[s]['kind'], doc.called(s)
-        active = next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity'), 1)
-        if active == 0:
-            notes.append(f'{name}: switched off in the part, left out')
-            continue
+        idle = body224.off(doc, s)
+        said = left if idle is True else notes              # what is off and not read changes nothing
         try:
             if kind in ('Pad', 'Pocket'):
                 out += _read_prism(doc, s, kind.lower(), name)
             elif kind == 'Hole':
                 out += _read_hole(doc, s, name, extra.get(s))
+            elif kind in body224.MOVES:
+                out += body224.moved(doc, s, name)
             elif s in extra:
                 new = extra[s]
                 if 'items' in (new[0] if isinstance(new, list) else new):
-                    new = _repeated(new[0] if isinstance(new, list) else new, out, homes, chain.index(s) and chain[chain.index(s)-1])
+                    new = _repeated(new[0] if isinstance(new, list) else new, out, homes, chain.index(s) and chain[chain.index(s)-1], idle)
                 if kind in ('Shaft', 'Groove'):
                     home = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
                     demand(len(home) == 1, 'its profile is not one sketch')
@@ -1035,11 +1049,15 @@ def read(raw):
                         drawn[id(op)] = [outer, *inner]
                 out += new if isinstance(new, list) else [new]
             else:
-                notes.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
+                said.append(f'{name}: {why.get(s) or kind+" is not read yet"}')
         except (Refused, graft172.Refused, native212.Refused) as exc:
-            notes.append(f'{name}: {exc}')
+            said.append(f'{name}: {exc}')
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, AttributeError, ArithmeticError, StructError):
-            notes.append(f'{name}: its rows are not read')
+            said.append(f'{name}: its rows are not read')
+        if any(map(body224.shifts, out[:before])):
+            changed(body224.behind, before)
+        if idle is not False:
+            changed(lambda op: body224.idle(op, idle), before)
         # A sketch with several outlines gives several operations. The further ones take names no feature has.
         for op in out[before+1:]:
             base, k = name, 2
@@ -1047,17 +1065,22 @@ def read(raw):
                 op['name'], k = f'{base}_{k}', k+1
             taken.add(op['name'])
         if len(out) > before:
-            if kind in ('Pocket', 'Hole') and _next(doc, s) and not all('next' in op for op in out[before:]):
+            if kind in ('Pocket', 'Hole') and idle is not True and _next(doc, s) and not all('next' in op for op in out[before:]):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
             count.append((s, len(out)-before))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
-    out, lost = _related(out, owner, drawn)
+        if s == last and out:
+            current = out[-1]['name']
+    out, lost = _related(out, owner, drawn, left)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
-    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes+forms224.told(out)+lost+empty
+    more = dict(left_out=left) if left else {}
+    if current and any(op['name'] == current for op in out):
+        more['current'] = current
+    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out, **more), notes+forms224.told(out)+lost+empty
 
 
-def _repeated(op, out, homes, before):
+def _repeated(op, out, homes, before, idle=False):
     """What a pattern or mirror repeats, by name. The one feature right before it needs no name. None at all is the whole solid."""
     from tools import forms224
     items = op.pop('items')
@@ -1067,6 +1090,7 @@ def _repeated(op, out, homes, before):
     for s in items:
         made = [q for q in out if homes.get(id(q)) == s]
         demand(made, 'what it repeats is not read')
+        demand(idle is True or not any(q.get('off') for q in made), 'what it repeats is switched off')
         demand(all(q['kind'] in forms224.REPEATS for q in made), f'it repeats a {made[0]["kind"]}')
         names += [q['name'] for q in made]
     last = out[-1]
@@ -1097,29 +1121,31 @@ def _next(doc, s):
     return any((doc.objects[doc.links[own[k]]['links']['Type']].get('value') or 0) == 6 for k in ('EndLimit', 'StartLimit') if isinstance(own.get(k), int) and isinstance(doc.links[own[k]]['links'].get('Type'), int) and doc.objects[own[k]]['kind'] in ('Limit', 'HoleLimit'))
 
 
-def _related(ops, owner, drawn=()):
+def _related(ops, owner, drawn=(), left=None):
     """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one of them.
 
     drawn: id of an operation -> its outlines as they lie in the sketch, where the operation holds them in another frame."""
     out, called, lost = [], {}, []
     for op in ops:
+        there = [q for q in out if op.get('off') or not q.get('off')]       # a feature that is off made no face
         def led(ref, beside=False):
             found = []
             for one in [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]:
                 if 'between' in one:                # a face that rounds or cuts the edge between two others
-                    made = next((q for q in out if owner.get(id(q)) == one['feature'] and q['kind'] in ('fillet', 'chamfer')), None)
+                    made = next((q for q in there if owner.get(id(q)) == one['feature'] and q['kind'] in ('fillet', 'chamfer')), None)
                     try:
                         found += [dict(feature=made['name'], between=[led(t, True) for t in one['between']])] if made else []
                     except Refused:
                         pass
                     continue
-                hits = [t for t in (_side(one, other, drawn[id(other)] if id(other) in drawn else None) for other in out if owner.get(id(other)) == one['feature']) if t]
+                hits = [t for t in (_side(one, other, drawn[id(other)] if id(other) in drawn else None) for other in there if owner.get(id(other)) == one['feature']) if t]
                 # Every outline has a start and an end. Beside a side it is clear which is meant.
                 demand(beside or len(hits) < 2, f'{op["name"]}: it works on a face of {ref["feature"]}, and several outlines made one')
                 found += hits
             if found:
                 return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
-            raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is not read')
+            idle = len(there) < len(out) and any(owner.get(id(q)) == ref['feature'] for q in out if q.get('off'))
+            raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is {"switched off" if idle else "not read"}')
         new = op
         if 'upto' in op:
             new = dict(op, upto={k: dict(v) for k, v in op['upto'].items()})
@@ -1140,7 +1166,7 @@ def _related(ops, owner, drawn=()):
                     if k in op:
                         new[k] = led(op[k], k == 'limit')
             except Refused as exc:
-                lost.append(str(exc))
+                (lost if not op.get('off') or left is None else left).append(str(exc))
                 continue
         out.append(new)
         owner[id(new)] = owner.get(id(op), op['name'])
@@ -1375,6 +1401,8 @@ def agrees(plan, other):
         return [f'{len(mine)} operations against {len(theirs)}']
     out = plane224.differences(plan['operations'], other['operations'])
     for a, b in zip(mine, theirs):
+        if bool(a.get('off')) != bool(b.get('off')):
+            out.append(f'{a["name"]}: switched off in one of them')
         if a['kind'] != b['kind']:
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
         elif a['kind'] in (*NATIVE, *body224.KINDS):
