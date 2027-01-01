@@ -51,6 +51,17 @@ One new thing at a time. Each part is opened alone and closed before the next.
 All in mm³. Centroids are in `expect`. A mirrored cut has the right volume and
 another centroid, so both count.
 
+## Held against parts CATIA wrote
+
+`schema173 conform`, learned from 156 public designs of R21 by 17 producers.
+Nothing was found in the four rings. In all others, 3 to 9 rows each, and
+nearly all say one thing: a set or order of fields that was not among those
+learned. Plain L1 has 3 of them, and CATIA took it. Two more were looked up in
+all public parts of R21 up to 400 kB and occur there: the head `14` of a
+RelationSet, in the form of F1 to F3, in 32 designs, and a name on a
+CircPattern or a Remove, in 14 and 10. So nothing here speaks against a part,
+and nothing says that CATIA takes it.
+
 ## Not in it yet
 
 * The macro and its run against the stand-in.
@@ -60,4 +71,3 @@ another centroid, so both count.
 * K7. Its catalogue lacks two places, which may be what E29 warned about.
 * A plate kept as the older result of its first Pad. `studio.write` settles
   its parts itself now, so this form has to be made before that step.
-* What `schema173 conform` says of each part.
