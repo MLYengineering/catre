@@ -82,13 +82,7 @@ def frame(op, ops):
 
 def _sides(profile):
     """Which way round an outline runs: 1 against the clock. By its corners and points on its arcs."""
-    points = []
-    for i, e in enumerate(profile['edges']):
-        a, b = profile['points'][i], profile['points'][(i+1) % len(profile['points'])]
-        points.append(a)
-        if e[0] == 'arc':
-            cx, cy, r, a0, sweep = S.arc(a, e[1:], b)
-            points += [[cx+r*cos(a0+sweep*k/16), cy+r*sin(a0+sweep*k/16)] for k in range(1, 16)]
+    points = S.traced(profile)
     return 1 if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(points, points[1:]+points[:1])) > 0 else -1
 
 

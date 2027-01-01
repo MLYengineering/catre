@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oc, Kernel, lib, rect, circle, spot, sketch } from './load.mjs';
 
-const { planFor, toFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
+const { planFor, toFeatures } = await lib('plan'), { macroFor } = await lib('macro'), fc = await lib('freecad'), sc = await lib('solidcraft'), { splinePoints } = await lib('profile'), PI = Math.PI, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.abs(b), `${a} against ${b}`);
 const run = f => { const K = new Kernel(oc), doc = { name: 'T', features: f, parameters: [] }, b = K.build(doc); return { K, doc, b, v: b.state.body && K.volume(b.state.body.shape) }; }, build = f => { const m = run(f); assert.deepEqual(m.b.errors, {}); return m; };
 const dim = value => ({ mode: 'dim', value }), next = { mode: 'next' };
 // A bracket in the form of a U: two shelves 60 x 40 x 10 with 20 between them, on a wall of 10. Each shelf is 50 x 40 free.
@@ -38,4 +38,11 @@ test('what Python reads from a part comes back with its limits', () => {
   // A post from the top of the lower shelf to the upper one, and from the middle plane to both by one length and the next face.
   near(v({ kind: 'pad', name: 'P', plane: 'frame', frame: [[0, 0, 10], [1, 0, 0], [0, 1, 0]], from: 0, to: far, through: true, next: 'to', profile: ring }), V + 25 * PI * 20);
   near(v({ kind: 'pad', name: 'P', plane: 'frame', frame: [[0, 0, 20], [1, 0, 0], [0, 1, 0]], from: -far, to: 4, through: true, next: 'from', profile: ring }), V + 25 * PI * 14);
+});
+test('an outline with a spline that Python read', () => {
+  const pts = [[30, 0], [38, 6], [26, 13], [30, 20]], op = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [30, 0], [30, 20], [0, 20]], edges: [['line'], ['spline', [38, 6], [26, 13]], ['line'], ['line']] } };
+  const drawn = [sketch('S', [['a', 0, 0], ['b', 30, 0], ['m', 38, 6], ['n', 26, 13], ['c', 30, 20], ['d', 0, 20]].map(([id, x, y]) => ({ id, type: 'point', x, y })).concat([{ id: 'ab', type: 'line', p1: 'a', p2: 'b' }, { id: 's', type: 'spline', pts: ['b', 'm', 'n', 'c'] }, { id: 'cd', type: 'line', p1: 'c', p2: 'd' }, { id: 'da', type: 'line', p1: 'd', p2: 'a' }])), { id: 'P', type: 'pad', name: 'P', sketch: 'S', limit1: dim(10) }];
+  const v = build(drawn).v; near(build(toFeatures({ name: 'T', operations: [op] })).v, v); assert.ok(Math.abs(v - 6000) > 50);
+  // The same on another plane, whose directions differ from those of the plan, and its bent side rounded.
+  near(build(toFeatures({ name: 'T', operations: [{ ...op, plane: 'ZX' }] })).v, v); const r = build(toFeatures({ name: 'T', operations: [op, { kind: 'chamfer', name: 'C', length: 1, edges: [[{ feature: 'P', face: 'end' }, { feature: 'P', face: 'side', at: [[30, 20], [30, 0]] }]] }] })); const q = splinePoints(pts, 200), length = q.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - q[i][0], p[1] - q[i][1]), 0); assert.ok(Math.abs((v - r.v) / (length / 2) - 1) < 0.05, `${v - r.v} ${length / 2}`);
 });

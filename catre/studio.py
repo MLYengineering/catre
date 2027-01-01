@@ -119,6 +119,7 @@ def _profile(p, what):
         if e[0] == 'line':
             out.append(['line'])
         else:
+            demand(e[0] != 'spline', f'{what}: a spline is read, not written')
             demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line or an arc with a point on it')
             out.append(['arc', _number(e[1], what), _number(e[2], what)])
     demand(len(points) > 2 or any(e[0] == 'arc' for e in out), f'{what}: two lines enclose nothing')
@@ -128,13 +129,7 @@ def _profile(p, what):
 
 def _against_the_clock(p):
     """The outline as CATIA runs through it: against the clock, 6,526 of 6,588 in public parts (H-197)."""
-    ring = []
-    for i, (a, e) in enumerate(zip(p['points'], p['edges'])):
-        ring.append(a)
-        if e[0] == 'arc':
-            b = p['points'][(i+1) % len(p['points'])]
-            cx, cy, r, a0, sweep = arc(a, e[1:], b)
-            ring += [[cx+r*cos(a0+sweep*k/16), cy+r*sin(a0+sweep*k/16)] for k in range(1, 16)]
+    ring = traced(p)
     if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(ring, ring[1:]+ring[:1])) >= 0:
         return p
     n = len(p['points'])
@@ -172,7 +167,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
             demand(len(found) == 1, f'{what}: two sides of the outline have these ends')
             i = found[0]
             edge = outline['edges'][i]
-            demand(edge[0] == 'line' or abs(arc(points[i], edge[1:], points[(i+1) % len(points)])[4]) <= pi+1e-9,
+            demand(edge[0] != 'arc' or abs(arc(points[i], edge[1:], points[(i+1) % len(points)])[4]) <= pi+1e-9,
                    f'{what}: an arc of more than half a turn is stored as two sides')
             new['at'] = ends
     return new
@@ -312,13 +307,23 @@ def bounds(profile):
     if 'circle' in profile:
         x, y, r = profile['circle']
         return x-r, y-r, x+r, y+r
-    pts = [tuple(p) for p in profile['points']]
-    for i, e in enumerate(profile['edges']):
-        if e[0] == 'arc':
-            cx, cy, r, a0, sweep = arc(profile['points'][i], e[1:], profile['points'][(i+1) % len(profile['points'])])
-            pts += [(cx+r*cos(a0+sweep*k/24), cy+r*sin(a0+sweep*k/24)) for k in range(25)]
-    xs, ys = zip(*pts)
+    xs, ys = zip(*traced(profile, 24))
     return min(xs), min(ys), max(xs), max(ys)
+
+
+def traced(profile, n=16):
+    """Points along an outline: its corners, and n for each arc and each piece of a spline."""
+    out = []
+    for i, e in enumerate(profile['edges']):
+        a, b = profile['points'][i], profile['points'][(i+1) % len(profile['points'])]
+        out.append(tuple(a))
+        if e[0] == 'arc':
+            cx, cy, r, a0, sweep = arc(a, e[1:], b)
+            out += [(cx+r*cos(a0+sweep*k/n), cy+r*sin(a0+sweep*k/n)) for k in range(1, n)]
+        elif e[0] == 'spline':
+            from tools import sketch197
+            out += [tuple(sketch197.along(z, k/n)) for z in sketch197.beziers([tuple(a), *map(tuple, e[1:]), tuple(b)]) for k in range(n)][1:]
+    return out
 
 
 def arc(a, via, b):
@@ -1095,36 +1100,33 @@ def _length(doc, serial):
 
 
 def _ring(doc, home, name):
-    """The closed outlines of a sketch."""
-    from tools import outline182, sketch178
-    sketch = sketch178.Sketch(doc, home)
-    # Construction elements and centre lines are no part of the outline (H-197).
-    for found in (sketch.lines, sketch.circles, sketch.other):
-        for s in [s for s in found if (next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'MngFlgs' and isinstance(f['value'], bytes)), b'') or b'\0')[0] & 3]:
-            del found[s]
-    whole = [s for s in sketch.circles if not outline182.is_arc(sketch, s)]
-    rings = [dict(circle=[*sketch.circles[s]['center'], sketch.circles[s]['radius']]) for s in whole]
-    ends = {}
-    for s in sketch.lines:
-        ends[s] = (*sketch.end_points(s), ['line'])
-    for s, c in sketch.circles.items():
-        if s in whole:
-            continue
-        ends[s] = (sketch.at_angle(s, c['angle'][0]), sketch.at_angle(s, c['angle'][1]), ['arc', *outline182.middle(c)])
-    demand((ends or rings) and not sketch.other, f'{name}: the sketch holds curves that are not read')
-    near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < 1e-4
-    while ends:
-        s, (start, at, how) = ends.popitem()
-        points, edges = [start], [how]
-        while not near(at, start):
-            found = [(t, e) for t, e in ends.items() if near(e[0], at) or near(e[1], at)]
-            demand(len(found) == 1, f'{name}: the profile is open or branches')
-            t, (a, b, how) = found[0]
-            del ends[t]
-            points.append(at)
-            edges.append(how)
-            at = b if near(a, at) else a
-        rings.append(dict(points=[list(p) for p in points], edges=edges))
+    """The closed outlines of a sketch: lines, arcs, circles and splines, also those taken from the solid (H-197)."""
+    from tools import sketch197
+    part = doc.__dict__.setdefault('curves', None) or sketch197.Part(doc.spec)
+    doc.curves = part
+    found = sketch197.outlines(part, home)
+    demand(not found['unread'], f'{name}: the sketch holds curves that are not read')
+    demand(found['loops'] and not found['open'] and not found['branch'], f'{name}: the profile is open or branches')
+    rings = []
+    for loop in found['loops']:
+        points, edges = [], []
+        for s, way in loop['elements']:
+            c = part.curve(s)
+            demand(c.kind != 'ellipse', f'{name}: an ellipse is not read yet')
+            if c.kind == 'circle' and sketch197.whole(c.numbers):
+                rings.append(dict(circle=[*c.numbers[:2], c.numbers[3]]))
+                break
+            if c.kind == 'polyline':
+                run = [*c.numbers, c.end] if c.end != c.numbers[-1] else list(c.numbers)
+                run = run[::way]
+                points += [list(p) for p in run[:-1]]
+                edges += [['line']]*(len(run)-1)
+                continue
+            points.append(list(c.start if way == 1 else c.end))
+            edges.append(['line'] if c.kind == 'line' else ['arc', *sketch197.drawn(c.kind, c.numbers, 2)[1]] if c.kind == 'circle'
+                         else ['spline', *(list(p) for p in c.numbers[1:-1][::way])])
+        else:
+            rings.append(dict(points=points, edges=edges))
     return rings
 
 
@@ -1142,7 +1144,7 @@ def _frame(doc, home):
 def _read_prism(doc, s, kind, name):
     own = doc.links[s]['links']
     homes = doc.serials(doc.links[own['Profile']]['links'].get('ProfileList'))
-    demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] == 'PRTSketch', 'its profile is not one sketch')
+    demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
     flag = lambda row, field: next((f['value'] for f in doc.objects[row]['fields'] if f['name'] == field), None)
     demand(not flag(s, 'Thin'), 'it is a thin wall along its outline')
     size, through, up = [], False, []
@@ -1186,13 +1188,7 @@ def _inside(inner, outer):
     x, y = (inner['circle'][0]+inner['circle'][2], inner['circle'][1]) if 'circle' in inner else inner['points'][0]
     if 'circle' in outer:
         return hypot(x-outer['circle'][0], y-outer['circle'][1]) < outer['circle'][2]
-    ring = []
-    for i, e in enumerate(outer['edges']):
-        a, b = outer['points'][i], outer['points'][(i+1) % len(outer['points'])]
-        ring.append(a)
-        if e[0] == 'arc':
-            cx, cy, r, a0, sweep = arc(a, e[1:], b)
-            ring += [[cx+r*cos(a0+sweep*k/32), cy+r*sin(a0+sweep*k/32)] for k in range(1, 32)]
+    ring = traced(outer, 32)
     return sum((p[1] > y) != (q[1] > y) and x < p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]) for p, q in zip(ring, ring[1:]+ring[:1])) % 2 == 1
 
 

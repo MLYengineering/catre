@@ -351,6 +351,7 @@ export function sketchOf(profile) {
   profile.edges.forEach((e, i) => {
     const j = (i + 1) % n;
     if (e[0] === 'line') { entities.push({ id: fresh('l'), type: 'line', p1: ids[i], p2: ids[j] }); return; }
+    if (e[0] === 'spline') { entities.push({ id: fresh('s'), type: 'spline', pts: [ids[i], ...e.slice(1).map(p => point(...p)), ids[j]] }); return; }
     const q = arc3(profile.points[i], e.slice(1), profile.points[j]), c = point(...q.c.map(clean));
     entities.push({ id: fresh('a'), type: 'arc', c, p1: q.sweep > 0 ? ids[i] : ids[j], p2: q.sweep > 0 ? ids[j] : ids[i] });
   });
@@ -363,8 +364,8 @@ export function toFeatures(plan) {
   // The name of a face of an earlier pad or pocket as the modeller gives it.
   const named = t => {
     const m = made.get(t.feature); if (t.face !== 'side') return `${m.id}:${t.face}`;
-    const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map);
-    const e = E.find(q => q.type !== 'point' && (!ends ? q.type === 'circle' : q.type !== 'circle' && (near(P(q.p1), ends[0]) && near(P(q.p2), ends[1]) || near(P(q.p1), ends[1]) && near(P(q.p2), ends[0])))); return `${m.id}:side:${e.id}`;
+    const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
+    const e = E.find(q => q.type !== 'point' && (!ends ? q.type === 'circle' : q.type !== 'circle' && (([a, b]) => near(a, ends[0]) && near(b, ends[1]) || near(a, ends[1]) && near(b, ends[0]))(tip(q).map(P)))); return `${m.id}:side:${e.id}`;
   };
   plan.operations.forEach((op, n) => {
     const id = fresh('f'), refer = p => PLANES[p] ? p : made.get(p).id, every = t => [t, ...(t.also || [])].flatMap(q => { try { return [named(q)]; } catch { return []; } });
@@ -402,7 +403,7 @@ export function toFeatures(plan) {
         ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
       return;
     }
-    const pr = op.profile, moved = pr.circle ? { circle: [...map(pr.circle), pr.circle[2]] } : { points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : ['arc', ...map(e.slice(1))]) };
+    const pr = op.profile, moved = pr.circle ? { circle: [...map(pr.circle), pr.circle[2]] } : { points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : e[0] === 'spline' ? ['spline', ...e.slice(1).map(map)] : ['arc', ...map(e.slice(1))]) };
     const entities = sketchOf(moved), top = place.n;
     put(support, entities); made.set(op.name, { id, entities, map, up: top.reduce((m, x) => Math.abs(x) > Math.abs(m) + 1e-9 ? x : m, 0) > 0 });
     if (op.kind === 'shaft' || op.kind === 'groove') {

@@ -866,17 +866,28 @@ def _made(rows, tree, name):
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
     demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], 'a face that no outline or limit made')
     _, sketch, number = inside[0]
-    for e in rows.link(sketch, '_FtrList'):
-        report = rows.field(e, 'ReportName')
-        if report and report.get('value') and report['value'][-1] == int(number) and rows.kind(e) in ('2DLine', '2DCircle'):
-            v = (rows.field(e, 'DataBloc') or {}).get('value')
-            demand(v, 'the side of a sketch element without numbers of its own')
-            if rows.kind(e) == '2DLine':
-                return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
-            from math import cos, pi, sin
-            if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
-                return dict(feature=name(maker), face='side')
-            return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+    held = list(rows.link(sketch, '_FtrList') or [])
+    # What was taken from the solid stands in sets of its own (H-197).
+    held += [k for e in held if e in rows.rows and rows.kind(e).endswith(('GeometrySet', 'GeomSet')) for k in rows.link(e, '_FtrList') or []]
+    for e in held:
+        report = rows.field(e, 'ReportName') if e in rows.rows else None
+        if not (report and report.get('value') and report['value'][-1] == int(number)):
+            continue
+        kind, v = rows.kind(e), (rows.field(e, 'DataBloc') or {}).get('value')
+        if 'mported' in kind:
+            kind = {2: '2DLine', 20: '2DCircle'}.get((rows.field(e, 'DataType') or {}).get('value'))
+        if kind == '2DSplineCurve':
+            points = [(rows.field(k, 'DataBloc') or {}).get('value') for k in rows.link(e, '_FtrList') or [] if rows.kind(k) == '2DCstPoint']
+            demand(len(points) > 1 and points[0] and points[-1], 'the side of a spline without points')
+            return dict(feature=name(maker), face='side', at=[list(points[0]), list(points[-1])])
+        demand(kind in ('2DLine', '2DCircle'), 'the side of a curve that is not read')
+        demand(v, 'the side of a sketch element without numbers of its own')
+        if kind == '2DLine':
+            return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
+        from math import cos, pi, sin
+        if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
+            return dict(feature=name(maker), face='side')
+        return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
     raise Refused('the side of a sketch element that is gone')
 
 

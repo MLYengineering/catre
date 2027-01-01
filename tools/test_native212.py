@@ -1,5 +1,6 @@
 """H-212. Features written row by row: each against the recipes of H-194, and read back."""
 import copy
+from math import pi
 import unittest
 
 from catre import studio
@@ -172,19 +173,45 @@ class Opens(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, 'does not read'):
                 studio.read(bad)
 
-    def test_a_construction_element_is_no_part_of_the_outline(self):
-        raw = studio.write(plan([BLOCK, POCKET]), 'specification')[0]
-        for bits, left in ((b'\x08', 4), (b'\x80', 4), (b'\x01', 0), (b'\x02', 0), (b'\x42', 0)):
-            doc = studio._opened(raw)
-            sketch = doc.serials(doc.links[doc.links[doc.find('Pocket.1')]['links']['Profile']]['links']['ProfileList'])[0]
-            for s in doc.below(sketch):
-                if doc.objects[s]['kind'] == '2DLine':
-                    doc.objects[s]['fields'].append(dict(name='MngFlgs', value=bits))
+    def outline(self, *rows):
+        """What the reader makes of a sketch with these elements."""
+        from tools import sketch197
+        doc = studio._opened(studio.write(plan([BLOCK]), 'specification')[0])
+        doc.curves = sketch197.Part.made([sketch197.Row(s, kind, owner, 0, None, None, fields, {}, links, None) for s, kind, owner, fields, links in rows])
+        return studio._ring(doc, 1, 'K')
+
+    def test_outlines_of_every_curve(self):
+        from tools import sketch197
+        corners = [(0, 0), (30, 0), (30, 20), (0, 20)]
+        line = lambda s, a, b, **more: (s, '2DLine', 1, dict(DataBloc=[*a, *((q-p)/20 for p, q in zip(a, b)), 0., 20., 1.], **more), {})
+        box = [line(10+i, corners[i], corners[(i+1) % 4]) for i in range(4)]
+        for bits, left in ((b'\x08', 1), (b'\x80', 1), (b'\x01', 0), (b'\x02', 0), (b'\x42', 0)):
+            extra = [line(20, (0, 0), (30, 20), MngFlgs=bits)]
             if left:
-                self.assertEqual([len(r['points']) for r in studio._ring(doc, sketch, 'K')], [left])
+                with self.assertRaisesRegex(studio.Refused, 'open or branches'):
+                    self.outline(*box, *extra)
             else:
-                with self.assertRaisesRegex(studio.Refused, 'curves that are not read'):
-                    studio._ring(doc, sketch, 'K')
+                self.assertEqual([len(r['points']) for r in self.outline(*box, *extra)], [4])
+        hole = (21, '2DCircle', 1, dict(DataBloc=[10., 10., 0., 3., 0., 2*pi, 1.]), {})
+        self.assertEqual(sorted(len(r) for r in self.outline(*box, hole)), [1, 2])
+        # A spline in place of one side, and the same taken from its other end.
+        through = [(30, 0), (38, 6), (26, 13), (30, 20)]
+        for way in (1, -1):
+            held = [(30+i, '2DCstPoint', 22, dict(DataBloc=list(map(float, p))), {}) for i, p in enumerate(through[::way])]
+            ring, = self.outline(box[0], *box[2:], (22, '2DSplineCurve', 1, dict(DataBloc=[0., 1., 1.]), dict(_FtrList=[30, 31, 32, 33])), *held)
+            at = next(i for i, e in enumerate(ring['edges']) if e[0] == 'spline')
+            points = ring['edges'][at][1:]
+            self.assertEqual(sorted(map(tuple, points)), [(26, 13), (38, 6)])
+            order = [tuple(ring['points'][at]), *map(tuple, points), tuple(ring['points'][(at+1) % 4])]
+            self.assertIn(order, (through, through[::-1]))
+            self.assertGreater(studio.bounds(ring)[2], 32)
+            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+                studio.write(plan([pad('P', ring, 5)]))
+        # An edge that was taken from the solid, and an ellipse.
+        taken = [(40, 'R7ProjectedGeometrySet', 1, {}, dict(_FtrList=[41])), (41, 'R7Imported3DGeometry', 40, dict(DataBloc=[30., 0., 0., 1., 0., 20., 1.], DataType=2), {})]
+        self.assertEqual([len(r['points']) for r in self.outline(box[0], *box[2:], *taken)], [4])
+        with self.assertRaisesRegex(studio.Refused, 'an ellipse'):
+            self.outline((50, '2DEllipse', 1, dict(DataBloc=[0., 0., 0., 9., 5., 0., 2*pi, 1.]), {}))
 
     def test_features_of_one_name_or_of_none_stay_apart(self):
         """Corpus: 30 public parts went round in a circle here. A fillet went to the first feature of its name."""
