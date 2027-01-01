@@ -3,6 +3,7 @@ import init from '../vendor/occt/occt.js';
 import { Kernel } from './kernel.js';
 import { planFor, recognise, verify, toFeatures } from './plan.js';
 import * as freecad from './freecad.js';
+import * as solidcraft from './solidcraft.js';
 import { macroFor } from './macro.js';
 import { unpacked } from './load.js';
 
@@ -45,6 +46,8 @@ const calls = {
   },
   importFreecad({ bytes, name }) { return freecad.read(new Kernel(K.oc), bytes, name); },
   freecad() { if (!need()) return null; return freecad.write(K, doc, n => K.build(doc, n)); },
+  importSolidcraft({ bytes }) { return solidcraft.read(new Kernel(K.oc), bytes); },
+  solidcraft() { if (!need()) return null; return solidcraft.write(K, doc, n => K.build(doc, n)); },
   importPlan({ plan }) { return { features: toFeatures(plan) }; },
 };
 

@@ -104,7 +104,7 @@ const closeButton = (label = 'Close') => el('button', { type: 'button', class: '
 
 // ------------------------------------------------------------ menus and tools
 const MENUS = {
-  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
+  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export SolidCraft', exportSolidcraft], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
   Edit: () => [['Undo', () => travel(past, future), 'Ctrl+Z', !past.length], ['Redo', () => travel(future, past), 'Ctrl+Y', !future.length], 0, ['Delete', removeSelected, 'Del', !selected.some(s => s.k === 'feature')], ['Parameters…', parameters]],
   Insert: () => PART_BAR.flatMap((g, i) => [...(i ? [0] : []), ...g.map(t => [t === 'sketch' ? 'Sketch' : FEATURES[t].label, () => start(t)])]),
   View: () => [['Fit all', () => view.fit(), 'F'], ['Isometric', () => view.preset('iso')], ['Shading with edges', () => view.style('edges')], ['Shading', () => view.style('shaded')], ['Transparent', () => view.style('glass')], ['Wireframe', () => view.style('wire')], 0, ['Section…', section], [doc.showPlanes ? 'Hide origin planes' : 'Show origin planes', () => { doc.showPlanes = !doc.showPlanes; scenery(); }], [document.documentElement.dataset.look === 'dark' ? 'Light colors' : 'Dark colors', () => look(document.documentElement.dataset.look === 'dark' ? 'light' : 'dark')]],
@@ -349,7 +349,7 @@ function about() {
     el('p', {}, el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'Evidence and limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
 }
 function welcome() {
-  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
 }
 
 // ------------------------------------------------------------ files
@@ -377,6 +377,14 @@ async function exportFreecad() {
     dialog('FreeCAD file saved', el('p', {}, 'The file holds a Part Design body with sketches, constraints and features. Values that were formulas arrive as numbers. FreeCAD asks for a recompute when it opens the file.'), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
   } catch (e) { say(e.message); }
 }
+async function exportSolidcraft() {
+  if (active) leaveSketch(); closePanel();
+  try {
+    const { bytes, notes } = await kernel.ask('solidcraft');
+    download(`${safe()}.sc`, bytes);
+    dialog('SolidCraft file saved', el('p', {}, 'The file holds the sketches, their constraints and the features. It was written after the published format and has not been opened in SolidCraft by this project yet.'), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+  } catch (e) { say(e.message); }
+}
 async function exportStl() {
   try {
     const { positions: p, indices: t } = await kernel.ask('mesh', { tol: 0.02 }), n = t.length / 3, d = new DataView(new ArrayBuffer(84 + 50 * n)); d.setUint32(80, n, true);
@@ -397,6 +405,9 @@ async function openFile(file) {
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
       dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+    } else if (ext === 'sc' || ext === 'solidcraft') {
+      const { features, parameters, notes } = await kernel.ask('importSolidcraft', { bytes }); openDocument({ ...blank(), name, features, parameters });
+      dialog('SolidCraft file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
     } else {
       const r = await kernel.ask('importStep', { bytes, name }); openDocument({ ...blank(), name, features: r.features });
       dialog('STEP opened', el('p', {}, r.how === 'features' ? `The solid is a stack of layers. It was rebuilt as ${r.count} features with editable sketches, and the result has the same shape.` : 'The solid came in as one body. You can add features to it. Its own faces cannot be taken apart into features, so it cannot be written as a CATPart yet.'), el('div', { class: 'buttons' }, closeButton()));

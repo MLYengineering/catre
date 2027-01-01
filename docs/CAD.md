@@ -34,8 +34,8 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Transformation | mirror, rectangular and circular pattern |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, STEP |
-| Saves | its own designs, CATPart, CATIA macro, FreeCAD, STEP, STL, picture |
+| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, SolidCraft, STEP |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
 
 ## Two routes to a CATPart
 
@@ -79,6 +79,19 @@ Checked with FreeCAD 26.3: four files made there by a script open with the volum
 Eight designs written here were opened there and recomputed from scratch. Seven came to the
 same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses the side.
 Sketches arrive at their place but do not follow a face. Threads and formulas are not written.
+
+## SolidCraft
+
+Designs of [SolidCraft](https://github.com/tangency-labs/solidcraft) (`.sc`, `.solidcraft`) are
+read with their parameters, sketches and features: extrude, revolve, box, cylinder, hole, fillet, chamfer,
+shell, mirror and patterns. Reading stops at the first feature it does not know and says
+which one. Further bodies join the part. Writing gives the same kinds of feature. A tapered hole, a
+draft, a rib or a partial turn is refused.
+
+The format was read from the public source at `6ee5891`. Of about 300 test designs there that
+use only these features, 123 open completely. Most of the others are made to be difficult for a modeller.
+The four examples go out and back with the same volume. SolidCraft itself has not opened a file
+written here yet.
 
 ## Limits
 
