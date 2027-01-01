@@ -595,7 +595,7 @@ def _held(raw, sketch, shape, kept):
     return raw
 
 def _settled(raw, sketch):
-    """The list of constraints names the one it last saw, or nothing where the list is empty.
+    """The list of constraints holds the highest identifier it names (H-187), or nothing where it is empty.
 
     Taking constraints out leaves the identifier of one that is gone. It could be given to another object.
     """
@@ -608,12 +608,13 @@ def _settled(raw, sketch):
     o, link, tokens, _ = doc.rows[i]
     left = doc.serials(link['links'].get('Constraints', []))
     field = next(f for f in o['fields'] if f['name'] == 'Constraints')
-    if field['operand'] in {doc.objects[c]['ident'] for c in left}:
+    highest = max((doc.objects[c]['ident'] for c in left), default=0)
+    if field['operand'] == highest:
         return raw
     seen = next(t for t in tokens if t.kind == 'ident' and field['at'] < t.start < field['marker_at'])
     a, b = doc.cut.spans[i]
     row = graft172.rewrite(doc.spec, a, b, [], o['frames'], None,
-                           [(seen.start, seen.end, graft172.compact(doc.objects[left[-1]]['ident'] if left else 0))])
+                           [(seen.start, seen.end, graft172.compact(highest))])
     return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row})})
 
 

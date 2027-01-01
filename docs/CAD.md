@@ -34,8 +34,8 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Transformation | mirror, rectangular and circular pattern |
 | Reference | offset and angled planes, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes), STEP |
-| Saves | its own designs, CATPart, STEP, STL, picture |
+| Opens | its own designs, CATPart (pads, pockets, holes), FreeCAD, STEP |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, STEP, STL, picture |
 
 ## Two routes to a CATPart
 
@@ -55,6 +55,30 @@ switched on, and a plain Update took a marked pending edit. Whether it builds a 
 If a feature has no counterpart, such as a fillet on a vertical edge, the plan is read
 from the solid instead: layers along an axis, each with its outlines. A slanted or
 rounded top cannot be expressed that way. The program then says so and offers STEP.
+
+## Every other feature, by a macro
+
+**File, Save CATIA macro** writes the design as a CATScript. CATIA runs it and builds the
+tree itself: sketches with their constraints, shafts, grooves, ribs, sections, all five kinds
+of hole, threads, fillets, chamfers, drafts, shells, mirrors and patterns. At the end the
+macro compares the volume with the program. Edges and faces are found by their place.
+
+Many of its calls ran in CATIA V5R21 in the [harvest macro](HARVEST.md). The macro as a
+whole has not run there. The tests check its structure and that every member it calls exists in
+the automation interfaces as listed by pycatia 0.11.1. Patterns of a whole body and of holes
+with several positions are refused.
+
+## FreeCAD
+
+A Part Design body is read with its sketches, constraints and features, and each feature is
+compared with the shape FreeCAD stored for it. Where one is unknown or comes out
+differently, the stored shape is taken over as a solid and the later features stay editable.
+The program lists what happened. Writing gives a body in the same way.
+
+Checked with FreeCAD 26.3: four files made there by a script open with the volume FreeCAD reports.
+Eight designs written here were opened there and recomputed from scratch. Seven came to the
+same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses the side.
+Sketches arrive at their place but do not follow a face. Threads and formulas are not written.
 
 ## Limits
 
