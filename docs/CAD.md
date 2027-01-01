@@ -2,6 +2,8 @@
 
 [**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
 
+Guides: [create a CATPart without CATIA](https://mlyengineering.github.io/catre/create-catpart-without-catia.html) · [from FreeCAD](https://mlyengineering.github.io/catre/freecad-to-catpart.html) · [from STEP](https://mlyengineering.github.io/catre/step-to-catpart.html) · [a CATScript example](https://mlyengineering.github.io/catre/catscript-sketch-pad-hole.html)
+
 catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
 outline, give it constraints, build features, and save the part as a native CATIA
 V5R21 CATPart, as STEP or as STL. Nothing is installed and nothing is uploaded: the

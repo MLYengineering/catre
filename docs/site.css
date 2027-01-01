@@ -90,7 +90,14 @@ article p{margin:20px 0;font-size:19px}
 article strong{color:var(--ink)}
 article pre{padding:24px;color:white;background:#102039;border-radius:8px}
 article .primary{margin-top:18px}
-article img{width:100%;display:block}
+article img{width:100%;height:auto;display:block}
+article figure{margin:28px 0}
+article :is(ol,ul){padding-left:1.3em;font-size:19px}
+article li{margin:9px 0}
+article h3{margin-top:28px}
+article pre{white-space:pre;overflow-x:auto;overflow-wrap:normal}
+article .status{border-left:4px solid #ef7c08;padding:2px 0 2px 18px}
+article .scroll{overflow-x:auto;margin:22px 0}
 @media(max-width:980px){
 .hero,.pair{grid-template-columns:1fr;gap:38px}
 .hero,.pair{max-width:700px}
@@ -101,7 +108,8 @@ section{padding-block:54px}
 }
 @media(max-width:570px){
 body{font-size:16px}
-nav{gap:14px;font-size:13px;height:65px}
+nav{gap:8px 14px;font-size:13px;height:auto;min-height:65px;flex-wrap:wrap;padding-block:10px}
+.brand{flex-basis:100%}
 .brand{font-size:25px;gap:4px}
 .brand img{width:24px}
 .git{border:0;padding:0}
@@ -119,7 +127,7 @@ button{padding:9px 7px;font-size:13px}
 .note small{grid-column:1/-1}
 .terminal,article pre{padding:15px}
 article{margin-block:42px}
-article p{font-size:17px}
+article :is(p,ol,ul){font-size:17px}
 td,th{font-size:13px;padding:9px 3px}
 footer .wrap{gap:8px 18px}
 }

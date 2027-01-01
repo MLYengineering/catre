@@ -33,7 +33,7 @@ const python = new Service('./catpart.worker.js', p => { const b = $('pyload'); 
 
 // ------------------------------------------------------------ state
 let doc = blank(), built = { errors: {}, frames: {}, planes: {}, scope: {} }, selected = [], editing = null, active = null, past = [], future = [], settled = '', upto = null;
-const view = new View($('view'));
+const view = new View($('view')), intro = $('intro');
 const app = {
   value: v => evaluate(v, scopeOf(doc.parameters).scope),
   edited(why) { if (why) { remember(); sketchPanel(); } }, changed(what) { if (what === 'tool') bar(); if (active) { hint(TOOLS[sk.tool].hint); sketchPanel(); } },
@@ -352,10 +352,12 @@ function about() {
     el('p', {}, 'The writer knows pads, pockets and holes with outlines of lines and arcs on any plane, holes with threads, heads and pointed bottoms, shafts and grooves, fillets and chamfers on the edges of pads and pockets, shells, mirrors, full circular patterns and threads on round pads and pockets. For everything else there is the CATIA macro: CATIA runs it and builds each feature itself.'),
     el('p', {}, 'A plate with a centered pocket and holes is stored complete, with solid and display. Parts of these families were opened, edited and saved by CATIA V5R21 on one installation.'),
     el('p', {}, 'Every other design is stored as its feature tree. CATIA has to build it with Update. That way of writing has been checked offline and has not been opened in CATIA yet. Please do not use it for production.'),
-    el('p', {}, el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'Evidence and limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
+    el('p', {}, el('a', { href: '../create-catpart-without-catia.html', target: '_blank' }, 'What goes into the file and what is open'), ' · ', el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'All limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
 }
 function welcome() {
-  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  // The text of the page itself moves into the dialog, so that there is one of it.
+  const box = dialog('catre CAD', el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  box.querySelector('h2').replaceWith(intro);
 }
 
 // ------------------------------------------------------------ files

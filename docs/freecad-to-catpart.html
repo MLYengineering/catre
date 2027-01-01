@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeCAD to CATPart with sketches and features · catre</title>
+<meta name="description" content="Open an .FCStd file in the browser and save a CATPart with a feature tree, or a CATIA macro. See what transfers, what is lost and what is still untested.">
+<link rel="canonical" href="https://mlyengineering.github.io/catre/freecad-to-catpart.html">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/freecad-to-catpart.html">
+<meta property="og:title" content="FreeCAD to CATPart with sketches and features · catre">
+<meta property="og:description" content="Open an .FCStd file in the browser and save a CATPart with a feature tree, or a CATIA macro. See what transfers, what is lost and what is still untested.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="catre CAD in the browser with a flange, its feature tree and the tool bar.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "catre", "item": "https://mlyengineering.github.io/catre/"}, {"@type": "ListItem", "position": 2, "name": "Take a FreeCAD part to CATPart with its features", "item": "https://mlyengineering.github.io/catre/freecad-to-catpart.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">catre</a>
+<a href="cad/">CAD program</a><a href="create-catpart-without-catia.html">Create a CATPart</a><a href="./#test">CATIA test</a><a href="./#research">Research</a><a class="git" href="https://github.com/MLYengineering/catre">GitHub ↗</a>
+</nav></header>
+<main id="main"><article>
+<div class="label">GUIDE &nbsp; / &nbsp; FREECAD TO CATIA V5</div>
+<h1>Take a FreeCAD part to CATPart with its features</h1>
+<p class="lead">Open the .FCStd file in <a href="cad/">catre CAD</a> and save a CATPart. Sketches, constraints and Part Design features come along, so the part does not arrive as one dead solid. It is free and the file is not uploaded.</p>
+<p class="status"><strong>Open question.</strong> No CATIA has opened a CATPart of the general kind yet. Centered plates from this project were opened, edited and saved in CATIA V5R21 SP0 on one installation. Those were research parts, not files saved from this program.</p>
+<p><a class="primary" href="cad/">Open the program →</a></p>
+<h2>Convert an .FCStd file</h2>
+<ol>
+<li>Save the part in FreeCAD. The program reads the shape FreeCAD stored for each feature, so let it recompute first.</li>
+<li>Choose <strong>File, Open</strong> and pick the .FCStd file.</li>
+<li>Read the list. Every feature was compared with FreeCAD's shape, and the program names what it could not take over.</li>
+<li>Compare the volume at the bottom right with FreeCAD.</li>
+<li>Choose <strong>Save CATPart</strong>, or <strong>File, Save CATIA macro</strong>.</li>
+</ol>
+<h2>Four files to try</h2>
+<p>A script made these in FreeCAD 26.3. They open with the volume FreeCAD reports. <a href="https://github.com/MLYengineering/catre/tree/main/examples/exchange">Download them</a> and repeat it.</p>
+<div class="scroll"><table><thead><tr><th>File</th><th>In the program</th><th>In the CATPart</th><th>Volume</th></tr></thead><tbody>
+<tr><td>pad_pocket_hole_fillet_pattern</td><td>pad, pocket, hole, fillet, rectangular pattern</td><td>pad, 2 pockets, 2 holes, fillet</td><td>26,884.61 mm³</td></tr>
+<tr><td>chamfer_thickness</td><td>pad, chamfer, shell</td><td>the same</td><td>4,576.11 mm³</td></tr>
+<tr><td>revolution_groove_polar</td><td>shaft, groove, pocket, circular pattern</td><td>the same</td><td>31,466.98 mm³</td></tr>
+<tr><td>slot_box_pocket</td><td>a solid and a pocket</td><td>refused</td><td>2,977.95 mm³</td></tr>
+</tbody></table></div>
+<p>Each CATPart was read back and holds the same design. A rectangular pattern becomes separate features, because the direction flags of a native one are not known yet.</p>
+<h2>When a feature is not known</h2>
+<p>The last file starts with an additive box, which is not read. The part up to there arrives as one solid, and the pocket after it stays editable. A tree with such a solid cannot be written to a CATPart or a macro. STEP still works.</p>
+<h2>What changes on the way</h2>
+<ul>
+<li>One Part Design body keeps its features. Further bodies arrive as solids. There are no assemblies.</li>
+<li>Horizontal, vertical, length, radius and distances to the axes become driving constraints in the CATPart. The others hold only by the numbers of the geometry.</li>
+<li>Formulas become numbers.</li>
+<li>A sketch on a face stands at its place and does not follow the face.</li>
+</ul>
+<h2>The other way, CATPart to FreeCAD</h2>
+<p>Open a CATPart and choose <strong>Export FreeCAD</strong>. Only features that are understood go along, and the sketches have no constraints. Eight designs written by the program were recomputed in FreeCAD 26.3. Seven had the same volume. The eighth has a chamfer with two lengths, where FreeCAD chooses which side is which.</p>
+<p>Next: <a href="create-catpart-without-catia.html">what is inside the CATPart</a> · <a href="catscript-sketch-pad-hole.html">what the CATIA macro looks like</a> · <a href="step-to-catpart.html">STEP instead of .FCStd</a></p>
+<p>This project is independent of FreeCAD.</p>
+</article></main>
+<footer><div class="wrap"><span>Independent open-source research. Unaffiliated with Dassault Systèmes.</span><a href="https://github.com/MLYengineering/catre/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md">Sources ↗</a></div></footer>
+</body></html>

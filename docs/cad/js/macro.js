@@ -64,6 +64,7 @@ export function macroFor(K, doc, built) {
 
   // One feature that stands on a sketch. `move` makes the copies CATIA's patterns cannot.
   const base = (f, v, move, tag) => {
+    if (f.type === 'solid') throw new Error(`${f.name}: an imported solid has no steps that a macro could repeat`);
     const sk = state.sketches[f.sketch], seen = state.seen[f.id], name = tag ? `${sk.name}.${tag}` : sk.name;
     if (f.type === 'pad' || f.type === 'pocket') {
       if (seen.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to a macro yet`);

@@ -65,7 +65,7 @@ main{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) aut
 #hint.say{border-color:var(--warn);color:var(--warn);font-weight:600}
 #wait{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#0b152822}
 #wait[hidden]{display:none}
-#wait>div{display:grid;gap:10px;padding:20px 26px;background:var(--raised);border-radius:10px;min-width:250px;text-align:center;box-shadow:0 10px 34px #0b152833}
+#wait>div{display:grid;gap:10px;padding:20px 26px;background:var(--raised);border-radius:10px;min-width:min(250px,90%);max-width:min(560px,94%);max-height:94%;overflow:auto;text-align:center;box-shadow:0 10px 34px #0b152833}
 progress{width:100%;accent-color:var(--accent)}
 .inline{position:absolute;z-index:9;display:flex;gap:4px;padding:5px;background:var(--raised);border:1px solid var(--accent);border-radius:7px;box-shadow:0 6px 20px #0b152840}
 .inline input{width:120px}
@@ -132,3 +132,4 @@ body,main,#view{min-width:0;max-width:100vw}
 footer{gap:10px;padding:4px 8px}footer #status{overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:380px){#menus>div>button{padding:9px 3px}#makepart{padding:8px}}
+#intro{text-align:left}#intro h1{font-size:22px;line-height:1.25;letter-spacing:-.3px;margin:0 0 10px}#intro p{margin:8px 0}
