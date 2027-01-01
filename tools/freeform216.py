@@ -332,10 +332,10 @@ def patch(tag, d, via):
     at += 24*nu*nv
     weight = [[1.]*nv for _ in range(nu)]
     if mode:
-        need(wide and len(d) >= at+8*nu*nv, 'packed weights')
+        need(len(d) >= at+8*nu*nv, 'packed weights')
         weight = [list(unpack_from(f'<{nv}d', d, at+8*nv*i)) for i in range(nu)]
         at += 8*nu*nv
-    need(len(d)-at in (152, 154), 'patch size')                # limits and their knots, not read here
+    need(len(d)-at in (152, 154) or mode and not wide and len(d)-at == 141, 'patch size')                # limits and their knots, not read here
     need(all(0 < w < 1e6 for r in weight for w in r), 'patch weights')
     need(all(isfinite(x) for r in grid for p_ in r for x in p_), 'patch poles')
     poles = tuple(tuple((*(w*x for x in xyz), w) for xyz, w in zip(a, b)) for a, b in zip(grid, weight))

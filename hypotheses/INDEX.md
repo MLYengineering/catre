@@ -267,4 +267,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-229 | [Can a part that was never built be free of contradictions?](H-229.md) |
 | H-232 | [Can we write a whole file with every result stored?](H-232.md) |
 | H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |
+| H-240 | [Does one reader do for every stored body, from R6 on?](H-240.md) |
 | H-234 | [Does the displayed mesh say whether a rebuilt solid is the right one?](H-234.md) |

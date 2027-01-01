@@ -89,6 +89,7 @@ class Book:
     begin: int            # first record
     end: int              # first byte that is not a record
     size: int
+    listed: tuple = ()    # groups the preface names, which the file shows
 
     def get(self, tag, *kinds):
         need(tag in self.records, 'reference to no record')
@@ -97,41 +98,78 @@ class Book:
         return r
 
 
+def preface(cgm, pos):
+    """Number of records, listed groups and the place behind them. Later releases put marks before the same numbers."""
+    def read(at, gap):
+        count, at = counter(cgm, at)
+        need(cgm[at:at+gap] == bytes(gap), 'preface')
+        groups, at = counter(cgm, at+gap)
+        need(groups <= len(cgm)-at, 'preface')
+        listed = []
+        for _ in range(groups):
+            tag, at = counter(cgm, at)
+            listed.append(tag)
+        at += cgm[at:at+2] == b'\0\x17'                       # R28 and later
+        need(cgm[at:at+2] in (b'\x17\0', b'\x17\1') and cgm[at+2:at+5] == b'\xa8\x06\x7a' and at+13 <= len(cgm), 'preface')
+        return count, tuple(listed), at+13
+    if cgm[pos:pos+2] in (b'\xb5\x75', b'\xb5\x77', b'\xbf\x77'):
+        return read(pos+2, 0)
+    if cgm[pos:pos+4] == b'\6\xb5\x75\1':
+        return read(pos+4, 0)
+    need(cgm[pos:pos+4] == b'\x08\xb5\x75\xc1' and cgm[pos+4:pos+5] in (b'\7', b'\x0f'), 'no allocation run, an older object stream')
+    found = []
+    # Nothing, 8 or 18 bytes that differ from file to file, and a number that is 3 or 4.
+    for skip in (0, 8) if cgm[pos+4] == 7 else (18,):
+        if cgm[pos+5+skip:pos+9+skip] in (b'\3\0\0\0', b'\4\0\0\0'):
+            try:
+                found.append(read(pos+9+skip, 1))
+            except (Open, StructError):
+                pass
+    need(len(found) == 1, 'preface')
+    return found[0]
+
+
 def walk(cgm):
-    """The run of allocations. Keeps the place where it stops, which is not always the end."""
+    """Every allocation of the stream, with the groups that its preface lists.
+
+    The preface states the number of records and their size, and both must hold at the end. This count and the two
+    points below are those of H-239. A step with its second bit set goes back. A record of flag 0B has two more bytes
+    behind its step."""
     need(len(cgm) > 9 and cgm[0] == 1 and unpack_from('<I', cgm, 1)[0] == len(cgm)-5, 'not a CGM allocation stream')
     pos = 5
     for _ in range(2):
         need(pos+4 <= len(cgm), 'stream header')
         pos += 4+unpack_from('<I', cgm, pos)[0]
-    first = [i for i in range(pos, min(pos+4096, len(cgm)-8))
-             if cgm[i:i+3] in (b'\xb2\x03\x27', b'\xb2\x13\x27') and cgm[i-11:i-8] == b'\xa8\x06\x7a']
-    need(len(first) == 1, 'no allocation run, an older object stream')
-    begin = pos = first[0]
+    count, listed, pos = preface(cgm, pos)
+    begin = pos
+    end = pos+unpack_from('<I', cgm, pos-4)[0]
+    need(end <= len(cgm), 'size of the allocation run')
     tag, out = 0, {}
-    while pos+5 <= len(cgm):
+    for _ in range(count):
+        need(pos+5 <= end, 'number of allocations')
         lead, flags, kind = cgm[pos:pos+3]
-        if 0xb2 <= lead <= 0xb5:
+        need(flags & 15 in (3, 11), 'allocation')
+        if 0xb2 <= lead <= 0xb7:
             width, base, size = lead-0xb1, pos+4, cgm[pos+3]
-        elif 0xa5 <= lead <= 0xa8 and pos+7 <= len(cgm):
+        else:
+            need(0xa5 <= lead <= 0xaa and pos+7 <= end, 'allocation')
             width, base, size = lead-0xa4, pos+7, unpack_from('<I', cgm, pos+3)[0]
+        body, width = base+width, width-2*(flags & 15 == 11)
+        need(1 <= width <= 4 and body+size <= end, 'allocation')
+        mark = cgm[base]
+        if width == 1:
+            need(mark & 1, 'allocation step')
+            step = mark >> 2
         else:
-            break
-        end, token = base+width+size, cgm[base:base+width]
-        if flags not in (3, 19, 131, 147) or end > len(cgm) or len(token) < width:
-            break
-        if width == 1 and token[0] & 3 == 1:
-            step = token[0] >> 2
-        elif width > 1 and token[0] == 4*(width-1):
-            step = int.from_bytes(token[1:], 'little')
-        else:
-            break
-        if not step:
-            break
-        tag += step
-        out[tag] = Record(tag, kind, flags, pos, base+width, end, cgm[base+width:end])
-        pos = end
-    return Book(out, begin, pos, len(cgm))
+            need(mark & 0xfd == 4*(width-1), 'allocation step')
+            step = int.from_bytes(cgm[base+1:base+width], 'little')
+        tag += -step-1 if mark & 2 else step
+        need(tag > 0 and tag not in out, 'allocation step')
+        out[tag] = Record(tag, kind, flags, pos, body, body+size, cgm[body:body+size])
+        pos = body+size
+    need(pos == end, 'number of allocations')
+    from tools import short240
+    return short240.widen(Book(out, begin, pos, len(cgm), listed))
 
 
 def token(tag, data, i):
@@ -1098,11 +1136,35 @@ def current(book, history):
     return out
 
 
+def read(cgm):
+    """The Book of a CGMGeom stream in any form that is known: R21 and later here, R6 to R20 by tools.older233."""
+    try:
+        return walk(cgm)
+    except Open as first:
+        from tools import older233
+        try:
+            return older233.book(cgm)[0]
+        except Open as second:
+            raise Open(f'{first}, {second}') from None
+
+
+def visible(book):
+    """Volumes of every group that the preface lists. These are the results the history marks as shown (H-239).
+
+    Before R12 the list can be empty although the history shows a volume, so an empty one is no answer (H-240)."""
+    need(book.listed or not solids(book), 'the preface lists no group, only the history says what is shown')
+    out = []
+    for tag in book.listed:
+        if tag in book.records and book.records[tag].kind == BODY:
+            out += [t for t in refs(book.records[tag])[0] if t in book.records and book.records[t].kind == SOLID and t not in out]
+    return out
+
+
 def shown(raw):
     """Book and shape of the one volume the part shows."""
-    stream, _, history = extents(raw)
-    book = walk(stream)
-    found = current(book, history)
+    stream, _, _ = extents(raw)
+    book = read(stream)
+    found = visible(book)
     need(len(found) == 1, f'{len(found)} shown volumes')
     return book, shape(book, solid(book, found[0]))
 
@@ -1164,10 +1226,11 @@ def apart(h, edge_, loops=None):
 
 
 @guarded
-def check(h, book=None):
+def check(h, book=None, close=.001):
     """The relations of the note on one placed solid. Returns what fails.
 
-    With the book also the two remaining bits of every use and the stored distance of every edge.
+    With the book also the two remaining bits of every use and the stored distance of every edge. `close` is how far apart,
+    in mm, two statements of one place may be. Many parts before R20 need 0.01.
     """
     s, bad = h.solid, []
     runs = circulation(s)
@@ -1184,7 +1247,7 @@ def check(h, book=None):
                     bad.append(f'loop {q.tag} is open')
                 size = _ring_area(h, q)
                 # A sliver no wider than 0.001 mm has an area of either sign. Then the loop says nothing.
-                if not size*f.sign*(1 if q.outer else -1) > 0 and not abs(size) <= .001*_ring_length(h, q):
+                if not size*f.sign*(1 if q.outer else -1) > 0 and not abs(size) <= close*_ring_length(h, q):
                     bad.append(f'loop {q.tag} runs against its face sign')
                 for k, u in enumerate(q.uses):
                     lo, hi, _ = h.limits[q.tag, k]
@@ -1196,7 +1259,7 @@ def check(h, book=None):
                 bad.append(f'face {f.tag} has not one outer loop')
     bad += [f'face {t} stands in {len(v)} shells with the same side' for t, v in sides.items()
             if len(v) > 1 and sorted(v) != [-1, 1]]
-    if not (h.gap <= .001 and h.slack <= .001):
+    if not (h.gap <= close and h.slack <= close):
         bad.append(f'corners apart by {h.gap:.6g} mm, in the chart by {h.slack:.6g} mm')
         return bad
     loops_of = defaultdict(list)
@@ -1206,13 +1269,13 @@ def check(h, book=None):
     for e in s.edges.values():
         if book and leading(book, e) is False:
             bad.append(f'edge {e.tag} has another parameter in space than on its first curve')
-        allowed = max(.001, _slack(book, e)) if book else .001
+        allowed = max(close, _slack(book, e)) if book else close
         far = once(h.memo, ('edge', e.tag, tuple(sorted(h._trim([q for _, q in loops_of[e.tag]])))), apart, h, e.tag, loops_of[e.tag])
         if not far <= 1.05*allowed:
             bad.append(f'edge {e.tag} is stated {far:.6g} mm apart')
     size = h.integrate()
     # A closed boundary has one volume along x, y and z. Faces that are off by 0.001 mm change it by that times the area.
-    if not size['spread'] <= .001*size['area']:
+    if not size['spread'] <= close*size['area']:
         bad.append(f'the faces do not close: the volumes along the three axes differ by {size["spread"]:.6g} mm3')
     if not size['volume'] > 0:
         bad.append('the body encloses no positive volume')
@@ -1231,10 +1294,17 @@ def _first_bit(book, e, u, lo, hi):
 
 
 def _slack(book, e):
-    """The distance an edge allows itself."""
+    """The distance an edge allows itself. A relation that is not read allows nothing more."""
     a, b = e.stations
-    links = [relation(book, w) for w in a if w in b and book.get(w).kind in WRAPPER]
-    return max((k.slack for k in links if k), default=0.)
+    allowed = [0.]
+    for w in a:
+        if w in b and book.get(w).kind in WRAPPER:
+            try:
+                link = relation(book, w)
+            except Open:
+                continue
+            allowed.append(link.slack if link else 0.)
+    return max(allowed)
 
 
 def _ring_area(h, q):

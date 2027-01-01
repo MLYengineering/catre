@@ -120,7 +120,7 @@ jobs:
       - name: Read synthetic controls with the standard library
         run: >-
           python -S -m unittest -v tools.test_graph tools.test_assembly
-          tools.test_brep206 tools.test_radius207 tools.test_freeform216 tools.test_torus_sense tools.test_older233
+          tools.test_brep206 tools.test_radius207 tools.test_freeform216 tools.test_torus_sense tools.test_older233 tools.test_short240
           tools.test_short83 tools.test_audits83.AuditTests
           tools.test_revisions85.MarkerTests tools.test_transfer86.TransferTests
           tools.test_catalog151.Controls

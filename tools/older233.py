@@ -37,27 +37,41 @@ SINGLE = (0x2e, 0x5d, 0x31, 0x18)                                  # the compact
 
 # The journal ----------------------------------------------------------------------------------
 
+def preface(stream, p):
+    """Number of records, listed groups, E5 or not, and the place behind. The oldest files list no groups."""
+    count, p = b.counter(stream, p)
+    shown = []
+    if stream[p:p+1] != b'\x17':
+        listed, p = b.counter(stream, p)
+        need(listed <= len(stream)-p, 'preface')
+        for _ in range(listed):
+            tag, p = b.counter(stream, p)
+            shown.append(tag)
+    need(count and stream[p:p+2] in (b'\x17\0', b'\x17\1'), 'preface')
+    for head, e5, size in ((ENVELOPE_E5, True, 15), (ENVELOPE, False, 13)):
+        if stream[p+2:p+2+len(head)] == head:
+            return count, tuple(shown), e5, p+size
+    raise Open('preface')
+
+
 def journal(stream):
     """Object ID: (class of the compact form, start, payload start, end), the listed groups, and if it is E5.
 
     Every record is counted, nothing is searched. An E5 class without a counterpart gets 1000 hex added."""
     need(len(stream) > 9 and stream[0] == 1 and unpack_from('<I', stream, 1)[0] == len(stream)-5, 'not an object stream')
     first = 9+unpack_from('<I', stream, 5)[0]
+    need(first+4 <= len(stream), 'preface')
     found = []
-    for p in (first, first+4+unpack_from('<I', stream, first)[0] if first+4 <= len(stream) else -1):
-        if 0 < p < len(stream)-3 and stream[p:p+2] in (b'\x0b\0', b'\x01\0', b'\x03\0') and stream[p+2]:
-            found.append(p)
+    # One text or two, then a mark of two bytes. Before R18 there is one text and no mark.
+    for p in (first, first+4+unpack_from('<I', stream, first)[0]):
+        for mark in (2, 0):
+            if 0 < p < len(stream)-16 and (not mark or stream[p:p+2] in (b'\x0b\0', b'\x01\0', b'\x03\0')):
+                try:
+                    found.append(preface(stream, p+mark))
+                except Open:
+                    pass
     need(len(found) == 1, 'preface')
-    e5 = stream[found[0]] == 3
-    count, p = b.counter(stream, found[0]+2)
-    listed, p = b.counter(stream, p)
-    shown = []
-    for _ in range(listed):
-        tag, p = b.counter(stream, p)
-        shown.append(tag)
-    head = ENVELOPE_E5 if e5 else ENVELOPE
-    need(stream[p:p+2] in (b'\x17\0', b'\x17\1') and stream[p+2:p+2+len(head)] == head, 'no older journal')
-    p += 15 if e5 else 13
+    count, shown, e5, p = found[0]
     need(p <= len(stream), 'journal size')
     end, out = p+unpack_from('<I', stream, p-4)[0], {}
     need(end <= len(stream), 'journal size')
@@ -65,7 +79,7 @@ def journal(stream):
         need(p+13 <= end or not e5 and p+8 <= end, 'journal size')
         lead, flags, kind = stream[p:p+3]
         if e5:
-            need(lead == 0xe5 and (flags == 13 and kind in (3, 0x13, 0x43, 0x53, 0x83, 0xc3) or flags == 15 and kind in (0x0b, 0x4b)), 'journal record')
+            need(lead == 0xe5 and (flags, kind & 15) in ((13, 3), (15, 11)), 'journal record')
             body = p+flags
             kind, size, tag = unpack_from('<HII', stream, p+3)
             kind = E5.get(kind, 0x1000+kind)
@@ -79,7 +93,7 @@ def journal(stream):
         out[tag] = kind, p, body, body+size
         p = body+size
     need(p == end, 'journal size')
-    return out, tuple(shown), e5
+    return out, shown, e5
 
 
 # One record -----------------------------------------------------------------------------------
@@ -130,7 +144,7 @@ def axis(data, i, mode=False):
     """Degree, knots, multiplicities, knots before the first arc. Integers compact, or in four bytes."""
     if data[i+1:i+4] == b'\0\0\0':
         degree, a, c, n, lead = unpack_from('<5I', data, i)
-        need(a == c == 0, 'axis')
+        need(a == 0 and c in (0, 1), 'axis')
         i += 20
         knots = unpack_from(f'<{n}d', data, i) if n < 4096 else need(False, 'axis')
         i += 8*n
@@ -150,9 +164,11 @@ def axis(data, i, mode=False):
     return degree, knots, many, lead, i, False
 
 
-def loop(tag, d):
+def loop(tag, d, owner=None):
     links, i = names(d)
     n, i = b.counter(d, i)
+    if len(links) == 2*n and owner is not None:      # in R6 only the face names the surface
+        links.append(owner)
     (turn, i), head = b.sign(d, i), i
     place, i = b.sign(d, i)
     third, i = b.sign(d, i)
@@ -177,7 +193,10 @@ def shell(tag, d):
 
 def station(tag, d):
     curves, i = names(d)
-    n, i = b.counter(d, i)
+    if d[i:i+4] == pack('<I', len(curves)) and len(d) == i+4+12*len(curves):
+        n, i = len(curves), i+4                      # before R11 the count takes four bytes
+    else:
+        n, i = b.counter(d, i)
     need(n == len(curves), 'station form')
     wide = len(d) == i+12*n
     rows = []
@@ -282,6 +301,9 @@ def relation(tag, d):
 
 def e5(kind, d):
     """What an E5 record leaves out or writes wider than an A8/B5 one of the same class."""
+    if kind == b.PLANE and len(d) == 121:            # before R18 every number is written
+        need(unpack_from('<2d', d, 73) == (1., 1.), 'plane form')
+        return d[1:25]+b'\x40'+d[25:73]+d[89:]
     if kind == b.PLANE:
         origin, mask = d[1:25], d[25]
         at = 26+8*(6-bin(mask & 63).count('1'))
@@ -290,18 +312,20 @@ def e5(kind, d):
     return d
 
 
-def payload(tag, kind, d, wide=False):
+def payload(tag, kind, d, wide=False, owner=None):
     if wide and kind == b.PLANE:
         return e5(kind, d)
     if kind in COUNTED:
         links, i = names(d)
         return count(len(links))+b''.join(back(tag, t) for t in links)+d[i:]
     if kind == b.LOOP:
-        return loop(tag, d)
+        return loop(tag, d, owner)
     if kind == b.SHELL:
         return shell(tag, d)
     if kind == b.FACE:
         links, i = names(d)
+        if wide and len(d) == i+3 and d[-1] == 0:    # a zero byte more in R6
+            d = d[:-1]
         return count(len(links))+b''.join(back(tag, t) for t in links)+d[i:]
     if kind == b.STATION:
         return station(tag, d)
@@ -311,14 +335,20 @@ def payload(tag, kind, d, wide=False):
         links, i = names(d)
         need(len(links) in {b.EDGE: (4, 5), 0x30: (2,)}.get(kind, (1,)), 'references')
         head, rest = b''.join(back(tag, t) for t in links), d[i:]
-        if kind == b.CIRCLE:
-            rest = circle(rest)
+        if kind == b.EDGE and wide and len(rest) == 3 and rest[2] == 0x80 and rest[:2] in (b'\1\0', b'\xff\xff'):
+            rest = b'\x21'                           # R6 and R7: a sign and an empty list, neither is used
+        elif kind == b.CIRCLE:
+            rest = circle(rest+bytes(8*(wide and len(rest) == 56)))       # the place of the full turn is missing, it is not used
         elif kind == b.JET:
             rest = spline(tag, rest)
         elif kind == b.LINE and wide:
+            if len(rest) == 64:                      # before R18: point, a field without meaning, direction, limits, one
+                need(unpack_from('<d', rest, 56)[0] == 1., 'line form')
+                rest = rest[:16]+rest[24:56]
             need(len(rest) == 48, 'line form')
             rest = b'\0\0'+rest
         elif kind == 0x1a and wide:
+            rest += bytes(8*(len(rest) == 72))
             need(len(rest) == 80 and rest[16:24] == b'\1\0\0\0\1\0\0\0', 'ellipse form')
             rest = rest[:16]+b'\5\5'+rest[24:]
         elif kind == 0x1d and wide:
@@ -346,8 +376,11 @@ def payload(tag, kind, d, wide=False):
             need(len(d) == 120 and unpack_from('<2d', d, 72) == (1., 1.), 'plane form')
             return d[:24]+b'\x40'+d[24:72]+d[88:]
         if kind == b.CYLINDER:
+            d += bytes(8*(wide and len(d) == 128))
             need(len(d) == 136 and unpack_from('<d', d, 120)[0] == 1., 'cylinder form')
             return d[:24]+b'\0'+d[24:112]+b'\6'+d[112:120]
+        if kind == b.SPHERE and wide and len(d) == 144:
+            return d+bytes(8)                        # the start of the full turn is missing, it is not used
         if kind == 0x32:
             head, tail = rows(d, 10, 40)
             return head+tail[:40]+bytes(23)
@@ -365,28 +398,20 @@ def book(stream):
 
     A record that does not translate keeps its class and gets an empty payload. Whoever needs it is refused."""
     found, shown, wide = journal(stream)
-    out, why = {}, {}
+    out, why, owner = {}, {}, {}
+    if wide:
+        for kind, _, body, end in found.values():
+            if kind == b.FACE:
+                carrier, *loops = names(stream[body:end])[0] or [None]
+                owner.update((t, carrier) for t in loops)
     for tag, (kind, start, body, end) in found.items():
         try:
-            data = payload(tag, kind, stream[body:end], wide)
+            data = payload(tag, kind, stream[body:end], wide, owner.get(tag))
         except (Open, StructError, IndexError) as error:
             data, why[tag] = b'', f'class {kind:02x}: {error}'
         out[tag] = b.Record(tag, kind, 3, start, body, end, data)
-    new = b.Book(out, min((r.start for r in out.values()), default=0), max((r.end for r in out.values()), default=0), len(stream))
+    new = b.Book(out, min((r.start for r in out.values()), default=0), max((r.end for r in out.values()), default=0), len(stream), shown)
     return new, shown, why
-
-
-def last(new, listed):
-    """The volumes of the last group in the preface that has any. It is what a second reader measures as the body.
-
-    Whether CATIA shows it is a question to the history, which is not read here."""
-    for tag in reversed(listed):
-        r = new.records.get(tag)
-        if r and r.kind == 0x5b:
-            found = [t for t in b.refs(r)[0] if t in new.records and new.records[t].kind == b.SOLID]
-            if found:
-                return found
-    return []
 
 
 # Development parts ----------------------------------------------------------------------------
@@ -403,13 +428,18 @@ def one(job):
     except Open as error:
         return Counter({('file', str(error)): 1})
     count['file', 'journal'] += 1
-    final, memo = set(last(new, listed)), {}
-    count['files with a last group'] += bool(final)
+    try:
+        final = set(b.visible(new))
+    except Open:
+        final = set()
+        count['files whose preface lists no group'] += 1
+    memo = {}
+    count['files that show a volume'] += bool(final)
     for text in why.values():
         count['record not translated', text] += 1
     for tag in b.solids(new):
         count['volumes'] += 1
-        mine = ('last group',) if tag in final else ()
+        mine = ('shown',) if tag in final else ()
         for m in mine:
             count[m, 'volumes'] += 1
         try:
@@ -485,13 +515,17 @@ def main():
         return
     stream, _, _ = b.extents(Path(args.what[0]).read_bytes())
     new, listed, _ = book(stream)
-    final = last(new, listed)
+    try:
+        final = b.visible(new)
+    except Open as error:
+        final = []
+        print(error)
     for tag in b.solids(new):
         try:
             h = b.shape(new, b.solid(new, tag))
-            print(tag, 'last group' if tag in final else '', round(h.integrate()['volume'], 6), 'mm3', b.check(h, new) or 'no finding')
+            print(tag, 'shown' if tag in final else '', round(h.integrate()['volume'], 6), 'mm3', b.check(h, new) or 'no finding')
         except Open as error:
-            print(tag, 'last group' if tag in final else '', 'open:', error)
+            print(tag, 'shown' if tag in final else '', 'open:', error)
 
 
 if __name__ == '__main__':
