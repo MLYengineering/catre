@@ -22,6 +22,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a plane behind the sketch with a second length, two designs | the space between the two ends | the whole feature turns. The other reading is tried too |
 | a thread whose stored depth is longer than its wall, 16 public designs | the feature failed | drawn as far as the wall, its number stays |
 | a pattern of several features, of one further back, or of the whole solid, [H-196](../formats/h196.md) | separate copies, or refused | patterns with `Item`, or with neither field, as in 205 and 36 public designs |
+| thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
 | formulas of an opened part | their values, without a word | the same, and the program says how many |
 
 ## Open, by what it would bring
@@ -32,7 +33,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | several features in one list, `ListSpec`, rules `pattern-several`, `mirror-copy` | read. A pattern of several features is written as one pattern for each, a mirror of features as copies | a copy of each row, which names its original. In R21 7 designs of 3 producers hold such a pattern and 37 such a mirror. Only where a pad and a pocket overlap does the solid need it |
 | features added to or taken out of a foreign file, H-172, H-183 | a new part from what was read | `graft172.transplant` and `remove183.remove` behind the dialog for dimensions. R21 only |
 | formulas and user parameters, H-091, H-114, some 220 public designs | values only, both ways | the rows of `RelationSet` and `Formula`. For the macro it is small |
-| thin walls, rules `pad-thin`, `pad-thin-out` | read, refused by the writer | the first thickness is known, the second rests on one design |
+| a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
 | an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | `body232.write` joined with the specification. Planes, cylinders, cones and tori |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | counterdrilled and tapered holes, drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |

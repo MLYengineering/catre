@@ -365,8 +365,9 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('either', 'check', 'features', 'counterdrill', 'into', 'thin'):
+        for k in ('either', 'check', 'features', 'counterdrill', 'into'):
             demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
+        demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
         demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -424,6 +425,11 @@ def checked(plan):
             if op.get('outside'):
                 demand(kind == 'pocket', f'{name}: only a pocket takes away what lies outside its outline')
                 new['outside'] = True
+            if op.get('thin'):
+                demand(not {'inner', 'outside'} & set(new) and not op.get('next') and not op.get('upto'), f'{name}: a thin wall is written along one outline and between two lengths')
+                demand(type(op['thin']) in (list, tuple) and len(op['thin']) == 2, f'{name}: a thin wall has a thickness inside and one outside')
+                new['thin'] = [_number(v, f'{name}, thickness', 0) for v in op['thin']]
+                demand(sum(new['thin']) > 0.001, f'{name}: a thin wall without thickness')
             if op.get('mirrored'):
                 demand(abs(a+b) < CLOSE and not ends, f'{name}: a mirrored extent is as long to both sides')
                 new['mirrored'] = True
@@ -1738,7 +1744,7 @@ def _read_prism(doc, s, kind, name):
     demand(not beyond or not wall, 'it takes away what lies outside a thin wall')
     if wall:
         rings = _ring(doc, homes[0], name, True)
-        return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall)
+        return forms224.walls(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, rings)), rings, wall, kind == 'pad')
     path = forms224.strand(doc, homes[0], name) if kind == 'pocket' and not beyond else None
     if path:
         return forms224.beyond(dict(kind=kind, name=name, **place, **forms224.prism(doc, s, kind, name, place, [path])), path)
@@ -1980,6 +1986,8 @@ def agrees(plan, other):
                 p, q = (None if k == 'through' and o.get('next') else sorted(o[k]) if isinstance(o.get(k), dict) else o.get(k) for o in (a, b))
                 if p != q:
                     out.append(f'{a["name"]}: {what}')
+            if [round(v, 6) for v in a.get('thin', ())] != [round(v, 6) for v in b.get('thin', ())]:
+                out.append(f'{a["name"]}: its thin wall')
             if bool(a.get('outside')) != bool(b.get('outside')):
                 out.append(f'{a["name"]}: side of the outline')
             p, q = a.get('inner', []), b.get('inner', [])
@@ -2019,8 +2027,8 @@ def _complete(plan):
     from tools import curve224
     if any(op.get('off') or op.get('next') or op.get('upto') or op.get('through') for op in plan['operations']):
         return None, 'what is switched off, and limits at the next face, a plane or a face, go the other way'
-    if any(op.get('inner') or op.get('outside') for op in plan['operations']):
-        return None, 'outlines within another, and what lies outside one, go the other way'
+    if any(op.get('inner') or op.get('outside') or op.get('thin') for op in plan['operations']):
+        return None, 'outlines within another, what lies outside one, and thin walls go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
     try:
@@ -2083,13 +2091,13 @@ def write(plan, route=None):
         raw, left = _agreed(raw)
     back, notes = read(raw)
     # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
-    turns = [op for op in back['operations'] if op['kind'] in ('shaft', 'groove') and 'either' in op]
+    turns = [op for op in back['operations'] if (op['kind'] in ('shaft', 'groove') or 'thin' in op) and 'either' in op]
     from tools import forms224
     notes = [note for note in notes if note not in forms224.told(turns)]
     for op in turns:
         op.pop('either')
     for op in back['operations']:
-        if op['kind'] in ('chamfer', 'rectpattern'):
+        if op['kind'] in ('chamfer', 'rectpattern') or 'thin' in op:
             op.pop('check', None)
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
