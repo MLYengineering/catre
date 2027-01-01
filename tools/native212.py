@@ -361,6 +361,8 @@ class Rows:
                 l[1] = features[-1]
 
     def uses(self, s):
+        if self.kind(s) in ('Rib', 'Slot'):
+            return [*self.link(self.link(s, 'ExtendedProfile'), 'ProfileList'), self.link(self.link(s, 'ExtendedCenterCurve'), 'Item')]
         profile = self.link(s, 'Profile')
         found = self.link(profile, 'ProfileList') if isinstance(profile, int) and self.kind(profile) == 'Profile' else profile
         return found if isinstance(found, list) else [found]
@@ -744,6 +746,9 @@ def extend(raw, ops, more=None):
             before = body224.turn(rows, op, before)
         elif kind in ('shaft', 'groove'):
             before = revolved(rows, op, rows.find(op['name']))['the feature']
+        elif kind in ('rib', 'slot'):
+            from tools import curve224
+            before = curve224.swept(rows, op, rows.find(op['name']), rows.find(op['name']+curve224.PATH))['the feature']
         elif kind in NATIVE:
             before = NATIVE[kind](rows, op, before)['the feature']
         else:

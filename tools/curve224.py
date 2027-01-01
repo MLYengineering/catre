@@ -16,6 +16,8 @@ RECORDS = {
     '2DEllipse': '110309dc6411000000eb35dc480000000001070000000500090f000000000c00000000000000000000041b883d3c',
     '2DSplineCurve': '110309dc6411000000eb35dc4800000000010700000005000912000000000c00000000000000000000048b722d4d',
     '2DCstPoint': '110309dc6411000000eb35dc4800000000010700000005000913000000000c00000000000000000000041b883d3c'}
+# No Slot of R21 is in the table. Its code 44 stands in 18 designs of R19 to R21 (H-194). Rib and Groove of R21 differ in their code alone.
+RECORDS['Slot'] = '110309dc6411000000e935dc497800000001070000000500092c000000000c00000000000000000000043651544b'
 CURVES = ('spline', 'ellipse')
 NEAR = 1e-4
 
@@ -40,7 +42,7 @@ def plain(op):
         (x, y, _, r, _), _ = turned(p['ellipse'])
         return dict(op, profile=dict(circle=[x, y, r]), bare=True)
     points, edges, n = p['points'], [], len(p['points'])
-    straight = any(e[0] == 'line' for e in p['edges'])          # the writers need one line to begin with
+    straight = p.get('open') or any(e[0] == 'line' for e in p['edges'])         # the writers need one line to begin with
     for i, e in enumerate(p['edges']):
         a, b = points[i], points[(i+1) % n]
         if e[0] in CURVES and not straight:
@@ -57,21 +59,104 @@ def plain(op):
     return dict(op, profile=dict(p, edges=edges))
 
 
+def _beside(path):
+    """A point off an open path. Two lines from its ends meet there while the sketch is written as an outline."""
+    from catre import studio
+    a, b, c, d = studio.bounds(path)
+    size = max(c-a, d-b, 1.)
+    return [c+.731*size, d+1.177*size]
+
+
+def lent(op):
+    """A Pad that lends the sketch of a path."""
+    p = {k: v for k, v in op['path'].items() if k not in ('plane', 'frame')}
+    if p.pop('open', False):
+        from catre import studio
+        p = studio._against_the_clock(dict(points=[*p['points'], _beside(op['path'])], edges=[*p['edges'], ['line'], ['line']]))
+    return {'kind': 'pad', 'name': op['name']+PATH, 'profile': p, 'from': 0.0, 'to': 1.0, **{k: op['path'][k] for k in ('plane', 'frame') if k in op['path']}}
+
+
+PATH = '.path'
+
+
+def swept(rows, op, stand_in, beside):
+    """A Rib or Slot in place of the Pads or Pockets that carry its outline and its path."""
+    kind = dict(rib='Rib', slot='Slot')[op['kind']]
+    (outline,), (path,) = rows.uses(stand_in), rows.uses(beside)
+    if op['path'].get('open'):
+        _opened(rows, path, _beside(op['path']), op['name'])
+    from tools import native212
+    native212.data()['types'].setdefault('Slot', RECORDS['Slot'])
+    # Its first row has the fields of a Rib, name by name and type by type (H-194).
+    kinds = native212.data()['kinds']
+    kinds['Slot']['rows']['the feature'] = dict(kinds['Rib']['rows']['the feature'], kind='Slot', role='Slot')
+    features = rows.features()
+    at = rows.make(kind, op['name'], {('.ExtendedProfile', 'ProfileList'): [('to', outline)], ('.ExtendedCenterCurve', 'Item'): ('to', path), ('the feature', 'ResultIN'): None},
+                   {'.ThickThin1': 1, '.ThickThin2': 0, '.StartLimit.Type': 0, '.EndLimit.Type': 0}, [])
+    made = at['the feature']
+    for s, old in ((outline, stand_in), (path, beside)):
+        if rows.rows[s]['link']['owner'] == old:
+            rows.rows[s]['link']['owner'] = made
+    features[features.index(stand_in)] = made
+    features.remove(beside)
+    rows.drop(stand_in)
+    rows.drop(beside)
+    rows.order(features)
+    return at
+
+
+def _opened(rows, sketch, spot, name):
+    """The two lines that closed a path go, with the point between them."""
+    near = lambda s: hypot(*(a-b for a, b in zip(rows.field(s, 'DataBloc')['value'], spot))) < NEAR
+    mine = _mine(rows, sketch)
+    point, = [s for s in mine(('2DPoint',)) if near(s)]
+    lines = [s for s in mine(('2DLine',)) if point in (rows.link(s, 'StartPoint'), rows.link(s, 'EndPoint'))]
+    demand(len(lines) == 2 and not _tied(rows) & {point, *lines}, f'{name}: its path does not open')
+    for s in lines:
+        del rows.rows[s]
+    _tidied(rows, sketch)
+
+
 def settle(rows, ops):
     """The stand-ins of the sketches become the curves of the plan."""
     for op in ops:
         p = op.get('profile')
         if p and curved(p):
             _sketch(rows, rows.uses(rows.find(op['name']))[0], p, op['name'])
+        if 'path' in op and curved(op['path']):
+            # The stand-in ran against the clock. So may the path, which can be walked either way.
+            _sketch(rows, rows.uses(rows.find(op['name']))[1], op['path'], op['name'])
+
+
+def _mine(rows, sketch):
+    return lambda kinds: [s for s, o in rows.rows.items() if o['kind'] in kinds and o['link'].get('owner') == sketch]
+
+
+def _tied(rows):
+    return {t for s, o in rows.rows.items() if o['kind'] == 'ConstraintDYS' for _, l in o['link']['links']
+            for t in ([e['to'] for e in l.get('entries', ())] if isinstance(l, dict) else [l])}
+
+
+def _tidied(rows, sketch):
+    """Points that no curve uses go, the lists lose what is gone, and the rows of each kind are counted again."""
+    mine, tied = _mine(rows, sketch), _tied(rows)
+    used = {t for s in mine(('2DLine', '2DCircle', '2DEllipse')) for _, t in rows.rows[s]['link']['links'] if isinstance(t, int)}
+    for s in mine(('2DPoint',)):
+        if s not in used and s not in tied:
+            del rows.rows[s]
+    for field in ('_FtrList', 'bloc_children'):
+        f, listed = rows.field(sketch, field), rows.link(sketch, field)
+        rows.put(sketch, field, f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in listed if s in rows.rows])
+    for kind in ('2DLine', '2DCircle', '2DPoint'):
+        for k, s in enumerate(sorted(mine((kind,))), 1):
+            rows.rows[s]['extra'] = k
 
 
 def _sketch(rows, sketch, p, name):
     from tools import native212, sketch197
     from catre import studio
     native212.data()['types'].update(RECORDS)
-    mine = lambda kinds: [s for s, o in rows.rows.items() if o['kind'] in kinds and o['link'].get('owner') == sketch]
-    tied = {t for s, o in rows.rows.items() if o['kind'] == 'ConstraintDYS' for _, l in o['link']['links']
-            for t in ([e['to'] for e in l.get('entries', ())] if isinstance(l, dict) else [l])}
+    mine, tied = _mine(rows, sketch), _tied(rows)
     numbers = lambda s: rows.field(s, 'DataBloc')['value']
     if 'ellipse' in p:
         s, = mine(('2DCircle',))
@@ -88,7 +173,8 @@ def _sketch(rows, sketch, p, name):
         found = []
         for s in mine(('2DLine',) if before[i][0] == 'line' else ('2DCircle',)):
             v, kind = numbers(s), before[i][0].replace('arc', 'circle')
-            if len(v) == 7 and near(sketch197.place(kind, v, v[4]), a) and near(sketch197.place(kind, v, v[5]), b):
+            ends = [sketch197.place(kind, v, t) for t in v[4:6]] if len(v) == 7 else []
+            if ends and (near(ends[0], a) and near(ends[1], b) or p.get('open') and near(ends[0], b) and near(ends[1], a)):
                 found.append(s)
         if len(found) > 1:                          # an edge of the plan with the same two ends
             found = [s for s in found if before[i][0] == 'arc' and abs(numbers(s)[3]-studio.arc(a, before[i][1:], b)[2]) < NEAR]
@@ -103,16 +189,7 @@ def _sketch(rows, sketch, p, name):
             _ellipse(rows, s, [x, y, turn, r1, r2, a0, a0+sweep, 1 if sweep > 0 else -1])
         else:
             _spline(rows, s, [a, *e[1:], b])
-    used = {t for s in mine(('2DLine', '2DCircle', '2DEllipse')) for _, t in rows.rows[s]['link']['links'] if isinstance(t, int)}
-    left = [s for s in mine(('2DPoint',)) if s not in used and s not in tied]
-    for s in left:
-        del rows.rows[s]
-    for field in ('_FtrList', 'bloc_children'):
-        f, listed = rows.field(sketch, field), rows.link(sketch, field)
-        rows.put(sketch, field, f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in listed if s in rows.rows])
-    for kind in ('2DLine', '2DCircle', '2DPoint'):      # rows of a kind are counted in their sketch
-        for k, s in enumerate(sorted(mine((kind,))), 1):
-            rows.rows[s]['extra'] = k
+    _tidied(rows, sketch)
 
 
 def _becomes(rows, s, kind, role, fields, links):

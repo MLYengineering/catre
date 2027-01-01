@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT/'state/h224.json'
 ROLES = dict(GSMTool='Open_body', LENGTH='Offset', ANGLE='Angle')
 KINDS = ('GSMTool|Open_body', 'GSMPlane', 'GSMPlaneOffset', 'GSMPlaneAngle', 'GSMAxisExplicit', 'GSMInternal')
-SKETCHED = ('pad', 'pocket', 'hole', 'shaft', 'groove')
+SKETCHED = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')
 LEVEL = 1e-6                                        # a normal this close to z takes h along x (H-198)
 NEAR = 1e-6
 
@@ -437,7 +437,7 @@ def standing(raw, doc, ops, homes, owner, turned=()):
         elif 'at' in op and op['kind'] == 'mirror':
             new = {k: v for k, v in op.items() if k != 'at'}
         if op['kind'] in SKETCHED and id(op) in homes:
-            to = _support(doc, homes[id(op)], 'Sketch' if op['kind'] == 'hole' else 'Profile')
+            to = _support(doc, homes[id(op)], dict(hole='Sketch', rib='ExtendedProfile', slot='ExtendedProfile').get(op['kind'], 'Profile'))
             kind = doc.objects.get(to, {}).get('kind') if isinstance(to, int) else None
             if to in planes:
                 new = _led(op, [dict(plane=planes[to]['name'])], named)

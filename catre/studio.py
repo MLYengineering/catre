@@ -101,9 +101,10 @@ def _constraints(found, n, what):
     return out
 
 
-def _profile(p, what):
+def _profile(p, what, path=False):
     demand(type(p) is dict, f'{what}: no profile')
-    demand(not p.get('open'), f'{what}: an open outline is read, not written')
+    demand(path or not p.get('open'), f'{what}: an open outline is read, not written')
+    opened = bool(p.get('open'))                    # a path may end anywhere. It has a point more than edges
     if 'circle' in p:
         demand(len(p['circle']) == 3, f'{what}: a circle is x, y and radius')
         x, y, r = (_number(v, what) for v in p['circle'])
@@ -112,8 +113,8 @@ def _profile(p, what):
     if 'ellipse' in p:
         return dict(ellipse=_oval(p['ellipse'], what))
     points = [[_number(v, what) for v in q] for q in p.get('points', ())]
-    edges = p.get('edges') or [['line']]*len(points)
-    demand(len(points) == len(edges) >= 2, f'{what}: one edge per point')
+    edges = p.get('edges') or [['line']]*(len(points)-opened)
+    demand(len(points)-opened == len(edges) >= 2-opened, f'{what}: one edge per point')
     demand(len(points) <= 200, f'{what}: more than 200 edges')
     out = []
     for i, e in enumerate(edges):
@@ -135,6 +136,8 @@ def _profile(p, what):
         else:
             demand(e[0] == 'arc' and len(e) == 3, f'{what}: an edge is a line, an arc with a point on it, a spline or an arc of an ellipse')
             out.append(['arc', _number(e[1], what), _number(e[2], what)])
+    if opened:
+        return dict(points=points, edges=out, open=True)
     demand(len(points) > 2 or any(e[0] != 'line' for e in out), f'{what}: two lines enclose nothing')
     # Nothing holds a corner between two splines or ellipses, because its point is that of the curves.
     bent = lambda i: out[i][0] in ('spline', 'ellipse')
@@ -164,7 +167,7 @@ def _against_the_clock(p):
 
 
 # Features added row by row after the recipes of H-194 (tools.native212).
-NATIVE = ('shaft', 'groove', 'fillet', 'chamfer', 'mirror', 'rectpattern', 'circpattern', 'thread', 'shell')
+NATIVE = ('shaft', 'groove', 'rib', 'slot', 'fillet', 'chamfer', 'mirror', 'rectpattern', 'circpattern', 'thread', 'shell')
 
 
 def _wall(ref, called, what, words=('end', 'start', 'side')):
@@ -200,7 +203,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     return new
 
 
-KEYS = dict(shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
+KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
             mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
@@ -208,6 +211,13 @@ def _native(op, name, before, called):
     kind = op['kind']
     more = set(op)-{'kind', 'name', *KEYS[kind]}
     demand(not more, f'{name}: {", ".join(sorted(map(str, more)))} cannot be written for a {kind}')
+    if kind in ('rib', 'slot'):
+        path = op.get('path')
+        demand(type(path) is dict and 'space' not in path, f'{name}: its path is the curve of one sketch')
+        where = {k: v for k, v in path.items() if k in ('plane', 'frame')}
+        demand(set(path) <= {'plane', 'frame', 'circle', 'ellipse', 'points', 'edges', 'open', 'constraints'}, f'{name}: its path holds more than a plane and a curve')
+        return dict(kind=kind, name=name, **_place(op, name), profile=_profile(op.get('profile'), name),
+                    path=dict(_place(where, f'{name}, path'), **_profile({k: v for k, v in path.items() if k != 'constraints'}, f'{name}, path', True)))
     if kind in ('shaft', 'groove'):
         axis = op.get('axis', 'V')
         demand(axis in ('H', 'V'), f'{name}: the axis is H or V of the sketch')
@@ -281,7 +291,7 @@ def checked(plan):
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     demand(not any(op.get('kind') == 'solid' for op in ops), 'an imported solid is read, not written')
     first = next((op for op in ops if op.get('kind') != 'plane'), {})
-    demand(first.get('kind') in ('pad', 'shaft'), 'the first operation has to be a pad or a shaft')
+    demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
     from tools import body224
     out, used, called = [], set(), {}
@@ -1045,8 +1055,10 @@ def _specification(plan):
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
-    stand = lambda op: dict(kind='pad' if op['kind'] == 'shaft' else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
-    ops = [curve224.plain(stand(op) if op['kind'] in ('shaft', 'groove') else op) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in ('shaft', 'groove')]
+    lent = ('shaft', 'groove', 'rib', 'slot')
+    stand = lambda op: dict(kind='pad' if op['kind'] in ('shaft', 'rib') else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
+    ops = [curve224.plain(new) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in lent
+           for new in ([stand(op)] if op['kind'] in lent else [op])+([curve224.lent(op)] if 'path' in op else [])]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
     try:
@@ -1715,6 +1727,16 @@ def _same(a, b):
     return False
 
 
+def _run(a, b):
+    """Two paths are one curve in space, whichever sketch each lies in and whichever end it starts at."""
+    def spots(p):
+        o, h, v = p['frame'] if 'frame' in p else ((0, 0, 0), *FRAMES[p['plane']])
+        return [[o[i]+x*h[i]+y*v[i] for i in range(3)] for x, y in traced(_halved(p) if 'circle' in p else p, 8)]
+    p, q = spots(a), spots(b)
+    near = lambda p, q: all(min(sum((x-y)**2 for x, y in zip(s, t)) for t in q) < CLOSE**2 for s in p)
+    return bool(a.get('open')) == bool(b.get('open')) and len(p) == len(q) and near(p, q) and near(q, p)
+
+
 def _level(a, b):
     """Both sketches lie in one frame."""
     from tools import plane224
@@ -1745,7 +1767,9 @@ def agrees(plan, other):
             for k in sorted(set(a) | set(b)):
                 if k == 'profile':
                     same = _same(a[k], b[k])
-                elif k in ('plane', 'frame', 'on') and a['kind'] in ('shaft', 'groove'):
+                elif k == 'path':
+                    same = _run(a[k], b[k])
+                elif k in ('plane', 'frame', 'on') and a['kind'] in ('shaft', 'groove', 'rib', 'slot'):
                     same = _level(a, b)
                 elif k == 'edges':
                     same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))

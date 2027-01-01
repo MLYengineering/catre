@@ -1,7 +1,7 @@
 // From a finished design, or from any solid, to a plan for the CATPart writer: pads, pockets and holes with closed
 // outlines on the three origin planes. Every plan is built again here and compared with the solid it came from.
 import { add, sub, mul, dot, dist, cross, unit, PLANES, to3, to2, frameFor, arc3 } from './geom.js';
-import { regions, chains, nested, reversed, ovalAt } from './profile.js';
+import { regions, chains, curve, nested, reversed, ovalAt, table } from './profile.js';
 import { RESERVED, alone, frameOf, lies, planeOp } from './planes.js';
 
 const AXES = [['XY', 2], ['ZX', 1], ['YZ', 0]];
@@ -23,6 +23,11 @@ function outline(loop, map, sketch) {
       : c.kind === 'ellipse' ? ['ellipse', map(ovalAt(c, c.a0 + c.sweep / 2)), ...oval(c)] : ['arc', ...map([c.c[0] + c.r * Math.cos(c.a0 + c.sweep / 2), c.c[1] + c.r * Math.sin(c.a0 + c.sweep / 2)]).map(tidy)]),
     ...kept(loop, sketch),
   };
+}
+// An open run of curves as a path: a point more than edges.
+function track(run, map) {
+  const all = run.length > 1 ? run : [run[0]], { points, edges } = outline([...all, { kind: 'line', a: all.at(-1).b, b: all[0].a }], map, null);
+  return { points, edges: edges.slice(0, -1), open: true };
 }
 // The constraints of a sketch that the writer can take along, by the number of an edge.
 function kept(loop, sketch) {
@@ -220,6 +225,16 @@ export function fromFeatures(K, doc, built, follow = true) {
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
         made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean) }];
+      } else if (f.type === 'rib' || f.type === 'slot') {
+        // An outline and the one curve of a second sketch, each in its own plane.
+        if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');
+        const sk = state.sketches[f.sketch], way = state.sketches[f.path], parts = regions(sk.sketch, sk.name), { loops, open } = chains(way.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, table(way.sketch))).filter(Boolean)), run = loops[0] || open[0];
+        if (loops.length + open.length !== 1) throw new Error('the path is not one connected curve');
+        if (parts.length !== 1 || parts[0].holes.length) throw new Error('only one outline without openings can be carried along a path');
+        // A level sketch above its plane keeps its height in a frame of its own.
+        const home = stand(f.sketch), lie = (w, frame) => w.at ? { at: { plane: 'frame', frame: framed(frame) }, map: q => q } : { at: { plane: w.name, ...(w.frame ? { frame: w.frame } : {}), ...w.on }, map: w.map };
+        const a = lie(home, sk.frame), b = lie(onto(way.frame), way.frame), { constraints: _c, ...path } = loops.length ? outline(run, b.map, null) : track(run, b.map);
+        made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), path: { ...b.at, ...path } }];
       } else if (f.type === 'chamfer' && Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9) {
         // Each edge says on which of its two faces the first length lies. An edge that is named twice says it once.
         const [one, two] = seen.laid, list = edges(seen.pairs), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
@@ -252,7 +267,7 @@ export function fromFeatures(K, doc, built, follow = true) {
   const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0], ...held[id]); }, ids = Object.keys(held).slice(1);
   for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
-  if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad or shaft of its own there');
+  if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
   return { schema: 'catre.plan/1', name: doc.name || 'Part', operations: ops, ...(left.length ? { left } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;

@@ -251,8 +251,7 @@ class Opens(unittest.TestCase):
             order = [tuple(ring['points'][at]), *map(tuple, points), tuple(ring['points'][(at+1) % 4])]
             self.assertIn(order, (through, through[::-1]))
             self.assertGreater(studio.bounds(ring)[2], 32)
-            with self.assertRaisesRegex(studio.Refused, 'read, not written'):
-                studio.write(plan([pad('P', ring, 5)]))
+            self.assertEqual(studio.agrees(studio.checked(plan([pad('P', ring, 5)])), studio.read(studio.write(plan([pad('P', ring, 5)]))[0])[0]), [])
         # An edge that was taken from the solid.
         taken = [(40, 'R7ProjectedGeometrySet', 1, {}, dict(_FtrList=[41])), (41, 'R7Imported3DGeometry', 40, dict(DataBloc=[30., 0., 0., 1., 0., 20., 1.], DataType=2), {})]
         self.assertEqual([len(r['points']) for r in self.outline(box[0], *box[2:], *taken)], [4])
@@ -405,7 +404,7 @@ class Plans(unittest.TestCase):
     def test_nothing_is_dropped_in_silence(self):
         edge = [[cap('Pad.1'), CORNER[0]]]
         long = {'points': [[0, 0], [10, 0], [10, 10], [0, 10]], 'edges': [['line'], ['arc', 20, 5], ['line'], ['line']]}
-        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'length2 cannot'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features. is read, not written')):
+        for op, why in ((dict(kind='chamfer', length=2, length2=5, edges=edge), 'on which face its length lies|Name the edges'), (dict(kind='fillet', radius=2, radius2=5, edges=edge), 'radius2 cannot'), (dict(kind='mirror', plane='XY', features=['H']), 'features. is read, not written')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, op]))
         for ops, why in (([BLOCK, dict(BLOCK), dict(kind='fillet', radius=1, edges=edge)], 'more than one feature'), ([BLOCK, 5], 'operation is an object'), ([dict(DESIGNS['shaft'][0], angles=[90])], 'second angle'),

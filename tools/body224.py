@@ -91,7 +91,7 @@ def reach(op, name, out, called):
     at, held = split(out)
     if len(held) == 1 or op['kind'] in (*KINDS, 'plane'):
         return out
-    demand(held[at] or op['kind'] in ('pad', 'shaft'), f'{name}: the first operation of a body has to be a pad or a shaft')
+    demand(held[at] or op['kind'] in ('pad', 'shaft', 'rib'), f'{name}: the first operation of a body has to be a pad, a shaft or a rib')
     how = {o['body']: o['kind'] for o in held[at] if o['kind'] in KINDS}
     near = {id(o) for b in (at, *(b for b, k in how.items() if k == 'add')) for o in held[b]}
     gone = {id(o) for b, k in how.items() if k != 'add' for o in held[b]}

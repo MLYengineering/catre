@@ -79,3 +79,15 @@ test('splines and arcs of ellipses go into the plan, also in a pattern and under
   const wall = features[1].id, round = [...features, { id: 'F', type: 'fillet', name: 'F', radius: 1, edges: [{ k: 'edge', f: r.b.state.body.names.filter(n => /:end$/.test(n) || /side:s/.test(n)).slice(0, 2).sort(), all: true }] }], t = build(round); assert.deepEqual(t.b.errors, {});
   const named = planFor(t.K, { name: 'T', features: round, parameters: [] }, t.b); assert.equal(named.how, 'features', JSON.stringify(named.tried)); assert.ok(named.plan.operations.at(-1).edges[0].some(f => f.face === 'side'), wall);
 });
+test('ribs and slots along a sketch, there and back', () => {
+  const ring = { circle: [0, 0, 3] }, line = (...points) => ({ points, edges: points.slice(1).map(() => ['line']), open: true }), box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { points: [[-60, -40], [60, -40], [60, 40], [-60, 40]], edges: [['line'], ['line'], ['line'], ['line']] } };
+  const high = { plane: 'frame', frame: [[0, 0, 12], [1, 0, 0], [0, 1, 0]] }, side = { plane: 'frame', frame: [[0, -40, 12], [1, 0, 0], [0, 0, 1]] };
+  for (const [ops, v] of [
+    [[{ kind: 'rib', name: 'R', plane: 'ZX', profile: ring, path: { plane: 'XY', points: [[0, 0], [0, 40], [20, 60], [60, 60]], edges: [['line'], ['arc', 20 - 10 * Math.SQRT2, 40 + 10 * Math.SQRT2], ['line']], open: true } }], 9 * PI * (80 + 10 * PI)],
+    [[{ kind: 'rib', name: 'R', plane: 'ZX', profile: ring, path: { plane: 'XY', circle: [20, 0, 20] } }], 2 * PI * 20 * 9 * PI],
+    [[{ kind: 'rib', name: 'R', plane: 'ZX', profile: { ellipse: [[0, 0], [4, 0], [0, 2]] }, path: { plane: 'XY', ...line([0, 0], [0, 50]) } }], 8 * PI * 50],
+    [[box, { kind: 'slot', name: 'N', ...side, profile: ring, path: { ...high, ...line([0, -40], [0, 40]) } }], 120 * 80 * 20 - 9 * PI * 80]]) {
+    const features = toFeatures({ name: 'T', operations: ops }), r = build(features); assert.deepEqual(r.b.errors, {}); near(r.v, v);
+    const p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried)); near(build(toFeatures(p.plan)).v, v); assert.equal(p.plan.operations.at(-1).kind, ops.at(-1).kind);
+  }
+});

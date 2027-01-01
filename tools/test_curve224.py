@@ -107,5 +107,65 @@ class Curves(unittest.TestCase):
                 studio.write(plan([drawn('pad', 'P', profile)]))
 
 
+
+RING = dict(circle=[0, 0, 3])
+OPEN = lambda *points, edges=None, **where: dict(dict(plane='XY'), points=[list(p) for p in points], edges=edges or [LINE]*(len(points)-1), open=True, **where)
+BEND = OPEN((0, 0), (0, 40), (20, 60), (60, 60), edges=[LINE, ['arc', 20-200**.5, 40+200**.5], LINE])
+
+
+def swept(path, kind='rib', profile=RING, **more):
+    return dict(dict(kind=kind, name='R', plane='ZX', profile=profile, path=path), **more)
+
+
+@unittest.skipUnless(find_spec('scipy'), 'the writer needs SciPy for its plate')
+class Sweeps(unittest.TestCase):
+    """Ribs and Slots: an outline and a second sketch, which may be open."""
+    good = Curves.good
+
+    def test_paths_of_every_form(self):
+        spline = OPEN((0, 0), (0, 20), (20, 60), edges=[LINE, ['spline', [3, 35], [10, 50]]])
+        for path in (BEND, spline, OPEN((0, 0), (0, 50)), OPEN((0, 0), (0, 40), (30, 40)), OPEN((0, 0), (10, 60), edges=[['spline', [0, 20], [5, 40]]]), dict(plane='XY', circle=[20, 0, 20]),
+                     dict(plane='YZ', points=[[0, 0], [50, 0]], edges=[LINE], open=True), OPEN((0, 0), (0, 30), plane='frame', frame=[[0, 0, 5], [1, 0, 0], [0, 1, 0]])):
+            with self.subTest(path=path):
+                _, back = self.good([swept(path)])
+                self.assertEqual(bool(back['operations'][0]['path'].get('open')), bool(path.get('open')))
+
+    def test_beside_other_features(self):
+        edge = dict(kind='plane', name='Q', of='ZX', offset=-5)
+        for ops in ([BLOCK, edge, swept(OPEN((0, 5), (0, 50)), plane='Q')], [swept(BEND), dict(kind='mirror', name='M', plane='XY')], [BLOCK, swept(OPEN((0, 0), (0, 50)), name='A'), swept(OPEN((9, 0), (9, 50)), name='B', profile=dict(circle=[-9, 0, 3]))]):
+            self.good(ops)
+
+    def test_a_slot(self):
+        raw, _ = studio.write(plan([BLOCK, swept(OPEN((0, -50), (0, 50)), 'slot', dict(circle=[0, 20, 4]))]))
+        back, notes = studio.read(raw)
+        self.assertEqual((back['operations'][1]['kind'], notes), ('slot', []))
+        # In all public Slots the sketches belong to the feature, because all stand in bodies of the other form. In this one
+        # they belong to the body, as those of every Pad, Pocket and Rib in it. The check names that and nothing else.
+        self.assertEqual({(a, b, c) for _, _, f in recipes194.check(raw) for a, b, c, *_ in f}, {('new', '.ExtendedCenterCurve', 'Item'), ('new', '.ExtendedProfile', 'ProfileList')})
+        self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
+
+    def test_what_closed_the_path_is_gone(self):
+        rows = native212.Rows(self.good([swept(BEND)])[0])
+        rib = rows.find('R')
+        outline, path = rows.uses(rib)
+        kinds = [rows.kind(s) for s, o in rows.rows.items() if o['link'].get('owner') == path]
+        self.assertEqual([kinds.count(k) for k in ('2DLine', '2DCircle', '2DPoint')], [2, 1, 5])      # four corners and a middle
+        self.assertEqual([s for s in rows.link(path, '_FtrList') if s not in rows.rows], [])
+        listed = rows.link(rows.body, '_FtrList')
+        self.assertEqual(listed, [outline, path, rib])
+
+    def test_another_path_is_another_design(self):
+        a = dict(plane='XY', **{k: v for k, v in BEND.items() if k != 'plane'})
+        back = dict(a, points=a['points'][::-1], edges=a['edges'][::-1])
+        self.assertTrue(studio._run(a, back))
+        for other in (dict(a, points=[*a['points'][:3], [61, 60]]), dict(a, plane='YZ'), OPEN((0, 0), (0, 40), (20, 60), (60, 60))):
+            self.assertFalse(studio._run(a, other))
+
+    def test_refusals(self):
+        for op, why in ((swept(dict(space=[])), 'the curve of one sketch'), (swept(None), 'the curve of one sketch'), (swept(OPEN((0, 0), (0, 0))), 'shorter'), (swept(dict(BEND, twist=True)), 'more than a plane and a curve'),
+                        (swept(BEND, profile=dict(BEND)), 'open outline'), (swept(BEND, 'slot'), 'has to be a pad')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([op]))
+
 if __name__ == '__main__':
     unittest.main()
