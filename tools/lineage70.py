@@ -3,13 +3,13 @@ from hashlib import sha256
 import json
 from math import dist
 from pathlib import Path
-from struct import pack
+from struct import pack, unpack_from
 import sys
 
 from catre.cgm_check import objects, counted, payload, face_cycles
 from catre.check_document import read_regions
 from catre.scope import need, read_graph
-from tools.bore56 import trims
+from tools.bore56 import floor_start, trims
 from tools.mixed55 import Experiment
 from tools.roster48 import DEV
 
@@ -90,7 +90,9 @@ def trace(raw, *, after_pocket=False):
     stages = []
     start = 1
     if after_pocket:
-        need([v.kind for v in e.chain]==['Pad','Pocket','Hole'],'expected mixed chain')
+        need(3 <= len(e.chain) <= 5 and [v.kind for v in e.chain] ==
+             ['Pad', 'Pocket'] + ['Hole']*(len(e.chain)-2),
+             'expected mixed chain')
         start = 2
     previous = by_feature[e.chain[start-1].result]
     old = shell(previous)
@@ -134,6 +136,32 @@ def trace(raw, *, after_pocket=False):
             need(len(border)==len(reverse)==2 and after[extra]==reverse,'cap edge disagreement')
             replacements.append(dict(old=ancestor,new=i,cap=lid,added_loop=extra,
                                      edges=sorted(v[0] for v in border),parent_span=span(i)))
+        entry = floor_start(e, rec)
+        floor = {}
+        if entry:
+            need(after_pocket and step == e.chain[-1] and len(edges) in (1, 2), 'expected terminal floor Hole')
+            pocket = by_feature[e.chain[1].operation]
+            floor_id = pocket.nodes[-1]
+            need(len(pocket.nodes) == 6 and floor_id in old-new, 'Pocket floor must be replaced')
+            replacement, = [v for v in replacements if v['old'] == floor_id]
+            surface, outline = loops(floor_id)
+            level, kind = unpack_from('<dB', payload(book, surface, 39), 16)
+            need(kind == 0xee and level == entry and list(map(len, outline.values())) == [4],
+                 'wrong Pocket floor plane')
+            raised = dict(old=floor_id, new=replacement['new'], z=level)
+            if len(edges) == 1:
+                exit_id, = old-new-{floor_id}
+                end_plane, _ = loops(exit_id)
+            else:
+                # Both stock caps must survive. The radial section edge makes
+                # a new end face instead of trimming the opposite stock face.
+                need(old-new == {floor_id}, 'blind floor Hole changed a stock face')
+                end_id, = [i for i in created if parent(i) == generators[0]]
+                end_plane, _ = loops(end_id)
+            top, kind = unpack_from('<dB', payload(book, end_plane, 39), 16)
+            need(kind == 0xee and top == rec['length']['mm'] > entry, 'wrong floor Hole end')
+            raised['exit_z' if len(edges) == 1 else 'end_z'] = top
+            floor = dict(floor_entry=raised)
         rows = []
         points = [p['xy'] for p in rec['section_points']]
         for j,g in enumerate(generators):
@@ -147,7 +175,7 @@ def trace(raw, *, after_pocket=False):
                 wall = walls[surface]
                 need(sorted(f['tag'] for f in wall['faces'])==sorted(map(tag,group)),
                      'wrong half walls')
-                limits = [0,rec['length']['mm']] if len(edges)==1 else sorted([a[0],b[0]])
+                limits = [entry,rec['length']['mm']] if entry or len(edges)==1 else sorted([a[0],b[0]])
                 need(dist(wall['xy'],rec['point']['xy'])<1e-8 and
                      abs(wall['radius']-a[1])<1e-8 and dist(wall['trim_z'],limits)<1e-8,
                      'wall dimensions')
@@ -165,7 +193,7 @@ def trace(raw, *, after_pocket=False):
                            prior=step.prior,result=step.result,scope=result.serial,
                            carried=sorted(old & new),faces=rows,replacements=replacements,
                            internal_rims=interfaces(book,rows,replacements),
-                           shell_faces=len(new)))
+                           shell_faces=len(new), **floor))
         previous,old = result,new
     need(stages,'no Hole')
     return dict(stages=stages,surviving=sorted(survivors),final_result=e.chain[-1].result)

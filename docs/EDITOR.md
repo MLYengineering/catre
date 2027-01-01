@@ -30,6 +30,21 @@ axis and moves from (−55, −25) to (−50, −25) mm. The centered Pocket sta
 fixed. K19 has the same initial solid and lacks these two distance drivers.
 Requesting the same move on K19 fails.
 
+## Change several dimensions together
+
+On generated plates with positioned Holes, append `--also DIMENSION MM`
+for each additional change. In Python pass a dictionary to
+`editor.edit_many(raw, changes, expected_sha256=revision)`. The editor
+validates one final design, so two colliding intermediate moves can
+be made together when the final cuts are separate. See the
+[complete position exchange](M5.md#choose-each-hole-and-edit-several-dimensions-together).
+
+Every key must exist in the source and request a different value.
+Repeated CLI keys, a stale digest and invalid final dimensions are
+refused. The ordinal in `hole3.depth` is the original Hole number.
+For a single survivor use `hole.depth`. Through Holes follow the stock
+height and expose no separate depth.
+
 ## Python
 
 ```python
@@ -48,8 +63,14 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 
 ## Scope
 
+Build or extend a generated plate with [the composer](M5.md).
+The Pocket constructor takes a radius. The editable diameter on
+K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
+
 | Generated layout | Available dimensions in the baseline |
 |---|---|
+| Q2 with display | Pad height |
+| K5.10 | Pad height, circular Pocket diameter and depth |
 | K5.7 | Pad height and blind rectangular Pocket depth |
 | K5.9, K5.11, K5.12, K5.13 | Circular Pocket radius and blind depth |
 | K7 | First and second Pad heights, offline controls only. [Native save failed](NATIVE-RUN-2.md). |
@@ -63,6 +84,23 @@ name, mm, expected_sha256=...)` returns bytes. The existing `read`,
 | K18 | Pad height, blind diameter and depth, through diameter |
 | K19 | Pad height, Pocket diameter and depth, through diameter |
 | K20 | K19 dimensions plus Hole distances to both axes |
+| [M5.2](M5.md#two-positioned-holes) | Pad height, Pocket diameter and depth, each Hole's diameter and two offsets. Use `hole1.*` and `hole2.*` in construction order. |
+| [M5.3](M5.md#remove-and-restore-the-pocket) | Pad height and the same six Hole dimensions after removal of the Pocket. Reinspect the new file before selecting a driver by record number. |
+| [M5.4](M5.md#remove-one-hole) | Pad height, `hole.diameter`, `hole.offset_x` and `hole.offset_y`. Check `hole_slots` for the surviving number. |
+| [M5.5](M5.md#remove-one-hole) | M5.4 dimensions plus Pocket diameter and depth. The original Hole 2 remains. A surviving Hole 1 with a Pocket uses K20. |
+| [M5.6](M5.md#remove-the-middle-hole) | Pad height, optional Pocket diameter and depth, each active Hole's diameter and two offsets. Includes original Hole 3, all through. |
+| [M5.7](M5.md#choose-each-hole-and-edit-several-dimensions-together) | Same diameters, offsets and Pad and Pocket controls, plus an independent depth for each blind Hole. Use `hole.depth` for one Hole. |
+| [M5.8](M5.md#a-mounting-plate-with-a-rectangular-pocket) | `pad.height`, `pocket.width`, `pocket.length`, `pocket.depth` and the positioned Hole dimensions from M5.7. The rectangular Pocket has no diameter. |
+| [M5.9](M5.md#drill-through-a-moving-pocket-floor) | M5.8 controls. The last Hole starts at the Pocket floor and stays through. Its visible length is `pad.height - pocket.depth`. |
+
+For a single positioned Hole use `hole.*` and inspect `hole_slots` for
+its original number. For multiple Holes use the exact numbered keys from
+`inspect`. After removing Hole 2 from a triple, `hole3.diameter` remains
+editable. The editor rejects `hole2.diameter` even though a second
+physical opening exists. A record number alone cannot select a driver
+across revisions. In the [optional name comparison](../formats/h162-holes.md#parameter-names-across-revisions)
+the path to the third diameter stayed fixed, while both offset paths
+changed. The CLI uses the keys from `inspect`.
 
 K7 remains outside native acceptance. The [catalog audit](../formats/h151.md)
 finds two unresolved types in the frozen two-Pad layout. The isolated

@@ -135,10 +135,15 @@ def steps_for_sag(radius, sag):
 
 
 def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
-    book=objects(cgm)
     ss,_,_=read_graph(graph)
     visible=[s for s in ss.values() if s.flag]
     result=visible[-1]
+    return _tessellate(cgm,result,half_steps,sag,min_steps)
+
+
+def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
+    """The section experiment uses quarter-turn outer trims and half-turn bores."""
+    book=objects(cgm)
     root=result.body
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
@@ -167,26 +172,43 @@ def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
                  and unpack('<HHdhhdHH',desc)[2]==r,'blend cylinder')
             for plane,c in ((pa,ca),(pb,cb)):lift(book,plane,c)
         elif book[surface][0]==40:
-            x,y,z,r,lo,hi=cylinder(book,surface)
+            if rounded_section and not flip[f]:
+                from .section_solid import quarter_cylinder
+                x,y,z,r,lo,hi,u0,u1=quarter_cylinder(book,surface)
+            else:
+                x,y,z,r,lo,hi=cylinder(book,surface)
         else:continue
         need(len(loop)==4 and len(paths)==1,'unsupported wall')
         start=payload(book,loop[0][3],24)
         (su,),line=decode_targets(loop[0][3],start,1)
         mode,u,_,_=unpack('<H3d',line)
-        if blend:
+        quarter=rounded_section and not flip[f]
+        if quarter:
+            need(not blend and mode==1 and su==surface and u==u0,'section cylinder')
+            half=round(4*u/(tau*r))
+            need(0<=half<4,'section quadrant')
+            for i,k in ((0,half),(2,half+1)):
+                ref=loop[i][3]
+                (owner,),raw=decode_targets(ref,payload(book,ref,24),1)
+                kind,t,a,b=unpack('<H3d',raw)
+                need(owner==surface and kind==1 and t==(u1 if i else u0) and abs(t-k*tau*r/4)<1e-8
+                     and (a,b)==(lo,hi),'section wall trim')
+        elif blend:
             need(abs(u-u0)<1e-8,'blend seam')
             half=round(4*u/(tau*r))
             need(0<=half<4,'quadrant')
         else:
             half=round(u/(tau*r/2))
-        need(mode==1 and su==surface and (blend or half in (0,1)),'wall seam')
+        need(mode==1 and su==surface and (blend or quarter or half in (0,1)),'wall seam')
         need(half_steps in (16,24),'display resolution')
         n=max(min_steps,steps_for_sag(r,sag)) if sag is not None else half_steps
+        if quarter:n//=2
+        sides=(4 if blend or quarter else 2)*n
         def row(h):
             out=[]
             for j in range(n+1):
-                t=(half*n+j)%((4 if blend else 2)*n)
-                a=t*tau/((4 if blend else 2)*n)
+                t=(half*n+j)%sides
+                a=t*tau/sides
                 dx,dy=(cos(a),sin(a)) if t%n else (round(cos(a)),round(sin(a)))
                 p=f32((x+r*dx,y+r*dy,z+h))
                 sign=-1 if flip[f] else 1
@@ -212,6 +234,15 @@ def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
                 line=edges[e] if dr==7 else edges[e][::-1]
                 need(coords[u]==line[0] and coords[v]==line[-1],'edge winding')
                 points.extend(line[:-1])
+            # A circular boundary borrows its samples from the wall chart.
+            # XY triangulation alone would join a stale rim at Z = 0 to a
+            # raised Pocket floor, leaving a closed but sloping surface.
+            if book[su][0]==39:
+                plane=payload(book,su,39)
+                need(len(plane)>=25,'truncated plane')
+                if plane[24]==0xee:
+                    z=f32(unpack('<3d',plane[:24]))[2]
+                    need(all(p[2]==z for p in points),'display rim outside horizontal plane')
             contours.append(points[::-1] if flip[f] else points)
         if f not in walls:faces[f]=flat(contours)
         expected=Counter()

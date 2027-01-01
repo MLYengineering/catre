@@ -4,14 +4,106 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 **A generated part passed a native edit, Update, save and reopen after restart.** On 27 December 2026 a tester changed the existing driving radius in K5.13 from 15 to 18 mm. CATIA V5R21 SP0 rebuilt the pocket and kept the new geometry on one installation.
 
+## Design a part in the browser
+
+[**Open catre CAD**](https://mlyengineering.github.io/catre/cad/) · [What it does and what CATIA has confirmed](docs/CAD.md)
+
+Sketch with constraints, build pads, pockets, holes, fillets and patterns, and save a native V5R21 CATPart, STEP or STL. Nothing is installed or uploaded. Plates of the tested families are written complete. Other parts are written as a feature tree that CATIA has to build with Update. **No CATIA has opened a part of that second kind yet.**
+
+## The research behind it
+
 [**Explore the plate**](https://mlyengineering.github.io/catre/) · [**Read the native evidence**](docs/NATIVE-RUN-2.md) · [**Start with Python**](#inspect-two-catpart-files-without-catia) · [**SDK plan**](docs/SDK-PLAN.md) · [**Contribute**](CONTRIBUTING.md#first-contributions)
+
+## Compose a plate without CATIA
+
+[Convert a rounded machine part from STEP](formats/h184.md). The
+PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
+and four positioned Holes. Reopen it without STEP, change one corner
+and one diameter, then export and reimport the solid. All 17 dimensions
+agree offline. Native tangency and regeneration remain open.
+
+[Rebuild a real lathe head plate from STEP](formats/h180.md). The
+generated R21 CATPart has a Pad, four positioned Holes and 13 editable
+dimensions. Change both mounting pitches, thickness and diameter in
+one regeneration. A second reader and an independent solid check agree
+offline. Native CATIA acceptance is open for this part.
+
+[STEP import and export](formats/h178-step.md) infer a new tree. Plain
+plates support up to seven through Holes within the mesh budget. The
+20-Hole strip remains a neutral STEP result. Use `--rounded` explicitly
+for the four-corner family.
+
+[Turn a STEP plate into an editable R21 CATPart](formats/h175.md).
+The offline example infers five features and 15 dimensions from one
+solid. Reopen the result and change plate thickness and pocket depth
+together. The original design history is unknown.
+
+[Drill through a moving pocket floor](docs/M5.md#drill-through-a-moving-pocket-floor).
+Deepen a rectangular pocket from 6 to 9 mm. A through hole inside it
+loses 3 mm of wall while its exit stays fixed. The [R21 offline test](formats/h168.md)
+checks which face changed, measures both rims and refuses a wall that
+extends into empty space. A native test is still open.
+
+[Build a mounting plate with a rectangular pocket and three Holes](docs/M5.md#a-mounting-plate-with-a-rectangular-pocket).
+Change the stock height, pocket depth and one blind depth together.
+The [offline check](formats/h166.md) follows each floor, the through
+exit and the sketch dimensions. Turning the rectangle through 90°
+preserves the volume and centroid. The corner check catches the error.
+This design still needs a native edit cycle.
+
+[Choose the depth of each Hole and edit several dimensions together](docs/M5.md#choose-each-hole-and-edit-several-dimensions-together).
+The example exchanges two Hole positions in one regeneration. Either
+single move would put one cutter on top of the other. The
+[offline comparison](formats/h163.md) checks which Hole owns each
+depth even when two edits give the same physical shape.
+
+From a checkout with SciPy, build three Ø10 holes. Remove the middle
+one, check that the original owners survived, then widen Hole 3 to
+Ø14. Each command reads a saved file without a sidecar. Use new file
+names on each run. All dimensions are in mm.
+
+```sh
+python3 -m catre compose --pad 180 110 20 --pocket 15 10 --hole -55 24 10 --hole 12 -32 10 --hole 54 18 10 three.CATPart
+python3 -m catre compose --from-part three.CATPart --remove-hole 2 two.CATPart
+python3 -m tools.ordered162 --compare three.CATPart two.CATPart --removed 2
+python3 -m catre inspect two.CATPart
+python3 -m catre edit two.CATPart hole3.diameter 14 wide.CATPart
+python3 -m catre compose --from-part wide.CATPart --hole 12 -32 10 restored.CATPart
+```
+
+The two-hole revision should list `hole_slots` as `[1, 3]`. The third
+diameter keeps ID 4328 as it moves from row 179 to 140. Reusing the
+old row would select the wrong object or no object. See the [walkthrough](docs/M5.md#remove-the-middle-hole)
+and [offline measurements](formats/h162-holes.md).
+
+[Give Hole 2 a flat bottom](docs/M5.md#edit-a-blind-middle-hole) with
+`--blind-hole 12 -32 10 8` in place of `--hole 12 -32 10`. Editing
+`hole2.depth` to 13 leaves 7 mm of material in this 20 mm plate.
+[The offline check](formats/h162-blind.md) can distinguish a Hole edit
+from a Pocket edit that removes the same volume.
+
+[100 different plate designs](formats/h157.md) passed offline comparisons
+with independent Open CASCADE solids. These cover four operation sequences
+in five generated layouts. A [fifth sequence](formats/h158.md) adds two
+independently positioned Holes. Widening the wrong one preserves volume
+but moves the centroid. [Removing the Pocket](formats/h159.md) gives
+a sixth sequence. Both Holes keep their own dimensions and positions.
+[Removing either Hole](docs/M5.md#remove-one-hole) preserves the other's
+sketch and driving dimensions. [H-162-holes](formats/h162-holes.md) adds two
+three-Hole sequences, with and without a centered Pocket. The composer
+rebuilds canonical documents.
+Acceptance in CATIA and feature insertion into foreign files remain open.
+
+[Three parallel routes](docs/PARALLEL.md) · [M4 native inputs](docs/M4.md) · [M5 generator](docs/M5.md) · [M6 geometry](docs/M6.md)
+
+## Native evidence and limits
 
 | Evidence | What it establishes | What remains open |
 |---|---|---|
 | [Seven generated parts](docs/LADDER.md) | All seven opened, updated and saved. The three older circle controls also took the edit. | Generalization to another installation and other designs. |
 | [K5.13 acceptance](state/native/2026-12-27-r21sp0/) | Volume changed from 172,131.42 to 169,021.24 mm³. After the reported restart the pocket was Ø36 mm, centered, 10 mm deep with a 6 mm roof. | Independent replication of the full cycle. |
 | [Nine native twin saves](formats/h124.md) | With a pending 18 mm dimension the circle and stored wall still measured R15. Five of eight file predictions held. | A [pending Pad thickness change](formats/h125.md) before enabling writes on this layout. |
-| [Eight further examples](docs/FEATURES.md) | A rectangular pocket and seven Hole cases are ready for offline comparison. | All eight still await a native run. |
+| [Session 2](docs/NATIVE-RUN-2.md) | 31 of 32 generated edit pairs passed on the same installation. | K7 failed. No native-source copy reached CATIA. Permission for this student installation was unconfirmed. |
 
 **Help with the next combined test.** [Register interest on another authorized installation](https://github.com/MLYengineering/catre/issues/1) or [compare two Hole sketches without CATIA](CONTRIBUTING.md#compare-two-hole-sketches). We are preparing one coordinated session. Please wait for the [complete package](docs/ROADMAP.md#next-combined-test) before running tests. [Questions for related projects](docs/REFERENCES.md#collaboration-questions) are open to independent readers and CAD engineers.
 

@@ -95,12 +95,13 @@ def check(raw):
     stock = first_pad(cgm,history,{i:v.kind for i,v in e.rows.items()})['stored_mm']
     rec = ops[1]
     h = stock[2]
-    need(stock[:2]==[140,80] and h==chain[0]['target']['mm']==rec['length']['mm'] and
+    # guard76.single also checks both in-plane dimensions against the sketch and a full replay.
+    need(h==chain[0]['target']['mm']==rec['length']['mm'] and
          rec['length'].get('evidence')=='roster only','extent disagreement')
     need(e.s[e.rows[68].end-15:e.rows[68].end]==X('969682')+ref(e.w,'LENGTH')+scalar(h)+X('8149'),
          'length flags')
     bore = Through(*rec['point']['xy'],rec['diameter']['mm'])
-    need(abs(bore.x)+bore.diameter/2<70 and abs(bore.y)+bore.diameter/2<40,'stock perimeter')
+    need(abs(bore.x)+bore.diameter/2<stock[0]/2 and abs(bore.y)+bore.diameter/2<stock[1]/2,'stock perimeter')
     result = bore56.inspect(raw)
     wall, = result['walls']
     info, = result['holes']
@@ -113,7 +114,7 @@ def check(raw):
     need(validate_cache(raw,regions),'display missing')
     guard76.single(raw,regions,e,stock,dict(kind="Through",**vars(bore)))
     return dict(sha256=sha256(raw).hexdigest(),bytes=len(raw),stock_mm=stock,bore_mm=vars(bore),
-                analytic_mm3=(140*80-pi*(bore.diameter/2)**2)*h,signature=topology['signature'],
+                analytic_mm3=(stock[0]*stock[1]-pi*(bore.diameter/2)**2)*h,signature=topology['signature'],
                 tags=tags,wire=wire,section_mm=rec['section_points'][0]['xy'][0],
                 programs=info['spans'],stored_length=rec['length'],wall=wall,native='untested')
 
