@@ -1,0 +1,180 @@
+# What native parts show, as rules for a writer
+
+[Research register](RESEARCH.md) · [The corpus](../formats/h187.md#the-corpus) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
+
+One page for whoever writes a CATPart: what CATIA wrote in public parts, said
+as a rule, with the command that prints the rows and the note that holds the
+counts. Offline. CATIA opened none of our files for this page. A rule says
+what native files look like. It does not say that CATIA refuses the rest.
+
+Base: about 4,050 specifications of R19 to R34, 2,006 designs, 53 producers,
+2,491 pairs of consecutive saves. Released rule by rule. "Checked" means that
+a second program, written without the first, came to the same result.
+
+## References between objects · H-187, checked
+
+1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.
+2. A target with identifier 0 has nothing to hold. Its owner mostly holds 1.
+3. Check a part: `python3 -m tools.seen187 PART`. [Counts](../formats/h187.md#the-number-in-front-of-a-synchronized-input).
+
+Codex found rule 1 independently in [H-195](https://github.com/MLYengineering/catre/blob/0c1f06c1ae184edbd98eb8ea842ccd232e4823e1/formats/h195.md).
+
+## Any object: what its row holds · H-188, its findings on our parts checked
+
+`python3 -m tools.table188 show KIND` prints fields, types, markers, owner and
+targets from up to 50 producers, `--release R19`, `R20` or `R23+` for others.
+`judge PART` compares a part with it. Neither needs the corpus. No finding is
+no promise: the one design that failed in CATIA has none. [Counts](../formats/h188.md).
+
+1. **Hole:** leave out the second `HoleLimit` that nothing owns, with the three rows it owns. No public Hole has one, all seven shipped hole parts do.
+2. **Hole:** `ThdBottomType` holds a number, normally 0, never an empty field. Same seven parts.
+3. Body and properties go together: a `MechanicalTool` with `ResultIN` leading to its `ResultOUT`, or a `HybridBody` with `ResultIN` leading to the body itself. Both are native.
+4. Drop the other leads of H-173 and H-176: a missing `LastReportName`, a constraint naming the axis origin and the order of fields. CATIA does all three. It even reorders the fields of one object between two saves.
+5. One catalogue has one number in front of its type records within a part. Parts differ in that number, so a row moved from another part needs the number of its new part. `graft172.append` copies the donor's.
+6. Type, tag and marker of a field are the same from R19 to R34. Later releases add fields.
+
+## Empty part, sketch, pad, and a writer for any specification · H-192, round trip checked
+
+`tools.empty192.read(spec)` takes a specification stream apart into plain
+values, `write(doc)` puts it together again: byte for byte in 3,781 of 3,781
+parts that read. So a list of rows is a complete description of that stream.
+
+```sh
+python3 -m tools.empty192 write -h      # an empty part, with a sketch, with a circular pad
+python3 -m tools.empty192 rows PART
+```
+
+This is the specification stream only. Solid, history and the container with
+the current identifiers have to match it. [Template, streams, counts](../formats/h192.md).
+
+1. An empty R21 part is 14 rows, 15 with a geometrical set. The first sketch adds 6, always in this order: `PRTSketch`, `SolveManager`, `SketchSupport`, `2DAxis_Origin`, `2DAxis_HDirection`, `2DAxis_VDirection`. The first pad adds 16.
+2. Sketch axes: XY is H (1,0,0), V (0,1,0). YZ is H (0,1,0), V (0,0,1). **ZX is H (−1,0,0), V (0,0,1).** 3,355 of 3,426 sketches, the rest were turned or moved by hand. The plane is written twice, as link `GenerElts` and as nine numbers in `DataBloc`.
+3. A pad that owns its sketch lists it in `_FtrList`, and the body does not. A sketch that stays in the body is not listed in the pad. Both are native.
+4. Numbers below 5,120 take one or two bytes, the numbers 1, 0 and −1 one byte, a word of 49 bytes or more `00` and a four byte length. Dictionary and type table stand in order of first use. Our shipped parts write identifiers near 4,200 in five bytes, which no native part does.
+5. The number in front of a type record is the place of the catalogue in `CATDocumentProperty`. Before the first sketch or pad its catalogue has to be added there.
+6. Smallest part for geometry without a history, such as an import: the empty part and one `Solid` owned by the body.
+
+## Adding a feature to a part · H-189, rules 1 and 2 checked
+
+From 2,425 pairs of saves in which a designer changed a public part.
+`python3 -m tools.revisions189 -h`. [Counts](../formats/h189.md).
+
+1. Look at the main body first. There are two forms and they do not mix:
+
+| | `MechanicalTool` | `HybridBody` |
+|---|---|---|
+| `ResultOUT` of the body | leads to (last solid feature, `ResultOUT`) | does not exist |
+| the sketch belongs to | the body, which lists it | the feature, which lists it |
+| `ResultIN` of the properties | (body, `ResultOUT`) | the body |
+
+2. So in a `MechanicalTool` a new last feature also takes over `ResultOUT` of the body. The transplant leaves it on the earlier feature when the donor did not name it.
+3. `ResultIN` of the new feature leads to (feature before, `ResultOUT`), also if it came first in its donor. Inserted in the middle, the one behind is led to the new one.
+4. `CurrentFeature` of the part leads to the new feature: 203 of 216.
+5. New and changed rows get identifiers above all others and a second no earlier than the latest in the part. Serials go on from the count.
+6. Switching a feature off is `NewActivity` 0 and nothing else. Removing one leads the feature behind it to the result before.
+7. Display entries exist for sketch rows, not for features, parameters, limits or solids.
+
+## Names of faces and edges: fillet, chamfer, sketch on a face · H-190, grammar checked
+
+`python3 -m tools.names190 faces PART` lists the faces a Pad or Pocket has and
+what they are called, `name` prints the rows for a use. [Counts](../formats/h190.md).
+
+A name does not describe geometry. It says which feature made the face and
+from which sketch element.
+
+| Face | Text | Made by |
+|---|---|---|
+| end of a Pad or Pocket, at `EndLimit` | `2(E,2)` | the feature |
+| start, at `StartLimit` | `2(E,1)` | the feature |
+| side face of a sketch element | `2(E,0(E,n))` | the feature, then its sketch. n is the last number of the element's `ReportName` |
+
+1. Rows for a face: `FeatureRSUR` or `FeatureFSUR`, then `BrpRsur`, then `ShortBrpLocation` with the text and the makers. For an edge: `FeatureREDGE`, then `BrpIRedge`, then one such chain for the face on the left and one for the face on the right. Each row is owned by the one above.
+2. A side face is only found while its sketch element keeps its report number. Keep these numbers when a sketch is edited, or every fillet on it loses its edge.
+3. A sketch on a face: `FeatureFSUR`, named by `GenerElts` of the `SketchSupport`, `SupportMode` 4, and the sketch plane at the height of the limit.
+4. The name is older than what uses it. Its identifier is below that of the sketch support in 10,313 of 10,315. E29, the one design that failed in CATIA, has it the other way round. The missing catalogue of H-151 is the other candidate. A corrected part should fix both.
+5. `CurrentResolveScopeInfo` is the number of the support's newest result in the history, so the host needs that result. What to write for a feature without one is open.
+6. Not predicted yet: faces of holes, shafts and ribs, and faces that were split or merged.
+
+## Recipes per feature kind · H-194, rules 1 and 2 checked
+
+`python3 -m tools.recipes194 show Shaft` prints the rows a feature owns, with
+fields, markers, defaults and references. `check PART` compares a part. 25
+kinds: Pad, Pocket, EdgeFillet, Chamfer, Hole, Shaft, CircPattern, Mirror,
+RectPattern, Thread, Remove, MultiPad, Rib, Add, Split, CloseSurface,
+Intersect, UserPattern, Groove, Shell, Slot, Assemble, ThickSurface,
+Thickness, Draft. [Counts, and how well each carries over](../formats/h194.md).
+The last seven rest on few designs. ThickSurface and Thickness did not
+carry over to other producers.
+
+1. **A dimension in force has a driving row:** an `MFparameter` owned by the feature, with `MAvalue` at the dimension. One that only stands there has none. 10,865 of 10,865 pads and pockets.
+2. **Limits of Pad and Pocket:**
+
+| `Type` | | Driving row | `Init` | `OffsetFromSurface` |
+|---:|---|---|---|---|
+| 0, 1 | dimension | yes | unset | not needed |
+| 2 | up to next | no | unset | 0 mm |
+| 3 | up to last | no | unset | 0 mm |
+| 4 | up to plane | no | the plane or flat face | 0 mm or an offset |
+| 5 | up to surface | no | the face | 0 mm |
+| 6 | up through next | no | unset | 0 mm |
+
+   The rows do not tell 2, 3 and 6 apart. Those names are cadmpeg's. Changing the type byte alone leaves a part CATIA never wrote.
+3. `Rev` 0 grows the first limit to the side of the sketch normal, 1 to the other: 271 of 275 against the stored solid. Mirrored extent: `SymRel` holds 2, the second length names it in `Valby` and has no driving row. `Sym` stays 0.
+4. **Shaft, Groove:** first angle 360, second 0, both driven. `Axis` is unset only if the sketch has a centre line.
+5. **EdgeFillet, Chamfer:** the first ribbon holds the size, each ribbon names one edge. Chamfer `Mode` 1 is length and angle, 0 two lengths.
+6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the first, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
+7. **Bodies:** a boolean holds one body in `ToolList`. In a `HybridBody` the boolean owns that body, in a `MechanicalTool` the part keeps it.
+8. **Hole:** `StartLimit.OffsetFromSurface` is always there, 3,315 of 3,315, and missing in our eight. `BottomType` is 2 when the hole ends at something.
+
+With these kinds 926 of 1,028 public designs are covered by kind, with Pad,
+Pocket and Hole 278. Only 152 of them name no face, edge or corner, so the
+names of H-190 are needed for nearly everything.
+
+## Sketch constraints and dimensions · H-191, kinds checked in a sample
+
+`python3 -m tools.constraints191 recipe KIND` prints the complete R21 row,
+with `--reference` for a reference dimension. `check PART` judges a part.
+[Counts and exceptions](../formats/h191.md).
+
+| Solver of catre CAD | In the file, R19 to R22 | Names, in this order |
+|---|---|---|
+| `coincident` | `22` | point and point, line or circle. Two lines: collinear |
+| `horizontal`, `vertical` | `31`, `32` | the line, then the H or V axis of the sketch |
+| `parallel`, `perpendicular` | `28`, `2a` | two lines |
+| `tangent` | `24` | circle and line, or two circles |
+| `concentric` | `23` | two circles, or point and circle |
+| `midpoint` | `33` | point, line |
+| `symmetric` | `2d` | two elements of one kind, then the line |
+| `fix` | `20` | one element. No geometry can confirm this one |
+| `equal` | none before R28 | in R21 two dimensions have to say it |
+| `length` | `25` | the line, which is also the `father` |
+| `distance` | `21` | two elements. Two lines: also keeps them parallel |
+| `distanceX`, `distanceY` | `21` | two points, then the axis they are measured along |
+| `radius`, `diameter` | `2c` | the circle, which is also the `father`. The value is always the radius |
+| `angle` | `26` | two lines. [Side and orientation](../formats/h191.md#the-row) say which angle |
+| no name yet | `2e` | two lines or points at equal distance from a point |
+
+1. The kind is byte 30 of the 52 byte description. In the 65 byte form, R23 and later, it is byte 46 and three higher.
+2. `blocs` repeats `elts`. `father` is the sketch, except for length and radius.
+3. A driving dimension has `mode_integer` 1 and `values` with marker F4. A reference has 2 and E0, and its value leads back to the constraint by `Valby`.
+4. A circle that shows a diameter has `CstAttr_Dimension` 1 and then also `Tolerance`, an empty list, and `Range`, four zeros. An arc mostly has 2 and neither. Our generators write 1 without the two fields.
+5. New constraints go to the end of the sketch's list and of the solver's list.
+6. R21 has no mark for a solved or fully constrained sketch. A sketch with freedom left is normal: 7,004 of 19,398.
+7. Rectangle about the origin: four shared points, four lines, 2 × `31`, 2 × `32`, 2 × `2e` with the origin, 2 × `25`. Located circle: a point, `21` to V, `21` to H, and `2c`.
+
+## Features that are not built yet · H-193, rule 1 checked in a sample
+
+`python3 -m tools.unbuilt193 state PART` lists what is pending, failed or off.
+`compare PART` lists states no public part was seen to hold. [Counts](../formats/h193.md).
+
+1. Open an input only if its target is stale or has another identifier than the one held. The transplant opens more: `python3 -m tools.unbuilt193 settle IN OUT --from SERIAL` takes those marks back. Two checks of `graft172` then fail by design.
+2. A pending feature that is on and was never built is rare in native files: 1 of 484, after a failed update. Of 70 features that were new in a pending save, 69 had a result. So a part that holds only a specification for its features is a state CATIA hardly ever saves. Whether it takes one is the open native question.
+3. A feature that is off, `NewActivity` 0, passes the solid before it through: 1,427 of 1,427. A new feature inserted switched off is a second form to test. It needs an entry in the history with the cells of the feature before.
+4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
+5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
+
+## Coming
+
+Combinations and bodies (H-196), sketch content (H-197), placement (H-198),
+and the test of all of it: public parts rebuilt from their feature tree alone
+and compared with the geometry CATIA stored in them (H-199).

@@ -243,5 +243,13 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-186 | [Can horizontal, vertical and dimensions be written, so that a written sketch is driven again?](H-186.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
+| H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
+| H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |
+| H-189 | [What does CATIA write when a designer changes a real part?](H-189.md) |
+| H-190 | [How does a specification name faces and edges, and can a writer name them too?](H-190.md) |
+| H-191 | [Which constraints does CATIA write in a sketch, and when is a sketch fully constrained?](H-191.md) |
+| H-192 | [What does CATIA write for an empty part, a first sketch and a first pad?](H-192.md) |
+| H-193 | [What does CATIA store for features it has not built?](H-193.md) |
+| H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
 | H-206 | [Do the stored signs fix the orientation of a body without a choice?](H-206.md) |
 | H-207 | [What does a change of one radius change in the stored body?](H-207.md) |

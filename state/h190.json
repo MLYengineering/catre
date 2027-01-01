@@ -1,0 +1,3010 @@
+{
+ "hypothesis": "H-190",
+ "status": "candidate",
+ "catia_tested": false,
+ "releases": "R19 to R34, mostly R21",
+ "counts": "every list of three is rows, designs, producers",
+ "split": "the table is learned from producers with an odd number, and tested on those with an even one. The rules in the program were found by looking at all of them, so the split tests the table, not the idea",
+ "table": {
+  "uses": {
+   "sketch": {
+    "field": "SketchSupport.GenerElts",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": "owner",
+    "producers": 20
+   },
+   "fillet": {
+    "field": "CstEdgeRibbon.ObjectList",
+    "face": "FeatureRSUR",
+    "edge": "FeatureREDGE",
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 10
+   },
+   "chamfer": {
+    "field": "ChamferRibbon.ObjectList",
+    "face": "FeatureRSUR",
+    "edge": "FeatureREDGE",
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 15
+   },
+   "thread": {
+    "field": "Thread.FaceSupport",
+    "face": "FeatureRSUR",
+    "edge": null,
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 5
+   },
+   "thread limit": {
+    "field": "Thread.FaceLimit",
+    "face": "FeatureRSUR",
+    "edge": null,
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 5
+   },
+   "projection": {
+    "field": "R7ProjectedGeometrySet.ImportedGeometry",
+    "face": null,
+    "edge": "FeatureFEDGE",
+    "support": "the feature",
+    "position": "owner",
+    "producers": 18
+   },
+   "fillet edge": {
+    "field": "FeatureIntersectionEdge.AreteInit",
+    "face": null,
+    "edge": "FeatureREDGE",
+    "support": "ResultIN",
+    "position": null,
+    "producers": 12
+   },
+   "limit": {
+    "field": "Limit.Init",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": 2,
+    "producers": 10
+   },
+   "pattern": {
+    "field": "RectPattern.Line1",
+    "face": "FeatureFSUR",
+    "edge": "FeatureFEDGE",
+    "support": "the feature",
+    "position": 2,
+    "producers": 6
+   },
+   "circular pattern": {
+    "field": "CircPattern.Direction",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": 2,
+    "producers": 8
+   },
+   "cut": {
+    "field": "R7IntersectedGeometrySet.ImportedGeometry",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": "owner",
+    "producers": 7
+   },
+   "shell": {
+    "field": "Shell.FaceList",
+    "face": "FeatureRSUR",
+    "edge": null,
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 4
+   },
+   "mirror": {
+    "field": "Mirror.SymPlane",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": 2,
+    "producers": 3
+   },
+   "draft": {
+    "field": "Draft.SupportToDraft",
+    "face": "FeatureRSUR",
+    "edge": null,
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 3
+   },
+   "draft neutral": {
+    "field": "Draft.Neutral",
+    "face": "FeatureRSUR",
+    "edge": null,
+    "support": "ResultIN",
+    "position": 2,
+    "producers": 3
+   },
+   "draft direction": {
+    "field": "PullDir.PullDirSpec",
+    "face": "FeatureFSUR",
+    "edge": null,
+    "support": "the feature",
+    "position": 2,
+    "producers": 3
+   }
+  },
+  "rows": {
+   "FeatureFSUR sketch": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 190,
+    "producers": 17,
+    "of": [
+     255,
+     20
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 948,
+      "value": 269493280
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 950
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "BrpRsur FSUR": {
+    "kind": "BrpRsur",
+    "flag": 8,
+    "designs": 228,
+    "producers": 21,
+    "of": [
+     368,
+     22
+    ],
+    "fields": [
+     {
+      "name": "_Algo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": 11
+     },
+     {
+      "name": "_Support",
+      "type": 26,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "_Strategy",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "None"
+     },
+     {
+      "name": "_Limits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "BrpIRedge": {
+    "kind": "BrpIRedge",
+    "flag": 8,
+    "designs": 210,
+    "producers": 18,
+    "of": [
+     328,
+     18
+    ],
+    "fields": [
+     {
+      "name": "_Algo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": 11
+     },
+     {
+      "name": "_LeftSupport",
+      "type": 26,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "_RightSupport",
+      "type": 26,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "_Strategy",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "None"
+     },
+     {
+      "name": "_BeginLimits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "_EndLimits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "BrpRsur": {
+    "kind": "BrpRsur",
+    "flag": 12,
+    "designs": 217,
+    "producers": 19,
+    "of": [
+     341,
+     20
+    ],
+    "fields": [
+     {
+      "name": "_Algo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": 11
+     },
+     {
+      "name": "_Support",
+      "type": 26,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "_Strategy",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "None"
+     },
+     {
+      "name": "_Limits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "FeatureREDGE fillet": {
+    "kind": "FeatureREDGE",
+    "flag": 8,
+    "designs": 26,
+    "producers": 5,
+    "of": [
+     36,
+     6
+    ],
+    "fields": [
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": 4,
+      "tag": "",
+      "operand": "counter",
+      "value": 2105920,
+      "usual": 8631
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 1045868
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureREDGE chamfer": {
+    "kind": "FeatureREDGE",
+    "flag": 8,
+    "designs": 54,
+    "producers": 10,
+    "of": [
+     83,
+     14
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR thread": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 24,
+    "producers": 4,
+    "of": [
+     43,
+     5
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 51145
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": 2105920,
+      "usual": 51137
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 1045870
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "BrpRsur RSUR": {
+    "kind": "BrpRsur",
+    "flag": 8,
+    "designs": 173,
+    "producers": 15,
+    "of": [
+     299,
+     18
+    ],
+    "fields": [
+     {
+      "name": "_Algo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": 11
+     },
+     {
+      "name": "_Support",
+      "type": 26,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "_Strategy",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "None"
+     },
+     {
+      "name": "_Limits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR thread limit": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 24,
+    "producers": 4,
+    "of": [
+     43,
+     5
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 51164
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": 2105920,
+      "usual": 51156
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 1045871
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFEDGE projection": {
+    "kind": "FeatureFEDGE",
+    "flag": 8,
+    "designs": 159,
+    "producers": 15,
+    "of": [
+     177,
+     18
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 269493280
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "ShortBrpLocation": {
+    "kind": "ShortBrpLocation",
+    "flag": 12,
+    "designs": 307,
+    "producers": 21,
+    "of": [
+     380,
+     23
+    ],
+    "fields": [
+     {
+      "name": "_Label",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 34,
+      "value": null
+     },
+     {
+      "name": "_SpecList",
+      "type": 23,
+      "marker": 224,
+      "mode": 8,
+      "tag": "",
+      "operand": "count",
+      "value": null
+     }
+    ]
+   },
+   "FeatureIntersectionEdge": {
+    "kind": "FeatureIntersectionEdge",
+    "flag": 8,
+    "designs": 65,
+    "producers": 9,
+    "of": [
+     117,
+     12
+    ],
+    "fields": [
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "Resolution",
+      "type": 28,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": 120001,
+      "usual": 4600
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AppliRes",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 4600
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 16785984
+     },
+     {
+      "name": "FirstOperand",
+      "type": 23,
+      "marker": 244,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 952
+     },
+     {
+      "name": "SecondOperand",
+      "type": 23,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 4606
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "AreteInit",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "Numerobis",
+      "type": 28,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": 447,
+      "value": 2000
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     },
+     {
+      "name": "LocationsInit",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "FeatureResInit",
+      "type": 23,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": null
+     },
+     {
+      "name": "InfoInit",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 5,
+      "value": 0
+     },
+     {
+      "name": "ToutesLesAretes",
+      "type": 26,
+      "marker": 244,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "FeatureREDGE fillet edge": {
+    "kind": "FeatureREDGE",
+    "flag": 8,
+    "designs": 103,
+    "producers": 12,
+    "of": [
+     116,
+     12
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureREDGE projection": {
+    "kind": "FeatureREDGE",
+    "flag": 8,
+    "designs": 30,
+    "producers": 10,
+    "of": [
+     33,
+     11
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 270541888
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR limit": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 28,
+    "producers": 10,
+    "of": [
+     33,
+     10
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR pattern": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 11,
+    "producers": 3,
+    "of": [
+     11,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR fillet": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 40,
+    "producers": 5,
+    "of": [
+     75,
+     8
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFEDGE pattern": {
+    "kind": "FeatureFEDGE",
+    "flag": 8,
+    "designs": 8,
+    "producers": 4,
+    "of": [
+     9,
+     5
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR circular pattern": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 1,
+    "producers": 1,
+    "of": [
+     3,
+     2
+    ],
+    "fields": [
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": 2105920,
+      "usual": 7787
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 7801
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR cut": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 37,
+    "producers": 6,
+    "of": [
+     40,
+     7
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 269493280
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR shell": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 7,
+    "producers": 3,
+    "of": [
+     9,
+     4
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR mirror": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 11,
+    "producers": 2,
+    "of": [
+     15,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR circular pattern": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 16,
+    "producers": 6,
+    "of": [
+     16,
+     6
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR limit": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 1,
+    "producers": 1,
+    "of": [
+     1,
+     1
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 950
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR projection": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 10,
+    "producers": 5,
+    "of": [
+     13,
+     6
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 270541888
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 950
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "BrpIRedge list": {
+    "kind": "BrpIRedge",
+    "flag": 8,
+    "designs": 7,
+    "producers": 2,
+    "of": [
+     20,
+     4
+    ],
+    "fields": [
+     {
+      "name": "_Algo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": 11
+     },
+     {
+      "name": "_Strategy",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "None"
+     },
+     {
+      "name": "_BeginLimits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "_EndLimits",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "_Supports",
+      "type": 26,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": "count",
+      "value": null
+     },
+     {
+      "name": "_ManifoldType",
+      "type": 18,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 1,
+      "value": "Edge"
+     }
+    ]
+   },
+   "FeatureRSUR chamfer": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 7,
+    "producers": 3,
+    "of": [
+     10,
+     5
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR draft": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 3,
+    "producers": 3,
+    "of": [
+     4,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR draft neutral": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 3,
+    "producers": 3,
+    "of": [
+     4,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 2105920
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureFSUR draft direction": {
+    "kind": "FeatureFSUR",
+    "flag": 8,
+    "designs": 3,
+    "producers": 3,
+    "of": [
+     4,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 1057312
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   },
+   "FeatureRSUR cut": {
+    "kind": "FeatureRSUR",
+    "flag": 8,
+    "designs": 3,
+    "producers": 3,
+    "of": [
+     3,
+     3
+    ],
+    "fields": [
+     {
+      "name": "_AlgorithmConfiguration",
+      "type": 10,
+      "marker": 224,
+      "mode": null,
+      "tag": "",
+      "operand": 2,
+      "value": null
+     },
+     {
+      "name": "Label",
+      "type": 26,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "Support",
+      "type": 23,
+      "marker": 212,
+      "mode": null,
+      "tag": "",
+      "operand": "identifier",
+      "value": null
+     },
+     {
+      "name": "AdjacentsLabels",
+      "type": 18,
+      "marker": 244,
+      "mode": 4,
+      "tag": "",
+      "operand": 0,
+      "value": null
+     },
+     {
+      "name": "BRepType",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": 947,
+      "value": 270541888
+     },
+     {
+      "name": "CurrentResolveScopeInfo",
+      "type": 28,
+      "marker": 192,
+      "mode": null,
+      "tag": "",
+      "operand": "counter",
+      "value": null,
+      "usual": 949
+     },
+     {
+      "name": "SuperBRep",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 950,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape1",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 952,
+      "value": null
+     },
+     {
+      "name": "IntersectionBRepShape2",
+      "type": 23,
+      "marker": 212,
+      "mode": 4,
+      "tag": "",
+      "operand": 954,
+      "value": null
+     }
+    ]
+   }
+  }
+ },
+ "derived on": {
+  "parts": 2193,
+  "checks": {
+   "chain not remade: limits": [570, 58, 14],
+   "chain not remade: the kind this use rarely has": [1158, 37, 11],
+   "chain not remade: use not in the table": [10470, 234, 18],
+   "chain refused, Pad or Pocket: profile is not one sketch": [1, 1, 1],
+   "chain refused, other: maker not in the part": [1, 1, 1],
+   "chain refused, other: profile is not one sketch": [2, 1, 1],
+   "chain remade, Pad or Pocket: differs": [1425, 69, 13],
+   "chain remade, Pad or Pocket: exact": [16855, 180, 17],
+   "chain remade, Pad or Pocket: exact but for the order of fields or an older result": [8890, 67, 15],
+   "chain remade, other: differs": [2117, 110, 14],
+   "chain remade, other: exact": [5686, 155, 16],
+   "chain remade, other: exact but for the order of fields or an older result": [3768, 70, 11],
+   "exact chain, numbers beside the fields as in the table too: False": [103, 26, 10],
+   "exact chain, numbers beside the fields as in the table too: True": [22438, 220, 17],
+   "faces of a Pad with two lengths, predicted set is the whole set: False": [90, 11, 7],
+   "faces of a Pad with two lengths, predicted set is the whole set: True": [4165, 350, 23],
+   "faces of a Pocket with two lengths, predicted set is the whole set: False": [4, 2, 2],
+   "faces of a Pocket with two lengths, predicted set is the whole set: True": [767, 82, 17],
+   "left and right of an edge of one Pad or Pocket, not predicted: a profile that is not closed": [1731, 3, 2],
+   "left and right of an edge of one Pad or Pocket, not predicted: a shape not read": [186, 10, 7],
+   "left and right of an edge of one Pad or Pocket, predicted: False": [66, 21, 9],
+   "left and right of an edge of one Pad or Pocket, predicted: True": [14978, 168, 19],
+   "name of a Pad or Pocket face in use, predicted: False": [5, 5, 2],
+   "name of a Pad or Pocket face in use, predicted: True": [28485, 237, 21],
+   "name of a merged face is that of a cell of a solid: False": [2621, 34, 12],
+   "name of a merged face is that of a cell of a solid: True": [7876, 76, 16],
+   "scope number is a result of the support: False": [6, 3, 2],
+   "scope number is a result of the support: True": [41742, 366, 22],
+   "scope number is not in the history": [876, 52, 5],
+   "scope number is the newest result of the support: False": [2775, 13, 2],
+   "scope number is the newest result of the support: True": [38973, 366, 22],
+   "selection whose name is not a text": [717, 110, 5],
+   "selection with limits: False": [50373, 377, 23],
+   "selection with limits: True": [570, 58, 14],
+   "single faces of a Pad with two lengths: predicted and not there": [199, 3, 2],
+   "single faces of a Pad with two lengths: predicted and there": [34416, 353, 24],
+   "single faces of a Pad with two lengths: there and not predicted": [46, 9, 6],
+   "single faces of a Pocket with two lengths: predicted and not there": [5, 2, 2],
+   "single faces of a Pocket with two lengths: predicted and there": [4958, 82, 17],
+   "single faces of a Pocket with two lengths: there and not predicted": [1, 1, 1],
+   "sketch on a face: identifier of the face below that of the support: False": [2, 2, 2],
+   "sketch on a face: identifier of the face below that of the support: True": [7155, 255, 20],
+   "sketch on a side face holds the line with that number: False": [32, 2, 2],
+   "sketch on a side face holds the line with that number: True": [1363, 79, 15],
+   "sketch on the end face lies at that limit: False": [64, 5, 2],
+   "sketch on the end face lies at that limit: True": [2972, 117, 18],
+   "sketch on the start face lies at that limit: True": [611, 66, 17],
+   "text read and written again: True": [92287, 385, 23]
+  },
+  "what_differs": {
+   "Pad or Pocket: BrpIRedge: number among its siblings": [7, 1, 1],
+   "Pad or Pocket: BrpIRedge: value of _Algo": [57, 10, 3],
+   "Pad or Pocket: BrpRsur: value of _Algo": [116, 12, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: an older result of the same object": [1120, 4, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: make of AppliRes": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: make of FirstOperand": [95, 4, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: make of IntersectionBRepShape1": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: make of IntersectionBRepShape2": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: make of Label": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: make of SecondOperand": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: make of SuperBRep": [127, 3, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: order of fields": [1056, 24, 7],
+   "Pad or Pocket: FeatureIntersectionEdge: set of fields": [10, 1, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: target of FeatureResInit": [413, 26, 9],
+   "Pad or Pocket: FeatureIntersectionEdge: target of FirstOperand": [119, 6, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: target of LocationsInit": [413, 26, 9],
+   "Pad or Pocket: FeatureIntersectionEdge: value of InfoInit": [413, 26, 9],
+   "Pad or Pocket: FeatureIntersectionEdge: value of Numerobis": [128, 8, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: value of Resolution": [405, 33, 9],
+   "Pad or Pocket: ShortBrpLocation: make of _SpecList": [7, 2, 1],
+   "Pad or Pocket: ShortBrpLocation: order of fields": [4, 1, 1],
+   "Pad or Pocket: selection: an older result of the same object": [1955, 15, 5],
+   "Pad or Pocket: selection: make of AdjacentsLabels": [4, 2, 1],
+   "Pad or Pocket: selection: make of IntersectionBRepShape1": [285, 13, 5],
+   "Pad or Pocket: selection: make of IntersectionBRepShape2": [285, 13, 5],
+   "Pad or Pocket: selection: make of SuperBRep": [285, 13, 5],
+   "Pad or Pocket: selection: order of fields": [7170, 69, 14],
+   "Pad or Pocket: selection: set of fields": [188, 7, 4],
+   "Pad or Pocket: selection: target of Support": [9, 5, 5],
+   "Pad or Pocket: selection: value of BRepType": [4, 3, 2],
+   "Pad or Pocket: selection: value of CurrentResolveScopeInfo": [114, 2, 1],
+   "Pad or Pocket: selection: value of _AlgorithmConfiguration": [267, 19, 5],
+   "Pad or Pocket: serials not in a row": [8, 2, 2],
+   "other: BrpIRedge: value of _Algo": [26, 4, 2],
+   "other: BrpRsur: value of _Algo": [77, 14, 2],
+   "other: FeatureIntersectionEdge: an older result of the same object": [60, 1, 1],
+   "other: FeatureIntersectionEdge: make of AppliRes": [11, 4, 2],
+   "other: FeatureIntersectionEdge: make of FirstOperand": [61, 8, 1],
+   "other: FeatureIntersectionEdge: make of IntersectionBRepShape1": [11, 4, 2],
+   "other: FeatureIntersectionEdge: make of IntersectionBRepShape2": [11, 4, 2],
+   "other: FeatureIntersectionEdge: make of Label": [11, 4, 2],
+   "other: FeatureIntersectionEdge: make of SecondOperand": [11, 4, 2],
+   "other: FeatureIntersectionEdge: make of SuperBRep": [11, 4, 2],
+   "other: FeatureIntersectionEdge: order of fields": [224, 33, 7],
+   "other: FeatureIntersectionEdge: set of fields": [4, 1, 1],
+   "other: FeatureIntersectionEdge: target of FeatureResInit": [165, 20, 6],
+   "other: FeatureIntersectionEdge: target of FirstOperand": [360, 43, 8],
+   "other: FeatureIntersectionEdge: target of LocationsInit": [165, 20, 6],
+   "other: FeatureIntersectionEdge: target of Support": [3, 2, 1],
+   "other: FeatureIntersectionEdge: value of InfoInit": [165, 20, 6],
+   "other: FeatureIntersectionEdge: value of Numerobis": [84, 8, 1],
+   "other: FeatureIntersectionEdge: value of Resolution": [186, 27, 7],
+   "other: selection: an older result of the same object": [1088, 15, 6],
+   "other: selection: make of AdjacentsLabels": [2, 2, 1],
+   "other: selection: make of IntersectionBRepShape1": [105, 21, 7],
+   "other: selection: make of IntersectionBRepShape2": [105, 21, 7],
+   "other: selection: make of SuperBRep": [105, 21, 7],
+   "other: selection: order of fields": [4100, 85, 11],
+   "other: selection: set of fields": [64, 7, 3],
+   "other: selection: target of Support": [1030, 38, 8],
+   "other: selection: value of BRepType": [4, 2, 1],
+   "other: selection: value of CurrentResolveScopeInfo": [231, 2, 1],
+   "other: selection: value of _AlgorithmConfiguration": [165, 24, 4],
+   "other: serials not in a row": [1, 1, 1]
+  }
+ },
+ "tested on": {
+  "parts": 1751,
+  "checks": {
+   "chain not remade: limits": [1066, 61, 11],
+   "chain not remade: the kind this use rarely has": [1041, 77, 7],
+   "chain not remade: use not in the table": [12891, 329, 15],
+   "chain refused, Pad or Pocket: no profile element with report number 11": [4, 1, 1],
+   "chain refused, Pad or Pocket: no profile element with report number 13": [4, 1, 1],
+   "chain refused, Pad or Pocket: profile is not one sketch": [14, 3, 1],
+   "chain refused, other: a dress-up names faces of what goes into it": [4, 1, 1],
+   "chain refused, other: maker not in the part": [4, 2, 2],
+   "chain refused, other: profile is not one sketch": [24, 2, 1],
+   "chain remade, Pad or Pocket: differs": [812, 70, 14],
+   "chain remade, Pad or Pocket: exact": [7795, 247, 14],
+   "chain remade, Pad or Pocket: exact but for the order of fields or an older result": [1275, 113, 11],
+   "chain remade, other: differs": [753, 90, 15],
+   "chain remade, other: exact": [2305, 178, 12],
+   "chain remade, other: exact but for the order of fields or an older result": [422, 77, 8],
+   "exact chain, numbers beside the fields as in the table too: False": [463, 40, 10],
+   "exact chain, numbers beside the fields as in the table too: True": [9637, 284, 11],
+   "faces of a Pad with two lengths, predicted set is the whole set: False": [52, 15, 7],
+   "faces of a Pad with two lengths, predicted set is the whole set: True": [2218, 335, 21],
+   "faces of a Pocket with two lengths, predicted set is the whole set: False": [10, 5, 3],
+   "faces of a Pocket with two lengths, predicted set is the whole set: True": [735, 99, 14],
+   "left and right of an edge of one Pad or Pocket, not predicted: a shape not read": [440, 34, 5],
+   "left and right of an edge of one Pad or Pocket, not predicted: elements that do not meet once": [2, 1, 1],
+   "left and right of an edge of one Pad or Pocket, not predicted: no such face": [4, 1, 1],
+   "left and right of an edge of one Pad or Pocket, predicted: False": [159, 25, 8],
+   "left and right of an edge of one Pad or Pocket, predicted: True": [5168, 214, 16],
+   "name of a Pad or Pocket face in use, predicted: False": [25, 4, 2],
+   "name of a Pad or Pocket face in use, predicted: True": [12438, 281, 18],
+   "name of a merged face is that of a cell of a solid: False": [686, 27, 5],
+   "name of a merged face is that of a cell of a solid: True": [1381, 95, 13],
+   "scope number is a result of the support: False": [20, 3, 1],
+   "scope number is a result of the support: True": [17124, 375, 20],
+   "scope number is not in the history": [44, 12, 4],
+   "scope number is the newest result of the support: False": [203, 12, 4],
+   "scope number is the newest result of the support: True": [16941, 374, 20],
+   "selection whose name is not a text": [143, 15, 4],
+   "selection with limits: False": [27348, 500, 20],
+   "selection with limits: True": [1066, 61, 11],
+   "single faces of a Pad with two lengths: predicted and not there": [6, 3, 3],
+   "single faces of a Pad with two lengths: predicted and there": [21997, 340, 21],
+   "single faces of a Pad with two lengths: there and not predicted": [49, 12, 5],
+   "single faces of a Pocket with two lengths: predicted and there": [6260, 100, 14],
+   "single faces of a Pocket with two lengths: there and not predicted": [10, 5, 3],
+   "sketch on a face: identifier of the face below that of the support: True": [3158, 282, 20],
+   "sketch on a side face holds the line with that number: True": [562, 65, 13],
+   "sketch on the end face lies at that limit: True": [1473, 141, 16],
+   "sketch on the start face lies at that limit: True": [446, 95, 11],
+   "text read and written again: False": [3, 1, 1],
+   "text read and written again: True": [52262, 528, 21]
+  },
+  "what_differs": {
+   "Pad or Pocket: BrpIRedge: number among its siblings": [57, 5, 2],
+   "Pad or Pocket: BrpIRedge: value of _Algo": [12, 3, 2],
+   "Pad or Pocket: BrpRsur: order of fields": [2, 2, 1],
+   "Pad or Pocket: BrpRsur: value of _Algo": [62, 5, 3],
+   "Pad or Pocket: FeatureIntersectionEdge: an older result of the same object": [32, 2, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: make of FirstOperand": [24, 1, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: order of fields": [98, 14, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: target of FeatureResInit": [444, 24, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: target of FirstOperand": [133, 7, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: target of LocationsInit": [444, 24, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: value of CurrentResolveScopeInfo": [8, 1, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: value of InfoInit": [444, 24, 2],
+   "Pad or Pocket: FeatureIntersectionEdge: value of Numerobis": [26, 1, 1],
+   "Pad or Pocket: FeatureIntersectionEdge: value of Resolution": [446, 25, 3],
+   "Pad or Pocket: ShortBrpLocation: make of _SpecList": [31, 7, 1],
+   "Pad or Pocket: ShortBrpLocation: order of fields": [2, 2, 1],
+   "Pad or Pocket: selection: an older result of the same object": [65, 6, 3],
+   "Pad or Pocket: selection: make of IntersectionBRepShape1": [42, 8, 7],
+   "Pad or Pocket: selection: make of IntersectionBRepShape2": [42, 8, 7],
+   "Pad or Pocket: selection: make of SuperBRep": [42, 8, 7],
+   "Pad or Pocket: selection: order of fields": [1224, 111, 12],
+   "Pad or Pocket: selection: set of fields": [186, 23, 4],
+   "Pad or Pocket: selection: target of Support": [6, 2, 2],
+   "Pad or Pocket: selection: value of BRepType": [5, 3, 2],
+   "Pad or Pocket: selection: value of CurrentResolveScopeInfo": [21, 4, 2],
+   "Pad or Pocket: selection: value of _AlgorithmConfiguration": [70, 7, 5],
+   "Pad or Pocket: serials not in a row": [57, 5, 2],
+   "other: BrpIRedge: number among its siblings": [4, 4, 1],
+   "other: BrpIRedge: value of _Algo": [6, 1, 1],
+   "other: BrpRsur: flag": [1, 1, 1],
+   "other: BrpRsur: number among its siblings": [2, 2, 1],
+   "other: BrpRsur: value of _Algo": [10, 2, 1],
+   "other: FeatureIntersectionEdge: an older result of the same object": [26, 3, 1],
+   "other: FeatureIntersectionEdge: make of FirstOperand": [8, 1, 1],
+   "other: FeatureIntersectionEdge: order of fields": [40, 7, 3],
+   "other: FeatureIntersectionEdge: target of FeatureResInit": [20, 4, 2],
+   "other: FeatureIntersectionEdge: target of FirstOperand": [72, 6, 2],
+   "other: FeatureIntersectionEdge: target of LocationsInit": [20, 4, 2],
+   "other: FeatureIntersectionEdge: value of BRepType": [4, 1, 1],
+   "other: FeatureIntersectionEdge: value of CurrentResolveScopeInfo": [2, 1, 1],
+   "other: FeatureIntersectionEdge: value of InfoInit": [20, 4, 2],
+   "other: FeatureIntersectionEdge: value of Numerobis": [8, 1, 1],
+   "other: FeatureIntersectionEdge: value of Resolution": [20, 4, 2],
+   "other: ShortBrpLocation: flag": [1, 1, 1],
+   "other: ShortBrpLocation: make of _SpecList": [27, 7, 1],
+   "other: ShortBrpLocation: order of fields": [3, 2, 2],
+   "other: selection: an older result of the same object": [85, 16, 5],
+   "other: selection: flag": [1, 1, 1],
+   "other: selection: make of IntersectionBRepShape1": [25, 8, 3],
+   "other: selection: make of IntersectionBRepShape2": [25, 8, 3],
+   "other: selection: make of SuperBRep": [25, 8, 3],
+   "other: selection: order of fields": [431, 77, 11],
+   "other: selection: set of fields": [198, 32, 3],
+   "other: selection: target of Support": [374, 44, 10],
+   "other: selection: value of BRepType": [28, 6, 2],
+   "other: selection: value of CurrentResolveScopeInfo": [2, 1, 1],
+   "other: selection: value of _AlgorithmConfiguration": [25, 6, 5],
+   "other: serials not in a row": [6, 5, 1]
+  }
+ },
+ "two saves": {
+  "pairs": 2429,
+  "checks": {
+   "new selection: all its rows are new: True": [2147, 148, 22],
+   "owner gone, selection gone: False": [3, 1, 1],
+   "owner gone, selection gone: True": [956, 69, 16],
+   "owner kept, selection gone": [19, 14, 7],
+   "owner kept, selection kept, same name: False": [10, 6, 4],
+   "owner kept, selection kept, same name: True": [54545, 410, 30]
+  }
+ },
+ "second route": {
+  "how": "R21 only. History read by catre.scope.read_graph, an older program. First count: elements of a sketch and their report numbers by tools.sketch178 over the older row reader. Second count: names taken as plain bytes from the label fields.",
+  "pads_and_pockets_with_two_lengths": {
+   "features": 1692,
+   "history_lists_exactly_the_predicted_faces": 1682,
+   "designs": 181,
+   "producers": 15
+  },
+  "names_of_pad_and_pocket_faces_in_use": {
+   "names": 74088,
+   "listed_in_the_history_as_made_by_that_feature": 73927,
+   "designs": 262,
+   "producers": 15,
+   "designs_with_a_miss": 7
+  }
+ },
+ "counted apart": {
+  "same edge named again in a part, same left and right": "6537 of 6550",
+  "merged faces with several makers in common, support is the oldest": "1736 of 2098, 327 of the others in two designs of one producer",
+  "faces there and not predicted, child a projected element without a number": "95 of 106, 20 designs, 10 producers",
+  "face of a sketch on a face is third in the list of the sketch": "7126 of 10314"
+ }
+}
