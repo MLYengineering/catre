@@ -1728,6 +1728,30 @@ def shown(raw):
 
 # ---------------------------------------------------------------- the one call
 
+def _complete(plan):
+    """The bytes of a part with its solid and display, or None and what stands against it."""
+    try:
+        return _design(plan).build()[0], None
+    except ValueError as exc:
+        why = str(exc)
+    from . import plates
+    try:                                            # the plates of the M5 studies, just as complete
+        raw = plates.build(plan)
+        back, notes = read(raw)
+        demand(not notes and not agrees(plan, back), 'it reads back otherwise')
+        return raw, None
+    except ValueError as exc:
+        return None, f'{why}, and as another plate: {exc}'
+
+
+def complete(plan):
+    """Can this plan be written with its solid and display, so that CATIA shows it without an Update?"""
+    try:
+        return _complete(checked(plan))[0] is not None
+    except ValueError:
+        return False
+
+
 def write(plan, route=None):
     """A CATPart for a plan -> (bytes, report). route: None takes the strongest, or name one."""
     plan = checked(plan)
@@ -1735,12 +1759,9 @@ def write(plan, route=None):
     why = None
     raw = None
     if route != 'specification':
-        try:
-            raw = _design(plan).build()[0]
-            taken = 'complete'
-        except ValueError as exc:
-            why = str(exc)
-            demand(route is None, f'no complete part: {why}')
+        raw, why = _complete(plan)
+        taken = 'complete'
+        demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
         raw, taken = _specification(plan), 'specification'
     back, notes = read(raw)
