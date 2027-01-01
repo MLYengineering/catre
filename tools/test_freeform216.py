@@ -167,6 +167,114 @@ class Sweeps(unittest.TestCase):
         self.assertLess(dist(turn.jacobian(1., .7), normal_by_steps(turn, 1., .7)), 1e-6)
 
 
+class RuledAndOffset(unittest.TestCase):
+    @staticmethod
+    def cone(r=3., swap=False):
+        """Lines from a circle of radius r at z = 0 to one of radius r+3 at z = 4. They are 5 long."""
+        knots, lanes = tuple(k/8 for k in range(17)), [[], [], []]
+        for u in knots:
+            for k, (x, y) in enumerate(((cos(u), sin(u)), (-sin(u), cos(u)), (-cos(u), -sin(u)))):
+                low, top = (r*x, r*y, 0.), ((r+3)*x, (r+3)*y, 4. if k == 0 else 0.)
+                lanes[k].append(top+low if swap else low+top)
+        body = pack('<3I', 17, 5, 17)+b'\4'+pack('<17d', *knots)+b'\1'+b''.join(pack('<6d', *row) for lane in lanes for row in lane)
+        return record(0x39, body+pack('<6d', 0., 2., 0., 5., 0., 5.))
+
+    def test_ruled_is_the_cone(self):
+        s = ff.carrier(None, self.cone(), ())
+        for u, v in ((.3, .2), (1.1, 2.5), (1.9, 4.8)):
+            x, y, z = s.at(u, v)
+            self.assertAlmostEqual(z, .8*v, 9)
+            self.assertAlmostEqual(sqrt(x*x+y*y), 3+.6*v, 7)
+            self.assertLess(dist(s.jacobian(u, v), normal_by_steps(s, u, v)), 1e-6)
+        turned = ff.carrier(None, self.cone(swap=True), ())
+        self.assertGreater(dist(turned.at(1., 0.), s.at(1., 0.)), 4.9)
+
+    def test_a_class_40_names_its_guide(self):
+        g = self.cone()
+        book = b.Book({1: g}, 0, 0, 0)
+        data = b'\x82\x09\x05\1\0'                          # from record 3: two back, one back
+        s = ff.carrier(book, b.Record(3, 0x40, 3, 0, 0, len(data), data), ())
+        self.assertEqual(s.at(1., 2.), ff.carrier(None, g, ()).at(1., 2.))
+
+    def test_offset(self):
+        """Two outward of a cone with half angle atan(3/4): the distance from every ruling is two."""
+        base = ff.carrier(None, self.cone(), ())
+        s = ff.Offset(4, base, 2., base.domain)
+        for u, v in ((.3, .2), (1.1, 2.5), (1.9, 4.8)):
+            x, y, z = s.at(u, v)
+            self.assertAlmostEqual(abs(.8*(sqrt(x*x+y*y)-3)-.6*z), 2, 7)
+            self.assertLess(dist(s.jacobian(u, v), normal_by_steps(s, u, v)), 1e-5)
+        other = ff.Offset(4, base, -2., base.domain)
+        self.assertAlmostEqual(dist(s.at(1., 1.), other.at(1., 1.)), 4, 9)
+
+
+class ReviewOfH216(unittest.TestCase):
+    def test_angle_that_is_not_between_the_rails(self):
+        ff.carrier(None, record(ff.BALL, ball_bytes()), ())
+        for angle in (pi/2+1e-3, pi/2-1e-3):
+            with self.assertRaises(b.Open):
+                ff.carrier(None, record(ff.BALL, ball_bytes(angle=angle)), ())
+
+    def test_slope_of_the_angle(self):
+        data = bytearray(ball_bytes())
+        at = 13+8*3+1+80*3+72                                    # first derivative of the angle at the first knot
+        self.assertEqual(data[at:at+8], pack('<d', 0.))
+        data[at:at+8] = pack('<d', .01)
+        with self.assertRaises(b.Open):
+            ff.carrier(None, record(ff.BALL, bytes(data)), ())
+
+    def test_sweep_is_cut_at_the_knots_under_its_profile(self):
+        """A straight profile on a zigzag of 40 knots. Without the cuts its length comes out wrong."""
+        knots = tuple(float(k) for k in range(41))
+        grid = [[(k, k % 2, 0.), (k, k % 2, 1.)] for k in range(41)]
+        base = ff.carrier(None, record(ff.PATCH, patch_bytes(grid, None, (1, 1), (knots, (0., 1.)))), ())
+        line = b.Pcurve(2, b.LINE, 1, (0., .5), (1., 0.), span=(0., 40.))
+        s = ff.Swept(3, 0x2c, base, line, (0., 40., 0., 1.), way=(0., 0., 1.))
+        self.assertEqual([round(x, 9) for x in s.breaks[0]], list(knots))
+        area = sum((q-p)/2*w*dist(s.jacobian((p+q)/2+x*(q-p)/2, .5), (0., 0., 0.))
+                   for p, q in zip(s.breaks[0], s.breaks[0][1:]) for x, w in b.GAUSS[8])
+        self.assertAlmostEqual(area, 40*sqrt(2), 9)
+
+    def test_curved_line_across_knots(self):
+        circle = b.Pcurve(1, b.CIRCLE, 0, (0., 0.), radius=2., span=(0., 4*pi))
+        found = sorted(b.crossings(circle, 0., 4*pi, ((1.,), (0., 1.))))
+        self.assertEqual([round(t/2*180/pi, 6) for t in found], [30, 60, 150, 180, 300])
+
+    def test_a_surface_that_names_itself(self):
+        data = b'\x01'+pack('<5d', 1., 0., 0., 1., 1.)
+        book = b.Book({3: b.Record(3, 0x31, 3, 0, 0, len(data), data)}, 0, 0, 0)
+        with self.assertRaises(b.Open):
+            b.surface(book, 3)
+
+    def test_arc_number_without_knots(self):
+        c = ff.Ellipse(1, 7, (0., 1.))
+        self.assertEqual(c.parameter(.5, 1), .5)
+        with self.assertRaises(b.Open):
+            c.parameter(.5, 7)
+
+
+class PlaneCurves(unittest.TestCase):
+    def test_circle_with_its_own_factor_is_a_circle(self):
+        """Backwards with the factor -1. Other code may rely on the one class for all circles."""
+        body = pack('<5d', 1., 2., 3., 0., 6.)+b'\0'+pack('<2d', -1., 0.)
+        c = ff.curve(record(0x19, b''), 7, body)
+        self.assertEqual(c, b.Pcurve(1, b.CIRCLE, 7, (1., 2.), radius=3., turn=-1, span=(0., 6.)))
+        self.assertLess(dist(c.at(pi/2*3), (1., -1.)), 1e-12)
+
+    def test_ellipse(self):
+        """On both half axes after a quarter of the angle, whose parameter is not a length."""
+        from math import hypot
+        size = hypot(5, 2)
+        body = pack('<2d', 1., 1.)+b'\5\5'+pack('<7d', 5., 2., pi/2, 0., 3*size, 1., 0.)
+        c = ff.curve(record(0x1a, b''), 7, body)
+        self.assertLess(dist(c.at(0.), (1., 6.)), 1e-12)
+        self.assertLess(dist(c.at(pi/2*size), (-1., 1.)), 1e-12)
+        step = tuple((p-q)/2e-6 for p, q in zip(c.at(2+1e-6), c.at(2-1e-6)))
+        self.assertLess(dist(c.slope(2), step), 1e-8)
+        with self.assertRaises(b.Open):
+            ff.curve(record(0x1a, b''), 7, body[:16]+b'\5\4'+body[18:])
+
+
 @unittest.skipUnless(os.getenv('CATRE_DEV206'), 'no development parts')
 class Native(unittest.TestCase):
     """The same three mistakes on native bodies. Each must fail at the corners, not only in the volume."""
@@ -199,7 +307,14 @@ class Native(unittest.TestCase):
         if change:
             ff.carrier = lambda *a: change(old(*a))
         try:
-            return [b.shape(book, b.solid(book, tag)).gap for book, tag in self.found[kind]]
+            out = []
+            for book, tag in self.found[kind]:
+                try:
+                    out.append(b.shape(book, b.solid(book, tag)).gap)
+                except b.Open:
+                    self.assertIsNotNone(change)        # only a changed body may be refused
+                    out.append(float('inf'))
+            return out
         finally:
             ff.carrier = old
 
