@@ -44,7 +44,7 @@ def cut_journal(cuts,*,on_floor=False):
 
 
 def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.,
-               perimeter=('face0','face1','face2','face3'),reverse_perimeter=()):
+               perimeter=('face0','face1','face2','face3'),reverse_perimeter=(),max_faces=26):
     # The pad and every intermediate result keep their own unchanged shell.
     mark='' if prefix=='cut_' else prefix
     entrance='cut_top' if floor else 'supportplane'
@@ -114,7 +114,7 @@ def append_cut(j,part,prefix,holes,caps,inherited,last,*,floor=0.,
     faces.extend(inherited)
     inherited.extend(added)
     reverse=set(inherited)|{caps['b']}|set(reverse_perimeter)
-    need(6<=len(faces)<=26 and len(set(faces))==len(faces),'unsupported shell')
+    need(6<=len(faces)<=max_faces<=32 and len(set(faces))==len(faces),'unsupported shell')
     signs=sum(1<<(i+4) for i,name in enumerate(faces) if name in reverse)
     width=(len(faces)+4+7)//8
     control=(signs|1).to_bytes(width,'little')+b'\xff\xff'

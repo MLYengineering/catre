@@ -1,14 +1,16 @@
-"""H-238. Centered Pad, positioned through Holes and independent slot Pockets."""
+"""H-238 and H-242. Centered Pad, positioned through Holes and independent slot Pockets."""
 from collections import Counter
 from dataclasses import replace
 
-from . import feature_groups, rounded_sketch, rounded_spec, slot_cgm, slot_sketch
+from . import feature_groups, polygon_spec, rounded_sketch, rounded_spec, section_profile
+from . import slot_cgm, slot_sketch
 from .assembly import indexed
 from .construct import frame, specification
 from .foundation import compact, prefix
 from .graph import compact_at, decode, word
 from .hole_spec import hide_sketches
 from .links import profile_links, references
+from .mixed_geometry import MAX_POLYGON_HOLES
 from .scope import need
 from .sections import end_of
 from .spec_stream import assemble, dictionary, parse
@@ -39,22 +41,8 @@ def _number(objects, links, words, start):
         links[i] = links[i][:8]+tag+links[i][9:]
 
 
-def compose(block, *, identity, plan):
-    """Keep the original Pad and Hole rows. Extend the result chain in slot order."""
-    count = len(plan.slots)
-    need(1 <= count <= 5 and not plan.recesses and all(b.axis == 2 and b.span is None for b in plan.bores),
-         'expected slots and optional through Holes')
-    need(block.height == plan.length and len(plan.section) == 4 and
-         {c.xy for c in plan.section} == {a for a, _ in block.edges()}, 'unexpected Pad stock')
-    # Place Pocket names among compact words, before the variable Hole vocabulary.
-    extra = ('Pocket', 'Depth', 'Tolerance', 'Range')+tuple(w for i in range(1, count+1) for w in slot_sketch.names(i))
-
-    def earlier(words):
-        base, root = identity(words)
-        return replace(base, stamp=base.stamp-160*count), root
-
-    groups, words, base, root = rounded_spec._start(block, earlier, plan, extra, long_series=True,
-                                                   allow_empty=True)
+def _rectangle(block, earlier, plan, extra, groups, words, base, root):
+    """Retain the H-238 Pad and Hole layout, including its legacy ID intervals."""
     if any(c.radius for c in plan.section):
         need(all(c.radius > 0 for c in plan.section), 'expected four rounds')
         draft = rounded_spec.compose(block, identity=earlier, plan=plan, tangencies=True,
@@ -77,13 +65,48 @@ def compose(block, *, identity, plan):
                                                compact(619+4), compact(619+8))
     links = [draft[r.link:r.link_end] for r in stream.rows]
     private = [r.serial for r in stream.rows if r.kind == 'PRTSketch' and r.serial != 15]
+    return objects, links, members, private
+
+
+def compose(block, *, identity, plan):
+    """Keep the original Pad and Hole rows. Extend the result chain in slot order."""
+    count = len(plan.slots)
+    need(1 <= count <= 5 and not plan.recesses and all(b.axis == 2 and b.span is None for b in plan.bores),
+         'expected slots and optional through Holes')
+    polygon = len(plan.section) in section_profile.SHARP_SIDES
+    if polygon:
+        xs, ys = zip(*(c.xy for c in plan.section))
+        need(max(xs) == -min(xs) == block.width/2 and max(ys) == -min(ys) == block.depth/2,
+             'unexpected polygon stock')
+    else:
+        need(len(plan.section) == 4 and {c.xy for c in plan.section} == {a for a, _ in block.edges()},
+             'unexpected Pad stock')
+    need(block.height == plan.length, 'unexpected Pad thickness')
+    # Place Pocket names among compact words, before the variable Hole vocabulary.
+    extra = ('Pocket', 'Depth', 'Tolerance', 'Range')+tuple(w for i in range(1, count+1) for w in slot_sketch.names(i))
+
+    def earlier(words):
+        base, root = identity(words)
+        return replace(base, stamp=base.stamp-160*count), root
+
+    limit = MAX_POLYGON_HOLES if polygon else feature_groups.MAX_THROUGH
+    groups, words, base, root = rounded_spec._start(block, earlier, plan, extra, long_series=True,
+                                                   allow_empty=True, max_through=limit)
+    if polygon:
+        # Hole 11 ends at +741. Place all extra outline IDs in +853..+900.
+        objects, links = polygon_spec._rows(block, plan, base, root, reserve=800)
+        members, private = rounded_spec._through(block, groups, words, base, root, objects, links)
+    else:
+        objects, links, members, private = _rectangle(block, earlier, plan, extra, groups, words, base, root)
+    start = len(objects)
+    # H-238 reserved through +501 for seven Holes. Keep its IDs unchanged.
+    first_slot = base.ident+(1000 if polygon else 600)
     for i, slot in enumerate(plan.slots):
-        # Even with seven Holes the last reserved ID is below base + 600.
-        ctx = replace(base, serial=len(objects)+7, ident=base.ident+600+80*i,
+        ctx = replace(base, serial=len(objects)+7, ident=first_slot+80*i,
                       stamp=base.stamp+300+100*len(groups)+160*i)
         members.extend(slot_sketch.append(block, ctx, slot, root.plane_base, members[-1],
                                           i+1, objects, links))
-    _number(objects, links, words, len(stream.rows))
+    _number(objects, links, words, start)
     root = replace(root, feature_count=1+len(groups)+count, current_index=len(members)-1,
                    result=members[-1][1]+1)
     objects[:14] = prefix(base, root).values()
@@ -102,12 +125,22 @@ def _outline(part, sketch):
     return [s for s in part.links(sketch, '_FtrList') if part.rows[s]['kind'] in ('2DLine', '2DCircle')]
 
 
-def _stock(part, spec):
-    """Recover the corners from axis-aligned support lines, then bind the rounds."""
-    from . import history218, section_profile, section_wire
+def _stock(part, spec, checks, ranks):
+    """Follow polygon starts, or recover rectangular supports and any rounds."""
+    from . import history218, section_wire
 
     profile = _outline(part, 15)
     lines = [part.element(s) for s in profile if part.rows[s]['kind'] == '2DLine']
+    if len(lines) in section_profile.SHARP_SIDES:
+        need(len(lines) == len(profile), 'expected a straight polygon')
+        points = [part.element(part.links(s, 'StartPoint')[0])[1:] for s in profile]
+        # indexed_ring starts on the line arriving at the first corner.
+        # Return the plan from its least corner, independent of edge serials.
+        first = points.index(min(points))
+        corners = tuple(section_profile.Corner(p) for p in points[first:]+points[:first])
+        path = section_wire.segments(section_profile.indexed_ring(corners))
+        polygon_spec._verify_outline(spec, path, part, checks, ranks)
+        return corners
     xs = sorted(x for _, x, _, dx, _, _, _ in lines if dx == 0)
     ys = sorted(y for _, _, y, _, dy, _, _ in lines if dy == 0)
     need(len(lines) == 4 and len(xs) == len(ys) == 2 and xs[0] == -xs[1] < 0 and
@@ -177,7 +210,8 @@ def read_plan(spec):
     count = sum(r.kind == 'Pocket' for r in stream.rows)
     expected = ['PRTSketch', 'Pad']+['Hole']*len(holes)+['PRTSketch', 'Pocket']*count
     need([rows[s].kind for s, _ in roster] == expected and roster[0][0] == 15
-         and 1 <= count <= 5 and len(holes) <= feature_groups.MAX_THROUGH, 'slot body roster')
+         and holes == [r.serial for r in stream.rows if r.kind == 'Hole']
+         and 1 <= count <= 5 and len(holes) <= MAX_POLYGON_HOLES, 'slot body roster')
 
     def end_limit(operation):
         fields = serial_fields(rows[operation], stream.words)
@@ -191,6 +225,11 @@ def read_plan(spec):
     height = end_limit(roster[1][0])
     bores = []
     for i, op in enumerate(holes, 1):
+        suffix = f'_{i}' if i > 1 else ''
+        position = serial_fields(rows[op], stream.words)['Sketch']
+        need(nodes[op].ident == roster[1][1]+92+60*(i-1) and
+             nodes[op].alias == 'Bore_Through'+suffix and nodes[position].alias == 'Position_Bore'+suffix,
+             'numbered Hole binding')
         h = feature_groups._read_hole(spec, stream, rows, nodes, op, height, i)
         need(type(h) is Through, 'expected through Hole')
         bores.append(Bore(2, (h.x, h.y), h.diameter))
@@ -201,7 +240,8 @@ def read_plan(spec):
     radii = radius.observations(spec)
     need({r['circle'] for r in radii} == {s for s in rows if rows[s].kind == '2DCircle'}
          and all(r['radius'] == r['stored'] for r in radii), 'radius driver disagreement')
-    corners = _stock(part, spec)
+    corners = _stock(part, spec, checks, ranks)
+    need(len(corners) != 4 or len(holes) <= feature_groups.MAX_THROUGH, 'too many rectangular Pad Holes')
     slots = []
     for i in range(count):
         (s, uid), (op, _) = roster[2+len(holes)+2*i:4+len(holes)+2*i]

@@ -1,4 +1,4 @@
-"""H-238. Experimental through slot Pockets on a rectangular or rounded Pad."""
+"""H-238, H-242. Through slot Pockets on a rectangle, rounded plate or convex polygon."""
 from dataclasses import replace
 from math import atan2, cos, dist, hypot, isfinite, pi, sin, tau
 from struct import pack
@@ -8,7 +8,7 @@ from .cgm_check import decode_targets, payload
 from .construct import Block
 from .machining import Bore, Plan, Slot
 from .scope import need, unpack
-from .section_profile import Corner
+from .section_profile import Corner, SHARP_SIDES
 
 _TOL = 1e-8
 
@@ -141,27 +141,31 @@ def _base(plan):
     from .through63 import Through
 
     need(isinstance(plan, Plan) and not plan.recesses and isinstance(plan.slots, tuple) and
-         1 <= len(plan.slots) <= 5 and isinstance(plan.section, tuple) and len(plan.section) == 4 and
+         1 <= len(plan.slots) <= 5 and isinstance(plan.section, tuple) and
+         len(plan.section) in (4, *SHARP_SIDES) and
          all(isinstance(c, Corner) and type(c.radius) in (float, int) for c in plan.section),
-         'expected slotted rectangular stock')
-    need(isinstance(plan.bores, tuple) and len(plan.bores) <= 7 and
+         'expected slotted rectangular or polygon stock')
+    polygon = len(plan.section) in SHARP_SIDES
+    wires = mixed_geometry._SLOT_WIRES if polygon else mixed_geometry._WIRES
+    need(isinstance(plan.bores, tuple) and len(plan.bores) <= len(wires) and
          all(isinstance(b, Bore) and b.axis == 2 and b.span is None for b in plan.bores),
-         'expected up to seven through Holes')
+         'expected axial through Holes within the stock limit')
     for bore in plan.bores:
         wire._xy(bore.center)
     points = [wire._xy(c.xy) for c in plan.section]
     xs, ys = zip(*points)
     block = Block(2*max(xs), 2*max(ys), plan.length)
-    expected = block.edges()
-    need(all(pair in expected for pair in zip(points, points[1:]+points[:1])),
-         'expected centered counterclockwise rectangle')
-    if all(c.radius == 0 for c in plan.section):
+    if not polygon:
+        expected = block.edges()
+        need(all(pair in expected for pair in zip(points, points[1:]+points[:1])),
+             'expected centered counterclockwise rectangle')
+    if not polygon and all(c.radius == 0 for c in plan.section):
         bores = [Through(*b.center, b.diameter) for b in plan.bores]
         j = mixed_geometry.journal(block, *bores) if bores else pad.pad_journal(block)
         perimeter = [f'face{i}' for i in range(4)]
     else:
-        j = section_cgm.journal(replace(plan, slots=()))
-        perimeter = [f'outer{i}' for i in range(8)]
+        j = section_cgm.journal(replace(plan, slots=()), slot_stock=polygon)
+        perimeter = [f'outer{i}' for i in range(len(points) if polygon else 8)]
     n = len(plan.bores)
     previous = mixed_geometry._prefix(n)+'result' if n else 'base_result'
     need(j.items[-1].name == 'solid', 'expected terminal stock result')
@@ -191,8 +195,14 @@ def _clearance(plan, i):
     # The slot is the convex hull of its two end discs. Check each against
     # the stock half-planes and each exposed corner quadrant.
     for x, y in (slot.start, slot.end):
-        for corner in plan.section:
+        for k, corner in enumerate(plan.section):
             a, b = corner.xy
+            if len(plan.section) in SHARP_SIDES:
+                # The stock was verified strictly convex and CCW in section_cgm.
+                u, v = plan.section[(k+1) % len(plan.section)].xy
+                gap = (u-a)*(y-b)-(v-b)*(x-a)
+                need(gap > hypot(u-a, v-b)*(r+.001), 'slot reaches polygon side')
+                continue
             dx = (x if a > 0 else -x)-abs(a)+corner.radius
             dy = (y if b > 0 else -y)-abs(b)+corner.radius
             d = hypot(max(dx, 0), max(dy, 0))+min(0, max(dx, dy))

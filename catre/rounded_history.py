@@ -30,6 +30,62 @@ def verify(cgm, spec, graph):
     return report
 
 
+def _pad_parents(book, profile, stock, cells, tag, children, *, polygon):
+    """Trace each Pad wall to the labelled sketch edge sharing its lower rim."""
+    profile_edges = len(profile.nodes)
+    root, = children(profile.body, 91)
+    edges = children(root, 92)
+    need(len(edges) == profile_edges and edges == list(map(tag, profile.nodes)), 'sketch edge order')
+    # Each lower trim and its generating sketch edge share a 2D carrier.
+    # An equal radius or matching coordinates cannot identify that carrier.
+    _, lower, *walls = stock.nodes
+    (_, rim), = face_cycles(book, tag(lower))
+    need(len(rim) == profile_edges, 'stock rim')
+    edge_parents = {}
+    for label, (node, edge, trim) in enumerate(zip(profile.nodes, edges, rim, strict=True), 1):
+        data = cells[node].details
+        flag, size, width = unpack(data, 0, 'BHI')
+        digits = data[7:7+width]
+        # A three-byte header, the counted name and a 14-byte target record.
+        need(flag == 0 and size == 4+width and width in (1, 2) and len(data) == 3+size+14
+             and digits.isdigit() and digits[0] != 48 and int(digits) == label, 'profile label')
+        (_, _, a, b), _ = decode_targets(edge, payload(book, edge, 94), 4)
+        need(all(children(k, 6)[1:] == [trim[3]] for k in (a, b)), 'Pad rim carrier')
+        need(book[trim[3]][0] == (0x18 if polygon or label % 2 else 0x19), 'wrong Pad profile carrier')
+        edge_parents[trim[0]] = node
+    parents = []
+    for wall in walls:
+        (_, cycle), = face_cycles(book, tag(wall))
+        shared, = edge_parents.keys() & {e[0] for e in cycle}
+        parents.append(edge_parents[shared])
+        need(cells[wall].parents == (parents[-1],), 'wrong Pad wall parent')
+    need(set(parents) == set(profile.nodes), 'incomplete Pad wall coverage')
+    return parents
+
+
+def _drill_walls(book, section, tool, cells, tag, children):
+    """Check that the generator and wall belong to this particular drill."""
+    root, = children(section.body, 91)
+    axis, start, end = section.nodes
+    (v0, v1, a, b), _ = decode_targets(tag(axis), payload(book, tag(axis), 94), 4)
+    need(children(root, 92) == [tag(axis)] and (v0, v1) == (tag(start), tag(end))
+         and children(a, 6) == children(b, 6),
+         'Hole section edge')
+    _, _, left, right = tool.nodes
+    need(cells[left].parents == cells[right].parents == (axis,), 'Hole wall generator')
+    # A section from a second Hole can have the same radius and depth.
+    # Its ZX support must still be anchored at this wall's own axis.
+    _, curve = children(a, 6)
+    (plane,), line = decode_targets(curve, payload(book, curve, 24), 1)
+    surface, = {children(tag(n), 95)[0] for n in (left, right)}
+    x, y, _, radius, _, _ = cylinder(book, surface)
+    mode, _, r, du, dv, _, _ = unpack(line, 0, 'H6d')
+    need((mode, r, du, dv) == (0, radius, -1, 0) and
+         unpack(payload(book, plane, 39), 0, '3dB') == (x, y, 0., 0xf3),
+         'Hole section differs from wall')
+    return x, y, radius
+
+
 def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
     chain = confirmed(spec, graph)
     need(2 <= len(chain) <= 1+len(mixed_geometry._WIRES) and chain[0].kind == 'Pad'
@@ -56,10 +112,6 @@ def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
         need(len(faces) == len(set(faces)) and sorted(faces) == sorted(map(tag, s.nodes)),
              'shell differs from history')
 
-    def wire(s):
-        root, = children(s.body, 91)
-        return children(root, 92)
-
     first = chain[0]
     profile, pad, stock = (by_feature[k] for k in (first.sketch, first.operation, first.result))
     profile_edges = len(profile.nodes)
@@ -76,33 +128,8 @@ def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
     shell(stock)
     need(pad.nodes == stock.nodes and len(stock.nodes) == profile_edges+2 and pad.inputs == (profile.serial,),
          'first Pad ownership')
-    edges = wire(profile)
-    need(len(edges) == profile_edges and edges == list(map(tag, profile.nodes)), 'sketch edge order')
-    # Each lower trim and its generating sketch edge share a 2D carrier.
-    # An equal radius or matching coordinates cannot identify that carrier.
-    upper, lower, *walls = stock.nodes
-    (_, rim), = face_cycles(book, tag(lower))
-    need(len(rim) == profile_edges, 'stock rim')
-    edge_parents = {}
-    for label, (node, edge, trim) in enumerate(zip(profile.nodes, edges, rim, strict=True), 1):
-        data = cells[node].details
-        flag, size, width = unpack(data, 0, 'BHI')
-        digits = data[7:7+width]
-        # A three-byte header, the counted name and a 14-byte target record.
-        need(flag == 0 and size == 4+width and width in (1, 2) and len(data) == 3+size+14
-             and digits.isdigit() and digits[0] != 48 and int(digits) == label, 'profile label')
-        (_, _, a, b), _ = decode_targets(edge, payload(book, edge, 94), 4)
-        need(all(children(k, 6)[1:] == [trim[3]] for k in (a, b)), 'Pad rim carrier')
-        need(book[trim[3]][0] == (0x18 if polygon or label % 2 else 0x19), 'wrong Pad profile carrier')
-        edge_parents[trim[0]] = node
-    parents = []
-    for wall in walls:
-        (_, cycle), = face_cycles(book, tag(wall))
-        shared, = edge_parents.keys() & {e[0] for e in cycle}
-        parents.append(edge_parents[shared])
-        need(cells[wall].parents == (parents[-1],), 'wrong Pad wall parent')
-    need(set(parents) == set(profile.nodes), 'incomplete Pad wall coverage')
-
+    parents = _pad_parents(book, profile, stock, cells, tag, children, polygon=polygon)
+    upper, lower = stock.nodes[:2]
     stages = [stock]
     for step in chain[1:]:
         section, tool, result = (by_feature[k] for k in (step.sketch, step.operation, step.result))
@@ -111,23 +138,8 @@ def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
              and result.inputs == (tool.serial, previous.serial), 'wrong Hole predecessor')
         shell(tool)
         shell(result)
-        axis, start, end = section.nodes
-        (v0, v1, a, b), _ = decode_targets(tag(axis), payload(book, tag(axis), 94), 4)
-        need(wire(section) == [tag(axis)] and (v0, v1) == (tag(start), tag(end))
-             and children(a, 6) == children(b, 6),
-             'Hole section edge')
+        _drill_walls(book, section, tool, cells, tag, children)
         top, bottom, left, right = tool.nodes
-        need(cells[left].parents == cells[right].parents == (axis,), 'Hole wall generator')
-        # A section from a second Hole can have the same radius and depth.
-        # Its ZX support must still be anchored at this wall's own axis.
-        _, curve = children(a, 6)
-        (plane,), line = decode_targets(curve, payload(book, curve, 24), 1)
-        surface, = {children(tag(n), 95)[0] for n in (left, right)}
-        x, y, _, radius, _, _ = cylinder(book, surface)
-        mode, _, r, du, dv, _, _ = unpack(line, 0, 'H6d')
-        need((mode, r, du, dv) == (0, radius, -1, 0) and
-             unpack(payload(book, plane, 39), 0, '3dB') == (x, y, 0., 0xf3),
-             'Hole section differs from wall')
         exit_face, entrance, *retained = result.nodes
         for old, cap, new in ((upper, top, exit_face), (lower, bottom, entrance)):
             need(cells[cap].parents == cells[new].parents == (old,)

@@ -47,6 +47,10 @@ def _other(source, plan, width):
 def _third_party(exe, raw, plan):
     """Check the selected sketch and arc limits in the Rust reader's neutral design."""
     (design, _, _), findings = reader141._read(exe, raw)
+    return _slot_picks(design, findings, plan)
+
+
+def _slot_picks(design, findings, plan):
     ops = [f['definition']['operation'] for f in design['features'] if 'operation' in f['definition']]
     solids = [op for op in ops if op['kind'] in ('hole', 'extrude')]
     need([op['kind'] for op in solids] ==

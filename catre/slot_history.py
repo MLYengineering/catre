@@ -1,12 +1,12 @@
 """Pad, through drills and an ordered sequence of profiled through Pockets."""
-from . import k1, mixed_geometry, slot_cgm
+from . import k1, mixed_geometry, rounded_history, section_wire, slot_cgm
 from .cgm_check import counted, decode_targets, face_cycles, objects, payload
 from .lineage import confirmed
 from .scope import need, read_graph
 
 
 def history(cgm, spec, identity, j):
-    sides = 8 if 'outer7' in j.ids else 4
+    sides = sum(f'outer{i}' in j.ids for i in range(8)) or 4
 
     def append(scope, cell, support, features, previous, faces):
         cuts = [i for i, kind in features.items() if kind == 'Pocket']
@@ -81,7 +81,14 @@ def verify(cgm, spec, graph, plan):
         sketches.append(sketch.body)
         stages.append(result)
         if i == 0:
-            need(tool.nodes == result.nodes and tool.inputs == (sketch.serial,), 'Pad ancestry')
+            sides = 8 if any(c.radius for c in plan.section) else len(plan.section)
+            need(tool.nodes == result.nodes and tool.inputs == (sketch.serial,) and
+                 len(sketch.nodes) == sides and len(tool.nodes) == sides+2, 'Pad ancestry')
+            need(len(cells) == 29+2*sides+33*holes+24*slots, 'history allocation count')
+            if len(plan.section) > 4:
+                edges = section_wire.read_wire(book, sketch.body)
+                need([e.end for e in edges] == [c.xy for c in plan.section], 'wrong polygon wire')
+                rounded_history._pad_parents(book, sketch, result, cells, tag, children, polygon=True)
             continue
         previous = stages[-2]
         need(tool.inputs == (previous.serial, sketch.serial) and
@@ -91,8 +98,9 @@ def verify(cgm, spec, graph, plan):
                  children(tag(child), 95)[0] == children(tag(parent), 95)[0], 'cap ancestry')
         if step.kind == 'Hole':
             walls = tool.nodes[2:]
-            need(len(walls) == 2 and all(cells[w].parents == (sketch.nodes[0],) for w in walls),
-                 'Hole wall generator')
+            x, y, radius = rounded_history._drill_walls(book, sketch, tool, cells, tag, children)
+            bore = plan.bores[i-1]
+            need((x, y) == bore.center and 2*radius == bore.diameter, 'wrong Hole occurrence')
         else:
             slot = plan.slots[i-holes-1]
             edges = slot_cgm.read_edges(book, sketch.body)

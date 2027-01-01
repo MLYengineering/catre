@@ -31,6 +31,9 @@ def _prefix(number):
 # Internal CGM names follow physical cut order, independent of the retained
 # specification numbers. A new second cut may still be Hole 3 in the editor.
 _WIRES = ('', 'second_', 'third_', 'fourth_', 'fifth_', 'sixth_', 'seventh_')
+# H-242. Keep the seven-Hole limits of the older standalone routes.
+MAX_POLYGON_HOLES = 11
+_SLOT_WIRES = _WIRES + tuple(f'drill{i}_' for i in range(len(_WIRES)+1, MAX_POLYGON_HOLES+1))
 
 
 def journal(pocket, through, second=None, *more, on_floor=False):
@@ -124,12 +127,15 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         exit_face, entry, *carried = faces
         key = previous+1
     holes = ops[1+int(pocket):]
-    count = sum(wire+'section' in ids for wire in _WIRES)
-    need(len(holes) == count and all(k == 'Hole' for _, k in holes), 'Hole history count')
+    allowed = _SLOT_WIRES if then is not None and not pocket else _WIRES
+    wires = tuple(w for w in _SLOT_WIRES if w+'section' in ids)
+    count = len(wires)
+    need(wires == allowed[:count] and len(holes) == count and all(k == 'Hole' for _, k in holes),
+         'Hole history count')
     for n, (op, _) in enumerate(holes):
         prefix = _prefix(n+1+int(pocket))
         mark = '' if prefix == 'cut_' else prefix
-        wire = _WIRES[n]
+        wire = wires[n]
         need(features.get(op+1) == 'Solid' and features.get(op+13) == 'PRTSketch'
              and all(features.get(i) == 'SketchSupport' for i in (op-9, op+15)),
              'unexpected Hole supports')

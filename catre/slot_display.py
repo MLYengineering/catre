@@ -1,4 +1,4 @@
-"""H-238. Through slots in the experimental R21 display, in local mm.
+"""H-238, H-242. Through slots in the experimental R21 display, in local mm.
 
 The tessellator sees only the serialized CGM. Check the result against the
 machining plan by reading the two rims, signed walls and triangle material.
@@ -14,7 +14,7 @@ from .display_mesh import _tessellate, steps_for_sag
 from .k59_measure import single
 from .scope import need, read_graph
 from .section_display import _measure
-from .section_profile import tangent
+from .section_profile import SHARP_SIDES, tangent
 
 
 def mesh(cgm, solid, feature):
@@ -57,9 +57,20 @@ def _material(plan, bounds):
         angle = delta(radius)
         return pi*radius**2*sin(angle)/angle
 
-    x, y, _, u, v, _ = bounds
-    area = (u-x)*(v-y)
-    moments = [area*(x+u)/2, area*(y+v)/2]
+    if len(plan.section) in SHARP_SIDES:
+        # The bounding box fills in bevels. Integrate the actual stock
+        # as oriented triangles about the origin before any cuts.
+        ring = [c.xy for c in plan.section]
+        area, moments = 0., [0., 0.]
+        for a, b in zip(ring, ring[1:]+ring[:1]):
+            signed = (a[0]*b[1]-a[1]*b[0])/2
+            area += signed
+            for i in range(2):
+                moments[i] += signed*(a[i]+b[i])/3
+    else:
+        x, y, _, u, v, _ = bounds
+        area = (u-x)*(v-y)
+        moments = [area*(x+u)/2, area*(y+v)/2]
 
     def remove(size, center):
         nonlocal area
@@ -86,7 +97,13 @@ def _material(plan, bounds):
 
 
 def _check(plan, report):
-    need(plan.slots and len(plan.section) == 4 and not plan.recesses
+    from .feature_groups import MAX_THROUGH
+    from .slot_spec import MAX_POLYGON_HOLES
+
+    polygon = len(plan.section) in SHARP_SIDES and not any(c.radius for c in plan.section)
+    need(1 <= len(plan.slots) <= 5 and not plan.recesses
+         and (polygon or len(plan.section) == 4)
+         and len(plan.bores) <= (MAX_POLYGON_HOLES if polygon else MAX_THROUGH)
          and all(h.axis == 2 and h.span is None for h in plan.bores), 'slotted display plan')
     xy = lambda point: list(map(single, point))
     expected = sorted([*sorted((xy(s.start), xy(s.end))), single(s.width)] for s in plan.slots)

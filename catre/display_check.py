@@ -107,12 +107,18 @@ def check(scene,reps):
     used=set()
     outer=[]
     for _,chart,_ in f:
-        need(scene[p]==1 and scene[p+3]==255,'face header')
+        need(scene[p]==1,'face header')
         kind,parts=scene[p+1:p+3]
-        need(kind in (66,74,76) and (kind==66)==bool(chart),'face geometry')
+        need(kind in (66,74,75,76) and (kind==66)==bool(chart),'face geometry')
+        single=0
+        if kind==0x4b:
+            single,parts=parts,scene[p+3]
+            need(width==2 and 0<single<255 and 0<parts<=64,'mixed face counts')
+            p+=1
+        need(scene[p+3]==255,'face header')
         total=unpack_from('<I',scene,p+4)[0]
         p+=8 if chart else 20
-        counts=list(scene[p:p+parts]);p+=parts
+        counts=[3]*single+list(scene[p:p+parts]);p+=parts
         need(sum(counts)==total and min(counts)>=3,'face lengths')
         seen=Counter()
         for size in counts:

@@ -58,7 +58,7 @@ def _samples(scene, *, slotted=False):
     m, p = length(p)
     # Sharp sections leave one sample per corner on each cap outside
     # the radial normal prefix. On rounded sections all samples are smooth.
-    allowed = (4,) if slotted else SHARP_SIDES
+    allowed = (4, *SHARP_SIDES) if slotted else SHARP_SIDES
     need(0 < m <= n <= 65535 and (n == m or n-m in (2*s for s in allowed))
          and scene[p:p+4] == bytes(4),
          'section normal coverage')
@@ -131,13 +131,13 @@ def _topology(faces, edges, points, triangles, smooth, *, slotted=False):
     result = dict(signed_quarters=quarters, bores=bores, euler_characteristic=euler)
     if slotted:
         result['slots'] = slots
-        n = (4 if len(points) != smooth else 8)+2*len(bores)+4*len(slots)
+        n = ((len(points)-smooth)//2 or 8)+2*len(bores)+4*len(slots)
         need(len(faces) == n+2 and len(edges) == 3*n, 'slotted display topology')
     if len(points) != smooth:
         low, high = (sorted([x, y] for x, y, z in points[smooth:] if z == h) for h in levels)
         sides = len(low)
         walls_count = sides+2*len(bores)+4*len(slots)
-        need(not quarters and (sides == 4 if slotted else sides in SHARP_SIDES)
+        need(not quarters and (sides in SHARP_SIDES or slotted and sides == 4)
              and low == high and len(faces) == walls_count+2
              and len(edges) == 3*walls_count, 'sharp section display topology')
         result['sharp_corners'] = low
@@ -173,7 +173,8 @@ def _measure(data, solid, feature, *, slotted=False):
                 if not faces[i][1] and opposite and opposite[-1] < 0:
                     reversed_planes.add(faces[i][0])
     for ids, chart in _triangles(scene, p, faces, points, bounds[5], {}, {}, check_normals=True,
-                                 reversed_planes=reversed_planes):
+                                 reversed_planes=reversed_planes,
+                                 mixed_caps=slotted and len(points)-len(normals)>8):
         triangles.append(ids)
         if chart:
             cx, cy, _, ax, ay, r = chart

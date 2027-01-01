@@ -115,17 +115,32 @@ def components(mesh,*,section=False,slotted=False):
         fans=as_fans(runs,limit=64) if len(runs)>1 else []
         # A fan and a strip each cost two extra indices per run. Pick the
         # shorter encoding on wide slotted caps, retaining fans for ties.
-        strips=[]
+        strips,singles=[],[]
         if slotted and wide and len(runs)>1:
-            strips=_strips(runs,len(fans)-1 if fans else 64)
+            # A sharp polygon leaves two points per corner outside the
+            # smooth prefix. Preserve the existing rectangular encoding.
+            polygon=len(points)-len(radials)>8
+            strips=_strips(runs,len(fans)-1 if fans else (254 if polygon else 64))
+            if len(strips)>64:
+                # The short-record reader caps the size table at 64. Use
+                # the mixed planar form (0x4b) for this whole face. Place
+                # individual triples first, then up to 64 connected strips.
+                other,strips=strips,[]
+                for run in other:
+                    if len(run)>3 and len(strips)<64:
+                        strips.append(run)
+                    else:
+                        singles.extend(triangles(run))
+                need(0<len(singles)<255,'cap triangle limit')
         need(strips or fans or len(runs)==1,'cap representation')
         groups=strips or fans or runs
-        strip=[p for seq in groups for p in seq]
+        strip=[p for seq in singles+groups for p in seq]
         _,_,ctr,half,r=box(strip)
         reps.extend(LE(tag))
         if planar:
             reps.extend(X('02003332'))
-            prefix=bytes((1,76 if fans and not strips else 74,len(groups),255))+LE(len(strip))+floats(*normal(*strip[:3]))
+            header=(1,75,len(singles),len(strips),255) if singles else (1,76 if fans and not strips else 74,len(groups),255)
+            prefix=bytes(header)+LE(len(strip))+floats(*normal(*strip[:3]))
         else:
             x,y,rad=walls[tag]
             reps.extend(X('1a003333')+pack('>6f',x,y,ctr[2],0.,0.,signs[tag]*rad))

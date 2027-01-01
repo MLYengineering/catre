@@ -16,9 +16,11 @@ from .scope import need
 from .through63 import Through
 
 
-def _stock(plan, *, signed=False, polygon=False):
+def _stock(plan, *, signed=False, polygon=False, slot_stock=False):
+    need(not slot_stock or polygon, 'extended drilling requires a convex polygon')
+    wires = mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
-         and len(plan.bores) <= len(mixed_geometry._WIRES), 'expected a Pad with up to seven bores only')
+         and len(plan.bores) <= len(wires), 'expected a Pad within the through Hole limit')
     counts = section_profile.SHARP_SIDES if polygon else (4, 6, 8) if signed else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
@@ -132,12 +134,13 @@ def _wall(j, i, edges, height):
     j.add(f'outer{i}', 0x5f, [surface, f'side{i}'], b'\1\0', counted=True)
 
 
-def journal(plan):
-    """Build the stock and retain the result of each physical cut."""
+def journal(plan, *, slot_stock=False):
+    """Retain the result of each cut. Only slotted polygon stock permits 8–11 Holes."""
     polygon = (isinstance(plan, Plan) and isinstance(plan.section, tuple)
                and len(plan.section) in section_profile.SHARP_SIDES
                and all(isinstance(c, section_profile.Corner) and c.radius == 0 for c in plan.section))
-    block = _stock(plan, signed=True, polygon=polygon)
+    block = _stock(plan, signed=True, polygon=polygon, slot_stock=slot_stock)
+    wires = mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
     j = pad.base_journal()
     edges = section_wire.add_wire(j, section_profile.indexed_ring(plan.section))
     cutters = _tools(plan, block, edges)
@@ -166,9 +169,9 @@ def journal(plan):
     for i, tool in enumerate(cutters):
         prefix = mixed_geometry._prefix(i+1)
         section = Through(tool.x, tool.y, tool.radius*2).section()
-        sections[prefix+'circle'] = (section, mixed_geometry._WIRES[i], True)
+        sections[prefix+'circle'] = (section, wires[i], True)
         k1.append_cut(j, tool, prefix, holes, caps, inherited, i+1 == len(cutters),
-                      perimeter=perimeter, reverse_perimeter=reverse)
+                      perimeter=perimeter, reverse_perimeter=reverse, max_faces=32 if slot_stock else 26)
     return mixed_geometry._with_sections(j, sections)
 
 

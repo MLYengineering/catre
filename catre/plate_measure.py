@@ -190,7 +190,8 @@ def _facet_normal(a, b, c, normal, chart):
              'display plane normal')
 
 
-def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False, reversed_planes=()):
+def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False,
+               reversed_planes=(), mixed_caps=False):
     """Decode byte-sized run lengths with u8 or big-endian u16 point ranks."""
     width = 2 if len(points) >= 255 else 1
     need(scene[p+4:p+8] in (bytes.fromhex('00 03 02 0a'), bytes.fromhex('00 04 02 0a')) and scene[p+8] == len(faces),
@@ -198,7 +199,13 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check
     p += 9
     for face, chart, direction in faces:
         lead, kind, runs, flag = unpack(scene, p, '4B')
-        need((lead, flag) == (1, 255) and runs and kind in (66, 74, 76)
+        singles = 0
+        if kind == 0x4b:
+            singles, runs, flag = runs, flag, unpack(scene, p+4, 'B')[0]
+            need(mixed_caps and width == 2 and 0 < singles < 255 and 0 < runs <= 64,
+                 'display mixed counts')
+            p += 1
+        need((lead, flag) == (1, 255) and runs and kind in (66, 74, 75, 76)
              and (kind == 66) == bool(chart), 'display facet')
         total = count(scene, p+4)
         if check_normals:
@@ -215,8 +222,8 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check
             side, normal = window_faces[face]
             need(not chart and unpack(scene, p+8, '3f') == normal, 'display rectangular Pocket normal')
         p += 8 if chart else 20
-        sizes = scene[p:p+runs]
-        need(len(sizes) == runs and min(sizes) >= 3 and max(sizes) < 255 and sum(sizes) == total
+        sizes = bytes([3])*singles+scene[p:p+runs]
+        need(len(sizes) == singles+runs and min(sizes) >= 3 and max(sizes) < 255 and sum(sizes) == total
              and p+runs+width*total <= len(scene), 'display strip lengths')
         p += runs
         refs = unpack_from(f'>{total}H', scene, p) if width == 2 else scene[p:p+total]

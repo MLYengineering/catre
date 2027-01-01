@@ -7,7 +7,7 @@ from struct import error as StructError, unpack
 from time import time
 
 from . import body_modes, display, machining, q2, slot_cgm, slot_display, slot_history
-from . import slot_reference, slot_spec, structure_check
+from . import feature_groups, section_profile, section_wire, slot_reference, slot_spec, structure_check
 from .check_document import read_regions
 from .construct import Block
 from .document import project
@@ -19,22 +19,37 @@ from .spec_stream import parse
 
 
 def _local(plan):
-    need(isinstance(plan, machining.Plan) and type(plan.section) is tuple and len(plan.section) == 4
-         and not plan.recesses and 1 <= len(plan.slots) <= 5 and len(plan.bores) <= 7,
-         'expected rectangular stock with through slots')
+    need(isinstance(plan, machining.Plan) and type(plan.section) is tuple
+         and all(isinstance(c, section_profile.Corner) for c in plan.section)
+         and type(plan.bores) is tuple and all(isinstance(b, machining.Bore) for b in plan.bores)
+         and type(plan.slots) is tuple and all(isinstance(s, machining.Slot) for s in plan.slots)
+         and not plan.recesses and 1 <= len(plan.slots) <= 5, 'expected through slots')
+    polygon = len(plan.section) in section_profile.SHARP_SIDES
+    limit = slot_spec.MAX_POLYGON_HOLES if polygon else feature_groups.MAX_THROUGH
+    need((len(plan.section) == 4 or polygon and all(c.radius == 0 for c in plan.section))
+         and len(plan.bores) <= limit, 'unsupported slotted stock or Hole count')
+    if polygon:
+        # A reflected STEP axis can put -0.0 on a centreline. Use the
+        # same zero as the coordinate read back from a sketch.
+        def point(pair):
+            return tuple(0. if v == 0 else v for v in section_wire._xy(pair))
+
+        plan = replace(plan, section=tuple(replace(c, xy=point(c.xy)) for c in plan.section),
+                       bores=tuple(replace(b, center=point(b.center)) for b in plan.bores),
+                       slots=tuple(replace(s, start=point(s.start), end=point(s.end)) for s in plan.slots))
     # STEP may traverse the outer wire from either side. Keep the radius
     # attached to its own vertex while normalizing winding and start.
     corners = plan.section
     if sum(a.xy[0]*b.xy[1]-a.xy[1]*b.xy[0] for a, b in zip(corners, corners[1:]+corners[:1])) < 0:
         corners = corners[::-1]
-    first = min(range(4), key=lambda i: corners[i].xy)
+    first = min(range(len(corners)), key=lambda i: corners[i].xy)
     return replace(plan, section=corners[first:]+corners[:first], pose=_LOCAL)
 
 
 def _render(plan, identity):
     journal = slot_cgm.journal(plan)
-    x, y = plan.section[0].xy
-    block = Block(-2*x, -2*y, plan.length)
+    xs, ys = zip(*(c.xy for c in plan.section))
+    block = Block(2*max(xs), 2*max(ys), plan.length)
     entries = project(identity, 'Section.CATPart', block, check=parse,
                       make=partial(slot_spec.compose, plan=plan), product_id=identity.line_id+1600)
     raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,

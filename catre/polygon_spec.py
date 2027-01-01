@@ -51,20 +51,18 @@ def _rules(path, edges, points):
                 yield 33, (axis, start), abs(coordinate)
 
 
-def compose(block, *, identity, plan):
+def _rows(block, plan, base, root, reserve):
+    """Make just the polygon group, allocating extra IDs after the reserved Hole range."""
     path = _path(plan)
     n = len(path)
     edges, points, ties = _slots(n)
-    groups, words, base, root = rounded_spec._start(block, identity, plan, long_series=True)
     plain = specification(block, base, 'Sketch_Block', 'Pad_Block', base.stamp-13, base.group)
     rows = dict(enumerate(plain.values(), 15))
     rel = dict(enumerate(profile_links(base), 15))
     key = base.ref
 
     def oid(s):
-        # Hole 7 starts at base+453, the first extended sketch ID in
-        # the short layout. Reserve through base+501 on longer series.
-        return base.ident+(500 if len(groups) > 4 else 400)+s
+        return base.ident+reserve+s
 
     def add(s, ordinal, kind, role, code, ident, attrs, items):
         rule = kind == 'ConstraintDYS'
@@ -124,24 +122,28 @@ def compose(block, *, identity, plan):
                                                                     for i in range(3)])), ('AbsoluteAxis', 17)])
     objects = list(prefix(base, root).values())+[rows[s] for s in range(15, max(rows)+1)]
     links = [None]*14+[rel[s] for s in range(15, max(rows)+1)]
+    return objects, links
+
+
+def compose(block, *, identity, plan):
+    groups, words, base, root = rounded_spec._start(block, identity, plan, long_series=True)
+    # Hole 7 starts at base+453, the first extended sketch ID in the short layout.
+    objects, links = _rows(block, plan, base, root, 500 if len(groups) > 4 else 400)
     return rounded_spec._finish(block, groups, words, base, root, objects, links)
 
 
-def _verify(spec, plan):
+def _verify_outline(spec, path, part, checks, ranks):
     from tools import constraints191
 
-    path = _path(plan)
     n = len(path)
     edges, points, ties = _slots(n)
     need(history218._check_profile(spec, 15, path) == edges, 'polygon line order')
-    part = constraints191.Part(spec)
     need(not part.unread, 'incomplete polygon readback')
     # Distinct point handles at a shared corner have equal coordinates.
     # Checking their locations alone would allow exchanging both bindings.
     for i, line in enumerate(edges):
         need(part.links(line, 'StartPoint') == [points[2*i]]
              and part.links(line, 'EndPoint') == [points[2*i+1]], 'polygon endpoint binding')
-    checks, ranks = constraints191.check(part)
     need(all(not failures for _, _, failures in checks.values()), 'polygon constraint references')
     rank = ranks[15]
     actual = part.constraints(15)
@@ -161,6 +163,14 @@ def _verify(spec, plan):
         counts[constraints191.KINDS[kind]] += 1
     return dict(outline=rank, constraints=dict(counts), checked_pad_relations=len(actual),
                 geometric_fits=checks['the geometry fits the constraint'][0])
+
+
+def _verify(spec, plan):
+    from tools import constraints191
+
+    path = _path(plan)
+    part = constraints191.Part(spec)
+    return _verify_outline(spec, path, part, *constraints191.check(part))
 
 
 def verify(raw, plan):

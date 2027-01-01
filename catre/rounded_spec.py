@@ -79,12 +79,12 @@ def _outline(base, objects, links, drivers):
         links.append(_link(base, 28, (15, 2), items))
 
 
-def _start(block, identity, plan, extra=(), *, long_series=False, allow_empty=False):
+def _start(block, identity, plan, extra=(), *, long_series=False, allow_empty=False,
+           max_through=feature_groups.MAX_THROUGH):
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
     if groups or not allow_empty:
-        feature_groups.validate_groups(groups)
-    # validate_groups checks the common one-to-seven bound. The signed
-    # re-entrant outline still reserves IDs for only four Hole groups.
+        feature_groups.validate_groups(groups, max_through=max_through)
+    # The signed re-entrant outline reserves IDs for only four Hole groups.
     need(long_series or len(groups) <= 4, 'expected one to four through Holes')
     feature_groups._validate_cuts(block, None, groups)
     names = (PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block', '2DCircle', 'Circle',
@@ -131,7 +131,8 @@ def compose(block, *, identity, plan, tangencies=False, constrain_outline=False,
     return _finish(block, groups, words, base, root, objects, links)
 
 
-def _finish(block, groups, words, base, root, objects, links):
+def _through(block, groups, words, base, root, objects, links):
+    """Append positioned Holes. Further operations may follow before binding the body."""
     previous = (25, base.ident+48)
     members = [(15, base.ident+39), previous]
     private = []
@@ -141,7 +142,12 @@ def _finish(block, groups, words, base, root, objects, links):
                                                 previous, base.ident+140+60*index, True, index)
         members.append(previous)
         private.extend(hidden)
-    root = replace(root, feature_count=1+len(groups), current_index=len(members)-1, result=previous[1]+1)
+    return members, private
+
+
+def _finish(block, groups, words, base, root, objects, links):
+    members, private = _through(block, groups, words, base, root, objects, links)
+    root = replace(root, feature_count=1+len(groups), current_index=len(members)-1, result=members[-1][1]+1)
     objects[:14] = prefix(base, root).values()
     links[:14] = references(base, root, members)[:14]
     need(len(objects) == len(links), 'incomplete sketch or Hole group')

@@ -109,7 +109,16 @@ def _bindings(objects, links, *, slotted=False):
     operations = [kinds[i] for i in chain]
     holes = ['Hole']*operations.count('Hole')
     if slotted:
-        need(1 <= operations.count('Pocket') <= 5 and len(holes) <= 7, 'unsupported slotted chain')
+        from . import feature_groups, section_profile, slot_spec
+
+        need(1 <= operations.count('Pocket') <= 5 and len(holes) <= slot_spec.MAX_POLYGON_HOLES,
+             'unsupported slotted chain')
+        if len(holes) > feature_groups.MAX_THROUGH:
+            profile = owned(chain[0], 'Profile', 'Profile')
+            sketch, = links[profile]['ProfileList']
+            members = [kinds[n] for n in links[sketch]['_FtrList']]
+            need(members.count('2DLine') in section_profile.SHARP_SIDES and '2DCircle' not in members,
+                 'extended drilling requires a straight polygon')
         expected = ['Pad'] + holes + ['Pocket']*operations.count('Pocket')
     else:
         expected = ['Pad'] + ['Pocket']*int('Pocket' in operations) + holes

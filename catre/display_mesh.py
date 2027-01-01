@@ -183,7 +183,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
     roster,bits=counted(root,payload(book,root,97))
-    need(bits[-2:]==b'\xff\xff' and len(roster)<=(44 if slotted else 26) and
+    need(bits[-2:]==b'\xff\xff' and len(roster)<=(52 if slotted else 26) and
          len(bits)==(len(roster)+11)//8+2, 'unsupported shell')
     mask=int.from_bytes(bits[:-2],'little')
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
@@ -193,6 +193,16 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         # vertical tangent plane of the tool turns inward in the result.
         result.shell_sides = {tag: 1-2*bit for tag, bit in flip.items()}
     nodes={f:face_cycles(book,f) for f in sorted(roster)}
+    if slotted:
+        # A rounded rectangle also has eight edges. Only an all-line
+        # outer loop can supply the anchors for a sharp polygon.
+        from .section_profile import SHARP_SIDES
+        rings=[paths[0][1] for paths in nodes.values() if len(paths)>1]
+        need(len(rings)==2 and len(rings[0])==len(rings[1]),'slotted cap outlines')
+        if len(rings[0]) in SHARP_SIDES and all(book[e[3]][0]==24 for ring in rings for e in ring):
+            sharp_sides=len(rings[0])
+        else:
+            need(len(roster)<=44,'unsupported slotted shell')
     anchors=_sharp_anchors(book,nodes,sharp_sides) if sharp_sides else {}
     coords,edges,faces,radials,walls={},{},{},{},{}
     uses=defaultdict(list)
