@@ -251,6 +251,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-220 | [When can a separate Solid group first be observed?](H-220.md) |
 | H-227 | [Which bytes of a first Solid can the feature predict?](H-227.md) |
 | H-230 | [How much of the first Solid box follows from the older edge intervals?](H-230.md) |
+| H-235 | [Which volume belongs to a first feature without a separate Solid result?](H-235.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |

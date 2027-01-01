@@ -331,12 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
-**[H-230](formats/h230.md).** The named chart intervals and torus
-interiors give 69 exact older boxes with 0.1 mm padding. The 63 compact
-matches survive the Geometry review. Next isolate the conservative
-extension on the four spherical Shaft cases and compare the Rib patch
-boxes with a related save. The [H-227](formats/h227.md) record replay
-still takes explicit metadata. Keep all missing results absent.
+**[H-235](formats/h235.md).** The 39 single-group features in 21 files
+each have one placed volume. Use the owner's output and shown scope.
+The last listed group misses 16 terminal volumes in one file. Keep the
+missing Solid records absent. The [H-230](formats/h230.md) sphere and
+Rib residuals survive interior tests. Next compare the conservative
+boxes across controlled saves, with explicit destination metadata for
+[H-227](formats/h227.md).
 
 **[H-220](formats/h220.md).** The eight [H-219](formats/h219.md)
 Pads have measured cap separation consistent with the specification.

@@ -1,0 +1,147 @@
+{
+  "counts": {
+    "distinct_terminal_volumes": 8,
+    "first": 436,
+    "outside": 32,
+    "read": 811,
+    "selected": 917,
+    "terminal_last_matches": 8,
+    "unsupported": 74
+  },
+  "files": {
+    "Rib.AB.target": 3,
+    "Rib.compact.target": 1,
+    "Shaft.E5.shared": 6,
+    "Shaft.E5.target": 4,
+    "absent": 15,
+    "control": 358,
+    "listed_terminal": 8,
+    "multiple_terminal_volumes": 0
+  },
+  "groups": {
+    "Rib.AB.target": {
+      "interior": 3,
+      "no_uniform": 3,
+      "outside": 3,
+      "patches": 6,
+      "seams": 6,
+      "stages": 3
+    },
+    "Rib.compact.target": {
+      "interior": 0,
+      "no_uniform": 1,
+      "outside": 1,
+      "patches": 2,
+      "seams": 2,
+      "stages": 1
+    },
+    "Shaft.E5.shared": {
+      "beyond_z": 6,
+      "charts": 12,
+      "exact": 0,
+      "same_as_edges": 6,
+      "stages": 6
+    },
+    "Shaft.E5.target": {
+      "beyond_z": 4,
+      "charts": 8,
+      "exact": 0,
+      "same_as_edges": 4,
+      "stages": 4
+    },
+    "absent.Pad": {
+      "boolean": 5,
+      "checked": 8,
+      "direct": 1,
+      "direct_cells": 9,
+      "last_matches": 1,
+      "new": 3,
+      "no_keep": 8,
+      "older": 6,
+      "placed": 8,
+      "positive": 8,
+      "reused": 60,
+      "scope": 8,
+      "shown": 1,
+      "stages": 8,
+      "stopped": 1,
+      "verified": 8,
+      "via_sources": 13
+    },
+    "absent.Rib": {
+      "checked": 7,
+      "direct": 7,
+      "direct_cells": 28,
+      "last_matches": 7,
+      "new": 7,
+      "no_keep": 7,
+      "older": 7,
+      "placed": 7,
+      "positive": 7,
+      "scope": 7,
+      "shown": 7,
+      "stages": 7,
+      "verified": 7
+    },
+    "absent.Shaft": {
+      "boolean": 2,
+      "checked": 2,
+      "direct": 2,
+      "direct_cells": 12,
+      "no_keep": 2,
+      "placed": 2,
+      "positive": 2,
+      "scope": 2,
+      "shown": 2,
+      "stages": 2,
+      "verified": 2
+    },
+    "control.Pad": {
+      "direct": 20,
+      "no_keep": 15,
+      "scope": 283,
+      "shown": 0,
+      "stages": 296,
+      "two_groups": 296
+    },
+    "control.Rib": {
+      "direct": 6,
+      "no_keep": 3,
+      "scope": 9,
+      "shown": 0,
+      "stages": 9,
+      "two_groups": 9
+    },
+    "control.Shaft": {
+      "direct": 6,
+      "no_keep": 11,
+      "scope": 107,
+      "shown": 0,
+      "stages": 114,
+      "two_groups": 114
+    }
+  },
+  "hypothesis": "H-235",
+  "ranges": {
+    "Rib.AB.target.separation_um": [
+      578,
+      1014
+    ],
+    "Rib.compact.target.separation_um": [
+      1250,
+      1250
+    ],
+    "Shaft.E5.shared.excess_um": [
+      30,
+      1492
+    ],
+    "Shaft.E5.target.excess_um": [
+      36,
+      497
+    ]
+  },
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ]
+}
