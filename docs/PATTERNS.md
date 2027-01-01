@@ -13,6 +13,8 @@ a second program, written without the first, came to the same result.
 
 **Applying the rules on 1 January.** The original observations below describe the generators at the time of each study. [H-208](../formats/h208.md) now remaps catalogue numbers and repairs the older body result. The [Studio update](https://github.com/MLYengineering/catre/commit/238fa26) adds the two display fields for diameter constraints. Keep historical fixtures separate from freshly generated outputs. [Check both sides of a conversion](../examples/interop/README.md#hole-position-before-and-after-conversion).
 
+Building the CAD program? [Every rule by operation](FOR-CAD.md), with how well it is known.
+
 ## References between objects · H-187, checked
 
 1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.
@@ -136,7 +138,7 @@ names of H-190 are needed for nearly everything.
 
 `python3 -m tools.combine196 check PART` reports broken combinations. [Counts](../formats/h196.md).
 
-1. **A body is a chain.** Each feature takes the result of the one before it in the list, 6,538 of 6,539. Surface operations in the list are links of the same chain. Put in the middle: lead the next one to it and touch nothing further behind.
+1. **A body is a chain.** Each feature takes the result of the one before it in the list, 6,538 of 6,539. Surface operations in the list (`GSMLoft`, `GSMTranslate` and their like, never a sketch) are links of the same chain. Put in the middle: lead the next one to it and touch nothing further behind.
 2. **Work object:** only `CurrentFeature` and the display say where it is. Features behind it stay listed, chained and built, and `ResultOUT` of a `MechanicalTool` stays at the last solid.
 3. **Boolean:** the host's result first, the other body second. `ToolList` holds exactly one body, with a chain of its own. No body is taken twice, the main body never. 364 of 364.
 4. **Bodies side by side are normal:** 1,860 further bodies with a solid are taken by no boolean, 364 are.
@@ -180,7 +182,7 @@ Do not compare volumes with CATIA's mesh: it may show a circle as an octagon. It
 `check PART` compares rows with the stored solid. [Formulas](../formats/h198.md).
 
 1. **A sketch point (x, y) lies at o + x h + y v.** `DataBloc` holds h, v, o, the normal is h × v. The stored geometry has that plane in 4,765 of 4,765.
-2. New sketch on any plane: o is the part origin dropped onto the plane, v is z dropped onto it, h = v × n. On a level plane h is +x.
+2. New sketch on any plane: o is the part origin dropped onto the plane, v is z dropped onto it, h = v × n. On a level plane h is +x. On tilted supports that held for only 151 of 200: write your own h and v there.
 3. Offset plane: p + d n. With `Orientation` 1 it is p − d n, and the normal stays.
 4. Angled plane: the normal turned about the line by the right-hand rule.
 5. **A sketch on a face looks out of the material. A plane offset from a face looks into it.** So the distance turns its sign between the two.
@@ -229,8 +231,16 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
 5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
 
+## The whole tree, rebuilt · H-199, not checked by a second agent yet
+
+`python3 -m tools.rebuild199 read PART` gives the document of the CAD program,
+or says why not. From the rows alone 660 of 749 public designs give the solid
+CATIA stored. It decides the senses the recipes left open: sides of Pads,
+Pockets and Holes, uneven chamfers, directions of patterns.
+[Counts and the designs against](../formats/h199.md). The rules by operation,
+for whoever writes parts, stand in [one table](FOR-CAD.md).
+
 ## Coming
 
-The test of all of it: public parts rebuilt from their feature tree alone and
-compared with the geometry CATIA stored in them (H-199). Then the names of
-faces on Holes and Shafts (H-213).
+Names of faces on Holes, Shafts and Grooves (H-213), and whole files with
+every result stored (H-232, [the ring](../formats/h232.md)).

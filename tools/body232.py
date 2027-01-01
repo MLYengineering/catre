@@ -557,6 +557,7 @@ def _from_shape(h):
     used = defaultdict(list)
     for f in members:
         s, flip = h.surfaces[f.tag], f.sign*f.member < 0
+        need(s.kind in CODES.values(), f'surface {brep206.NAMES[s.kind]}')
         loops = []
         for q in f.loops:
             ring = [(u.edge, u.forward) for u in q.uses]
@@ -571,10 +572,8 @@ def _from_shape(h):
             made = cylinder(s.origin, s.z, s.radius, out)
         elif s.kind == brep206.CONE:
             made = cone(s.origin, s.z, s.radius, pi/2-s.angle, out)
-        elif s.kind == brep206.TORUS:
-            made = torus(s.origin, s.z, s.radius, s.minor, out)
         else:
-            raise Open(f'surface {brep206.NAMES[s.kind]}')
+            made = torus(s.origin, s.z, s.radius, s.minor, out)
         faces.append((made, loops))
     for name, e in stored.edges.items():
         start, end = h.places[e.start], h.places[e.end]

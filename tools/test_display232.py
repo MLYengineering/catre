@@ -60,6 +60,25 @@ class Written(unittest.TestCase):
         self.assertEqual({l.smooth for e, l in m.lines.items() if e in ('abp', 'abm', 'cdp', 'cdm')}, {True})
         self.assertEqual({l.smooth for e, l in m.lines.items() if e[1] in '12'}, {False})
 
+    def test_a_corner_in_the_middle_of_a_wall(self):
+        """One side of a wall in two pieces. Both walls beside it need the corner, or the skin is torn there."""
+        body, want = ring()
+        points = body.points | {'q': (20., 0., 11.)}
+        edges = {k: e for k, e in body.edges.items() if k != 'abp'} | {'x': body232.Edge('ap', 'q', None), 'y': body232.Edge('bp', 'q', None)}
+        up, down = [('x', True), ('y', False)], [('y', True), ('x', False)]
+        faces = [(s, [[u for e, w in q for u in ([(e, w)] if e != 'abp' else up if w else down)] for q in loops]) for s, loops in body.faces]
+        body = body232.Body(points, edges, faces)
+        m, tags = made(body)
+        (view,), _ = read(write([(m, tags, PATH)]))
+        self.assertEqual(check(view, shape(body), tags.group), [])
+        self.assertLess(abs(volume(m)[0]/want-1), .01)
+
+    def test_far_from_the_origin(self):
+        """Points are stored with 24 bits. At 20 m that is a step of 0.002 mm. The skin stays closed."""
+        body, _ = ring()
+        m = mesh(moved(body, 0., 0., (20000., -20000., 15000.)))
+        self.assertEqual(volume(m)[1], 0)
+
     def test_a_round_edge_is_smooth(self):
         lines = mesh(MADE['rounded']()[0]).lines
         self.assertTrue(lines['b1'].smooth and lines['c1'].smooth)
@@ -135,7 +154,7 @@ class Shipped(unittest.TestCase):
         self.assertTrue(any('beside the surface' in w for w in found))
 
     def test_the_side_of_two_faces_in_L1(self):
-        """Found here: 36,282 native planes hold the side their shell gives them. Two faces of our block do not."""
+        """Found here. No native mesh that was compared holds another side than the shell. Two faces of our block do."""
         data = raw('ladder/L1_block')
         (view,), _ = read(unpacked(display(data)))
         self.assertEqual(check(view, brep206.shown(data)[1], view.tags.group), ['2 faces with the other side'])
@@ -214,6 +233,24 @@ class Controls(unittest.TestCase):
             read(dict(streams, scene=streams['scene'][:200]))
 
 
+class Kernel(unittest.TestCase):
+    def test_solids_of_open_cascade(self):
+        """Skipped without it. Its own integral against the volume of the written skin."""
+        from tools import test_body232
+        made_by = test_body232.Kernel()
+        made_by.setUpClass()
+        from OCP.BRepGProp import BRepGProp
+        from OCP.GProp import GProp_GProps
+        for name, solid, _ in made_by.solids():
+            with self.subTest(name):
+                body, size = body232.neutral(solid), GProp_GProps()
+                BRepGProp.VolumeProperties_s(solid, size)
+                m, tags = made(body, .01)
+                (view,), _ = read(write([(m, tags, PATH)]))
+                self.assertEqual(check(view, shape(body), tags.group), [])
+                self.assertLess(abs(volume(view.mesh)[0]/size.Mass()-1), 1e-3)
+
+
 class Pieces(unittest.TestCase):
     def test_normals(self):
         for v in ((0., 0., 1.), (0., -1., 0.), (.6, .8, 0.), (-.6, 0., .8), (1/3, -2/3, 2/3)):
@@ -228,6 +265,8 @@ class Pieces(unittest.TestCase):
         for rings, holes in (([square], 0), ([comb], 0), ([square, hole(5, 5, 3)], 1), ([square]+[hole(x, y, 1) for x in (2, 5, 8) for y in (2, 5, 8)], 9)):
             n = sum(map(len, rings))
             self.assertEqual(len(ears(rings)), n-2+2*holes)
+        touching = [(0., 0.), (5., 3.), (5., 1.)]           # a hole that meets the outline in a corner
+        self.assertEqual(len(ears([square, touching])), 5)
         with self.assertRaises(Open):
             ears([square, hole(50, 5, 3)])
         with self.assertRaises(Open):
