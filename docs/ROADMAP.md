@@ -8,7 +8,7 @@
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
 | M5 · Construction | [H-184](../formats/h184.md) builds a rounded Pad and four positioned Holes from STEP. | [Add explicit tangent relations](#next-offline-build) without losing any dimension or join. |
-| M6 · Regeneration | [H-185](../formats/h185.md) identifies 26 smooth joins among 39 type 36 pairs. | Require all eight smooth joins after a radius edit and reject the closed kink. |
+| M6 · Regeneration | [H-185](../formats/h185.md) identifies 26 smooth joins among 39 type 36 pairs, or 51 of 67 with the H-183 reader. | Require all eight smooth joins after a radius edit and reject the closed kink. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.

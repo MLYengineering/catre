@@ -108,9 +108,10 @@ two STEP groups. The writer recomputes tangent points. CATIA edit,
 Update, save and fresh-session reopen remain open for this design.
 
 **Line–arc tangency, [H-185](formats/h185.md).** The R21 development
-sample gives 39 direct type 36 pairs, including 26 smooth joins. Two
-of the 26 use different endpoint handles. Matching the constraint code
-alone would also admit 13 other configurations. Next generate eight
+sample gives 39 direct type 36 pairs, including 26 smooth joins.
+With the H-183 reader these counts increase to 67 and 51 respectively.
+Two smooth joins use different endpoint handles. Matching the constraint
+code alone would also admit 16 other cases. Next generate eight
 additional relations while retaining all point ties, radii and Hole
 owners. Check both operand lists and the derivatives after the edit.
 

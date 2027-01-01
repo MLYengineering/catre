@@ -141,5 +141,44 @@
       "occt_smooth": 8,
       "ties": 8
     }
+  },
+  "with_h183": {
+    "cadmpeg": {
+      "design_dump_additional_ordered_match": 28,
+      "ordered_matches_including_baseline": 67,
+      "check_rerun_on_additional_files": false
+    },
+    "contact": {
+      "degenerate_line": 3,
+      "extension": 5,
+      "same_ray": 7,
+      "smooth_join": 51,
+      "trimmed_interior": 1
+    },
+    "r21": {
+      "clockwise": 36,
+      "documents_read": 39,
+      "inputs": 62,
+      "line_first": 10,
+      "pairs": 67,
+      "source_repositories_with_pairs": 3,
+      "unreadable": 23,
+      "with_pairs": 19
+    },
+    "shared_point": {
+      "degenerate_line": 3,
+      "same_ray": 7,
+      "smooth_join": 49
+    },
+    "common_documents": 25,
+    "identical_pair_results": 39,
+    "additional_documents": 14,
+    "additional_documents_with_pairs": 7,
+    "additional_pairs": 28,
+    "additional_contacts": {
+      "smooth_join": 25,
+      "same_ray": 2,
+      "degenerate_line": 1
+    }
   }
 }
