@@ -1,4 +1,5 @@
 """H-163. Check the actual selection and the joint edit after reopening from disk."""
+from dataclasses import replace
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -49,6 +50,13 @@ class Reopen(TestCase):
         self.assertTrue(result['wrong_edit_refused'])
         self.assertEqual(result['centroid_x_mm'][1], result['centroid_x_mm'][2])
         self.assertTrue(result['joint_reversal'])
+
+    def test_a_time_that_looks_like_a_field_hides_no_field(self):
+        # The time of saving stands in front of ResultOUT. At this second it ends in FE 32, like a field name.
+        plan = ex.build(False, ex.cuts('BTB'))
+        for second in (0x6b3832fd, 0x6b3832fe):
+            raw, _ = plan.build(identity=replace(ex.UID, epoch=second))
+            self.assertEqual(generator.inspect(raw)[0].hole_slots, (1, 2, 3))
 
     def test_height_and_depth_are_one_final_design(self):
         plan = ex.build(False, ex.cuts('BTB'))
