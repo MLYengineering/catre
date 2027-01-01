@@ -19,6 +19,7 @@ from hashlib import sha256
 from math import atan2, cos, hypot, isfinite, pi, sin
 import json
 import re
+from struct import error as StructError
 
 SCHEMA = 'catre.plan/1'
 SPEC = 16
@@ -285,6 +286,9 @@ def checked(plan):
             a, b = _number(op.get('from', 0), name), _number(op.get('to'), name)
             demand(b-a >= 0.001, f'{name}: it has no thickness')
             new = {'kind': kind, 'name': name, **_place(op, name), 'from': a, 'to': b, 'profile': _profile(op.get('profile'), name)}
+            if op.get('mirrored'):
+                demand(abs(a+b) < CLOSE, f'{name}: a mirrored extent is as long to both sides')
+                new['mirrored'] = True
         new.update(stand)
         out.append(new)
         called[given] = None if given in called else new
@@ -400,6 +404,14 @@ def _doc(raw):
     from tools import graft172
     from .check_document import read_regions
     return graft172.Doc(read_regions(raw)[SPEC].payload)
+
+
+def _opened(raw):
+    """A part that is only read: also one that was saved many times and has gaps, and the rows of R19 to R34 (H-187)."""
+    from tools import graft172, profile98, rows187
+    found = [c['payload'] for c in profile98.catalog(raw)[0] if c['type'] == 'CATPrtCont']
+    demand(len(found) == 1, 'it holds no specification of a part')
+    return graft172.Doc(bytes(found[0]), rows187.Spec)
 
 
 def _value(doc, serial, value, ident):
@@ -953,8 +965,8 @@ def read(raw):
     """The plan of a part, and what of it could not be expressed: (plan, notes)."""
     from tools import graft172
     try:
-        doc = _doc(raw)
-    except ValueError as exc:
+        doc = _opened(raw)
+    except (ValueError, KeyError, IndexError, StructError) as exc:
         raise Refused(f'this part does not read: {exc}') from exc
     main = doc.links[doc.part()]['links'].get('MainTool')
     demand(isinstance(main, int), 'the part has no main body')
@@ -965,8 +977,8 @@ def read(raw):
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket') for s in chain if s not in marks):
         try:
             from tools import native212
-            extra, why = native212.read(raw, bodies)
-        except (ValueError, KeyError, StopIteration) as exc:
+            extra, why = native212.read(raw, bodies, doc.spec)
+        except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
     count = []
     for s in chain:
@@ -1059,17 +1071,21 @@ def _ring(doc, home, name):
     """The closed outlines of a sketch."""
     from tools import outline182, sketch178
     sketch = sketch178.Sketch(doc, home)
-    if not sketch.lines and len(sketch.circles) >= 1 and not any(outline182.is_arc(sketch, s) for s in sketch.circles):
-        return [dict(circle=[*c['center'], c['radius']]) for c in sketch.circles.values()]
+    # Construction elements and centre lines are no part of the outline (H-197).
+    for found in (sketch.lines, sketch.circles, sketch.other):
+        for s in [s for s in found if (next((f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'MngFlgs' and isinstance(f['value'], bytes)), b'') or b'\0')[0] & 3]:
+            del found[s]
+    whole = [s for s in sketch.circles if not outline182.is_arc(sketch, s)]
+    rings = [dict(circle=[*sketch.circles[s]['center'], sketch.circles[s]['radius']]) for s in whole]
     ends = {}
     for s in sketch.lines:
         ends[s] = (*sketch.end_points(s), ['line'])
     for s, c in sketch.circles.items():
-        demand(outline182.is_arc(sketch, s), f'{name}: circles and lines in one sketch')
+        if s in whole:
+            continue
         ends[s] = (sketch.at_angle(s, c['angle'][0]), sketch.at_angle(s, c['angle'][1]), ['arc', *outline182.middle(c)])
-    demand(ends and not sketch.other, f'{name}: the sketch holds curves that are not read')
+    demand((ends or rings) and not sketch.other, f'{name}: the sketch holds curves that are not read')
     near = lambda p, q: hypot(p[0]-q[0], p[1]-q[1]) < 1e-4
-    rings = []
     while ends:
         s, (start, at, how) = ends.popitem()
         points, edges = [start], [how]
@@ -1112,7 +1128,9 @@ def _read_prism(doc, s, kind, name):
             demand(kind == 'pocket' and mode in (3, 6), 'a limit that depends on other geometry')
             through = True
             size.append(LIMIT)
-    if flag(s, 'Sym') == 1:
+    second = doc.links[doc.links[own['StartLimit']]['links']['Length']]['links'].get('Valby')
+    mirrored = not through and (flag(s, 'Sym') == 1 or second is not None and second == own.get('SymRel'))
+    if mirrored:
         size[1] = size[0]
     a, b = -size[1], size[0]
     axis = own.get('Direction')
@@ -1121,14 +1139,28 @@ def _read_prism(doc, s, kind, name):
     rings = _ring(doc, homes[0], name)
     place = _frame(doc, homes[0])
     op = lambda k, ring, n: {'kind': k, 'name': name if n == 0 else f'{name}_{n+1}', **place, 'from': a, 'to': b, 'profile': ring,
-                             **({'through': True} if through else {})}
+                             **({'through': True} if through else {}), **({'mirrored': True} if mirrored else {})}
     area = lambda r: (lambda q: (q[2]-q[0])*(q[3]-q[1]))(bounds(r))
     rings.sort(key=area, reverse=True)
-    if kind == 'pad' and len(rings) > 1:
-        x0, y0, x1, y1 = bounds(rings[0])
-        demand(all(x0 <= q[0] and y0 <= q[1] and x1 >= q[2] and y1 >= q[3] for q in map(bounds, rings[1:])), 'a pad of several islands')
-        return [op('pad', rings[0], 0)]+[op('pocket', r, n) for n, r in enumerate(rings[1:], 1)]
-    return [op(kind, r, n) for n, r in enumerate(rings)]
+    depth = [sum(_inside(r, q) for q in rings[:n]) for n, r in enumerate(rings)]
+    demand(max(depth) == 0 or kind == 'pad' and max(depth) == 1, 'an island in an opening')
+    outer, inner = ([r for r, d in zip(rings, depth) if d == k] for k in (0, 1))
+    return [op(k, r, n) for n, (k, r) in enumerate([(kind, r) for r in outer]+[('pocket', r) for r in inner])]
+
+
+def _inside(inner, outer):
+    """A point of one outline lies within another. Outlines of a sketch do not cross."""
+    x, y = (inner['circle'][0]+inner['circle'][2], inner['circle'][1]) if 'circle' in inner else inner['points'][0]
+    if 'circle' in outer:
+        return hypot(x-outer['circle'][0], y-outer['circle'][1]) < outer['circle'][2]
+    ring = []
+    for i, e in enumerate(outer['edges']):
+        a, b = outer['points'][i], outer['points'][(i+1) % len(outer['points'])]
+        ring.append(a)
+        if e[0] == 'arc':
+            cx, cy, r, a0, sweep = arc(a, e[1:], b)
+            ring += [[cx+r*cos(a0+sweep*k/32), cy+r*sin(a0+sweep*k/32)] for k in range(1, 32)]
+    return sum((p[1] > y) != (q[1] > y) and x < p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]) for p, q in zip(ring, ring[1:]+ring[:1])) % 2 == 1
 
 
 def _read_hole(doc, s, name, head=None):

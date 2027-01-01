@@ -432,7 +432,7 @@ def standing(raw, doc, ops, homes, owner):
                 new = _led(op, [dict(plane=planes[to]['name'])], named)
             elif kind == 'FeatureFSUR':
                 try:
-                    rows = rows or N.Rows(raw)
+                    rows = rows or N.Rows(raw, doc.spec)
                     ref = N._face(rows, to, doc.called)
                     tries = []
                     for other in out:

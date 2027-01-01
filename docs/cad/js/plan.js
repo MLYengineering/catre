@@ -185,6 +185,8 @@ export function fromFeatures(K, doc, built, follow = true) {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
+        // As long to both sides of its sketch: one length, and the other follows it.
+        if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last';
         if (type !== 'simple' && type !== 'counterbored' && type !== 'countersunk') throw new Error(`a ${type} hole cannot be written yet`);
@@ -405,6 +407,7 @@ export function toFeatures(plan) {
       out.push({ id, type: op.kind, name: op.name, sketch: s, axis: '', angle1: op.angles[0], angle2: op.angles[1] }); return;
     }
     const pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
+    if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
     out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });
   });
