@@ -16,13 +16,14 @@ Sketch with constraints, build pads, pockets, threaded holes, fillets and patter
 
 ## Compose a plate without CATIA
 
-[Convert a rounded machine part from STEP](formats/h200.md). The
+[Convert a rounded machine part from STEP](formats/h214.md). The
 PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
 and four positioned Holes. Reopen it without STEP, change one corner
-and one diameter, then export and reimport the solid. All 17 dimensions
-agree offline. With `--rounded --tangencies`, the Pad sketch retains
-eight explicit line–arc tangencies and four driving radii. Native
-tangency and regeneration remain open.
+and one diameter, then export and reimport the solid. With
+`--rounded --constrain-outline` all 19 editable dimensions agree
+offline. The Pad sketch has zero local freedoms in the rank check.
+The older `--tangencies` option preserves 17 dimensions and leaves
+eight freedoms. Native regeneration of this design remains open.
 
 [Rebuild a real lathe head plate from STEP](formats/h180.md). The
 generated R21 CATPart has a Pad, four positioned Holes and 13 editable

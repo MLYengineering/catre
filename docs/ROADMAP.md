@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-200](../formats/h200.md) stores eight tangent relations. The outline retains eight local freedoms. | [Constrain the outline and test a second component](#next-offline-build). |
+| M5 · Construction | [H-214](../formats/h214.md) leaves zero local freedoms on the riser outline in five states. | [Test a second independent component](#next-offline-build). |
 | M6 · Regeneration | The radius edit and a second diameter edit preserve all eight joins. A duplicate covers only seven. | Check the same edits after a native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -80,21 +80,22 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Keep H-200 as the control. First drive the four side directions,
-width and height between opposite support lines, and two position
-offsets. Require the [predicted rank](../formats/h200.md#eight-remaining-freedoms)
-of 24 from the actual written relations. Replacing height with width
-must give 23. Stop if the 36.3 × 29 mm bounds move in a radius edit,
-if a Hole moves or if the negative control passes.
-
 Test a second independently sourced component with unequal corner
 radii and an asymmetric bore pattern. Record the input and prediction
-before changing the reader. Use the same `--rounded --tangencies` path
+before changing the reader. Use the same `--rounded --constrain-outline` path
 and edit one corner without STEP. Compare the signed centers, untouched
 radii, paired references, solid and display. Stop at the first
 unsupported feature or mismatched driver. Keep that refusal visible
 instead of simplifying the part or counting synthetic variants as
 independent designs.
+
+### Completed offline · driven outline
+
+[H-214](../formats/h214.md) writes the [eight additional relations](../formats/h200.md#eight-remaining-freedoms).
+The full sketch rank is 60 and drops to 59 if width replaces length.
+Keep H-200 as a control in the combined native test. Measure the
+36.3 × 29 mm bounds and both origin offsets as well as the holes.
+A standalone native width edit has no formula for recentering.
 
 ### Completed offline · full tangent profile
 

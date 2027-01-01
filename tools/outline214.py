@@ -142,7 +142,7 @@ def check(source=None, *, cadmpeg=None):
             need(recheck['editable_mm'] == wanted and audit(returned)['outline']['free'] == 0,
                  'STEP re-inference changed dimensions or lost rank')
 
-    square = editor.edit(first, 'pad.length', 36.3)
+    square, _ = editor._change(first, 'pad.length', 36.3, uid=Identity(1600000001, 7212))
     bad = duplicate_width(square)
     differences = [i for i, (a, b) in enumerate(zip(square, bad, strict=True)) if a != b]
     control = dict(before=audit(square), after=audit(bad), changed_file_bytes=differences)

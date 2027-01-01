@@ -411,6 +411,14 @@ The other H-180 tests reuse the [two STEP groups above](#public-step-development
 
 ### Direct line–arc tangency in R21
 
+[H-214](../formats/h214.md) uses [H-191](../formats/h191.md) to read
+the actual rows. [cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+agrees on all 20 new distances and 20 side directions across five
+states. Its current status also holds for a square with duplicate
+width. This control distinguishes an up-to-date record from a fully
+constrained sketch. The separate [H-206 reader at c244b54](https://github.com/MLYengineering/catre/blob/c244b54125217f6129472d1ecf1f094f7aab2193/tools/brep206.py)
+confirms all five volumes offline.
+
 [H-200](../formats/h200.md) uses the same public riser and the
 [H-186 traversal](https://github.com/MLYengineering/catre/blob/8119061f9db4a59fc169c3c1e83c118cb026814a/tools/outline182.py#L71-L110).
 cadmpeg 1fed334 agrees on 32/32 ordered references over four states.

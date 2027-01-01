@@ -351,6 +351,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-214](../formats/h214.md) · Four directions and four point-to-support
+distances close the eight remaining local motions of the riser profile.
+Rank 60/60 in five saved states. A duplicated width in a square gives
+59/60 with all 36 geometric checks satisfied. Two span edits keep the
+plate centered offline. CATIA behavior remains open.
+
 [H-200](../formats/h200.md) · On the complete rounded riser, 32/32
 ordered line–arc pairs agree with cadmpeg across four generated states.
 Eight smooth declarations can cover only seven distinct joins. A second

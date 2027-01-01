@@ -132,13 +132,22 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Constrained Pad outline, [H-214](formats/h214.md).** The opt-in
+`--rounded --constrain-outline` path adds four directions and four
+distances. The H-191 reader finds rank 60 of 60 on the Pad sketch
+in five states of one riser. Giving a square two width constraints
+instead of width and length fits all 36 relations but loses one rank.
+The reader rejects it. All 19 dimensions return through STEP.
+Neither the complete part nor the auxiliary Hole sketches have
+a native solver verdict for this layout.
+
 **Complete tangent profile, [H-200](formats/h200.md).** The opt-in
 rounded importer preserves eight tangencies, eight ties and four
 driving radii through both edits. All 17 dimensions return through
 STEP. cadmpeg matches 32/32 ordered pairs across four states of one
 design. A repeated pair leaves eight smooth contacts at seven distinct
 joins. Two calculations leave [eight local freedoms](formats/h200.md#eight-remaining-freedoms)
-in the outline. Its size and placement still need drivers. The
+in the H-200 layout. H-214 supplies the additional drivers. The
 synchronized riser and the pending K14 comparison are separate cases.
 Neither has a native solver result.
 
@@ -347,7 +356,8 @@ edits on 394 public inputs. Native transport still comes first.
 in fourteen layouts. [H-168](formats/h168.md) closes the offline
 through Hole case inside a Pocket. [H-180](formats/h180.md) checked
 the blind end at fixed Z offline. [H-200](formats/h200.md) completes
-the tangent constraint build offline. Next test an
+the tangent constraint build offline. [H-214](formats/h214.md) drives
+the signed outline. Next test an
 [independent part with unequal corner radii](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
