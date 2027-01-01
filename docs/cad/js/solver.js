@@ -72,6 +72,14 @@ export class Solver {
         return on(x => { const d = dir(x, a), e = dir(x, b), w = Math.min(size(x, a), 1e3); return [(c.type === 'parallel' ? d[0] * e[1] - d[1] * e[0] : d[0] * e[0] + d[1] * e[1]) * w]; });
       case 'tangent': {
         if (k[0] === 'round' && k[1] === 'line') return this.row({ ...c, refs: [b, a] }, value);
+        // Where the two share an end point, the radius there stands on the line, or both radii run along one line.
+        // The distance to the center would say nothing new to first order.
+        const [ea, eb] = [this.at.get(a), this.at.get(b)], joint = ea && eb && [ea.p1, ea.p2].find(q => q && (q === eb.p1 || q === eb.p2));
+        if (joint && k[1] === 'round') {
+          const arm = (x, id) => { const q = this.p(x, joint), m = this.centre(x, id), n = Math.hypot(q[0] - m[0], q[1] - m[1]) || 1e-9; return [(q[0] - m[0]) / n, (q[1] - m[1]) / n]; };
+          if (k[0] === 'line') return on(x => { const r = arm(x, b), d = dir(x, a); return [(r[0] * d[0] + r[1] * d[1]) * Math.min(this.rad(x, b), 1e3)]; });
+          return on(x => { const r = arm(x, a), q = arm(x, b); return [(r[0] * q[1] - r[1] * q[0]) * Math.min(this.rad(x, b), 1e3)]; });
+        }
         if (k[0] === 'line' && k[1] === 'round') { const side = Math.sign(off(this.x, this.centre(this.x, b), a)) || 1; return on(x => [off(x, this.centre(x, b), a) - side * this.rad(x, b)]); }
         if (k[0] === 'round' && k[1] === 'round') {
           const d0 = (() => { const p = this.centre(this.x, a), q = this.centre(this.x, b); return Math.hypot(p[0] - q[0], p[1] - q[1]); })(), ra = this.rad(this.x, a), rb = this.rad(this.x, b);

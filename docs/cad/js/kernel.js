@@ -245,12 +245,18 @@ export class Kernel {
         const id = this.entityAt(to2(sk.frame, this.edgeInfo(e).at), curves);
         for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0) names[i] = `${prefix}:side:${id}`; }
       }
-      const rest = names.map((n, i) => n ? -1 : i).concat(Array.from({ length: faces.length - names.length }, (_, k) => names.length + k));
+      // A full turn does not report the flat faces. They hold the edge they came from.
+      if (make.full) for (let i = 0; i < faces.length; i++) if (!names[i]) {
+        for (const e of this.edges(face)) {
+          const m = this.edgeInfo(e).at, v = new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(m)).Vertex(), d = new this.oc.BRepExtrema_DistShapeShape();
+          d.LoadS1(v); d.LoadS2(faces[i]); d.Perform(new this.oc.Message_ProgressRange());
+          if (d.Value() < 1e-6) { names[i] = `${prefix}:side:${this.entityAt(to2(sk.frame, m), curves)}`; break; }
+        }
+      }
       for (let i = 0; i < faces.length; i++) if (!names[i]) {
         const info = this.faceInfo(faces[i]), low = Math.abs(dot(sub(info.at, sk.frame.o), sk.frame.n) - (make.from ?? 0)) < 1e-6;
         names[i] = `${prefix}:${low ? 'start' : 'end'}${r ? r + 1 : ''}`;
       }
-      void rest;
       ix.free();
       return { shape, names };
     });
@@ -421,6 +427,7 @@ export class Kernel {
           const op = all >= 360 - 1e-9 ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
           return two ? { Shape: () => op.Shape(), Generated: () => new this.oc.NCollection_List_TopoDS_Shape() } : op;
         };
+        make.full = all >= 360 - 1e-9;
         const tools = this.swept(f, sk, make, f.id);
         for (const t of tools) if (this.volume(t.shape) < 0) t.shape = t.shape.Reversed();
         keep(tools, f.type === 'shaft' ? 1 : -1, { axis: x, frame: sk.frame, angles: [one, two] });

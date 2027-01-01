@@ -241,3 +241,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-183 | [How does CATIA take rows out of a part, and can a writer do the same?](H-183.md) |
 | H-185 | [What says the kind of a sketch constraint, and can tangency be written?](H-185.md) |
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
+| H-195 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-195.md) |
