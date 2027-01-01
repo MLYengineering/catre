@@ -150,10 +150,6 @@
    "fields_named": [
     2189,
     2189
-   ],
-   "identifier_seen_is_the_target": [
-    21053,
-    21058
    ]
   },
   "R20": {
@@ -169,10 +165,6 @@
    "fields_named": [
     4450,
     4450
-   ],
-   "identifier_seen_is_the_target": [
-    29945,
-    33321
    ]
   },
   "R21": {
@@ -188,18 +180,8 @@
    "fields_named": [
     25569,
     25586
-   ],
-   "identifier_seen_is_the_target": [
-    128796,
-    143595
    ]
   }
- },
- "identifier_seen_sample": {
-  "parts": 220,
-  "equal": 13338,
-  "later": 1226,
-  "earlier": 0
  },
  "same_as_rows172": [
   159253,
@@ -1280,6 +1262,82 @@
    "rows": 13,
    "designs": 3,
    "producers": 3
+  }
+ },
+ "number_in_front_of_a_synchronized_input": {
+  "parts": {
+   "R19": 395,
+   "R20": 180,
+   "R21": 961,
+   "R23": 6,
+   "R24": 7,
+   "R26": 1,
+   "R27": 8,
+   "R28": 28,
+   "R29": 2,
+   "R30": 20,
+   "R31": 4,
+   "R32": 22,
+   "R33": 9
+  },
+  "shapes": {
+   "one object": {
+    "producers": 43,
+    "highest": 122871,
+    "no identifier to hold": 10550,
+    "earlier": 47
+   },
+   "a field of one object": {
+    "producers": 43,
+    "highest": 13869,
+    "no identifier to hold": 107
+   },
+   "list": {
+    "producers": 43,
+    "highest": 10778,
+    "no identifier to hold": 36,
+    "earlier": 28
+   },
+   "list whose highest is not its last": {
+    "producers": 40,
+    "highest": 3073,
+    "earlier": 22
+   }
+  },
+  "earlier_by_release_and_producer": {
+   "R19 producer 4": 11,
+   "R30 producer 18": 24,
+   "R24 producer 3": 36,
+   "R23 producer 3": 4
+  },
+  "no_identifier_in": {
+   "Type": 3200,
+   "ThickThin2": 1889,
+   "Length": 1454,
+   "CstAttr_DimensionAxis": 1450,
+   "OffsetFromSurface": 881,
+   "values": 445,
+   "StartAngle": 218,
+   "RatioY": 165,
+   "RatioX": 124,
+   "ResultIN": 99,
+   "CstAttr_Dimension": 86,
+   "ThickThin1": 86,
+   "CstAttr_Orientation": 84,
+   "Values": 66,
+   "CstAttr_Side": 42,
+   "Length2": 31,
+   "Length1": 28,
+   "ExtOffset": 24,
+   "RatioZ": 23,
+   "paramin": 14,
+   "Diameter": 11,
+   "DiameterThread": 9,
+   "ThreadDepth": 9,
+   "BottomAngle": 9,
+   "Distance": 7,
+   "ConicRatio": 5,
+   "Radius": 5
   }
  }
 }
