@@ -1,0 +1,79 @@
+{
+ "hypothesis": "H-216",
+ "catia_tested": false,
+ "shown": {
+  "graphs": 360,
+  "placed": 299,
+  "with freeform faces": 110,
+  "with freeform faces, without finding": 108,
+  "without finding": 295
+ },
+ "shown_faces": {
+  "cone": 119,
+  "cylinder": 2942,
+  "extrusion": 522,
+  "patch": 409,
+  "plane": 4669,
+  "revolution": 24,
+  "rolling ball": 604,
+  "sphere": 196,
+  "torus": 1331
+ },
+ "faces_all_volumes": {
+  "cone": 389,
+  "cylinder": 29970,
+  "extrusion": 2019,
+  "patch": 4592,
+  "plane": 40979,
+  "revolution": 66,
+  "rolling ball": 2281,
+  "sphere": 1520,
+  "torus": 19759
+ },
+ "place_open": {
+  "circle form": 112,
+  "corner that no station places": 293,
+  "curve class 1a": 2,
+  "curve is not one of the edge": 182,
+  "cylinder form": 17,
+  "edge without one curve in space": 1,
+  "line form": 71,
+  "profile that is not in a plane": 11,
+  "surface class 39": 1,
+  "surface class 40": 8,
+  "turn of a chart curve": 15
+ },
+ "free_loops": {
+  "True": 8958
+ },
+ "cadmpeg": {
+  "reader": "cadmpeg 0.7.19+g5ca13d5d5291",
+  "bodies": 96,
+  "counts": {
+   "measured by both": 91,
+   "within 1e-6 of the volume": 86,
+   "volume.orientation-conflict": 2,
+   "aggregate.member-unavailable": 3
+  },
+  "largest_relative_difference": 2.3e-05,
+  "conflicts": [
+   {
+    "sha256": "358626639832",
+    "stored_signs_mm3": 208055.508911,
+    "face_sense": 207661.041051,
+    "loop_winding": 208055.5094
+   },
+   {
+    "sha256": "86cb6a3e0a57",
+    "stored_signs_mm3": 360886.647819,
+    "face_sense": 360492.173595,
+    "loop_winding": 360886.641944
+   }
+  ]
+ },
+ "open_cascade": {
+  "built": 12,
+  "valid": 12
+ },
+ "survey": "see state/h206.json"
+}
