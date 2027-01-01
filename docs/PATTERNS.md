@@ -122,13 +122,53 @@ carry over to other producers.
 3. `Rev` 0 grows the first limit to the side of the sketch normal, 1 to the other: 271 of 275 against the stored solid. Mirrored extent: `SymRel` holds 2, the second length names it in `Valby` and has no driving row. `Sym` stays 0.
 4. **Shaft, Groove:** first angle 360, second 0, both driven. `Axis` is unset only if the sketch has a centre line.
 5. **EdgeFillet, Chamfer:** the first ribbon holds the size, each ribbon names one edge. Chamfer `Mode` 1 is length and angle, 0 two lengths.
-6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the first, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
+6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the seed's, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
 7. **Bodies:** a boolean holds one body in `ToolList`. In a `HybridBody` the boolean owns that body, in a `MechanicalTool` the part keeps it.
 8. **Hole:** `StartLimit.OffsetFromSurface` is always there, 3,315 of 3,315, and missing in our eight. `BottomType` is 2 when the hole ends at something.
 
 With these kinds 926 of 1,028 public designs are covered by kind, with Pad,
 Pocket and Hole 278. Only 152 of them name no face, edge or corner, so the
 names of H-190 are needed for nearly everything.
+
+## Combinations: bodies, booleans, patterns · H-196, chain checked
+
+`python3 -m tools.combine196 check PART` reports broken combinations. [Counts](../formats/h196.md).
+
+1. **A body is a chain.** Each feature takes the result of the one before it in the list, 6,538 of 6,539. Surface operations in the list are links of the same chain. Put in the middle: lead the next one to it and touch nothing further behind.
+2. **Work object:** only `CurrentFeature` and the display say where it is. Features behind it stay listed, chained and built, and `ResultOUT` of a `MechanicalTool` stays at the last solid.
+3. **Boolean:** the host's result first, the other body second. `ToolList` holds exactly one body, with a chain of its own. No body is taken twice, the main body never. 364 of 364.
+4. **Bodies side by side are normal:** 1,860 further bodies with a solid are taken by no boolean, 364 are.
+5. **Pattern of one feature:** `Item` and no copies. **Of several:** `ListSpec`, and in `GenerTool` a full copy of each, place by place. Each copied row names its original. Inside a copy links stay in the copy.
+6. **Order of copies:** all features of one place, then the next place. Doing one feature at all places first gives another solid where a pad and a pocket overlap.
+7. **Mirror** in R19 to R21: a list with copies, also for one feature. Both sketch directions are mirrored and `Rev` turned round.
+8. A mesh hangs on the last feature, never on its `Solid`: 1,062 of 1,062. Our parts hang it on the `Solid`.
+
+## Sketch content: splines, construction, islands · H-197, lines checked
+
+`python3 -m tools.sketch197 -h`. The module turns a native sketch into
+entities and constraints of the solver of catre CAD and lists what has no word
+there: every element in 5,515 of 5,662 sketches, everything in 4,063.
+[Numbers of each element](../formats/h197.md).
+
+1. Line: x, y, dx, dy, t0, t1, 1. Arc: x, y, turn, r, t0, t1, s, against the clock for s 1. Ellipse: x, y, turn, r1, r2, t0, t1, s. The start point lies at t0, the end at t1.
+2. **A spline is fixed by its points:** degree 5, parameter the sum of the chords, continuous up to the fourth derivative, third and fourth zero at both ends. Found again in the stored solid for 28 of 30 curves. A cubic through the same points lies up to some percent of its length beside it.
+3. First byte of `MngFlgs`: 02 construction, 01 centre line, 80 the point of a Hole.
+4. `Sense` times the last number of `DataBloc` makes every outline run against the clock, islands too.
+5. A Pad or Pocket takes the whole sketch. An outline inside another is a hole. To choose outlines, CATIA uses a `MultiPad` with one `ExtrusionDomain` each.
+6. A slot or hexagon is lines, arcs and constraints, nothing of its own.
+7. Gaps between curves stay below 1e-6 mm in nearly all native sketches.
+
+## Placement · H-198, reference planes checked
+
+`python3 -m tools.place198 sketch --plane zx --offset 20` prints what to store,
+`check PART` compares rows with the stored solid. [Formulas](../formats/h198.md).
+
+1. **A sketch point (x, y) lies at o + x h + y v.** `DataBloc` holds h, v, o, the normal is h × v. The stored geometry has that plane in 4,765 of 4,765.
+2. New sketch on any plane: o is the part origin dropped onto the plane, v is z dropped onto it, h = v × n. On a level plane h is +x.
+3. Offset plane: p + d n. With `Orientation` 1 it is p − d n, and the normal stays.
+4. Angled plane: the normal turned about the line by the right-hand rule.
+5. **A sketch on a face looks out of the material. A plane offset from a face looks into it.** So the distance turns its sign between the two.
+6. Sketches that were moved or turned, and most that place a Hole, have numbers nobody can derive. Read them, and keep them.
 
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
@@ -175,6 +215,6 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 
 ## Coming
 
-Combinations and bodies (H-196), sketch content (H-197), placement (H-198),
-and the test of all of it: public parts rebuilt from their feature tree alone
-and compared with the geometry CATIA stored in them (H-199).
+The test of all of it: public parts rebuilt from their feature tree alone and
+compared with the geometry CATIA stored in them (H-199). Then the names of
+faces on Holes and Shafts (H-213).
