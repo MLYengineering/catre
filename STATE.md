@@ -331,13 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
-**[H-219](formats/h219.md).** The eight [H-217](formats/h217.md)
-Pads have a single group pointing to their volume. In the nine-face
-case a related R20 design has two groups over one volume, with the
-same number of cells. Their save order is unknown. A controlled
-no-op save and separate rebuild would test whether the second group
-appears on save or only on recomputation. Keep this in the combined
-test plan and leave the missing Solid result open.
+**[H-220](formats/h220.md).** The eight [H-219](formats/h219.md)
+Pads have measured cap separation consistent with the specification.
+The related R19/R20 design changes 14 of 16 sketch elements. Exclude
+it as a save-only control. In the combined test prefer the Pad with a
+direct first length and no following feature. Start each branch with
+a fresh copy. Use the [return comparison](formats/h220.md#reproduce)
+after the save, clean Update and changed-and-restored edit.
 
 **[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
 visibility-only edit with a no-op save to separate the two post-ID
