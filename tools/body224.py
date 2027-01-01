@@ -244,7 +244,7 @@ def layout(doc, main):
                 continue
             taken.add(body)
             start(body)
-            marks[s] = dict(kind=kind(s).lower(), name=doc.alias(s) or f'{kind(s)}.{doc.objects[s].get("extra") or 1}', body=names[body])
+            marks[s] = dict(kind=kind(s).lower(), name=doc.called(s), body=names[body])
             out.append(s)
     def start(b):
         marks[b] = dict(kind='body', name=names[b])

@@ -1,0 +1,431 @@
+"""H-216. Two freeform carriers of the allocation stream, for tools.brep206. Read-only.
+
+Class 32 is the surface a rolling ball leaves: two rails and the centre of the ball along the
+fillet, with the angle between them. Class 34 is a spline patch. Both are evaluated exactly
+as stored, with their chart normal dS/du x dS/dv. Lengths are in mm.
+
+Record framing follows cadmpeg docs/formats/catia.md sections 6.1 and 6.2 (CC BY 4.0).
+"""
+from bisect import bisect_right
+from dataclasses import dataclass
+from math import atan, cos, dist, isfinite, sin
+from struct import unpack_from
+
+from tools import brep206 as api
+from tools.brep206 import need
+
+BALL, PATCH = 0x32, 0x34
+
+
+add, cross = api.add, api.cross
+
+
+@dataclass(frozen=True)
+class Ball:
+    """S(u, v): u along the fillet, v across it from the first rail to the second."""
+    tag: int
+    knots: tuple
+    rows: tuple                    # per knot: value, first, second derivative of (rail 1, rail 2, centre, angle)
+    width: float                   # v at the second rail
+    domain: tuple
+    via: tuple = ()
+    kind: int = BALL
+    turns = None, None
+
+    @property
+    def breaks(self):
+        return self.knots, ()
+
+    def section(self, u):
+        """The ten stored numbers and their derivatives at u. One quintic between two knots."""
+        k = min(max(bisect_right(self.knots, u)-1, 0), len(self.knots)-2)
+        h = self.knots[k+1]-self.knots[k]
+        x = (u-self.knots[k])/h
+        a, b = self.rows[k], self.rows[k+1]
+        value, slope = [], []
+        for i in range(10):
+            c0, c1, c2 = a[0][i], a[1][i]*h, a[2][i]*h*h/2
+            d0, d1, d2 = b[0][i]-c0-c1-c2, b[1][i]*h-c1-2*c2, b[2][i]*h*h-2*c2
+            c3, c4, c5 = 10*d0-4*d1+d2/2, -15*d0+7*d1-d2, 6*d0-3*d1+d2/2
+            value.append(c0+x*(c1+x*(c2+x*(c3+x*(c4+x*c5)))))
+            slope.append((c1+x*(2*c2+x*(3*c3+x*(4*c4+x*5*c5))))/h)
+        return value, slope
+
+    def frame(self, u, v):
+        p, q = self.section(u)
+        t, w = p[9], v/self.width
+        c, a, b = p[6:9], add(p[:3], p[6:9], -1), add(p[3:6], p[6:9], -1)
+        s = sin(t)
+        # A fillet can run out to nothing. There both rails meet and the angle is zero.
+        f, g = (sin((1-w)*t)/s, sin(w*t)/s) if t > 1e-7 else (1-w, w)
+        return p, q, t, w, c, a, b, s, f, g
+
+    def at(self, u, v):
+        *_, c, a, b, _, f, g = self.frame(u, v)
+        return tuple(c[i]+f*a[i]+g*b[i] for i in range(3))
+
+    def jacobian(self, u, v):
+        return self.both(u, v)[1]
+
+    def both(self, u, v):
+        p, q, t, w, c, a, b, s, f, g = self.frame(u, v)
+        here = tuple(c[i]+f*a[i]+g*b[i] for i in range(3))
+        dc, da, db = q[6:9], add(q[:3], q[6:9], -1), add(q[3:6], q[6:9], -1)
+        if t <= 1e-7:
+            return here, cross(add(dc, add(tuple((1-w)*x for x in da), db, w)),
+                               tuple((y-x)/self.width for x, y in zip(a, b)))
+        ft = ((1-w)*cos((1-w)*t)*s-sin((1-w)*t)*cos(t))/(s*s)*q[9]
+        gt = (w*cos(w*t)*s-sin(w*t)*cos(t))/(s*s)*q[9]
+        du = tuple(dc[i]+f*da[i]+g*db[i]+ft*a[i]+gt*b[i] for i in range(3))
+        dv = tuple((-cos((1-w)*t)*a[i]+cos(w*t)*b[i])*t/(s*self.width) for i in range(3))
+        return here, cross(du, dv)
+
+
+@dataclass(frozen=True)
+class Patch:
+    """A tensor spline, rational if it has weights."""
+    tag: int
+    degree: tuple                  # u, v
+    flat: tuple                    # knots with their multiplicity, u and v
+    poles: tuple                   # rows of u, each a row of v: (x, y, z, weight), x to z times weight
+    domain: tuple
+    knots: tuple = ()
+    via: tuple = ()
+    kind: int = PATCH
+
+    @property
+    def breaks(self):
+        return self.knots
+
+    @property
+    def turns(self):
+        """Length of the chart after which the same points return, per direction. None where the patch is open."""
+        def meet(a, b):
+            return all(dist(tuple(x/p[3] for x in p[:3]), tuple(x/q[3] for x in q[:3])) < 1e-6 for p, q in zip(a, b))
+        u = meet(self.poles[0], self.poles[-1])
+        v = meet([r[0] for r in self.poles], [r[-1] for r in self.poles])
+        lo, hi, bottom, top = self.domain
+        return hi-lo if u else None, top-bottom if v else None
+
+    @staticmethod
+    def basis(flat, p, t):
+        """First active pole, the basis there and its derivative."""
+        n = len(flat)-p-1
+        k = min(max(bisect_right(flat, t)-1, p), n-1)
+        row = [1.]
+        for d in range(1, p+1):
+            last, row = row, [0.]*(d+1)
+            for i in range(d):
+                lo, hi = flat[k-d+1+i], flat[k+1+i]
+                r = last[i]/(hi-lo)
+                row[i] += (hi-t)*r
+                row[i+1] += (t-lo)*r
+            if d == p-1:
+                lower = row
+        if p == 1:
+            lower = [1.]
+        slope = [0.]*(p+1)
+        for i in range(p):
+            r = p*lower[i]/(flat[k+1+i]-flat[k-p+1+i])
+            slope[i] -= r
+            slope[i+1] += r
+        return k-p, row, slope
+
+    def derive(self, u, v):
+        i, bu, du = self.basis(self.flat[0], self.degree[0], u)
+        j, bv, dv = self.basis(self.flat[1], self.degree[1], v)
+        out = []
+        for a, b in ((bu, bv), (du, bv), (bu, dv)):
+            out.append([sum(x*y*self.poles[i+k][j+m][c] for k, x in enumerate(a) for m, y in enumerate(b)) for c in range(4)])
+        p, pu, pv = out
+        w = p[3]
+        s = tuple(x/w for x in p[:3])
+        return s, tuple((x-s[c]*pu[3])/w for c, x in enumerate(pu[:3])), tuple((x-s[c]*pv[3])/w for c, x in enumerate(pv[:3]))
+
+    def at(self, u, v):
+        return self.derive(u, v)[0]
+
+    def jacobian(self, u, v):
+        return self.both(u, v)[1]
+
+    def both(self, u, v):
+        here, du, dv = self.derive(u, v)
+        return here, cross(du, dv)
+
+
+def ball(tag, d, via):
+    need(len(d) > 13 and unpack_from('<I', d, 4)[0] == 5 and d[:4] == d[8:12] and d[12] in (0, 4), 'rolling ball form')
+    n, at = unpack_from('<I', d)[0], 13+4*(d[12] == 0)
+    need(2 <= n < 4096 and len(d) >= at+8*n+1+240*n+63, 'rolling ball size')
+    knots = unpack_from(f'<{n}d', d, at)
+    at += 8*n
+    need(d[at] in (0, 1), 'rolling ball form')
+    at += 1+4*n*(d[at] == 0)
+    lanes = [[unpack_from('<10d', d, at+80*(n*k+i)) for i in range(n)] for k in range(3)]
+    u0, u1, v0, v1, size = unpack_from('<5d', d, at+240*n)
+    rows = tuple(zip(*lanes))
+    need(all(a < b for a, b in zip(knots, knots[1:])) and u0 < u1 and v0 == 0 < v1 and size > 0, 'rolling ball limits')
+    need(all(isfinite(x) for r in rows for q in r for x in q), 'rolling ball numbers')
+    for value, *_ in rows:
+        r, q = dist(value[:3], value[6:9]), dist(value[3:6], value[6:9])
+        need(abs(r-q) < 1e-3*max(1., r) and -1e-9 < value[9] < 3.14, 'ball does not touch both rails')
+    return Ball(tag, knots, rows, size, (u0, u1, v0, v1), via)
+
+
+def axis(d, at):
+    """One direction: degree, distinct knots, multiplicities. Integers in four bytes, or 4n+1 in one."""
+    if d[at+1:at+4] == b'\0\0\0':
+        degree, n = unpack_from('<2I', d, at)
+        at += 8
+        need(d[at] in (0, 4), 'patch form')
+        lead = unpack_from('<I', d, at+1)[0] if d[at] == 0 else 0
+        at += 1+4*(d[at] == 0)
+        wide = True
+    else:
+        need(d[at] & 3 == 1 and d[at+1] & 3 == 1 and d[at+2] in (8, 12), 'patch form')
+        degree, n = d[at] >> 2, d[at+1] >> 2
+        lead = d[at+3] >> 2 if d[at+2] == 8 else 0
+        at += 3+(d[at+2] == 8)
+        wide = False
+    need(1 <= degree <= 15 and 2 <= n < 4096 and len(d) > at+8*n and lead < n-1, 'patch size')
+    knots = unpack_from(f'<{n}d', d, at)
+    at += 8*n
+    inner = {1: 1, 2: 1, 3: 1, 4: 2, 5: 3}.get(degree, degree-2)
+    many = [degree+1, *[inner]*(n-2), degree+1]
+    if wide:
+        mode = d[at]
+        need(mode in (0, 1), 'patch form')
+        at += 1
+        if not mode:
+            many = list(unpack_from(f'<{n}I', d, at))
+            at += 4*n
+    need(all(a < b for a, b in zip(knots, knots[1:])) and all(1 <= m <= degree+1 for m in many), 'patch knots')
+    return degree, knots, tuple(k for k, m in zip(knots, many) for _ in range(m)), at, wide, lead
+
+
+def patch(tag, d, via):
+    need(len(d) > 40, 'patch size')
+    p, ku, fu, at, wide, _ = axis(d, 0)
+    q, kv, fv, at, again, _ = axis(d, at)
+    need(wide == again, 'patch form')
+    nu, nv = len(fu)-p-1, len(fv)-q-1
+    if wide:
+        mode = unpack_from('<H', d, at)[0]
+        at += 2
+    else:
+        mode = {1: 0, 5: 1}.get(d[at], 9)
+        at += 1
+    need(mode in (0, 1) and nu > p and nv > q and len(d) >= at+24*nu*nv, 'patch form')
+    grid = [[unpack_from('<3d', d, at+24*(nv*i+j)) for j in range(nv)] for i in range(nu)]
+    at += 24*nu*nv
+    weight = [[1.]*nv for _ in range(nu)]
+    if mode:
+        need(wide and len(d) >= at+8*nu*nv, 'packed weights')
+        weight = [list(unpack_from(f'<{nv}d', d, at+8*nv*i)) for i in range(nu)]
+        at += 8*nu*nv
+    need(all(0 < w < 1e6 for r in weight for w in r), 'patch weights')
+    need(all(isfinite(x) for r in grid for p_ in r for x in p_), 'patch poles')
+    poles = tuple(tuple((*(w*x for x in xyz), w) for xyz, w in zip(a, b)) for a, b in zip(grid, weight))
+    return Patch(tag, (p, q), (fu, fv), poles, (ku[0], ku[-1], kv[0], kv[-1]), (ku, kv), via)
+
+
+# Curves in a chart ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Chart:
+    """What tools.brep206 asks of a chart curve."""
+    tag: int
+    support: int
+    span: tuple
+    knots: tuple = ()
+    lead: int = 0
+    b = ()
+
+    def pieces(self, a, b):
+        lo, hi = min(a, b), max(a, b)
+        cuts = [lo, *(k for k in self.knots if lo < k < hi), hi]
+        if a > b:
+            cuts.reverse()
+        return list(zip(cuts, cuts[1:]))
+
+    def parameter(self, value, arc):
+        """A station counts from the knot that its arc number names."""
+        if not self.knots:
+            return value
+        k = self.lead+arc-1
+        if not 0 <= k < len(self.knots):
+            raise api.Open('arc number')
+        return self.knots[k]+value
+
+
+@dataclass(frozen=True)
+class Spline(Chart):
+    """Class 21, a polynomial spline."""
+    degree: int = 1
+    flat: tuple = ()
+    poles: tuple = ()
+    kind: int = 0x21
+
+    def _sum(self, t, which):
+        i, *rows = Patch.basis(self.flat, self.degree, t)
+        return tuple(sum(x*self.poles[i+k][c] for k, x in enumerate(rows[which])) for c in (0, 1))
+
+    def at(self, t):
+        return self._sum(t, 0)
+
+    def slope(self, t):
+        return self._sum(t, 1)
+
+
+@dataclass(frozen=True)
+class GreatCircle(Chart):
+    """Class 1D on a sphere: U runs with the parameter, V is the latitude of a plane through the centre."""
+    shift: float = 0.
+    way: float = 1.
+    scale: float = 1.
+    tilt: float = 0.
+    rate: float = 1.
+    phase: float = 0.
+    kind: int = 0x1d
+
+    def at(self, t):
+        return self.shift+self.way*t, self.scale*atan(self.tilt*cos(self.rate*t+self.phase))
+
+    def slope(self, t):
+        q = self.rate*t+self.phase
+        k = self.tilt*cos(q)
+        return self.way, -self.scale*self.tilt*sin(q)*self.rate/(1+k*k)
+
+
+@dataclass(frozen=True)
+class Arc(Chart):
+    """Class 19 with its own factor between parameter and angle, one or minus one up to rounding."""
+    centre: tuple = (0., 0.)
+    radius: float = 1.
+    turn: float = 1.
+    kind: int = 0x19
+
+    def at(self, t):
+        q = self.turn*t/self.radius
+        return self.centre[0]+self.radius*cos(q), self.centre[1]+self.radius*sin(q)
+
+    def slope(self, t):
+        q = self.turn*t/self.radius
+        return -self.turn*sin(q), self.turn*cos(q)
+
+
+def curve(record, support, d):
+    """The hook of brep206.pcurve, for the forms it leaves open."""
+    tag = record.tag
+    if record.kind == 0x21:
+        need(d[:2] == b'\0\0' and len(d) > 60, 'spline form')
+        degree, knots, flat, at, wide, lead = axis(d, 2)
+        n = len(flat)-degree-1
+        # Behind the limits: nothing, or how the curve goes on beyond its first and last knot.
+        need(wide and n > degree and 39 <= len(d)-at-16*n <= 45 and d[at+16*n:at+16*n+2] == b'\1\0'
+             and d[-2:] == b'\xfe\xff', 'spline form')
+        poles = tuple(unpack_from('<2d', d, at+16*i) for i in range(n))
+        at += 16*n+2
+        count, more = unpack_from('<2I', d, at)
+        last, one, zero = unpack_from('<3d', d, at+10)
+        need(one == 1 and zero == 0 and count >= 1 and lead+count < len(knots) and last > 0, 'spline limits')
+        span = knots[lead], knots[lead+count-1]+last
+        return Spline(tag, support, span, knots, lead, degree, flat, poles)
+    if record.kind == 0x1d:
+        need(len(d) == 103 and d[32:36] == b'\x41\1\0\x81' and d[60:63] == b'\x41\7\0', 'great circle form')
+        u0, u1, v0, v1 = unpack_from('<4d', d)
+        shift, way, zero = unpack_from('<3d', d, 36)
+        scale, tilt, rate, phase, none = unpack_from('<5d', d, 63)
+        need(way in (1, -1) and zero == none == 0 and scale > 0 and abs(rate*scale+way) < 1e-9, 'great circle')
+        return GreatCircle(tag, support, tuple(sorted((way*(u0-shift), way*(u1-shift)))), (), 0, shift, way, scale, tilt, rate, phase)
+    if record.kind == 0x19:
+        need(len(d) == 57 and d[40] == 0, 'circle form')
+        u, v, r, lo, hi, turn, _ = unpack_from('<5d', d)+unpack_from('<2d', d, 41)
+        need(r > 0 and lo < hi and abs(abs(turn)-1) < 1e-9, 'circle')
+        return Arc(tag, support, (lo, hi), (), 0, (u, v), r, turn)
+    raise api.Open(f'curve class {record.kind:02x}')
+
+
+# Swept carriers ------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Swept:
+    """A profile in a plane, along u, moved along a direction (2C) or turned about an axis (2D), along v."""
+    tag: int
+    kind: int
+    plane: object
+    profile: object
+    domain: tuple
+    origin: tuple = (0., 0., 0.)   # of the axis
+    way: tuple = (0., 0., 1.)      # direction or axis
+    scale: float = 1.
+    via: tuple = ()
+    turns = None, None
+
+    @property
+    def breaks(self):
+        return self.profile.knots, ()
+
+    def line(self, t):
+        a, b = self.profile.at(t), self.profile.slope(t)
+        x, y = self.plane.x, self.plane.y
+        return (tuple(self.plane.origin[i]+a[0]*x[i]+a[1]*y[i] for i in range(3)),
+                tuple(b[0]*x[i]+b[1]*y[i] for i in range(3)))
+
+    def turned(self, p, q):
+        """Rodrigues, about the axis direction."""
+        c, s, n = cos(q), sin(q), self.way
+        w, d = cross(n, p), sum(x*y for x, y in zip(n, p))*(1-c)
+        return tuple(c*p[i]+s*w[i]+d*n[i] for i in range(3))
+
+    def at(self, u, v):
+        if self.kind == 0x2c:
+            return add(self.line(u)[0], self.way, v)
+        return add(self.origin, self.turned(add(self.line(u)[0], self.origin, -1), v/self.scale))
+
+    def both(self, u, v):
+        return self.at(u, v), self.jacobian(u, v)
+
+    def jacobian(self, u, v):
+        if self.kind == 0x2c:
+            return cross(self.line(u)[1], self.way)
+        p, d = self.line(u)
+        q = self.turned(add(p, self.origin, -1), v/self.scale)
+        return cross(self.turned(d, v/self.scale), tuple(x/self.scale for x in cross(self.way, q)))
+
+
+def swept(book, record, via):
+    """Needs the readers of tools.brep206 for the profile: a chart curve of a plane, direct or in a wrapper."""
+    tag = record.tag
+    (name,), i = api.refs(record, 1)
+    d = record.data[i:]
+    inner = book.get(name)
+    if inner.kind in api.WRAPPER:
+        names, _ = api.refs(inner)
+        name = names[0]
+    profile = api.pcurve(book, name)
+    plane = api.surface(book, profile.support)
+    need(plane.kind == api.PLANE, 'profile that is not in a plane')
+    if record.kind == 0x2c:
+        need(len(d) in (74, 80), 'extrusion form')
+        *way, v0, v1, one, zero, u0, u1 = unpack_from('<9d', d)
+        first, last = unpack_from('<2I', d, 72) if len(d) == 80 else (d[72] >> 2, d[73] >> 2)
+        need(abs(sum(x*x for x in way)-1) < 1e-9 and v0 < v1 and one == 1 and zero == 0, 'extrusion')
+        domain = profile.parameter(u0, first), profile.parameter(u1, last), v0, v1
+        return Swept(tag, 0x2c, plane, profile, domain, way=tuple(way), via=via)
+    need(len(d) in (171, 180), 'revolution form')
+    v = unpack_from('<16d', d)
+    first, last, at = (*unpack_from('<2I', d, 128), 136) if len(d) == 180 else (d[128] >> 2, d[129] >> 2, 130)
+    scale, one, also, zero = unpack_from('<4d', d, at)
+    need(abs(sum(x*x for x in v[9:12])-1) < 1e-9 and scale > 0 and one == also == 1 and zero == 0, 'revolution')
+    return Swept(tag, 0x2d, plane, profile, (profile.parameter(v[14], first), profile.parameter(v[15], last), v[12], v[13]),
+                 tuple(v[:3]), tuple(v[9:12]), scale, via)
+
+
+def carrier(book, record, via):
+    """The hook of brep206.surface."""
+    if record.kind == BALL:
+        return ball(record.tag, record.data, via)
+    if record.kind == PATCH:
+        return patch(record.tag, record.data, via)
+    return swept(book, record, via)
