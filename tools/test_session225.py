@@ -40,7 +40,7 @@ class Parts(unittest.TestCase):
         apart = [(a, b) for a, b in zip(one, two) if a != b]
         self.assertGreater(len(apart), 10)
         self.assertEqual({a ^ b for a, b in apart}, {0x10})         # the synchronized bit and nothing else
-        self.assertEqual([(a, b) for a, b in zip(one, three) if a != b], [(0x82, 0x81)])
+        self.assertEqual([(a, b) for a, b in zip(one, three) if a != b], [(0xfc, 0xfd), (0x82, 0x81)])      # the count of switches, and the switch
         self.assertEqual(len(one), len(two))
         self.assertEqual(len(one), len(three))
 

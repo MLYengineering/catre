@@ -243,7 +243,7 @@ def late(raw, name, number):
 
 
 def switched_off(raw, name):
-    """NewActivity 0 in one feature, at fixed width. CATIA changes nothing else there (H-189)."""
+    """NewActivity 0 in one feature and its count of switches one higher, 1020 to 1021, at fixed width (H-189)."""
     from tools import rows172
     spec = rows172.specification(raw)
     doc = rows172.Spec(spec)
@@ -253,8 +253,11 @@ def switched_off(raw, name):
             f = next(f for f in o['fields'] if f['name'] == 'NewActivity')
             at = f['places'][0]
             demand(spec[at:at+1] == b'\x82' and raw.count(spec) == 1, 'the switch is not where it is expected')
-            at += raw.index(spec)
-            return raw[:at]+b'\x81'+raw[at+1:]
+            count, base = f['marker_at']-3, raw.index(spec)                 # D4 FC, then the E8 in front of the marker
+            demand(f['operand'] == 1020 and spec[count:count+3] == b'\xd4\xfc\xe8', 'its count of switches is not that of a new feature')
+            out = bytearray(raw)
+            out[base+at], out[base+count+1] = 0x81, 0xfd
+            return bytes(out)
     raise Refused(f'no feature {name}')
 
 

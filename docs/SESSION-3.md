@@ -54,9 +54,10 @@ another centroid, so both count.
 ## Not in it yet
 
 * The macro and its run against the stand-in.
+* Seven designs of catre CAD with what it learned since, in its `tools/designs225.py`
+  ([#157](https://github.com/MLYengineering/catre/pull/157)): thin wall, constraints,
+  two patterns, limits, a feature that is off. They go behind step 4.
 * K7. Its catalogue lacks two places, which may be what E29 warned about.
 * A plate kept as the older result of its first Pad. `studio.write` settles
   its parts itself now, so this form has to be made before that step.
-* Thin walls, patterns of several features, constraints of sketches and
-  drafts, as catre CAD writes them since #150.
 * What `schema173 conform` says of each part.

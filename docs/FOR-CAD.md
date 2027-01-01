@@ -48,7 +48,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | an ellipse | centre, turn, two radii, start, end and sense, seen in 12 designs | `sketch-ellipse` |
 | a limit at the next face | Pad: type 2, four designs. Pocket and Hole: type 6 or 3. Type 2 of a Pocket is decided by none | `limit-next` |
 | `upto`, a limit at a plane or face | type 4 or 5 with `Init` | `limit-plane` |
-| `off` | `NewActivity` 0, nothing else | `off` |
+| `off` | `NewActivity` 0, and its count of switches one higher | `off` |
 | `features`, several in a pattern or mirror | `ListSpec` and copies, place by place | `pattern-several` |
 | a mirror at another plane than one of the origin | `SymPlane` names another plane in 17 public designs and a flat face in 25 | `mirror-plane` |
 | a CircPattern over part of a turn | `AxialSens` says the side | `circ-sense` |
@@ -225,7 +225,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | ResultIN | the result of the solid before in the list of the body, unset for the first | lead the next feature to the new one, touch nothing behind | **checked** | 1028, 1 against | [H-196](../formats/h196.md) `combine196 check` |
 | CurrentFeature | the feature that is being worked on. Features behind it stay listed, chained and built | lead it there, leave ResultOUT of a MechanicalTool at the last solid | **counted** | not counted apart | [H-196](../formats/h196.md) |
-| NewActivity, Activity | NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on | NewActivity 0, nothing else. The solid before passes through | **counted** | 30 and 36 | [H-193](../formats/h193.md) |
+| NewActivity, Activity | NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on | NewActivity 0, and add 1 to the number in front of it, 1020 in a feature never switched. Nothing else. The solid before passes through | **counted** | 30 and 36 | [H-193](../formats/h193.md) |
+| number in front of NewActivity | how often the feature was switched, from 1020. Even is on, odd is off. An AxisSystem starts elsewhere, and numbers of ten digits follow no count | add 1 with each switch, on and off | **counted** | 47 | [H-189](../formats/h189.md) |
 | number in front of an input | the highest identifier among what it names | the same | **checked** | not counted apart | [H-187](../formats/h187.md) `seen187` |
 | CATDocumentProperty | every type of a row has a place | a missing place is the one suspect for the part CATIA would not update (E29) | **counted** | not counted apart | [H-151](../formats/h151.md) `built226` |
 | features never built | 1 of 484 waiting features in public parts | call unbuilt229.consistent as the last step of the specification route | **checked** | not counted apart | [H-229](../formats/h229.md) `unbuilt229.consistent` |

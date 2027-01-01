@@ -36,7 +36,7 @@
   },
   {
    "refusal": "`off`",
-   "evidence": "`NewActivity` 0, nothing else",
+   "evidence": "`NewActivity` 0, and its count of switches one higher",
    "rule": "off"
   },
   {
@@ -831,7 +831,7 @@
    "operation": "any",
    "field": "NewActivity, Activity",
    "reads": "NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on",
-   "writes": "NewActivity 0, nothing else. The solid before passes through",
+   "writes": "NewActivity 0, and add 1 to the number in front of it, 1020 in a feature never switched. Nothing else. The solid before passes through",
    "level": "counted",
    "designs": [
     30,
@@ -840,6 +840,18 @@
    "producers": 7,
    "against": 0,
    "source": "h193"
+  },
+  {
+   "id": "off-count",
+   "operation": "any",
+   "field": "number in front of NewActivity",
+   "reads": "how often the feature was switched, from 1020. Even is on, odd is off. An AxisSystem starts elsewhere, and numbers of ten digits follow no count",
+   "writes": "add 1 with each switch, on and off",
+   "level": "counted",
+   "designs": 47,
+   "producers": 12,
+   "against": 0,
+   "source": "h189"
   },
   {
    "id": "face-name",
