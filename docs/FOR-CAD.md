@@ -69,6 +69,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | a sketch as entities and constraints of the solver | `tools.sketch197.sketch(part, serial)` |
 | a whole part as the document of the program | `python3 -m tools.rebuild199 read PART`, or why not |
 | is a rebuilt solid the right one | `judge` in `tools/cad/shown.mjs`, [H-234](../formats/h234.md) |
+| after which operation does my solid differ | `node tools/cad/stages.mjs PART`. CATIA keeps the solid behind every feature, `tools.stored_steps.volumes(raw)` gives them |
 | a stored solid or its mesh from plain data | `tools.body232.write`, `tools.display232.write`. Planes, cylinders, cones, tori. It does not yet refuse outlines that cross |
 | R17 and R18 | `tools.rows187` reads them, nothing to do |
 | `it holds a short row`: old names of faces | `tools.early_names.rows(found, doc.data)`, rows `ShortBrpLocation` with the same serials, [H-190](../formats/h190.md#names-in-parts-first-written-long-ago) |
@@ -97,7 +98,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Rev | 0 along the normal of the sketch, 1 against it | the same | **checked** | 553 and 135 | [H-199](../formats/h199.md) |
-| limit Type 2 | to the next wall, 4 designs against Type 3. No design separates it from Type 6 | no driving row, Init unset, OffsetFromSurface 0 | **lead** | 4 | [H-199](../formats/h199.md) |
+| limit Type 2 | to the next wall, 4 designs against Type 3. No design separates it from Type 6 | no driving row, Init unset, OffsetFromSurface 0 | **lead** | 5 | [H-199](../formats/h199.md) |
 | ThickThin1 | lies inside the outline | the same | **checked** | 7 | [H-199](../formats/h199.md) |
 | ThickThin2 | lies outside the outline | the same, and try it in CATIA first | **lead** | 1 | [H-199](../formats/h199.md) |
 
@@ -106,15 +107,16 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Rev | 0 along the normal of the sketch, 1 against it, where the limits are lengths | the same | **checked** | 38 and 157 | [H-199](../formats/h199.md) |
+| Outer | 1: all material outside the outline is taken away, over the depth of the pocket. 0 or not there: the inside | do not write it yet, draw the outline of what goes | **counted** | 6 | [H-199](../formats/h199.md) |
 | limit Type 2 | no design decides it | do not write it | **open** | 0 | [H-199](../formats/h199.md) |
 
 ### pocket, hole
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| Rev with limit Type 3 or 6 | as with lengths in 102 and 76 designs. In 14 and 11 the cut runs the other way, where nothing lies ahead of the sketch | let Rev point at the material | **counted** | 14 and 11 | [H-199](../formats/h199.md) |
-| limit Type 3 | through to the last face | as Type 2 | **checked** | 16 and 15 | [H-199](../formats/h199.md) |
-| limit Type 6 | to the next wall that closes the whole profile, to the last where none does. No design separates it from Type 2 | as Type 2 | **counted** | 10 and 9, 1 against | [H-199](../formats/h199.md) |
+| Rev with limit Type 3 or 6 | as with lengths, but where nothing lies ahead of the sketch the cut runs the other way. A piece ahead that does not close the whole outline did not count in 4 designs. In 4 and 4 more the cut runs against Rev with material ahead, which is not explained | let Rev point at the material | **counted** | 6 and 7, 1 against | [H-199](../formats/h199.md) |
+| limit Type 3 | through to the last face | as Type 2 | **checked** | 19 and 15 | [H-199](../formats/h199.md) |
+| limit Type 6 | to the next wall that closes the whole profile, to the last where none does. No design separates it from Type 2 | as Type 2 | **counted** | 9 and 8, 2 against | [H-199](../formats/h199.md) |
 
 ### pad, pocket
 
@@ -122,7 +124,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | limit Type 0, 1 | a length | the length needs an MFparameter that drives it, MAvalue leads to it | **checked** | not counted apart | [H-194](../formats/h194.md) |
 | limit Type 4, 5 | 4 to a plane or flat face, 5 to a surface | Init leads to it, OffsetFromSurface holds 0 or an offset | **checked** | not counted apart | [H-194](../formats/h194.md) |
-| a limit at a plane on the other side of the sketch | the feature turns round and runs from the sketch to that plane | the same | **counted** | 11 | [H-199](../formats/h199.md) |
+| a limit at a plane on the other side of the sketch | the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane | the same | **counted** | 10 | [H-199](../formats/h199.md) |
 | mirrored extent | SymRel holds 2, the second length names it in Valby. Sym stays 0 | the same, no driving row for the second length | **counted** | not counted apart | [H-194](../formats/h194.md) |
 
 ### multipad
@@ -135,7 +137,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| Rev | 1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead | write Rev and the section so that they agree | **checked** | 68 | [H-199](../formats/h199.md) |
+| Rev | 1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead | write Rev and the section so that they agree | **checked** | 73 and 4 | [H-199](../formats/h199.md) |
 | rows of a Hole | – | StartLimit.OffsetFromSurface always, BottomType 2 where it ends at something, ThdBottomType a number, no second HoleLimit | **counted** | not counted apart | [H-194](../formats/h194.md) |
 
 ### shaft, groove
@@ -156,7 +158,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Mode | 1 length and angle, 0 two lengths | the first ribbon holds the sizes, each ribbon names one edge | **counted** | not counted apart | [H-194](../formats/h194.md) |
-| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one | left and right are the order of the label | **checked** | 14 and 20 | [H-199](../formats/h199.md) |
+| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one | left and right are the order of the label | **checked** | 17 and 19, 1 against | [H-199](../formats/h199.md) |
 | ReferenceFace on all edges of a face | 0: Length1 on that face, 1: on the neighbour | the same, and try it in CATIA first | **lead** | 1 and 5 | [H-199](../formats/h199.md) |
 | three even chamfers at a square corner | they run on to a point half the length from each face. Open CASCADE puts a flat triangle there | nothing to write, the modeller differs | **lead** | 3 | [H-199](../formats/h199.md) |
 
@@ -170,15 +172,15 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| PullDir Orientation -1, SplitType 0 | SplitType 0 keeps the side the normal points to | do not write them | **open** | 1 | [H-199](../formats/h199.md) |
+| PullDir Orientation -1, SplitType 0 | SplitType is not decided by rows. Draft Orientation -1 has one design for and one against | do not write them | **open** | 2 | [H-199](../formats/h199.md) |
 
 ### rectpattern
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Sens1, Sens2 | 1 along the direction, 0 against it | 1, and turn the direction | **checked** | 18 and 12, 1 against | [H-199](../formats/h199.md) |
-| Line1 is an edge of one Pad | the direction is right x left, the outward normals of its two faces | prefer a reference plane | **checked** | 18 and 12 | [H-199](../formats/h199.md) |
-| Line1 is an edge of a Pocket, or between two features | the same rule fails at the only Pocket edge and at one edge between two Pads | do not write it, take a reference plane | **open** | 2 | [H-199](../formats/h199.md) |
+| Line1 is an edge of one Pad | the direction is right x left, the outward normals of its two faces, at an edge that stands out. None of 68 such edges is against it | prefer a reference plane | **checked** | 18 and 12 | [H-199](../formats/h199.md) |
+| Line1 is an edge in a hollow, or between two features | in a hollow the direction is left x right, seen in two designs. Between two features one design for it, one refused against | do not write it, take a reference plane | **open** | 3 | [H-199](../formats/h199.md) |
 | Line1 is a reference plane | XY: x then y. YZ: y then z. ZX: z then x | the plane, Sens1 1 | **lead** | not counted apart | [H-199](../formats/h199.md) |
 | Line1 is the end or start of a Pad | H of its sketch, then V | the same | **counted** | not counted apart | [H-199](../formats/h199.md) |
 
@@ -186,7 +188,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| AxialSens | 1 turns to the right about the direction or the outward normal, 0 to the left | 1 | **counted** | 9 and 2 | [H-199](../formats/h199.md) |
+| AxialSens | 1 turns to the right about the direction or the outward normal, 0 to the left | 1 | **counted** | 8 and 2 | [H-199](../formats/h199.md) |
 | axis is a flat face | the axis runs through the origin of the part, not through the middle of the face | prefer an axis or a round wall | **counted** | 25 | [H-199](../formats/h199.md) |
 
 ### rectpattern, circpattern

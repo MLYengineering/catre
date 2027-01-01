@@ -231,11 +231,11 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
 5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
 
-## The whole tree, rebuilt · H-199, not checked by a second agent yet
+## The whole tree, rebuilt · H-199, checked and corrected
 
 `python3 -m tools.rebuild199 read PART` gives the document of the CAD program,
-or says why not. From the rows alone 660 of 749 public designs give the solid
-CATIA stored. It decides the senses the recipes left open: sides of Pads,
+or says why not. From the rows alone 652 of 749 public designs give the solid
+CATIA stored, 643 of them held against the exact solid in the file. It decides the senses the recipes left open: sides of Pads,
 Pockets and Holes, uneven chamfers, directions of patterns.
 [Counts and the designs against](../formats/h199.md). The rules by operation,
 for whoever writes parts, stand in [one table](FOR-CAD.md).
