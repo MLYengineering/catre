@@ -24,6 +24,12 @@ Start with [two holes at the same coordinates](examples/interop/README.md#hole-p
 
 ## Compose a plate without CATIA
 
+[Build a slotted plate from STEP](docs/M5.md#plates-with-through-slots).
+The experimental `--slots` route reconstructs a five-slot limit switch
+plate and a motor mount with seven Holes and four diagonal slots.
+Each slot has its own profile. Both parts support document-only width
+edits and checked STEP export offline. Native verification is open.
+
 [Convert a rounded machine part from STEP](formats/h214.md). The
 PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
 and four positioned Holes. Reopen it without STEP, change one corner

@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-231](../formats/h231.md) supports five to eight straight sides with up to seven through Holes. | [Drive multiple slots on a complete part](#next-offline-build). |
+| M5 · Construction | [H-238](../formats/h238.md) transfers two whole plates with five and four slots. | [Combine polygonal stock with eleven Holes and five slots](#next-offline-build). |
 | M6 · Regeneration | On A15 the wrong corner pair preserves volume, centroid and bounds. Comparing occupied material detects the error. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -83,21 +83,31 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Start with the complete micro limit switch plate A27 in the
-[H-221 manifest](../state/h221.json). The neutral reader recovers
-five obround slots, two vertical and three horizontal, and no bores.
-Build a Pad and five through cuts with explicit tangent endpoints.
-A slot is a single profile. Do not approximate it with overlapping
-Holes. Edit the widest slot from 5.6 to 5.0 mm using the CATPart
-alone. Keep the two end centers fixed. Verify the six stored stages
-before and after, both rims and a separate swept cut on the source.
-A wrong slot of equal width must fail a location check even if mass
-agrees. Stop at a lost tangent, misplaced opening or residual face.
+Move from rectangular stock to the A19 NEMA 23 reduction stand-off
+plate in the [same sample](../state/h221.json). The neutral reader
+finds a six-sided profile, eleven through Holes and five slots including
+a central 38.2 mm opening. The [slot route](M5.md#plates-with-through-slots)
+still assumes four corners and at most seven drillings.
 
-Then transfer the same operation to A18, the motor mount with four
-diagonal slots and seven bores. Keep its curved outer corners. Count
-a whole part only when the last edit and placed export pass. Reserve
-a native verdict for an authorized edit, Update, save and reopen.
+Reuse the ordered H-231 outline and H-238 slot operation. Replace the
+fixed seven Hole allocation with per-occurrence references and check
+the display budget before accepting the design. Require all 17 stored
+stages. Narrow the central opening from 38.2 to 37.2 mm using only
+the CATPart. Compare with a separately plugged and recut source in
+its original pose. Stop on a changed earlier drilling, lost tangent,
+unreadable cap, missing feature or any residual face. Keep A27 and
+A18 as regression controls.
+
+### Completed offline · through slots
+
+[H-238](../formats/h238.md) transfers the A27 limit switch plate
+with five slots and the A18 motor mount with seven Holes and four
+diagonal slots. All 36 original and edited stages and four placed
+exports agree with separate solids. A wrong diagonal slot yields
+the expected volume but changes 7.352445 mm³ each way. The cumulative
+targeted result is 17 of 61. In the combined native run, check both
+arc radii, all tangent joins and the two centres after Update, save
+and fresh reopen. No native result for this family.
 
 ### Completed offline · variable sharp sides
 

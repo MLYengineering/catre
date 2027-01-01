@@ -366,6 +366,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-238](../formats/h238.md) · Offline candidate. Two more whole STEP
+transfers reach 17 of 61 selected inputs. Nine four-edge slot sketches
+drive independent through Pockets. All 36 saved stages in the last-slot
+experiment agree with separate solids. Choosing the wrong slot preserves
+volume on both plates. Exact cylindrical trims remove a sewing error
+without relaxing the thresholds. Native behavior remains open.
+
 [H-231](../formats/h231.md) · Offline candidate. Two more whole STEP
 plates support last-Hole and flat-end edits. The writer now counts sharp
 sides from five through eight. Exchanging equal-coordinate point handles

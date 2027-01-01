@@ -446,6 +446,14 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-238](../formats/h238.md) uses A27 and A18 from
+[M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
+under the same repository notice. The next control is A19. Only the
+digests, aggregate results and independent synthetic tests are shared.
+[cadmpeg 1fed334](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+reads each distinct profile. The 231d154 display reader exposed a
+64-run cap limit. Neither check establishes CATIA regeneration.
+
 [H-231](../formats/h231.md) uses A14 and A15 with A16 as the earlier
 control from [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43).
 The repository carries a CERN-OHL-W-2.0 notice. Compare each STEP

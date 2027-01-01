@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
+
 M5 and M6 · [H-231 · Can the driven outline follow the number of straight sides?](H-231.md)
 
 M5 and M6 · [H-228 · Does the last Hole still drive the result after the display outgrows one-byte indices?](H-228.md)
