@@ -177,6 +177,30 @@ class Opens(unittest.TestCase):
                 with self.assertRaisesRegex(studio.Refused, 'curves that are not read'):
                     studio._ring(doc, sketch, 'K')
 
+    def test_features_of_one_name_or_of_none_stay_apart(self):
+        """Corpus: 30 public parts went round in a circle here. A fillet went to the first feature of its name."""
+        boss = dict(kind='pad', name='Pad.2', on=dict(feature='Pad.1', face='end'), profile=rect(-10, -10, 20, 20), **{'from': 0, 'to': 10})
+        raw = studio.write(plan([BLOCK, boss, dict(kind='fillet', name='F', radius=2, edges=[[side('Pad.2', [-10, -10], [10, -10]), side('Pad.2', [10, -10], [10, 10])]])]))[0]
+        for alias in ('Pad.1', None):
+            rows = native212.Rows(raw)
+            for s in [rows.find(n) for n in ('Pad.1', 'Pad.2')]:
+                if alias:
+                    rows.field(s, 'MMAlias')['value'] = alias
+                else:
+                    rows.rows[s]['fields'] = [f for f in rows.rows[s]['fields'] if f['name'] != 'MMAlias']
+            back, notes = studio.read(rows.raw())
+            self.assertEqual(([o['name'] for o in back['operations']], notes), (['Pad.1', 'Pad.1_2', 'F'], []))
+            self.assertEqual((back['operations'][1]['on']['feature'], {t['feature'] for t in back['operations'][2]['edges'][0]}), ('Pad.1', {'Pad.1_2'}))
+            studio.write(back)
+
+    def test_the_outlines_of_one_sketch_take_no_name_of_a_feature(self):
+        raw = studio.write(plan([BLOCK, {**POCKET, 'name': 'Pad.1_2'}]), 'specification')[0]
+        real, studio._ring = studio._ring, lambda doc, home, name: [rect(0, 0, 9, 9), rect(20, 0, 5, 5)] if name == 'Pad.1' else real(doc, home, name)
+        try:
+            self.assertEqual([o['name'] for o in studio.read(raw)[0]['operations']], ['Pad.1', 'Pad.1_3', 'Pad.1_2'])
+        finally:
+            studio._ring = real
+
     def test_islands_are_told_from_openings(self):
         doc = studio._opened(studio.write(plan([BLOCK, POCKET]), 'specification')[0])
         pad_, pocket = doc.find('Pad.1'), doc.find('Pocket.1')
