@@ -7,6 +7,7 @@ const limits = first => [
 ];
 const num = (key, label, unit = 'mm', more = {}) => ({ key, kind: 'num', label, unit, ...more });
 
+const blind = f => !['last', 'next'].includes(f.limit?.mode);
 export const FEATURES = {
   pad: { label: 'Pad', make: () => ({ limit1: { mode: 'dim', value: 20 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('First limit')] },
   pocket: { label: 'Pocket', make: () => ({ limit1: { mode: 'dim', value: 10 }, limit2: { mode: 'dim', value: 0 } }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Profile' }, ...limits('Depth')] },
@@ -16,13 +17,13 @@ export const FEATURES = {
     label: 'Hole', make: () => ({ holeType: 'simple', diameter: 10, limit: { mode: 'dim', value: 15 }, bottom: 'flat', bottomAngle: 120, headDiameter: 18, headDepth: 5, headAngle: 90 }),
     fields: [
       { key: 'sketch', kind: 'sketch', label: 'Positions' }, num('diameter', 'Diameter'),
-      { key: 'limit', kind: 'limit', label: 'Depth', modes: ['dim', 'last'] },
+      { key: 'limit', kind: 'limit', label: 'Depth', modes: ['dim', 'last', 'next'] },
       { key: 'holeType', kind: 'choice', label: 'Type', options: [['simple', 'Simple'], ['tapered', 'Tapered'], ['counterbored', 'Counterbored'], ['countersunk', 'Countersunk'], ['counterdrilled', 'Counterdrilled']] },
       num('headDiameter', 'Head diameter', 'mm', { when: f => ['counterbored', 'counterdrilled'].includes(f.holeType) }),
       num('headDepth', 'Head depth', 'mm', { when: f => ['counterbored', 'counterdrilled', 'countersunk'].includes(f.holeType) }),
       num('headAngle', 'Head angle', '°', { when: f => ['tapered', 'countersunk', 'counterdrilled'].includes(f.holeType) }),
-      { key: 'bottom', kind: 'choice', label: 'Bottom', options: [['flat', 'Flat'], ['v', 'V-bottom']], when: f => f.limit?.mode !== 'last' },
-      num('bottomAngle', 'Bottom angle', '°', { when: f => f.bottom === 'v' && f.limit?.mode !== 'last' }),
+      { key: 'bottom', kind: 'choice', label: 'Bottom', options: [['flat', 'Flat'], ['v', 'V-bottom']], when: f => blind(f) },
+      num('bottomAngle', 'Bottom angle', '°', { when: f => f.bottom === 'v' && blind(f) }),
       { key: 'thread', kind: 'thread', label: 'Thread' }, { key: 'reverse', kind: 'bool', label: 'Reverse direction' },
     ],
   },

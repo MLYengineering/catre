@@ -741,15 +741,21 @@ def read(raw, bodies=(), spec=None, called=None):
     out, notes = {}, {}
     name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
+    place = Places(raw)
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
         try:
             if kind in ('Shaft', 'Groove'):
                 axis = rows.link(s, 'Axis')
-                demand(axis, 'it turns about the centre line of its sketch')
-                way = rows.kind(rows.link(axis, 'Direction'))
-                demand(way in ('2DAxis_VDirection', '2DAxis_HDirection'), 'its axis is no axis of the sketch')
-                out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=[size(s, 'EndAngle'), size(s, 'StartAngle')])
+                way = rows.kind(rows.link(axis, 'Direction')) if axis and rows.link(axis, 'Direction') in rows.rows else None
+                angles = [size(s, 'EndAngle'), size(s, 'StartAngle')]
+                if way in ('2DAxis_VDirection', '2DAxis_HDirection'):
+                    out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=angles)
+                else:
+                    # About the centre line of its sketch or another line. To which side an angle turns there is not known.
+                    demand(abs(sum(angles)-360) < 1e-6, 'it is turned in part about a line that is no axis of its sketch')
+                    line = place().axis_of(s)
+                    out[s] = dict(kind=kind.lower(), name=name(s), line=line, angles=angles)
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
                 demand(not any(rows.link(q, 'Radius' if kind == 'EdgeFillet' else 'Length1') for q in ribbons[1:]), 'its edges have different sizes')
@@ -764,10 +770,14 @@ def read(raw, bodies=(), spec=None, called=None):
                     out[s] = dict(kind='chamfer', name=name(s), length=size(ribbons[0], 'Length1'), edges=edges)
             elif kind == 'Mirror':
                 demand(not rows.link(s, 'ListSpec'), 'it mirrors single features')
-                out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, rows.link(s, 'SymPlane')))
+                at = rows.link(s, 'SymPlane')
+                try:
+                    out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, at))
+                except Refused:
+                    out[s] = dict(kind='mirror', name=name(s), plane='frame', frame=place().frame_of(at))
             elif kind in ('RectPattern', 'CircPattern'):
                 from tools import pattern224
-                out[s] = pattern224.read(rows, s, name(s))
+                out[s] = pattern224.read(rows, s, name(s), place)
             elif kind == 'Shell':
                 out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), faces=[_face(rows, q, name) for q in rows.link(s, 'FaceList')])
             elif kind == 'Thread':
@@ -789,6 +799,45 @@ def _size(rows, s, path):
     return rows.rows[s]['parameter']['value']
 
 
+class Places:
+    """Where planes, faces and lines of a part lie, after H-198. The part is read for it only where something asks."""
+    def __init__(self, raw):
+        self.raw, self.part = raw, None
+
+    def __call__(self):
+        from tools import place198
+        if self.part is None:
+            self.part = place198.Part.read(self.raw)
+        return self
+
+    def _ask(self, how, *args):
+        from tools import place198
+        try:
+            return how(place198)
+        except place198.ERRORS as exc:
+            raise Refused(f'the place of what it refers to is not known: {exc}') from exc
+
+    def frame_of(self, s):
+        """The natural frame of a plane or flat face: origin, horizontal, vertical."""
+        from tools import plane224
+        p = self._ask(lambda m: m.support_plane(self.part, s))
+        return [list(map(float, w)) for w in plane224.natural(p.p, p.n)]
+
+    def axis_of(self, s):
+        """A point and the direction of the line a Shaft or Groove turns about."""
+        line = self._ask(lambda m: m.turns(self.part, s))
+        return [list(map(float, line.p)), list(map(float, line.d))]
+
+    def round_of(self, sketch, element):
+        """A point and the direction of the axis of the wall that a circle of a sketch makes."""
+        from tools import sketch197
+        f = self._ask(lambda m: m.frame(self.part, sketch))
+        part = sketch197.Part.read(self.raw)
+        c = next((c for e in part.owned.get(sketch, ()) if part.report(e) == element for c in [part.curve(e)] if c and c.kind == 'circle'), None)
+        demand(c, 'its axis is that of no round wall')
+        return [[f.o[k]+c.numbers[0]*f.h[k]+c.numbers[1]*f.v[k] for k in range(3)], list(map(float, f.n))]
+
+
 def _named_plane(rows, s):
     demand(s in rows.rows and rows.kind(s) == 'GSMPlane' and rows.rows[s]['role'][:2] in ('xy', 'yz', 'zx'), 'it stands on no plane of the origin')
     return rows.rows[s]['role'][:2].upper()
@@ -798,8 +847,22 @@ def _below(rows, s, kind):
     return [q for q in rows.group(s) if rows.kind(q) == kind]
 
 
+def _stated(rows, s):
+    """The names a selection states: of one face, or of the two beside an edge (H-190). Once CATIA has found an edge
+    again it also keeps the places it found, below the same rows. Those are no part of the name."""
+    one = lambda s, name: next(iter(found), None) if isinstance(found := rows.link(s, name), list) else found
+    if rows.kind(s) == 'FeatureIntersectionEdge':
+        s = one(s, 'AreteInit')
+    label = one(s, 'Label') if s in rows.rows else None
+    demand(label in rows.rows and rows.kind(label) in ('BrpRsur', 'BrpIRedge'), 'a name of neither an edge nor a face')
+    sides = [label] if rows.kind(label) == 'BrpRsur' else rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
+    found = [one(q, '_Support') for q in sides if q in rows.rows]
+    demand(len(found) == len(sides) and len(found) in (1, 2) and all(q in rows.rows and rows.kind(q) == 'ShortBrpLocation' for q in found), 'a name of neither an edge nor a face')
+    return found
+
+
 def _face(rows, s, name):
-    found = _below(rows, s, 'ShortBrpLocation')
+    found = _stated(rows, s)
     demand(len(found) == 1, 'a face with no single name')
     return _located(rows, found[0], name)
 
@@ -808,8 +871,7 @@ def _edges(rows, ribbon, name):
     """What a ribbon works on: edges as their two faces, and whole faces, which stand for every edge around them."""
     out = []
     for s in rows.link(ribbon, 'ObjectList') or []:
-        found = _below(rows, s, 'ShortBrpLocation')
-        demand(len(found) in (1, 2), 'a name of neither an edge nor a face')
+        found = _stated(rows, s)
         out.append(sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at')))))
     return out
 
@@ -853,17 +915,28 @@ def _made(rows, tree, name):
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
     demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], 'a face that no outline or limit made')
     _, sketch, number = inside[0]
-    for e in rows.link(sketch, '_FtrList'):
-        report = rows.field(e, 'ReportName')
-        if report and report.get('value') and report['value'][-1] == int(number) and rows.kind(e) in ('2DLine', '2DCircle'):
-            v = (rows.field(e, 'DataBloc') or {}).get('value')
-            demand(v, 'the side of a sketch element without numbers of its own')
-            if rows.kind(e) == '2DLine':
-                return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
-            from math import cos, pi, sin
-            if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
-                return dict(feature=name(maker), face='side')
-            return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+    held = list(rows.link(sketch, '_FtrList') or [])
+    # What was taken from the solid stands in sets of its own (H-197).
+    held += [k for e in held if e in rows.rows and rows.kind(e).endswith(('GeometrySet', 'GeomSet')) for k in rows.link(e, '_FtrList') or []]
+    for e in held:
+        report = rows.field(e, 'ReportName') if e in rows.rows else None
+        if not (report and report.get('value') and report['value'][-1] == int(number)):
+            continue
+        kind, v = rows.kind(e), (rows.field(e, 'DataBloc') or {}).get('value')
+        if 'mported' in kind:
+            kind = {2: '2DLine', 20: '2DCircle'}.get((rows.field(e, 'DataType') or {}).get('value'))
+        if kind == '2DSplineCurve':
+            points = [(rows.field(k, 'DataBloc') or {}).get('value') for k in rows.link(e, '_FtrList') or [] if rows.kind(k) == '2DCstPoint']
+            demand(len(points) > 1 and points[0] and points[-1], 'the side of a spline without points')
+            return dict(feature=name(maker), face='side', at=[list(points[0]), list(points[-1])])
+        demand(kind in ('2DLine', '2DCircle'), 'the side of a curve that is not read')
+        demand(v, 'the side of a sketch element without numbers of its own')
+        if kind == '2DLine':
+            return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
+        from math import cos, pi, sin
+        if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
+            return dict(feature=name(maker), face='side')
+        return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
     raise Refused('the side of a sketch element that is gone')
 
 

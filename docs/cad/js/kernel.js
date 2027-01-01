@@ -393,8 +393,9 @@ export class Kernel {
       if (i.kind === 'plane') return { o: i.at, d: i.n };
       throw new Error('the selected face has no axis');
     }
+    // The axis of a plane stands on its origin, that of a fixed one on the point it was given.
     const p = this.plane(ref, state);
-    return { o: p.o, d: p.n };
+    return { o: p.through || p.o, d: p.n };
   }
   sketchAxis(f, sk) {
     if (f.axis === 'H' || f.axis === 'V') return { o: sk.frame.o, d: f.axis === 'H' ? sk.frame.h : sk.frame.v };
@@ -430,7 +431,7 @@ export class Kernel {
       pts.push([0, 0], [R, 0], [R, hd], [r, hd + h]); names = ['top', 'head', 'sink'];
     }
     pts.push([r, depth]); names.push('wall');
-    const v = f.bottom === 'v' && f.limit?.mode !== 'last' ? V(f.bottomAngle ?? 120, 'bottom angle') : 0;
+    const v = f.bottom === 'v' && !['last', 'next'].includes(f.limit?.mode) ? V(f.bottomAngle ?? 120, 'bottom angle') : 0;
     pts.push([0, depth + (v ? r / Math.tan(rad(v)) : 0)]); names.push('bottom');
     return { pts, names };
   }
@@ -468,7 +469,7 @@ export class Kernel {
 
     switch (f.type) {
       case 'plane': {
-        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = frameFor(f.at, f.normal); }
+        if (f.mode === 'fixed') { need(f.at && f.normal, 'a fixed plane keeps the place of a plane that was there'); state.planes[f.id] = { ...frameFor(f.at, f.normal), through: f.at }; }
         else if (f.mode === 'angle') {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
@@ -520,14 +521,22 @@ export class Kernel {
         const sk = sketchOf(f.sketch), t = table(sk.sketch), d = mul(sk.frame.n, f.reverse ? 1 : -1);
         const centres = sk.sketch.entities.filter(e => !e.construction && (e.type === 'circle' || (e.type === 'point' && e.hole))).map(e => e.type === 'circle' ? t.xy(e.c) : [e.x, e.y]);
         need(centres.length, 'the sketch of a hole needs at least one point');
-        let depth;
-        if (f.limit?.mode === 'last') {
+        const next = f.limit?.mode === 'next'; let depth;
+        if (f.limit?.mode === 'last' || next) {
           const b = this.box(body().shape);
           depth = 1;
           for (let i = 0; i < 8; i++) depth = Math.max(depth, dot(sub([b[i & 1][0], b[i >> 1 & 1][1], b[i >> 2 & 1][2]], sk.frame.o), d) + 1);
         } else depth = V(f.limit?.value, 'depth');
         const at = centres.map(c => to3(sk.frame, ...c));
-        keep(at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), -1, { at, d, depth, frame: sk.frame, centres });
+        let tools = at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), more = {};
+        if (next) {
+          // Down to where the first piece of material ends. `alone`: there is no other piece behind it, so it is a hole through everything.
+          const ends = tools.map(t => { let met = []; try { met = this.pieces(this.boolean('Common', t, [body()], `${f.id}:next`)); } catch { /* they share nothing */ } need(met.length, 'the hole meets no material'); const mine = this.limited(f, [t], sk, state, null, true); return { mine, depth: Math.max(...mine.map(q => Math.max(...this.along(q.shape, sk.frame).map(Math.abs)))), alone: met.length === mine.length }; });
+          const depths = ends.map(e => Math.round(e.depth * 1e6) / 1e6), alone = ends.every(e => e.alone), volume = list => list.reduce((v, q) => v + this.volume(q.shape), 0);
+          const flat = tools.every((_, i) => Math.abs(volume([this.boolean('Common', this.holeTool(f, at[i], d, depths[i], V, i + 1), [body()], `${f.id}:flat`)]) - volume(ends[i].mine)) < 1e-6 * volume(ends[i].mine));
+          tools = ends.flatMap(e => e.mine); depth = Math.max(...depths); more = { depths, ...(alone ? { alone } : flat && depths.every(x => x === depths[0]) ? {} : { shaped: true }) };
+        }
+        keep(tools, -1, { at, d, depth, frame: sk.frame, centres, ...more });
         if (f.thread) state.threads = [...state.threads, ...at.map(o => ({ id: f.id, b: state.at, o, d, r: V(f.diameter) / 2, depth: V(f.thread.depth, 'thread depth'), pitch: V(f.thread.pitch, 'pitch'), inner: true, left: !!f.thread.left }))];
         return;
       }

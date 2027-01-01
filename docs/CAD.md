@@ -2,6 +2,8 @@
 
 [**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
 
+How many real CATParts open, and what stops the others: [READING.md](READING.md).
+
 Guides: [create a CATPart without CATIA](https://mlyengineering.github.io/catre/create-catpart-without-catia.html) · [from FreeCAD](https://mlyengineering.github.io/catre/freecad-to-catpart.html) · [from STEP](https://mlyengineering.github.io/catre/step-to-catpart.html) · [a CATScript example](https://mlyengineering.github.io/catre/catscript-sketch-pad-hole.html)
 
 catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
@@ -30,7 +32,7 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 |---|---|
 | Sketcher | profile with smooth arcs, rectangle, centered rectangle, elongated hole, hexagon, circle, three point arc, spline, line, axis, point, corner, quick trim, projected edges |
 | Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry about a line (points or lines) or a point, equal distance from a point, fix, length, distance, distance to the edge of a circle, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
-| From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one |
+| From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one. Holes by depth, up to last or up to next |
 | Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
 | Dress-up | edge fillet with one radius or two, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
 | Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
