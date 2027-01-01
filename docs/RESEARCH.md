@@ -459,7 +459,7 @@ Insertion into a native source remains open.
 
 [H-216](../formats/h216.md) · Candidate. With fillets of a rolling ball, spline patches, extrusions, revolutions, ruled and offset surfaces read from their records all 361 visible native bodies with a readable boundary are placed, 355 without a finding. No face needed another sign rule. The curve in space of an edge has the parameter of its first chart curve on 58,854 of 58,854 distinct edges that state both numbers, 30,615 of them with another number on the second. Exchanged rails, a doubled width, a turned pole grid and a turned direction fail at the corners. Streams before R21 are not read.
 
-[H-233](../formats/h233.md) · Candidate. The older A8/B5 body stream, 76 parts mostly of R20, stores the signs of H-206 as written numbers, +1 or −1. The same product of sense, face sign and shell number holds in 1,050 of 1,050 volumes, the next best in 863. Translated into the compact form 1,029 volumes are placed by the unchanged reader, all positive and without a finding. Open CASCADE accepts 74 of 74 built bodies. The E5 streams of R19 are open.
+[H-233](../formats/h233.md) · Candidate. The body streams before R21, A8/B5 in 76 parts mostly of R20 and E5 in 615 parts of R16 to R20, mostly R19, store the signs of H-206 as written numbers. The same product of sense, face sign and shell number holds in all 4,356 volumes that read. Translated into the compact form 4,340 are placed, positive but for scraps with less volume than 0.001 mm times their area. The first number of a shell marks a cavity. Open CASCADE accepts all 483 bodies it builds. Which body CATIA shows is not read yet.
 
 ## Synchronization state and K24
 
