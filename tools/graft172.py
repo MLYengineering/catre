@@ -73,8 +73,9 @@ class Doc:
         self.objects = {o['serial']: o for o, _, _, _ in self.rows}
         self.links = {o['serial']: link for o, link, _, _ in self.rows}
         self.index = {o['serial']: i for i, (o, _, _, _) in enumerate(self.rows)}
+        # CATIA leaves gaps where it removed rows (H-183). The count is the highest serial ever given.
         demand(list(self.objects) == sorted(self.objects) and len(self.objects) == len(self.rows)
-               and max(self.objects) == self.cut.count, 'serials do not rise to the count of the part')
+               and max(self.objects) <= self.cut.count, 'serials do not rise, or pass the count of the part')
         self.owner = {s: link['owner'] for s, link in self.links.items()}
         self.kids = {}
         for s, owner in self.owner.items():
@@ -259,18 +260,32 @@ def framed(code, payload):
     return bytes((0x7c, code))+pack('<I', len(payload)+6)+payload
 
 
-def transplant(host_raw, donor_raw, feature, rename=None):
-    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
-    from tools import k24, pending149
-    try:
-        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
-    except Exception as exc:
-        raise Refused('the container does not read') from exc
-    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
-    chosen, outside = group(donor, donor.find(feature))
-    bound, body, current = bind(host, outside)
-    rename = names(host, donor, chosen, body, rename)
+def mark(made, changed, never_built=()):
+    """A part with everything marked that depends on the changed objects. Returns bytes, part, references, objects."""
+    from catre.synchro import flag_at
+    from tools import pending149
+    part = pending149.Part(made)
+    cleared, stale = pending149.plan(part, set(changed), never_built=never_built)
+    demand(part.product_flag_at is not None, 'the product node is not read')
+    out = bytearray(made)
+    for f in cleared.values():
+        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
+    for i in stale:
+        out[part.spec_at+flag_at(part.rows[i])] |= STALE
+    out[part.product_at+part.product_flag_at] |= STALE
+    return out, part, cleared, stale
 
+
+def append(host_raw, host_regions, host, donor, chosen, bound, rename, speak, relink=None):
+    """The host with rows of the donor written behind its own. Nothing is marked.
+
+    chosen: the donor rows that move. bound: donor serial -> host serial for what they refer to outside.
+    speak: donor serial -> host serial of objects whose lists name the moved rows, so that the host's
+    lists name them too. relink: (host row, old target) -> donor row, for a link of the host that has to
+    lead to a moved row instead.
+    Returns the bytes, donor serial -> new serial, and counts.
+    """
+    from tools import k24, pending149
     # New numbers for everything that moves.
     count = host.cut.count
     serial = {s: count+1+i for i, s in enumerate(chosen)}
@@ -363,17 +378,39 @@ def transplant(host_raw, donor_raw, feature, rename=None):
         new_links.append(rewrite(donor.spec, a, b, ltokens, link['frames'], change))
 
     # What the donor's part and body say about the group, the host's part and body have to say too.
-    edits = {}
-    for t, h in bound.items():
-        if outside[t][0] not in ('part', 'body'):
-            continue
+    edits, object_edits = {}, {}
+    for (row, old), fresh in (relink or {}).items():
+        _, _, _, ltokens = host.rows[host.index[row]]
+        found = [k for k in ltokens if k.kind == 'serial' and k.role == 'target' and k.value == old]
+        demand(found, 'a link that was to lead elsewhere is not there')
+        edits.setdefault(row, []).extend((k.start, k.end, compact(serial[fresh])) for k in found)
+    for t, h in speak.items():
         dlink, hlink = donor.links[t], host.links[h]
         for name, found in dlink['links'].items():
             mine = [s for s in donor.serials(found) if s in chosen]
             if not mine:
                 continue
-            demand(name in hlink['links'], f'the host has no {name} where the donor enters the feature')
             _, _, _, ltokens = host.rows[host.index[h]]
+            if name not in hlink['links'] and isinstance(found, list):
+                # The list of the host is empty: it is not in the link row, and its field says so (H-183).
+                fields = host.objects[h]['fields']
+                at = next((k for k, f in enumerate(fields) if f['name'] == name), None)
+                demand(at is not None and len(hlink['frames']) == 2, f'the host has no {name} where the donor enters the feature')
+                later = [hlink['spans'][f['name']][0] for f in fields[at+1:] if f['name'] in hlink['spans']]
+                a, b = host.cut.link_spans[host.index[h]]
+                demand(host.spec[b-1] == 0xfe, 'a link row does not end as expected')
+                if later:
+                    place = max((k for k in ltokens if k.kind == 'word' and k.end <= min(later)), key=lambda k: k.end).start
+                else:
+                    place = b-1
+                edits.setdefault(h, []).append((place, place, word_ref(word(name))+compact(len(mine))+b'\x81'
+                                                + b''.join(compact(serial[s])+b'\x81' for s in mine)))
+                f = fields[at]
+                if f['mode'] == 4:
+                    demand(host.spec[f['marker_at']-1] == 0xe9 and host.spec[f['marker_at']+2] == 4, 'the field of an empty list is not in its plain form')
+                    object_edits.setdefault(h, []).extend([(f['marker_at']-1, f['marker_at'], b'\xe8'), (f['marker_at']+2, f['marker_at']+3, b'')])
+                continue
+            demand(name in hlink['links'], f'the host has no {name} where the donor enters the feature')
             a, b = hlink['spans'][name]
             inside = [k for k in ltokens if a <= k.start < b]
             pieces = edits.setdefault(h, [])
@@ -396,7 +433,13 @@ def transplant(host_raw, donor_raw, feature, rename=None):
             if o['serial'] in edits else host.spec[a:b]
     total = count+len(chosen)
     type_frame = framed(0x0c, compact(len(types))+b''.join(types))
-    objects = framed(4, host.spec[cut.objects_at+6:cut.objects_end-1]+b''.join(new_objects)+b'\xde')
+    old_objects, at = bytearray(), cut.objects_at+6
+    for h in sorted(object_edits):
+        a, b = cut.spans[host.index[h]]
+        old_objects += host.spec[at:a]+rewrite(host.spec, a, b, [], host.objects[h]['frames'], None, object_edits[h])
+        at = b
+    old_objects += host.spec[at:cut.objects_end-1]
+    objects = framed(4, bytes(old_objects)+b''.join(new_objects)+b'\xde')
     links = framed(8, bytes(old_links)+b''.join(new_links))
     visual = framed(11, host.spec[cut.visual_at+6:cut.visual_end]+b'\x81'*len(chosen))
     extra_words = words[len(host.words):]
@@ -409,22 +452,31 @@ def transplant(host_raw, donor_raw, feature, rename=None):
     spec = head+pack('<I', len(head)+4+len(middle))+middle+dictionary+host.spec[cut.dictionary_end:]
 
     made = k24.assemble(host_regions, {SPEC: spec})
+    return made, serial, dict(rows_before=count, rows_after=total, words_added=len(extra_words),
+                              types_added=len(types)-len(cut.types))
+
+
+def transplant(host_raw, donor_raw, feature, rename=None):
+    """host with the named feature of the donor appended and marked as pending -> (bytes, report)."""
+    from tools import k24, pending149
+    try:
+        host_regions, donor_regions = read_regions(host_raw), read_regions(donor_raw)
+    except Exception as exc:
+        raise Refused('the container does not read') from exc
+    host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
+    chosen, outside = group(donor, donor.find(feature))
+    bound, body, current = bind(host, outside)
+    rename = names(host, donor, chosen, body, rename)
+
+    made, serial, counts = append(host_raw, host_regions, host, donor, chosen, bound, rename,
+                                  {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')})
     # The feature has never been built in this part: everything that depends on its rows is pending.
-    part = pending149.Part(made)
     new = [serial[s] for s in chosen]
-    cleared, stale = pending149.plan(part, set(new), never_built={serial[donor.find(feature)]})
-    demand(part.product_flag_at is not None, 'the product node is not read')
-    out = bytearray(made)
-    for f in cleared.values():
-        out[part.spec_at+f.offset] &= ~SYNCED & 0xff
-    from catre.synchro import flag_at
-    for i in stale:
-        out[part.spec_at+flag_at(part.rows[i])] |= STALE
-    out[part.product_at+part.product_flag_at] |= STALE
-    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=count, rows_after=total,
+    out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
+    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
-                  words_added=len(extra_words), types_added=len(types)-len(cut.types),
+                  words_added=counts['words_added'], types_added=counts['types_added'],
                   references_marked=len(cleared), objects_marked=len(stale),
                   part_is_marked=any(part.rows[i].kind == 'MechanicalPart' for i in stale),
                   new_serials=[new[0], new[-1]], catia_tested=False,

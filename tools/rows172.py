@@ -130,6 +130,7 @@ class Row(older162.Reader):
         mode = self.byte() if state == 0xe9 else None
         tag = self.word('tag')
         value = description = None
+        places = []
         if mode is not None and mode & 1:
             value, description = self.described(kind)
         elif self.peek() == 0xfe:
@@ -143,17 +144,26 @@ class Row(older162.Reader):
                 value = self.b[self.p:self.p+n]
                 self.p += n
             else:
-                value = [self.item(kind) for _ in range(n)]
+                value = []
+                for _ in range(n):
+                    places.append(self.p)       # where each entry stands, for a caller that needs its bytes
+                    value.append(self.item(kind))
         else:
+            places.append(self.p)
             value = self.item(kind)
         if self.closed:
             self.need(self.byte() == 0xfe, 'field end')
         return dict(at=at, name=name, operand=operand, marker=marker, marker_at=marker_at, type=kind, mode=mode,
-                    tag=tag, value=value, description=description)
+                    tag=tag, value=value, description=description, places=places)
 
     def item(self, kind):
         if kind in older162.STRINGS:
             return self.word('text')
+        if kind == older162.REAL:
+            start = self.p
+            value = self.real()
+            self.tokens.append(Token('real', start, self.p, value, 'value'))
+            return value
         if kind == older162.LINK:
             number = self.compact()
             if self.peek() == 0xe5:
@@ -192,6 +202,7 @@ class Row(older162.Reader):
             o['magnitude'] = self.word('magnitude')
         o['value_at'] = self.p
         if o['value_type'] in older162.VALUE_REAL:
+            o['value_at'] = self.p                 # where the number of a parameter stands
             o['value'] = self.real()
         elif o['value_type'] in older162.VALUE_NUMBER:
             o['value'] = self.compact()
@@ -396,7 +407,11 @@ class Spec:
                 label = r.word('label')
                 if label not in VISUAL:
                     raise Stop('display attribute '+label, r.p)
-                r.p += VISUAL[label]
+                # A colour or a symbol says its own length: 8E, then E6 plus the bytes that follow (H-183).
+                if r.p+1 < end and self.data[r.p] == 0x8e and 0xe7 <= self.data[r.p+1] <= 0xfd:
+                    r.p += 2+self.data[r.p+1]-0xe6
+                else:
+                    r.p += VISUAL[label]
             out.append((start, r.p, r.tokens))
         if r.p != end:
             raise Stop('display attributes', r.p)
