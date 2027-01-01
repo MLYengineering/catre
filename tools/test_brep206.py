@@ -1,4 +1,5 @@
 """H-206. The stored boundary and controls that break one relation at a time. Standard library only."""
+from collections import Counter
 import json
 from math import pi
 import os
@@ -178,6 +179,123 @@ class Relations(unittest.TestCase):
     def test_rounding_below_zero_is_no_error(self):
         from struct import pack
         self.assertEqual(self.relation(b'\x0a\x01\0'+pack('<6d', -1, 1, -1e-15, 0, 1, 1e-15), 0x24).slack, 1e-15)
+
+
+    def test_between_two_samples(self):
+        from struct import pack
+        body = b'\x0a\x05\0'+pack('<5d', 0, 2, .028, 0, 5)+b'\x83'+pack('<3d', 0, 1, 2)+pack('<3d', 5, 3, 0)
+        link = self.relation(body+pack('<3d', 0, 2, .028))
+        self.assertEqual((link.bracket(.5), link.bracket(1.5), link.bracket(1), link.bracket(2.0001)), ((3, 5), (0, 3), (3, 3), (0, 3)))
+        with self.assertRaises(b.Open):
+            link.bracket(2.5)
+
+
+class Lines(unittest.TestCase):
+    """Class 18 with its mode as two bytes and as one compact byte."""
+    def line(self, body):
+        data = b'\x05'+body                                  # from record 2: one back
+        return b.pcurve(b.Book({2: b.Record(2, b.LINE, 3, 0, 0, len(data), data)}, 0, 0, 0), 2)
+
+    def test_modes(self):
+        from struct import pack
+        for wide, short, body in ((b'\0\0', b'\1', pack('<6d', 1, 2, 0, 1, -3, 4)), (b'\1\0', b'\5', pack('<3d', 1, -3, 4)),
+                                  (b'\2\0', b'\x09', pack('<3d', 2, -3, 4))):
+            self.assertEqual(self.line(wide+body), self.line(short+body))
+        self.assertEqual(self.line(b'\5'+pack('<3d', 1, -3, 4)).at(2), (1, 2))
+        self.assertEqual(self.line(b'\x09'+pack('<3d', 1, -3, 4)).at(2), (2, 1))
+
+    def test_other_modes_are_refused(self):
+        from struct import pack
+        for mode in (b'\0', b'\2', b'\x0d', b'\3\0'):
+            with self.assertRaises(b.Open):
+                self.line(mode+pack('<3d', 1, -3, 4))
+
+    def test_speed(self):
+        """On an offset surface the parameter is not the length in the chart."""
+        from struct import pack
+        self.assertEqual(self.line(b'\0\0'+pack('<6d', 1, 2, 0, .5, -3, 4)).at(2), (1, 3))
+        with self.assertRaises(b.Open):
+            self.line(b'\0\0'+pack('<6d', 1, 2, 0, 0, -3, 4))
+
+
+class Forms(unittest.TestCase):
+    """Records made here: a circle with arc numbers, a cylinder with the chart of its source, a signed arc number."""
+    def book(self, kind, data):
+        return b.Book({2: b.Record(2, kind, 3, 0, 0, len(data), data)}, 0, 0, 0)
+
+    def test_circle_with_arc_numbers(self):
+        from struct import pack
+        head, rest = b'\x05'+pack('<2d', 1, 2), pack('<3d', 5, 0, 3)+b'\1'+pack('<d', 0)
+        plain = b.pcurve(self.book(b.CIRCLE, head+rest), 2)
+        self.assertEqual(b.pcurve(self.book(b.CIRCLE, head+pack('<2I', 1, 1)+rest), 2), plain)
+        with self.assertRaises(b.Open):
+            b.pcurve(self.book(b.CIRCLE, head+pack('<2I', 1, 2)+rest), 2)
+
+    def test_offset_cylinder_keeps_the_chart(self):
+        """A quarter of a turn on the source of radius 2 is a quarter of a turn on the result of radius 5."""
+        from struct import pack
+        body = pack('<3d', 0, 0, 0)+b'\0'+pack('<6d', 1, 0, 0, 0, 1, 0)+pack('<5d', 5, 0, 4*pi, -1, 1)
+        s = b.surface(self.book(b.CYLINDER, body+b'\6'+pack('<d', 2.5)), 2)
+        self.assertLess(abs(s.at(pi, 0)[1]-5), 1e-12)
+        own = b.surface(self.book(b.CYLINDER, body+b'\x07'), 2)
+        self.assertGreater(abs(own.at(pi, 0)[1]-5), 1)
+
+    def test_signed_arc_number(self):
+        from struct import pack
+        data = b'\x81\x05'+pack('<di', .5, -1)
+        self.assertEqual(b.stations(self.book(b.STATION, data), 2), {1: (.5, -1)})
+        c = b.Pcurve(1, b.JET, 0, (), knots=(-4., -2., -1., 0., 3.), lead=3)
+        self.assertEqual(c.parameter(.5, -1), -1.5)
+
+
+class InSpace(unittest.TestCase):
+    """The curve in space has the parameter of the chart curve that its record names first."""
+    def setUp(self):
+        self.book, self.h = b.shown((ROOT/'examples/native/K5_13.CATPart').read_bytes())
+
+    def test_first_and_not_second(self):
+        edges = self.h.solid.edges.values()
+        self.assertEqual(Counter(b.leading(self.book, e) for e in edges), {True: 14, None: 4})
+
+    def test_read_on_the_second_curve_it_misses(self):
+        """The same number on the second chart curve gives another point, here 70 mm away."""
+        from math import dist
+        far = []
+        for f in (f for faces in self.h.solid.shells.values() for f in faces):
+            for q in f.loops:
+                for k, u in enumerate(q.uses):
+                    e = self.h.solid.edges[u.edge]
+                    w, names = b.in_space(self.book, e)
+                    c = self.h.curves[u.curve]
+                    far.append((names[0] == u.curve, dist(self.h.surfaces[f.tag].at(*c.at(e.stations[0][w][0])), self.h.places[e.start])))
+        self.assertLess(max(d for first, d in far if first), 1e-9)
+        self.assertGreater(max(d for first, d in far if not first), 10)
+
+    def test_a_corner_between_samples_stays_between_them(self):
+        face = next(s for s in self.h.surfaces.values() if s.kind == b.PLANE)
+        line = b.Pcurve(1, b.LINE, 0, (0., 0.), (1., 0.), span=(0., 1.))
+        self.assertAlmostEqual(b.nearest(face, line, face.at(5., 0.), (4., 6.)), 5, 9)        # outside of its stored span
+        with self.assertRaises(b.Open):
+            b.nearest(face, line, face.at(5., 0.), (1., 2.))
+
+    def test_another_parameter_is_found(self):
+        from dataclasses import replace
+        e = next(e for e in self.h.solid.edges.values() if b.leading(self.book, e))
+        w, _ = b.in_space(self.book, e)
+        value, arc = e.stations[0][w]
+        self.h.solid.edges[e.tag] = replace(e, stations=({**e.stations[0], w: (value+.01, arc)}, e.stations[1]))
+        self.assertTrue(any('another parameter in space' in x for x in b.check(self.h, self.book)))
+
+    def test_it_replaces_a_missing_station(self):
+        """Without the station on the first chart curve the same limits follow."""
+        from dataclasses import replace
+        for e in list(self.h.solid.edges.values()):
+            w, names = b.in_space(self.book, e)
+            if b.leading(self.book, e):
+                c = b.pcurve(self.book, names[0])
+                bare = replace(e, stations=tuple({w: x[w]} for x in e.stations))
+                self.assertEqual(b.mapped(self.book, bare, c)[:2], b.mapped(self.book, e, c)[:2])
+                self.assertEqual(b.mapped(self.book, bare, c)[2], 'space')
 
 
 class Controls(unittest.TestCase):

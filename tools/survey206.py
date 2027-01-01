@@ -129,6 +129,11 @@ def volume(book, tag, count, shown, seen, memo):
                   (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
             if h.surfaces[f.tag].kind in brep206.FREE:
                 count['loop of a freeform face has its sign', (size > 0) == (f.sign*(1 if q.outer else -1) > 0)] += 1
+    for e in s.edges.values():
+        for place, name in enumerate(('first', 'second')):
+            same = brep206.leading(book, e, place)
+            if same is not None:
+                count['parameter in space is that of the chart curve named', name, same] += 1
     for source, n in h.how.items():
         count['limits from', source] += n
     for f in (f for fs in s.shells.values() for f in fs):

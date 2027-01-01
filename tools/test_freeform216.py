@@ -167,6 +167,62 @@ class Sweeps(unittest.TestCase):
         self.assertLess(dist(turn.jacobian(1., .7), normal_by_steps(turn, 1., .7)), 1e-6)
 
 
+class RuledAndOffset(unittest.TestCase):
+    @staticmethod
+    def cone(r=3., swap=False):
+        """Lines from a circle of radius r at z = 0 to one of radius r+3 at z = 4. They are 5 long."""
+        knots, lanes = tuple(k/8 for k in range(17)), [[], [], []]
+        for u in knots:
+            for k, (x, y) in enumerate(((cos(u), sin(u)), (-sin(u), cos(u)), (-cos(u), -sin(u)))):
+                low, top = (r*x, r*y, 0.), ((r+3)*x, (r+3)*y, 4. if k == 0 else 0.)
+                lanes[k].append(top+low if swap else low+top)
+        body = pack('<3I', 17, 5, 17)+b'\4'+pack('<17d', *knots)+b'\1'+b''.join(pack('<6d', *row) for lane in lanes for row in lane)
+        return record(0x39, body+pack('<6d', 0., 2., 0., 5., 0., 5.))
+
+    def test_ruled_is_the_cone(self):
+        s = ff.carrier(None, self.cone(), ())
+        for u, v in ((.3, .2), (1.1, 2.5), (1.9, 4.8)):
+            x, y, z = s.at(u, v)
+            self.assertAlmostEqual(z, .8*v, 9)
+            self.assertAlmostEqual(sqrt(x*x+y*y), 3+.6*v, 7)
+            self.assertLess(dist(s.jacobian(u, v), normal_by_steps(s, u, v)), 1e-6)
+        turned = ff.carrier(None, self.cone(swap=True), ())
+        self.assertGreater(dist(turned.at(1., 0.), s.at(1., 0.)), 4.9)
+
+    def test_a_class_40_names_its_guide(self):
+        g = self.cone()
+        book = b.Book({1: g}, 0, 0, 0)
+        data = b'\x82\x09\x05\1\0'                          # from record 3: two back, one back
+        s = ff.carrier(book, b.Record(3, 0x40, 3, 0, 0, len(data), data), ())
+        self.assertEqual(s.at(1., 2.), ff.carrier(None, g, ()).at(1., 2.))
+
+    def test_offset(self):
+        """Two outward of a cone with half angle atan(3/4): the distance from every ruling is two."""
+        base = ff.carrier(None, self.cone(), ())
+        s = ff.Offset(4, base, 2., base.domain)
+        for u, v in ((.3, .2), (1.1, 2.5), (1.9, 4.8)):
+            x, y, z = s.at(u, v)
+            self.assertAlmostEqual(abs(.8*(sqrt(x*x+y*y)-3)-.6*z), 2, 7)
+            self.assertLess(dist(s.jacobian(u, v), normal_by_steps(s, u, v)), 1e-5)
+        other = ff.Offset(4, base, -2., base.domain)
+        self.assertAlmostEqual(dist(s.at(1., 1.), other.at(1., 1.)), 4, 9)
+
+
+class PlaneCurves(unittest.TestCase):
+    def test_ellipse(self):
+        """On both half axes after a quarter of the angle, whose parameter is not a length."""
+        from math import hypot
+        size = hypot(5, 2)
+        body = pack('<2d', 1., 1.)+b'\5\5'+pack('<7d', 5., 2., pi/2, 0., 3*size, 1., 0.)
+        c = ff.curve(record(0x1a, b''), 7, body)
+        self.assertLess(dist(c.at(0.), (1., 6.)), 1e-12)
+        self.assertLess(dist(c.at(pi/2*size), (-1., 1.)), 1e-12)
+        step = tuple((p-q)/2e-6 for p, q in zip(c.at(2+1e-6), c.at(2-1e-6)))
+        self.assertLess(dist(c.slope(2), step), 1e-8)
+        with self.assertRaises(b.Open):
+            ff.curve(record(0x1a, b''), 7, body[:16]+b'\5\4'+body[18:])
+
+
 @unittest.skipUnless(os.getenv('CATRE_DEV206'), 'no development parts')
 class Native(unittest.TestCase):
     """The same three mistakes on native bodies. Each must fail at the corners, not only in the volume."""

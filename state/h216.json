@@ -3,59 +3,70 @@
  "catia_tested": false,
  "shown": {
   "graphs": 360,
-  "placed": 299,
-  "with freeform faces": 110,
-  "with freeform faces, without finding": 108,
-  "without finding": 295
+  "placed": 360,
+  "with freeform faces": 142,
+  "with freeform faces, without finding": 138,
+  "without finding": 354
  },
  "shown_faces": {
-  "cone": 119,
-  "cylinder": 2942,
-  "extrusion": 522,
-  "patch": 409,
-  "plane": 4669,
-  "revolution": 24,
-  "rolling ball": 604,
-  "sphere": 196,
-  "torus": 1331
+  "cone": 217,
+  "cylinder": 5226,
+  "extrusion": 835,
+  "offset": 6,
+  "patch": 1058,
+  "plane": 6848,
+  "revolution": 50,
+  "rolling ball": 1198,
+  "ruled": 18,
+  "sphere": 357,
+  "torus": 2385
  },
  "faces_all_volumes": {
-  "cone": 389,
-  "cylinder": 29970,
-  "extrusion": 2019,
-  "patch": 4592,
-  "plane": 40979,
-  "revolution": 66,
-  "rolling ball": 2281,
-  "sphere": 1520,
-  "torus": 19759
+  "cone": 717,
+  "cylinder": 48368,
+  "extrusion": 2789,
+  "offset": 12,
+  "patch": 5816,
+  "plane": 56805,
+  "revolution": 250,
+  "rolling ball": 4687,
+  "ruled": 48,
+  "sphere": 2469,
+  "torus": 27345
  },
  "place_open": {
-  "circle form": 112,
-  "corner that no station places": 293,
-  "curve class 1a": 2,
-  "curve is not one of the edge": 182,
-  "cylinder form": 17,
-  "edge without one curve in space": 1,
-  "line form": 71,
-  "profile that is not in a plane": 11,
-  "surface class 39": 1,
-  "surface class 40": 8,
-  "turn of a chart curve": 15
+  "curve is not one of the edge": 156
  },
  "free_loops": {
-  "True": 8958
+  "True": 13602
+ },
+ "limits_from": {
+  "between samples": 3012,
+  "corner": 945,
+  "map": 234870,
+  "samples": 10958,
+  "space": 127078,
+  "station": 319302
+ },
+ "parameter_in_space": {
+  "first": {
+   "True": 220749
+  },
+  "second": {
+   "False": 44196,
+   "True": 39361
+  }
  },
  "cadmpeg": {
   "reader": "cadmpeg 0.7.19+g5ca13d5d5291",
-  "bodies": 96,
+  "bodies": 112,
   "counts": {
-   "measured by both": 91,
-   "within 1e-6 of the volume": 86,
+   "measured by both": 101,
+   "within 1e-6 of the volume": 94,
    "volume.orientation-conflict": 2,
-   "aggregate.member-unavailable": 3
+   "aggregate.member-unavailable": 9
   },
-  "largest_relative_difference": 2.3e-05,
+  "largest_relative_difference": 0.00022,
   "conflicts": [
    {
     "sha256": "358626639832",
@@ -72,8 +83,8 @@
   ]
  },
  "open_cascade": {
-  "built": 12,
-  "valid": 12
+  "built": 17,
+  "valid": 17
  },
  "survey": "see state/h206.json"
 }

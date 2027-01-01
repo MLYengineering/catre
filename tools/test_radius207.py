@@ -167,7 +167,8 @@ class Saves(unittest.TestCase):
     def test_pairs_with_only_radii(self):
         rows = r.saves(os.environ['CATRE_N504'])
         for name, walls, trims, corners in (('part of 68 faces, one bore', 2, 2, 4), ('sleeve, its bore', 2, 2, 4),
-                                            ('tube, outside and inside', 4, 2, 8)):
+                                            ('tube, outside and inside', 4, 2, 8),
+                                            ('part of 51 faces, one axis, two bores', 4, 4, 8)):
             row = rows[name]
             self.assertEqual((row['radius_changed'], row['only_trim_changed'], row['corners_moved'], row['carrier_moved']),
                              (walls, trims, corners, 0))
