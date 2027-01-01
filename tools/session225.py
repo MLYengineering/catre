@@ -11,7 +11,7 @@ import argparse
 from dataclasses import dataclass, field
 import hashlib
 import json
-from math import pi
+from math import cos, pi, sin, sqrt
 from pathlib import Path
 import struct
 
@@ -72,9 +72,10 @@ class Case:
     decides: str = ''
     switched: str = ''                  # the feature CATIA has to switch on, for the form `off`
     opens: tuple = ()                   # volume and centroid before any Update, where the file holds a solid
-    source: str = 'design'              # design: catre CAD writes it. file, body, ring: see `make`
+    source: str = 'design'              # design: catre CAD writes it. file, body, ring, import: see `make`
     parameters: tuple = ()
     wrong: dict = field(default_factory=dict)       # {volume: what it would say}, where a failure has a number of its own
+    note: str = ''
 
 
 PLATE = prism('pad', 'Plate', rect(-50, -30, 100, 60), 0, 20)
@@ -90,6 +91,21 @@ def ladder(height, bore=0):
 
 def tube(outer, inner, height):
     return total((1, rod(0, 0, 0, outer, height)), (-1, rod(0, 0, 0, inner, height)))
+
+
+def rounded(w, d, h, corner, r):
+    """A block about the origin, its upright edges rounded with `corner` and its top edge with r. Summed in slices."""
+    def slice_(z):
+        e = 0 if z <= h-r else r-sqrt(max(0, r*r-(z-h+r)**2))               # how far the outline has moved in
+        return (w-2*e)*(d-2*e)-(4-pi)*(corner-e)**2
+    # z = h-r+r sin t takes the steep end out of the integrand. Simpson, 400 steps.
+    n, step, top, lean = 400, pi/800, 0., 0.
+    for i in range(n+1):
+        t = i*step
+        z, by = h-r+r*sin(t), slice_(h-r+r*sin(t))*r*cos(t)*(1 if i in (0, n) else 4 if i % 2 else 2)*step/3
+        top, lean = top+by, lean+by*z
+    low = slice_(0)*(h-r)
+    return low+top, (0., 0., (low*(h-r)/2+lean)/(low+top))
 
 
 def tall(height):
@@ -150,6 +166,13 @@ def cases():
         Case('F3', before=tall(22), after=tall(24), decides='a number without a unit beside a length is in metres', wrong={tall(20.002)[0]: 'it was read in mm', tall(22.002)[0]: 'it was read in mm'},
              **driven('#1_ /3 +0.002', 22), **grown),
     ]
+    out += [
+        Case('I1', 'box', (), box(0, 0, 0, 40, 30, 20), opens=box(0, 0, 0, 40, 30, 20), source='import', decides='a whole file with one solid and no feature opens'),
+        Case('I2', 'torus-edge', (), rounded(60, 40, 20, 10, 3), opens=rounded(60, 40, 20, 10, 3), source='import', decides='the same with cylinders and tori'),
+    ]
+    from tools import designs225                # by catre CAD, with their volumes. Their centroids are not worked out
+    out += [Case(name[:2], name, tuple(ops), (volume, None), edit=(edit[0], edit[1], None, edit[2]), after=(after, None), decides=f'{what} is built', note=tells)
+            for name, (what, ops, volume, edit, after, tells) in designs225.DESIGNS.items()]
     assert len({c.key for c in out}) == len(out)
     return out
 
@@ -180,6 +203,9 @@ def make(case):
         from tools import swap232
         raw = (ROOT/f'examples/ladder/{case.block}.CATPart').read_bytes()
         return swap232.write(raw) if case.source == 'body' else raw
+    if case.source == 'import':
+        from tools import import247
+        return import247.write(import247.DEMOS[case.block](), case.key)
     if case.source == 'ring':
         from tools import ring232
         return ring232.write(20, 12, 30, built=case.form in ('native', 'general'), layout='native' if case.form == 'native' else 'general', off=case.form == 'off', name=case.key)
@@ -266,9 +292,9 @@ def checks(case, raw):
     from catre import studio
     from tools import recipes194, rows172, seen187
     if case.source != 'design':
-        from tools import brep206, ring232, swap232
-        if case.source == 'ring':
-            said = ring232.check(raw)
+        from tools import brep206, import247, ring232, swap232
+        if case.source in ('ring', 'import'):
+            said = (ring232 if case.source == 'ring' else import247).check(raw)
             found = dict(findings=sorted(k for k, v in said.items() if v and k not in ('leads', 'catia_tested')))
         else:
             found = dict(findings=swap232.check(raw)['bad'])
@@ -287,7 +313,7 @@ def checks(case, raw):
 
 
 # What was accepted before comes first, then one new thing at a time. docs/SESSION-3.md says when to stop.
-ORDER = 'A0 A1 A2 R1 R2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 F1 F3 F2'.split()
+ORDER = 'A0 A1 A2 R1 R2 I1 I2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 D4 D1 D3 D7 D5 D2 D6 F1 F3 F2'.split()
 
 
 def build(folder):
@@ -312,8 +338,8 @@ def main(argv=None):
         print(json.dumps(build(args.folder), indent=1))
     for case in sorted(cases(), key=lambda c: ORDER.index(c.key)) if args.command != 'build' else ():
         line = dict(case=case.key, form=case.form, decides=case.decides) if args.command == 'list' else \
-            dict(case=case.key, **(dict(opens_with=round(case.opens[0], 3)) if case.opens else {}), volume=round(case.before[0], 3), centroid=[round(x, 4) for x in case.before[1]],
-                 **(dict(edit=case.edit, volume_after=round(case.after[0], 3), centroid_after=[round(x, 4) for x in case.after[1]]) if case.edit else {}),
+            dict(case=case.key, **(dict(opens_with=round(case.opens[0], 3)) if case.opens else {}), volume=round(case.before[0], 3), **(dict(centroid=[round(x, 4) for x in case.before[1]]) if case.before[1] else {}),
+                 **(dict(edit=case.edit, volume_after=round(case.after[0], 3), **(dict(centroid_after=[round(x, 4) for x in case.after[1]]) if case.after[1] else {})) if case.edit else {}), **(dict(otherwise=case.note) if case.note else {}),
                  **(dict(wrong={str(round(v, 3)): why for v, why in case.wrong.items()}) if case.wrong else {}))
         print(json.dumps(line))
 
