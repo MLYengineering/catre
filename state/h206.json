@@ -247,5 +247,30 @@
     }
    }
   }
+ },
+ "cadmpeg": {
+  "reader": "cadmpeg 0.7.17+g1fed3346eac4",
+  "bodies": 79,
+  "counts": {
+   "measured by both": 76,
+   "within 1e-6 of the volume": 73,
+   "volume.orientation-conflict": 2,
+   "aggregate.member-unavailable": 1
+  },
+  "largest_relative_difference": 5e-06,
+  "conflicts": [
+   {
+    "sha256": "358626639832",
+    "stored_signs_mm3": 208055.508911,
+    "face_sense": 207661.147281,
+    "loop_winding": 208055.61563
+   },
+   {
+    "sha256": "86cb6a3e0a57",
+    "stored_signs_mm3": 360886.647819,
+    "face_sense": 360492.212729,
+    "loop_winding": 360886.681078
+   }
+  ]
  }
 }

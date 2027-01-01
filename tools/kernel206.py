@@ -2,6 +2,7 @@
 
     python3 -m tools.kernel206 PART...              rebuild, check and measure the shown body
     python3 -m tools.kernel206 --session2           twelve radius edits, both Boolean differences
+    python3 -m tools.kernel206 --saves work/n504    pairs of saves by CATIA, the same way
     python3 -m tools.kernel206 --plates DEV         CAAclean plates against a separate construction
     python3 -m tools.kernel206 --survey DEV MANIFEST.csv     every visible body that places
 
@@ -202,6 +203,36 @@ def session2():
     return out
 
 
+def saves(folder):
+    """Pairs of saves by CATIA: rings of material turn the first stored body into the second, on both sides."""
+    out = {}
+    for name, (*blobs, changes) in radius207.SAVES.items():
+        first, second = (brep206.shown((Path(folder)/(b+'.CATPart')).read_bytes())[1] for b in blobs)
+        try:
+            radius207.forecasts(first, changes)
+        except Open:
+            continue
+        want, old, more, less = body(first), body(first), [], []
+        for r, t, near in changes:
+            for wall in radius207.stretches(first, radius207.walls(first, r, near)):
+                s = first.surfaces[wall[0].tag]
+                z = [dot(brep206.add(first.places[v], s.origin, -1), s.z) for f in wall for u in f.loops[0].uses
+                     for e in [first.solid.edges[u.edge]] for v in (e.start, e.end)]
+                foot = gp_Ax2(gp_Pnt(*brep206.add(s.origin, s.z, min(z))), gp_Dir(*s.z))
+                big, small = (BRepPrimAPI_MakeCylinder(foot, q, max(z)-min(z)).Shape() for q in (max(r, t), min(r, t)))
+                ring = BRepAlgoAPI_Cut(big, small).Shape()
+                (less if (t > r) == radius207.hollow(first, wall[0]) else more).append(ring)
+        # A thin wall can move past itself. So the new material comes first.
+        for ring in more:
+            want = BRepAlgoAPI_Fuse(want, ring).Shape()
+        for ring in less:
+            want = BRepAlgoAPI_Cut(want, ring).Shape()
+        new = body(second)
+        out[name] = dict(valid=[BRepCheck_Analyzer(v).IsValid() for v in (old, new)],
+                         old_to_new_mm3=difference(old, new), forecast_to_new_mm3=difference(want, new))
+    return out
+
+
 def nominal(height, shift=0):
     """The CAAclean plate from the sizes in its script: a box and five cuts. The through bore can be moved."""
     want = BRepPrimAPI_MakeBox(gp_Pnt(-75, -50, 0), 150, 100, height).Shape()
@@ -269,11 +300,14 @@ def main():
     parser.add_argument('parts', nargs='*', type=Path)
     parser.add_argument('--session2', action='store_true')
     parser.add_argument('--plates', type=Path)
+    parser.add_argument('--saves', type=Path)
     parser.add_argument('--survey', nargs=2, type=Path)
     args = parser.parse_args()
     out = {}
     if args.session2:
         out['session2'] = session2()
+    if args.saves:
+        out['saves'] = saves(args.saves)
     if args.plates:
         out['plates'] = plates(args.plates)
     if args.survey:

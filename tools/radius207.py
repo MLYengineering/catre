@@ -3,6 +3,7 @@
     python3 -S -m tools.radius207 BEFORE AFTER          match two bodies and say what moved
     python3 -S -m tools.radius207 --session2            twelve radius edits of the session 2 package
     python3 -S -m tools.radius207 --native DEV          the CAAclean height pair, files named by SHA-256
+    python3 -S -m tools.radius207 --saves work/n504     four pairs of saves by CATIA, radii only
 
 The match walks both boundaries as oriented maps: next member of a loop, other use
 of an edge. Names, tags, sizes and positions are not used to decide whether
@@ -162,8 +163,8 @@ def outward(h, face):
 
 @dataclass
 class Forecast:
-    faces: tuple                   # the walls that take the new radius
-    radius: float
+    faces: tuple                   # the walls that take a new radius
+    radius: dict                   # wall: radius
     places: dict                   # every vertex, moved or not
     volume: float
     centroid: tuple
@@ -180,33 +181,52 @@ def walls(h, radius, near=None):
     return faces
 
 
-def forecast(h, radius, target, near=None):
-    """Only the cylinder takes the new radius and its corners move out from the axis. Needs no second file."""
-    faces = walls(h, radius, near)
-    s = h.surfaces[faces[0].tag]
-    places, height = dict(h.places), []
+def hollow(h, face):
+    """A wall whose outward normal points to its axis: a bore. Otherwise it is the outside of a pin."""
+    s, q = h.surfaces[face.tag], face.loops[0]
+    p = s.at(*h.curves[q.uses[0].curve].at(h.limits[q.tag, 0][0]))      # where outward() takes the normal
+    return dot(outward(h, face), add(p, _axis(s, p)[0], -1)) < 0
+
+
+def stretches(h, faces):
+    """Walls that share a seam belong to one opening. A cross bore through a tube has two."""
+    edges = {f.tag: {u.edge for q in f.loops for u in q.uses} for f in faces}
+    groups = []
     for f in faces:
-        for u in (u for q in f.loops for u in q.uses):
-            e = h.solid.edges[u.edge]
-            for v in (e.start, e.end):
-                foot, r = _axis(s, h.places[v])
-                need(abs(r-radius) < EPS, 'corner off its wall')
-                places[v] = add(foot, add(h.places[v], foot, -1), target/radius)
-                height.append(dot(add(foot, s.origin, -1), s.z))
-    lo, hi = min(height), max(height)
-    # A straight wall: full turn, rims at two heights only.
-    need(all(min(abs(z-lo), abs(z-hi)) < EPS for z in height), 'wall is not cut square')
+        near = [g for g in groups if any(edges[f.tag] & edges[x.tag] for x in g)]
+        groups = [g for g in groups if g not in near]+[[f, *(x for g in near for x in g)]]
+    return groups
+
+
+def forecast(h, radius, target, near=None):
+    """One cylinder takes a new radius. Needs no second file."""
+    return forecasts(h, [(radius, target, near)])
+
+
+def forecasts(h, changes):
+    """Only the named cylinders take a new radius and their corners move out from the axis."""
     turn = h.integrate()
-    need(abs(fsum(turn['faces'][f.tag] for f in faces)-2*pi*radius*(hi-lo)) < 1e-6, 'wall is not a full turn')
-    n = outward(h, faces[0])
-    corner = h.curves[faces[0].loops[0].uses[0].curve].at(h.limits[faces[0].loops[0].tag, 0][0])
-    p = s.at(*corner)
-    hollow = dot(n, add(p, _axis(s, p)[0], -1)) < 0
-    gain = (-1 if hollow else 1)*pi*(target**2-radius**2)*(hi-lo)
-    middle = add(s.origin, s.z, (lo+hi)/2)
-    volume = turn['volume']+gain
-    centroid = tuple((turn['volume']*c+gain*m)/volume for c, m in zip(turn['centroid'], middle))
-    return Forecast(tuple(f.tag for f in faces), target, places, volume, centroid)
+    places, sizes, gains = dict(h.places), {}, []
+    for radius, target, near in changes:
+        for faces in stretches(h, walls(h, radius, near)):
+            s, height = h.surfaces[faces[0].tag], []
+            for f in faces:
+                sizes[f.tag] = target
+                for u in (u for q in f.loops for u in q.uses):
+                    e = h.solid.edges[u.edge]
+                    for v in (e.start, e.end):
+                        foot, r = _axis(s, h.places[v])
+                        need(abs(r-radius) < EPS, 'corner off its wall')
+                        places[v] = add(foot, add(h.places[v], foot, -1), target/radius)
+                        height.append(dot(add(foot, s.origin, -1), s.z))
+            lo, hi = min(height), max(height)
+            # A straight wall: full turn, rims at two heights only.
+            need(all(min(abs(z-lo), abs(z-hi)) < EPS for z in height), 'wall is not cut square')
+            need(abs(fsum(turn['faces'][f.tag] for f in faces)-2*pi*radius*(hi-lo)) < 1e-6, 'wall is not a full turn')
+            gains.append(((-1 if hollow(h, faces[0]) else 1)*pi*(target**2-radius**2)*(hi-lo), add(s.origin, s.z, (lo+hi)/2)))
+    volume = fsum([turn['volume'], *(g for g, _ in gains)])
+    centroid = tuple(fsum([turn['volume']*turn['centroid'][i], *(g*m[i] for g, m in gains)])/volume for i in range(3))
+    return Forecast(tuple(sizes), sizes, places, volume, centroid)
 
 
 def compare(before, after, plan=None):
@@ -235,7 +255,7 @@ def compare(before, after, plan=None):
     if plan:
         out['forecast'] = dict(
             walls_as_named=sorted(resized) == sorted(plan.faces) and all(
-                abs(after.surfaces[link['faces'][f]].radius-plan.radius) < EPS for f in plan.faces),
+                abs(after.surfaces[link['faces'][f]].radius-plan.radius[f]) < EPS for f in plan.faces),
             corner_error_mm=max(dist(plan.places[v], after.places[w]) for v, w in link['corners'].items()),
             volume_error_mm3=abs(plan.volume-later['volume']),
             centroid_error_mm=dist(plan.centroid, later['centroid']))
@@ -311,14 +331,49 @@ def native(folder):
     return compare(*pair)
 
 
+# Pairs of saves by CATIA in which nothing but radii changed, from the public list of tools/corpus187. Named by git
+# blob. The radii and a point on each axis are all that the forecast takes from the later save.
+SAVES = {
+    'part of 68 faces, one bore': ('aa02e9ef99f85390b32fc1f4717250c8d3d0ebee', '0b4a6975954413508f1342cba82124afefa9df33',
+                                   [(3., 3.5, (-10., 0., 10.))]),
+    'sleeve, its bore': ('da31bcdaa98e63a093c5f0cb1546d13306d23a33', '7b7cc83c55ae20814fb9a59ab42dd02df91f23f6',
+                         [(1.25, 1.5, (0., -6.4, 0.))]),
+    'tube, outside and inside': ('d09b3b60a193da3b5b1764e176840e17927fe828', '5f23e1f48a22bf06bf6790bc8aaeb2a210d5a59c',
+                                 [(20., 18.75, None), (19.5, 18.5, None)]),
+    'two cross bores through two walls': ('a1cde33752486121eb1d233863172e022dc2de96', '1aae4f68ed8e8cab998459c82648b185813733ce',
+                                          [(1.2295, 1.7, (0., 0., 10.)), (1.2295, 1.7, (0., 0., 220.))]),
+}
+
+
+def saves(folder):
+    """The forecast from a body CATIA saved against the body CATIA saved after the change of radius."""
+    from hashlib import sha1
+    out = {}
+    for name, (*blobs, changes) in SAVES.items():
+        pair = []
+        for blob in blobs:
+            raw = (Path(folder)/(blob+'.CATPart')).read_bytes()
+            need(sha1(b'blob %d\0' % len(raw)+raw).hexdigest() == blob, 'input blob')
+            pair.append(brep206.shown(raw)[1])
+        try:
+            plan, why = forecasts(pair[0], changes), None
+        except Open as error:          # a bore through the round wall of a tube has no square end
+            plan, why = None, str(error)
+        out[name] = dict(compare(*pair, plan), radius_mm=[c[:2] for c in changes], forecast_refused=why)
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('parts', nargs='*', type=Path)
     parser.add_argument('--session2', action='store_true')
     parser.add_argument('--native', type=Path)
+    parser.add_argument('--saves', type=Path, help='folder of tools.corpus187 fetch')
     args = parser.parse_args()
     if args.session2:
         out = session2()
+    elif args.saves:
+        out = saves(args.saves)
     elif args.native:
         out = native(args.native)
     else:

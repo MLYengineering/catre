@@ -440,7 +440,7 @@ Insertion into a native source remains open.
 
 [H-206](../formats/h206.md) · Candidate for the compact CGM stream, R21 and some later parts. The sense bit of an edge use, the sign of a face and the bit its shell holds for it fix the orientation: 2,933 of 2,933 volumes use every edge of a shell once each way, and 1,687 of 1,687 placed volumes are positive without a chosen sign. Volume and centroid agree with CATIA on 64 shipped bodies and with one body CATIA wrote. 1,246 volumes are not placed, mostly for freeform surfaces.
 
-[H-207](../formats/h207.md) · Candidate. A radius edit at a fixed centre resizes two walls, moves four corners and trims two neighbours anew. Forecast from the old body alone, 12 of 12 agree with the edited body and with CATIA after its own Update and after restart. It does not hold for a rounded corner, where the axis moves. No public pair of native saves isolates a radius.
+[H-207](../formats/h207.md) · Candidate. A radius edit at a fixed centre resizes two walls, moves four corners and trims two neighbours anew. Forecast from the old body alone, 12 of 12 agree with the edited body and with CATIA after its own Update and after restart. In 3 of 3 public pairs of saves by CATIA it gives every corner and the volume of the later body. It does not hold for a rounded corner, where the axis moves, and refuses a bore through a round wall.
 
 ## Synchronization state and K24
 

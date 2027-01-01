@@ -848,5 +848,258 @@
     0.0
    ]
   }
+ },
+ "saves_by_catia": {
+  "part of 68 faces, one bore": {
+   "same_boundary": true,
+   "faces": 68,
+   "corners": 104,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 64,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    85271.069722052,
+    85255.754457866
+   ],
+   "centroid_mm": [
+    [
+     0.004973727,
+     -0.749956477,
+     -0.004973727
+    ],
+    [
+     0.006771011,
+     -0.749956469,
+     -0.006771011
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 1.8e-15,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 1.3e-14
+   },
+   "radius_mm": [
+    [
+     3.0,
+     3.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "sleeve, its bore": {
+   "same_boundary": true,
+   "faces": 6,
+   "corners": 8,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 2,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    1229.478778344,
+    1132.069771128
+   ],
+   "centroid_mm": [
+    [
+     7.1e-15,
+     -6.4,
+     -1e-15
+    ],
+    [
+     7.1e-15,
+     -6.4,
+     -1.9e-15
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 9.5e-16,
+    "volume_error_mm3": 2.3e-13,
+    "centroid_error_mm": 1.1e-15
+   },
+   "radius_mm": [
+    [
+     1.25,
+     1.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "tube, outside and inside": {
+   "same_boundary": true,
+   "faces": 6,
+   "corners": 8,
+   "radius_changed": 4,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 0,
+   "planes_turned": 0,
+   "corners_moved": 8,
+   "volume_mm3": [
+    23577.652865191,
+    11117.311002891
+   ],
+   "centroid_mm": [
+    [
+     -9.9e-14,
+     -3.2e-14,
+     190.0
+    ],
+    [
+     -1.8e-14,
+     -2.3e-14,
+     190.0
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 7.8e-11,
+    "centroid_error_mm": 1.5e-12
+   },
+   "radius_mm": [
+    [
+     20.0,
+     18.75
+    ],
+    [
+     19.5,
+     18.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "two cross bores through two walls": {
+   "same_boundary": true,
+   "faces": 14,
+   "corners": 40,
+   "radius_changed": 8,
+   "carrier_moved": 0,
+   "only_trim_changed": 4,
+   "untouched": 2,
+   "planes_turned": 0,
+   "corners_moved": 32,
+   "volume_mm3": [
+    13709.723562725,
+    13692.295546021
+   ],
+   "centroid_mm": [
+    [
+     -1.3e-08,
+     9.4e-10,
+     114.999999934
+    ],
+    [
+     3.1e-08,
+     -2.4e-09,
+     114.999999796
+    ]
+   ],
+   "radius_mm": [
+    [
+     1.2295,
+     1.7
+    ],
+    [
+     1.2295,
+     1.7
+    ]
+   ],
+   "forecast_refused": "wall is not cut square"
+  }
+ },
+ "open_cascade_saves_by_catia": {
+  "part of 68 faces, one bore": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    15.315264186,
+    0.0
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "sleeve, its bore": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    97.409007215,
+    0.0
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "tube, outside and inside": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    23577.652865191,
+    11117.311002891
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "public_pairs": {
+  "pairs": 2855,
+  "paths": 807,
+  "counts": {
+   "another boundary": {
+    "all": 80
+   },
+   "not matched": {
+    "edge with other than two uses": 19,
+    "too many symmetries": 61
+   },
+   "not placed": {
+    "catalog: signature": 20,
+    "catalog: trailer": 3,
+    "circle form": 11,
+    "corner that no station places": 184,
+    "curve class 1d": 17,
+    "curve is not one of the edge": 4,
+    "cylinder form": 14,
+    "history: body link": 3,
+    "history: scope version": 112,
+    "no allocation run, an older object stream": 595,
+    "no shown volumes": 576,
+    "reference width": 36,
+    "several shown volumes": 399,
+    "shell bits": 21,
+    "surface class 2c": 13,
+    "surface class 2d": 2,
+    "surface class 32": 19,
+    "surface class 34": 35,
+    "surface class 39": 1,
+    "surface class 3d": 3,
+    "turn of a chart curve": 163
+   },
+   "same boundary": {
+    "both or only a trim": 13,
+    "only carriers that moved": 65,
+    "only radii": 4,
+    "same body": 337
+   },
+   "same stream": {
+    "all": 45
+   }
+  }
  }
 }
