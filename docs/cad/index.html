@@ -3,11 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>catre CAD · Design parts and save them as CATPart</title>
-<meta name="description" content="A free parametric CAD program in the browser. Sketch with constraints, build pads, pockets, threaded holes, fillets and patterns, and save native CATIA V5R21 CATParts, CATIA macros, FreeCAD and SolidCraft files, STEP and STL.">
+<title>Free online CAD that saves CATIA V5 CATPart · catre CAD</title>
+<meta name="description" content="Free parametric CAD in your browser. Sketch, pad, pocket, drill, then save a CATPart in V5R21 format, STEP or STL. No account, and files are not uploaded.">
 <link rel="canonical" href="https://mlyengineering.github.io/catre/cad/">
 <link rel="icon" href="../mark.svg" type="image/svg+xml">
+<meta property="og:url" content="https://mlyengineering.github.io/catre/cad/">
+<meta property="og:title" content="Free online CAD that saves CATIA V5 CATPart · catre CAD">
+<meta property="og:description" content="Free parametric CAD in your browser. Sketch, pad, pocket, drill, then save a CATPart in V5R21 format, STEP or STL. No account, and files are not uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mlyengineering.github.io/catre/cad/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The program with a flange, its feature tree and the tool bar.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="cad.css">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/view.js">
+<link rel="modulepreload" href="js/sketcher.js">
+<link rel="modulepreload" href="js/features.js">
+<link rel="modulepreload" href="js/solver.js">
+<link rel="modulepreload" href="js/profile.js">
+<link rel="modulepreload" href="js/geom.js">
+<link rel="modulepreload" href="js/expr.js">
+<link rel="modulepreload" href="js/examples.js">
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="vendor/three/three.core.min.js">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "catre CAD", "url": "https://mlyengineering.github.io/catre/cad/", "description": "Free parametric CAD in your browser. Sketch, pad, pocket, drill, then save a CATPart in V5R21 format, STEP or STL. No account, and files are not uploaded.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript, WebAssembly and WebGL", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "screenshot": "https://mlyengineering.github.io/catre/cad/preview.png"}</script>
 </head>
 <body>
 <header id="head">
@@ -23,14 +44,19 @@
   <section id="view" aria-label="3D view" tabindex="0">
     <div id="compass"></div>
     <div id="hint"></div>
-    <div id="wait"><div><b id="waittext">Loading the modeller</b><progress id="waitbar" max="1"></progress></div></div>
+    <noscript><style>#waittext,#waitbar{display:none}</style></noscript>
+    <div id="wait"><div><noscript><p><b>catre CAD needs JavaScript, WebAssembly and WebGL.</b></p></noscript><div id="intro">
+      <h1>Parametric CAD in the browser that saves CATPart files</h1>
+      <p>Sketch with constraints, build pads, pockets, holes, shafts, fillets and patterns, and save the part for CATIA V5. Free, without an account. Your files are not uploaded.</p>
+      <p><b>Opens</b> CATPart, FreeCAD, SolidCraft and STEP. <b>Saves</b> CATPart (V5R21), a CATIA macro, FreeCAD, SolidCraft, STEP and STL.</p>
+      <p class="note">Simple centered plates cut from the xy plane are written complete. Every other CATPart is a feature tree that CATIA has to build, and no CATIA has opened one yet. <a href="../create-catpart-without-catia.html">How to create a CATPart</a></p>
+    </div><b id="waittext">Loading the modeller</b><progress id="waitbar" max="1"></progress></div></div>
   </section>
   <aside id="panel" aria-label="Definition" hidden></aside>
 </main>
 <footer><span id="status">Ready</span><span id="coords"></span><span id="facts"></span></footer>
 <dialog id="box"></dialog>
 <input id="file" type="file" hidden accept=".json,.catpart,.CATPart,.fcstd,.FCStd,.sc,.solidcraft,.step,.stp,.STEP,.STP">
-<noscript>catre CAD needs JavaScript and WebAssembly.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

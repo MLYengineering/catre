@@ -55,6 +55,9 @@ test('shafts about drawn and given axes, grooves, mirrors, rings and countersunk
   const r = make('ring', [...plate(), sketch('S2', spot(25, 0), top), hole, { id: 'C', type: 'circpattern', name: 'CircPattern.1', features: ['H'], axis: 'Z', count: 4, mode: 'full', angle: 360 }, { id: 'M', type: 'mirror', name: 'Mirror.1', plane: 'XY' }]).r; assert.equal(kinds(r), 'pad hole circpattern mirror'); assert.deepEqual(r.plan.operations[1].countersink, [2, 90]); plans.ring = r.plan;
   const part = make('part ring', [...plate(), sketch('S2', spot(25, 0), top), hole, { id: 'C', type: 'circpattern', name: 'CircPattern.1', features: ['H'], axis: 'Z', count: 3, mode: 'step', angle: 60 }]).r; assert.equal(kinds(part), 'pad hole hole hole'); plans.part = part.plan;
 });
+test('a shell opens faces of pads and pockets', () => {
+  const r = make('shell', [...plate(), { id: 'S', type: 'shell', name: 'Shell.1', thickness: 3, faces: [top] }]).r; assert.equal(kinds(r), 'pad shell'); assert.deepEqual(r.plan.operations[1].faces, [{ feature: 'Pad.1', face: 'end' }]); plans.shell = r.plan;
+});
 test('threads on round pads and pockets go along, one without a known face is named', () => {
   const thread = { id: 'T', type: 'thread', name: 'Thread.1', depth: 12, pitch: 1.5 }, bolt = [sketch('S1', circle(0, 0, 5)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 40 } }], wall = f => { const K = new Kernel(oc), b = K.build({ features: f, parameters: [] }), t = K.topology(b.state.body), i = t.faceInfo.findIndex(q => q.kind === 'cylinder'); return [{ k: 'face', f: b.state.body.names[i], at: t.faceInfo[i].at }]; };
   const a = make('bolt', [...bolt, { ...thread, faces: wall(bolt) }]).r; assert.equal(kinds(a), 'pad thread'); assert.deepEqual([a.plan.operations[1].limit.face, a.plan.operations[1].diameter], ['end', 10]); plans.bolt = a.plan;
@@ -63,7 +66,7 @@ test('threads on round pads and pockets go along, one without a known face is na
   const d = make('left', [...bolt, { ...thread, faces: wall(bolt), left: true }]).r; assert.equal(kinds(d), 'pad'); assert.deepEqual(d.plan.left, ['Thread.1']);
 });
 test('a plan with every kind of feature comes back as a document of the same shape', () => {
-  for (const n of ['domed', 'shaft', 'off', 'ring', 'bolt', 'below', 'nut']) { const K = new Kernel(oc), doc = { name: n, features: toFeatures(plans[n]), parameters: [] }, b = K.build(doc); assert.deepEqual(b.errors, {}, n); const again = planFor(K, doc, b); assert.equal(again.how, 'features', n); assert.equal(kinds(again), plans[n].operations.map(o => o.kind).join(' ')); }
+  for (const n of ['domed', 'shell', 'shaft', 'off', 'ring', 'bolt', 'below', 'nut']) { const K = new Kernel(oc), doc = { name: n, features: toFeatures(plans[n]), parameters: [] }, b = K.build(doc); assert.deepEqual(b.errors, {}, n); const again = planFor(K, doc, b); assert.equal(again.how, 'features', n); assert.equal(kinds(again), plans[n].operations.map(o => o.kind).join(' ')); }
 });
 test('the comparison sees a pocket at the wrong place although the volume is the same', () => {
   const { K, b, r } = make('moved', [sketch('S1', rect(-60, -40, 60, 40)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 20 } }, sketch('S2', circle(20, 0, 8)), { id: 'K', type: 'pocket', name: 'K', sketch: 'S2', reverse: true, limit1: { value: 8 } }]);

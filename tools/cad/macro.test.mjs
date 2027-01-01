@@ -47,4 +47,5 @@ test('the calls that CATIA ran in the harvest are written the same way', () => {
 test('an imported solid and a broken feature are refused', () => {
   const K = new Kernel(oc), doc = { name: 'x', parameters: [], features: [...block, { id: 'F', type: 'fillet', name: 'F', radius: 300, edges: [top] }] };
   assert.throws(() => macroFor(K, doc, K.build(doc)), /not built/);
+  const L = new Kernel(oc), brep = L.brep(L.build({ features: block, parameters: [] }).state.body.shape), solid = { name: 'y', parameters: [], features: [{ id: 'B', type: 'solid', name: 'Box', brep }] }; assert.throws(() => macroFor(L, solid, L.build(solid)), /Box: an imported solid has no steps/);
 });

@@ -64,6 +64,7 @@ export function macroFor(K, doc, built) {
 
   // One feature that stands on a sketch. `move` makes the copies CATIA's patterns cannot.
   const base = (f, v, move, tag) => {
+    if (f.type === 'solid') throw new Error(`${f.name}: an imported solid has no steps that a macro could repeat`);
     const sk = state.sketches[f.sketch], seen = state.seen[f.id], name = tag ? `${sk.name}.${tag}` : sk.name;
     if (f.type === 'pad' || f.type === 'pocket') {
       if (seen.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to a macro yet`);
@@ -81,7 +82,7 @@ export function macroFor(K, doc, built) {
       const pl = plane({ o: seen.at[0], n: seen.d });
       seen.at.forEach((p, i) => {
         const w = i ? `${v}_${i + 1}` : v, type = ['simple', 'tapered', 'counterbored', 'countersunk', 'counterdrilled'].indexOf(f.holeType || 'simple'), q = move ? move(p) : p;
-        say(`Set ${w} = NewHole(${xyz(q)}, ${move ? plane({ o: q, n: seen.d }) : pl}, ${n(seen.depth)}, ${n(V(f.diameter))})`);
+        say(`Set ${w} = NewHole(${xyz(q)}, ${move ? plane({ o: q, n: sub(move(add(p, seen.d)), q) }) : pl}, ${n(seen.depth)}, ${n(V(f.diameter))})`);
         if (type) say(`${w}.Type = ${type}`);
         if (type === 2 || type === 4) say(`${w}.HeadDiameter.Value = ${n(V(f.headDiameter))}`);
         if (type >= 2) say(`${w}.HeadDepth.Value = ${n(V(f.headDepth))}`);
@@ -108,6 +109,9 @@ export function macroFor(K, doc, built) {
   doc.features.forEach((f, i) => {
     if (f.suppressed || f.type === 'sketch' || f.type === 'plane') return;
     const v = `F${i + 1}`, seen = state.seen[f.id]; at.set(f.id, v); stage(f);
+    // A pattern of a pattern, or of what stands before a transformation, has no single feature in the macro that it could repeat.
+    const turned = doc.features.findLastIndex((g, k) => k < i && !g.suppressed && ['translate', 'rotate', 'symmetry', 'scaling'].includes(g.type));
+    for (const id of f.features || []) { const k = doc.features.findIndex(x => x.id === id), g = doc.features[k]; if (['rectpattern', 'circpattern', 'userpattern', 'mirror'].includes(g?.type)) throw new Error(`${f.name}: a pattern of a pattern is not written to a macro yet`); if (k < turned) throw new Error(`${f.name}: ${g.name} stands before a transformation and cannot be repeated by a macro`); }
     const copies = moves => { for (const id of f.features) { const g = doc.features.find(x => x.id === id); if (!seen || !state.sketches[g.sketch] && !g.sketches) throw new Error(`${f.name}: ${g.name} cannot be repeated by a macro`); moves.forEach((m, k) => base(g, `${v}_${at.get(id)}_${k + 1}`, m, `${f.name}.${k + 1}`)); } };
     switch (f.type) {
       case 'body': say(`Set Body = Part.Bodies.Add()`); say(`Part.InWorkObject = Body`); say(`Body.Name = ${text(f.name)}`); bodies.set(f.id, v); say(`Set ${v} = Body`); return;

@@ -5,6 +5,7 @@ import { add, sub, mul, dot, cross, unit, dist, PLANES, frameFor, to2, to3 } fro
 import { table, curve, regions } from './profile.js';
 import { evaluate, scopeOf } from './expr.js';
 import { unzip, zip } from './zip.js';
+import { THREADS } from './features.js';
 
 let serial = 0;
 const fresh = p => `${p}${Date.now().toString(36)}${(serial++).toString(36)}`, tidy = x => { const r = Math.round(x * 1e9) / 1e9; return Object.is(r, -0) ? 0 : r; };
@@ -88,7 +89,7 @@ export async function read(K, bytes) {
           const o = place(f.at || f.position), dir = unit(place(f.direction)), q = support(frameFor(o, mul(dir, -1)), list), [x, y] = to2(q.mine, o).map(tidy), s = fresh('s'), h = f.hole || { type: 'simple' }, t = { simple: 'simple', drilled: 'simple', counterbore: 'counterbored', countersink: 'countersunk' }[h.type]; if (!t) no(`a hole of the kind ${h.type} is not read yet`); only(h, 'bridge', 'head_clearance');
           const D = V(f.diameter); list.push({ id: s, type: 'sketch', name: unique(`${f.name} sketch`), support: q.id, entities: [{ id: 'p', type: 'point', x, y, hole: true }], constraints: [] });
           list.push({ ...base, type: 'hole', sketch: s, holeType: t, diameter: E(f.diameter), limit: f.depth ? { mode: 'dim', value: E(f.depth) } : { mode: 'last' }, bottom: h.tip_angle ? 'v' : 'flat', bottomAngle: h.tip_angle ? E(h.tip_angle) : 118, headDiameter: h.cb_diameter ? E(h.cb_diameter) : 1.8 * D, headDepth: h.cb_depth ? E(h.cb_depth) : h.cs_diameter ? tidy((V(h.cs_diameter) - D) / 2 / Math.tan(V(h.cs_angle) * Math.PI / 360)) : D / 2, headAngle: h.cs_angle ? E(h.cs_angle) : 90 });
-          if (f.thread) { const m = /^M(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?/.exec(f.thread); if (m && f.thread_depth) list[list.length - 1].thread = { designation: `M${m[1]}`, pitch: m[2] ? +m[2] : 1, depth: E(f.thread_depth) }; else notes.push(`${f.name}: its thread ${f.thread} was left out`); } break;
+          if (f.thread) { const m = /^M(\d+(?:\.\d+)?)(?:x(\d+(?:\.\d+)?))?/.exec(f.thread); if (m && f.thread_depth) list[list.length - 1].thread = { designation: `M${m[1]}`, pitch: m[2] ? +m[2] : THREADS[`M${m[1]}`]?.[0] ?? 1, depth: E(f.thread_depth) }; else notes.push(`${f.name}: its thread ${f.thread} was left out`); } break;
         }
         case 'fillet': only(f, 'faces', 'edge_radii', 'setbacks'); if (f.style && f.style.type !== 'constant') no('a fillet with a changing radius is not read yet'); if (f.fit && f.fit !== 'exact') notes.push(`${f.name}: SolidCraft may reduce the radius where it does not fit. Here it stays the same everywhere.`); list.push({ ...base, type: 'fillet', radius: E(f.radius), edges: edges(f.edges) }); break;
         case 'chamfer': { const two = f.distance2; list.push({ ...base, type: 'chamfer', edges: edges(f.edges), mode: two ? 'lengths' : 'angle', length: E(f.distance), length2: two ? E(two) : 2, angle: f.angle ? E(f.angle) : 45, ...(f.flip ? { flip: true } : {}) }); break; }
@@ -183,7 +184,7 @@ export async function write(K, doc, build) {
   const inFace = (b, i) => { const m = K.mesh(b), t = K.topology(b), f = m.faces.find(f => f.name === b.names[i] && dist(f.at, t.faceInfo[i].at) < 1e-9); let best = null, big = -1; for (let j = f.start; j < f.start + f.count; j += 3) { const [p, q, r] = [0, 1, 2].map(k => [0, 1, 2].map(c => m.positions[3 * m.indices[j + k] + c])), s = Math.hypot(...cross(sub(q, p), sub(r, p))); if (s > big) { big = s; best = mul(add(add(p, q), r), 1 / 3); } } return best.map(tidy); };
   const op = (f, cut) => cut ? 'cut' : out.some(o => o.operation) ? 'join' : 'new_body', named = f => ({ name: f.name });
   for (const f of all) {
-    if (f.type === 'sketch' || f.type === 'plane') continue; const seen = seenOf(f); let k;
+    if (f.type === 'sketch' || f.type === 'plane') continue; const seen = seenOf(f); let k; if (seen?.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to SolidCraft yet`); if (f.variable) throw new Error(`${f.name}: a fillet with two radii is not written to SolidCraft yet`);
     if (f.type === 'pad' || f.type === 'pocket') {
       const cut = f.type === 'pocket', s = sketch(f.sketch), [a, b] = seen.range, plain = typeof f.limit1?.value === 'string' && (f.limit1.mode || 'dim') === 'dim' && !a && !f.symmetric, extent = a >= 0 && !(a > 0) ? { distance: plain ? f.limit1.value : S(b), direction: 'positive' } : b <= 0 && b === 0 ? { distance: S(-a), direction: 'negative' } : { distance: S(b - a), direction: 'positive', start_offset: S(a) };
       k = put({ ...named(f), type: 'extrude', sketch: s, profiles: loops(f.sketch), extent, operation: op(f, cut) });

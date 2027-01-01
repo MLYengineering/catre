@@ -420,9 +420,8 @@ def _tree(part, rows, ref):
 def _sided(part, rows, refs):
     """The two faces of an edge, left and right as H-190 orders them.
 
-    That rule reads one sketch. An edge where the wall of a Pocket opens into an older face stands where the
-    Pocket has its own cap, and the wall of a Pad on an older face where the Pad starts. So the older face takes
-    the place of that cap. This step goes beyond what H-190 measured.
+    That rule reads one sketch. An edge between the wall of one feature and a flat face of another stands where the
+    first has its own cap, so the flat face takes the place of that cap. This goes beyond what H-190 measured.
     """
     faces = [_tree(part, rows, t) for t in refs]
     if len(faces) == 1:
@@ -432,14 +431,30 @@ def _sided(part, rows, refs):
         return list(part.sides(*faces))
     walls = [i for i, t in enumerate(refs) if t['face'] not in FACES]
     demand(walls, 'an edge between two flat faces of different features')
-    order = rows.features()
-    late = max(walls, key=lambda i: order.index(rows.find(refs[i]['feature'])))
-    cap = refs[1-late]['face']
-    demand(cap in FACES, 'an edge between the walls of two features')
-    own = rows.find(refs[late]['feature'])
-    word = cap if rows.kind(own) == 'Pocket' else {'end': 'start', 'start': 'end'}[cap]
-    own_cap = part.end(own) if word == 'end' else part.start(own)
-    return [faces[1-late] if t == own_cap else t for t in part.sides(own_cap, faces[late])]
+    demand(len(walls) == 1, 'an edge between the walls of two features')
+    wall, flat = refs[walls[0]], refs[1-walls[0]]
+    own = rows.find(wall['feature'])
+    own_cap = part.end(own) if _cap(rows.plan[wall['feature']], rows.plan[flat['feature']], flat['face']) == 'end' else part.start(own)
+    return [faces[1-walls[0]] if t == own_cap else t for t in part.sides(own_cap, faces[walls[0]])]
+
+
+def _cap(wall, flat, word):
+    """Which cap of the feature with the wall lies where the flat face of another feature is.
+
+    The flat face looks out of the material. A pocket opens there with the cap on that side, a pad stands on
+    it with the cap on the other. The floor of a pocket is its start and looks the way the end of a pad does.
+    """
+    from catre.studio import FRAMES, _cross
+    def frame(op):
+        o, h, v = op['frame'] if 'frame' in op else ((0, 0, 0), *FRAMES[op['plane']])
+        return o, _cross(h, v)
+    (o, n), (p, m) = frame(wall), frame(flat)
+    along = sum(a*b for a, b in zip(n, m))
+    demand(abs(abs(along)-1) < 1e-9, 'the flat face lies across the walls of the other feature')
+    height = sum((p[i]+m[i]*flat['to' if word == 'end' else 'from']-o[i])*n[i] for i in range(3))
+    demand(wall['from']-1e-6 <= height <= wall['to']+1e-6, 'the two faces do not meet')
+    out = along*(1 if word == 'end' else -1)*(1 if flat['kind'] == 'pad' else -1)
+    return 'end' if (out > 0) == (wall['kind'] == 'pocket') else 'start'
 
 
 def _named(rows, use, owner, trees, support):
@@ -569,6 +584,21 @@ def threaded(rows, op, after):
     return at
 
 
+def hollowed(rows, op, after):
+    """A Shell that opens faces of earlier pads and pockets."""
+    features = rows.features()
+    at = rows.make('Shell', op['name'], {('the feature', 'FaceList'): None}, {'.IntOffset': op['inside'], '.ExtOffset': op['outside'], '.MaxDeviation': 0.1}, ['.ExtOffset', '.IntOffset'])
+    head = at['the feature']
+    features.insert(features.index(after)+1, head)
+    rows.order(features)
+    faces = [_named(rows, 'shell', head, [ref], after)[0] for ref in op['faces']]
+    rows.put(head, 'FaceList', LINK, 0xe4, '', 'link E8', [('to', s) for s in faces])
+    listed = [s for s in rows.link(head, '_FtrList') if s not in faces]
+    k = next((i for i, s in enumerate(listed) if rows.kind(s) == 'MFparameter'), len(listed))
+    rows.put(head, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', s) for s in listed[:k]+faces+listed[k:]])
+    return at
+
+
 def driven(rows, feature, size):
     """The row that puts a dimension of a feature in force."""
     q = rows.add('MFparameter', feature)
@@ -577,8 +607,8 @@ def driven(rows, feature, size):
     return q
 
 
-def holes(rows):
-    """Points in which the generated Holes differ from every public one (H-188, H-194)."""
+def native(rows):
+    """Points in which the generated Holes and radius dimensions differ from every public one (H-188, H-191, H-194)."""
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'Hole']:
         limit = rows.link(s, 'StartLimit')
         mode = rows.rows[rows.link(limit, 'Type')]['parameter']['value']
@@ -602,6 +632,14 @@ def holes(rows):
     for s, o in rows.rows.items():
         if o['kind'] == 'String' and o['role'] == 'ThreadDescription' and not o['fields']:
             rows.put(s, 'ListOfValues', 0x12, 0xe0, '', 'empty E8', None)
+    # A driving radius that is shown as a diameter has a tolerance and a range, both unset.
+    for s, o in list(rows.rows.items()):
+        shown = rows.link(s, 'CstAttr_Dimension') if o['kind'] == 'ConstraintDYS' else None
+        if shown and rows.rows[shown]['parameter']['value'] == 1:
+            for size in rows.link(s, 'values'):
+                if rows.rows[size]['role'] == 'Radius' and not rows.field(size, 'Range'):
+                    rows.put(size, 'Tolerance', 0x07, 0xe0, '', 'empty E8', None)
+                    rows.put(size, 'Range', 0x07, 0xe0, '', 'value E8', [0, 0, 0, 0])
     # A second HoleLimit that nothing owns, with its rows.
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'HoleLimit' and o['link'].get('owner') is None]:
         demand(not any(s in (rows.link(q, n) if isinstance(rows.link(q, n), list) else [rows.link(q, n)]) for q in rows.rows for n, _ in rows.rows[q]['link']['links'] if q != s), 'the spare limit is in use')
@@ -628,7 +666,7 @@ def sunk(rows, op):
     rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
 
 
-NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded)
+NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded, shell=hollowed)
 
 
 def extend(raw, ops):
@@ -638,6 +676,7 @@ def extend(raw, ops):
     """
     from tools import unbuilt193
     rows = Rows(raw)
+    rows.plan = {op['name']: op for op in ops}
     before = None
     for op in ops:
         kind = op['kind']
@@ -649,7 +688,7 @@ def extend(raw, ops):
             before = rows.find(op['name'])
             if op.get('countersink'):
                 sunk(rows, op)
-    holes(rows)
+    native(rows)
     made = rows.raw()
     first = min(rows.features()+[s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch'])
     return unbuilt193.settle(made, first)
@@ -672,6 +711,7 @@ def read(raw):
                 out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=[size(s, 'EndAngle'), size(s, 'StartAngle')])
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
+                demand(not any(rows.link(q, 'Radius' if kind == 'EdgeFillet' else 'Length1') for q in ribbons[1:]), 'its edges have different sizes')
                 edges = [_edge(rows, r, name) for r in ribbons]
                 if kind == 'EdgeFillet':
                     out[s] = dict(kind='fillet', name=name(s), radius=size(ribbons[0], 'Radius'), edges=edges)
@@ -688,10 +728,12 @@ def read(raw):
                 n, step = size(s, 'AngularNumber'), size(s, 'AngularStep')
                 demand(size(s, 'RadialNumber') == 1 and abs(abs(n*step)-360) < 1e-6, 'it is not one even ring')
                 out[s] = dict(kind='circpattern', name=name(s), axis={'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[_named_plane(rows, rows.link(s, 'Direction'))], count=n)
+            elif kind == 'Shell':
+                out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), faces=[_face(rows, q, name) for q in rows.link(s, 'FaceList')])
             elif kind == 'Thread':
+                demand(not rows.field(s, 'SensThread').get('value'), 'a thread with another sense')
                 out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
                               face=_face(rows, rows.link(s, 'FaceSupport'), name), limit=_face(rows, rows.link(s, 'FaceLimit'), name))
-                demand(not rows.field(s, 'SensThread').get('value'), 'a thread with another sense')
             elif kind == 'Hole' and rows.field(s, 'Type').get('value') == 3:
                 head = rows.link(s, 'TypeObject')
                 demand((rows.field(head, 'Mode').get('value') or 0) == 0, 'a countersink given by its diameter')
@@ -723,7 +765,9 @@ def _face(rows, s, name):
 
 
 def _edge(rows, ribbon, name):
-    found = _below(rows, rows.link(ribbon, 'ObjectList')[0], 'ShortBrpLocation')
+    listed = rows.link(ribbon, 'ObjectList')
+    demand(listed and len(listed) == 1, 'a ribbon with several edges')
+    found = _below(rows, listed[0], 'ShortBrpLocation')
     demand(len(found) == 2, 'it rounds more than single edges')
     return sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at'))))
 

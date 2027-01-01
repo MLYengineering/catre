@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://mlyengineering.github.io/catre/</loc></url>
-<url><loc>https://mlyengineering.github.io/catre/cad/</loc></url>
-<url><loc>https://mlyengineering.github.io/catre/circle-radius.html</loc></url>
-<url><loc>https://mlyengineering.github.io/catre/catpart-to-step.html</loc></url>
-<url><loc>https://mlyengineering.github.io/catre/k9.html</loc></url>
-<url><loc>https://mlyengineering.github.io/catre/reader-lab.html</loc></url>
+<url><loc>https://mlyengineering.github.io/catre/</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/cad/</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/create-catpart-without-catia.html</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/freecad-to-catpart.html</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/step-to-catpart.html</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/catscript-sketch-pad-hole.html</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/catpart-to-step.html</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/circle-radius.html</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/k9.html</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://mlyengineering.github.io/catre/reader-lab.html</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>
