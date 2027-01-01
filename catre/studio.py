@@ -644,6 +644,21 @@ def _hole(op, height):
     return raw, name
 
 
+def _with_bottom(raw, feature):
+    """The kind of bottom of the thread as 0. The generated holes leave it empty, no Hole in 771 public parts does (H-188)."""
+    doc = _doc(raw)
+    me = doc.find(feature)
+    fields = doc.objects[me]['fields']
+    i = next(i for i, f in enumerate(fields) if f['name'] == 'ThdBottomType')
+    if fields[i]['value'] is not None:
+        return raw
+    form = next(i for i, f in enumerate(fields) if f['name'] == 'BottomType')
+    # Behind its name the field takes the form of BottomType, which is a 0 of the same kind.
+    after = lambda i: doc.spec[fields[i]['marker_at']-1:fields[i+1]['at']]
+    demand(after(i)[:1] == b'\xe9' and after(form)[:1] == b'\xe8', 'the bottom of the thread is not in its known form')
+    return _rewritten(raw, {me: [(fields[i]['marker_at']-2, fields[i+1]['at'], b'\x82'+after(form))]})
+
+
 def _ended(raw, feature, depth):
     """A hole with another end: a depth, or up to the last face where there is none."""
     from tools.graft172 import compact
@@ -675,6 +690,7 @@ def _feature(op, height):
     from . import generator
     if op['kind'] == 'hole':
         raw, name = _hole(op, height)
+        raw = _with_bottom(raw, name)
         if 'bottom' in op:
             raw = _pointed(raw, name, op['bottom'])
         if 'frame' in op:

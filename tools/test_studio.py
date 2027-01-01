@@ -59,6 +59,8 @@ class Writes(unittest.TestCase):
         smooth = copy.deepcopy(p)
         del smooth['operations'][1]['thread']
         self.assertEqual(studio.agrees(studio.checked(p), studio.read(studio.write(smooth)[0])[0]), ['Hole.2: thread'])
+        fields = {f['name']: f['value'] for d in [studio._doc(raw)] for f in d.objects[d.find('Hole.3')]['fields']}
+        self.assertEqual((fields['ThdBottomType'], fields['ThreadType'], fields['BottomType']), (0, 1, 0))
         # The same fields and parameters as the shipped threaded hole, apart from its table of standards.
         kinds = lambda raw, name: sorted((d.objects[s]['kind'], d.objects[s]['role']) for d in [studio._doc(raw)] for s in d.below(d.find(name)) if d.owner[s] == d.find(name))
         k16 = (Path(__file__).resolve().parents[1]/'examples/features/K16_thread.CATPart').read_bytes()
