@@ -167,5 +167,55 @@ class Sweeps(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([op]))
 
+
+def round_(x, y, r):
+    return dict(circle=[x, y, r])
+
+
+PLATE = dict(points=[[-60, -40], [60, -40], [60, 40], [-60, 40]], edges=[LINE]*4)
+WINDOW = dict(points=[[0, -10], [20, -10], [20, 10], [0, 10]], edges=[LINE]*4)
+
+
+@unittest.skipUnless(find_spec('scipy'), 'the writer needs SciPy for its plate')
+class Openings(unittest.TestCase):
+    """Outlines within another in one sketch."""
+    good = Curves.good
+
+    def test_every_form_in_one_sketch(self):
+        every = [round_(-40, 0, 5), WINDOW, dict(ellipse=oval(45, 0, 0, 5, 12)), dict(points=[[-20, 0], [-10, 0]], edges=[LINE, ['spline', [-12, 6], [-18, 6]]])]
+        raw, back = self.good([drawn('pad', 'P', PLATE, inner=every)])
+        self.assertEqual(len(back['operations'][0]['inner']), 4)
+        rows = native212.Rows(raw)
+        sketches = [s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch']
+        self.assertEqual(len(sketches), 1, 'what lent the outlines is gone')
+        reports = [rows.field(s, 'ReportName')['value'][0] for s, o in rows.rows.items() if o['kind'] in ('2DLine', '2DCircle', '2DEllipse', '2DSplineCurve')]
+        self.assertEqual((len(reports), len(set(reports)), max(reports)), (4+1+4+1+2, 12, rows.field(sketches[0], 'LastReportName')['value']))
+
+    def test_on_planes_in_pockets_and_before_others(self):
+        frame = dict(plane='frame', frame=[[1, 2, 3], [.6, .8, 0], [0, 0, 1]])
+        top = dict(feature='P', face='end')
+        for ops in ([drawn('pad', 'P', round_(5, 5, 10), plane='YZ', inner=[round_(5, 5, 7)])], [drawn('pad', 'P', PLATE, inner=[round_(3, 0, 8)], **frame)],
+                    [BLOCK, drawn('pocket', 'K', round_(0, 0, 15), 10, 20, inner=[round_(0, 0, 6)])], [BLOCK, drawn('pocket', 'K', round_(0, 0, 9), 10, 20, inner=[dict(WINDOW, points=[[-2, -2], [2, -2], [2, 2], [-2, 2]])])],
+                    [drawn('pad', 'P', PLATE, inner=[WINDOW]), dict(kind='fillet', name='F', radius=1, edges=[[dict(feature='P', face='side', at=[[20, -10], [20, 10]]), top]])],
+                    [drawn('pad', 'P', PLATE, inner=[round_(-40, 0, 5), round_(40, 0, 5)]), dict(kind='chamfer', name='F', length=1, edges=[[dict(feature='P', face='side', circle=[40, 0, 5]), top]])]):
+            self.good(ops)
+
+    def test_another_opening_is_another_design(self):
+        a = studio.checked(plan([drawn('pad', 'P', PLATE, inner=[round_(0, 0, 8), WINDOW | dict(points=[[30, 0], [40, 0], [40, 9], [30, 9]])])]))
+        for change in (lambda q: q.pop(), lambda q: q[0]['circle'].__setitem__(2, 8.1), lambda q: q[1]['points'][0].__setitem__(0, 29)):
+            b = copy.deepcopy(a)
+            change(b['operations'][0]['inner'])
+            self.assertEqual(studio.agrees(a, b), ['P: openings'])
+        self.assertEqual(studio.agrees(a, dict(a, operations=[dict(a['operations'][0], inner=a['operations'][0]['inner'][::-1])])), [])
+
+    def test_refusals(self):
+        top = dict(feature='P', face='end')
+        two = [round_(-40, 0, 5), round_(40, 0, 5)]
+        for ops, why in (([drawn('pad', 'P', PLATE, inner=[round_(90, 0, 5)])], 'within the outline'), ([drawn('pad', 'P', PLATE, inner=[round_(0, 0, 20), round_(0, 0, 5)])], 'an outline of its own'),
+                         ([drawn('pad', 'P', PLATE, inner=two), dict(kind='fillet', name='F', radius=1, edges=[[dict(feature='P', face='side'), top]])], 'nothing says which'),
+                         ([BLOCK, dict(kind='hole', name='H', x=0, y=0, diameter=3, depth=None, inner=two)], 'only a pad or pocket')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan(ops))
+
 if __name__ == '__main__':
     unittest.main()

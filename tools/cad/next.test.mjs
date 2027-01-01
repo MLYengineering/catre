@@ -75,7 +75,8 @@ test('splines and arcs of ellipses go into the plan, also in a pattern and under
   const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: wave }, { kind: 'pocket', name: 'B', plane: 'XY', from: 0, to: 10, profile: cut }], turned = [...ops, { kind: 'mirror', name: 'M', plane: 'YZ', features: ['B'] }];
   const features = toFeatures({ name: 'T', operations: ops }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried));
   assert.deepEqual(p.plan.operations.map(o => o.profile.edges.map(e => e[0]).sort()), [['line', 'line', 'line', 'spline'], ['ellipse', 'line']]);
-  const pattern = [...features, { id: 'R', type: 'rectpattern', name: 'R', features: [features.at(-1).id], dir1: 'X', flip1: true, count1: 2, step1: 10, dir2: 'Y', count2: 2, step2: 8 }], q = build(pattern), many = planFor(q.K, { name: 'T', features: pattern, parameters: [] }, q.b); assert.equal(many.how, 'features', JSON.stringify(many.tried)); assert.equal(many.plan.operations.length, 5);
+  const pattern = [...features, { id: 'R', type: 'rectpattern', name: 'R', features: [features.at(-1).id], dir1: 'X', flip1: true, count1: 2, step1: 10, dir2: 'Y', count2: 2, step2: 8 }], q = build(pattern), many = planFor(q.K, { name: 'T', features: pattern, parameters: [] }, q.b); assert.equal(many.how, 'features', JSON.stringify(many.tried)); assert.equal(many.plan.operations.at(-1).kind, 'rectpattern');
+  const late = [...features, ...toFeatures({ name: 'U', operations: [{ kind: 'pocket', name: 'Z', plane: 'XY', from: 0, to: 2, profile: { circle: [20, 10, 2] } }] }).map(f => ({ ...f, id: `u${f.id}`, ...(f.sketch ? { sketch: `u${f.sketch}` } : {}) })), { ...pattern.at(-1) }], w = build(late), apart = planFor(w.K, { name: 'T', features: late, parameters: [] }, w.b); assert.equal(apart.how, 'features', JSON.stringify(apart.tried)); assert.equal(apart.plan.operations.filter(o => o.profile.edges?.some(e => e[0] === 'ellipse')).length, 4);
   const wall = features[1].id, round = [...features, { id: 'F', type: 'fillet', name: 'F', radius: 1, edges: [{ k: 'edge', f: r.b.state.body.names.filter(n => /:end$/.test(n) || /side:s/.test(n)).slice(0, 2).sort(), all: true }] }], t = build(round); assert.deepEqual(t.b.errors, {});
   const named = planFor(t.K, { name: 'T', features: round, parameters: [] }, t.b); assert.equal(named.how, 'features', JSON.stringify(named.tried)); assert.ok(named.plan.operations.at(-1).edges[0].some(f => f.face === 'side'), wall);
 });
@@ -90,4 +91,13 @@ test('ribs and slots along a sketch, there and back', () => {
     const features = toFeatures({ name: 'T', operations: ops }), r = build(features); assert.deepEqual(r.b.errors, {}); near(r.v, v);
     const p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.equal(p.how, 'features', JSON.stringify(p.tried)); near(build(toFeatures(p.plan)).v, v); assert.equal(p.plan.operations.at(-1).kind, ops.at(-1).kind);
   }
+});
+test('outlines within another stay one feature, and an island stands in its pocket', () => {
+  const plate = { points: [[-60, -40], [60, -40], [60, 40], [-60, 40]], edges: [['line'], ['line'], ['line'], ['line']] }, hole = [[-40, 5], [40, 5]].map(([x, r]) => ({ circle: [x, 0, r] })), pad = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: plate };
+  for (const [ops, v, n] of [[[{ ...pad, inner: [...hole, { ellipse: [[0, 0], [9, 0], [0, 4]] }] }], 96000 - 10 * PI * (50 + 36), 3], [[pad, { kind: 'pocket', name: 'K', plane: 'XY', from: 4, to: 10, profile: { circle: [0, 0, 15] }, inner: [{ circle: [0, 0, 6] }] }], 96000 - 6 * PI * (225 - 36), 1]]) {
+    const features = toFeatures({ name: 'T', operations: ops }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); near(r.v, v); assert.equal(p.how, 'features', JSON.stringify(p.tried)); assert.equal(p.plan.operations.length, ops.length); assert.equal(p.plan.operations.at(-1).inner.length, n); near(build(toFeatures(p.plan)).v, v);
+  }
+  // A fillet on the rim of one of two round openings names which.
+  const features = toFeatures({ name: 'T', operations: [{ ...pad, inner: hole }, { kind: 'fillet', name: 'F', radius: 1, edges: [[{ feature: 'A', face: 'side', circle: [40, 0, 5] }, { feature: 'A', face: 'end' }]] }] }), r = build(features), p = planFor(r.K, { name: 'T', features, parameters: [] }, r.b); assert.deepEqual(r.b.errors, {}); assert.ok(r.v < 96000 - 500 * PI);
+  assert.equal(p.how, 'features', JSON.stringify(p.tried)); assert.deepEqual(p.plan.operations[1].edges[0].find(f => f.face === 'side').circle, [40, 0, 5]);
 });

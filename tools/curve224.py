@@ -76,7 +76,47 @@ def lent(op):
     return {'kind': 'pad', 'name': op['name']+PATH, 'profile': p, 'from': 0.0, 'to': 1.0, **{k: op['path'][k] for k in ('plane', 'frame') if k in op['path']}}
 
 
-PATH = '.path'
+PATH, WITHIN = '.path', '.in'
+
+
+def within(op):
+    """A Pad for each outline within the one of a Pad or Pocket, without constraints. It lends the outline."""
+    return [dict({'kind': 'pad', 'name': f'{op["name"]}{WITHIN}{n}', 'profile': p, 'from': 0.0, 'to': 1.0, 'bare': True}, **{k: op[k] for k in ('plane', 'frame') if k in op})
+            for n, p in enumerate(op.get('inner', ()), 1)]
+
+
+def joined(rows, op):
+    """The outlines that other Pads lend go into the sketch of this Pad or Pocket, which fills what lies between them."""
+    sketch, = rows.uses(rows.find(op['name']))
+    home = rows.link(sketch, 'AbsoluteAxis')
+    axis = lambda of: {rows.kind(s): s for s in rows.link(of, '_FtrList') if rows.kind(s).startswith('2DAxis')}
+    mine, features = axis(home), rows.features()
+    last = rows.field(sketch, 'LastReportName')
+    for n in range(1, len(op['inner'])+1):
+        pad = rows.find(f'{op["name"]}{WITHIN}{n}')
+        other, = rows.uses(pad)
+        place = rows.link(other, 'AbsoluteAxis')
+        demand(not rows.link(rows.link(other, 'SolveManager'), 'Constraints'), f'{op["name"]}: an outline within it is held by constraints')
+        lead = {s: mine[k] for k, s in axis(place).items()}
+        moved = [s for s in rows.link(other, '_FtrList') if rows.kind(s) in ('2DPoint', '2DLine', '2DCircle')]
+        for s in moved:
+            rows.rows[s]['link'].update(owner=sketch, position=home)
+            for l in rows.rows[s]['link']['links']:
+                if isinstance(l[1], int) and l[1] in lead:
+                    l[1] = lead[l[1]]
+                    f = rows.field(s, l[0])
+                    f['seen'] = f['seen'] and rows.ident(l[1])
+            if rows.field(s, 'ReportName'):
+                last['value'] += 1
+                rows.field(s, 'ReportName')['value'] = [last['value']]
+        for field, more in (('_FtrList', moved), ('bloc_children', [s for s in moved if rows.kind(s) != '2DPoint'])):
+            f = rows.field(sketch, field)
+            rows.put(sketch, field, f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in rows.link(sketch, field)+more])
+        features.remove(pad)
+        rows.drop(pad)
+        rows.drop(other)
+    _tidied(rows, sketch)
+    rows.order(features)
 
 
 def swept(rows, op, stand_in, beside):
@@ -120,9 +160,9 @@ def _opened(rows, sketch, spot, name):
 def settle(rows, ops):
     """The stand-ins of the sketches become the curves of the plan."""
     for op in ops:
-        p = op.get('profile')
-        if p and curved(p):
-            _sketch(rows, rows.uses(rows.find(op['name']))[0], p, op['name'])
+        for p in (op.get('profile'), *op.get('inner', ())):
+            if p and curved(p):
+                _sketch(rows, rows.uses(rows.find(op['name']))[0], p, op['name'])
         if 'path' in op and curved(op['path']):
             # The stand-in ran against the clock. So may the path, which can be walked either way.
             _sketch(rows, rows.uses(rows.find(op['name']))[1], op['path'], op['name'])
@@ -159,7 +199,10 @@ def _sketch(rows, sketch, p, name):
     mine, tied = _mine(rows, sketch), _tied(rows)
     numbers = lambda s: rows.field(s, 'DataBloc')['value']
     if 'ellipse' in p:
-        s, = mine(('2DCircle',))
+        (x, y), r = p['ellipse'][0], turned(p['ellipse'])[0][3]
+        found = [s for s in mine(('2DCircle',)) for v in [numbers(s)] if hypot(v[0]-x, v[1]-y) < NEAR and abs(v[3]-r) < NEAR]
+        demand(len(found) == 1, f'{name}: {len(found)} circles stand for its ellipse')
+        s, = found
         demand(s not in tied, f'{name}: the circle in place of its ellipse is held by a constraint')
         (x, y, turn, r1, r2), _ = turned(p['ellipse'])
         _ellipse(rows, s, [x, y, turn, r1, r2, 0, 2*pi, 1])

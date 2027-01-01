@@ -65,13 +65,8 @@ const framed = f => [f.o, f.h, f.v].map(v => v.map(x => { const r = Math.round(x
 function prisms(kind, name, regionsOf, where, a, b, sketch) {
   const lo = where.at + where.way * (where.way > 0 ? a : b), hi = where.at + where.way * (where.way > 0 ? b : a), out = [];
   const op = (k, loop) => ({ kind: k, name: out.length ? `${name}_${out.length + 1}` : name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, from: clean(lo), to: clean(hi), profile: outline(loop, where.map, sketch) });
-  for (const r of regionsOf) {
-    out.push(op(kind, r.outer));
-    for (const h of r.holes) {
-      if (kind === 'pocket') throw new Error('a pocket with an island inside');
-      out.push(op('pocket', h));
-    }
-  }
+  // Outlines within another stand in the same sketch. In a pocket they are islands that stay.
+  for (const r of regionsOf) out.push({ ...op(kind, r.outer), ...(r.holes.length ? { inner: r.holes.map(h => outline(h, where.map, null)) } : {}) });
   return out;
 }
 
@@ -144,8 +139,8 @@ export function fromFeatures(K, doc, built, follow = true) {
     const where = stand(f.sketch);
     if (!m[3]) { if (made.length !== 1) throw new Error('one of its faces belongs to several outlines'); return { feature: made[0].name, face: (m[2] === 'end') === (where.way > 0) ? 'end' : 'start' }; }
     const e = state.sketches[f.sketch].sketch.entities.find(q => q.id === m[3]), P = id => { const q = state.sketches[f.sketch].sketch.entities.find(q => q.id === id); return where.map([q.x, q.y]).map(clean); }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
-    for (const op of made) {
-      if (e.type === 'circle' || e.type === 'ellipse' && !e.p1) { const c = op.profile.circle || op.profile.ellipse?.[0]; if (c && near(c, P(e.c))) return { feature: op.name, face: 'side' }; continue; }
+    for (const op of made.flatMap(o => [o, ...(o.inner || []).map(profile => ({ name: o.name, profile }))])) {
+      if (e.type === 'circle' || e.type === 'ellipse' && !e.p1) { const c = op.profile.circle || op.profile.ellipse?.[0]; if (c && near(c, P(e.c)) && (!op.profile.circle || Math.abs(c[2] - e.r) < 1e-5)) return { feature: op.name, face: 'side', ...(op.profile.ellipse ? { ellipse: op.profile.ellipse[0] } : made.some(o => o.inner) ? { circle: op.profile.circle } : {}) }; continue; }
       const a = P(e.pts ? e.pts[0] : e.p1), b = P(e.pts ? e.pts.at(-1) : e.p2), pts = op.profile.points || [];
       if (pts.some((p, i) => { const q = pts[(i + 1) % pts.length]; return near(p, a) && near(q, b) || near(p, b) && near(q, a); })) return { feature: op.name, face: 'side', at: [a, b] };
     }
@@ -174,8 +169,8 @@ export function fromFeatures(K, doc, built, follow = true) {
     }
     const where = onto(there), m = q => where.map(to2(there, at(q))).map(clean), ends = [op.from, op.to].map(z => where.at + where.way * z);
     const profile = pr.circle || pr.ellipse ? led(pr, m) : { ...bare(led(pr, m)), ...(pr.constraints && m([1, 0])[0] - m([0, 0])[0] > 1 - 1e-6 && m([0, 1])[1] - m([0, 0])[1] > 1 - 1e-6 ? { constraints: pr.constraints } : {}) };
-    const { frame: _f, on: _o, ...rest } = op;
-    return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile };
+    const { frame: _f, on: _o, inner, ...rest } = op;
+    return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile, ...(inner ? { inner: inner.map(q => led(q, m)) } : {}) };
   });
   // A pattern of the one feature right before it stays a pattern where the writer knows its direction.
   const single = f => f.features?.length === 1 && rows[f.features[0]]?.length === 1 && held[home].at(-1) === rows[f.features[0]][0] && REPEATED.includes(held[home].at(-1).kind);

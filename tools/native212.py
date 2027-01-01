@@ -410,9 +410,14 @@ def _tree(part, rows, ref):
     sketch, = rows.uses(s)
     near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
     found = []
+    round_ = ref.get('circle') or ref.get('ellipse')
     for number, e in part.elements(sketch).items():
         points = part._points(e)
-        if 'at' not in ref:
+        if round_:                                  # an ellipse is still the circle that stands in for it
+            v = rows.field(e, 'DataBloc')['value'] if rows.kind(e) == '2DCircle' else None
+            if v and near(v, round_) and ('circle' not in ref or abs(v[3]-round_[2]) < 1e-4):
+                found.append(number)
+        elif 'at' not in ref:
             found.append(number)
         elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
             found.append(number)
@@ -753,6 +758,9 @@ def extend(raw, ops, more=None):
             before = NATIVE[kind](rows, op, before)['the feature']
         else:
             before = rows.find(op['name'])
+            if op.get('inner'):
+                from tools import curve224
+                curve224.joined(rows, op)
             if op.get('countersink'):
                 sunk(rows, op)
             if op.get('mirrored'):
