@@ -1027,8 +1027,10 @@ export class Kernel {
     // Two parts can have the same records and the same volume, such as a plate and the same plate turned. Only the faces tell.
     const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
+    // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
+    const loose = data.width > 1e-3, slack = loose ? data.width * data.area : 0;
     const shells = data.shells.map(faces => {
-      const sew = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
+      const sew = new oc.BRepBuilderAPI_Sewing(loose ? 3 * data.width : 1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
       if (sew.NbFreeEdges() || sew.NbMultipleEdges()) throw new Error(`${sew.NbFreeEdges() + sew.NbMultipleEdges()} edges of the stored solid do not close`);
       const all = this.explore(sew.SewedShape(), 'SHELL'); if (all.length !== 1) throw new Error('the faces of the stored solid do not form one shell');
       for (const [f, tag] of mine) made.push([sew.IsModified(f) ? sew.Modified(f) : f, tag]); return all[0];
@@ -1040,7 +1042,7 @@ export class Kernel {
       for (const w of walls) { const own = solid(turned(shells[w], 1)), v = this.volume(own); if (!(Math.abs(this.volume(new oc.BRepAlgoAPI_Common(solid(whole), own).Shape()) - v) < 1e-5 * v)) throw new Error('a cavity of the stored solid does not lie inside of it'); op.Add(oc.TopoDS.Shell(turned(shells[w], -1))); }
       return op.Solid();
     });
-    const shape = this.together(lumps.map(shape => ({ shape }))), off = (a, b) => !(Math.abs(a - b) < 1e-5 * b), [v, size] = this.measured(shape, data.volume, data.area);
+    const shape = this.together(lumps.map(shape => ({ shape }))), off = (a, b) => !(Math.abs(a - b) < 1e-5 * b + slack), [v, size] = this.measured(shape, data.volume, data.area);
     if (off(v, data.volume)) throw new Error(`the rebuilt solid has ${v.toFixed(3)} mm³ instead of ${data.volume.toFixed(3)}`);
     if (data.area && off(size, data.area)) throw new Error(`the rebuilt solid has ${size.toFixed(3)} mm² of surface instead of ${data.area.toFixed(3)}`);
     const faces = this.faces(shape), ix = this.index(faces), tags = new Array(faces.length).fill(null); for (const [f, tag] of made) { const i = ix.of(f); if (i >= 0) tags[i] = tag ?? null; } ix.free();

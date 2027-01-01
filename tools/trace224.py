@@ -32,7 +32,10 @@ class Traces:
     @property
     def book(self):
         if self._book is None:
-            self._book = brep206.walk(brep206.extents(self.raw)[0])
+            from tools import solid224
+            form = solid224.stored(self.raw).read()[0]      # older forms come translated (H-233)
+            brep206.need(isinstance(form, solid224.Compact), 'a form of the geometry that is not read')
+            self._book = form.book
         return self._book
 
     def _results(self, s, user):
