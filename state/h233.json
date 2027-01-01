@@ -1,0 +1,232 @@
+{
+ "hypothesis": "H-233",
+ "opened": 1266,
+ "counts": {
+  "A8/B5": {
+   "as often one way as the other": {
+    "True": 1050
+   },
+   "corners apart": {
+    "below 0.001 mm": 1039
+   },
+   "each way once with": {
+    "sense x face sign x loop sign": {
+     "False": 1026,
+     "True": 24
+    },
+    "sense x face sign": {
+     "False": 1025,
+     "True": 25
+    },
+    "sense x loop sign": {
+     "False": 1042,
+     "True": 8
+    },
+    "sense x shell number x face sign x loop sign": {
+     "False": 187,
+     "True": 863
+    },
+    "sense x shell number x face sign": {
+     "True": 1050
+    },
+    "sense x shell number x loop sign": {
+     "False": 559,
+     "True": 491
+    },
+    "sense x shell number": {
+     "False": 675,
+     "True": 375
+    },
+    "sense": {
+     "False": 1040,
+     "True": 10
+    }
+   },
+   "face": {
+    "cone": 16,
+    "cylinder": 3874,
+    "extrusion": 628,
+    "offset": 8,
+    "patch": 1201,
+    "plane": 5480,
+    "rolling ball": 752,
+    "ruled": 40,
+    "sphere": 60,
+    "torus": 64
+   },
+   "file": {
+    "journal": 76
+   },
+   "files with a last group": 65,
+   "graphs": 1050,
+   "last group": {
+    "placed": 89,
+    "volumes": 93,
+    "without finding": 89
+   },
+   "loops": 15201,
+   "parameter in space is that of the first chart curve": {
+    "True": 20020
+   },
+   "place open": {
+    "curve class 14": 4,
+    "reference outside record": 5,
+    "spline form": 2
+   },
+   "placed": 1039,
+   "record not translated": {
+    "class 1d: great circle form": 2,
+    "class 20: jet form": 4,
+    "class 61: sign": 2448,
+    "class 61: signs": 269
+   },
+   "volume positive": {
+    "True": 1039
+   },
+   "volumes": 1050,
+   "without finding": {
+    "True": 1039
+   }
+  },
+  "E5": {
+   "as often one way as the other": {
+    "True": 3306
+   },
+   "corners apart": {
+    "below 0.001 mm": 3007,
+    "below 0.01 mm": 290,
+    "below 0.1 mm": 4
+   },
+   "each way once with": {
+    "sense x face sign x loop sign": {
+     "False": 3108,
+     "True": 198
+    },
+    "sense x face sign": {
+     "False": 3109,
+     "True": 197
+    },
+    "sense x loop sign": {
+     "False": 2279,
+     "True": 1027
+    },
+    "sense x shell number x face sign x loop sign": {
+     "False": 1110,
+     "True": 2196
+    },
+    "sense x shell number x face sign": {
+     "False": 2,
+     "True": 3304
+    },
+    "sense x shell number x loop sign": {
+     "False": 2781,
+     "True": 525
+    },
+    "sense x shell number": {
+     "False": 2877,
+     "True": 429
+    },
+    "sense": {
+     "False": 2179,
+     "True": 1127
+    }
+   },
+   "face": {
+    "cone": 5450,
+    "cylinder": 43261,
+    "extrusion": 90,
+    "offset": 2,
+    "patch": 6955,
+    "plane": 57937,
+    "rolling ball": 429,
+    "ruled": 68,
+    "sphere": 1082,
+    "torus": 2303
+   },
+   "file": {
+    "journal": 615
+   },
+   "files with a last group": 589,
+   "finding": {
+    "corners apart by  mm in the chart by  mm": 275,
+    "corners apart by  mm in the chart by e m": 19,
+    "edge  is not run once each way in shell": 2,
+    "edge  is stated  mm apart": 2
+   },
+   "graphs": 3306,
+   "last group": {
+    "placed": 610,
+    "volumes": 613,
+    "without finding": 529
+   },
+   "loops": 132252,
+   "parameter in space is that of the first chart curve": {
+    "True": 245308
+   },
+   "place open": {
+    "corner that no station places": 2,
+    "curve class 1064": 1,
+    "curve class 1082": 2
+   },
+   "placed": 3301,
+   "record not translated": {
+    "class 61: signs": 5122
+   },
+   "volume positive": {
+    "scrap": 278,
+    "True": 3023
+   },
+   "volumes": 3306,
+   "with a cavity": 6,
+   "without finding": {
+    "False": 298,
+    "True": 3003
+   }
+  },
+  "file": {
+   "0 CGMGeom containers": 1,
+   "2 CGMGeom containers": 1,
+   "catalog: trailer": 4,
+   "not an object stream": 11,
+   "preface": 558
+  }
+ },
+ "open_cascade": {
+  "A8/B5": {
+   "bodies": 90,
+   "built": 74,
+   "valid": 74,
+   "largest_relative_volume_error": 1.2e-06
+  },
+  "E5, streams below 400 kB": {
+   "bodies": 509,
+   "built": 409,
+   "valid": 409,
+   "largest_relative_volume_error": 1.8e-06,
+   "not_built": {
+    "open pole of a chart": 33,
+    "open curve in the kernel": 5,
+    "no answer within 20 s": 28,
+    "open ruled in the kernel": 1,
+    "open wire refused": 27,
+    "open rolling ball in the kernel": 1,
+    "open 16 free and 0 shared edges after sewing": 2,
+    "open 52 free and 0 shared edges after sewing": 2,
+    "open edge refused": 1
+   }
+  }
+ },
+ "cadmpeg": {
+  "A8/B5, streams below 700 kB": {
+   "measured_by_both": 35,
+   "within_1e_6": 26,
+   "within_1e_3": 34
+  },
+  "E5, streams below 150 kB": {
+   "measured_by_both": 354,
+   "same_number_of_faces": 347,
+   "within_1e_6": 331,
+   "within_1e_3": 347
+  }
+ }
+}

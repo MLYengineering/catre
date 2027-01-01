@@ -6,7 +6,7 @@
 
 The history is asked for one thing, which volumes the part shows. The specification, the
 display and STEP are not consulted. Positions are zero-based and half-open in the logical
-CGMGeom stream. Lengths are in mm. A carrier (surface, curve) is unbounded or wider than the
+CGMGeom stream. Lengths are in mm. A carrier (surface, curve) is mostly wider than the
 face, a face is what its loops leave of it. Unsupported records raise `Open`, nothing is
 guessed from coordinates.
 
@@ -29,7 +29,8 @@ NAMES = {PLANE: 'plane', CYLINDER: 'cylinder', CONE: 'cone', SPHERE: 'sphere', T
 # A fillet, chamfer, offset or alias names the surface it results in first.
 CONSTRUCTION = {0x2e: 'alias', 0x30: 'offset', 0x37: 'fillet', 0x38: 'chart alias', 0x3b: 'chamfer'}
 LINE, CIRCLE, JET = 0x18, 0x19, 0x20
-FREE = {0x2c: 'extrusion', 0x2d: 'revolution', 0x32: 'rolling ball', 0x34: 'patch'}    # tools.freeform216
+FREE = {0x2c: 'extrusion', 0x2d: 'revolution', 0x32: 'rolling ball', 0x34: 'patch',
+        0x31: 'offset', 0x39: 'ruled', 0x40: 'ruled'}    # tools.freeform216
 NAMES |= FREE
 SOLID, REGION, SHELL, FACE, LOOP, EDGE, VERTEX = 0x65, 0x60, 0x61, 0x5f, 0x62, 0x5e, 0x5d
 POINT, STATION, BODY = 5, 6, 0x5b
@@ -64,7 +65,7 @@ def guarded(work):
     def run(*args, **more):
         try:
             return work(*args, **more)
-        except (ValueError, OverflowError, ZeroDivisionError, StructError, IndexError) as error:
+        except (ValueError, OverflowError, ZeroDivisionError, StructError, IndexError, RecursionError) as error:
             if isinstance(error, Open):
                 raise
             raise Open(f'numbers: {error}') from None
@@ -213,7 +214,7 @@ class Surface:
     minor: float = 0.
     angle: float = 0.
     scale: tuple = (1., 1.)
-    domain: tuple = None           # stored chart rectangle, wider than the face
+    domain: tuple = None           # stored chart rectangle, mostly wider than the face
     via: tuple = ()                # construction records between face and carrier
 
     def at(self, u, v):
@@ -232,24 +233,28 @@ class Surface:
             r, h = self.radius+self.minor*cos(b), self.minor*sin(b)
         return tuple(o[i]+r*e[i]+h*z[i] for i in range(3))
 
-    def jacobian(self, u, v):
-        """dS/du x dS/dv, the chart normal times the area it covers."""
+    def partials(self, u, v):
+        """dS/du and dS/dv."""
         x, y, z = self.x, self.y, self.z
         if self.kind == PLANE:
-            return cross(x, y)
+            return x, y
         k = 1/self.scale[0]
         c, s = cos(u*k), sin(u*k)
         e = tuple(c*x[i]+s*y[i] for i in range(3))
         t = tuple(k*(c*y[i]-s*x[i]) for i in range(3))
         if self.kind == CYLINDER:
-            return cross(tuple(self.radius*q for q in t), z)
+            return tuple(self.radius*q for q in t), z
         if self.kind == CONE:
             ca, sa = cos(self.angle), sin(self.angle)
-            return cross(tuple((self.radius+v*ca)*q for q in t), tuple(ca*e[i]+sa*z[i] for i in range(3)))
+            return tuple((self.radius+v*ca)*q for q in t), tuple(ca*e[i]+sa*z[i] for i in range(3))
         b = v/self.scale[1]
         w = self.minor/self.scale[1]
-        return cross(tuple((self.radius+self.minor*cos(b))*q for q in t),
-                     tuple(w*(cos(b)*z[i]-sin(b)*e[i]) for i in range(3)))
+        return (tuple((self.radius+self.minor*cos(b))*q for q in t),
+                tuple(w*(cos(b)*z[i]-sin(b)*e[i]) for i in range(3)))
+
+    def jacobian(self, u, v):
+        """dS/du x dS/dv, the chart normal times the area it covers."""
+        return cross(*self.partials(u, v))
 
     breaks = (), ()                # where the surface is not smooth, in u and in v
 
@@ -317,8 +322,11 @@ def surface(book, tag):
         radius, *domain = unpack_from('<5d', d, at)
         sound(radius, *domain)
         tail = d[at+40:]
-        need(radius > 0 and (tail == b'\x07' or len(tail) == 9 and tail[0] == 3), 'cylinder form')
-        return Surface(tag, r.kind, origin, x, y, cross(x, y), radius, scale=(radius, 1.), domain=tuple(domain), via=via)
+        need(radius > 0 and (tail == b'\x07' or len(tail) == 9 and tail[0] in (3, 6)), 'cylinder form')
+        # An offset cylinder keeps the chart of its source: 06 and the quotient of the two radii.
+        factor = unpack_from('<d', tail, 1)[0] if tail[0] == 6 else 1.
+        need(1e-6 < factor < 1e6, 'cylinder form')
+        return Surface(tag, r.kind, origin, x, y, cross(x, y), radius, scale=(radius/factor, 1.), domain=tuple(domain), via=via)
     if r.kind == CONE:
         need(len(d) == 184, 'cone form')
         v = unpack_from('<23d', d)
@@ -453,25 +461,31 @@ def jet(r, support, d):
 @guarded
 def pcurve(book, tag):
     r = book.get(tag)
-    need(r.kind in (LINE, CIRCLE, JET, 0x1d, 0x21), f'curve class {r.kind:02x}')
+    need(r.kind in (LINE, CIRCLE, JET, 0x1a, 0x1d, 0x21), f'curve class {r.kind:02x}')
     (support,), i = refs(r, 1)
     d = r.data[i:]
-    if r.kind in (0x1d, 0x21) or r.kind == CIRCLE and len(d) == 57:
+    if r.kind == CIRCLE and len(d) == 57 and d[16:24] == b'\1\0\0\0\1\0\0\0':
+        d = d[:16]+d[24:]          # first and last arc, one and one
+    if r.kind in (0x1a, 0x1d, 0x21) or r.kind == CIRCLE and len(d) == 57:
         from tools import freeform216
         return freeform216.curve(r, support, d)
     if r.kind == JET:
         return jet(r, support, d)
     if r.kind == LINE:
-        need(len(d) >= 2, 'line form')
-        mode = unpack_from('<H', d)[0]
-        need(mode in (0, 1, 2) and len(d) == (50 if mode == 0 else 26), 'line form')
+        # The mode is a 16-bit number, or the same number as a compact one: 01, 05, 09.
+        wide = len(d) in (26, 50)
+        need(wide or len(d) in (25, 49) and d[0] in (1, 5, 9), 'line form')
+        mode = unpack_from('<H', d)[0] if wide else d[0] >> 2
+        need(mode in (0, 1, 2) and len(d) == (48 if mode == 0 else 24)+1+wide, 'line form')
+        d = d[1+wide:]
         if mode == 0:
-            u, v, du, dv, lo, hi = unpack_from('<6d', d, 2)
+            u, v, du, dv, lo, hi = unpack_from('<6d', d)
         else:
-            c, lo, hi = unpack_from('<3d', d, 2)
+            c, lo, hi = unpack_from('<3d', d)
             u, v, du, dv = (c, 0., 0., 1.) if mode == 1 else (0., c, 1., 0.)
         sound(u, v, du, dv, lo, hi)
-        need(abs(hypot(du, dv)-1) < 1e-9 and lo < hi, 'line')
+        # In the chart of an offset surface a line keeps the speed of the curve it came from.
+        need(1e-6 < hypot(du, dv) < 1e6 and lo < hi, 'line')
         return Pcurve(tag, LINE, support, (u, v), (du, dv), span=(lo, hi))
     need(len(d) == 49 and d[40] in (1, 0xff), 'circle form')
     u, v, rad, lo, hi = unpack_from('<5d', d)
@@ -531,21 +545,23 @@ class Solid:
     shells: dict                   # shell tag: [Face]
     edges: dict
     points: dict                   # vertex tag: roster tag
+    inner: tuple = ()              # shells that bound a cavity, by their stored mark
 
 
 def stations(book, tag):
     r = book.get(tag, STATION)
     names, i = refs(r)
-    # The arc number takes four bytes or one, 4n+1.
+    # The arc number takes four bytes or one, 4n+1. It is signed: -1 occurs where knots stand before the first arc.
     step = next((w for w in (12, 9) if names and len(r.data) == i+w*len(names)), None)
     need(step, 'station form')
     out = {}
     for k, name in enumerate(names):
-        value, arc = unpack_from('<dI' if step == 12 else '<dB', r.data, i+step*k)
+        value, arc = unpack_from('<di' if step == 12 else '<dB', r.data, i+step*k)
         if step == 9:
             need(arc & 3 == 1, 'station form')
             arc >>= 2
-        need(isfinite(value) and out.setdefault(name, (value, arc)) == (value, arc), 'station')
+        sound(value)
+        need(out.setdefault(name, (value, arc)) == (value, arc), 'station')
     return out
 
 
@@ -591,15 +607,19 @@ def loop(book, tag, carrier, face_sign):
 def solid(book, tag):
     r = book.get(tag, SOLID)
     regions, _ = refs(r)
-    shells, edges, points = {}, {}, {}
+    shells, edges, points, inner = {}, {}, {}, []
     for region in regions:
         for shell in refs(book.get(region, REGION))[0]:
             s = book.get(shell, SHELL)
             names, i = refs(s)
             n, width = len(names), (len(names)+11)//8
             need(n and len(set(names)) == n and shell not in shells, 'shell roster')
+            # A zero byte can stand before the bits. Their first four are 1 for an outer shell and 8 for a cavity.
+            i += s.data[i:i+1] == b'\0'
             word = int.from_bytes(s.data[i:i+width], 'little')
-            need(len(s.data) > i+width and word & 15 == 1 and not word >> n+4, 'shell bits')
+            need(len(s.data) > i+width and word & 15 in (1, 8) and not word >> n+4, 'shell bits')
+            if word & 15 == 8:
+                inner.append(shell)
             sign(s.data, i+width)
             faces = []
             for k, name in enumerate(names):
@@ -617,7 +637,7 @@ def solid(book, tag):
                             points[v] = refs(book.get(v, VERTEX), 1)[0][0]
                 faces.append(Face(name, carrier, value, -1 if word >> k+4 & 1 else 1, ring))
             shells[shell] = faces
-    return Solid(tag, shells, edges, points)
+    return Solid(tag, shells, edges, points, tuple(inner))
 
 
 def solids(book):
@@ -651,12 +671,25 @@ class Relation:
         row = min(self.samples, key=lambda p: abs(p[i]-t))
         return row[1-i] if abs(row[i]-t) < 1e-9*max(1., abs(t)) else None
 
+    def bracket(self, t):
+        """The two samples on the second curve between which a parameter of the first one lies."""
+        exact = self.other(self.first, t)
+        if exact is not None:
+            return exact, exact
+        ends = [p[0] for p in self.samples]
+        # An end of the edge can pass the last sample by rounding, at most 0.0003 mm in the development parts.
+        need(ends[0]-.001 < t < ends[-1]+.001, 'station outside of the samples')
+        k = min(max(bisect_right(ends, t), 1), len(ends)-1)
+        return tuple(sorted((self.samples[k-1][1], self.samples[k][1])))
+
 
 def relation(book, tag):
     """None for the forms that are not read: one curve, three curves, abbreviated numbers."""
     r = book.get(tag, *WRAPPER)
     names, i = refs(r)
     d = r.data[i:]
+    if len(names) == 2:
+        names = [through(book, n) if n in book.records else n for n in names]
     if len(names) != 2 or d[:1] not in (b'\x0a', b'\x0b') or d[2:3] != b'\0':
         return None
     form, closing = d[1], 8*(d[0] == 10)
@@ -674,31 +707,117 @@ def relation(book, tag):
     return None
 
 
+def in_space(book, edge_):
+    """The record of the curve in space that carries both ends of an edge, and its chart curves, the leading one first.
+
+    A curve of class 24 names one chart curve with its limits. It can stand inside a relation of two."""
+    a, b = edge_.stations
+    wraps = {w: refs(book.get(w))[0] for w in a if w in b and book.get(w).kind in WRAPPER}
+    inner, todo = set(), [n for names in wraps.values() for n in names]
+    while todo:
+        n = todo.pop()
+        if n not in inner and book.get(n).kind in WRAPPER:
+            inner.add(n)
+            todo += refs(book.get(n))[0]
+    outer = [w for w in wraps if w not in inner]
+    need(len(outer) == 1, 'edge without one curve in space')
+    return outer[0], [through(book, n) for n in wraps[outer[0]]]
+
+
+def through(book, tag):
+    """The chart curve behind a curve in space that stands in the place of one. It is the first again, whose parameter it has."""
+    for _ in range(16):
+        if book.get(tag).kind not in WRAPPER:
+            return tag
+        tag = refs(book.get(tag))[0][0]
+    raise Open('chain of curves')
+
+
+def on_charts(book, tag, ends, how='space', depth=0):
+    """{chart curve: (both ends, how)} for a curve in space with the parameters of its ends.
+
+    The first curve of a relation has the same parameter, the second one follows through the relation. Each of them can
+    be a relation again. An end between two samples is the pair of both. None where a form is not read."""
+    need(depth < 16, 'chain of curves')
+    out = {}
+    for place, name in enumerate(refs(book.get(tag))[0]):
+        there, way = ends, how
+        if place:
+            link = relation(book, tag)
+            if link:
+                there = [link.other(link.first, t) for t in ends]
+                way = 'samples' if link.form == 5 else 'map'
+                if None in there:
+                    there, way = [link.bracket(t) for t in ends], 'between samples'
+            else:
+                there, way = None, 'corner'
+        if book.get(name).kind not in WRAPPER:
+            found = {name: (there, way)}
+        elif there is None or way == 'between samples':
+            found = {n: (None, 'corner') for n in below(book, name)}
+        else:
+            found = on_charts(book, name, there, way, depth+1)
+        for n, row in found.items():
+            if out.get(n, (None,))[0] is None:
+                out[n] = row
+    return out
+
+
+def below(book, tag, depth=0):
+    """Every chart curve under a curve in space."""
+    need(depth < 16, 'chain of curves')
+    if book.get(tag).kind not in WRAPPER:
+        return [tag]
+    return [n for name in refs(book.get(tag))[0] for n in below(book, name, depth+1)]
+
+
+def located(book, edge_, curve):
+    a, b = edge_.stations
+    w, names = in_space(book, edge_)
+    need(curve in below(book, w), 'curve is not one of the edge')
+    first = pcurve(book, names[0])
+    at = names[0] if names[0] in a and names[0] in b and names[0] != curve else w
+    return on_charts(book, w, [first.parameter(*x[at]) for x in (a, b)])[curve]
+
+
 def mapped(book, edge_, chart):
     """Start and end parameter on a chart curve, and how they are stored."""
     a, b = edge_.stations
     curve = chart.tag
     if curve in a and curve in b:
         return chart.parameter(*a[curve]), chart.parameter(*b[curve]), 'station'
-    wraps = [w for w in a if w in b and book.get(w).kind in WRAPPER]
-    need(len(wraps) == 1, 'edge without one curve in space')
-    w = book.get(wraps[0])
-    need(curve in refs(w)[0], 'curve is not one of the edge')
-    link = relation(book, w.tag)
-    if link:
-        other = link.second if link.first == curve else link.first
-        if other in a and other in b:
-            twin = pcurve(book, other)
-            ends = [link.other(other, twin.parameter(*x[other])) for x in (a, b)]
-            if None not in ends:
-                return *ends, 'samples' if link.form == 5 else 'map'
-    return None
+    # The curve in space has the parameter of its first chart curve, in every form of the relation.
+    ends, how = located(book, edge_, curve)
+    return (*ends, how) if ends and how != 'between samples' else None
+
+
+def leading(book, edge_, place=0):
+    """Does the curve in space have the parameter of its first chart curve? None where the stations do not state both.
+
+    Within 0.001 mm. On splines both numbers differ by rounding, at most 0.0006 mm in the development parts."""
+    try:
+        w, names = in_space(book, edge_)
+    except Open:
+        return None
+    if len(names) <= place or any(names[place] not in x for x in edge_.stations):
+        return None
+    c = pcurve(book, names[place])
+    try:
+        return all(abs(c.parameter(*x[w])-c.parameter(*x[names[place]])) < .001 for x in edge_.stations)
+    except Open:
+        return False
+
+
+def brackets(book, edge_, curve):
+    """For a curve behind a sampled relation: between which samples both ends of the edge lie."""
+    ends, how = located(book, edge_, curve)
+    return ends if how == 'between samples' else None
 
 
 def growth(book, edge_, use):
     """+1 when the chart curve runs from the start of the edge to its end. Bit 1 compares it with the curve in space."""
     a, b = edge_.stations
-    w, = (w for w in a if w in b and book.get(w).kind in WRAPPER)
+    w, _ = in_space(book, edge_)
     return (1 if b[w][::-1] > a[w][::-1] else -1)*(1 if use.bits & 2 else -1)
 
 
@@ -707,10 +826,11 @@ def unwind(face, curve, a, b, direction):
     if curve.kind == CIRCLE:
         turn = tau*curve.radius
         return a, a+direction*((b-a)*direction % turn or turn)
-    along = next((k for k in (0, 1) if curve.kind == LINE and abs(curve.b[k]) > .999999), None)
+    along = next((k for k in (0, 1) if curve.kind == LINE and abs(curve.b[1-k]) < 1e-6*abs(curve.b[k])), None)
     turn = face.turns[along] if along is not None else None
     if not turn:
         return a, b
+    turn /= abs(curve.b[along])
     pairs = {(round(x, 7), round(y, 7)): (x, y) for x in (a, a-turn, a+turn) for y in (b, b-turn, b+turn)
              if (y-x)*direction > 0}
     # The stored span of the curve decides. Where the edge lies outside of it, the chart of the surface does.
@@ -721,9 +841,11 @@ def unwind(face, curve, a, b, direction):
     raise Open('turn of a chart curve')
 
 
-def nearest(face, curve, point):
-    """Parameter inside the stored span where the chart curve passes closest to a point."""
-    lo, hi = curve.span
+def nearest(face, curve, point, span=None):
+    """Parameter inside a span, if none is given the stored one, where the chart curve passes closest to a point."""
+    lo, hi = span or curve.span
+    if lo == hi:
+        return lo
     reach = lambda t: dist(face.at(*curve.at(t)), point)
     n = 32+8*len(curve.knots)
     t = min((lo+(hi-lo)*k/n for k in range(n+1)), key=reach)
@@ -737,6 +859,7 @@ def nearest(face, curve, point):
         t += step
         if abs(step) < 1e-12*max(1., abs(t)):
             break
+    need(not span or lo-.002 <= t <= hi+.002, 'corner outside of its samples')
     return t
 
 
@@ -759,16 +882,34 @@ def _gauss(n):
 GAUSS = {n: _gauss(n) for n in (3, 8, 16)}
 
 
+def crossings(c, lo, hi, breaks):
+    """Parameters between two limits of one smooth piece where a chart curve meets a knot line of its surface."""
+    out = set()
+    for k in (0, 1):
+        lines = breaks[k]
+        if not lines:
+            continue
+        if c.kind == LINE:
+            if abs(c.b[k]) > 1e-9:
+                out |= {t for t in ((x-c.a[k])/c.b[k] for x in lines) if min(lo, hi) < t < max(lo, hi)}
+            continue
+        steps = [lo+(hi-lo)*i/8 for i in range(9)]
+        seen = [c.at(t)[k] for t in steps]
+        for a, b, x, y in zip(steps, steps[1:], seen, seen[1:]):
+            for line in lines[bisect_right(lines, min(x, y)):bisect_right(lines, max(x, y))]:
+                p, q = a, b
+                for _ in range(44):
+                    m = (p+q)/2
+                    p, q = (m, q) if (c.at(m)[k] < line) == (x < y) else (p, m)
+                out.add((p+q)/2)
+    return out
+
+
 def crossed(c, a, b, breaks):
-    """Pieces of the way from a to b, cut also where a straight chart curve meets a knot line of the surface."""
+    """Pieces of the way from a to b, cut also where the chart curve meets a knot line of the surface."""
     out = []
     for lo, hi in c.pieces(a, b):
-        cuts = {lo, hi}
-        if c.kind == LINE:
-            for k in (0, 1):
-                if abs(c.b[k]) > 1e-9:
-                    cuts |= {t for t in ((x-c.a[k])/c.b[k] for x in breaks[k]) if min(lo, hi) < t < max(lo, hi)}
-        row = sorted(cuts, reverse=lo > hi)
+        row = sorted({lo, hi} | crossings(c, lo, hi, breaks), reverse=lo > hi)
         out += zip(row, row[1:])
     return out
 
@@ -802,30 +943,37 @@ class Shape:
     @guarded
     def _integrate(self):
         origin = once(self.memo, 'origin', lambda: next(iter(self.places.values())))
-        total, moment, per_face, per_shell = [], [[], [], []], {}, {}
+        lanes, per_face, per_shell = [[] for _ in range(9)], {}, {}
         for shell, faces in self.solid.shells.items():
             per_shell[shell] = 0.
             for f in faces:
                 v, a, *m = once(self.memo, ('face', f.tag, self._trim(f.loops)), self._face, f, origin)
                 per_face[f.tag] = a*f.sign
-                total.append(v*f.sign*f.member)
                 per_shell[shell] += v*f.sign*f.member
-                for i in range(3):
-                    moment[i].append(m[i]*f.sign*f.member)
-        volume = fsum(total)
-        return dict(volume=volume, area=fsum(per_face.values()), faces=per_face, shells=per_shell,
-                    centroid=tuple(origin[i]+fsum(moment[i])/volume for i in range(3)) if volume else None)
+                for lane, x in zip(lanes, m):
+                    lane.append(x*f.sign*f.member)
+        sums = [fsum(x) for x in lanes]
+        # The volume along x, y and z, equal for a closed boundary. Faces that do not quite close have a sum of normals,
+        # and then the values depend on the point they are taken about. So it is the middle of the corners of this body.
+        middle = [fsum(p[i] for p in self.places.values())/len(self.places)-origin[i] for i in range(3)]
+        flux = [sums[3+i]-middle[i]*sums[6+i] for i in range(3)]
+        volume = fsum(flux)/3
+        centroid = None
+        if volume:
+            # Moments about the middle: (p-m)^2 n/2 = p^2 n/2 - m p n + m^2 n/2.
+            centroid = tuple(origin[i]+middle[i]+(sums[i]-middle[i]*sums[3+i]+middle[i]**2*sums[6+i]/2)/volume for i in range(3))
+        return dict(volume=volume, area=fsum(per_face.values()), faces=per_face, shells=per_shell, spread=max(flux)-min(flux), centroid=centroid)
 
     def _trim(self, loops):
         return tuple((q.tag, tuple(self.limits[q.tag, k][:2] for k in range(len(q.uses)))) for q in loops)
 
     def _face(self, f, origin):
-        """Integrals over one face along its chart normal: p.n/3, area and p_i^2 n_i/2, by Green's theorem in the chart."""
+        """Integrals over one face along its chart normal: p.n/3, area, p_i^2 n_i/2, p_i n_i and n_i, by Green's theorem in the chart."""
         s = self.surfaces[f.tag]
         rings = [self.way(q) for q in f.loops]
         base = rings[0][0][0].at(rings[0][0][1])[0]
         flat, free = s.kind == PLANE, s.kind in FREE
-        sums = [[] for _ in range(5)]
+        sums = [[] for _ in range(11)]
         inner = GAUSS[3 if flat else 8 if free else 16]
         for c, a, b in ((c, *piece) for ring in rings for c, a, b in ring for piece in crossed(c, a, b, s.breaks)):
             for x, w in GAUSS[3 if flat and c.kind == LINE else 8 if free else 16]:
@@ -846,6 +994,8 @@ class Shape:
                         sums[1].append(k*sqrt(dot(n, n)))
                         for i in range(3):
                             sums[2+i].append(k*p[i]*p[i]*n[i]/2)
+                            sums[5+i].append(k*p[i]*n[i])
+                            sums[8+i].append(k*n[i])
         return tuple(map(fsum, sums))
 
 
@@ -873,9 +1023,11 @@ def shape(book, s, tolerance=.01, memo=None):
     for f, q, k, u, c, e in late:
         need(e.start in anchor and e.end in anchor, 'corner that no station places')
         face = surfaces[f.tag]
-        a, b = (nearest(face, c, anchor[v]) for v in (e.start, e.end))
-        a, b = unwind(face, c, a, b, growth(book, e, u))
-        stated[q.tag, k] = a, b, 'corner'
+        spans = brackets(book, e, u.curve)
+        a, b = (nearest(face, c, anchor[v], x) for v, x in zip((e.start, e.end), spans or (None, None)))
+        if not spans:
+            a, b = unwind(face, c, a, b, growth(book, e, u))
+        stated[q.tag, k] = a, b, 'between samples' if spans else 'corner'
         where[e.start].append(face.at(*c.at(a)))
         where[e.end].append(face.at(*c.at(b)))
     limits, slack, poles, jumps = {}, 0., 0, defaultdict(list)
@@ -969,36 +1121,49 @@ def circulation(s):
     return dict(out)
 
 
-def between(face, curve, lo, hi, point):
-    """Distance of a point from the part of a chart curve between two limits, lifted to space."""
+def reach(face, curve, lo, hi):
+    """Gives the distance of a point from the part of a chart curve between two limits, lifted to space."""
     lo, hi = min(lo, hi), max(lo, hi)
     n = 24+4*len(curve.knots)
     step = (hi-lo)/n
-    reach = lambda t: dist(face.at(*curve.at(t)), point)
-    k = min(range(n+1), key=lambda k: reach(lo+k*step))
-    a, b = lo+max(k-1, 0)*step, lo+min(k+1, n)*step
-    for _ in range(40):                                   # golden section, the distance has one minimum here
-        p, q = b-(b-a)*.6180339887, a+(b-a)*.6180339887
-        a, b = (a, q) if reach(p) < reach(q) else (p, b)
-    return min(reach((a+b)/2), reach(lo), reach(hi))
+    at = lambda t: face.at(*curve.at(t))
+    grid = [at(lo+k*step) for k in range(n+1)]
 
-
-@guarded
-def apart(h, edge_):
-    """Largest distance between the two statements of one edge, at its quarters. End points alone are not enough:
-    both halves of a circle share them."""
-    uses = []
-    for f in (f for faces in h.solid.shells.values() for f in faces):
-        for q in f.loops:
-            uses += [(h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)
-                     if u.edge == edge_]
-    far = 0.
-    for s, c, a, b in uses[:1]:
-        for t, d, lo, hi in uses[1:]:
-            far = max(far, *(between(t, d, lo, hi, s.at(*c.at(a+(b-a)*x))) for x in (.25, .5, .75)))
+    def far(point):
+        k = min(range(n+1), key=lambda k: dist(grid[k], point))
+        a, b = lo+max(k-1, 0)*step, lo+min(k+1, n)*step
+        for _ in range(32):                               # golden section, the distance has one minimum here
+            p, q = b-(b-a)*.6180339887, a+(b-a)*.6180339887
+            a, b = (a, q) if dist(at(p), point) < dist(at(q), point) else (p, b)
+        return min(dist(at((a+b)/2), point), dist(grid[0], point), dist(grid[n], point))
     return far
 
 
+def between(face, curve, lo, hi, point):
+    """Distance of one point from the part of a chart curve between two limits. For several points keep `reach`."""
+    return reach(face, curve, lo, hi)(point)
+
+
+@guarded
+def apart(h, edge_, loops=None):
+    """Largest distance between the statements of one edge. End points alone are not enough: both halves of a circle
+    share them. A spline can be wrong in one knot interval only, so each of them is looked at, from both sides.
+    `loops` are the pairs (face, loop) that use the edge, for a caller that knows them."""
+    uses = []
+    for f, q in loops or [(f, q) for faces in h.solid.shells.values() for f in faces for q in f.loops]:
+        uses += [(h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)
+                 if u.edge == edge_]
+    far = 0.
+    for other in uses[1:]:
+        for (s, c, a, b), (t, d, lo, hi) in ((uses[0], other), (other, uses[0])):
+            pieces = c.pieces(a, b)
+            marks = (1/3, 2/3) if len(pieces) > 1 else (.25, .5, .75)
+            test = reach(t, d, lo, hi)
+            far = max(far, *(test(s.at(*c.at(p+(q-p)*x))) for p, q in pieces for x in marks))
+    return far
+
+
+@guarded
 def check(h, book=None):
     """The relations of the note on one placed solid. Returns what fails.
 
@@ -1018,7 +1183,8 @@ def check(h, book=None):
                 if any(a[1] != b[0] for a, b in zip(ring, ring[1:]+ring[:1])):
                     bad.append(f'loop {q.tag} is open')
                 size = _ring_area(h, q)
-                if not size*f.sign*(1 if q.outer else -1) > 0:
+                # A sliver no wider than 0.001 mm has an area of either sign. Then the loop says nothing.
+                if not size*f.sign*(1 if q.outer else -1) > 0 and not abs(size) <= .001*_ring_length(h, q):
                     bad.append(f'loop {q.tag} runs against its face sign')
                 for k, u in enumerate(q.uses):
                     lo, hi, _ = h.limits[q.tag, k]
@@ -1034,27 +1200,34 @@ def check(h, book=None):
         bad.append(f'corners apart by {h.gap:.6g} mm, in the chart by {h.slack:.6g} mm')
         return bad
     loops_of = defaultdict(list)
-    for q in (q for faces in s.shells.values() for f in faces for q in f.loops):
-        for u in q.uses:
-            loops_of[u.edge].append(q)
+    for f, q in ((f, q) for faces in s.shells.values() for f in faces for q in f.loops):
+        for e in {u.edge for u in q.uses}:
+            loops_of[e].append((f, q))
     for e in s.edges.values():
+        if book and leading(book, e) is False:
+            bad.append(f'edge {e.tag} has another parameter in space than on its first curve')
         allowed = max(.001, _slack(book, e)) if book else .001
-        far = once(h.memo, ('edge', e.tag, tuple(sorted(h._trim(loops_of[e.tag])))), apart, h, e.tag)
+        far = once(h.memo, ('edge', e.tag, tuple(sorted(h._trim([q for _, q in loops_of[e.tag]])))), apart, h, e.tag, loops_of[e.tag])
         if not far <= 1.05*allowed:
             bad.append(f'edge {e.tag} is stated {far:.6g} mm apart')
     size = h.integrate()
+    # A closed boundary has one volume along x, y and z. Faces that are off by 0.001 mm change it by that times the area.
+    if not size['spread'] <= .001*size['area']:
+        bad.append(f'the faces do not close: the volumes along the three axes differ by {size["spread"]:.6g} mm3')
     if not size['volume'] > 0:
         bad.append('the body encloses no positive volume')
     elif len(s.shells) > 1:
-        bad += [f'shell {t} encloses no positive volume, a cavity or turned inside out'
-                for t, v in size['shells'].items() if not v > 0]
+        bad += [f'shell {t} is marked as {"a cavity" if t in s.inner else "an outer one"} and encloses {v:.6g} mm3'
+                for t, v in size['shells'].items() if not (v < 0 if t in s.inner else v > 0)]
     return bad
 
 
 def _first_bit(book, e, u, lo, hi):
-    a, b = e.stations
-    wraps = [w for w in a if w in b and book.get(w).kind in WRAPPER]
-    return len(wraps) != 1 or ((hi > lo) == u.forward) == (growth(book, e, u) > 0)
+    try:
+        in_space(book, e)
+    except Open:
+        return True                # nothing to compare it with
+    return ((hi > lo) == u.forward) == (growth(book, e, u) > 0)
 
 
 def _slack(book, e):
@@ -1074,6 +1247,16 @@ def _ring_area(h, q):
                 t = (a+b)/2+x*(b-a)/2
                 total.append((c.at(t)[0]-first)*c.slope(t)[1]*(b-a)/2*w)
     return fsum(total)
+
+
+def _ring_length(h, q):
+    """Length of a loop in the chart, from nine points per piece."""
+    total = 0.
+    for c, lo, hi in h.way(q):
+        for a, b in c.pieces(lo, hi):
+            points = [c.at(a+(b-a)*k/8) for k in range(9)]
+            total += sum(dist(x, y) for x, y in zip(points, points[1:]))
+    return total
 
 
 def summary(h, book=None):

@@ -147,18 +147,7 @@ def read(written):
 
 
 def findings(h, book):
-    """brep206.check. The distance between the two statements of an edge is measured here in the same way, but in
-    one pass over the loops, as brep206.apart walks through all faces for every edge."""
-    h.memo = {} if h.memo is None else h.memo
-    uses, rings = defaultdict(list), defaultdict(list)
-    for f in (f for fs in h.solid.shells.values() for f in fs):
-        for q in f.loops:
-            for k, u in enumerate(q.uses):
-                uses[u.edge].append((h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]))
-                rings[u.edge].append(q)
-    for e, ((s, c, a, b), *others) in uses.items():
-        h.memo['edge', e, tuple(sorted(h._trim(rings[e])))] = max(
-            (brep206.between(t, d, lo, hi, s.at(*c.at(a+(b-a)*x))) for t, d, lo, hi in others for x in (.25, .5, .75)), default=0.)
+    """brep206.check, which looks at every edge in one pass over the loops."""
     return brep206.check(h, book)
 
 

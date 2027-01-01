@@ -12,92 +12,105 @@
   },
   "counts": {
    "bit1": {
-    "True": 368738
+    "True": 714097
    },
    "bit2": {
-    "True": 368738
+    "True": 714137
    },
    "bits": {
-    "0": 2062,
-    "1": 5455,
-    "2": 178289,
-    "3": 170065,
-    "4": 3038,
-    "5": 3511,
-    "6": 158176,
-    "7": 193646
+    "0": 2074,
+    "1": 5467,
+    "2": 178452,
+    "3": 170254,
+    "4": 3055,
+    "5": 3536,
+    "6": 158420,
+    "7": 193856
    },
    "chart gap below 1e": {
     "-1": 1,
-    "-2": 4,
-    "-3": 287,
-    "-4": 19,
-    "-5": 57,
-    "-6": 228,
-    "-7": 48,
-    "-8": 11,
-    "-9": 1565
+    "-2": 8,
+    "-3": 452,
+    "-4": 56,
+    "-5": 93,
+    "-6": 321,
+    "-7": 52,
+    "-8": 12,
+    "-9": 1939
    },
    "corner gap below 1e": {
     "-1": 1,
-    "-2": 3,
-    "-3": 282,
-    "-4": 30,
-    "-5": 59,
-    "-6": 229,
-    "-7": 62,
-    "-8": 76,
-    "-9": 1478
+    "-2": 7,
+    "-3": 452,
+    "-4": 63,
+    "-5": 93,
+    "-6": 337,
+    "-7": 67,
+    "-8": 79,
+    "-9": 1835
+   },
+   "distinct edge": {
+    "all": 85158,
+    "first and second curve have different parameters": {
+     "None": 13871,
+     "True": 30615
+    },
+    "parameter on the first curve stated too": {
+     "None": 26304,
+     "True": 58854
+    }
    },
    "distinct sampled edge": {
-    "all": 6985,
-    "stored with a minus sign first": 732,
-    "within 1 percent and 1e-9 mm more": 6985,
-    "within its tolerance": 6915
+    "all": 9349,
+    "stored with a minus sign first": 783,
+    "within 1 percent and 1e-9 mm more": 9341,
+    "within its tolerance": 9230
    },
    "each way once with": {
     "bit 0": {
      "False": 2776,
-     "True": 157
+     "True": 158
     },
     "bit 0 x face sign": {
-     "False": 2871,
+     "False": 2872,
      "True": 62
     },
     "bit 0 x face sign x loop sign": {
-     "False": 2868,
+     "False": 2869,
      "True": 65
     },
     "bit 0 x loop sign": {
-     "False": 2751,
+     "False": 2752,
      "True": 182
     },
     "bit 0 x shell bit": {
-     "False": 2431,
+     "False": 2432,
      "True": 502
     },
     "bit 0 x shell bit x face sign": {
-     "True": 2933
+     "True": 2934
     },
     "bit 0 x shell bit x face sign x loop sign": {
-     "False": 1497,
+     "False": 1498,
      "True": 1436
     },
     "bit 0 x shell bit x loop sign": {
-     "False": 1902,
+     "False": 1903,
      "True": 1031
     }
    },
    "face": {
-    "cone": 389,
-    "cylinder": 29970,
-    "extrusion": 2019,
-    "patch": 4592,
-    "plane": 40979,
-    "revolution": 66,
-    "rolling ball": 2281,
-    "sphere": 1520,
-    "torus": 19759
+    "cone": 798,
+    "cylinder": 49969,
+    "extrusion": 2853,
+    "offset": 12,
+    "patch": 6170,
+    "plane": 58344,
+    "revolution": 258,
+    "rolling ball": 4687,
+    "ruled": 48,
+    "sphere": 2480,
+    "torus": 27434
    },
    "face in two shells, opposite shell bits": {
     "True": 492
@@ -110,38 +123,39 @@
     "no allocation run, an older object stream": 1012,
     "not a CGM allocation stream": 11
    },
-   "files with a visible body placed": 132,
+   "files with a visible body placed": 170,
    "findings": {
-    "False": 2211,
-    "True": 9
+    "False": 2919,
+    "True": 15
    },
    "graph open": {
     "reference to no record": 2,
-    "shell bits": 128,
-    "station form": 230
+    "station form": 357
    },
-   "graphs": 2933,
+   "graphs": 2934,
    "history": {
     "history: body link": 5,
     "history: scope version": 39
    },
    "inner loop area has the other sign": {
-    "True": 13869
+    "True": 21749
    },
    "limits from": {
-    "corner": 98232,
-    "map": 144211,
-    "samples": 7200,
-    "station": 216839
+    "between samples": 3214,
+    "corner": 945,
+    "map": 238975,
+    "samples": 11451,
+    "space": 129056,
+    "station": 329565
    },
    "loop area has the face sign": {
-    "True": 101575
+    "True": 153053
    },
    "loop closes": {
-    "True": 174604
+    "True": 174802
    },
    "loop of a freeform face has its sign": {
-    "True": 8958
+    "True": 14028
    },
    "older or other form": {
     "R15": 15,
@@ -154,26 +168,23 @@
     "unknown": 233
    },
    "other order closes": {
-    "False": 146790
+    "False": 146984
    },
-   "place open": {
-    "circle form": 112,
-    "corner that no station places": 293,
-    "curve class 1a": 2,
-    "curve is not one of the edge": 182,
-    "cylinder form": 17,
-    "edge without one curve in space": 1,
-    "line form": 71,
-    "profile that is not in a plane": 11,
-    "surface class 39": 1,
-    "surface class 40": 8,
-    "turn of a chart curve": 15
+   "parameter in space is that of the chart curve named": {
+    "first": {
+     "True": 226665
+    },
+    "second": {
+     "False": 46405,
+     "True": 40855
+    }
    },
-   "placed": 2220,
+   "placed": 2934,
    "pole": {
-    "cone": 4,
-    "rolling ball": 86,
-    "sphere": 1466
+    "cone": 12,
+    "revolution": 8,
+    "rolling ball": 831,
+    "sphere": 2372
    },
    "release": {
     "R17": 6,
@@ -186,47 +197,51 @@
     "R32": 1
    },
    "sampled edge": {
-    "all": 15667,
-    "within 1 percent and 1e-9 mm more": 15667,
-    "within its tolerance": 15145
+    "all": 24008,
+    "within 1 percent and 1e-9 mm more": 24000,
+    "within its tolerance": 23428
    },
    "shell volume positive": {
-    "True": 2282
+    "False": 4,
+    "True": 3205
    },
    "shells": {
     "1": 2820,
     "2": 78,
-    "3": 35
+    "3": 36
    },
    "shown": {
-    "graphs": 360,
-    "placed": 299,
-    "with freeform faces": 110,
-    "with freeform faces, without finding": 108,
-    "without finding": 295
+    "graphs": 361,
+    "placed": 361,
+    "with freeform faces": 142,
+    "with freeform faces, without finding": 138,
+    "without finding": 355
    },
    "shown face": {
-    "cone": 119,
-    "cylinder": 2942,
-    "extrusion": 522,
-    "patch": 409,
-    "plane": 4669,
-    "revolution": 24,
-    "rolling ball": 604,
-    "sphere": 196,
-    "torus": 1331
+    "cone": 217,
+    "cylinder": 5314,
+    "extrusion": 835,
+    "offset": 6,
+    "patch": 1058,
+    "plane": 6894,
+    "revolution": 50,
+    "rolling ball": 1198,
+    "ruled": 18,
+    "sphere": 357,
+    "torus": 2437
    },
    "stream read": {
     "all but the closing block": 192,
     "stops early": 45
    },
    "uses per edge and shell": {
-    "2": 357121
+    "2": 357557
    },
    "volume positive": {
-    "True": 2220
+    "True": 2934
    },
-   "volumes": 3293
+   "volumes": 3293,
+   "with a cavity": 1
   }
  },
  "measured_by_catia": {
@@ -244,26 +259,33 @@
  },
  "open_cascade": {
   "visible_bodies": {
-   "bodies": 299,
-   "built": 190,
-   "valid": 189,
+   "bodies": 360,
+   "built": 225,
+   "valid": 223,
    "with_freeform_faces": {
-    "built": 12,
-    "valid": 12
+    "built": 17,
+    "valid": 17
    },
    "not_valid": [
+    [
+     "165134d2bc0c",
+     673409
+    ],
     [
      "6926497c09e1",
      40026
     ]
    ],
    "not_built": {
-    "pole of a chart": 46,
-    "wire refused": 15,
-    "rolling ball in the kernel": 48
+    "ruled in the kernel": 4,
+    "pole of a chart": 70,
+    "wire refused": 2,
+    "revolution in the kernel": 3,
+    "rolling ball in the kernel": 53,
+    "profile on a curved face in the kernel": 3
    },
-   "largest_relative_volume_error": 4.4e-05,
-   "largest_centroid_error_mm": 0.001
+   "largest_relative_volume_error": 4.3e-05,
+   "largest_centroid_error_mm": 0.0081
   },
   "plates": {
    "v1": {
@@ -304,14 +326,14 @@
  },
  "cadmpeg": {
   "reader": "cadmpeg 0.7.19+g5ca13d5d5291",
-  "bodies": 96,
+  "bodies": 112,
   "counts": {
-   "measured by both": 91,
-   "within 1e-6 of the volume": 86,
+   "measured by both": 101,
+   "within 1e-6 of the volume": 94,
    "volume.orientation-conflict": 2,
-   "aggregate.member-unavailable": 3
+   "aggregate.member-unavailable": 9
   },
-  "largest_relative_difference": 2.3e-05,
+  "largest_relative_difference": 0.00024,
   "conflicts": [
    {
     "sha256": "358626639832",

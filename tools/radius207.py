@@ -432,6 +432,8 @@ SAVES = {
                          [(1.25, 1.5, (0., -6.4, 0.))]),
     'tube, outside and inside': ('d09b3b60a193da3b5b1764e176840e17927fe828', '5f23e1f48a22bf06bf6790bc8aaeb2a210d5a59c',
                                  [(20., 18.75, None), (19.5, 18.5, None)]),
+    'part of 51 faces, one axis, two bores': ('0f6cb29f652fae82f2759a9403d75777be9ea049', '34450b4d1a48f6a31dc77d70d0726e4c767b4bbc',
+                                              [(4.2, 3.15, (-251.9687870177178, 0., 0.))]),
     'two cross bores through two walls': ('a1cde33752486121eb1d233863172e022dc2de96', '1aae4f68ed8e8cab998459c82648b185813733ce',
                                           [(1.2295, 1.7, (0., 0., 10.)), (1.2295, 1.7, (0., 0., 220.))]),
 }
