@@ -2,59 +2,57 @@
  "hypothesis": "H-216",
  "catia_tested": false,
  "shown": {
-  "graphs": 360,
-  "placed": 360,
+  "graphs": 361,
+  "placed": 361,
   "with freeform faces": 142,
   "with freeform faces, without finding": 138,
-  "without finding": 354
+  "without finding": 355
  },
  "shown_faces": {
   "cone": 217,
-  "cylinder": 5226,
+  "cylinder": 5314,
   "extrusion": 835,
   "offset": 6,
   "patch": 1058,
-  "plane": 6848,
+  "plane": 6894,
   "revolution": 50,
   "rolling ball": 1198,
   "ruled": 18,
   "sphere": 357,
-  "torus": 2385
+  "torus": 2437
  },
  "faces_all_volumes": {
-  "cone": 717,
-  "cylinder": 48368,
-  "extrusion": 2789,
+  "cone": 798,
+  "cylinder": 49969,
+  "extrusion": 2853,
   "offset": 12,
-  "patch": 5816,
-  "plane": 56805,
-  "revolution": 250,
+  "patch": 6170,
+  "plane": 58344,
+  "revolution": 258,
   "rolling ball": 4687,
   "ruled": 48,
-  "sphere": 2469,
-  "torus": 27345
+  "sphere": 2480,
+  "torus": 27434
  },
- "place_open": {
-  "curve is not one of the edge": 156
- },
+ "place_open": {},
  "free_loops": {
-  "True": 13602
+  "True": 14028
  },
  "limits_from": {
-  "between samples": 3012,
+  "between samples": 3214,
   "corner": 945,
-  "map": 234870,
-  "samples": 10958,
-  "space": 127078,
-  "station": 319302
+  "map": 238975,
+  "samples": 11451,
+  "space": 129056,
+  "station": 329565
  },
  "parameter_in_space": {
   "first": {
-   "True": 220749
+   "True": 226665
   },
   "second": {
-   "False": 44196,
-   "True": 39361
+   "False": 46405,
+   "True": 40855
   }
  },
  "cadmpeg": {
@@ -88,14 +86,14 @@
  },
  "survey": "see state/h206.json",
  "distinct_edges": {
-  "all": 78730,
+  "all": 85158,
   "first and second curve have different parameters": {
-   "None": 12991,
-   "True": 27847
+   "None": 13871,
+   "True": 30615
   },
   "parameter on the first curve stated too": {
-   "None": 24795,
-   "True": 53935
+   "None": 26304,
+   "True": 58854
   }
  }
 }
