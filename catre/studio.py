@@ -2152,24 +2152,37 @@ def dimensions(raw):
     The ways are those of catre.universal: `regenerate` writes specification, solid and display anew, `pending` sets the number
     and marks what CATIA has to build again. All other bytes stay, also those of features that nobody here can read."""
     from . import universal
+    from tools import active224
     try:
         found = universal.open(bytes(raw)).parameters
     except (universal.Refused, StructError, IndexError, KeyError) as exc:
         raise Refused(f'its dimensions are not read: {exc}') from exc
+    try:
+        features = active224.switches(raw)
+    except (ValueError, KeyError, IndexError, TypeError, StructError):
+        features = []                               # a part whose rows this reader does not follow has its numbers all the same
     held = [p for p in found if p.value is not None]
-    return dict(dimensions=[dict(p.plain(), label=p.label) for p in held if p.routes], others=sum(not p.routes for p in held),
+    return dict(features=features, dimensions=[dict(p.plain(), label=p.label) for p in held if p.routes], others=sum(not p.routes for p in held),
                 why=sorted({p.reason for p in held if p.reason and not p.routes}))
 
 
-def changed(raw, values):
-    """The same file with other numbers, {id: value} -> (bytes, report)."""
+def changed(raw, values, switches=None):
+    """The same file with other numbers, {id: value}, and features switched on or off, {serial: on} -> (bytes, report)."""
     from . import universal
+    from tools import active224
     try:
+        if switches:
+            known = {f['serial']: f['name'] for f in active224.switches(raw)}
+            wanted = {int(s): bool(on) for s, on in switches.items()}
+            made, report = changed(raw, values) if values else (bytes(raw), dict(changes=[], checks={}))
+            made = active224.switched(made, wanted)
+            return made, dict(report, switched=[dict(name=known[s], on=on) for s, on in wanted.items()], sha256=sha256(made).hexdigest(), bytes=len(made),
+                              state='an edit is pending: open in CATIA and update to rebuild the geometry', catia_tested=False)
         part = universal.open(bytes(raw))
         for key, value in values.items():
             part.set(key, value)
         return part.to_bytes()
-    except (universal.Refused, StructError, IndexError, KeyError) as exc:
+    except (universal.Refused, active224.Refused, StructError, IndexError, KeyError) as exc:
         raise Refused(str(exc)) from exc
 
 

@@ -32,9 +32,9 @@ const calls = {
     py.FS.writeFile('/tmp/in', bytes);
     return JSON.parse(py.runPython("json.dumps(studio.dimensions(open('/tmp/in', 'rb').read()))"));
   },
-  change({ bytes, values }) {
-    py.FS.writeFile('/tmp/in', bytes); py.globals.set('_in', JSON.stringify(values));
-    const report = JSON.parse(py.runPython("raw, report = studio.changed(open('/tmp/in', 'rb').read(), json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+  change({ bytes, values, switches }) {
+    py.FS.writeFile('/tmp/in', bytes); py.globals.set('_in', JSON.stringify([values, switches || {}]));
+    const report = JSON.parse(py.runPython("raw, report = studio.changed(open('/tmp/in', 'rb').read(), *json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
     return { bytes: py.FS.readFile('/tmp/out'), report };
   },
   solid({ bytes }) {
