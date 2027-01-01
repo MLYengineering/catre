@@ -39,15 +39,17 @@ function prisms(kind, name, regionsOf, where, a, b) {
 }
 
 // A cylinder cut as a Hole where it starts on XY and runs up, else as a round pocket with two limits.
-function bore(name, at, d, parts, box) {
+function bore(name, at, d, parts, box, thread) {
   const where = onto({ o: at, h: [1, 0, 0], v: [0, 1, 0], n: d }), c = to2(where.p, at).map(clean), z = where.at;
   const end = parts[parts.length - 1], up = where.way > 0, through = end.through;
   const range = (t0, t1) => up ? [clean(z + t0), clean(z + t1)] : [clean(z - t1), clean(z - t0)];
   const low = box[0][['YZ', 'ZX', 'XY'].indexOf(where.name)];
-  if (where.name === 'XY' && parts.length === 1 && through && low > -1e-6) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: null }];
+  // The thread is measured from xy. From the other side it fits only where it reaches all the way.
+  const more = thread && (up || thread.depth >= box[1][2] - box[0][2] - 1e-6) ? { thread } : {};
+  if (where.name === 'XY' && parts.length === 1 && through && low > -1e-6) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: null, ...more }];
   if (where.name === 'XY' && up && Math.abs(z) < 1e-9 && !through) {
-    if (parts.length === 1 && c[0] && c[1]) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to) }];
-    if (parts.length === 2) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to), counterbore: [clean(2 * parts[0].r), clean(parts[0].to)] }];
+    if (parts.length === 1 && c[0] && c[1]) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to), ...more }];
+    if (parts.length === 2) return [{ kind: 'hole', name, x: c[0], y: c[1], diameter: clean(2 * end.r), depth: clean(end.to), counterbore: [clean(2 * parts[0].r), clean(parts[0].to)], ...more }];
   }
   return parts.map((q, i) => { const [a, b] = range(i && !through ? 0 : q.from, q.to); return { kind: 'pocket', name: i ? `${name}_${i + 1}` : name, plane: where.name, from: a, to: b, profile: { circle: [...c, clean(q.r)] } }; });
 }
@@ -88,7 +90,8 @@ export function fromFeatures(K, doc, built) {
         made = seen.at.flatMap((p, i) => {
           const parts = type === 'counterbored' ? [{ r: V(f.headDiameter) / 2, from: 0, to: V(f.headDepth) }] : [];
           parts.push({ r, from: parts.length ? parts[0].to : 0, to: seen.depth, through: last });
-          return bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, parts, box);
+          const t = f.thread && { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) };
+          return bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, parts, box, t);
         });
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');

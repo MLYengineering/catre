@@ -50,6 +50,20 @@ class Writes(unittest.TestCase):
         self.both(plan(PLATE, op('pocket', rect(-20, -10, 20, 10), 12, 20), op('pocket', SLOT, 0, 20), op('pocket', circle(0, 12, 3), -60, 60, plane='YZ'),
                        op('pocket', circle(30, 12, 3), -40, 40, plane='ZX'), dict(kind='hole', x=40, y=-20, diameter=8, depth=15, counterbore=[14, 5])), 'specification')
 
+    def test_a_thread_keeps_its_sizes_and_is_no_smooth_hole(self):
+        m10 = dict(kind='hole', x=40, y=20, diameter=8.376, depth=15, thread=dict(diameter=10, pitch=1.5, depth=10))
+        m6 = dict(kind='hole', x=-40, y=0, diameter=4.917, thread=dict(diameter=6, pitch=1, depth=12))
+        p = plan(PLATE, m10, m6)
+        raw, back = self.both(p, 'specification')
+        self.assertEqual(back['operations'][1]['thread'], dict(diameter=10, pitch=1.5, depth=10))
+        smooth = copy.deepcopy(p)
+        del smooth['operations'][1]['thread']
+        self.assertEqual(studio.agrees(studio.checked(p), studio.read(studio.write(smooth)[0])[0]), ['Hole.2: thread'])
+        # The same fields and parameters as the shipped threaded hole, apart from its table of standards.
+        kinds = lambda raw, name: sorted((d.objects[s]['kind'], d.objects[s]['role']) for d in [studio._doc(raw)] for s in d.below(d.find(name)) if d.owner[s] == d.find(name))
+        k16 = (Path(__file__).resolve().parents[1]/'examples/features/K16_thread.CATPart').read_bytes()
+        self.assertEqual(kinds(raw, 'Hole.2'), kinds(k16, 'Bore_Metric'))
+
     def test_limits_of_one_and_zero_are_written_as_one_byte_and_read(self):
         for a, b in ((0, 1), (1, 2), (-1, 1), (-5, -4), (1, 8.25)):
             self.both(plan(op('pad', rect(0, 0, 60, 40), 0, 20), op('pocket', circle(9, 9, 5), a, b)), 'specification')

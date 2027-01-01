@@ -105,6 +105,11 @@ def checked(plan):
                 demand(d > new['diameter'] and new['depth'] is not None and t < new['depth'],
                        f'{name}: a counterbore is wider and shorter than its blind hole')
                 new['counterbore'] = [d, t]
+            if op.get('thread'):
+                t = op['thread']
+                new['thread'] = {k: _number(t.get(k), f'{name}, thread {k}', 0.01) for k in ('diameter', 'pitch', 'depth')}
+                demand(new['thread']['diameter'] > new['diameter'], f'{name}: a thread is wider than its hole')
+                demand(new['depth'] is None or new['thread']['depth'] <= new['depth'], f'{name}: the thread is longer than the hole')
         else:
             plane = op.get('plane', 'XY')
             demand(plane in FRAMES, f'{name}: a sketch lies on XY, YZ or ZX')
@@ -200,6 +205,7 @@ def _design(plan):
         demand(rest[0]['kind'] == 'hole', 'a second pad')
     holes = [op for op in rest if op['kind'] == 'hole']
     demand(not any('counterbore' in op for op in holes), 'a counterbored hole')
+    demand(not any('thread' in op for op in holes), 'a threaded hole')
     if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
         demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
@@ -219,14 +225,23 @@ def _doc(raw):
 
 
 def _value(doc, serial, value, ident):
-    """Replacements that give a length a number. An unset length also gets an identifier and a time."""
+    """Replacements that give a length a number. An unset length also gets an identifier and a time.
+
+    A length that stands at its default says so with a 1 before its magnitude, a given one with a 3.
+    """
     from tools.graft172 import compact
     from tools.sketch178 import encode
     o, _, tokens, _ = doc.rows[doc.index[serial]]
     at = o['value_at']
     if _length(doc, serial) is not None:
         size = 9 if doc.spec[at] == 0xe6 else 1
-        return [(at, at+size, encode(value))], None
+        pieces = [(at, at+size, encode(value))]
+        if o['value_flag'] == 1:
+            word = next(t for t in tokens if t.kind == 'word' and t.role == 'magnitude')
+            number = next(t for t in tokens if t.kind == 'number' and t.end == word.start-2)
+            demand(doc.spec[number.start] == 0x82, 'the default of a length is not in its known form')
+            pieces.append((number.start, number.end, compact(3)))
+        return pieces, None
     demand(doc.spec[at] == 0xe8 and o['ident'] == 0 and o['value_number'] == 0, 'an unset length is not in its known form')
     own = next(t for t in tokens if t.kind == 'ident' and t.role == 'own')
     second = next(t for t in tokens if t.start == own.end)
@@ -354,6 +369,44 @@ def _adapt(raw, feature, op, sketch, behind=None):
     return k24.assemble(regions, {SPEC: spec}), set(rows) | set(links)
 
 
+def _rewritten(raw, rows):
+    """A part with pieces of its object rows replaced: serial -> [(start, end, bytes)]."""
+    from tools import graft172, k24, outline182
+    from .check_document import read_regions
+    regions = read_regions(raw)
+    doc = graft172.Doc(regions[SPEC].payload)
+    new = {doc.index[s]: graft172.rewrite(doc.spec, *doc.cut.spans[doc.index[s]], [], doc.objects[s]['frames'], None, pieces)
+           for s, pieces in rows.items()}
+    return k24.assemble(regions, {SPEC: outline182.rebuild(doc, new)})
+
+
+def _threaded(raw, feature, thread):
+    """A hole with a thread of its own sizes, without a table of standards.
+
+    The same fields as in a smooth hole with other numbers, and its depth and diameter listed as parameters
+    of the feature, as in the shipped K16.
+    """
+    from tools import graft172
+    from .check_document import read_regions
+    doc = _doc(raw)
+    me = doc.find(feature)
+    own = doc.links[me]['links']
+    kind = next(f for f in doc.objects[me]['fields'] if f['name'] == 'ThreadType')
+    demand(kind['value'] == 0 and len(kind['places']) == 1, 'the thread of the hole is not in its known form')
+    at = kind['places'][0]
+    rows = {me: [(at, at+1, graft172.compact(1))]}
+    for name, key in (('ThreadDepth', 'depth'), ('DiameterThread', 'diameter'), ('Pas', 'pitch')):
+        rows[own[name]] = _value(doc, own[name], thread[key], None)[0]
+    raw = _rewritten(raw, rows)
+    for name in ('ThreadDepth', 'DiameterThread'):
+        regions = read_regions(raw)
+        doc = graft172.Doc(regions[SPEC].payload)
+        own = doc.links[me]['links']
+        sample = next(s for s in doc.below(me) if doc.objects[s]['kind'] == 'MFparameter' and doc.links[s]['links'].get('MAvalue') == own['Diameter'])
+        raw, _, _ = graft172.append(raw, regions, doc, doc, [sample], {me: me, own['Diameter']: own[name]}, {}, {me: me})
+    return bytes(raw)
+
+
 _CACHE = {}
 
 
@@ -435,26 +488,33 @@ def _settled(raw, sketch):
     return k24.assemble(regions, {SPEC: outline182.rebuild(doc, {i: row})})
 
 
-def _feature(op, height):
-    """A part that holds the operation as one feature -> (bytes, name of the feature, name of its sketch)."""
+def _hole(op, height):
+    """A generated part with the hole at its place -> (bytes, name of the feature)."""
     from . import counterbore, generator
     from .construct import Block
     from .product import Identity
+    x, y, d = op['x'], op['y'], op['diameter']
+    side = 4*(max(abs(x), abs(y))+d)+1
+    if 'counterbore' in op:
+        wide, deep = op['counterbore']
+        raw = counterbore.create(Block(side+4*wide, side+4*wide, max(height, op['depth']+1)),
+                                 counterbore.Counterbore(x, y, d, op['depth'], wide, deep), Identity(1798797137, 5002))
+        return raw, 'Bore_Counterbored'
+    if op['depth'] is None:
+        stock = generator.pad(side, side, height)
+        design = stock.axis_hole(x, y, d) if x == 0 or y == 0 else stock.hole(x, y, d, positioned=True)
+        return design.build()[0], 'Bore_Through'
+    demand(x and y, f'{op["name"]}: a blind hole on a sketch axis')
+    raw = generator.pad(side, side, max(height, op['depth']+1)).blind_hole(x, y, d, op['depth'], number=1).build()[0]
+    return raw, 'Bore_Blind'
+
+
+def _feature(op, height):
+    """A part that holds the operation as one feature -> (bytes, name of the feature, name of its sketch)."""
+    from . import generator
     if op['kind'] == 'hole':
-        x, y, d = op['x'], op['y'], op['diameter']
-        side = 4*(max(abs(x), abs(y))+d)+1
-        if 'counterbore' in op:
-            wide, deep = op['counterbore']
-            raw = counterbore.create(Block(side+4*wide, side+4*wide, max(height, op['depth']+1)),
-                                     counterbore.Counterbore(x, y, d, op['depth'], wide, deep), Identity(1798797137, 5002))
-            return raw, 'Bore_Counterbored', None
-        if op['depth'] is None:
-            stock = generator.pad(side, side, height)
-            design = stock.axis_hole(x, y, d) if x == 0 or y == 0 else stock.hole(x, y, d, positioned=True)
-            return design.build()[0], 'Bore_Through', None
-        demand(x and y, f'{op["name"]}: a blind hole on a sketch axis')
-        raw = generator.pad(side, side, max(height, op['depth']+1)).blind_hole(x, y, d, op['depth'], number=1).build()[0]
-        return raw, 'Bore_Blind', None
+        raw, name = _hole(op, height)
+        return (_threaded(raw, name, op['thread']) if 'thread' in op else raw), name, None
     circle = op['profile'].get('circle')
     if circle:
         raw, sketch, pocket = _donor(_round(*circle[:2])), 'Sketch_Circle', 'Pocket_Circle'
@@ -741,6 +801,9 @@ def agrees(plan, other):
                 if (p is None) != (q is None) or p is not None and any(
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
                     out.append(f'{a["name"]}: {k} {p} against {q}')
+            p, q = a.get('thread') or {}, b.get('thread') or {}
+            if any(abs((p.get(k) or 0)-(q.get(k) or 0)) > CLOSE for k in ('diameter', 'pitch', 'depth')):
+                out.append(f'{a["name"]}: thread')
         else:
             if a['plane'] != b['plane'] or abs(a['from']-b['from']) > CLOSE or abs(a['to']-b['to']) > CLOSE:
                 out.append(f'{a["name"]}: plane or limits')

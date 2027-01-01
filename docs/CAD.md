@@ -1,6 +1,6 @@
 # catre CAD
 
-[**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h195.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
+[**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
 
 catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
 outline, give it constraints, build features, and save the part as a native CATIA
@@ -59,7 +59,8 @@ rounded top cannot be expressed that way. The program then says so and offers ST
 ## Limits
 
 - CATPart: no shafts, fillets along a top edge, drafts, shells, ribs, splines or
-  slanted planes. Threads are left out. A pattern arrives as separate features.
+  slanted planes. A thread is written with its
+  sizes on a Hole that starts on the xy plane or runs through. A pattern arrives as separate features.
 - Most outlines are written without driving dimensions. Centered rectangles and
   circles keep theirs.
 - A CATPart from elsewhere opens only as far as its pads, pockets and holes are
