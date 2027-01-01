@@ -27,16 +27,18 @@ export function frameOf(op, ops) {
 }
 // The flat faces a pad or pocket makes, with the normal out of the material and corners of a box around each.
 function faces(op, ops) {
-  const f = frameOf(op, ops), cut = op.kind === 'pad' ? 1 : -1, { points = [], edges = [], circle } = op.profile, round = [], put = (q, z) => to3(f, q[0], q[1], z);
+  const f = frameOf(op, ops), cut = op.kind === 'pad' ? 1 : -1, { points = [], edges = [], circle, ellipse } = op.profile, round = [], put = (q, z) => to3(f, q[0], q[1], z);
   points.forEach((a, i) => {
-    round.push(a); if (edges[i][0] !== 'arc') return;
+    round.push(a); if (!edges[i]) return;            // an open one has a point more than edges
+    if (edges[i][0] === 'spline') round.push(...edges[i].slice(1)); if (edges[i][0] === 'ellipse') round.push(edges[i][1]); if (edges[i][0] !== 'arc') return;
     const q = arc3(a, edges[i].slice(1), points[(i + 1) % points.length]); for (let k = 1; k < 16; k++) round.push([q.c[0] + q.r * Math.cos(q.a0 + q.sweep * k / 16), q.c[1] + q.r * Math.sin(q.a0 + q.sweep * k / 16)]);
   });
+  if (ellipse) { const [c, a, b] = ellipse, [w, h] = [0, 1].map(k => Math.hypot(a[k] - c[k], b[k] - c[k])), [x, y] = c; round.push([x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]); }
   if (circle) { const [x, y, r] = circle; round.push([x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]); }
   const way = round.reduce((s, a, i) => { const b = round[(i + 1) % round.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0 ? cut : -cut;
   const xs = round.map(q => q[0]), ys = round.map(q => q[1]), box = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]];
   const out = [['end', op.to, cut], ['start', op.from, -cut]].map(([face, z, s]) => ({ face, o: put([0, 0], z), n: mul(f.n, s), corners: box.map(q => put(q, z)) }));
-  points.forEach((a, i) => { const b = points[(i + 1) % points.length]; if (edges[i][0] === 'line') out.push({ face: 'side', at: [a, b], o: put(a, 0), n: mul(unit(sub(mul(f.h, b[1] - a[1]), mul(f.v, b[0] - a[0]))), way), corners: [a, b].flatMap(q => [put(q, op.from), put(q, op.to)]) }); });
+  if (!op.thin) points.forEach((a, i) => { const b = points[(i + 1) % points.length]; if (edges[i][0] === 'line') out.push({ face: 'side', at: [a, b], o: put(a, 0), n: mul(unit(sub(mul(f.h, b[1] - a[1]), mul(f.v, b[0] - a[0]))), way), corners: [a, b].flatMap(q => [put(q, op.from), put(q, op.to)]) }); });
   return out;
 }
 const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
