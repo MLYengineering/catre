@@ -14,6 +14,7 @@ sections 5.9 to 5.14 and 6.7 (CC BY 4.0). The orientation rules are measured
 here, see formats/h206.md.
 """
 import argparse
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import json
@@ -25,7 +26,7 @@ PLANE, CYLINDER, CONE, SPHERE, TORUS = 0x27, 0x28, 0x29, 0x2a, 0x2b
 NAMES = {PLANE: 'plane', CYLINDER: 'cylinder', CONE: 'cone', SPHERE: 'sphere', TORUS: 'torus'}
 # A fillet, chamfer, offset or alias names the surface it results in first.
 CONSTRUCTION = {0x2e: 'alias', 0x30: 'offset', 0x37: 'fillet', 0x38: 'chart alias', 0x3b: 'chamfer'}
-LINE, CIRCLE = 0x18, 0x19
+LINE, CIRCLE, JET = 0x18, 0x19, 0x20
 SOLID, REGION, SHELL, FACE, LOOP, EDGE, VERTEX = 0x65, 0x60, 0x61, 0x5f, 0x62, 0x5e, 0x5d
 POINT, STATION, BODY = 5, 6, 0x5b
 
@@ -303,30 +304,108 @@ class Pcurve:
     tag: int
     kind: int
     support: int
-    a: tuple                       # line: point, direction. circle: centre
+    a: tuple                       # line: point, direction. circle: centre. jet: (u, v, u', v', u'', v'') per knot
     b: tuple = ()
     radius: float = 0.
     turn: int = 1
     span: tuple = ()
+    knots: tuple = ()              # jet: one quintic between two knots
+    lead: int = 0                  # knots before arc number 1
+
+    def _arc(self, t):
+        """Value, first derivative of the quintic that has the stored position and two derivatives at both knots."""
+        k = min(max(bisect_right(self.knots, t)-1, 0), len(self.knots)-2)
+        h = self.knots[k+1]-self.knots[k]
+        x = (t-self.knots[k])/h
+        p, q = self.a[k], self.a[k+1]
+        out = []
+        for i in (0, 1):
+            c0, c1, c2 = p[i], p[2+i]*h, p[4+i]*h*h/2
+            d0, d1, d2 = q[i]-c0-c1-c2, q[2+i]*h-c1-2*c2, q[4+i]*h*h-2*c2
+            c3, c4, c5 = 10*d0-4*d1+d2/2, -15*d0+7*d1-d2, 6*d0-3*d1+d2/2
+            out.append((c0+x*(c1+x*(c2+x*(c3+x*(c4+x*c5)))), (c1+x*(2*c2+x*(3*c3+x*(4*c4+x*5*c5))))/h))
+        return out
 
     def at(self, t):
         if self.kind == LINE:
             return self.a[0]+t*self.b[0], self.a[1]+t*self.b[1]
+        if self.kind == JET:
+            (u, _), (v, _) = self._arc(t)
+            return u, v
         q = self.turn*t/self.radius
         return self.a[0]+self.radius*cos(q), self.a[1]+self.radius*sin(q)
 
     def slope(self, t):
         if self.kind == LINE:
             return self.b
+        if self.kind == JET:
+            (_, u), (_, v) = self._arc(t)
+            return u, v
         q = self.turn*t/self.radius
         return -self.turn*sin(q), self.turn*cos(q)
+
+    def pieces(self, a, b):
+        """The way from a to b, cut where the curve is not smooth."""
+        lo, hi = min(a, b), max(a, b)
+        cuts = [lo, *(k for k in self.knots if lo < k < hi), hi]
+        if a > b:
+            cuts.reverse()
+        return list(zip(cuts, cuts[1:]))
+
+    def parameter(self, value, arc):
+        """A station counts from the knot that its arc number names."""
+        if self.kind != JET:
+            need(arc == 1, 'arc number of a curve without knots')
+            return value
+        k = self.lead+arc-1
+        need(0 <= k < len(self.knots), 'arc number')
+        return self.knots[k]+value
+
+
+def jet(r, support, d):
+    """Class 20: knots, position and first derivative, the second derivative, then the used range."""
+    head = d[:1] == b'\x15'
+    if head:
+        need(len(d) > 3 and d[1] & 3 == 1 and d[2] in (4, 8, 12), 'jet form')
+        n, at, lead = d[1] >> 2, 3, 0
+        if d[2] == 8:
+            need(d[3] & 3 == 1, 'jet form')
+            lead, at = d[3] >> 2, 4
+    else:
+        need(len(d) > 13 and unpack_from('<I', d)[0] == 5 and d[8] in (0, 4), 'jet form')
+        n, at, lead = unpack_from('<I', d, 4)[0], 9, 0
+        if d[8] == 0:
+            lead, at = unpack_from('<I', d, 9)[0], 13
+    need(2 <= n < 4096 and len(d) > at+56*n and lead < n-1, 'jet size')
+    knots = unpack_from(f'<{n}d', d, at)
+    at += 8*n
+    if head:
+        at += d[2] == 4
+        need(d[at] == 4*n+1 and d[at+1] == 1, 'jet form')
+        first, second = at+2, at+2+32*n+1
+        end = second+16*n
+        need(d[end+16:] in (b'\x07', b'\x07\0'), 'jet form')
+    else:
+        need(d[at:at+1] == b'\1' and unpack_from('<H', d, at+1)[0] == n and d[at+5+32*n:at+7+32*n] == b'\1\0', 'jet form')
+        first, second = at+5, at+7+32*n
+        end = second+16*n
+        need(d[end+16:] == b'\xfe\xff', 'jet form')
+    span = unpack_from('<2d', d, end)
+    # Six lanes of n numbers: u, v, u', v', then u'', v''.
+    jets = tuple(zip(*(unpack_from(f'<{n}d', d, first+8*n*i) for i in range(4)),
+                     *(unpack_from(f'<{n}d', d, second+8*n*i) for i in range(2))))
+    need(all(a < b for a, b in zip(knots, knots[1:])) and span[0] < span[1]
+         and all(map(isfinite, (x for j in jets for x in j))), 'jet')
+    return Pcurve(r.tag, JET, support, jets, span=span, knots=knots, lead=lead)
 
 
 def pcurve(book, tag):
     r = book.get(tag)
-    need(r.kind in (LINE, CIRCLE), f'curve class {r.kind:02x}')
+    need(r.kind in (LINE, CIRCLE, JET), f'curve class {r.kind:02x}')
     (support,), i = refs(r, 1)
     d = r.data[i:]
+    if r.kind == JET:
+        return jet(r, support, d)
     if r.kind == LINE:
         need(len(d) >= 2, 'line form')
         mode = unpack_from('<H', d)[0]
@@ -491,11 +570,12 @@ def solids(book):
 WRAPPER = (0x23, 0x24, 0x25)       # an edge in space, given by its curves on the two faces
 
 
-def mapped(book, edge_, curve):
+def mapped(book, edge_, chart):
     """Start and end parameter on a chart curve, and how they are stored."""
     a, b = edge_.stations
+    curve = chart.tag
     if curve in a and curve in b:
-        return a[curve][0], b[curve][0], 'station'
+        return chart.parameter(*a[curve]), chart.parameter(*b[curve]), 'station'
     wraps = [w for w in a if w in b and book.get(w).kind in WRAPPER]
     need(len(wraps) == 1, 'edge without one curve in space')
     w = book.get(wraps[0])
@@ -506,7 +586,8 @@ def mapped(book, edge_, curve):
         other = names[1-names.index(curve)]
         if other in a and other in b:
             v = unpack_from(f'<{(len(d)-3)//8}d', d, 3)
-            lo, hi = a[other][0], b[other][0]
+            twin = pcurve(book, other)
+            lo, hi = twin.parameter(*a[other]), twin.parameter(*b[other])
             if d[1] < 3:           # both curves share the parameter
                 return lo, hi, 'map'
             k, shift = v[5:7]      # first = shift + k * second
@@ -519,7 +600,7 @@ def growth(book, edge_, use):
     """+1 when the chart curve runs from the start of the edge to its end. Bit 1 compares it with the curve in space."""
     a, b = edge_.stations
     w, = (w for w in a if w in b and book.get(w).kind in WRAPPER)
-    return (1 if b[w] > a[w] else -1)*(1 if use.bits & 2 else -1)
+    return (1 if b[w][::-1] > a[w][::-1] else -1)*(1 if use.bits & 2 else -1)
 
 
 def unwind(face, curve, a, b, direction):
@@ -527,7 +608,7 @@ def unwind(face, curve, a, b, direction):
     if curve.kind == CIRCLE:
         turn = tau*curve.radius
         return a, a+direction*((b-a)*direction % turn or turn)
-    if not face.period or abs(curve.b[0]) < .999999:
+    if curve.kind != LINE or not face.period or abs(curve.b[0]) < .999999:
         return a, b
     turn, (lo, hi) = face.period, face.domain[:2]
     fits = [(x, y) for x in (a, a-turn, a+turn) for y in (b, b-turn, b+turn) if (y-x)*direction > 0
@@ -540,7 +621,7 @@ def nearest(face, curve, point):
     """Parameter inside the stored span where the chart curve passes closest to a point."""
     lo, hi = curve.span
     reach = lambda t: dist(face.at(*curve.at(t)), point)
-    n = 32
+    n = 32+8*len(curve.knots)
     t = min((lo+(hi-lo)*k/n for k in range(n+1)), key=reach)
     for _ in range(40):
         h = (hi-lo)*1e-5
@@ -606,7 +687,7 @@ class Shape:
                 flat = s.kind == PLANE
                 sums = [[] for _ in range(6)]
                 inner = GAUSS[3 if flat else 16]
-                for c, a, b in (m for ring in rings for m in ring):
+                for c, a, b in ((c, *piece) for ring in rings for c, a, b in ring for piece in c.pieces(a, b)):
                     for x, w in GAUSS[3 if flat and c.kind == LINE else 16]:
                         t, half = (a+b)/2+x*(b-a)/2, (b-a)/2
                         u, v = c.at(t)
@@ -642,7 +723,7 @@ def shape(book, s, tolerance=.01):
             c = curves[u.curve] = curves.get(u.curve) or pcurve(book, u.curve)
             need(c.support in (f.surface, face.tag), 'chart curve on another surface')
             e = s.edges[u.edge]
-            found = mapped(book, e, u.curve)
+            found = mapped(book, e, c)
             if found:
                 stated[q.tag, k] = found
                 for v, t in zip((e.start, e.end), found):
@@ -777,11 +858,11 @@ def _ring_area(h, q):
     total = []
     first = h.curves[q.uses[0].curve].at(h.limits[q.tag, 0][0])[0]
     for k, u in enumerate(q.uses):
-        a, b, _ = h.limits[q.tag, k]
         c = h.curves[u.curve]
-        for x, w in GAUSS[16]:
-            t = (a+b)/2+x*(b-a)/2
-            total.append((c.at(t)[0]-first)*c.slope(t)[1]*(b-a)/2*w)
+        for a, b in c.pieces(*h.limits[q.tag, k][:2]):
+            for x, w in GAUSS[16]:
+                t = (a+b)/2+x*(b-a)/2
+                total.append((c.at(t)[0]-first)*c.slope(t)[1]*(b-a)/2*w)
     return fsum(total)
 
 

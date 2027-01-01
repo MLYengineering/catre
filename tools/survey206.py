@@ -40,7 +40,7 @@ def bits(book, h, count):
                 grows = way if u.forward else -way                  # start of the edge to its end
                 count['bit2', (1 if u.bits & 4 else -1) == way*stored] += 1
                 if len(wraps) == 1:
-                    space = 1 if b[wraps[0]] > a[wraps[0]] else -1
+                    space = 1 if b[wraps[0]][::-1] > a[wraps[0]][::-1] else -1
                     count['bit1', (1 if u.bits & 2 else -1) == grows*space] += 1
 
 

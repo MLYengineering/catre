@@ -115,6 +115,39 @@ class Reader(unittest.TestCase):
             b.token(100, b'\x08\x01', 0)
 
 
+class Jets(unittest.TestCase):
+    """Class 20 from numbers made here: u = t^5 - t, v = 3 t^2 over the knots 0, 1, 3."""
+    KNOTS = (0., 1., 3.)
+
+    def record(self, lead=0, swap=False):
+        from struct import pack
+        lanes = [[t**5-t for t in self.KNOTS], [3*t*t for t in self.KNOTS], [5*t**4-1 for t in self.KNOTS],
+                 [6*t for t in self.KNOTS], [20*t**3 for t in self.KNOTS], [6. for t in self.KNOTS]]
+        first, second = lanes[:4], lanes[4:]
+        flat = [x for row in (zip(*first) if swap else first) for x in row]
+        data = b'\x05'+pack('<II', 5, 3)+(b'\4' if not lead else b'\0'+pack('<I', lead))+pack('<3d', *self.KNOTS)
+        data += b'\1'+pack('<HH', 3, lead)+pack('<12d', *flat)+b'\1\0'+pack('<6d', *(x for row in second for x in row))
+        return b.Book({1: b.Record(1, b.JET, 3, 0, 0, len(data)+18, data+pack('<2d', 0., 3.)+b'\xfe\xff')}, 0, 0, 0)
+
+    def test_quintic_is_exact(self):
+        c = b.pcurve(self.record(), 1)
+        for t in (0., .3, 1., 1.7, 3.):
+            self.assertAlmostEqual(c.at(t)[0], t**5-t, 10)
+            self.assertAlmostEqual(c.at(t)[1], 3*t*t, 10)
+            self.assertAlmostEqual(c.slope(t)[0], 5*t**4-1, 9)
+        self.assertEqual(c.pieces(2., .5), [(2., 1.), (1., .5)])
+
+    def test_arc_number_counts_from_its_knot(self):
+        self.assertEqual(b.pcurve(self.record(), 1).parameter(.5, 2), 1.5)
+        self.assertEqual(b.pcurve(self.record(1), 1).parameter(.5, 1), 1.5)
+        with self.assertRaises(b.Open):
+            b.pcurve(self.record(), 1).parameter(0., 4)
+
+    def test_values_stand_in_lanes(self):
+        """Read knot by knot, as a first version did, the same bytes give another curve."""
+        self.assertGreater(abs(b.pcurve(self.record(swap=True), 1).at(1.)[1]-3), 1)
+
+
 class Controls(unittest.TestCase):
     """Each control keeps the record lengths, the references and all positions."""
     def setUp(self):

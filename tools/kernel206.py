@@ -24,17 +24,19 @@ from OCP.BRepLib import BRepLib
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
 from OCP.Geom import (Geom_ConicalSurface, Geom_CylindricalSurface, Geom_Plane, Geom_SphericalSurface,
                       Geom_ToroidalSurface)
-from OCP.Geom2d import Geom2d_Circle, Geom2d_Line
+from OCP.Geom2d import Geom2d_BSplineCurve, Geom2d_Circle, Geom2d_Line
 from OCP.GProp import GProp_GProps
 from OCP.gp import gp_Ax2, gp_Ax22d, gp_Ax3, gp_Circ2d, gp_Dir, gp_Dir2d, gp_Pnt, gp_Pnt2d
+from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
+from OCP.TColgp import TColgp_Array1OfPnt2d
 from OCP.TopAbs import TopAbs_SHELL
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS, TopoDS_Solid
 
 from tools import brep206, radius207
-from tools.brep206 import CONE, CYLINDER, LINE, Open, PLANE, SPHERE, dot, cross, need
+from tools.brep206 import CONE, CYLINDER, JET, LINE, Open, PLANE, SPHERE, dot, cross, need
 
-TOLERANCE = 1e-4                   # of the sewing. Exact bodies also close at 1e-6
+TOLERANCE = 1e-3                   # of the sewing, the length tolerance CATIA writes at the end of the stream
 
 
 def carrier(s):
@@ -60,9 +62,33 @@ def drawn(c, scale, a, b):
         size = (du*du+dv*dv)**.5
         line = Geom2d_Line(gp_Pnt2d(c.a[0]*scale[0], c.a[1]*scale[1]), gp_Dir2d(du, dv))
         return line, a*size, b*size
+    if c.kind == JET:
+        return spline(c, scale), a, b
     need(scale == (1., 1.), 'circle in a curved chart')
     axis = gp_Ax22d(gp_Pnt2d(*c.a), gp_Dir2d(1, 0), c.turn > 0)
     return Geom2d_Circle(gp_Circ2d(axis, c.radius)), a/c.radius, b/c.radius
+
+
+def spline(c, scale):
+    """The quintic pieces as one spline. Six poles per piece from position and two derivatives at its ends."""
+    n = len(c.knots)
+    poles = []
+    for k in range(n-1):
+        h, p, q = c.knots[k+1]-c.knots[k], c.a[k], c.a[k+1]
+        row = []
+        for i in (0, 1):
+            u, v = p[2+i]*h/5, q[2+i]*h/5
+            x, y = p[4+i]*h*h/20, q[4+i]*h*h/20
+            row.append((p[i], p[i]+u, p[i]+2*u+x, q[i]-2*v+y, q[i]-v, q[i]))
+        poles += list(zip(*row))[0 if not k else 1:]
+    grid = TColgp_Array1OfPnt2d(1, len(poles))
+    for i, (u, v) in enumerate(poles, 1):
+        grid.SetValue(i, gp_Pnt2d(u*scale[0], v*scale[1]))
+    knots, times = TColStd_Array1OfReal(1, n), TColStd_Array1OfInteger(1, n)
+    for i, t in enumerate(c.knots, 1):
+        knots.SetValue(i, t)
+        times.SetValue(i, 6 if i in (1, n) else 5)
+    return Geom2d_BSplineCurve(grid, knots, times, 5, False)
 
 
 def face(h, f):
