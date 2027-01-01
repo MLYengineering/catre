@@ -54,8 +54,10 @@ export class Kernel {
     this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false);
     this.oc.BRepGProp.SurfaceProperties(shape, a, false, false);
     const volume = g.Mass(), cog = volume ? this.xyz(g.CentreOfMass()) : [0, 0, 0];
-    const inertia = volume ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(d => g.MomentOfInertia(new this.oc.gp_Ax1(this.pnt(cog), this.dir(d)))) : [0, 0, 0];
-    return { volume, area: a.Mass(), cog, inertia, box: this.box(shape) };
+    const about = list => list.map(d => volume ? g.MomentOfInertia(new this.oc.gp_Ax1(this.pnt(cog), this.dir(d))) : 0), inertia = about([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+    // About the axes between two of them, which tells a solid from its mirror image.
+    const leaning = about([[1, 1, 0], [1, 0, 1], [0, 1, 1]]);
+    return { volume, area: a.Mass(), cog, inertia, leaning, box: this.box(shape) };
   }
   volume(shape) { const g = new this.oc.GProp_GProps(); this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false); return g.Mass(); }
   box(shape) {
@@ -450,6 +452,9 @@ export class Kernel {
       const k = mids.findIndex(q => Math.hypot(q[0] - rz[0], q[1] - rz[1]) < 1e-5);
       for (const g of this.items(op.Generated(e))) { const i = ix.of(g); if (i >= 0 && names[k]) out[i] = `${f.id}:${names[k]}:${tag}`; }
     }
+    // A full turn does not report its flat faces. They are told by their depth.
+    const named = new Set(out);
+    faces.forEach((g, i) => { const info = this.faceInfo(g); if (info.kind !== 'plane') return; const z = dot(sub(info.at, at), d), k = pts.findIndex((p, j) => Math.abs(p[1] - z) < 1e-6 && Math.abs(pts[(j + 1) % pts.length][1] - z) < 1e-6), name = `${f.id}:${names[k]}:${tag}`; if (k >= 0 && names[k] && !named.has(name)) out[i] = name; });
     ix.free();
     return { shape, names: out };
   }

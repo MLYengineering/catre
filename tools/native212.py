@@ -735,13 +735,14 @@ def extend(raw, ops, more=None):
     return unbuilt193.settle(made, first)
 
 
-def read(raw, bodies=(), spec=None, called=None):
+def read(raw, bodies=(), spec=None, called=None, doc=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
     rows = Rows(raw, spec)
     out, notes = {}, {}
     name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
-    place = Places(raw)
+    place = doc.places if doc else Places(raw, spec)
+    from tools import forms224
     for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
         try:
@@ -753,28 +754,21 @@ def read(raw, bodies=(), spec=None, called=None):
                     out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=angles)
                 else:
                     # About the centre line of its sketch or another line. To which side an angle turns there is not known.
-                    demand(abs(sum(angles)-360) < 1e-6, 'it is turned in part about a line that is no axis of its sketch')
                     line = place().axis_of(s)
                     out[s] = dict(kind=kind.lower(), name=name(s), line=line, angles=angles)
+                    if abs(sum(angles)-360) > 1e-6 and angles[0] != angles[1]:
+                        out[s]['either'] = [{}, dict(angles=angles[::-1])]
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
-                demand(not any(rows.link(q, 'Radius' if kind == 'EdgeFillet' else 'Length1') for q in ribbons[1:]), 'its edges have different sizes')
-                # From R27 on the first ribbon can hold the size alone (H-194).
-                edges = [e for r in ribbons for e in _edges(rows, r, name)]
-                demand(edges, 'it names no edge')
-                if kind == 'EdgeFillet':
-                    out[s] = dict(kind='fillet', name=name(s), radius=size(ribbons[0], 'Radius'), edges=edges)
-                else:
-                    mode = rows.field(ribbons[0], 'Mode').get('value')
-                    demand(mode == 1 and abs(size(ribbons[0], 'Angle')-45) < 1e-9, 'a chamfer that is not at 45 degrees')
-                    out[s] = dict(kind='chamfer', name=name(s), length=size(ribbons[0], 'Length1'), edges=edges)
+                out[s] = _dressed(rows, kind, ribbons, name(s), name, size)
             elif kind == 'Mirror':
-                demand(not rows.link(s, 'ListSpec'), 'it mirrors single features')
+                listed = [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) not in ('PRTSketch', 'Sketch')]
                 at = rows.link(s, 'SymPlane')
                 try:
                     out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, at))
                 except Refused:
                     out[s] = dict(kind='mirror', name=name(s), plane='frame', frame=place().frame_of(at))
+                out[s]['items'] = listed or None
             elif kind in ('RectPattern', 'CircPattern'):
                 from tools import pattern224
                 out[s] = pattern224.read(rows, s, name(s), place)
@@ -784,12 +778,13 @@ def read(raw, bodies=(), spec=None, called=None):
                 demand(not rows.field(s, 'SensThread').get('value'), 'a thread with another sense')
                 out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
                               face=_face(rows, rows.link(s, 'FaceSupport'), name), limit=_face(rows, rows.link(s, 'FaceLimit'), name))
-            elif kind == 'Hole' and rows.field(s, 'Type').get('value') == 3:
-                head = rows.link(s, 'TypeObject')
-                demand((rows.field(head, 'Mode').get('value') or 0) == 0, 'a countersink given by its diameter')
-                out[s] = dict(countersink=[size(head, 'Depth'), size(head, 'Angle')])
-        except (Refused, StopIteration, KeyError, TypeError, IndexError) as exc:
-            notes[s] = str(exc) if isinstance(exc, Refused) else 'its rows are not read'
+            elif kind == 'Hole' and rows.field(s, 'Type').get('value') in (3, 4):
+                out[s] = _sunk(rows, s, size)
+            elif kind in forms224.KINDS and doc:
+                out[s] = forms224.read(doc, rows, s, name(s), place)
+        except (ValueError, StopIteration, KeyError, TypeError, IndexError, AttributeError, ArithmeticError) as exc:
+            # A refusal can come from the reader of sketches too. It concerns this one feature.
+            notes[s] = str(exc) if type(exc).__name__ == 'Refused' else 'its rows are not read'
     return out, notes
 
 
@@ -799,10 +794,59 @@ def _size(rows, s, path):
     return rows.rows[s]['parameter']['value']
 
 
+def _sunk(rows, s, size):
+    """The head of a countersunk or counterdrilled hole. A countersink comes as depth and angle, whichever two are given (H-194)."""
+    from math import atan, degrees, radians, tan
+    head, wide = rows.link(s, 'TypeObject'), size(s, 'Diameter')
+    demand(head in rows.rows, 'its head holds no sizes')
+    if rows.field(s, 'Type').get('value') == 4:
+        return dict(counterdrill=[size(head, 'Diameter'), size(head, 'Depth'), size(head, 'Angle')])
+    mode = (rows.field(head, 'Mode') or {}).get('value') or 0
+    if mode == 0:
+        return dict(countersink=[size(head, 'Depth'), size(head, 'Angle')])
+    step = (size(head, 'Diameter')-wide)/2
+    demand(mode in (1, 2) and step > 0, 'its head is not in a known form')
+    if mode == 1:
+        deep = size(head, 'Depth')
+        return dict(countersink=[deep, 2*degrees(atan(step/deep))])
+    return dict(countersink=[step/tan(radians(size(head, 'Angle')/2)), size(head, 'Angle')])
+
+
+def _dressed(rows, kind, ribbons, called, name, size):
+    """An EdgeFillet or Chamfer. Each ribbon with a size starts an operation, those without belong to the one before."""
+    field, out = 'Radius' if kind == 'EdgeFillet' else 'Length1', []
+    for r in ribbons:
+        edges = _edges(rows, r, name)
+        if out and rows.link(r, field) and not out[-1]['edges']:
+            out.pop()                               # from R27 on the first ribbon can hold a size alone (H-194)
+        if not out or rows.link(r, field):
+            if kind == 'EdgeFillet':
+                new = dict(kind='fillet', radius=size(r, 'Radius'))
+            else:
+                mode, one = rows.field(r, 'Mode').get('value'), size(r, 'Length1')
+                demand(mode in (0, 1), 'its sizes are not in a known form')
+                angle = size(r, 'Angle') if mode else None
+                two = size(r, 'Length2') if not mode else one
+                new = dict(kind='chamfer', length=one)
+                if mode and abs(angle-45) > 1e-9 or abs(two-one) > 1e-9:
+                    new.update(dict(angle=angle) if mode else dict(length2=two), either=[{}, dict(flip=True)])
+            out.append(dict(new, name=called if not out else f'{called}_{len(out)+1}', edges=[]))
+        out[-1]['edges'] += edges
+    out = [dict(op, name=called if n == 0 else f'{called}_{n+1}') for n, op in enumerate(op for op in out if op['edges'])]
+    demand(out, 'it names no edge')
+    return out[0] if len(out) == 1 else out
+
+
 class Places:
     """Where planes, faces and lines of a part lie, after H-198. The part is read for it only where something asks."""
-    def __init__(self, raw):
-        self.raw, self.part = raw, None
+    def __init__(self, raw, spec=None):
+        self.raw, self.spec, self.part, self._rows = raw, spec, None, None
+
+    @property
+    def rows(self):
+        if self._rows is None:
+            self._rows = Rows(self.raw, self.spec)
+        return self._rows
 
     def __call__(self):
         from tools import place198
@@ -822,6 +866,11 @@ class Places:
         from tools import plane224
         p = self._ask(lambda m: m.support_plane(self.part, s))
         return [list(map(float, w)) for w in plane224.natural(p.p, p.n)]
+
+    def line_of(self, s):
+        """A point and the direction of an edge, a line or an axis."""
+        line = self._ask(lambda m: m.axis(self.part, s))
+        return [list(map(float, line.p)), list(map(float, line.d))]
 
     def axis_of(self, s):
         """A point and the direction of the line a Shaft or Groove turns about."""
@@ -908,12 +957,43 @@ def _located(rows, s, name):
     return dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
 
 
+def _of(rows, tree, name):
+    """One face by its tree, or the first of several it became that has a name here."""
+    if tree[0] != 'S':
+        return _made(rows, tree, name)
+    why = 'no name'
+    for t in tree[3:]:
+        try:
+            return _of(rows, t, name)
+        except Refused as exc:
+            why = exc
+    raise Refused(why)
+
+
+def _bore(rows, hole, kind, v):
+    """The part of a hole that a line of its section makes. The section runs along the axis, at right angles stands the radius."""
+    demand(kind == '2DLine', 'a face of a hole that is not read')
+    (x, r), (z, q) = ([v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6])
+    x, z, r, q = map(abs, (x, z, r, q))
+    if abs(r-q) < 1e-6:
+        return 'wall' if abs(r-_size(rows, hole, ('Diameter',))/2) < 1e-6 else 'head'
+    if min(r, q) < 1e-6:
+        return 'bottom'
+    return 'seat' if abs(x-z) < 1e-6 else 'sink'
+
+
 def _made(rows, tree, name):
     """One face that one feature made."""
     _, maker, key, *inside = tree
     if key in ('1', '2') and not inside:
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
-    demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], 'a face that no outline or limit made')
+    what = rows.kind(maker) if maker in rows.rows else 'row that is gone'
+    if not key and len(inside) == 2 and what == 'Solid':
+        # The new face of a fillet or chamfer between two others (H-190).
+        home = next((f for f in rows.rows if rows.kind(f) in ('EdgeFillet', 'Chamfer') and rows.link(f, 'ResultOUT') == maker), None)
+        demand(home, 'a new face of a feature that is not read')
+        return dict(feature=name(home), between=[_of(rows, t, name) for t in inside])
+    demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], f'a face of a {what} that no outline or limit made')
     _, sketch, number = inside[0]
     held = list(rows.link(sketch, '_FtrList') or [])
     # What was taken from the solid stands in sets of its own (H-197).
@@ -931,11 +1011,13 @@ def _made(rows, tree, name):
             return dict(feature=name(maker), face='side', at=[list(points[0]), list(points[-1])])
         demand(kind in ('2DLine', '2DCircle'), 'the side of a curve that is not read')
         demand(v, 'the side of a sketch element without numbers of its own')
+        if what == 'Hole':
+            return dict(feature=name(maker), face=_bore(rows, maker, kind, v))
         if kind == '2DLine':
             return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
         from math import cos, pi, sin
         if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
-            return dict(feature=name(maker), face='side')
+            return dict(feature=name(maker), face='side', circle=[v[0], v[1], v[3]])
         return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
     raise Refused('the side of a sketch element that is gone')
 
