@@ -893,6 +893,10 @@ def check(raw):
     the mesh. built226 compares names and never asks that."""
     from tools import built226, combine196, recipes194, seen187, table188, unbuilt229
     held, out = {k: v[0] for k, v in built226.streams(raw).items()}, {}
+    try:
+        brep206.walk(held['CGMGeom'])
+    except brep206.Open as why:                 # a stream that does not count its records. Nothing else can be asked
+        return {'frame': [f'the solid stream is not read: {why}']}
     doc = empty192.read(held['CATPrtCont'])
     circles, asked, height = sizes(doc)
     label = names(doc)

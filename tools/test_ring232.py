@@ -278,7 +278,10 @@ class Links(unittest.TestCase):
             self.assertEqual(len(body232.count(last)), len(body232.count(last-40)))
             self.assertEqual(len(body232.count(n)), len(body232.count(n-10)))
             self.finds(foot, 'frame', f'the foot says {last-40} is the last tag', layout=layout)
-            self.finds(head, 'frame', f'the head counts {n-10} records', layout=layout)
+            self.finds(head, 'frame', 'number of allocations', layout=layout)          # the reader counts them itself (H-240)
+            s = dict(parts(20, 12, 30, layout=layout))
+            head(s)
+            self.assertEqual(body232.frame(s['CGMGeom'], book), [f'the head counts {n-10} records, there are {n}'])
 
     def test_boxes(self):
         def box(which, numbers):
