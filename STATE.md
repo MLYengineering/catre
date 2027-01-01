@@ -134,6 +134,15 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Whole STEP transfer, [H-221](formats/h221.md).** Eight of 61
+public components from 19 projects complete an offline edit. One
+of 51 initial files and seven of ten directed discoveries pass.
+Both eight-turn mounts come from one additional family. All 48
+filleted stage checks and 128 ordered tangent pairs agree. H-206
+leaves no material difference in 16 states. Its strict box check
+still fails in 14. A straight spline already carries the 10⁻⁷ mm
+expansion before sewing. No new native session.
+
 **Stored back plate, [H-218](formats/h218.md).** M5.12 builds the
 nominal Pad, two inside turns and four through Holes from the prior
 specification alone. All 20 saved stages of four states agree with a
@@ -377,9 +386,10 @@ through Hole case inside a Pocket. [H-180](formats/h180.md) checked
 the blind end at fixed Z offline. [H-200](formats/h200.md) completes
 the tangent constraint build offline. [H-214](formats/h214.md) drives
 the signed outline. [H-218](formats/h218.md) builds the fitted
-eight-turn plate and its display. Next isolate the box discrepancy on
-a [single sewn quarter](docs/ROADMAP.md#next-offline-build) before
-testing the unchanged writer on a different public part.
+eight-turn plate and its display. [H-221](formats/h221.md) isolates
+the box effect and transfers that writer to two more mounts. Next
+preserve the sharp, oblique contours of the gripper jaw and encoder
+plate [through the first Hole edit](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

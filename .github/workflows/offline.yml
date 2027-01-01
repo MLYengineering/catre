@@ -40,6 +40,8 @@ jobs:
         run: >-
           python -m unittest -v tools.test_signed_section218 tools.test_history218
           tools.test_display218 tools.test_backplate218
+      - name: Trace the independent bounds and test three frozen STEP routes
+        run: python -m unittest -v tools.test_bounds221 tools.test_transfer221
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
         run: |
           python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"

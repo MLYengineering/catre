@@ -1,0 +1,1257 @@
+{
+  "hypothesis": "H-221",
+  "status": "candidate",
+  "native_edit_verified": false,
+  "writers": "44c01eb4416c39e77cd97d6823e3faf9edff2f4c",
+  "ocp": "7.8.1.1.post1",
+  "scipy": "1.17.0",
+  "cadmpeg": "1fed3346eac4a45d8a6cb8d328f78701f07c82ae",
+  "catpart_parser": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "h206": "b59bf69c99dfe051c03a51953037bcf99db21063",
+  "signed_caps_mm": [
+    1e-07,
+    3e-06
+  ],
+  "nominal_only": 0,
+  "cohorts": {
+    "A": {
+      "inputs": 38,
+      "model_refused": 16,
+      "transferred": 22,
+      "neutral": 10,
+      "completed": 1
+    },
+    "B": {
+      "inputs": 13,
+      "transferred": 7,
+      "model_refused": 6,
+      "neutral": 2,
+      "completed": 0
+    },
+    "C": {
+      "inputs": 6,
+      "transferred": 6,
+      "completed": 4,
+      "neutral": 4,
+      "model_refused": 0
+    },
+    "D": {
+      "inputs": 4,
+      "transferred": 4,
+      "neutral": 3,
+      "completed": 3,
+      "model_refused": 0
+    }
+  },
+  "states": {
+    "fillet_stage_comparisons": 48,
+    "states": 16,
+    "rust_ordered_tangencies": 128,
+    "h206_empty_both_ways": 16,
+    "h206_strict_pass": 2
+  },
+  "source_notices": {
+    "4Pi-SMS-consortium/CAD-files": {
+      "commit": "7f1fbb618037502a6aa6b5e9ba2922f3e03fb45e",
+      "repository_notice": "GPL-3.0",
+      "notice": "LICENSE"
+    },
+    "sunnYday-technologies/M3-CRETE": {
+      "commit": "ef5c8958902a5ce5ad09cc918b29d2d7a641da43",
+      "repository_notice": "CERN-OHL-W-2.0",
+      "notice": "LICENSE"
+    },
+    "Donders-Institute/Radboud-FUS-measurement-kit": {
+      "commit": "9ea450d8f22042f6dcfe7d452cbf5e85add7933e",
+      "repository_notice": "MIT",
+      "notice": "LICENSE"
+    },
+    "VoronDesign/VoronUsers": {
+      "commit": "8e5067f4f6457da8a552983dd210ec48c40be2ca",
+      "repository_notice": "GPL-3.0",
+      "notice": "LICENSE.md"
+    },
+    "SushantNiraula/flydrive": {
+      "commit": "d195adbd0729fa9bbd31d083b205ea8cf89e6947",
+      "repository_notice": "CERN-OHL-S-2.0",
+      "notice": "LICENSE"
+    },
+    "facebookresearch/project_superdex": {
+      "commit": "497f18f419fe1daab95bf4403d87000a9ff09e78",
+      "repository_notice": "Apache-2.0",
+      "notice": "LICENSE"
+    },
+    "jochenneumaier/TLC-spotting-device": {
+      "commit": "ac1f13cc6012d80e62b029c224c894116fc133f9",
+      "repository_notice": "CC-BY-4.0",
+      "notice": "LICENSE"
+    },
+    "antonjan/CNC-Plasma-Cutter": {
+      "commit": "a9d2e0664886f2cb3f68af0ae22341def1e6a88e",
+      "repository_notice": "GPL-3.0",
+      "notice": "LICENSE"
+    },
+    "AAEONAEU-SW/uprobotic-devkits": {
+      "commit": "d01a9a818a8d3e6929dccba18dcca450d94586b5",
+      "repository_notice": "MIT",
+      "notice": "LICENSE.md"
+    },
+    "ARTS-Laboratory/LPBF-Observer": {
+      "commit": "fa6115fc0391e07f6e275819d36bf3087410beea",
+      "repository_notice": "CC-BY-SA-4.0",
+      "notice": "LICENSE.txt"
+    },
+    "Source-Robotics/SSG-48-adaptive-electric-gripper": {
+      "commit": "d2b5f6a081e678145433f531055852dfdb2a6641",
+      "repository_notice": "CERN-OHL-S-2.0",
+      "notice": "LICENSE"
+    },
+    "FSund/pteron-keyboard": {
+      "commit": "f89f207e0c58a1c0975aae33f042d84e285a3423",
+      "repository_notice": "CC-BY-SA-4.0",
+      "notice": "LICENSE.txt"
+    },
+    "VoronDesign/Voron-Hardware": {
+      "commit": "5e5fca5761380576a8bb77f7301cdee90afa0e6e",
+      "repository_notice": "GPL-3.0",
+      "notice": "LICENSE.md"
+    },
+    "goodrobots/devFrame": {
+      "commit": "c9938178f9b1a9a901f1514f938382c84368daa1",
+      "repository_notice": "CERN-OHL-1.2",
+      "notice": "README.md"
+    },
+    "IRNAS/GoodEnoughCNC-PlasmaCutter": {
+      "commit": "94fb3160492151b154f602c1bbbf819c46b2650b",
+      "repository_notice": "CERN-OHL-1.2",
+      "notice": "LICENSE"
+    },
+    "xoan/FoldaRap": {
+      "commit": "eaef302dd42ba4b994caa863a3b8f0edb2c05b67",
+      "repository_notice": "MIT",
+      "notice": "LICENSE"
+    },
+    "DTUOpenAM/OpenLPBF_v2": {
+      "commit": "98f76dad7b11d6f8fc7d59945d7fcf689df87ee7",
+      "repository_notice": "CERN-OHL-P-2.0",
+      "notice": "README.md"
+    },
+    "bluepylons/Open-Switch-Curve-Meter": {
+      "commit": "af772d91768f48b3223b7d64b3cdbd5cd1ad02eb",
+      "repository_notice": "CERN-OHL-S-2.0",
+      "notice": "LICENSE (hardware and software).txt"
+    },
+    "Makertech3D/Proforge-2S": {
+      "commit": "bea496c6482c6494049469cea2f3b97452231b06",
+      "repository_notice": "GPL-3.0",
+      "notice": "LICENSE"
+    }
+  },
+  "inputs": [
+    {"key": "A01", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-CAM001 - Filter Wheel Bracket.stp", "sha256": "5ab178e2bb6447bd8192eb4d6a882098309e5eb47043669d3d75ec2dc111b29c", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A02", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-OX0003-Wedge.Lower.Baseplate.stp", "sha256": "1e1bc7393729b9492200d462256e45caecf7990888b8b6c3386abeb8cd781e18", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A03", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-OX0004-Wedge.Upper.Baseplate.stp", "sha256": "593fca43c03819b2752d016a70bf92513276aafeaef78fd615954811d8b25c78", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 2}},
+    {"key": "A04", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-OX0021-PiezoPusher-Plate-cutout.stp", "sha256": "109ab0cfd7708cbddebf9bf2b6dba56e6e481e6246f2dafa1e9ef3f54c7bbdc5", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A05", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-OX0023-PiezoPusher-Plate.stp", "sha256": "d597d973d7e5fee93768fdcc1ddebb21f12cbcba9588f17aa92a1a41bf82433c", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A06", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-OX0026-CameraSupportCrossBrace.stp", "sha256": "abe8624945bda0fabd8b9409ad3c6e4d40017fb4af40dc8663888442edbbc5db", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A07", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-P0031- Bridge Brace.stp", "sha256": "98f0b60567708b8a94bc109ca15342124c4087f0dc65e9b931e4beb16cc0d088", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A08", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-P0041 - Camera Support Plate V2.stp", "sha256": "4bf90520b240092ac86507ac1462d65f98dd4cc243e346a6e4cf5e6ce435de05", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A09", "project": "4Pi-SMS-consortium/CAD-files", "file": "FAB-P0042 - Camera Bracket sCMOS.stp", "sha256": "f28ba71df5c68e7a4f78fa108c4dcad57a9d75fa003c9b83b8f28f9a9062eea3", "origin": "Inventor 2020", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "A10", "project": "sunnYday-technologies/M3-CRETE", "file": "8mm Acme Anti Backlash Nut Block.step", "sha256": "07b41aaa9ef70d0a3f27dde1e079a3c4df6a924b567f0d2c34438e089295d90a", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A11", "project": "sunnYday-technologies/M3-CRETE", "file": "8mm Acme Nut Block.step", "sha256": "58d2afa1d0d7bea5ab50cb7d16bff51cc5f5c6eea0aab8dac304f70b4ad0615b", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A12", "project": "sunnYday-technologies/M3-CRETE", "file": "8mm Acme Nut Plate.step", "sha256": "ba180f0b949ce74c6ae24f5c2dee226da11ad183290ffae81e76bdabc546016c", "origin": "SolidWorks 2014", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A13", "project": "sunnYday-technologies/M3-CRETE", "file": "C-Beam Riser Plate.step", "sha256": "88d41cd6ec89713a0169aa970328b92c9801eabd0765d4cf62552dbd3f918e20", "origin": "SolidWorks 2014", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A14", "project": "sunnYday-technologies/M3-CRETE", "file": "Joining Plate 90 Degree.step", "sha256": "97f86b275b0fd7a293637f6e84613293ffe72903b088fec1d217dabe003ece8c", "origin": "SolidWorks 2014", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 5, "sharp": 5, "holes": 5, "slots": 0, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A15", "project": "sunnYday-technologies/M3-CRETE", "file": "Joining Plate Cross.step", "sha256": "32193a8ab0457f39265b37c024899c8660eb5c8b120b3942cffd6e4abb8c8e2a", "origin": "SolidWorks 2014", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 8, "sharp": 8, "holes": 7, "slots": 0, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A16", "project": "sunnYday-technologies/M3-CRETE", "file": "Joining Plate T.step", "sha256": "14a62946fc4c538df7469b4a5ddaf08a1caf2e0d42fc8570a401bc7b40fae76d", "origin": "SolidWorks 2014", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 6, "sharp": 6, "holes": 5, "slots": 0, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A17", "project": "sunnYday-technologies/M3-CRETE", "file": "Mini V Wheel Plate.step", "sha256": "bbbb80a58e8ca44def6f8745d68f16eb46e04b6c3f669d943cb347fef1598274", "origin": "SolidWorks 2014", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A18", "project": "sunnYday-technologies/M3-CRETE", "file": "Motor Mount Plate Nema 17.step", "sha256": "cedf825437c8303abd98970ae42abe15f28e648a520e667afba945fb07b86b17", "origin": "SolidWorks 2014", "signed": "unsupported two-sided profile", "rounded": "expected a Pad with up to four bores only", "plan": {"corners": 4, "sharp": 0, "holes": 7, "slots": 4, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A19", "project": "sunnYday-technologies/M3-CRETE", "file": "NEMA 23 Reduction Stand Off Plate.STEP", "sha256": "97919541fab1b1de11651924ec2cc03b986c0f6a185867113413b642abe364ba", "origin": "SolidWorks 2014", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 6, "sharp": 6, "holes": 11, "slots": 5, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A20", "project": "sunnYday-technologies/M3-CRETE", "file": "Open Rail Gantry Plate 20mm.step", "sha256": "a4727c15ce782ceece68960bedd9c634ff3d3b34216c250b761ae1f036bd8c9f", "origin": "SolidWorks 2014", "signed": "expected one to eight through bores", "rounded": "expected a Pad with up to four bores only", "plan": {"corners": 4, "sharp": 0, "holes": 13, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A21", "project": "sunnYday-technologies/M3-CRETE", "file": "Threaded Rod Plate Nema 17.step", "sha256": "9feac6ba564b18c3ecff7b2d1c0ecd3065e3e8c008200064c5dcff6bf56ed9bf", "origin": "SolidWorks 2014", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "expected three perpendicular stock directions"},
+    {"key": "A22", "project": "sunnYday-technologies/M3-CRETE", "file": "Cast Corner Bracket.step", "sha256": "8a31ea7f560667101e7695ee4b88daade7430b7e67ab14392cf66c61e06e8982", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A23", "project": "sunnYday-technologies/M3-CRETE", "file": "Inside Hidden Corner Bracket.step", "sha256": "18fda48124ab13f456d219af941b40fb5ef1003a84f89747e088196016b69622", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A24", "project": "sunnYday-technologies/M3-CRETE", "file": "L Bracket Double.step", "sha256": "e40843ddd41d0fcd214c78170a83d18b461a1b7ec3e04518f1c193315f0e9cac", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A25", "project": "sunnYday-technologies/M3-CRETE", "file": "L Bracket Single.step", "sha256": "a63916aa502d15baec942541f6a0827bbd2926cede7e1fc0bfb824149a8bd7de", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A26", "project": "sunnYday-technologies/M3-CRETE", "file": "L Bracket Triple.step", "sha256": "21471661624fe17063f0a674748d4a5ac5701e4f6b73234419b31d2c89fea05e", "origin": "SolidWorks 2014", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A27", "project": "sunnYday-technologies/M3-CRETE", "file": "Micro Limit Switch Plate.step", "sha256": "aa3718a0a6f64d9c46171f1f9828b8b1c438609a05cec9f4f584ecf95d607a27", "origin": "SolidWorks 2014", "signed": "expected alternating lines and arcs", "rounded": "expected a Pad with up to four bores only", "plan": {"corners": 4, "sharp": 4, "holes": 0, "slots": 5, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A28", "project": "sunnYday-technologies/M3-CRETE", "file": "Idler Pulley Plate.step", "sha256": "c93737dcbc8f27965c85759f5922ad0385bf831539216810423ad738212552c8", "origin": "SolidWorks 2014", "signed": "expected six or eight turns", "rounded": "expected a Pad with up to four bores only", "plan": {"corners": 4, "sharp": 0, "holes": 7, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A29", "project": "sunnYday-technologies/M3-CRETE", "file": "Spacer Block.step", "sha256": "37fada69bbba6918829f5587a517269ad8d3d0da220aabcb0d59355058632d96", "origin": "SolidWorks 2014", "signed": "expected six or eight turns", "rounded": "expected a Pad with up to four bores only", "plan": {"corners": 4, "sharp": 0, "holes": 5, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A30", "project": "sunnYday-technologies/M3-CRETE", "file": "Corner_Bracket_Combined.step", "sha256": "2eb935e8ce48b20c2a2a5566a9be6584608832b3017b30167f28079a663609d3", "origin": "Open CASCADE", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "A31", "project": "sunnYday-technologies/M3-CRETE", "file": "Y_Idler_Plate_M3-2.step", "sha256": "1a5cbb31b5eb8dd515c9e5cfdcaa0250c1dab4a2152b9c434460f47caf8a71c0", "origin": "Open CASCADE", "signed": "expected six or eight turns", "rounded": "exact", "plan": {"corners": 4, "sharp": 0, "holes": 3, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "A32", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-01-bottom plate.STEP", "sha256": "b61a699c8d88fb7d46cd14b2d5c8ae0760b15f6f5462091f7f8a48d510a6195c", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 8, "administrative_reference": 16, "administrative_type": 8}},
+    {"key": "A33", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-02-X Y Z plate.STEP", "sha256": "40620c4073676fb92045c40d4a383a941e32903a2d16e2511739bf5f85f31c6b", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 8, "administrative_reference": 16, "administrative_type": 8}},
+    {"key": "A34", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-03-pillar X Y Z plate.STEP", "sha256": "45edd6d08e26b57913ed2d0f28f18215c4ab9256aafe2016970f36be6c51bf15", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "A35", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-14-mounting block guide 83X33X12.STEP", "sha256": "a552ed2fe1f92f42a9f7fc36df95e34ac41dc8f38f74b364cc856bf57f5159d1", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "A36", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-16-vertical guide block 48X83X29.STEP", "sha256": "4e63a25d0c8cdc084ca41b532aaffa9ba088e71b70a8051cfea3c251805c34ef", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "A37", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-82-bottom plate.STEP", "sha256": "0d1484163280977f3653c88a3d47e8df75393b4e2915cbb19a60f69f19f4db13", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "A38", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003519-15-guide block 85X85X32.STEP", "sha256": "18cdcb1c110f364fbc1642f5b0f9a6b710e1e0130eb87b25d06fe39983dedc98", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 8, "administrative_reference": 16, "administrative_type": 8}},
+    {"key": "B01", "project": "VoronDesign/VoronUsers", "file": "door-panel-holes.step", "sha256": "6d94484a58d0e012c4e7152671fb11f43c446a5ad42f09d889f6aec7511cf1c6", "origin": "Autodesk Translation Framework", "signed": "expected alternating lines and arcs", "rounded": "no verified machining plan for this solid", "rectangle": "expected three perpendicular stock directions"},
+    {"key": "B02", "project": "SushantNiraula/flydrive", "file": "clevis-block.step", "sha256": "54c26b1b50285a445603ae6e928ce9975f8fefd0a408674632ea91d77654e2d1", "origin": "Autodesk Translation Framework", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "B03", "project": "facebookresearch/project_superdex", "file": "midi_jack_plate.stp", "sha256": "b6387ec84cfb3a42a20e9e5f53f04fc97e029984e38a538540bd4838bffe5b1f", "origin": "SolidWorks 2025", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "no supported plate in any rigid frame"},
+    {"key": "B04", "project": "jochenneumaier/TLC-spotting-device", "file": "15_TH_Plate.stp", "sha256": "995afc754ec8b28ca56f03667c41e449dc89f6e65be16def0957616bef76a362", "origin": "Inventor 2022", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "B05", "project": "antonjan/CNC-Plasma-Cutter", "file": "Motor_Plate.stp", "sha256": "e8044608f67e8ea20833fcd8e2e6e83dcfbae930e3bb72e6a02ce119d0dbec18", "origin": "unknown", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "expected three perpendicular stock directions"},
+    {"key": "B06", "project": "antonjan/CNC-Plasma-Cutter", "file": "CNC_Cutter_Plate.stp", "sha256": "1370794d2ab12698ba796c88341aae0d489bec4f0a8f3b033437423df060281a", "origin": "unknown", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "no supported plate in any rigid frame"},
+    {"key": "B07", "project": "AAEONAEU-SW/uprobotic-devkits", "file": "AR_tag_plate.stp", "sha256": "aa15b0f103226a2a5f862d6a9d3239a8397571f07591d3ad2dec07468e6b7d05", "origin": "Inventor 2023", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "B08", "project": "ARTS-Laboratory/LPBF-Observer", "file": "GVS_Mount_Plate.stp", "sha256": "e61bd10cdc0aadf1db22413f5eb6af693e1cc7a710070a401c36ee5d825bc16b", "origin": "Inventor 2025", "stop": "STEP model or transfer check failed", "model_failures": {"rendering_method_enum": 1}},
+    {"key": "B09", "project": "Source-Robotics/SSG-48-adaptive-electric-gripper", "file": "Jaw_plate.STEP", "sha256": "da02d618024b6e7958deaa286de446d03cf6db86010e8366f6fe72759ef1e551", "origin": "SolidWorks 2020", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 6, "sharp": 6, "holes": 4, "slots": 0, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "B10", "project": "FSund/pteron-keyboard", "file": "rotaryencoder-plate.step", "sha256": "330ab3a8b3fdfe0af1f652a1bdc908f6d675c955c30338db8e00ffc4125b3bca", "origin": "Autodesk Translation Framework", "signed": "expected alternating lines and arcs", "rounded": "expected four rounded corners", "plan": {"corners": 6, "sharp": 6, "holes": 2, "slots": 0, "pockets": 0}, "rectangle": "expected three perpendicular stock directions"},
+    {"key": "B11", "project": "VoronDesign/Voron-Hardware", "file": "Cable Chain mounting Block.step", "sha256": "338a45bdb2377280da9825c7571c5173d790099e82214d4e6afc603995660a58", "origin": "Autodesk Translation Framework", "stop": "STEP model or transfer check failed", "model_failures": {"unquoted_name": 6}},
+    {"key": "B12", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-7-watertank middle.STEP", "sha256": "930c80606f664e55a5184c36aec3b18b2c10a2d15e155329a36e242e8604af59", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "B13", "project": "Donders-Institute/Radboud-FUS-measurement-kit", "file": "W0003510-56-spindle bottom feet.STEP", "sha256": "5dad99a78cbcfcf6d2499662c1a884a347202015e00c4da444e4f0585c8afe10", "origin": "SolidWorks 2024", "stop": "STEP model or transfer check failed", "model_failures": {"global_unresolved": 16, "administrative_reference": 32}},
+    {"key": "C01", "project": "goodrobots/devFrame", "file": "devFrame CUAV NEO V2 GPS Mount Flat.step", "sha256": "572392453d156b79eba9535773004a21d5ca81212779fc37e0283927e244cf25", "origin": "Autodesk Translation Framework", "signed": "exact", "rounded": "expected four rounded corners", "plan": {"corners": 8, "sharp": 0, "holes": 4, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "C02", "project": "goodrobots/devFrame", "file": "devFrame Seeed ThoneFlow Mount Flat.step", "sha256": "bf8893d8ae3fe5704b30df160e098fdb7db7e86bea5e42d6aa1a3820c633ed9d", "origin": "Autodesk Translation Framework", "signed": "exact", "rounded": "expected four rounded corners", "plan": {"corners": 8, "sharp": 0, "holes": 4, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "C03", "project": "IRNAS/GoodEnoughCNC-PlasmaCutter", "file": "Bottom plate.STEP", "sha256": "9ff52adaac4831a6b33fca4f724bb2bcc449751e65e3174f641ea428a625c0ea", "origin": "SolidWorks 2016", "signed": "expected alternating lines and arcs", "rounded": "expected rounded corners", "plan": {"corners": 4, "sharp": 4, "holes": 2, "slots": 0, "pockets": 0}, "rectangle": "exact"},
+    {"key": "C04", "project": "IRNAS/GoodEnoughCNC-PlasmaCutter", "file": "Tightener - Spacer.STEP", "sha256": "3dd14dc313c0784163fac562b6e8e6cf169a4ca8a5be80bada0dde6e2649d529", "origin": "SolidWorks 2016", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "C05", "project": "xoan/FoldaRap", "file": "reprap-plate.step", "sha256": "fc3a2174454c579ff6b3c994c10b36afb8975edd4da51172c64e3a460868798e", "origin": "FreeCAD", "signed": "expected alternating lines and arcs", "rounded": "expected rounded corners", "plan": {"corners": 4, "sharp": 4, "holes": 2, "slots": 0, "pockets": 0}, "rectangle": "exact"},
+    {"key": "C06", "project": "DTUOpenAM/OpenLPBF_v2", "file": "RecoaterEndStopPlate.STEP", "sha256": "129341e1eb3b708f4e217dfce7246c5c399ebf2acac7e867833682b0379039fe", "origin": "SolidWorks 2024", "signed": "expected parallel cylinders", "rounded": "no verified machining plan for this solid", "rectangle": "nonparallel cylinder axes"},
+    {"key": "D01", "project": "bluepylons/Open-Switch-Curve-Meter", "file": "Load-cell-mounting-plate.stp", "sha256": "67c0a9f0ca7ac89a7b4e3b80f9b7d0cf7de4cc9a983bbd546174e90a714eb70a", "origin": "Alibre", "signed": "partial wall", "rounded": "no verified machining plan for this solid", "rectangle": "expected three perpendicular stock directions"},
+    {"key": "D02", "project": "DTUOpenAM/OpenLPBF_v2", "file": "RecoaterSideClamp_x2.STEP", "sha256": "f02a0eda121e248d574209dc1633c218253d32857270a46bb540f93b90c3ea3e", "origin": "SolidWorks 2022", "signed": "expected six or eight turns", "rounded": "exact", "plan": {"corners": 4, "sharp": 0, "holes": 2, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "D03", "project": "Makertech3D/Proforge-2S", "file": "Extrusion bracket.STEP", "sha256": "9aed0264eef94df35c9b512c24e14be5e667ec9fc57e11a3bf469c5153718bf4", "origin": "SolidWorks 2018", "signed": "expected six or eight turns", "rounded": "exact", "plan": {"corners": 4, "sharp": 0, "holes": 2, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"},
+    {"key": "D04", "project": "goodrobots/devFrame", "file": "devFrame Switch Mount Flat.step", "sha256": "523ddf6e2db10fcd3bd12af7ca2565a9c227861fc18ec4bbc444ed07a5872c4e", "origin": "Autodesk Translation Framework", "signed": "expected six or eight turns", "rounded": "exact", "plan": {"corners": 4, "sharp": 0, "holes": 3, "slots": 0, "pockets": 0}, "rectangle": "no supported plate in any rigid frame"}
+  ],
+  "verified": {
+    "A31": {
+      "route": "rounded",
+      "holes": 3,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 4,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 3447.8744618581195,
+        "centroid_mm": [
+          1.5000000000000002,
+          7.710590284641906,
+          1.8744358227154554e-15
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 408,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 3449.879484939493,
+            "centroid_mm": [
+              -0.2859487587349072,
+              0.0,
+              1.5
+            ],
+            "vertices": 200,
+            "triangles": 408
+          },
+          "rust": {
+            "faces": 16,
+            "edges": 42,
+            "vertices": 28,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 5.5,
+      "after_mm": 4.95,
+      "local_center_mm": [
+        -8.0,
+        0.0
+      ],
+      "local_to_source_mm": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          8.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "drivers": 15,
+      "edited": {
+        "volume_mm3": 3461.4166896904885,
+        "centroid_mm": [
+          1.5000000000000009,
+          7.680423858661545,
+          1.5799828637191634e-15
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 408,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 3463.2675470118033,
+            "centroid_mm": [
+              -0.31576920803565756,
+              0.0,
+              1.5
+            ],
+            "vertices": 200,
+            "triangles": 408
+          },
+          "rust": {
+            "faces": 16,
+            "edges": 42,
+            "vertices": 28,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "C01": {
+      "route": "signed",
+      "fit": {
+        "cap_errors_mm": [
+          4.440892098500626e-15,
+          4.440892098500626e-15
+        ],
+        "source_mm3": 1482.0265542746145,
+        "nominal_minus_source_mm3": 4.547473508864641e-13,
+        "exact_source_match": true,
+        "side_faces": 20
+      },
+      "holes": 4,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 8,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 1482.0265542746147,
+        "centroid_mm": [
+          5.999999999999999,
+          1.4999999999999998,
+          -18.657381379818645
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 428,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1483.7091737126066,
+            "centroid_mm": [
+              0.0,
+              2.6619578574074314,
+              1.5
+            ],
+            "vertices": 208,
+            "triangles": 428
+          },
+          "rust": {
+            "faces": 26,
+            "edges": 72,
+            "vertices": 48,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 16
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 8.881784197001252e-16,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 3.0,
+      "after_mm": 2.7,
+      "local_center_mm": [
+        -7.5,
+        11.0
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          5.999999999999999
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -16.0
+        ]
+      ],
+      "drivers": 12,
+      "edited": {
+        "volume_mm3": 1486.0556468528437,
+        "centroid_mm": [
+          5.979665502835834,
+          1.4999999999999993,
+          -18.6800004404418
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 428,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1487.6355070572743,
+            "centroid_mm": [
+              -0.019794834134593486,
+              2.6839645470423568,
+              1.5
+            ],
+            "vertices": 208,
+            "triangles": 428
+          },
+          "rust": {
+            "faces": 26,
+            "edges": 72,
+            "vertices": 48,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 16
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 8.881784197001252e-16,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "C02": {
+      "route": "signed",
+      "fit": {
+        "cap_errors_mm": [
+          4.782987168225453e-15,
+          4.782987168225453e-15
+        ],
+        "source_mm3": 1510.4104019314416,
+        "nominal_minus_source_mm3": 4.547473508864641e-13,
+        "exact_source_match": true,
+        "side_faces": 20
+      },
+      "holes": 4,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 8,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 1510.4104019314418,
+        "centroid_mm": [
+          8.499999999999998,
+          1.5,
+          -14.084770459015745
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 428,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1511.5221340815408,
+            "centroid_mm": [
+              9.941835799054388e-09,
+              1.0886552932495577,
+              1.5
+            ],
+            "vertices": 208,
+            "triangles": 428
+          },
+          "rust": {
+            "faces": 26,
+            "edges": 72,
+            "vertices": 48,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 16
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 1.7763568394002505e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 3.0,
+      "after_mm": 2.7,
+      "local_center_mm": [
+        -7.5,
+        8.0
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          8.499999999999998
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -13.0
+        ]
+      ],
+      "drivers": 12,
+      "edited": {
+        "volume_mm3": 1514.4394945096706,
+        "centroid_mm": [
+          8.480046614971238,
+          1.5000000000000002,
+          -14.103168090694883
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 428,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1515.4484692103954,
+            "centroid_mm": [
+              -0.0194315392884139,
+              1.1065617111126462,
+              1.5000000000000002
+            ],
+            "vertices": 208,
+            "triangles": 428
+          },
+          "rust": {
+            "faces": 26,
+            "edges": 72,
+            "vertices": 48,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 16
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 1.7763568394002505e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "C03": {
+      "route": "rectangle",
+      "original": {
+        "volume_mm3": 13603.65045915065,
+        "centroid_mm": [
+          1.7382732904747495e-15,
+          2.5000000000000018,
+          -2.8335362036187935e-17
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.360365045915065e-06,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 13604.210703696079,
+            "centroid_mm": [
+              0.0,
+              0.0,
+              2.5
+            ],
+            "vertices": 200,
+            "triangles": 404
+          },
+          "rust": {
+            "faces": 10,
+            "edges": 24,
+            "vertices": 16,
+            "tessellations": 1,
+            "findings": []
+          }
+        },
+        "h206_world": {
+          "strict": "passed",
+          "max_box_delta_mm": 1e-07,
+          "max_vertex_delta_mm": 7.105427357601002e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "hole1.diameter",
+      "before_mm": 5.0,
+      "after_mm": 4.5,
+      "local_center_mm": [
+        -15.0,
+        0.0
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          -0.0,
+          0.0,
+          3.552713678800501e-15
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      ],
+      "drivers": 5,
+      "edited": {
+        "volume_mm3": 13622.303665531337,
+        "centroid_mm": [
+          -0.02053970477976361,
+          2.500000000000003,
+          -1.3874490262907331e-18
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.3622303665531338e-06,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 13622.810693422422,
+            "centroid_mm": [
+              -0.02048034304165114,
+              0.0,
+              2.5
+            ],
+            "vertices": 200,
+            "triangles": 404
+          },
+          "rust": {
+            "faces": 10,
+            "edges": 24,
+            "vertices": 16,
+            "tessellations": 1,
+            "findings": []
+          }
+        },
+        "h206_world": {
+          "strict": "passed",
+          "max_box_delta_mm": 1e-07,
+          "max_vertex_delta_mm": 7.105427357601002e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "C05": {
+      "route": "rectangle",
+      "original": {
+        "volume_mm3": 12699.469035085129,
+        "centroid_mm": [
+          80.00000000000067,
+          10.0,
+          2.0000000000000004
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.269946903508513e-06,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 12699.755919541443,
+            "centroid_mm": [
+              0.0,
+              0.0,
+              2.0
+            ],
+            "vertices": 200,
+            "triangles": 404
+          },
+          "rust": {
+            "faces": 10,
+            "edges": 24,
+            "vertices": 16,
+            "tessellations": 1,
+            "findings": []
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000028043132e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "hole1.diameter",
+      "before_mm": 4.0,
+      "after_mm": 3.6,
+      "local_center_mm": [
+        -70.0,
+        0.0
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          -0.0,
+          -0.0,
+          80.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          10.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "drivers": 5,
+      "edited": {
+        "volume_mm3": 12709.019476752124,
+        "centroid_mm": [
+          79.94739712863749,
+          10.0,
+          1.9999999999999998
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.2709019476752125e-06,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 12709.27909095832,
+            "centroid_mm": [
+              -0.05245159811271094,
+              0.0,
+              2.0
+            ],
+            "vertices": 200,
+            "triangles": 404
+          },
+          "rust": {
+            "faces": 10,
+            "edges": 24,
+            "vertices": 16,
+            "tessellations": 1,
+            "findings": []
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000028043132e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "D02": {
+      "route": "rounded",
+      "holes": 2,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 4,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 447.97234683337064,
+        "centroid_mm": [
+          -141.5,
+          5.0,
+          -1.4941352112856672e-13
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 308,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 448.2003404021966,
+            "centroid_mm": [
+              0.0,
+              8.881784197001252e-16,
+              1.5000000000000002
+            ],
+            "vertices": 152,
+            "triangles": 308
+          },
+          "rust": {
+            "faces": 14,
+            "edges": 36,
+            "vertices": 24,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000002248489182e-07,
+          "max_vertex_delta_mm": 2.842170943040401e-14,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 2.5,
+      "after_mm": 2.25,
+      "local_center_mm": [
+        -0.0,
+        -5.0
+      ],
+      "local_to_source_mm": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          -143.00000000000003
+        ],
+        [
+          1.0,
+          -0.0,
+          -0.0,
+          5.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          -1.4033219031261979e-13
+        ]
+      ],
+      "drivers": 11,
+      "edited": {
+        "volume_mm3": 450.7703277904734,
+        "centroid_mm": [
+          -141.50000000000006,
+          5.000000000000001,
+          -0.03103554942081816
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 308,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 450.9664699002589,
+            "centroid_mm": [
+              0.0,
+              -0.030668906400129536,
+              1.5
+            ],
+            "vertices": 152,
+            "triangles": 308
+          },
+          "rust": {
+            "faces": 14,
+            "edges": 36,
+            "vertices": 24,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000002248489182e-07,
+          "max_vertex_delta_mm": 2.842170943040401e-14,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "D03": {
+      "route": "rounded",
+      "holes": 2,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 4,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 1700.9297621625215,
+        "centroid_mm": [
+          20.0,
+          10.000000000000002,
+          1.2500000000000002
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 308,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1701.6704311225642,
+            "centroid_mm": [
+              0.0,
+              8.881784197001252e-16,
+              1.25
+            ],
+            "vertices": 152,
+            "triangles": 308
+          },
+          "rust": {
+            "faces": 14,
+            "edges": 36,
+            "vertices": 24,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 3.552713678800501e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 5.3,
+      "after_mm": 4.77,
+      "local_center_mm": [
+        -10.0,
+        0.0
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          20.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          10.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "drivers": 11,
+      "edited": {
+        "volume_mm3": 1711.409133507193,
+        "centroid_mm": [
+          19.938767585497246,
+          10.0,
+          1.2500000000000002
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 308,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1712.0305005782036,
+            "centroid_mm": [
+              -0.060513349268738637,
+              8.881784197001252e-16,
+              1.25
+            ],
+            "vertices": 152,
+            "triangles": 308
+          },
+          "rust": {
+            "faces": 14,
+            "edges": 36,
+            "vertices": 24,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 3.552713678800501e-15,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    },
+    "D04": {
+      "route": "rounded",
+      "holes": 3,
+      "slots": 0,
+      "pockets": 0,
+      "corners": 4,
+      "sharp": 0,
+      "original": {
+        "volume_mm3": 1590.4632653810097,
+        "centroid_mm": [
+          12.499999999999998,
+          1.5,
+          -11.498943681419188
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 408,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1589.2626761712515,
+            "centroid_mm": [
+              0.0,
+              -1.0169076826295171,
+              1.5
+            ],
+            "vertices": 200,
+            "triangles": 408
+          },
+          "rust": {
+            "faces": 16,
+            "edges": 42,
+            "vertices": 28,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "driver": "bore1.diameter",
+      "before_mm": 3.0,
+      "after_mm": 2.7,
+      "local_center_mm": [
+        -7.5,
+        -6.25
+      ],
+      "local_to_source_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          12.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -12.5
+        ]
+      ],
+      "drivers": 15,
+      "edited": {
+        "volume_mm3": 1594.4923579592387,
+        "centroid_mm": [
+          12.481048391868498,
+          1.4999999999999998,
+          -11.485680224918577
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 408,
+        "step_difference_mm3": 0.0,
+        "readers": {
+          "parser": {
+            "volume_mm3": 1593.2459003578972,
+            "centroid_mm": [
+              -0.018750514312484867,
+              -1.0299907728698994,
+              1.5
+            ],
+            "vertices": 200,
+            "triangles": 408
+          },
+          "rust": {
+            "faces": 16,
+            "edges": 42,
+            "vertices": 28,
+            "tessellations": 1,
+            "findings": [],
+            "ordered": {
+              "ordered_match": 8
+            }
+          }
+        },
+        "h206_world": {
+          "strict": "centroid or stock mismatch",
+          "max_box_delta_mm": 1.0000000116860974e-07,
+          "max_vertex_delta_mm": 0.0,
+          "h206_minus_step_mm3": 0.0,
+          "step_minus_h206_mm3": 0.0
+        }
+      },
+      "status": "exact"
+    }
+  },
+  "same_diameter_wrong_bore": {
+    "C01": {
+      "comparison": "centroid or stock mismatch",
+      "wrong_center_mm": [
+        7.5,
+        11.0
+      ],
+      "volume_delta_mm3": 0.0,
+      "centroid_distance_mm": 0.04066899432832649,
+      "left_only": "invalid solid difference",
+      "right_only": "invalid solid difference"
+    },
+    "C02": {
+      "comparison": "centroid or stock mismatch",
+      "wrong_center_mm": [
+        7.5,
+        8.0
+      ],
+      "volume_delta_mm3": 2.2737367544323206e-13,
+      "centroid_distance_mm": 0.039906770057523744,
+      "left_only": "invalid solid difference",
+      "right_only": "invalid solid difference"
+    }
+  }
+}

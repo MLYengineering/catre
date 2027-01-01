@@ -419,6 +419,32 @@ to the source remains negative. Only synthetic controls are part of
 the test suite. No original or
 reconstructed third-party CAD model is included.
 
+### Public transfer sample
+
+[H-221](../formats/h221.md) records 61 distinct public STEP digests
+and [repository commits and notice locations](../state/h221.json).
+Repository notices describe the sources. They do not establish the
+licence of every contributed file. No model or derivative is included.
+
+* A covers the existing STEP inventories of 4Pi-SMS CAD-files,
+  M3-CRETE and Radboud FUS. Match plate, bracket, brace or block in
+  the basename, ignoring case. Exclude the two H-178-step joining
+  strips and the stop block. These inventories may omit other files.
+* B starts with 141 previously inventoried files with pinned paths.
+  93 had a matching repository notice at the recorded commit. After
+  digest deduplication 88 remained. Require one MANIFOLD_SOLID_BREP
+  (82), at least six planes, at least one cylinder and no toroidal
+  or conical surface (35). Exclude 13 previous or sibling examples
+  and nine example, teaching or test paths. No assembly is split.
+* C selects six candidates by public hardware provenance, file
+  names and STEP entity counts. A seventh hit matched B09 by digest.
+  The two eight-turn examples are the
+  [CUAV](https://github.com/goodrobots/devFrame/tree/c9938178f9b1a9a901f1514f938382c84368daa1/step/Accessory%20Mounts/CUAV)
+  and [Seeed](https://github.com/goodrobots/devFrame/tree/c9938178f9b1a9a901f1514f938382c84368daa1/step/Accessory%20Mounts/Seeed)
+  flat mounts in [devFrame](https://github.com/goodrobots/devFrame/blob/c9938178f9b1a9a901f1514f938382c84368daa1/README.md).
+  D keeps the last four results of this directed search separate.
+  Neither group changes the A+B denominator.
+
 ## Joint reader experiments
 
 * [catpart-parser #86, maintainer response](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-7841082432) proposed the three-copy protocol. [Version diff source](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/diff/version_diff.py) and [schema](https://github.com/MadManJohnSmith/catpart-parser/blob/d975746e790d25feed9e0442ff8ce6439ab4584a/src/catpart/schema/version-diff-v1.json) define the upstream comparison in [H-049](../formats/h049.md). The historical reader pin in requirements.txt stays unchanged.

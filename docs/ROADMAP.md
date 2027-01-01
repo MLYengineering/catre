@@ -80,13 +80,24 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Isolate the first 10⁻⁷ mm bounding-box expansion in the independent
-H-206 reconstruction. Compare one inward quarter and its two neighbors
-before and after sewing. Record extrema, both material differences
-and any change to the actual curve limits. Preserve the failing strict
-test. Stop if a trim moves or any residual face appears. Then try the
-unchanged six- or eight-turn route on an independently sourced part
-with asymmetric radii and signed bores. Report its first refusal.
+Rebuild a sharp polygon with oblique sides as a driven sketch, a Pad
+and positioned through Holes. Use B09 and B10 from the
+[H-221 manifest](../state/h221.json), a gripper jaw and an encoder
+plate from different projects. Preserve every bevel and signed Hole
+center. Require the complete original and the independent first-bore
+edit on both. Stop for a lost edge, any residual face or an
+inconsistent display. Do not repair the STEP input.
+
+### Completed offline · whole component transfer
+
+[H-221](../formats/h221.md) locates the first box expansion on a
+straight seam before sewing. The unchanged generators then complete
+one of 51 initial files and seven of ten directed discoveries. Both
+eight-turn transfers come from the same project. All 16 final
+states agree in material with the additional chart reconstruction.
+Its strict bounds still fail on 14. Keep the threshold and the native
+gate. Five of eleven readable plans without a complete writer have
+sharp, nonrectangular profiles and bores alone.
 
 ### Completed offline · body and display from a fitted specification
 
@@ -98,7 +109,7 @@ reversed inward wall and a stale display both fail. The new family
 still needs a permitted native edit, Update, save and fresh reopen.
 Use a synthetic case in a combined session, keeping source files local.
 
-### Transfer to a second part · complete conversion refused
+### Antenna back plate · exact conversion refused
 
 The frozen importer rejected the SuperAntennaz back plate. A separate
 Studio specification retained 16 tangent pairs and zero local Pad

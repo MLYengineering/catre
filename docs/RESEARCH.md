@@ -353,6 +353,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-221](../formats/h221.md) · Offline candidate. Eight complete
+conversions with edits, one in the initial 51 and seven in a separate
+directed search of ten. Both new signed transfers belong to one
+project. A 10⁻⁷ mm box expansion begins on the straight spline of an
+inward quarter before sewing. Empty Boolean differences coexist with
+14 strict failures in 16 additional comparisons.
+
 [H-218](../formats/h218.md) · Offline candidate. Recompile a nominal
 six- or eight-turn specification into a driven R21 part. All five
 saved stages of the back plate match a filleted control in four
