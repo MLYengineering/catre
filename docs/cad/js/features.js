@@ -49,7 +49,7 @@ export const FEATURES = {
     label: 'Circular pattern', short: 'CircPattern', make: () => ({ features: [], axis: 'Z', count: 6, mode: 'full', angle: 360 }),
     fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'axis', kind: 'axis', label: 'Reference axis' }, num('count', 'Instances', ''), { key: 'mode', kind: 'choice', label: 'Parameters', options: [['full', 'Instances over an angle'], ['step', 'Angular spacing']] }, num('angle', 'Angle', '°')],
   },
-  body: { label: 'Body', make: () => ({}), fields: [], text: 'A new, empty body. What you build from here on belongs to it. Add, remove or intersect it afterwards to come back to the PartBody.' },
+  body: { label: 'Body', make: () => ({}), fields: [], text: f => f.body ? 'What you build from here on belongs to the body it names.' : 'A new, empty body. What you build from here on belongs to it. It may stay beside the others. To go on in another body, right click that one in the tree. Add, Remove and Intersect lead back to the PartBody.' },
   booladd: { label: 'Add', make: () => ({ body: '' }), fields: [{ key: 'body', kind: 'body', label: 'Body to add' }] },
   boolremove: { label: 'Remove', make: () => ({ body: '' }), fields: [{ key: 'body', kind: 'body', label: 'Body to remove' }] },
   boolintersect: { label: 'Intersect', make: () => ({ body: '' }), fields: [{ key: 'body', kind: 'body', label: 'Body to intersect' }] },
@@ -72,10 +72,16 @@ export const FEATURES = {
 export const PART_BAR = [['sketch'], ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'stiffener', 'loft', 'removedloft', 'combine'], ['fillet', 'chamfer', 'draft', 'shell', 'thickness', 'thread'], ['mirror', 'rectpattern', 'circpattern', 'userpattern'], ['translate', 'rotate', 'symmetry', 'scaling'], ['body', 'booladd', 'boolremove', 'boolintersect', 'split'], ['plane']];
 // What the bar shows side by side. The rest is one click further, under More, and in the Insert menu.
 export const MORE = new Set(['draft', 'removedloft', 'combine', 'stiffener', 'thickness', 'userpattern', 'translate', 'rotate', 'symmetry', 'scaling', 'boolintersect', 'split']);
-// The body each feature belongs to. A body holds what follows it until an operation takes it. That one and the rest belong to the PartBody.
-export function bodiesOf(features) {
-  const of = new Map(); let at = 'main';
-  for (const f of features) { if (f.type === 'body') { of.set(f.id, 'main'); at = f.id; continue; } if (f.type.startsWith('bool')) at = 'main'; of.set(f.id, at); }
+// The body each feature belongs to. A body holds what follows it until an operation takes it or the work goes on elsewhere.
+// An operation and what follows it belong to the PartBody. `taken` gets the bodies that an operation took.
+export function bodiesOf(features, taken = new Set()) {
+  const of = new Map(), known = new Set(['main']); let at = 'main';
+  for (const f of features) {
+    if (f.type === 'body' && !f.body) { of.set(f.id, 'main'); if (!f.suppressed) { known.add(f.id); at = f.id; } continue; }
+    if (f.type === 'body' && !f.suppressed && known.has(f.body) && !taken.has(f.body)) at = f.body;
+    if (f.type.startsWith('bool')) { at = 'main'; if (!f.suppressed && f.body) taken.add(f.body); }
+    of.set(f.id, at);
+  }
   return of;
 }
 export const SKETCH_BAR = [['exit'], ['select'], ['profile', 'rect', 'crect', 'slot', 'hexagon', 'circle', 'arc', 'spline', 'line', 'axis', 'point'], ['corner', 'trim', 'project'], ['dim']];

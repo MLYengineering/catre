@@ -24,6 +24,7 @@ function kept(loop, sketch) {
   const P = id => { const e = ent.get(id); return e && [e.x, e.y]; }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
   const spot = id => { const e = ent.get(id); if (!e) return null; if (e.type === 'arc' && at.has(id)) return `c${at.get(id)}`; if (e.type !== 'point') return null; const arc = loop.findIndex(c => c.kind === 'arc' && near(c.c, P(id))); if (arc >= 0) return `c${arc}`; const i = loop.findIndex(c => near(c.a, P(id))); return i < 0 ? null : `p${i}`; };
   for (const c of sketch.constraints) {
+    if (c.rim) continue;
     const [a, b] = c.refs, i = at.get(a);
     if ((c.type === 'horizontal' || c.type === 'vertical') && c.refs.length === 1 && i !== undefined) put([c.type, i]);
     else if (c.type === 'length' && i !== undefined) put(['length', i]);
@@ -153,7 +154,8 @@ export function fromFeatures(K, doc, built) {
         if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
         const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
           : f.type === 'circpattern' ? seen.turns.map(a => turn(seen.axis, a)) : [p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))];
-        made = f.features.flatMap(id => moves.flatMap((T, i) => shifted(rows[id] || [], T, i + 2)));
+        // Place by place, as the modeller and CATIA do it.
+        made = moves.flatMap((T, i) => f.features.flatMap(id => shifted(rows[id] || [], T, i + 2)));
         rows[f.id] = made;
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
       if (!rows[f.id]) rows[f.id] = made;
