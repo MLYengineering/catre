@@ -403,6 +403,12 @@ python3 -S -m tools.tour</code></pre>
 <p>This offline check explains the stored links. The original Solid entries are still missing from the naming report.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/164e995de170f456a89ad63f6abd1197c6d195e3/formats/h217.md">Follow each chain at 164e995</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="solid219"><summary>One volume, one or two groups?</summary>
+<p>The eight Pads all have a Solid object in the feature tree. Each Pad has a single group pointing to its volume. The naming report has a result for the Pad and no separate result for the Solid.</p>
+<p>In 296 comparable Pads with a Solid result, the two groups point to exactly the same cells, volumes, regions, shells and faces. A related nine-face design has 87 cells in both files. The R20 file has one more group and one more result than the R19 file.</p>
+<p>The reader can show the eight stored Pad volumes separately. These offline comparisons leave the save order and the reason for the missing entries open.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/d6ec51dc013cee001864f6d3c7b16334bc9bb454/formats/h219.md">Compare the groups at d6ec51d</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

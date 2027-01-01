@@ -361,6 +361,12 @@ These are open questions we raised with other projects. A link records a questio
   received the synthetic edge check. The [measured comparison](../formats/h217.md)
   distinguishes source lists from edge incidence on one E5 layout.
 
+* [H-219 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8281149960)
+  records the [shared volume comparison](../formats/h219.md). The
+  [cadmpeg check](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8281144113)
+  hides a Solid result on the CC0 plate while preserving its second
+  CGM group. All eight observed gaps have just one incoming group.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |
