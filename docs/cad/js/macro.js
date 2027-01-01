@@ -86,6 +86,7 @@ export function macroFor(K, doc, built) {
       const s = sketch(sk, name, { move, axis: f.axis });
       say(`Set ${v} = Solid.AddNew${f.type === 'shaft' ? 'Shaft' : 'Groove'}(${s.id})`); say(`${v}.FirstAngle.Value = ${n(seen.angles[0])}`); say(`${v}.SecondAngle.Value = ${n(seen.angles[1])}`);
     } else if (f.type === 'rib' || f.type === 'slot') {
+      if (!f.path && f.along) throw new Error(`${f.name}: a path that lies in no plane is not written to a macro yet`);
       const p = sketch(state.sketches[f.path], tag ? `${state.sketches[f.path].name}.${tag}` : state.sketches[f.path].name, { move }), s = sketch(sk, name, { move });
       say(`Set ${v} = Solid.AddNew${f.type === 'rib' ? 'Rib' : 'Slot'}(${s.id}, ${p.id})`);
     } else if (f.type === 'hole') {

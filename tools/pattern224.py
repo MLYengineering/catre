@@ -213,15 +213,15 @@ def read(rows, s, name, place=None):
             new.update(axis=axis, sense=way if sense else -way, count=count, step=step)
             one = [{}]
         else:
-            demand(count == 1 or line in rows.rows, 'its direction is not given by a plane of the origin')
+            demand(count == 1 or line in rows.rows or item, 'its direction is not given by a plane of the origin')
             demand(count == 1 or sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
-            one = [dict(dir=d) for d in forms224.along(rows, line, sense, False, place)] if count > 1 else [dict(dir=[1.0, 0.0, 0.0])]
+            one = [dict(dir=d) for d in forms224.along(rows, line, sense, False, place, item)] if count > 1 else [dict(dir=[1.0, 0.0, 0.0])]
             new.update(one[0], count=count, step=step or 1.0)
         two = [{}]
         if more > 1:
             at = rows.link(s, 'Line2') or line
-            demand(at in rows.rows, 'its second direction is not read')
-            two = [dict(dir2=d) for d in forms224.along(rows, at, own(s, 'Sens2'), True, place)]
+            demand(at in rows.rows or item, 'its second direction is not read')
+            two = [dict(dir2=d) for d in forms224.along(rows, at, own(s, 'Sens2'), True, place, item)]
             new.update(two[0], count2=more, step2=size('Step2'))
         flat = lambda a, b: abs(sum(x*y for x, y in zip(a, b))) < 1-1e-6
         either = [{**a, **b} for b in two for a in one if count == 1 or 'dir2' not in b or 'dir' not in a or flat(a['dir'], b['dir2'])]

@@ -15,6 +15,51 @@ from tools.older162 import LIST, Stop
 
 EMPTY_TABLE = b'\x7c\x03\x07\0\0\0\xfe'
 
+# A kind of row has one type, and a type one kind, in all public parts of R19 to R21 (H-188, H-194): a catalogue and a
+# number. R18 writes the type of a row in the same form and no kind, so its kind is read here.
+CODES = {
+    '09dc6411000000eb35dc480000000001':
+        '''8:2DAxis_HDirection 9:2DAxis_VDirection 10:SolveManager 11:SketchSupport 12:2DPoint 13:2DLine 14:2DCircle
+        15:2DEllipse 18:2DSplineCurve 19:2DCstPoint 25:Intersected3DGeometrySet 27:Imported3DGeometry 28:2DAxis_Origin
+        34:2DDatum 36:R6ProjectedGeometrySet 38:R6SilhouetteGeometrySet 39:R7ProjectedGeometrySet
+        40:R7IntersectedGeometrySet 42:OffsetGeometrySet 43:R7Imported3DGeometry 53:Imported3DArc''',
+    '8086f01c00006ef135daebc0000b71b7':
+        '''3:Real 4:Integer 5:String 33:Check 34:Program 35:Formula 38:RelationExpFct 39:RelationExpPg 40:CheckSeverity
+        42:RelationSymetric 43:RelationSet 44:Boolean 56:LENGTH 60:ANGLE 72:MASS 79:VOLUME 89:AREA 173:DesignTable
+        174:DTSheet 175:DTTextSheet 177:ParameterSet''',
+    '09dc6411000000e935dc497800000001':
+        '''2:Site 4:Axis1 5:SweepLimitType 6:SimpleLimit 7:PrismLimitType 8:HoleLimitType 9:Limit 10:ChamferRibbon 11:Chamfer
+        12:CircPattern 18:CstEdgeRibbon 22:EdgeFillet 25:HoleCounterSunkType 26:HoleCounterBoredType 28:HoleLimit 29:Hole
+        30:Mirror 32:Pad 33:Pocket 34:RectPattern 36:Shaft 37:Groove 39:Shell 40:Split 43:Rib 44:Slot 47:Add 48:Remove
+        49:Intersect 50:Assemble 53:Profile 54:CenterCurve 55:UserPattern 57:CloseSurface 60:GenerativeTool 63:Thread
+        67:ExtrusionDomain 69:MultiPad''',
+    '8301432b000001b13918213200000001':
+        '''2:AxisSystem''',
+    '808998c700004e46364c066900098f57':
+        '''2:BrpBRedge 4:BrpIRedge 5:BrpRsur 6:BrpVertex 7:BrpWire 8:ShortBrpLocation''',
+    '09dc64110000011e35dc47a100000001':
+        '''4:MechanicalPart 7:GeometricalElement3D 10:Solid 13:MechanicalShapeFeature 16:FeatureAXIS 18:FeatureFSUR
+        19:FeatureRSUR 20:FeatureFEDGE 21:FeatureREDGE 22:FeatureFVERTEX 23:FeatureBORDERREDGE 24:FeatureWIREREDGE
+        25:FeatureBORDERFVERTEX 26:FeatureWIREFVERTEX 30:ConstraintDYS 54:CstAttr_Mode 55:CstAttr_Side
+        56:CstAttr_Orientation 57:CstAttr_Parallelism 59:CstAttr_Dimension 60:CstAttr_DimensionAxis 62:MechanicalTool
+        68:DefaultValuesBag 69:MechanicalPartProperties 71:dimension3d 72:iconicDimension3d 74:MFparameter 76:MFiconsPlug
+        77:GSMTool 87:MfInput 106:HybridBody 120:FeatureIntersectionEdge''',
+    '809be8250000584b36fa40d80008119e':
+        '''4:GSMMonoDim 5:GSMBiDim 9:GSMInternal 10:GSMPoint 11:GSMPointCoord 12:GSMPointOnSurface 13:GSMPointOnPlane
+        14:GSMPointOnCurve 15:GSMPointCenter 17:GSMLine 18:GSMLinePtPt 19:GSMLinePtDir 22:GSMLineNormal 24:GSMCircle
+        25:GSMCircleCtrRad 33:GSMCurve 38:GSMDirection 40:GSMPlane 43:GSMPlane2Lines 46:GSMPlaneTangent 47:GSMPlaneNormal
+        48:GSMPlaneOffset 49:GSMPlaneOffsetPt 50:GSMPlaneAngle 59:GSMLoft 64:GSMIntersect 65:GSMProject 66:GSMAssemble
+        68:GSMSplit 73:GSMScaling 74:GSMSymmetry 76:GSMTranslate 92:GSMHelix 128:GSMLineCorner 187:GSMAxisExplicit''',
+    '09dc64110000010335dc485300000001':
+        '''2:PRTSketch''',
+}
+CODES = {bytes.fromhex(family): {int(n): kind for n, _, kind in (w.partition(':') for w in text.split())} for family, text in CODES.items()}
+
+
+def kind_of(body):
+    """The kind that the record of a type stands for, or None."""
+    return CODES.get(body[2:18], {}).get(struct.unpack_from('<I', body, 25)[0]) if len(body) == 46 and body[18:25] == b'\7\0\0\0\5\0\t' else None
+
 
 def record(r):
     """E5, a length and the bytes of a type."""
@@ -68,7 +113,8 @@ class Row(rows172.Row):
         self.need(self.p == end, 'header end')
 
     def early_header(self, o, end):
-        """R18 keeps the order of the older form: three numbers, a stamp, the flag, the serial. No kind."""
+        """R18 keeps the order of the older form: three numbers, a stamp, the flag, the serial. No kind, but the type
+        of the row says which it is. Where that is not known the role stands for it."""
         o['first'] = 0
         o['role'] = o['kind'] = self.word('role')
         o['ident'] = self.compact('ident', 'own')
@@ -89,6 +135,7 @@ class Row(rows172.Row):
         o['mark'] = self.byte()
         o['names'] = [self.word() for _ in range(self.compact())]
         self.type(o)
+        o['kind'] = o['tag'] and 1 <= o['tag'] <= len(self.types) and kind_of(self.types[o['tag']-1][1]) or o['role']
         o['first'] = int(o['serial'] == 1)
         self.need(self.p == end, 'header end')
 

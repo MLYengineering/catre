@@ -1098,6 +1098,8 @@ def read(raw):
             said.append(f'{name}: {exc}')
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, AttributeError, ArithmeticError, StructError):
             said.append(f'{name}: its rows are not read')
+        if len(out) > before and kind != 'Solid' and forms224.short(doc, s):
+            changed(lambda op: forms224.either(op, [{}]), before)      # what its short row says is missing
         if any(map(body224.shifts, out[:before])):
             changed(lambda op: body224.behind(op, kind == 'Hole' and _ends(doc, s, 4, 5)), before)
         if idle is not False:
@@ -1477,7 +1479,10 @@ def _read_prism(doc, s, kind, name):
     """A Pad or Pocket. It fills its whole sketch, so outlines within outlines are openings of one operation."""
     from tools import forms224
     homes = doc.serials(doc.links[doc.links[s]['links']['Profile']]['links'].get('ProfileList'))
-    demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] in ('PRTSketch', 'Sketch'), 'its profile is not one sketch')
+    demand(len(homes) == 1, 'its profile is not one sketch')
+    if doc.objects[homes[0]]['kind'] not in ('PRTSketch', 'Sketch'):
+        from tools import wire224
+        return wire224.prism(doc, s, kind, name, homes[0])
     place, wall = _frame(doc, homes[0]), forms224.wall(doc, s)
     if wall:
         rings = _ring(doc, homes[0], name, True)

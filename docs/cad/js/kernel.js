@@ -277,6 +277,27 @@ export class Kernel {
     if (!w.IsDone()) throw new Error(closed ? 'the profile does not close' : 'the path is broken');
     return w.Wire();
   }
+  // A curve that lies in no plane, of lines, arcs, splines in pieces of degree 5 and helices, as tools/wire224.py reads them.
+  inSpace(curves) {
+    const oc = this.oc, P = q => this.pnt(q), w = new oc.BRepBuilderAPI_MakeWire();
+    for (const [kind, ...c] of curves) {
+      if (kind === 'line') w.Add(new oc.BRepBuilderAPI_MakeEdge(P(c[0]), P(c[1])).Edge());
+      else if (kind === 'arc') w.Add(new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfCircle(...c.map(P)).Value()).Edge());
+      else if (kind === 'bezier') {
+        const poles = new oc.NCollection_Array1_gp_Pnt(1, c.length), knots = new oc.NCollection_Array1_double(1, 2), times = new oc.NCollection_Array1_int(1, 2);
+        c.forEach((q, i) => poles.SetValue(i + 1, P(q))); [0, 1].forEach(i => { knots.SetValue(i + 1, i); times.SetValue(i + 1, c.length); });
+        w.Add(new oc.BRepBuilderAPI_MakeEdge(new oc.Geom_BSplineCurve(poles, knots, times, c.length - 1, false)).Edge());
+      } else if (kind === 'helix') {
+        // A straight line on the unrolled cylinder: once around is one pitch up.
+        const [o, d, start, pitch, height, hand] = c, r = sub(start, o), up = dot(r, d), x = sub(r, mul(d, up)), turn = 2 * Math.PI, long = Math.hypot(turn, pitch) * height / pitch;
+        const round = new oc.Geom_CylindricalSurface(new oc.gp_Ax3(this.ax2(add(o, mul(d, up)), d, unit(x))), Math.hypot(...x));
+        const e = new oc.BRepBuilderAPI_MakeEdge(new oc.Geom2d_Line(new oc.gp_Pnt2d(0, 0), new oc.gp_Dir2d(hand * turn, pitch)), round, 0, long).Edge();
+        oc.BRepLib.BuildCurves3d(e, 1e-5, oc.GeomAbs_Shape.GeomAbs_C1, 14, 2000); w.Add(e);
+      } else throw new Error(`a path of a ${kind} is not built`);
+      if (!w.IsDone()) throw new Error('the path is broken');
+    }
+    return w.Wire();
+  }
   face(region, frame) {
     const plane = new this.oc.gp_Pln(this.pnt(frame.o), this.dir(frame.n));
     const f = new this.oc.BRepBuilderAPI_MakeFace(plane, this.wire(region.outer, frame), true);
@@ -595,14 +616,14 @@ export class Kernel {
         return;
       }
       case 'rib': case 'slot': {
-        const sk = this.walled(f, sketchOf(f.sketch), V), path = sketchOf(f.path), t = table(path.sketch);
-        const curves = path.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, t)).filter(Boolean);
+        const sk = this.walled(f, sketchOf(f.sketch), V), space = !f.path && f.along, path = space ? null : sketchOf(f.path);
+        const curves = space ? [] : path.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, table(path.sketch))).filter(Boolean);
         const { loops, open } = chains(curves), all = [...loops, ...open];
-        need(all.length === 1, 'the path has to be one connected curve');
-        const spine = this.wire(all[0], path.frame, false);
+        need(space || all.length === 1, 'the path has to be one connected curve');
+        const spine = space ? this.inSpace(space) : this.wire(all[0], path.frame, false);
         const carried = loop => {
           const op = new this.oc.BRepOffsetAPI_MakePipeShell(spine);
-          op.SetMode(this.dir(path.frame.n));
+          op.SetMode(space ? !!f.twist : this.dir(path.frame.n));       // in space: turned as little as it can be, or with the curve
           op.SetTransitionMode(this.oc.BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RightCorner);
           op.Add(this.wire(loop, sk.frame), false, false);
           op.Build();
