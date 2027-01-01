@@ -331,11 +331,13 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
-**[H-215](formats/h215.md).** Eight Pads have tool faces but no
-naming result for the linked Solid. Compare those rows with matched
-first Pads in the same release. Check body ownership and downstream
-ResultIN users before assigning any alternate result. Preserve the
-current refusal and keep the writer unchanged.
+**[H-217](formats/h217.md).** Downstream links account for 73 of
+74 Pad cells in the seven chains with a next feature. A Shaft tool
+holds the remaining face through two shells. The eighth Pad is the
+owner output. To test whether the absent Solid rows are intentional,
+compare a matched first Pad and a missing-row Pad across a no-op save
+or a revision with changed first feature. Preserve the refusal until
+the Solid result itself can be established.
 
 **[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
 visibility-only edit with a no-op save to separate the two post-ID

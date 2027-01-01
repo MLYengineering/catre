@@ -255,3 +255,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-210 | [Can the older CGM journals close by record count and by byte length?](H-210.md) |
 | H-211 | [Can we locate a missing update marker before accepting an edit?](H-211.md) |
 | H-215 | [Which faces belong to a feature's stored Solid?](H-215.md) |
+| H-217 | [Where do the eight Pads with missing Solid results lead?](H-217.md) |
