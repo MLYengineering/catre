@@ -123,10 +123,12 @@ class SaveTests(TestCase):
         self.assertFalse(new & taken)
 
     def test_a_transplant_between_parts_numbered_otherwise_breaks_the_rule(self):
+        # Corpus wrote this to show that it broke the rule. Since H-208 the transplant gives a type the number
+        # the host has for its catalogue, and Fable changed the expectation: the rule holds.
         host = spec_of(HOLED)
         foreign = other_number(grafted(), 13, 23)
         made, _ = revisions189.transplant(host, foreign)
-        self.assertFalse(revisions189.order(Save(made))['one_number_per_document'])
+        self.assertTrue(revisions189.order(Save(made))['one_number_per_document'])
         made, _ = revisions189.transplant(host, grafted())
         self.assertTrue(revisions189.order(Save(made))['one_number_per_document'])
 
