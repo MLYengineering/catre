@@ -451,6 +451,12 @@ python3 -S -m tools.tour</code></pre>
 <p>CATIA saves extra space around these surfaces. Our estimate of that allowance reproduces 23 of 50 patch boxes and 5 of 18 volume boxes byte for byte. The experiment is offline. No edited part was saved.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/4d0181a9ea9137570360687093571a07708fc45c/formats/h243.md">Try the example at 4d0181a</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="window244"><summary>Can we reproduce all 49 missing spline limits?</summary>
+<p>Yes, on the 13 parts in this comparison. We calculated two bounds on each span of the surface and kept their overlap. With the saved fields cleared, the writer restored every byte in 50 loop boxes and 21 group boxes for 18 volumes.</p>
+<p>The same rule matched 60,516 more loop boxes, including repeats. Of those, 59,933 were in 26 other files. This wider check covers full surfaces. The eight trimmed examples still need an independent comparison.</p>
+<p>Moving one control point up by a millimeter passed the geometry checks on all 14 eligible volumes. Five larger moves failed because the calculated volume was zero or negative. These trials used copies in memory. No CATPart was saved or reopened.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/b0219ac57b610f5e35cc372d5cfa189ffd5e3554/formats/h244.md">Reproduce the tests at b0219ac</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>

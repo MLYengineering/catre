@@ -404,6 +404,12 @@ These are open questions we raised with other projects. A link records a questio
   The [knot window test](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290027760)
   and [geometry comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290129420)
   give separate counts for calculated extents and saved bytes.
+* [H-244 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290534953)
+  gives the [span calculation and detached writer](https://github.com/MLYengineering/catre/blob/b0219ac57b610f5e35cc372d5cfa189ffd5e3554/formats/h244.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [document split](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290666323)
+  separates repeated loops from carriers. The [edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290703146)
+  report the five refusals as well as the accepted changes.
 
 ## Source material for reading and writing
 
