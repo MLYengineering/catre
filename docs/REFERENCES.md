@@ -446,6 +446,12 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-228](../formats/h228.md) reuses A29, A28 and A16 from
+[M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
+(CERN-OHL-W-2.0 repository notice). Check the three STEP digests
+against the H-221 manifest. The [separate Hole constraint control](../examples/interop/hole_axis228.py)
+uses only synthetic dimensions and runs in memory.
+
 [H-222](../formats/h222.md) reuses B09,
 [Source Robotics, Jaw_plate.STEP](https://github.com/Source-Robotics/SSG-48-adaptive-electric-gripper/tree/d2b5f6a081e678145433f531055852dfdb2a6641/STEP%20files/Jaws)
 (CERN-OHL-S-2.0 repository notice), and B10,

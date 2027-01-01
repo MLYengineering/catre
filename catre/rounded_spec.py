@@ -79,10 +79,12 @@ def _outline(base, objects, links, drivers):
         links.append(_link(base, 28, (15, 2), items))
 
 
-def _start(block, identity, plan, extra=()):
+def _start(block, identity, plan, extra=(), *, long_series=False):
     groups = tuple((i, Through(*b.center, b.diameter)) for i, b in enumerate(plan.bores, 1))
     feature_groups.validate_groups(groups)
-    need(1 <= len(groups) <= 4, 'expected one to four through Holes')
+    # validate_groups checks the common one-to-seven bound. The signed
+    # re-entrant outline still reserves IDs for only four Hole groups.
+    need(long_series or len(groups) <= 4, 'expected one to four through Holes')
     feature_groups._validate_cuts(block, None, groups)
     names = (PREFIX+vocabulary(False)+('Sketch_Block', 'Pad_Block', '2DCircle', 'Circle',
              'Center', 'Radius', radius.DIM, radius.AXIS, 'Offset') + extra
@@ -99,7 +101,7 @@ def _start(block, identity, plan, extra=()):
 def compose(block, *, identity, plan, tangencies=False, constrain_outline=False):
     from . import rounded_sketch
 
-    groups, words, base, root = _start(block, identity, plan)
+    groups, words, base, root = _start(block, identity, plan, long_series=True)
     dimensions = [(74+4*i, base.ident+71+4*i) for i in range(4)]
     tangents = ()
     if tangencies:
@@ -140,4 +142,8 @@ def _finish(block, groups, words, base, root, objects, links):
     links[:14] = references(base, root, members)[:14]
     need(len(objects) == len(links), 'incomplete sketch or Hole group')
     payload = assemble(frame(4, b''.join(objects)+b'\xde')+frame(8, b''.join(links))+dictionary(words))
-    return hide_sketches(payload, private)
+    payload = hide_sketches(payload, private)
+    if len(groups) > 4:
+        recovered, window = feature_groups._check_bindings(payload, members, positioned=True)
+        need(recovered == groups and window is None, 'long Hole series binding')
+    return payload

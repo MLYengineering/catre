@@ -9,6 +9,7 @@ from secrets import randbelow
 from time import time
 
 from . import machining, rounded_part, section_profile, signed_part
+from .feature_groups import MAX_THROUGH
 from .product import Identity
 from .scope import need
 
@@ -81,8 +82,8 @@ def build(plan, *, identity=None):
     """Compile and reread the entire document. The stored frame is local XY."""
     need(isinstance(plan, machining.Plan) and isinstance(plan.section, tuple)
          and len(plan.section) == 6 and all(isinstance(c, section_profile.Corner) and
-         c.radius == 0 for c in plan.section) and 1 <= len(plan.bores) <= 4,
-         'expected six sharp corners and one to four through Holes')
+         c.radius == 0 for c in plan.section) and 1 <= len(plan.bores) <= MAX_THROUGH,
+         'expected six sharp corners and one to seven through Holes')
     # STEP frame rotations can introduce -0.0. The stored wire reader
     # returns +0.0 at an axis. Use the same representation from the start.
     def coordinates(pair):

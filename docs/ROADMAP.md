@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-222](../formats/h222.md) adds sharp oblique walls to the rounded and inside-turn routes. | [Preserve all rims and stored stages on longer Hole series](#next-offline-build). |
-| M6 · Regeneration | Two parts pass separate bore and exterior edits. Cutting the opposite slope preserves volume and fails the centroid check. | Check both slopes and all centers after native Update, save and fresh reopen. |
+| M5 · Construction | [H-228](../formats/h228.md) reaches seven through Holes on rounded or six-sided Pads. | [Drive sharp contours of different sizes](#next-offline-build). |
+| M6 · Regeneration | Three parts pass separate first- and last-Hole edits. The wrong center keeps the volume and fails the centroid check. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -83,15 +83,22 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Five of the nine remaining readable plans have five to seven through
-Holes and no other cuts. Start with the rounded spacer A29 (five)
-and idler plate A28 (seven) in the [H-221 sample](../state/h221.json).
-Keep the existing display precision and silhouette requirements.
-Rebuild all 14 stored stages across both originals, then reduce the
-last bore by 10% and repeat. Compare signed centers, each rim and
-each solid to the separate source cut. Stop at any lost face, missing
-rim, unintended change or residual material. Keep A14–A16 as separate
-sharp-profile tests for the same longer Hole series.
+Use one ordered sketch builder for convex five-, six- and eight-sided
+Pads. In the [H-221 sample](../state/h221.json) A14 has five sides
+and five through Holes, A15 has eight and seven. Keep A16 as the
+six-side control. Generate stable line, point, constraint and parent
+references from the edge count. Require full rank and all 14 initial
+and 14 edited stages on A14 and A15. Change the last diameter by 10%
+without the STEP. Refuse missing edges, reused IDs, displaced cuts,
+any residual face or lost rim. Retain the wrong-sketch control.
+
+### Completed offline · longer Hole series
+
+[H-228](../formats/h228.md) adds the spacer, idler plate and T plate.
+All 40 original and edited stages agree with separate construction.
+A second reconstruction agrees in material but fails the additional
+box comparison in 38. The three selected cases bring the prior
+sample to 13 offline transfers out of 61. No native session.
 
 ### Completed offline · driven slopes
 

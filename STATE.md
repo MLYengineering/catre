@@ -138,6 +138,15 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Longer Hole series, [H-228](formats/h228.md).** A29, A28 and A16
+keep five, seven and five through Holes respectively. All three pass
+separate first- and last-bore edits offline. The last edit preserves
+all earlier CGM records. All 40 stored stages agree with independent
+construction. The additional sewn surface comparison still fails the
+box test on 38. A synthetic wrong sketch passes 42 numerical fits.
+The three targeted cases bring the H-221 sample to 13 transfers out
+of 61. Native editing and wide display support remain unverified in CATIA.
+
 **Oblique edges, [H-222](formats/h222.md).** M5.13 reconstructs the
 gripper jaw and encoder plate as six-line Pads and positioned Holes.
 The two original parts, two smaller bores and two moved vertices all
@@ -405,9 +414,10 @@ the tangent constraint build offline. [H-214](formats/h214.md) drives
 the signed outline. [H-218](formats/h218.md) builds the fitted
 eight-turn plate and its display. [H-221](formats/h221.md) isolates
 the box effect and transfers that writer to two more mounts.
-[H-222](formats/h222.md) adds the two oblique parts. Next verify
-[five and seven through Holes](docs/ROADMAP.md#next-offline-build)
-on A29 and A28 including every rim and intermediate shell.
+[H-222](formats/h222.md) adds two oblique parts.
+[H-228](formats/h228.md) extends both routes to seven Holes.
+Next vary the number of sharp edges and verify
+[the five- and eight-sided plates](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

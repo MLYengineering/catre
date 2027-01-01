@@ -231,7 +231,7 @@ def with_display(raw,*,variant="original"):
         mesh=shell(r[20].payload,r[23].payload,half_steps=resolution,sag=sag,min_steps=minimum)
     if variant in ('curved','rounded'):
         from .curved_display import components
-        data=pack_components(components(mesh),a,ticks)
+        data=pack_components(components(mesh,section=variant=='rounded'),a,ticks)
     else:
         data=nested(mesh,a,ticks,split=variant!='original')
     uid=Identity(epoch+a.elapsed,nonce)

@@ -1,4 +1,4 @@
-"""Opt-in R21 Pad with four tangent corners and one to four positioned through Holes.
+"""Opt-in R21 Pad with four tangent corners and one to seven positioned through Holes.
 
 A CATPart carries its own local geometry. No STEP file or dimension sidecar is
 needed to inspect or edit. The writer regenerates the tangent transitions.
@@ -16,9 +16,11 @@ from . import body_modes, cgm_check, display, q2, radius, rounded_check, rounded
 from . import rounded_spec, section_cgm, section_display, section_result, section_wire, structure_check
 from .check_document import read_regions
 from .document import project
+from .k59_measure import single
 from .lineage import confirmed
 from .machining import Plan
 from .mounting_io import MAX_BYTES
+from .feature_groups import MAX_THROUGH
 from .product import Identity
 from .scope import need
 from .section_profile import Corner
@@ -27,7 +29,7 @@ from .spec_stream import parse
 
 def _render(plan, identity, *, tangencies=False, constrain_outline=False):
     block = section_cgm._stock(plan)
-    need(1 <= len(plan.bores) <= 4, 'expected one to four through Holes')
+    need(1 <= len(plan.bores) <= MAX_THROUGH, 'expected one to seven through Holes')
     journal = section_cgm.journal(plan)
     counter = 146+60*(len(plan.bores)-1)
     entries = project(identity, 'M5_11.CATPart', block, check=parse,
@@ -94,6 +96,9 @@ def _read(raw, regions):
     chain = confirmed(spec, graph)
     mesh = section_display._measure(regions[36].payload, stages[-1], chain[-1].result)
     need(all(mesh[k] == body[k] for k in ('vertices', 'edges', 'faces')), 'display topology')
+    if len(plan.bores) > 4:
+        bores = sorted(list(map(single, (*b.center, b.diameter))) for b in plan.bores)
+        need(mesh['bores'] == bores, 'stale long-series display geometry')
     structure = structure_check.check(raw)
     need(structure['operations'] == [c.kind for c in chain], 'feature order')
     editable = dimensions(plan, constrain_outline='outline_constraints' in profile)
@@ -135,6 +140,10 @@ def build(plan, *, identity=None, tangencies=False, constrain_outline=False):
          and all(isinstance(c, Corner) and isinstance(c.xy, tuple) and len(c.xy) == 2
                  and all(type(v) in (float, int) for v in c.xy) for c in plan.section),
          'expected four rounded corners')
+    # A rotated input can supply -0.0 on an axis. The coincidence
+    # constraint and the replayed position both use positive zero.
+    plan = replace(plan, bores=tuple(replace(b, center=tuple(0. if x == 0 else x for x in b.center))
+                                     for b in plan.bores))
     corners = plan.section
     area = sum(a.xy[0]*b.xy[1]-a.xy[1]*b.xy[0]
                for a, b in zip(corners, corners[1:]+corners[:1]))

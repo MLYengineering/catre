@@ -103,7 +103,7 @@ def _cap(book, plane, paths):
             need(loop[0][3] == loop[1][3] and a.span != b.span, 'incomplete bore')
             x, y, r = a.circle
             holes.append((x, y, 2*r))
-    need(len(holes) <= 4, 'too many through bores')
+    need(len(holes) <= (7 if len(paths[0][1]) in (6, 8) else 4), 'too many through bores')
     return rims, sorted(holes)
 
 
@@ -252,7 +252,7 @@ def _wall(book, surface, loop, bore, base, top, height):
 
 
 def read(cgm, solid):
-    """Read one section extrusion with zero to four circular through bores."""
+    """Read one section extrusion with up to seven circular through bores."""
     book = objects(cgm)
     shell = solid
     for kind in (91, 101, 96):

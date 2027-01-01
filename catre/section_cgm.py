@@ -18,7 +18,7 @@ from .through63 import Through
 
 def _stock(plan, *, signed=False, polygon=False):
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
-         and len(plan.bores) <= 4, 'expected a Pad with up to four bores only')
+         and len(plan.bores) <= len(mixed_geometry._WIRES), 'expected a Pad with up to seven bores only')
     counts = (6,) if polygon else (4, 6, 8) if signed else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
@@ -33,6 +33,7 @@ def _stock(plan, *, signed=False, polygon=False):
     if polygon:
         section_wire.polygon_lines(points)
         return block
+    need(len(points) == 4 or len(plan.bores) <= 4, 'expected at most four bores on a stepped Pad')
     # Do not let an excessive setback reverse a side. Check each local
     # tangent and the winding before writing a byte.
     area = 0.

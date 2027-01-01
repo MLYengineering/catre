@@ -1,4 +1,4 @@
-"""H-184. The eight-edge base and its positioned axial cuts share one history."""
+"""One section Pad and its positioned axial cuts share a bounded history."""
 from functools import partial
 
 from . import k1, mixed_geometry
@@ -28,7 +28,7 @@ def verify(cgm, spec, graph):
 
 def _verify(book, spec, graph, allowed_sizes):
     chain = confirmed(spec, graph)
-    need(2 <= len(chain) <= 5 and chain[0].kind == 'Pad'
+    need(2 <= len(chain) <= 1+len(mixed_geometry._WIRES) and chain[0].kind == 'Pad'
          and all(s.kind == 'Hole' for s in chain[1:]), 'rounded feature chain')
     scopes, cells, _ = read_graph(graph)
     by_feature = {s.feature: s for s in scopes.values()}
@@ -60,6 +60,14 @@ def _verify(book, spec, graph, allowed_sizes):
     profile, pad, stock = (by_feature[k] for k in (first.sketch, first.operation, first.result))
     profile_edges = len(profile.nodes)
     need(profile_edges in allowed_sizes, 'unexpected rounded profile size')
+    need(profile_edges in (6, 8) or len(chain) <= 5, 'too many Holes on a stepped Pad')
+    # Each through Hole adds two four-body supports, its section, tool
+    # and result. Include the supports, which the solid chain alone skips.
+    cuts = len(chain)-1
+    need(len(scopes) == 10+11*cuts and len(cells) == 29+2*profile_edges+33*cuts
+         and unpack(graph, 3, 'I')[0] == max(max(cells), max(scopes)), 'history allocation count')
+    need([s.body for s in scopes.values()] == [t for t, (kind, _) in book.items() if kind == 91],
+         'history body allocation order')
     shell(pad)
     shell(stock)
     need(pad.nodes == stock.nodes and len(stock.nodes) == profile_edges+2 and pad.inputs == (profile.serial,),

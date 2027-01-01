@@ -7,7 +7,7 @@ from tools.sketch_links94 import _Sketches, UNSUPPORTED
 from .bore56 import PLANE, data_packet
 from .centering import attrs
 from .check_document import read_regions
-from .feature_groups import read_chain
+from .feature_groups import MAX_THROUGH, read_chain
 from .lineage import serial_fields
 from .scope import need
 from .spec_stream import ref
@@ -159,7 +159,8 @@ def check(raw, plan, wire):
     try:
         book = _Rounded(read_regions(raw))
         groups, window = read_chain(book.data)
-        need(window is None and 1 <= len(groups) == len(plan.bores) <= 4, 'expected one to four through Holes')
+        need(window is None and 1 <= len(groups) == len(plan.bores) <= MAX_THROUGH,
+             'expected one to seven through Holes')
         for (number, bore), ref_bore in zip(groups, plan.bores, strict=True):
             need(type(bore) is Through and ref_bore.axis == 2 and ref_bore.span is None and
                  (bore.x, bore.y, bore.diameter) == (*ref_bore.center, ref_bore.diameter),

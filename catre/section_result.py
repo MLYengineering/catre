@@ -38,7 +38,7 @@ def _bodies(book):
             sketches.append(tag)
         if child == 0x65:
             solids.append(tag)
-    need(len(sketches) == 1 and 1 <= len(solids) <= 5, 'ambiguous section bodies')
+    need(len(sketches) == 1 and 1 <= len(solids) <= 8, 'ambiguous section bodies')
     return sketches[0], tuple(solids)
 
 

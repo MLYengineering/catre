@@ -3,7 +3,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product
 from math import atan2, cos, dist, hypot, isclose, isfinite, pi, prod, sin, tau
-from struct import error as StructError
+from struct import error as StructError, unpack_from
 
 from .centered import scene_links
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
@@ -191,7 +191,8 @@ def _facet_normal(a, b, c, normal, chart):
 
 
 def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check_normals=False):
-    """Decode the single-byte strip and fan runs emitted by these small layouts."""
+    """Decode byte-sized run lengths with u8 or big-endian u16 point ranks."""
+    width = 2 if len(points) >= 255 else 1
     need(scene[p+4:p+8] in (bytes.fromhex('00 03 02 0a'), bytes.fromhex('00 04 02 0a')) and scene[p+8] == len(faces),
          'display face count')
     p += 9
@@ -212,23 +213,26 @@ def _triangles(scene, p, faces, points, top, floor_ranks, window_faces, *, check
             need(not chart and unpack(scene, p+8, '3f') == normal, 'display rectangular Pocket normal')
         p += 8 if chart else 20
         sizes = scene[p:p+runs]
-        need(len(sizes) == runs and min(sizes) >= 3 and sum(sizes) == total
-             and p+runs+total <= len(scene), 'display strip lengths')
+        need(len(sizes) == runs and min(sizes) >= 3 and max(sizes) < 255 and sum(sizes) == total
+             and p+runs+width*total <= len(scene), 'display strip lengths')
         p += runs
+        refs = unpack_from(f'>{total}H', scene, p) if width == 2 else scene[p:p+total]
+        p += width*total
+        need(max(refs) < len(points), 'display index')
         if face in floor_ranks:
-            need(set(scene[p:p+total]) == floor_ranks[face], 'display floor location')
+            need(set(refs) == floor_ranks[face], 'display floor location')
         if face in window_faces:
             expected = {tuple(map(single, pt)) for pt in side}
-            actual = {points[i] for i in scene[p:p+total]}
+            actual = {points[i] for i in refs}
             if all(pt[2] == 0 for pt in side):
                 need(expected <= actual and all(pt[2] == 0 for pt in actual),
                      'display rectangular Pocket entrance')
             elif face not in floor_ranks:
                 need(expected == actual and total == 4, 'display rectangular Pocket location')
+        offset = 0
         for size in sizes:
-            ids = scene[p:p+size]
-            p += size
-            need(max(ids) < len(points), 'display index')
+            ids = refs[offset:offset+size]
+            offset += size
             for i in range(2, size):
                 tri = (ids[0] if kind == 76 else ids[i-2], ids[i-1], ids[i])
                 if kind != 76 and i % 2:

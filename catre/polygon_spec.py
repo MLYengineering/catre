@@ -48,15 +48,16 @@ def _rules(path):
 
 def compose(block, *, identity, plan):
     path = _path(plan)
-    groups, words, base, root = rounded_spec._start(block, identity, plan)
+    groups, words, base, root = rounded_spec._start(block, identity, plan, long_series=True)
     plain = specification(block, base, 'Sketch_Block', 'Pad_Block', base.stamp-13, base.group)
     rows = dict(enumerate(plain.values(), 15))
     rel = dict(enumerate(profile_links(base), 15))
     key = base.ref
 
     def oid(s):
-        # The four Hole groups reserve IDs through base+321.
-        return base.ident+400+s
+        # Hole 7 starts at base+453, the first extended sketch ID in
+        # the short layout. Reserve through base+501 on longer series.
+        return base.ident+(500 if len(groups) > 4 else 400)+s
 
     def add(s, ordinal, kind, role, code, ident, attrs, items):
         rule = kind == 'ConstraintDYS'

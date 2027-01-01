@@ -26,36 +26,42 @@ def mesh(cgm, solid, feature):
     # Validate that second embedding even where the mesh borrows wall points.
     report = read_solid(cgm, solid)
     result = SimpleNamespace(body=solid, feature=feature)
+    wide = 5 <= len(report['holes']) <= 7
     if len(report['ring']['edges']) == 6:
         need(report['holes'], 'sharp section display requires a bore')
-        return _tessellate(cgm, result, 24, SAG, 12, sharp_section=True)
+        return _tessellate(cgm, result, 24, SAG, 12, sharp_section=True, wide=wide)
     if len(report['ring']['edges']) > 8:
         # With more bends choose chords by sag, keeping every quadrant
         # extremum. Refuse overflow rather than increasing the sag to fit.
         return _tessellate(cgm, result, 24, _CONCAVE_SAG, 8, rounded_section=True)
     # Keep the existing six chords per quadrant on the four-bore riser.
-    return _tessellate(cgm, result, 24, SAG, 12, rounded_section=True)
+    return _tessellate(cgm, result, 24, SAG, 12, rounded_section=True, wide=wide)
 
 
 def _encode(cgm, solid, feature):
     uid = Identity(1600000000, 181)
     ticks = (uid.epoch + uid.elapsed + 11644473600)*10_000_000
-    return pack_components(components(mesh(cgm, solid, feature)), uid, ticks)
+    return pack_components(components(mesh(cgm, solid, feature), section=True), uid, ticks)
 
 
 def _samples(scene):
     """Cylinder samples have per-point normals. Sharp corners use the face normals."""
     def length(p):
+        need(p < len(scene), 'truncated section count')
         return (count(scene, p+1), p+5) if scene[p] == 255 else (scene[p], p+1)
 
     need(scene[187:192] == bytes.fromhex('ffff020001'), 'section point table')
-    n, m = unpack(scene, 192, '2B')
-    need(0 < m <= n < 255 and n-m in (0, 12), 'section normal coverage')
-    words, p = length(198+(n+3)//4)
+    n, p = length(192)
+    m, p = length(p)
+    need(0 < m <= n <= 65535 and n-m in (0, 12) and scene[p:p+4] == bytes(4),
+         'section normal coverage')
+    table = p+4
+    words, p = length(table+(n+3)//4)
     end = p+4*words
+    need(end <= len(scene), 'truncated section points')
     points = []
     for i in range(n):
-        code = (scene[198+i//4] >> (2*(i%4))) & 3
+        code = (scene[table+i//4] >> (2*(i%4))) & 3
         need(code != 1, 'section point prefix')
         size = (3, 0, 1, 2)[code]
         # The previous point starts at the origin. A bore touching X=0
@@ -67,6 +73,7 @@ def _samples(scene):
     size, p = length(p)
     need(size == 2*m, 'section normal count')
     masks = p+2*size
+    need(masks+(m+1)//2 <= len(scene), 'truncated section normals')
     normals = []
     for i in range(m):
         flag = (scene[masks+i//2] >> (4*(i%2))) & 15
@@ -154,6 +161,8 @@ def _measure(data, solid, feature):
         material.update(topology)
     elif len(topology['signed_quarters']) > 4:
         need(maximum <= _CONCAVE_SAG, 'section display sag')
+        material.update(topology)
+    elif len(topology['bores']) > 4:
         material.update(topology)
     return dict(**material, samples=len(points), triangles=len(triangles),
                 faces=len(faces), edges=len(edges), vertices=len(vertices), normals=len(smooth),

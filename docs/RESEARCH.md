@@ -366,6 +366,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-228](../formats/h228.md) · Offline candidate. Two rounded plates
+and a six-sided T plate transfer from STEP and support last-Hole edits
+without the source. Forty stored stages agree with separate solids.
+The chart reader also agrees in material and fails 38 strict bounds
+checks. Redirecting one Y target preserves 42 geometric fits. The
+binding check catches it. No new native session.
+
 [H-222](../formats/h222.md) · Offline candidate. Two selected
 H-221 refusals now yield six straight sketch lines and through Holes.
 Separate diameter and contour edits agree with cuts on the input.

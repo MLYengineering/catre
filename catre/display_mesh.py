@@ -175,7 +175,7 @@ def _sharp_anchors(book, nodes):
     return starts
 
 
-def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_section=False):
+def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_section=False,wide=False):
     """Tessellate planar faces, half-turn bores and optional quarter-turn trims."""
     book=objects(cgm)
     root=result.body
@@ -261,7 +261,8 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
         strip=[v for pair in zip(bottom,top) for v in (pair if flip[f] else pair[::-1])]
         walls[f]=(x,y,r)
         faces[f]=[strip]
-    if rounded_section:need(len(radials)<255,'8-bit display rank limit')
+    if (rounded_section or sharp_section) and not wide:
+        need(len(radials)+len(anchors)<255,'8-bit display rank limit')
     for f,paths in nodes.items():
         contours=[]
         for su,loop in paths:

@@ -34,15 +34,20 @@ def positions(points,radials):
     return raw+count(2*n)+values+codes
 
 
-def components(mesh):
+def components(mesh,*,section=False):
     solid,vertices,edges,uses,faces,radials,walls=mesh
     need(walls and radials,'requires curved surface')
     need(len(faces)<255,'small models only')
     pts={v for edge in edges.values() for v in edge}
     points=sorted(radials)+sorted(pts-set(radials))
-    need(set(points)==pts and len(points)<255,'unsupported points')
+    wide=len(points)>=255
+    need(set(points)==pts and (not wide or section and len(points)<=65535),'unsupported points')
     rank={v:i for i,v in enumerate(points)}
-    def ids(seq):return bytes(rank[v] for v in seq)
+    # Lengths count references. Only the point ranks in the face and edge
+    # runs grow to big-endian pairs. The face pairs in SurfacicReps stay u8.
+    def ids(seq):
+        refs=(rank[v] for v in seq)
+        return pack(f'>{len(seq)}H',*refs) if wide else bytes(refs)
     lo,hi,mid,_,radius=box(points)
     signs={}
     for tag,(cx,cy,r) in walls.items():
