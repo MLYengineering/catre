@@ -1,0 +1,865 @@
+{
+  "exchange": {
+    "states": 3,
+    "kernel_states": 3,
+    "ocp": "7.8.1.1",
+    "rust_states": 3,
+    "rust_holes": 9,
+    "refused_single_moves": 2,
+    "joint_reversal": true,
+    "volume_mm3": 385711.284059,
+    "centroid_x_mm": [
+      -0.02138045,
+      0.00916305,
+      0.00916305
+    ],
+    "equal_rims": true,
+    "wrong_edit_refused": true,
+    "native_edit_verified": false
+  },
+  "summary": {
+    "selections": 52,
+    "depth_edits": 54,
+    "depth_reversals": 54,
+    "removals": 96,
+    "reinsertions": 96,
+    "states": 106,
+    "kernel_states": 106,
+    "ocp": "7.8.1.1",
+    "rust_states": 106,
+    "rust_holes": 234,
+    "native_edit_verified": false
+  },
+  "selections": [
+    {
+      "pocket": false,
+      "pattern": "--T",
+      "rows": 93,
+      "faces": 8,
+      "triangles": 208,
+      "volume_mm3": 394429.203673,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "--B",
+      "rows": 95,
+      "faces": 9,
+      "triangles": 204,
+      "volume_mm3": 395371.681469,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 70,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "-T-",
+      "rows": 93,
+      "faces": 8,
+      "triangles": 208,
+      "volume_mm3": 394429.203673,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "-TT",
+      "rows": 132,
+      "faces": 10,
+      "triangles": 404,
+      "volume_mm3": 392858.407346,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "-TB",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 109,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "-B-",
+      "rows": 95,
+      "faces": 9,
+      "triangles": 204,
+      "volume_mm3": 395371.681469,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 70,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "-BT",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 70,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "-BB",
+      "rows": 136,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 394743.362939,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 70,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 111,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "T--",
+      "rows": 93,
+      "faces": 8,
+      "triangles": 208,
+      "volume_mm3": 394429.203673,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "T-T",
+      "rows": 132,
+      "faces": 10,
+      "triangles": 404,
+      "volume_mm3": 392858.407346,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "T-B",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 109,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "TT-",
+      "rows": 132,
+      "faces": 10,
+      "triangles": 404,
+      "volume_mm3": 392858.407346,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "TTT",
+      "rows": 171,
+      "faces": 12,
+      "triangles": 504,
+      "volume_mm3": 391287.61102,
+      "edited_depths": []
+    },
+    {
+      "pocket": false,
+      "pattern": "TTB",
+      "rows": 173,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 392230.088816,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 148,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "TB-",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "TBT",
+      "rows": 173,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 392230.088816,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "TBB",
+      "rows": 175,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 393172.566612,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 109,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 150,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "B--",
+      "rows": 95,
+      "faces": 9,
+      "triangles": 204,
+      "volume_mm3": 395371.681469,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "B-T",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "B-B",
+      "rows": 136,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 394743.362939,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 111,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BT-",
+      "rows": 134,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 393800.885142,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BTT",
+      "rows": 173,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 392230.088816,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BTB",
+      "rows": 175,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 393172.566612,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 150,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BB-",
+      "rows": 136,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 394743.362939,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 111,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BBT",
+      "rows": 175,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 393172.566612,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 111,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": false,
+      "pattern": "BBB",
+      "rows": 177,
+      "faces": 15,
+      "triangles": 492,
+      "volume_mm3": 394115.044408,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 70,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 111,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 152,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "--T",
+      "rows": 120,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 387360.620203,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "--B",
+      "rows": 122,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 388303.097999,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 97,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "-T-",
+      "rows": 120,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 387360.620203,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "-TT",
+      "rows": 159,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 385789.823876,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "-TB",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 136,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "-B-",
+      "rows": 122,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 388303.097999,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 97,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "-BT",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 97,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "-BB",
+      "rows": 163,
+      "faces": 15,
+      "triangles": 492,
+      "volume_mm3": 387674.779468,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 97,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 138,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "T--",
+      "rows": 120,
+      "faces": 11,
+      "triangles": 400,
+      "volume_mm3": 387360.620203,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "T-T",
+      "rows": 159,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 385789.823876,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "T-B",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 136,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "TT-",
+      "rows": 159,
+      "faces": 13,
+      "triangles": 500,
+      "volume_mm3": 385789.823876,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "TTT",
+      "rows": 198,
+      "faces": 15,
+      "triangles": 472,
+      "volume_mm3": 384219.027549,
+      "edited_depths": []
+    },
+    {
+      "pocket": true,
+      "pattern": "TTB",
+      "rows": 200,
+      "faces": 16,
+      "triangles": 468,
+      "volume_mm3": 385161.505345,
+      "edited_depths": [
+        {
+          "number": 3,
+          "row": 175,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "TB-",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "TBT",
+      "rows": 200,
+      "faces": 16,
+      "triangles": 468,
+      "volume_mm3": 385161.505345,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "TBB",
+      "rows": 202,
+      "faces": 17,
+      "triangles": 464,
+      "volume_mm3": 386103.983141,
+      "edited_depths": [
+        {
+          "number": 2,
+          "row": 136,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 177,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "B--",
+      "rows": 122,
+      "faces": 12,
+      "triangles": 396,
+      "volume_mm3": 388303.097999,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "B-T",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "B-B",
+      "rows": 163,
+      "faces": 15,
+      "triangles": 492,
+      "volume_mm3": 387674.779468,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 138,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BT-",
+      "rows": 161,
+      "faces": 14,
+      "triangles": 496,
+      "volume_mm3": 386732.301672,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BTT",
+      "rows": 200,
+      "faces": 16,
+      "triangles": 468,
+      "volume_mm3": 385161.505345,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BTB",
+      "rows": 202,
+      "faces": 17,
+      "triangles": 464,
+      "volume_mm3": 386103.983141,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 177,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BB-",
+      "rows": 163,
+      "faces": 15,
+      "triangles": 492,
+      "volume_mm3": 387674.779468,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 138,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BBT",
+      "rows": 202,
+      "faces": 17,
+      "triangles": 464,
+      "volume_mm3": 386103.983141,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 138,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        }
+      ]
+    },
+    {
+      "pocket": true,
+      "pattern": "BBB",
+      "rows": 204,
+      "faces": 18,
+      "triangles": 460,
+      "volume_mm3": 387046.460937,
+      "edited_depths": [
+        {
+          "number": 1,
+          "row": 97,
+          "local_id": 4204,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 2,
+          "row": 138,
+          "local_id": 4264,
+          "depth_mm": 13.0
+        },
+        {
+          "number": 3,
+          "row": 179,
+          "local_id": 4324,
+          "depth_mm": 13.0
+        }
+      ]
+    }
+  ]
+}

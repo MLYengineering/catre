@@ -1,0 +1,404 @@
+{
+  "before": {
+    "design_mm": {
+      "width": 180,
+      "length": 110,
+      "height": 20,
+      "pocket": [
+        50,
+        30,
+        6
+      ],
+      "hole": [
+        -65,
+        24,
+        10,
+        8
+      ],
+      "second": [
+        -35,
+        24,
+        10,
+        13
+      ],
+      "third": [
+        54,
+        18,
+        10
+      ]
+    },
+    "volume_mm3": 383779.86753,
+    "centroid_mm": [
+      -0.02148805,
+      -0.17681595,
+      10.1832912
+    ],
+    "rims": [
+      [
+        -65.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -65.0,
+        24.0,
+        5.0,
+        8.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        13.0
+      ],
+      [
+        54.0,
+        18.0,
+        5.0,
+        0.0
+      ],
+      [
+        54.0,
+        18.0,
+        5.0,
+        20.0
+      ]
+    ],
+    "corners": [
+      [
+        -25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        -15.0,
+        6.0
+      ],
+      [
+        -25.0,
+        15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        15.0,
+        6.0
+      ],
+      [
+        25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        25.0,
+        -15.0,
+        6.0
+      ],
+      [
+        25.0,
+        15.0,
+        0.0
+      ],
+      [
+        25.0,
+        15.0,
+        6.0
+      ]
+    ],
+    "faces": 19,
+    "triangles": 464,
+    "display_mm3": 383796.190864,
+    "objects": 215,
+    "ocp": "7.8.1.1",
+    "rust_bindings_checked": true
+  },
+  "after": {
+    "design_mm": {
+      "width": 180,
+      "length": 110,
+      "height": 24,
+      "pocket": [
+        50,
+        30,
+        9
+      ],
+      "hole": [
+        -65,
+        24,
+        10,
+        12
+      ],
+      "second": [
+        -35,
+        24,
+        10,
+        13
+      ],
+      "third": [
+        54,
+        18,
+        10
+      ]
+    },
+    "volume_mm3": 457851.548999,
+    "centroid_mm": [
+      -0.01046393,
+      -0.17702919,
+      12.24575753
+    ],
+    "rims": [
+      [
+        -65.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -65.0,
+        24.0,
+        5.0,
+        12.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        13.0
+      ],
+      [
+        54.0,
+        18.0,
+        5.0,
+        0.0
+      ],
+      [
+        54.0,
+        18.0,
+        5.0,
+        24.0
+      ]
+    ],
+    "corners": [
+      [
+        -25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        -25.0,
+        15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        15.0,
+        9.0
+      ],
+      [
+        25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        25.0,
+        15.0,
+        0.0
+      ],
+      [
+        25.0,
+        15.0,
+        9.0
+      ]
+    ],
+    "faces": 19,
+    "triangles": 464,
+    "display_mm3": 457871.057382,
+    "objects": 215,
+    "ocp": "7.8.1.1",
+    "rust_bindings_checked": true
+  },
+  "changed_mm": {
+    "pad.height": 24,
+    "pocket.depth": 9,
+    "hole1.depth": 12
+  },
+  "fixed_drivers": 12,
+  "stable_hole_ids": 33,
+  "byte_reversal": true,
+  "byte_reinsertion": true,
+  "rejected": {
+    "old_pocket_floor": {
+      "CGM": "CGM stock or rectangular Pocket",
+      "display": "display rectangular Pocket corners"
+    },
+    "old_pad_and_exit": {
+      "CGM": "CGM floor",
+      "display": "display wall chart"
+    },
+    "rotated_pocket": {
+      "CGM": "CGM stock or rectangular Pocket",
+      "display": "display rectangular Pocket corners"
+    }
+  },
+  "native_edit_verified": false,
+  "selections": {
+    "cases": [
+      {
+        "pattern": "--B",
+        "faces": 14,
+        "volume_mm3": 386136.06202
+      },
+      {
+        "pattern": "--T",
+        "faces": 13,
+        "volume_mm3": 385429.203673
+      },
+      {
+        "pattern": "-B-",
+        "faces": 14,
+        "volume_mm3": 385978.982388
+      },
+      {
+        "pattern": "-BB",
+        "faces": 17,
+        "volume_mm3": 385115.044408
+      },
+      {
+        "pattern": "-BT",
+        "faces": 16,
+        "volume_mm3": 384408.186061
+      },
+      {
+        "pattern": "-T-",
+        "faces": 13,
+        "volume_mm3": 385429.203673
+      },
+      {
+        "pattern": "-TB",
+        "faces": 16,
+        "volume_mm3": 384565.265693
+      },
+      {
+        "pattern": "-TT",
+        "faces": 15,
+        "volume_mm3": 383858.407346
+      },
+      {
+        "pattern": "B--",
+        "faces": 14,
+        "volume_mm3": 386371.681469
+      },
+      {
+        "pattern": "B-B",
+        "faces": 17,
+        "volume_mm3": 385507.74349
+      },
+      {
+        "pattern": "B-T",
+        "faces": 16,
+        "volume_mm3": 384800.885142
+      },
+      {
+        "pattern": "BB-",
+        "faces": 17,
+        "volume_mm3": 385350.663857
+      },
+      {
+        "pattern": "BBB",
+        "faces": 20,
+        "volume_mm3": 384486.725877
+      },
+      {
+        "pattern": "BBT",
+        "faces": 19,
+        "volume_mm3": 383779.86753
+      },
+      {
+        "pattern": "BT-",
+        "faces": 16,
+        "volume_mm3": 384800.885142
+      },
+      {
+        "pattern": "BTB",
+        "faces": 19,
+        "volume_mm3": 383936.947163
+      },
+      {
+        "pattern": "BTT",
+        "faces": 18,
+        "volume_mm3": 383230.088816
+      },
+      {
+        "pattern": "T--",
+        "faces": 13,
+        "volume_mm3": 385429.203673
+      },
+      {
+        "pattern": "T-B",
+        "faces": 16,
+        "volume_mm3": 384565.265693
+      },
+      {
+        "pattern": "T-T",
+        "faces": 15,
+        "volume_mm3": 383858.407346
+      },
+      {
+        "pattern": "TB-",
+        "faces": 16,
+        "volume_mm3": 384408.186061
+      },
+      {
+        "pattern": "TBB",
+        "faces": 19,
+        "volume_mm3": 383544.248081
+      },
+      {
+        "pattern": "TBT",
+        "faces": 18,
+        "volume_mm3": 382837.389734
+      },
+      {
+        "pattern": "TT-",
+        "faces": 15,
+        "volume_mm3": 383858.407346
+      },
+      {
+        "pattern": "TTB",
+        "faces": 18,
+        "volume_mm3": 382994.469367
+      },
+      {
+        "pattern": "TTT",
+        "faces": 17,
+        "volume_mm3": 382287.61102
+      }
+    ],
+    "kernel_checked": true,
+    "rust_bindings_checked": true
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "hypothesis": "H-184",
+  "part": "PixiePlacer Z-axis riser",
+  "source_sha256": "77ee72926f4f65e7b130ec308e11c5b3b198ce23ce59afc8d8d8589196fe9212",
+  "kernel": "OCP 7.8.1.1",
+  "triangulator": "SciPy 1.17.0",
+  "readers": [
+    "cadmpeg 1fed334",
+    "catpart-parser 231d154"
+  ],
+  "initial_document_ranges": {
+    "CATPrtCont": [
+      5127,
+      47722
+    ],
+    "CGMGeom": [
+      48585,
+      76355
+    ],
+    "CATMFBRP": [
+      76737,
+      86886
+    ],
+    "CATBRepModeContainer": [
+      87848,
+      88404
+    ],
+    "CATCGRCont": [
+      90271,
+      100996
+    ]
+  },
+  "initial_mm": {
+    "pad.height": 6.0,
+    "round1.radius": 2.0,
+    "round2.radius": 2.0,
+    "round3.radius": 2.0,
+    "round4.radius": 2.0,
+    "bore1.diameter": 3.2,
+    "bore2.diameter": 3.2,
+    "bore3.diameter": 3.2,
+    "bore4.diameter": 3.2,
+    "bore1.offset_x": 10.0,
+    "bore1.offset_y": 10.0,
+    "bore2.offset_x": 10.0,
+    "bore2.offset_y": 10.0,
+    "bore3.offset_x": 10.0,
+    "bore3.offset_y": 10.0,
+    "bore4.offset_x": 10.0,
+    "bore4.offset_y": 10.0
+  },
+  "step_return_matching_dimensions": 17,
+  "step_return_residual_mm3": 0.0,
+  "input": "STEP",
+  "native_edit_verified": false,
+  "tangent_constraint_verified": false,
+  "source_pose": {
+    "volume_mm3": 6102.578771049515,
+    "centroid_mm": [
+      8.999999999999996,
+      2.1358212770562978e-13,
+      64.99999999999977
+    ],
+    "symmetric_difference_mm3": 0.0,
+    "volume_tolerance_mm3": 1e-06
+  },
+  "states": {
+    "before": {
+      "changed": {},
+      "bytes": 116744,
+      "material": {
+        "volume_mm3": 6102.578771049599,
+        "centroid_mm": [
+          4.191594971082055e-16,
+          2.794396647388037e-16,
+          2.9999999999999987
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "mesh_mm3": 6103.917602609035,
+      "checked_normals": 248,
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      },
+      "step_export_residual_mm3": 0.0
+    },
+    "lower_left": {
+      "changed": {
+        "round1.radius": 2.5
+      },
+      "bytes": 116783,
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          0.008261050971389482,
+          0.006527435003894028,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "mesh_mm3": 6100.899771805343,
+      "checked_normals": 248,
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      },
+      "step_export_residual_mm3": 0.0
+    },
+    "corner_and_bore": {
+      "changed": {
+        "round1.radius": 2.5,
+        "bore1.diameter": 3.5
+      },
+      "bytes": 116834,
+      "material": {
+        "volume_mm3": 6090.20974440489,
+        "centroid_mm": [
+          0.023826568473773253,
+          0.022090256270682236,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "mesh_mm3": 6091.535691766934,
+      "checked_normals": 248,
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      },
+      "step_export_residual_mm3": 0.0
+    },
+    "other_corner": {
+      "changed": {
+        "round3.radius": 2.5
+      },
+      "bytes": 116765,
+      "material": {
+        "volume_mm3": 6099.681646255464,
+        "centroid_mm": [
+          -0.008261050971390675,
+          0.0065274350038945035,
+          2.999999999999999
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1e-06
+      },
+      "mesh_mm3": 6100.899771805343,
+      "checked_normals": 248,
+      "cadmpeg": {
+        "holes": 4,
+        "distances": 8,
+        "coincidences": 0,
+        "arcs": 4,
+        "radial": 4,
+        "ties": 8,
+        "cylinders": 12,
+        "faces": 18,
+        "triangles": 508,
+        "findings": 0
+      }
+    }
+  },
+  "fixed_identity_reversals": 3,
+  "wrong_corner_residuals_mm3": [
+    2.8971247941344433,
+    2.8971247941344664
+  ],
+  "wrong_display_rejected": true,
+  "stream_bytes": {
+    "CATPrtCont": 42595,
+    "CGMGeom": 27770,
+    "CATMFBRP": 10149,
+    "CATBRepModeContainer": 556,
+    "CATCGRCont": 10725
+  },
+  "cadmpeg_controls": {
+    "other_display": {
+      "findings": 0,
+      "faces": 18,
+      "meshes": 1,
+      "r25_sketch_x": [
+        -15.649999999999999
+      ],
+      "r25_surface_x": [
+        15.649999618530273
+      ]
+    },
+    "without_display": {
+      "findings": 0,
+      "faces": 0,
+      "meshes": 0,
+      "r25_sketch_x": [
+        -15.649999999999999
+      ],
+      "r25_surface_x": []
+    }
+  },
+  "topology": {
+    "vertices": 32,
+    "edges": 48,
+    "faces": 18
+  },
+  "history": {
+    "scope_count": 54,
+    "cell_count": 177,
+    "sketch_body": 201,
+    "result_bodies": [
+      474,
+      717,
+      960,
+      1203,
+      1446
+    ],
+    "face_counts": [
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "wall_parents": [
+      50,
+      49,
+      48,
+      47,
+      46,
+      45,
+      44,
+      43
+    ]
+  },
+  "structure": {
+    "rows_expected": 244,
+    "rows_checked": 244,
+    "skipped_rows": 0,
+    "opaque_rows": 0,
+    "native_edit_verified": false,
+    "h176_references_checked": 30,
+    "operations": [
+      "Pad",
+      "Hole",
+      "Hole",
+      "Hole",
+      "Hole"
+    ],
+    "owned_hole_limits": 4,
+    "ownerless_hole_limits": 4,
+    "h176_core_rows": 23,
+    "h176_missing_fields": {
+      "PRTSketch.LastReportName": 4,
+      "HoleLimit.Init": 4,
+      "HoleLimit.NewType": 4,
+      "HoleLimit.NewLength": 4,
+      "HoleLimit.NewBottomAngle": 4
+    },
+    "h176_indirect_results": 1,
+    "h176_unexpected_ownerless": 4,
+    "h176_observations": 25,
+    "h176_distinct_rows": 9
+  },
+  "profile": {
+    "sketch": 15,
+    "edges": 8,
+    "point_ties": 8,
+    "radius_constraints": 4,
+    "holes": 4,
+    "height_mm": 6.0
+  },
+  "operations": [
+    "Pad",
+    "Hole",
+    "Hole",
+    "Hole",
+    "Hole"
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "source": {
+    "design_mm": {
+      "width": 180,
+      "length": 110,
+      "height": 20,
+      "pocket": [
+        50,
+        30,
+        6
+      ],
+      "hole": [
+        -65,
+        24,
+        10,
+        8
+      ],
+      "second": [
+        -35,
+        24,
+        10,
+        13
+      ],
+      "third": [
+        10,
+        4,
+        10
+      ]
+    },
+    "volume_mm3": 384251.106428,
+    "centroid_mm": [
+      0.17067159,
+      -0.11446238,
+      10.17448174
+    ],
+    "rims": [
+      [
+        -65.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -65.0,
+        24.0,
+        5.0,
+        8.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        13.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        20.0
+      ]
+    ],
+    "corners": [
+      [
+        -25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        -15.0,
+        6.0
+      ],
+      [
+        -25.0,
+        15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        15.0,
+        6.0
+      ],
+      [
+        25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        25.0,
+        -15.0,
+        6.0
+      ],
+      [
+        25.0,
+        15.0,
+        0.0
+      ],
+      [
+        25.0,
+        15.0,
+        6.0
+      ]
+    ],
+    "faces": 19,
+    "triangles": 464,
+    "display_mm3": 384265.041074,
+    "objects": 215,
+    "ocp": "7.8.1.1",
+    "rust_bindings_checked": true,
+    "wall_z_mm": [
+      6,
+      20
+    ],
+    "replaced_floor": [
+      88,
+      261
+    ],
+    "stock_entry_carried": true
+  },
+  "pocket_only": {
+    "design_mm": {
+      "width": 180,
+      "length": 110,
+      "height": 20,
+      "pocket": [
+        50,
+        30,
+        9
+      ],
+      "hole": [
+        -65,
+        24,
+        10,
+        8
+      ],
+      "second": [
+        -35,
+        24,
+        10,
+        13
+      ],
+      "third": [
+        10,
+        4,
+        10
+      ]
+    },
+    "volume_mm3": 379986.725877,
+    "centroid_mm": [
+      0.17878767,
+      -0.11326664,
+      10.20449596
+    ],
+    "rims": [
+      [
+        -65.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -65.0,
+        24.0,
+        5.0,
+        8.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        13.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        9.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        20.0
+      ]
+    ],
+    "corners": [
+      [
+        -25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        -25.0,
+        15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        15.0,
+        9.0
+      ],
+      [
+        25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        25.0,
+        15.0,
+        0.0
+      ],
+      [
+        25.0,
+        15.0,
+        9.0
+      ]
+    ],
+    "faces": 19,
+    "triangles": 464,
+    "display_mm3": 379999.466118,
+    "objects": 215,
+    "ocp": "7.8.1.1",
+    "rust_bindings_checked": true,
+    "wall_z_mm": [
+      9,
+      20
+    ],
+    "replaced_floor": [
+      88,
+      261
+    ],
+    "stock_entry_carried": true
+  },
+  "joint": {
+    "design_mm": {
+      "width": 180,
+      "length": 110,
+      "height": 24,
+      "pocket": [
+        50,
+        30,
+        9
+      ],
+      "hole": [
+        -65,
+        24,
+        10,
+        12
+      ],
+      "second": [
+        -35,
+        24,
+        10,
+        13
+      ],
+      "third": [
+        10,
+        4,
+        10
+      ]
+    },
+    "volume_mm3": 458558.407346,
+    "centroid_mm": [
+      0.18583391,
+      -0.11304182,
+      12.2338176
+    ],
+    "rims": [
+      [
+        -65.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -65.0,
+        24.0,
+        5.0,
+        12.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        0.0
+      ],
+      [
+        -35.0,
+        24.0,
+        5.0,
+        13.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        9.0
+      ],
+      [
+        10.0,
+        4.0,
+        5.0,
+        24.0
+      ]
+    ],
+    "corners": [
+      [
+        -25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        -25.0,
+        15.0,
+        0.0
+      ],
+      [
+        -25.0,
+        15.0,
+        9.0
+      ],
+      [
+        25.0,
+        -15.0,
+        0.0
+      ],
+      [
+        25.0,
+        -15.0,
+        9.0
+      ],
+      [
+        25.0,
+        15.0,
+        0.0
+      ],
+      [
+        25.0,
+        15.0,
+        9.0
+      ]
+    ],
+    "faces": 19,
+    "triangles": 464,
+    "display_mm3": 458574.332661,
+    "objects": 215,
+    "ocp": "7.8.1.1",
+    "rust_bindings_checked": true,
+    "wall_z_mm": [
+      9,
+      24
+    ],
+    "replaced_floor": [
+      88,
+      261
+    ],
+    "stock_entry_carried": true
+  },
+  "single_removed_mm3": 4264.380551,
+  "stable_hole_ids": 33,
+  "byte_reversals": 2,
+  "stale_layers": {
+    "CGM": "CGM floor opening",
+    "display": "display wall chart"
+  },
+  "controls": {
+    "chart": {
+      "changed_bytes": 3,
+      "rejection": "display rim outside horizontal plane",
+      "cadmpeg": {
+        "findings": [],
+        "design_unchanged": true,
+        "geometry_unchanged": true,
+        "model_unchanged": true
+      }
+    },
+    "parent": {
+      "changed_bytes": 1,
+      "rejection": "cap lineage",
+      "cadmpeg": {
+        "findings": [],
+        "design_unchanged": false,
+        "geometry_unchanged": true,
+        "model_unchanged": true,
+        "original_parent": [
+          "generated",
+          "Pocket_Rect",
+          "end"
+        ],
+        "changed_parent": [
+          "modified",
+          "Bore_Blind_2",
+          null
+        ]
+      }
+    }
+  },
+  "native_edit_verified": false
+}

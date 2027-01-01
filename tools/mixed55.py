@@ -158,28 +158,52 @@ class Experiment:
              and 'Profile' not in self.nodes[i].refs, 'hole profile encoding')
         marker = base+data.index(token)
         members = [j for j in self.groups[position] if self.rows[j].kind not in ('SolveManager','SketchSupport')]
+        section = self.segment_chain(sk)
         extra = {}
         if len(members)==3:
             from catre.position import owner
             from tools.solver77 import Sketches
-            need((i,position,sk)==(93,82,106) and members==[88,118,120],'unexpected position roster')
+            # A flat-bottom section adds one line and one point before the
+            # two position constraints. Each coincidence saves a LENGTH row.
+            start = 55
+            if self.chain[1].kind == 'Pocket':
+                # The centered rectangle has a second four-line sketch and
+                # eight constraints. The circle has a single radius driver.
+                profile = self.groups[self.chain[1].sketch]
+                lines = [j for j in profile if self.rows[j].kind == '2DLine']
+                start = 95 if len(lines) == 4 else 82
+            for step in self.chain[1:]:
+                if step.operation == i:
+                    break
+                if step.kind == 'Hole':
+                    pos = self.link(step.operation, 'Sketch', 'PRTSketch')
+                    start += 39 + 2*(len(self.segment_chain(step.sketch))-2) - self.point(pos+6)['xy'].count(0)
+            shift = 2*(len(section)-2)
+            xy = self.point(position+6)['xy']
+            first = position+36+shift-int(xy[0]==0)
+            need(position == start and len(section) in (2, 3) and (i,sk)==(position+11,position+24)
+                 and members==[position+6,first,first+2-int(xy[1]==0)],
+                 'unexpected position roster')
             k = members[0]
             self.node(k,'2DPoint')
             trace = Sketches(self.s,self.base).inspect(position)
+            order = (5,6,4) if xy[0] else (6,5,4)
             need(trace['indexed'] and trace['constraints']==members[1:] and
-                 trace['types']==[33,33] and trace['children']==[87,88,86],'Hole position bindings')
+                 trace['types']==[33 if v else 34 for v in xy] and
+                 trace['children']==[position+n for n in order],
+                 'Hole position bindings')
             stream = parse(self.s)
             owner(self.s,stream,self.rows[k],(position,position))
-            for d,coord in zip(trace['dimensions'],self.point(k)['xy'],strict=True):
+            for constraint in members[1:]:
+                owner(self.s,stream,self.rows[constraint],(position,2))
+            for d,coord in zip(trace['dimensions'],[v for v in xy if v],strict=True):
                 key,val = d['constraint'],d['length']
-                owner(self.s,stream,self.rows[key],(position,2))
                 owner(self.s,stream,self.rows[val],(key,))
                 need(key==val+1 and not self.rows[val].data and d['mm']==abs(coord)>=.01,
                      'expected exact free Offset')
             extra['offsets'] = trace
         else:
             k, = members
-        section = self.segment_chain(sk)
         diameter = self.length(i, 'Diameter', 'Diameter')
         limit = self.link(i, 'StartLimit', 'HoleLimit')
         if len(section) == 2:

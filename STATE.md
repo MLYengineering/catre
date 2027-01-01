@@ -51,7 +51,73 @@ The public originals have no native edit result.
 
 **Feature groups, [H-155](formats/h155.md).** In native parts a feature is one appended group of 2 to 47 objects with a short interface. A graft needs a writer that changes lengths, which does not exist yet.
 
-**Next, in this order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
+**Generated groups.** [H-157](formats/h157.md) composes
+generated groups, rebinds the through Hole to the preceding result and
+checks the complete file. [H-158](formats/h158.md) binds two positioned
+Holes to separate predecessors. On six plates the second diameter changed
+without moving the first wall. All 18 states agreed with separate solids.
+[H-159](formats/h159.md) removes and restores the preceding Pocket with
+both Hole owners intact. Editing Hole 2 before or after removal produces
+identical bytes at fixed identity. Both paths use the same six plates.
+[H-159 companion](formats/h159-survivor.md) preserves either Hole after removing the other.
+All 24 pair restorations and 72 reverse edits matched at fixed identity.
+Replacing the surviving Hole with a new one at exactly the same point
+can leave CGM, history and display byte-identical.
+[H-162-holes](formats/h162-holes.md) stores an ordered collection of up to three
+positioned Holes. After deleting 2, the reopened file still exposes
+`hole1.*` and `hole3.*`. Widening 3 before or after removal agreed
+byte for byte at fixed identity in six cases. The separate kernel
+matched 24 states and cadmpeg resolved all 60 Hole occurrences.
+[H-162-blind](formats/h162-blind.md) adds an independent depth to
+a flat-bottom Hole 2. Open CASCADE matched 18 states and cadmpeg read
+48 Hole occurrences. All six depth reversals and all six restorations
+of the outer pair recovered the original bytes at fixed identity.
+Changing the wrong floor can remove exactly the requested volume.
+[H-163](formats/h163.md) decouples extent from number. Use `--bore`
+for each numbered cut and `edit --also` or `editor.edit_many` for
+a single rebuild from several named dimensions. All 52 selections
+reopened, all 54 depth edits reversed and 96 removals recovered the
+original bytes after reinsertion at fixed identity. The kernel matched
+106 states. cadmpeg resolved 234 Hole occurrences. Exchanging two Hole
+positions and exchanging their depths yield the same shape in the
+control. The intended owners differ. A two-byte display swap also
+escapes a triangle comparison.
+[H-166](formats/h166.md) adds a centered rectangular Pocket with
+positioned Holes. All 26 nonempty selections on one plate reopened
+and matched the OCP and cadmpeg checks. A joint edit moved three
+drivers and kept 12 fixed. The solid, display and reverse reconstruction
+passed. Rotating the Pocket preserves the volume, signed centroid and
+all six circular rims. Its corners expose the wrong cut.
+[H-168](formats/h168.md) puts the last through Hole inside the
+rectangle. Its wall spans 6–20 mm, 9–20 after an isolated depth edit
+and 9–24 after the joint edit. Both edits reversed byte for byte.
+A wrong parent can pass both saved shape checks. Verify the history
+and the face name as well as the two rims.
+Native-source insertion and native acceptance remain open.
+
+**Whole parts, [H-180](formats/h180.md).** The Modulathe head plate
+from FreeCAD survived a last-diameter edit and a separate 13-dimension
+mounting change offline. The second reader matched all twelve positions
+in the three CATParts. Wrong pitches preserve mass and centroid. The
+two [H-178-step](formats/h178-step.md) groups now give six of 24 and nine of
+ten complete round trips. The larger group includes four plain blocks.
+Seven through Holes can fit on bare stock. The 20-Hole case cannot.
+The lathe plate still needs native Edit, Update, save and reopen.
+
+**Curved riser, [H-181](formats/h181.md).** Reopen the saved CGM and
+display and edit a corner and a bore without STEP. All three inverse
+edits are byte exact. The H-182 sketch in a separate host matches the
+wire on eight edges, versus three with the wrong corner.
+
+**One rounded CATPart, [H-184](formats/h184.md).** The riser now has a
+Pad, four positioned Holes and 17 offline dimensions. It survives the
+two predicted edits and a return through STEP. It is separate from the
+two STEP groups. Next distinguish a true line–arc tangent constraint
+from eight coincident point pairs using the kinked control. The writer
+recomputes tangent points. CATIA edit, Update, save and fresh-session
+reopen remain open for this design.
+
+**Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
 
 **First native result.** On 27 December 2026 one tester ran the twin, ladder and acceptance macros unmodified in CATIA V5R21 SP0. All seven generated parts opened, updated and saved. K5.13 took the edit from R15 to R18, rebuilt to 169,021.24 mm³, and read the same after save, reopen and a restart. The twin report meets R1 to R11. The saved parts carry identifiers that the generator never writes. See the [first native run](docs/NATIVE-RUN-1.md). It is one installation and one design. The [current test plan](docs/ROADMAP.md#next-combined-test) and [Next work](#next-work) govern the next run. The historical notes below record what was known at each checkpoint.
@@ -247,6 +313,17 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 [H-120](formats/h120.md) solves the same shaft sketch and wire in memory. Increasing the axial length by 1 mm moves points 38 and 40, including changes to unreported line 43. Eight revolved wire models agree with separate cylinder and cone models. This leaves the native solid and display unchanged.
 
 ## Next work
+
+**[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
+[M4](docs/M4.md) counts distinct inputs with reversible edits and
+records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected
+edits on 394 public inputs. Native transport still comes first.
+[M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
+in fourteen layouts. [H-168](formats/h168.md) closes the offline
+through Hole case inside a Pocket. Next check a [blind end at fixed
+Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
+In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
+and check the [moving floor](formats/h168.md#native-gate) separately.
 
 **Package A · [H-150](formats/h150.md).** Use the independent attribute check on the writer's proposed specification. E11 and E12 predict the same five stale objects but disagree on the head input. Compare all ordinary attribute bodies and LENGTH suffixes. Eight generated edits would change twelve additional lengths by copying the full rebuild list. Verify the fresh identifier and clock separately. No new native run.
 

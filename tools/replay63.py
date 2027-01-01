@@ -32,7 +32,7 @@ def replay(e,record,*,positioned=False):
     rows,fields,links = through_programs(W,oid,packets,bind_mode=positioned)
     if positioned:
         from catre.position20 import bind
-        bind(W,oid,rows,fields,links)
+        bind(W,oid,rows,fields,links,record['point']['xy'])
     need(set(closure(e,op))=={table[i] for i in rows if i not in (60,61,62,63)},'wrong closure')
     result = []
     for i,(kind,role,flags,*_) in rows.items():
