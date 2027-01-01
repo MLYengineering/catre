@@ -86,15 +86,57 @@ class OutlineTests(TestCase):
         found = outline182.check(HOLED, made, 'Sketch_Block', points, wrong)
         self.assertEqual([name for name, ok in found['checks'].items() if not ok], ['every_arc_passes_where_it_was_told_to'])
 
+    SLOT = ([(-30, -40), (30, -40), (30, 40), (-30, 40)],
+            [dict(start=0, end=1, kind='line'), dict(start=1, end=2, kind='arc', via=(70, 0)),
+             dict(start=2, end=3, kind='line'), dict(start=3, end=0, kind='arc', via=(-70, 0))])
+
+    def test_a_slot_needs_two_lines_fewer(self):
+        # H-183: the plate has four lines, the slot two. Two lines go with their points and ties.
+        made, report = outline182.outline(HOLED, 'Sketch_Block', *self.SLOT, CIRCLE)
+        self.assertTrue(outline182.check(HOLED, made, 'Sketch_Block', *self.SLOT)['ok'])
+        self.assertEqual((report['rows_added'], report['rows_removed']), (10, 8))
+        doc, sketch = sketch_of(made)
+        self.assertEqual((len(sketch.lines), len(sketch.circles), len(sketch.points), len(sketch.constraints)), (2, 2, 10, 4))
+        self.assertEqual(sorted(round(c['radius'], 9) for c in sketch.circles.values()), [40.0, 40.0])
+        self.assertEqual(graft172.rows172.measure(doc.spec)['every_row_read'], 1)
+
+    def test_a_triangle_needs_one_line_fewer(self):
+        points = [(-70, -40), (70, -40), (0, 40)]
+        edges = [dict(start=i, end=(i+1) % 3, kind='line') for i in range(3)]
+        made, report = outline182.outline(HOLED, 'Sketch_Block', points, edges)
+        self.assertTrue(outline182.check(HOLED, made, 'Sketch_Block', points, edges)['ok'])
+        self.assertEqual((report['rows_added'], report['rows_removed']), (0, 4))
+        # A feature can still be moved into the part. Its rows get serials above the count, not the freed ones.
+        pocket, moved = graft172.transplant(made, CIRCLE, 'Pocket_Circle')
+        self.assertTrue(graft172.check(made, CIRCLE, pocket, 'Pocket_Circle')['ok'])
+        self.assertEqual(moved['new_serials'][0], 88)
+
+    def test_every_junction_as_one_point(self):
+        points, edges = outline182.rounded(140, 80, 10)
+        tied, _ = outline182.outline(HOLED, 'Sketch_Block', points, edges, CIRCLE)
+        made, report = outline182.outline(HOLED, 'Sketch_Block', points, edges, CIRCLE, shared=True)
+        self.assertTrue(outline182.check(HOLED, made, 'Sketch_Block', points, edges)['ok'])
+        # Eight rows of the plate go, and eight of the twenty that were added for the arcs.
+        self.assertEqual((report['junctions_joined'], report['rows_added'], report['rows_removed']), (8, 20, 8))
+        (_, before), (doc, after) = sketch_of(tied), sketch_of(made)
+        self.assertEqual((len(before.points), len(before.constraints), len(after.points), len(after.constraints)), (20, 8, 12, 0))
+        found = outline182.edges_of(after)
+        order, ties = outline182.loop(after)
+        self.assertEqual(ties, {})
+        self.assertTrue(all(found[a][2] == found[b][1] for a, b in zip(order, order[1:]+order[:1])))
+        # The list of constraints is empty now, and its field says so the way CATIA writes an empty list.
+        solve = doc.links[doc.find('Sketch_Block')]['links']['SolveManager']
+        field, = [f for f in doc.objects[solve]['fields'] if f['name'] == 'Constraints']
+        self.assertEqual((field['mode'], 'Constraints' in doc.links[solve]['links']), (4, False))
+        with self.assertRaises(graft172.Refused) as caught:
+            outline182.share(made, 'Sketch_Block')
+        self.assertIn('one point already', str(caught.exception))
+
     def test_what_cannot_be_written_is_refused(self):
         points, edges = outline182.rounded(140, 80, 10)
-        slot = ([(-40, -20), (40, -20), (40, 20), (-40, 20)],
-                [dict(start=0, end=1, kind='line'), dict(start=1, end=2, kind='arc', via=(60, 0)),
-                 dict(start=2, end=3, kind='line'), dict(start=3, end=0, kind='arc', via=(-60, 0))])
         for args, why in (((points, edges, None), 'needs a part to take a circle from'),
                           ((points, edges[1:]+edges[:1], CIRCLE), 'has to start with'),
                           ((points, edges[:-1], CIRCLE), 'do not form one ring'),
-                          ((*slot, CIRCLE), 'taking rows out'),
                           ((points, edges, HOLED), 'no full circle')):
             with self.assertRaises(graft172.Refused) as caught:
                 outline182.outline(HOLED, 'Sketch_Block', *args)

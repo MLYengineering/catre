@@ -73,8 +73,9 @@ class Doc:
         self.objects = {o['serial']: o for o, _, _, _ in self.rows}
         self.links = {o['serial']: link for o, link, _, _ in self.rows}
         self.index = {o['serial']: i for i, (o, _, _, _) in enumerate(self.rows)}
+        # CATIA leaves gaps where it removed rows (H-183). The count is the highest serial ever given.
         demand(list(self.objects) == sorted(self.objects) and len(self.objects) == len(self.rows)
-               and max(self.objects) == self.cut.count, 'serials do not rise to the count of the part')
+               and max(self.objects) <= self.cut.count, 'serials do not rise, or pass the count of the part')
         self.owner = {s: link['owner'] for s, link in self.links.items()}
         self.kids = {}
         for s, owner in self.owner.items():

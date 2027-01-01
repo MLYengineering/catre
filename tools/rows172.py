@@ -406,7 +406,11 @@ class Spec:
                 label = r.word('label')
                 if label not in VISUAL:
                     raise Stop('display attribute '+label, r.p)
-                r.p += VISUAL[label]
+                # A colour or a symbol says its own length: 8E, then E6 plus the bytes that follow (H-183).
+                if r.p+1 < end and self.data[r.p] == 0x8e and 0xe7 <= self.data[r.p+1] <= 0xfd:
+                    r.p += 2+self.data[r.p+1]-0xe6
+                else:
+                    r.p += VISUAL[label]
             out.append((start, r.p, r.tokens))
         if r.p != end:
             raise Stop('display attributes', r.p)
