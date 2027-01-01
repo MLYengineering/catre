@@ -16,6 +16,8 @@ from tools.native212 import Refused, demand
 
 KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern')
 DECIDES = 'no record shows to which side. The stored solid decides'
+ACTIVE = 'its rows leave open whether it is switched off. The stored solid decides'
+CONFIRM = 'no record shows that this form is read rightly. The stored solid decides'
 REPEATS = ('pad', 'pocket', 'hole', 'shaft', 'groove', 'rib', 'slot')       # what a list of a pattern or mirror may hold
 AT_NEXT, AT_LAST, TO_PLANE, TO_SURFACE, THROUGH = 2, 3, 4, 5, 6
 
@@ -142,6 +144,7 @@ def domains(doc, s, kind, name):
         names = {int(n) for _, n in picked if str(n).isdigit()}
         mine = [r for r, held in loops if names & {doc.curves.report(e) for e in held}]
         demand(len(mine) == 1, 'a domain does not pick one outline')
+        demand(mine[0] not in [shape['profile'] for shape, _ in out], 'two domains pick one outline')
         within = [r for r, _ in loops if r is not mine[0] and inside(r, mine[0])]
         inner = [r for r in within if not any(q is not r and inside(r, q) for q in within)]
         out.append(({'profile': mine[0], **({'inner': inner} if inner else {})}, prism(doc, s, kind, name, place, mine, d)))
@@ -251,4 +254,4 @@ def along(rows, line, sense, second, place):
 
 def told(ops):
     """A note for each operation that can be meant in several ways."""
-    return [f'{op["name"]}: {DECIDES}' for op in ops if 'either' in op]
+    return [f'{op["name"]}: {ACTIVE if any("off" in way for way in op["either"]) else CONFIRM if op["either"] == [{}] else DECIDES}' for op in ops if 'either' in op]

@@ -117,6 +117,7 @@ export function macroFor(K, doc, built) {
 
   const at = new Map(), edge = e => e.kind === 'circle' && e.full ? `RoundEdge(${xyz(e.c)}, ${xyz(e.d)}, ${n(e.r)})` : `EdgeAt(${xyz(e.at)}, ${xyz(e.p1)}, ${xyz(e.p2)})`, face = i => `FaceAt(${xyz(i.at)}, ${n(i.area)})`;
   doc.features.forEach((f, i) => {
+    if (f.suppressed && /^bool/.test(f.type) && many) { say(`Set Body = ${bodies.get(f.into) || 'Part.MainBody'}`); say('Part.InWorkObject = Body'); return; }
     if (f.suppressed || f.type === 'sketch' || f.type === 'plane') return;
     const v = `F${i + 1}`, seen = state.seen[f.id]; at.set(f.id, v); stage(f);
     // A pattern of a pattern, or of what stands before a transformation, has no single feature in the macro that it could repeat.
@@ -128,7 +129,7 @@ export function macroFor(K, doc, built) {
     switch (f.type) {
       case 'body': if (f.body) { say(`Set Body = ${bodies.get(f.body)}`); say('Part.InWorkObject = Body'); return; }
         say(`Set Body = Part.Bodies.Add()`); say(`Part.InWorkObject = Body`); say(`Body.Name = ${text(f.name)}`); bodies.set(f.id, v); say(`Set ${v} = Body`); return;
-      case 'booladd': case 'boolremove': case 'boolintersect': say('Set Body = Part.MainBody'); say('Part.InWorkObject = Body'); say(`Set ${v} = Solid.AddNew${{ booladd: 'Add', boolremove: 'Remove', boolintersect: 'Intersect' }[f.type]}(${bodies.get(f.body)})`); break;
+      case 'booladd': case 'boolremove': case 'boolintersect': say(`Set Body = ${bodies.get(f.into || 'main')}`); say('Part.InWorkObject = Body'); say(`Set ${v} = Solid.AddNew${{ booladd: 'Add', boolremove: 'Remove', boolintersect: 'Intersect' }[f.type]}(${bodies.get(f.body)})`); break;
       // catPositiveSide is 0 and keeps what lies along the normal. The volume tells whether CATIA sees it the same way.
       case 'split': { const p = plane(seen.plane); say(`Set ${v} = Solid.AddNewSplit(Ref(${p}), 0)`); say('Part.Update'); say(`If Abs(Volume() * 1000000000 - ${n(seen.after)}) > ${n(Math.max(1e-3, seen.after * 1e-6))} Then ${v}.SplittingSide = 1`); break; }
       case 'thread': { const t = seen.thread; if (!seen.limit) throw new Error(`${f.name}: the thread starts at no flat face, which a macro needs`); say(`Set ${v} = Solid.AddNewThreadWithRef(${face(seen.face)}, ${face(seen.limit)})`); say(`${v}.Side = ${t.left ? 1 : 0}`); say(`${v}.Diameter = ${n(t.nominal)}`); say(`${v}.Depth = ${n(t.depth)}`); say(`${v}.Pitch = ${n(t.pitch)}`); break; }

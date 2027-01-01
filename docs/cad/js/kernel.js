@@ -705,13 +705,14 @@ export class Kernel {
         return;
       }
       case 'booladd': case 'boolremove': case 'boolintersect': {
-        const all = { ...state.bodies, [state.at]: state.body }, tool = all[f.body], base = all.main;
-        need(f.body && f.body !== 'main' && f.body in all, 'choose the body to take'); need(tool, 'the chosen body is empty');
-        delete all[f.body]; delete all.main;
+        // `into` names the body it works in. Without it that is the PartBody.
+        const host = f.into || 'main', all = { ...state.bodies, [state.at]: state.body }, tool = all[f.body], base = all[host];
+        need(f.body && f.body !== 'main' && f.body !== host && f.body in all, 'choose the body to take'); need(host in all, 'the body it works in is no longer there. An operation took it'); need(tool, 'the chosen body is empty');
+        delete all[f.body]; delete all[host];
         if (f.type === 'booladd' && !base) state.body = tool;
-        else { need(base, 'the PartBody is empty'); state.body = this.boolean({ booladd: 'Fuse', boolremove: 'Cut', boolintersect: 'Common' }[f.type], base, [tool], f.id); }
-        state.threads = state.threads.map(q => q.b === f.body ? { ...q, b: 'main' } : q); for (const [id, t] of Object.entries(state.tools)) if (t.b === f.body) state.tools[id] = { ...t, b: 'main' };
-        state.bodies = all; state.at = 'main';
+        else { need(base, host === 'main' ? 'the PartBody is empty' : 'the body it works in is empty'); state.body = this.boolean({ booladd: 'Fuse', boolremove: 'Cut', boolintersect: 'Common' }[f.type], base, [tool], f.id); }
+        state.threads = state.threads.map(q => q.b === f.body ? { ...q, b: host } : q); for (const [id, t] of Object.entries(state.tools)) if (t.b === f.body) state.tools[id] = { ...t, b: host };
+        state.bodies = all; state.at = host;
         return;
       }
       case 'split': {
@@ -844,8 +845,8 @@ export class Kernel {
         try { this.apply(f, next, V); state = next; }
         catch (e) { error = errors[f.id] = this.foreign(f, state) || this.why(e); }
       }
-      // An operation with a body leads back to the PartBody, also where it is switched off or fails. The body then stays as it is.
-      if (/^bool/.test(f.type) && (f.suppressed || error) && state.at !== 'main') { const { main, ...rest } = { ...state.bodies, [state.at]: state.body }; state = { ...state, bodies: rest, body: main ?? null, at: 'main' }; }
+      // An operation with a body leads back to the PartBody or the body it works in, also where it is switched off or fails. The body then stays as it is.
+      if (/^bool/.test(f.type) && (f.suppressed || error)) { const all = { ...state.bodies, [state.at]: state.body }, host = f.into in all ? f.into : 'main'; if (state.at !== host) { const { [host]: body, ...rest } = all; state = { ...state, bodies: rest, body: body ?? null, at: host }; } }
       this.cache.push({ key: keyOf(f), state, error });
     }
     return { state, errors, parameterErrors: wrong, scope };

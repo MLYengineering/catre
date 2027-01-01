@@ -23,18 +23,20 @@ export function same(K, a, b) {
     && [...p.inertia, ...p.leaning].every((x, i) => Math.abs(x - [...q.inertia, ...q.leaning][i]) < 1e-4 * most);
 }
 
-// { plan, features, shape, errors, same, tried }. `solid` is the stored solid, or null where it does not read.
+// { plan, features, shape, errors, same, tried, upto }. `solid` is the stored solid, or null where it does not read.
+// Where the work object stands before later features, a part stores the solid up to there. `upto` counts the features of
+// the document that stand before it.
 export function settle(K, plan, solid, loose = p => p) {
-  const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, ...op }) => op) }];
+  const ways = readings(plan) || [{ ...plan, operations: plan.operations.map(({ either, ...op }) => ({ ...op, ...either?.[0] })) }];
   let first = null;
-  const build = p => {
-    const features = toFeatures(p), { state, errors } = K.build({ features, parameters: [] }), shape = K.solids(state).find(([id]) => id === 'main')?.[1].shape || null;
-    return { plan: p, features, shape, errors, count: Object.keys(errors).length };
+  const build = (p, whole = true) => {
+    const features = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? features.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, { state, errors } = K.build({ features, parameters: [] }, upto), shape = K.solids(state).find(([id]) => id === 'main')?.[1].shape || null;
+    return { plan: p, features, shape, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length };
   };
-  for (const p of solid ? ways : ways.slice(0, 1)) {
-    let r = build(p);
+  for (const p of solid ? ways : ways.slice(0, 1)) for (const whole of plan.current ? [false, true] : [true]) {
+    let r = build(p, whole);
     // A sketch whose face has another name here stands in its own place instead.
-    if (r.count) { const q = build(loose(p)); if (q.count < r.count) r = q; }
+    if (r.count) { const q = build(loose(p), whole); if (q.count < r.count) r = q; }
     if (solid && r.shape && !r.count && same(K, r.shape, solid)) return { ...r, same: true, tried: ways.length };
     if (!first || r.count < first.count) first = r;
   }

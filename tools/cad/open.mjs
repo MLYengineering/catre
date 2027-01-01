@@ -30,7 +30,7 @@ export function opened(file) {
   if (refused) return { state: 'refused', notes: [refused], solid: !!solid, unread: why };
   if (!plan.operations.length) return { state: 'no feature', notes, solid: !!solid, unread: why };
   const made = settle(K, plan, solid, loose), left = notes.filter(n => !made.same || !n.endsWith(WORD)), errors = Object.values(made.errors);
-  return { state: left.length ? 'in part' : errors.length ? 'not built' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, notes: left, errors, solid: !!solid, unread: why,
+  return { state: left.length ? 'in part' : errors.length ? 'not built' : 'completely', same: solid ? made.same : null, tried: made.tried, operations: plan.operations.length, off: plan.operations.filter(o => o.off).length, left_out: plan.left_out || [], notes: left, errors, solid: !!solid, unread: why,
     volume: made.shape && solid ? [K.volume(made.shape), K.volume(solid)].map(v => Math.round(v * 1000) / 1000) : null };
 }
 
