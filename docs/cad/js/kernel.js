@@ -932,9 +932,10 @@ export class Kernel {
   // A solid from trimmed faces, as catre.studio.solid reads them from a CATPart. Each face is cut from its surface with
   // the curves of its chart, then the faces are sewn. Nothing is moved or healed. (After tools/kernel206.py.)
   fromFaces(data) { return this.fromStored(data).shape; }
-  // The same with the record of every face, in the order of the faces of the shape. What was built once is kept.
+  // The same with the record of every face, in the order of the faces of the shape. What was built last is kept.
   fromStored(data) {
-    const key = data.tags && `${data.tags}:${data.volume}`; if (key && this.stored.has(key)) return this.stored.get(key);
+    // Two parts can have the same records and the same volume, such as a plate and the same plate turned. Only the faces tell.
+    const key = data.tags && JSON.stringify([data.volume, data.area, data.lumps, data.shells]); if (key && this.stored.has(key)) return this.stored.get(key);
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     const shells = data.shells.map(faces => {
       const sew = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false), mine = faces.map(f => [this.trimmed(f), f.tag]); for (const [f] of mine) sew.Add(f); sew.Perform(new oc.Message_ProgressRange());
@@ -953,7 +954,7 @@ export class Kernel {
     if (off(v, data.volume)) throw new Error(`the rebuilt solid has ${v.toFixed(3)} mm³ instead of ${data.volume.toFixed(3)}`);
     if (data.area && off(size, data.area)) throw new Error(`the rebuilt solid has ${size.toFixed(3)} mm² of surface instead of ${data.area.toFixed(3)}`);
     const faces = this.faces(shape), ix = this.index(faces), tags = new Array(faces.length).fill(null); for (const [f, tag] of made) { const i = ix.of(f); if (i >= 0) tags[i] = tag ?? null; } ix.free();
-    const out = { shape, tags }; if (key) this.stored.set(key, out); return out;
+    const out = { shape, tags }; if (key) { if (this.stored.size > 7) this.stored.delete(this.stored.keys().next().value); this.stored.set(key, out); } return out;
   }
   // Does a stored solid stay inside the box that stands beside it in the file? Null without one.
   inside(shape, box) {

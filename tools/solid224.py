@@ -72,6 +72,14 @@ class Stored:
         need(tags and all_, 'its result is no volume')
         return self.faces(tuple(tags), box)
 
+    def holds(self):
+        """Does the part show a volume, whether its faces read or not? False too where the geometry does not read at all."""
+        try:
+            form, history = self.read()
+            return any(form.volumes(s['body'])[0] for scopes in history.values() for s in scopes if s['shown'])
+        except ERRORS:
+            return False
+
     def shown(self):
         """All volumes among the results that are marked as shown, as one: `bodies` says of how many results. Two rows can have
         one result, such as a body and its last solid."""
@@ -248,6 +256,9 @@ class Flat:
             for n, (faces, sums) in enumerate(made):
                 way = -1 if n else 1                # the largest shell is outside, the others are cavities
                 shells.append(([dict(f, member=f['member']*way) for f in faces], [sums[0]*way, sums[1], *(x*way for x in sums[2:])]))
+        # No sign says which shell is a cavity, only what holds it. One lump inside another could be one that is held alone.
+        spread = [[g(p[i] for f in shells[lump[0]][0] for p in corners(f)) for g in (min, max) for i in range(3)] for lump in lumps]
+        need(not any(a is not b and all(x < y for x, y in zip(a[:3], b[:3])) and all(x > y for x, y in zip(a[3:], b[3:])) for a in spread for b in spread), 'a volume inside another one')
         total = [sum(s[1][k] for s in shells) for k in range(5)]
         need(total[0] > 0, 'it has no volume')
         return dict(shells=[s[0] for s in shells], lumps=lumps, volume=total[0], area=total[1], centroid=[x/total[0] for x in total[2:]])
@@ -331,6 +342,11 @@ class Flat:
 
 def length(a):
     return dot(a, a)**.5
+
+
+def corners(f):
+    """The corners of a flat face in space."""
+    return [[o+c['a'][0]*x+c['a'][1]*y for o, x, y in zip(f['origin'], f['x'], f['y'])] for loop in f['loops'] for c in loop]
 
 
 def straight(a, b):

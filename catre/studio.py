@@ -1056,11 +1056,14 @@ def read(raw):
     out, lost = _related(out, owner)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner))
     notes += forms224.told(out)+lost+empty
-    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes if out or notes else [_bare(doc)]
+    return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out), notes if out or notes else [_bare(raw, doc)]
 
 
-def _bare(doc):
+def _bare(raw, doc):
     """What a part holds that has neither a feature nor a solid in its bodies."""
+    from tools import solid224
+    if solid224.stored(raw).holds():
+        return 'the part shows a solid that none of its bodies names, and it holds no feature that is read'
     sketches = sum(o['kind'] in ('PRTSketch', 'Sketch') for o in doc.objects.values())
     others = any(o['kind'].startswith('GSM') and o['role'] not in ROLES.values() for o in doc.objects.values() if o['kind'] not in ('GSMTool', 'GSMInternal'))
     held = [f'{sketches} sketch{"es" if sketches > 1 else ""}']*bool(sketches)+['wireframe or surfaces']*others

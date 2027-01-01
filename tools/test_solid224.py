@@ -11,6 +11,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from catre import studio
 from tools import brep206, native212, place198, solid224
@@ -276,7 +277,9 @@ class Imported(unittest.TestCase):
     def test_a_part_with_neither(self):
         rows, _ = bare(part('native/K5_13'))
         rows.put(rows.body, '_FtrList', LIST, 0xe4, '', 'link E8', [])
-        self.assertEqual(studio.read(rows.raw())[1], ['the part holds no solid and no feature, only 2 sketches'])
+        self.assertEqual(studio.read(rows.raw())[1], ['the part shows a solid that none of its bodies names, and it holds no feature that is read'])
+        with mock.patch.object(solid224.Stored, 'holds', lambda self: False):
+            self.assertEqual(studio.read(rows.raw())[1], ['the part holds no solid and no feature, only 2 sketches'])
 
 
 def older(raw, form, spoil=lambda tag, kind, held: held):
@@ -344,6 +347,46 @@ class Older(unittest.TestCase):
         tag = studio.solid(part('native/K5_13'))['tags'][0]
         with self.assertRaisesRegex(brep206.Open, 'round or curved faces'):
             solid224.Flat(place198.Kernel(older(part('native/K5_13'), 'B5')[0])).volume(tag)
+
+
+class Cubes:
+    """What solid224.Flat asks of a kernel, for upright blocks (low corner, high corner). `regions` says which shells one holds."""
+    form = 'B5'
+
+    def __init__(self, blocks, regions):
+        self.book, self.planes, self.points, shells = {}, {}, {}, []
+        for low, high in blocks:
+            at = {(i, j, k): self.add(brep206.VERTEX) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+            self.points.update({t: tuple((low, high)[b][n] for n, b in enumerate(c)) for c, t in at.items()})
+            edges = {frozenset((a, b)): self.add(brep206.EDGE, at[a], at[b]) for a in at for b in at if a < b and sum(x != y for x, y in zip(a, b)) == 1}
+            faces = []
+            for n in range(3):
+                for side in (0, 1):
+                    carrier = self.add(PLANE)
+                    self.planes[carrier] = SimpleNamespace(p=(low, high)[side], n=(X, Y, Z)[n], u=(Y, Z, X)[n], v=(Z, X, Y)[n])
+                    faces.append(self.add(brep206.FACE, carrier, self.add(brep206.LOOP, *(e for c, e in edges.items() if all(q[n] == side for q in c)))))
+            shells.append(self.add(brep206.SHELL, *faces))
+        self.solid = self.add(brep206.SOLID, *(self.add(brep206.REGION, *(shells[k] for k in held)) for held in regions))
+
+    def add(self, kind, *held):
+        self.book[len(self.book)+1] = kind, list(held)
+        return len(self.book)
+
+    kind = lambda self, t: self.book[t][0] if t in self.book else None
+    refs = lambda self, t, count=None: self.book[t][1]
+    plane = lambda self, t: self.planes[t]
+    point = lambda self, t: self.points[t]
+
+
+class Lumps(unittest.TestCase):
+    def test_a_cavity_is_never_added_as_a_volume(self):
+        big, inner, beside = ((0., 0., 0.), (10., 10., 10.)), ((2., 2., 2.), (5., 5., 5.)), ((20., 2., 2.), (23., 5., 5.))
+        volume = lambda *more: (lambda k: solid224.Flat(k).volume(k.solid))(Cubes(*more))['volume']
+        self.assertAlmostEqual(volume([big, inner], [[0, 1]]), 973)
+        self.assertAlmostEqual(volume([big, beside], [[0], [1]]), 1027)
+        # No sign tells a cavity in the older forms. Held by a region of its own it would come to 1,027 too.
+        with self.assertRaisesRegex(brep206.Open, 'a volume inside another one'):
+            volume([big, inner], [[0], [1]])
 
 
 class Names(unittest.TestCase):

@@ -69,6 +69,11 @@ test('solids in bodies of their own, and what takes them', () => {
   gives([body, T], 3000, K.fromFaces(T.solid)); const both = K.together([S, T].map(o => ({ shape: K.fromFaces(o.solid) })));
   assert.equal(run([S, body, T], both, 2).same, true); assert.equal(run([S, body, T], K.fromFaces(S.solid), 2).same, false); assert.equal(run([S, body, T], K.fromFaces(S.solid)).same, true);
 });
+test('two parts with the same records and the same volume stay two', () => {
+  // The program keeps one modeller for all files it opens. A plate turned by 90 degrees, or with its hole moved, has equal records, volume and area.
+  const k = new Kernel(oc); for (const d of [[60, 40, 10], [40, 60, 10], [60, 40, 10]]) { const s = k.fromFaces(stored([0, 0, 0], d)), box = k.box(s); near(k.volume(s), 24000); d.forEach((x, i) => near(box[1][i], x)); }
+  const s = stored([1, 2, 3], [60, 40, 10]); assert.equal(k.fromFaces(s), k.fromFaces(structuredClone(s))); for (let n = 1; n < 20; n++) k.fromFaces(stored([n, 0, 0], [5, 5, 5])); assert.equal(k.stored.size, 8);
+});
 test('several volumes, and a cavity', () => {
   const two = { ...stored([0, 0, 0], [10, 10, 10]), tags: [3, 4], shells: [block([0, 0, 0], [10, 10, 10]), block([20, 0, 0], [3, 3, 3], 10)], lumps: [[0], [1]], volume: 1027, area: 654 };
   const r = gives([{ ...S, solid: two }], 1027); assert.equal(r.k.explore(r.shape, 'SOLID').length, 2);
