@@ -1136,15 +1136,20 @@ def reach(face, curve, lo, hi):
     return far
 
 
+def between(face, curve, lo, hi, point):
+    """Distance of one point from the part of a chart curve between two limits. For several points keep `reach`."""
+    return reach(face, curve, lo, hi)(point)
+
+
 @guarded
-def apart(h, edge_):
+def apart(h, edge_, loops=None):
     """Largest distance between the statements of one edge. End points alone are not enough: both halves of a circle
-    share them. A spline can be wrong in one knot interval only, so each of them is looked at, from both sides."""
+    share them. A spline can be wrong in one knot interval only, so each of them is looked at, from both sides.
+    `loops` are the pairs (face, loop) that use the edge, for a caller that knows them."""
     uses = []
-    for f in (f for faces in h.solid.shells.values() for f in faces):
-        for q in f.loops:
-            uses += [(h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)
-                     if u.edge == edge_]
+    for f, q in loops or [(f, q) for faces in h.solid.shells.values() for f in faces for q in f.loops]:
+        uses += [(h.surfaces[f.tag], h.curves[u.curve], *h.limits[q.tag, k][:2]) for k, u in enumerate(q.uses)
+                 if u.edge == edge_]
     far = 0.
     for other in uses[1:]:
         for (s, c, a, b), (t, d, lo, hi) in ((uses[0], other), (other, uses[0])):
@@ -1192,14 +1197,14 @@ def check(h, book=None):
         bad.append(f'corners apart by {h.gap:.6g} mm, in the chart by {h.slack:.6g} mm')
         return bad
     loops_of = defaultdict(list)
-    for q in (q for faces in s.shells.values() for f in faces for q in f.loops):
-        for u in q.uses:
-            loops_of[u.edge].append(q)
+    for f, q in ((f, q) for faces in s.shells.values() for f in faces for q in f.loops):
+        for e in {u.edge for u in q.uses}:
+            loops_of[e].append((f, q))
     for e in s.edges.values():
         if book and leading(book, e) is False:
             bad.append(f'edge {e.tag} has another parameter in space than on its first curve')
         allowed = max(.001, _slack(book, e)) if book else .001
-        far = once(h.memo, ('edge', e.tag, tuple(sorted(h._trim(loops_of[e.tag])))), apart, h, e.tag)
+        far = once(h.memo, ('edge', e.tag, tuple(sorted(h._trim([q for _, q in loops_of[e.tag]])))), apart, h, e.tag, loops_of[e.tag])
         if not far <= 1.05*allowed:
             bad.append(f'edge {e.tag} is stated {far:.6g} mm apart')
     size = h.integrate()
