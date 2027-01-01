@@ -28,15 +28,17 @@ def _prepare(raw, place_like):
     except ImportError as exc:
         raise ValueError('STEP export requires cadquery-ocp') from exc
 
-    from . import machining, rounded_part, signed_part
+    from . import machining, polygon_part, rounded_part, signed_part
     from .check_document import read_regions
     from .spec_stream import parse
 
     try:
         regions = read_regions(raw)
-        if 16 in regions and b'2DCircle' in regions[16].payload:
+        if 16 in regions:
             from . import rounded_step
             stream = parse(regions[16].payload)
+            if polygon_part.matches(stream):
+                return rounded_step.export(raw, place_like, polygon=True)
             if signed_part.matches(stream):
                 need(place_like is None, 'signed section export requires the local Pad frame')
                 plan, report = signed_part.inspect(raw)

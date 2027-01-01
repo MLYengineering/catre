@@ -1,0 +1,511 @@
+{
+  "hypothesis": "H-222",
+  "status": "candidate",
+  "family": "M5.13",
+  "release": "V5R21",
+  "native_edit_verified": false,
+  "baseline": "da3dbedd44bfd56decd724dda8fe012e68ddcea2",
+  "manifest": "h221.json",
+  "ocp": "7.8.1.1.post1",
+  "scipy": "1.17.0",
+  "cadmpeg": "1fed3346eac4a45d8a6cb8d328f78701f07c82ae",
+  "catpart_parser": "231d15444908726dcb8db1e288e9b5adbe409f4b",
+  "h206": "b59bf69c99dfe051c03a51953037bcf99db21063",
+  "polygon_route": {
+    "selected_before_build": [
+      "B09",
+      "B10"
+    ],
+    "inputs": 61,
+    "refused_at": {
+      "STEP": 22,
+      "recognize": 20,
+      "compile": 17
+    },
+    "passed": [
+      "B09",
+      "B10"
+    ]
+  },
+  "units": {
+    "length": "mm",
+    "volume": "mm3"
+  },
+  "parts": {
+    "B09": {
+      "holes": 4,
+      "profile": {
+        "outline": {
+          "unknowns": 36,
+          "equations": 36,
+          "rank": 36,
+          "free": 0,
+          "solving_status": null
+        },
+        "constraints": {
+          "coincidence": 6,
+          "distance": 8,
+          "horizontal": 2,
+          "vertical": 2
+        },
+        "checked_pad_relations": 18,
+        "geometric_fits": 26
+      },
+      "dimensions": 17,
+      "diameter": {
+        "driver": "bore1.diameter",
+        "before_mm": 3.2,
+        "after_mm": 2.88
+      },
+      "edge": {
+        "driver": "vertex3.offset_x",
+        "old_mm": 10.05,
+        "target_mm": 9.05,
+        "removed_mm3": 7.375000000005002,
+        "control": {
+          "volume_mm3": 3870.2629561362464,
+          "centroid_mm": [
+            59.62497299365964,
+            -38.39698583561257,
+            2.5000000000000004
+          ],
+          "symmetric_difference_mm3": 0.0,
+          "volume_tolerance_mm3": 1e-06
+        },
+        "reread_mm3": 0.0,
+        "opposite_mm3": 3870.2629561362473,
+        "opposite_centroid_mm": [
+          59.62497299365965,
+          -38.45307267926989,
+          2.5
+        ],
+        "opposite_refusal": "centroid or stock mismatch"
+      },
+      "states": {
+        "original": {
+          "volume_mm3": 3877.6379561362514,
+          "centroid_world_mm": [
+            59.64577747722676,
+            -38.425029257441224,
+            2.4999999999999996
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 8,
+            "parameters": 44,
+            "holes": 4,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 420,
+            "mesh": {
+              "volume_mm3": 3879.4690051461607,
+              "centroid_mm": [
+                -0.2167595883208513,
+                0.0,
+                2.5000000000000004
+              ]
+            },
+            "arcs": 16,
+            "normal_matches": 192
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07
+            ],
+            "max_vertex_delta_mm": 2.1671553440683056e-13,
+            "max_chart_sewn_volume_delta_mm3": 2.7284841053187847e-12
+          }
+        },
+        "edited": {
+          "volume_mm3": 3885.2783094697825,
+          "centroid_world_mm": [
+            59.637848216696966,
+            -38.447643869918636,
+            2.4999999999999996
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 8,
+            "parameters": 44,
+            "holes": 4,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 420,
+            "mesh": {
+              "volume_mm3": 3887.0223872250685,
+              "centroid_mm": [
+                -0.2245971065372272,
+                -0.022347155548402498,
+                2.5
+              ]
+            },
+            "arcs": 16,
+            "normal_matches": 192
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07
+            ],
+            "max_vertex_delta_mm": 2.1671553440683056e-13,
+            "max_chart_sewn_volume_delta_mm3": 3.183231456205249e-12
+          }
+        },
+        "bevel": {
+          "volume_mm3": 3870.2629561362464,
+          "centroid_world_mm": [
+            59.62497299365964,
+            -38.39698583561257,
+            2.5000000000000004
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 8,
+            "parameters": 44,
+            "holes": 4,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 420,
+            "mesh": {
+              "volume_mm3": 3872.094005622998,
+              "centroid_mm": [
+                -0.23755223890712784,
+                0.028030158501788804,
+                2.5000000000000004
+              ]
+            },
+            "arcs": 16,
+            "normal_matches": 192
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "centroid or stock mismatch",
+              "passed"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1.0000000028043132e-07,
+              1e-07
+            ],
+            "max_vertex_delta_mm": 2.1671553440683056e-13,
+            "max_chart_sewn_volume_delta_mm3": 2.7284841053187847e-12
+          }
+        }
+      }
+    },
+    "B10": {
+      "holes": 2,
+      "profile": {
+        "outline": {
+          "unknowns": 36,
+          "equations": 36,
+          "rank": 36,
+          "free": 0,
+          "solving_status": null
+        },
+        "constraints": {
+          "coincidence": 8,
+          "distance": 8,
+          "horizontal": 2
+        },
+        "checked_pad_relations": 18,
+        "geometric_fits": 22
+      },
+      "dimensions": 9,
+      "diameter": {
+        "driver": "bore1.diameter",
+        "before_mm": 7.8,
+        "after_mm": 7.02
+      },
+      "edge": {
+        "driver": "vertex4.offset_x",
+        "old_mm": 14.0,
+        "target_mm": 13.0,
+        "removed_mm3": 13.200000000000045,
+        "control": {
+          "volume_mm3": 1763.838606300452,
+          "centroid_mm": [
+            -0.12722255138869015,
+            0.054880316060829944,
+            1.2
+          ],
+          "symmetric_difference_mm3": 0.0,
+          "volume_tolerance_mm3": 1e-06
+        },
+        "reread_mm3": 0.0,
+        "opposite_mm3": 1763.8386063004516,
+        "opposite_centroid_mm": [
+          -0.12722255138869032,
+          -0.05488029316297491,
+          1.2000000000000004
+        ],
+        "opposite_refusal": "centroid or stock mismatch"
+      },
+      "states": {
+        "original": {
+          "volume_mm3": 1777.038606300452,
+          "centroid_world_mm": [
+            -2.6860088568690296e-08,
+            1.1363884284138078e-08,
+            1.2
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 4,
+            "parameters": 26,
+            "holes": 2,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 220,
+            "mesh": {
+              "volume_mm3": 1779.64974357349,
+              "centroid_mm": [
+                0.0,
+                0.0,
+                1.2000000476837158
+              ]
+            },
+            "arcs": 8,
+            "normal_matches": 96
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "passed",
+              "passed"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1e-07,
+              1e-07
+            ],
+            "max_vertex_delta_mm": 1.0658141036401503e-14,
+            "max_chart_sewn_volume_delta_mm3": 1.5916157281026244e-12
+          }
+        },
+        "edited": {
+          "volume_mm3": 1798.8279389635138,
+          "centroid_world_mm": [
+            -0.16352650095719642,
+            1.1226233055589102e-08,
+            1.2000000000000002
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 4,
+            "parameters": 26,
+            "holes": 2,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 220,
+            "mesh": {
+              "volume_mm3": 1801.1910189216153,
+              "centroid_mm": [
+                -0.1614527405227939,
+                0.0,
+                1.2000000476837158
+              ]
+            },
+            "arcs": 8,
+            "normal_matches": 96
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "passed",
+              "passed"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1e-07,
+              1e-07
+            ],
+            "max_vertex_delta_mm": 1.0658141036401503e-14,
+            "max_chart_sewn_volume_delta_mm3": 1.5916157281026244e-12
+          }
+        },
+        "bevel": {
+          "volume_mm3": 1763.838606300452,
+          "centroid_world_mm": [
+            -0.12722255138869015,
+            0.054880316060829944,
+            1.2
+          ],
+          "material_difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stage_difference_mm3": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cadmpeg": {
+            "pad_limits": 2,
+            "profile_edges": 6,
+            "max_endpoint_delta_mm": 0.0,
+            "pad_relations": 18,
+            "hole_relations": 4,
+            "parameters": 26,
+            "holes": 2,
+            "findings": [],
+            "native_edit_verified": false
+          },
+          "display_local": {
+            "triangles": 220,
+            "mesh": {
+              "volume_mm3": 1766.4497430489691,
+              "centroid_mm": [
+                -0.12703447114749622,
+                0.05479918363225292,
+                1.2000000476837158
+              ]
+            },
+            "arcs": 8,
+            "normal_matches": 96
+          },
+          "h206": {
+            "material_difference_mm3": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "strict": [
+              "passed",
+              "passed",
+              "passed"
+            ],
+            "box_delta_mm": [
+              0.0,
+              1e-07,
+              1e-07
+            ],
+            "max_vertex_delta_mm": 1.0658141036401503e-14,
+            "max_chart_sewn_volume_delta_mm3": 1.3642420526593924e-12
+          }
+        }
+      }
+    }
+  }
+}

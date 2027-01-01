@@ -1,4 +1,4 @@
-"""H-181. Experimental R21 CGMGeom for a tangent profile and through bores.
+"""H-181. Experimental R21 CGMGeom for a rounded or polygonal Pad and through bores.
 
 The local frame is the same one as machining.Plan.local(). The stream is
 for offline comparison. It has no CATPrtCont or feature history binding.
@@ -16,19 +16,23 @@ from .scope import need
 from .through63 import Through
 
 
-def _stock(plan, *, signed=False):
+def _stock(plan, *, signed=False, polygon=False):
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
          and len(plan.bores) <= 4, 'expected a Pad with up to four bores only')
-    counts = (4, 6, 8) if signed else (4,)
+    counts = (6,) if polygon else (4, 6, 8) if signed else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
              all(type(t) in (float, int) and isfinite(t) for t in (*c.xy, c.radius))
-             and c.radius > .01 for c in plan.section), 'expected rounded corners')
+             and (c.radius == 0 if polygon else c.radius > .01) for c in plan.section),
+         'expected sharp hexagon' if polygon else 'expected rounded corners')
     points = [c.xy for c in plan.section]
     xs, ys = zip(*points)
     need(min(xs) == -max(xs) and min(ys) == -max(ys) and len(set(points)) == len(points),
          'expected centered stock bounds')
     block = Block(2*max(xs), 2*max(ys), plan.length)
+    if polygon:
+        section_wire.polygon_lines(points)
+        return block
     # Do not let an excessive setback reverse a side. Check each local
     # tangent and the winding before writing a byte.
     area = 0.
@@ -76,8 +80,13 @@ def _wall(j, i, edges, height):
     else:
         lo, hi = 0., edge.hi-edge.lo
         dx, dy = edge.direction
-        j.add(surface, 0x27, data=pack('<3dB6d', *edge.start, z, 0x5e if dx else 0x5d,
-                                     dx or dy, 1., lo, hi, -z, z))
+        # H-206 plane mask. Bits 0..5 omit zero components of U then V.
+        # Oblique sides need both XY components of U and just Vz.
+        if dx and dy:
+            data = pack('<3dB7d', *edge.start, z, 0x5c, dx, dy, 1., lo, hi, -z, z)
+        else:
+            data = pack('<3dB6d', *edge.start, z, 0x5e if dx else 0x5d, dx or dy, 1., lo, hi, -z, z)
+        j.add(surface, 0x27, data=data)
     for name, u in (('left', lo), ('right', hi)):
         j.add(f'{name}{i}', 0x18, [surface], pack('<H3d', 1, u, -z, z))
     for name, level in (('low', -z), ('high', z)):
@@ -124,7 +133,9 @@ def _wall(j, i, edges, height):
 
 def journal(plan):
     """Build the stock and retain the result of each physical cut."""
-    block = _stock(plan, signed=True)
+    polygon = (isinstance(plan, Plan) and isinstance(plan.section, tuple) and len(plan.section) == 6
+               and all(isinstance(c, section_profile.Corner) and c.radius == 0 for c in plan.section))
+    block = _stock(plan, signed=True, polygon=polygon)
     j = pad.base_journal()
     edges = section_wire.add_wire(j, section_profile.indexed_ring(plan.section))
     cutters = _tools(plan, block, edges)

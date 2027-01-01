@@ -1,4 +1,4 @@
-"""Read a drilled, rounded R21 extrusion from the selected CGM shell.
+"""Read a drilled rounded or six-sided R21 extrusion from the selected CGM shell.
 
 The only inputs are the stream and a body tag. This checks the saved
 geometry independently of the sketch, journal, display and specification.
@@ -44,7 +44,7 @@ class _Rim:
     reverse: bool = False
 
 
-def _rim(book, plane, entry, bore):
+def _rim(book, plane, entry, bore, *, polygon=False):
     edge, _, _, curve, sense = entry
     carrier, charts, span, mapping = _parameters(book, edge)
     need(sense in (2, 7) and (not bore or sense == 2) and carrier == curve and len(charts) == 2,
@@ -54,8 +54,10 @@ def _rim(book, plane, entry, bore):
     need(support == plane, 'cap curve support')
     if kind == 24:
         mode, x, y, dx, dy, lo, hi = unpack(data, 0, 'H6d')
+        axis = sorted((abs(dx), abs(dy))) == [0, 1]
+        oblique = polygon and dx and dy and lo == 0 and abs(dx*dx+dy*dy-1) < 1e-12
         need(not bore and sense == 7 and len(data) == 50 and mode == 0 and
-             sorted((abs(dx), abs(dy))) == [0, 1] and span == (lo, hi), 'cap line')
+             (axis or oblique) and span == (lo, hi), 'cap line')
         # A local wall parameter of zero corresponds to the signed first
         # cap parameter. Check the translation on both domains.
         tag, mode, a0, a1, eps, b0, b1, scale, shift, u0, u1 = unpack(mapping, 0, 'BH9d')
@@ -64,7 +66,7 @@ def _rim(book, plane, entry, bore):
              and abs(a0-b0-shift) < _TOL and abs(a1-b1-shift) < _TOL, 'line mapping offset')
         a, b = lift(book, plane, curve)
         return _Rim(a[:2], b[:2], None, span, tuple(charts))
-    need(kind == 25 and len(data) == 49, 'cap arc')
+    need(not polygon and kind == 25 and len(data) == 49, 'cap arc')
     x, y, r, lo, hi, sign, phase = unpack(data, 0, '5dBd')
     need(all(map(isfinite, (x, y, r, lo, hi, phase))) and r > 0 and sign == 1
          and abs(phase-((lo+hi)/2-pi*r)) < _TOL, 'arc trailer')
@@ -92,10 +94,10 @@ def _cap(book, plane, paths):
     """Recover directed rims from one horizontal face."""
     rims, holes = {}, []
     for i, (_, loop) in enumerate(paths):
-        need(len(loop) in ((2,) if i else (8, 12, 16)), 'cap loop size')
+        need(len(loop) in ((2,) if i else (6, 8, 12, 16)), 'cap loop size')
         for item in loop:
             need(item[0] not in rims, 'reused cap edge')
-            rims[item[0]] = _rim(book, plane, item, i != 0)
+            rims[item[0]] = _rim(book, plane, item, i != 0, polygon=len(loop) == 6)
         if i:
             a, b = (rims[item[0]] for item in loop)
             need(loop[0][3] == loop[1][3] and a.span != b.span, 'incomplete bore')
@@ -113,6 +115,20 @@ def check_clearance(points, circles, holes):
     for counting crossings through a shared junction.
     """
     spans = list(zip(points, points[1:]+points[:1], circles, strict=True))
+    if len(points) == 6:
+        # Convex half-spaces give distances to oblique sides without
+        # approximating the bevel by its axis-aligned bounding box.
+        need(not any(circles), 'expected six straight sides')
+        for i, ((x, y), (a, b), _) in enumerate(spans):
+            dx, dy = a-x, b-y
+            length = dist((x, y), (a, b))
+            need(length > .001 and all(dx*(v-y)-dy*(u-x) > length*_TOL
+                 for j, (u, v) in enumerate(points) if j not in (i, (i+1) % 6)), 'polygon winding')
+            need(all(dx*(v-y)-dy*(u-x) > length*(d/2+.001) for u, v, d in holes),
+                 'bore reaches polygon side')
+        for i, (x, y, d) in enumerate(holes):
+            need(all(dist((x, y), (a, b)) > (d+e)/2 for a, b, e in holes[:i]), 'bore overlap')
+        return
     if len(points) > 8:
         # Bound the extended family to separated non-neighboring trims.
         # This conservative test also excludes self-touching profiles.
@@ -149,7 +165,7 @@ def _profile(rows, holes):
     points, edges = [], []
     for i, row in enumerate(rows):
         prev, nxt = rows[i-1], rows[(i+1) % len(rows)]
-        need(bool(row.circle) != bool(prev.circle) and dist(row.start, prev.end) < _TOL,
+        need((len(rows) == 6 or bool(row.circle) != bool(prev.circle)) and dist(row.start, prev.end) < _TOL,
              'profile junction')
         edge = dict(start=i, end=(i+1) % len(rows), kind='arc' if row.circle else 'line')
         # Use the straight endpoint to avoid a residual sin(pi) in an axial coordinate.
@@ -165,7 +181,8 @@ def _profile(rows, holes):
                 length = sign*dist(line.start, line.end)
                 need(dist((dx, dy), (-sin(u/r)*length, cos(u/r)*length)) < _TOL, 'arc tangent')
         edges.append(edge)
-    need(sum(-1 if row.reverse else 1 for row in rows if row.circle) == 4, 'profile winding')
+    if len(rows) != 6:
+        need(sum(-1 if row.reverse else 1 for row in rows if row.circle) == 4, 'profile winding')
     check_clearance(points, [row.circle for row in rows], holes)
     return dict(points=points, edges=edges)
 
@@ -201,9 +218,16 @@ def _wall(book, surface, loop, bore, base, top, height):
         interval = (0, pi*r) if bore else a.span
     else:
         data = payload(book, surface, 39)
-        x, y, z, axis, su, sv, u0, u1, v0, v1 = unpack(data, 0, '3dB6d')
-        need(len(data) == 73 and (x, y) == a.start and (sv, u0, z+v0, z+v1) == (1, 0, 0, height)
-             and abs(su) == 1 and axis in (0x5d, 0x5e), 'side plane bounds')
+        x, y, z, axis = unpack(data, 0, '3dB')
+        if axis == 0x5c:
+            dx, dy, sv, u0, u1, v0, v1 = unpack(data, 25, '7d')
+            need(len(data) == 81 and dx and dy and abs(dx*dx+dy*dy-1) < 1e-12,
+                 'oblique side plane')
+        else:
+            su, sv, u0, u1, v0, v1 = unpack(data, 25, '6d')
+            need(len(data) == 73 and abs(su) == 1 and axis in (0x5d, 0x5e), 'side plane axes')
+        need((x, y) == a.start and (sv, u0, z+v0, z+v1) == (1, 0, 0, height)
+             and u1 == a.span[1]-a.span[0], 'side plane bounds')
         need(dist(lift(book, surface, low[3])[1][:2], a.end) < _TOL, 'side plane direction')
         interval = u0, u1
     for (edge, _, _, curve, _), mode, level in zip(loop, (1, 2, 1, 2), (u0, v0, u1, v1)):
@@ -228,13 +252,13 @@ def _wall(book, surface, loop, bore, base, top, height):
 
 
 def read(cgm, solid):
-    """Read one rounded extrusion with zero to four circular through bores."""
+    """Read one section extrusion with zero to four circular through bores."""
     book = objects(cgm)
     shell = solid
     for kind in (91, 101, 96):
         (shell,), _ = counted(shell, payload(book, shell, kind))
     faces, flags = counted(shell, payload(book, shell, 97))
-    need(len(faces) == len(set(faces)) and 10 <= len(faces) <= 26, 'face count')
+    need(len(faces) == len(set(faces)) and 8 <= len(faces) <= 26, 'face count')
     mask = int.from_bytes(flags[:-2], 'little')
     need(flags[-2:] == b'\xff\xff' and len(flags) == (len(faces)+11)//8+2 and
          mask & 15 == 1 and mask >> (4+len(faces)) == 0, 'shell flags')

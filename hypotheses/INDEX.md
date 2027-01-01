@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-222 · Can a sharp oblique sketch drive the complete drilled part?](H-222.md)
+
 M5 and M6 · [H-221 · Does the back plate generator transfer to other machines?](H-221.md)
 
 M5 and M6 · [H-218 · Can a signed outline drive the stored result?](H-218.md)

@@ -18,6 +18,7 @@ def main():
     shape = step.add_mutually_exclusive_group()
     shape.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
     shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–4 through Holes')
+    shape.add_argument('--polygon', action='store_true', help='fit a convex six-line Pad and 1–4 through Holes')
     step.add_argument('--tangencies', action='store_true', help='add eight line–arc constraints with --rounded')
     step.add_argument('--constrain-outline', action='store_true',
                       help='with --rounded, add tangencies, side directions, spans and center offsets')
@@ -91,7 +92,7 @@ def main():
                                   r21_hole_limit=7, native_edit_verified=False)
                 elif a.cmd == 'import-step':
                     from .step_import import convert
-                    report = convert(a.source, a.out, normalize=a.normalize, rounded=a.rounded,
+                    report = convert(a.source, a.out, normalize=a.normalize, rounded=a.rounded, polygon=a.polygon,
                                      tangencies=a.tangencies, constrain_outline=a.constrain_outline)
                 else:
                     from .step_export import convert

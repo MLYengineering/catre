@@ -138,6 +138,15 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Oblique edges, [H-222](formats/h222.md).** M5.13 reconstructs the
+gripper jaw and encoder plate as six-line Pads and positioned Holes.
+The two original parts, two smaller bores and two moved vertices all
+agree with separate controls, also after STEP export. cadmpeg matches
+144 relations and 72 endpoints. The additional H-206 comparison agrees
+in material but fails the strict box check on 11 of 24 stages.
+Two known refusals bring the H-221 sample to ten offline transfers.
+Native regeneration remains open.
+
 **Whole STEP transfer, [H-221](formats/h221.md).** Eight of 61
 public components from 19 projects complete an offline edit. One
 of 51 initial files and seven of ten directed discoveries pass.
@@ -395,9 +404,10 @@ the blind end at fixed Z offline. [H-200](formats/h200.md) completes
 the tangent constraint build offline. [H-214](formats/h214.md) drives
 the signed outline. [H-218](formats/h218.md) builds the fitted
 eight-turn plate and its display. [H-221](formats/h221.md) isolates
-the box effect and transfers that writer to two more mounts. Next
-preserve the sharp, oblique contours of the gripper jaw and encoder
-plate [through the first Hole edit](docs/ROADMAP.md#next-offline-build).
+the box effect and transfers that writer to two more mounts.
+[H-222](formats/h222.md) adds the two oblique parts. Next verify
+[five and seven through Holes](docs/ROADMAP.md#next-offline-build)
+on A29 and A28 including every rim and intermediate shell.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

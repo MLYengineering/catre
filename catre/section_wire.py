@@ -1,4 +1,4 @@
-"""R21 CGM candidate for a rounded orthogonal XY section.
+"""R21 CGM candidate for a rounded orthogonal or six-sided convex XY section.
 
 Parameters on the circles are positive arc lengths, measured from +X. The
 trim always increases. A right turn uses the high end of its chart first.
@@ -37,6 +37,25 @@ def _xy(p):
     return tuple(p)
 
 
+def polygon_lines(points):
+    """Use a local origin on oblique lines to retain the exact stored start.
+
+    Require each other vertex strictly left of every directed side. A
+    positive turn at each join alone would allow a self-crossing star.
+    """
+    need(len(points) == 6, 'expected six sharp corners')
+    lines = []
+    for i, a in enumerate(points):
+        b = points[(i+1) % len(points)]
+        length = dist(a, b)
+        need(length > .001, 'short polygon edge')
+        dx, dy = ((q-p)/length for p, q in zip(a, b))
+        need(all(dx*(y-a[1])-dy*(x-a[0]) > _EPS for j, (x, y) in enumerate(points)
+                 if j not in (i, (i+1) % len(points))), 'expected convex polygon with positive winding')
+        lines.append(Segment(a, b, 0., length, (dx, dy)) if dx and dy else _line(a, b))
+    return lines
+
+
 def _line(a, b):
     (x, y), (u, v) = a, b
     need((x == u) != (y == v) and dist(a, b) > _EPS, 'expected axis-aligned line')
@@ -73,12 +92,15 @@ def segments(ring):
     points = [_xy(p) for p in ring['points']]
     edges = ring['edges']
     n = len(edges)
-    need(n == len(points) == len(set(points)) and n in (8, 12, 16), 'invalid junction count')
+    need(n == len(points) == len(set(points)) and n in (6, 8, 12, 16), 'invalid junction count')
     for i, edge in enumerate(edges):
-        need(isinstance(edge, dict) and edge.get('kind') == ('arc' if i % 2 else 'line') and
-             (i % 2 or edge.get('via') is None) and
+        arc = n != 6 and i % 2
+        need(isinstance(edge, dict) and edge.get('kind') == ('arc' if arc else 'line') and
+             (arc or edge.get('via') is None) and
              type(edge.get('start')) is type(edge.get('end')) is int and
              (edge['start'], edge['end']) == (i, (i+1) % n), 'invalid indexed ring')
+    if n == 6:
+        return polygon_lines(points)
     lines = [_line(points[i], points[i+1]) for i in range(0, n, 2)]
     result = []
     for i, line in enumerate(lines):
@@ -109,7 +131,7 @@ def _box(parts):
 
 
 def add_wire(j, ring):
-    """Append the axes and alternating line/arc profile to a base journal."""
+    """Append the axes and directed profile to a base journal."""
     parts = segments(ring)
     n = len(parts)
     axes(j)
@@ -139,14 +161,16 @@ def _incidence(book, tag):
     return mapping, chart, t
 
 
-def _read_edge(book, chart, plane, a, b, reverse):
+def _read_edge(book, chart, plane, a, b, reverse, *, polygon=False):
     kind, data = book[chart]
     (support,), data = decode_targets(chart, data, 1)
     need(support == plane and b-a > _EPS, 'wrong wire support or reversed interval')
     if kind == 0x18:
         mode, x, y, dx, dy, lo, hi = unpack(data, 0, 'H6d')
-        need(not reverse and len(data) == 50 and mode == 0 and (lo, hi) == (a, b) and
-             (dx, dy) in _AXES and x*dx+y*dy == 0, 'wire line chart')
+        axis = (dx, dy) in _AXES and x*dx+y*dy == 0
+        oblique = polygon and dx and dy and lo == 0 and abs(dx*dx+dy*dy-1) < 1e-12
+        need(not reverse and len(data) == 50 and mode == 0 and (lo, hi) == (a, b)
+             and (axis or oblique), 'wire line chart')
         p, q = lift(book, plane, chart)
         return Segment(_xy(p[:2]), _xy(q[:2]), a, b, (dx, dy))
     need(kind == 0x19, 'expected a circular arc')
@@ -170,7 +194,7 @@ def read_wire(book, sketch_tag, support=None):
     (wire,), bbox = counted(sketch_tag, payload(book, sketch_tag, 0x5b))
     edges, flags = counted(wire, payload(book, wire, 0x5c))
     n = len(edges)
-    need(n in (8, 12, 16) and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
+    need(n in (6, 8, 12, 16) and n == len(set(edges)) and len(flags) == 4*n+5 and flags[0] == 128+n
          and unpack(flags, 1, f'{2*n+2}H') == (1,)*(2*n+1)+(3,), 'wire roster')
     links, reversed_edges = [], set()
     for i, edge in enumerate(edges):
@@ -178,7 +202,7 @@ def read_wire(book, sketch_tag, support=None):
         need(trailer == b'\1', 'sketch edge sense')
         # Straight edges anchor the direction. At each arc, topology alone
         # determines whether its high-parameter vertex comes first.
-        if i % 2 and row[1] == links[-1][1]:
+        if n != 6 and i % 2 and row[1] == links[-1][1]:
             reversed_edges.add(i)
             row = [row[1], row[0], row[3], row[2]]
         links.append(row)
@@ -200,15 +224,22 @@ def read_wire(book, sketch_tag, support=None):
              len(domain) == 17 and domain[0] == 15 and unpack(domain, 1, '2d') == (a, b),
              'curve mapping')
         curves.add(chart)
-        payload(book, chart, 0x19 if i % 2 else 0x18)
+        payload(book, chart, 0x19 if n != 6 and i % 2 else 0x18)
         if i == 0:
             if support is None:
                 (support,), _ = decode_targets(chart, book[chart][1], 1)
             plane = payload(book, support, 0x27)
             need(len(plane) == 41 and unpack(plane, 0, '3dB2d') == (0, 0, 0, 238, 1, 1),
                  'wire requires unit XY')
-        parts.append(_read_edge(book, chart, support, a, b, i in reversed_edges))
+        parts.append(_read_edge(book, chart, support, a, b, i in reversed_edges, polygon=n == 6))
 
+    need(bbox == pack('<IB', 1, 1)+_box(parts)+b'\xff\xff', 'wire bounds')
+    if n == 6:
+        lines = polygon_lines([s.start for s in parts])
+        for s, expected in zip(parts, lines, strict=True):
+            need(s.direction == expected.direction and (s.lo, s.hi) == (expected.lo, expected.hi)
+                 and dist(s.end, expected.end) < _EPS, 'wrong polygon line or trim')
+        return lines
     _winding(parts)
     for i in range(1, n, 2):
         arc = parts[i]
@@ -218,5 +249,4 @@ def read_wire(book, sketch_tag, support=None):
             r = -arc.radius if arc.reverse else arc.radius
             tangent = ((arc.center[1]-q[1])/r, (q[0]-arc.center[0])/r)
             need(dist(line.direction, tangent) < _EPS, 'non-tangent junction')
-    need(bbox == pack('<IB', 1, 1)+_box(parts)+b'\xff\xff', 'wire bounds')
     return parts

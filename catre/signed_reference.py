@@ -24,6 +24,8 @@ def _stock(plan):
     polygon.Close()
     face = BRepBuilderAPI_MakeFace(polygon.Wire()).Face()
     body = BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, plan.length)).Shape()
+    if not any(radii.values()):
+        return step_import._single(body)
     edges = TopTools_IndexedMapOfShape()
     TopExp.MapShapes_s(body, TopAbs_EDGE, edges)
     fillet = BRepFilletAPI_MakeFillet(body)

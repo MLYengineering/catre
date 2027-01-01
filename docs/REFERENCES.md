@@ -446,6 +446,13 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-222](../formats/h222.md) reuses B09,
+[Source Robotics, Jaw_plate.STEP](https://github.com/Source-Robotics/SSG-48-adaptive-electric-gripper/tree/d2b5f6a081e678145433f531055852dfdb2a6641/STEP%20files/Jaws)
+(CERN-OHL-S-2.0 repository notice), and B10,
+[FSund, rotaryencoder-plate.step](https://github.com/FSund/pteron-keyboard/blob/f89f207e0c58a1c0975aae33f042d84e285a3423/case/38key/stls/rotaryencoder-plate.step)
+(CC-BY-SA-4.0 repository notice). Verify the H-221 digests locally.
+Only measurements and synthetic tests are published here.
+
 * A covers the existing STEP inventories of 4Pi-SMS CAD-files,
   M3-CRETE and Radboud FUS. Match plate, bracket, brace or block in
   the basename, ignoring case. Exclude the two H-178-step joining

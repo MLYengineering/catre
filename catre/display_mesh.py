@@ -1,6 +1,6 @@
 """Tessellate the final shell of the small R21 XY series. No sketch replay."""
 from collections import Counter, defaultdict
-from math import cos, sin, tau, sqrt
+from math import cos, dist, sin, tau, sqrt
 from struct import pack, unpack
 from .scope import read_graph, need
 from .cgm_check import objects, payload, counted, face_cycles, lift, decode_targets
@@ -157,8 +157,26 @@ def shell(cgm,graph,*,half_steps=24,sag=None,min_steps=0):
     return _tessellate(cgm,result,half_steps,sag,min_steps)
 
 
-def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
-    """The section experiment uses quarter-turn outer trims and half-turn bores."""
+def _sharp_anchors(book, nodes):
+    """Use one sample per vertex on both walls of a sharp oblique corner.
+
+    Re-evaluating the incoming line at its upper limit can give a tiny
+    nonzero coordinate where the outgoing line starts at zero. Resolve
+    by the shared vertex tag before casting to float32.
+    """
+    starts = {}
+    for paths in nodes.values():
+        plane, loop = paths[0]
+        if len(loop) == 6:
+            for _, vertex, _, curve, sense in loop:
+                need(sense == 7 and vertex not in starts, 'sharp corner ordering')
+                starts[vertex] = lift(book, plane, curve)[0]
+    need(len(starts) == 12, 'sharp section corners')
+    return starts
+
+
+def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,sharp_section=False):
+    """Tessellate planar faces, half-turn bores and optional quarter-turn trims."""
     book=objects(cgm)
     root=result.body
     for kind in (91,101,96):
@@ -170,6 +188,7 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')
     flip={tag:(mask>>(4+i))&1 for i,tag in enumerate(roster)}
     nodes={f:face_cycles(book,f) for f in sorted(roster)}
+    anchors=_sharp_anchors(book,nodes) if sharp_section else {}
     coords,edges,faces,radials,walls={},{},{},{},{}
     uses=defaultdict(list)
     def edge(e,u,v,dr,pts):
@@ -250,8 +269,13 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False):
             for e,u,v,c,dr in loop:
                 uses[e].append(f)
                 if book[su][0]==39 and book[c][0]==24:
-                    line=list(map(f32,lift(book,su,c)))
-                    edge(e,u,v,dr,line if dr==7 else line[::-1])
+                    pts=lift(book,su,c)
+                    if dr!=7:pts=pts[::-1]
+                    if anchors:
+                        need(u in anchors and v in anchors and dist(anchors[u],pts[0])<1e-8
+                             and dist(anchors[v],pts[1])<1e-8,'sharp section chart mismatch')
+                        pts=anchors[u],anchors[v]
+                    edge(e,u,v,dr,list(map(f32,pts)))
                 line=edges[e] if dr==7 else edges[e][::-1]
                 need(coords[u]==line[0] and coords[v]==line[-1],'edge winding')
                 points.extend(line[:-1])

@@ -366,6 +366,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-222](../formats/h222.md) · Offline candidate. Two selected
+H-221 refusals now yield six straight sketch lines and through Holes.
+Separate diameter and contour edits agree with cuts on the input.
+The opposite contour edit preserves volume on both parts. Its centroid
+fails. H-206 agrees on material for 24 stages and fails 11 strict box
+checks. Native regeneration remains open.
+
 [H-221](../formats/h221.md) · Offline candidate. Eight complete
 conversions with edits, one in the initial 51 and seven in a separate
 directed search of ten. Both new signed transfers belong to one

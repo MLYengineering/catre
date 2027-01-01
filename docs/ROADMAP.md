@@ -7,8 +7,8 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [H-214](../formats/h214.md) leaves zero local freedoms on the riser outline in five states. | [Build the second component’s eight-turn shell](#next-offline-build). |
-| M6 · Regeneration | The radius edit and a second diameter edit preserve all eight joins. A duplicate covers only seven. | Check the same edits after a native Update, save and fresh reopen. |
+| M5 · Construction | [H-222](../formats/h222.md) adds sharp oblique walls to the rounded and inside-turn routes. | [Preserve all rims and stored stages on longer Hole series](#next-offline-build). |
+| M6 · Regeneration | Two parts pass separate bore and exterior edits. Cutting the opposite slope preserves volume and fails the centroid check. | Check both slopes and all centers after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
 Keep the native gates below separate from this offline phase.
@@ -83,13 +83,24 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Rebuild a sharp polygon with oblique sides as a driven sketch, a Pad
-and positioned through Holes. Use B09 and B10 from the
-[H-221 manifest](../state/h221.json), a gripper jaw and an encoder
-plate from different projects. Preserve every bevel and signed Hole
-center. Require the complete original and the independent first-bore
-edit on both. Stop for a lost edge, any residual face or an
-inconsistent display. Do not repair the STEP input.
+Five of the nine remaining readable plans have five to seven through
+Holes and no other cuts. Start with the rounded spacer A29 (five)
+and idler plate A28 (seven) in the [H-221 sample](../state/h221.json).
+Keep the existing display precision and silhouette requirements.
+Rebuild all 14 stored stages across both originals, then reduce the
+last bore by 10% and repeat. Compare signed centers, each rim and
+each solid to the separate source cut. Stop at any lost face, missing
+rim, unintended change or residual material. Keep A14–A16 as separate
+sharp-profile tests for the same longer Hole series.
+
+### Completed offline · driven slopes
+
+[H-222](../formats/h222.md) resolves two previously selected refusals
+from different projects. The gripper jaw and encoder plate pass whole
+STEP, independent recut and moved-slope comparisons. All 24 stages
+agree with a separate solid. A second chart reader still fails the
+strict box comparison in 11. The combined sample now has ten offline
+transfers. No additional native result.
 
 ### Completed offline · whole component transfer
 

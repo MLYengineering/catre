@@ -1,4 +1,4 @@
-"""Measure three existing STEP routes, then edit the CATPart without the source.
+"""Measure the three H-221 STEP routes and optionally the H-222 polygon route.
 
 No network, part names, stored STEP entities or file-specific parameters.
 The optional output is the unedited document, only after an exact pass.
@@ -9,7 +9,7 @@ from math import pi
 from pathlib import Path
 
 from catre import display, editor, machining, mounting_io, rounded_part, rounded_step, section_reader
-from catre import signed_part, signed_reference, step_export, step_frame, step_import as step
+from catre import polygon_part, signed_part, signed_reference, step_export, step_frame, step_import as step
 from catre.check_document import read_regions
 from catre.scope import need
 from catre.through63 import Through
@@ -37,7 +37,7 @@ def _recut(original, pose, center, height, diameter, target):
 
 
 def _check(raw, route, pose, reference):
-    """Reread the document, including the individual saved cuts for both rounded routes."""
+    """Reread the document, including the saved cuts for the section routes."""
     if route == 'rectangle':
         need(display.validate_cache(raw, read_regions(raw)), 'missing display')
         data, _ = step_export._prepare(raw, None)
@@ -45,7 +45,7 @@ def _check(raw, route, pose, reference):
         row = machining.compare(reference, world)
         dims = editor.inspect(raw)['editable_mm']
     else:
-        reader = signed_part if route == 'signed' else rounded_part
+        reader = {'signed': signed_part, 'rounded': rounded_part, 'polygon': polygon_part}[route]
         local, report = reader.inspect(raw)
         stages = report.get('stages')
         if stages is None:
@@ -96,6 +96,8 @@ def _trial(solid, route, row, limit):
             raw, _ = signed_part.from_specification(spec)
             if not exact:
                 reference = plan.solid()
+        elif route == 'polygon':
+            raw, _ = polygon_part.build(plan)
         else:
             raw, _ = rounded_part.build(plan, constrain_outline=True)
         bore = plan.bores[0]
@@ -118,11 +120,14 @@ def _trial(solid, route, row, limit):
     return raw, changed
 
 
-def measure(solid, *, fit_mm=None):
+def measure(solid, *, fit_mm=None, polygon=False):
     """Keep every route's first refusal. Return bytes separately for local cross-checks."""
     from OCP.Standard import Standard_Failure
     rows, parts = {}, {}
-    for route in ('signed', 'rounded', 'rectangle'):
+    routes = ['signed', 'rounded', 'rectangle']
+    if polygon:
+        routes.append('polygon')
+    for route in routes:
         row = rows[route] = {}
         try:
             parts[route] = _trial(solid, route, row, fit_mm)
@@ -131,12 +136,12 @@ def measure(solid, *, fit_mm=None):
     return rows, parts
 
 
-def run(path, *, fit_mm=None):
+def run(path, *, fit_mm=None, polygon=False):
     try:
         solid = step.read_solid(path)
     except ValueError as exc:
         return dict(status='refused', stage='STEP', reason=str(exc)), {}
-    rows, parts = measure(solid, fit_mm=fit_mm)
+    rows, parts = measure(solid, fit_mm=fit_mm, polygon=polygon)
     passed = {rows[key]['status'] for key in parts}
     status = 'exact' if 'exact' in passed else 'nominal' if passed else 'refused'
     return dict(status=status, routes=rows), parts
@@ -145,6 +150,7 @@ def run(path, *, fit_mm=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
+    parser.add_argument('--polygon', action='store_true', help='also test the sharp six-line Pad')
     parser.add_argument('--fit-mm', type=float, help='allow a separate nominal signed comparison')
     parser.add_argument('--out', type=Path, help='unused .CATPart path for one exact original')
     args = parser.parse_args()
@@ -157,7 +163,7 @@ def main():
         try:
             for printer, _ in printers:
                 printer.SetTraceLevel(Message_Gravity.Message_Fail)
-            result, parts = run(args.source, fit_mm=args.fit_mm)
+            result, parts = run(args.source, fit_mm=args.fit_mm, polygon=args.polygon)
         finally:
             for printer, level in printers:
                 printer.SetTraceLevel(level)

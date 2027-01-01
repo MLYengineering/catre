@@ -34,7 +34,7 @@ def _bodies(book):
         if len(tail) != 31:
             continue
         child, data = book[root]
-        if child == 0x5c and len(cgm_check.counted(root, data)[0]) in (8, 12, 16):
+        if child == 0x5c and len(cgm_check.counted(root, data)[0]) in (6, 8, 12, 16):
             sketches.append(tag)
         if child == 0x65:
             solids.append(tag)
@@ -54,6 +54,8 @@ def _corners(wire, ring):
              'wire and solid disagree')
         if segment.center is None:
             need(edge['kind'] == 'line', 'missing straight side')
+            if len(wire) == 6:
+                corners.append(Corner(segment.start))
         else:
             before, after = wire[i-1], wire[(i+1) % len(wire)]
             x, y = (before.end, after.start) if before.direction[0] == 0 else (after.start, before.end)

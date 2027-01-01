@@ -15,10 +15,10 @@ _SIZES = (12, 16)
 _TOL = 1e-8
 
 
-def history(cgm, spec, identity, j):
+def history(cgm, spec, identity, j, *, polygon=False):
     """Keep the per-cut scopes and allocate one parent cell per Pad wall."""
     n = sum(name.startswith('outer') for name in j.ids)
-    need(n in _SIZES, 'expected six or eight turns')
+    need(n in ((6,) if polygon else _SIZES), 'unexpected Pad perimeter')
     return rounded_history._history(cgm, spec, identity, j, n)
 
 
@@ -79,10 +79,10 @@ def _check_profile(spec, sketch, wire):
     return tuple(row.serial for row in edges)
 
 
-def verify(cgm, spec, graph):
+def verify(cgm, spec, graph, *, polygon=False):
     """Trace saved scopes, cell labels, profile carriers and all intermediate shells."""
     book = objects(cgm)
-    result, profile = rounded_history._verify(book, spec, graph, _SIZES)
+    result, profile = rounded_history._verify(book, spec, graph, (6,) if polygon else _SIZES)
     wire = section_wire.read_wire(book, profile.body)
     result['profile_serials'] = _check_profile(spec, profile.feature, wire)
     result['reentrant_labels'] = tuple(i for i, edge in enumerate(wire, 1) if edge.reverse)

@@ -29,17 +29,22 @@ def matches(stream):
             sum(r.kind == '2DCircle' for r in stream.rows) in (6, 8))
 
 
-def _render(plan, identity):
-    block = section_cgm._stock(plan, signed=True)
+def _render(plan, identity, *, polygon=False):
+    if polygon:
+        from .polygon_spec import compose
+        block = section_cgm._stock(plan, polygon=True)
+    else:
+        compose = signed_spec.compose
+        block = section_cgm._stock(plan, signed=True)
     journal = section_cgm.journal(plan)
     entries = project(identity, 'Section.CATPart', block, check=parse,
-                      make=partial(signed_spec.compose, plan=plan), product_id=identity.line_id+800)
+                      make=partial(compose, plan=plan), product_id=identity.line_id+800)
     part = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
-                          graph_builder=lambda cg, spec, a: history218.history(cg, spec, a, journal))
+                          graph_builder=lambda cg, spec, a: history218.history(cg, spec, a, journal, polygon=polygon))
     return display.with_display(part, variant='rounded')
 
 
-def _read(raw, cadmpeg=None):
+def _read(raw, cadmpeg=None, *, polygon=False):
     regions = read_regions(raw)
     need(len(regions) == 40, 'missing document streams')
     host, nonce, epoch, slot = unpack('<4I', bytes.fromhex(regions[2].name[1:]))
@@ -48,7 +53,7 @@ def _read(raw, cadmpeg=None):
     spec, cgm, graph = (regions[i].payload for i in (16, 20, 23))
     need(regions[30].payload == body_modes.modes(spec), 'mode mismatch')
     plan, body, stages, sketch = section_result._read_stages(cgm)
-    history = history218.verify(cgm, spec, graph)
+    history = history218.verify(cgm, spec, graph, polygon=polygon)
     need(history['sketch_body'] == sketch and history['result_bodies'] == stages, 'wrong result binding')
     groups, window = feature_groups.read_chain(spec)
     need(window is None and [(h.x, h.y, h.diameter) for _, h in groups] ==
@@ -64,30 +69,43 @@ def _read(raw, cadmpeg=None):
                       for s in wire if s.center)
     bores = sorted(list(map(single, (*b.center, b.diameter))) for b in plan.bores)
     need(mesh['signed_quarters'] == quarters and mesh['bores'] == bores, 'stale section display geometry')
-    replay = _render(plan, identity)
+    if polygon:
+        corners = sorted(list(map(single, c.xy)) for c in plan.section)
+        need(mesh['sharp_corners'] == corners, 'stale polygon display corners')
+    replay = _render(plan, identity, polygon=polygon)
     need(read_regions(replay)[36].payload == regions[36].payload, 'stale section display')
     need(replay == raw, 'noncanonical section document')
-    from tools import transfer215
-    drawn, audit = transfer215._read(raw, cadmpeg, tied=True)
-    transfer215._same(drawn, plan)
+    if polygon:
+        from . import polygon_part, polygon_spec
+        drawn, audit = plan, polygon_spec.verify(raw, plan)
+        values = polygon_part.dimensions(plan)
+    else:
+        from tools import transfer215
+        drawn, audit = transfer215._read(raw, cadmpeg, tied=True)
+        transfer215._same(drawn, plan)
+        values = plan.drivers()
     from .signed_reference import compare_stages
     checks = compare_stages(raw, drawn, stages)
     return plan, dict(sha256=sha256(raw).hexdigest(), bytes=len(raw), release='V5R21',
                       native_edit_verified=False, operations=structure['operations'],
-                      editable_mm=plan.drivers(), stages=checks, profile=audit, history=history, topology=topology,
+                      editable_mm=values, stages=checks, profile=audit, history=history, topology=topology,
                       display=mesh, structure=structure)
 
 
-def inspect(raw, *, cadmpeg=None):
+def _inspect(raw, *, cadmpeg=None, polygon=False):
     """Read the actual five layers of this bounded writer before accepting any edit."""
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated part')
     try:
-        return _read(raw, cadmpeg)
+        return _read(raw, cadmpeg, polygon=polygon)
     except ImportError as exc:
         raise ValueError('signed sections require SciPy and cadquery-ocp') from exc
     except (StructError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError,
             RecursionError, AssertionError, StopIteration) as exc:
         raise ValueError('unsupported signed section') from exc
+
+
+def inspect(raw, *, cadmpeg=None):
+    return _inspect(raw, cadmpeg=cadmpeg)
 
 
 def build(plan, *, identity=None, cadmpeg=None):

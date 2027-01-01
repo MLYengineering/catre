@@ -1,4 +1,4 @@
-"""H-181. Standalone experimental display archive for a rounded XY extrusion.
+"""H-181. Standalone experimental display archive for a drilled XY extrusion.
 
 The feature ID defaults to zero because there is no bound specification here.
 Only the stored solid feeds the tessellator. No sketch or STEP is required.
@@ -26,6 +26,9 @@ def mesh(cgm, solid, feature):
     # Validate that second embedding even where the mesh borrows wall points.
     report = read_solid(cgm, solid)
     result = SimpleNamespace(body=solid, feature=feature)
+    if len(report['ring']['edges']) == 6:
+        need(report['holes'], 'sharp section display requires a bore')
+        return _tessellate(cgm, result, 24, SAG, 12, sharp_section=True)
     if len(report['ring']['edges']) > 8:
         # With more bends choose chords by sag, keeping every quadrant
         # extremum. Refuse overflow rather than increasing the sag to fit.
@@ -41,29 +44,31 @@ def _encode(cgm, solid, feature):
 
 
 def _samples(scene):
-    """All points in this layout touch a quarter wall or a bore, even at tangencies."""
+    """Cylinder samples have per-point normals. Sharp corners use the face normals."""
     def length(p):
         return (count(scene, p+1), p+5) if scene[p] == 255 else (scene[p], p+1)
 
     need(scene[187:192] == bytes.fromhex('ffff020001'), 'section point table')
     n, m = unpack(scene, 192, '2B')
-    need(0 < n == m < 255, 'section normal coverage')
+    need(0 < m <= n < 255 and n-m in (0, 12), 'section normal coverage')
     words, p = length(198+(n+3)//4)
     end = p+4*words
     points = []
     for i in range(n):
         code = (scene[198+i//4] >> (2*(i%4))) & 3
-        need(code != 1 and (i or not code), 'section point prefix')
+        need(code != 1, 'section point prefix')
         size = (3, 0, 1, 2)[code]
-        prefix = points[-1][:3-size] if i else ()
+        # The previous point starts at the origin. A bore touching X=0
+        # can therefore omit X even in the first smooth sample.
+        prefix = (points[-1] if i else (0., 0., 0.))[:3-size]
         points.append(prefix + unpack(scene, p, f'{size}f'))
         p += 4*size
     need(p == end and len(set(points)) == n, 'section point extent')
     size, p = length(p)
-    need(size == 2*n, 'section normal count')
+    need(size == 2*m, 'section normal count')
     masks = p+2*size
     normals = []
-    for i in range(n):
+    for i in range(m):
         flag = (scene[masks+i//2] >> (4*(i%2))) & 15
         v, z = unpack(scene, p+4*i, '2h')
         need(flag < 4 and z == 0 and abs(v) <= 32767, 'section normal encoding')
@@ -71,10 +76,10 @@ def _samples(scene):
         xy = [v]
         xy.insert(flag//2, (-1 if flag & 1 else 1)*sqrt(1-v*v))
         normals.append(xy)
-    return points, normals, masks+(n+1)//2
+    return points, normals, masks+(m+1)//2
 
 
-def _topology(faces, edges, points, triangles):
+def _topology(faces, edges, points, triangles, smooth):
     """A bore has two joined half walls. An inside bend joins two planes."""
     walls = {i: chart for i, (_, chart, _) in enumerate(faces) if chart}
     seams, rims = Counter(), {i: [] for i in walls}
@@ -101,9 +106,16 @@ def _topology(faces, edges, points, triangles):
     bores = sorted([walls[i][0], walls[i][1], -2*walls[i][-1]] for i, _ in seams)
     # A closed triangulation uses each edge twice, so E = 3F/2.
     euler = len(points) - len(triangles)//2
-    need(sum(1 if r > 0 else -1 for _, _, r in quarters) == 4 and
-         euler == 2-2*len(bores), 'section display topology')
-    return dict(signed_quarters=quarters, bores=bores, euler_characteristic=euler)
+    need(euler == 2-2*len(bores), 'section display topology')
+    result = dict(signed_quarters=quarters, bores=bores, euler_characteristic=euler)
+    if len(points) != smooth:
+        low, high = (sorted([x, y] for x, y, z in points[smooth:] if z == h) for h in levels)
+        need(not quarters and len(low) == 6 and low == high and len(faces) == 8+2*len(bores)
+             and len(edges) == 18+6*len(bores), 'sharp section display topology')
+        result['sharp_corners'] = low
+    else:
+        need(sum(1 if r > 0 else -1 for _, _, r in quarters) == 4, 'section display topology')
+    return result
 
 
 def _measure(data, solid, feature):
@@ -125,6 +137,7 @@ def _measure(data, solid, feature):
             cx, cy, _, ax, ay, r = chart
             need(ax == ay == 0 and r, 'section display cylinder')
             for i, j in zip(ids, ids[1:]+ids[:1]):
+                need(i < len(normals), 'section normal coverage')
                 x, y, z = points[i]
                 dx, dy = (x-cx)/r, (y-cy)/r
                 need(abs(hypot(dx, dy)-1) < 1e-5 and dist(normals[i], (dx, dy)) < 1e-4,
@@ -133,10 +146,13 @@ def _measure(data, solid, feature):
                 u, v, h = points[j]
                 if z == h:
                     maximum = max(maximum, abs(r)-hypot((x+u)/2-cx, (y+v)/2-cy))
-    need(len(smooth) == len(points) and 0 < maximum <= SAG, 'section sag or normal coverage')
+    need(smooth == set(range(len(normals))) and 0 < maximum <= SAG, 'section sag or normal coverage')
     material = measure(points, triangles)
-    topology = _topology(faces, edges, points, triangles)
-    if len(topology['signed_quarters']) > 4:
+    topology = _topology(faces, edges, points, triangles, len(normals))
+    if 'sharp_corners' in topology:
+        need(len(vertices) == 12+4*len(topology['bores']), 'sharp section display vertices')
+        material.update(topology)
+    elif len(topology['signed_quarters']) > 4:
         need(maximum <= _CONCAVE_SAG, 'section display sag')
         material.update(topology)
     return dict(**material, samples=len(points), triangles=len(triangles),

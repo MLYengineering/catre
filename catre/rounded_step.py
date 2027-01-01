@@ -1,5 +1,6 @@
-"""One opt-in conversion path for a rounded prismatic part in the local Pad frame."""
-from . import machining, rounded_part, section_reader, section_solid, step_export, step_frame, step_import
+"""Opt-in conversion of a rounded or six-sided prism in the local Pad frame."""
+from . import machining, polygon_part, rounded_part, section_reader, section_solid
+from . import step_export, step_frame, step_import
 from .check_document import read_regions
 from .mounting_io import publish
 from .scope import need
@@ -19,11 +20,15 @@ def _placement(plan):
     return pose
 
 
-def convert(source, destination, *, tangencies=False, constrain_outline=False):
+def convert(source, destination, *, tangencies=False, constrain_outline=False, polygon=False):
     """Recognize in a local frame and compare the emitted shell in the original pose."""
     solid = step_import.read_solid(source)
     plan, _ = section_reader.recognize(solid)
-    raw, report = rounded_part.build(plan, tangencies=tangencies, constrain_outline=constrain_outline)
+    if polygon:
+        need(not tangencies and not constrain_outline, 'unexpected rounded options')
+        raw, report = polygon_part.build(plan)
+    else:
+        raw, report = rounded_part.build(plan, tangencies=tangencies, constrain_outline=constrain_outline)
     stored = stored_solid(raw, report)
     comparison = machining.compare(solid, step_frame.transform(stored, _placement(plan)))
     comparison.update(local_to_source_mm=plan.pose, history_inferred=True)
@@ -31,9 +36,10 @@ def convert(source, destination, *, tangencies=False, constrain_outline=False):
     return dict(report, step=comparison, catpart_written=True)
 
 
-def export(raw, place_like):
+def export(raw, place_like, *, polygon=False):
     """Transfer the verified saved solid to STEP. Restore placement only with matching anchors."""
-    plan, report = rounded_part.inspect(raw)
+    reader = polygon_part if polygon else rounded_part
+    plan, report = reader.inspect(raw)
     solid = stored_solid(raw, report)
     machining.compare(plan.local(), solid)
     placement = _placement(plan)
@@ -43,12 +49,17 @@ def export(raw, place_like):
         original, _ = section_reader.recognize(source)
         footprint = lambda p: sorted(c.xy for c in p.section)
         need(not original.slots and not original.recesses and type(original.section) is tuple
-             and all(c.radius > 0 for c in original.section) and footprint(original) == footprint(plan)
+             and all(c.radius == 0 if polygon else c.radius > 0 for c in original.section)
+             and footprint(original) == footprint(plan)
              and all(b.axis == 2 and b.span is None for b in original.bores)
              and sorted(b.center for b in original.bores) == sorted(b.center for b in plan.bores),
              'incompatible placement reference')
         placement = _placement(original)
-        unchanged = rounded_part.dimensions(plan) == rounded_part.dimensions(original)
+        unchanged = (sorted((b.center, b.diameter) for b in plan.bores) ==
+                     sorted((b.center, b.diameter) for b in original.bores) and
+                     plan.length == original.length and
+                     sorted((c.xy, c.radius) for c in plan.section) ==
+                     sorted((c.xy, c.radius) for c in original.section))
     world = step_frame.transform(solid, placement)
     data = step_export._write(world)
     restored = step_import._load_step(data)

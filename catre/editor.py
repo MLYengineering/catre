@@ -237,7 +237,7 @@ def _composed(raw, uid):
 
 def _decode(raw):
     from .generator import _positioned_layout
-    from . import rounded_part, signed_part
+    from . import polygon_part, rounded_part, signed_part
 
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, 'expected a small generated R21 part')
     try:
@@ -247,7 +247,16 @@ def _decode(raw):
         uid = Identity(epoch, nonce)
         stream = parse(regions[16].payload)
         kinds = [r.kind for r in stream.rows if r.kind in ('Pad', 'Pocket', 'Hole')]
-        if signed_part.matches(stream):
+        if polygon_part.matches(stream):
+            plan, report = polygon_part.inspect(raw)
+
+            def render(values, identity):
+                changed = polygon_part.with_values(plan, values)
+                return signed_part._render(changed, replace(identity, line_id=5120), polygon=True)
+
+            model = _Model('M5.13', uid, report['editable_mm'], render,
+                           tuple(range(1, len(plan.bores)+1)), constrained_outline=True)
+        elif signed_part.matches(stream):
             plan, report = signed_part.inspect(raw)
 
             def render(values, identity):
@@ -299,8 +308,8 @@ def _report(raw, model):
         report['floor_slot'] = model.hole_slots[-1]
     if model.family in ('M5.11', 'M5.12'):
         report['tangent_constraint_verified'] = model.tangencies
-        if model.constrained_outline:
-            report['outline_constraints_verified'] = True
+    if model.constrained_outline:
+        report['outline_constraints_verified'] = True
     return report
 
 
