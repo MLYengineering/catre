@@ -462,8 +462,8 @@ class Repeats(unittest.TestCase):
     def test_two_directions(self):
         raw = changed(changed(self.raw, 'R', 'Nb2', value=3), 'R', 'Step2', value=7)
         op, notes = self.last(led(raw, 'R', 'Line2', 'XY'))
-        self.assertEqual((op['count2'], op['step2'], op['axis'], len(notes)), (3, 7, 'X', 1))
-        self.assertEqual(sorted(tuple(map(abs, w['dir2'])) for w in op['either']), [(0, 1, 0), (0, 1, 0), (1, 0, 0), (1, 0, 0)])
+        self.assertEqual((op['count2'], op['step2'], op['axis'], op['dir2'], notes), (3, 7, 'X', [0, 1, 0], []))     # y comes second at XY (H-199)
+        self.assertEqual(sorted(tuple(map(abs, w['dir2'])) for w in op['check']), [(0, 1, 0), (0, 1, 0), (1, 0, 0), (1, 0, 0)])
 
     def test_one_place_along_the_first_direction(self):
         # The second direction can then run any way, also along x, which stands in for the first.
@@ -492,7 +492,7 @@ class Repeats(unittest.TestCase):
 
     def test_another_plane(self):
         op, notes = self.last(led(self.raw, 'R', 'Line1', 'Q'))
-        self.assertEqual((op['dir'], 'either' in op, notes), ([1, 0, 0], False, []))
+        self.assertEqual((op['dir'], len(op['either']), len(notes)), ([1, 0, 0], 4, 1))      # of planes other than XY and YZ there are too few
 
 
 class Dressings(unittest.TestCase):
@@ -503,7 +503,12 @@ class Dressings(unittest.TestCase):
         rows.rows[rows.link(ribbon, 'Angle')]['parameter']['value'] = 30.0
         back, notes = studio.read(rows.raw())
         op = back['operations'][-1]
-        self.assertEqual((op['angle'], op['either'], len(notes)), (30, [{}, {'flip': True}], 1))
+        self.assertEqual((op['angle'], op['check'], notes), (30, [{}, {'flip': True}], []))
+        # ReferenceFace says on which face of each edge the first length lies. Turned round, on the other one.
+        sides = [p['first'] for p in back['places']['Chamfer.1']]
+        for r in rows.link(rows.find('Chamfer.1'), 'RibbonList'):
+            rows.field(r, 'ReferenceFace')['value'] = 1-rows.field(r, 'ReferenceFace')['value']
+        self.assertEqual([p['first'] for p in studio.read(rows.raw())[0]['places']['Chamfer.1']], [1-k for k in sides])
 
     def test_heads_by_any_two_sizes(self):
         sizes = dict(Diameter=6, head=dict(Diameter=10, Depth=2, Angle=90))
@@ -564,6 +569,17 @@ class Dressings(unittest.TestCase):
         self.assertTrue(pad('P', rect(0, 0, 1, 1), 1))
 
 
+
+
+class Mirrors(unittest.TestCase):
+    def test_a_mirror_at_a_plane_of_the_plan(self):
+        for plane in (dict(offset=-45), dict(axis='Z', angle=20)):
+            ops = [BLOCK, dict(kind='plane', name='Q', of='YZ', **plane), POCKET, dict(kind='mirror', name='M', plane='Q')]
+            back, notes = studio.read(studio.write(plan(ops))[0])
+            self.assertEqual(([o['plane'] for o in back['operations'] if o['kind'] == 'mirror'], notes), (['Q'], []))
+        for where in ('Z', 'M', 'Pad.1'):
+            with self.assertRaisesRegex(studio.Refused, 'or an earlier plane'):
+                studio.write(plan([BLOCK, dict(kind='mirror', name='M', plane=where)]))
 
 class Turns(unittest.TestCase):
     def test_the_side_of_a_partial_turn_is_never_silent(self):

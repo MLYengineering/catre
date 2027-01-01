@@ -537,9 +537,9 @@ def _plane(rows, name):
 
 
 def mirrored(rows, op, after):
-    """The solid so far and its image in a plane of the origin."""
+    """The solid so far and its image in a plane of the origin. One of the plan is led there by tools.plane224.add."""
     features = rows.features()
-    at = rows.make('Mirror', op['name'], {('the feature', 'SymPlane'): ('to', _plane(rows, op['plane'])), ('the feature', 'GenerTool'): None, ('the feature', 'ListSpec'): None},
+    at = rows.make('Mirror', op['name'], {('the feature', 'SymPlane'): ('to', _plane(rows, op['plane'] if op['plane'] in ('XY', 'YZ', 'ZX') else 'XY')), ('the feature', 'GenerTool'): None, ('the feature', 'ListSpec'): None},
                    {}, [], skip=('.GenerTool',))
     head = at['the feature']
     rows.rows[head]['fields'] = [f for f in rows.rows[head]['fields'] if f['name'] != 'GenerTool']
@@ -766,7 +766,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
                 try:
                     out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, at))
                 except Refused:
-                    out[s] = dict(kind='mirror', name=name(s), plane='frame', frame=place().frame_of(at))
+                    out[s] = dict(kind='mirror', name=name(s), plane='frame', frame=place().frame_of(at), at=at)
                 out[s]['items'] = listed or None
             elif kind in ('RectPattern', 'CircPattern'):
                 from tools import pattern224
@@ -837,6 +837,14 @@ def _dressed(rows, kind, ribbons, called, name, size, place=None, user=None):
     field, out = 'Radius' if kind == 'EdgeFillet' else 'Length1', []
     for r in ribbons:
         edges, places = _edges(rows, r, name, place, user)
+        # Length1 lies on the left face of the edge with ReferenceFace 0, on the right one with 1 (H-199, 16 and 19 designs).
+        # For all edges of one face that is a lead only.
+        side = (rows.field(r, 'ReferenceFace') or {}).get('value')
+        for at in places:
+            left = (at or {}).pop('left', None)
+            if at is not None and left is not None and kind == 'Chamfer' and side in (0, 1):
+                at['first'] = left if side == 0 else 1-left
+        places = [at or None for at in places]
         if out and rows.link(r, field) and not out[-1]['edges']:
             out.pop()                               # from R27 on the first ribbon can hold a size alone (H-194)
         if not out or rows.link(r, field):
@@ -853,6 +861,11 @@ def _dressed(rows, kind, ribbons, called, name, size, place=None, user=None):
             out.append(dict(new, name=called if not out else f'{called}_{len(out)+1}', edges=[], places=[]))
         out[-1]['edges'] += edges
         out[-1]['places'] += places
+    for op in out:
+        if 'either' in op and all(at and 'first' in at for at in op['places']):
+            op['check'] = op.pop('either')          # the rule says it, and the stored solid is asked all the same
+        elif 'either' not in op:
+            op['places'] = [{k: v for k, v in (at or {}).items() if k != 'first'} or None for at in op['places']]
     out = [dict(op, name=called if n == 0 else f'{called}_{n+1}') for n, op in enumerate(op for op in out if op['edges'])]
     demand(out, 'it names no edge')
     return out[0] if len(out) == 1 else out
@@ -1006,7 +1019,10 @@ def _picked(rows, s, name, place=None, user=None):
     from tools import solid224
     spot, found, why = {}, [], None
     try:
-        found = sorted((_located(rows, q, name) for q in _stated(rows, s)), key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('tag'))))
+        named = [_located(rows, q, name) for q in _stated(rows, s)]
+        found = sorted(named, key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('tag'))))
+        if len(named) == 2:
+            spot['left'] = found.index(named[0])    # which of the two stands on the left of the edge (H-190)
     except Refused as exc:
         why = exc
     if _limited(rows, s):
@@ -1049,6 +1065,8 @@ def _edge(rows, ribbon, name):
 def _faces(rows, listed, name, place=None, user=None):
     """Whole faces as the keys of an operation. A face without a name that is known here is empty and has its place."""
     found = [_picked(rows, s, name, place, user) for s in listed or []]
+    for _, at in found:
+        (at or {}).pop('left', None)
     demand(all(len(e) < 2 for e, _ in found), 'an edge in place of a face')
     return dict(faces=[e[0] if e else {} for e, _ in found], places=[p for _, p in found])
 

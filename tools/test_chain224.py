@@ -367,9 +367,9 @@ class Assembled(unittest.TestCase):
         self.assertEqual((back['operations'][4]['either'], notes), ([{}], ['Add.1: no record shows that CATIA builds it as it is built here. The stored solid decides']))
         part.number('Pocket.2', NewActivity=0)
         self.assertEqual(part.read()[1], [])
-        # With its pad switched off the body starts with a cut. What follows still stands in the PartBody.
+        # With its pad switched off the body is the volume of a cut, which Assemble takes away (H-199). Of more than one nothing is known.
         part.number('Pad.2', NewActivity=0).number('Pocket.2', NewActivity=1)
-        self.assertEqual(part.kinds(), ('pad body -pad pocket -add hole', ['Add.1: its body starts with a cut, and how that is assembled is not known']))
+        self.assertEqual(part.kinds(), ('pad body -pad pocket remove hole', []))
         self.assertEqual([o['name'] for o in body224.split(part.read()[0]['operations'])[1]['']], ['Pad.1', 'Add.1', 'H'])
 
 

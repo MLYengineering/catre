@@ -324,6 +324,10 @@ def add(rows, ops):
     for op in ops:
         if op['kind'] in SKETCHED and op.get('plane', 'XY') not in (*S.FRAMES, 'frame'):
             _stand(rows, op, named, made)
+        if op['kind'] == 'mirror' and op['plane'] not in S.FRAMES:
+            s = rows.find(op['name'])
+            f = rows.field(s, 'SymPlane')
+            rows.put(s, 'SymPlane', f['type'], f['marker'], '', 'link E8', ('to', made[op['plane']]))
 
 
 def _stand(rows, op, named, made):
@@ -427,6 +431,11 @@ def standing(raw, doc, ops, homes, owner, turned=()):
             out.append(named[name])
     for op in ops:
         new = op
+        if op['kind'] == 'mirror' and op.get('at') in planes:
+            new = {k: v for k, v in op.items() if k not in ('at', 'frame')}
+            new['plane'] = planes[op['at']]['name']
+        elif 'at' in op and op['kind'] == 'mirror':
+            new = {k: v for k, v in op.items() if k != 'at'}
         if op['kind'] in SKETCHED and id(op) in homes:
             to = _support(doc, homes[id(op)], 'Sketch' if op['kind'] == 'hole' else 'Profile')
             kind = doc.objects.get(to, {}).get('kind') if isinstance(to, int) else None

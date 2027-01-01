@@ -250,7 +250,7 @@ class Rings(unittest.TestCase):
         ring = studio.write(plan([dict(kind='plane', name='Q', of='XY', offset=14), BLOCK, HOLE, dict(kind='circpattern', name='C', axis='Z', count=4)]))[0]
         back, notes = studio.read(led(ring, 'C', 'Direction', 'Q'))
         op = next(o for o in back['operations'] if o['kind'] == 'circpattern')
-        self.assertEqual((op['line'], op['either'], FLAT(notes), len(notes)), ([[0, 0, 14], [0, 0, 1]], [{}], [], 1))
+        self.assertEqual((op['line'], 'either' in op, notes), ([[0, 0, 14], [0, 0, 1]], False, []))      # through the origin of the part (H-199)
 
 
 def rows_of(raw):
@@ -354,7 +354,7 @@ class Crossings(unittest.TestCase):
         try:
             native212._stated, native212._located = (lambda rows, s: [5, s]), (lambda rows, q, name: face(q))
             with shared:
-                for s, on, want in ((6, None, None), (6, [1], dict(on=[1])), (7, [1], dict(on=[1], one=True)), (7, [1, 2], 0), (7, None, 0)):
+                for s, on, want in ((6, None, dict(left=0)), (6, [1], dict(on=[1], left=0)), (7, [1], dict(on=[1], one=True, left=0)), (7, [1, 2], 0), (7, None, 0)):
                     place.on = on and dict(on=on)
                     if want == 0:
                         with self.assertRaisesRegex(native212.Refused, 'do not tell apart'):

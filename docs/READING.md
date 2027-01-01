@@ -57,8 +57,12 @@ What that brings is known after the next count.
 | it works on a face of a Pad that is not read, a face that no outline or limit made | 8 to 14 each | 1 | **done**, by name or by place |
 | none of its features is read, Chamfer, Shaft, EdgeFillet, Thread not read | 22 to 91 each | | mostly follow from another message |
 
-**Where no record shows a side.** The second direction of a pattern, a partial turn, the side of a Split, a Draft, an unequal
-chamfer, the two thicknesses of a wall, the way an open outline is closed: the field is read, but no evidence says which value means
+**Where a side is known.** Corpus rebuilt public parts from their tree and counted which value means which side
+([rules in H-224](../formats/h224.md#senses-known-from-h-199)): the turn of a ring, the faces of an unequal chamfer, the
+directions of a pattern, and where a ring about a flat face turns. The program follows these rules first, without a note. The
+stored solid is still asked, and the other readings are built where it differs.
+
+**Where no record shows a side.** The part of a turn of a Shaft, the side of a Split, a Draft, the two thicknesses of a wall, the way an open outline is closed: the field is read, but no evidence says which value means
 which side. The program then builds every reading, at most 64, and takes the one that gives the solid stored in the file. CATIA's own
 geometry decides, and nothing is guessed. Without a stored solid, or where no reading gives it, the note stays.
 

@@ -114,9 +114,12 @@ class Solids(unittest.TestCase):
         self.assertAlmostEqual(k13['volume'], 140*80*16-pi*15**2*10, 6)
         json.dumps(k13)
 
-    def test_a_part_that_waits_for_an_update_stores_the_old_solid(self):
-        raw, _ = studio.write(plan(op('pad', rect(0, 0, 40, 30), 0, 20), op('pocket', circle(9, 9, 4), 0, 20)), 'specification')
-        self.assertNotAlmostEqual(studio.solid(raw)['volume'], 40*30*20-pi*16*20, 0)
+    def test_a_part_that_waits_for_an_update_stores_no_solid(self):
+        raw, report = studio.write(plan(op('pad', rect(0, 0, 40, 30), 0, 20), op('pocket', circle(9, 9, 4), 0, 20)), 'specification')
+        with self.assertRaisesRegex(studio.Refused, 'it shows no volume'):      # the plate it was begun with is gone (H-229)
+            studio.solid(raw)
+        self.assertNotIn('streams', report)
+        self.assertTrue(studio.read(raw)[0]['pending'])
 
     def test_what_is_no_part_is_refused(self):
         with self.assertRaisesRegex(studio.Refused, 'stored solid is not read'):
