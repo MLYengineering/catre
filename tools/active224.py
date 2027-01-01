@@ -3,7 +3,9 @@
     switches(raw)           [{serial, name, kind, on}] of the features that have such a switch
     switched(raw, {n: on})  the same part with those set. All else stays, but for the marks that ask CATIA for an Update
 
-CATIA changes two bytes: `NewActivity` from 1 to 0 and the number in front of it by one (H-129). A4 and A5 of the ablation were made that
+CATIA changes two bytes: `NewActivity` from 1 to 0 and the number in front of it, which counts how often the feature was switched. It starts
+at 1020 and rises by one each time, also when the feature is switched on again: between two saves of one design by an odd number in 927 of
+927 switched features (Corpus, 1 January 2027). A4 and A5 of the ablation were made that
 way. CATIA V5R21 read their features as inactive, and built them when they were switched on (docs/NATIVE-RUN-2.md). Those two
 hold no mark. Here the feature and what stands on it are marked as after an edit of its dimensions (H-149), so that a plain Update
 builds the part. That combination has not been seen by CATIA.
@@ -40,16 +42,18 @@ def switched(raw, wanted, marked=True):
     for s, on in todo.items():
         f = _switch(doc, s)
         number = next(t for t in doc.rows[doc.index[s]][2] if t.kind == 'ident' and f['at'] < t.start < f['marker_at'])
-        for a, b, v in ((number.start, number.end, f['operand']+(-1 if on else 1)), (f['places'][0], f['places'][0]+1, int(bool(on)))):
+        for a, b, v in ((number.start, number.end, f['operand']+1), (f['places'][0], f['places'][0]+1, int(bool(on)))):
             new = compact(v, b-a)
             demand(len(new) == b-a, 'the switch does not fit in its place')
             out[base+a:base+b] = new
     if not marked:
         return bytes(out)
     own = set(todo) | {q for s in todo for q in _below(doc, s) if 'value_at' in doc.objects[q]}
-    made, _, _, stale = mark(bytes(out), own)
-    demand(set(todo) <= set(stale) and len(made) == len(raw), 'the feature would not be built anew')
-    return bytes(made)
+    made = bytes(mark(bytes(out), own)[0])
+    # A part that waits for an Update already has those marks, and gets no second ones.
+    after = _open(made)
+    demand(len(made) == len(raw) and all(after.objects[s]['flag'] & STALE for s in todo), 'the feature would not be built anew')
+    return made
 
 
 def _below(doc, s):
