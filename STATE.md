@@ -326,6 +326,13 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 [H-120](formats/h120.md) solves the same shaft sketch and wire in memory. Increasing the axial length by 1 mm moves points 38 and 40, including changes to unreported line 43. Eight revolved wire models agree with separate cylinder and cone models. This leaves the native solid and display unchanged.
 
+## Built features and a judge of rebuilt solids
+
+* [H-226](formats/h226.md) says what each stream holds once a feature is built. `tools/built226.py` finds the gap in every catre CAD part and in E29, and none in K5.13, L1, K14, K18 and K20. Of 1,576 up-to-date public parts it flags 81.
+* The smallest next native case is L1 with only its stored solid written by `tools/body232.py`, then a disc, then a ring. None of them is made yet.
+* [H-234](formats/h234.md) compares a rebuilt solid with the displayed mesh by its corners. At e030bcc catre CAD opened 169 of 823 public designs completely. 139 have the right solid, 25 a wrong one, 5 no verdict.
+* A feature is switched off in two ways, `NewActivity` 0 or the own `Activity` at 1 ([H-193](formats/h193.md#another-reading)).
+
 ## Next work
 
 **Native priority.** The [combined test](docs/ROADMAP.md#next-combined-test) starts with transport of a CATIA-created part. The six incomplete copy trials give no verdict on the edit. Keep generated plates and Studio trees separate.

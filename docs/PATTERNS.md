@@ -160,6 +160,20 @@ there: every element in 5,515 of 5,662 sketches, everything in 4,063.
 6. A slot or hexagon is lines, arcs and constraints, nothing of its own.
 7. Gaps between curves stay below 1e-6 mm in nearly all native sketches.
 
+## A built feature · H-226, checked and corrected
+
+What a file holds once CATIA has built a feature. `python3 -m tools.built226 PART` looks for each of these.
+
+1. **Adding is appending.** In 23 of 25 clean pairs of saves every older result and cell of `CATMFBRP` stays as it was, only the old solid is no longer marked as shown. New tags of `CGMGeom` lie above all older ones.
+2. **Three streams carry the design:** the specification, the stored solid after every step, and the history. All others name or repeat what is in them, and have to be written too. `CATSeeBodyCont` names the tags of shown bodies, `CATDocumentProperty` needs a place for the type of every row.
+3. **Two results for each Pad, Pocket, Hole, Shaft and Groove:** its tool, and the `Solid` made from the tool and the solid before. An edge feature has only the `Solid`.
+4. **A type without a place in the catalogue** is the one known suspect for a part CATIA would not update (E29, [H-151](../formats/h151.md)).
+5. **The outlines stored with the solid count.** CATIA rebuilt from them in A2 and A3 of the [second session](NATIVE-RUN-2.md), not from the rows.
+
+## Is a rebuilt solid the right one? · H-234, adjusted on the parts it is measured on
+
+Do not compare volumes with CATIA's mesh: it may show a circle as an octagon. Its corners lie exactly on the faces. So ask whether all corners are on the skin, whether the corners of each triangle share a face, and whether every sharp edge has corners. `judge` in `tools/cad/shown.mjs`, [note](../formats/h234.md).
+
 ## Placement · H-198, reference planes checked
 
 `python3 -m tools.place198 sketch --plane zx --offset 20` prints what to store,
