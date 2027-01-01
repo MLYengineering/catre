@@ -46,20 +46,34 @@ fresh.save('New.CATPart')
 
 | Route | What is written | The file afterwards |
 |---|---|---|
-| **regenerate** | specification, solid and display, all rebuilt by [`catre.editor`](EDITOR.md) | complete and up to date. CATIA has nothing to do. |
-| **pending** | the value and the marks of a pending edit. Solid and display keep their bytes. | as if the value had been typed in CATIA without updating. CATIA rebuilds at Update. |
+| **regenerate** | specification, solid and display rebuilt by [`catre.editor`](EDITOR.md) | checked offline. Native acceptance depends on the design. |
+| **pending** | value and pending marks. Solid and display keep their bytes. | requires native regeneration. Whether Update will do so is open for a new input. |
 
 `set` takes `regenerate` where the part is one of the generated families
 and the parameter is one of its dimensions. Otherwise it takes `pending`.
 Ask for `route='pending'`, or `--pending`, to mark an edit although the
 part could be regenerated. Both routes can be mixed in one save.
+With the M5 generator installed, a positioned Hole layout can be edited
+as one final design. Two blind Holes can exchange positions even when
+both single moves collide. Other layouts retry a refused dimension
+after another change succeeds. For K5.7 a 17 mm Pocket needs the 19 mm
+Pad first, even if requested last. Nothing
+is written until all checks pass. An unchanged input cannot be saved
+as an edit. A new part can be saved immediately. A graft stays pending.
+
+On the default framed route a second reader must reconstruct every
+byte of the combined pending edits. Either an unreadable source or a
+disagreement blocks the save. Experimental `--follow` can add marks
+that this reader cannot predict. It checks the scalar records only and
+reports `confirmed_byte_for_byte_by_the_second_reader` as null. Use
+one propagation mode for the entire pending batch. See [the controls](../formats/h174.md#delivery-through-the-universal-editor).
 
 ## How far the evidence goes
 
 | Operation | Works on | Checked offline | Confirmed by CATIA |
 |---|---|---|---|
 | regenerate | 12 generated families, 34 dimensions | read again and reversed to the exact input | 31 of 32 such edits on one V5R21 SP0 installation: opened, updated, saved, measured after restart. [Second native run](NATIVE-RUN-2.md) |
-| pending, R17 to R32 | parts of any origin that the readers follow | every changed byte named, marks complete by two independent counts, a single edit confirmed byte for byte by a second reader | one such edit, on a part generated here, was taken at Update. **No part of another origin.** |
+| pending, R17 to R32 | framed parts the readers follow | two gap checks plus a byte comparison for the default propagation mode | one generated part rebuilt in the native run. **No part of another origin.** |
 | pending, before R18 | parts in the [older form](../formats/h162.md) | every changed byte named, marks complete | **never shown to CATIA.** No header number is changed. |
 | new | the 12 families, dimensions free within each family | read again and reversed at every step | parts of these families were opened, edited and saved natively |
 
@@ -72,6 +86,12 @@ CATIA.
 Every parameter has an **id**, `#` and the number of its object. It is
 always there and unique in a part. Use it for parts of another origin.
 
+`p.value` also reports [one-byte numbers](SDK.md#compact-real-values).
+For example, K5.13 stores 0 mm for the second Pad limit.
+`p.compact` is true for that parameter and `p.routes` is empty. A short
+name such as `Length` can still select a unique full-width value among
+several limits. Use the complete name or id to read a specific limit.
+
 Where it can, the tool also gives the **name CATIA shows**, such as
 `Part1\PartBody\Pad_Block\FirstLimit\Length`. For the parts generated here
 and the parts CATIA built in our sessions that name is right in 686 of 699
@@ -80,10 +100,15 @@ not an address: of 30,406 lengths and angles, 16,216 get a name and 10,962
 a name that no other parameter of their part has. `find` refuses a name
 that several parameters share and lists their ids.
 
-A dimension of the regenerating editor, such as `pocket.radius`, also
-works as a name. A diameter of the editor is a radius in CATIA. The tool
-finds that map by experiment when a part is opened: it regenerates one
-dimension and sees which named value moved.
+A literal editor key uses the editor dimension. On K19 and K20,
+`part['pocket.diameter'] = 20` sets a diameter of 20 mm. Looking up
+that parameter by CATIA name or id gives a radius of 10 mm on reopening.
+`part.find('pocket.diameter')` returns the parameter, with the radius
+in `.value` and the diameter in `.dimension_value`. Reports preserve the
+requested key and value separately from the stored parameter change.
+One family can have several layouts. For instance, M5.8 uses
+`hole.diameter` for one Hole and `hole1.diameter`, `hole2.diameter`
+for a pair. The cached mapping must cover exactly the current keys.
 
 ## Creating parts
 
@@ -148,7 +173,7 @@ rebuild.
 
 | Refusal | Meaning |
 |---|---|
-| holds no number | the parameter is unset in the file. CATIA shows a default for it. |
+| compact real has no fixed-width edit slot | the number occupies one byte. Replacing it with a binary64 would require rebuilding the row. |
 | driven by a relation | a formula sets it. Changing the number would be undone at Update. |
 | nothing depends on it | no object uses it, so no mark would reach the part. |
 | does not reach the part | the marks stop before the part object. |
@@ -176,7 +201,7 @@ No edited copy is kept, and none was shown to CATIA.
 - Lengths and angles only. No strings, booleans, activities or formulas.
 - A pending edit changes no geometry. A viewer that reads the stored solid
   or display shows the old shape until CATIA has updated.
-- No feature is added to or removed from a part of another origin.
+- A feature added from a donor has no regenerated solid or display yet.
 - One installation and one release stand behind every native statement.
 - The research tools behind this module live in `tools/`. Use it from a
   checkout.

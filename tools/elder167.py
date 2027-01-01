@@ -147,10 +147,11 @@ def parameters(raw, split=None):
     out = []
     for item in model.parameters():
         serial = item['serial']
-        item.update(set=item['value'] is not None, editable=False, reason=None, on_the_way=None)
+        compact = model.reader.b[item['value_at']] != 0xe6
+        item.update(set=not compact, compact=compact, editable=False, reason=None, on_the_way=None)
         links = model.record[serial]['links']
-        if not item['set']:
-            item['reason'] = 'holds no number'
+        if compact:
+            item['reason'] = 'compact real has no fixed-width edit slot'
         elif DRIVER in links:
             item['reason'] = 'driven by a relation'
         elif part.part is None:
@@ -209,6 +210,8 @@ def verify(raw, made, serial, value, split=None):
     markers = {f['marker_at']: (s, f) for s, o in x.objects.items() for f in o['fields']}
     flags = {o['flag_at']: s for s, o in x.objects.items() if o['lead'] != 3}
     value_at = x.objects[serial]['value_at']
+    demand(x.reader.b[value_at] == 0xe6 and y.objects[serial].get('value_at') == value_at
+           and y.reader.b[value_at] == 0xe6, 'value slot')
     lost, gained, other = set(), set(), []
     for i in (i for i in range(len(x.reader.b)) if x.reader.b[i] != y.reader.b[i]):
         old, new = x.reader.b[i], y.reader.b[i]

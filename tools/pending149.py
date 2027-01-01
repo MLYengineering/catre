@@ -12,9 +12,10 @@ import argparse
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import re
-from struct import error as struct_error, pack, unpack_from
+from struct import error as struct_error, pack
 import sys
 
 from catre.foundation import compact
@@ -186,26 +187,32 @@ class Part:
         demand(row.kind in SCALARS, 'not_a_scalar_parameter')
         ident, p, q = self.header_ident(i)
         demand(self.spec[q] == 0x80, 'clock')
-        for back in (9, 11):
-            if self.spec[row.end-back] == 0xe6:
-                return Header(ident, p, q, row.end-back+1)
-        raise Refused('value_not_found')
+        slot = self._scalar(row)
+        demand(slot.offset is not None, 'value_not_found')
+        return Header(ident, p, q, slot.offset)
+
+    def _scalar(self, row):
+        from catre._framed_graph import scalar
+        try:
+            return scalar(self.spec, row, self.words)
+        except (ValueError, IndexError, struct_error) as exc:
+            raise Refused('unsupported_scalar') from exc
 
     def value(self, i):
-        return unpack_from('<d', self.spec, self.header(i).value_at)[0]
+        row = self.rows[i]
+        demand(row.kind in SCALARS, 'not_a_scalar_parameter')
+        return self._scalar(row).value
 
     def unset(self, i):
-        """A scalar whose value slot is one byte, E7 or E8, where others have E6 and eight bytes. Since H-178
-        these are known to be the numbers 1 and 0, the defaults of dimensions that a feature does not use.
-        They count as unset here because a fixed-width edit cannot give them another value. R21 closes the
-        record with 81 49 behind the slot, R19 ends it with the slot."""
+        """Historical name for a known one-byte real without an editable double.
+
+        H-178 identifies these as numbers. Unknown encodings still fail header().
+        """
         row = self.rows[i]
-        if row.kind not in SCALARS:
+        try:
+            return row.kind in SCALARS and self._scalar(row).offset is None
+        except Refused:
             return False
-        tail = self.spec[row.end-11:row.end]
-        if tail[-2:] == b'\x81\x49':
-            return tail[-3] in (0xe7, 0xe8) and tail[0] != 0xe6
-        return tail[-1] in (0xe7, 0xe8) and tail[-9] != 0xe6 and tail[-4] == 0x96
 
     def driver(self, i):
         """The relation that sets this parameter, or None. A driven parameter keeps a filled reference
@@ -366,6 +373,7 @@ def apply(raw, edits, follow=False):
     demand(part.product_flag_at is not None, 'product_node')
     demand(not part.pending, 'already_pending')
     headers = {i: part.header(i) for i in edits}
+    demand(all(isfinite(value) for value in edits.values()), 'nonfinite_value')
     demand(all(abs(part.value(i)-value) > 1e-9 for i, value in edits.items()), 'same_value')
     cleared, stale = plan(part, set(edits), follow)
     demand(cleared and stale, 'nothing_depends_on_it')

@@ -12,6 +12,15 @@ This is a source map for the experiments. A linked project is not an endorsement
 * The Catia_writer repository contains `spur_gear.CATPart`, which the catpart-parser manifest marks as held-out. Do not open or analyze it. Check the manifest by SHA-256 before using any file from a linked repository.
 * The CC0 dedications of K5.9, K5.11, K5.12 and K5.13 each cover only the specific digest in the sidecar file. Other generated files have no separate dedication.
 
+## Cross-release graph comparison
+
+[H-174](../formats/h174.md) uses the development rows of the pinned
+[public manifest](https://github.com/MadManJohnSmith/catpart-parser/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/manifests/corpus-manifest.csv)
+and the existing H-165 selection. Only aggregate observations are
+published. The [one-byte binding control](../formats/h174.md#a-one-byte-change-of-owner)
+uses our own CC0 K5.13 and cadmpeg 1fed334 offline. The typed-value
+counterexample concerns the original catre selector in H-149.
+
 ## K9 shell controls and public development inputs
 
 * [cadmpeg, CATIA V5 format specification, counted 03 61 roster](https://github.com/cadmpeg/cadmpeg/blob/685e11ec2e7d2be3f00c48c0735a3c7bd826aa79/docs/formats/catia.md#L1275) describes the member bit positions. The [H-048 survey](../formats/h048.md#byte-evidence) separately tests the trailing ff ff bytes observed in a different family.

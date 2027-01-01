@@ -59,7 +59,7 @@ class GrammarTests(TestCase):
             self.assertEqual([o['role'] for o in reader.objects], ['catalogManager', 'Part1', 'Points'])
             self.assertEqual(manager['fields'][0]['value'], [(1, '')])
             self.assertEqual([(f['name'], f['value']) for f in part['fields']],
-                             [('CurrentFeature', None), ('Count', 7), ('Points', [1.5, None])])
+                             [('CurrentFeature', None), ('Count', 7), ('Points', [1.5, 0.0])])
             self.assertEqual(part['kind'], length['kind'])
             self.assertEqual(older162.scalars(reader), [dict(serial=3, role='Points', magnitude='LENGTH', value=20.0,
                                                              value_at=length['value_at'], stale=False)])

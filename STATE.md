@@ -255,6 +255,23 @@ opaque or indirect dependency. Reject any unexplained field. In the next
 combined R21 run isolate Update before any save from saving the pending
 copy and restarting without a second edit.
 
+**M7 · [shared reader](docs/SDK.md).** H-174 reads 866 of 933
+development parts. Compare the 33 additional and 30 incomplete
+dependency chains with saved pending states before changing propagation.
+The [typed slot fix](formats/h174.md#a-value-byte-can-look-like-a-tag)
+passed the 1,067-request offline replay. Review the older name resolver
+against the 7C09 owner before relying on its R19 paths. Keep the native
+M4 test first. See the [SDK milestones](docs/ROADMAP.md#next-sdk-milestones).
+The [delivery tests](formats/h174.md#delivery-through-the-universal-editor)
+now block default pending edits on a second-reader disagreement. Check
+the graft's support, previous result and pending marks before requesting
+a native rebuild. A matching roster alone cannot establish geometry.
+
+The [H-178 SDK check](docs/SDK.md#compact-real-values) reads one-byte
+numbers separately from writable slots. For the combined L with a Hole
+and two overlapping Pockets the predicted final volume is 112,959.647 mm³.
+Its stored CGM and display still match K14. Native regeneration is open.
+
 [H-126](formats/h126.md) adds the [feature return review](docs/RETURNED.md#feature-returns) for the combined package. Check signed centroid components before and after Update, then compare the Hole constraints and thread dimensions in each save. The eight feature cases have offline controls only.
 
 Review any available returns with [one offline command](docs/RETURNED.md), `python3 -m tools.returned work/ladder work/twin work/acceptance`. Omit absent folders. Keep the first native twin save for K24 and the unchanged K5.13 for acceptance.

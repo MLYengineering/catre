@@ -33,7 +33,9 @@ class EditorTests(TestCase):
         able = [(p['role'], p['value'], tuple(p['used_by'])) for p in self.items if p['editable']]
         self.assertEqual(able, [('Length', 16.0, ('Limit', 'Length')), ('Depth', 10.0, ('Limit', 'Length')),
                                 ('Radius', 15.0, ('ConstraintDYS', 'values'))])
-        self.assertEqual(sum(p['reason'] == 'holds no number' for p in self.items), 6)
+        short = [p for p in self.items if p['compact']]
+        self.assertEqual([p['value'] for p in short], [0, 1, 0, 0, 1, 0])
+        self.assertTrue(all(not p['editable'] and 'fixed-width' in p['reason'] for p in short))
         # What depends on the radius: its constraint, the sketch and its solver, the pocket, body and part.
         kinds = dict(self.radius['depends'])
         for kind in ('ConstraintDYS', 'PRTSketch', 'SolveManager', 'Pocket', 'MechanicalPart'):
@@ -154,16 +156,27 @@ class NameTests(TestCase):
 
     def test_the_originals_as_catia_listed_them(self):
         total, exact, other = Counter(), [], 0
+        compact = Counter()
         for name, pair in self.pairs.items():
             wanted = editor156.listed_by_catia(self.report, f'n_{name.lower()}.opened')
             self.assertTrue(wanted, name)
-            found = editor156.compare_names(self.archive.read(pair['original']['file']), wanted)
+            raw = self.archive.read(pair['original']['file'])
+            found = editor156.compare_names(raw, wanted)
+            part = editor156.Part(raw)
+            names = editor156.names(part)
+            counts = Counter(names.values())
+            self.assertFalse(any(counts[n] > 1 for n in wanted))
+            compact.update(wanted[n] for i, n in names.items() if n in wanted and part.unset(i))
             total['catia'] += found['catia']
             total['same'] += found['same_name']
+            total['values'] += found['same_value']
+            total['compact'] += found.get('compact_values', 0)
             other += found.get('other_value', 0)
             if found['same_name'] == found['catia']:
                 exact.append(name)
         self.assertEqual((total['catia'], total['same'], other), (469, 456, 0))
+        self.assertEqual((total['values'], total['compact']), (456, 203))
+        self.assertEqual(compact, {0.: 118, 1.: 85})
         # The misses are numbers of sketch constraints in three layouts with several of them.
         self.assertEqual([n for n in self.pairs if n not in exact], ['E19', 'E20', 'E21', 'E22', 'E31', 'E32'])
 

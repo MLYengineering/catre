@@ -51,13 +51,20 @@ def flag_at(row):
     return row.offset+14
 
 
-def fields(data, row, words):
+def fields(data, row, words, *, retry_invalid=False):
     _, start, stop = parts(data, row)
     result = []
-    for m in FIELD.finditer(data[start:stop]):
+    body = data[start:stop]
+    pos = 0
+    while m := FIELD.search(body, pos):
+        pos = m.end()
         try:
             name, _ = word(m['key'], 0, words)
         except ValueError:
+            # H-174. A false 32 + uint32 key can straddle the FE
+            # separator and hide the next valid compact key.
+            if retry_invalid:
+                pos = m.start()+1
             continue
         result.append(Field(name, compact_at(m['value'], 0)[0], m['marker'][0], m['type'][0],
                             m['state'][0]==0xe9, start+m.start('marker')))
@@ -104,13 +111,13 @@ def links(row, words):
 class State:
     """Fields and links of every ordinary object. Unreadable links stay visible in `opaque`."""
 
-    def __init__(self, data, rows, words):
+    def __init__(self, data, rows, words, *, retry_invalid=False):
         self.data, self.rows = data, rows
         self.fields, self.links, self.opaque = {}, {}, {}
         for i, row in rows.items():
             if not ordinary(data, row) or row.kind=='CATCatalogManager':
                 continue
-            self.fields[i] = fields(data, row, words)
+            self.fields[i] = fields(data, row, words, retry_invalid=retry_invalid)
             try:
                 self.links[i] = links(row, words)
             except (ValueError, IndexError) as exc:

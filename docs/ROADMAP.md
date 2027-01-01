@@ -51,6 +51,12 @@ each case independent and save the first failing observation.
 | 5. Area A · Does CATIA build a feature that arrived from another part? | [H-172](../formats/h172.md) appends a feature in the specification and marks it as pending. First the one of [H-177](../formats/h177.md): K14 with the pocket of K5.13, built by one command from two shipped parts, expected volume 169,668.408 mm³ after Update against 176,736.991 mm³ before. Then one plate with a transplanted hole and one with a fillet, each beside the plate without it. And one sketch changed by [H-178](../formats/h178.md): the plate of K14 scaled to 210 × 60 mm, which CATIA has to build anew from the sketch alone, and the same plate as an L of six corners, which holds rows CATIA never wrote, expected volume 131,936.991 mm³. After it the combined L of the tests, with the round pocket moved in and across and the rectangular pocket behind it: 124,868.408 and then 112,959.647 mm³ by Astra's independent solids, with the places of the cuts to be checked too. And K14 with four round corners of 10 mm from [H-182](../formats/h182.md), which holds arcs made of circle rows, expected volume 175,363.540 mm³. Expected volume 199,136.991 mm³ against 176,736.991 mm³ before. | Update before any save. Expect the feature in the tree and in the solid, with the volume of the same feature built natively. A warning, a broken feature or an unchanged solid ends this route for that kind. |
 | 4. Area A · Foreign parts | Parts we did not generate. One [public edit](../formats/h156.md) per release at hand, each beside its unmarked control. One part with a sketch that uses geometry of another, where the edit is [refused today](../formats/h169.md): written narrow and written with [`--follow`](../formats/h170.md). One [part before R18](../formats/h167.md), whose header numbers we leave alone. | Update before any save. A part that updates to the new geometry with narrow marks makes `follow` unnecessary. One that needs `follow` makes it the default. The older part tells whether marks carry an edit without a new identifier. Use only parts the tester may use. |
 
+For row 5, after the simple L succeeds, check the [combined L](SDK.md#a-combined-part-with-overlapping-cuts)
+with both Pockets. Expect 112,959.647 mm³ after Update. Confirm the
+Hole position and the cut boundaries. Stop on unchanged K14 geometry,
+a misplaced cut, a warning or a failed save. Record the result again
+after a dimension change and a fresh reopen.
+
 For every feature, resolve **document catalog → type → object → driver and
 support** before relying on the stored shape. Compare the sketch and
 constraints, CGM, display and [independent measurements](RETURNED.md#through-hole-consistency)
@@ -61,6 +67,26 @@ case. Repeat K5.13 and the new cases on an independent installation.
 Use an authorized empty session outside PLM. Stop at a warning or
 unexpected behavior. Review [returns locally](RETURNED.md) and share
 redacted measurements only. The stand-in verifies the test procedure.
+
+## Next SDK milestones
+
+Use the [shared graph](SDK.md) and [cross-format plan](SDK-PLAN.md#sdk-path-from-public-inputs-to-verified-output)
+as the default offline track. The native transfer above remains first
+when an authorized installation is available.
+
+1. **Resolve the 63 disagreement cases.** Reuse the same 1,064
+   comparisons. Trace each additional or missing site by dependency and
+   compare against independently saved pending edits. Do not copy the
+   33 extra chains into the writer until the extra inputs are explained.
+2. **Close the release gap.** The 47 framed refusals split into 37
+   dictionary and 10 object-header failures. Freeze the 933 verified
+   inputs, measure R17 and R18 separately and require exact preservation
+   of known owner and value checks. Stop on any new confirmed mismatch.
+3. **Compile from the graph.** Turn externally read and generated
+   Pad, profile, Pocket and Hole operations into the same representation.
+   Test two independent end conditions on the moving floor, and require
+   a separate design not built by catre. Rebuild and compare constraints,
+   signed positions, boundary faces and display individually.
 
 ## Weekly review · 21–27 December 2026
 

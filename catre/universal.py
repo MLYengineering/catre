@@ -46,8 +46,8 @@ EVIDENCE = {
                'saved and measured after restart. See docs/NATIVE-RUN-2.md.'),
     'pending': dict(
         writes='the value and the marks of a pending edit. Solid and display keep their old bytes',
-        offline='every changed byte is named, the marks are complete by two independent counts, and a second '
-                'reader confirms a single edit byte for byte',
+        offline='two gap checks, plus independent byte reconstruction for the default framed route. '
+                'Experimental follow verifies the scalar records only on the second path',
         native='CATIA V5R21 SP0 took one such edit at Update, on a part generated here. No part of another '
                'origin was shown to CATIA with such an edit.'),
     'pending, older form': dict(
@@ -112,6 +112,7 @@ class Parameter:
     name_from: str = 'catia'  # 'catia': composed as CATIA lists it (H-161). 'stored': names kept in the file
     used_by: tuple = ()
     role: str | None = None   # what the parameter is called in the file
+    compact: bool = False     # one-byte REAL, no fixed-width payload
 
     @property
     def id(self):
@@ -124,7 +125,18 @@ class Parameter:
 
     def plain(self):
         return dict(id=self.id, name=self.name, role=self.role, value=self.value, unit=self.unit,
-                    routes=list(self.routes), dimension=self.key, reason=self.reason, name_from=self.name_from)
+                    routes=list(self.routes), dimension=self.key, dimension_value=self.dimension_value,
+                    reason=self.reason, name_from=self.name_from, compact=self.compact)
+
+    @property
+    def _full_value(self):
+        """Preserve the unique full-width shorthand even when compact defaults are numeric."""
+        return self.value is not None and not self.compact
+
+    @property
+    def dimension_value(self):
+        """Value in the editor key's units. The parameter itself uses CATIA's units."""
+        return self.value / self.factor if self.key else None
 
 
 class Feature:
@@ -145,7 +157,7 @@ class Feature:
         squeeze = lambda steps: re.sub(r'[^a-z0-9]', '', ''.join(steps).lower())
         exact = [p for p in self.parameters if squeeze(self._tail(p)) == want]
         last = [p for p in self.parameters if squeeze(self._tail(p)[-1:]) == want]
-        for found in (exact, last, [p for p in last if p.value is not None]):
+        for found in (exact, last, [p for p in last if p._full_value]):
             if len(found) == 1:
                 return found[0]
         choices = sorted('_'.join(self._tail(p)) for p in self.parameters)
@@ -224,11 +236,16 @@ class Part:
         """
         from . import editor
         known = _DRIVERS.get(self.family)
-        if known is not None:
-            # Found before for this family. Accepted only if every name and value fits this part as well.
-            by_name = {p['name']: s for s, p in listed.items() if p['name']}
-            out = {key: (by_name[name], factor) for key, (name, factor) in known.items() if name in by_name}
-            if set(out) == set(known) and all(listed[s]['value'] is not None
+        if known is not None and known.keys() == self._dimensions.keys():
+            # One family can hold different Hole layouts. Reuse only a complete,
+            # unambiguous binding for the exact dimension set in this document.
+            by_name = {}
+            for serial, item in listed.items():
+                name = item['name']
+                if name:
+                    by_name[name] = serial if name not in by_name else None
+            out = {key: (by_name[name], factor) for key, (name, factor) in known.items() if by_name.get(name) is not None}
+            if set(out) == set(known) and all(listed[s]['editable'] and listed[s]['value'] is not None
                                               and abs(listed[s]['value']-f*self._dimensions[k]) < 1e-9
                                               for k, (s, f) in out.items()):
                 return out
@@ -265,7 +282,8 @@ class Part:
                 unit = 'deg' if (p.get('kind') or p.get('magnitude')) == 'ANGLE' else 'mm'
                 users = tuple(p['used_by']) if isinstance(p.get('used_by'), (list, tuple)) else ()
                 out.append(Parameter(p['name'], s, p['value'], unit, routes, key, factor, p['reason'],
-                                     'stored' if self.form == 'older' else 'catia', users, p.get('role')))
+                                     'stored' if self.form == 'older' else 'catia', users, p.get('role'),
+                                     compact=p['compact']))
             self._parameters = out
         return self._parameters
 
@@ -286,7 +304,7 @@ class Part:
         demand(len(same) < 2, f'{len(same)} parameters are called {name!r}. Use an id: '+', '.join(p.id for p in same[:8]))
         ends = [p for p in named if p.name.endswith('\\'+name)]
         for found in ([p for p in named if p.name == name], [p for p in self.parameters if p.key == name],
-                      ends, [p for p in ends if p.value is not None]):
+                      ends, [p for p in ends if p._full_value]):
             if len(found) == 1:
                 return found[0]
         demand(len(ends) < 2, f'{name!r} is the end of several names: '+'; '.join(f'{p.name} ({p.id})' for p in ends[:6]))
@@ -305,13 +323,16 @@ class Part:
                and abs(value) != float('inf'), 'a number is needed')
         demand(route in ('auto', 'regenerate', 'pending'), 'route is auto, regenerate or pending')
         demand(p.value is not None, f'{p.label} holds no number')
-        demand(float(value) != p.value, f'{p.label} already is {p.value:g}')
+        by_key = name == p.key
+        stored = float(value) * (p.factor if by_key else 1)
+        demand(stored != p.value, f'{name} already is {value:g}')
         if route == 'auto':
             demand(p.routes, f'{p.label} cannot be changed: {p.reason or "no route"}')
             route = p.routes[0]
         demand(route in p.routes, f'{p.label} has no route {route}' + (f': {p.reason}' if route == 'pending' and p.reason else ''))
         demand(all(c['serial'] != p.serial for c in self._changes), f'{p.label} is changed twice')
-        self._changes.append(dict(serial=p.serial, name=p.name, label=p.label, old=p.value, new=float(value), route=route,
+        self._changes.append(dict(serial=p.serial, name=p.name, label=p.label, old=p.value, new=stored, route=route,
+                                  requested_by=name, requested_value=float(value),
                                   key=p.key, factor=p.factor, follow=bool(follow), unit=p.unit))
         return self
 
@@ -319,24 +340,27 @@ class Part:
         self.set(name, value)
 
     def __getitem__(self, name):
-        return self.find(name).value
+        p = self.find(name)
+        return p.dimension_value if name == p.key else p.value
 
     def _regenerate(self, raw, changes):
-        from . import editor
-        for c in changes:
-            try:
-                raw = editor.edit(raw, c['key'], c['new']/c['factor'])
-            except ValueError as exc:
-                raise Refused(f'{c["label"]} = {c["new"]:g}: {exc}') from exc
-        found = editor.inspect(raw)['editable_mm']
-        demand(all(abs(found[c['key']]-c['new']/c['factor']) < 1e-9 for c in changes), 'a dimension did not arrive')
-        return raw
+        targets = {c['key']: c['new']/c['factor'] for c in changes}
+        return _apply_dimensions(raw, targets)[0]
 
     def _pending(self, raw, changes):
-        follow = any(c['follow'] for c in changes)
+        follow = changes[0]['follow']
+        demand(all(c['follow'] == follow for c in changes), 'choose one propagation mode per pending batch')
+        if raw != self.raw:
+            # A regeneration must not silently retarget a queued pending change.
+            listed = self._listed(raw)
+            for c in changes:
+                p = listed.get(c['serial'])
+                demand(p and p['editable'] and p['name'] == c['name'] and p['value'] == c['old'],
+                       'pending parameter changed during regeneration')
         checks = {}
         if self.form == 'older':
             from tools import elder167
+            demand(not follow, 'follow requires a framed specification')
             demand(len(changes) == 1, 'one pending change at a time in the older form')
             c = changes[0]
             try:
@@ -355,14 +379,6 @@ class Part:
                 found = editor156.verify(raw, made, c['serial'], c['new'], follow)
                 checks = dict(found['checks'])
                 demand(found['ok'], 'checks failed: '+', '.join(k for k, v in checks.items() if v is False))
-                if not follow:
-                    # A reader that shares only the link reader with the writer rebuilds the whole file.
-                    from tools.crosscheck165 import Source
-                    try:
-                        Source(raw).check(made, c['serial'], c['new'])
-                        checks['confirmed_byte_for_byte_by_the_second_reader'] = True
-                    except Exception:
-                        checks['confirmed_byte_for_byte_by_the_second_reader'] = None
             else:
                 made = pending149.apply(raw, {c['serial']: c['new'] for c in changes}, follow)
                 before, after = pending149.Part(raw), pending149.Part(made)
@@ -377,11 +393,37 @@ class Part:
                        'checks failed: '+', '.join(k for k, v in checks.items() if v is False))
         except editor156.ERRORS as exc:
             raise Refused(f'pending edit refused: {exc}') from exc
+        from tools.crosscheck165 import Source
+        targets = {c['serial']: c['new'] for c in changes}
+        try:
+            source = Source(raw)
+        except (ValueError, KeyError, IndexError, TypeError, OverflowError, RecursionError, struct.error) as exc:
+            raise Refused(f'second reader unavailable for this source: {exc}') from exc
+        try:
+            if follow:
+                # H-165 cannot attest to H-170's additional marks.
+                source.check_scalars(made, targets)
+            elif len(changes) == 1:
+                source.check(made, changes[0]['serial'], changes[0]['new'])
+            else:
+                source.check_many(made, targets)
+        except (ValueError, KeyError, IndexError, TypeError, OverflowError, RecursionError, struct.error) as exc:
+            raise Refused(f'second reader rejected the edit: {exc}') from exc
+        checks['scalar_records_checked_by_the_second_reader'] = True
+        checks['confirmed_byte_for_byte_by_the_second_reader'] = None if follow else True
         return made, checks
 
     def to_bytes(self):
         """The changed part and a report. The part itself stays as it was opened."""
-        demand(self._changes, 'nothing was changed')
+        if not self._changes:
+            creation = getattr(self, 'created', None)
+            transplant = getattr(self, 'added', None)
+            demand(creation or transplant, 'nothing was changed')
+            # A freshly built document is already the requested output.
+            # A transplant is a pending specification with the host's old solid.
+            return self.raw, dict(creation or transplant, sha256=self.sha256, bytes=len(self.raw),
+                                  state='an edit is pending' if transplant else 'complete and up to date',
+                                  catia_tested=False)
         raw, checks = self.raw, {}
         regenerate = [c for c in self._changes if c['route'] == 'regenerate']
         pending = [c for c in self._changes if c['route'] == 'pending']
@@ -395,6 +437,8 @@ class Part:
             source_sha256=self.sha256, sha256=sha256(raw).hexdigest(), bytes=len(raw), form=self.form,
             release=self.release, family=self.family,
             changes=[dict(id=f'#{c["serial"]}', name=c['name'], unit=c['unit'], old=c['old'], new=c['new'], route=c['route'],
+                          requested_by=c['requested_by'], requested_value=c['requested_value'],
+                          follow=c['follow'] if c['route'] == 'pending' else False,
                           dimension=c['key'] if c['route'] == 'regenerate' else None) for c in self._changes],
             state='complete and up to date' if not pending else
                   'an edit is pending: open in CATIA and update to rebuild the geometry',
@@ -488,6 +532,35 @@ def families():
     return out
 
 
+def _apply_dimensions(raw, targets):
+    """Try each change on a private copy. A later change may make a refused one feasible."""
+    from . import editor
+    todo = dict(targets)
+    if len(todo) > 1 and hasattr(editor, 'edit_many') and editor.inspect(raw).get('hole_slots'):
+        # A legal exchange can collide in both intermediate layouts.
+        # Give positioned Holes to the final-state compiler as one request.
+        try:
+            raw = editor.edit_many(raw, todo)
+        except ValueError as exc:
+            raise Refused(str(exc)) from exc
+        todo.clear()
+    while todo:
+        progress, last = False, None
+        for key in list(todo):
+            try:
+                raw = editor.edit(raw, key, todo[key])
+            except ValueError as exc:
+                last = exc
+                continue
+            del todo[key]
+            progress = True
+        if not progress:
+            raise Refused(f'{", ".join(f"{k} = {v:g}" for k, v in todo.items())}: {last}') from last
+    found = editor.inspect(raw)['editable_mm']
+    demand(all(abs(found[k]-float(v)) < 1e-9 for k, v in targets.items()), 'a dimension did not arrive')
+    return raw, found
+
+
 def new(family, dimensions=None, **more):
     """A new part of a generated family. Dimensions in mm, by key: pocket_radius=18 or {'pocket.radius': 18}."""
     from . import editor
@@ -514,20 +587,7 @@ def new(family, dimensions=None, **more):
                 continue
         else:
             raise Refused('no new identity')
-    # One dimension may only fit after another: the order is found by trying.
-    while todo:
-        progress, last = False, None
-        for key in list(todo):
-            try:
-                raw = editor.edit(raw, key, todo[key])
-            except ValueError as exc:
-                last = exc
-                continue
-            del todo[key]
-            progress = True
-        if not progress:
-            raise Refused(f'{", ".join(f"{k} = {v:g}" for k, v in todo.items())}: {last}')
-    found = editor.inspect(raw)['editable_mm']
+    raw, found = _apply_dimensions(raw, todo)
     demand(all(abs(found[k]-float(v)) < 1e-9 for k, v in wanted.items()), 'a dimension did not arrive')
     part = Part(raw)
     part.created = dict(family=family, dimensions_mm=found, evidence=EVIDENCE['new'], catia_tested=False)
@@ -628,9 +688,7 @@ def main(argv=None):
         elif args.command == 'new':
             demand(not args.output.exists(), f'{args.output.name} exists. Choose a new name')
             part = new(args.family, dict(_pairs(args.dimension)))
-            from .mounting_io import publish
-            publish(args.output, part.raw)
-            out = dict(part.created, sha256=part.sha256, bytes=len(part.raw))
+            out = part.save(args.output)
         elif args.command == 'show':
             out = open(args.part).describe()
         elif args.command == 'tree':
@@ -638,9 +696,7 @@ def main(argv=None):
         elif args.command == 'add':
             demand(not args.output.exists(), f'{args.output.name} exists. Choose a new name')
             part = add(args.part, args.donor, args.feature, args.name)
-            from .mounting_io import publish
-            publish(args.output, part.raw)
-            out = part.added
+            out = part.save(args.output)
         else:
             part = open(args.part)
             for name, value in _pairs(args.change):

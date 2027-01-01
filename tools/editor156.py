@@ -127,14 +127,6 @@ def owner(part, i):
     return None
 
 
-def _located(part, i):
-    try:
-        part.header(i)
-        return True
-    except ERRORS:
-        return False
-
-
 def parameters(raw):
     """Every LENGTH and ANGLE of a part. `editable` says whether this tool would change it."""
     part = Part(raw)
@@ -143,20 +135,26 @@ def parameters(raw):
     for i, row in part.rows.items():
         if row.kind not in pending149.SCALARS:
             continue
-        item = dict(serial=i, name=named.get(i), kind=row.kind, role=row.role, set=not part.unset(i), value=None, used_by=None,
-                    depends=[], editable=False, reason=None, by_identifier=False)
-        if not item['set']:
-            item['reason'] = 'holds no number'
+        item = dict(serial=i, name=named.get(i), kind=row.kind, role=row.role, set=False, compact=False,
+                    value=None, used_by=None, depends=[], editable=False, reason=None, by_identifier=False)
+        try:
+            slot = part._scalar(row)
+        except ERRORS as exc:
+            item['reason'] = 'not read: '+str(exc)[:40]
+            out.append(item)
+            continue
+        # The historical 'set' counts full-width payloads. Readability and
+        # permission to patch bytes are distinct, even for an E6 double.
+        item.update(value=slot.value, compact=slot.offset is None, set=slot.offset is not None)
+        if item['compact']:
+            item['reason'] = 'compact real has no fixed-width edit slot'
         elif part.pending:
-            # The marks of the pending edit are already cleared, so the way from here cannot be read off.
-            item['value'] = part.value(i) if _located(part, i) else None
             item['reason'] = 'part is already pending'
         elif part.driver(i):
-            item['value'] = part.value(i) if _located(part, i) else None
             item['reason'] = 'driven by a relation: '+part.driver(i)
         else:
             try:
-                item['value'] = part.value(i)
+                part.header(i)  # An edit also needs a known identifier and clock.
                 cleared, stale = plan(part, {i})
                 item['used_by'] = owner(part, i)
                 item['depends'] = sorted(Counter(part.rows[j].kind for j in stale).items())
@@ -215,10 +213,9 @@ def compare_names(raw, wanted):
     values = Counter()
     for n in same:
         i = back[n]
+        values['same_value' if abs(part.value(i)-wanted[n]) < 5e-4 else 'other_value'] += 1
         if part.unset(i):
-            values['unset_where_catia_shows_a_default'] += 1
-        else:
-            values['same_value' if abs(part.value(i)-wanted[n]) < 5e-4 else 'other_value'] += 1
+            values['compact_values'] += 1
     return dict(catia=len(wanted), same_name=len(same), catia_only=sorted(set(wanted)-set(back)),
                 ours_only=sorted(set(back)-set(wanted)), **values)
 

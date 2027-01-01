@@ -1,4 +1,4 @@
-"""H-165. Check one fixed-width pending edit against its unedited OSMX source.
+"""H-165. Check fixed-width pending edits against their unedited OSMX source.
 
 Shares catalog, frame, dictionary, compact integer and relationship readers.
 Does not use the writer's field scan, flag locator, propagation or verifier.
@@ -137,14 +137,35 @@ class Source:
                         queue.extend(results)
         return Mask(frozenset(markers), frozenset(self.flags[i] for i in stale))
 
-    def check(self, made, driver, value):
-        """Reconstruct the entire expected file, allowing only a checked fresh identifier."""
+    def check_scalars(self, made, values):
+        """Check each typed value, tick and ID, including collisions within the batch."""
+        need(values, 'empty request')
         need(len(made) == len(self.raw), 'size changed')
-        row = self.rows[driver]
-        need(row.kind in ('LENGTH', 'ANGLE'), 'not a scalar')
-        mask = self.predict(driver)
+        edited = made[self.base:self.base+len(self.spec)]
+        reserved, patch = set(self.reserved), {}
+        for driver, value in values.items():
+            row = self.rows[driver]
+            need(row.kind in ('LENGTH', 'ANGLE'), 'not a scalar')
+            delta = scalar165.check_scalar(self.spec, edited, row, self.words, value, reserved)
+            need(patch.keys().isdisjoint(delta), 'overlapping scalar edits')
+            patch.update(delta)
+            reserved.add(scalar165.identifiers(edited, {driver: row}, self.words)[driver])
+            # Even in follow mode an extended mask cannot change the value trailer.
+            stop = max(delta) + 1
+            need(edited[stop:row.end] == self.spec[stop:row.end], 'scalar trailer')
+        return patch
+
+    def check_many(self, made, values):
+        """Independently predict the union of each driver's propagation and check all bytes."""
+        patch = self.check_scalars(made, values)
         roots = {self.flags[i] for i in self.flags if self.rows[i].kind == 'MechanicalPart'}
-        need(roots & mask.flags, 'no propagation to part')
+        markers, flags = set(), set()
+        for driver in values:
+            path = self.predict(driver)
+            need(roots & path.flags, 'no propagation to part')
+            markers.update(path.markers)
+            flags.update(path.flags)
+        mask = Mask(frozenset(markers), frozenset(flags))
         need(not mask.markers & self.ambiguous, 'ambiguous indirect reference')
         expected = bytearray(self.raw)
         for pos in mask.markers:
@@ -153,12 +174,18 @@ class Source:
             need(not self.spec[pos] & 4, 'object already stale')
             expected[self.base+pos] |= 4
         expected[self.product] |= 4
-        edited = made[self.base:self.base+len(self.spec)]
-        patch = scalar165.check_scalar(self.spec, edited, row, self.words, value, self.reserved)
         for pos, byte in patch.items():
             need(pos not in mask.markers and pos not in mask.flags, 'overlapping change')
             expected[self.base+pos] = byte
         need(expected == made, 'unexpected byte or missing change')
+        return mask
+
+    def check(self, made, driver, value):
+        """Verify one edit and describe which link evidence it needed."""
+        mask = self.check_many(made, {driver: value})
+        row = self.rows[driver]
+        roots = {self.flags[i] for i in self.flags if self.rows[i].kind == 'MechanicalPart'}
+        edited = made[self.base:self.base+len(self.spec)]
         start = self.flags[driver]-1
         stop = end_of(self.spec, start-6, row.end, 6)
         try:
