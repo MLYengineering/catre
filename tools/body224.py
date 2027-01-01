@@ -454,6 +454,8 @@ def tidy(ops):
                 new['off'] = True
                 if op['kind'] == 'intersect':       # an Add or Remove of nothing changes nothing
                     notes.append(f'{op["name"]}: everything in its body is switched off')
+            elif 'assembled' in op and on[0]['kind'] in CUTS and len(on) == 1:
+                new['kind'] = 'remove'              # a body that starts with a cut is its volume, and Assemble takes it away (H-199)
             elif 'assembled' in op and on[0]['kind'] in CUTS:
                 notes.append(f'{op["name"]}: its body starts with a cut, and how that is assembled is not known')
                 new['off'] = True

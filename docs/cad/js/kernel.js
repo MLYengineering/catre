@@ -536,6 +536,8 @@ export class Kernel {
     const put = (tools, sign) => {
       if (sign > 0) return state.body ? this.boolean('Fuse', state.body, tools, f.id)
         : tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
+      // A further body that starts with a cut is the volume of that cut, for an operation to take away.
+      if (!state.body && state.at !== 'main') return tools.length === 1 ? tools[0] : this.boolean('Fuse', tools[0], tools.slice(1), f.id);
       return this.boolean('Cut', body(), tools, f.id);
     };
     const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0] }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
@@ -674,9 +676,11 @@ export class Kernel {
         need(one > 0 && two > 0, 'the lengths have to be positive');
         // Where all edges lie on one face, and a part that was read says so, the first length is on that face.
         const rim = f.edges.every(r => r.all) && t.sides[picked[0]].find(i => picked.every(k => t.sides[k].includes(i)));
+        // A part that was read can say on which face of each edge the first length lies.
+        const lead = new Map(); for (const r of f.edges) if (r.first) for (const k of this.pickedEdges(b, [r])) { const i = t.sides[k].find(i => r.first.some(n => b.names[i] === n || b.also?.[i]?.includes(n))); if (i !== undefined) lead.set(k, i); }
         const op = this.fitted(b, picked, Math.max(one, two), less => {
           const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[t.sides[k].includes(rim) ? rim : t.sides[k][0]]);
+          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0])]);
           return op;
         }, 'the chamfer does not fit on these edges');
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });

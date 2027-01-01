@@ -17,7 +17,7 @@ from tools.native212 import LINK, demand
 
 ALONG = {'X': 'XY', 'Y': 'YZ'}                      # the plane whose horizontal direction is the axis
 ACROSS = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}          # the plane whose normal is the axis
-TURN = None                                         # 1 if AxialSens 1 turns to the right about the normal of a plane, -1 if to the left
+TURN = 1                                            # 1 if AxialSens 1 turns to the right about the normal of a plane, -1 if to the left
 SEEDS = ('pad', 'pocket', 'hole', 'shaft', 'groove')
 ROUND = 1e-6                                        # degrees. Closer than this to a full turn is a full turn, in a plan and in a part
 MINUS, OFF = 0xffffffff, 3                          # a place of Site.Posj, and one that is switched off
@@ -116,7 +116,8 @@ def _round(rows, about, place):
     where = place()
     if rows.kind(about) not in (*place198.FACE, 'GSMPlane'):
         return [where.line_of(about)], True
-    spots, part = [], where.part
+    spots, part, whole = [], where.part, False
+    part.held = False
     if rows.kind(about) in place198.FACE:
         try:
             tree, *more = part.faces_of(about)
@@ -128,16 +129,36 @@ def _round(rows, about, place):
             if line:
                 return [line], True
             spots += through
+            whole = whole or _round_cap(part, t)
         on = where.carrier_of(about)
         if on and on[0] in native212.ROUND:
             return [[list(map(float, w)) for w in on[1:3]]], True
         spots = (on[3] if on else [])+spots
     o, h, v = where.frame_of(about)                 # o: the origin of the part, seen along the normal
     n, lines = list(place198.cross(h, v)), []
-    for p in [*spots, o]:
+    # About a flat face or a plane CATIA turns through the origin of the part (H-199, 25 designs), and about the cap of a
+    # round Pad through its middle. The others are asked of the stored solid only if that does not fit.
+    cap = spots[:1] if whole else []
+    for p in [*cap, o, *spots]:
         if all(place198.apart(place198.Line(p, n), place198.Line(q, n)) > 1e-4 for q, _ in lines):
             lines.append([list(map(float, p)), n])
-    return lines[:6], False
+    return lines[:6], not part.held
+
+
+def _round_cap(part, tree):
+    """The end or start of a Pad whose outline is one circle around all others."""
+    from tools import place198, sketch197
+    _, maker, key, *inside = tree if tree[0] == 'E' else ('', None, None)
+    if part.kind(maker) not in ('Pad', 'Pocket') or key not in ('1', '2') or inside:
+        return False
+    try:
+        home = part.sketch_of(maker)
+        drawn = [_drawn(part, ('E', home, str(n))) for n in part.elements(home)]
+        rounds = [v for what, v in drawn if what == 'circle' and sketch197.whole(v)]
+        big = max(rounds, key=lambda v: v[3], default=None)
+        return big is not None and len(rounds) == len([w for w, _ in drawn if w])
+    except (native212.Refused, *place198.ERRORS):
+        return False
 
 
 def _turned_about(part, where, tree):
@@ -207,26 +228,30 @@ def read(rows, s, name, place=None):
         line, sense, step, count, more = rows.link(s, 'Line1'), own(s, 'Sens1'), size('Step1'), size('Nb1'), size('Nb2')
         demand(count*more > 1, 'it has one place only')
         new = dict(kind='rectpattern', name=name, items=items)
-        if line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane', 'zx-plane'):
-            axis, way = {'xy': ('X', 1), 'yz': ('Y', 1), 'zx': ('X', -1)}[rows.rows[line]['role'][:2]]
+        known = True
+        if line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane'):
+            axis = {'xy': 'X', 'yz': 'Y'}[rows.rows[line]['role'][:2]]
             demand(sense in (0, 1) and (step > 0 or count == 1), 'its sense or its step is not in a known form')
-            new.update(axis=axis, sense=way if sense else -way, count=count, step=step)
+            new.update(axis=axis, sense=1 if sense else -1, count=count, step=step)
             one = [{}]
         else:
             demand(count == 1 or line in rows.rows or item, 'its direction is not given by a plane of the origin')
             demand(count == 1 or sense in (0, 1) and step > 0, 'its sense or its step is not in a known form')
-            one = [dict(dir=d) for d in forms224.along(rows, line, sense, False, place, item)] if count > 1 else [dict(dir=[1.0, 0.0, 0.0])]
+            found, known = forms224.along(rows, line, sense, False, place, item) if count > 1 else ([[1.0, 0.0, 0.0]], True)
+            one = [dict(dir=d) for d in found]
             new.update(one[0], count=count, step=step or 1.0)
         two = [{}]
         if more > 1:
             at = rows.link(s, 'Line2') or line
             demand(at in rows.rows or item, 'its second direction is not read')
-            two = [dict(dir2=d) for d in forms224.along(rows, at, own(s, 'Sens2'), True, place, item)]
+            found, sure = forms224.along(rows, at, own(s, 'Sens2'), True, place, item)
+            known = known and sure
+            two = [dict(dir2=d) for d in found]
             new.update(two[0], count2=more, step2=size('Step2'))
         flat = lambda a, b: abs(sum(x*y for x, y in zip(a, b))) < 1-1e-6
         either = [{**a, **b} for b in two for a in one if count == 1 or 'dir2' not in b or 'dir' not in a or flat(a['dir'], b['dir2'])]
         demand(either, 'its two directions are one')
-        return dict(new, **({'either': either} if len(either) > 1 else {}))
+        return dict(new, **({'check' if known else 'either': either} if len(either) > 1 else {}))
     demand(size('RadialNumber') == 1, 'it has several rings')
     demand(own(s, 'InstanceRotation') == 1, 'its copies keep their direction')
     about, through, lines, sure = rows.link(s, 'Direction'), rows.link(s, 'OriginPoint'), None, True
@@ -241,13 +266,14 @@ def read(rows, s, name, place=None):
     count, step, sense = size('AngularNumber'), size('AngularStep'), own(s, 'AxialSens')
     demand(count > 1, 'it has one place only')
     new = dict(kind='circpattern', name=name, items=items, count=count, **(dict(line=lines[0]) if lines else dict(axis=axis)))
-    where = [{}] if sure else [{}, *(dict(line=q) for q in lines[1:])]
+    # `check`: what a counted rule says comes first, and the others are built only where the stored solid is another.
+    where = [{}, *(dict(line=q) for q in (lines or [])[1:])]
+    words = {True: 'check', False: 'either'}
     if abs(abs(count*step)-360) < ROUND:
-        return new if sure else dict(new, either=where)
+        return new if len(where) < 2 else dict(new, **{words[sure]: where})
     demand(sense in (0, 1) and size('AngularPosition') == 1, 'its sense or its first place is not in a known form')
-    # Said of 18 copies at faces, not kept in the record (H-196): 1 turns to the right about the normal.
-    step = step if sense else -step
-    step *= TURN or 1
-    if TURN and sure:
-        return dict(new, step=step)
-    return dict(new, step=step, either=[{**q, **s} for s in ([{}] if TURN else [{}, dict(step=-step)]) for q in where])
+    # 1 turns to the right about the direction or the outward normal, 0 to the left (H-199, 9 designs and 1).
+    step = (step if sense else -step)*(TURN or 1)
+    turns = [{}, dict(step=-step)]
+    plain = not lines and TURN                      # about an axis of the origin, as it is written here
+    return dict(new, step=step, **({} if plain else {words[bool(sure and TURN)]: [{**q, **t} for t in turns for q in where]}))

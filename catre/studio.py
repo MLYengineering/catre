@@ -206,8 +206,11 @@ def _native(op, name, before, called):
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
         return {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
     if kind == 'mirror':
-        demand(op.get('plane') in FRAMES, f'{name}: a mirror needs a plane of the origin')
-        return dict(kind=kind, name=name, plane=op['plane'])
+        # A plane of the origin, or another one of the plan: public parts mirror at 17 designs' own planes (H-194).
+        at = op.get('plane')
+        made = called.get(at) if isinstance(at, str) else None
+        demand(at in FRAMES or made and made['kind'] == 'plane', f'{name}: a mirror needs a plane of the origin or an earlier plane')
+        return dict(kind=kind, name=name, plane=at if at in FRAMES else made['name'])
     if kind in ('rectpattern', 'circpattern'):
         from tools import pattern224
         return pattern224.checked(op, name, before)
@@ -246,7 +249,7 @@ def checked(plan):
     out, used, called = [], set(), {}
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('inner', 'upto', 'either', 'features', 'counterdrill', 'off', 'into', 'thin'):
+        for k in ('inner', 'upto', 'either', 'check', 'features', 'counterdrill', 'off', 'into', 'thin'):
             demand(k not in op, f'operation {n}: {k!r} is read, not written')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
@@ -1026,7 +1029,19 @@ def _specification(plan):
         raw = native212.extend(raw, placed, lambda rows: plane224.add(rows, plan['operations']))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
-    return raw
+    return _agreed(raw)
+
+
+def _agreed(raw):
+    """The same specification with streams that no longer speak of the plate it was begun with (H-229)."""
+    try:
+        from tools import unbuilt229
+    except ImportError:                             # not in this checkout
+        return raw
+    try:
+        return unbuilt229.consistent(raw)
+    except unbuilt229.Refused:
+        return raw
 
 
 # ---------------------------------------------------------------- reading

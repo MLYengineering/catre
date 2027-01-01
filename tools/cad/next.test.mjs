@@ -51,3 +51,8 @@ test('a mirror at any plane and a ring about a wall that Python read', () => {
   const ring = [box, { kind: 'hole', name: 'H', plane: 'XY', x: 40, y: 20, diameter: 4, depth: null }, { kind: 'circpattern', name: 'R', count: 5, line: [[30, 20, 0], [0, 0, 1]] }], m = build(toFeatures({ name: 'T', operations: ring })); near(m.v, V - 5 * 4 * PI * 10); m.K.props(m.b.state.body.shape).cog.forEach((x, i) => near(x, [30, 20, 5][i]));
   const two = build(toFeatures({ name: 'T', operations: [box, { kind: 'mirror', name: 'M', plane: 'frame', frame: [[-5, 0, 0], [0, 1, 0], [0, 0, 1]] }] })); near(two.v, 2 * V); near(two.K.props(two.b.state.body.shape).cog[0], -5);
 });
+test('a mirror at a plane of the plan, there and back', () => {
+  const box = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: { points: [[0, 0], [60, 0], [60, 40], [0, 40]], edges: [['line'], ['line'], ['line'], ['line']] } };
+  const ops = [box, { kind: 'plane', name: 'Q', of: 'YZ', offset: -5 }, { kind: 'mirror', name: 'M', plane: 'Q' }], r = build(toFeatures({ name: 'T', operations: ops })); near(r.v, 48000); near(r.K.props(r.b.state.body.shape).cog[0], -5);
+  const back = fromFeatures(r.K, { features: toFeatures({ name: 'T', operations: ops }), parameters: [] }, r.K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] })).operations; assert.deepEqual(back.map(o => [o.kind, o.plane]), [['pad', 'XY'], ['plane', undefined], ['mirror', back[1].name]]);
+});

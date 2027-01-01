@@ -519,28 +519,49 @@ def read(doc, rows, s, name, place):
 # ---------------------------------------------------------------- directions of a RectPattern
 
 def along(rows, line, sense, second, place, item=None):
-    """The direction a Line1 or Line2 gives, and how it can be meant otherwise: [[x, y, z], …], the likelier first.
+    """The direction a Line1 or Line2 gives: ([[x, y, z], …], is the first one known by a rule).
 
-    At a plane Line1 is its horizontal direction and Sens1 1 goes along it (H-196). That alone is known. Line2 is taken
-    as the vertical one. The sense of an edge, and which direction of a face is meant, no record shows. Where no line is
-    named, the two directions of the sketch of the repeated feature are tried.
+    Sens 1 goes along it, 0 against it. An edge runs along the cross product of the outward normals of its right and its left
+    face. The end of a Pad gives the horizontal direction of its sketch and then the vertical one (H-199, 14 and 10 designs).
+    So do XY and YZ. ZX is a lead, and so is what a plane or another face says. The others follow, for the stored solid to
+    choose from. Where no line is named, the two directions of the sketch of the repeated feature are tried.
     """
+    from tools import place198
     way = 1 if sense else -1
     demand(place, 'its direction is not given by a plane of the origin')
+    lead = lambda h, v: [w for d in ((v, h) if second else (h, v)) for w in ([way*x for x in d], [-way*x for x in d])]
     if line not in rows.rows:
         homes = [q for q in [rows.link(item, 'Sketch'), *rows.uses(item)] if q in rows.rows and rows.kind(q) in ('PRTSketch', 'Sketch')] if item in rows.rows else []
         demand(homes, 'its direction is not given')
         f = place()._ask(lambda m: m.frame(place().part, homes[0]))
-        one, other = ([way*x for x in d] for d in ((f.v, f.h) if second else (f.h, f.v)))
-        return [one, back(one), other, back(other)]
-    if rows.kind(line) in ('GSMPlane', 'FeatureFSUR', 'FeatureRSUR'):
-        place().part.held = False
+        return lead(f.h, f.v), False
+    part = place().part
+    if rows.kind(line) in place198.FACE:
+        try:
+            (tree,) = part.faces_of(line)
+            while tree[0] == 'S':
+                tree = tree[3]
+            if part.kind(tree[1]) in ('Pad', 'Pocket') and tree[2] in ('1', '2') and len(tree) == 3:
+                f = place198.frame(part, part.sketch_of(tree[1]))
+                return lead(f.h, f.v), True
+        except (*place198.ERRORS, Refused):
+            pass
+    if rows.kind(line) in ('GSMPlane', *place198.FACE):
+        part.held = False
         _, h, v = place().frame_of(line)
-        one, other = ([way*x for x in d] for d in ((v, h) if second else (h, v)))
-        sure = not second and rows.kind(line) == 'GSMPlane' and not place().part.held       # the side of a stored one is that of its record
-        return [one] if sure else [one, back(one), other, back(other)]
-    one = [way*x for x in place().line_of(line)[1]]
-    return [one, back(one)]
+        role = rows.rows[line]['role'] if rows.kind(line) == 'GSMPlane' else ''
+        if role == 'zx-plane':
+            return lead(v, h), False                # z and then x, or its own horizontal first: two records, two words
+        return lead(h, v), role in ('xy-plane', 'yz-plane')
+    d = [way*x for x in place().line_of(line)[1]]
+    if rows.kind(line) in place198.EDGE:
+        try:
+            left, right = (part.made_face(t).n for t in part.faces_of(line))
+            d = [way*x for x in place198.unit(place198.cross(right, left))]
+            return [d, back(d)], True
+        except (*place198.ERRORS, Refused):
+            pass
+    return [d, back(d)], False
 
 
 def short(doc, s):
