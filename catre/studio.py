@@ -1244,7 +1244,7 @@ def read(raw):
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count, taken, turned = [], {doc.called(s) for s in chain}, set()
+    count, taken, turned, sketched = [], {doc.called(s) for s in chain}, set(), []
     for s in chain:
         if s in marks:
             out.append(marks[s])
@@ -1298,6 +1298,8 @@ def read(raw):
             if kind in ('Pocket', 'Hole') and idle is not True and _ends(doc, s, 6) and not all('next' in op for op in out[before:]):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
             count.append((s, len(out)-before))
+            if kind in ('Pad', 'Pocket', 'Shaft', 'Groove', 'Hole'):
+                sketched.append((s, kind, [op['name'] for op in out[before:]]))
             owner.update({id(op): name for op in out[before:]})
             homes.update({id(op): s for op in out[before:]})
         if s == last and out:
@@ -1320,6 +1322,7 @@ def read(raw):
         if op['kind'] == 'chamfer' and 'check' in op and len(op['places']) == len(op['edges']):
             op['first'] = [at.pop('first') for at in op['places']]      # both faces keep their order from here on
             op['places'] = [at or None for at in op['places']]
+    more.update(_sketches(doc, sketched, {op['name'] for op in out}))
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
         more['places'] = places
@@ -1340,6 +1343,30 @@ def _since(doc, ops, made):
                 s, rest = spot['result'], {k: v for k, v in spot.items() if k != 'result'}
                 name = made.get(s) or made.get(doc.owner.get(s))
                 op['places'][n] = rest if not several else dict(rest, after=name) if name else {k: v for k, v in rest.items() if k != 'on'} or None
+
+
+def _sketches(doc, features, names):
+    """`sketches` holds the sketches that have constraints, as the part draws them, and `drawn` the one of each operation.
+
+    Beside the operations, as `places` is: an outline is the same solid with them and without."""
+    from tools import ties224
+    sketches, drawn = {}, {}
+    for s, kind, made in features:
+        own = doc.links[s]['links']
+        try:
+            home = [own['Sketch']] if kind == 'Hole' else doc.serials(doc.links[own['Profile']]['links'].get('ProfileList'))
+            if len(home) != 1 or doc.objects[home[0]]['kind'] not in ('PRTSketch', 'Sketch'):
+                continue
+            key = str(home[0])
+            if key not in sketches:
+                _curves(doc, home[0])                       # reads the rows of all sketches, once
+                sketches[key] = ties224.of(doc.curves, home[0])
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError, StructError):
+            continue
+        if sketches[key]:
+            drawn.update({name: key for name in made if name in names})
+    held = {k: v for k, v in sketches.items() if v and k in drawn.values()}
+    return dict(sketches=held, drawn=drawn) if held else {}
 
 
 def _other_shown(raw, doc, notes):
@@ -2061,6 +2088,8 @@ def write(plan, route=None):
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
+    # How many constraints its sketches hold, counted as `read` gives them. The writer leaves out a kind it has no row for.
+    report['constraints'] = sum(len(held['constraints']) for held in back.get('sketches', {}).values())
     # What holds the place of each hole, where the file says it otherwise than the plan. A complete part has names of its own.
     pairs = [(a['name'], bool(a.get('free')), bool(b.get('free'))) for a, b in zip(*([op for op in p['operations'] if op['kind'] == 'hole'] for p in (plan, back)))]
     for key, want in (('dimensioned', True), ('not_dimensioned', False)):
