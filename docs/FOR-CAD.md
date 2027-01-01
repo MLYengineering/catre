@@ -106,6 +106,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Rev | 0 along the normal of the sketch, 1 against it, where the limits are lengths | the same | **checked** | 38 and 157 | [H-199](../formats/h199.md) |
+| Outer | 1: all material outside the outline is taken away, over the depth of the pocket. 0 or not there: the inside | do not write it yet, draw the outline of what goes | **counted** | 6 | [H-199](../formats/h199.md) |
 | limit Type 2 | no design decides it | do not write it | **open** | 0 | [H-199](../formats/h199.md) |
 
 ### pocket, hole

@@ -253,6 +253,18 @@
    "source": "h199"
   },
   {
+   "id": "pocket-outer",
+   "operation": "pocket",
+   "field": "Outer",
+   "reads": "1: all material outside the outline is taken away, over the depth of the pocket. 0 or not there: the inside",
+   "writes": "do not write it yet, draw the outline of what goes",
+   "level": "counted",
+   "designs": 6,
+   "producers": 3,
+   "against": 0,
+   "source": "h199"
+  },
+  {
    "id": "limit-dimension",
    "operation": "pad, pocket",
    "field": "limit Type 0, 1",
