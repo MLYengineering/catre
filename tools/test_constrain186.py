@@ -95,6 +95,66 @@ class AddTests(TestCase):
             constrain186.align(made, 'Sketch_Block', RECT)
 
 
+class ReviewTests(TestCase):
+    """Controls that Astra, Codex and Corpus asked for in issue 18."""
+
+    def test_the_solver_is_marked_as_catia_marks_it(self):
+        doc, sketch = sketch_of(HOLED, 'Sketch_Block')
+        flat = [s for s in sorted(sketch.lines) if abs(sketch.lines[s]['direction'][1]) < 1e-9][0]
+        made, _ = constrain186.add(HOLED, 'Sketch_Block', 'length', [flat], RECT)
+        for raw, stale, synced in ((HOLED, False, True), (made, True, False)):
+            doc = graft172.Doc(spec_of(raw))
+            solve = doc.links[doc.find('Sketch_Block')]['links']['SolveManager']
+            field, = [f for f in doc.objects[solve]['fields'] if f['name'] == 'Constraints']
+            self.assertEqual((bool(doc.objects[solve]['flag'] & graft172.STALE), bool(field['marker'] & graft172.SYNCED)), (stale, synced))
+            # The number in front stays what the solver last saw, whatever the list holds now.
+            self.assertEqual(field['operand'], 4129)
+            others = [f for f in doc.objects[solve]['fields'] if f['name'] != 'Constraints' and f['marker'] & 0x0c]
+            self.assertTrue(all(f['marker'] & graft172.SYNCED for f in others))
+
+    def test_two_lines_of_equal_length_with_their_dimensions_swapped(self):
+        doc, sketch = sketch_of(HOLED, 'Sketch_Block')
+        flat = [s for s in sorted(sketch.lines) if abs(sketch.lines[s]['direction'][1]) < 1e-9]
+        one, first = constrain186.add(HOLED, 'Sketch_Block', 'length', [flat[0]], RECT)
+        two, second = constrain186.add(one, 'Sketch_Block', 'length', [flat[1]], RECT)
+        self.assertTrue(constrain186.check(one, two, 'Sketch_Block', 'length', [flat[1]], second['constraint'])['ok'])
+        # Lead the second dimension to the first line. Both lines are 140 long, so every number still agrees.
+        regions = read_regions(two)
+        doc = graft172.Doc(regions[16].payload)
+        i = doc.index[second['constraint']]
+        _, link, _, tokens = doc.rows[i]
+        a, b = doc.cut.link_spans[i]
+        pieces = [(t.start, t.end, graft172.compact(flat[0])) for t in tokens
+                  if t.kind == 'serial' and t.role == 'target' and t.value == flat[1]]
+        swapped = k24.assemble(regions, {16: outline182.rebuild(doc, links={i: graft172.rewrite(doc.spec, a, b, [], link['frames'], None, pieces)})})
+        self.assertEqual(constrain186.measure(spec_of(swapped))['length is what the geometry measures'], 2)
+        found = constrain186.check(one, swapped, 'Sketch_Block', 'length', [flat[1]], second['constraint'])
+        self.assertEqual([name for name, ok in found['checks'].items() if not ok], ['it_names_the_elements_asked_for'])
+
+    def test_another_reader_finds_the_written_dimension(self):
+        from catre.lineage import records
+        from catre.sketch_dimension import inspect_dimension
+        doc, sketch = sketch_of(HOLED, 'Sketch_Block')
+        flat = [s for s in sorted(sketch.lines) if abs(sketch.lines[s]['direction'][1]) < 1e-9][0]
+        made, report = constrain186.add(HOLED, 'Sketch_Block', 'length', [flat], RECT)
+        payload = spec_of(made)
+        rows, words = records(payload)
+        # Astra's reader is for a part that is up to date: it asks for the synchronized mark on `values`.
+        # What is written here is pending, so that reference is open, and the reader stops exactly there.
+        with self.assertRaises(ValueError) as caught:
+            inspect_dimension(payload, rows, words, report['constraint'])
+        self.assertEqual(str(caught.exception), 'measure ID')
+        doc = graft172.Doc(payload)
+        field, = [f for f in doc.objects[report['constraint']]['fields'] if f['name'] == 'values']
+        self.assertFalse(field['marker'] & graft172.SYNCED)
+        as_built = bytearray(payload)
+        as_built[field['marker_at']] |= graft172.SYNCED
+        rows, words = records(bytes(as_built))
+        found = inspect_dimension(bytes(as_built), rows, words, report['constraint'])
+        self.assertEqual((found['line'], found['mm'], found['span_mm'], found['match']), (flat, 140.0, 140.0, True))
+        self.assertEqual(found['uid'], doc.objects[found['parameter']]['ident'])
+
+
 class DrivenTests(TestCase):
     def test_a_slot_pocket_driven_by_four_dimensions(self):
         part, _ = constrain186.align(slot_pocket(), 'Sketch_Rect', RECT)

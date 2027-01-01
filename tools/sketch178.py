@@ -149,6 +149,26 @@ def built_on(doc, sketch):
             and any(t in inside for found in doc.links[s]['links'].values() for t in doc.serials(found))]
 
 
+def settle(made, serial, changed, constraints=True):
+    """Mark a sketch that was written, and what depends on it. Returns bytes, references opened, objects marked.
+
+    The sketch counts as never built. Where its constraints changed, its solver is marked too and the
+    reference to its list of constraints is opened, keeping the identifier it last saw: that is what CATIA
+    saves when a dimension of a sketch is changed and nothing is updated (H-186).
+    """
+    from catre.synchro import flag_at
+    out, part, cleared, stale = graft172.mark(made, changed, never_built={serial})
+    if constraints:
+        doc = graft172.Doc(read_regions(bytes(out))[graft172.SPEC].payload)
+        solve = doc.links[serial]['links'].get('SolveManager')
+        if isinstance(solve, int):
+            out[part.spec_at+flag_at(part.rows[solve])] |= graft172.STALE
+            for f in doc.objects[solve]['fields']:
+                if f['name'] == 'Constraints':
+                    out[part.spec_at+f['marker_at']] &= ~graft172.SYNCED & 0xff
+    return out, cleared, stale
+
+
 def replace_rows(doc, rows):
     """A specification with some object rows written anew: index of the row -> bytes."""
     cut, spec = doc.cut, doc.spec
@@ -209,7 +229,7 @@ def resize(raw, name, scale=(1.0, 1.0), shift=(0.0, 0.0)):
     made = k24.assemble(regions, {graft172.SPEC: write_rows(doc, sketch, new)})
     # Nothing in a sketch says that its geometry was changed by hand. The sketch itself is marked as never
     # built, and the marks spread from it the way they do from a changed dimension.
-    out, _, cleared, stale = graft172.mark(made, set(new), never_built={sketch.serial})
+    out, cleared, stale = settle(made, sketch.serial, set(new), constraints=False)
     after = graft172.Doc(read_regions(bytes(out))[graft172.SPEC].payload)
     demand(built_on(after, sketch.serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     report = dict(sketch=name, scale=list(scale), shift=list(shift), points=len(sketch.points), lines=len(sketch.lines),
@@ -349,7 +369,7 @@ def polygon(raw, name, vertices):
     sketch.places.setdefault(serial, [])
     made = k24.assemble(regions, {graft172.SPEC: write_rows(doc, sketch, new, pieces)})
     fresh = [s for s in doc.below(serial) if s > max(graft172.Doc(read_regions(raw)[graft172.SPEC].payload).objects)]
-    out, _, cleared, stale = graft172.mark(made, set(new) | set(fresh), never_built={serial})
+    out, cleared, stale = settle(made, serial, set(new) | set(fresh))
     after = graft172.Doc(read_regions(bytes(out))[graft172.SPEC].payload)
     demand(built_on(after, serial), 'nothing that is built takes this sketch as an input, so nothing would be built anew')
     report = dict(sketch=name, corners=len(vertices), edges_added=more, rows_added=4*more, references_marked=len(cleared),
