@@ -5,8 +5,8 @@ A pattern of one feature holds `Item` and no copies (H-196). What its senses mea
     Sens1       1 goes along the horizontal direction of the plane Line1 leads to, 0 against it. tools.combine196
                 checks the sketch of every copy against this, and no public part breaks the rule (state/h196.json).
     AxialSens   one sentence in formats/h196.md, about faces. The checker compares the size of the turn and not its
-                side, and the record holds none. So TURN is None and a partial turn is refused. A full one needs no side.
-    Line2       its direction at a plane was never measured. Two directions are refused.
+                side. H-199 rebuilt ten designs: 1 turns to the right. That is TURN.
+    Line2       XY gives x and then y, YZ gives y and then z (H-199, a lead). So a second direction is y beside x, or z beside x or y.
 
 Nothing here ran in CATIA.
 """
@@ -34,7 +34,16 @@ def checked(op, name, before):
     if op['kind'] == 'rectpattern':
         demand(op.get('axis') in tuple(ALONG), f'{name}: the direction is X or Y')
         demand(op.get('sense') in (1, -1), f'{name}: the sense is 1 or -1')
-        return dict(new, sense=int(op['sense']), step=_number(op.get('step'), f'{name}, step', 0.001))
+        new.update(sense=int(op['sense']), step=_number(op.get('step'), f'{name}, step', 0.001))
+        if op.get('dir2') is None:
+            demand(op.get('count2') in (None, 1), f'{name}: a second direction has an axis')
+            return new
+        way, more = op['dir2'], op.get('count2')
+        demand(type(way) in (list, tuple) and sorted(map(abs, way)) == [0, 0, 1] and all(type(x) in (int, float) for x in way), f'{name}: the second direction runs along an axis')
+        demand(type(more) is int and 2 <= more and more*count <= 1000, f'{name}: 2 instances or more along the second direction, 1000 in all')
+        k = [abs(x) for x in way].index(1)
+        demand(k > 'XY'.index(op['axis']), f'{name}: the second direction is y beside x, or z')
+        return dict(new, dir2=[float(x) for x in way], count2=more, step2=_number(op.get('step2'), f'{name}, second step', 0.001))
     demand(op.get('axis') in tuple(ACROSS), f'{name}: the axis is X, Y or Z')
     if op.get('step') is None:
         return new
@@ -55,7 +64,7 @@ def spread(plan):
             out.append(op)
             continue
         seed, rect = out[-1], op['kind'] == 'rectpattern'
-        if seed['kind'] != 'hole' or 'plane' in seed or not rect and (op['axis'] != 'Z' or 'step' in op):
+        if seed['kind'] != 'hole' or 'plane' in seed or 'dir2' in op or not rect and (op['axis'] != 'Z' or 'step' in op):
             return None
         for k in range(1, op['count']):
             x, y = seed['x'], seed['y']
@@ -84,11 +93,11 @@ def write(rows, op, after):
 
 
 def straight(rows, op, after):
-    n, plane = op['count'], ALONG[op['axis']]
+    n, plane, way, more = op['count'], ALONG[op['axis']], op.get('dir2'), op.get('count2', 1)
     features = rows.features()
-    sizes = {'.Nb1': n, '.Nb2': 1, '.Step1': op['step'], '.Step2': 20, '.Nu': 1, '.Nv': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
-    at = rows.make('RectPattern', op['name'], {('the feature', 'Item'): ('to', after), ('the feature', 'Line1'): ('to', native212._plane(rows, plane)), ('the feature', 'Line2'): None,
-                                               ('the feature', 'Sens1'): int(op['sense'] == 1), ('.Site', 'Posj'): [n, 1]+[MINUS]*(n-1)}, sizes, ['.Step1'])
+    sizes = {'.Nb1': n, '.Nb2': more, '.Step1': op['step'], '.Step2': op.get('step2', 20), '.Nu': 1, '.Nv': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
+    at = rows.make('RectPattern', op['name'], {('the feature', 'Item'): ('to', after), ('the feature', 'Line1'): ('to', native212._plane(rows, plane)), ('the feature', 'Line2'): ('to', native212._plane(rows, 'XY' if way[1] else 'YZ')) if way else None,
+                                               ('the feature', 'Sens1'): int(op['sense'] == 1), ('the feature', 'Sens2'): int(not way or sum(way) > 0), ('.Site', 'Posj'): [n, more]+[MINUS]*(n*more-1)}, sizes, ['.Step1']+['.Step2']*bool(way))
     head = at['the feature']
     features.insert(features.index(after)+1, head)
     rows.order(features)

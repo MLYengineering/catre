@@ -204,7 +204,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
 
 KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
-            mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
+            mirror=('plane',), rectpattern=('axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
 def _native(op, name, before, called):
@@ -1887,7 +1887,7 @@ def write(plan, route=None):
     for op in turns:
         op.pop('either')
     for op in back['operations']:
-        if op['kind'] == 'chamfer':
+        if op['kind'] in ('chamfer', 'rectpattern'):
             op.pop('check', None)
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))

@@ -91,11 +91,14 @@ const REPEATED = ['pad', 'pocket', 'hole', 'shaft', 'groove'];
 export const SHOWN = { turn: true };
 // How far a direction leaves an axis of the origin at a distance.
 const off = (d, i, far) => Math.hypot(...d.filter((_, k) => k !== i)) * Math.abs(far);
-// One straight row along X or Y, with its sense and a positive step. An edge that only nearly runs there gives no row.
+// One straight row along X or Y, with its sense and a positive step, and a second one beside it along Y or Z.
+// An edge that only nearly runs there gives no row.
 export function lineOf({ dirs }) {
-  const long = dirs.filter(d => d.n > 1); if (long.length !== 1) return null;
-  const { d, n, s } = long[0], i = [0, 1].find(i => off(d, i, 1) < 1e-4 && off(d, i, n * s) < 1e-7);
-  return i === undefined || Math.abs(s) < 1e-3 ? null : { axis: 'XY'[i], sense: Math.sign(d[i] * s), count: n, step: clean(Math.abs(s)) };
+  const long = dirs.filter(d => d.n > 1); if (!long.length) return null;
+  const rows = long.map(({ d, n, s }) => { const i = [0, 1, 2].find(i => off(d, i, 1) < 1e-4 && off(d, i, n * s) < 1e-7); return i === undefined || Math.abs(s) < 1e-3 ? null : { i, sense: Math.sign(d[i] * s), n, step: clean(Math.abs(s)) }; });
+  if (rows.includes(null)) return null;
+  const [a, b] = rows.sort((p, q) => p.i - q.i); if (a.i > 1 || b?.i === a.i) return null;       // the same places, whichever comes first
+  return { axis: 'XY'[a.i], sense: a.sense, count: a.n, step: a.step, ...(b ? { dir2: [0, 1, 2].map(k => k === b.i ? b.sense : 0), count2: b.n, step2: b.step } : {}) };
 }
 // A ring about an axis of the origin. A partial one has a step, to the right about that axis.
 export function ringOf({ axis, step, turns }) {
