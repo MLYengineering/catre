@@ -53,4 +53,7 @@ test('the mesh of a shipped plate is that of its solid', () => {
   const data = run(['-c', `import json\nfrom catre import studio\nprint(json.dumps(studio.solid(open('${part}','rb').read())))`]);
   const r = judge(K, K.fromFaces(data), m);
   assert.equal(r.verdict, 'same', JSON.stringify(r)); assert.equal(m.closed, true);
+  // A hole nobody sees: every corner, triangle and edge of the mesh still fits.
+  const box = new oc.BRepPrimAPI_MakeBox(K.pnt([-60, -30, 4]), 20, 20, 8).Shape(), hollow = new oc.BRepAlgoAPI_Cut(K.fromFaces(data), box, new oc.Message_ProgressRange()).Shape(), h = judge(K, hollow, m);
+  assert.equal(h.verdict, 'other', JSON.stringify(h)); assert.ok(h.blank > 0 && h.spare > 1); assert.deepEqual([h.off, h.torn], [0, 0]);
 });
