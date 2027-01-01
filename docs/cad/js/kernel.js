@@ -165,6 +165,8 @@ export class Kernel {
   findFace(body, ref) {
     const t = this.topology(body);
     let found = body.names.map((n, i) => [n, i]).filter(([n]) => n === ref.f).map(([, i]) => i);
+    // A face that several features share has one of their names here.
+    for (const other of found.length ? [] : ref.or || []) if (body.names.includes(other)) { found = [body.names.indexOf(other)]; break; }
     if (!found.length && ref.at) {
       found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
     }
@@ -172,8 +174,8 @@ export class Kernel {
     return ref.at ? found.sort((a, b) => dist(t.faceInfo[a].at, ref.at) - dist(t.faceInfo[b].at, ref.at))[0] : found[0];
   }
   findEdge(body, ref) {
-    const t = this.topology(body), key = [...(ref.f || [])].sort().join('|');
-    let found = t.edges.map((_, k) => k).filter(k => key && this.edgeNames(body, k).join('|') === key);
+    const t = this.topology(body), all = ref.f ? t.edges.map((_, k) => this.edgeNames(body, k).join('|')) : [], of = pair => { const key = [...(pair || [])].sort().join('|'); return all.flatMap((n, k) => key && n === key ? [k] : []); };
+    let found = of(ref.f); for (const pair of ref.or || []) if (!found.length) found = of(pair);
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
     return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at))[0] : found[0];
@@ -187,6 +189,11 @@ export class Kernel {
     }
     if (!out.size) throw new Error('no edge is selected');
     return [...out];
+  }
+  // The faces that were picked whole, by name, and the faces beside the edges picked one by one. Null for what its name does not tell.
+  wholes(body, refs) {
+    const faces = refs.filter(r => r.k === 'face').map(r => body.names[this.findFace(body, r)]), rest = refs.filter(r => r.k !== 'face');
+    return { faces: faces.map(n => body.names.filter(m => m === n).length === 1 ? n : null), pairs: rest.length ? this.pairs(body, this.pickedEdges(body, rest)) : [] };
   }
 
   // ------------------------------------------------------------ sketches
@@ -568,7 +575,7 @@ export class Kernel {
         need(r2 > 0, 'the radius has to be positive');
         for (const k of picked) if (f.variable) op.Add(f.flip ? r2 : r, f.flip ? r : r2, t.edges[k]); else op.Add(r, t.edges[k]);
         this.finish(op, 'the radius does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }
@@ -579,7 +586,7 @@ export class Kernel {
         const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
         for (const k of picked) op.Add(f.flip ? two : one, f.flip ? one : two, t.edges[k], t.faces[t.sides[k][0]]);
         this.finish(op, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.body = this.dressed(op, b, picked, f.id);
         return;
       }

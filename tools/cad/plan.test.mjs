@@ -43,7 +43,7 @@ test('fillets and chamfers stay features, or become part of the outline when ask
   const simple = planFor(K, { name: 'rounded', features: corners, parameters: [] }, b, true); assert.equal(simple.how, 'solid'); assert.equal(simple.plan.operations.length, 1); assert.equal(simple.plan.operations[0].profile.edges.filter(e => e[0] === 'arc').length, 4); plans.simple = simple.plan;
   const pocket = [sketch('S2', rect(-20, -10, 20, 10), top), { id: 'K', type: 'pocket', name: 'K', sketch: 'S2', limit1: { value: 8 } }], foot = { k: 'face', f: 'K:start' };
   const d = make('domed', [...plate(), ...pocket, { id: 'F', type: 'fillet', name: 'F', radius: 1.5, edges: [top] }, { id: 'C', type: 'chamfer', name: 'C', mode: 'angle', angle: 45, length: 2, edges: [foot] }]).r;
-  assert.ok(d.plan, JSON.stringify(d.tried)); assert.equal(kinds(d), 'pad pocket fillet chamfer'); assert.deepEqual(d.plan.operations.slice(2).map(o => o.edges.length), [8, 4]); plans.domed = d.plan;
+  assert.ok(d.plan, JSON.stringify(d.tried)); assert.equal(kinds(d), 'pad pocket fillet chamfer'); assert.deepEqual(d.plan.operations.slice(2).map(o => o.edges.map(e => e.length)), [[1], [1]]); plans.domed = d.plan;
   assert.equal(make('two radii', [...plate(), { id: 'F', type: 'fillet', name: 'F', radius: 3, radius2: 5, variable: true, edges: [{ k: 'edge', at: [0, 40, 20] }] }]).r.plan, null);
   const uneven = make('uneven', [...plate(), { id: 'C', type: 'chamfer', name: 'C', mode: 'lengths', length: 3, length2: 5, edges: [{ k: 'edge', at: [60, 40, 10] }] }]).r; assert.equal(uneven.how, 'solid'); assert.match(uneven.because, /^C:/);
 });
