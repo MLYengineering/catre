@@ -241,7 +241,7 @@
    "id": "pocket-turns",
    "operation": "pocket, hole",
    "field": "Rev with limit Type 3 or 6",
-   "reads": "as with lengths in 102 and 76 designs. In 14 and 11 the cut runs the other way, where nothing lies ahead of the sketch",
+   "reads": "as with lengths in 102 and 76 designs. In 14 and 11 the cut runs the other way, where nothing lies ahead of the sketch. A piece ahead that does not close the whole outline did not count in one design: four circles of one sketch all cut the other way, two of them past a rib",
    "writes": "let Rev point at the material",
    "level": "counted",
    "designs": [
