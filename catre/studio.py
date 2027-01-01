@@ -246,6 +246,7 @@ def checked(plan):
         kind = op.get('kind')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
+        demand(not op.get('next'), f'{name}: a limit at the next face is read, not written')
         base, k = name, 2
         while name in used or 'Sketch.'+name in used or name in TAKEN:
             name, k = f'{base}_{k}', k+1
@@ -1033,7 +1034,7 @@ def read(raw):
                 op['name'], k = f'{base}_{k}', k+1
             taken.add(op['name'])
         if len(out) > before:
-            if kind in ('Pocket', 'Hole') and _next(doc, s):
+            if kind in ('Pocket', 'Hole') and _next(doc, s) and not all('next' in op for op in out[before:]):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
             count.append((s, len(out)-before))
             owner.update({id(op): name for op in out[before:]})
@@ -1144,32 +1145,38 @@ def _read_prism(doc, s, kind, name):
     demand(len(homes) == 1 and doc.objects[homes[0]]['kind'] == 'PRTSketch', 'its profile is not one sketch')
     flag = lambda row, field: next((f['value'] for f in doc.objects[row]['fields'] if f['name'] == field), None)
     demand(not flag(s, 'Thin'), 'it is a thin wall along its outline')
-    size, through = [], False
+    size, through, up = [], False, []
     for limit in (own['EndLimit'], own['StartLimit']):
         link = doc.links[limit]['links']
         mode = doc.objects[link['Type']].get('value') or 0
         if mode in (0, 1):                          # a length, as it came or chosen again (H-194)
             size.append(_length(doc, link['Length']) or 0.0)
         else:
-            demand(kind == 'pocket' and mode in (3, 6), 'a limit that depends on other geometry')
+            demand((kind, mode) in (('pocket', 3), ('pocket', 6), ('pad', 2)), 'a limit that depends on other geometry')
             through = True
+            up.append(('from' if size else 'to') if mode != 3 else None)
             size.append(LIMIT)
     second = doc.links[doc.links[own['StartLimit']]['links']['Length']]['links'].get('Valby')
     mirrored = not through and (flag(s, 'Sym') == 1 or second is not None and second == own.get('SymRel'))
     if mirrored:
         size[1] = size[0]
+    # A pad that ends at the next face, a pocket that ends where the material does. One limit can be such, beside a length.
+    up = up[0] if len(up) == 1 else None
+    demand(kind == 'pocket' or not through or up, 'a limit that depends on other geometry')
     a, b = -size[1], size[0]
     axis = own.get('Direction')
     if axis and flag(axis, 'Rev') == 1:
         a, b = -b, -a
+        up = {'from': 'to', 'to': 'from'}.get(up)
     rings = _ring(doc, homes[0], name)
     place = _frame(doc, homes[0])
     op = lambda k, ring, n: {'kind': k, 'name': name if n == 0 else f'{name}_{n+1}', **place, 'from': a, 'to': b, 'profile': ring,
-                             **({'through': True} if through else {}), **({'mirrored': True} if mirrored else {})}
+                             **({'through': True} if through else {}), **({'next': up} if up else {}), **({'mirrored': True} if mirrored else {})}
     area = lambda r: (lambda q: (q[2]-q[0])*(q[3]-q[1]))(bounds(r))
     rings.sort(key=area, reverse=True)
     depth = [sum(_inside(r, q) for q in rings[:n]) for n, r in enumerate(rings)]
     demand(max(depth) == 0 or kind == 'pad' and max(depth) == 1, 'an island in an opening')
+    demand(max(depth) == 0 or not up, 'a pad with openings up to the next face')
     outer, inner = ([r for r, d in zip(rings, depth) if d == k] for k in (0, 1))
     return [op(k, r, n) for n, (k, r) in enumerate([(kind, r) for r in outer]+[('pocket', r) for r in inner])]
 
@@ -1213,6 +1220,8 @@ def _read_hole(doc, s, name, head=None):
     at, n = [o[k]+x*h[k]+y*v[k] for k in range(3)], _cross(h, v)
     demand(max(abs(a-b) for a, b in zip([*at, *n], [*values[6:], *values[:3]])) < 1e-6, 'its section does not stand on its point')
     op = dict(kind='hole', name=name, x=x, y=y, diameter=diameter, depth=None if mode in (3, 6) else _length(doc, limit['Length']))
+    if mode == 6:
+        op['next'] = True
     if place['plane'] != 'XY':
         op.update(place)
     if flag('Type') == 2:

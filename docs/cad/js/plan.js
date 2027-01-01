@@ -190,9 +190,10 @@ export function fromFeatures(K, doc, built, follow = true) {
         // As long to both sides of its sketch: one length, and the other follows it.
         if (f.symmetric) for (const op of made) if (Math.abs(op.from + op.to) < 1e-9) op.mirrored = true;
       } else if (f.type === 'hole') {
-        const type = f.holeType || 'simple', last = f.limit?.mode === 'last';
+        const type = f.holeType || 'simple', last = f.limit?.mode === 'last' || !!seen.alone, next = f.limit?.mode === 'next';
+        if (seen.shaped) throw new Error('a hole up to next that ends on no flat face cannot be written yet');
         if (type !== 'simple' && type !== 'counterbored' && type !== 'countersunk') throw new Error(`a ${type} hole cannot be written yet`);
-        const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last ? clean(V(f.bottomAngle ?? 120)) : null,
+        const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last && !next ? clean(V(f.bottomAngle ?? 120)) : null,
           sunk: type === 'countersunk' ? [clean(V(f.headDepth)), clean(V(f.headAngle))] : null,
           thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth) } : null };
         made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box)).map((op, i) => {
@@ -397,7 +398,7 @@ export function toFeatures(plan) {
       const [x, y] = map([op.x, op.y]);
       put(support, [{ id: fresh('p'), type: 'point', x, y, hole: true }]);
       made.set(op.name, { id });
-      out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: !op.down, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
+      out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: !op.down, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.next ? { mode: 'next' } : op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
         ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch } } : {}) });
       return;
     }
@@ -411,6 +412,8 @@ export function toFeatures(plan) {
       out.push({ id, type: op.kind, name: op.name, sketch: s, axis: '', angle1: op.angles[0], angle2: op.angles[1] }); return;
     }
     const pad = op.kind === 'pad', two = clean(-op.from), one = clean(op.to);
+    // Up to next on one side of the sketch, a length on the other.
+    if (op.next) { const up = op.next === 'to'; out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: up !== pad, limit1: { mode: 'next', value: 0 }, limit2: { mode: 'dim', value: up ? two : one } }); return; }
     if (op.mirrored) { out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, symmetric: true, limit1: { mode: 'dim', value: one } }); return; }
     out.push({ id, type: op.kind, name: op.name, sketch: s, reverse: !pad, limit1: { mode: op.through && one > 5000 ? 'last' : 'dim', value: one > 5000 ? 0 : one },
       limit2: { mode: op.through && two > 5000 ? 'last' : 'dim', value: two > 5000 ? 0 : two } });

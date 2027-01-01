@@ -135,7 +135,15 @@ class Reads(unittest.TestCase):
             self.assertEqual(notes, ['Hole.1: its depth depends on other geometry'])
         back, notes = studio.read(changed(raw, 'Hole.1', 'StartLimit', 'Type', value=6))
         self.assertIsNone(back['operations'][2]['depth'])
-        self.assertIn('up through next', notes[0])
+        self.assertEqual((back['operations'][2]['next'], notes), (True, []))
+        with self.assertRaisesRegex(studio.Refused, 'read, not written'):
+            studio.write(back)
+        for name, limit, kind, up in (('Pocket.1', 'EndLimit', 6, 'to'), ('Pocket.1', 'StartLimit', 6, 'from'), ('Pad.1', 'EndLimit', 2, 'to')):
+            back, notes = studio.read(changed(raw, name, limit, 'Type', value=kind))
+            op = next(o for o in back['operations'] if o['name'] == name)
+            self.assertEqual((op.get('next'), op['through'], abs(op[up]), notes), (up, True, studio.LIMIT, []))
+        both = changed(changed(raw, 'Pocket.1', 'EndLimit', 'Type', value=6), 'Pocket.1', 'StartLimit', 'Type', value=6)
+        self.assertIn('up through next', studio.read(both)[1][0])
         self.assertEqual(studio.read(changed(raw, 'Pad.1', Thin=1))[1], ['Pad.1: it is a thin wall along its outline'])
 
     def test_what_a_dress_up_works_on_has_to_be_read(self):
