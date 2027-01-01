@@ -23,6 +23,8 @@ from tools.older162 import Stop
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT/'state/h196.json'
+# What may stand between two solids of a body, as seen in public parts. A sketch or a plane may not.
+SURFACES = ('GSMLoft', 'GSMExtrude', 'GSMTranslate', 'GSMRotate', 'GSMSymmetry', 'GSMScaling')
 ERRORS = (Stop, struct.error, IndexError, KeyError, ValueError)
 ENOUGH = 3                      # producers behind a name or a number before it is given
 BODIES = ('HybridBody', 'MechanicalTool')
@@ -249,12 +251,12 @@ def judge(t):
                 continue
             if t.kind(s) != 'Solid':
                 came = t.link(s, 'ResultIN')
-                surface = serial(came) in found[at:i] and not t.solid(serial(came))     # a surface operation in the body
+                surface = serial(came) in found[at:i] and t.kind(serial(came)) in SURFACES
                 yield 'chain', s, came == (None if last is None else t.result(last)) or surface
             last, at = s, i+1
         if last is not None:
             out = t.link(body, 'ResultOUT')
-            yield 'body result', body, out == (t.result(last) if t.kind(body) == 'MechanicalTool' else None) or serial(out) in found[at:]
+            yield 'body result', body, out == (t.result(last) if t.kind(body) == 'MechanicalTool' else None) or serial(out) in found[at:] and t.kind(serial(out)) in SURFACES
     boxes = [s for s in t.rows if t.kind(s) in BODIES+('GSMTool',)]
     seen = Counter(x for s in boxes for x in t.listed(s))
     if t.part is not None and t.current is not None:
