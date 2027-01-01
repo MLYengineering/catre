@@ -253,3 +253,4 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-192 | [What does CATIA write for an empty part, a first sketch and a first pad?](H-192.md) |
 | H-193 | [What does CATIA store for features it has not built?](H-193.md) |
 | H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
+| H-223 | [Which bore changed across the specification and stored solid?](H-223.md) |
