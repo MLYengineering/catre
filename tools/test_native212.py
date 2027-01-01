@@ -457,7 +457,7 @@ class Refuses(unittest.TestCase):
                          ([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), side('Pad.1', [0, 0], [1, 1])]])], 'no such side'),
                          ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad or pocket'),
                          ([BLOCK, dict(kind='shell', inside=0, faces=[cap('Pad.1')])], 'no thickness'), ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
-                         ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats the feature before'),
+                         ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats a pad, pocket, hole'),
                          ([dict(DESIGNS['bolt'][0]), dict(DESIGNS['bolt'][1], diameter=12)], 'as wide as its shaft'), ([dict(kind='fillet', radius=2, edges=[])], 'first operation')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))

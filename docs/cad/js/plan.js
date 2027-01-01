@@ -188,9 +188,14 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     const { frame: _f, on: _o, inner, ties: _t, aids: _a, ...rest } = op;
     return { ...rest, name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), from: clean(Math.min(...ends)), to: clean(Math.max(...ends)), profile, ...(inner ? { inner: inner.map(q => led(q, m)) } : {}) };
   });
-  // A pattern of the one feature right before it stays a pattern where the writer knows its direction.
-  const single = f => f.features?.length === 1 && rows[f.features[0]]?.length === 1 && held[home].at(-1) === rows[f.features[0]][0] && REPEATED.includes(held[home].at(-1).kind);
-  const pattern = (f, seen) => { const p = !single(f) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; return p && { kind: f.type, name: f.name, ...p }; };
+  // A pattern stays one where the writer knows its direction. Several features get one each, which is what most public parts of R21
+  // hold: a list with copies stands in 7 designs of it, a pattern of one feature in 205 of all releases (H-196). Only where a pad and a
+  // pocket meet does it matter that CATIA makes all of one place first. Then the copies are written.
+  const lone = id => { const r = rows[id]; return r?.length === 1 && !r[0].off && held[home].includes(r[0]) && REPEATED.includes(r[0].kind); };
+  const patterns = (f, seen) => {
+    const p = !f.features.every(lone) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; if (!p || f.features.length > 1 && K.apart(doc.features, doc.parameters, f)) return null;
+    return f.features.map((id, i) => ({ kind: f.type, name: i ? `${f.name}_${i + 1}` : f.name, ...(!i && held[home].at(-1) === rows[id][0] ? {} : { features: [rows[id][0].name] }), ...p }));
+  };
   for (const f of doc.features) {
     if (f.type in TAKES) home = held[f.into] ? f.into : 'main';
     if (f.type === 'sketch') continue;
@@ -275,12 +280,15 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       } else if (f.type === 'shell') {
         made = [{ kind: 'shell', name: f.name, inside: clean(V(f.thickness)), outside: clean(V(f.outside ?? 0)), faces: seen.names.map(face) }];
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
-        if (!f.features?.length) throw new Error('a pattern of the whole body cannot be written yet');
+        if (!f.features?.length) {
+          const p = f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; if (!p) throw new Error('a pattern of the whole body cannot be written in this direction yet');
+          made = [{ kind: f.type, name: f.name, features: [], ...p }];
+        } else {
         const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
           : f.type === 'circpattern' ? seen.turns.map(a => turn(seen.axis, a)) : [p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))];
         // A later feature can repeat the copies, so they are kept too where the file gets a pattern.
         rows[f.id] = placeByPlace(f.features.map(id => rows[id] || []), moves, (list, T, i) => shifted(list, T, i + 2));
-        const one = pattern(f, seen); made = one ? [one] : rows[f.id];
+        made = patterns(f, seen) || rows[f.id]; }
       } else throw new Error(`${f.type} has no counterpart in the CATPart writer yet`);
       if (!rows[f.id]) rows[f.id] = made;
       // Names are settled here, because later features refer to them.

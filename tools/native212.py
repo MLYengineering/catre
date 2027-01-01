@@ -583,13 +583,13 @@ def mirrored(rows, op, after):
     return at
 
 
-def turned(rows, op, after):
-    """A CircPattern of the feature in front of it, evenly over a full turn about an axis of the origin."""
+def turned(rows, op, after, seed=None):
+    """A CircPattern of the feature in front of it, or of `seed`, evenly over a full turn about an axis of the origin."""
     n = op['count']
     features = rows.features()
     plane = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}[op['axis']]
     numbers = {'.RadialNumber': 1, '.AngularNumber': n, '.RadialStep': 20, '.AngularStep': 360/n, '.RadialPosition': 1, '.AngularPosition': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
-    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): ('to', after), ('the feature', 'link'): None,
+    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): None if seed == -1 else ('to', seed or after), ('the feature', 'link'): None,
                                                ('.Site', 'Posj'): [1, n]+[0xffffffff]*(n-1)}, numbers, ['.AngularStep'])
     head = at['the feature']
     # The step stands as a number. The relation CATIA adds for a complete crown is left out together with its field.
