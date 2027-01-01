@@ -331,6 +331,12 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-245](formats/h245.md).** The reference index reaches 68 stored
+groups. Four shared faces in one design pass paired volume changes
+in memory. Eight other targets reach construction inputs and 18
+have additional contacts. Next separate active chart use from shared
+station membership before extending the edit scope.
+
 **[H-244](formats/h244.md).** Intersect two bounds on each span.
 All 49 remaining loop fields now match. The detached writer restores
 50 loop boxes and 21 group boxes for 18 volumes. All 14 one mm pole

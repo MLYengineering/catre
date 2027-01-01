@@ -49,7 +49,7 @@ def volume_boxes(h, g, stats=None):
     return loops, checked(w.lim.combine(estimates+planes), w.lim.combine(measured))
 
 
-def render(x, volume, loops, group):
+def render(x, volume, loops, group, *, require_box=True):
     """Replace only the selected 24-byte fields. Preserve all absent boxes."""
     buf = bytearray(x.cgm)
     for tag, raw in loops.items():
@@ -72,7 +72,7 @@ def render(x, volume, loops, group):
              and buf[start+at+24:end] == new[at+24:], 'group_framing')
         buf[start:end] = new
         groups.append(tag)
-    need(groups and len(buf) == len(x.cgm), 'destination')
+    need((groups or not require_box) and len(buf) == len(x.cgm), 'destination')
     out = copy(x)
     out.cgm = bytes(buf)
     for tag, raw in loops.items():
@@ -170,6 +170,8 @@ def _edit(x, volume, adapter, base, change, stats, owners, *, measure_only=False
     shared = any(sharing(owners, volume, face.tag, s.tag))
     if not measure_only:
         need(not shared, 'shared_owner')
+        from tools.impact245 import Index
+        Index(x).isolated(s.tag)
     edited, expected = change_pole(r.masked(x, volume), s, i, j, delta)
     changed = r.shape(edited, volume, adapter)
     need(changed.surfaces[face.tag].poles[i][j] == expected != s.poles[i][j], 'pole_readback')
@@ -188,6 +190,21 @@ def _edit(x, volume, adapter, base, change, stats, owners, *, measure_only=False
         return out.cgm
 
 
+def motion(s, high=None):
+    """Move a central interior pole by one mm, or raise the midpoint above high."""
+    a, b, c, d = s.domain
+    u, v = (a+b)/2, (c+d)/2
+    i, j = (start+values.index(max(values)) for start, values, _ in
+            (s.basis(flat, degree, t) for flat, degree, t in zip(s.flat, s.degree, (u, v))))
+    dz = 1.
+    if high is not None:
+        before = s.at(u, v)[2]
+        response = r.move(s, i, j, (0, 0, 1)).at(u, v)[2]-before
+        need(response > 0, 'response')
+        dz = (high+1-before)/response
+    return i, j, (0., 0., dz)
+
+
 def stimulus(h, g, high):
     """Raise a full patch midpoint above the modeled group. Sensitivity test only."""
     for fs in h.solid.shells.values():
@@ -195,14 +212,7 @@ def stimulus(h, g, high):
             s = h.surfaces[face.tag]
             if s.kind != 0x34 or r.saved.z.rectangle(h, face, s, g.LINE) != s.domain:
                 continue
-            a, b, c, d = s.domain
-            u, v = (a+b)/2, (c+d)/2
-            i, j = (start+values.index(max(values)) for start, values, _ in
-                    (s.basis(flat, degree, t) for flat, degree, t in zip(s.flat, s.degree, (u, v))))
-            before = s.at(u, v)[2]
-            response = r.move(s, i, j, (0, 0, 1)).at(u, v)[2]-before
-            need(response > 0, 'response')
-            return face.loops[0].tag, i, j, (0, 0, (high+1-before)/response)
+            return face.loops[0].tag, *motion(s, high)
 
 
 def survey(inputs, adapter):
