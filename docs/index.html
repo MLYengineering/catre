@@ -454,8 +454,8 @@ python3 -S -m tools.tour</code></pre>
 <details id="window244"><summary>Can we reproduce all 49 missing spline limits?</summary>
 <p>Yes, on the 13 parts in this comparison. We calculated two bounds on each span of the surface and kept their overlap. With the saved fields cleared, the writer restored every byte in 50 loop boxes and 21 group boxes for 18 volumes.</p>
 <p>The same rule matched 60,516 more loop boxes, including repeats. Of those, 59,933 were in 26 other files. This wider check covers full surfaces. The eight trimmed examples still need an independent comparison.</p>
-<p>Moving one control point up by a millimeter passed the geometry checks on all 14 eligible volumes. Five larger moves failed because the calculated volume was zero or negative. These trials used copies in memory. No CATPart was saved or reopened.</p>
-<p><a href="https://github.com/MLYengineering/catre/blob/b0219ac57b610f5e35cc372d5cfa189ffd5e3554/formats/h244.md">Reproduce the tests at b0219ac</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+<p>Of 14 trial surfaces, five also belonged to another volume. The writer blocked those changes. The other nine passed a one-millimeter move. Four also passed a larger move. The remaining five gave a zero or negative volume. These trials used copies in memory. No CATPart was saved or reopened.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/4a8959086d6bdc202dafa7364ae2afbe5ca4d9cd/formats/h244.md">Reproduce the tests at 4a89590</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
