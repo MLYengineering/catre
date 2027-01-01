@@ -261,3 +261,5 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-197 | [What does a sketch hold beyond lines, arcs and circles, and what does a feature take from it?](H-197.md) |
 | H-198 | [Where does a sketch lie, and what has to be stored for a new plane?](H-198.md) |
 | H-225 | [Does CATIA build a feature tree that was written and never built?](H-225.md) |
+| H-226 | [What does a file store for a built feature, and how do we get there?](H-226.md) |
+| H-234 | [Does the displayed mesh say whether a rebuilt solid is the right one?](H-234.md) |

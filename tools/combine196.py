@@ -134,8 +134,9 @@ class Tree(names190.Part):
         return s if self.kind(s) == 'Solid' else serial(self.link(s, 'ResultOUT'))
 
     def active(self, s):
-        """NewActivity 0 is off. Where it is unset nothing is said here."""
-        return self.own(s, 'NewActivity') != 0
+        """NewActivity 0 is off. Where it is unset the own Boolean under Activity decides: 1 is off, 0 and 2 are on (H-193)."""
+        new = self.own(s, 'NewActivity')
+        return new != 0 if new is not None else self.number(s, 'Activity') != 1
 
     # booleans
 

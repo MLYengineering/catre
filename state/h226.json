@@ -1,0 +1,944 @@
+{
+ "hypothesis": "H-226",
+ "catia_tested": false,
+ "survey": {
+  "designs": 1679,
+  "not_read": 64,
+  "part_state": {
+   "up to date": 1576,
+   "only a body is pending, its features are built": 18,
+   "a feature built before is pending": 9,
+   "only the part is pending": 7,
+   "a sketch was never solved": 5
+  },
+  "history_read": 1615,
+  "history_and_body_read": 1488,
+  "features_of_parts_up_to_date": {
+   "no gap found": 5651,
+   "off": 123,
+   "gap found": 143,
+   "open": 288
+  },
+  "by_kind": {
+   "Pad": {
+    "no gap found": 1706,
+    "off": 17,
+    "gap found": 124,
+    "open": 50
+   },
+   "Pocket": {
+    "no gap found": 869,
+    "off": 21,
+    "gap found": 2,
+    "open": 34
+   },
+   "EdgeFillet": {
+    "no gap found": 592,
+    "gap found": 4,
+    "off": 18,
+    "open": 73
+   },
+   "Hole": {
+    "no gap found": 424,
+    "gap found": 4,
+    "off": 18,
+    "open": 8
+   },
+   "Chamfer": {
+    "no gap found": 400,
+    "off": 7,
+    "open": 5
+   },
+   "Shaft": {
+    "no gap found": 279,
+    "open": 6,
+    "gap found": 1
+   },
+   "CircPattern": {
+    "no gap found": 227,
+    "open": 11,
+    "gap found": 1,
+    "off": 1
+   },
+   "Add": {
+    "no gap found": 189,
+    "off": 21,
+    "gap found": 1
+   },
+   "Mirror": {
+    "no gap found": 137,
+    "open": 8,
+    "off": 2,
+    "gap found": 2
+   },
+   "RectPattern": {
+    "no gap found": 133,
+    "off": 6,
+    "open": 5
+   },
+   "Remove": {
+    "no gap found": 91,
+    "open": 7,
+    "off": 2
+   },
+   "Rib": {
+    "no gap found": 64,
+    "open": 28
+   },
+   "Thread": {
+    "no gap found": 86,
+    "open": 5,
+    "gap found": 1
+   },
+   "Split": {
+    "no gap found": 58,
+    "open": 22
+   },
+   "CloseSurface": {
+    "no gap found": 74,
+    "off": 1,
+    "open": 2
+   },
+   "UserPattern": {
+    "no gap found": 71,
+    "gap found": 1
+   },
+   "MultiPad": {
+    "no gap found": 59,
+    "off": 3,
+    "open": 3
+   },
+   "Groove": {
+    "no gap found": 39,
+    "open": 6,
+    "off": 1
+   },
+   "Intersect": {
+    "no gap found": 28
+   },
+   "Slot": {
+    "no gap found": 25
+   },
+   "Shell": {
+    "no gap found": 20,
+    "off": 1
+   },
+   "Assemble": {
+    "no gap found": 14,
+    "open": 2
+   },
+   "Thickness": {
+    "no gap found": 9,
+    "open": 6
+   },
+   "ThickSurface": {
+    "no gap found": 10,
+    "open": 4
+   },
+   "Draft": {
+    "no gap found": 12
+   },
+   "TritangentFillet": {
+    "no gap found": 6,
+    "off": 4
+   },
+   "StrFunRibSweep": {
+    "no gap found": 8
+   },
+   "MultiPocket": {
+    "open": 1,
+    "no gap found": 7
+   },
+   "AssyPrtREMOVE": {
+    "no gap found": 4
+   },
+   "CATStrNibblingBOFeature": {
+    "no gap found": 4
+   },
+   "CATStrCutoutFeature": {
+    "no gap found": 1,
+    "gap found": 1
+   },
+   "CATStrNibblingContextualFeature": {
+    "no gap found": 2
+   },
+   "Trim": {
+    "open": 2
+   },
+   "Stiffener": {
+    "no gap found": 2
+   },
+   "SolidCombine": {
+    "no gap found": 1
+   },
+   "CATSmd_Extrusion": {
+    "gap found": 1
+   }
+  },
+  "missing_features_designs_producers": {
+   "Pad | specification | it waits for an update": [
+    120,
+    36,
+    1
+   ],
+   "EdgeFillet | modes | the feature is not listed": [
+    4,
+    1,
+    1
+   ],
+   "Pad | modes | the feature is not listed": [
+    4,
+    1,
+    1
+   ],
+   "Pocket | modes | the feature is not listed": [
+    2,
+    1,
+    1
+   ],
+   "Hole | modes | the feature is not listed": [
+    2,
+    2,
+    2
+   ],
+   "Mirror | history | a name of a face below it holds the number of a result that is not there": [
+    2,
+    2,
+    1
+   ],
+   "Hole | history | a name of a face below it holds the number of a result that is not there": [
+    2,
+    2,
+    1
+   ],
+   "UserPattern | modes | the feature is not listed": [
+    1,
+    1,
+    1
+   ],
+   "CATStrCutoutFeature | solid | the body of its solid has other faces than the history lists": [
+    1,
+    1,
+    1
+   ],
+   "CATStrCutoutFeature | display | the mesh belongs to another body": [
+    1,
+    1,
+    1
+   ],
+   "Add | history | its solid is not made from the solid before": [
+    1,
+    1,
+    1
+   ],
+   "Thread | display | the mesh belongs to another body": [
+    1,
+    1,
+    1
+   ],
+   "CircPattern | modes | the feature is not listed": [
+    1,
+    1,
+    1
+   ],
+   "Shaft | history | a name of a face below it holds the number of a result that is not there": [
+    1,
+    1,
+    1
+   ],
+   "CATSmd_Extrusion | specification | its result leads to no solid": [
+    1,
+    1,
+    1
+   ],
+   "CATSmd_Extrusion | history | no solid to look for": [
+    1,
+    1,
+    1
+   ],
+   "CATSmd_Extrusion | solid | no solid to look for": [
+    1,
+    1,
+    1
+   ],
+   "CATSmd_Extrusion | modes | no solid to look for": [
+    1,
+    1,
+    1
+   ],
+   "CATSmd_Extrusion | shown | no solid to look for": [
+    1,
+    1,
+    1
+   ]
+  },
+  "open_streams": {
+   "solid": 208,
+   "display": 111,
+   "specification": 45,
+   "catalogue": 47
+  },
+  "between_the_streams": {
+   "history names rows that do not exist": [
+    9,
+    9,
+    5
+   ],
+   "solid lists other bodies than the history shows": [
+    31,
+    31,
+    6
+   ]
+  },
+  "habits": {},
+  "leads": {
+   "use counts above the number of rows": [
+    309,
+    309,
+    31
+   ],
+   "bodies in CATSeeBodyCont that the history does not show": [
+    21,
+    21,
+    10
+   ],
+   "use counts below the number of rows": [
+    83,
+    83,
+    20
+   ],
+   "solids that do not say what they were made from": [
+    3,
+    3,
+    2
+   ],
+   "tools whose body has faces the history does not list": [
+    28,
+    28,
+    8
+   ],
+   "bodies shown in the history and not in CATSeeBodyCont": [
+    161,
+    161,
+    12
+   ]
+  },
+  "history_names_inputs": 692,
+  "parts_up_to_date": {
+   "no gap found": 1423,
+   "gap found": 81,
+   "open": 72
+  },
+  "false_alarms_parts_designs_producers": [
+   81,
+   81,
+   11
+  ],
+  "flagged_only_by_checks_added_after_the_correction": {
+   "features": 6,
+   "designs": 6
+  }
+ },
+ "swap": {
+  "pairs_tried": 580,
+  "pairs_with_an_added_feature": 48,
+  "designs": 43,
+  "producers": 16,
+  "added_features": 172,
+  "the_earlier_stream": {
+   "catalogue": {
+    "passes": 133,
+    "caught": 39
+   },
+   "history": {
+    "caught": 172
+   },
+   "solid": {
+    "caught": 129,
+    "open": 43
+   },
+   "modes": {
+    "caught": 172
+   },
+   "shown, the new solid is shown": {
+    "caught": 46
+   },
+   "display, the new solid is shown": {
+    "caught": 46
+   },
+   "shown, the new solid is not the last": {
+    "passes": 126
+   },
+   "display, the new solid is not the last": {
+    "passes": 126
+   }
+  }
+ },
+ "reach": {
+  "designs_with_an_active_solid_feature": 1028,
+  "steps": {
+   "1 a disc: one Pad from one circle": {
+    "designs": 15,
+    "new": 15,
+    "producers": 3,
+    "r21": 4
+   },
+   "1 a ring: one Pad from two circles": {
+    "designs": 25,
+    "new": 25,
+    "producers": 9,
+    "r21": 4
+   },
+   "2 one Pad from any outline of lines and arcs": {
+    "designs": 85,
+    "new": 45,
+    "producers": 17,
+    "r21": 17
+   },
+   "3 further Pads and Pockets on planes": {
+    "designs": 96,
+    "new": 11,
+    "producers": 17,
+    "r21": 18
+   },
+   "4 sketches and limits on faces": {
+    "designs": 222,
+    "new": 126,
+    "producers": 34,
+    "r21": 52
+   },
+   "5 Holes and threads": {
+    "designs": 230,
+    "new": 8,
+    "producers": 34,
+    "r21": 57
+   },
+   "6 patterns, mirrors, further bodies, booleans": {
+    "designs": 282,
+    "new": 52,
+    "producers": 37,
+    "r21": 76
+   },
+   "7 Shaft, Groove, Chamfer: cones, tori, spheres": {
+    "designs": 430,
+    "new": 148,
+    "producers": 38,
+    "r21": 140
+   },
+   "8 fitted curves": {
+    "designs": 527,
+    "new": 97,
+    "producers": 41,
+    "r21": 179
+   },
+   "9 EdgeFillet, with its free faces": {
+    "designs": 744,
+    "new": 217,
+    "producers": 43,
+    "r21": 301
+   }
+  },
+  "not_covered": 284,
+  "why_not": {
+   "holds_an_imported_solid": 77,
+   "a_body_that_does_not_read": 42,
+   "another_kind": 224
+  },
+  "other_kinds_designs": {
+   "MultiPad": 56,
+   "Rib": 55,
+   "Split": 32,
+   "CloseSurface": 30,
+   "Slot": 18,
+   "Shell": 17,
+   "ThickSurface": 12,
+   "MultiPocket": 10,
+   "Draft": 8,
+   "Thickness": 8,
+   "StrFunRibSweep": 8,
+   "AssyPrtREMOVE": 5,
+   "CATStrNibblingBOFeature": 3,
+   "CATStrCutoutFeature": 2
+  }
+ },
+ "rings_r21": [
+  {
+   "producer": 9,
+   "named": false,
+   "results": 10,
+   "cells": 37,
+   "cgm_records": 274,
+   "sketch_elements": 2
+  },
+  {
+   "producer": 13,
+   "named": false,
+   "results": 10,
+   "cells": 37,
+   "cgm_records": 274,
+   "sketch_elements": 2
+  },
+  {
+   "producer": 27,
+   "named": true,
+   "results": 10,
+   "cells": 37,
+   "cgm_records": 277,
+   "sketch_elements": 2
+  },
+  {
+   "producer": 27,
+   "named": false,
+   "results": 10,
+   "cells": 37,
+   "cgm_records": 277,
+   "sketch_elements": 2
+  },
+  {
+   "producer": 28,
+   "named": false,
+   "results": 10,
+   "cells": 37,
+   "cgm_records": 274,
+   "sketch_elements": 2
+  }
+ ],
+ "block_L1": {
+  "results": 10,
+  "cells": 37,
+  "cgm_records": 295
+ },
+ "trials": {
+  "note": "short scripts, not in the repository, run once. No CATIA",
+  "ring_history": {
+   "r21_rings_with_the_shape_of_the_shipped_block": 5,
+   "of": 5,
+   "compared": "object, number of cells and inputs of each result, key and number of sources of each cell"
+  },
+  "ring_modes_byte_identical_from_the_specification": {
+   "R19": [
+    14,
+    14
+   ],
+   "R20": [
+    6,
+    6
+   ],
+   "R21": [
+    5,
+    5
+   ],
+   "note": "not the 25 designs of the reach table"
+  },
+  "ring_body": {
+   "outer_radius_mm": 20,
+   "inner_radius_mm": 12,
+   "height_mm": 30,
+   "faces": 6,
+   "volume_read_mm3": 24127.43157956962,
+   "volume_formula_mm3": 24127.43157956961,
+   "area_mm2": 7640.353333530378,
+   "findings": 0,
+   "control": "one inner wall turned round is refused"
+  },
+  "modes_from_the_specification": {
+   "one_body_no_surfaces": [
+    559,
+    599
+   ],
+   "all": [
+    1044,
+    1419
+   ],
+   "later_save_of_pairs": [
+    14,
+    25
+   ],
+   "releases": "R19 to R21",
+   "held_back_test": false
+  },
+  "solid_rows_after_an_added_feature": {
+   "byte_identical": [
+    200,
+    200
+   ],
+   "given": "number, time, tag of the body, superseded mark"
+  },
+  "bodies_written_from_plain_boundaries": {
+   "planes_cylinders": [
+    254,
+    254
+   ],
+   "designs": 138,
+   "producers": 15,
+   "cones_tori": [
+    81,
+    89
+   ],
+   "volume_off_by_at_most": 2.5e-08,
+   "centroid_mm": 4.2e-07,
+   "planes_cylinders_note": "picked for lines and circles",
+   "second_draw_of_240": {
+    "lines_and_circles": {
+     "right": [
+      159,
+      159
+     ],
+     "native_body_not_placed": 8
+    },
+    "other_curves": {
+     "bodies": 70,
+     "first_trial": {
+      "right": 3,
+      "wrong_without_a_word": 53,
+      "crashed": 13,
+      "refused": 1
+     },
+     "with_a_refusal": {
+      "refused": 70
+     },
+     "native_body_not_placed": 3
+    }
+   },
+   "readable_plane_and_cylinder_bodies_with_other_curves": [
+    237,
+    752
+   ]
+  },
+  "display_from_triangles": {
+   "native_meshes_carried": [
+    1817,
+    1827
+   ],
+   "scene_bodies_byte_identical": [
+    3046,
+    3048
+   ]
+  }
+ },
+ "added_feature": {
+  "note": "consecutive saves with exactly one added solid feature and nothing else changed by the designer",
+  "pairs": 25,
+  "designs": 21,
+  "producers": 11,
+  "old_results_and_cells_kept": [
+   23,
+   25
+  ],
+  "old_body_records_all_kept": [
+   21,
+   23
+  ],
+  "new_body_tags_above_all_old": [
+   23,
+   23
+  ],
+  "rows_with_a_new_identifier": "2 or 3 in 22 of 25",
+  "median_growth_bytes_of_67_pairs": {
+   "Pad": {
+    "specification": 10824,
+    "solid": 15688,
+    "history": 4521,
+    "modes": 184,
+    "display": 1276
+   },
+   "Pocket": {
+    "specification": 8184,
+    "solid": 5446,
+    "history": 2254,
+    "modes": 148,
+    "display": 1017
+   },
+   "Hole": {
+    "specification": 12505,
+    "solid": 9415,
+    "history": 3895,
+    "modes": 48,
+    "display": 2618
+   },
+   "Chamfer": {
+    "specification": 4880,
+    "solid": 17560,
+    "history": 1889,
+    "modes": 48,
+    "display": 1362
+   },
+   "EdgeFillet": {
+    "specification": 7588,
+    "solid": 9506,
+    "history": 2084,
+    "modes": 48,
+    "display": 1253
+   }
+  }
+ },
+ "controls": {
+  "designs": 64,
+  "producers": 26,
+  "releases": {
+   "R21": 28,
+   "R19": 20,
+   "R20": 12,
+   "R25": 1,
+   "R32": 1,
+   "R33": 1,
+   "R28": 1
+  },
+  "links": {
+   "catalogue: another family at the place of a type": {
+    "named": 64
+   },
+   "catalogue: the place of a type is gone": {
+    "named": 64
+   },
+   "lead, catalogue: a use count one too few": {
+    "named": 64
+   },
+   "lead, catalogue: a use count one too many": {
+    "named": 64
+   },
+   "history: a face comes from a cell that is not there": {
+    "named": 64
+   },
+   "history: every face comes from a cell that is not there": {
+    "named": 64
+   },
+   "history: a face comes from an edge of a plane": {
+    "named": 43
+   },
+   "history: a cut face comes from another face of the solid before": {
+    "named": 33
+   },
+   "history: the tool has the body of the solid": {
+    "named": 45
+   },
+   "history: the solid has the body of the tool": {
+    "named": 45
+   },
+   "history: the solid is not made from the tool": {
+    "named": 33
+   },
+   "history: the solid is not made from the solid before": {
+    "named": 33
+   },
+   "history: the solid is made from a result that is not there": {
+    "named": 43
+   },
+   "history: two faces of the tool under one record": {
+    "named": 64
+   },
+   "history: one edge under the record of another": {
+    "named": 64
+   },
+   "history: one edge under a record that is not there": {
+    "named": 64
+   },
+   "history: one edge under a face": {
+    "named": 64
+   },
+   "history: one corner under the record of another": {
+    "named": 64
+   },
+   "history: one corner under a record that is not there": {
+    "named": 64
+   },
+   "history: one corner under a face": {
+    "named": 64
+   },
+   "solid: the record of one face is empty": {
+    "named": 64
+   },
+   "solid: the record of one surface is empty": {
+    "named": 60
+   },
+   "solid: the record of one loop is empty": {
+    "named": 64
+   },
+   "solid: the record of one curve of a face is empty": {
+    "named": 64
+   },
+   "solid: the record of one edge is empty": {
+    "named": 64
+   },
+   "solid: the record of one corner is empty": {
+    "named": 64
+   },
+   "modes: an old identifier": {
+    "named": 64
+   },
+   "modes: another serial": {
+    "named": 64
+   },
+   "document: GesToler holds another length": {
+    "named": 64
+   },
+   "document: CATProdCont is gone": {
+    "named": 64
+   },
+   "catalogue: the stream is gone": {
+    "named": 64
+   },
+   "history: the stream is gone": {
+    "named": 64
+   },
+   "solid: the stream is gone": {
+    "named": 64
+   },
+   "modes: the stream is gone": {
+    "named": 64
+   },
+   "shown: the stream is gone": {
+    "named": 64
+   },
+   "display: the stream is gone": {
+    "named": 64
+   },
+   "specification: a name of a face holds another result number": {
+    "named": 31
+   },
+   "shown: the list names a record that is not there": {
+    "named": 30
+   },
+   "shown: the list is zeros": {
+    "named": 30
+   },
+   "display: one face of the mesh under another tag": {
+    "named": 30
+   },
+   "shown: the list names the body of the tool": {
+    "named": 21
+   }
+  }
+ },
+ "shipped_parts": {
+  "session_package": {
+   "parts": 112,
+   "flagged": [
+    "A6_pending",
+    "E29_edited",
+    "E29_original",
+    "M29_mixed"
+   ]
+  },
+  "single_links": {
+   "K5_13": 40,
+   "K14_through": 40,
+   "K18_two_holes": 40,
+   "K20_positioned": 40,
+   "L1_block": 34,
+   "E29 repaired by catalog151": 41,
+   "named": 235
+  }
+ },
+ "links": {
+  "note": "one save per design. Counted by short scripts that are not in the repository",
+  "type_records_with_a_place_of_their_family": [
+   59018,
+   59018
+  ],
+  "use_counts_of_a_family_as_by_the_rule_designs": {
+   "compared": 1619,
+   "too_few_somewhere": 83,
+   "too_many_somewhere": 311,
+   "both": 13
+  },
+  "GesToler_holds_the_lengths": [
+   1615,
+   1615
+  ],
+  "shown_solid_of_an_active_feature_in_CATSeeBodyCont": [
+   1070,
+   1070
+  ],
+  "R21": {
+   "designs": 402,
+   "tools_that_list_only_faces": [
+    1635,
+    1635
+   ],
+   "solids_that_list_exactly_their_faces_where_the_stream_reads": [
+    2725,
+    2725
+   ],
+   "new_faces_by_falling_tag": [
+    2038,
+    2038
+   ],
+   "inherited_faces_in_the_order_of_the_inputs": [
+    2590,
+    2726
+   ],
+   "exceptions_are_all_patterns": 136
+  },
+  "draw_of_400_designs_351_read": {
+   "sources_in_an_input_solids": [
+    682,
+    682
+   ],
+   "sources_in_an_input_tools": [
+    565,
+    565
+   ],
+   "made_from_the_solid_before_five_kinds": [
+    388,
+    388
+   ],
+   "every_edge_of_a_solid_between_two_faces": [
+    1839,
+    1839
+   ]
+  }
+ },
+ "disc": {
+  "designs": 15,
+  "producers": 3,
+  "r21": 4,
+  "results": 10,
+  "cells": 33,
+  "planes": {
+   "yz": 10,
+   "xy": 5
+  },
+  "modes_byte_identical": [
+   15,
+   15
+  ],
+  "Z1": {
+   "results": 10,
+   "cells": 33,
+   "gap": "no mesh"
+  }
+ },
+ "ring": {
+  "designs": 25,
+  "producers": 9,
+  "r21": 4,
+  "planes": {
+   "xy": 17,
+   "yz": 6,
+   "zx": 2
+  },
+  "sketch_numbers_of_the_four_walls": {
+   "ring": 2,
+   "L1": 4
+  }
+ },
+ "cases": {
+  "L1_with_a_written_body": {
+   "mm3": 179200.0,
+   "height_22": 246400.0
+  },
+  "disc_r20_h30": {
+   "mm3": 37699.11,
+   "height_35": 43982.3,
+   "then_radius_22": 53218.58
+  },
+  "ring_r20_r12_h30": {
+   "mm3": 24127.43,
+   "height_35": 28148.67,
+   "then_inner_radius_10": 32986.72,
+   "height_35_without_the_hole": 43982.3
+  }
+ },
+ "row_reader": "tools/rows187.py as in commit 3cf00d2, which reads hardly any part of R17"
+}
