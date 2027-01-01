@@ -1,5 +1,5 @@
 // A design as a CATIA macro. CATIA runs it and builds every feature itself, so nothing of the file format is needed.
-// The calls are those of the harvest macro that ran in CATIA V5R21 (docs/NATIVE-RUN-2.md), and others from the same
+// The calls are in part those of the harvest macro that ran in CATIA V5R21 (docs/NATIVE-RUN-2.md), and others from the same
 // interfaces that have not run there. Each step is named, so a stop says where it was.
 import { add, sub, mul, dot, cross, PLANES } from './geom.js';
 import { table, curve } from './profile.js';
@@ -13,7 +13,7 @@ const KIND = { distance: 1, distanceX: 1, distanceY: 1, coincident: 2, concentri
 export function macroFor(K, doc, built) {
   const { state, scope } = built, out = [], V = x => typeof x === 'number' ? x : K.value(x, scope);
   const say = s => out.push(s ? `    ${s}` : ''), stage = f => { say(); say(`Stage = ${text(f.name)}`); };
-  const axes = []; let planes = 0, sketches = 0;
+  const axes = [], bodies = new Map(); let planes = 0, sketches = 0;
   const bad = doc.features.find(f => !f.suppressed && built.errors[f.id]);
   if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
 
@@ -66,6 +66,7 @@ export function macroFor(K, doc, built) {
   const base = (f, v, move, tag) => {
     const sk = state.sketches[f.sketch], seen = state.seen[f.id], name = tag ? `${sk.name}.${tag}` : sk.name;
     if (f.type === 'pad' || f.type === 'pocket') {
+      if (seen.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to a macro yet`);
       const s = sketch(sk, name, { move }), flip = move && dot(s.f.n, sub(move(add(sk.frame.o, sk.frame.n)), move(sk.frame.o))) < 0, [a, b] = flip ? [-seen.range[1], -seen.range[0]] : seen.range, pocket = f.type === 'pocket';
       say(`Set ${v} = Solid.AddNew${pocket ? 'Pocket' : 'Pad'}(${s.id}, 1000.0)`);
       if (pocket) say(`${v}.DirectionOrientation = 0`);
@@ -87,13 +88,18 @@ export function macroFor(K, doc, built) {
         if (type === 1 || type >= 3) say(`${w}.HeadAngle.Value = ${n(V(f.headAngle))}`);
         if (f.limit?.mode === 'last') say(`${w}.BottomLimit.LimitMode = 2`);
         else if (f.bottom === 'v') { say(`${w}.BottomType = 1`); say(`${w}.BottomAngle.Value = ${n(V(f.bottomAngle ?? 120))}`); }
-        if (f.thread) { say(`${w}.ThreadingMode = 0`); say(`${w}.ThreadDiameter.Value = ${n(Number(String(f.thread.designation).replace(/^M/, '')))}`); say(`${w}.ThreadPitch.Value = ${n(V(f.thread.pitch))}`); say(`${w}.ThreadDepth.Value = ${n(V(f.thread.depth))}`); }
+        if (f.thread) { say(`${w}.ThreadingMode = 0`); say(`${w}.ThreadDiameter.Value = ${n(Number(String(f.thread.designation).replace(/^M/, '')))}`); say(`${w}.ThreadPitch.Value = ${n(V(f.thread.pitch))}`); say(`${w}.ThreadDepth.Value = ${n(V(f.thread.depth))}`); if (f.thread.left) say(`${w}.ThreadSide = 1`); }
         named(w, f, [tag, i ? i + 1 : ''].filter(Boolean).join('.'));
       });
       say('Part.Update'); return;
     } else if (f.type === 'loft' || f.type === 'removedloft') {
       const s = f.sketches.map(id => sketch(state.sketches[id], tag ? `${state.sketches[id].name}.${tag}` : state.sketches[id].name, { move }));
       say(`Set ${v} = Solid.AddNew${f.type === 'loft' ? 'Loft' : 'RemovedLoft'}()`); s.forEach(q => say(`${v}.HybridShape.AddSectionToLoft Ref(${q.id}), 1, Nothing`));
+    } else if (f.type === 'stiffener') {
+      const s = sketch(sk, name, { move }); say(`Set ${v} = Solid.AddNewStiffener(${s.id})`); say(`${v}.IsSymmetric = True`); say(`${v}.Thickness.Value = ${n(V(f.thickness))}`);
+      say(`Part.Update`); say(`If Abs(Volume() * 1000000000 - ${n(seen.after)}) > ${n(Math.max(1e-3, seen.after * 1e-6))} Then ${v}.ReverseDepth`);
+    } else if (f.type === 'combine') {
+      const s = f.sketches.map(id => sketch(state.sketches[id], state.sketches[id].name, { move })); say(`Set ${v} = Solid.AddNewSolidCombine(Ref(${s[0].id}), Ref(${s[1].id}))`);
     } else throw new Error(`${f.name}: an imported solid has no steps that a macro could repeat`);
     named(v, f, tag); say('Part.Update');
   };
@@ -104,7 +110,17 @@ export function macroFor(K, doc, built) {
     const v = `F${i + 1}`, seen = state.seen[f.id]; at.set(f.id, v); stage(f);
     const copies = moves => { for (const id of f.features) { const g = doc.features.find(x => x.id === id); if (!seen || !state.sketches[g.sketch] && !g.sketches) throw new Error(`${f.name}: ${g.name} cannot be repeated by a macro`); moves.forEach((m, k) => base(g, `${v}_${at.get(id)}_${k + 1}`, m, `${f.name}.${k + 1}`)); } };
     switch (f.type) {
-      case 'fillet': say(`Set ${v} = Solid.AddNewSolidEdgeFilletWithConstantRadius(Part.CreateReferenceFromName(""), 1, ${n(V(f.radius))})`); seen.edges.forEach(e => say(`${v}.AddObjectToFillet ${edge(e)}`)); break;
+      case 'body': say(`Set Body = Part.Bodies.Add()`); say(`Part.InWorkObject = Body`); say(`Body.Name = ${text(f.name)}`); bodies.set(f.id, v); say(`Set ${v} = Body`); return;
+      case 'booladd': case 'boolremove': case 'boolintersect': say('Set Body = Part.MainBody'); say('Part.InWorkObject = Body'); say(`Set ${v} = Solid.AddNew${{ booladd: 'Add', boolremove: 'Remove', boolintersect: 'Intersect' }[f.type]}(${bodies.get(f.body)})`); break;
+      // catPositiveSide is 0 and keeps what lies along the normal. The volume tells whether CATIA sees it the same way.
+      case 'split': { const p = plane(seen.plane); say(`Set ${v} = Solid.AddNewSplit(Ref(${p}), 0)`); say('Part.Update'); say(`If Abs(Volume() * 1000000000 - ${n(seen.after)}) > ${n(Math.max(1e-3, seen.after * 1e-6))} Then ${v}.SplittingSide = 1`); break; }
+      case 'thread': { const t = seen.thread; if (!seen.limit) throw new Error(`${f.name}: the thread starts at no flat face, which a macro needs`); say(`Set ${v} = Solid.AddNewThreadWithRef(${face(seen.face)}, ${face(seen.limit)})`); say(`${v}.Side = ${t.left ? 1 : 0}`); say(`${v}.Diameter = ${n(2 * t.r)}`); say(`${v}.Depth = ${n(t.depth)}`); say(`${v}.Pitch = ${n(t.pitch)}`); break; }
+      case 'userpattern': copies(seen.shifts.map(s => p => add(p, s))); return;
+      case 'translate': { const d = Math.hypot(...seen.shift); say(`Set ${v} = Solid.AddNewTranslate2(${n(d)})`); say(`${v}.HybridShape.VectorType = 0`); say(`${v}.HybridShape.Direction = Geo.AddNewDirectionByCoord(${xyz(mul(seen.shift, 1 / d))})`); say(`${v}.HybridShape.DistanceValue = ${n(d)}`); break; }
+      case 'rotate': say(`Set ${v} = Solid.AddNewRotate2(Ref(${line(seen.axis.o, seen.axis.d)}), ${n(seen.angle)})`); break;
+      case 'symmetry': say(`Set ${v} = Solid.AddNewSymmetry2(Ref(${plane(seen.plane)}))`); break;
+      case 'scaling': say(`Set ${v} = Solid.AddNewScaling(Ref(Point3(0.0, 0.0, 0.0)), ${n(seen.ratio)})`); break;
+      case 'fillet': if (f.variable) throw new Error(`${f.name}: a fillet with two radii is not written to a macro yet`); say(`Set ${v} = Solid.AddNewSolidEdgeFilletWithConstantRadius(Part.CreateReferenceFromName(""), 1, ${n(V(f.radius))})`); seen.edges.forEach(e => say(`${v}.AddObjectToFillet ${edge(e)}`)); break;
       case 'chamfer': { const two = f.mode === 'lengths'; say(`Set ${v} = Solid.AddNewChamfer(Part.CreateReferenceFromName(""), 0, ${two ? 0 : 1}, 0, ${n(seen.lengths[0])}, ${n(two ? seen.lengths[1] : V(f.angle ?? 45))})`); seen.edges.forEach(e => say(`${v}.AddElementToChamfer ${edge(e)}`)); break; }
       case 'shell': say(`Set ${v} = Solid.AddNewShell(${face(seen.open[0])}, ${n(V(f.thickness))}, ${n(V(f.outside ?? 0))})`); seen.open.slice(1).forEach(q => say(`${v}.AddFaceToRemove ${face(q)}`)); break;
       case 'thickness': say(`Set ${v} = Solid.AddNewThickness(${face(seen.faces[0])}, ${n(V(f.thickness))})`); seen.faces.slice(1).forEach(q => say(`${v}.AddFaceToThicken ${face(q)}`)); break;

@@ -1,7 +1,7 @@
 // catre CAD: the document, the tree, the dialogs and the files.
 import { View } from './view.js';
 import { Sketcher, TOOLS, trace } from './sketcher.js';
-import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon } from './features.js';
+import { FEATURES, PART_BAR, SKETCH_BAR, MATERIALS, THREADS, icon, MORE } from './features.js';
 import { EXAMPLES } from './examples.js';
 import { evaluate, scopeOf } from './expr.js';
 import { KINDS } from './solver.js';
@@ -67,7 +67,7 @@ async function run() {
     try {
       const r = await kernel.ask('build', { document: doc, upto: limit ?? undefined });
       if (queue) continue;
-      built = r; view.show(r.mesh); $('wait').hidden = true;
+      built = r; view.show(r.mesh, r); $('wait').hidden = true;
       if (app.first !== false) { app.first = false; view.fit(); }
     } catch (e) { $('wait').hidden = true; say(e.message); }
     scenery(); tree(); marks(); facts(); panelErrors();
@@ -104,7 +104,7 @@ const closeButton = (label = 'Close') => el('button', { type: 'button', class: '
 
 // ------------------------------------------------------------ menus and tools
 const MENUS = {
-  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
+  File: () => [['New', () => fresh()], ['Open…', () => $('file').click(), 'Ctrl+O'], ['Examples…', welcome], 0, ['Save design', saveDesign, 'Ctrl+S'], ['Save CATPart…', catpart], ['Save CATIA macro…', exportMacro], ['Export FreeCAD', exportFreecad], ['Export SolidCraft', exportSolidcraft], ['Export STEP', () => exportStep()], ['Export STL', () => exportStl()], ['Save picture', picture]],
   Edit: () => [['Undo', () => travel(past, future), 'Ctrl+Z', !past.length], ['Redo', () => travel(future, past), 'Ctrl+Y', !future.length], 0, ['Delete', removeSelected, 'Del', !selected.some(s => s.k === 'feature')], ['Parameters…', parameters]],
   Insert: () => PART_BAR.flatMap((g, i) => [...(i ? [0] : []), ...g.map(t => [t === 'sketch' ? 'Sketch' : FEATURES[t].label, () => start(t)])]),
   View: () => [['Fit all', () => view.fit(), 'F'], ['Isometric', () => view.preset('iso')], ['Shading with edges', () => view.style('edges')], ['Shading', () => view.style('shaded')], ['Transparent', () => view.style('glass')], ['Wireframe', () => view.style('wire')], 0, ['Section…', section], [doc.showPlanes ? 'Hide origin planes' : 'Show origin planes', () => { doc.showPlanes = !doc.showPlanes; scenery(); }], [document.documentElement.dataset.look === 'dark' ? 'Light colors' : 'Dark colors', () => look(document.documentElement.dataset.look === 'dark' ? 'light' : 'dark')]],
@@ -117,13 +117,13 @@ function menus() {
   }));
 }
 function shut() { document.querySelectorAll('.menu').forEach(m => m.remove()); document.querySelectorAll('#menus [aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
-function look(name) { document.documentElement.dataset.look = name; try { localStorage.setItem('catre.look', name); } catch { /* not kept */ } if (built.mesh) view.show(built.mesh); scenery(); marks(); sk.paint(); }
+function look(name) { document.documentElement.dataset.look = name; try { localStorage.setItem('catre.look', name); } catch { /* not kept */ } if (built.mesh) view.show(built.mesh, built); scenery(); marks(); sk.paint(); }
 function bar() {
-  const groups = active ? SKETCH_BAR : PART_BAR;
+  const groups = active ? SKETCH_BAR : PART_BAR.map(g => g.filter(t => !MORE.has(t))).filter(g => g.length);
   $('bar').replaceChildren(...groups.map(g => el('div', { class: 'group' }, g.map(t => {
     const label = t === 'exit' ? 'Exit sketch' : t === 'sketch' ? 'Sketch' : active ? TOOLS[t].label : FEATURES[t].label, short = { crect: 'Centered', slot: active ? 'Slot' : 'Slot', arc: 'Arc', corner: 'Corner', trim: 'Trim', project: 'Project', rect: 'Rectangle', loft: 'Sections', removedloft: 'Remove s.', rectpattern: 'Rect. pattern', circpattern: 'Circ. pattern', draft: 'Draft', fillet: 'Fillet' }[t] || label;
     return el('button', { class: t === 'exit' ? 'exit' : undefined, title: label + (active && TOOLS[t] ? `. ${TOOLS[t].hint}` : ''), 'aria-label': label, 'aria-pressed': String(active ? sk.tool === t : editing?.draft?.type === t), html: icon(t, !!active), 'data-tool': t, onclick: () => active ? (t === 'exit' ? leaveSketch() : sk.use(t)) : start(t) }, short);
-  }))));
+  }))), active ? '' : el('div', { class: 'group' }, el('button', { title: 'More features', 'aria-haspopup': 'true', html: icon('more'), 'data-tool': 'more', onclick: e => { e.stopPropagation(); if (document.querySelector('.menu')) return shut(); const r = e.currentTarget.getBoundingClientRect(); document.body.append(el('div', { class: 'menu', style: `position:fixed;right:${Math.max(8, innerWidth - r.right)}px;left:auto;top:${r.bottom + 4}px` }, PART_BAR.flat().filter(t => MORE.has(t)).map(t => el('button', { html: icon(t), 'data-tool': t, onclick: () => { shut(); start(t); } }, el('span', {}, FEATURES[t].label))))); } }, 'More')));
 }
 
 // ------------------------------------------------------------ the tree
@@ -135,12 +135,16 @@ function tree() {
     return node(f.name, f.type, { id: f.id, cls: `${bad ? 'bad' : ''} ${f.suppressed || (upto !== null && n >= upto) ? 'off' : ''} ${upto === n + 1 ? 'now' : ''}`, extra: bad ? '!' : '', pick: sel({ k: 'feature', id: f.id }), open: () => edit(f) });
   };
   const kids = f => [f.sketch, f.path, ...(f.sketches || [])].filter(Boolean).map(feature).filter(Boolean);
+  // What a body holds stands below it. An operation with a body leads back to the PartBody.
+  const groups = new Map([['main', []]]); let at = 'main';
+  for (const f of doc.features) { if (f.type === 'body') { groups.get('main').push(f); groups.set(f.id, []); at = f.id; continue; } if (f.type.startsWith('bool')) at = 'main'; if (f.type !== 'sketch' || !used.has(f.id)) groups.get(at).push(f); }
+  const items = list => list.map(f => el('li', {}, row(f), kids(f).length ? el('ul', {}, kids(f).map(s => el('li', {}, row(s)))) : null, groups.get(f.id)?.length ? el('ul', {}, items(groups.get(f.id))) : null));
   $('tree').replaceChildren(el('ul', {},
     el('li', {}, node(doc.name, 'part')),
     el('ul', {}, ['XY', 'YZ', 'ZX'].map(p => el('li', {}, node(`${p.toLowerCase()} plane`, 'plane', { id: p, pick: sel({ k: 'plane', id: p }) })))),
     doc.parameters.length ? el('li', {}, node('Parameters', 'dim', { pick: parameters, extra: String(doc.parameters.length) })) : null,
     el('li', {}, node('PartBody', 'body', { cls: '' })),
-    el('ul', {}, doc.features.filter(f => f.type !== 'sketch' || !used.has(f.id)).map(f => el('li', {}, row(f), kids(f).length ? el('ul', {}, kids(f).map(s => el('li', {}, row(s)))) : null)))));
+    el('ul', {}, items(groups.get('main')))));
   if (upto !== null) $('tree').append(el('button', { class: 'plain', style: 'margin:8px', onclick: () => { upto = null; rebuild(); } }, 'Back to the last feature'));
 }
 function treeMenu(e, f) {
@@ -157,7 +161,7 @@ function rename(f) { const i = el('input', { value: f.name, 'aria-label': 'Name'
 function remove(ids) {
   const gone = new Set(ids);
   for (const f of doc.features) if (gone.has(f.id) && f.type !== 'sketch') for (const s of [f.sketch, f.path, ...(f.sketches || [])]) if (s && !doc.features.some(g => !gone.has(g.id) && [g.sketch, g.path, ...(g.sketches || [])].includes(s))) gone.add(s);
-  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
+  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
   doc.features = doc.features.filter(f => !gone.has(f.id)); doc.features.forEach(f => { if (f.features) f.features = f.features.filter(i => !gone.has(i)); });
   selected = []; upto = null; closePanel(); remember(); rebuild();
   if (gone.size > ids.length) hint(`${gone.size} elements were deleted together, because they belong to each other. Ctrl+Z brings them back.`);
@@ -207,7 +211,7 @@ function start(type) {
     if (q.kind === 'features' && own.length) f[q.key] = own;
     if (q.kind === 'plane') { const p = selected.find(s => s.k === 'plane') || selected.find(s => s.k === 'face' && s.kind === 'plane'); if (p) f[q.key] = p.k === 'plane' ? p.id : plain(p); }
   }
-  if (d.fields[0].kind === 'sketch' && !f.sketch) { say(`${d.label} needs a sketch. Choose Sketch, pick a plane or a flat face, and draw the outline.`); return; }
+  if (d.fields[0]?.kind === 'sketch' && !f.sketch) { say(`${d.label} needs a sketch. Choose Sketch, pick a plane or a flat face, and draw the outline.`); return; }
   // A pocket or hole drawn on an origin plane cuts to the side where the solid is.
   if (['pocket', 'hole'].includes(type) && f.sketch && built.mesh && built.frames[f.sketch]) { const fr = built.frames[f.sketch], c = built.props.cog; if ((c[0] - fr.o[0]) * fr.n[0] + (c[1] - fr.o[1]) * fr.n[1] + (c[2] - fr.o[2]) * fr.n[2] > 1e-6) f.reverse = true; }
   selected = []; open(f, true);
@@ -232,7 +236,7 @@ function panel() {
   const { draft: f } = editing, d = FEATURES[f.type];
   $('panel').hidden = false;
   $('panel').replaceChildren(el('form', { id: 'def', onsubmit: e => { e.preventDefault(); accept(); } }, el('h2', {}, `${d.label} definition`), el('label', { class: 'row' }, el('span', {}, 'Name'), el('input', { value: f.name, onchange: e => { const n = e.target.value.trim(); if (n && !doc.features.some(g => g !== f && g.name === n)) f.name = n; else e.target.value = f.name; tree(); } })),
-    d.fields.filter(q => (!q.when || q.when(f)) && (!q.unless || !q.unless(f))).map(q => field(q, f)), el('p', { class: 'error', id: 'deferr' }), el('div', { class: 'buttons' }, el('button', { type: 'button', onclick: () => { closePanel(true); rebuild(); } }, 'Cancel'), el('button', { class: 'primary' }, 'OK'))));
+    d.fields.filter(q => (!q.when || q.when(f)) && (!q.unless || !q.unless(f))).map(q => field(q, f)), d.text && el('p', { class: 'note' }, d.text), el('p', { class: 'error', id: 'deferr' }), el('div', { class: 'buttons' }, el('button', { type: 'button', onclick: () => { closePanel(true); rebuild(); } }, 'Cancel'), el('button', { class: 'primary' }, 'OK'))));
   panelErrors(); hint(editing.field?.kind === 'refs' ? `Click the ${editing.field.label.toLowerCase()} in the view. Click again to take one away.` : '');
 }
 function accept() { clearTimeout(app.later); closePanel(); remember(); selected = []; rebuild(); }
@@ -253,14 +257,16 @@ function field(q, f) {
     case 'sketch': return row(choose(f[q.key], [['', 'Choose a sketch'], ...before.filter(g => g.type === 'sketch').map(g => [g.id, g.name])], set), f[q.key] && el('button', { type: 'button', class: 'plain', onclick: () => { const s = feature(f[q.key]); accept(); enterSketch(s); } }, 'Edit sketch'));
     case 'sketchaxis': return row(choose(f[q.key] || '', [['', 'Axis of the sketch'], ['H', 'Horizontal axis'], ['V', 'Vertical axis']], set));
     case 'sketches': return row(el('div', { class: 'checks' }, before.filter(g => g.type === 'sketch').map(g => el('label', {}, el('input', { type: 'checkbox', checked: f[q.key].includes(g.id), onchange: e => set(e.target.checked ? [...f[q.key], g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))));
-    case 'features': return row(el('div', { class: 'checks' }, before.filter(g => ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'loft', 'removedloft', 'rectpattern', 'circpattern', 'solid'].includes(g.type)).map(g => el('label', {}, el('input', { type: 'checkbox', checked: (f[q.key] || []).includes(g.id), onchange: e => redo(e.target.checked ? [...(f[q.key] || []), g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))), el('span', { class: 'note' }, (f[q.key] || []).length ? '' : `Nothing chosen: ${q.all.toLowerCase()}`));
+    case 'features': return row(el('div', { class: 'checks' }, before.filter(g => ['pad', 'pocket', 'shaft', 'groove', 'hole', 'rib', 'slot', 'loft', 'removedloft', 'combine', 'stiffener', 'rectpattern', 'circpattern', 'userpattern', 'solid'].includes(g.type)).map(g => el('label', {}, el('input', { type: 'checkbox', checked: (f[q.key] || []).includes(g.id), onchange: e => redo(e.target.checked ? [...(f[q.key] || []), g.id] : f[q.key].filter(i => i !== g.id)) }), g.name))), el('span', { class: 'note' }, (f[q.key] || []).length ? '' : `Nothing chosen: ${q.all.toLowerCase()}`));
     case 'plane': return row(choose(typeof f[q.key] === 'string' ? f[q.key] : 'face', [...datum, ...(typeof f[q.key] === 'object' ? [['face', 'Selected face']] : [])], v => v !== 'face' && redo(v)), picker(editing.field?.key === q.key ? 'Click a plane or flat face' : 'Pick in the view'));
     case 'axis': return row(choose(typeof f[q.key] === 'string' ? f[q.key] : 'ref', [...(q.none ? [['', 'None']] : []), ['X', 'X axis'], ['Y', 'Y axis'], ['Z', 'Z axis'], ...(typeof f[q.key] === 'object' ? [['ref', f[q.key].k === 'edge' ? 'Selected edge' : 'Selected face']] : [])], v => v !== 'ref' && redo(v)), picker(editing.field?.key === q.key ? 'Click an edge or a round face' : 'Pick in the view'));
     case 'refs': return row(picker(`${(f[q.key] || []).length || 'No'} selected`), (f[q.key] || []).length ? el('div', { class: 'chips' }, f[q.key].map((r, i) => el('button', { type: 'button', title: 'Take away', onclick: () => redo(f[q.key].filter((_, j) => j !== i)) }, `${r.k === 'edge' ? 'Edge' : 'Face'} ${i + 1} ×`))) : null);
     case 'limit': {
-      const l = f[q.key] || (f[q.key] = { mode: 'dim', value: 0 }), modes = [['dim', 'Dimension'], ['last', 'Up to last'], ['plane', 'Up to plane']].filter(m => !q.modes || q.modes.includes(m[0]));
-      return row(choose(l.mode || 'dim', modes, v => redo({ ...l, mode: v, ...(v === 'plane' && !l.ref ? { ref: 'XY', value: 0 } : {}) })), l.mode === 'plane' && choose(typeof l.ref === 'string' ? l.ref : 'face', [...datum, ...(typeof l.ref === 'object' ? [['face', 'Selected face']] : [])], v => v !== 'face' && redo({ ...l, ref: v })), l.mode === 'plane' && picker(editing.field?.key === q.key ? 'Click a parallel face' : 'Pick in the view'), (l.mode || 'dim') !== 'last' && numberInput(() => l.value, v => { l.value = v; }, 'mm', `${q.label}, ${l.mode === 'plane' ? 'offset' : 'length'}`));
+      const l = f[q.key] || (f[q.key] = { mode: 'dim', value: 0 }), modes = [['dim', 'Dimension'], ['last', 'Up to last'], ['next', 'Up to next'], ['plane', 'Up to plane']].filter(m => !q.modes || q.modes.includes(m[0]));
+      return row(choose(l.mode || 'dim', modes, v => redo({ ...l, mode: v, ...(v === 'plane' && !l.ref ? { ref: 'XY', value: 0 } : {}) })), l.mode === 'plane' && choose(typeof l.ref === 'string' ? l.ref : 'face', [...datum, ...(typeof l.ref === 'object' ? [['face', 'Selected face']] : [])], v => v !== 'face' && redo({ ...l, ref: v })), l.mode === 'plane' && picker(editing.field?.key === q.key ? 'Click a flat face' : 'Pick in the view'), !['last', 'next'].includes(l.mode) && numberInput(() => l.value, v => { l.value = v; }, 'mm', `${q.label}, ${l.mode === 'plane' ? 'offset' : 'length'}`));
     }
+    case 'body': { const open = before.filter(g => g.type === 'body' && !before.some(h => h.type.startsWith('bool') && h.body === g.id && !h.suppressed)); if (!f[q.key] && open.length) { f[q.key] = open[open.length - 1].id; change(); } return row(choose(f[q.key], [['', 'Choose a body'], ...open.map(g => [g.id, g.name])], set)); }
+    case 'pitch': { const t = f.faces?.[0] && built.mesh?.faces.find(g => g.name === f.faces[0].f), d = t?.r ? 2 * t.r : 0, fit = Object.entries(THREADS).filter(([k, v]) => d && Math.min(Math.abs(Number(k.slice(1)) - d), Math.abs(v[1] - d)) < 0.02); return row(numberInput(() => f.pitch, v => { f.pitch = v; }, 'mm', q.label), d && el('span', { class: 'note' }, `Diameter ${fmt(d)}${fit.length ? `, fits ${fit[0][0]} × ${fit[0][1][0]}` : ''}`)); }
     case 'thread': {
       const t = f.thread?.designation || ''; return row(choose(t, [['', 'No thread'], ...Object.keys(THREADS).map(k => [k, `${k} × ${THREADS[k][0]}`])], v => { if (v) { f.thread = { designation: v, pitch: THREADS[v][0], depth: f.thread?.depth ?? (f.limit.mode === 'last' ? 10 : f.limit.value) }; f.diameter = THREADS[v][1]; } else delete f.thread; panel(); change(); }), t && numberInput(() => f.thread.depth, v => { f.thread.depth = v; }, 'mm', 'Thread depth'));
     }
@@ -270,7 +276,7 @@ function field(q, f) {
 function give(ref) {
   const { field: q, draft: f } = editing; if (!ref) return;
   if (q.kind === 'support') { q.then(ref); return; }
-  if (q.kind === 'refs') { if (!(q.want[ref.k])) return; const r = plain(ref), same = s => s.k === r.k && JSON.stringify(s.f) === JSON.stringify(r.f) && (r.k === 'face' || !s.at || Math.hypot(...s.at.map((x, i) => x - r.at[i])) < 0.01), old = f[q.key] || []; f[q.key] = old.some(same) ? old.filter(s => !same(s)) : [...old, r]; }
+  if (q.kind === 'refs') { if (!(q.want[ref.k])) return; const r = plain(ref), same = s => s.k === r.k && JSON.stringify(s.f) === JSON.stringify(r.f) && (r.k === 'face' || !s.at || Math.hypot(...s.at.map((x, i) => x - r.at[i])) < 0.01), old = f[q.key] || []; f[q.key] = old.some(same) ? old.filter(s => !same(s)) : q.one ? [r] : [...old, r]; if (f.type === 'thread' && ref.info?.r && f[q.key].length) { const fit = Object.entries(THREADS).find(([k, v]) => Math.min(Math.abs(Number(k.slice(1)) - 2 * ref.info.r), Math.abs(v[1] - 2 * ref.info.r)) < 0.02); if (fit) f.pitch = fit[1][0]; } }
   else if (q.kind === 'plane' || q.kind === 'limit') { if (ref.k === 'edge' || (ref.k === 'face' && ref.kind !== 'plane')) { say('This has to be flat.'); return; } const v = ref.k === 'plane' ? ref.id : plain(ref); if (q.kind === 'limit') f[q.key] = { ...f[q.key], ref: v }; else f[q.key] = v; editing.field = null; }
   else if (q.kind === 'axis') { f[q.key] = ref.k === 'plane' ? { YZ: 'X', ZX: 'Y', XY: 'Z' }[ref.id] || f[q.key] : plain(ref); editing.field = null; }
   panel(); change(); marks();
@@ -349,7 +355,7 @@ function about() {
     el('p', {}, el('a', { href: 'https://github.com/MLYengineering/catre/blob/main/docs/CAD.md', target: '_blank', rel: 'noopener' }, 'Evidence and limits')), el('p', { class: 'note' }, 'Independent project, not affiliated with Dassault Systèmes. Modeller: Open CASCADE (LGPL-2.1).'), el('div', { class: 'buttons' }, closeButton()));
 }
 function welcome() {
-  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
+  dialog('catre CAD', el('p', {}, 'Design a part and save it as a CATIA V5 CATPart, as STEP or as STL. Everything runs in this browser.'), el('div', { class: 'cards' }, el('button', { 'data-new': true, onclick: () => { $('box').close(); fresh(true); } }, 'New part', el('small', {}, 'Start with a sketch')), el('button', { onclick: () => { $('box').close(); $('file').click(); } }, 'Open a file', el('small', {}, 'Design, CATPart, FreeCAD, SolidCraft or STEP')), Object.keys(EXAMPLES).map(n => el('button', { onclick: () => { $('box').close(); openDocument({ ...blank(), name: n, ...structuredClone(EXAMPLES[n]) }); } }, n, el('small', {}, 'Example')))), el('div', { class: 'buttons' }, closeButton()));
 }
 
 // ------------------------------------------------------------ files
@@ -377,6 +383,14 @@ async function exportFreecad() {
     dialog('FreeCAD file saved', el('p', {}, 'The file holds a Part Design body with sketches, constraints and features. Values that were formulas arrive as numbers. FreeCAD asks for a recompute when it opens the file.'), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
   } catch (e) { say(e.message); }
 }
+async function exportSolidcraft() {
+  if (active) leaveSketch(); closePanel();
+  try {
+    const { bytes, notes } = await kernel.ask('solidcraft');
+    download(`${safe()}.sc`, bytes);
+    dialog('SolidCraft file saved', el('p', {}, 'The file holds the sketches, their constraints and the features. It was written after the published format and has not been opened in SolidCraft by this project yet.'), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+  } catch (e) { say(e.message); }
+}
 async function exportStl() {
   try {
     const { positions: p, indices: t } = await kernel.ask('mesh', { tol: 0.02 }), n = t.length / 3, d = new DataView(new ArrayBuffer(84 + 50 * n)); d.setUint32(80, n, true);
@@ -397,6 +411,9 @@ async function openFile(file) {
     } else if (ext === 'fcstd') {
       const { features, notes } = await kernel.ask('importFreecad', { bytes, name }); openDocument({ ...blank(), name, features });
       dialog('FreeCAD file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read. Each one was compared with the shape that FreeCAD stored for it.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
+    } else if (ext === 'sc' || ext === 'solidcraft') {
+      const { features, parameters, notes } = await kernel.ask('importSolidcraft', { bytes }); openDocument({ ...blank(), name, features, parameters });
+      dialog('SolidCraft file opened', el('p', {}, `${features.filter(f => f.type !== 'sketch' && f.type !== 'plane').length} features were read.`), notes.length ? el('ul', {}, notes.map(n => el('li', {}, n))) : null, el('div', { class: 'buttons' }, closeButton()));
     } else {
       const r = await kernel.ask('importStep', { bytes, name }); openDocument({ ...blank(), name, features: r.features });
       dialog('STEP opened', el('p', {}, r.how === 'features' ? `The solid is a stack of layers. It was rebuilt as ${r.count} features with editable sketches, and the result has the same shape.` : 'The solid came in as one body. You can add features to it. Its own faces cannot be taken apart into features, so it cannot be written as a CATPart yet.'), el('div', { class: 'buttons' }, closeButton()));
@@ -410,10 +427,10 @@ async function catpart() {
     const r = await kernel.ask('plan'); if (!r.plan) return fail('This design cannot be written as a CATPart yet', el('p', {}, 'The writer knows pads, pockets and holes with straight walls along the axes.'), el('ul', {}, r.tried.map(t => el('li', {}, t))), el('p', {}, 'Two other ways into CATIA: a macro, with which CATIA builds every feature itself, or STEP, which arrives as one solid without features.'));
     if ($('pystep')) $('pystep').textContent = 'Writing the file. The first time this loads the writer, about 11 MB.';
     const { bytes, report } = await python.ask('write', { plan: r.plan }); if (!d.open) return;
-    const full = report.route === 'complete', threads = doc.features.some(f => f.thread && !f.suppressed) && !r.plan.operations.some(o => o.thread);
+    const full = report.route === 'complete', threads = doc.features.some(f => f.thread && !f.suppressed) && !r.plan.operations.some(o => o.thread), outer = doc.features.some(f => f.type === 'thread' && !f.suppressed);
     dialog('CATPart ready', el('p', { class: 'good' }, full ? 'Complete part: features, solid and display' : 'Complete feature tree, to be built by CATIA'),
       el('p', {}, full ? 'CATIA shows the finished part when it opens. Parts of this family were edited and saved by CATIA V5R21 on one installation. This file was not.' : 'Open the file in CATIA V5R21 or later and choose Update (Ctrl+U). Until then CATIA shows a plain block. This way of writing has been checked offline only. No CATIA has opened such a part yet.'),
-      r.how === 'solid' ? el('p', {}, `Your features could not be taken over one to one (${r.because}). The tree was rebuilt from the shape of the part.`) : null, threads ? el('p', {}, 'Threads are left out. The holes have the tapping size.') : null,
+      r.how === 'solid' ? el('p', {}, `Your features could not be taken over one to one (${r.because}). The tree was rebuilt from the shape of the part.`) : null, threads ? el('p', {}, 'Threads are left out. The holes have the tapping size.') : null, outer ? el('p', {}, 'Threads on faces are not in the file yet. The macro writes them.') : null,
       el('table', {}, el('tr', {}, ['Feature', 'Kind', 'From', 'To'].map((t, i) => el('th', { class: i > 1 ? 'n' : undefined }, t))), r.plan.operations.slice(0, 60).map(o => el('tr', {}, el('td', {}, o.name), el('td', {}, o.kind === 'hole' ? `Hole ⌀${fmt(o.diameter)}${o.thread ? `, thread M${fmt(o.thread.diameter)}` : ''}` : `${o.kind === 'pad' ? 'Pad' : 'Pocket'} on ${o.plane === 'frame' ? 'its own plane' : o.plane.toLowerCase()}`), el('td', { class: 'n' }, o.kind === 'hole' ? '' : fmt(o.from)), el('td', { class: 'n' }, o.kind === 'hole' ? (o.depth === null ? 'through' : fmt(o.depth)) : fmt(o.to))))),
       el('p', { class: 'note' }, `The tree was built again and compared with your part: ${fmt(r.proof.volume)} mm³ against ${fmt(r.proof.planned)} mm³. The file was read back and holds the same design.`),
       el('div', { class: 'buttons' }, closeButton(), el('button', { class: 'primary', id: 'getpart', onclick: () => download(`${safe()}.CATPart`, bytes) }, 'Download CATPart')));
