@@ -1344,7 +1344,7 @@ def read(raw):
                 moves[id(out[k])] = moves.pop(id(old))
     from tools import forms224, native212, skin260
     doc.places = native212.Places(raw, doc.spec)
-    doc.skin = lambda s: skin260.skin(raw, s)
+    doc.skin, doc.curve = (lambda s: skin260.skin(raw, s)), (lambda s: skin260.curve(raw, s))
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', 'Solid', *body224.MOVES) for s in chain if s not in marks):
         try:
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)

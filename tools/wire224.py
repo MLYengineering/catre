@@ -272,16 +272,20 @@ def path(doc, s):
     """The readings of a path: in a plane of its own as the plan holds one, else dict(space=[…]) with and without a twist.
     A spline in space comes as its pieces of degree 5, six control points each."""
     out = []
-    for curves in _wires(doc, s):
+    from tools import skin260
+    # A curve of a kind that the rows do not give is taken as CATIA stored it (H-260). Its pieces are control points.
+    for curves in skin260.instead(doc, s, lambda held: [held] if held else _wires(doc, s), 'curve'):
         run = chained(curves)
         if run is None:
             continue
-        level = flat(run)
+        level = None if any(c[0] == 'bezier' for c in run) else flat(run)
         if level:
             out.append(level)
             continue
         space = [p for c in run for p in ([['bezier', *map(list, b)] for b in sketch197.beziers([tuple(q) for q in c[1:]])] if c[0] == 'spline' else [c])]
-        out += [dict(space=space), dict(space=space, twist=True)]
+        # Along what CATIA stored the modeller goes in small steps. Its two other ways fail on such curves or come out 1 % off.
+        steps = any(c[0] == 'bezier' for c in run)
+        out += [dict(space=space, steps=True), dict(space=space, twist=True)] if steps else [dict(space=space), dict(space=space, twist=True)]
     demand(out, 'its path is not one connected curve')
     return out
 
@@ -291,6 +295,21 @@ def path(doc, s):
 @_asked
 def outline(doc, s):
     """(place, rings) of an outline that is no whole sketch."""
+    from tools import skin260
+    return skin260.instead(doc, s, lambda held: _ring(held) if held else _outline(doc, s), 'curve')
+
+
+def _ring(curves):
+    """(place, rings) of an outline as CATIA stored it: one closed ring of lines and arcs, or a circle, in a plane."""
+    run = chained(curves)
+    demand(run and not any(c[0] == 'bezier' for c in run), 'its stored outline is no ring of lines and arcs')
+    level = flat(run)
+    demand(level and not level.pop('open', False), 'its stored outline is open or lies in no plane')
+    place = {k: level.pop(k) for k in ('plane', 'frame')}
+    return place, [level]
+
+
+def _outline(doc, s):
     from catre import studio as S
     part, kind = _part(doc), _part(doc).kind(s)
     if kind == 'FeatureWIREREDGE':

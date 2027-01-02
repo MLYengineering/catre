@@ -1,6 +1,6 @@
 {
  "schema": "catre.cad-rules/1",
- "updated": "2027-01-01, with parameters and formulas of H-246",
+ "updated": "2027-01-02, with the stored surfaces of H-260",
  "levels": {
   "checked": "a second agent counted or read it again with its own code",
   "counted": "decided by at least five public designs, no second agent yet",
@@ -1197,6 +1197,54 @@
    "producers": 1,
    "against": 0,
    "source": "h246"
+  },
+  {
+   "id": "surface-stored",
+   "operation": "close, thick, split",
+   "field": "CloseElement, Surface, SplitPlane",
+   "reads": "the surface feature has a result of its own in CATMFBRP, an open shell in CGMGeom. Take its faces, whatever kind it is",
+   "writes": "not written. Write the solid it gives",
+   "level": "counted",
+   "designs": 50,
+   "producers": 5,
+   "against": 0,
+   "source": "h260"
+  },
+  {
+   "id": "shell-number",
+   "operation": "close, thick, split",
+   "field": "the number in front of the sides of a shell (61)",
+   "reads": "3 an open shell, 1 a volume, 8 or -1 a cavity",
+   "writes": "3 for a surface, in all three forms of the file",
+   "level": "counted",
+   "designs": 1234,
+   "producers": 40,
+   "against": 0,
+   "source": "h260"
+  },
+  {
+   "id": "close-takes-faces",
+   "operation": "close, thick, split",
+   "field": "faces of a CloseSurface",
+   "reads": "of a surface that is closed: the same face records and names as the surface. Of an open one: new records and flat lids",
+   "writes": "not written",
+   "level": "counted",
+   "designs": 19,
+   "producers": 3,
+   "against": 0,
+   "source": "h260"
+  },
+  {
+   "id": "split-face",
+   "operation": "close, thick, split",
+   "field": "name of the face a Split leaves",
+   "reads": "the result of the Split and the face of the surface. For a plane only the result",
+   "writes": "not written",
+   "level": "lead",
+   "designs": 4,
+   "producers": 1,
+   "against": 0,
+   "source": "h260"
   }
  ]
 }

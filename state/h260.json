@@ -1,0 +1,301 @@
+{
+ "question": "H-260",
+ "date": "2027-01-02",
+ "status": "candidate",
+ "native_runs": 0,
+ "inputs": {
+  "known": 823,
+  "unseen_open_half": 411
+ },
+ "shell_number": {
+  "open_shell": 3,
+  "volume": 1,
+  "cavity": [
+   8,
+   -1
+  ],
+  "counted": {
+   "r21_and_later": 8192,
+   "r19_r20": 3876,
+   "e5": 4251
+  },
+  "exceptions": 0
+ },
+ "operands": {
+  "features": 138,
+  "designs": 50,
+  "with_a_skin": 134,
+  "geometry_not_read": 3,
+  "no_surface": 1,
+  "read": 133,
+  "not_read": "one with a curve of class 15"
+ },
+ "closed_surfaces": {
+  "features": 38,
+  "designs": 19,
+  "share_all_face_records": 38
+ },
+ "open_surfaces": {
+  "features": 23,
+  "share_none": 22,
+  "share_some": 1
+ },
+ "results_by_kind": {
+  "GSMPlane": {
+   "skin": 4566,
+   "no result": 2
+  },
+  "GSMInternal": {
+   "no result": 4267
+  },
+  "GSMGridFace": {
+   "skin": 3486
+  },
+  "GSMPoint": {
+   "point": 1615,
+   "no result": 1
+  },
+  "GSMPointCoord": {
+   "no result": 862
+  },
+  "GSMTool": {
+   "no result": 841
+  },
+  "GSMDirection": {
+   "wire": 545,
+   "no result": 110
+  },
+  "GSMLine": {
+   "wire": 561
+  },
+  "GSMMonoDim": {
+   "wire": 535,
+   "no body": 1
+  },
+  "GSMPlaneOffset": {
+   "no result": 442
+  },
+  "GSMBiDim": {
+   "skin": 418
+  },
+  "GSMLinePtPt": {
+   "no result": 362
+  },
+  "GSMPointOnCurve": {
+   "no result": 286
+  },
+  "GSMLoftSection": {
+   "no result": 191
+  },
+  "GSMIntersect": {
+   "point": 131,
+   "wire": 34
+  },
+  "GSMCircle": {
+   "wire": 162
+  },
+  "GSMExtremum": {
+   "point": 120
+  },
+  "GSMCircle2PointsRad": {
+   "no result": 117
+  },
+  "GSMLinePtDir": {
+   "no result": 102
+  },
+  "GSMLoft": {
+   "volume": 75,
+   "skin": 24
+  },
+  "GSMPointOnPlane": {
+   "no result": 85
+  },
+  "GSMCurvePt": {
+   "no result": 76
+  },
+  "GSMToolCFE": {
+   "no result": 76
+  },
+  "GSMCurve": {
+   "wire": 75
+  },
+  "GSMAxisExplicit": {
+   "wire": 72
+  },
+  "GSMPlaneAngle": {
+   "no result": 68
+  },
+  "GSMPointCenter": {
+   "no result": 66
+  },
+  "GSMExtrude": {
+   "skin": 59,
+   "volume": 2
+  },
+  "GSMPlaneTangent": {
+   "no result": 56
+  },
+  "GSMProject": {
+   "point": 44,
+   "wire": 12
+  },
+  "GSMPlaneNormal": {
+   "no result": 50
+  },
+  "GSMAssemble": {
+   "wire": 23,
+   "skin": 20,
+   "no result": 1
+  },
+  "GSMGridSet": {
+   "no result": 42
+  },
+  "GSMGridSubset": {
+   "no result": 42
+  },
+  "GSMCircleCtrRad": {
+   "no result": 37
+  },
+  "GSMPlaneOffsetPt": {
+   "no result": 36
+  },
+  "GSMSplit": {
+   "skin": 20,
+   "wire": 15
+  },
+  "GSMFill": {
+   "skin": 32
+  },
+  "GSMPointBetween": {
+   "no result": 30
+  },
+  "GSMTranslate": {
+   "volume": 15,
+   "wire": 6,
+   "point": 5,
+   "skin": 1
+  },
+  "GSMMultiExtractConstraint": {
+   "no result": 26
+  },
+  "GSMLineAngle": {
+   "no result": 24
+  },
+  "GSMPointOnSurface": {
+   "no result": 23
+  },
+  "GSMPlane3Points": {
+   "no result": 21
+  },
+  "GSMScaling": {
+   "volume": 15,
+   "wire": 4
+  },
+  "GSMExtract": {
+   "skin": 8,
+   "wire": 8
+  },
+  "GSMSymmetry": {
+   "volume": 8,
+   "wire": 3,
+   "skin": 3,
+   "point": 1
+  },
+  "GSMLineNormal": {
+   "no result": 14
+  },
+  "GSMRotate": {
+   "skin": 8,
+   "volume": 4,
+   "wire": 2
+  },
+  "GSMPlane2Lines": {
+   "no result": 11
+  },
+  "GSMPlane1Curve": {
+   "no result": 10
+  },
+  "GSMLineCorner": {
+   "wire": 10
+  },
+  "GSMLineCornerPoint": {
+   "no result": 6
+  },
+  "GSMUnfold": {
+   "skin": 3,
+   "no result": 2
+  },
+  "GSMRevol": {
+   "skin": 5
+  },
+  "GSMNear": {
+   "skin": 4
+  },
+  "GSMCircle3Points": {
+   "no result": 4
+  },
+  "GSMCircleCtrPt": {
+   "no result": 4
+  },
+  "GSMCurvePtCstCrv": {
+   "no result": 3
+  },
+  "GSMSphere": {
+   "skin": 3
+  },
+  "GSMHelix": {
+   "wire": 3
+  },
+  "GSMInverse": {
+   "wire": 2
+  },
+  "GSMSweep": {
+   "skin": 2
+  },
+  "GSMPositionTransfo": {
+   "wire": 2
+  },
+  "GSMSweepUnspec": {
+   "no result": 2
+  },
+  "GSMSweepUnspecPosInputs": {
+   "no result": 2
+  },
+  "GSMOffset": {
+   "skin": 2
+  },
+  "GSMMultiExtract": {
+   "skin": 2
+  },
+  "GSMBoundary": {
+   "wire": 2
+  },
+  "GSMExtrapolExtrapolationElements": {
+   "no result": 2
+  },
+  "GSMZeroDim": {
+   "point": 2
+  },
+  "GSMPointsRepetition": {
+   "no result": 1
+  },
+  "GSMCylinder": {
+   "skin": 1
+  },
+  "GSMLineTangency": {
+   "no result": 1
+  },
+  "GSMCorner": {
+   "wire": 1
+  },
+  "GSMPlaneEquation": {
+   "no result": 1
+  },
+  "GSMTriDim": {
+   "volume": 1
+  },
+  "GSMExtrapol": {
+   "skin": 1
+  }
+ }
+}

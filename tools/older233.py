@@ -29,9 +29,10 @@ ENVELOPE_E5 = bytes.fromhex('e50d060100')
 E5 = {0x1f4: 0x5b, 0x20d: 0x65, 0x201: 0x60, 0x208: 0x61, 0x200: 0x5f, 0x209: 0x62, 0x1ff: 0x5e, 0x1fe: 0x5d, 0x0d: 0x05, 0x0e: 0x06,
       0x96: 0x18, 0x97: 0x19, 0x98: 0x1a, 0x9b: 0x1d, 0xa0: 0x20, 0xaa: 0x21, 0xbf: 0x23, 0xc0: 0x24, 0xc1: 0x25,
       0xc8: 0x27, 0xc9: 0x28, 0xca: 0x29, 0xcb: 0x2a, 0xcc: 0x2b, 0xd2: 0x2c, 0xd3: 0x2d, 0xd4: 0x2e, 0xd6: 0x30, 0xd7: 0x31,
-      0xd8: 0x32, 0xe7: 0x34, 0xf1: 0x37, 0xf4: 0x37, 0xf3: 0x39, 0xfb: 0x3b}
+      0xd8: 0x32, 0xe7: 0x34, 0xf1: 0x37, 0xf4: 0x37, 0xf3: 0x39, 0xfb: 0x3b,
+      0x82: 0x16, 0x1f6: 0x5c, 0x20c: 0x64}                       # a curve in space, a wire and a single point (H-260)
 WIDTH = {0xb5: 8, 0xa8: 11, 0xb7: 10}
-COUNTED = (b.SOLID, b.REGION, 0x5b, 0x05, 0x37, 0x3b, 0x40)        # references with a count in both forms
+COUNTED = (b.SOLID, b.REGION, 0x5b, 0x5c, 0x64, 0x05, 0x37, 0x3b, 0x40)        # references with a count in both forms
 SINGLE = (0x2e, 0x5d, 0x31, 0x18)                                  # the compact form writes no count, the rest is the same
 
 
@@ -281,6 +282,19 @@ def patch(d):
     return out+pack('<H', mode)+d[i:i+poles*(4 if mode else 3)//3]+bytes(152)
 
 
+def rail(d):
+    """Class 16, a curve in space: the axis of a patch, its poles, and between which knots it is used."""
+    need(d[:1] == b'\x80', 'form of a curve in space')
+    degree, knots, many, lead, i, wide = axis(d, 1)
+    n, size = len(knots), 24*(sum(many)-degree-1)
+    need(size > 0 and len(d) == i+size+(39 if wide else 37) and d[i:i+2] == b'\0\0' if wide else d[i] == 1, 'form of a curve in space')
+    i += 1+wide
+    poles, tail = d[i:i+size], d[i+size:]
+    first, last = unpack_from('<2H', tail) if wide else (tail[0] >> 2, tail[1] >> 2)
+    return (pack('<2I', degree, n)+b'\0'+pack('<I', lead)+pack(f'<{n}d', *knots)+b'\0'+pack(f'<{n}I', *many)+b'\0\0'+poles
+            + pack('<2H', first, last)+tail[2+2*wide:34+2*wide])
+
+
 def relation(tag, d):
     """Classes 23 to 25. The form stands behind one byte that is 81, its numbers are those of the compact form."""
     links, i = names(d)
@@ -334,6 +348,8 @@ def payload(tag, kind, d, wide=False, owner=None):
         if wide and len(d) == i+3 and d[-1] == 0:    # a zero byte more in R6
             d = d[:-1]
         return count(len(links))+b''.join(back(tag, t) for t in links)+d[i:]
+    if kind == 0x16:
+        return rail(d)
     if kind == b.STATION:
         return station(tag, d)
     if kind in b.WRAPPER:

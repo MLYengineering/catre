@@ -67,8 +67,10 @@ export class Kernel {
     const about = list => list.map(d => volume ? g.MomentOfInertia(new this.oc.gp_Ax1(this.pnt(cog), this.dir(d))) : 0), inertia = about([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
     // About the axes between two of them, which tells a solid from its mirror image.
     const leaning = about([[1, 1, 0], [1, 0, 1], [0, 1, 1]]);
-    return { volume, area: a.Mass(), cog, inertia, leaning, box: this.box(shape) };
+    return { volume, area: this.area(shape, a.Mass(), fine), cog, inertia, leaning, box: this.box(shape) };
   }
+  // The quick area is off by up to 4e-4 on free surfaces (design 253 of the unseen ones), the adaptive one by less than 1e-5.
+  area(shape, quick, fine) { if (!fine) return quick; const g = new this.oc.GProp_GProps(); this.oc.BRepGProp.SurfaceProperties(shape, g, 1e-7, false); return Math.abs(g.Mass() - quick) < 1e-7 * quick ? quick : g.Mass(); }
   // The volume and the area, by the first integral of the kernel that gives what is expected, else by the last. The quick one
   // can be off on faces with many knots, where the adaptive ones are slow.
   measured(shape, volume, area) {
@@ -367,10 +369,22 @@ export class Kernel {
     if (!w.IsDone()) throw new Error(closed ? 'the profile does not close' : 'the path is broken');
     return w.Wire();
   }
+  // Pieces of one degree that go on smoothly, as one curve. In pieces the sweep along them comes out 0.4 % too large (design 253 of the unseen ones).
+  joined(pieces) {
+    const oc = this.oc, n = pieces[0].length - 1, size = pieces.length, at = [0, 1], poles = new oc.NCollection_Array1_gp_Pnt(1, n * size + 1), knots = new oc.NCollection_Array1_double(1, size + 1), times = new oc.NCollection_Array1_int(1, size + 1);
+    // Each piece takes as long as its speed at the joint asks for.
+    for (let i = 1; i < size; i++) at.push(at[i] + (at[i] - at[i - 1]) * len(sub(pieces[i][1], pieces[i][0])) / len(sub(pieces[i - 1][n], pieces[i - 1][n - 1])));
+    pieces.forEach((p, i) => p.forEach((q, k) => poles.SetValue(i * n + k + 1, this.pnt(q)))); at.forEach((t, i) => { knots.SetValue(i + 1, t); times.SetValue(i + 1, i && i < size ? n : n + 1); });
+    const c = new oc.Geom_BSplineCurve(poles, knots, times, n, false); for (let i = size; i > 1; i--) for (let m = n - 1; m > 0 && c.RemoveKnot(i, m, 1e-6); m--);
+    return c;
+  }
   // A curve that lies in no plane, of lines, arcs, splines in pieces of degree 5 and helices, as tools/wire224.py reads them.
   inSpace(curves) {
-    const oc = this.oc, P = q => this.pnt(q), w = new oc.BRepBuilderAPI_MakeWire();
-    for (const [kind, ...c] of curves) {
+    const oc = this.oc, P = q => this.pnt(q), w = new oc.BRepBuilderAPI_MakeWire(), runs = [], onward = (a, b) => a[0] === 'bezier' && b[0] === 'bezier' && a.length === b.length && len(sub(a.at(-1), b[1])) < 1e-6 && dot(unit(sub(a.at(-1), a.at(-2))), unit(sub(b[2], b[1]))) > 1 - 1e-9;
+    for (const c of curves) if (runs.length && onward(runs.at(-1).at(-1), c)) runs.at(-1).push(c); else runs.push([c]);
+    for (const run of runs) {
+      if (run.length > 1) { w.Add(new oc.BRepBuilderAPI_MakeEdge(this.joined(run.map(([, ...c]) => c))).Edge()); continue; }
+      const [[kind, ...c]] = run;
       if (kind === 'line') w.Add(new oc.BRepBuilderAPI_MakeEdge(P(c[0]), P(c[1])).Edge());
       else if (kind === 'arc') w.Add(new oc.BRepBuilderAPI_MakeEdge(new oc.GC_MakeArcOfCircle(...c.map(P)).Value()).Edge());
       else if (kind === 'bezier') {
@@ -779,7 +793,7 @@ export class Kernel {
         const spine = space ? this.inSpace(space) : this.wire(all[0], path.frame, false);
         const carried = loop => {
           const op = new this.oc.BRepOffsetAPI_MakePipeShell(spine);
-          op.SetMode(space ? !!f.twist : this.dir(path.frame.n));       // in space: turned as little as it can be, or with the curve
+          if (space && f.steps) op.SetDiscreteMode(); else op.SetMode(space ? !!f.twist : this.dir(path.frame.n));       // in space: in small steps, turned as little as it can be, or with the curve
           op.SetTransitionMode(this.oc.BRepBuilderAPI_TransitionMode.BRepBuilderAPI_RightCorner);
           op.Add(this.wire(loop, sk.frame), false, false);
           op.Build();

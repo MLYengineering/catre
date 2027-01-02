@@ -616,11 +616,13 @@ def rail(record):
     d = record.data
     degree, knots, flat, at, wide, lead = axis(d, 0)
     n = len(flat)-degree-1
-    need(not wide and d[at:at+1] == b'\1' and n > degree and len(d) == at+1+24*n+36, 'form of a curve in space')
-    poles = tuple(unpack_from('<3d', d, at+1+24*i) for i in range(n))
-    at += 1+24*n
-    first, last = d[at] >> 2, d[at+1] >> 2
-    lo, hi, one, zero = unpack_from('<4d', d, at+2)
+    # The long form is the one that tools.older233 gives the curves of R19 and before.
+    need(d[at:at+1+wide] == (b'\0\0' if wide else b'\1') and n > degree and len(d) == at+1+24*n+(37 if wide else 36), 'form of a curve in space')
+    at += 1+wide
+    poles = tuple(unpack_from('<3d', d, at+24*i) for i in range(n))
+    at += 24*n
+    first, last = unpack_from('<2H', d, at) if wide else (d[at] >> 2, d[at+1] >> 2)
+    lo, hi, one, zero = unpack_from('<4d', d, at+2+2*wide)
     need(one == 1 and zero == 0 and 1 <= first <= last < len(knots) and all(isfinite(x) for p in poles for x in p), 'form of a curve in space')
     return Rail(record.tag, 0, (knots[lead+first-1]+lo, knots[lead+last-1]+hi), knots, lead, degree, flat, poles)
 

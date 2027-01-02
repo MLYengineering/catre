@@ -291,6 +291,15 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | paramin F4 and Valby D4, or E4 and C4 | settled, nothing stale. Or open, and relation and result both stale | store the computed number with F4 and D4, or leave both open and stale. Not tested in CATIA | **counted** | 126, 1 against | [H-246](../formats/h246.md) `formulas246.state` |
 | value row owned by a ParameterSet | role is the kind, flag 8, the name in the field name | write this form. The ParameterSet stands in _FtrList of the part | **counted** | 190 | [H-246](../formats/h246.md) |
 | Integer under paramout | the result is cut, not rounded | round inside the formula if that is meant | **lead** | 1 | [H-246](../formats/h246.md) |
+
+### close, thick, split
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| CloseElement, Surface, SplitPlane | the surface feature has a result of its own in CATMFBRP, an open shell in CGMGeom. Take its faces, whatever kind it is | not written. Write the solid it gives | **counted** | 50 | [H-260](../formats/h260.md) |
+| the number in front of the sides of a shell (61) | 3 an open shell, 1 a volume, 8 or -1 a cavity | 3 for a surface, in all three forms of the file | **counted** | 1234 | [H-260](../formats/h260.md) |
+| faces of a CloseSurface | of a surface that is closed: the same face records and names as the surface. Of an open one: new records and flat lids | not written | **counted** | 19 | [H-260](../formats/h260.md) |
+| name of the face a Split leaves | the result of the Split and the face of the surface. For a plane only the result | not written | **lead** | 4 | [H-260](../formats/h260.md) |
 <!-- end -->
 
 ## Kept up to date
