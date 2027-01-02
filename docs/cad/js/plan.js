@@ -278,7 +278,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const home = stand(f.sketch), lie = (w, frame) => w.at ? { at: { plane: 'frame', frame: framed(frame) }, map: q => q } : { at: { plane: w.name, ...(w.frame ? { frame: w.frame } : {}), ...w.on }, map: w.map };
         const a = lie(home, sk.frame), b = lie(onto(way.frame), way.frame), { constraints: _c, ...path } = loops.length ? outline(run, b.map, null) : track(run, b.map);
         made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), path: { ...b.at, ...path } }];
-      } else if (f.type === 'chamfer' && Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9) {
+      } else if (f.type === 'chamfer' && (seen.skew || Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9)) {
         // Each edge says on which of its two faces the first length lies. An edge that is named twice says it once.
         const [one, two] = seen.laid, list = edges(seen.pairs), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
         made = [{ kind: 'chamfer', name: f.name, length: clean(one), ...(f.mode === 'lengths' ? { length2: clean(two) } : { angle: clean(Math.atan2(two, one) * 180 / Math.PI) }), edges: list, first }];

@@ -312,13 +312,14 @@ def _native(op, name, before, called):
         demand(op.get('length2') is None or op.get('angle') is None, f'{name}: a second length or an angle, not both')
         two = None if op.get('length2') is None else _number(op['length2'], name, 0.001)
         angle = None if op.get('angle') is None else _number(op['angle'], f'{name}, angle', 0.1, 89.9)
-        if (two is None or abs(two-new['length']) < 1e-9) and (angle is None or abs(angle-45) < 1e-9):
+        even = (two is None or abs(two-new['length']) < 1e-9) and (angle is None or abs(angle-45) < 1e-9)
+        if even and not op.get('first'):
             return new
         # Of an uneven one each edge says on which of its two faces the first length lies (H-199).
         first = op.get('first')
         demand(all(len(e) == 2 for e in edges), f'{name}: for all edges of one face no five public parts show where the first length lies. Name the edges')
         demand(type(first) is list and len(first) == len(edges) and all(type(k) is int and k in (0, 1) for k in first), f'{name}: an uneven chamfer says for each edge on which face its length lies')
-        new.update(dict(length2=two) if angle is None else dict(angle=angle), first=[e.index(g[k]) for e, g, k in zip(edges, given, first)])
+        new.update({} if even and two is None else dict(length2=two) if angle is None else dict(angle=angle), first=[e.index(g[k]) for e, g, k in zip(edges, given, first)])
         return new
     if kind == 'mirror':
         # A plane of the origin, or another one of the plan: public parts mirror at 17 designs' own planes (H-194).
@@ -1367,8 +1368,10 @@ def read(raw):
         more['current'] = current
     # Where the faces and edges of an operation lay when they were picked. Beside the operations, because it says nothing new of them.
     for op in out:
-        if op['kind'] == 'chamfer' and 'check' in op and len(op['places']) == len(op['edges']):
+        if op['kind'] == 'chamfer' and len(op['places']) == len(op['edges']) and all(at and 'first' in at for at in op['places']):
             op['first'] = [at.pop('first') for at in op['places']]      # both faces keep their order from here on
+        elif op['kind'] == 'chamfer' and 'either' not in op:
+            [at.pop('first', None) for at in op['places'] if at]
             op['places'] = [at or None for at in op['places']]
     more.update(_sketches(doc, sketched, {op['name'] for op in out}))
     # Formulas stand beside the operations, which hold the numbers they give. `formulas` counts those that have no counterpart here.
@@ -2006,6 +2009,8 @@ def agrees(plan, other):
                     same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))
                 elif k == 'faces':
                     same = _faces(a[k]) == _faces(b[k])
+                elif k == 'first' and (k in a) != (k in b) and not {'length2', 'angle'} & (set(a) | set(b)):
+                    same = True                     # an even chamfer says it only where its two faces do not stand square
                 elif k in ('face', 'limit'):
                     same = _faces([a[k]]) == _faces([b[k]])
                 else:
