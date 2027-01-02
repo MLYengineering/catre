@@ -96,6 +96,15 @@ class Ends(unittest.TestCase):
                                   kind=lambda self, s: self.rows[s]['kind'], link=lambda self, s, n: [2, 3]))()
         self.assertEqual(native212._made(rows, ('E', 3, '2'), str), dict(feature='1', face='end', copy=['8', 2]))
         self.assertEqual(native212._made(rows, ('E', 1, '1'), str), dict(feature='1', face='start'))
+
+    def test_the_image_of_a_face(self):
+        """A mirrored body names its faces by the mirror, no key, and the whole name of the face they are the image of."""
+        rows = type('R', (), dict(rows={s: dict(kind=k, link=dict()) for s, k in ((1, 'Pad'), (5, 'Mirror'), (6, 'Mirror'))}, kind=lambda self, s: self.rows[s]['kind']))()
+        one = ('E', 5, None, ('E', 1, '2'))
+        self.assertEqual(native212._made(rows, one, str), dict(feature='1', face='end', copy=['5', 1]))
+        self.assertEqual(native212._made(rows, ('E', 6, None, one), str), dict(feature='1', face='end', copy=['6', 1, '5', 1]))
+        # Of a face that several became the first that has a name counts.
+        self.assertEqual(native212._made(rows, ('E', 6, None, ('S', None, None, ('E', 5, None, ('E', 9, '2')), one)), str)['copy'], ['6', 1, '5', 1])
         for more in (dict(copy=['R', 1]), dict(more=True)):
             with self.assertRaisesRegex(studio.Refused, 'read, not written'):
                 studio.checked(plan([BLOCK, dict(kind='fillet', name='F', radius=1, edges=[[CORNER[0], dict(CORNER[1], **more)]])]))

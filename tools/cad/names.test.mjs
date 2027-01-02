@@ -53,6 +53,13 @@ test('copies in a list keep the names of what they copy', () => {
   const rim = [{ ...cap('P'), copy: ['R', 2] }, { feature: 'P', face: 'side', copy: ['R', 2] }], r = gives([BLOCK, pin, row, chamfer([rim], 1)], V + 3 * 45 * PI - .5 * 2 * PI * (3 - 1 / 3));
   near(r.K.props(r.shape).box[1][2], 15); fails(/no longer there/, [BLOCK, pin, { ...row, count2: 2, step2: 15, dir2: [0, 1, 0] }, chamfer([rim], 1)], V + 6 * 45 * PI);
 });
+test('the image of a face in a mirrored body, and the image of an image', () => {
+  const M = { kind: 'mirror', name: 'M', plane: 'YZ' }, N = { kind: 'mirror', name: 'N', plane: 'ZX' }, pin = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 15, profile: { circle: [30, 20, 3] } };
+  const top = { ...cap('A'), also: [{ ...cap('A'), copy: ['M', 1] }] }, far = { ...side([60, 0], [60, 40]), copy: ['M', 1] }, r = gives([BLOCK, M, fillet([[top, far]])], 2 * V - q(2) * 40);
+  near(r.K.props(r.shape).cog[0], q(2) * 40 * 60 / (2 * V), 2e-2);
+  const rim = (...copy) => [[{ ...cap('P'), copy }, { feature: 'P', face: 'side', copy }]], all = 4 * (V + 45 * PI) - .5 * 2 * PI * (3 - 1 / 3), at = (x, y, ...copy) => { const r = gives([BLOCK, pin, M, N, chamfer(rim(...copy), 1)], all), c = r.K.props(r.shape).cog; assert.ok(c[0] * x < 0 && c[1] * y < 0, `${c}`); };
+  at(-1, 1, 'M', 1); at(1, -1, 'N', 1); at(-1, -1, 'N', 1, 'M', 1);
+});
 test('an arc and the line between its ends are two sides', () => {
   const half = { ...BLOCK, profile: { points: [[0, -10], [0, 10]], edges: [['line'], ['arc', -10, 0]] } }, edge = via => [cap('A'), { ...side([0, 10], [0, -10]), via }], v = 50 * PI * 10;
   // Along the line a wedge that the round wall clips, along the arc half a turn of a triangle whose middle is 1/3 from the wall.

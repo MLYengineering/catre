@@ -1270,6 +1270,11 @@ def _made(rows, tree, name):
         return dict(_made(rows, ('E', made(maker), key, *(('E', made(t[1]), *t[2:]) if t[0] == 'E' else t for t in inside)), name), copy=[name(copy[0]), copy[1]])
     if key in ('1', '2') and not inside:
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
+    if what == 'Mirror' and not key and len(inside) == 1:
+        # The image of a face, where a whole body is mirrored.
+        # `copy` begins with the last mirror or pattern: [it, place, the one before, place, ...].
+        face = _of(rows, inside[0], name)
+        return dict(face, copy=[name(maker), 1, *face.get('copy', ())])
     if not key and len(inside) == 2 and what == 'Solid':
         # The new face of a fillet or chamfer between two others (H-190).
         home = next((f for f in rows.rows if rows.kind(f) in ('EdgeFillet', 'Chamfer') and rows.link(f, 'ResultOUT') == maker), None)
