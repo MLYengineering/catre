@@ -40,6 +40,16 @@ class Codec(unittest.TestCase):
         self.assertEqual(again['rows'], doc['rows'])
         self.assertEqual(empty192.read(empty192.write(doc), loose=True)['rows'][doc['rows'].index(row)]['link'], row['link'])
 
+    def test_an_owner_outside(self):
+        doc = empty192.instantiate(T)
+        i, row = next((i, o) for i, o in enumerate(doc['rows']) if o['link'].get('head', 0) & 0x10)
+        del row['link']['owner']
+        row['link']['outside'] = dict(described='61626364', number=0)
+        spec = empty192.write(doc)
+        self.assertEqual(empty192.read(spec)['rows'][i]['link'], row['link'])
+        link = rows187.Spec(spec).row(i)[1]
+        self.assertEqual((link['owner'], link['outside']['number']), (None, 0))
+
     def test_a_byte_too_many_is_refused(self):
         spec = bytearray(empty192.write(empty192.instantiate(T)))
         at = rows187.Spec(bytes(spec)).spans[1]

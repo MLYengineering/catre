@@ -223,7 +223,10 @@ class Row(rows172.Row):
         if head & 8:
             out['extra'] = self.compact()
         if head & 0x10:
-            out['owner'] = self.compact('serial', 'owner')
+            if self.peek() == 0xe5:                 # owned by an object of another document, which is only described
+                out['outside'] = self.target()
+            else:
+                out['owner'] = self.compact('serial', 'owner')
         if head & 0x40:
             out['position'] = self.compact()
         self.entries(o, out, end)
