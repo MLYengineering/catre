@@ -762,7 +762,27 @@ def axis(part, s):
     return _input(part, s, _axis, lambda: part.geometry(s, Line))
 
 
+def _middle(part, s):
+    """The axis of a round wall that was picked, `FeatureAXIS`. Its `Support` is the wall: of a Pad or Pocket, then it runs through the
+    middle of the arc along the way the feature grows, or of a Shaft or Groove, then it is the axis that turns about."""
+    faces = part.faces_of(part.one(s, 'Support'))
+    demand(len(faces) == 1, 'not one wall')
+    tree = faces[0]
+    demand(tree[0] == 'E' and isinstance(tree[1], int) and len(tree) == 4 and str(tree[3][2]).isdigit(), 'an axis of a wall that is not read')
+    feature = tree[1]
+    if part.kind(feature) in ('Shaft', 'Groove'):
+        return turns(part, feature)
+    home = part.sketch_of(feature)
+    e = part.elements(home).get(int(tree[3][2]))
+    v = part.value(e, 'DataBloc') if part.kind(e) == '2DCircle' else None
+    demand(part.kind(feature) in names190.PRISM and v and None not in v[:2], 'an axis of a wall that is not round')
+    f = frame(part, home)
+    return Line(add(add(f.o, f.h, v[0]), f.v, v[1]), part.grows(feature))
+
+
 def _axis(part, s):
+    if part.kind(s) == 'FeatureAXIS':
+        return _middle(part, s)
     if part.kind(s) != 'GSMLine':
         return stored(part, s, Line, 'not a line')
     d = part.one(s, 'TypeObject')

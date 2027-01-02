@@ -990,6 +990,18 @@
    "source": "h198"
   },
   {
+   "id": "axis-of-wall",
+   "operation": "any that picks",
+   "field": "Support of a FeatureAXIS",
+   "reads": "the axis of the round wall that stands there. Of a Pad or Pocket it runs through the middle of the arc in the sketch, along the way the feature grows. Of a Shaft or Groove it is the axis of that feature",
+   "writes": "not written yet",
+   "level": "lead",
+   "designs": 3,
+   "producers": null,
+   "against": 0,
+   "source": "h198"
+  },
+  {
    "id": "circle-stored",
    "operation": "any that picks",
    "field": "CenterMath of a GSMCircle",

@@ -126,6 +126,17 @@ class Wires(unittest.TestCase):
             with self.assertRaisesRegex(P.Refused, why):
                 P.point(part, s)
 
+    def test_the_axis_of_a_round_wall(self):
+        raw = studio.write(plan([pad('R', dict(circle=[3, 4, 5]), 20)]), 'specification')[0]
+        self.doc = studio._opened(raw)
+        self.doc.places = native212.Places(raw, self.doc.spec)
+        self.part = part = self.doc.places().part
+        pad_, home = self.doc.find('R'), self.home('R')
+        number, = part.elements(home)
+        wall = lambda n: self.add('FeatureAXIS', Support=self.add('FeatureFSUR', Label=self.add('BrpRsur', _Support=self.add('ShortBrpLocation', dict(_Label=f'2(E,0(E,{n}))'.encode()), _SpecList=[pad_, home]))))
+        line = P.axis(part, wall(number))
+        self.assertEqual((tuple(line.p), tuple(line.d)), ((3, 4, 0), (0, 0, 1)))
+
     def test_spline(self):
         flat = self.add('GSMCurve', Elements=[self.point(0, 0, 0), self.add('GSMCurvePt', Point=self.point(5, 4, 0)), self.point(9, 0, 0)])
         way, = wire224.path(self.doc, flat)
