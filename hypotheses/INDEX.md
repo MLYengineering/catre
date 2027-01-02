@@ -289,6 +289,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-229 | [Can a part that was never built be free of contradictions?](H-229.md) |
 | H-232 | [Can we write a whole file with every result stored?](H-232.md) |
 | H-247 | [Can a solid without a feature be written as a whole part?](H-247.md) |
+| H-251 | [Do both selected edges follow the second edit of a Shaft?](H-251.md) |
 | H-248 | [What does a curve look like that the specification only gives the length of?](H-248.md) |
 | H-256 | [Can features be written behind an imported solid?](H-256.md) |
 | H-249 | [Can the writer of stored solids take balls, free surfaces and edges of any shape?](H-249.md) |

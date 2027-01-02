@@ -1,0 +1,23 @@
+[
+  {
+    "inner": 13,
+    "radius": 1,
+    "volume": 36017.544242,
+    "innerOnly": 47.939421,
+    "outerOnly": 47.939421
+  },
+  {
+    "inner": 13,
+    "radius": 2,
+    "volume": 35876.135465,
+    "innerOnly": 189.348198,
+    "outerOnly": 189.348198
+  },
+  {
+    "inner": 11,
+    "radius": 2,
+    "volume": 38691.002482,
+    "innerOnly": 189.348198,
+    "outerOnly": 189.348198
+  }
+]

@@ -276,6 +276,12 @@
 <p><a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/docs/M5.md#drill-through-a-moving-pocket-floor">Build the part</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h168.md">Evidence at 63a6092</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/state/h168.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/63a60922840c32109887f36fb48af848ca9b4dca/formats/h166.md">Outside comparison</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
 </div></div>
 <script src="composition.js" defer></script>
+<details id="collars251">
+<summary>Did the rounds follow the right edges after a second edit?</summary>
+<p>Two raised collars on a shaft look the same in a mass check whether we round their inner or outer edges. We opened the part, increased the round radius from 1 to 2 mm, saved and opened it again. Widening the collars moved both selected inner circles from ±13 to ±11 mm. In the control the outer circles stayed at ±23 mm.</p>
+<p>The two shapes agree in volume, area, centre and bounds. Each has 189.35 mm³ of material missing from the other. We checked the feature references and rebuilt both shapes offline. The stored solids went into separate files. The test did not run in CATIA.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/309a7928d99ad121c28e8e0973a03726722a44f1/formats/h251.md">H-251 at 309a792</a> · <a href="https://github.com/MLYengineering/catre/pull/200">PR #200</a></p>
+</details>
 <details id="machine180">
 <summary>Can a real machine part return from STEP as an editable CATPart?</summary>
 <p id="stand242"><strong>A NEMA 23 stand-off with 17 operations.</strong> In <a href="https://github.com/MLYengineering/catre/pull/87">open PR #87</a>, the writer rebuilds a six-sided plate from STEP with eleven holes and five slots. That brings a selected sample to 18 of 61 complete offline transfers.</p>
