@@ -5,7 +5,9 @@
 //     node tools/cad/back.mjs --sum                    lines of JSON from above on stdin, counted
 //
 // `way`: `features` where the tree of the part goes into the file as it is, `shape` where it is written as another tree with the same solid, `none`
-// where no tree is written. `why` is the first thing that stood against its own tree. `same`: what is read back builds the solid that went in.
+// where no tree is written. `why` is the first thing that stood against its own tree. `same`: what is read back builds the same solid as the first build.
+// inputMatchesStored and outputMatchesStored compare each build directly to the original stored body, where available.
+// dimensioned and not_dimensioned count Holes whose position changed between free and dimensioned according to Studio.
 // Names and numbers are taken out of the reasons, so that equal ones count together. Nothing here says that CATIA takes such a file.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -15,8 +17,9 @@ const python = (code, input, ...args) => { const r = spawnSync(process.env.PYTHO
 const READ = `import sys, json
 from catre import studio
 try:
-    plan, notes = studio.read(open(sys.argv[1], 'rb').read())
-    try: solid = studio.solid(open(sys.argv[1], 'rb').read())
+    with open(sys.argv[1], 'rb') as src: raw = src.read()
+    plan, notes = studio.read(raw)
+    try: solid = studio.solid(raw)
     except ValueError: solid = None
     print(json.dumps(dict(plan=plan, notes=notes, solid=solid)))
 except ValueError as exc:
@@ -24,22 +27,67 @@ except ValueError as exc:
 const WRITE = `import sys, json
 from catre import studio
 try:
-    raw, report = studio.write(json.load(sys.stdin))
+    raw, report = studio.write(json.loads(sys.stdin.readline()))
     plan, notes = studio.read(raw)
-    print(json.dumps(dict(route=report['route'], plan=plan, notes=notes)))
+    changes = {k: len(report[k]) for k in ('dimensioned', 'not_dimensioned') if report.get(k)}
+    print(json.dumps(dict(route=report['route'], plan=plan, notes=notes, changes=changes)))
 except ValueError as exc:
     print(json.dumps(dict(refused=str(exc))))`;
 export const plain = why => String(why).replace(/operation \d+: /g, '').replace(/^[^:]{1,60}: (?=[a-z'])/i, '').replace(/'[^']*'/g, m => /^'[a-z]+'$/.test(m) ? m : '…').replace(/[-+]?\d[\d.,]*/g, '#').replace(/\b(?:[A-Za-zÀ-ÿ_]+[._]#|[A-Za-z]+#)\S*/g, '…').trim();
-export function back(plan, solid = null, bodies = undefined) {
-  const K = new Kernel(oc), made = settle(K, plan, solid && K.fromFaces(solid), loose, bodies); if (!made.shape || Object.keys(made.errors).length) return { way: 'not built' };
-  const doc = { name: 'T', features: made.features, parameters: [] }, built = K.build(doc), r = planFor(K, doc, built); let why = r.how === 'features' ? null : r.because || r.tried[0]; if (!r.plan) return { way: 'none', why: plain(why) };
-  const write = (p, how) => { const w = python(WRITE, JSON.stringify(p)); if (w.refused) return { how, refused: w.refused }; const again = settle(new Kernel(oc), w.plan, made.shape, loose); return { how, route: w.route, same: !w.notes.length && !Object.keys(again.errors).length && !!again.shape && same(K, again.shape, made.shape) }; };
-  let w = write(r.plan, r.how); if (w.refused && r.how === 'features') { why = w.refused; const o = planFor(K, doc, built, true); w = o.plan ? write(o.plan, 'solid') : w; }
-  return { way: w.refused ? 'none' : w.how === 'features' ? 'features' : 'shape', ...(w.route ? { route: w.route, same: w.same } : {}), ...(why ? { why: plain(why) } : {}) };
+export function readPart(file) {
+  return python(READ, '', file);
+}
+
+export function back(plan, solid = null, bodies = solid?.bodies) {
+  const K = new Kernel(oc), stored = solid && K.fromFaces(solid);
+  const made = settle(K, plan, stored, loose, bodies);
+  if (!made.shape || Object.keys(made.errors).length) return { way: 'not built' };
+  const input = stored ? { inputMatchesStored: made.same } : {};
+  const doc = { name: 'T', features: made.features, parameters: [] }, built = K.build(doc), r = planFor(K, doc, built);
+  let why = r.how === 'features' ? null : r.because || r.tried[0];
+  if (!r.plan) return { way: 'none', ...input, why: plain(why) };
+
+  const write = (p, how) => {
+    const w = python(WRITE, JSON.stringify(p) + '\n');
+    if (w.refused) return { refused: w.refused };
+    const again = settle(new Kernel(oc), w.plan, made.shape, loose, bodies);
+    const complete = !w.notes.length && !Object.keys(again.errors).length && !!again.shape;
+    // The first build can be wrong and still reproduce perfectly. Keep the chosen reading
+    // fixed when checking it against the original. Do not select another to make it fit.
+    const output = stored && complete ? { outputMatchesStored: same(K, again.shape, stored) } : {};
+    return { way: how === 'features' ? 'features' : 'shape', route: w.route, same: complete && again.same,
+      ...output, ...w.changes };
+  };
+  let w = write(r.plan, r.how);
+  if (w.refused && r.how === 'features') {
+    why = w.refused;
+    const o = planFor(K, doc, built, true);
+    if (o.plan) w = write(o.plan, 'solid');
+  }
+  return { ...(w.refused ? { way: 'none' } : w), ...input, ...(why ? { why: plain(why) } : {}) };
+}
+
+export function summary(rows) {
+  const count = key => {
+    const counts = new Map();
+    for (const row of rows) {
+      const k = key(row);
+      if (k) counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    return [...counts].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}\t${k}`).join('\n');
+  };
+  const verdict = value => value == null ? 'unverified' : value ? 'match' : 'mismatch';
+  const builds = count(r => {
+    if (!['features', 'shape'].includes(r.way)) return r.way;
+    return `${r.way}, round trip ${verdict(r.same)}, input vs stored ${verdict(r.inputMatchesStored)}, output vs stored ${verdict(r.outputMatchesStored)}`;
+  });
+  const changes = ['dimensioned', 'not_dimensioned'].map(key =>
+    `${rows.reduce((n, r) => n + (r[key] || 0), 0)}\tHoles reported as ${key}`);
+  return [builds, ...changes, '', 'what stands first against its own tree', count(r => r.why)].join('\n');
 }
 if (process.argv[1]?.endsWith('back.mjs')) {
   const [first, ...rest] = process.argv.slice(2), tell = (part, f) => { let r; try { r = f(); } catch (e) { r = { way: 'failed', why: plain(e?.message || e) }; } console.log(JSON.stringify({ part, ...r })); };
-  if (first === '--sum') { const rows = readFileSync(0, 'utf8').trim().split('\n').map(l => JSON.parse(l)), count = (list, f) => Object.entries(list.reduce((o, r) => { const k = f(r); if (k) o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]); console.log(count(rows, r => r.way + (r.way === 'features' || r.way === 'shape' ? r.same ? ', the same again' : ', NOT the same again' : '')).map(([k, n]) => `${n}\t${k}`).join('\n')); console.log('\nwhat stands first against its own tree'); console.log(count(rows, r => r.why).map(([k, n]) => `${n}\t${k}`).join('\n')); }
+  if (first === '--sum') console.log(summary(readFileSync(0, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l))));
   else if (first === '--steps') for (const [name, d] of Object.entries(JSON.parse(readFileSync(rest[0], 'utf8')))) tell(name, () => back({ operations: d.ops || d }));
-  else [first, ...rest].filter(Boolean).forEach((file, i) => tell(i + 1, () => { const d = python(READ, '', file); if (!d.plan?.operations.length) return { way: 'no feature' }; if (d.notes.length) return { way: 'in part' }; return back(d.plan, d.solid, d.solid?.bodies); }));
+  else [first, ...rest].filter(Boolean).forEach((file, i) => tell(i + 1, () => { const d = readPart(file); if (!d.plan?.operations.length) return { way: 'no feature' }; if (d.notes.length) return { way: 'in part' }; return back(d.plan, d.solid); }));
 }
