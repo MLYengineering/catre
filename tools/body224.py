@@ -13,6 +13,7 @@ Read only, too: features that are switched off (`off`), and what moves the solid
 rotate, symmetry and scaling. Nothing here ran in CATIA.
 """
 from catre.studio import demand
+from tools import loft261
 
 KINDS = {'body': 'MechanicalTool', 'add': 'Add', 'remove': 'Remove', 'intersect': 'Intersect'}
 BOXES = ('MechanicalTool', 'HybridBody')
@@ -251,6 +252,8 @@ def off(doc, s):
     its rows do not say for sure."""
     if doc.objects[s]['kind'] == 'Solid':
         return False                                # no feature, nothing to switch
+    if loft261.is_one(doc, s):
+        return loft261.off(doc, s)
     given = [f['value'] for f in doc.objects[s]['fields'] if f['name'] == 'NewActivity']
     flag = given[0] if given else None
     out = _first(doc, s, 'ResultOUT')
@@ -311,7 +314,7 @@ def _makes(doc, s):
     kind = doc.objects[s]['kind']
     if kind in (*BOXES, *DRAWN):
         return False
-    return doc.links[s]['links'].get('ResultOUT') is not None or not kind.startswith('GSM') and any(doc.objects[k]['kind'] == 'Solid' for k in doc.kids.get(s, ()))
+    return loft261.is_one(doc, s) or doc.links[s]['links'].get('ResultOUT') is not None or not kind.startswith('GSM') and any(doc.objects[k]['kind'] == 'Solid' for k in doc.kids.get(s, ()))
 
 
 def layout(doc, main):
@@ -338,13 +341,13 @@ def layout(doc, main):
     def chain(b):
         """The features of a body, each on the solid of the one before. What breaks the chain or is not known gets a note."""
         rows, out, before, solid = listed(b), [], None, None
-        fed = {_first(doc, s, 'ResultIN') for s in rows} | {_first(doc, b, 'ResultOUT')}
+        fed = {_first(doc, s, 'ResultIN') for s in rows} | {loft261.takes(doc, s) for s in rows if loft261.is_one(doc, s)} | {_first(doc, b, 'ResultOUT')}
         for s in reversed(rows):
             if s in fed and kind(s) in MOVES:
                 fed.add(_first(doc, s, 'ToTransfor'))
         ends = max((i for i, s in enumerate(rows) if _makes(doc, s)), default=-1)
         for i, s in enumerate(rows):
-            name, k = doc.called(s), kind(s)
+            name, k, loft = doc.called(s), kind(s), loft261.is_one(doc, s)
             takes = _first(doc, s, 'ToTransfor') if k in MOVES else None
             # Moving a solid counts where something takes the result up. A body of the kind HybridBody does not say what
             # its solid is, so there what stands at its end can be it.
@@ -367,15 +370,15 @@ def layout(doc, main):
                     notes.append(f'{name}: a solid without features that stands behind others, which is not read')
             elif moves and takes not in (before, solid):
                 notes.append(f'{name}: it moves another solid than that of the feature before it')
-            elif not moves and link(s, 'ResultOUT') is None:
+            elif not moves and not loft and link(s, 'ResultOUT') is None:
                 notes.append(f'{name}: {k} is not read yet')
             else:
-                if not moves and any(f['name'] == 'ResultIN' for f in doc.objects[s]['fields']) and _first(doc, s, 'ResultIN') not in (before, solid):
+                if loft and loft261.takes(doc, s) not in (before, solid) or not moves and any(f['name'] == 'ResultIN' for f in doc.objects[s]['fields']) and _first(doc, s, 'ResultIN') not in (before, solid):
                     notes.append(f'{name}: it does not take the solid of the feature before it')
                 if before is None:
                     heads.add(s)
                 out.append(s)
-            before, solid = s, s if k == 'Solid' else _first(doc, s, 'ResultOUT')
+            before, solid = s, s if k == 'Solid' else loft261.gives(doc, s) if loft else _first(doc, s, 'ResultOUT')
         end = _first(doc, b, 'ResultOUT')
         # A solid without features is the one that is shown, whatever the body names. What is stored beside it says whether it is.
         if before is not None and kind(before) != 'Solid' and end is not None and end not in (before, solid):

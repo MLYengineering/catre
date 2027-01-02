@@ -998,7 +998,7 @@ export class Kernel {
         return;
       }
       // What is between a surface and its flat lids, or within a closed one.
-      case 'close': { const from = this.surface(f), { shape, tags } = this.closed(from, f.faces || []); keep([{ shape, names: tags.map((t, i) => `${f.id}:${t ?? `lid${i}`}`) }], 1); return; }
+      case 'close': { const from = this.surface(f), { shape, tags } = this.closed(from, f.faces || []); keep([{ shape, names: tags.map((t, i) => `${f.id}:${t ?? `lid${i}`}`) }], f.remove ? -1 : 1); return; }
       case 'thick': { const shape = this.thickened(this.surface(f), f.sides || [0, 0]); keep([{ shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) }], 1); return; }
       case 'split': {
         if (f.brep !== undefined) { state.body = this.parting(body(), this.surface(f), f.reverse, f.id, f.faces || []); note({ after: this.volume(state.body.shape) }); return; }

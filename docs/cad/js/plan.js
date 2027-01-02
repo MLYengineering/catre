@@ -622,8 +622,15 @@ export function toFeatures(plan) {
       const [dx, dy, dz] = op.about.map(x => clean(x * (1 - op.ratio))); out.push({ id, type: 'scaling', name: op.name, ratio: op.ratio });
       if (dx || dy || dz) out.push({ id: fresh('f'), type: 'translate', name: `${op.name} about its point`, dx, dy, dz }); return;
     }
+    // A loft between two outlines. Each lies in a sketch of its own. CATIA joins them by straight lines (H-261).
+    if (op.kind === 'loft' || op.kind === 'removedloft') {
+      made.set(op.name, { id }); out.push({ id, type: op.kind, name: op.name, ruled: true, sketches: op.sections.map(t => {
+        const w = frameOf(t, by), own = frameFor(w.o, w.n), on = PLANES[t.plane] ? t.plane : fixed(w.o, w.n), to = PLANES[t.plane] ? q => q : q => to2(own, to3(w, ...q)).map(clean), id = fresh('s');
+        out.push({ id, type: 'sketch', name: `Sketch.${out.filter(f => f.type === 'sketch').length + 1}`, support: on, entities: sketchOf(led(t.profile, to)), constraints: [] }); return id;
+      }) }); return;
+    }
     // What works on a stored surface. settle.js sewed it and left it as `brep`.
-    if (op.kind === 'close' || op.kind === 'thick' || op.kind === 'split' && !op.at) { made.set(op.name, { id }); out.push({ id, type: op.kind, name: op.name, brep: op.brep || '', ...(op.tags ? { faces: op.tags } : {}), ...(op.why ? { why: op.why } : {}), ...(op.sides ? { sides: op.sides } : {}), ...(op.reverse ? { reverse: true } : {}) }); return; }
+    if (op.kind === 'close' || op.kind === 'thick' || op.kind === 'split' && !op.at) { made.set(op.name, { id }); out.push({ id, type: op.kind, name: op.name, brep: op.brep || '', ...(op.tags ? { faces: op.tags } : {}), ...(op.why ? { why: op.why } : {}), ...(op.sides ? { sides: op.sides } : {}), ...(op.remove ? { remove: true } : {}), ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'split') { made.set(op.name, { id }); out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: faces(), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
     // The two faces first, then the one between them.

@@ -194,6 +194,12 @@ def named(raw, part, tree, serial):
     raise Open('a face that the stored surface does not have')
 
 
+def solid(raw, serial):
+    """The volume of a feature that stands alone in its result, as a skin that is closed."""
+    held = solid224.stored(raw).of(serial)
+    return dict(shells=held['shells'], area=held['area'], width=held['width'], free=0)
+
+
 def curve(raw, serial):
     try:
         return wire(*result(raw, serial))

@@ -691,7 +691,7 @@ def _opened(raw):
     names, used = {}, {}
     for s, o in doc.objects.items():
         # A solid without a feature stands in the list of a body like one.
-        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
+        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and 'ShapeFeatureOut' not in doc.links[s]['links'] and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
             continue
         # The name of a solid without a feature stands in its row, as it is (H-256).
         name = base = doc.alias(s) or (o['role'] if o['kind'] == 'Solid' != o['role'] else f'{o["role"]}.{o.get("extra") or 1}')
@@ -1342,9 +1342,10 @@ def read(raw):
             old, out[k] = out[k], how(out[k])
             if id(old) in moves:
                 moves[id(out[k])] = moves.pop(id(old))
-    from tools import forms224, native212, skin260
+    from tools import forms224, loft261, native212, skin260
     doc.places = native212.Places(raw, doc.spec)
     doc.skin, doc.curve = (lambda s: skin260.skin(raw, s)), (lambda s: skin260.curve(raw, s))
+    doc.solid = lambda s: skin260.solid(raw, s)
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', 'Solid', *body224.MOVES) for s in chain if s not in marks):
         try:
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
@@ -1370,6 +1371,8 @@ def read(raw):
                 out += _read_hole(doc, s, name, extra.get(s))
             elif kind in body224.MOVES:
                 out += body224.moved(doc, s, name)
+            elif kind == 'GSMLoft':
+                out += loft261.read(doc, s, name)
             elif s in extra:
                 new = extra[s]
                 if 'items' in (new[0] if isinstance(new, list) else new):
