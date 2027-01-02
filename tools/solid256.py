@@ -369,9 +369,13 @@ def store(solid, history, rows, bodies, key, stamp):
 
     bodies: {serial of its row: body232.Body}. One result for each, made from nothing, shown, with its faces called 1, 2, 3 and on. They come
     in the order of the rows, before anything of a sketch, as in all public parts."""
+    from tools import brep206, unbuilt229
     out = []
     for serial, body in sorted(bodies.items()):
-        tags = joined(solid, body)
+        try:
+            tags = joined(solid, body)
+        except brep206.Open as exc:
+            raise unbuilt229.Refused(str(exc)) from exc
         second = rows.objects[serial]['second']
         stamp = (second, 10000*(len(out)+4)) if second > stamp[0] else (stamp[0], stamp[1]+1000)
         key = history.add(key, serial, tags.group, [(n, t) for n, t in enumerate(tags.faces, 1)], stamp, shown=True)
@@ -385,10 +389,13 @@ def drawn(blob, rows, planes, kernel, stored):
     """The display: the planes that are shown, and the mesh of each solid on its row."""
     from catre.archive import Entry, pack
     from catre.check_document import read_regions
-    from tools import display232, import247, unbuilt229
-    reps, meshes, points, found = b'', {}, [], {}
+    from tools import brep206, display232, import247, unbuilt229
+    reps, meshes, points = b'', {}, []
     for serial, _, body, tags in stored:
-        mesh = import247.meshed(body)
+        try:
+            mesh = import247.meshed(body)
+        except brep206.Open as exc:
+            raise unbuilt229.Refused(f'its display: {exc}') from exc
         size, bare = display232.volume(mesh)
         demand(not bare and size > 0 and not import247.turned(mesh, body), 'the solid is too fine for the numbers of the display at this place')
         block, shapes = display232.rows(mesh, tags, len(reps))
@@ -397,7 +404,6 @@ def drawn(blob, rows, planes, kernel, stored):
         new = display232.encode_block(dict(plain, faces=[import247.strips(f) for f in plain['faces']]))
         meshes[serial] = b'\0\x95\xff'+struct.pack('<I', len(new)+4-4*(new[-5] == 255 and display232._wide(new)))+new, block['ball']
         points += block['points']
-        found[serial] = body
     r = read_regions(blob)
     demand(list(r) == list(range(2, len(r)+2)), 'order of the display')
     box = [f(p[k] for p in points) for f in (min, max) for k in range(3)]
