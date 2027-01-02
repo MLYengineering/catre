@@ -31,6 +31,18 @@ recreates the R20 identifier collision without any third-party part.
 
 ## Collaboration questions
 
+### Repeated source selections in native files
+
+[H-262 at ccebf99](https://github.com/MLYengineering/catre/blob/ccebf99cbbabd7c923159666afe356c480e2b0b5/formats/h262.md)
+([PR #214](https://github.com/MLYengineering/catre/pull/214)) checks the
+[H-258](../formats/h258.md) prediction against the two development
+groups of [H-209](https://github.com/MLYengineering/catre/blob/5db6ab32d3ef91c274f5eeab4a98a72bf6764b41/formats/h209.md).
+Both fingerprints match. The [H-190 reader](../tools/names190.py)
+uses the ShortBrpLocation grammar discussed in the cadmpeg format
+document. Comparing declared supports and ordered end limits separately
+distinguishes two more candidate picks. No external reader or CATIA
+session confirmed their geometry.
+
 ### A selection that survives sketch renumbering
 
 [H-258 at 7b0fc82](https://github.com/MLYengineering/catre/blob/7b0fc82fae3d3d33cb41247badc48996361490f5/formats/h258.md)

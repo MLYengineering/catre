@@ -1,0 +1,549 @@
+{
+  "groups": [
+    {
+      "files": 561,
+      "fingerprint": "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b"
+    },
+    {
+      "files": 356,
+      "fingerprint": "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+    }
+  ],
+  "releases": {
+    "R19": {
+      "counts": {
+        "both / EdgeFillet+EdgeFillet / same maker": [
+          4,
+          4
+        ],
+        "chamfer use / plain / Chamfer / reverse": [
+          4,
+          1
+        ],
+        "chamfer use / plain / EdgeFillet / reverse": [
+          4,
+          1
+        ],
+        "direct / Chamfer / plain / reverse": [
+          8,
+          2
+        ],
+        "direct / EdgeFillet / plain / ambiguous": [
+          5,
+          2
+        ],
+        "direct / EdgeFillet / plain / missing": [
+          15,
+          5
+        ],
+        "direct / EdgeFillet / plain / reverse": [
+          20,
+          6
+        ],
+        "direct supports": [
+          48,
+          9
+        ],
+        "distinct direct trees within files": [
+          34,
+          9
+        ],
+        "duplicate order / EdgeFillet / reverse": [
+          1,
+          1
+        ],
+        "duplicate order / EdgeFillet / same": [
+          4,
+          1
+        ],
+        "edge rows": [
+          1346,
+          83
+        ],
+        "fillet / plain / left / reverse": [
+          8,
+          1
+        ],
+        "fillet / plain / right / reverse": [
+          12,
+          6
+        ],
+        "generated picks": [
+          44,
+          9
+        ],
+        "nested / EdgeFillet in EdgeFillet / plain / other / outer missing / inner missing": [
+          1,
+          1
+        ],
+        "nested / EdgeFillet in EdgeFillet / plain / other / outer reverse / inner reverse": [
+          4,
+          1
+        ],
+        "nested / EdgeFillet in EdgeFillet / plain / ribbon / outer missing / inner missing": [
+          1,
+          1
+        ],
+        "parts": [
+          543,
+          543
+        ],
+        "side / ordinary / kept": [
+          8,
+          2
+        ],
+        "side / ordinary / third face": [
+          20,
+          6
+        ],
+        "two links resolved": [
+          4,
+          1
+        ],
+        "unreadable or not two faces": [
+          4,
+          3
+        ],
+        "use / plain / other": [
+          18,
+          4
+        ],
+        "use / plain / ribbon": [
+          26,
+          8
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 4
+    },
+    "R20": {
+      "counts": {
+        "both / EdgeFillet+EdgeFillet / same maker": [
+          2,
+          1
+        ],
+        "direct / EdgeFillet / plain / missing": [
+          33,
+          1
+        ],
+        "direct / EdgeFillet / plain / reverse": [
+          4,
+          3
+        ],
+        "direct / EdgeFillet / plain / same": [
+          2,
+          2
+        ],
+        "direct supports": [
+          39,
+          5
+        ],
+        "distinct direct trees within files": [
+          37,
+          5
+        ],
+        "edge rows": [
+          426,
+          21
+        ],
+        "fillet / plain / left / reverse": [
+          2,
+          1
+        ],
+        "fillet / plain / right / reverse": [
+          2,
+          2
+        ],
+        "fillet / plain / right / same": [
+          2,
+          2
+        ],
+        "generated picks": [
+          37,
+          5
+        ],
+        "nested / EdgeFillet in EdgeFillet / plain / other / outer missing / inner missing": [
+          2,
+          1
+        ],
+        "parts": [
+          96,
+          96
+        ],
+        "side / generated / third face": [
+          1,
+          1
+        ],
+        "side / ordinary / kept": [
+          2,
+          2
+        ],
+        "side / ordinary / swapped": [
+          2,
+          2
+        ],
+        "side / ordinary / third face": [
+          1,
+          1
+        ],
+        "swapped use / GSMPointCenter": [
+          1,
+          1
+        ],
+        "swapped use / R7ProjectedGeometrySet": [
+          1,
+          1
+        ],
+        "use / plain / other": [
+          37,
+          5
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R21": {
+      "counts": {
+        "both / Chamfer+Chamfer / same maker": [
+          12,
+          2
+        ],
+        "both / EdgeFillet+EdgeFillet / different makers": [
+          9,
+          7
+        ],
+        "both / EdgeFillet+EdgeFillet / same maker": [
+          1,
+          1
+        ],
+        "chamfer use / plain / EdgeFillet / reverse": [
+          86,
+          3
+        ],
+        "chamfer use / wrapped / EdgeFillet / same": [
+          64,
+          15
+        ],
+        "direct / Chamfer / plain / missing": [
+          4,
+          1
+        ],
+        "direct / Chamfer / plain / reverse": [
+          86,
+          3
+        ],
+        "direct / Chamfer / wrapped / ambiguous": [
+          3,
+          1
+        ],
+        "direct / Chamfer / wrapped / missing": [
+          24,
+          2
+        ],
+        "direct / Chamfer / wrapped / same": [
+          64,
+          15
+        ],
+        "direct / EdgeFillet / plain / ambiguous": [
+          1,
+          1
+        ],
+        "direct / EdgeFillet / plain / missing": [
+          1,
+          1
+        ],
+        "direct / EdgeFillet / plain / reverse": [
+          3,
+          1
+        ],
+        "direct / EdgeFillet / plain / same": [
+          19,
+          16
+        ],
+        "direct / EdgeFillet / wrapped / missing": [
+          11,
+          5
+        ],
+        "direct / EdgeFillet / wrapped / reverse": [
+          6,
+          6
+        ],
+        "direct / EdgeFillet / wrapped / same": [
+          17,
+          8
+        ],
+        "direct supports": [
+          239,
+          32
+        ],
+        "distinct direct trees within files": [
+          146,
+          32
+        ],
+        "duplicate order / Chamfer / same": [
+          3,
+          1
+        ],
+        "duplicate order / EdgeFillet / reverse": [
+          1,
+          1
+        ],
+        "duplicate resolved by limits": [
+          2,
+          1
+        ],
+        "edge rows": [
+          3540,
+          122
+        ],
+        "fillet / plain / left / reverse": [
+          2,
+          1
+        ],
+        "fillet / plain / left / same": [
+          1,
+          1
+        ],
+        "fillet / plain / right / reverse": [
+          1,
+          1
+        ],
+        "fillet / plain / right / same": [
+          18,
+          16
+        ],
+        "fillet / wrapped / left / same": [
+          17,
+          8
+        ],
+        "fillet / wrapped / right / reverse": [
+          6,
+          6
+        ],
+        "generated picks": [
+          217,
+          32
+        ],
+        "nested / Chamfer in EdgeFillet / wrapped / ribbon / outer same / inner same": [
+          6,
+          6
+        ],
+        "nested / EdgeFillet in Chamfer / plain / other / outer missing / inner missing": [
+          1,
+          1
+        ],
+        "nested / EdgeFillet in Chamfer / plain / other / outer missing / inner same": [
+          2,
+          1
+        ],
+        "parts": [
+          246,
+          246
+        ],
+        "side / generated / third face": [
+          25,
+          9
+        ],
+        "side / ordinary / kept": [
+          125,
+          23
+        ],
+        "side / ordinary / third face": [
+          45,
+          9
+        ],
+        "two links resolved": [
+          6,
+          6
+        ],
+        "unreadable or not two faces": [
+          85,
+          6
+        ],
+        "use / plain / other": [
+          23,
+          18
+        ],
+        "use / plain / ribbon": [
+          90,
+          4
+        ],
+        "use / wrapped / ribbon": [
+          104,
+          21
+        ]
+      },
+      "limit_label_spans": [
+        {
+          "later": [
+            [
+              [
+                90265,
+                90285
+              ],
+              [
+                90353,
+                90368
+              ]
+            ],
+            []
+          ],
+          "source": [
+            [
+              [
+                88020,
+                88040
+              ],
+              [
+                88108,
+                88123
+              ]
+            ],
+            []
+          ]
+        },
+        {
+          "later": [
+            [
+              [
+                93978,
+                93993
+              ],
+              [
+                94061,
+                94081
+              ]
+            ],
+            []
+          ],
+          "source": [
+            [
+              [
+                87006,
+                87021
+              ],
+              [
+                87089,
+                87109
+              ]
+            ],
+            []
+          ]
+        }
+      ],
+      "linked_serial_patterns": 1
+    },
+    "R23": {
+      "counts": {
+        "parts": [
+          7,
+          7
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R24": {
+      "counts": {
+        "both / EdgeFillet+EdgeFillet / different makers": [
+          1,
+          1
+        ],
+        "direct / EdgeFillet / wrapped / missing": [
+          5,
+          1
+        ],
+        "direct / EdgeFillet / wrapped / same": [
+          6,
+          1
+        ],
+        "direct supports": [
+          11,
+          1
+        ],
+        "distinct direct trees within files": [
+          9,
+          1
+        ],
+        "edge rows": [
+          83,
+          7
+        ],
+        "fillet / wrapped / left / same": [
+          5,
+          1
+        ],
+        "fillet / wrapped / right / same": [
+          1,
+          1
+        ],
+        "generated picks": [
+          10,
+          1
+        ],
+        "nested / EdgeFillet in EdgeFillet / wrapped / ribbon / outer missing / inner missing": [
+          5,
+          1
+        ],
+        "parts": [
+          20,
+          20
+        ],
+        "side / generated / third face": [
+          1,
+          1
+        ],
+        "side / ordinary / third face": [
+          5,
+          1
+        ],
+        "use / wrapped / ribbon": [
+          10,
+          1
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R25": {
+      "counts": {
+        "parts": [
+          1,
+          1
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R26": {
+      "counts": {
+        "parts": [
+          2,
+          2
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R28": {
+      "counts": {
+        "parts": [
+          1,
+          1
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    },
+    "R32": {
+      "counts": {
+        "parts": [
+          1,
+          1
+        ]
+      },
+      "limit_label_spans": [],
+      "linked_serial_patterns": 0
+    }
+  }
+}

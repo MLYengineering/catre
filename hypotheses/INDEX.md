@@ -1,5 +1,7 @@
 # Hypothesis index
 
+[H-262 · Does a generated face keep its side inside another pick?](H-262.md)
+
 [H-258 · Which edge follows two chamfers through an edit?](H-258.md)
 M5 and M6 · [H-254 · Can an editor reacquire a physical Hole after a rigid motion?](H-254.md)
 
