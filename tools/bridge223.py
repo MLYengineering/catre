@@ -143,25 +143,52 @@ def trial(root, example, source=None):
 
 
 def studio(root):
+    """Check Studio's report against the axis targets in the actual files."""
     from catre import studio as cad
     folder = root/'studio'
     folder.mkdir()
-    plans, names = [], []
+    plans, names, changes, bindings = [], [], {}, {}
     for key, filename in [('K19', 'K19_pocket_hole'), ('K20', 'K20_positioned')]:
         raw = (ROOT/'examples/features'/(filename+'.CATPart')).read_bytes()
         plan, notes = cad.read(raw)
-        rebuilt, record = cad.write(plan)
-        require(not notes and record['route'] == 'complete', 'Studio route changed')
+        require(not notes, 'incomplete Studio read')
+        hole, = (op for op in plan['operations'] if op['kind'] == 'hole')
+        binding, = (role for role in ('free', 'held') if hole.get(role))
+        bindings[key] = binding
         plans.append(plan)
         (folder/key).write_bytes(raw)
-        (folder/(key+'-rewrite')).write_bytes(rebuilt)
-        names.extend([key, key+'-rewrite'])
+        names.append(key)
+        for route in ('complete', 'specification'):
+            name = key+'-'+route
+            rebuilt, report = cad.write(plan, None if route == 'complete' else route)
+            require(report['route'] == route, 'Studio route changed')
+            changes[name] = [field for field in ('dimensioned', 'not_dimensioned')
+                             if report.get(field)]
+            for field in changes[name]:
+                require(report[field] == [hole['name']], 'report names a different Hole')
+            (folder/name).write_bytes(rebuilt)
+            names.append(name)
     records = worker('sdk', folder, *names)
     distances = {}
-    for name, rows in records.items():
-        hole, = rows
-        distances[name] = [[o['axis'], o['mm']] for o in hole['offsets']]
-    return dict(equal_plans=plans[0] == plans[1], distances=distances)
+    for name in names:
+        hole, = records[name]
+        offsets = hole['offsets']
+        if offsets:
+            require([o['axis'] for o in offsets] == AXES and
+                    len({o['targets'][1] for o in offsets}) == 1, 'incomplete position binding')
+        distances[name] = [[o['axis'], o['mm']] for o in offsets]
+    for key, binding in bindings.items():
+        before = distances[key]
+        require((binding == 'held') == bool(before), 'source binding disagrees with SDK')
+        for route in ('complete', 'specification'):
+            name = key+'-'+route
+            after = distances[name]
+            if before and after:
+                require(before == after, 'axis or length changed')
+            expected = [] if before == after else ['dimensioned' if after else 'not_dimensioned']
+            require(changes[name] == expected, 'Studio report disagrees with SDK')
+    return dict(equal_plans=plans[0] == plans[1], bindings=bindings, distances=distances,
+                reported_changes=changes)
 
 
 def run(source=None):

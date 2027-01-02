@@ -8,7 +8,7 @@ Each ID records a question. A positive count applies only to the cited sample. S
 
 [Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
 
-[H-223 · Which bore changed?](../formats/h223.md) Two synthetic STEP designs each have two edits with the same volume. The Hole targets and stored cylinder faces distinguish both edits in both designs. Separately, Studio gives K19 and K20 the same plan and adds two distances when rewriting K19. [Prediction](../hypotheses/H-223.md) · [Measurements](../state/h223.json). Offline, native edit open.
+[H-223 · Which bore changed?](../formats/h223.md) Two synthetic STEP designs each have two edits with the same volume. The Hole targets and stored cylinder faces distinguish both edits in both designs. A mirrored K19 plan reproduces itself but fails both comparisons with the stored input. Studio reports a newly dimensioned Hole when saving a complete K19. Its specification route keeps K19 free. [Prediction](../hypotheses/H-223.md) · [Measurements](../state/h223.json). Offline, native edit open.
 
 On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
 

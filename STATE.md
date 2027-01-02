@@ -1,8 +1,8 @@
-# Research status · 1 January 2027
+# Research status · 2 January 2027
 
 [January evidence and branch revisions](https://mlyengineering.github.io/catre/catpart-research.html) · [Reader exercise](examples/interop/README.md#hole-position-before-and-after-conversion) · [Upstream comparisons](docs/REFERENCES.md#collaboration-questions) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
 
-The January work through #125 and the [H-223 reader comparison](formats/h223.md) is offline. The most recent native evidence is from December.
+The [H-223 comparison through #193](formats/h223.md) is offline. The most recent native evidence is from December.
 
 **Second native result.** On 29 December 2026 the same tester ran the [session macro](docs/SESSION-2.md) in CATIA V5R21 SP0: two runs with a restart, 250 of 264 cases complete, no crash. [Record and limits](docs/NATIVE-RUN-2.md). 31 of 32 offline edits across twelve layouts are confirmed on both sides: CATIA makes the same edit, and CATIA takes the editor's part. All 28 native features of the harvest were built and saved in five states. A marked pending edit is taken by a plain update. A stale solid without the mark is never noticed, and a Pocket switched off and on is built from the stored profile. A part without a stored solid is built from its specification. E29, the K7 layout, fails with `ERR_OSM_DA01`. The patch of a native file was not tested because the copy routine of the macro was faulty. It is still one installation, a student edition whose licence was not confirmed to us.
 
@@ -432,7 +432,7 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **Native priority.** The [combined test](docs/ROADMAP.md#next-combined-test) starts with transport of a CATIA-created part. The six incomplete copy trials give no verdict on the edit. Keep generated plates and Studio trees separate.
 
-**Offline handoff.** [H-223](formats/h223.md) found equal Studio plans for the [two files](examples/interop/README.md#hole-position-before-and-after-conversion). The rewrite adds two axis distances to K19 without a note. Next, report inferred distances during conversion and verify that K20 retains its two original bindings. Keep the opposite-bore control when comparing STEP edits. For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
+**Offline handoff.** [H-223](formats/h223.md) compares both builds against the original stored body. A mirrored K19 Hole passed the round trip and failed both source checks. Studio now reports the added dimensions on K19. The specification route preserves both free directions. Next, check a complete rewrite that keeps those directions and the stored body together. For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and

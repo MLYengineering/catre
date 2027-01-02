@@ -7,10 +7,14 @@
   },
   "native_edit_verified": false,
   "studio": {
-    "equal_plans": true,
+    "equal_plans": false,
+    "bindings": {
+      "K19": "free",
+      "K20": "held"
+    },
     "distances": {
       "K19": [],
-      "K19-rewrite": [
+      "K19-complete": [
         [
           "2DAxis_VDirection",
           55.0
@@ -20,6 +24,7 @@
           25.0
         ]
       ],
+      "K19-specification": [],
       "K20": [
         [
           "2DAxis_VDirection",
@@ -30,7 +35,17 @@
           25.0
         ]
       ],
-      "K20-rewrite": [
+      "K20-complete": [
+        [
+          "2DAxis_VDirection",
+          55.0
+        ],
+        [
+          "2DAxis_HDirection",
+          25.0
+        ]
+      ],
+      "K20-specification": [
         [
           "2DAxis_VDirection",
           55.0
@@ -40,6 +55,14 @@
           25.0
         ]
       ]
+    },
+    "reported_changes": {
+      "K19-complete": [
+        "dimensioned"
+      ],
+      "K19-specification": [],
+      "K20-complete": [],
+      "K20-specification": []
     }
   },
   "rectangle": {
