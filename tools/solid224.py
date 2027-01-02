@@ -49,7 +49,7 @@ def _history(past):
 class Stored:
     """The geometry of one part. Read where something asks for it, and then once."""
     def __init__(self, raw):
-        self.raw, self._read, self._faces = raw, None, {}
+        self.raw, self._read, self._faces, self._ones = raw, None, {}, {}
 
     def read(self):
         if self._read is None:
@@ -120,10 +120,16 @@ class Stored:
         need(len(set(tags)) == len(tags), 'a volume is shown in two results')
         return dict(self.faces(tuple(tags), found[0][2] if len(found) == 1 else None), bodies=len(found))
 
+    def _one(self, tag):
+        """One volume. It is asked for alone and with all that is shown, and worked out once."""
+        if tag not in self._ones:
+            self._ones[tag] = self.read()[0].volume(tag)
+        return self._ones[tag]
+
     def faces(self, tags, box=None):
         if tags not in self._faces:
             try:
-                self._faces[tags] = together([self.read()[0].volume(t) for t in tags])
+                self._faces[tags] = together([self._one(t) for t in tags])
             except ERRORS as exc:
                 self._faces[tags] = Open(str(exc))
         if isinstance(self._faces[tags], Exception):

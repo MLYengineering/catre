@@ -299,6 +299,34 @@ class Surface:
     def both(self, u, v):
         return self.at(u, v), self.jacobian(u, v)
 
+    def strip(self, v, held):
+        """Point and normal along u at one v, where integrals ask for many. `held` keeps what hangs on u alone."""
+        o, x, y, z = self.origin, self.x, self.y, self.z
+        if self.kind == PLANE:
+            n, (a, b, c), (d, e, f) = cross(x, y), x, (o[i]+v*y[i] for i in range(3))
+            return lambda u: ((d+u*a, e+u*b, f+u*c), n)
+        if self.kind == CYLINDER:
+            r, h, dr, dh = self.radius, v, 0., 1.
+        elif self.kind == CONE:
+            dr, dh = cos(self.angle), sin(self.angle)
+            r, h = self.radius+v*dr, v*dh
+        else:
+            b, w = v/self.scale[1], self.minor/self.scale[1]
+            r, h, dr, dh = self.radius+self.minor*cos(b), self.minor*sin(b), -w*sin(b), w*cos(b)
+        k = 1/self.scale[0]
+        a, b, c = (o[i]+h*z[i] for i in range(3))
+        dr, dh = r*dr, r*dh
+
+        def both(u):
+            if u not in held:
+                p, q = cos(u*k), sin(u*k)
+                e = tuple(p*x[i]+q*y[i] for i in range(3))
+                t = tuple(k*(p*y[i]-q*x[i]) for i in range(3))
+                held[u] = *e, *cross(t, e), *cross(t, z)
+            d, e, f, g, h, i, l, m, n = held[u]
+            return (a+r*d, b+r*e, c+r*f), (dr*g+dh*l, dr*h+dh*m, dr*i+dh*n)
+        return both
+
     @property
     def turns(self):
         """Chart length after which the same points return, in u and in v."""
@@ -1012,7 +1040,7 @@ class Shape:
         base = rings[0][0][0].at(rings[0][0][1])[0]
         flat, free = s.kind == PLANE, s.kind in FREE
         sums = [[] for _ in range(11)]
-        inner = GAUSS[3 if flat else 8 if free else 16]
+        inner, strip, held = GAUSS[3 if flat else 8 if free else 16], getattr(s, 'strip', None), {}
         for c, a, b in ((c, *piece) for ring in rings for c, a, b in ring for piece in crossed(c, a, b, s.breaks)):
             for x, w in GAUSS[3 if flat and c.kind == LINE else 8 if free else 16]:
                 t, half = (a+b)/2+x*(b-a)/2, (b-a)/2
@@ -1022,18 +1050,19 @@ class Shape:
                     continue
                 lo, hi = min(base, u), max(base, u)
                 cuts = [lo, *(k for k in s.breaks[0] if lo < k < hi), hi]
+                both, total = strip(v, held) if strip else lambda u, v=v: s.both(u, v), [0.]*11
                 for lo, hi in zip(cuts, cuts[1:]):
                     mid, reach = (lo+hi)/2, (hi-lo)/2*(1 if u > base else -1)
                     for y, z in inner:
-                        point, n = s.both(mid+y*reach, v)
-                        p = add(point, origin, -1)
+                        (px, py, pz), (nx, ny, nz) = both(mid+y*reach)
+                        px, py, pz = px-origin[0], py-origin[1], pz-origin[2]
                         k = dv*reach*z
-                        sums[0].append(k*dot(p, n)/3)
-                        sums[1].append(k*sqrt(dot(n, n)))
-                        for i in range(3):
-                            sums[2+i].append(k*p[i]*p[i]*n[i]/2)
-                            sums[5+i].append(k*p[i]*n[i])
-                            sums[8+i].append(k*n[i])
+                        a_, b_, c_ = k*nx, k*ny, k*nz
+                        q = px*a_, py*b_, pz*c_
+                        for i, value in enumerate((sum(q)/3, k*sqrt(nx*nx+ny*ny+nz*nz), px*q[0]/2, py*q[1]/2, pz*q[2]/2, *q, a_, b_, c_)):
+                            total[i] += value
+                for lane, value in zip(sums, total):
+                    lane.append(value)
         return tuple(map(fsum, sums))
 
 
@@ -1183,6 +1212,9 @@ def circulation(s):
     return dict(out)
 
 
+GOLDEN = (sqrt(5)-1)/2
+
+
 def reach(face, curve, lo, hi):
     """Gives the distance of a point from the part of a chart curve between two limits, lifted to space."""
     lo, hi = min(lo, hi), max(lo, hi)
@@ -1194,9 +1226,18 @@ def reach(face, curve, lo, hi):
     def far(point):
         k = min(range(n+1), key=lambda k: dist(grid[k], point))
         a, b = lo+max(k-1, 0)*step, lo+min(k+1, n)*step
-        for _ in range(32):                               # golden section, the distance has one minimum here
-            p, q = b-(b-a)*.6180339887, a+(b-a)*.6180339887
-            a, b = (a, q) if dist(at(p), point) < dist(at(q), point) else (p, b)
+        # Golden section, the distance has one minimum here. Of the two places asked one is among the next two again.
+        p, q = b-(b-a)*GOLDEN, a+(b-a)*GOLDEN
+        near, next_ = dist(at(p), point), dist(at(q), point)
+        for _ in range(32):
+            if near < next_:
+                b, q, next_ = q, p, near
+                p = b-(b-a)*GOLDEN
+                near = dist(at(p), point)
+            else:
+                a, p, near = p, q, next_
+                q = a+(b-a)*GOLDEN
+                next_ = dist(at(q), point)
         return min(dist(at((a+b)/2), point), dist(grid[0], point), dist(grid[n], point))
     return far
 

@@ -340,5 +340,33 @@ class Native(unittest.TestCase):
                 self.assertGreater(min(bad), .01, bad)
 
 
+class Strips(unittest.TestCase):
+    """Integrals ask for a point and a normal a million times, always many along u at one v. That way gives the same."""
+    def same(self, s, us, v):
+        held = {}
+        for w in (v, v+.3):
+            both = s.strip(w, held)
+            for u in us:
+                for a, b in zip(both(u), s.both(u, w)):
+                    for x, y in zip(a, b):
+                        self.assertAlmostEqual(x, y, delta=1e-12*max(1, abs(y)))
+
+    def test_on_a_patch_with_and_without_weights(self):
+        flat = (0., 0., 0., 0., 2., 5., 5., 5., 5.), (0., 0., 0., 3., 4., 4., 4.)
+        for weight in (lambda i, k: 1., lambda i, k: 1+.1*i+.05*k):
+            poles = tuple(tuple((w*i*2., w*(k*3.+i*i*.1), w*((i-2)*(k-1)*.7), w) for k in range(4) for w in [weight(i, k)]) for i in range(5))
+            s = ff.Patch(1, (3, 2), flat, poles, (0, 5, 0, 4))
+            self.same(s, (0., .7, 2., 3.1, 5.), 1.2)
+            self.same(s, (1.5,), 3.5)
+            for u, v in ((0., 0.), (2.5, 3.2), (5., 4.)):
+                self.assertEqual(max(abs(x-y) for x, y in zip(s.at(u, v), s.derive(u, v)[0])) < 1e-12, True)
+
+    def test_on_planes_and_what_turns(self):
+        from tools import brep206
+        x, y, z = (.6, .8, 0.), (0., 0., 1.), (.8, -.6, 0.)
+        for kind, radius, minor in ((brep206.PLANE, 0, 0), (brep206.CYLINDER, 7, 0), (brep206.CONE, 7, 0), (brep206.SPHERE, 0, 4), (brep206.TORUS, 9, 2)):
+            self.same(brep206.Surface(1, kind, (1., 2., 3.), x, y, z, float(radius), float(minor), .4, (7., 2.)), (-3., 0., 1.1, 20.), .9)
+
+
 if __name__ == '__main__':
     unittest.main()
