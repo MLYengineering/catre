@@ -229,13 +229,97 @@ class Patch(Derived):
             slope[i+1] += r
         return k-p, row, slope
 
+    @staticmethod
+    def first(flat, p, t):
+        """The same without the derivative."""
+        k = min(max(bisect_right(flat, t)-1, p), len(flat)-p-2)
+        row = [1.]
+        for d in range(1, p+1):
+            last, row = row, [0.]*(d+1)
+            for i in range(d):
+                lo, hi = flat[k-d+1+i], flat[k+1+i]
+                r = last[i]/(hi-lo)
+                row[i] += (hi-t)*r
+                row[i+1] += (t-lo)*r
+        return k-p, row
+
+    def at(self, u, v):
+        i, bu = self.first(self.flat[0], self.degree[0], u)
+        j, bv = self.first(self.flat[1], self.degree[1], v)
+        x = y = z = w = 0.
+        for f, row in zip(bu, self.poles[i:i+len(bu)]):
+            for m, (px, py, pz, pw) in zip(bv, row[j:j+len(bv)]):
+                g = f*m
+                x += g*px
+                y += g*py
+                z += g*pz
+                w += g*pw
+        return x/w, y/w, z/w
+
+    def strip(self, v, held):
+        """Point and normal along u at one v. The poles are added up along v once, and `held` keeps what each u asks for."""
+        j, bv, dv = self.basis(self.flat[1], self.degree[1], v)
+        lanes = {}
+
+        def lane(i):
+            x = y = z = w = a = b = c = d = 0.
+            for m, n, (px, py, pz, pw) in zip(bv, dv, self.poles[i][j:j+len(bv)]):
+                x += m*px
+                y += m*py
+                z += m*pz
+                w += m*pw
+                a += n*px
+                b += n*py
+                c += n*pz
+                d += n*pw
+            lanes[i] = x, y, z, w, a, b, c, d
+            return lanes[i]
+
+        def both(u):
+            if u not in held:
+                held[u] = self.basis(self.flat[0], self.degree[0], u)
+            i, bu, du = held[u]
+            x = y = z = w = a = b = c = d = e = f = g = h = 0.
+            for m, n in zip(bu, du):
+                px, py, pz, pw, qx, qy, qz, qw = lanes.get(i) or lane(i)
+                i += 1
+                x += m*px
+                y += m*py
+                z += m*pz
+                w += m*pw
+                a += n*px
+                b += n*py
+                c += n*pz
+                d += n*pw
+                e += m*qx
+                f += m*qy
+                g += m*qz
+                h += m*qw
+            x, y, z = x/w, y/w, z/w
+            a, b, c, e, f, g = (a-x*d)/w, (b-y*d)/w, (c-z*d)/w, (e-x*h)/w, (f-y*h)/w, (g-z*h)/w
+            return (x, y, z), (b*g-c*f, c*e-a*g, a*f-b*e)
+        return both
+
     def derive(self, u, v):
         i, bu, du = self.basis(self.flat[0], self.degree[0], u)
         j, bv, dv = self.basis(self.flat[1], self.degree[1], v)
-        out = []
-        for a, b in ((bu, bv), (du, bv), (bu, dv)):
-            out.append([sum(x*y*self.poles[i+k][j+m][c] for k, x in enumerate(a) for m, y in enumerate(b)) for c in range(4)])
-        p, pu, pv = out
+        # Row by row along v first, then across. Large solids ask for this a million times.
+        p, pu, pv = [0.]*4, [0.]*4, [0.]*4
+        for f, g, row in zip(bu, du, self.poles[i:i+len(bu)]):
+            x = y = z = w = a = b = c = d = 0.
+            for m, n, (px, py, pz, pw) in zip(bv, dv, row[j:j+len(bv)]):
+                x += m*px
+                y += m*py
+                z += m*pz
+                w += m*pw
+                a += n*px
+                b += n*py
+                c += n*pz
+                d += n*pw
+            for k, q, r in ((0, x, a), (1, y, b), (2, z, c), (3, w, d)):
+                p[k] += f*q
+                pu[k] += g*q
+                pv[k] += f*r
         w = p[3]
         s = tuple(x/w for x in p[:3])
         return s, tuple((x-s[c]*pu[3])/w for c, x in enumerate(pu[:3])), tuple((x-s[c]*pv[3])/w for c, x in enumerate(pv[:3]))
