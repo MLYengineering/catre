@@ -1,0 +1,291 @@
+{
+  "adjacent_unknown_actions": [
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R21",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 12
+    },
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R21",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 12
+    },
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R21",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 12
+    },
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R21",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 12
+    },
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R21",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 12
+    },
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": false,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {},
+      "release": "R19",
+      "same_limits": true,
+      "same_pad_group": true,
+      "same_pad_result": true,
+      "same_sketch_data": true,
+      "same_solid_tuple_ids": true,
+      "same_spacing": true,
+      "same_tool_tuple_ids": true,
+      "separate_solid_after": true,
+      "separate_solid_before": true,
+      "shared_sketch_elements": 2
+    }
+  ],
+  "archived_controls": {
+    "edited_to_reopened": {
+      "CATCGRCont": {
+        "bytes": [
+          6114,
+          6096
+        ],
+        "state": "resized"
+      },
+      "CATMFBRP": {
+        "bytes": 3240,
+        "bytes_changed": 4,
+        "state": "same length"
+      },
+      "CATPrtCont": {
+        "bytes": 15581,
+        "bytes_changed": 486,
+        "state": "same length"
+      },
+      "CGMGeom": {
+        "bytes": 10434,
+        "state": "identical"
+      }
+    },
+    "first_to_resave": {
+      "CATCGRCont": {
+        "bytes": [
+          6059,
+          6025
+        ],
+        "state": "resized"
+      },
+      "CATMFBRP": {
+        "bytes": 3240,
+        "state": "identical"
+      },
+      "CATPrtCont": {
+        "bytes": 14878,
+        "bytes_changed": 413,
+        "state": "same length"
+      },
+      "CGMGeom": {
+        "bytes": 10420,
+        "state": "identical"
+      }
+    },
+    "pad_controls": {
+      "pad_len": {
+        "first_up_to_date": [
+          "true",
+          "false",
+          "true",
+          "true"
+        ],
+        "report_identical": true,
+        "solid_identical": true,
+        "volume_mm3": [
+          120000.0,
+          120000.0,
+          150000.0,
+          150000.0
+        ]
+      },
+      "pad_second": {
+        "first_up_to_date": [
+          "true",
+          "false",
+          "true",
+          "true"
+        ],
+        "report_identical": true,
+        "solid_identical": true,
+        "volume_mm3": [
+          150000.0,
+          150000.0,
+          168000.0,
+          168000.0
+        ]
+      },
+      "pad_sym": {
+        "first_up_to_date": [
+          "true",
+          "false",
+          "true",
+          "true"
+        ],
+        "report_identical": true,
+        "solid_identical": true,
+        "volume_mm3": [
+          240000.0,
+          240000.0,
+          300000.0,
+          300000.0
+        ]
+      },
+      "twin_pad": {
+        "first_up_to_date": [
+          "true",
+          "false",
+          "true",
+          "true"
+        ],
+        "report_identical": true,
+        "solid_identical": true,
+        "volume_mm3": [
+          172131.416529,
+          172131.416529,
+          216931.416529,
+          216931.416529
+        ]
+      }
+    },
+    "stages": [
+      "built",
+      "pending",
+      "updated",
+      "reopened"
+    ]
+  },
+  "cases": {
+    "R19": 6,
+    "R21": 2,
+    "both_driven": 2,
+    "direct_owner_output": 1,
+    "first_direct": 6,
+    "gaps": 8,
+    "initial_pads": 304,
+    "link_and_span_current": 8,
+    "outside": 32,
+    "pad_faces": 83,
+    "read": 811,
+    "span_matches": 8,
+    "unsupported": 74
+  },
+  "digest_sets": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ],
+  "hypothesis": "H-220",
+  "new_catia_run": false,
+  "related_unknown_actions": [
+    {
+      "changed": {
+        "CATCGRCont": true,
+        "CATMFBRP": true,
+        "CATPrtCont": true,
+        "CGMGeom": true
+      },
+      "changed_sketch_elements": {
+        "2DCircle": 3,
+        "2DLine": 3,
+        "2DPoint": 8
+      },
+      "control": "R20",
+      "gap": "R19",
+      "same_limits": true,
+      "same_pad_group": false,
+      "same_pad_result": false,
+      "same_sketch_data": false,
+      "same_solid_tuple_ids": null,
+      "same_spacing": true,
+      "same_tool_tuple_ids": false,
+      "separate_solid_after": true,
+      "separate_solid_before": false,
+      "shared_sketch_elements": 16
+    }
+  ]
+}

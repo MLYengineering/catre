@@ -1,0 +1,55 @@
+{
+  "counts": {
+    "outside": 32,
+    "selected": 917
+  },
+  "families": {
+    "AB": {
+      "bezier_exact": 0,
+      "bezier_fields": 19,
+      "changed_patches": 22,
+      "clipped": 2,
+      "files": 6,
+      "full_hull_exact": 0,
+      "full_hull_fields": 0,
+      "geometry_exact": 0,
+      "geometry_fields": 0,
+      "geometry_group_exact": 0,
+      "geometry_group_fields": 0,
+      "grid_points": 1782,
+      "group_exact": 1,
+      "group_fields": 44,
+      "loops": 22,
+      "subdivision_nodes": 3090,
+      "support_exact": 5,
+      "support_fields": 106,
+      "volumes": 10
+    },
+    "compact": {
+      "bezier_exact": 16,
+      "bezier_fields": 127,
+      "changed_patches": 28,
+      "clipped": 6,
+      "files": 7,
+      "full_hull_exact": 0,
+      "full_hull_fields": 0,
+      "geometry_exact": 0,
+      "geometry_fields": 0,
+      "geometry_group_exact": 0,
+      "geometry_group_fields": 0,
+      "grid_points": 2268,
+      "group_exact": 4,
+      "group_fields": 32,
+      "loops": 28,
+      "subdivision_nodes": 5413,
+      "support_exact": 18,
+      "support_fields": 145,
+      "volumes": 8
+    }
+  },
+  "hypothesis": "H-243",
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ]
+}

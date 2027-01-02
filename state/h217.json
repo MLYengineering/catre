@@ -1,0 +1,374 @@
+{
+  "cases": [
+    {
+      "initial": 40,
+      "release": "R19",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 38,
+          "faces": 40,
+          "kind": "Hole",
+          "mixed_targets": 2,
+          "same": 36,
+          "split_origins": 0,
+          "via_sources": 4
+        },
+        {
+          "absent": 0,
+          "descendants": 38,
+          "faces": 42,
+          "kind": "Hole",
+          "mixed_targets": 2,
+          "same": 36,
+          "split_origins": 0,
+          "via_sources": 4
+        }
+      ]
+    },
+    {
+      "initial": 4,
+      "release": "R21",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 8,
+          "kind": "Shaft",
+          "mixed_targets": 0,
+          "same": 4,
+          "split_origins": 0,
+          "via_sources": 0
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 12,
+          "kind": "Shaft",
+          "mixed_targets": 0,
+          "same": 4,
+          "split_origins": 0,
+          "via_sources": 0
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 15,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 0,
+          "via_sources": 2
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 18,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 0,
+          "via_sources": 2
+        }
+      ]
+    },
+    {
+      "initial": 6,
+      "release": "R19",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 9,
+          "kind": "Pocket",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 28,
+          "faces": 33,
+          "kind": "EdgeFillet",
+          "mixed_targets": 20,
+          "same": 0,
+          "split_origins": 6,
+          "via_sources": 6
+        }
+      ]
+    },
+    {
+      "initial": 9,
+      "listed": true,
+      "release": "R19",
+      "selections": {
+        "FeatureREDGE": 1,
+        "FeatureRSUR": 2,
+        "edges": 21,
+        "exact": 10,
+        "extra": 6,
+        "missing_neighbor": 0,
+        "reached": 9,
+        "selected_edges": 16,
+        "two_faces": 21
+      },
+      "stages": []
+    },
+    {
+      "initial": 4,
+      "release": "R21",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 8,
+          "kind": "Shaft",
+          "mixed_targets": 0,
+          "same": 4,
+          "split_origins": 0,
+          "via_sources": 0
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 12,
+          "kind": "Shaft",
+          "mixed_targets": 0,
+          "same": 4,
+          "split_origins": 0,
+          "via_sources": 0
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 15,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 0,
+          "via_sources": 2
+        },
+        {
+          "absent": 0,
+          "descendants": 4,
+          "faces": 18,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 0,
+          "via_sources": 2
+        }
+      ]
+    },
+    {
+      "consumer_tool": {
+        "distinct": 27,
+        "paths": 32,
+        "same_tag_sources": [
+          {
+            "citing_cells": 0,
+            "holding_results": 1,
+            "in_solid": false,
+            "paths": 2,
+            "shells": 2
+          }
+        ]
+      },
+      "initial": 8,
+      "release": "R19",
+      "stages": [
+        {
+          "absent": 1,
+          "descendants": 8,
+          "faces": 27,
+          "kind": "Shaft",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 1,
+          "via_sources": 5
+        },
+        {
+          "absent": 1,
+          "descendants": 8,
+          "faces": 34,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 1,
+          "via_sources": 5
+        },
+        {
+          "absent": 1,
+          "descendants": 8,
+          "faces": 39,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 2,
+          "split_origins": 1,
+          "via_sources": 5
+        }
+      ]
+    },
+    {
+      "initial": 6,
+      "release": "R19",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 10,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 6,
+          "split_origins": 0,
+          "via_sources": 0
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 20,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 25,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 27,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 31,
+          "kind": "EdgeFillet",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 35,
+          "kind": "EdgeFillet",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        },
+        {
+          "absent": 0,
+          "descendants": 6,
+          "faces": 40,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 5,
+          "split_origins": 0,
+          "via_sources": 1
+        }
+      ]
+    },
+    {
+      "initial": 6,
+      "release": "R19",
+      "stages": [
+        {
+          "absent": 0,
+          "descendants": 10,
+          "faces": 32,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 3,
+          "split_origins": 1,
+          "via_sources": 3
+        },
+        {
+          "absent": 0,
+          "descendants": 11,
+          "faces": 36,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 3,
+          "split_origins": 1,
+          "via_sources": 3
+        },
+        {
+          "absent": 0,
+          "descendants": 11,
+          "faces": 40,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 3,
+          "split_origins": 1,
+          "via_sources": 3
+        },
+        {
+          "absent": 0,
+          "descendants": 11,
+          "faces": 44,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 3,
+          "split_origins": 1,
+          "via_sources": 3
+        },
+        {
+          "absent": 0,
+          "descendants": 11,
+          "faces": 48,
+          "kind": "Pad",
+          "mixed_targets": 0,
+          "same": 3,
+          "split_origins": 1,
+          "via_sources": 3
+        }
+      ]
+    }
+  ],
+  "catia_tested": false,
+  "digest_sets": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ],
+  "hypothesis": "H-217",
+  "totals": {
+    "cases": 8,
+    "last.absent": 1,
+    "last.descendants": 99,
+    "last.mixed_targets": 22,
+    "last.same": 50,
+    "last.split_origins": 8,
+    "last.via_sources": 23,
+    "next.absent": 1,
+    "next.descendants": 76,
+    "next.mixed_targets": 2,
+    "next.same": 60,
+    "next.split_origins": 2,
+    "next.via_sources": 13,
+    "owner_only": 1,
+    "pads": 775,
+    "read": 811,
+    "stages": 27,
+    "starting_cells": 74,
+    "unsupported": 74,
+    "with_consumer": 7
+  }
+}

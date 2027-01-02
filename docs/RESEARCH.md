@@ -351,6 +351,32 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-211](../formats/h211.md) · Offline. A preflight predicts all 472 new identifier warnings on 1,067 edits. Comparing with the original detects all 14 single-marker restorations in A6, including three missed by the single-state check.
 
+[H-215](../formats/h215.md) · Candidate. Following ResultOUT to a Solid gives exact naming and CGM face sets on 1,619/1,627 readable Pad, Pocket and Hole stages in R19–21. Eight Pads lack a naming result for the Solid. In 515 complete comparisons all 36,869 output cells occur in the previous or feature group or cite a source in either. Offline only.
+
+[H-217](../formats/h217.md) · Negative for complete survival. Across 27 steps from seven Pads, 73/74 cells reach the owner output. One stops at a Shaft tool. Three selections account for all nine faces of the eighth Pad. The missing Solid rows remain open.
+
+[H-219](../formats/h219.md) · Established on this selection. Each of the eight gaps has one group pointing to the Pad volume. In 296 controls the separate Pad and Solid groups share all cells and paths below them. A related R19/R20 design has 87 cells in both files and one additional result and group in R20. The cause remains open.
+
+[H-220](../formats/h220.md) · Open for native causality. Measured cap spacing matches both length settings combined on 8/8 single-group Pads. All six adjacent pairs change CGM bytes while the initial Pad spacing and paths stay fixed. The related nine-face parts differ in 14 of 16 sketch elements. A controlled comparison is ready.
+
+[H-227](../formats/h227.md) · A first feature predicts both Solid records with feature metadata on 67/419 controls. With explicit destination metadata 419/419 agree byte for byte. Planar geometry predicts 40 target-only R21 boxes. All 17 missing results remain absent.
+
+[H-230](../formats/h230.md) · On the H-227 inputs the interval check predicts 69/81 older target-only boxes and 63/64 compact boxes. Four paired Rib grids agree at their seams. A common extra margin around the poles fails on all four. Newer row coverage is reported separately.
+
+[H-235](../formats/h235.md) · The feature alone places 39 volumes in 21 files. One file has 17 listed terminal volumes. A full sphere still falls short on four Shafts and no common margin fits eleven trimmed Ribs.
+
+[H-239](../formats/h239.md) · On the integrated reader, 2,022 shown volumes in 839 files trace to their specification owners. Four face paths have no cell. A fitted cap allowance recovers four Shaft boxes. The Rib margin remains open.
+
+[H-241](../formats/h241.md) · All four unnamed cutout faces have distinct predecessors. Report tags exclude the 43 preface-only IDs. The saved loop boxes and projected end planes reproduce twelve Rib boxes byte for byte. One arc allowance is fitted.
+
+[H-243](../formats/h243.md) · Recompute rectangular spline bounds from poles, weights and knots. The new extrema enclose 4,050 development samples and respond to 50 pole moves. The separate native box estimate matches 23/50 loop boxes and 5/18 group boxes.
+
+[H-244](../formats/h244.md) · Recover the remaining 49 spline fields and replay all 50 loop boxes and 18 volume boxes. Screen 60,516 further loop occurrences. Local geometry accepts 14 small moves. The writer blocks five shared targets. Five stress moves give nonpositive volume.
+
+[H-245](../formats/h245.md) · Trace 50 spline occurrences to 68 distinct result groups. Eight reach fillet inputs. Four faces in one part pass a shared edit on two volumes each, with signed volume checks and exact replay in memory.
+
+[H-250](../formats/h250.md) · Follow the picked edge’s own result wire to resolve 15 ambiguous wall pairs. The left face runs against 90 of 92 placed edges. Maker age and sketch directions alone do not predict the order.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

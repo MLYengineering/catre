@@ -245,6 +245,19 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-209 | [Which post-ID number moves with a visibility stamp or an object tail?](H-209.md) |
 | H-210 | [Can the older CGM journals close by record count and by byte length?](H-210.md) |
 | H-211 | [Can we locate a missing update marker before accepting an edit?](H-211.md) |
+| H-215 | [Which faces belong to a feature's stored Solid?](H-215.md) |
+| H-217 | [Where do the eight Pads with missing Solid results lead?](H-217.md) |
+| H-219 | [Does a first Pad need a separate volume for its Solid?](H-219.md) |
+| H-220 | [When can a separate Solid group first be observed?](H-220.md) |
+| H-227 | [Which bytes of a first Solid can the feature predict?](H-227.md) |
+| H-230 | [How much of the first Solid box follows from the older edge intervals?](H-230.md) |
+| H-235 | [Which volume belongs to a first feature without a separate Solid result?](H-235.md) |
+| H-239 | [Which result owns each shown volume?](H-239.md) |
+| H-241 | [What remains outside the shown result join?](H-241.md) |
+| H-243 | [Can a changed spline supply its own limits?](H-243.md) |
+| H-244 | [Which spline support limits survive native packing?](H-244.md) |
+| H-245 | [Can an edit reach another result through a construction?](H-245.md) |
+| H-250 | [What is left on a named edge between walls?](H-250.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |

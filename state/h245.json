@@ -1,0 +1,120 @@
+{
+  "classes": {
+    "02": 138,
+    "04": 113,
+    "05": 11866,
+    "06": 31440,
+    "0e": 222,
+    "13": 5,
+    "15": 24,
+    "16": 9,
+    "18": 18410,
+    "19": 3753,
+    "1d": 9,
+    "20": 2437,
+    "23": 600,
+    "24": 6450,
+    "25": 8199,
+    "27": 655,
+    "28": 643,
+    "29": 3,
+    "2a": 45,
+    "2b": 1103,
+    "2c": 53,
+    "2d": 12,
+    "2e": 1578,
+    "32": 369,
+    "34": 1578,
+    "37": 1574,
+    "39": 2,
+    "3b": 4,
+    "5b": 1299,
+    "5c": 632,
+    "5d": 11866,
+    "5e": 18006,
+    "5f": 8758,
+    "60": 393,
+    "61": 682,
+    "62": 9188,
+    "64": 247,
+    "65": 457
+  },
+  "construction": {
+    "faces": 88,
+    "groups": 157,
+    "shared": 30,
+    "volumes": 111
+  },
+  "contact": {
+    "faces": 469,
+    "groups": 213,
+    "shared": 30,
+    "volumes": 120
+  },
+  "counts": {
+    "distinct_groups": 68,
+    "extra_faces": 50,
+    "extra_groups": 26,
+    "extra_volumes": 9,
+    "files": 13,
+    "fillet_inputs": 8,
+    "negative_controls": 2,
+    "occurrences": 50,
+    "outside": 32,
+    "patches": 49,
+    "records": 142822,
+    "references": 380772,
+    "selected": 917,
+    "trial_features": 4,
+    "trial_files": 1,
+    "trial_groups": 4,
+    "trial_targets": 4,
+    "trial_volumes": 3
+  },
+  "direct": {
+    "faces": 80,
+    "groups": 157,
+    "shared": 30,
+    "volumes": 111
+  },
+  "features": {
+    "EhiBundleSegmentRib": 4,
+    "FeatureFSUR": 18,
+    "FeatureIntersectionEdge": 2,
+    "FeatureREDGE": 2,
+    "FeatureRSUR": 23,
+    "GSMRotate": 2,
+    "Rib": 42,
+    "Slot": 17,
+    "Solid": 103
+  },
+  "hypothesis": "H-245",
+  "one_mm": {
+    "absent": 6,
+    "boxes_changed": 0,
+    "groups": 10,
+    "loop_changed": 0,
+    "opposite": 2,
+    "stored_changed": 0,
+    "volume_changes": 8,
+    "volumes": 8
+  },
+  "refused": {
+    "contact": 18,
+    "derived": 8
+  },
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ],
+  "stress": {
+    "absent": 6,
+    "boxes_changed": 8,
+    "groups": 10,
+    "loop_changed": 4,
+    "opposite": 2,
+    "stored_changed": 4,
+    "volume_changes": 8,
+    "volumes": 8
+  }
+}

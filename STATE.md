@@ -331,6 +331,64 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-250](formats/h250.md).** Use the pick’s result wire to identify
+the edge when the support names admit several pairs. The two
+exceptions in 92 placed cross-feature picks rule out a blanket
+direction assumption. Check end-sensitive consumers before writing
+a new order.
+
+**[H-245](formats/h245.md).** The reference index reaches 68 stored
+groups. Four shared faces in one design pass paired volume changes
+in memory. Eight other targets reach construction inputs and 18
+have additional contacts. Next separate active chart use from shared
+station membership before extending the edit scope.
+
+**[H-244](formats/h244.md).** Intersect two bounds on each span.
+All 49 remaining loop fields now match. The detached writer restores
+50 loop boxes and 21 group boxes for 18 volumes. All 14 one mm pole
+moves pass locally. Five larger moves fail the positive volume check.
+The ownership check blocks five shared targets even for small moves.
+Next trace indirect construction references and check the two trim
+rules on independent cases before extending the writer.
+
+**[H-243](formats/h243.md).** Compute bounds for rectangular rational
+spline patches from geometry. All 50 in-memory pole changes outgrow
+the previous geometric Z limit and yield fresh bounds. The estimated
+native padding recovers 251/300 loop fields and 76/108 volume fields.
+Keep it out of the writer. Next isolate the reductions at interior
+weighted poles and compare the clipped spans separately.
+
+**[H-241](formats/h241.md).** Trace all four cutout faces to their
+source geometry and preserve their null cell keys. For listed groups,
+result tags independently exclude all 43 unallocated entries. Two
+have a plausible cross-file history. Reusing the stored patch bounds
+and projecting the planar ends predicts all twelve first Rib boxes.
+Next vary the shallow arc and regenerate loop bounds from changed
+poles before testing edits.
+
+**[H-239](formats/h239.md).** The counted compact reader closes all
+246 R21 allocation runs. With main at fed824d all 1,716 volume-bearing
+shown groups have complete owner chains. The last nonempty group misses
+915 volume IDs across 118 files. Next isolate the four unnamed faces
+of the A8/B5 cutout and test the cap fit on independent geometries.
+Keep the twelve Rib box rules open.
+
+**[H-235](formats/h235.md).** The 39 single-group features in 21 files
+each have one placed volume. Use the owner's output and shown scope.
+The last listed group misses 16 terminal volumes in one file. Keep the
+missing Solid records absent. The [H-230](formats/h230.md) sphere and
+Rib residuals survive interior tests. Next compare the conservative
+boxes across controlled saves, with explicit destination metadata for
+[H-227](formats/h227.md).
+
+**[H-220](formats/h220.md).** The eight [H-219](formats/h219.md)
+Pads have measured cap separation consistent with the specification.
+The related R19/R20 design changes 14 of 16 sketch elements. Exclude
+it as a save-only control. In the combined test prefer the Pad with a
+direct first length and no following feature. Start each branch with
+a fresh copy. Use the [return comparison](formats/h220.md#reproduce)
+after the save, clean Update and changed-and-restored edit.
+
 **[H-209](formats/h209.md) to [H-211](formats/h211.md).** Compare a
 visibility-only edit with a no-op save to separate the two post-ID
 numbers. For older geometry, check the 34 preface entries absent from

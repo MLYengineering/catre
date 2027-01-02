@@ -342,6 +342,87 @@ These are open questions we raised with other projects. A link records a questio
   plate, A6 and A7. The example uses only Python and synthetic inputs.
   It tests missing update markers before any CATIA run.
 
+### Feature and Solid face sets
+
+* [Coordination in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8280546447)
+  records the [H-215](../formats/h215.md) comparison against H-206,
+  the revised count of equal-size different sets and the eight open Pads.
+  [PR #126](https://github.com/MLYengineering/catre/pull/126) builds on #123.
+* [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8280537171)
+  received a four-byte Pocket to Hole group substitution on synthetic
+  K20. Both groups have four faces. The member IDs catch the swap.
+* [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8280538414)
+  received the identical stored face traces on the synthetic K5.13,
+  A6 and A7 controls. Whether CATIA rebuilds each copy remains open.
+
+* [H-217 follow-up in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8280780884)
+  records the seven downstream chains, the Shaft tool and the three
+  selections on the eighth Pad. [cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8280775452)
+  received the synthetic edge check. The [measured comparison](../formats/h217.md)
+  distinguishes source lists from edge incidence on one E5 layout.
+
+* [H-219 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8281149960)
+  records the [shared volume comparison](../formats/h219.md). The
+  [cadmpeg check](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8281144113)
+  hides a Solid result on the CC0 plate while preserving its second
+  CGM group. All eight observed gaps have just one incoming group.
+
+* [H-220 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8281529468)
+  records the [cap spacing and return protocol](../formats/h220.md).
+  [Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8281521920)
+  received the generated height comparison. No new native session ran.
+* [H-227 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8283899636)
+  compares the [first-Solid record encoder](../formats/h227.md) with
+  two revisions of Geometry's reader. The [R21 relocation control in
+  cadmpeg #3938](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8283861072)
+  changes a group tag while preserving the original volume.
+* [H-230 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8284916134)
+  links the [older chart and station comparison](../formats/h230.md)
+  and its [synthetic arc test](../tools/test_bounds230.py).
+  [Geometry H-233](https://github.com/MLYengineering/catre/issues/18#issuecomment-8284834732)
+  independently checks the orientation signs. The external cadmpeg
+  draft remains unpublished.
+* [H-235 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8285676378)
+  reports the [17-volume counterexample](../formats/h235.md)
+  and [the comparison with Geometry](https://github.com/MLYengineering/catre/issues/18#issuecomment-8285647539)
+  at [1e4bc2a](https://github.com/MLYengineering/catre/commit/1e4bc2a373cbaa22195b8eef79c5b80bdb86b8b5).
+* [H-239 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286837665)
+  traces the [owner of each shown volume](../formats/h239.md).
+  The [compact record comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286666592)
+  and [directory fallback](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286771499)
+  cover previously refused inputs. The [cap fit](https://github.com/MLYengineering/catre/issues/18#issuecomment-8286814532)
+  still needs a new geometry.
+* [H-241 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8288987218)
+  follows [four source paths and the group boxes](https://github.com/MLYengineering/catre/blob/796a3d6b83b96c893c2ac989a78fce3e0f91cf80/formats/h241.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [first Rib comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289043019)
+  and [ID and arc controls](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289164484)
+  distinguish saved data from fitted allowances.
+* [H-243 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8289985261)
+  measures [spline bounds after pole changes](https://github.com/MLYengineering/catre/blob/4d0181a9ea9137570360687093571a07708fc45c/formats/h243.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [knot window test](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290027760)
+  and [geometry comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290129420)
+  give separate counts for calculated extents and saved bytes.
+* [H-244 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290534953)
+  gives the [span calculation and detached writer](https://github.com/MLYengineering/catre/blob/4a8959086d6bdc202dafa7364ae2afbe5ca4d9cd/formats/h244.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [document split](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290666323)
+  separates repeated loops from carriers. The [edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290703146)
+  measure the selected solid before the [ownership check](https://github.com/MLYengineering/catre/issues/18#issuecomment-8290830398)
+  excludes shared geometry.
+* [H-245 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291333184)
+  traces [construction inputs and boundary contacts](https://github.com/MLYengineering/catre/blob/eb3e4a9a290eb062aaf08093a28ca35ec7b0df2b/formats/h245.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [shared edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291411435)
+  and [path comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291466275)
+  account for both face orientations in the same design.
+* [H-250 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302546968)
+  tests [the order of picked walls](https://github.com/MLYengineering/catre/blob/b8f84e8c0c14b38f589ab9561531ed47653a22a2/formats/h250.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [sketch line comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302568108)
+  reports both signs and the perpendicular cases.
+
 ## Source material for reading and writing
 
 | Source | What we used it for | Where to check our work |

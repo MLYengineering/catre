@@ -1,0 +1,12 @@
+{
+  "catia_tested": false,
+  "files": 192,
+  "hypothesis": "H-215",
+  "matched": 787,
+  "matched_faces": 62226,
+  "mismatched": 0,
+  "open_215": 2,
+  "selected": 246,
+  "unsupported": 54,
+  "verified_215": 787
+}
