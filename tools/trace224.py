@@ -52,14 +52,24 @@ class Traces:
             s = next(iter(listed(self.part.link(s, 'AreteInit'))), None)
         return s
 
+    def _plain(self, tree):
+        """A name as a selection holds it. The history puts the `Result` of its domain around a side of a MultiPad."""
+        if not isinstance(tree, tuple) or tree[0] not in ('E', 'S'):
+            return tree
+        inside = []
+        for t in tree[3:]:
+            row = self.part.rows.get(t[1]) if t[0] == 'E' and t[2] is None and len(t) == 4 else None
+            inside.append(self._plain(t[3] if row and self.part.kind(row[1].get('owner')) == 'ExtrusionDomain' else t))
+        return (*tree[:3], *inside)
+
     def cells(self, tree, number):
         """The stored faces that have this name in one result. A face that several became may have gathered more names since."""
         exact, wider = [], []
-        want = children(tree)
+        want = children(self._plain(tree))
         for c in self.part.past['results'][number]['cells']:
             tags = [t for t in self.part.cell_tags.get(c, ()) if self.part.kernel.kind(t) == brep206.FACE]
             try:
-                has = children(self.part.cell_name(c)) if tags else set()
+                has = children(self._plain(self.part.cell_name(c))) if tags else set()
             except Refused:
                 continue
             if has == want:
