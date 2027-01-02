@@ -119,8 +119,9 @@ with several positions, fillets with two radii and limits that are not flat are 
 edges, centre lines, a section at any place, a frame and a title block. Sheet and scale follow the size of the part or are chosen. The dimensions come from the
 faces: overall sizes, steps and the places of holes from one edge, diameters, radii and threads, each once. A turned part has its diameters side by side and
 its holes on their circle. What finds no room is counted below the preview. It saves PDF, SVG and DXF (R12, lengths on the paper). Two other readers, ezdxf and MuPDF,
-open the files without a complaint. CATIA imports DXF as a drawing, and no such file was tried there. Dimensions cannot be moved or added by hand yet, and tolerances and
-surface marks are missing.
+open the files without a complaint. CATIA imports DXF as a drawing, and no such file was tried there. **Add dimension** takes two places or a circle, and where the number stands decides
+whether it runs level, upright or along both. A click on a number adds a tolerance such as ±0.1 or H7, or takes the dimension away. All of it is kept with the
+design. A dimension whose place is gone after a change is left out and counted. Surface marks, welds and tolerances of form are missing.
 
 ## FreeCAD
 

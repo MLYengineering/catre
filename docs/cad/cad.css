@@ -104,7 +104,16 @@ dialog::backdrop{background:#0b152855}
 dialog.broad{width:min(1280px,96vw)}
 .draft{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
 .paper{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:200px}
+.paper{position:relative}
 .paper svg{display:block;width:100%;height:auto}
+.paper .over{position:absolute;inset:0}
+.over rect{fill:transparent;stroke:none;cursor:pointer}
+.over rect:hover{fill:#2a5bd71f}
+.over rect.on{fill:#2a5bd738}
+.over.adding{cursor:crosshair}
+.over .snap{fill:#e06c00;stroke:none}
+.over .ring{fill:none;stroke:#e06c00;stroke-width:.7}
+.held{min-height:112px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:10px 0;padding:10px 0}
 @media(max-width:860px){.draft{grid-template-columns:minmax(0,1fr)}}
 dialog table{width:100%;border-collapse:collapse}
 dialog td,dialog th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}

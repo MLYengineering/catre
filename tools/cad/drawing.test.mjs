@@ -49,3 +49,17 @@ test('the three files hold the sheet', () => {
 test('what finds no room for a dimension is counted', () => {
   const comb = n => Array.from({ length: n }, (_, i) => ({ kind: 'pocket', name: `P${i}`, plane: 'XY', from: 12, to: 20, profile: rect(-35 + 10 * i, -25, 4, 50) })); assert.equal(sheet(seen([B, ...comb(2)])).left, 0); assert.equal(sheet(seen([B, ...comb(4)])).left, 3); assert.equal(sheet(seen([B, ...comb(4)]), { dimensions: false }).left, 0);
 });
+const { runs } = await lib('drawing');
+test('dimensions by hand, their tolerances, and those that are put away', () => {
+  const d = seen([B, hole('H', 10, 5, 12)]), P = [[-40, -25], [40, 25]], own = [{ id: 'a', view: 'top', kind: 'free', a: P[0], b: P[1], off: [5, 20] }, { id: 'b', view: 'top', kind: 'h', a: P[1], b: P[0], off: [0, 9] }, { id: 'c', view: 'top', kind: 'round', c: [10, 5], r: 6, full: true, off: [20, 20] }];
+  const s = sheet(d, { own, after: { a: '±0.1', c: ' H7', 'front:h:-40:40': '±0.2' }, hide: ['front:v:0:20', 'top:o:Ø12'] }), by = id => s.items.find(i => i.id === id); assert.equal(s.lost, 0);
+  assert.equal(by('a').text, `${Math.round(Math.hypot(80, 50) * 1000) / 1000}±0.1`); near(by('a').turn, Math.atan2(50, 80) * 180 / Math.PI, 1e-4); assert.equal(by('b').text, '80'); assert.equal(by('c').text, 'Ø12 H7'); assert.equal(by('front:h:-40:40').text, '80±0.2');
+  assert.ok(!by('front:v:0:20') && !by('top:o:Ø12')); assert.ok(toDXF(s).includes('%%p0.1') && toPDF(s).includes('\\2610.1') && toSVG(s).includes('rotate(-32.'));
+  // Each tip of an arrow lies on the place it measures, moved square to the line.
+  const q = s.P.top(P[0]), line = s.items.filter(i => i.w === 'dimension' && i.t === 'line'); assert.ok(line.some(l => Math.abs(l.a[1] - l.b[1]) < 1e-9 && Math.abs(Math.min(l.a[0], l.b[0]) - q[0]) < 1e-6 && Math.abs(l.a[1] - s.P.top(P[1])[1] - 9) < 1e-6));
+});
+test('a dimension whose place is gone is left out and counted', () => {
+  const own = [{ id: 'a', view: 'top', kind: 'h', a: [-40, -25], b: [40, -25], off: [0, -40] }, { id: 'b', view: 'top', kind: 'round', c: [10, 5], r: 6, full: true, off: [20, 20] }, { id: 'c', view: 'right', kind: 'h', a: [0, 0], b: [1, 0], off: [0, 0] }];
+  const s = sheet(seen([{ ...B, profile: rect(-40, -25, 90, 50) }, hole('H', 10, 5, 12)]), { own }); assert.equal(s.lost, 2); assert.ok(!s.items.some(i => i.id === 'a') && s.items.some(i => i.id === 'b'));
+});
+test('where the number stands says which way a dimension runs', () => { const p = [0, 0], q = [10, 6]; assert.deepEqual([runs(p, q, [5, 20]), runs(p, q, [5, -3]), runs(p, q, [30, 3]), runs(p, q, [5, 3]), runs(p, [10, 0], [30, 2]), runs(p, [0, 10], [2, 30])], ['h', 'h', 'v', 'free', 'h', 'v']); });
