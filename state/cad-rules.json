@@ -208,6 +208,18 @@
    "source": "h197"
   },
   {
+   "id": "sketch-curve-stored",
+   "operation": "sketch",
+   "field": "DataBloc of R7Imported3DGeometry, Imported3DArc, 2DUnspec, 2DFrozenSpline",
+   "reads": "from, to, 1. The shape is in the stored result of the sketch: edges on a plane with o, h and v of the sketch, which run from the first number to the second",
+   "writes": "not studied. Draw the curve instead",
+   "level": "counted",
+   "designs": 18,
+   "producers": 8,
+   "against": 0,
+   "source": "h248"
+  },
+  {
    "id": "pad-rev",
    "operation": "pad",
    "field": "Rev",

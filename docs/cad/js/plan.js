@@ -463,7 +463,7 @@ export function toFeatures(plan) {
     const m = made.get(t.feature);
     if (t.face === 'stored') return `${m.id}:${t.tag}`;
     // The same face of a copy in a row, a ring or a mirror. Which place comes next in two directions is not known.
-    if (t.copy) { const { copy: [p, i], ...own } = t, q = made.get(p); if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}.${i}`; }
+    if (t.copy) { const { copy: [p, i, ...rest], ...own } = t, q = made.get(p); if (rest.length) own.copy = rest; if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}${q.whole ? '' : `.${i}`}`; }
     if (!t.face) throw new Error('a face without a name');
     if (t.face !== 'side') return ['wall', 'head', 'sink', 'seat', 'bottom'].includes(t.face) ? `${m.id}:${t.face}:1` : `${m.id}:${(m.both ? ['first', 'last'] : ['start', 'end'])[(t.face === 'end') === !m.swapped ? 1 : 0]}`;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5, E = m.entities, P = id => { const e = E.find(q => q.id === id); return [e.x, e.y]; }, ends = t.at?.map(m.map), ring = t.circle || t.ellipse, tip = q => q.pts ? [q.pts[0], q.pts[q.pts.length - 1]] : [q.p1, q.p2];
@@ -491,7 +491,7 @@ export function toFeatures(plan) {
   // The same for what a feature made, or for a copy of it, which a mirror or ring turned.
   const went = ({ feature, copy }, n) => {
     if (!copy) return since(feature, n);
-    const [name, i] = copy, o = by.get(name); if (!['rectpattern', 'circpattern', 'mirror'].includes(o?.kind)) return null;
+    const [name, i] = copy, o = by.get(name); if (copy.length > 2) return null; if (!['rectpattern', 'circpattern', 'mirror'].includes(o?.kind)) return null;
     const to = since(feature, plan.operations.indexOf(o)), on = since(name, n), axis = a => ['X', 'Y', 'Z'].map(x => +(x === a));
     const place = o.kind === 'rectpattern' ? q => q : o.kind === 'mirror' ? MOVES.symmetry({ at: o.frame ? [o.frame[0], cross(o.frame[1], o.frame[2])] : PLANES[o.plane] ? [[0, 0, 0], PLANES[o.plane].n] : (w => [w.o, w.n])(frameOf({ plane: o.plane }, by)) }) : MOVES.rotate({ line: o.line || [[0, 0, 0], axis(o.axis)], angle: i * (o.step ?? 360 / o.count) });
     return to && on && (q => on(place(to(q))));
@@ -519,7 +519,7 @@ export function toFeatures(plan) {
     if (op.kind === 'shell') { out.push({ id, type: 'shell', name: op.name, thickness: op.inside, outside: op.outside, faces: faces() }); return; }
     // A plane or an axis that lies anywhere becomes a plane that is fixed where it is.
     const fixed = (o, n) => { const own = AXES.find(([q]) => dist(n, PLANES[q].n) < 1e-9 && Math.hypot(...o) < 1e-9)?.[0]; if (own) return own; const q = fresh('f'); out.push({ id: q, type: 'plane', name: free(), mode: 'fixed', at: o, normal: n }); return q; };
-    if (op.kind === 'mirror') { made.set(op.name, { id }); out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : refer(op.plane), features: (op.features || []).map(q => made.get(q).id) }); return; }
+    if (op.kind === 'mirror') { made.set(op.name, { id, whole: !op.features?.length }); out.push({ id, type: 'mirror', name: op.name, plane: op.frame ? fixed(op.frame[0], cross(op.frame[1], op.frame[2])) : refer(op.plane), features: (op.features || []).map(q => made.get(q).id) }); return; }
     // What moves the whole solid. About another point, a scaling is one about the origin and a shift.
     if (op.kind === 'translate') { const [dx, dy, dz] = op.by; out.push({ id, type: 'translate', name: op.name, dx, dy, dz }); return; }
     if (op.kind === 'rotate') { out.push({ id, type: 'rotate', name: op.name, axis: fixed(...op.line), angle: op.angle }); return; }

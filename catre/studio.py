@@ -1348,7 +1348,7 @@ def read(raw):
                 turned.add(op['name'])
         if len(out) > before:
             if kind in ('Pocket', 'Hole') and idle is not True and _ends(doc, s, 6) and not all('next' in op for op in out[before:]):
-                notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything')
+                notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything. The stored solid decides')
             count.append((s, len(out)-before))
             if kind in ('Pad', 'Pocket', 'Shaft', 'Groove', 'Hole'):
                 sketched.append((s, kind, [op['name'] for op in out[before:]]))
@@ -1705,6 +1705,10 @@ def _curves(doc, home, leave=()):
         doc.curves = sketch197.Part(doc.spec)
     leave = {*leave, *forms224.twins(doc.curves, home)}
     found = sketch197.outlines(doc.curves, home, leave)
+    if found['unread']:
+        from tools import drawn248
+        if drawn248.give(doc, home, found['unread']):
+            found = sketch197.outlines(doc.curves, home, leave)
     return forms224.untied(doc.curves, found) if found['branch'] else found
 
 
@@ -1748,6 +1752,13 @@ def _drawn(doc, elements, name):
             held = [[x, y], [x+a*cos(turn), y+a*sin(turn)], [x-b*sin(turn), y+b*cos(turn)]]
             if sketch197.whole(c.numbers):
                 return dict(ellipse=held)
+        if getattr(c, 'pieces', None):
+            for what, held in c.pieces[::way]:
+                held = [list(p) for p in held[::way]]
+                points.append(held[0])
+                edges.append([what, *(held[1] if what == 'arc' else held[1:-1])])
+            last = None
+            continue
         if c.kind == 'polyline':
             run = [*c.numbers, c.end] if c.end != c.numbers[-1] else list(c.numbers)
             run = run[::way]

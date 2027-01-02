@@ -93,6 +93,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | byte 30 of the 52 byte description | kind of the constraint, 15 kinds have a name | the complete row of each kind | **checked** | not counted apart | [H-191](../formats/h191.md) `constraints191 recipe` |
 | kind 2c | the value is always the radius. CstAttr_Dimension 1 shows it as a diameter | Tolerance and Range with CstAttr_Dimension 1 | **counted** | not counted apart | [H-191](../formats/h191.md) |
 | ellipse | DataBloc holds x, y, turn, r1, r2, t0, t1, s | the same | **counted** | 12 | [H-197](../formats/h197.md) |
+| DataBloc of R7Imported3DGeometry, Imported3DArc, 2DUnspec, 2DFrozenSpline | from, to, 1. The shape is in the stored result of the sketch: edges on a plane with o, h and v of the sketch, which run from the first number to the second | not studied. Draw the curve instead | **counted** | 18 | [H-248](../formats/h248.md) |
 
 ### pad
 

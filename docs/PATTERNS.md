@@ -254,6 +254,13 @@ With 0, the common form, each copy takes away only the piece that the Hole or
 Pocket itself cut. With 1 it cuts anew with the whole tool.
 [Five designs decide](../formats/h196.md), three producers.
 
+## A curve without a shape · look at the stored sketch
+
+Curves taken from a face, from another feature or frozen hold only where they
+begin and end. CATIA keeps the finished sketch in `CGMGeom`, in the coordinates
+of the sketch, with [every one of these curves](../formats/h248.md). 64 of 65
+were found, 18 designs of 8 producers.
+
 ## Coming
 
 Names of faces on Holes, Shafts and Grooves (H-213), and whole files with
