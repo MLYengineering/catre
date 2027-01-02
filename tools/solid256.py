@@ -20,6 +20,7 @@ How the row looks, who leads to it, and what the other streams hold is in format
 import argparse
 from collections import defaultdict
 import json
+from math import cos, dist, sin
 from pathlib import Path
 import struct
 
@@ -85,17 +86,69 @@ def common(op, a, b):
     return first & second
 
 
-def between(op, a, b, what):
-    """Refuses two faces that do not tell one edge. CATIA then also says what limits the piece, and how is not understood."""
-    n = len(common(op, a, b))
-    demand(n, f'{what}: faces {a} and {b} of {op["name"]} do not meet')
-    demand(n == 1, f'{what}: faces {a} and {b} of {op["name"]} share {n} edges, and which one is meant has a name that is read, not written')
+def _edge(op, e):
+    held = op['solid']['edges']
+    return held[str(e)] if str(e) in held else held[e]
 
 
-def left(op, a, b):
+def _outward(s, p):
+    """The normal of a surface out of the material at a point on it."""
+    demand(s['kind'] != 'patch', 'a piece of an edge beside a free surface is read, not written')
+    if s['kind'] == 'plane':
+        return _unit(s['axis'])
+    axis, w = _unit(s['axis']), [x-y for x, y in zip(p, s['at'])]
+    high = sum(x*y for x, y in zip(w, axis))
+    flat = [x-high*z for x, z in zip(w, axis)]
+    if s['kind'] == 'sphere':
+        n = _unit(w)
+    elif s['kind'] == 'torus':
+        n = _unit([x-s['radius']*y for x, y in zip(w, _unit(flat))])
+    else:
+        n = [cos(s['angle'])*x-sin(s['angle'])*z for x, z in zip(_unit(flat), axis)]      # the angle of a cylinder is 0
+    return n if s['outside'] else [-x for x in n]
+
+
+def _runs(op, e, a, b):
+    """Does the edge go from its start to its end as CATIA counts, with face a on the left?"""
+    from tools import body232
+    from tools.brep206 import cross, dot
+    start, end, way = _edge(op, e)
+    data = op['solid']['points']
+    p, q = (data[str(v)] if str(v) in data else data[v] for v in (start, end))
+    demand(not way or 'poles' not in way, 'a piece of an edge that is no line and no arc is read, not written')
+    edge = body232.Edge(0, 1, way and body232.Arc(tuple(way['centre']), tuple(_unit(way['axis'])), way['radius']))
+    near, middle, far = (body232.along(body232.Body({0: tuple(p), 1: tuple(q)}, {}, []), edge, t) for t in (.499, .5, .501))
+    n, m = (_outward(op['solid']['faces'][t-1][0], middle) for t in (b, a))
+    size = dot(cross(n, m), [y-x for x, y in zip(near, far)])
+    demand(abs(size) > 1e-6*dist(near, far), 'which way an edge runs where its faces meet smoothly is not known')
+    return size > 0
+
+
+def _told(op, a, b, piece=None):
+    """The edges that two faces share and that end at the faces of `piece`: those at the begin and those at the end. The edge runs along the normal
+    of the second face times that of the first, as CATIA has it with the first on the left (H-190). Faces of other features are not asked."""
+    def around(corner):
+        return {n for n in range(1, len(op['solid']['faces'])+1) if any(corner in _edge(op, e)[:2] for ring in loops(op, n) for e, _ in ring)}-{a, b}
+    out, both = [], common(op, a, b)
+    for e in sorted(both):
+        ends = _edge(op, e)[:2] if piece is None or _runs(op, e, a, b) else _edge(op, e)[1::-1]
+        if all(t['tag'] in around(v) for v, refs in zip(ends, piece or ()) for t in refs if t.get('face') == 'stored' and t['feature'] == op['name']):
+            out.append(e)
+    return out
+
+
+def meant(op, a, b, piece, what):
+    """Refuses two faces, with those the piece ends at, that do not tell one edge."""
+    demand(common(op, a, b), f'{what}: faces {a} and {b} of {op["name"]} do not meet')
+    n = len(_told(op, a, b, piece))
+    demand(n, f'{what}: faces {a} and {b} of {op["name"]} have no such piece')
+    demand(n == 1, f'{what}: faces {a} and {b} of {op["name"]} share {n} edges. `pieces` has to say by the faces at its ends which one is meant')
+
+
+def left(op, a, b, piece=None):
     """Does the first of both faces stand on the left of their edge? It is the face that runs along the edge against the way the edge is
     stored: 147 of 149 edges in 10 public designs of 3 producers, and the other two share two edges."""
-    edge, = common(op, a, b)
+    edge, = _told(op, a, b, piece)
     return not next(way for ring in loops(op, a) for e, way in ring if e == edge)
 
 
@@ -104,7 +157,7 @@ def spots(op, tag):
     data, out = op['solid'], []
     surface = data['faces'][tag-1][0]
     for e in {e for ring in loops(op, tag) for e, _ in ring}:
-        a, b, way = data['edges'][str(e)] if str(e) in data['edges'] else data['edges'][e]
+        a, b, way = _edge(op, e)
         out += [data['points'][str(v)] if str(v) in data['points'] else data['points'][v] for v in (a, b)]
         if way and 'poles' in way:
             out += way['poles']
@@ -161,8 +214,9 @@ def same(a, b):
     return count(a) == count(b) and abs(v-w) < max(1., abs(v))*1e-6 and abs(s-t) < max(1., s)*(2e-5 if free else 1e-6) and max(abs(x-y) for x, y in zip(p, q)) < 1e-3
 
 
-def counted(ops):
-    """Operations as they were read, with every face of a solid called by its number, as in a plan that is written."""
+def counted(plan):
+    """A plan as it was read, with every face of a solid called by its number, as in a plan that is written."""
+    ops = plan['operations']
     number = {op['name']: {f['tag']: n for n, f in enumerate((f for shell in op['solid']['shells'] for f in shell), 1)}
               for op in ops if op['kind'] == 'solid' and 'shells' in op.get('solid', {})}
 
@@ -172,7 +226,7 @@ def counted(ops):
                 x = dict(x, tag=number[x['feature']].get(x['tag']))
             return {k: v if k == 'solid' else led(v) for k, v in x.items()}
         return [led(v) for v in x] if isinstance(x, (list, tuple)) else x
-    return [led(op) for op in ops] if number else ops
+    return dict(plan, operations=[led(op) for op in ops], **({'places': led(plan['places'])} if 'places' in plan else {})) if number else plan
 
 
 # ---------------------------------------------------------------- the rows

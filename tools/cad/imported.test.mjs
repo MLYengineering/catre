@@ -64,3 +64,18 @@ test('every face of the plain data says where it is from', () => {
   const shape = made(rod(0, 0, 12, 30)), d = neutral(K, K.explore(shape, 'SOLID')[0]), kinds = K.faces(shape).map(f => K.faceInfo(f).kind);
   assert.deepEqual(d.faces.map(([s], i) => [s.kind, kinds[d.from[i]]]), d.faces.map(([s]) => [s.kind, s.kind])); assert.equal(d.from.length, 4);
 });
+test('two faces that share two edges, and one piece of them', () => {
+  // A notch in the middle of an edge parts it, and the top and the front stay one face each.
+  const U = brep(box(0, 0, 40, 30, 20), { ...box(15, -1, 10, 6, 21, 12), kind: 'pocket', name: 'B' }), S = K.oc.BRepToolsWrapper.Read(U), names = K.faces(S).map((_, i) => `i:${i}`), t = K.topology({ shape: S, names });
+  const k = t.edges.findIndex(e => Math.hypot(...K.edgeInfo(e).at.map((x, i) => x - [7.5, 0, 20][i])) < 1e-6), { p1, at, p2 } = K.edgeInfo(t.edges[k]);
+  const p = round([solid(U), { id: 'f', type: 'fillet', name: 'F', radius: 2, edges: [{ k: 'edge', f: t.sides[k].map(i => names[i]).sort(), at, on: [[p1, at, p2]], one: true }] }], V - 10 * 5 * 8 - (4 - Math.PI) * 15, ['solid', 'fillet']);
+  assert.ok(p.operations[1].edges.length === 1 && p.places.F[0].bounds.ends.some(q => q.length));
+});
+test('the same in a hollow edge, which runs the other way', () => {
+  const U = brep(box(0, 0, 40, 30, 10), { ...box(0, 0, 20, 30, 20, 10), name: 'B' }, { ...box(20, 10, 5, 10, 15, 10), name: 'C' }), S = K.oc.BRepToolsWrapper.Read(U), names = K.faces(S).map((_, i) => `i:${i}`), t = K.topology({ shape: S, names });
+  for (const y of [5, 25]) {
+    const k = t.edges.findIndex(e => Math.hypot(...K.edgeInfo(e).at.map((x, i) => x - [20, y, 10][i])) < 1e-6), { p1, at, p2 } = K.edgeInfo(t.edges[k]);
+    const p = round([solid(U), { id: 'f', type: 'fillet', name: 'F', radius: 2, edges: [{ k: 'edge', f: t.sides[k].map(i => names[i]).sort(), at, on: [[p1, at, p2]], one: true }] }], 12000 + 6000 + 250 + (4 - Math.PI) * 10, ['solid', 'fillet']);
+    assert.ok(p.places.F[0].bounds.ends.some(q => q.length));
+  }
+});

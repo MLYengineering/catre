@@ -63,6 +63,39 @@ def apart(*data):
     return out
 
 
+def solid_of(*outlines):
+    """A solid of flat faces, each given by its corners with the material on the left, seen from outside."""
+    points, edges, faces = {}, {}, []
+    for ring in outlines:
+        names = [points.setdefault(tuple(map(float, p)), len(points)+1) for p in ring]
+        row = []
+        for a, b in zip(names, names[1:]+names[:1]):
+            back = edges.get((b, a))
+            row.append((back, False) if back else (edges.setdefault((a, b), len(edges)+1), True))
+        n = [sum((p[i-2]-q[i-2])*(p[i-1]+q[i-1]) for p, q in zip(ring, ring[1:]+ring[:1])) for i in range(3)]
+        faces.append((body232.plane(tuple(map(float, ring[0])), tuple(n)), [row]))
+    return solid256.plain(body232.Body({n: p for p, n in points.items()}, {n: body232.Edge(a, b, None) for (a, b), n in edges.items()}, faces))
+
+
+def flat(data, axis, at=None):
+    """The number of a flat face: its normal, or the height above the origin along it too."""
+    want = [x and x/abs(x) for x in axis]
+    high = max(map(abs, axis)) if at is None and max(map(abs, axis)) > 1 else at
+    return next(n for n, (s, _) in enumerate(data['faces'], 1) if max(abs(a-b) for a, b in zip(s['axis'], want)) < 1e-9 and (high is None or abs(sum(a*b for a, b in zip(s['at'], want))-high) < 1e-9))
+
+
+NOTCH = solid_of(
+    [(0, 0, 20), (15, 0, 20), (15, 5, 20), (25, 5, 20), (25, 0, 20), (40, 0, 20), (40, 30, 20), (0, 30, 20)], [(0, 0, 0), (0, 30, 0), (40, 30, 0), (40, 0, 0)],
+    [(0, 0, 0), (40, 0, 0), (40, 0, 20), (25, 0, 20), (25, 0, 12), (15, 0, 12), (15, 0, 20), (0, 0, 20)], [(15, 0, 12), (25, 0, 12), (25, 5, 12), (15, 5, 12)],
+    [(15, 0, 12), (15, 5, 12), (15, 5, 20), (15, 0, 20)], [(25, 0, 12), (25, 0, 20), (25, 5, 20), (25, 5, 12)], [(15, 5, 12), (25, 5, 12), (25, 5, 20), (15, 5, 20)],
+    [(40, 0, 0), (40, 30, 0), (40, 30, 20), (40, 0, 20)], [(0, 30, 0), (0, 30, 20), (40, 30, 20), (40, 30, 0)], [(0, 0, 0), (0, 0, 20), (0, 30, 20), (0, 30, 0)])
+STEP = solid_of(
+    [(0, 0, 0), (0, 30, 0), (40, 30, 0), (40, 0, 0)], [(0, 0, 20), (20, 0, 20), (20, 30, 20), (0, 30, 20)], [(0, 0, 0), (0, 0, 20), (0, 30, 20), (0, 30, 0)], [(40, 0, 0), (40, 30, 0), (40, 30, 10), (40, 0, 10)],
+    [(0, 0, 0), (40, 0, 0), (40, 0, 10), (20, 0, 10), (20, 0, 20), (0, 0, 20)], [(0, 30, 0), (0, 30, 20), (20, 30, 20), (20, 30, 10), (40, 30, 10), (40, 30, 0)],
+    [(20, 0, 10), (40, 0, 10), (40, 30, 10), (20, 30, 10), (20, 20, 10), (25, 20, 10), (25, 10, 10), (20, 10, 10)], [(20, 0, 10), (20, 10, 10), (20, 10, 15), (20, 20, 15), (20, 20, 10), (20, 30, 10), (20, 30, 20), (20, 0, 20)],
+    [(20, 10, 15), (25, 10, 15), (25, 20, 15), (20, 20, 15)], [(25, 10, 10), (25, 20, 10), (25, 20, 15), (25, 10, 15)], [(20, 10, 10), (25, 10, 10), (25, 10, 15), (20, 10, 15)], [(20, 20, 10), (20, 20, 15), (25, 20, 15), (25, 20, 10)])
+
+
 class Written(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -128,6 +161,41 @@ class Written(unittest.TestCase):
         uses = [{u.edge: u.forward for q in f.loops for u in q.uses} for f in found]
         edge, = uses[0].keys() & uses[1].keys()
         self.assertEqual((uses[0][edge], uses[1][edge]), (False, True))
+
+    def test_one_piece_by_the_faces_at_its_ends(self):
+        # A notch parts the edge between the top and the front. In a step a block parts the hollow edge between the floor and the wall.
+        for data, a, b in ((NOTCH, (0, 0, 20), (0, -1, 0)), (STEP, (0, 0, 10), (1, 0, 0))):
+            one, two = flat(data, a), flat(data, b, 20 if data is STEP else None)
+            edges = solid256.common(dict(solid=data), one, two)
+            self.assertEqual(len(edges), 2)
+            op, seen = dict(kind='solid', name='Import', solid=data), set()
+            with self.assertRaisesRegex(studio.Refused, 'share 2 edges'):
+                studio.write(plan([op, dict(FILLET, edges=[[on(one), on(two)]])]))
+            for e in edges:
+                corners = [data['points'][str(v)] for v in data['edges'][str(e)][:2]]
+                way = corners if solid256._runs(op, e, one, two) else corners[::-1]
+                piece = [[on(n)] for p in way for n in range(1, len(data['faces'])+1) if n not in (one, two) and p in [data['points'][str(v)] for ring in data['faces'][n-1][1] for k, _ in ring for v in data['edges'][str(k)][:2]]]
+                self.assertEqual(len(piece), 2)
+                raw, _ = studio.write(plan([op, dict(FILLET, edges=[[on(one), on(two)]], pieces=[piece])]))
+                self.assertEqual({k: v for k, v in solid256.check(raw).items() if v and k != 'leads'}, {})
+                part = names190.Part.read(raw)
+                label = next(s for s in part.rows if part.kind(s) == 'BrpIRedge')
+                number = lambda s: int(part.stored(s)[2])
+                left, right = (number(names190.listed(part.link(part.link(label, n), '_Support'))[0]) for n in ('_LeftSupport', '_RightSupport'))
+                begin, end = (number(names190.listed(part.link(label, n))[0]) for n in ('_BeginLimits', '_EndLimits'))
+                # Asked of the stored solid: left is the face that runs the edge against its way, and the edge begins as its two normals say.
+                book, solid = brep206.walk(built226.streams(raw)['CGMGeom'][0]), studio.read(raw)[0]['operations'][0]['solid']
+                h = brep206.shape(book, brep206.solid(book, solid['tags'][0]))
+                faces = [f for shell in h.solid.shells.values() for f in shell]
+                runs = lambda n: {u.edge: u.forward for q in faces[n-1].loops for u in q.uses}
+                at = lambda n: {v for k in runs(n) for v in (h.solid.edges[k].start, h.solid.edges[k].end)}
+                hit = [k for k in runs(left).keys() & runs(right).keys() if {h.solid.edges[k].start, h.solid.edges[k].end} & at(begin) and {h.solid.edges[k].start, h.solid.edges[k].end} & at(end)]
+                self.assertEqual((len(hit), runs(left)[hit[0]]), (1, False))
+                first, last = (h.places[next(v for v in (h.solid.edges[hit[0]].start, h.solid.edges[hit[0]].end) if v in at(n))] for n in (begin, end))
+                out = [data['faces'][n-1][0]['axis'] for n in (right, left)]
+                self.assertGreater(brep206.dot(brep206.cross(*out), [q-p for p, q in zip(first, last)]), 0)
+                seen.add(hit[0])
+            self.assertEqual(len(seen), 2)
 
     def test_planted_faults_are_found(self):
         raw = self.made['two'][0]

@@ -52,8 +52,11 @@ build, and 14 go back as they are. Against the other two stand a face of a body 
 have all their names, as Corpus counted them in 132 edges of R21. Edges of a Shaft have the earlier side on the left, as 206 of 225 do (Codex). For an edge between two
 features no rule was found in 132 picks ([#126](https://github.com/MLYengineering/catre/pull/126), H-250): the older feature is written on the left, and the program says so. The same goes for edges at
 holes and grooves. A face of a hole is named by the line of its section that makes it, which is how public parts are read.
-**Of 366 public designs that open right, 258 went back before the edges of shafts, grooves and holes were written** (Corpus, 2 January 2027). Next reasons: bodies, which Corpus
-writes, an imported solid among features (16, written since [H-256](../formats/h256.md)), and an edge whose two faces share another one (6). No file of this kind was opened in CATIA.
+One piece of an edge that
+is divided is written with the faces at its ends, as 35 edges of R21 hold them (Codex). Beside a round or
+a chamfer the other face keeps the side it had in the pick before, in 128 of 128 edges of R21 (Codex).
+**Of 366 public designs that open right 298 go back as the tree they had, 81 %**, with the bodies that Corpus writes (2 January 2027, before the edges of holes and grooves and the
+pieces of edges). First against the others: an imported solid among features (16, written since [H-256](../formats/h256.md)), a piece of an edge (6), a face without a name (5). No file of this kind was opened in CATIA.
 
 ## Open, by what it would bring
 
