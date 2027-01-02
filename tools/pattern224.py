@@ -258,12 +258,14 @@ def _read(rows, s, name, place):
     # A 3 in Site.Posj is a place like any other, in 8 of 8 designs by the solid (H-199). H-196 took it for an empty one.
     demand(not size('AngleXY'), 'it is turned as a whole')
     if rect:
-        demand(size('Nu') == 1 and size('i') == 1, 'the feature it repeats is not its first place')
+        demand(size('Nu') == 1 and size('Nv') in (1, None), 'its places are counted in a way that is not known')
+        stands = [int(size('i') or 1), int(size('j') or 1)]                # *Position of object in pattern*, counted from 1
         demand(not own(s, 'StaggerChoice'), 'its rows are staggered')
         from tools import forms224
         line, sense, step, count, more = rows.link(s, 'Line1'), own(s, 'Sens1'), size('Step1'), size('Nb1'), size('Nb2')
         demand(count*more > 1, 'it has one place only')
-        new = dict(kind='rectpattern', name=name, items=items)
+        demand(1 <= stands[0] <= count and 1 <= stands[1] <= max(more, 1), 'the feature it repeats stands outside its places')
+        new = dict(kind='rectpattern', name=name, items=items, **({} if stands == [1, 1] else {'at': stands}))
         known = True
         if line in rows.rows and rows.kind(line) == 'GSMPlane' and rows.rows[line]['role'] in ('xy-plane', 'yz-plane'):
             axis = {'xy': 'X', 'yz': 'Y'}[rows.rows[line]['role'][:2]]
@@ -307,7 +309,9 @@ def _read(rows, s, name, place):
     words = {True: 'check', False: 'either'}
     if abs(abs(count*step)-360) < ROUND:
         return new if len(where) < 2 else dict(new, **{words[sure]: where})
-    demand(sense in (0, 1) and size('AngularPosition') == 1, 'its sense or its first place is not in a known form')
+    place_ = int(size('AngularPosition') or 1)
+    demand(sense in (0, 1) and 1 <= place_ <= count, 'its sense or its first place is not in a known form')
+    new = dict(new, **({} if place_ == 1 else {'at': place_}))
     # 1 turns to the right about the direction or the outward normal, 0 to the left (H-199, 9 designs and 1).
     step = (step if sense else -step)*(TURN or 1)
     turns = [{}, dict(step=-step)]

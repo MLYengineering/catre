@@ -44,13 +44,13 @@ export const FEATURES = {
   thickness: { label: 'Thickness', make: () => ({ faces: [], thickness: 2 }), fields: [{ key: 'faces', kind: 'refs', label: 'Flat faces', want: { face: true } }, num('thickness', 'Thickness')] },
   mirror: { label: 'Mirror', make: () => ({ plane: 'YZ', features: [] }), fields: [{ key: 'plane', kind: 'plane', label: 'Mirroring element' }, { key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }] },
   rectpattern: {
-    label: 'Rectangular pattern', short: 'RectPattern', make: () => ({ features: [], dir1: 'X', count1: 2, step1: 20, dir2: '', count2: 1, step2: 20 }),
-    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'dir1', kind: 'axis', label: 'First direction' }, num('count1', 'Instances', ''), num('step1', 'Spacing'), { key: 'flip1', kind: 'bool', label: 'Reverse first' },
-      { key: 'dir2', kind: 'axis', label: 'Second direction', none: true }, num('count2', 'Instances', '', { when: f => f.dir2 }), num('step2', 'Spacing', 'mm', { when: f => f.dir2 }), { key: 'flip2', kind: 'bool', label: 'Reverse second', when: f => f.dir2 }, { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
+    label: 'Rectangular pattern', short: 'RectPattern', make: () => ({ features: [], dir1: 'X', count1: 2, step1: 20, at1: 1, dir2: '', count2: 1, step2: 20, at2: 1 }),
+    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'dir1', kind: 'axis', label: 'First direction' }, num('count1', 'Instances', ''), num('step1', 'Spacing'), num('at1', 'Place of the object', ''), { key: 'flip1', kind: 'bool', label: 'Reverse first' },
+      { key: 'dir2', kind: 'axis', label: 'Second direction', none: true }, num('count2', 'Instances', '', { when: f => f.dir2 }), num('step2', 'Spacing', 'mm', { when: f => f.dir2 }), num('at2', 'Place of the object', '', { when: f => f.dir2 }), { key: 'flip2', kind: 'bool', label: 'Reverse second', when: f => f.dir2 }, { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
   },
   circpattern: {
-    label: 'Circular pattern', short: 'CircPattern', make: () => ({ features: [], axis: 'Z', count: 6, mode: 'full', angle: 360 }),
-    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'axis', kind: 'axis', label: 'Reference axis' }, num('count', 'Instances', ''), { key: 'mode', kind: 'choice', label: 'Parameters', options: [['full', 'Instances over an angle'], ['step', 'Angular spacing']] }, num('angle', 'Angle', '°'), { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
+    label: 'Circular pattern', short: 'CircPattern', make: () => ({ features: [], axis: 'Z', count: 6, mode: 'full', angle: 360, at1: 1 }),
+    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'axis', kind: 'axis', label: 'Reference axis' }, num('count', 'Instances', ''), num('at1', 'Place of the object', ''), { key: 'mode', kind: 'choice', label: 'Parameters', options: [['full', 'Instances over an angle'], ['step', 'Angular spacing']] }, num('angle', 'Angle', '°'), { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
   },
   body: { label: 'Body', make: () => ({}), fields: [], text: f => f.body ? 'What you build from here on belongs to the body it names.' : 'A new, empty body. What you build from here on belongs to it. It may stay beside the others. To go on in another body, right click that one in the tree. Add, Remove and Intersect lead back to the PartBody.' },
   booladd: { label: 'Add', make: () => ({ body: '' }), fields: [{ key: 'body', kind: 'body', label: 'Body to add' }] },
