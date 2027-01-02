@@ -49,7 +49,7 @@ class Rule:
 
 def rules():
     order = session225.ORDER
-    later = tuple(k for k in order if k[0] in 'CDFH' or k in ('R3', 'R4'))
+    later = tuple(k for k in order if k[0] in 'CDFHPM' or k in ('R3', 'R4'))
     return (Rule('control_failed', 'none_held', ('A0',), tuple(k for k in order if k != 'A0'), 'A0 is a part CATIA took before, so the setting is another one'),
             Rule('stored_body_failed', 'any', ('A1',), ('R1', 'R2', 'I1', 'I2'), 'the stored body of ours was not taken in a part that is known'),
             # R1 has one record for its wall, as most native parts, and I1 has planes alone. Both can still hold.

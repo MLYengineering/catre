@@ -161,9 +161,9 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Mode | 1 length and angle, 0 two lengths | the first ribbon holds the sizes, each ribbon names one edge | **counted** | not counted apart | [H-194](../formats/h194.md) |
-| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one | left and right are the order of the label | **checked** | 17 and 19, 1 against | [H-199](../formats/h199.md) |
+| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one, and Angle stands at its end. That counts at 45 degrees too: where the two faces do not meet at a right angle the chamfer is not the same on both | left and right are the order of the label | **checked** | 17 and 19, 1 against | [H-199](../formats/h199.md) |
 | ReferenceFace on all edges of a face | 0: Length1 on that face, 1: on the neighbour | the same, and try it in CATIA first | **lead** | 1 and 5 | [H-199](../formats/h199.md) |
-| three even chamfers at a square corner | they run on to a point half the length from each face. Open CASCADE puts a flat triangle there | nothing to write, the modeller differs | **lead** | 3 | [H-199](../formats/h199.md) |
+| three even chamfers at a square corner | they run on to a point half the length from each face. Open CASCADE puts a flat triangle there, which takes c^3/12 more. One edge after the other it gives the point | nothing to write, the modeller differs | **lead** | 3 | [H-199](../formats/h199.md) |
 
 ### fillet
 
@@ -201,6 +201,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Nu, Nv | the place of the first one. The rows i and j are not | 1, and Posj the two counts, then -1 for each other place | **lead** | 2 | [H-199](../formats/h199.md) |
 | 3 in Site.Posj | a copy stands there as at any other place. H-196 took it for an empty place, from the rows alone, and was wrong | -1, CATIA writes that nearly always | **checked** | 8 | [H-199](../formats/h199.md) |
 | Item, no ListSpec | one feature is repeated, there are no copies | the shortest form | **counted** | not counted apart | [H-196](../formats/h196.md) |
+| DesignIntent, also of a UserPattern | 0: each copy of a Hole or Pocket takes away the piece that the feature itself cut, and no more, also where more material stands. 1: each copy cuts anew with the whole tool. They differ only where the tool leaves the material | 0 is the common form, 267 designs against 43. Write 1 where the whole tool is meant | **lead** | 2 and 3 | [H-196](../formats/h196.md) |
 
 ### rectpattern, circpattern, mirror
 

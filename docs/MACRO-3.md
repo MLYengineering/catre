@@ -5,7 +5,7 @@ whether and when it goes to a tester. Nothing here has run in CATIA.**
 
 [Order and stop rules](SESSION-3.md) · [Parts and targets](../tools/session225.py) · [Macro](../tools/macro225.py) · [Second session](SESSION-2.md)
 
-30 small parts, one folder, one report. All but the first are written by our
+33 small parts, one folder, one report. All but the first are written by our
 own tools and were never opened in CATIA.
 
 ## Conditions
@@ -71,7 +71,7 @@ then, and it goes on without the edit.
 | A0 does not do all it should, edit and reopening included | Everything else is left out. The macro says `Stopped` |
 | A1 fails | R1, R2, I1 and I2 are left out. It goes on with B1 |
 | A2 alone fails | R2 and I2 are left out. R1 and I1 hold no such wall |
-| B1, B2 and B3 all fail | R4, R3 and all of C, D, F and H are left out |
+| B1, B2 and B3 all fail | R4, R3 and all of C, D, F, H, M and P are left out |
 | F1 fails | F2 is left out |
 
 A part fails if a step gives an error, if it crashes, or if volume or centroid
