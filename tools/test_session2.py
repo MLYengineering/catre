@@ -583,7 +583,7 @@ class EngineTests(TestCase):
         env = dict(os.environ, WINEDEBUG='-all')
         done = subprocess.run([*cls.command, '//nologo', cls.native(script), *args], capture_output=True,
                               text=True, timeout=600, env=env, cwd=cls.work)
-        return done.stdout
+        return done.stdout or done.stderr          # a script that does not compile says so there
 
     def run_macro(self, name, scenario='', prepare=None, again=False):
         folder = self.work/name
