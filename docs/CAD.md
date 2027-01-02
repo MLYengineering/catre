@@ -37,7 +37,7 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Dress-up | edge fillet with one radius or two, tritangent fillet between flat faces, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
 | Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
 | Bodies | further bodies, side by side or combined by add, remove and intersect, split at a plane. A right click on a body in the tree goes on working in it |
-| Reference | planes at an offset or an angle, between two planes, tangent to a round face, normal to an edge, through two lines or a circle, origin planes and axes |
+| Reference | planes at an offset or an angle, between two planes, tangent to a round face, normal to an edge, through two lines or a circle, through three corners, parallel through a corner, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
 | Opens | its own designs, CATPart (pads, pockets, holes and the features it writes, otherwise [its stored solid](../formats/h206.md)), FreeCAD, SolidCraft, STEP |
 | Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture, [drawing](#drawings) as PDF, DXF and SVG |

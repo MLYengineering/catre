@@ -281,6 +281,11 @@ export class Kernel {
   // A quick look before a distance is measured.
   near(t, k, p) { const e = t.edgeInfo[k], e0 = 2e-3; return e.kind === 'line' ? dist(p, e.p1) < e.length + e0 && Math.hypot(...cross(sub(p, e.p1), e.d)) < e0 : e.kind !== 'circle' || Math.abs(dist(p, e.c) - e.r) < e0; }
   findEdge(body, ref) { return this.findEdges(body, ref)[0]; }
+  // The place of a corner. It goes by the faces that meet there, and where several have the same ones by where it lay. CATIA names a picked corner so too.
+  corner(body, ref) {
+    const t = this.topology(body), all = body.corners ??= t.edgeInfo.reduce((list, e, k) => { if (!e.full) for (const p of [e.p1, e.p2]) { const on = list.find(q => dist(q.at, p) < 1e-5) || (list.push({ at: p, f: new Set() }), list.at(-1)); this.edgeNames(body, k).forEach(n => on.f.add(n)); } return list; }, []).map(q => ({ at: q.at, f: [...q.f].sort() }));
+    const key = ref.f?.join('|'), far = q => ref.at ? dist(q.at, ref.at) : 0, one = list => list.sort((a, b) => far(a) - far(b))[0], hit = one(all.filter(q => q.f.join('|') === key)) || ref.at && one(all.filter(q => far(q) < 1e-4)); if (!hit) throw new Error('a corner that was selected is no longer there'); return hit.at;
+  }
   // Selected edges, with every edge of a selected face.
   pickedEdges(body, refs) {
     const t = this.topology(body), out = new Set();
@@ -505,7 +510,7 @@ export class Kernel {
 
   // The body that holds a face or an edge. A sketch, a limit or a direction may stand on any body, the current one first.
   host(ref, state) {
-    const all = [state.body, ...Object.values(state.bodies)].filter(Boolean), find = ref.k === 'edge' ? 'findEdge' : 'findFace'; if (!all.length) throw new Error(`the ${ref.k} is not there`);
+    const all = [state.body, ...Object.values(state.bodies)].filter(Boolean), find = { edge: 'findEdge', vertex: 'corner' }[ref.k] || 'findFace'; if (!all.length) throw new Error(`the ${ref.k} is not there`);
     for (const q of [{ ...ref, at: undefined }, ref]) for (const b of all) try { this[find](b, q); return b; } catch { /* the next one */ }
     return all[0];
   }
@@ -537,6 +542,9 @@ export class Kernel {
       const [ref] = f.round || []; need(ref, 'a round face is needed'); const on = this.host(ref, state), i = this.topology(on).faceInfo[this.findFace(on, ref)], p = this.plane(f.ref, state); need(i.kind === 'cylinder', 'the face has to be a cylinder');
       need(Math.abs(dot(i.d, p.n)) < 1e-7, 'the axis of the round face has to run along the reference plane'); return { ...p, o: add(p.o, mul(p.n, dot(sub(i.o, p.o), p.n) + (f.reverse ? -i.r : i.r))) };
     }
+    const spots = (f.corners || []).map(r => this.corner(this.host(r, state), r));
+    if (f.mode === 'through') { need(spots.length, 'a corner is needed'); const p = this.plane(f.ref, state); return { ...p, o: add(p.o, mul(p.n, dot(sub(spots[0], p.o), p.n))) }; }
+    if (f.mode === 'points') { need(spots.length === 3, 'three corners are needed'); const n = cross(sub(spots[1], spots[0]), sub(spots[2], spots[0])); need(len(n) > 1e-6, 'the three corners lie in one line'); return frameFor(spots[0], mul(unit(n), f.reverse ? -1 : 1)); }
     const refs = f.edges || [];
     if (f.mode === 'normal') {
       need(refs.length === 1, 'one edge is needed'); const { on, k } = edge(refs[0]), c = new this.oc.BRepAdaptor_Curve(this.edges(on.shape)[k]), a = c.FirstParameter(), b = c.LastParameter(), share = V(f.share ?? 50, 'place') / 100, N = 400, at = Array.from({ length: N + 1 }, (_, i) => this.xyz(c.Value(a + (b - a) * i / N))); need(share >= 0 && share <= 1, 'the place on the edge lies between 0 and 100 %');
@@ -663,7 +671,7 @@ export class Kernel {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
           state.planes[f.id] = frameFor(x.o, turn(p.n));
-        } else if (['middle', 'tangent', 'normal', 'lines'].includes(f.mode)) state.planes[f.id] = this.laid(f, state, V);
+        } else if (['middle', 'tangent', 'normal', 'lines', 'points', 'through'].includes(f.mode)) state.planes[f.id] = this.laid(f, state, V);
         else {
           const p = this.plane(f.ref, state), d = V(f.offset ?? 0, 'offset') * (f.reverse ? -1 : 1);
           state.planes[f.id] = { ...p, o: add(p.o, mul(p.n, d)) };
@@ -1094,7 +1102,10 @@ export class Kernel {
   }
   // The edges that go on smoothly from the picked ones belong to them.
   chained(body, picked) {
-    const t = this.topology(body), ix = this.index(t.edges), out = new Set(picked); for (const k of picked) try { const op = new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational); op.Add(1e-3, t.edges[k]); for (let c = 1; c <= op.NbContours(); c++) for (let n = 1; n <= op.NbEdges(c); n++) { const i = ix.of(op.Edge(c, n)); if (i >= 0) out.add(i); } } catch { /* it stands alone */ } ix.free(); return [...out];
+    const t = this.topology(body), near = (p, q) => dist(p, q) < 1e-5, out = [...picked], ways = new Map(), tips = k => { if (!ways.has(k)) { const e = t.edgeInfo[k]; if (e.full) ways.set(k, []); else { const c = new this.oc.BRepAdaptor_Curve(t.edges[k]), at = (x, s) => { const p = new this.oc.gp_Pnt(), d = new this.oc.gp_Vec(); c.D1(x, p, d); return { p: this.xyz(p), d: unit([d.X(), d.Y(), d.Z()].map(y => s * y)) }; }; ways.set(k, [at(c.FirstParameter(), -1), at(c.LastParameter(), 1)]); } } return ways.get(k); };
+    // From each end to the edge that leaves it the same way and lies between faces that go on as smoothly.
+    for (let i = 0; i < out.length; i++) for (const a of tips(out[i])) for (let k = 0; k < t.edges.length; k++) { if (out.includes(k) || t.sides[k].length < 2) continue; if (tips(k).some(b => near(a.p, b.p) && dot(a.d, b.d) < -1 + 1e-7) && t.sides[k].some(f => t.sides[out[i]].includes(f)) && this.bend(body, k) === this.bend(body, out[i])) out.push(k); }
+    return out;
   }
   // Rounds and chamfers made by hand: the section goes along each edge, and where the edge ends it runs on as far as the face there, carried on. So CATIA ends
   // them (Corpus, designs 277 and 183, both to the last digit it stores). null where an edge is not plain, or where three rounds meet in a corner.
@@ -1107,7 +1118,7 @@ export class Kernel {
       const q = plain.get(k), { e, bend } = q, to = bend < 0 ? cuts : adds, at = p => face(this.sectionAt(body, k, q, p, a, b, round)), turned = (p, angle) => new this.oc.BRepPrimAPI_MakeRevol(at(p), new this.oc.gp_Ax1(this.pnt(e.c), this.dir(mul(e.d, Math.sign(angle) || 1))), Math.abs(angle), false).Shape();
       // Both legs have to end on their faces, or behind a wall that ends the edge. Else the size is too large.
       const walls = [...new Set(t.sides.flatMap((r, j) => tips(k).some(p => tips(j).some(x => near(p, x))) ? r : []))].filter(i => !q.faces.includes(i)).map(i => t.faceInfo[i]).filter(g => g.kind === 'plane'), behind = p => walls.some(g => dot(sub(p, g.at), g.n) * dot(sub(e.at, g.at), g.n) < 0);
-      const mid = this.sectionAt(body, k, q, e.at, a, b, round); if (![0, 1].every(i => behind(mid.P[i + 1]) || this.gap(new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(mid.P[i + 1])).Vertex(), t.faces[q.faces[i]]) < 1e-5)) return null;
+      const mid = this.sectionAt(body, k, q, e.at, a, b, round); if (![0, 1].every(i => { if (behind(mid.P[i + 1])) return true; const p = new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(mid.P[i + 1])).Vertex(); return [t.faces[q.faces[i]], ...t.faces].some(f => this.gap(p, f) < 1e-5); })) return null;
       if (e.full) { to.push(named(new this.oc.BRepPrimAPI_MakeRevol(at(e.p1), new this.oc.gp_Ax1(this.pnt(e.c), this.dir(e.d)), false).Shape(), k)); continue; }
       // From the first end to the second, through the middle.
       let span = null; if (e.kind === 'circle') { const g = unit(sub(e.p1, e.c)), x = Math.atan2(dot(cross(g, sub(e.at, e.c)), e.d), dot(g, sub(e.at, e.c))); span = Math.sign(x) * e.length / e.r; }
