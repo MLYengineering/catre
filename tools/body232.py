@@ -7,8 +7,8 @@
     made = write(body)                 records of the stream, and the tag of every face, edge and corner
     body = neutral(shape)              from a body that tools.brep206 placed, or from a solid of Open CASCADE
 
-Plain data are what any kernel holds: corners, edges that are lines or arcs, faces on planes, cylinders, cones
-and tori, and loops. Loops run with the material on the left when seen from outside. What follows from that is
+Plain data are what any kernel holds: corners, edges that are lines, arcs or splines, faces on planes, cylinders,
+cones, tori, spheres and spline patches, and loops. What is no line and no arc is laid by tools.free249. Loops run with the material on the left when seen from outside. What follows from that is
 worked out here and is no input: charts, chart curves, parameters, stations, which loop is the outer one, the
 signs of H-206, the box. What a caller says twice has to agree, or `Open` says what does not. All in mm.
 
@@ -28,12 +28,12 @@ from tools import brep206
 from tools.brep206 import CIRCLE, LINE, Open, Pcurve, add, cross, dot, need
 
 TOLERANCE = 1e-3                   # mm. The length tolerance CATIA writes at the end of the stream
-CODES = dict(plane=brep206.PLANE, cylinder=brep206.CYLINDER, cone=brep206.CONE, torus=brep206.TORUS)
+CODES = dict(plane=brep206.PLANE, cylinder=brep206.CYLINDER, cone=brep206.CONE, torus=brep206.TORUS, sphere=brep206.SPHERE, patch=0x34)
 TERMINAL = b'\xea\x0f'             # 4074. In our files the same number stands in the foot of the stream
 MARGIN = .1                        # of the stored box, as in native groups
 
-Surface = namedtuple('Surface', 'kind at axis radius minor angle outside')
-Edge = namedtuple('Edge', 'start end arc')                # arc: None for a line, or an Arc
+Surface = namedtuple('Surface', 'kind at axis radius minor angle outside net', defaults=(None,))      # net: a free249.Spline, of a patch
+Edge = namedtuple('Edge', 'start end arc')                # arc: None for a line, an Arc, or a free249.Spline
 Arc = namedtuple('Arc', 'centre axis radius')             # from start to end against the clock about its axis
 Body = namedtuple('Body', 'points edges faces')           # {id: xyz}, {id: Edge}, [(Surface, [[(edge id, forward), ...], ...])]
 
@@ -56,6 +56,45 @@ def cone(at, axis, radius, angle, outside):
 def torus(at, axis, radius, minor, outside):
     """Radius of the circle on which the tube runs, and of the tube. outside: the material lies in the tube."""
     return Surface('torus', at, axis, radius, minor, 0., outside)
+
+
+def sphere(at, axis, radius, outside):
+    """Any axis will do. Another one is taken where this one runs through the face, or leaves its edges askew."""
+    return Surface('sphere', at, axis, radius, 0., 0., outside)
+
+
+def patch(degree, knots, many, poles, weights=None, outside=True):
+    """A spline surface. Degree, knots and how often each counts are pairs, for u and for v. Poles are rows of u, each a row of v.
+
+    outside: dS/du x dS/dv points out of the material."""
+    from tools.free249 import Spline
+    return Surface('patch', (0., 0., 0.), (0., 0., 1.), 0., 0., 0., outside,
+                   Spline(tuple(degree), tuple(map(tuple, knots)), tuple(map(tuple, many)),
+                          tuple(tuple(map(tuple, row)) for row in poles), weights and tuple(map(tuple, weights))))
+
+
+def given(data):
+    """A body from what docs/cad/js/neutral.js gives, which JSON can hold.
+
+    data: points {id: xyz}, edges {id: [start, end, None or {centre, axis, radius} or {degree, knots, many, poles}]}, and faces
+    [[surface, [[[edge, forward], ...], ...]]]. A surface has kind, at, axis, radius, minor, angle and outside. That of a sphere
+    has its radius there. A patch has kind, degree, knots, many, poles, weights where one is not 1, and outside."""
+    spot = lambda v: tuple(float(x) for x in v)
+
+    def shape(q):
+        if not q:
+            return None
+        if 'poles' in q:
+            return free249().spline(q['degree'], spot(q['knots']), q['many'], [spot(p) for p in q['poles']], q.get('weights'))
+        return Arc(spot(q['centre']), unit(spot(q['axis']), 'a direction'), float(q['radius']))
+
+    def surface(q):
+        if q['kind'] == 'patch':
+            return patch(q['degree'], [spot(k) for k in q['knots']], q['many'], [[spot(p) for p in row] for row in q['poles']],
+                         q.get('weights') and [spot(row) for row in q['weights']], bool(q['outside']))
+        return Surface(q['kind'], spot(q['at']), unit(spot(q['axis']), 'a direction'), *(float(q[k]) for k in ('radius', 'minor', 'angle')), bool(q['outside']))
+    return Body({int(k): spot(v) for k, v in data['points'].items()}, {int(k): Edge(a, b, shape(q)) for k, (a, b, q) in data['edges'].items()},
+                [(surface(q), [[(e, bool(forward)) for e, forward in ring] for ring in loops]) for q, loops in data['faces']])
 
 
 # Records -------------------------------------------------------------------------------------
@@ -154,6 +193,12 @@ def findings(h, book):
 
 # Charts --------------------------------------------------------------------------------------
 
+def free249():
+    """Spheres, patches and edges of other shapes. That module builds on this one."""
+    from tools import free249 as free
+    return free
+
+
 def unit(v, what):
     size = sqrt(dot(v, v))
     need(isfinite(size) and size > 1e-9, what)
@@ -181,7 +226,7 @@ def sweep(body, e):
 
 
 def along(body, e, t):
-    """The point at the part t of an edge, from its start."""
+    """The point at the part t of a line or an arc, from its start."""
     p, q = body.points[e.start], body.points[e.end]
     if e.arc is None:
         return tuple(a+t*(b-a) for a, b in zip(p, q))
@@ -195,6 +240,10 @@ class Chart:
     """The surface of a face with a chart whose normal is the one of the body, or runs against it in a bore."""
     def __init__(self, s, points):
         need(s.kind in CODES, f'surface {s.kind}')
+        self.tips, self.lines, self.grid = (), ((), ()), []
+        if s.kind == 'patch':
+            self._free(s)
+            return
         z, at, angle, self.tip = unit(s.axis, 'direction of a surface'), tuple(map(float, s.at)), s.angle, False
         brep206.sound(*at, s.radius, s.minor)
         self.kind, self.flip = CODES[s.kind], not s.outside and s.kind != 'plane'
@@ -220,11 +269,26 @@ class Chart:
             minor = s.minor
             need(radius > 0 and minor > 0, 'radius')
             scale = radius, minor
+        elif s.kind == 'sphere':
+            need(radius > TOLERANCE, 'radius')
+            radius, minor, scale = 0., radius, (radius, radius)
         x = across(z)
         self.s = brep206.Surface(0, self.kind, at, x, unit(cross(z, x), 'direction'), z, radius, minor, tilt, scale)
+        if s.kind in ('sphere', 'cone'):
+            self.tips = free249().tips(self)
+            self.lines = ((), (0.,)) if s.kind == 'sphere' else self.lines
+
+    def _free(self, s):
+        self.s = free249().patch(s.net)
+        self.kind, self.flip, self.tip = CODES['patch'], not s.outside, False
+        self.lines = self.s.domain[:2], self.s.domain[2:]
+        self.tips = free249().tips(self)
+        self.room = free249().room(self)
 
     def to(self, p):
         """Chart coordinates of a point, the angles within half a turn of 0."""
+        if self.kind == CODES['patch']:
+            return free249().nearest(self.s, p, self.grid, self.room)
         s, w = self.s, add(p, self.s.origin, -1)
         a, b, h = dot(w, s.x), dot(w, s.y), dot(w, s.z)
         if self.kind == brep206.PLANE:
@@ -238,6 +302,8 @@ class Chart:
 
     def near(self, p, at):
         """The same, in the turn that lies next to `at`. The tip of a cone has the u from which it is reached."""
+        if self.kind == CODES['patch']:
+            return free249().seek(self.s, p, at, self.room)
         if self.tip and abs(self.to(p)[1]) < TOLERANCE:
             return at[0], self.to(p)[1]
         return tuple(c if t is None else c+t*round((a-c)/t) for c, a, t in zip(self.to(p), at, self.s.turns))
@@ -246,14 +312,17 @@ class Chart:
         """How far an edge runs in the chart of a round surface, from its start to its end."""
         s, a, b = self.s, self.to(body.points[e.start]), self.to(body.points[e.end])
         if e.arc is None:
-            need(self.kind != brep206.TORUS, 'a line on a torus')
+            if self.kind == brep206.TORUS:
+                raise Askew('a line on a torus')
             return 0., b[1]-a[1]
         way, same = sweep(body, e), dot(e.arc.axis, s.z)
         if abs(same) > 1-1e-9:
             return (way if same > 0 else -way)*s.scale[0], 0.
-        need(self.kind == brep206.TORUS and abs(same) < 1e-9, 'an arc that is no circle around the axis of its surface')
+        if self.kind != brep206.TORUS or abs(same) > 1e-9:
+            raise Askew('an arc that is no circle around the axis of its surface')
         up = dot(e.arc.axis, cross(add(e.arc.centre, s.origin, -1), s.z))
-        need(abs(up) > 1e-9, 'an arc that is no circle around the tube')
+        if abs(up) < 1e-9:
+            raise Askew('an arc that is no circle around the tube')
         return 0., (way if up > 0 else -way)*s.scale[1]
 
 
@@ -295,6 +364,21 @@ def face(body, i):
     for ring in loops:
         for (e, w), (f, v) in zip(ring, ring[1:]+ring[:1]):
             need(corner(e, not w) == corner(f, v), f'a loop of face {i} is open')
+    if surface.kind in ('sphere', 'patch') or any(isinstance(body.edges[e].arc, free249().Spline) for ring in loops for e, _ in ring):
+        return free249().face(body, i)
+    try:
+        return _laid(body, i)
+    except Askew:                           # an arc or a line that is no line of this chart
+        return free249().face(body, i)
+
+
+class Askew(Open):
+    """An edge that runs askew over its wall."""
+
+
+def _laid(body, i):
+    surface, loops = body.faces[i]
+    corner = lambda e, forward: body.edges[e].start if forward else body.edges[e].end
     chart = Chart(surface, [body.points[corner(*u)] for ring in loops for u in ring])
     out, home = [], None
     for ring in loops:
@@ -324,6 +408,14 @@ def face(body, i):
     outer = [q for q in out if q[0] > 0]
     need(len(outer) == 1 and sum(q[0] for q in out) > 0, f'the loops of face {i} do not run as its side says')
     return chart, [row for _, row in sorted(out, key=lambda q: q[0] < 0)]
+
+
+def charted(body):
+    """`face` of every face, as a free249.Charts. Edges of other shapes have their curves only once both faces are known."""
+    free, rows = free249(), [face(body, i) for i in range(len(body.faces))]
+    if any(c.kind == free.TRACE for _, loops in rows for row in loops for _, _, c, _, _ in row):
+        return free.settle(body, rows)
+    return free.Charts(rows)
 
 
 def area(row):
@@ -513,7 +605,9 @@ def check(body):
         need(e.start in points and e.end in points, f'edge {name} ends in no corner')
         need(e.start != e.end, f'edge {name} is closed, cut it in two')
         need(dist(points[e.start], points[e.end]) > TOLERANCE, f'edge {name} is too short')
-        if e.arc:
+        if isinstance(e.arc, free249().Spline):
+            free249().Way(body, name)
+        elif e.arc:
             c, z, r = e.arc
             need(r > TOLERANCE and abs(dot(z, z)-1) < 1e-9, f'arc {name}')
             for p in (points[e.start], points[e.end]):
@@ -542,9 +636,12 @@ def check(body):
 
 def extent(body, charts):
     """The box of the body itself. Round edges and the back of a tube reach beyond the corners."""
-    held = list(body.points.values())
-    for e in body.edges.values():
+    held, free = list(body.points.values()), free249()
+    for name, e in body.edges.items():
         if e.arc is None:
+            continue
+        if isinstance(e.arc, free.Spline):
+            held += free.furthest(body, name)
             continue
         x, whole = unit(add(body.points[e.start], e.arc.centre, -1), 'arc'), sweep(body, e)
         for k in range(3):
@@ -555,7 +652,11 @@ def extent(body, charts):
                     p = add(e.arc.centre, way, s*e.arc.radius)
                     if turn(p, e.arc, x) % tau < whole:
                         held.append(p)
-    for chart, loops in charts:
+    for i, (chart, loops) in enumerate(charts):
+        if i in getattr(charts, 'free', ()):
+            if chart.kind in (brep206.SPHERE, brep206.TORUS, CODES['patch']):
+                held += free.widest(chart, loops)
+            continue
         if chart.kind != brep206.TORUS:
             continue                        # the other walls are straight one way and reach no further than their edges
         s, ends = chart.s, [c.at(t) for row in loops for _, _, c, a, b in row for t in (a, b)]
@@ -576,7 +677,9 @@ def extent(body, charts):
 
 def _curve(j, name, surface, c, a, b):
     lo, hi = sorted((a, b))
-    if c.kind == CIRCLE:
+    if c.kind == brep206.JET:
+        j.add(name, c.kind, [surface], free249().jet(c), False)
+    elif c.kind == CIRCLE:
         j.add(name, CIRCLE, [surface], doubles(*c.a, c.radius, lo, hi)+b'\1'+doubles((lo+hi)/2-pi*c.radius), False)
     elif c.b == (0., 1.):
         j.add(name, LINE, [surface], struct.pack('<H', 1)+doubles(c.a[0], lo, hi), False)
@@ -588,13 +691,15 @@ def _curve(j, name, surface, c, a, b):
 
 def _surface(j, name, chart, loops):
     s = chart.s
+    if s.kind in (brep206.SPHERE, CODES['patch']):
+        j.add(name, s.kind, (), free249().surface(s, loops), False)
+        return
     zero = sum(1 << i for i, q in enumerate((*s.x, *s.y)) if q == 0)
     way = doubles(*(q for q in (*s.x, *s.y) if q))
     if s.kind == brep206.PLANE:
         j.add(name, s.kind, (), doubles(*s.origin)+bytes([0xc0 | zero])+way, False)
         return
-    ends = [c.at(t) for row in loops for _, _, c, a, b in row for t in (a, b)]
-    (u0, u1), (v0, v1) = ((min(p[i] for p in ends), max(p[i] for p in ends)) for i in (0, 1))
+    (u0, u1), (v0, v1) = free249().reach(loops)
     if s.kind == brep206.CYLINDER:
         data = doubles(*s.origin)+bytes([zero])+way+doubles(s.radius, u0, u1, v0, v1)+b'\3'+doubles((u0+u1)/2-pi*s.radius)
     else:
@@ -613,9 +718,9 @@ def write(body, terminal=TERMINAL):
     points, edges, faces = body
     need(len(terminal) == 2, 'terminal')
     check(body)
-    charts = [face(body, i) for i in range(len(faces))]
+    charts = charted(body)
     for i, (chart, loops) in enumerate(charts):
-        wrong = crossing(body, chart, loops)
+        wrong = None if charts.along else crossing(body, chart, loops)      # free249 asks before it gives an edge its curves
         need(not wrong, f'face {i}: {wrong}')
     uses = defaultdict(list)
     for i, (chart, loops) in enumerate(charts):
@@ -635,20 +740,29 @@ def write(body, terminal=TERMINAL):
     # Two chart curves of one edge: first = shift + k * second. The first one is also the parameter in space.
     maps, roster = {}, defaultdict(list)
     for e, ((one, s, c, a, b), (two, t, d, p, q)) in uses.items():
+        roster[edges[e].start].append(f'station {e} a')
+        roster[edges[e].end].append(f'station {e} b')
+        if brep206.JET in (c.kind, d.kind):     # one parameter, and the curve of class 20 comes first
+            first, other = ((one, c), (two, d)) if c.kind == brep206.JET else ((two, d), (one, c))
+            slack = free249().slack((s, t), ((c, a, b), (d, p, q)))
+            lo, hi = sorted((a, b))
+            maps[e] = [first[0], other[0]], struct.pack('<BH', 10, 3)+doubles(lo, hi, slack, lo, hi, 1., 0., lo, hi, slack), a, b, \
+                free249().CROSSING if other[1].kind == brep206.JET else free249().TIE, [free249().station(first[1], x) for x in (a, b)]
+            continue
         k = (b-a)/(q-p)
         if abs(abs(k)-1)*abs(q-p) < 1e-9:
             k = float(round(k))
         shift = a-k*p
-        want = [along(body, edges[e], x) for x in (0., .25, .5, .75, 1.)]
+        way = charts.along.get(e, lambda x: along(body, edges[e], x))
+        want = [way(x) for x in (0., .25, .5, .75, 1.)]
         back = [(s.at(*c.at(r)), t.at(*d.at((r-shift)/k))) for r in (a+(b-a)*x for x in (0., .25, .5, .75, 1.))]
         need(max(dist(w, x) for w, pair in zip(want, back) for x in pair) < TOLERANCE, f'edge {e} does not lie on both its faces')
         slack = max(dist(*pair) for pair in back)
         lo, hi = sorted((a, b))
         # Form 1 where both curves have one parameter, form 3 with factor and shift where they do not.
         form, row = (1, doubles(lo, hi, slack, lo, hi)) if k == 1 and shift == 0 else (3, doubles(lo, hi, slack, *sorted((p, q)), k, shift, lo, hi))
-        maps[e] = [one, two], struct.pack('<BH', 10 if slack else 11, form)+row+(doubles(slack) if slack else b''), a, b
-        roster[edges[e].start].append(f'station {e} a')
-        roster[edges[e].end].append(f'station {e} b')
+        maps[e] = [one, two], struct.pack('<BH', 10 if slack else 11, form)+row+(doubles(slack) if slack else b''), a, b, 0x24, \
+            [struct.pack('<dI', x, 1) for x in (a, b)]
     for i, (_, loops) in enumerate(charts):
         for k, row in enumerate(loops):
             refs, word = [], 0
@@ -668,10 +782,10 @@ def write(body, terminal=TERMINAL):
         for k, row in enumerate(loops):
             for m, (_, _, c, a, b) in enumerate(row):
                 _curve(j, f'curve {i} {k} {m}', f'surface {i}', c, a, b)
-    for e, (pair, data, a, b) in maps.items():
-        j.add(f'map {e}', 0x24, pair, data)
-        for end, t in (('a', a), ('b', b)):
-            j.add(f'station {e} {end}', brep206.STATION, [f'map {e}', pair[0]], struct.pack('<dI', t, 1)*2)
+    for e, (pair, data, _, _, kind, places) in maps.items():
+        j.add(f'map {e}', kind, pair, data)
+        for end, place in zip('ab', places):
+            j.add(f'station {e} {end}', brep206.STATION, [f'map {e}', pair[0]], place*2)
     for v in points:
         j.add(f'roster {v}', brep206.POINT, roster[v])
     t = j.tags
@@ -722,7 +836,7 @@ def _from_shape(h):
     used = defaultdict(list)
     for f in members:
         s, flip = h.surfaces[f.tag], f.sign*f.member < 0
-        need(s.kind in CODES.values(), f'surface {brep206.NAMES[s.kind]}')
+        need(s.kind in CODES.values() or s.kind in brep206.FREE, f'surface {brep206.NAMES[s.kind]}')
         loops = []
         for q in f.loops:
             ring = [(u.edge, u.forward) for u in q.uses]
@@ -730,8 +844,14 @@ def _from_shape(h):
             for k, u in enumerate(q.uses):
                 a, b, _ = h.limits[q.tag, k]
                 used[u.edge].append((s, h.curves[u.curve], *((a, b) if u.forward else (b, a))))
-        out = (f.member > 0) == (dot(cross(s.x, s.y), s.z) > 0)
-        if s.kind == brep206.PLANE:
+        out = f.member > 0 if s.kind in brep206.FREE else (f.member > 0) == (dot(cross(s.x, s.y), s.z) > 0)
+        if s.kind == brep206.SPHERE:
+            made = sphere(s.origin, s.z, s.minor, out)
+        elif s.kind == CODES['patch']:
+            made = free249().plain(s, out)
+        elif s.kind in brep206.FREE:            # within 0.000001 mm of it
+            made = free249().plain(free249().taken(s, [(h.curves[u.curve], *h.limits[q.tag, k][:2]) for q in f.loops for k, u in enumerate(q.uses)]), out)
+        elif s.kind == brep206.PLANE:
             made = plane(s.origin, tuple(f.member*q for q in cross(s.x, s.y)))
         elif s.kind == brep206.CYLINDER:
             made = cylinder(s.origin, s.z, s.radius, out)
@@ -743,13 +863,19 @@ def _from_shape(h):
     for name, e in stored.edges.items():
         start, end = h.places[e.start], h.places[e.end]
         found = next((x for x in (_plain(*use, start, end) for use in used[name]) if x is not False), False)
-        need(found is not False, 'an edge that is neither a line nor an arc')
+        if found is False:
+            try:
+                found = free249().along(*used[name][0])
+            except Open as why:
+                raise Open(f'edge {name}: {why}') from None
         edges[name] = Edge(e.start, e.end, found)
     return Body(dict(h.places), edges, faces)
 
 
 def _plain(s, c, a, b, start, end):
     """What a chart curve is in space: None for a line, an arc, or False."""
+    if s.kind in brep206.FREE:
+        return False
     near = s.at(*c.at((a+b)/2))
     if s.kind == brep206.PLANE:
         if c.kind == LINE:
@@ -762,7 +888,7 @@ def _plain(s, c, a, b, start, end):
         foot = dot(add(s.at(u, v), s.origin, -1), s.z)
         centre = add(s.origin, s.z, foot)
         return arc(start, near, end, centre, s.z, dist(centre, s.at(u, v)))
-    if s.kind != brep206.TORUS:
+    if s.kind not in (brep206.TORUS, brep206.SPHERE):
         return None
     out = tuple(cos(u/s.scale[0])*p+sin(u/s.scale[0])*q for p, q in zip(s.x, s.y))
     return arc(start, near, end, add(s.origin, out, s.radius), cross(s.z, out), s.minor)
@@ -946,7 +1072,7 @@ def boxes(book, h, close=False):
     """Groups of a placed volume whose box does not hold all its corners. That holds for any part. `close`: the box has to
     be that of the faces and a margin, as in six of seven public bodies of lines and arcs. The others are wider."""
     bad, body = [], neutral(h) if close else None
-    want = body and extent(body, [face(body, i) for i in range(len(body.faces))])
+    want = body and extent(body, charted(body))
     for r in book.records.values():
         box = held_box(r) if r.kind == brep206.BODY and brep206.refs(r)[0] == [h.solid.tag] else None
         slack = .002+1e-6*max(map(abs, box)) if box else 0.
@@ -965,7 +1091,7 @@ def _box(book, h):
         if len(d) == 31 and d[4] == 1:
             try:
                 body = neutral(h)
-                want = extent(body, [face(body, i) for i in range(len(body.faces))])
+                want = extent(body, charted(body))
             except Open:
                 return None
             held = struct.unpack_from('<6f', d, 5)
@@ -1004,7 +1130,7 @@ def survey(every=1, workers=2):
         for kinds, plain, r, held in found:
             if kinds is None or not kinds <= set(CODES):
                 continue
-            name = ('planes and cylinders' if kinds <= {'plane', 'cylinder'} else 'with cones or tori')+', ' + \
+            name = ('planes and cylinders' if kinds <= {'plane', 'cylinder'} else 'with spheres or patches' if kinds & {'sphere', 'patch'} else 'with cones or tori')+', ' + \
                 {None: 'not placed by the reader', True: 'lines and circles', False: 'other curves too'}[plain]
             row = table.setdefault(name, [0, 0, set(), set(), dict(volume=0., area=0., centroid_mm=0.), 0])
             row[0] += 1

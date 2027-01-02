@@ -21,7 +21,7 @@ from pathlib import Path
 import re
 import struct
 
-from tools import place198, profile98, rows187
+from tools import display232, place198, profile98, rows187
 from tools.combine196 import scene
 from tools.empty192 import OCTETS
 from tools.unbuilt193 import State
@@ -381,6 +381,8 @@ def drawn(blob):
         demand(at+14 < stop <= len(reps), 'block of faces')
         p, tags = at+14, set()
         while p+47 <= stop:
+            if tags and display232.shared(reps[at:stop], p-at, len(tags)):
+                break                           # the first edge, which can look like a face where its curve is a free one
             if reps[p+5:p+7] == b'\0\x33' and reps[p+7] in size and reps[p+4] == 2+size[reps[p+7]]:
                 end = p+8+size[reps[p+7]]+41
             elif reps[p+4:p+6] in (b'\0\0', b'\xff\xff'):

@@ -8,8 +8,8 @@
     from tools import body232, import247
     raw = import247.write(body232.Body(points, edges, faces), 'Bracket')
 
-The body has planes, cylinders, cones and tori, edges that are lines or arcs, and one closed shell. tools.body232 says how it
-is given. What does not fit is refused with brep206.Open, a ValueError, before anything is written.
+The body has planes, cylinders, cones, tori, spheres and spline patches, edges of any shape, and one closed shell.
+tools.body232 and formats/h249.md say how it is given. What does not fit is refused with brep206.Open, a ValueError, before anything is written.
 
 The part has 16 rows: what every part starts with, a geometrical set, and one row `Solid` in the PartBody. No sketch, no
 Pad. All 46 public designs of R21 that hold one solid and nothing else have these 16. Order, numbers and marks are those of
@@ -224,13 +224,37 @@ def sag(body):
     """How far a chord may lie from its arc. 0.1 mm, as the display states, and less where that would spoil a face.
 
     A tube thinner than that turns round, and a flat face between a short arc and its chord keeps no triangle."""
-    out = [display232.SAG]+[s.minor/4 for s, _ in body.faces if s.kind == 'torus']
+    out = [display232.SAG]+[s.minor/4 for s, _ in body.faces if s.kind == 'torus']+[s.radius/4 for s, _ in body.faces if s.kind == 'sphere']
     for s, loops in body.faces:
         for loop in loops if s.kind == 'plane' else ():
-            arcs = [body.edges[e] for e, _ in loop if body.edges[e].arc]
+            arcs = [body.edges[e] for e, _ in loop if isinstance(body.edges[e].arc, body232.Arc)]
             if len(loop) == 2 and arcs:
                 out.append(.9*max(e.arc.radius*(1-cos(body232.sweep(body, e)/4)) for e in arcs))
     return max(min(out), 1e-5)
+
+
+def meshed(body):
+    """The mesh, with finer chords where 0.1 mm spoils a face: a triangle beside a curved rim falls over, two points become one in
+    the 24 bits of the display, or a narrow face does not part. Coarser ones on a surface that would ask for too many."""
+    steps, why, made = [1, 3, 9, 27], None, None
+    free = any(s.kind in ('sphere', 'patch') for s, _ in body.faces) or any(e.arc and not isinstance(e.arc, body232.Arc) for e in body.edges.values())
+    while steps:
+        k = steps.pop(0)
+        try:
+            mesh = display232.mesh(body, sag(body)/k)
+        except Open as stop:
+            why = why or stop
+            if 'too many triangles' in str(stop):
+                steps = [k/4] if .02 < k <= 1 else []
+            continue
+        sides = Counter((a[0], b[0]) for f in mesh.faces for t in f.triangles for a, b in zip(t, (*t[1:], t[0])))
+        if not turned(mesh, body) and (not free or max(sides.values(), default=0) == 1):
+            made = mesh
+            break
+        made = made or mesh
+    if made is None:
+        raise why
+    return made._replace(sag=display232.SAG)
 
 
 def display(mesh, made, path, identity):
@@ -289,7 +313,7 @@ def parts(body, name, identity, solid):
         for p in body.points.values():
             need(all(type(x) in (int, float) and isfinite(x) and abs(x) <= LARGEST for x in p), f'a corner is no point within {LARGEST:g} mm of the origin')
         written = body232.write(body)
-        mesh = display232.mesh(body, sag(body))._replace(sag=display232.SAG)
+        mesh = meshed(body)
     except Open:
         raise
     except (TypeError, AttributeError, LookupError, ValueError, OverflowError, ZeroDivisionError) as why:
