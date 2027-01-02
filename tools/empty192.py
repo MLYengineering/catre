@@ -254,7 +254,7 @@ class Plain(rows187.Row):
                     self.p += 1
                     e['fb'] = True
                 e['to'] = self.plain_target()
-                if e.get('mark') == 9 and not isinstance(e['to'], dict):
+                if e.get('mark') == 9:          # by name, also of an object that is only described
                     e['via'] = self.word()
                 e['seen'] = self.compact()
                 entries.append(e)
