@@ -231,7 +231,7 @@ class JudgeTests(TestCase):
     def test_every_number_of_the_table_in_the_draft_is_known(self):
         table = (macro225.ROOT/'docs/SESSION-3.md').read_text(encoding='utf8').split('## Numbers that tell')[1].split('\n## ')[0]
         rows = re.findall(r'^\| ((?:\w\d,? ?)+).*?\| ([\d,.]+) \| ([\d,.]+):', table, re.M)
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 8)
         for keys, right, wrong in rows:
             for key in re.findall(r'\w\d', keys):
                 right_, wrong_ = (float(x.replace(',', '')) for x in (right, wrong))

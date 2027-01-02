@@ -185,6 +185,18 @@ def cases():
         Case('H2', 'H', bored(taper=30), total((1, slab), (-1, cone(8, 4, 4+12*tan(radians(15)), 12))), decides='a tapered Hole is built, its diameter at the bottom and its angle the whole one',
              wrong={total((1, slab), (-1, cone(8, 4, 4+12*tan(radians(30)), 12)))[0]: 'the angle was read as that between wall and axis'}),
     ]
+    # 10 thick on the left and 20 on the right, flat on top. The Hole is 15 deep and leaves the material on the left.
+    step = (prism('pad', 'Left', rect(-30, -20, 60, 40), 10, 20), prism('pad', 'Right', rect(0, -20, 30, 40), 0, 10),
+            dict(kind='hole', name='Bore', plane='frame', frame=[[0, 0, 20], [1, 0, 0], [0, -1, 0]], x=-15, y=0, diameter=6, depth=15))
+    row = dict(kind='rectpattern', name='Row', axis='X', sense=1, count=2, step=30)
+    stepped = lambda deep: total((1, box(-30, -20, 10, 60, 40, 10)), (1, box(0, -20, 0, 30, 40, 10)), (-1, rod(-15, 0, 10, 3, 10)), (-1, rod(15, 0, 20-deep, 3, deep)))
+    many = (prism('pad', 'Base', rect(0, 0, 410, 40), 0, 10), *(
+        dict(kind='hole', name=f'H{i}', x=5+10*i, y=5, diameter=3, depth=6) if i % 2 else prism('pad', f'P{i}', rect(3+10*i, 13, 4, 4), 10, 14) for i in range(40)))
+    out += [
+        Case('P1', 'P', (*step, row), stepped(10), decides='DesignIntent 0: a pattern repeats the piece that was cut', wrong={stepped(15)[0]: 'the whole tool was repeated'}),
+        Case('P2', 'P', (*step, dict(row, anew=True)), stepped(15), decides='DesignIntent 1: a pattern repeats the whole tool', wrong={stepped(10)[0]: 'only the piece was repeated'}),
+        Case('M1', 'M', many, (410*40*10+20*64-20*pi*2.25*6, None), decides='a tree of 41 features, whose identifiers pass 5119 and take five bytes'),
+    ]
     from tools import designs225                # by catre CAD, with their volumes. Their centroids are not worked out
     out += [Case(name[:2], name, tuple(ops), (volume, None), edit=(edit[0], edit[1], None, edit[2]), after=(after, None), decides=f'{what} is built', note=tells)
             for name, (what, ops, volume, edit, after, tells) in designs225.DESIGNS.items()]
@@ -328,7 +340,7 @@ def checks(case, raw):
 
 
 # What was accepted before comes first, then one new thing at a time. docs/SESSION-3.md says when to stop.
-ORDER = 'A0 A1 A2 R1 R2 I1 I2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 H1 H2 D4 D1 D3 D7 D5 D2 D6 F1 F3 F2'.split()
+ORDER = 'A0 A1 A2 R1 R2 I1 I2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 H1 H2 D4 D1 D3 D7 D5 D2 D6 P1 P2 M1 F1 F3 F2'.split()
 
 
 def build(folder):

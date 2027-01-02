@@ -5,7 +5,7 @@ The owner decides whether and when it goes to a tester.**
 [Question](../hypotheses/H-225.md) · [Parts and targets](../tools/session225.py)
 
 ```sh
-python3 -m tools.session225 build FOLDER     # writes the 30 parts and checks them offline
+python3 -m tools.session225 build FOLDER     # writes the 33 parts and checks them offline
 python3 -m tools.session225 expect           # the targets, in the order of the session
 ```
 
@@ -29,6 +29,8 @@ One new thing at a time. Each part is opened alone and closed before the next.
 | 6 | C4, C2, C3, C1, C5, C6 | one kind of feature each | each stands alone |
 | 6a | H1, H2 | a counterdrilled and a tapered Hole. Three such Holes were seen in all public parts | each stands alone |
 | 6b | D4, D1, D3, D7, D5, D2, D6 | what catre CAD learned since: a limit, a thin wall, patterns, a plane, constraints, a feature that is off | each stands alone |
+| 6c | P1, P2 | one pattern with `DesignIntent` 0 and 1. [The rule](../formats/h196.md) comes from five public designs | read both together |
+| 6d | M1 | 41 features, blocks and bores in a row | the numbers that take five bytes |
 | 7 | F1, F3, F2 | a formula, settled. Its units. Left open | F2 means nothing if F1 fails |
 
 ## For each part
@@ -45,6 +47,8 @@ One new thing at a time. Each part is opened alone and closed before the next.
 
 | Part | Right | Another number, and what it says |
 |---|---:|---|
+| P1 after Update | 35,434.5 | 35,293.1: with 0 the whole tool is repeated |
+| P2 after Update | 35,293.1 | 35,434.5: with 1 only the piece is repeated |
 | H2 after Update | 46,782.0 | 45,748.9: the angle was read as that between wall and axis |
 | F1 after Width 60 to 66 | 79,200 | 72,000: the edit did not reach the Pad |
 | F2 after Update | 79,200 | 72,000: the Pad was built and the formula was not run |
@@ -66,6 +70,10 @@ all public parts of R21 up to 400 kB and occur there: the head `14` of a
 RelationSet, in the form of F1 to F3, in 32 designs, and a name on a
 CircPattern or a Remove, in 14 and 10. So nothing here speaks against a part,
 and nothing says that CATIA takes it.
+
+P1, P2 and M1 were held against 581 public designs of R21. Only the set or
+order of fields is new, as in L1. `profile98` names the same 32 places as for
+H1, a part with a Hole.
 
 D3 leaves one rule of `recipes194`: its second pattern names a feature that
 stands further back. 15 public designs of 9 producers do that too ([H-196](../formats/h196.md)).
