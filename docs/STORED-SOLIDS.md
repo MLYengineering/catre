@@ -89,8 +89,15 @@ parts of 15 public designs hold bodies of 0.05 mm³ and less, among them layers
   0.001 mm closes it. Top and bottom of a layer become one, and edges stay free.
 * Such a layer can come out at −0.0000078 mm³. Alone that is no cavity.
 
-Two more designs hold a layer whose outline has edges of 0.004 mm beside a gap
-of 0.0009 mm. Open CASCADE does not close it yet.
+**Three more things seven designs of this kind needed:**
+
+* An edge can be stated up to 0.0003 mm beyond the last knot of its curve. Open
+  CASCADE refuses such an edge. End it at the knot, the corner is sewn.
+* Where corners are stated up to w apart, the volume is known to w times the
+  surface. That holds below 0.001 mm too, not only for the older parts.
+* One edge of a solid with 213 faces has two curves that lie 0.08 mm apart in
+  their middle. It is sewn 0.1 mm wide, but only as the last try, for at most
+  four open edges, and with volume and surface as strict as ever.
 
 ## For a writer
 
