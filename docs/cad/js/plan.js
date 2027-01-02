@@ -118,6 +118,7 @@ const TAKES = { booladd: 'add', boolremove: 'remove', boolintersect: 'intersect'
 // follow: sketches stay on the planes and flat faces they were drawn on. Without it each stands by its place alone.
 // limits: a pad, pocket or hole that ends at geometry says so. Without it each has the length it has now.
 export function fromFeatures(K, doc, built, follow = true, limits = follow) {
+  doc = K.spelled(doc, built);
   const { state, scope } = built, rows = {}, left = [], asleep = [], taken = new Set(), held = { main: [] }, lives = {}, how = {}, every = [];
   // With several bodies no hole counts on where the part begins: each gets a frame of its own.
   const box = doc.features.some(f => f.type === 'body' && !f.suppressed) ? [[0, 0, -Infinity]] : K.box(state.body.shape);

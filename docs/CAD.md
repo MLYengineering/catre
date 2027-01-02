@@ -34,10 +34,10 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry about a line (points or lines) or a point, equal distance from a point, fix, length, distance, distance to the edge of a circle, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
 | From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one. Holes by depth, up to last or up to next |
 | Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
-| Dress-up | edge fillet with one radius or two, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
+| Dress-up | edge fillet with one radius or two, tritangent fillet between flat faces, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
 | Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
 | Bodies | further bodies, side by side or combined by add, remove and intersect, split at a plane. A right click on a body in the tree goes on working in it |
-| Reference | offset and angled planes, origin planes and axes |
+| Reference | planes at an offset or an angle, between two planes, tangent to a round face, normal to an edge, through two lines or a circle, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
 | Opens | its own designs, CATPart (pads, pockets, holes and the features it writes, otherwise [its stored solid](../formats/h206.md)), FreeCAD, SolidCraft, STEP |
 | Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |

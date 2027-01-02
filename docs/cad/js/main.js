@@ -178,7 +178,7 @@ function remove(ids) {
   // A body goes with everything in it.
   for (const f of doc.features) if (gone.has(home.get(f.id))) gone.add(f.id);
   for (const f of doc.features) if (gone.has(f.id) && f.type !== 'sketch') for (const s of [f.sketch, f.path, ...(f.sketches || [])]) if (s && !doc.features.some(g => !gone.has(g.id) && [g.sketch, g.path, ...(g.sketches || [])].includes(s))) gone.add(s);
-  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.into, f.support, f.ref, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
+  for (let again = true; again;) { again = false; for (const f of doc.features) if (!gone.has(f.id)) { const t = needs(f); if ([f.sketch, f.path, f.body, f.into, f.support, f.ref, f.mode === 'middle' && f.ref2, f.plane, f.neutral, f.dir1, f.dir2, f.axis, ...(f.sketches || [])].some(r => typeof r === 'string' && gone.has(r))) { gone.add(f.id); again = true; } void t; } }
   doc.features = doc.features.filter(f => !gone.has(f.id)); doc.features.forEach(f => { if (f.features) f.features = f.features.filter(i => !gone.has(i)); });
   selected = []; upto = null; closePanel(); remember(); rebuild();
   if (gone.size > ids.length) hint(`${gone.size} elements were deleted together, because they belong to each other. Ctrl+Z brings them back.`);
@@ -224,7 +224,8 @@ function start(type) {
   for (const q of d.fields) {
     if (q.kind === 'sketch') f[q.key] = (q.key === 'path' ? chosen[1] || sks.filter(g => !used.has(g.id) && g.id !== f.sketch).pop() : chosen[0] || (q.key === 'sketch' && free && type.match(/rib|slot/) ? sks.filter(g => !used.has(g.id))[0] : free))?.id || '';
     if (q.kind === 'sketches') f[q.key] = (chosen.length > 1 ? chosen : sks.filter(g => !used.has(g.id))).map(g => g.id);
-    if (q.kind === 'refs') f[q.key] = [...(q.want.edge ? edges : []), ...faces];
+    // What was selected before goes to the fields in their order, as many as each one holds.
+    if (q.kind === 'refs') { const most = q.one ? 1 : q.most; f[q.key] = most ? faces.splice(0, most) : [...(q.want.edge ? edges : []), ...(q.want.face ? faces : [])]; }
     if (q.kind === 'features' && own.length) f[q.key] = own;
     if (q.kind === 'plane') { const p = selected.find(s => s.k === 'plane') || selected.find(s => s.k === 'face' && s.kind === 'plane'); if (p) f[q.key] = p.k === 'plane' ? p.id : plain(p); }
   }
@@ -293,7 +294,7 @@ function field(q, f) {
 function give(ref) {
   const { field: q, draft: f } = editing; if (!ref || ref.k === 'body') return;
   if (q.kind === 'support') { q.then(ref); return; }
-  if (q.kind === 'refs') { if (!(q.want[ref.k])) return; const r = plain(ref), same = s => s.k === r.k && JSON.stringify(s.f) === JSON.stringify(r.f) && (r.k === 'face' || !s.at || Math.hypot(...s.at.map((x, i) => x - r.at[i])) < 0.01), old = f[q.key] || []; f[q.key] = old.some(same) ? old.filter(s => !same(s)) : q.one ? [r] : [...old, r]; if (f.type === 'thread' && ref.info?.r && f[q.key].length) { const fit = Object.entries(THREADS).find(([k, v]) => Math.min(Math.abs(Number(k.slice(1)) - 2 * ref.info.r), Math.abs(v[1] - 2 * ref.info.r)) < 0.02); if (fit) f.pitch = fit[1][0]; } }
+  if (q.kind === 'refs') { if (!(q.want[ref.k])) return; const r = plain(ref), same = s => s.k === r.k && JSON.stringify(s.f) === JSON.stringify(r.f) && (r.k === 'face' || !s.at || Math.hypot(...s.at.map((x, i) => x - r.at[i])) < 0.01), old = f[q.key] || []; f[q.key] = old.some(same) ? old.filter(s => !same(s)) : q.one ? [r] : q.most && old.length >= q.most ? [...old.slice(1), r] : [...old, r]; if (q.most && f[q.key].length === q.most) editing.field = FEATURES[f.type].fields.find(g => g.kind === 'refs' && g !== q && !(f[g.key] || []).length) || q; if (f.type === 'thread' && ref.info?.r && f[q.key].length) { const fit = Object.entries(THREADS).find(([k, v]) => Math.min(Math.abs(Number(k.slice(1)) - 2 * ref.info.r), Math.abs(v[1] - 2 * ref.info.r)) < 0.02); if (fit) f.pitch = fit[1][0]; } }
   else if (q.kind === 'plane' || q.kind === 'limit') { if (ref.k === 'edge' || (ref.k === 'face' && ref.kind !== 'plane')) { say('This has to be flat.'); return; } const v = ref.k === 'plane' ? ref.id : plain(ref); if (q.kind === 'limit') f[q.key] = { ...f[q.key], ref: v }; else f[q.key] = v; editing.field = null; }
   else if (q.kind === 'axis') { f[q.key] = ref.k === 'plane' ? { YZ: 'X', ZX: 'Y', XY: 'Z' }[ref.id] || f[q.key] : plain(ref); editing.field = null; }
   panel(); change(); marks();

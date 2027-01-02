@@ -165,7 +165,7 @@ function clean(e) { if (typeof e === 'number') return e; const t = String(e).tri
 
 // ------------------------------------------------------------ writing
 export async function write(K, doc, build) {
-  const all = doc.features.filter(f => !f.suppressed), full = build(doc.features.length), bad = all.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
+  const full = build(doc.features.length); doc = K.spelled(doc, full); const all = doc.features.filter(f => !f.suppressed), bad = all.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
   const out = [], ids = new Map(), made = new Map(), notes = [], { scope } = full, S = x => typeof x === 'number' ? String(tidy(x)) : String(x), V = x => typeof x === 'number' ? x : K.value(x, scope), deg = x => `${typeof x === 'number' ? tidy(x) : `(${x})`} deg`, before = f => build(doc.features.indexOf(f)).state, seenOf = f => build(doc.features.indexOf(f) + 1).state.seen[f.id];
   const put = o => { const e = { id: out.length + 1, suppressed: false, ...o }; out.push(e); return e.id; }, custom = f => ({ type: 'custom', plane: { origin: f.o.map(tidy), x_dir: f.h.map(tidy), y_dir: f.v.map(tidy) } });
   const sketch = id => {
