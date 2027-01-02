@@ -436,8 +436,8 @@ class Trace:
                 need(self.pace == 'line' and self.still == 1-end[0], f'edge {way.name} runs askew into a point where its surface closes')
                 q = (t, self.rows[0][1], end[1]) if end[0] else (t, end[1], self.rows[0][2])
                 self.rows.insert(0, q) if k == 0 else self.rows.append(q)
-        far = max(dist(chart.s.at(u, v), way.at(t)) for t, u, v in self.rows)
-        need(far < TOLERANCE, f'edge {way.name} does not lie on both its faces')
+        self.far = max(dist(chart.s.at(u, v), way.at(t)) for t, u, v in self.rows)
+        need(self.far < TOLERANCE, f'edge {way.name} does not lie on both its faces')
 
     def _next(self, out, last, t, depth=0):
         """The place of t, that runs on from the one before it."""
@@ -842,7 +842,9 @@ def pair(way, charts, sides):
     marks = way.marks()
     if all(plain):
         (_, a, b, f), (_, p, q, g) = plain
-        if all(abs((f(t)-a)/(b-a)-(g(t)-p)/(q-p))*max(abs(b-a), abs(q-p)) < FIT for t in marks[1:-1]):
+        # An edge that lies beside a face has no better parameter there than it is far from it.
+        close = max([FIT]+[3*c.far for c, _, _ in sides if c.kind == TRACE])
+        if all(abs((f(t)-a)/(b-a)-(g(t)-p)/(q-p))*max(abs(b-a), abs(q-p)) < close for t in marks[1:-1]):
             return near(way, surfaces, [x[:3] for x in plain])
     lead = next((k for k, x in enumerate(plain) if x and x[0].kind == LINE), None)
     traces = [c if c.kind == TRACE else None for c, _, _ in sides]
@@ -935,7 +937,7 @@ def fit(way, traces, pace, beside, surfaces):
             for c, s, p, q in zip(traces, surfaces, row(a), row(b)):
                 at = Pcurve(0, JET, 0, (p, q) if t0 < t1 else (q, p), knots=(t0, t1) if t0 < t1 else (t1, t0)).at(t)
                 true = c.at(m)
-                if dist(at, true) > FIT and dist(s.at(*at), s.at(*true)) > FIT:
+                if dist(at, true) > FIT and (dist(at, true) > 1e3*FIT or dist(s.at(*at), s.at(*true)) > FIT):
                     good = False
         if good or b-a < least:
             need(good, f'edge {way.name} bends too sharply for its chart')
