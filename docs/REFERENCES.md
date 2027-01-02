@@ -160,6 +160,8 @@ the intended bytes alongside the region diff.
 [Reproducer shared with Cardis](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8223561393).
 Synthetic input only. No CATIA or external patcher was run for this comparison.
 
+**[Cardis #86](https://github.com/MadManJohnSmith/cardis/issues/86) · [H-259 replay and proposed joint test](../formats/h259.md).** At [292b5657](https://github.com/MadManJohnSmith/cardis/commit/292b56578222c9424d71c3e0d44304d73d962e22), use the owner path to select a typed real. The number-only radius edit reproduces CC0 A7 exactly. Both A7 and A6 show the same typed change with an unchanged mesh. The paired reports cannot tell us when CATIA would regenerate.
+
 **Synthetic control for readers.** The [five-point example shared with Cardis](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8150485664)
 uses no CAD input. Run this from the repository root with Python 3.11+.
 The bottom and sides of a 1 mm high prism stay fixed. Only the starting

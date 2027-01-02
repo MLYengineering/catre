@@ -17,6 +17,8 @@ On main, follow [row removal](../formats/h183.md), [constraint types](../formats
 | Sketch and specification | [H-191](../formats/h191.md) measures constraint rank. [H-192](../formats/h192.md) rebuilds 3,781 readable specification streams exactly. |
 | Pending state and construction | [H-193](../formats/h193.md) separates inactive, failed and pending features. [H-194](../formats/h194.md) gives 25 recipes. [H-201](../formats/h201.md) describes the browser modeller and [H-212](../formats/h212.md) applies the recipes to its writer. |
 
+[H-259 · Cardis number-only and pending edits](../formats/h259.md) · 10/10 typed edits reverse exactly. The changed value and stored mesh do not distinguish the two update states. Native regeneration remains open.
+
 ## Reading parameters and associating geometry
 
 | ID | Test and observation | Remaining question |

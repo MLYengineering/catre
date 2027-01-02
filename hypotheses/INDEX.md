@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M4 · [H-259 · Can two editors agree on a value while leaving different update states?](H-259.md)
+
 M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
 
 M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
