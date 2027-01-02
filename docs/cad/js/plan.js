@@ -328,7 +328,8 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     lay = list => { for (const op of list) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); } }, put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0]); lay(held[id]); };
   lay(several ? held.main : every);
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
-  if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
+  // The PartBody can be empty or begin with a body. What it begins with is taken over as it is: CATIA calls that an Assemble.
+  if (several && held.main[0]?.body && held.main[0].kind !== 'add') throw new Error(`${held.main[0].name}: there is nothing in the PartBody yet to work on`);
   const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
   return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
@@ -622,9 +623,10 @@ const add3 = (o, h, v, q) => add(add(o, mul(h, q[0])), mul(v, q[1]));
 export function verify(K, plan, shape, others = []) {
   const r = new K.constructor(K.oc).build({ features: toFeatures(plan), parameters: [] });
   const bad = Object.values(r.errors)[0], got = solids(r.state);
-  if (bad || !got.main) return { ok: false, why: bad || 'nothing was built' };
+  if (bad || !got.main && !got.others.length) return { ok: false, why: bad || 'nothing was built' };
+  if (!got.main !== !shape) return { ok: false, why: shape ? 'the PartBody came out empty' : 'the PartBody is empty and came out with a solid' };
   if (got.others.length !== others.length) return { ok: false, why: `${got.others.length} further bodies were built, not ${others.length}` };
-  const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
+  const mine = [...(shape ? [got.main.shape] : []), ...got.others], all = [...(shape ? [shape] : []), ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
   // Two solids with the same faces and edges at the same places are one. This comes first: to cut a rounded solid
   // from itself can keep the kernel busy for ever. Another volume says enough too.
   if (mine.every((s, i) => alike(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };
@@ -650,8 +652,8 @@ export function alike(K, a, b) {
 // The strongest plan there is: the features themselves, else layers read from the solid.
 export function planFor(K, doc, built, simple = false) {
   const { main, others } = solids(built.state, doc.features), tried = [];
-  if (!main) throw new Error(others.length ? 'the PartBody is empty' : 'there is no solid yet');
-  const shape = main.shape;
+  if (!main && !others.length) throw new Error('there is no solid yet');
+  const shape = main?.shape;
   if (simple) tried.push('only pads, pockets and holes were asked for');
   // First with sketches that follow their planes and faces, then with each in its own place.
   else for (const [follow, limits] of [[true, true], [true, false], [false, false]]) try {

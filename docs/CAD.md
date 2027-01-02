@@ -178,9 +178,9 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   not understood, that solid is opened instead, where it has only planes, cylinders, cones,
   spheres and rings and is stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
 - CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
-  took stay side by side. So do an intersection and a body inside a further body. A part whose PartBody starts with a
-  body, or where a fillet works on a face of a removed body, arrives as the features of the finished shape, where that
-  shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
+  took stay side by side. So do an intersection, a body inside a further body, a PartBody that is empty and one that
+  starts with a body. A part where a fillet works on a face of a removed body arrives as the features of the finished
+  shape, where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
 - Bodies that no operation took stay apart in STEP, FreeCAD and the macro. A SolidCraft
   file from here holds one body, so they are refused there.

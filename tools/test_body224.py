@@ -36,6 +36,9 @@ DESIGNS = dict(
     within=[BLOCK, *ROD, body('Body.3'), pad('Pad.3', rect(-6, -6, 12, 12), -5, 40), take('intersect', 'Intersect.1', 'Body.3', into='Body.2'), pad('Pad.4', rect(-3, -3, 6, 6), 25, 40),
             body('Body.4'), pad('Pad.5', rect(-1, -9, 2, 18), 28, 45), take('remove', 'Remove.1', 'Body.4', into='Body.2'), take('add', 'Add.1', 'Body.2'), pad('Pad.6', rect(-30, -20, 5, 40), 10, 15)],
     common=[BLOCK, *ROD, take('intersect', 'Intersect.1', 'Body.2')],
+    # The PartBody begins with a body, and stays empty.
+    first=[*ROD, take('add', 'Assemble.1', 'Body.2'), pad('Pad.1', rect(-30, -20, 60, 40), 0, 10), dict(kind='fillet', name='EdgeFillet.1', radius=1, edges=[[top('Pad.1'), side('Pad.2')]])],
+    empty=[*ROD, pad('Pad.3', rect(-4, -4, 8, 8), 30, 35), body('Body.3'), dict(kind='shaft', name='Shaft.1', plane='YZ', profile=rect(0, -40, 6, 10))],
 )
 
 
@@ -86,6 +89,15 @@ class Writes(unittest.TestCase):
         beside = native212.Rows(studio.write(plan(DESIGNS['beside'][:6]))[0])
         self.assertEqual((beside.link(2, 'CurrentFeature'), beside.link(2, 'MainTool')), (beside.find('Chamfer.1'), beside.find('PartBody')))
 
+    def test_a_part_that_begins_with_a_body(self):
+        rows = native212.Rows(self.parts['first'])
+        s, main, b = (rows.find(n) for n in ('Assemble.1', 'PartBody', 'Body.2'))
+        self.assertEqual((rows.kind(s), rows.link(s, 'ResultIN'), rows.link(s, 'ToolList'), rows.features()), ('Assemble', None, [b], [s, rows.find('Pad.1'), rows.find('EdgeFillet.1')]))
+        self.assertEqual((rows.link(b, '_FtrList')[-1], rows.link(main, 'ResultOUT')), (rows.find('Pad.2'), rows.find('EdgeFillet.1')))
+        rows = native212.Rows(self.parts['empty'])
+        main = rows.find('PartBody')
+        self.assertEqual((rows.link(main, '_FtrList'), rows.link(main, 'ResultOUT'), rows.link(2, 'CurrentFeature')), (None, None, rows.find('Shaft.1')))
+
     def test_a_body_within_a_body(self):
         rows = native212.Rows(self.parts['within'])
         a, b, c, d = (rows.find(n) for n in ('PartBody', 'Body.2', 'Body.3', 'Body.4'))
@@ -107,6 +119,8 @@ class Writes(unittest.TestCase):
 
     def test_the_rows_of_a_boolean_are_those_of_the_records(self):
         recipes, table = json.loads(Path('state/h194.json').read_text()), json.loads(Path('state/h188.json').read_text())['table']['R21']
+        self.assertEqual([recipes['recipes']['Assemble']['algorithm']['R21']['octets'], recipes['type_records']['Assemble']['R21']['record'], set(recipes['recipes']['Assemble']['rows']['the feature']['fields'])],
+                         [body224.OCTETS['Assemble'], body224.TYPES['Assemble'], {f[0] for f in body224.FIELDS}])
         for kind in ('Add', 'Remove'):
             r = recipes['recipes'][kind]
             self.assertEqual((r['algorithm']['R21']['octets'], recipes['type_records'][kind]['R21']['record']), (body224.OCTETS[kind], body224.TYPES[kind]))
@@ -254,7 +268,7 @@ class Plans(unittest.TestCase):
         for ops, why in (([BLOCK, *ROD, take('add', 'I', 'Body.2', into='B')], 'B is no further body'), ([BLOCK, *ROD, take('add', 'I', 'Body.2', into='Body.2')], 'is no further body'),
                          ([BLOCK, *ROD, *other, add, take('remove', 'R', 'Body.3', into='Body.2')], 'Body.2 was taken before'), ([BLOCK, body('B'), take('add', 'A', 'B')], 'B: the body is empty'), ([BLOCK, body('B')], 'B: the body is empty'),
                          ([BLOCK, body('B'), body('C')], 'B: the body is empty'), ([BLOCK, body('B'), dict(BLOCK, kind='pocket', name='P')], 'first operation of a body'), ([BLOCK, body('B'), dict(kind='mirror', plane='XY')], 'first operation of a body'),
-                         ([*ROD, add], 'first operation has to be'), ([BLOCK, take('add', 'A', 'Pad.1')], 'no further body'), ([BLOCK, *ROD, take('add', 'A', 'B')], 'no further body'), ([BLOCK, *ROD, add, take('remove', 'R', 'Body.2')], 'was taken before'),
+                         ([ROD[0], add], 'first operation has to be'), ([*ROD, take('remove', 'R', 'Body.2')], 'nothing in the PartBody yet'), ([BLOCK, take('add', 'A', 'Pad.1')], 'no further body'), ([BLOCK, *ROD, take('add', 'A', 'B')], 'no further body'), ([BLOCK, *ROD, add, take('remove', 'R', 'Body.2')], 'was taken before'),
                          ([BLOCK, *ROD, dict(add, keep=1)], 'keep cannot be written'), ([BLOCK, dict(body('B'), color=1)], 'color cannot be written'), ([BLOCK, *ROD, *other, round_(top('Pad.2'), side('Pad.2'))], 'stands in another body'),
                          ([BLOCK, *ROD, take('remove', 'R', 'Body.2'), round_(top('Pad.1'), side('Pad.2'))], 'in a body that was taken away'), ([BLOCK, *ROD, *ROD, add], 'more than one feature'),
                          ([BLOCK, *ROD, add, dict(kind='circpattern', axis='Z', count=3)], 'repeats a pad, pocket, hole')):

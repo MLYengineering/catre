@@ -41,9 +41,11 @@ OLDER = [
     ['ResultIN', 0x17, 0xc4, '', 'link E8', '<solid feature>!ResultOUT'], ['SecondOperand', 0x17, 0xc4, '', 'link E8', '<MechanicalTool>!ResultOUT'],
     ['ToolList', 0x17, 0xe4, 'ToolList', 'empty E9 04', 'unset']]
 HEAD = '4e29422759f4cb1b4fbe76af2c10df908404000000e6d657ee0666d5119f1900d0b75123110a0000000b26e6dd5de5d311a7870004ac5bfa4cea0f0000'
-OCTETS = {'Add': HEAD+'dfb9a87fc390544387c992d28e1a4e5802000000', 'Remove': HEAD+'a33a6f0b504fe642bd9ace655c2088ad02000000'}
+OCTETS = {'Add': HEAD+'dfb9a87fc390544387c992d28e1a4e5802000000', 'Remove': HEAD+'a33a6f0b504fe642bd9ace655c2088ad02000000',
+          'Assemble': HEAD+'a4e6e44837b87f42bac96156e032eb4902000000'}
 TYPES = {'Add': '110309dc6411000000e935dc497800000001070000000500092f000000000c00000000000000000000043651544b',
          'Remove': '110309dc6411000000e935dc4978000000010700000005000930000000000c00000000000000000000043651544b',
+         'Assemble': '110309dc6411000000e935dc4978000000010700000005000932000000000c00000000000000000000043651544b',
          'Intersect': '110309dc6411000000e935dc4978000000010700000005000931000000000c00000000000000000000043651544b'}
 
 
@@ -92,6 +94,7 @@ def step(op, name, out, called):
     """A body or a boolean of a plan in its plain form."""
     at, held = split(out)
     demand(not at or held[at], f'{at}: the body is empty')
+    demand(op['kind'] in ('body', 'add') or op.get('into') or held[''], f'{name}: there is nothing in the PartBody yet to work on')
     more = set(op)-{'kind', 'name', 'body', 'into'} if op['kind'] != 'body' else set(op)-{'kind', 'name'}
     demand(not more, f'{name}: {", ".join(sorted(map(str, more)))} cannot be written for a {op["kind"]}')
     if op['kind'] == 'body':
@@ -162,6 +165,10 @@ def begin(raw, name):
 
 
 def _list(rows, s, serials):
+    if not serials:                                         # an empty body, as 20 public parts have for their PartBody
+        from tools import native212
+        rows.put(s, '_FtrList', native212.LIST, 0xe4, '', 'empty E8', None)
+        return
     f = rows.field(s, '_FtrList')
     f.pop('mode', None)
     f['seen'] = max(map(rows.ident, serials))
@@ -206,7 +213,10 @@ def turn(rows, op, before):
         rows.body = rows.find(op['name'])
         return None
     rows.body = rows.find(op['into']) if op.get('into') else rows.main
-    kind, known = KINDS[op['kind']], native212.data()
+    # What a body starts with has nothing in front of it. That is an Assemble in all public parts where the body is of this kind
+    # (5 designs of R21 and R28, `ResultIN` unset).
+    begins = rows.after.get(rows.body) is None
+    kind, known = 'Assemble' if begins else KINDS[op['kind']], native212.data()
     known['types'].setdefault(kind, TYPES[kind])
     older, tool = kind == 'Intersect', rows.find(op['body'])
     row = dict(kind=kind, role=kind, flag=8, position=True, fields=OLDER if older else FIELDS)
@@ -219,7 +229,7 @@ def turn(rows, op, before):
         switch = rows.rows[at['.Activity']]
         switch.update(ident=rows.number(), changed=rows.now)
         switch['parameter'].update(flag=3, number=1)
-    features.insert(features.index(rows.after[rows.body])+1, at['the feature'])
+    features.insert(0 if begins else features.index(rows.after[rows.body])+1, at['the feature'])
     rows.order(features)
     return at['the feature']
 

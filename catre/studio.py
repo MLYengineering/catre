@@ -365,7 +365,10 @@ def checked(plan):
     demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     demand(not any(op.get('kind') == 'solid' for op in ops), 'an imported solid is read, not written')
-    first = next((op for op in ops if op.get('kind') != 'plane'), {})
+    # The PartBody can be empty, or start with a body that is taken over.
+    solid = [op for op in ops if op.get('kind') != 'plane']
+    first = (solid[1:] if solid and solid[0].get('kind') == 'body' else solid or [{}])[:1] or [{}]
+    first = first[0]
     demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
     from tools import body224, held224, params224
@@ -1218,6 +1221,8 @@ def _specification(plan, told=None):
     stand = lambda op: dict(kind='pad' if op['kind'] in ('shaft', 'rib') else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
     ops = [curve224.plain(limits224.numbers(new)) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove', 'intersect') or op['kind'] in lent
            for new in ([stand(op)] if op['kind'] in lent else [op])+([curve224.lent(op)] if 'path' in op else [])+curve224.within(op)]
+    if ops[0]['kind'] == 'body':                # the block the part begins with is its first pad, which goes to its body at the end
+        ops[:2] = ops[1::-1]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
     try:

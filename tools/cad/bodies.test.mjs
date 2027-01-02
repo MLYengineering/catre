@@ -40,8 +40,10 @@ test('a dress-up reaches an added body and no removed one', () => {
 test('what the writer cannot hold is refused or read from the solid, with the reason', () => {
   const i = make('common', [...block, ...rod, take('boolintersect', 'B2')]).r; assert.equal(i.how, 'features'); assert.equal(i.plan.operations.at(-1).kind, 'intersect'); near(i.proof.volume, Math.PI * 25 * 20);
   const both = make('common beside', [...block, ...rod, take('boolintersect', 'B2'), ...far]).r; assert.equal(both.how, 'features');
-  const first = make('first', [...rod, take('booladd', 'B2')]).r; assert.equal(first.how, 'solid'); assert.match(first.because, /PartBody starts with a body/);
-  const K = new Kernel(oc), doc = { name: 'x', features: rod, parameters: [] }; assert.throws(() => planFor(K, doc, K.build(doc)), /PartBody is empty/);
+  const first = make('first', [...rod, take('booladd', 'B2')]).r; assert.equal(first.how, 'features'); assert.deepEqual(first.plan.operations.map(o => o.kind), ['body', 'pad', 'add']);
+  const K = new Kernel(oc), doc = { name: 'x', features: rod, parameters: [] }; const alone = planFor(K, doc, K.build(doc)); assert.equal(alone.how, 'features'); assert.deepEqual(alone.plan.operations.map(o => o.kind), ['body', 'pad']);
+  // With nothing to take it from, the modeller refuses it already.
+  const L = new Kernel(oc); assert.match(Object.values(L.build({ name: 'x', features: [...rod, take('boolremove', 'B2')], parameters: [] }).errors)[0], /PartBody is empty/);
   const none = make('none', [...block, body('E')]).r; assert.equal(none.how, 'solid'); assert.match(none.because, /E: the body is empty/);
 });
 test('a plan with bodies comes back as a document of the same bodies', () => {
