@@ -158,5 +158,13 @@ class Public(unittest.TestCase):
         self.assertEqual(record['R19']['parts'], len(held))
 
 
+class Items(unittest.TestCase):
+    def test_a_description_written_out_can_have_its_number_behind_it(self):
+        body = b'\x81\xe5'+struct.pack('<I', 3)+b'abc'
+        for more, rest in ((b'\x80\x01\x02\x03\x04', 0), (b'\x81', 0), (b'\xd1\x05', 0), (b'', 0), (b'\x82\xe8\x01\x6f\x81', 5)):
+            r = rows187.Row(body+more+b'\xfe', 0, len(body+more)+1, [], [])
+            self.assertEqual((r.item(0x18), r.stop-r.p), ((0, None), rest+1))
+
+
 if __name__ == '__main__':
     unittest.main()

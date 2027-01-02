@@ -12,7 +12,7 @@ Curves in space are ['line', p, q], ['arc', p, on the way, q], ['circle', middle
 Of the rows of H-188 only the names of the fields say what these mean. No part CATIA wrote is here that shows it. So
 each operation made with this module holds `either`, and the solid stored in the part has to confirm it.
 """
-from math import cos, dist, radians, sin
+from math import atan2, cos, dist, radians, sin, tau
 
 from tools import place198 as P
 from tools import sketch197
@@ -106,6 +106,44 @@ def _round(part, s):
     return middle, on.n, x, part.size(d, 'Radius'), angles
 
 
+def _stored(part, s):
+    """(middle, radius, direction to where it starts) as a GSMCircle keeps them: `CenterMath`. In all 69 public circles whose middle
+    is read the first three numbers are the middle, and where a first point is read, 8 times, it lies in that direction."""
+    held = part.value(s, 'CenterMath')
+    demand(isinstance(held, (list, tuple)) and len(held) == 7 and held[3] > CLOSE and abs(P.dot(held[4:], held[4:])-1) < 1e-6, 'a circle that does not keep its middle')
+    return tuple(held[:3]), held[3], tuple(held[4:])
+
+
+def _through(part, s, d):
+    """The readings of a circle through points: whole, or from its first point to its last one."""
+    kind, limits = part.kind(d), part.value(s, 'Limits')
+    demand(kind in ('GSMCircle2PointsRad', 'GSMCircle3Points', 'GSMCircleCtrPt'), f'{kind[3:]} is not read')
+    _off(part, d, 'DiameterMode')
+    o, r, x = _stored(part, s)
+    if kind == 'GSMCircle3Points':
+        a, b, c = (P.point(part, part.one(d, f'Element{k}')) for k in (1, 2, 3))
+        n = P.unit(P.cross(P.sub(b, a), P.sub(c, a)))
+    else:
+        on = P.support_plane(part, part.one(d, 'Support'))
+        n = on.n
+        demand(abs(P.dot(P.sub(o, on.p), n)) < CLOSE, 'a circle whose middle does not lie in its plane')
+    demand(abs(P.dot(x, n)) < 1e-6, 'a circle whose start does not lie in its plane')
+    if limits == 1:
+        return [[['circle', list(o), list(n), list(P.add(o, x, r))]]]
+    demand(limits in (2, 3) and kind != 'GSMCircleCtrPt', 'a circle whose ends are not read')
+    end = c if kind == 'GSMCircle3Points' else P.point(part, part.one(d, 'SecondPoint'))
+    w, y = P.sub(end, o), P.cross(n, x)
+    demand(abs(P.dot(w, w)**.5-r) < CLOSE, 'a circle whose last point does not lie on it')
+    at = lambda a: list(P.add(P.add(o, x, r*cos(a)), y, r*sin(a)))
+    whole = atan2(P.dot(w, y), P.dot(w, x)) % tau
+    demand(1e-6 < whole < tau-1e-6, 'a circle whose two ends are one')
+    # About the normal of three points the second one is passed on the way. Else either way round is possible, the shorter first. 3 is the other part.
+    ways = [whole] if kind == 'GSMCircle3Points' else sorted((whole, whole-tau), key=abs)
+    if limits == 3:
+        ways = [whole-tau] if kind == 'GSMCircle3Points' else ways[::-1]
+    return [[['arc', at(0), at(a/2), at(a)]] for a in ways]
+
+
 def _wires(doc, s, seen=()):
     """The readings of a curve, each a list of pieces in space. The likelier first."""
     part = _part(doc)
@@ -132,6 +170,9 @@ def _wires(doc, s, seen=()):
         ends = lambda w: [['line', *(list(P.add(line.p, line.d, w*t)) for t in sizes)]]
         return [ends(1), ends(-1)]
     if kind == 'GSMCircle':
+        d = part.one(s, 'TypeObject')
+        if part.kind(d) != 'GSMCircleCtrRad':
+            return _through(part, s, d)
         o, n, x, r, angles = _round(part, s)
         y = P.cross(n, x)
         at = lambda a: list(P.add(P.add(o, x, r*cos(radians(a))), y, r*sin(radians(a))))

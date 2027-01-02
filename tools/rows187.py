@@ -141,6 +141,13 @@ class Row(rows172.Row):
                 return number, None
             self.p = back
             self.tokens.pop()
+            value = super().item(kind)
+            # Behind a description written out here its number can follow, as it does in the header of a row, and then the end of
+            # the field. Another entry of the list would have more behind its number.
+            n = self.peek()
+            if value[1] is None and 0x80 <= n <= 0xe4 and self.b[self.p+(5 if n == 0x80 else 1 if n <= 0xd0 else 2):][:1] == b'\xfe':
+                self.compact('number', 'type number')
+            return value
         return super().item(kind)
 
     def object(self):
