@@ -31,6 +31,18 @@ recreates the R20 identifier collision without any third-party part.
 
 ## Collaboration questions
 
+### A selection that survives sketch renumbering
+
+[H-258 at 7b0fc82](https://github.com/MLYengineering/catre/blob/7b0fc82fae3d3d33cb41247badc48996361490f5/formats/h258.md)
+([PR #207](https://github.com/MLYengineering/catre/pull/207)) supplies
+a generated control for the FreeCAD reference direction and SolidCraft
+topology questions below. A sketch line changes number and the same
+nested face occurs in two different orders. Compare its endpoints and
+the fillet axis after editing. The [cadmpeg face sense example](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8284108458)
+and [Cardis comparison limits](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8291297443)
+motivate a separate geometry check. No partner implementation was used
+to certify the generated files.
+
 ### What to reuse and what to test
 
 [January research guide](https://mlyengineering.github.io/catre/catpart-research.html) · [Reader exercise](../examples/interop/README.md#hole-position-before-and-after-conversion) · [Coordinate work in #18](https://github.com/MLYengineering/catre/issues/18)

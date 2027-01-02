@@ -338,6 +338,12 @@
 <p>Try a plate from a different exporter. Compare the signed centers and diameters after changing one Hole. Please share only the exporter version, counts and first discrepancy.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/formats/h178.md">Reproduce at c4234b8</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/state/h178.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/docs/REFERENCES.md#public-step-development-inputs">Input selection</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, open at review</a></p>
 </details>
+<details id="nested258">
+<summary>Can two fillets have the same volume and round different edges?</summary>
+<p><strong>Offline · H-258</strong> On a plate with two chamfers, we rounded either the edge between them or the edge beside it. Both choices removed 0.15377 mm³ in different places. The writer now keeps both equal lengths of a chamfer on a sloping face.</p>
+<p>Changing the first chamfer from 6 to 9 mm moved the selected edge. All four generated designs reopened with the round in the predicted place, even as the sketch line changed number. A native CATIA rebuild remains open.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/7b0fc82fae3d3d33cb41247badc48996361490f5/formats/h258.md">Reproduce at 7b0fc82</a> · <a href="https://github.com/MLYengineering/catre/pull/207">PR #207</a></p>
+</details>
 <details id="step175">
 <summary>Can a STEP plate become an editable CATPart?</summary>
 <p><strong>Offline · H-175</strong> A synthetic STEP solid became a Pad, a Pocket and three Holes with 15 editable dimensions. After reopening the CATPart, changing thickness and pocket depth together moved the inside wall from 6–20 to 8–23 mm in both the solid and the display.</p>
