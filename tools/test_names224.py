@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import which
 import struct
 import subprocess
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -96,6 +97,54 @@ class Ends(unittest.TestCase):
                                   kind=lambda self, s: self.rows[s]['kind'], link=lambda self, s, n: [2, 3]))()
         self.assertEqual(native212._made(rows, ('E', 3, '2'), str), dict(feature='1', face='end', copy=['8', 2]))
         self.assertEqual(native212._made(rows, ('E', 1, '1'), str), dict(feature='1', face='start'))
+
+    def test_the_end_of_one_outline_of_several(self):
+        """A MultiPad names an end by its key and the `Result` of the domain. Ends that became one hold several."""
+        kinds = {1: 'MultiPad', 5: 'ExtrusionDomain', 6: 'GeometricalElement3D', 7: 'ExtrusionDomain', 8: 'GeometricalElement3D', 9: 'Pad', 10: 'Solid'}
+        rows = type('R', (), dict(rows={s: dict(kind=k, link=dict(owner={6: 5, 8: 7, 10: 9}.get(s, 1))) for s, k in kinds.items()}, kind=lambda self, s: self.rows[s]['kind'] if s in self.rows else None))()
+        end = dict(feature='1', face='end', domain=5)
+        self.assertEqual(native212._made(rows, ('E', 1, '2', ('E', 6, '0')), str), end)
+        self.assertEqual(native212._made(rows, ('E', 1, '1', ('E', 6, '0'), ('E', 8, '0')), str), dict(end, face='start', also=[dict(end, face='start', domain=7)]))
+        with self.assertRaisesRegex(native212.Refused, 'no outline or limit'):
+            native212._made(rows, ('E', 1, '2', ('E', 10, '0')), str)
+        # Each domain became an operation. Only the one that is meant, and no domain in the plan.
+        pads = [dict(kind='pad', name=n, profile=rect(x, 0, 9, 9), **{'from': 0, 'to': z}) for n, x, z in (('1', 0, 5), ('1_2', 20, 8))]
+        owner, asked = {id(q): '1' for q in pads}, lambda ref, parts, at=(20, 0): studio._related([*pads, dict(kind='fillet', name='F', radius=1, edges=[[ref, side('1', at, [at[0]+9, 0])]], places=[None])], owner, parts=parts)[0][-1]['edges']
+        ref = dict(end, domain=7)
+        self.assertEqual(asked(dict(ref), {'1': 5, '1_2': 7})[0][0], cap('1_2'))
+        self.assertEqual(asked(dict(ref, domain=5), {'1': 5, '1_2': 7}, (0, 0))[0][0], cap('1'))
+
+    def test_the_history_puts_the_domain_around_a_side(self):
+        kinds = {70: 'MultiPad', 110: 'GeometricalElement3D', 109: 'ExtrusionDomain', 15: 'PRTSketch', 3: 'Mirror'}
+        part = SimpleNamespace(rows={s: (None, dict(owner={110: 109}.get(s, 1))) for s in kinds}, kind=kinds.get)
+        ask = trace224.Traces.__new__(trace224.Traces)
+        ask.part, plain = part, ask._plain
+        one = ('E', 70, '0', ('E', 15, '3'))
+        self.assertEqual(plain(('E', 70, '0', ('E', 110, None, ('E', 15, '3')))), one)
+        self.assertEqual(plain(('S', None, None, ('E', 70, '0', ('E', 110, None, ('E', 15, '3'))), ('E', 70, '2', ('E', 110, '0')))), ('S', None, None, one, ('E', 70, '2', ('E', 110, '0'))))
+        # The image of a face has the name of the face there. So two faces can have one name, and then it tells none of them.
+        self.assertEqual(plain(('E', 3, None, one)), one)
+        self.assertEqual(plain(('E', 4, None, one)), ('E', 4, None, one))
+
+    def test_faces_by_a_name_that_grew_or_was_mirrored(self):
+        a, b, c = (('E', 9, '0', ('E', 15, k)) for k in '123')
+        held = {}
+        ask = trace224.Traces.__new__(trace224.Traces)
+        ask.part = SimpleNamespace(rows={}, kind={3: 'Mirror', 9: 'Pad'}.get, past=dict(results={1: dict(cells=[])}), cell_name=lambda k: held[k], cell_tags={k: [k*10] for k in range(1, 5)},
+                                   kernel=SimpleNamespace(kind=lambda t: 0x5f))
+
+        def found(tree, *names):
+            held.clear()
+            held.update(enumerate(names, 1))
+            ask.part.past['results'][1]['cells'] = list(held)
+            return ask.cells(tree, 1)
+        merged = ('S', None, None, a, b)
+        self.assertEqual(found(a, a, b), [10])
+        self.assertEqual(found(a, merged, c), [10])                     # it has more names since
+        self.assertEqual(found(merged, a, c), [10])                     # the result is older than the union
+        self.assertEqual(found(merged, a, b), [])                       # two faces still, and the name means one
+        self.assertEqual(found(('E', 3, None, a), a, b), [10])          # the face and its image became one
+        self.assertEqual(found(('E', 3, None, a), a, a), [])            # they did not
 
     def test_the_image_of_a_face(self):
         """A mirrored body names its faces by the mirror, no key, and the whole name of the face they are the image of."""

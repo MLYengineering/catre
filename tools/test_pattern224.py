@@ -221,6 +221,22 @@ class Reads(unittest.TestCase):
         back, notes = studio.read(changed(turn, 'C', 'AngularStep', value=30))
         self.assertEqual((back['operations'][-1]['step'], notes), (30, []))         # to the right (H-199)
 
+    def test_a_pattern_of_a_pattern_repeats_what_that_one_began_with(self):
+        """Seven holes and not six, by the stored solid of a public design. Of a pattern of the whole body the whole body."""
+        hole, row = dict(kind='hole', name='H'), dict(kind='rectpattern', name='R')
+
+        def asked(*made, items=None):
+            homes = {id(q): n for n, q in enumerate(made)}
+            ring = dict(kind='circpattern', name='C', items=items or [len(made)-1])
+            return studio._repeated(ring, list(made), homes, len(made)-1)
+        pad = dict(kind='pad', name='P')
+        self.assertEqual(asked(pad, hole, row)['features'], ['H', 'R'])
+        self.assertEqual(asked(pad, hole, dict(row, features=['P', 'H']))['features'], ['P', 'H', 'R'])
+        self.assertEqual(asked(pad, dict(row, features=[]))['features'], [])
+        self.assertNotIn('features', asked(pad, hole))
+        with self.assertRaisesRegex(studio.Refused, 'whole body'):
+            asked(pad, dict(row, features=[]), hole, items=[1])
+
     def test_a_pattern_goes_when_what_it_repeats_is_not_read(self):
         back, notes = studio.read(changed(made(DESIGNS['x']), 'H', Type=4))
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))

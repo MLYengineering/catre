@@ -506,8 +506,11 @@ class Names(unittest.TestCase):
             self.assertEqual(native212._made(rows, ('E', self.solid, key), name), dict(feature='I', face='stored', tag=tag, row=self.solid))
             # Where the face lies is found by the same name.
             self.assertEqual(self.places.traces.cells(('E', self.solid, key), self.part.result_of[self.solid]), [tag])
-        with self.assertRaisesRegex(native212.Refused, 'does not have'):
-            native212._made(rows, ('E', self.solid, '99'), name)
+            # A solid that came in a set of its own stands around the name once more. The history leaves it away.
+            self.assertEqual(native212._made(rows, ('E', self.solid, None, ('E', self.solid, key)), name)['tag'], tag)
+        for wrong in (('E', self.solid, '99'), ('E', self.solid, None, ('E', self.solid, '99')), ('E', self.solid, '7', ('E', self.solid, '1'))):
+            with self.assertRaisesRegex(native212.Refused, 'does not have'):
+                native212._made(rows, wrong, name)
         stored = solid224.stored(self.places.raw)
         faces = {f['tag']: f for f in stored.of(self.solid)['shells'][0]}
         flat_ = [t for t, f in faces.items() if f['kind'] == 'plane']

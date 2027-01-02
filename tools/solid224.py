@@ -137,8 +137,10 @@ class Stored:
         need(part.past, 'the history of its faces does not read')
         numbers = [n for n, v in part.past['results'].items() if v['entity'] == serial]
         here = {f['tag'] for shell in self.of(serial)['shells'] for f in shell}
+        # A solid that came in a set of its own can stand around the name its maker gave the face. The history leaves it away.
+        bare = tree[3] if tree[0] == 'E' and tree[1] == serial and tree[2] is None and len(tree) == 4 else None
         for n in sorted(numbers, reverse=True):
-            found = {t for c in part.past['results'][n]['cells'] if _named(part, c) == tree for t in part.cell_tags.get(c, ())}
+            found = {t for c in part.past['results'][n]['cells'] if (name := _named(part, c)) and name in (tree, bare) for t in part.cell_tags.get(c, ())}
             if found:
                 need(len(found) == 1 and found <= here, 'a name of several faces of an imported solid')
                 return found.pop()

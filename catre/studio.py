@@ -1295,7 +1295,7 @@ def read(raw):
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
         except (ValueError, KeyError, StopIteration, TypeError, IndexError, StructError) as exc:
             notes.append(f'features other than pads, pockets and holes are not read: {exc}')
-    count, taken, turned, sketched = [], {doc.called(s) for s in chain}, set(), []
+    count, taken, turned, sketched, parts = [], {doc.called(s) for s in chain}, set(), [], {}
     features = []
     for s in chain:
         if s in marks:
@@ -1346,6 +1346,8 @@ def read(raw):
         for op in out[before:]:
             if op.pop('turned', None):
                 turned.add(op['name'])
+            if 'domain' in op:
+                parts[op['name']] = op.pop('domain')
         if len(out) > before:
             if kind in ('Pocket', 'Hole') and idle is not True and _ends(doc, s, 6) and not all('next' in op for op in out[before:]):
                 notes.append(f'{name}: it ends up through next in the part. Here it cuts through everything. The stored solid decides')
@@ -1358,7 +1360,7 @@ def read(raw):
         if s == last and out:
             current = out[-1]['name']
     _since(doc, out, {**{s: op['name'] for s, op in marks.items() if op['kind'] != 'body'}, **{homes[id(op)]: op['name'] for op in out if id(op) in homes}})
-    out, lost = _related(out, owner, moves, left, turned)
+    out, lost = _related(out, owner, moves, left, turned, parts)
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner, turned))
     more = dict(left_out=left) if left else {}
     # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
@@ -1478,7 +1480,14 @@ def _repeated(op, out, homes, before, idle=False):
         made = [q for q in out if homes.get(id(q)) == s]
         demand(made, 'what it repeats is not read')
         demand(idle is True or not any(q.get('off') for q in made), 'what it repeats is switched off')
-        demand(all(q['kind'] in (*forms224.REPEATS, 'fillet', 'chamfer') for q in made), f'it repeats a {made[0]["kind"]}')
+        demand(all(q['kind'] in (*forms224.REPEATS, 'fillet', 'chamfer', 'rectpattern', 'circpattern', 'userpattern') for q in made), f'it repeats a {made[0]["kind"]}')
+        # A pattern of a pattern repeats what that one began with as well, by the stored solid: seven holes and not six (H-196).
+        for q in made:
+            if q['kind'] in ('rectpattern', 'circpattern', 'userpattern'):
+                if q.get('features') == []:             # that one repeats the whole body, so this one does if nothing came after
+                    demand(q is out[-1] and len(items) == 1, 'it repeats a pattern of the whole body')
+                    return dict(op, features=[])
+                names += q.get('features') or [out[out.index(q)-1]['name']]
         names += [q['name'] for q in made]
     last = out[-1]
     alone = op['kind'] in ('rectpattern', 'circpattern') and items == [before] and names == [last['name']]
@@ -1513,11 +1522,12 @@ def _ends(doc, s, *types):
     return any((doc.objects[doc.links[own[k]]['links']['Type']].get('value') or 0) in types for k in ('EndLimit', 'StartLimit') if isinstance(own.get(k), int) and isinstance(doc.links[own[k]]['links'].get('Type'), int) and doc.objects[own[k]]['kind'] in ('Limit', 'HoleLimit'))
 
 
-def _related(ops, owner, moves=None, left=None, turned=()):
+def _related(ops, owner, moves=None, left=None, turned=(), parts=None):
     """Dress-ups keep only what they can refer to. A feature with several outlines became several operations: a side belongs to one
     of them, and its two ends to all. What has no name here keeps its place, and is lost without one.
-    moves: id of a Shaft or Groove -> how a point of its sketch gets into its frame, for the names of its sides. turned: see _side."""
-    out, lost, moves = [], [], moves or {}
+    moves: id of a Shaft or Groove -> how a point of its sketch gets into its frame, for the names of its sides. turned: see _side.
+    parts: operation -> the domain of a MultiPad it is, which names of its ends hold."""
+    out, lost, moves, parts = [], [], moves or {}, parts or {}
 
     def led(ref, op):
         """Everything here that is this face."""
@@ -1531,8 +1541,8 @@ def _related(ops, owner, moves=None, left=None, turned=()):
                 except Refused:
                     hits = []
             else:
-                copy = {'copy': one['copy']} if 'copy' in one else {}
-                hits = [dict(t, **copy) for other in there if owner.get(id(other)) == one.get('feature') for t in [_side(one, other, turned, moves.get(id(other)))] if t]
+                copy, domain = {'copy': one['copy']} if 'copy' in one else {}, one.get('domain')
+                hits = [dict(t, **copy) for other in there if owner.get(id(other)) == one.get('feature') and domain in (None, parts.get(other['name'])) for t in [_side(one, other, turned, moves.get(id(other)))] if t]
                 hits = hits if not copy or any(q['name'] == copy['copy'][0] for q in there) else []
             found += hits
             more = more or not hits and not gone(one, op)
