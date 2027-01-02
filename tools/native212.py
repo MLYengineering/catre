@@ -357,7 +357,7 @@ class Rows:
 
     def features(self):
         """The features of the body, in their order."""
-        return [s for s in self.link(self.body, '_FtrList') if self.kind(s) != 'PRTSketch']
+        return [s for s in self.link(self.body, '_FtrList') or [] if self.kind(s) != 'PRTSketch']
 
     def order(self, features):
         """The body holds these features. Each takes in the result of the one before, the last gives that of the body."""
@@ -368,6 +368,12 @@ class Rows:
             listed += [k for k in sketches if k in self.uses(s) and k not in listed]
             listed.append(s)
         listed += [k for k in sketches if k not in listed]
+        if not listed or not keep:                 # a body that gets or gives up all it holds
+            from tools import body224
+            body224._list(self, self.body, listed)
+        if not features:
+            self.put(self.body, 'ResultOUT', LINK, 0xc8, '', 'empty E9 04', None)
+            return
         entries = [dict(to=s, seen=self.ident(s)) for s in listed]
         for l in self.rows[self.body]['link']['links']:
             if l[0] == '_FtrList':
@@ -651,9 +657,12 @@ def _named(rows, use, owner, trees, support, piece=None):
                         f['target'] = [*(f.get('target') or []), f'+{len(serials)}']
                         f['operand'] = len(f['target'])
                 s = rows.add('ShortBrpLocation', label, flag=like['flag'], position=like['position'])
-                rows.rows[s]['extra'] = rows.rows[s]['extra'] if like['position'] else like['extra']
-                rows.top += 1
-                rows.rows[s]['ident'] = rows.top
+                # The first of them has 1 behind its flag and the second 2. Their identifiers stand between those of the faces and that of the edge (32 and 3 edges).
+                rows.rows[s]['extra'] = len(limits)+1
+                rows.rows[s]['ident'] = rows.rows[label]['ident']
+                for q in serials[:len(made)]:
+                    if rows.rows[q]['ident'] >= rows.rows[s]['ident']:
+                        rows.rows[q]['ident'] += 1
                 limits.append(dict(like, fields=[dict(f, **({'value': text} if f['name'] == '_Label' else {'target': makers, 'operand': len(makers)})) for f in like['fields']]))
                 serials.append(s)
     for m, s in zip(made+limits, serials):
@@ -945,7 +954,7 @@ def shut(rows):
 
     def visit(body):
         for s in rows.link(body, '_FtrList') or []:
-            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [x for x in [rows.link(s, 'SecondOperand')] if x] if rows.kind(s) in ('Add', 'Remove', 'Intersect', 'Assemble') else []:
                 if b not in order and b != body:
                     visit(b)
         order.append(body)

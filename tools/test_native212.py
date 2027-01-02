@@ -434,6 +434,12 @@ class Edges(unittest.TestCase):
             label, = [q for q in native212._below(rows, rows.link(rows.link(rows.find('F'), 'RibbonList')[0], 'ObjectList')[0], 'BrpIRedge')]
             found = [rows.link(label, k) for k in ('_BeginLimits', '_EndLimits')]
             self.assertEqual([q for f in found for q in f], [label+5, label+6])
+            ident = lambda q: rows.rows[q]['ident']-rows.rows[label]['ident']
+            self.assertEqual([(ident(q), rows.rows[q]['extra']) for f in found for q in f], [(-2, 1), (-1, 2)])
+            self.assertEqual(sorted(ident(q) for q in range(label+1, label+5)), [-6, -5, -4, -3])
+            self.assertEqual(ident(rows.rows[label]['link']['owner']), 1)
+            near = [o['ident']-rows.rows[label]['ident'] for o in rows.rows.values() if o.get('ident') and abs(o['ident']-rows.rows[label]['ident']-(-2)) < 5]
+            self.assertEqual(sorted(near)[:9], list(range(-6, 3)))     # no number twice and none left out
             self.assertEqual([rows.field(label, k)['seen'] for k in ('_BeginLimits', '_EndLimits')], [1, 1])
             self.assertEqual({rows.rows[q]['link']['owner'] for f in found for q in f}, {label})
             place = studio.read(raw)[0]['places']['F'][0]
