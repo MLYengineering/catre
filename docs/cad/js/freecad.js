@@ -233,7 +233,7 @@ export async function write(K, doc, build) {
   const objects = [], files = [], notes = []; let count = 0;
   const object = (type, label, props, ext) => { const name = `${type.split('::')[1].replace('Object', '')}${objects.length ? String(++count).padStart(3, '0') : ''}`; objects.push({ type, name, props: [P.text('Label', label), ...props], ext }); return name; };
   const keep = (name, shape) => { const file = `${name}.Shape.brp`; files.push([file, K.brep(shape)]); return P.shape('Shape', file); };
-  const live = doc.features.filter(f => !f.suppressed), full = build(doc.features.length), bad = live.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
+  const full = build(doc.features.length); doc = K.spelled(doc, full); const live = doc.features.filter(f => !f.suppressed), bad = live.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
   const V = x => typeof x === 'number' ? x : K.value(x, full.scope), after = f => build(doc.features.indexOf(f) + 1).state;
   // What FreeCAD cannot express is taken in as one solid with everything before it.
   const plainHole = f => ['simple', 'counterbored', 'countersunk', undefined].includes(f.holeType);

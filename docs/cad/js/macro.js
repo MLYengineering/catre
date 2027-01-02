@@ -12,6 +12,7 @@ const text = s => `"${String(s).replace(/[^\x20-\x7e]/g, '_').replace(/"/g, "'")
 const KIND = { equidistant: 17, distance: 1, distanceX: 1, distanceY: 1, coincident: 2, concentric: 3, tangent: 4, midpoint: 16, length: 5, angle: 6, parallel: 8, horizontal: 10, perpendicular: 11, vertical: 13, radius: 14, diameter: 14 };
 
 export function macroFor(K, doc, built) {
+  doc = K.spelled(doc, built);
   const { state, scope } = built, out = [], V = x => typeof x === 'number' ? x : K.value(x, scope);
   const say = s => out.push(s ? `    ${s}` : ''), stage = f => { say(); say(`Stage = ${text(f.name)}`); };
   const axes = [], bodies = new Map([['main', 'Part.MainBody']]), many = doc.features.some(f => f.type === 'body' && !f.suppressed); let planes = 0, sketches = 0;

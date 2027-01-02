@@ -525,6 +525,31 @@ export class Kernel {
     }
     throw new Error('no plane is selected');
   }
+  // Planes that follow other geometry: between two planes, against a round face, across an edge, through two lines or a flat curve.
+  laid(f, state, V) {
+    const need = (ok, why) => { if (!ok) throw new Error(why); }, edge = ref => { const on = this.host(ref, state), k = this.findEdge(on, ref); return { on, k, info: this.topology(on).edgeInfo[k] }; };
+    if (f.mode === 'middle') {
+      const p = this.plane(f.ref, state), q = this.plane(f.ref2, state), c = dot(p.n, q.n);
+      if (Math.abs(c) > 1 - 1e-9) return { ...p, o: add(p.o, mul(p.n, dot(sub(q.o, p.o), p.n) / 2)) };
+      // Two planes at an angle have two planes between them. Both stand on the line where they meet.
+      const on = add(mul(p.n, (dot(p.o, p.n) - c * dot(q.o, q.n)) / (1 - c * c)), mul(q.n, (dot(q.o, q.n) - c * dot(p.o, p.n)) / (1 - c * c))); return frameFor(on, unit(f.reverse ? add(p.n, q.n) : sub(p.n, q.n)));
+    }
+    if (f.mode === 'tangent') {
+      const [ref] = f.round || []; need(ref, 'a round face is needed'); const on = this.host(ref, state), i = this.topology(on).faceInfo[this.findFace(on, ref)], p = this.plane(f.ref, state); need(i.kind === 'cylinder', 'the face has to be a cylinder');
+      need(Math.abs(dot(i.d, p.n)) < 1e-7, 'the axis of the round face has to run along the reference plane'); return { ...p, o: add(p.o, mul(p.n, dot(sub(i.o, p.o), p.n) + (f.reverse ? -i.r : i.r))) };
+    }
+    const refs = f.edges || [];
+    if (f.mode === 'normal') {
+      need(refs.length === 1, 'one edge is needed'); const { on, k } = edge(refs[0]), c = new this.oc.BRepAdaptor_Curve(this.edges(on.shape)[k]), a = c.FirstParameter(), b = c.LastParameter(), share = V(f.share ?? 50, 'place') / 100, N = 400, at = Array.from({ length: N + 1 }, (_, i) => this.xyz(c.Value(a + (b - a) * i / N))); need(share >= 0 && share <= 1, 'the place on the edge lies between 0 and 100 %');
+      const run = [0]; for (let i = 1; i <= N; i++) run.push(run[i - 1] + dist(at[i], at[i - 1])); const want = share * run[N], i = Math.max(1, run.findIndex(x => x >= want - 1e-12)), t = a + (b - a) * (i - 1 + (want - run[i - 1]) / (run[i] - run[i - 1])) / N, o = new this.oc.gp_Pnt(), d = new this.oc.gp_Vec(); c.D1(t, o, d); return frameFor(this.xyz(o), unit([d.X(), d.Y(), d.Z()].map(x => f.reverse ? -x : x)));
+    }
+    const way = refs.map(r => edge(r).info); need(way.length === 1 || way.length === 2, 'two straight edges or one flat curve are needed');
+    if (way.length === 1) { need(way[0].kind === 'circle', 'a straight edge alone gives no plane'); return frameFor(way[0].c, mul(way[0].d, f.reverse ? -1 : 1)); }
+    const [p, q] = way; need(p.kind === 'line' && q.kind === 'line', 'two straight edges or one flat curve are needed'); const gap = sub(q.p1, p.p1), same = Math.abs(dot(p.d, q.d)) > 1 - 1e-9, n = same ? cross(p.d, gap) : cross(p.d, q.d); need(len(n) > 1e-6, 'both edges lie in one line');
+    need(same || Math.abs(dot(gap, unit(n))) < 1e-6, 'the two edges do not lie in one plane'); return frameFor(p.p1, mul(unit(n), f.reverse ? -1 : 1));
+  }
+  // What other programs know by another name: a tritangent fillet is a fillet of two edges, with the radius it came to.
+  spelled(doc, { state: { seen } }) { return doc.features.some(f => f.type === 'tritangent') ? { ...doc, features: doc.features.map(f => f.type === 'tritangent' && seen[f.id]?.refs ? { ...f, type: 'fillet', radius: seen[f.id].radius, edges: seen[f.id].refs } : f) } : doc; }
   // An axis for a pattern or a shaft: an origin axis, the normal of a plane, a straight edge or a round face.
   axis(ref, state) {
     const A = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
@@ -639,7 +664,8 @@ export class Kernel {
           const p = this.plane(f.ref, state), x = this.axis(f.axis, state), a = V(f.angle, 'angle') * Math.PI / 180, k = x.d;
           const turn = w => add(add(mul(w, Math.cos(a)), mul(cross(k, w), Math.sin(a))), mul(k, dot(k, w) * (1 - Math.cos(a))));
           state.planes[f.id] = frameFor(x.o, turn(p.n));
-        } else {
+        } else if (['middle', 'tangent', 'normal', 'lines'].includes(f.mode)) state.planes[f.id] = this.laid(f, state, V);
+        else {
           const p = this.plane(f.ref, state), d = V(f.offset ?? 0, 'offset') * (f.reverse ? -1 : 1);
           state.planes[f.id] = { ...p, o: add(p.o, mul(p.n, d)) };
         }
@@ -771,6 +797,18 @@ export class Kernel {
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
         state.body = made;
+        return;
+      }
+      // A round that touches three faces and leaves nothing of the middle one: two rounds that meet in it in one line.
+      case 'tritangent': {
+        const b = body(), t = this.topology(b), [mid] = this.picked(b, f.middle), walls = this.picked(b, f.faces); need(mid !== undefined && walls.length === 2, 'two faces and the one between them are needed');
+        need([mid, ...walls].every(i => t.faceInfo[i].kind === 'plane'), 'the three faces have to be flat'); need(!walls.includes(mid), 'the face between has to be another one than the two');
+        const rows = walls.map(w => t.sides.map((q, k) => q.includes(mid) && q.includes(w) ? k : -1).filter(k => k >= 0)); need(rows.every(q => q.length), 'the face between has to meet both others');
+        const [e, g] = rows.map(([k]) => t.edgeInfo[k]), along = e.d, gap = sub(g.at, e.at), across = len(sub(gap, mul(along, dot(gap, along)))); need(e.d && g.d && Math.abs(Math.abs(dot(e.d, g.d)) - 1) < 1e-9, 'the two edges have to be parallel');
+        // On the middle face a round of radius r reaches r * tan(a / 2) far, where a is the turn from one normal to the other.
+        const turn = walls.map(w => Math.acos(Math.max(-1, Math.min(1, dot(t.faceInfo[mid].n, t.faceInfo[w].n))))), r = across / turn.reduce((s, a) => s + Math.tan(a / 2), 0); need(turn.every(a => a > 1e-6 && a < Math.PI - 1e-6) && r > 0, 'no round touches these three faces');
+        const edges = rows.flat().map(k => ({ k: 'edge', f: this.edgeNames(b, k), at: t.edgeInfo[k].at }));
+        this.apply({ ...f, type: 'fillet', radius: r, edges, variable: false }, state, V); note({ radius: r, refs: edges }); const left = this.topology(state.body).faceInfo.reduce((s, q, i) => state.body.names[i] === b.names[mid] ? s + q.area : s, 0); need(left < 1e-4 * t.faceInfo[mid].area, 'something of the face between is left. It has to be the whole width between the two');
         return;
       }
       case 'chamfer': {
