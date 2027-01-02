@@ -356,6 +356,12 @@
 <p>Try a plate from a different exporter. Compare the signed centers and diameters after changing one Hole. Please share only the exporter version, counts and first discrepancy.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/formats/h178.md">Reproduce at c4234b8</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/state/h178.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/c4234b8cde887dc713396e8001fbe000cfa45aaf/docs/REFERENCES.md#public-step-development-inputs">Input selection</a> · <a href="https://github.com/MLYengineering/catre/pull/87">PR #87, merged</a></p>
 </details>
+<details id="order262">
+<summary>When two edges have the same face names, which one was picked?</summary>
+<p><strong>Offline · H-262</strong> In 246 native R21 parts we found 239 references to faces made by chamfers or fillets. The pair of face names identified a single earlier pick in 195 cases. In one file the stored limits at the start of the edge distinguished two more. That leaves 42 references open.</p>
+<p>Six files repeat one nested pattern, a chamfer followed by two fillets. We still need a native example of the two successive chamfers tested in H-258. No CATIA rebuild was run.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/ccebf99cbbabd7c923159666afe356c480e2b0b5/formats/h262.md">Reproduce at ccebf99</a> · <a href="https://github.com/MLYengineering/catre/pull/214">PR #214</a></p>
+</details>
 <details id="nested258">
 <summary>Can two fillets have the same volume and round different edges?</summary>
 <p><strong>Offline · H-258</strong> On a plate with two chamfers, we rounded either the edge between them or the edge beside it. Both choices removed 0.15377 mm³ in different places. The writer now keeps both equal lengths of a chamfer on a sloping face.</p>
