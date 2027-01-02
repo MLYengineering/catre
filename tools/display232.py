@@ -239,22 +239,10 @@ def encode_reps(x):
     return b'\xff'+word(len(out)+5)+bytes(out)
 
 
-def decode_reps(b):
-    need(len(b) > 14 and b[0] == 255 and unpack_from('<I', b, 1)[0] == len(b), 'block of tags')
-    p, faces, edges, corners = 14, [], [], []
+def _shared(b, p, faces):
+    """Edges and corners from p to the end of a block of tags."""
+    edges, corners = [], []
     arc = lambda p: b[p:p+4] in (b'\2\0\x33\x36', b'\x12\0\x33\x37')
-    while p+47 <= len(b):
-        tag, code, values, at = unpack_from('<I', b, p)[0], b[p+7], (), p+6
-        if b[p+5:p+7] == b'\0\x33' and code in VALUES and b[p+4] == 2+4*VALUES[code]:
-            values, at = unpack_from(f'>{VALUES[code]}f', b, p+8), p+8+4*VALUES[code]
-        elif b[p+4:p+6] in (b'\0\0', b'\xff\xff'):
-            code = b[p+4]
-        else:
-            break
-        if at+41 > len(b) or b[at+40] not in (1, 255) or b[p] == 0x60 and faces and arc(p+5):
-            break
-        faces.append((tag, code, values, unpack_from('<10f', b, at), 1 if b[at+40] == 1 else -1))
-        p = at+41
     while p < len(b) and b[p] in (0x60, 0x52):
         tag, code, values, at = unpack_from('<I', b, p+1)[0], b[p+5], (), p+7
         if arc(p+5):
@@ -267,7 +255,7 @@ def decode_reps(b):
         for _ in range(2*(b[p] == 0x60)):
             k, at = take(b, at)
             pair.append(k)
-        need(all(k < len(faces) or k == NONE for k in pair), 'edge of the tags')
+        need(all(k < faces or k == NONE for k in pair), 'edge of the tags')
         edges.append((tag, code, values, tuple(pair)))
         p = at
     while b[p:p+1] == b'\x54':
@@ -275,6 +263,30 @@ def decode_reps(b):
         corners.append(unpack_from('<I', b, p+1)[0])
         p += 7
     need(p == len(b), 'end of the tags')
+    return edges, corners
+
+
+def decode_reps(b):
+    need(len(b) > 14 and b[0] == 255 and unpack_from('<I', b, 1)[0] == len(b), 'block of tags')
+    p, faces = 14, []
+    while p+47 <= len(b):
+        if faces and b[p] in (0x60, 0x52):      # the first edge, or a face whose tag begins so. What runs on to the end is right
+            try:
+                return dict(head=b[5:14], faces=faces, **dict(zip(('edges', 'corners'), _shared(b, p, len(faces)))))
+            except (Open, StructError, IndexError):
+                pass
+        tag, code, values, at = unpack_from('<I', b, p)[0], b[p+7], (), p+6
+        if b[p+5:p+7] == b'\0\x33' and code in VALUES and b[p+4] == 2+4*VALUES[code]:
+            values, at = unpack_from(f'>{VALUES[code]}f', b, p+8), p+8+4*VALUES[code]
+        elif b[p+4:p+6] in (b'\0\0', b'\xff\xff'):
+            code = b[p+4]
+        else:
+            break
+        if at+41 > len(b) or b[at+40] not in (1, 255):
+            break
+        faces.append((tag, code, values, unpack_from('<10f', b, at), 1 if b[at+40] == 1 else -1))
+        p = at+41
+    edges, corners = _shared(b, p, len(faces))
     return dict(head=b[5:14], faces=faces, edges=edges, corners=corners)
 
 
@@ -593,8 +605,9 @@ def mesh(body, sag=SAG, flat=True):
                      ears([[tuple(round(q, 7) for q in chart.to(p)) for p in ring] for ring in rings])]
             found = [t for t in found if len(set(t)) == 3]
         elif i in charts.free:
-            rim = [[q for w, (_, _, c) in zip((u[1] for u in row), _rim([row], line, cuts, whole)) for q in (c if w else c[::-1])[:-1]] for row in loops]
-            found = _laid(chart, free249.fill(chart, rim, sag, _normal))
+            found = _laid(chart, free249.fill(chart, _rims(loops, line, cuts, whole), sag, _normal))
+        elif chart.kind == brep206.TORUS and not _square(chart, loops, line, cuts, whole):
+            found = _laid(chart, free249.fill(chart, _rims(loops, line, cuts, whole), sag, _normal))
         else:
             work = _tube if chart.kind == brep206.TORUS else _wall
             found = work(chart, loops, line, cuts, whole)
@@ -715,6 +728,19 @@ def _rim(loops, line, cuts, whole):
         for e, _, c, a, b in row:
             at = [0., *cuts[e], whole[e]] if e in cuts else [0., 1.]
             yield e, bool(c.b and c.b[0]), [(*c.at(a+(b-a)*t/at[-1]), p) for t, p in zip(at, line[e])]
+
+
+def _rims(loops, line, cuts, whole):
+    """The same as one row of places for each loop, in its direction and without its last place."""
+    return [[q for w, (_, _, c) in zip((u[1] for u in row), _rim([row], line, cuts, whole)) for q in (c if w else c[::-1])[:-1]] for row in loops]
+
+
+def _square(chart, loops, line, cuts, whole):
+    """Is a face of a tube a rectangle between four circles, each with the same cuts as the one across?"""
+    rim = list(_rim(loops, line, cuts, whole))
+    us, vs = (_sorted([q[k] for _, _, row in rim for q in row], _close(chart, k)) for k in (0, 1))
+    return len(loops) == 1 and {(_next(us, u), _next(vs, v)) for _, _, row in rim for u, v, _ in row} == \
+        {(i, j) for i in range(len(us)) for j in range(len(vs)) if i in (0, len(us)-1) or j in (0, len(vs)-1)}
 
 
 def _wall(chart, loops, line, cuts, whole):
