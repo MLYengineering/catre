@@ -721,6 +721,21 @@
    "source": "h196"
   },
   {
+   "id": "pattern-intent",
+   "operation": "rectpattern, circpattern",
+   "field": "DesignIntent, also of a UserPattern",
+   "reads": "0: each copy of a Hole or Pocket takes away the piece that the feature itself cut, and no more, also where more material stands. 1: each copy cuts anew with the whole tool. They differ only where the tool leaves the material",
+   "writes": "0 is the common form, 267 designs against 43. Write 1 where the whole tool is meant",
+   "level": "lead",
+   "designs": [
+    2,
+    3
+   ],
+   "producers": 3,
+   "against": 0,
+   "source": "h196"
+  },
+  {
    "id": "mirror-copy",
    "operation": "mirror",
    "field": "features listed",

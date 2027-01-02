@@ -248,6 +248,12 @@ A bare number beside a length is in metres, so always write `5mm`. A formula tha
 is on is named by its result in `Valby`, one that is off never.
 [Rows, texts and states](../formats/h246.md).
 
+## What a pattern repeats · `DesignIntent`
+
+With 0, the common form, each copy takes away only the piece that the Hole or
+Pocket itself cut. With 1 it cuts anew with the whole tool.
+[Five designs decide](../formats/h196.md), three producers.
+
 ## Coming
 
 Names of faces on Holes, Shafts and Grooves (H-213), and whole files with
