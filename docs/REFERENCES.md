@@ -369,6 +369,11 @@ These are open questions we raised with other projects. A link records a questio
 * [BinaryInferno, NDSS 2023](https://www.ndss-symposium.org/wp-content/uploads/2023-131-paper.pdf) is methodological background for inferring fields from multiple observations. It was not used as a CATPart decoder.
 * [pycatia](https://github.com/evereux/pycatia) is used by the experimental [attended Windows test](ORACLE.md). Live COM behavior is unverified. A [manual protocol](CATIA-TESTING.md) is also available.
 
+[H-253 at c320ccd](https://github.com/MLYengineering/catre/blob/c320ccdc97f1d6f9494daee1bd3e4746fb3cf67c/formats/h253.md)
+uses [the observed R21 limit rows](https://github.com/MLYengineering/catre/issues/18#issuecomment-8303675072)
+and synthetic profiles based on the CAD naming tests. [PR #203](https://github.com/MLYengineering/catre/pull/203)
+checks both arcs between two walls and both pieces of a straight edge in offline rebuilds.
+
 ## How to cite a result
 
 Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. The [H-044 study](H044.md) links to the [measurement data](../state/h044.json) and audit code.

@@ -330,6 +330,12 @@
 <p><strong>Planned native check.</strong> The <a href="https://github.com/MLYengineering/catre/blob/main/docs/ROADMAP.md#next-combined-test">combined test plan</a> keeps the last diameter edit separate. Measure all four centers and the three untouched diameters after restart.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/formats/h180.md">Reproduce at 02e11ed</a> · <a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/state/h180.json">Measurements</a> · <a href="https://github.com/MLYengineering/catre/blob/02e11ed324bf5c4d2e5987eeeb3cdaea15d53871/docs/REFERENCES.md#whole-component-checks-for-h-180">Source projects</a></p>
 </details>
+<details id="piece253">
+<summary>Which half of a divided edge gets the round?</summary>
+<p>A slot cuts across a bore. Two arcs now end at the same two walls. In this example the order of the wall names and the side of the edge tell the arcs apart. We narrowed the slot from 8 to 6 mm and opened the file again. The round stayed on the chosen arc.</p>
+<p>The two choices give equal volume. Each solid contains 1.372 mm³ of material missing from the other. We also moved a slot across a straight edge with a round or a chamfer. All 12 selections picked one piece in an offline rebuild. The files still need an update in CATIA.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/c320ccdc97f1d6f9494daee1bd3e4746fb3cf67c/formats/h253.md">H-253 at c320ccd</a> · <a href="https://github.com/MLYengineering/catre/pull/203">PR #203</a></p>
+</details>
 <details id="step178">
 <summary>Can an Inventor or SolidWorks plate become an editable CATPart?</summary>
 <p><strong>Offline · H-178-step</strong> An Inventor plate became a Pad and two Holes. Increasing just the first diameter from 6.647 to 7.647 mm removed 112.265 mm³. Two SolidWorks strips with two and three Holes also survived a single edit and a return to STEP in the original pose.</p>
