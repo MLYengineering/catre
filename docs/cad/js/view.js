@@ -196,6 +196,11 @@ export class View {
       const hit = c.intersectObject(this.solid).find(h => !cut || cut(h.point));
       if (hit) { depth = hit.distance; const i = hit.faceIndex * 3, k = this.mesh.faces.findIndex(f => i >= f.start && i < f.start + f.count); if (k >= 0) face = { k: 'face', i: k, f: this.mesh.faces[k].name, at: this.mesh.faces[k].at, kind: this.mesh.faces[k].kind, info: this.mesh.faces[k] }; }
     }
+    // A corner counts within a few pixels of it, before the edges that end there.
+    if (want.vertex && this.mesh) {
+      const all = this.mesh.corners ??= this.mesh.edges.reduce((list, e) => { const q = j => [0, 1, 2].map(i => this.mesh.points[3 * j + i]), a = q(e.start), b = q(e.start + e.count - 1); if (Math.hypot(...sub(a, b)) > 1e-4 || e.count < 4) for (const [i, p] of [a, b].entries()) { const at = e[i ? 'p2' : 'p1'] || p, on = list.find(c => Math.hypot(...sub(c.at, at)) < 1e-3) || (list.push({ at, f: new Set() }), list.at(-1)); e.f.forEach(n => on.f.add(n)); } return list; }, []).map(c => ({ at: c.at, f: [...c.f].sort() }));
+      let best = null, near = want.edge || want.face ? 5 : 12; all.forEach((c, i) => { const q = this.px(c.at), w = Math.hypot(q[0] - at[0], q[1] - at[1]); if (w < near && dot(sub(c.at, o), d) < depth + this.size * 0.02) { near = w; best = { k: 'vertex', i, f: c.f, at: c.at, info: { at: c.at, kind: 'corner' } }; } }); if (best) return best;
+    }
     if (want.edge && this.mesh) {
       let best = null, near = 7;
       this.mesh.edges.forEach((e, i) => {
@@ -222,6 +227,8 @@ export class View {
         if (!f) continue;
         const g = new THREE.BufferGeometry(); g.setAttribute('position', this.solid.geometry.attributes.position); g.setIndex(new THREE.BufferAttribute(this.mesh.indices.subarray(f.start, f.start + f.count), 1));
         this.marks.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: css(color), transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthFunc: THREE.LessEqualDepth })));
+      } else if (ref.k === 'vertex') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(this.size / this.h * 4.5, 16, 12), new THREE.MeshBasicMaterial({ color: css(color), depthTest: false })); m.position.copy(V3(ref.at)); this.marks.add(m);
       } else if (ref.k === 'edge') {
         const key = (ref.f || []).join('|'), e = this.mesh.edges.filter(e => e.f.join('|') === key).sort((a, b) => ref.at ? Math.hypot(...sub(a.at, ref.at)) - Math.hypot(...sub(b.at, ref.at)) : 0)[0];
         if (!e) continue;
