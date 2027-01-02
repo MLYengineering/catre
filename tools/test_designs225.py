@@ -39,6 +39,22 @@ class Designs(unittest.TestCase):
             # No picture, half a one, or a file that has one: it stays as it is.
             self.assertEqual([studio.pictured(x, report, p)[0] == x for x, p in ((raw, b''), (raw, bytes(300)), (made, bytes(3*preview.WIDTH*preview.HEIGHT)))], [True]*3)
 
+    def test_what_a_pattern_repeats_is_written_and_read(self):
+        # DesignIntent 0: the piece the cut took. 1: the whole tool at each place (H-196).
+        from tools import native212
+        block, cut = designs225.pad('A', designs225.rect(-30, -20, 60, 40), 20), dict(designs225.pad('C', dict(circle=[-15, -5, 3]), 30, 5), kind='pocket')
+        for row in (dict(kind='rectpattern', name='R', axis='X', sense=1, count=2, step=30), dict(kind='circpattern', name='R', axis='Z', count=2)):
+            plans = [dict(schema=studio.SCHEMA, name='T', operations=[block, cut, dict(row, **more)]) for more in ({}, dict(anew=True))]
+            read = []
+            for value, plan in enumerate(plans):
+                raw = studio.write(plan, 'specification')[0]
+                rows = native212.Rows(raw)
+                self.assertEqual(rows.field(rows.find('R'), 'DesignIntent')['value'], value)
+                back, notes = studio.read(raw)
+                self.assertEqual((notes, studio.agrees(studio.checked(plan), back), back['operations'][2].get('anew')), ([], [], True if value else None))
+                read.append(back)
+            self.assertEqual(studio.agrees(read[0], read[1]), ['R: anew'])
+
     def test_the_sketch_is_fixed_and_says_nothing_twice(self):
         raw = studio.write(designs225.plan('D2_held'), 'specification')[0]
         part = constraints191.Part(constraints191.specification(raw))

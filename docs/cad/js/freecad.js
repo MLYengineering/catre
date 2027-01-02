@@ -138,8 +138,8 @@ function take(K, { o, F, n, out, ids, objects, obj, shapeOf, unique, notes }) {
       const e = shapeOf(host) && sub ? picked(key)[0] : null; if (e) return e; no('its direction is not read'); };
     if (type === 'Mirrored') { const p = axis('MirrorPlane'); const pl = p.letter ? { V: 'YZ', H: 'ZX' }[F.subs('MirrorPlane')[0]?.[0]] : p; if (p.letter && !(objects.get(F.link('MirrorPlane')) && out.find(f => f.id === ids.get(F.link('MirrorPlane')))?.support === 'XY')) no('its plane is not read'); return [{ id, type: 'mirror', name, plane: pl, features: originals }]; }
     if (F.num('Mode')) no('this kind of spacing is not read yet');
-    if (type === 'PolarPattern') { const a = axis('Axis'); return [{ id, type: 'circpattern', name, features: originals, axis: a.letter || a, count: F.num('Occurrences'), mode: 'full', angle: F.num('Angle', 360) * (F.bool('Reversed') !== !!a.flip ? -1 : 1) }]; }
-    const a = axis('Direction'), c = F.num('Occurrences'), f = { id, type: 'rectpattern', name, features: originals, dir1: a.letter || a, count1: c, step1: F.num('Length') / Math.max(1, c - 1), flip1: F.bool('Reversed') !== !!a.flip, dir2: '', count2: 1, step2: 20 };
+    if (type === 'PolarPattern') { const a = axis('Axis'); return [{ id, type: 'circpattern', specs: true, name, features: originals, axis: a.letter || a, count: F.num('Occurrences'), mode: 'full', angle: F.num('Angle', 360) * (F.bool('Reversed') !== !!a.flip ? -1 : 1) }]; }
+    const a = axis('Direction'), c = F.num('Occurrences'), f = { id, type: 'rectpattern', specs: true, name, features: originals, dir1: a.letter || a, count1: c, step1: F.num('Length') / Math.max(1, c - 1), flip1: F.bool('Reversed') !== !!a.flip, dir2: '', count2: 1, step2: 20 };
     if (F.num('Occurrences2', 1) > 1) { const e = axis('Direction2'), m = F.num('Occurrences2'); Object.assign(f, { dir2: e.letter || e, count2: m, step2: F.num('Length2') / (m - 1), flip2: F.bool('Reversed2') !== !!e.flip }); }
     return [f];
   }
