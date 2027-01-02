@@ -586,14 +586,17 @@ def _cap(wall, flat, word):
     return 'end' if (out > 0) == (wall['kind'] == 'pocket') else 'start'
 
 
-def _named(rows, use, owner, trees, support):
-    """The rows that name a face or an edge for a dress-up. Returns the first of them."""
+def _named(rows, use, owner, trees, support, piece=None):
+    """The rows that name a face or an edge for a dress-up. Returns the first of them.
+
+    piece: the faces at the begin and at the end of the edge, as it runs with the first of both faces on its left. CATIA keeps them as names below the
+    row of the edge, those of the begin first, behind its two faces (35 edges of 13 files of R21, Codex, 2 January 2027)."""
     from tools import names190
     part = names190.Part.read(rows.raw())
     table = data()['names']
     faces, keep = _sided(part, rows, trees), len(trees) == 2
     made = part.name(use, *faces, inside=owner, takes=support, table=table, keep=keep)
-    top, serials = rows.top, []
+    top, serials, limits = rows.top, [], []
     for m in made:
         up = owner if m['owner'] == 'owner' else serials[int(m['owner'][1:])]
         s = rows.add(m['kind'], up, flag=m['flag'], position=owner if m['position'] == 'owner' else m['position'])
@@ -601,7 +604,24 @@ def _named(rows, use, owner, trees, support):
         rows.rows[s]['ident'] = top+m['identifier']
         serials.append(s)
     rows.top = top+max(m['identifier'] for m in made)
-    for m, s in zip(made, serials):
+    if piece:
+        label = next(s for m, s in zip(made, serials) if m['kind'] == 'BrpIRedge')
+        like = next(m for m in made if m['kind'] == 'ShortBrpLocation')
+        for end, refs in zip(('_BeginLimits', '_EndLimits'), piece if faces[0] == _tree(part, rows, trees[0]) else piece[::-1]):
+            for ref in refs:
+                text, makers = names190.text(_tree(part, rows, ref))
+                for m in made:
+                    if m['kind'] == 'BrpIRedge':
+                        f = next(f for f in m['fields'] if f['name'] == end)
+                        f['target'] = [*(f.get('target') or []), f'+{len(serials)}']
+                        f['operand'] = len(f['target'])
+                s = rows.add('ShortBrpLocation', label, flag=like['flag'], position=like['position'])
+                rows.rows[s]['extra'] = rows.rows[s]['extra'] if like['position'] else like['extra']
+                rows.top += 1
+                rows.rows[s]['ident'] = rows.top
+                limits.append(dict(like, fields=[dict(f, **({'value': text} if f['name'] == '_Label' else {'target': makers, 'operand': len(makers)})) for f in like['fields']]))
+                serials.append(s)
+    for m, s in zip(made+limits, serials):
         for f in m['fields']:
             one = lambda t: ('to', serials[int(t[1:])]) if isinstance(t, str) else ('to', *t) if isinstance(t, tuple) else ('to', t)
             if 'target' in f:
@@ -650,7 +670,7 @@ def dressed(rows, op, after):
             for name, type_, marker, tag, state, holds in r['fields']:
                 rows.put(ribbon, name, type_, marker, tag, state if re.fullmatch(r'-?\d+', holds) else 'empty E9 04', int(holds) if re.fullmatch(r'-?\d+', holds) else None)
         ribbons.append(ribbon)
-        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
+        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after, (op.get('pieces') or [None]*len(op['edges']))[i])
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
         if op.get('first'):

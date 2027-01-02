@@ -418,6 +418,37 @@ class Edges(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, hole, dict(kind='fillet', name='F', radius=1, edges=[[bad, cap('Pad.1', 'start')]])]))
 
+    def test_a_piece_of_an_edge_ends_at_the_names_below_it(self):
+        # A slot divides the long edge. 35 such edges of R21 hold the names of their ends right behind the two faces, those of the begin first.
+        slot = dict(POCKET, name='S', profile=rect(-5, -500, 10, 1000))
+        x, y = CORNER[0]['at'][0]
+        long = side('Pad.1', *next((a, b) for a, b in zip(BLOCK['profile']['points'], BLOCK['profile']['points'][1:]) if a[1] == b[1]))
+        ends = [[side('S', [5, -500], [5, 500])], [side('Pad.1', *next((a, b) for a, b in zip(BLOCK['profile']['points'], BLOCK['profile']['points'][1:]) if a[0] == b[0] > 5))]]
+        for turned in (False, True):
+            edge, piece = [cap('Pad.1'), long], ends
+            if turned:
+                edge, piece = edge[::-1], ends[::-1]
+            design = plan([BLOCK, slot, dict(kind='fillet', name='F', radius=1, edges=[edge], pieces=[piece])])
+            raw, _ = studio.write(design)
+            rows = native212.Rows(raw)
+            label, = [q for q in native212._below(rows, rows.link(rows.link(rows.find('F'), 'RibbonList')[0], 'ObjectList')[0], 'BrpIRedge')]
+            found = [rows.link(label, k) for k in ('_BeginLimits', '_EndLimits')]
+            self.assertEqual([q for f in found for q in f], [label+5, label+6])
+            self.assertEqual([rows.field(label, k)['seen'] for k in ('_BeginLimits', '_EndLimits')], [1, 1])
+            self.assertEqual({rows.rows[q]['link']['owner'] for f in found for q in f}, {label})
+            place = studio.read(raw)[0]['places']['F'][0]
+            self.assertTrue(place['one'])
+            left = studio.read(raw)[0]['operations'][-1]['edges'][0][place['bounds']['left']]
+            told = place['bounds']['ends'] if (left['face'] == 'end') else place['bounds']['ends'][::-1]
+            self.assertEqual([t[0]['feature'] for t in told], ['S', 'Pad.1'])
+        # The other piece may be named beside it, the same one not. And what is meant has to be whole.
+        other = [[side('Pad.1', *next((a, b) for a, b in zip(BLOCK['profile']['points'], (BLOCK['profile']['points']*2)[1:]) if a[0] == b[0] < -5))], [side('S', [-5, -500], [-5, 500])]]
+        both = dict(kind='fillet', name='F', radius=1, edges=[[cap('Pad.1'), long]]*2)
+        studio.write(plan([BLOCK, slot, dict(both, pieces=[ends, other])]))
+        for pieces, why in (([ends, ends], 'named twice'), ([ends], 'one for each'), ([ends, [[], []]], 'ends at faces')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, slot, dict(both, pieces=pieces)]))
+
     def test_no_sketch_limit_or_thread_stands_on_a_turned_or_bored_face(self):
         shaft = dict(kind='shaft', name='S', plane='XY', axis='V', angles=[360, 0], profile=rect(0, 0, 20, 60))
         wall = side('S', [20, 0], [20, 60])

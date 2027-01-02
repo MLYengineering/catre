@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { back, plain } from './back.mjs';
+import { Kernel, oc, lib } from './load.mjs';
+const { toFeatures } = await lib('plan');
 const rect = (x, y, w, h) => ({ points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], edges: [['line'], ['line'], ['line'], ['line']] }), again = { source: null, way: 'features', route: 'specification', same: true };
 test('a pad up to a round wall keeps its limit', () => assert.deepEqual(back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'YZ', from: -30, to: 40, profile: { circle: [0, 45, 25] } }, { kind: 'pad', name: 'C', plane: 'frame', frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]], from: 0, to: 10000, through: true, next: 'to', profile: rect(10, -15, 5, 30) }] }), again));
 test('a ring beside a further body', () => assert.deepEqual(back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 42, profile: { circle: [0, 0, 12] }, inner: [{ circle: [0, 0, 10] }] }, { kind: 'body', name: 'B' }, { kind: 'pad', name: 'C', plane: 'YZ', from: -12, to: 12, profile: { circle: [0, 0, 8] }, inner: [{ circle: [0, 0, 3] }] }, { kind: 'add', name: 'D', body: 'B' }] }), again));
@@ -25,6 +27,14 @@ test('bevels at the rims of holes, and a round in a groove', () => {
   const turn = { plane: 'XY', axis: 'V', angles: [360, 0] }, g = (a, b) => ({ feature: 'G', face: 'side', at: [a, b] });
   assert.deepEqual(back({ operations: [{ kind: 'shaft', name: 'S', ...turn, profile: rect(0, 0, 20, 60) }, { kind: 'groove', name: 'G', ...turn, profile: rect(15, 20, 10, 8) },
     { kind: 'fillet', name: 'F', radius: 1, edges: [[g([15, 20], [25, 20]), g([15, 20], [15, 28])], [g([15, 28], [25, 28]), { feature: 'S', face: 'side', at: [[20, 0], [20, 60]] }]] }] }), again);
+});
+test('one piece of an edge that is divided', () => {
+  // A slot divides the rim of a round pad, and the arc at its floor is there twice, between the same two walls. Only the way the edge runs tells both apart.
+  const A = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: { circle: [0, 0, 30] } }, B = { kind: 'pocket', name: 'B', plane: 'XY', from: 12, to: 20, profile: rect(-4, -70, 14, 140) }, wall = x => [{ feature: 'B', face: 'side', at: [[x, -70], [x, 70]] }], faces = [{ feature: 'B', face: 'start' }, { feature: 'A', face: 'side' }], seen = [];
+  for (const edge of [faces, faces.toReversed()]) for (const ends of [[wall(-4), wall(10)], [wall(10), wall(-4)]]) {
+    const plan = { operations: [A, B, { kind: 'chamfer', name: 'F', length: 1, edges: [edge] }], places: { F: [{ one: true, bounds: { ends, left: 0 } }] } }, K = new Kernel(oc);
+    seen.push(Math.sign(K.props(K.build({ features: toFeatures({ name: 'T', ...plan }), parameters: [] }).state.body.shape, true).cog[1])); assert.deepEqual(back(plan), again); }
+  assert.deepEqual(seen, [-1, 1, 1, -1]);
 });
 test('what stands against it is said without names and numbers', () => {
   const r = back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'XY', from: 5, to: 30, profile: rect(-20, -40, 40, 30) }, { kind: 'fillet', name: 'F', radius: 2, edges: [[{ feature: 'A', face: 'end' }, { feature: 'B', face: 'side', at: [[20, -10], [-20, -10]] }]] }] }); assert.ok(['features', 'shape', 'none'].includes(r.way));
