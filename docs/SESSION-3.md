@@ -5,7 +5,7 @@ The owner decides whether and when it goes to a tester.**
 [Question](../hypotheses/H-225.md) · [Parts and targets](../tools/session225.py)
 
 ```sh
-python3 -m tools.session225 build FOLDER     # writes the 28 parts and checks them offline
+python3 -m tools.session225 build FOLDER     # writes the 30 parts and checks them offline
 python3 -m tools.session225 expect           # the targets, in the order of the session
 ```
 
@@ -27,7 +27,8 @@ One new thing at a time. Each part is opened alone and closed before the next.
 | 4 | B1, B2, B3 | a tree never built, in three forms of one file | if all three fail, skip steps 5 to 7 |
 | 5 | R4, R3 | the ring as a tree alone, switched off, then waiting | |
 | 6 | C4, C2, C3, C1, C5, C6 | one kind of feature each | each stands alone |
-| 6a | D4, D1, D3, D7, D5, D2, D6 | what catre CAD learned since: a limit, a thin wall, patterns, a plane, constraints, a feature that is off | each stands alone |
+| 6a | H1, H2 | a counterdrilled and a tapered Hole. Three such Holes were seen in all public parts | each stands alone |
+| 6b | D4, D1, D3, D7, D5, D2, D6 | what catre CAD learned since: a limit, a thin wall, patterns, a plane, constraints, a feature that is off | each stands alone |
 | 7 | F1, F3, F2 | a formula, settled. Its units. Left open | F2 means nothing if F1 fails |
 
 ## For each part
@@ -44,6 +45,7 @@ One new thing at a time. Each part is opened alone and closed before the next.
 
 | Part | Right | Another number, and what it says |
 |---|---:|---|
+| H2 after Update | 46,782.0 | 45,748.9: the angle was read as that between wall and axis |
 | F1 after Width 60 to 66 | 79,200 | 72,000: the edit did not reach the Pad |
 | F2 after Update | 79,200 | 72,000: the Pad was built and the formula was not run |
 | F3 after Width 60 to 66 | 86,400 | 79,207: a bare number is read in mm and not in metres |

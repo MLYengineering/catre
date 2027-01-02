@@ -11,7 +11,7 @@ import argparse
 from dataclasses import dataclass, field
 import hashlib
 import json
-from math import cos, pi, sin, sqrt
+from math import cos, pi, radians, sin, sqrt, tan
 from pathlib import Path
 import struct
 
@@ -39,6 +39,12 @@ def box(x, y, z, w, h, d):
 
 def rod(x, y, z, r, d):
     return pi*r*r*d, (x, y, z+d/2)
+
+
+def cone(z, low, high, d):
+    """Round about the axis Z, from the radius `low` at z to `high` at z+d."""
+    s = low*low+low*high+high*high
+    return pi*d/3*s, (0., 0., z+d*(low*low+2*low*high+3*high*high)/(4*s))
 
 
 def total(*signed):
@@ -170,6 +176,14 @@ def cases():
     out += [
         Case('I1', 'box', (), box(0, 0, 0, 40, 30, 20), opens=box(0, 0, 0, 40, 30, 20), source='import', decides='a whole file with one solid and no feature opens'),
         Case('I2', 'torus-edge', (), rounded(60, 40, 20, 10, 3), opens=rounded(60, 40, 20, 10, 3), source='import', decides='the same with cylinders and tori'),
+    ]
+    bored = lambda **head: (prism('pad', 'Block', rect(-30, -20, 60, 40), 0, 20), dict(kind='hole', name='Bore', x=0, y=0, diameter=8, depth=12, **head))
+    slab = box(-30, -20, 0, 60, 40, 20)
+    out += [
+        Case('H1', 'H', bored(counterdrill=[14, 4, 90]), total((1, slab), (-1, rod(0, 0, 16, 7, 4)), (-1, cone(13, 4, 7, 3)), (-1, rod(0, 0, 8, 4, 5))),
+             decides='a counterdrilled Hole is built, known from one public part'),
+        Case('H2', 'H', bored(taper=30), total((1, slab), (-1, cone(8, 4, 4+12*tan(radians(15)), 12))), decides='a tapered Hole is built, its diameter at the bottom and its angle the whole one',
+             wrong={total((1, slab), (-1, cone(8, 4, 4+12*tan(radians(30)), 12)))[0]: 'the angle was read as that between wall and axis'}),
     ]
     from tools import designs225                # by catre CAD, with their volumes. Their centroids are not worked out
     out += [Case(name[:2], name, tuple(ops), (volume, None), edit=(edit[0], edit[1], None, edit[2]), after=(after, None), decides=f'{what} is built', note=tells)
@@ -314,7 +328,7 @@ def checks(case, raw):
 
 
 # What was accepted before comes first, then one new thing at a time. docs/SESSION-3.md says when to stop.
-ORDER = 'A0 A1 A2 R1 R2 I1 I2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 D4 D1 D3 D7 D5 D2 D6 F1 F3 F2'.split()
+ORDER = 'A0 A1 A2 R1 R2 I1 I2 B1 B2 B3 R4 R3 C4 C2 C3 C1 C5 C6 H1 H2 D4 D1 D3 D7 D5 D2 D6 F1 F3 F2'.split()
 
 
 def build(folder):

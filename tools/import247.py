@@ -309,7 +309,9 @@ def parts(body, name, identity, solid):
 def write(body, name='Part1', *, identity=None, solid='Solid1'):
     """A whole CATPart with the body as one solid without features. Raises `Open` with the reason, and then nothing is written.
 
-    `solid` is the name that the tree shows. Native parts have there what the other program called it."""
+    `solid` is the name that the tree shows. Native parts have there what the other program called it. `Solid` alone is
+    the name of the results of features, and readers take the row for one of these."""
+    need(solid != 'Solid', 'the solid needs another name than Solid, which the results of features carry')
     return ring232.document(*parts(body, name, identity, solid))
 
 
