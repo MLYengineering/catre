@@ -1,0 +1,408 @@
+{
+ "schema": "catre.h256/1",
+ "hypothesis": "H-256",
+ "status": "candidate",
+ "catia_tested": false,
+ "note": "rows, designs, producers. One save of each design in which a solid without a feature stands before features, or several such solids stand. python3 -m tools.solid256 natives",
+ "natives": {
+  "R21": {
+   "HybridBody: ResultIN of the first feature": {
+    "the solid itself": [
+     41,
+     29,
+     3
+    ],
+    "another": [
+     2,
+     2,
+     1
+    ]
+   },
+   "HybridBody: its row": {
+    "that of a feature, with its algorithm": [
+     83,
+     33,
+     2
+    ],
+    "flag 0, the name alone": [
+     47,
+     3,
+     2
+    ],
+    "flag 0, no place, name and the three switches": [
+     6,
+     2,
+     1
+    ]
+   },
+   "HybridBody: modes as tools.unbuilt229 writes them": {
+    "yes": [
+     33,
+     33,
+     3
+    ],
+    "no": [
+     4,
+     4,
+     2
+    ]
+   },
+   "HybridBody: the solid is the first solid in its list": {
+    "yes": [
+     136,
+     37,
+     3
+    ]
+   },
+   "MechanicalTool: ResultIN of the first feature": {
+    "the solid itself": [
+     3,
+     1,
+     1
+    ]
+   },
+   "MechanicalTool: ResultOUT of the body, features behind": {
+    "the last result": [
+     3,
+     1,
+     1
+    ]
+   },
+   "MechanicalTool: ResultOUT of the body, the solid alone": {
+    "the last result": [
+     618,
+     41,
+     3
+    ],
+    "another": [
+     3,
+     3,
+     1
+    ]
+   },
+   "MechanicalTool: head of the history": {
+    "the solid of the PartBody": [
+     37,
+     37,
+     2
+    ],
+    "another": [
+     3,
+     3,
+     1
+    ]
+   },
+   "MechanicalTool: its row": {
+    "flag 0, the name alone": [
+     564,
+     34,
+     1
+    ],
+    "flag 0, no place, name and the three switches": [
+     50,
+     4,
+     1
+    ],
+    "that of a feature, with its algorithm": [
+     7,
+     4,
+     2
+    ],
+    "another": [
+     3,
+     3,
+     2
+    ]
+   },
+   "MechanicalTool: modes as tools.unbuilt229 writes them": {
+    "yes": [
+     41,
+     41,
+     3
+    ]
+   },
+   "MechanicalTool: the solid is the first solid in its list": {
+    "yes": [
+     624,
+     41,
+     3
+    ]
+   },
+   "a face or edge picked on it names the number of its result": {
+    "yes": [
+     135,
+     31,
+     3
+    ]
+   },
+   "designs": {
+    "all": [
+     78,
+     78,
+     5
+    ]
+   },
+   "every solid has a result": {
+    "yes": [
+     78,
+     78,
+     5
+    ]
+   },
+   "is it shown, a feature stands behind it": {
+    "no": [
+     46,
+     31,
+     3
+    ]
+   },
+   "is it shown, alone in its body": {
+    "yes": [
+     669,
+     45,
+     4
+    ],
+    "no": [
+     28,
+     21,
+     4
+    ]
+   },
+   "is it shown, its body was taken": {
+    "no": [
+     17,
+     6,
+     3
+    ]
+   },
+   "the left face of an edge runs it": {
+    "against its stored way": [
+     22,
+     2,
+     2
+    ]
+   },
+   "the results stand in the order of the rows": {
+    "yes": [
+     74,
+     74,
+     5
+    ],
+    "no": [
+     4,
+     4,
+     1
+    ]
+   },
+   "volumes in the group of a solid": {
+    "one": [
+     747,
+     73,
+     5
+    ],
+    "several": [
+     12,
+     10,
+     1
+    ]
+   }
+  },
+  "R19 and R20": {
+   "HybridBody: ResultIN of the first feature": {
+    "the solid itself": [
+     3,
+     3,
+     1
+    ]
+   },
+   "HybridBody: its row": {
+    "flag 0, no place, name and the three switches": [
+     578,
+     58,
+     1
+    ],
+    "another": [
+     81,
+     49,
+     1
+    ],
+    "that of a feature, with its algorithm": [
+     15,
+     3,
+     3
+    ]
+   },
+   "HybridBody: modes as tools.unbuilt229 writes them": {
+    "yes": [
+     61,
+     61,
+     1
+    ],
+    "no": [
+     6,
+     6,
+     4
+    ]
+   },
+   "HybridBody: the solid is the first solid in its list": {
+    "yes": [
+     674,
+     67,
+     4
+    ]
+   },
+   "MechanicalTool: ResultIN of the first feature": {
+    "the solid itself": [
+     21,
+     10,
+     2
+    ]
+   },
+   "MechanicalTool: ResultOUT of the body, features behind": {
+    "the last result": [
+     21,
+     10,
+     2
+    ]
+   },
+   "MechanicalTool: ResultOUT of the body, the solid alone": {
+    "the last result": [
+     294,
+     19,
+     3
+    ]
+   },
+   "MechanicalTool: head of the history": {
+    "the solid of the PartBody": [
+     12,
+     12,
+     2
+    ],
+    "0": [
+     3,
+     3,
+     1
+    ]
+   },
+   "MechanicalTool: its row": {
+    "that of a feature, with its algorithm": [
+     201,
+     5,
+     2
+    ],
+    "flag 0, no place, name and the three switches": [
+     113,
+     19,
+     3
+    ],
+    "another": [
+     1,
+     1,
+     1
+    ]
+   },
+   "MechanicalTool: modes as tools.unbuilt229 writes them": {
+    "yes": [
+     23,
+     23,
+     3
+    ],
+    "no": [
+     2,
+     2,
+     1
+    ]
+   },
+   "MechanicalTool: the solid is the first solid in its list": {
+    "yes": [
+     315,
+     25,
+     3
+    ]
+   },
+   "a face or edge picked on it names the number of its result": {
+    "yes": [
+     135,
+     10,
+     2
+    ],
+    "no": [
+     1,
+     1,
+     1
+    ]
+   },
+   "designs": {
+    "all": [
+     92,
+     92,
+     5
+    ]
+   },
+   "every solid has a result": {
+    "yes": [
+     92,
+     92,
+     5
+    ]
+   },
+   "is it shown, a feature stands behind it": {
+    "no": [
+     24,
+     13,
+     2
+    ]
+   },
+   "is it shown, alone in its body": {
+    "yes": [
+     841,
+     81,
+     4
+    ],
+    "no": [
+     10,
+     3,
+     2
+    ]
+   },
+   "is it shown, its body was taken": {
+    "no": [
+     114,
+     3,
+     2
+    ]
+   },
+   "the left face of an edge runs it": {
+    "against its stored way": [
+     125,
+     8,
+     2
+    ],
+    "along it, and both faces share more edges": [
+     2,
+     1,
+     1
+    ]
+   },
+   "the results stand in the order of the rows": {
+    "yes": [
+     92,
+     92,
+     5
+    ]
+   },
+   "volumes in the group of a solid": {
+    "one": [
+     986,
+     92,
+     5
+    ],
+    "several": [
+     3,
+     2,
+     2
+    ]
+   }
+  }
+ }
+}
