@@ -31,6 +31,18 @@ recreates the R20 identifier collision without any third-party part.
 
 ## Collaboration questions
 
+### A selection that survives sketch renumbering
+
+[H-258 at 7b0fc82](https://github.com/MLYengineering/catre/blob/7b0fc82fae3d3d33cb41247badc48996361490f5/formats/h258.md)
+([PR #207](https://github.com/MLYengineering/catre/pull/207)) supplies
+a generated control for the FreeCAD reference direction and SolidCraft
+topology questions below. A sketch line changes number and the same
+nested face occurs in two different orders. Compare its endpoints and
+the fillet axis after editing. The [cadmpeg face sense example](https://github.com/cadmpeg/cadmpeg/issues/3938#issuecomment-8284108458)
+and [Cardis comparison limits](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8291297443)
+motivate a separate geometry check. No partner implementation was used
+to certify the generated files.
+
 ### What to reuse and what to test
 
 [January research guide](https://mlyengineering.github.io/catre/catpart-research.html) · [Reader exercise](../examples/interop/README.md#hole-position-before-and-after-conversion) · [Coordinate work in #18](https://github.com/MLYengineering/catre/issues/18)
@@ -369,6 +381,11 @@ These are open questions we raised with other projects. A link records a questio
 * [BinaryInferno, NDSS 2023](https://www.ndss-symposium.org/wp-content/uploads/2023-131-paper.pdf) is methodological background for inferring fields from multiple observations. It was not used as a CATPart decoder.
 * [pycatia](https://github.com/evereux/pycatia) is used by the experimental [attended Windows test](ORACLE.md). Live COM behavior is unverified. A [manual protocol](CATIA-TESTING.md) is also available.
 
+[H-253 at c320ccd](https://github.com/MLYengineering/catre/blob/c320ccdc97f1d6f9494daee1bd3e4746fb3cf67c/formats/h253.md)
+uses [the observed R21 limit rows](https://github.com/MLYengineering/catre/issues/18#issuecomment-8303675072)
+and synthetic profiles based on the CAD naming tests. [PR #203](https://github.com/MLYengineering/catre/pull/203)
+checks both arcs between two walls and both pieces of a straight edge in offline rebuilds.
+
 ## How to cite a result
 
 Link the commit, experiment ID, measurement file and exact sample denominator. Report the external reader version separately from the commit of its documentation. Record the CAD release only when it is known. The early research records in [hypotheses](../hypotheses/) and [state](../state/) are primary project evidence. The [H-044 study](H044.md) links to the [measurement data](../state/h044.json) and audit code.
@@ -445,6 +462,26 @@ reconstructed third-party CAD model is included.
 and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
+
+[H-251 at 309a792](https://github.com/MLYengineering/catre/blob/309a7928d99ad121c28e8e0973a03726722a44f1/formats/h251.md)
+uses [Astra’s synthetic shaft and independent volume prediction](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302648700).
+The two controls share a profile. [PR #200](https://github.com/MLYengineering/catre/pull/200)
+tests the feature references after two edits and the geometry of separate stored solids offline.
+
+[H-254](../formats/h254.md) reuses the [H-221 manifest](../state/h221.json).
+The four-corner through-drilled subset is A20, A28, A29, A31, D02, D03
+and D04. The edit replay uses A20 and A28 from SolidWorks 2014 and
+D04 from Autodesk Translation Framework. All are earlier inputs.
+The [cadmpeg revision used for H-242](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+checked the Hole bindings. Only aggregate measurements and independent
+synthetic controls are included. No partner verified a native edit.
+
+[H-252](../formats/h252.md) uses the A20 Open Rail gantry plate from
+the same H-221 manifest and repository revision as A19. The six states
+share one STEP input. Only measurements and unrelated synthetic test
+geometry are supplied. cadmpeg 1fed334 checked Hole selections and
+catpart-parser 231d154 checked the display separately. Neither reader
+establishes native regeneration.
 
 [H-238](../formats/h238.md) uses A27 and A18 from
 [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
@@ -702,3 +739,69 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+### FreeCAD host checks
+
+**2 January 2027 · FreeCAD 1.0.0, Linux, Node 24.24.0.** The exchange
+code is [bcbe65f](https://github.com/MLYengineering/catre/tree/bcbe65f9b6f13e4296761d69c88d58712466b5da).
+These checks exercise FreeCAD itself. They do not run CATIA or SolidCraft.
+
+#### From FreeCAD through CATPart and back
+
+FreeCAD made a 100 × 60 × 12 mm plate with a through hole at (−20, 10).
+catre inferred a Pad and Hole from STEP, wrote an R21 CATPart, changed
+the diameter from 8 to 10 mm in a new CATPart and exported STEP.
+The returned solid measured 71,057.522204 mm³ in FreeCAD. Subtraction
+against a separately built target left 0 mm³ in either direction.
+Moving the reference hole to (+20, 10) preserved the volume but left
+942.477796 mm³ in **each** direction. This tests one inferred history.
+STEP does not carry the original constraints or prove native regeneration.
+
+From a checkout containing these examples, install SciPy and cadquery-ocp
+in the Python environment used for catre. Use FreeCADCmd separately
+(command name varies by platform). Use a new directory and only these
+synthetic inputs. Require the printed PASS line for each FreeCAD stage,
+since a failed script can still return process status zero.
+
+```sh
+export CATRE_HOST="$(mktemp -d)"
+CATRE_STAGE=source freecadcmd examples/interop/host_step.py
+python3 -m catre import-step "$CATRE_HOST/stock.step" "$CATRE_HOST/base.CATPart"
+python3 -m catre edit "$CATRE_HOST/base.CATPart" hole.diameter 10 "$CATRE_HOST/edit.CATPart"
+python3 -m catre export-step "$CATRE_HOST/edit.CATPart" "$CATRE_HOST/edit.step"
+CATRE_STAGE=compare freecadcmd examples/interop/host_step.py
+```
+
+#### From catre CAD to FreeCAD
+
+[Generate four designs](../examples/interop/host.mjs), then [edit and
+remeasure](../examples/interop/host_check.py) in two separate FreeCAD
+processes. Volumes agreed to 0.00001 mm³ at baseline, after the mapped
+edit and after reopening. The measured properties persisted too.
+
+| Design | Edit in mm | Reopened volume in mm³ | What the edit requires |
+|---|---|---:|---|
+| Flange | Ø11 → 12 | 186133.081540 | Change one Hole |
+| Bracket | Pocket 40 → 35 | 156659.292489 | Move its sketch from Y40 to Y35 too |
+| Housing | Ø9 → 10 | 202910.299562 | Change Hole014 and Hole016 together |
+| Shaft | R3 → 2 | 119820.204865 | Change one fillet |
+
+The bracket's reversed cut starts at the other end in the exported
+document. Length 35 alone leaves the original volume. Length 5 alone
+matches the desired volume but cuts the opposite half of the wall.
+Check material at (0, 32.5, 45) and (0, 37.5, 45) in mm. A single
+housing Hole edit leaves 203029.680083 mm³. Neither workaround is an
+automatic feature mapping in the exporter.
+
+```sh
+export CATRE_HOST="$(mktemp -d)/four"
+node examples/interop/host.mjs
+CATRE_STAGE=edit freecadcmd examples/interop/host_check.py
+CATRE_STAGE=restart freecadcmd examples/interop/host_check.py
+node --test tools/cad/freecad.test.mjs tools/cad/solidcraft.test.mjs
+```
+
+The last command passed 20 tests inside catre. For [SolidCraft](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md)
+the open question is whether its own application can rebuild the four
+exports, edit a Hole and retain the result after reopening. Report the
+version, changed property and measurements only. No CAD uploads needed.

@@ -8,6 +8,7 @@ from math import cos, dist, sin
 
 from . import cgm_check, section_cgm, section_display, section_solid, section_wire
 from .machining import Bore, Plan
+from .mixed_geometry import MAX_ROUNDED_HOLES
 from .scope import need
 from .section_profile import Corner
 
@@ -38,7 +39,7 @@ def _bodies(book):
             sketches.append(tag)
         if child == 0x65:
             solids.append(tag)
-    need(len(sketches) == 1 and 1 <= len(solids) <= 8, 'ambiguous section bodies')
+    need(len(sketches) == 1 and 1 <= len(solids) <= 1+MAX_ROUNDED_HOLES, 'ambiguous section bodies')
     return sketches[0], tuple(solids)
 
 

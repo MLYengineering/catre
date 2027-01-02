@@ -33,6 +33,12 @@ has six straight sides, eleven Holes and five independent Pockets.
 Edit the middle slot from the CATPart alone and compare the placed
 STEP export with a separate cut. Native verification remains open.
 
+[Keep the same Hole after moving a plate](docs/M5.md#transfer-a-hole-pick).
+On seven rounded plates, rotating the STEP changed 28 of 35 Hole
+numbers. The experimental `edit --pick-from` command checks the whole
+pattern and refuses tied selections. A known base face resolved 27
+picks in total. The [evidence](formats/h254.md) is offline.
+
 [Convert a rounded machine part from STEP](formats/h214.md). The
 PixiePlacer Z-axis riser becomes one R21 CATPart with four arcs, a Pad
 and four positioned Holes. Reopen it without STEP, change one corner

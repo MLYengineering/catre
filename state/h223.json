@@ -1,0 +1,669 @@
+{
+  "revisions": {
+    "writer": "da3dbedd44bfd56decd724dda8fe012e68ddcea2",
+    "sdk": "6fd3fd72cdf9da378f26ceb5bd4e5e4512881fef",
+    "geometry": "b59bf69c99dfe051c03a51953037bcf99db21063",
+    "faces": "b77d7196d433c62d7c26caa0ce4e4dc46e33169c"
+  },
+  "native_edit_verified": false,
+  "studio": {
+    "equal_plans": false,
+    "bindings": {
+      "K19": "free",
+      "K20": "held"
+    },
+    "distances": {
+      "K19": [],
+      "K19-complete": [],
+      "K19-specification": [],
+      "K20": [
+        [
+          "2DAxis_VDirection",
+          55.0
+        ],
+        [
+          "2DAxis_HDirection",
+          25.0
+        ]
+      ],
+      "K20-complete": [
+        [
+          "2DAxis_VDirection",
+          55.0
+        ],
+        [
+          "2DAxis_HDirection",
+          25.0
+        ]
+      ],
+      "K20-specification": [
+        [
+          "2DAxis_VDirection",
+          55.0
+        ],
+        [
+          "2DAxis_HDirection",
+          25.0
+        ]
+      ]
+    },
+    "reported_changes": {
+      "K19-complete": [],
+      "K19-specification": [],
+      "K20-complete": [],
+      "K20-specification": []
+    }
+  },
+  "rectangle": {
+    "transfer": {
+      "route": "rectangle",
+      "local_center_mm": [
+        -10.0,
+        -6.0
+      ],
+      "before_mm": 4.0,
+      "after_mm": 3.6,
+      "local_to_source_mm": [
+        [
+          1.0,
+          -0.0,
+          0.0,
+          20.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          10.0
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0,
+          4.0
+        ]
+      ],
+      "original": {
+        "volume_mm3": 19874.336293856402,
+        "centroid_mm": [
+          20.00000000000001,
+          10.000000000000009,
+          6.500000000000001
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.9874336293856403e-06,
+        "step_difference_mm3": 0.0
+      },
+      "edited": {
+        "volume_mm3": 19886.274345940066,
+        "centroid_mm": [
+          19.99399683828355,
+          9.996398102970133,
+          6.499999999999998
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 1.9886274345940065e-06,
+        "step_difference_mm3": 0.0
+      }
+    },
+    "states": {
+      "base": {
+        "holes": [
+          {
+            "hole": 66,
+            "sketch": 55,
+            "point": 61,
+            "xy": [
+              -10.0,
+              -6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  60,
+                  61
+                ],
+                "length": 90,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  59,
+                  61
+                ],
+                "length": 92,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 74,
+            "mm": 4.0,
+            "faces": [
+              559,
+              561
+            ]
+          },
+          {
+            "hole": 105,
+            "sketch": 94,
+            "point": 100,
+            "xy": [
+              10.0,
+              6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  99,
+                  100
+                ],
+                "length": 129,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  98,
+                  100
+                ],
+                "length": 131,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 113,
+            "mm": 4.0,
+            "faces": [
+              802,
+              804
+            ]
+          }
+        ],
+        "faces": 10,
+        "volume_mm3": 19874.336293856395,
+        "centroid_mm": [
+          -1.7763568394002505e-15,
+          -8.881784197001252e-16,
+          2.5
+        ]
+      },
+      "edited": {
+        "holes": [
+          {
+            "hole": 66,
+            "sketch": 55,
+            "point": 61,
+            "xy": [
+              -10.0,
+              -6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  60,
+                  61
+                ],
+                "length": 90,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  59,
+                  61
+                ],
+                "length": 92,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 74,
+            "mm": 3.6,
+            "faces": [
+              559,
+              561
+            ]
+          },
+          {
+            "hole": 105,
+            "sketch": 94,
+            "point": 100,
+            "xy": [
+              10.0,
+              6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  99,
+                  100
+                ],
+                "length": 129,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  98,
+                  100
+                ],
+                "length": 131,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 113,
+            "mm": 4.0,
+            "faces": [
+              802,
+              804
+            ]
+          }
+        ],
+        "faces": 10,
+        "volume_mm3": 19886.274345940037,
+        "centroid_mm": [
+          -0.00600316171645332,
+          -0.0036018970298723474,
+          2.5
+        ],
+        "matches_request": true
+      },
+      "opposite": {
+        "holes": [
+          {
+            "hole": 66,
+            "sketch": 55,
+            "point": 61,
+            "xy": [
+              -10.0,
+              -6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  60,
+                  61
+                ],
+                "length": 90,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  59,
+                  61
+                ],
+                "length": 92,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 74,
+            "mm": 4.0,
+            "faces": [
+              559,
+              561
+            ]
+          },
+          {
+            "hole": 105,
+            "sketch": 94,
+            "point": 100,
+            "xy": [
+              10.0,
+              6.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  99,
+                  100
+                ],
+                "length": 129,
+                "mm": 10.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  98,
+                  100
+                ],
+                "length": 131,
+                "mm": 6.0
+              }
+            ],
+            "diameter": 113,
+            "mm": 3.6,
+            "faces": [
+              802,
+              804
+            ]
+          }
+        ],
+        "faces": 10,
+        "volume_mm3": 19886.274345940037,
+        "centroid_mm": [
+          0.0060031617164497675,
+          0.003601897029870571,
+          2.5
+        ],
+        "matches_request": false
+      }
+    }
+  },
+  "signed": {
+    "transfer": {
+      "route": "signed",
+      "local_center_mm": [
+        -55.0,
+        -50.0
+      ],
+      "before_mm": 5.0,
+      "after_mm": 4.5,
+      "local_to_source_mm": [
+        [
+          1.0,
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "original": {
+        "volume_mm3": 84601.32771373075,
+        "centroid_mm": [
+          -1.1973750604274251e-13,
+          -16.553499227456676,
+          3.0000000000000004
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 8.460132771373074e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 364,
+        "step_difference_mm3": 0.0
+      },
+      "edited": {
+        "volume_mm3": 84623.71156138746,
+        "centroid_mm": [
+          -0.014548069310806188,
+          -16.562346173119217,
+          3.0
+        ],
+        "symmetric_difference_mm3": 0.0,
+        "volume_tolerance_mm3": 8.462371156138746e-06,
+        "stage_differences_mm3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "triangles": 364,
+        "step_difference_mm3": 0.0
+      }
+    },
+    "states": {
+      "base": {
+        "holes": [
+          {
+            "hole": 192,
+            "sketch": 181,
+            "point": 187,
+            "xy": [
+              -55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  186,
+                  187
+                ],
+                "length": 216,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  185,
+                  187
+                ],
+                "length": 218,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 200,
+            "mm": 5.0,
+            "faces": [
+              927,
+              929
+            ]
+          },
+          {
+            "hole": 231,
+            "sketch": 220,
+            "point": 226,
+            "xy": [
+              55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  225,
+                  226
+                ],
+                "length": 255,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  224,
+                  226
+                ],
+                "length": 257,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 239,
+            "mm": 5.0,
+            "faces": [
+              1170,
+              1172
+            ]
+          }
+        ],
+        "faces": 22,
+        "volume_mm3": 84601.32771373067,
+        "centroid_mm": [
+          1.4210854715202004e-14,
+          -16.553499227456747,
+          3.0
+        ]
+      },
+      "edited": {
+        "holes": [
+          {
+            "hole": 192,
+            "sketch": 181,
+            "point": 187,
+            "xy": [
+              -55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  186,
+                  187
+                ],
+                "length": 216,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  185,
+                  187
+                ],
+                "length": 218,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 200,
+            "mm": 4.5,
+            "faces": [
+              927,
+              929
+            ]
+          },
+          {
+            "hole": 231,
+            "sketch": 220,
+            "point": 226,
+            "xy": [
+              55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  225,
+                  226
+                ],
+                "length": 255,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  224,
+                  226
+                ],
+                "length": 257,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 239,
+            "mm": 5.0,
+            "faces": [
+              1170,
+              1172
+            ]
+          }
+        ],
+        "faces": 22,
+        "volume_mm3": 84623.71156138749,
+        "centroid_mm": [
+          -0.01454806931072028,
+          -16.562346173119288,
+          3.0
+        ],
+        "matches_request": true
+      },
+      "opposite": {
+        "holes": [
+          {
+            "hole": 192,
+            "sketch": 181,
+            "point": 187,
+            "xy": [
+              -55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  186,
+                  187
+                ],
+                "length": 216,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  185,
+                  187
+                ],
+                "length": 218,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 200,
+            "mm": 5.0,
+            "faces": [
+              927,
+              929
+            ]
+          },
+          {
+            "hole": 231,
+            "sketch": 220,
+            "point": 226,
+            "xy": [
+              55.0,
+              -50.0
+            ],
+            "offsets": [
+              {
+                "axis": "2DAxis_VDirection",
+                "targets": [
+                  225,
+                  226
+                ],
+                "length": 255,
+                "mm": 55.0
+              },
+              {
+                "axis": "2DAxis_HDirection",
+                "targets": [
+                  224,
+                  226
+                ],
+                "length": 257,
+                "mm": 50.0
+              }
+            ],
+            "diameter": 239,
+            "mm": 4.5,
+            "faces": [
+              1170,
+              1172
+            ]
+          }
+        ],
+        "faces": 22,
+        "volume_mm3": 84623.71156138749,
+        "centroid_mm": [
+          0.014548069310741596,
+          -16.562346173119288,
+          3.0
+        ],
+        "matches_request": false
+      }
+    }
+  }
+}

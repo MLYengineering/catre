@@ -3,7 +3,7 @@ from collections import Counter
 from dataclasses import replace
 
 from . import feature_groups, polygon_spec, rounded_sketch, rounded_spec, section_profile
-from . import slot_cgm, slot_sketch
+from . import section_ids, slot_cgm, slot_sketch
 from .assembly import indexed
 from .construct import frame, specification
 from .foundation import compact, prefix
@@ -41,19 +41,20 @@ def _number(objects, links, words, start):
         links[i] = links[i][:8]+tag+links[i][9:]
 
 
-def _rectangle(block, earlier, plan, extra, groups, words, base, root):
+def _rectangle(block, earlier, plan, extra, groups, words, base, root, allocation):
     """Retain the H-238 Pad and Hole layout, including its legacy ID intervals."""
     if any(c.radius for c in plan.section):
         need(all(c.radius > 0 for c in plan.section), 'expected four rounds')
         draft = rounded_spec.compose(block, identity=earlier, plan=plan, tangencies=True,
-                                     constrain_outline=True, extra=extra, allow_empty=True)
+                                     constrain_outline=True, extra=extra, allow_empty=True,
+                                     allocation=allocation)
     else:
         options = dict(shared=True, axis_constraints=True, dimensions=True, centered=True)
         profile = specification(block, base, 'Sketch_Block', 'Pad_Block', base.stamp-13, base.group,
                                 **options)
         rows = [*prefix(base, root).values(), *profile.values()]
         draft = rounded_spec._finish(block, groups, words, base, root, rows,
-                                     [None]*14+profile_links(base, **options))
+                                     [None]*14+profile_links(base, **options), allocation)
 
     stream = parse(draft)
     members, _ = indexed(stream.rows[2].data, words, '_FtrList')
@@ -92,17 +93,15 @@ def compose(block, *, identity, plan):
     limit = MAX_POLYGON_HOLES if polygon else feature_groups.MAX_THROUGH
     groups, words, base, root = rounded_spec._start(block, earlier, plan, extra, long_series=True,
                                                    allow_empty=True, max_through=limit)
+    allocation = section_ids.allocate(len(groups), count, polygon=polygon)
     if polygon:
-        # Hole 11 ends at +741. Place all extra outline IDs in +853..+900.
-        objects, links = polygon_spec._rows(block, plan, base, root, reserve=800)
-        members, private = rounded_spec._through(block, groups, words, base, root, objects, links)
+        objects, links = polygon_spec._rows(block, plan, base, root, reserve=allocation.outline)
+        members, private = rounded_spec._through(block, groups, words, base, root, objects, links, allocation)
     else:
-        objects, links, members, private = _rectangle(block, earlier, plan, extra, groups, words, base, root)
+        objects, links, members, private = _rectangle(block, earlier, plan, extra, groups, words, base, root, allocation)
     start = len(objects)
-    # H-238 reserved through +501 for seven Holes. Keep its IDs unchanged.
-    first_slot = base.ident+(1000 if polygon else 600)
-    for i, slot in enumerate(plan.slots):
-        ctx = replace(base, serial=len(objects)+7, ident=first_slot+80*i,
+    for i, (slot, start_id) in enumerate(zip(plan.slots, allocation.slots, strict=True)):
+        ctx = replace(base, serial=len(objects)+7, ident=base.ident+start_id,
                       stamp=base.stamp+300+100*len(groups)+160*i)
         members.extend(slot_sketch.append(block, ctx, slot, root.plane_base, members[-1],
                                           i+1, objects, links))

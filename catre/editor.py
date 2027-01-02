@@ -389,8 +389,24 @@ def inspect_file(path) -> dict:
     return inspect(_load(path))
 
 
-def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None, also=()) -> dict:
+def edit_file(source, name: str, mm: float, destination, *, expected_sha256=None, also=(),
+              pick_from=None, face=None, expected_reference_sha256=None) -> dict:
     """Publish only a verified new document. Never replace the source or another file."""
-    raw, model = _regenerate(_load(source), [(name, mm), *also], expected_sha256=expected_sha256)
+    need(face is None or pick_from is not None, '--face requires --pick-from')
+    need(expected_reference_sha256 is None or pick_from is not None,
+         '--expect-reference-sha256 requires --pick-from')
+    data = _load(source)
+    if pick_from is not None:
+        from .hole_match import resolve
+        need(not also, '--pick-from requires a single diameter edit')
+        reference = _load(pick_from)
+        if expected_reference_sha256 is not None:
+            need(sha256(reference).hexdigest() == expected_reference_sha256, 'reference revision changed')
+        pick = resolve(reference, data, name, face=face)
+        name = pick['target']
+    raw, model = _regenerate(data, [(name, mm), *also], expected_sha256=expected_sha256)
+    report = _report(raw, model)
+    if pick_from is not None:
+        report['pick'] = pick
     publish(Path(destination), raw)
-    return _report(raw, model)
+    return report

@@ -183,7 +183,11 @@ def _tessellate(cgm,result,half_steps,sag,min_steps,*,rounded_section=False,shar
     for kind in (91,101,96):
         (root,),_=counted(root,payload(book,root,kind))
     roster,bits=counted(root,payload(book,root,97))
-    need(bits[-2:]==b'\xff\xff' and len(roster)<=(52 if slotted else 26) and
+    limit=52 if slotted else 26
+    if rounded_section and wide and not slotted:
+        from .mixed_geometry import MAX_ROUNDED_HOLES
+        limit=10+2*MAX_ROUNDED_HOLES
+    need(bits[-2:]==b'\xff\xff' and len(roster)<=limit and
          len(bits)==(len(roster)+11)//8+2, 'unsupported shell')
     mask=int.from_bytes(bits[:-2],'little')
     need(mask & 15 == 1 and not mask >> (len(roster)+4), 'invalid shell orientation')

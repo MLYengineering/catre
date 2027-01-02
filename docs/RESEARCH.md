@@ -4,14 +4,25 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+[H-258](../formats/h258.md) · Two chamfers and a fillet. The selected edge followed a 6 → 9 mm edit in four generated plans even though the sketch element number changed. A wrong pick had equal volume. The direct writer now retains equal legs without an explicit side.
+
 ## January 2027 reading guide
 
+[H-251](../formats/h251.md) follows the two selected edges of a Shaft through two edits. Compare the ordered names in the reopened specification, the rebuilt circles and the torus patches in a separate stored solid.
+
 [Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
+
+[H-223 · Which bore changed?](../formats/h223.md) Two synthetic STEP designs each have two edits with the same volume. The Hole targets and stored cylinder faces distinguish both edits in both designs. A mirrored K19 plan reproduces itself but fails both comparisons with the stored input. The original complete rewrite dimensioned a free Hole on K19. [Prediction](../hypotheses/H-223.md) · [Measurements](../state/h223.json). Offline, native edit open.
+
+[H-257 · Which Hole can still move?](../formats/h257.md) A blind Hole and a through Hole can have different position constraints. All twelve saved states kept the requested binding. Exchanging only the owner fooled the solid comparison in six pairs. The SDK rejected all twelve opposite assignments. [Prediction](../hypotheses/H-257.md) · [Measurements](../state/h257.json). Offline.
+
+[H-255 · Keep free Hole centres on complete plates](../formats/h255.md) Four free centres on K13, K18 and K19 keep two degrees of freedom each. K20 keeps both distances. All twelve saved bodies match independent constructions through a move and a resize. [Prediction](../hypotheses/H-255.md) · [Measurements](../state/h255.json). Offline.
 
 On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
 
 | File layer | Public observations and reader tools |
 |---|---|
+| Divided edges | [H-253](../formats/h253.md) checks two named limits, a second sketch edit and the order of two arcs between the same walls. |
 | References and object fields | [H-187](../formats/h187.md) compares synchronized inputs. [H-188](../formats/h188.md) checks row types and owners. Treat differences as diagnostics. |
 | Feature history | [H-189](../formats/h189.md) compares 2,425 revision pairs. [H-190](../formats/h190.md) follows face and edge names to their sketch elements. |
 | Sketch and specification | [H-191](../formats/h191.md) measures constraint rank. [H-192](../formats/h192.md) rebuilds 3,781 readable specification streams exactly. |
@@ -365,6 +376,19 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.
 
 ## Feature composition and regeneration
+
+[H-254](../formats/h254.md) · Negative for automatic identification in
+general. A quarter turn changed 28 of 35 Hole ordinals on seven rounded
+plates. Geometry selected 11 uniquely. Knowing which cap was the base
+raised this to 27. Eight still tied. Across three designs, 16 edits in
+eight placements matched the independently recut source. Offline only.
+
+[H-252](../formats/h252.md) · Offline candidate. Reopened A20 keeps two
+successive Hole edits. After a STEP export and fresh inference, restoring
+only the middle diameter reproduces the last-only recut. Swapping the
+two targets preserves volume but moves 12.723450 mm³ each way. All
+84 stored stages agree across six states of one input. Native testing
+remains open.
 
 [H-242](../formats/h242.md) · The A19 reduction stand-off combines a
 six-line Pad with eleven Holes and five through Pockets. All 85 stored

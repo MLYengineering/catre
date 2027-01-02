@@ -9,6 +9,7 @@ from math import copysign, cos, dist, isfinite, pi, sin, sqrt, tau
 
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
 from .circle_check import cylinder
+from .mixed_geometry import MAX_ROUNDED_HOLES
 from .scope import need, unpack
 from .section_profile import SHARP_SIDES
 
@@ -109,7 +110,8 @@ def _cap(book, plane, paths):
             need(loop[0][3] == loop[1][3] and a.span != b.span, 'incomplete bore')
             x, y, r = a.circle
             holes.append((x, y, 2*r))
-    need(len(holes) <= (7 if polygon or len(outer) == 8 else 4), 'too many through bores')
+    limit = 7 if polygon else MAX_ROUNDED_HOLES if len(outer) == 8 else 4
+    need(len(holes) <= limit, 'too many through bores')
     return rims, sorted(holes)
 
 
@@ -259,13 +261,13 @@ def _wall(book, surface, loop, bore, base, top, height):
 
 
 def read(cgm, solid):
-    """Read one section extrusion with up to seven circular through bores."""
+    """Read one section extrusion with shape-dependent bounds on circular through bores."""
     book = objects(cgm)
     shell = solid
     for kind in (91, 101, 96):
         (shell,), _ = counted(shell, payload(book, shell, kind))
     faces, flags = counted(shell, payload(book, shell, 97))
-    need(len(faces) == len(set(faces)) and 7 <= len(faces) <= 26, 'face count')
+    need(len(faces) == len(set(faces)) and 7 <= len(faces) <= 10+2*MAX_ROUNDED_HOLES, 'face count')
     mask = int.from_bytes(flags[:-2], 'little')
     need(flags[-2:] == b'\xff\xff' and len(flags) == (len(faces)+11)//8+2 and
          mask & 15 == 1 and mask >> (4+len(faces)) == 0, 'shell flags')

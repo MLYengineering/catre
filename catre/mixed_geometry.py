@@ -31,9 +31,11 @@ def _prefix(number):
 # Internal CGM names follow physical cut order, independent of the retained
 # specification numbers. A new second cut may still be Hole 3 in the editor.
 _WIRES = ('', 'second_', 'third_', 'fourth_', 'fifth_', 'sixth_', 'seventh_')
-# H-242. Keep the seven-Hole limits of the older standalone routes.
+# Extended wire rosters are opt-in. The older standalone routes keep their seven-Hole limit.
 MAX_POLYGON_HOLES = 11
-_SLOT_WIRES = _WIRES + tuple(f'drill{i}_' for i in range(len(_WIRES)+1, MAX_POLYGON_HOLES+1))
+MAX_ROUNDED_HOLES = 13
+_ROUNDED_WIRES = _WIRES + tuple(f'drill{i}_' for i in range(len(_WIRES)+1, MAX_ROUNDED_HOLES+1))
+_SLOT_WIRES = _ROUNDED_WIRES[:MAX_POLYGON_HOLES]
 
 
 def journal(pocket, through, second=None, *more, on_floor=False):
@@ -103,7 +105,8 @@ def _with_sections(source, sections):
     return j
 
 
-def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4, then=None):
+def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, ids, profile_edges=4, then=None,
+           rounded_stock=False):
     """A through Hole replaces its entrance (stock or Pocket floor) and the exit."""
     ops = [(i, k) for i, k in features.items() if k in ('Pad', 'Pocket', 'Hole')]
     floor = None
@@ -128,7 +131,10 @@ def _holes(scope, cell, sketch_support, features, previous, faces, *, pocket, id
         key = previous+1
     holes = ops[1+int(pocket):]
     allowed = _SLOT_WIRES if then is not None and not pocket else _WIRES
-    wires = tuple(w for w in _SLOT_WIRES if w+'section' in ids)
+    if rounded_stock:
+        need(not pocket and then is None and profile_edges == 8, 'expected rounded Hole history')
+        allowed = _ROUNDED_WIRES
+    wires = tuple(w for w in _ROUNDED_WIRES if w+'section' in ids)
     count = len(wires)
     need(wires == allowed[:count] and len(holes) == count and all(k == 'Hole' for _, k in holes),
          'Hole history count')

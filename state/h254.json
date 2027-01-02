@@ -1,0 +1,551 @@
+{
+  "hypothesis": "H-254",
+  "native_edit_verified": false,
+  "quarter_turn_survey": [
+    {
+      "part": "A20",
+      "holes": 13,
+      "ordinal_changed": 12,
+      "known_cap": "same",
+      "lost_if_same_assumed": 0,
+      "unique": 5,
+      "unique_with_face": 13,
+      "registrations": 2
+    },
+    {
+      "part": "A28",
+      "holes": 7,
+      "ordinal_changed": 6,
+      "known_cap": "same",
+      "lost_if_same_assumed": 0,
+      "unique": 3,
+      "unique_with_face": 7,
+      "registrations": 2
+    },
+    {
+      "part": "A29",
+      "holes": 5,
+      "ordinal_changed": 4,
+      "known_cap": "same",
+      "lost_if_same_assumed": 0,
+      "unique": 1,
+      "unique_with_face": 1,
+      "registrations": 4
+    },
+    {
+      "part": "A31",
+      "holes": 3,
+      "ordinal_changed": 2,
+      "known_cap": "opposite",
+      "lost_if_same_assumed": 2,
+      "unique": 1,
+      "unique_with_face": 3,
+      "registrations": 2
+    },
+    {
+      "part": "D02",
+      "holes": 2,
+      "ordinal_changed": 0,
+      "known_cap": "opposite",
+      "lost_if_same_assumed": 0,
+      "unique": 0,
+      "unique_with_face": 0,
+      "registrations": 4
+    },
+    {
+      "part": "D03",
+      "holes": 2,
+      "ordinal_changed": 2,
+      "known_cap": "same",
+      "lost_if_same_assumed": 0,
+      "unique": 0,
+      "unique_with_face": 0,
+      "registrations": 4
+    },
+    {
+      "part": "D04",
+      "holes": 3,
+      "ordinal_changed": 2,
+      "known_cap": "same",
+      "lost_if_same_assumed": 0,
+      "unique": 1,
+      "unique_with_face": 3,
+      "registrations": 2
+    }
+  ],
+  "edited_designs": 3,
+  "placements": [
+    {
+      "part": "A20",
+      "placement": "shift",
+      "edits": [
+        {
+          "volume_mm3": 17958.46029114,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore7.diameter",
+          "target": "bore7.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8
+        },
+        {
+          "volume_mm3": 17980.60851935,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore13.diameter",
+          "target": "bore13.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "part": "A20",
+      "placement": "quarter",
+      "edits": [
+        {
+          "volume_mm3": 17958.46029114,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore7.diameter",
+          "target": "bore7.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8
+        },
+        {
+          "volume_mm3": 17980.60851935,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore13.diameter",
+          "target": "bore3.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.2,
+          "ordinal_one_way_mm3": [
+            22.14822821,
+            22.14822821
+          ]
+        }
+      ]
+    },
+    {
+      "part": "A20",
+      "placement": "turnover",
+      "edits": [
+        {
+          "volume_mm3": 17958.46029114,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore7.diameter",
+          "target": "bore7.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8
+        },
+        {
+          "volume_mm3": 17980.60851935,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore13.diameter",
+          "target": "bore11.diameter",
+          "face": "opposite",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.2,
+          "ordinal_one_way_mm3": [
+            22.14822821,
+            22.14822821
+          ]
+        }
+      ]
+    },
+    {
+      "part": "A20",
+      "placement": "tilt",
+      "edits": [
+        {
+          "volume_mm3": 17958.46029114,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore7.diameter",
+          "target": "bore7.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8
+        },
+        {
+          "volume_mm3": 17980.60851935,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 14,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 1408,
+          "distinct_targets": 39,
+          "fitted_constraints": 54,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 13,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 13,
+            "sections": 13,
+            "diameter_drivers": 13
+          },
+          "source": "bore13.diameter",
+          "target": "bore11.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "part": "A28",
+      "placement": "quarter",
+      "edits": [
+        {
+          "volume_mm3": 7453.12501583,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 8,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 808,
+          "distinct_targets": 21,
+          "fitted_constraints": 42,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 7,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 7,
+            "sections": 7,
+            "diameter_drivers": 7
+          },
+          "source": "bore4.diameter",
+          "target": "bore3.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8,
+          "ordinal_one_way_mm3": [
+            6.99789764,
+            6.99789764
+          ]
+        },
+        {
+          "volume_mm3": 7464.76909338,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 8,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 808,
+          "distinct_targets": 21,
+          "fitted_constraints": 42,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 7,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 7,
+            "sections": 7,
+            "diameter_drivers": 7
+          },
+          "source": "bore7.diameter",
+          "target": "bore4.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.59,
+          "ordinal_one_way_mm3": [
+            11.64407755,
+            11.64407755
+          ]
+        }
+      ]
+    },
+    {
+      "part": "A28",
+      "placement": "tilt",
+      "edits": [
+        {
+          "volume_mm3": 7453.12501583,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 8,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 808,
+          "distinct_targets": 21,
+          "fitted_constraints": 42,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 7,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 7,
+            "sections": 7,
+            "diameter_drivers": 7
+          },
+          "source": "bore4.diameter",
+          "target": "bore5.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 4.8,
+          "ordinal_one_way_mm3": [
+            6.99789764,
+            6.99789764
+          ]
+        },
+        {
+          "volume_mm3": 7464.76909338,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 8,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 808,
+          "distinct_targets": 21,
+          "fitted_constraints": 42,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 7,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 7,
+            "sections": 7,
+            "diameter_drivers": 7
+          },
+          "source": "bore7.diameter",
+          "target": "bore4.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 4.59,
+          "ordinal_one_way_mm3": [
+            11.64407755,
+            11.64407755
+          ]
+        }
+      ]
+    },
+    {
+      "part": "D04",
+      "placement": "quarter",
+      "edits": [
+        {
+          "volume_mm3": 1598.09733553,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 4,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 408,
+          "distinct_targets": 9,
+          "fitted_constraints": 34,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 3,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 3,
+            "sections": 3,
+            "diameter_drivers": 3
+          },
+          "source": "bore2.diameter",
+          "target": "bore1.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 8.0
+        },
+        {
+          "volume_mm3": 1602.12642811,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 4,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 408,
+          "distinct_targets": 9,
+          "fitted_constraints": 34,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 3,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 3,
+            "sections": 3,
+            "diameter_drivers": 3
+          },
+          "source": "bore3.diameter",
+          "target": "bore3.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 2.7
+        }
+      ]
+    },
+    {
+      "part": "D04",
+      "placement": "tilt",
+      "edits": [
+        {
+          "volume_mm3": 1598.09733553,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 4,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 408,
+          "distinct_targets": 9,
+          "fitted_constraints": 34,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 3,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 3,
+            "sections": 3,
+            "diameter_drivers": 3
+          },
+          "source": "bore2.diameter",
+          "target": "bore3.diameter",
+          "face": null,
+          "registrations": 2,
+          "ambiguous_without_face": false,
+          "diameter_mm": 8.0
+        },
+        {
+          "volume_mm3": 1602.12642811,
+          "difference_mm3": 0.0,
+          "step_difference_mm3": 0.0,
+          "stages": 4,
+          "max_stage_difference_mm3": 0.0,
+          "display_triangles": 408,
+          "distinct_targets": 9,
+          "fitted_constraints": 34,
+          "cadmpeg": {
+            "pocket_picks": 0,
+            "holes": 3,
+            "semicircles": 0,
+            "findings": 0,
+            "positions": 3,
+            "sections": 3,
+            "diameter_drivers": 3
+          },
+          "source": "bore3.diameter",
+          "target": "bore1.diameter",
+          "face": "same",
+          "registrations": 1,
+          "ambiguous_without_face": true,
+          "diameter_mm": 2.7
+        }
+      ]
+    }
+  ]
+}

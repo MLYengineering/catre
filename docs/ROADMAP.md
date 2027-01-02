@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [A19](../formats/h242.md) combines six straight sides, eleven Holes and five slots. | [Test one allocation scheme across complete parts](#next-offline-build). |
+| M5 · Construction | [H-254](../formats/h254.md) tracks two successive Hole edits across eight placements on three designs. | [Can slot geometry remove ambiguity?](#next-offline-build) |
 | M6 · Regeneration | On A19, swapping diagonal slot pairs preserves volume, centroid and bounds. The two cuts differ by 84.111288 mm³ each way. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -83,19 +83,49 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Use the [H-221](../state/h221.json) A20 Open Rail gantry plate to test
-one allocator for both slotted and unslotted stock. Its rounded Pad
-has thirteen through Holes. The old seven-Hole layout and the new
-slotted polygon layout reserve different ID ranges. Compute disjoint
-ranges from the requested operations and their private sketches before
-emitting any row. Keep existing documents readable and reversible.
+Transfer the selection check to the slotted plates from [H-238](../formats/h238.md).
+Match both endpoints and the width of every slot along with the Hole
+pattern. On a synthetic plate with mirrored Holes, require one off-axis
+slot to distinguish the two targets without a face hint. Add its mirror
+and require refusal if two targets fit again. Replay on A18 and A27,
+measuring resolved and unresolved selections before and after the slots
+are considered. Accept a tie as a result. Stop on any wrong physical
+selection, unrelated driver change or unexplained material difference.
+Keep native testing in the combined session.
 
-Require 14 stored stages on A20. Edit a middle diameter and the last
-diameter separately from the CATPart. Compare each against a fresh
-plug and recut on the STEP source. Exchange two equal-diameter picks
-as the negative control. Reject any shared private row, lost pick,
-changed prefix or nonempty material difference. Recheck A19, A18 and
-A27 with the same commands before admitting a larger design.
+### Different questions for the same SDK
+
+* [The unseen-input check](READING.md#parts-the-program-had-never-seen)
+  counted 576 matching shapes among 822 inputs, including 235 imported
+  solids. The equally weighted producer average was 59%. Count a
+  reconstructed tree separately from a finished solid.
+* [H-249](../formats/h249.md) wrote 586 of 621 stored solids, up from
+  351. A rolling-ball fillet can become a spline patch. The editor
+  needs independent evidence before offering the original radius.
+* [H-254](../formats/h254.md) tests whether the intended location
+  survives a new inference. Store the number of possible selections
+  alongside the geometry comparison. A physical pick on a regenerated
+  part still needs a native edit, Update, save and fresh reopen.
+
+### Completed offline · physical selections across placements
+
+[H-254](../formats/h254.md) found that 28/35 Hole ordinals changed on
+a quarter turn. Of seven existing designs, all admitted multiple
+registrations. Shape alone resolved 11 picks and a known base cap
+resolved 27 in total. The [editor](M5.md#transfer-a-hole-pick) refuses
+the remaining eight. The 16 edits across eight placements on three of
+those designs add no inputs to the transfer count or native evidence.
+
+### Completed offline · two successive edits on a gantry plate
+
+[H-252](../formats/h252.md) reaches **19 of 61** targeted STEP designs.
+The shared allocation covers slotted and unslotted stock. A20 passed
+the [earlier gate](https://github.com/MLYengineering/catre/blob/813471c4b2fe8bb91ad40dc086eebc2539930495/docs/ROADMAP.md#next-offline-build)
+and a further reconstruction. All 36 exposed values returned after STEP
+exchange. An edit on that new file restored only the first Hole.
+The wrong selection preserved volume and failed both directed cuts.
+A19, A18 and A27 reproduced their recorded measurements. Native testing
+is still required.
 
 ### Completed offline · a middle cut on a NEMA 23 stand-off
 

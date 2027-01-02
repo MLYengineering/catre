@@ -16,13 +16,20 @@ from .scope import need
 from .through63 import Through
 
 
-def _stock(plan, *, signed=False, polygon=False, slot_stock=False):
+def _wires(slot_stock, rounded_stock):
+    if rounded_stock:
+        return mixed_geometry._ROUNDED_WIRES
+    return mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
+
+
+def _stock(plan, *, signed=False, polygon=False, slot_stock=False, rounded_stock=False):
     need(not slot_stock or polygon, 'extended drilling requires a convex polygon')
-    wires = mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
-    limit = 'eleven' if slot_stock else 'seven'
+    wires = _wires(slot_stock, rounded_stock)
+    need(not rounded_stock or not polygon, 'extended drilling requires rounded stock')
+    limit = 'thirteen' if rounded_stock else 'eleven' if slot_stock else 'seven'
     need(isinstance(plan, Plan) and not plan.recesses and not plan.slots
          and len(plan.bores) <= len(wires), f'expected a Pad with up to {limit} bores only')
-    counts = section_profile.SHARP_SIDES if polygon else (4, 6, 8) if signed else (4,)
+    counts = section_profile.SHARP_SIDES if polygon else (4, 6, 8) if signed and not rounded_stock else (4,)
     need(isinstance(plan.section, tuple) and len(plan.section) in counts and
          all(isinstance(c, section_profile.Corner) and len(c.xy) == 2 and
              all(type(t) in (float, int) and isfinite(t) for t in (*c.xy, c.radius))
@@ -135,13 +142,13 @@ def _wall(j, i, edges, height):
     j.add(f'outer{i}', 0x5f, [surface, f'side{i}'], b'\1\0', counted=True)
 
 
-def journal(plan, *, slot_stock=False):
-    """Retain the result of each cut. Only slotted polygon stock permits 8–11 Holes."""
+def journal(plan, *, slot_stock=False, rounded_stock=False):
+    """Retain the result of each cut. Allow 11 Holes for slotted polygon stock or 13 for a rounded rectangle."""
     polygon = (isinstance(plan, Plan) and isinstance(plan.section, tuple)
                and len(plan.section) in section_profile.SHARP_SIDES
                and all(isinstance(c, section_profile.Corner) and c.radius == 0 for c in plan.section))
-    block = _stock(plan, signed=True, polygon=polygon, slot_stock=slot_stock)
-    wires = mixed_geometry._SLOT_WIRES if slot_stock else mixed_geometry._WIRES
+    block = _stock(plan, signed=True, polygon=polygon, slot_stock=slot_stock, rounded_stock=rounded_stock)
+    wires = _wires(slot_stock, rounded_stock)
     j = pad.base_journal()
     edges = section_wire.add_wire(j, section_profile.indexed_ring(plan.section))
     cutters = _tools(plan, block, edges)
@@ -167,17 +174,18 @@ def journal(plan, *, slot_stock=False):
              bbox=pad.bounds(block.width/2, block.depth/2, block.height, .1))
     holes, caps, inherited = {'b': [], 't': []}, {'b': 'face4', 't': 'face5'}, []
     sections = {}
+    max_faces = n+2+2*len(cutters)
     for i, tool in enumerate(cutters):
         prefix = mixed_geometry._prefix(i+1)
         section = Through(tool.x, tool.y, tool.radius*2).section()
         sections[prefix+'circle'] = (section, wires[i], True)
         k1.append_cut(j, tool, prefix, holes, caps, inherited, i+1 == len(cutters),
-                      perimeter=perimeter, reverse_perimeter=reverse, max_faces=32 if slot_stock else 26)
+                      perimeter=perimeter, reverse_perimeter=reverse, max_faces=max_faces)
     return mixed_geometry._with_sections(j, sections)
 
 
-def build(plan):
+def build(plan, *, rounded_stock=False):
     """Return a deterministic standalone CGM stream and two local allocation tags."""
-    j = journal(plan)
+    j = journal(plan, rounded_stock=rounded_stock)
     identity = Identity(1600000000, 181)
     return cgm_stream(j, identity.epoch, identity.uid(0x100)), j.ids['solid'], j.ids['sketch']

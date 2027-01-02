@@ -1,5 +1,10 @@
 # Hypothesis index
 
+[H-258 · Which edge follows two chamfers through an edit?](H-258.md)
+M5 and M6 · [H-254 · Can an editor reacquire a physical Hole after a rigid motion?](H-254.md)
+
+M5 and M6 · [H-252 · Can two independent Hole selections survive a complete gantry plate rebuild?](H-252.md)
+
 M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
 
 M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
@@ -23,6 +28,8 @@ M5 and M6 · [H-200 · Can all eight explicit tangencies survive a complete roun
 M5 and M6 · [H-185 · Does a line–arc tangent have a distinct pair of operands?](H-185-tangency.md)
 
 M5 and M6 · [H-184 · Will a rounded four-Hole plate survive two edits as one document?](H-184.md)
+
+M5 and M6 · [H-223 · Which bore changed across the specification and stored solid?](H-223.md)
 
 M5 and M6 · [H-181 · Can a curved plate be recovered from its saved geometry alone?](H-181.md)
 
@@ -289,8 +296,12 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-229 | [Can a part that was never built be free of contradictions?](H-229.md) |
 | H-232 | [Can we write a whole file with every result stored?](H-232.md) |
 | H-247 | [Can a solid without a feature be written as a whole part?](H-247.md) |
+| H-251 | [Do both selected edges follow the second edit of a Shaft?](H-251.md) |
+| H-253 | [Which piece of a divided edge follows an edit?](H-253.md) |
 | H-248 | [What does a curve look like that the specification only gives the length of?](H-248.md) |
 | H-256 | [Can features be written behind an imported solid?](H-256.md) |
+| H-255 | [Can a complete plate keep a free Hole centre free?](H-255.md) |
+| H-257 | [Can the two Hole position sketches disagree on freedom?](H-257.md) |
 | H-249 | [Can the writer of stored solids take balls, free surfaces and edges of any shape?](H-249.md) |
 | H-246 | [What does a formula compute, and how does a part keep it?](H-246.md) |
 | H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |

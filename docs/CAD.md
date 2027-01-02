@@ -77,6 +77,10 @@ CATIA is so here. The dialog says how many came along and how many did not. Elli
 freedom as the drawing. Equal lengths and radii are not written, and a complete plate keeps the constraints of its generator. The dialog after saving
 says where the file holds fewer. No CATIA has solved a sketch made this way.
 
+[Free Hole positions on complete plates](../formats/h255.md) follow the plan's `free` flag for a plain blind Hole,
+a blind Hole followed by a through Hole when both are free, and a single through Hole on plain stock or after a round Pocket.
+[Numbered groups](../formats/h257.md) on centred XY plates now keep that choice per Hole. For a blind/through pair you can move a free centre and resize its held neighbour without changing which centre has distances. Check `dimensioned` and `not_dimensioned` in the write report.
+
 ## Parameters and formulas
 
 A dimension that was typed as a formula, such as `Width/2 + 3`, drives its dimension in the CATPart too. [tools.params224](../tools/params224.py) writes the

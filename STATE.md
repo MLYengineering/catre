@@ -1,8 +1,11 @@
-# Research status · 1 January 2027
+# Research status · 2 January 2027
 
 [January evidence and branch revisions](https://mlyengineering.github.io/catre/catpart-research.html) · [Reader exercise](examples/interop/README.md#hole-position-before-and-after-conversion) · [Upstream comparisons](docs/REFERENCES.md#collaboration-questions) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
 
-The January work through #125 is offline. The most recent native evidence is from December.
+The [H-223 comparison](formats/h223.md), [H-255 complete writes](formats/h255.md) and [H-257 mixed Hole positions](formats/h257.md) through #206 are offline. The most recent native evidence is from December.
+
+**[H-251 · Two edits of a Shaft](formats/h251.md).** Both selected inner circles move from ±13 to ±11 mm after reopening and changing the round radius. Rounding the outer pair instead preserves volume, area, centre and bounds. Each directional cut exposes 189.348198 mm³ at R2. The R21 specifications and their separate stored solids were checked offline.
+**[H-258](formats/h258.md) · Offline.** The plan writer keeps two equal chamfer lengths when no side is specified. After editing the first of two chamfers, 4/4 generated chains reopened with the intended fillet. Moving the fillet to the other edge kept the volume and moved 0.153770 mm³ of material. Native order is open.
 
 **Second native result.** On 29 December 2026 the same tester ran the [session macro](docs/SESSION-2.md) in CATIA V5R21 SP0: two runs with a restart, 250 of 264 cases complete, no crash. [Record and limits](docs/NATIVE-RUN-2.md). 31 of 32 offline edits across twelve layouts are confirmed on both sides: CATIA makes the same edit, and CATIA takes the editor's part. All 28 native features of the harvest were built and saved in five states. A marked pending edit is taken by a plain update. A stale solid without the mark is never noticed, and a Pocket switched off and on is built from the stored profile. A part without a stored solid is built from its specification. E29, the K7 layout, fails with `ERR_OSM_DA01`. The patch of a native file was not tested because the copy routine of the macro was faulty. It is still one installation, a student edition whose licence was not confirmed to us.
 
@@ -139,6 +142,19 @@ With [#116](https://github.com/MLYengineering/catre/pull/116), all four
 pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
+
+**A physical Hole after a change of frame, [H-254](formats/h254.md).**
+The [editor](docs/M5.md#transfer-a-hole-pick) can take a diameter pick
+from another congruent rounded CATPart. The original prediction failed
+on symmetric parts. Of 35 picks, 11 are unique by geometry and 27 with a
+known face. The remaining eight require more information. All 16 selected
+edits on three designs reached their intended axes offline.
+
+**Two successive Hole edits, [H-252](formats/h252.md).** The complete
+rounded plate writer now reaches thirteen positioned through Holes.
+A20 takes the selected sample to 19/61 STEP inputs offline. A new
+inference after STEP export recovered all 36 exposed dimensions. Undoing
+the first edit retained the second. Native acceptance remains open.
 
 **Interior slot edit, [H-242](formats/h242.md).** A19 adds one
 complete NEMA 23 stand-off to M5.14, reaching 18/61 targeted STEP
@@ -432,7 +448,9 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **Native priority.** The [combined test](docs/ROADMAP.md#next-combined-test) starts with transport of a CATIA-created part. The six incomplete copy trials give no verdict on the edit. Keep generated plates and Studio trees separate.
 
-**Offline handoff.** Compare original and inferred Hole distances in the [two-file exercise](examples/interop/README.md#hole-position-before-and-after-conversion). Can the converter distinguish a coordinate from an authored constraint in its report? For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
+**[H-253 · Selecting one piece of a divided edge](formats/h253.md).** All 12 synthetic picks follow the edit offline. Opposite arcs between the same walls differ by 1.372060 mm³ in either direction after narrowing the slot. The native order of identifiers and the choice of limits still need a native update test.
+
+**Offline handoff.** [H-223](formats/h223.md) compares both builds against the original stored body. A mirrored K19 Hole passed the round trip and failed both source checks. [H-255](formats/h255.md) keeps both free directions in four Holes on K13, K18 and K19 through a move and a resize. K20 retains its offsets. [H-257](formats/h257.md) keeps the correct member free in both blind/through orders through two edits. Next, remove and reinsert one of two equal-diameter Holes. Check the surviving point and its axis references after renumbering and reject a swapped assignment even if both solids coincide. For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and
@@ -451,8 +469,9 @@ the box effect and transfers that writer to two more mounts.
 [H-231](formats/h231.md) varies the number of sharp sides.
 [H-238](formats/h238.md) combines straight slots with rounded stock and seven Holes.
 [H-242](formats/h242.md) combines polygonal stock, eleven Holes and five slots.
-Next [allocate references across slotted and unslotted stock](docs/ROADMAP.md#next-offline-build)
-and check A20 with thirteen Holes alongside A19, A18 and A27.
+[H-252](formats/h252.md) adds two successive edits on a thirteen-Hole plate.
+[H-254](formats/h254.md) checks those selections through changes of frame.
+Next [use independent slot landmarks and refuse symmetric alternatives](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

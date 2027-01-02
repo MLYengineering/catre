@@ -18,6 +18,13 @@ new output name each time. The JSON report gives the recognized family,
 exact dimension name from the report. Append `--expect-sha256 HASH` to
 `edit` to bind a change to the revision you inspected.
 
+## Select the same Hole in another placement
+
+On two congruent generated rounded plates, use [`--pick-from`](M5.md#transfer-a-hole-pick)
+to transfer a single diameter selection. Check both file revisions.
+A changed local row number can still give the expected volume at
+the wrong location. The command refuses unresolved symmetries.
+
 ## Move a constrained Hole
 
 ```sh
@@ -92,6 +99,7 @@ K5.10, K19, K20, M5.2, M5.5, M5.6 and M5.7 is twice that radius.
 | [M5.7](M5.md#choose-each-hole-and-edit-several-dimensions-together) | Same diameters, offsets and Pad and Pocket controls, plus an independent depth for each blind Hole. Use `hole.depth` for one Hole. |
 | [M5.8](M5.md#a-mounting-plate-with-a-rectangular-pocket) | `pad.height`, `pocket.width`, `pocket.length`, `pocket.depth` and the positioned Hole dimensions from M5.7. The rectangular Pocket has no diameter. |
 | [M5.9](M5.md#drill-through-a-moving-pocket-floor) | M5.8 controls. The last Hole starts at the Pocket floor and stays through. Its visible length is `pad.height - pocket.depth`. |
+| [M5.11](M5.md#transfer-a-hole-pick) | Rounded plates have `boreN.diameter`, corner radii, Pad height and nonzero offsets. A constrained outline adds both spans. |
 | [M5.12](../formats/h218.md) | For signed sections, use `roundN.radius` in virtual corner order and `boreN.diameter` in Hole order, including for a single bore. Requires SciPy and cadquery-ocp. |
 
 For a single positioned Hole in M5.2 through M5.9 use `hole.*` and inspect `hole_slots` for

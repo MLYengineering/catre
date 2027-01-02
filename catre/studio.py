@@ -360,7 +360,8 @@ def _native(op, name, before, called):
         angle = None if op.get('angle') is None else _number(op['angle'], f'{name}, angle', 0.1, 89.9)
         even = (two is None or abs(two-new['length']) < 1e-9) and (angle is None or abs(angle-45) < 1e-9)
         if even and not op.get('first'):
-            return new
+            # Equal legs meet at half the turn. Only on a square edge is that 45 degrees.
+            return dict(new, length2=two) if two is not None else new
         # Of an uneven one each edge says on which of its two faces the first length lies (H-199).
         first = op.get('first')
         demand(all(len(e) == 2 for e in edges), f'{name}: for all edges of one face no five public parts show where the first length lies. Name the edges')
@@ -655,13 +656,17 @@ def _design(plan):
     demand(not any({'countersink', 'counterdrill', 'taper'} & set(op) for op in holes), 'a hole with a head that is not built here')
     demand(not any('thread' in op for op in holes), 'a threaded hole')
     demand(not any('bottom' in op for op in holes), 'a pointed hole')
-    if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
+    if (len(holes) == 1 and holes[0].get('free') and holes[0]['depth'] is None
+            and (len(rest) == 1 or 'circle' in rest[0]['profile'])):
+        # K14 on a plain Pad, K19 after a round Pocket. A Pocket otherwise implies offsets.
+        op = holes[0]
+        design = design.hole(op['x'], op['y'], op['diameter'], positioned=False)
+    elif len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
         demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
     else:
         for n, op in enumerate(holes, 1):
-            alone = op.get('free') and len(holes) == len(rest) == 1       # one free hole in a plain plate, as in K14
-            design = (design.hole(op['x'], op['y'], op['diameter'], **({} if alone else dict(positioned=True, number=n))) if op['depth'] is None
+            design = (design.hole(op['x'], op['y'], op['diameter'], number=n) if op['depth'] is None
                       else design.blind_hole(op['x'], op['y'], op['diameter'], op['depth'], number=n))
     return design
 
@@ -2102,6 +2107,8 @@ def agrees(plan, other):
                 elif k == 'pieces':
                     p, q = a.get(k) or [], b.get(k) or []
                     same = len(p) == len(q) and all((u is None) == (v is None) and (u is None or all(_faces(x) == _faces(y) for x, y in zip(u, v))) for u, v in zip(p, q))
+                elif k == 'first' and k not in a and 'length2' in a and abs(a['length2']-a['length']) < 1e-9:
+                    same = True                     # the file gives equal legs a default side
                 elif k == 'first' and (k in a) != (k in b) and not {'length2', 'angle'} & (set(a) | set(b)):
                     same = True                     # an even chamfer says it only where its two faces do not stand square
                 elif k in ('face', 'limit'):
@@ -2203,11 +2210,21 @@ def _complete(plan):
         return None, 'outlines within another, what lies outside one, and thin walls go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
+    from . import plates
     try:
-        return _design(plan).build()[0], None
+        design = _design(plan)
+        if design.has_blind and design.recess is None and all(op.get('free') for op in plan['operations'][1:]):
+            free = plates.free_blind(design)
+            if free is not None:
+                return free, None
+        if design.positioned:
+            holes = (op for op in plan['operations'] if op['kind'] == 'hole')
+            free_slots = tuple(n for (n, _), op in zip(design.groups, holes, strict=True) if op.get('free'))
+            if free_slots:
+                return design._build_with_free_centres(free_slots), None
+        return design.build()[0], None
     except ValueError as exc:
         why = str(exc)
-    from . import plates
     try:                                            # the plates of the M5 studies, just as complete
         raw = plates.build(plan)
         back, notes = read(raw)
