@@ -1,6 +1,7 @@
 # Hypothesis index
 
 [H-258 · Which edge follows two chamfers through an edit?](H-258.md)
+M5 and M6 · [H-252 · Can two independent Hole selections survive a complete gantry plate rebuild?](H-252.md)
 
 M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
 

@@ -143,6 +143,12 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**Two successive Hole edits, [H-252](formats/h252.md).** The complete
+rounded plate writer now reaches thirteen positioned through Holes.
+A20 takes the selected sample to 19/61 STEP inputs offline. A new
+inference after STEP export recovered all 36 exposed dimensions. Undoing
+the first edit retained the second. Native acceptance remains open.
+
 **Interior slot edit, [H-242](formats/h242.md).** A19 adds one
 complete NEMA 23 stand-off to M5.14, reaching 18/61 targeted STEP
 inputs offline. Eleven Holes precede five slot Pockets. Narrowing
@@ -456,8 +462,8 @@ the box effect and transfers that writer to two more mounts.
 [H-231](formats/h231.md) varies the number of sharp sides.
 [H-238](formats/h238.md) combines straight slots with rounded stock and seven Holes.
 [H-242](formats/h242.md) combines polygonal stock, eleven Holes and five slots.
-Next [allocate references across slotted and unslotted stock](docs/ROADMAP.md#next-offline-build)
-and check A20 with thirteen Holes alongside A19, A18 and A27.
+[H-252](formats/h252.md) adds two successive edits on a thirteen-Hole plate.
+Next [check whether the same physical picks survive a change of frame](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

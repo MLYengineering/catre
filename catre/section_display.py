@@ -27,7 +27,7 @@ def mesh(cgm, solid, feature):
     # Validate that second embedding even where the mesh borrows wall points.
     report = read_solid(cgm, solid)
     result = SimpleNamespace(body=solid, feature=feature)
-    wide = 5 <= len(report['holes']) <= 7
+    wide = len(report['holes']) >= 5
     # Eight trims can describe an octagon or four tangent rounds.
     edges = report['ring']['edges']
     if all(e['kind'] == 'line' for e in edges):
@@ -172,9 +172,13 @@ def _measure(data, solid, feature, *, slotted=False):
                 opposite = faces[j][1]
                 if not faces[i][1] and opposite and opposite[-1] < 0:
                     reversed_planes.add(faces[i][0])
+    # The long drilled plate has four smooth outer rounds and two inward
+    # half-walls per Hole. Only its caps and the polygon slot caps need 0x4b.
+    drilled = (not slotted and len(points) == len(normals)
+               and sum(bool(c and c[-1] < 0) for _, c, _ in faces) >= 16)
     for ids, chart in _triangles(scene, p, faces, points, bounds[5], {}, {}, check_normals=True,
                                  reversed_planes=reversed_planes,
-                                 mixed_caps=slotted and len(points)-len(normals)>8):
+                                 mixed_caps=drilled or slotted and len(points)-len(normals)>8):
         triangles.append(ids)
         if chart:
             cx, cy, _, ax, ay, r = chart
@@ -199,6 +203,13 @@ def _measure(data, solid, feature, *, slotted=False):
         need(len(vertices) == 2*len(topology['sharp_corners'])+4*len(topology['bores']),
              'sharp section display vertices')
         material.update(topology)
+    elif drilled:
+        from .mixed_geometry import MAX_ROUNDED_HOLES
+        n = len(topology['bores'])
+        need(8 <= n <= MAX_ROUNDED_HOLES and len(topology['signed_quarters']) == 4
+             and len(faces) == 10+2*n and len(edges) == 3*(8+2*n)
+             and len(vertices) == 2*(8+2*n), 'drilled display topology')
+        material.update(topology, bounds_mm=list(bounds))
     elif len(topology['signed_quarters']) > 4:
         need(maximum <= _CONCAVE_SAG, 'section display sag')
         material.update(topology)
@@ -207,6 +218,23 @@ def _measure(data, solid, feature, *, slotted=False):
     return dict(**material, samples=len(points), triangles=len(triangles),
                 faces=len(faces), edges=len(edges), vertices=len(vertices), normals=len(smooth),
                 max_sag_mm=maximum)
+
+
+def check_material(plan, report):
+    """Check the rounded plate by integrating its sampled rims from the plan."""
+    from .k59_measure import single
+    from .section_profile import tangent
+    from .slot_display import _material
+
+    xs, ys = zip(*(c.xy for c in plan.section))
+    bounds = min(xs), min(ys), 0., max(xs), max(ys), plan.length
+    quarters = sorted(list(map(single, (*tangent(plan.section, i)[3], c.radius)))
+                      for i, c in enumerate(plan.section))
+    need(report['bounds_mm'] == list(map(single, bounds)) and report['signed_quarters'] == quarters,
+         'drilled display outline')
+    volume, center = _material(plan, bounds, min_steps=12)
+    need(abs(volume-report['volume_mm3']) <= max(.0001, volume*2e-6)
+         and dist(center, report['centroid_mm']) <= .0001, 'drilled display material')
 
 
 def build(cgm, solid, *, feature=0):

@@ -20,7 +20,8 @@ def _history(cgm, spec, identity, j, profile_edges, *, polygon=False):
     carriers = [row.kind for row in j.items if row.name.startswith('skc')]
     expected = [0x18]*profile_edges if polygon else [0x18, 0x19]*(profile_edges//2)
     need(carriers == expected, 'wrong Pad profile carriers')
-    holes = partial(mixed_geometry._holes, pocket=False, ids=j.ids, profile_edges=profile_edges)
+    holes = partial(mixed_geometry._holes, pocket=False, ids=j.ids, profile_edges=profile_edges,
+                    rounded_stock=not polygon and profile_edges == 8)
     return k1.graph(cgm, spec, identity, j, after_pockets=holes, profile_edges=profile_edges)
 
 
@@ -88,7 +89,8 @@ def _drill_walls(book, section, tool, cells, tag, children):
 
 def _verify(book, spec, graph, allowed_sizes, *, polygon=False):
     chain = confirmed(spec, graph)
-    need(2 <= len(chain) <= 1+len(mixed_geometry._WIRES) and chain[0].kind == 'Pad'
+    limit = mixed_geometry.MAX_ROUNDED_HOLES if not polygon and 8 in allowed_sizes else len(mixed_geometry._WIRES)
+    need(2 <= len(chain) <= 1+limit and chain[0].kind == 'Pad'
          and all(s.kind == 'Hole' for s in chain[1:]), 'rounded feature chain')
     scopes, cells, _ = read_graph(graph)
     by_feature = {s.feature: s for s in scopes.values()}

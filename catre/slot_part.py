@@ -7,7 +7,7 @@ from struct import error as StructError, unpack
 from time import time
 
 from . import body_modes, display, machining, q2, slot_cgm, slot_display, slot_history
-from . import feature_groups, section_profile, section_wire, slot_reference, slot_spec, structure_check
+from . import feature_groups, section_ids, section_profile, section_wire, slot_reference, slot_spec, structure_check
 from .check_document import read_regions
 from .construct import Block
 from .document import project
@@ -50,8 +50,10 @@ def _render(plan, identity):
     journal = slot_cgm.journal(plan)
     xs, ys = zip(*(c.xy for c in plan.section))
     block = Block(2*max(xs), 2*max(ys), plan.length)
+    allocation = section_ids.allocate(len(plan.bores), len(plan.slots),
+                                      polygon=len(plan.section) in section_profile.SHARP_SIDES)
     entries = project(identity, 'Section.CATPart', block, check=parse,
-                      make=partial(slot_spec.compose, plan=plan), product_id=identity.line_id+1600)
+                      make=partial(slot_spec.compose, plan=plan), product_id=identity.line_id+allocation.product)
     raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
                          graph_builder=lambda c, s, a: slot_history.history(c, s, a, journal))
     return display.with_display(raw, variant='slotted')

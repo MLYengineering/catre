@@ -502,7 +502,7 @@ def _window(payload, stream, rows, nodes, roster, groups, free_slots):
     return window
 
 
-def _check_bindings(payload, members=None, *, positioned=False, free_slots=()):
+def _check_bindings(payload, members=None, *, positioned=False, free_slots=(), max_through=MAX_THROUGH):
     """Check serial links and the separate object-ID operands on each group boundary."""
     stream = parse(payload)
     rows = {r.serial:r for r in stream.rows}
@@ -527,7 +527,7 @@ def _check_bindings(payload, members=None, *, positioned=False, free_slots=()):
         count = sum(row.kind == 'Hole' for row in stream.rows)
         middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
         expected = ['PRTSketch', 'Pad', *middle] + ['Hole']*count
-        need(1 <= count <= (3 if middle else MAX_THROUGH) and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
+        need(1 <= count <= (3 if middle else max_through) and [rows[i].kind for i, _ in roster] == expected, 'positioned Hole roster')
         # Relative to the Pad operation, identify the original Hole number
         # even when one or two of the original groups are absent.
         pad_id = roster[1][1]
@@ -550,7 +550,7 @@ def _check_bindings(payload, members=None, *, positioned=False, free_slots=()):
             need(op.refs['Sketch'] == node(sketch).ident, 'position sketch')
             if positioned:
                 index, remainder = divmod(op.ident-pad_id-92, 60)
-                need(remainder == 0 and 0 <= index < MAX_THROUGH, 'Hole operation identifiers')
+                need(remainder == 0 and 0 <= index < max_through, 'Hole operation identifiers')
                 number = index+1
                 suffix = f'_{number}' if index else ''
                 free = 'Constraints' not in links(links(sketch)['SolveManager'])
@@ -578,21 +578,21 @@ def _check_bindings(payload, members=None, *, positioned=False, free_slots=()):
     window = None
     if positioned:
         need(free_slots is None or free_found == set(free_slots), 'unexpected free Hole centres')
-        validate_groups(result)
+        validate_groups(result, max_through=max_through)
         if middle and ('Pocket_Rect' in stream.words or rows[61].kind != '2DCircle'):
             window = _window(payload, stream, rows, nodes, roster, result, free_found)
     return result, window
 
 
-def read_chain(payload):
+def read_chain(payload, *, max_through=MAX_THROUGH):
     """Read numbered positioned Holes and, when present, their rectangular Pocket."""
-    return _read_chain(payload, free_slots=())
+    return _read_chain(payload, free_slots=(), max_through=max_through)
 
 
-def _read_chain(payload, *, free_slots):
+def _read_chain(payload, *, free_slots, max_through=MAX_THROUGH):
     """Match the requested free centres, or infer them for the Pocket floor check."""
     try:
-        return _check_bindings(payload, positioned=True, free_slots=free_slots)
+        return _check_bindings(payload, positioned=True, free_slots=free_slots, max_through=max_through)
     except (KeyError, IndexError, TypeError, AttributeError, StructError) as exc:
         raise ValueError('incomplete Hole binding') from exc
 

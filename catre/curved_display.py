@@ -87,6 +87,9 @@ def components(mesh,*,section=False,slotted=False):
         p=faces[tag][0][0]
         dx,dy=radials[p]
         signs[tag]=1 if (p[0]-cx)*dx+(p[1]-cy)*dy>0 else -1
+    # Eight or more drills in a fully smooth section can exhaust the cap
+    # fan budget too. Keep the existing fan encoding for the smaller series.
+    drilled=section and not slotted and len(radials)==len(points) and sum(s<0 for s in signs.values())>=16
     # Distinguish the two regular rims from the smooth longitudinal seams.
     sharp=[]
     smooth=[]
@@ -116,11 +119,11 @@ def components(mesh,*,section=False,slotted=False):
         # A fan and a strip each cost two extra indices per run. Pick the
         # shorter encoding on wide slotted caps, retaining fans for ties.
         strips,singles=[],[]
-        if slotted and wide and len(runs)>1:
+        if (slotted or drilled) and wide and len(runs)>1:
             # A sharp polygon leaves two points per corner outside the
             # smooth prefix. Preserve the existing rectangular encoding.
             polygon=len(points)-len(radials)>8
-            strips=_strips(runs,len(fans)-1 if fans else (254 if polygon else 64))
+            strips=_strips(runs,len(fans)-1 if fans else (254 if polygon or drilled else 64))
             if len(strips)>64:
                 # The short-record reader caps the size table at 64. Use
                 # the mixed planar form (0x4b) for this whole face. Place
