@@ -55,6 +55,8 @@ test('dress-ups of every kind', () => {
 test('heads of holes', () => {
   const hole = { kind: 'hole', name: 'H', plane: 'XY', x: 30, y: 20, diameter: 6, depth: null };
   gives([BLOCK, { ...hole, counterdrill: [12, 2, 90] }], V - PI * (36 * 2 + (36 + 18 + 9) * 3 / 3 + 9 * 5));
+  // Tapered: the diameter is at the bottom and the angle is the whole one, as in CATIA's own section sketch.
+  const R = 3 + 6 * Math.tan(PI / 12); gives([BLOCK, { ...hole, depth: 6, taper: 30 }], V - PI * 6 * (R * R + R * 3 + 9) / 3);
 });
 test('the stored solid says which reading is meant', () => {
   const pin = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 15, profile: { circle: [30, 20, 2] } }, row = { kind: 'rectpattern', name: 'R', features: ['P'], dir: [1, 0, 0], count: 2, step: 12, either: [{ dir: [1, 0, 0] }, { dir: [-1, 0, 0] }, { dir: [0, 1, 0] }, { dir: [0, -1, 0] }] };

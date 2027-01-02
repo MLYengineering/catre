@@ -145,7 +145,8 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 
 [What the repository knows and the program does not use yet](CAD-GAPS.md) is a page of its own.
 
-- CATPart: no drafts, and no counterdrilled or tapered holes yet. A rib or slot needs a sketch as its path.
+- CATPart: no drafts yet. Counterdrilled and tapered holes are written by the record of one and of two holes of older releases, and no
+  CATIA has seen one of ours. A tapered hole needs a depth, since its diameter is that at the bottom. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
   Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
   [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
