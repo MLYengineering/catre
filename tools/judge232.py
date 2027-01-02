@@ -9,23 +9,27 @@ Standard library only, and nothing of this repository: a mistake in tools.brep20
 The layout of the records follows cadmpeg docs/formats/catia.md (CC BY 4.0), the signs formats/h206.md.
 
 Every edge of the stream is asked, also those of stored outlines and of planes: its corners, its two stations, the tie
-of its chart curves. Then every shell: loops, sides, places, volume. Planes, cylinders, lines and circles are followed
-in space. Of other surfaces and curves only the links and the numbers are asked, and `unread` counts them.
+of its chart curves. Then every shell: loops, sides, places, volume. Planes, cylinders, cones, spheres, tori and spline
+patches are followed in space, with lines, circles, and the quintics and splines of a chart (H-249). Of other surfaces and
+curves only the links and the numbers are asked, and `unread` counts them.
 Nothing here says that CATIA takes a part. How many native parts keep each rule stands in formats/h232.md, and
 `python3 -m tools.swap232 rules` counts it again. Read are the streams of R21. Later heads and older forms are not.
 """
 import argparse
 from collections import Counter, defaultdict, namedtuple
 import json
-from math import cos, dist, hypot, pi, sin, tau
+from math import comb, cos, dist, hypot, pi, sin, sqrt, tau
 from pathlib import Path
 import struct
 
 GROUP, SOLID, REGION, SHELL, FACE, LOOP, WIRE, VERTEX, EDGE = 0x5b, 0x65, 0x60, 0x61, 0x5f, 0x62, 0x5c, 0x5d, 0x5e
 PLANE, CYLINDER, LINE, CIRCLE, STATION, ROSTER, POINT = 0x27, 0x28, 0x18, 0x19, 6, 5, 0x64
 TIE = 0x24
+TIES = 0x23, TIE, 0x25
+CONE, SPHERE, TORUS, PATCH, QUINTIC, SPLINE = 0x29, 0x2a, 0x2b, 0x34, 0x20, 0x21
 COUNTED = {GROUP, SOLID, REGION, SHELL, FACE, LOOP, WIRE, 0x23, TIE, 0x25, ROSTER, STATION, 0x37, 0x38, 0x3b}
-FIXED = {PLANE: 0, CYLINDER: 0, 0x29: 0, 0x2a: 0, 0x2b: 0, 2: 0, 0xe: 0, LINE: 1, CIRCLE: 1, 0x20: 1, 0x2e: 1, 0x30: 1, VERTEX: 1, POINT: 1}
+FIXED = {PLANE: 0, CYLINDER: 0, 0x29: 0, 0x2a: 0, 0x2b: 0, PATCH: 0, 2: 0, 0xe: 0, LINE: 1, CIRCLE: 1, 0x20: 1, 0x21: 1, 0x2e: 1, 0x30: 1, VERTEX: 1, POINT: 1}
+FAR = 1e7                                   # mm. Ten kilometres
 CLOSE = 2e-3                                # mm. Twice the length tolerance of CATIA
 TOLERANCES = (.001, 1e6, .001, 1e7, .0087266463, .0001), (.001, 1e5, .001, 1e6, .0087266463, .0001)      # one of them stands in every foot
 PLAIN = bytes.fromhex('0000010100000080010100000080')        # the end of a foot without attributes of records
@@ -35,7 +39,7 @@ LEADS = {'the head shows a body that is not there', 'an edge beyond the range of
          'a station with two parameters for one point', 'a corner lists a station that no edge has', 'a corner lists the station of an edge that ends elsewhere'}
 
 Record = namedtuple('Record', 'kind flags refs rest at')     # refs: tags. rest: the bytes behind them. at: their place
-Curve = namedtuple('Curve', 'on at span arc')                # arc: None for a line, or (centre, radius, where the whole turn begins)
+Curve = namedtuple('Curve', 'on at span arc knots lead', defaults=((), 0))     # arc: None for a line, or (centre, radius, where the whole turn begins)
 Surface = namedtuple('Surface', 'at x y z radius range')     # radius 0 for a plane
 Tie = namedtuple('Tie', 'curves factor shift ranges gap named')    # parameter on the first curve = shift + factor * that on the second
 Side = namedtuple('Side', 'edge start end')                  # an edge with its parameter on the first curve of its tie
@@ -182,10 +186,120 @@ def dot(a, b):
     return sum(x*y for x, y in zip(a, b))
 
 
+class Wide:
+    """A surface that is no plane and no cylinder. `line(v)` gives the function of u for (point, normal times area) at one v.
+
+    turns: what has to be added to u and to v for the same point, 0 where the chart does not close. cuts: knots along u."""
+    radius, turns, cuts, net = None, (0., 0.), (), None
+
+    def __init__(self, r):
+        d = r.rest
+        if r.kind == PATCH:
+            self.patch(d)
+            return
+        v = real(len(d)//8, d)
+        self.at, axes, self.kind = v[:3], (v[3:6], v[6:9], v[9:12]), r.kind
+        if r.kind == CONE:
+            self.turn, self.big, pace, also = v[12], v[13], v[18], 1.
+            self.range = v[14]*pace, v[15]*pace, v[16], v[17]
+        elif r.kind == SPHERE:
+            self.big, self.small, pace, also = 0., v[12], v[17], v[17]
+            axes = [[x/v[12] for x in a] for a in axes]
+            self.range = tuple(x*pace for x in v[13:17])
+        else:
+            self.big, self.small, pace, also = v[12], v[13], v[22], v[23]
+            self.range = v[14]*pace, v[15]*pace, v[18]*also, v[19]*also
+        hold(all(abs(dot(a, b)-(a is b)) < 1e-9 for a in axes for b in axes) and pace > 0 and also > 0, 'axes of a surface')
+        self.x, self.y, self.z = axes
+        self.pace, self.also = pace, also
+        self.turns = tau*pace, tau*also if r.kind == TORUS else 0.
+
+    def line(self, v):
+        if self.net:
+            return self.lane(v)
+        if self.kind == CONE:                   # radius and height at v, and how both change with it
+            r, h, dr, dh = self.big+v*cos(self.turn), v*sin(self.turn), cos(self.turn), sin(self.turn)
+        else:
+            w = v/self.also
+            r, h, dr, dh = self.big+self.small*cos(w), self.small*sin(w), -self.small*sin(w)/self.also, self.small*cos(w)/self.also
+
+        def there(u):
+            c, s = cos(u/self.pace), sin(u/self.pace)
+            out, way = ([a*p+b*q for p, q in zip(self.x, self.y)] for a, b in ((c, s), (-s, c)))
+            # Along u the circle turns with r, along v the profile goes on by dr and dh. Their product in closed form.
+            k = r/self.pace
+            flip = dot(cross(self.x, self.y), self.z)
+            return [o+r*e+h*z for o, e, z in zip(self.at, out, self.z)], [k*flip*(dh*e-dr*z) for e, z in zip(out, self.z)]
+        return there
+
+    def patch(self, d):
+        """Degree, number of knots, 4, the knots, and 1 or how often each counts. For u, then for v. Then the net."""
+        p, rows = 0, []
+        for _ in range(2):
+            n, many = long(d, p), long(d, p+4)
+            hold(0 < n < 16 and 1 < many < 4096 and d[p+8] in (0, 4), 'a patch of another form')
+            lead = 0 if d[p+8] else long(d, p+9)        # a patch that goes on beyond its knots counts from a later one
+            p += 9 if d[p+8] else 13
+            knots = real(many, d, p)
+            p += 8*many
+            times = [n+1, *[max(1, n-2)]*(many-2), n+1]
+            if not d[p]:
+                times = struct.unpack_from(f'<{many}I', d, p+1)
+                p += 4*many
+            p += 1
+            hold(all(a < b for a, b in zip(knots, knots[1:])), 'knots of a patch')
+            rows.append((n, knots, [k for k, t in zip(knots, times) for _ in range(t)], lead))
+        kind, p = d[p]+256*d[p+1], p+2
+        (n, ku, fu, lu), (m, kv, fv, lv) = rows
+        a, b = len(fu)-n-1, len(fv)-m-1
+        hold(kind in (0, 1) and len(d) in (p+(24+8*kind)*a*b+152, p+(24+8*kind)*a*b+154), 'net of a patch')
+        xyz = real(3*a*b, d, p)
+        w = real(a*b, d, p+24*a*b) if kind else [1.]*(a*b)
+        hold(all(x > 0 for x in w), 'weights of a patch')
+        hold(all(abs(x) < FAR for x in xyz), 'a pole of a patch beyond every part')
+        self.net = [[[w[i*b+j]*x for x in xyz[3*(i*b+j):3*(i*b+j)+3]]+[w[i*b+j]] for j in range(b)] for i in range(a)]
+        self.rows, self.cuts = rows, ku
+        # Behind the net: first and last stretch of both directions, then where the chart begins and ends from the knot of that stretch.
+        e = p+(24+8*kind)*a*b
+        first, limits = struct.unpack_from('<4H', d, e), real(4, d, e+8)
+        self.range = tuple(k[lead+i-1]+x for k, lead, i, x in zip((ku, ku, kv, kv), (lu, lu, lv, lv), first, limits))
+        ends = lambda p, q: all(dist([x/a[3] for x in a[:3]], [x/b[3] for x in b[:3]]) < CLOSE for a, b in zip(p, q))
+        self.turns = (ku[-1]-ku[0])*ends(self.net[0], self.net[-1]), (kv[-1]-kv[0])*ends([r[0] for r in self.net], [r[-1] for r in self.net])
+
+    @staticmethod
+    def boor(n, flat, poles, t):
+        """Value and derivative by cutting corners, after de Boor."""
+        k = n
+        while k < len(flat)-n-2 and t >= flat[k+1]:
+            k += 1
+        row = [list(poles[k-n+i]) for i in range(n+1)]
+        for r in range(1, n+1):
+            if r == n:
+                slope = [n*(b-a)/(flat[k+1]-flat[k]) for a, b in zip(row[n-1], row[n])]
+            for i in range(n, r-1, -1):
+                low, high = flat[k-n+i], flat[k+1+i-r]
+                w = (t-low)/(high-low)
+                row[i] = [(1-w)*a+w*b for a, b in zip(row[i-1], row[i])]
+        return row[n], slope
+
+    def lane(self, v):
+        (n, _, fu, _), (m, _, fv, _) = self.rows
+        both = [self.boor(m, fv, row, v) for row in self.net]
+        here, side = [a for a, _ in both], [b for _, b in both]
+
+        def there(u):
+            p, du = self.boor(n, fu, here, u)
+            dv, _ = self.boor(n, fu, side, u)
+            p_ = [x/p[3] for x in p[:3]]
+            du, dv = ([(x-y*q[3])/p[3] for x, y in zip(q, p_)] for q in (du, dv))
+            return p_, cross(du, dv)
+        return there
+
+
 def surface(r):
-    """A plane or a cylinder, None for the rest. A mask says which of the six numbers of its axes are zero."""
+    """A plane or a cylinder, or a surface that is `Wide`. A mask says which of the six numbers of the axes are zero."""
     if r.kind not in (PLANE, CYLINDER):
-        return None
+        return Wide(r)
     mask, p, v = r.rest[24], 25, []
     for k in range(6):
         v.append(0. if mask >> k & 1 else real(1, r.rest, p)[0])
@@ -196,8 +310,65 @@ def surface(r):
     return Surface(real(3, r.rest), x, y, cross(x, y), radius, real(4, rest) if len(rest) >= 32 else None)
 
 
+def quintic(r):
+    """A curve of class 20: knots, and at each of them place, first and second derivative. Taken as the curve of Bezier of each stretch."""
+    d = r.rest
+    if long(d) != 5 or d[8] not in (0, 4):
+        return None
+    n, p, lead = long(d, 4), 9, 0
+    if not d[8]:
+        lead, p = long(d, 9), 13
+    hold(1 < n < 4096 and len(d) == p+8*n+5+32*n+2+16*n+18, 'a quintic of another form')
+    knots = real(n, d, p)
+    a, b = p+8*n+5, p+8*n+7+32*n
+    lanes = [real(n, d, a+8*n*k) for k in range(4)]+[real(n, d, b+8*n*k) for k in range(2)]
+    hold(all(x < y for x, y in zip(knots, knots[1:])), 'knots of a quintic')
+    hold(all(abs(x) < FAR for lane in lanes[:2] for x in lane), 'a place of a quintic beyond every part')
+
+    def at(t):
+        k = 0
+        while k < n-2 and t >= knots[k+1]:
+            k += 1
+        h = knots[k+1]-knots[k]
+        x, out = (t-knots[k])/h, []
+        for i in (0, 1):
+            (p, q), (v, w), (f, g) = (lanes[i+j][k:k+2] for j in (0, 2, 4))
+            row = p, p+h*v/5, p+2*h*v/5+h*h*f/20, q-2*h*w/5+h*h*g/20, q-h*w/5, q
+            out.append(sum(comb(5, j)*x**j*(1-x)**(5-j)*c for j, c in enumerate(row)))
+        return tuple(out)
+    return Curve(r.refs[0], at, real(2, d, b+16*n), None, knots, lead)
+
+
+def spline(r):
+    """A curve of class 21 in its long form."""
+    d = r.rest
+    if d[:2] != b'\0\0' or len(d) < 60 or d[10] not in (0, 4):
+        return None
+    n, many, p, lead = long(d, 2), long(d, 6), 11, 0
+    if not d[10]:
+        lead, p = long(d, 11), 15
+    knots = real(many, d, p)
+    p += 8*many
+    times = [n+1, *[max(1, n-2)]*(many-2), n+1]
+    if not d[p]:
+        times = struct.unpack_from(f'<{many}I', d, p+1)
+        p += 4*many
+    flat = [k for k, t in zip(knots, times) for _ in range(t)]
+    poles = [real(2, d, p+1+16*i) for i in range(len(flat)-n-1)]
+    last = p+1+16*len(poles)
+    count, = struct.unpack_from('<I', d, last+2)
+    return Curve(r.refs[0], lambda t: tuple(Wide.boor(n, flat, poles, t)[0]), (knots[lead], knots[lead+count-1]+real(1, d, last+12)[0]), None, knots, lead)
+
+
+def straight(on, p, q):
+    """The way between two points of a chart, where a surface closes and no record says so."""
+    return Curve(on, lambda t: (p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])), (0., 1.), None)
+
+
 def curve(r):
-    """A line or a circle of a chart, None for the rest."""
+    """A line or a circle of a chart, a quintic or a spline, None for the rest."""
+    if r.kind in (QUINTIC, SPLINE):
+        return quintic(r) if r.kind == QUINTIC else spline(r)
     if r.kind == LINE:
         form, = struct.unpack_from('<H', r.rest)
         if form == 0 and len(r.rest) == 50:
@@ -213,9 +384,65 @@ def curve(r):
     return None
 
 
+def line(s, v):
+    """The same as `Wide.line` for every surface."""
+    if isinstance(s, Wide):
+        return s.line(v)
+    if not s.radius:
+        return lambda u: (place(s, (u, v)), s.z)
+
+    def there(u):
+        p = place(s, (u, v))
+        out = [cos(u/s.radius)*x+sin(u/s.radius)*y for x, y in zip(s.x, s.y)]
+        return p, out
+    return there
+
+
+GAUSS = [(0., 128/225)]+[(k*sqrt(5-g*2*sqrt(10/7))/3, (322+g*13*sqrt(70))/900) for g in (1, -1) for k in (1, -1)]
+
+
+def covered(s, pieces):
+    """(integral of u dv, of the point times the normal, and of the normal) over what loops of any curves leave of a face.
+
+    By the theorem of Green. The way along u is cut at the knots of a patch, or at an eighth of a turn."""
+    base = pieces[0][0].at(pieces[0][1])[0]
+    size, full, sides = 0., 0., [0.]*3
+    for c, a, b in pieces:
+        inner = [k for k in c.knots if min(a, b) < k < max(a, b)]
+        marks = [a, *sorted(inner, reverse=a > b), b]
+        parts = 2 if c.knots else 1 if not c.arc and isinstance(s, Surface) and not s.radius else 6
+        for lo, hi in zip(marks, marks[1:]):
+            for k in range(parts):
+                half = (hi-lo)/parts/2
+                middle = lo+half*(2*k+1)
+                for x, w in GAUSS:
+                    t, h = middle+x*half, half*1e-3
+                    u, v = c.at(t)
+                    dv = (8*(c.at(t+h)[1]-c.at(t-h)[1])-c.at(t+2*h)[1]+c.at(t-2*h)[1])/12/h*half*w
+                    if abs(dv) < 1e-15 or u == base:
+                        continue
+                    size += (u-base)*dv
+                    step = s.turns[0]/8 if isinstance(s, Wide) and not s.net else tau*(s.radius or 0.)/8
+                    low, high = min(base, u), max(base, u)
+                    cuts = [low, *(q for q in getattr(s, 'cuts', ()) if low < q < high)]
+                    if step:
+                        cuts += [low+i*step for i in range(1, int((high-low)/step)+1)]
+                    cuts.append(high)
+                    there, way = line(s, v), 1 if u > base else -1
+                    for p, q in zip(cuts, cuts[1:]):
+                        for y, z in GAUSS:
+                            at, n = there((p+q)/2+y*(q-p)/2)
+                            g = dv*way*z*(q-p)/2
+                            full += g*dot(at, n)
+                            sides = [i+g*j for i, j in zip(sides, n)]
+    return size, full, sides
+
+
 def place(s, p):
     """The point of space for a point of the chart."""
     u, v = p
+    if isinstance(s, Wide):
+        return tuple(s.line(v)(u)[0])
     if not s.radius:
         return tuple(o+u*x+v*y for o, x, y in zip(s.at, s.x, s.y))
     w = u/s.radius
@@ -280,8 +507,8 @@ def _judged(cgm):
 class _Judge:
     def __init__(self, book, found):
         self.book, self.found, self.ask = book, found, found.ask
-        self.surfaces = {t: surface(r) for t, r in book.items() if r.kind in (PLANE, CYLINDER)}
-        self.curves = {t: curve(r) for t, r in book.items() if r.kind in (LINE, CIRCLE)}
+        self.surfaces = {t: surface(r) for t, r in book.items() if r.kind in (PLANE, CYLINDER, CONE, SPHERE, TORUS, PATCH)}
+        self.curves = {t: curve(r) for t, r in book.items() if r.kind in (LINE, CIRCLE, QUINTIC, SPLINE)}
         self.done = set()                   # faces of a volume
         self.spots = {}                     # {corner: its place, from the first edge that reaches it}
 
@@ -314,15 +541,15 @@ class _Judge:
         if any(len(s.rest) not in (9*len(s.refs), 12*len(s.refs)) for s in both):
             self.found.unread['station'] += 1
             return None
-        named = [[(t, real(1, s.rest, len(s.rest)//len(s.refs)*k)[0]) for k, t in enumerate(s.refs)] for s in both]
-        ties = {t for t, _ in named[0] if book[t].kind == TIE} & {t for t, _ in named[1]}
-        if len(ties) != 1 or any(book[t].kind in (0x23, 0x25) for t, _ in named[0]+named[1]):       # curves in space, which are not followed
+        named = [[(t, self.clock(t, s.rest, len(s.rest)//len(s.refs), k)) for k, t in enumerate(s.refs)] for s in both]
+        ties = {t for t, _ in named[0] if book[t].kind in TIES} & {t for t, _ in named[1]}
+        if len(ties) != 1 or any(book[t].kind in TIES and t not in ties for t, _ in named[0]+named[1]):       # chains of them are not followed
             ask('the stations of an edge have no curve in common', bool({t for t, _ in named[0]} & {t for t, _ in named[1]}), tag)
             self.found.unread['edge with another curve'] += 1
             return None
         top, = ties
         held = self.held(top)
-        if held is None or len(r.refs) > 4 and r.refs[0] != top or any(book[c].kind not in (LINE, CIRCLE) for c in held.curves):
+        if held is None or len(r.refs) > 4 and r.refs[0] != top or any(self.curves.get(c) is None for c in held.curves):
             self.found.unread['edge on other curves'] += 1
             return None
         at = [next(x for t, x in row if t == top) for row in named]
@@ -337,6 +564,20 @@ class _Judge:
         self.corners(tag, held, side, (start, end))
         return held, side, (start, end)
 
+    def clock(self, tag, rest, size, k):
+        """The parameter in a station. On a curve with knots it counts from the knot that the number behind it names."""
+        value, = real(1, rest, size*k)
+        for _ in range(9):
+            if self.book[tag].kind not in TIES:
+                break
+            tag = self.book[tag].refs[0]
+        c = self.curves.get(tag)
+        if c is None or not c.knots:
+            return value
+        place = c.lead-1+(rest[size*k+8] >> 2 if size == 9 else struct.unpack_from('<i', rest, size*k+8)[0])
+        hold(0 <= place < len(c.knots), 'a station beyond the knots of its curve')
+        return c.knots[place]+value
+
     def held(self, tag):
         """The tie. A curve of it can be a tie of one curve itself, that stands for its own."""
         t = tie(self.book[tag])
@@ -344,7 +585,7 @@ class _Judge:
             return None
         curves = []
         for c in t.curves:
-            inner = tie(self.book[c]) if self.book[c].kind == TIE else None
+            inner = tie(self.book[c]) if self.book[c].kind in TIES else None
             curves.append(inner.curves[0] if inner and len(inner.curves) == 1 else c)
         return t._replace(curves=tuple(curves), named=(tag, *t.curves, *curves))
 
@@ -365,7 +606,8 @@ class _Judge:
             s = c and self.surfaces.get(c.on)
             if s:
                 # A circle, or a line around a wall. Native parts give the curve of both halves the range of one.
-                round_ = abs(c.arc[1]) if c.arc else s.radius*(c.at(0.)[0] != c.at(1.)[0])
+                whole = s.turns[0]/tau if isinstance(s, Wide) else s.radius
+                round_ = abs(c.arc[1]) if c.arc else 0. if c.knots else whole*(c.at(0.)[0] != c.at(1.)[0])
                 half = round_ and abs(c.span[1]-c.span[0]-pi*round_) < CLOSE
                 self.ask('a chart curve ends before its edge', half or inside(*span, c.span), tag)
 
@@ -383,7 +625,10 @@ class _Judge:
                 p = way(t)
                 self.ask('a corner at two places', dist(self.spots.setdefault(v, p), p) < CLOSE, tag)
         if len(ways) == 2:
-            gap = max(dist(*(way(side.start+(side.end-side.start)*k/8) for way in ways)) for k in range(9))
+            low, high = sorted((side.start, side.end))
+            knots = [low, *(k for k in self.curves[held.curves[0]].knots if low < k < high), high]
+            parts = 8 if len(knots) == 2 else 3
+            gap = max(dist(*(way(a+(b-a)*k/parts) for way in ways)) for a, b in zip(knots, knots[1:]) for k in range(parts+1))
             self.ask('the two curves of an edge lie apart', gap < CLOSE, tag)
             self.ask('the tie states another gap than that of its curves', abs(gap-held.gap) < CLOSE, tag)
 
@@ -465,6 +710,9 @@ class _Judge:
         self.done.add(tag)
         sign = 1 if r.rest[:1] in (b'\1', b'\5') else -1
         s, areas, moments, whole, where = self.surfaces.get(r.refs[0]), [], [0., 0.], True, None
+        known, full, normal = 0., 0., [0.]*3    # what loops of lines and circles leave of a plane or a cylinder, and the sums of the others
+        bent, full, sides_ = None, 0., [0.]*3
+        bent, rings = isinstance(s, Wide), []
         for n, q in enumerate(r.refs[1:]):
             steps = self.loop(q, self.book[q], r.refs[0], n, sign, sides)
             if steps is None:
@@ -476,31 +724,49 @@ class _Judge:
             if s is None or any(c is None for _, _, c, _, _, _ in steps):
                 whole = False
                 continue
-            area = 0.
+            area, bent = 0., isinstance(s, Wide) or any(c.knots for _, _, c, _, _, _ in steps)
             for e, _, c, a, b, middle in steps:
                 middles[e].append(place(s, c.at(middle)))
                 where = where or place(s, c.at(a))
+                if bent:
+                    continue
                 p, m = self.swept(s, c, a, b)
                 area += sign*p
                 moments = [x+sign*y for x, y in zip(moments, m)]
+            known += area
+            if bent:
+                area, *more = covered(s, self.pieces(steps))
+                area, full, normal = sign*area, full+sign*more[0], [x+sign*y for x, y in zip(normal, more[1])]
             areas.append(area)
             # A sliver that is no wider than the tolerance has an area of either sign.
             thin = abs(area) < CLOSE*sum(dist(c.at(a), c.at(b)) for _, _, c, a, b, _ in steps)
             self.ask('an outer loop that runs the wrong way' if not n else 'a hole that runs the wrong way', thin or (area > 0) == (not n), q)
             if s.range:
-                self.ask('a wall ends before its face' if s.radius else 'a plane ends before its face', all(
+                self.ask('a plane ends before its face' if s.radius == 0 else 'a wall ends before its face', all(
                     s.range[2*k]-CLOSE <= c.at(t)[k] <= s.range[2*k+1]+CLOSE for _, _, c, a, b, _ in steps for t in (a, b) for k in (0, 1)), q)
         if not whole or s is None:
             return None
-        area = sum(areas)
-        self.ask('a face without area', area > 0 or thin, tag)
+        self.ask('a face without area', sum(areas) > 0 or thin, tag)
 
         def flux(base):
+            more = side*(full-dot(base, normal))/3
+            if isinstance(s, Wide):
+                return more
             away = [a-b for a, b in zip(s.at, base)]
             if not s.radius:
-                return side*area*dot(away, s.z)/3
-            return side*(s.radius*area+dot(away, s.x)*moments[0]+dot(away, s.y)*moments[1])/3
+                return more+side*known*dot(away, s.z)/3
+            return more+side*(s.radius*known+dot(away, s.x)*moments[0]+dot(away, s.y)*moments[1])/3
         return flux, where
+
+    @staticmethod
+    def pieces(steps):
+        """The curves of a loop, and a straight way where its surface closes to a point."""
+        out = []
+        for (_, _, c, a, b, _), (_, _, d, p, _, _) in zip(steps, steps[1:]+steps[:1]):
+            out.append((c, a, b))
+            if dist(c.at(b), d.at(p)) > CLOSE:
+                out.append((straight(c.on, c.at(b), d.at(p)), 0., 1.))
+        return out
 
     @staticmethod
     def swept(s, c, a, b):
@@ -520,7 +786,14 @@ class _Judge:
 
     def apart(self, on, p, q):
         """Distance of two points of a chart. On a wall a whole turn apart is the same place."""
-        turn, u = tau*self.surfaces[on].radius, p[0]-q[0]
+        s = self.surfaces[on]
+        if isinstance(s, Wide):
+            # Where it closes to a point, all places along one side of the chart are this point.
+            if min(abs(p[0]-q[0]), abs(p[1]-q[1])) < CLOSE and all(
+                    dist(place(s, p), place(s, [a+w*(b-a) for a, b in zip(p, q)])) < CLOSE for w in (.25, .5, 1.)):
+                return 0.
+            return hypot(*(x-t*round(x/t) if t else x for x, t in zip((p[0]-q[0], p[1]-q[1]), s.turns)))
+        turn, u = tau*s.radius, p[0]-q[0]
         return hypot(u-turn*round(u/turn) if turn else u, p[1]-q[1])
 
     def loop(self, tag, r, on, n, sign, sides):

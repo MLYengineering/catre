@@ -101,6 +101,17 @@ parts of 15 public designs hold bodies of 0.05 mm³ and less, among them layers
 
 ## For a writer
 
+`body232.write` makes the records of one solid from plain data, `import247.write` a whole part of R21 around it.
+
+| | |
+|---|---|
+| faces | planes, cylinders, cones, tori, balls, and spline patches with or without weights |
+| edges | lines, arcs, and any other curve as a spline in space. Where two round walls meet is one |
+| worked out there | charts, chart curves, parameters, ties, box, display |
+| refused | more than one lump, a cavity, a wall or an edge that closes on itself, an edge or a patch with a corner in it, more than half of a ball in one face |
+
+The plain data and how far this was checked: [H-249](../formats/h249.md), [H-247](../formats/h247.md). Nothing of it was opened in CATIA.
+
 Three rules of native bodies, each with what it was counted on:
 
 1. Sense of an edge use × sign of the face × number of the face in its shell: each edge of a shell as often one way as the other.

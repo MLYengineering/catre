@@ -1,0 +1,237 @@
+{
+ "hypothesis": "H-249",
+ "part": "balls, spline patches and edges of any shape in a stored solid",
+ "catia_tested": false,
+ "natives": {
+  "release": "R21, one save of each design up to 3 MB",
+  "patches": {
+   "records": 13619,
+   "designs": 86,
+   "producers": 10,
+   "with_weights": 9637,
+   "highest_degree": 5,
+   "two_derivatives_at_every_inner_knot": 13619,
+   "going_on_beyond_their_knots": 245
+  },
+  "balls": {
+   "faces": 967,
+   "designs": 69,
+   "producers": 8,
+   "pole_at_a_corner": 889,
+   "edges": {
+    "equator and two meridians": 298,
+    "great circle and two meridians": 213,
+    "two meridians and both poles": 161
+   }
+  },
+  "edges": {
+   "beside a patch": {
+    "two lines": 16934,
+    "line and class 20": 8910,
+    "two of class 20": 4948,
+    "all": 31381
+   },
+   "beside a ball": {
+    "two lines": 1884,
+    "two of class 20": 388,
+    "with a great circle": 280,
+    "all": 2652
+   },
+   "between two planes, cylinders, cones or tori, with a free curve": {
+    "two of class 20": 5683,
+    "line and class 20": 2664,
+    "line and class 21": 385,
+    "all": 8750
+   }
+  },
+  "one_parameter": {
+   "class 23 form 3, two of class 20": {
+    "edges": 3878,
+    "designs": 135,
+    "producers": 15
+   },
+   "class 25 form 3, class 20 and a line": {
+    "edges": 1635,
+    "designs": 52,
+    "producers": 8
+   }
+  },
+  "box": {
+   "bodies": 115,
+   "true surface": 57,
+   "wider": 58,
+   "narrower": 0
+  }
+ },
+ "patches_written_again": {
+  "different_patches": 9994,
+  "same_bytes": 8058,
+  "another_last_digit": 1433,
+  "native_goes_on_beyond_its_knots": 308,
+  "native_uses_a_part_of_its_knots": 177,
+  "stretched": 18
+ },
+ "survey": {
+  "designs": 526,
+  "solids": {
+   "not read": {
+    "solids": 8,
+    "designs": 0,
+    "producers": 0
+   },
+   "planes, cylinders, cones and tori with lines and circles": {
+    "solids": 286,
+    "written": 284,
+    "faces": 15373,
+    "equal within 1e-7 and 0.00001 mm": 284,
+    "off by less than the native faces leave open": 284,
+    "designs": 232,
+    "producers": 16
+   },
+   "with other curves only": {
+    "solids": 162,
+    "written": 158,
+    "faces": 6803,
+    "equal within 1e-7 and 0.00001 mm": 79,
+    "off by less than the native faces leave open": 157,
+    "designs": 138,
+    "producers": 12
+   },
+   "with other surfaces that became patches": {
+    "solids": 89,
+    "written": 76,
+    "faces": 4467,
+    "equal within 1e-7 and 0.00001 mm": 45,
+    "off by less than the native faces leave open": 71,
+    "designs": 45,
+    "producers": 9
+   },
+   "with spheres or patches": {
+    "solids": 84,
+    "written": 68,
+    "faces": 8696,
+    "equal within 1e-7 and 0.00001 mm": 34,
+    "off by less than the native faces leave open": 63,
+    "designs": 57,
+    "producers": 8
+   }
+  },
+  "why_not": {
+   "with spheres or patches: edge # misses its corners": 6,
+   "with spheres or patches: edge # does not lie on both its faces": 4,
+   "with other surfaces that became patches: a loop of face # jumps in its chart by # mm": 4,
+   "with other surfaces that became patches: surface offset, and no patch follows it: a curve that bends too sharply": 4,
+   "with spheres or patches: a loop of face # jumps in its chart by # mm": 3,
+   "planes, cylinders, cones and tori with lines and circles: # shells": 2,
+   "with other curves only: the written body does not hold: corners apart by # mm, in the chart by # mm": 1,
+   "with spheres or patches: face #: a loop crosses or touches itself": 1,
+   "with other curves only: edge # does not lie on both its faces": 1,
+   "with other surfaces that became patches: face #: a loop crosses or touches itself": 1,
+   "with other curves only: a loop of face # jumps in its chart by # mm": 1,
+   "with other surfaces that became patches: edge # bends too sharply for its chart": 1,
+   "with other curves only: arc # misses its corners": 1,
+   "with other surfaces that became patches: edge # is not run once each way, but # and # times": 1,
+   "with other surfaces that became patches: the written body does not hold: corners apart by # mm, in the chart by # mm": 1,
+   "with spheres or patches: edge # runs askew into a point where its surface closes": 1,
+   "with spheres or patches: too slow for the survey": 1,
+   "with other surfaces that became patches: edge # misses its corners": 1
+  },
+  "catia_tested": false,
+  "patches": {
+   "patch": 4435,
+   "patch, the same bytes": 3877,
+   "sphere": 600,
+   "sphere, the same axis": 214,
+   "patch that goes on beyond its knots": 36
+  },
+  "edges_native_to_written": {
+   "line and line": {
+    "line and line": 59534,
+    "line and quintic": 603,
+    "circle and line": 1
+   },
+   "line and quintic": {
+    "line and quintic": 5456,
+    "circle and line": 1303,
+    "quintic and quintic": 302,
+    "line and line": 44
+   },
+   "circle and line": {
+    "circle and line": 13110,
+    "line and quintic": 28
+   },
+   "quintic and quintic": {
+    "quintic and quintic": 4722,
+    "line and quintic": 344
+   },
+   "line": {
+    "line and line": 2581
+   },
+   "line and line and line": {
+    "line and line": 413
+   },
+   "line and spline": {
+    "line and quintic": 249,
+    "line and line": 179
+   },
+   "great circle and line": {
+    "line and line": 95,
+    "line and quintic": 3
+   },
+   "circle and circle": {
+    "circle and circle": 40
+   },
+   "great circle and quintic": {
+    "line and quintic": 38,
+    "quintic and quintic": 4
+   },
+   "spline and spline": {
+    "line and quintic": 8,
+    "line and line": 4
+   },
+   "quintic": {
+    "quintic and quintic": 5
+   },
+   "circle and circle and line and line": {
+    "circle and line": 2
+   },
+   "line and quintic and quintic": {
+    "quintic and quintic": 1
+   },
+   "line and line and line and line": {
+    "line and line": 1
+   }
+  }
+ },
+ "whole_parts": {
+  "designs": 526,
+  "solids": 621,
+  "written": 582,
+  "no_reader_finds_anything": 581,
+  "faces": 34634,
+  "producers": 17,
+  "refused": 35,
+  "stopped_after_400_seconds": 4,
+  "finding": {
+   "the displayed mesh has sides that four triangles share": 1
+  },
+  "catia_tested": false
+ },
+ "second_reader": {
+  "parts": 511,
+  "shells_followed": 1930,
+  "volume_within_1e_6_of_brep206": 1924,
+  "parts_that_leave_a_rule": 6
+ },
+ "random_bits": {
+  "bits": 240,
+  "effect_above_0_002_mm_or_unreadable": 63,
+  "found": 59
+ },
+ "old_bodies_byte_for_byte": {
+  "public_solids": 75,
+  "demonstrations": 5,
+  "rings": 2,
+  "different": 0
+ }
+}
