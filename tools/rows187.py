@@ -208,6 +208,10 @@ class Row(rows172.Row):
         end = self.frame(9)
         self.need(end == self.stop, 'row end')
         head = out['head'] = self.byte()
+        if head == 5:                       # named here as with 1, and made after an object that is only described
+            out['kind_name'], out['model'] = self.word('kind'), self.target()
+            self.entries(o, out, end)
+            return out
         self.need(not head & ~0x5e, 'link head bits')
         if head & 2:
             out['tag'] = self.compact('tag', 'link')
