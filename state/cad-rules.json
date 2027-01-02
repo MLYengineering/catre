@@ -592,6 +592,30 @@
    "source": "h199"
   },
   {
+   "id": "fillet-mixed",
+   "operation": "fillet",
+   "field": "an outer and a hollow round that meet at a flat face, in one feature",
+   "reads": "the hollow round runs on around the outer one: a torus about the axis of the outer round, its radius the sum of both, its tube the hollow radius. It ends where the wall on the other side of the outer round, carried on as a plane, cuts it. With both radii r that is 0.04707 r^3 more than the two straight strips",
+   "writes": "nothing to write, Open CASCADE fills another surface in, 0.0921 r^3",
+   "level": "lead",
+   "designs": 3,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "fillet-run-on",
+   "operation": "fillet",
+   "field": "a round whose end meets another round",
+   "reads": "it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece",
+   "writes": "nothing to write, the modeller differs",
+   "level": "lead",
+   "designs": 1,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
    "id": "draft-split",
    "operation": "draft, split",
    "field": "PullDir Orientation -1, SplitType 0",
