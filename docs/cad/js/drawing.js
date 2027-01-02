@@ -86,11 +86,13 @@ const say = x => String(Math.round(x * 1000) / 1000 + 0), TEXT = 3.5, wide = (s,
 // The widths of pens in mm, and dashes.
 export const LAYERS = { edge: { pen: .5 }, smooth: { pen: .18 }, hidden: { pen: .25, dash: [3, 1.2], color: 8 }, centre: { pen: .18, dash: [7, 1.2, .8, 1.2], color: 1 }, dimension: { pen: .18, color: 5 }, hatch: { pen: .13, color: 3 }, frame: { pen: .7 }, thin: { pen: .25 }, text: { pen: .18 } };
 
-export function sheet(data, { format = 'auto', scale = 'auto', dimensions = true, title = {} } = {}) {
+// `own`: dimensions set by hand, {id, view, kind, a, b, off}: two places of a view in millimetres of the part, or a circle {c, r}, and where the text stands in
+// millimetres of the paper from the first place. `hide`: names of dimensions that are not wanted. `after`: what stands behind the number of one, such as ±0.1.
+export function sheet(data, { format = 'auto', scale = 'auto', dimensions = true, title = {}, own = [], hide = [], after = {} } = {}) {
   const V = Object.fromEntries(data.views.map(v => [v.name, v])), side = V.left || V.right, size = v => v ? [v.box[1][0] - v.box[0][0], v.box[1][1] - v.box[0][1]] : [0, 0];
   // The view that shows the section as a line gets room for its two marks, and its dimensions stand outside of them.
   const cut = V.section, on = cut && [V.front, V.top, side].find(v => Math.abs(dot(v.N, cut.N)) < 1e-9), upright = on && Math.abs(dot(cut.N, on.X)) > .5;
-  const notes = dimensions ? wanted(data) : {}, room = v => { const n = v && notes[v.name]; return n ? { left: 12 + 8 * n.v.length + (v === on && !upright ? 12 : 0), bottom: 12 + 8 * n.h.length + (v === on && upright ? 12 : 0), right: n.labels.length ? 14 + Math.max(...n.labels.map(l => wide(l.text))) : v === on && !upright ? 20 : 10, top: v === on && upright ? 20 : 10 } : { left: v === on ? 20 : 10, bottom: v === on ? 20 : 12, right: v === on ? 20 : 10, top: v === on ? 20 : 10 }; };
+  const notes = dimensions ? chosen(wanted(data), hide, after) : {}, room = v => { const n = v && notes[v.name]; return n ? { left: 12 + 8 * n.v.length + (v === on && !upright ? 12 : 0), bottom: 12 + 8 * n.h.length + (v === on && upright ? 12 : 0), right: n.labels.length ? 14 + Math.max(...n.labels.map(l => wide(l.text))) : v === on && !upright ? 20 : 10, top: v === on && upright ? 20 : 10 } : { left: v === on ? 20 : 10, bottom: v === on ? 20 : 12, right: v === on ? 20 : 10, top: v === on ? 20 : 10 }; };
   const R = Object.fromEntries(Object.entries(V).map(([k, v]) => [k, room(v)])), F = size(V.front), T = size(V.top), S = size(side), I = size(V.iso), C = size(V.section), rs = R[side.name], rf = R.front, rt = R.top, rc = R.section;
   // Three columns: front and top, the side and the picture, the section. Two rows. Third angle has the top view above.
   const need = s => { const c0 = Math.max(rf.left, rt.left) + Math.max(F[0], T[0]) * s + Math.max(rf.right, rt.right), c1 = Math.max(rs.left + S[0] * s + rs.right, V.iso ? Math.min(I[0] * s, 90) + 16 : 0), c2 = V.section ? rc.left + C[0] * s + rc.right : 0, r0 = Math.max(rf.top, rs.top) + Math.max(F[1], S[1], C[1]) * s + Math.max(rf.bottom, rs.bottom) + (V.section ? 8 : 0), r1 = rt.top + T[1] * s + rt.bottom; return { c0, c1, c2, r0, r1 }; };
@@ -110,6 +112,9 @@ export function sheet(data, { format = 'auto', scale = 'auto', dimensions = true
     for (const c of v.curves) put(c.w, c.t === 'line' ? { t: 'line', a: P(c.a), b: P(c.b) } : c.t === 'arc' ? { t: 'arc', c: P(c.c), r: c.r * k, from: c.from, to: c.to } : { t: 'poly', p: c.p.map(P) });
     if (v.name !== 'iso') centred(data, v, k, put); if (notes[v.name]) dimensioned(v, notes[v.name], k, put, v === on ? upright ? [12, 0] : [0, 12] : [0, 0]);
   }
+  // What was set by hand. A place that is no longer one of the drawing leaves its dimension out.
+  const snaps = Object.fromEntries(data.views.filter(v => v.name !== 'iso').map(v => [v.name, places(v)])); let lost = 0;
+  for (const o of own) { const v = V[o.view], q = v && snaps[o.view], there = p => q.points.some(x => gap(x, p) < 1e-3); if (!v || !(o.kind === 'round' ? q.circles.some(c => gap(c.c, o.c) < 1e-3 && Math.abs(c.r - o.r) < 1e-3) : there(o.a) && there(o.b))) { lost++; continue; } measured(v, o, s, put, after[o.id] || ''); }
   if (V.section) {
     // The line of the section stands in the view that shows it as a line.
     const q = V.section, d = [dot(q.N, on.X), dot(q.N, on.Y)], along = [-d[1], d[0]].map(Math.abs), i = along[0] > .5 ? 0 : 1, w = 'XYZ'.indexOf(q.across), e = [0, 1, 2].map(j => j === w ? 1 : 0), at = q.at * (i ? dot(e, on.X) : dot(e, on.Y));
@@ -119,7 +124,26 @@ export function sheet(data, { format = 'auto', scale = 'auto', dimensions = true
   }
   titled(put, W, { scale: ratio(s), form, third: data.third, ...title });
   // `left`: how many steps, places and circles found no room for a dimension.
-  return { w: W, h: H, form, scale: s, items: out, left: notes.more || 0 };
+  return { w: W, h: H, form, scale: s, items: out, left: notes.more || 0, lost, snaps, P: Object.fromEntries(data.views.map(v => [v.name, v.P])) };
+}
+// The places of a view that a dimension can start from: ends and centres, and its circles.
+function places(v) {
+  const points = [], circles = [], put = p => { if (!points.some(q => gap(p, q) < 1e-4)) points.push(p); }; for (const c of v.curves) { if (c.w === 'smooth') continue; if (c.t === 'line') { put(c.a); put(c.b); } else if (c.t === 'arc') { put(c.c); if (!circles.some(q => gap(q.c, c.c) < 1e-4 && Math.abs(q.r - c.r) < 1e-4)) circles.push({ c: c.c, r: c.r, full: c.to - c.from > TAU - 1e-6 }); if (c.to - c.from < TAU - 1e-6) for (const a of [c.from, c.to]) put([c.c[0] + c.r * Math.cos(a), c.c[1] + c.r * Math.sin(a)]); } else { put(c.p[0]); put(c.p.at(-1)); } } return { points, circles };
+}
+// Which way a dimension between two places of the paper runs, by where its text is put: beside them upright, above or below level, between them along both.
+export function runs(p, q, at) { const out = i => Math.max(Math.min(p[i], q[i]) - at[i], at[i] - Math.max(p[i], q[i]), 0), x = out(0), y = out(1); return Math.abs(p[0] - q[0]) < 1e-6 ? 'v' : Math.abs(p[1] - q[1]) < 1e-6 ? 'h' : x === 0 && y === 0 ? 'free' : x > y ? 'v' : 'h'; }
+// One dimension set by hand.
+export function measured(v, o, k, put, after = '') {
+  const line = (a, b) => put('dimension', { t: 'line', a, b }), tell = (at, text, more) => put('text', { t: 'text', at, text: text + after, h: TEXT, id: o.id, ...more });
+  if (o.kind === 'round') { const c = v.P(o.c), at = [c[0] + o.off[0], c[1] + o.off[1]], w = gap(c, at) || 1, d = [(at[0] - c[0]) / w, (at[1] - c[1]) / w], tip = [c[0] + d[0] * o.r * k, c[1] + d[1] * o.r * k], text = `${o.full ? 'Ø' : 'R'}${say(o.full ? 2 * o.r : o.r)}`, right = d[0] >= 0, l = wide(text + after) + 1, sense = w > o.r * k ? -1 : 1; line(tip, at); line(at, [at[0] + (right ? l : -l), at[1]]); arrow(put, tip, [d[0] * sense, d[1] * sense]); tell([at[0] + (right ? .5 : -l + .5), at[1] + 1], text); return; }
+  const p = v.P(o.a), q = v.P(o.b), at = [p[0] + o.off[0], p[1] + o.off[1]], w = gap(p, q), d = o.kind === 'h' ? [1, 0] : o.kind === 'v' ? [0, 1] : (q[0] - p[0] < -1e-9 || Math.abs(q[0] - p[0]) < 1e-9 && q[1] < p[1] ? [(p[0] - q[0]) / w, (p[1] - q[1]) / w] : [(q[0] - p[0]) / w, (q[1] - p[1]) / w]), n = [-d[1], d[0]], on = x => { const h = (at[0] - x[0]) * n[0] + (at[1] - x[1]) * n[1]; return [[x[0] + n[0] * h, x[1] + n[1] * h], Math.sign(h)]; };
+  let [[a, sa], [b, sb]] = [on(p), on(q)], far = (b[0] - a[0]) * d[0] + (b[1] - a[1]) * d[1]; for (const [x, e, h] of [[p, a, sa], [q, b, sb]]) if (gap(x, e) > 1) line([x[0] + n[0] * h, x[1] + n[1] * h], [e[0] + n[0] * h * 1.5, e[1] + n[1] * h * 1.5]); if (far < 0) { [a, b] = [b, a]; far = -far; }
+  const text = say(far / k), long = wide(text + after), tight = far < long + 2, away = far < 8, shift = (x, l) => [x[0] + d[0] * l, x[1] + d[1] * l]; line(a, b); if (away) { line(shift(a, -7), a); line(b, shift(b, 7 + (tight ? long : 0))); arrow(put, a, d); arrow(put, b, [-d[0], -d[1]]); } else { arrow(put, a, [-d[0], -d[1]]); arrow(put, b, d); if (tight) line(b, shift(b, long + 3)); }
+  const c = tight ? shift(b, (away ? 4 : 2) + long / 2) : shift(a, far / 2), turn = Math.round(Math.atan2(d[1], d[0]) * 180 / Math.PI * 1e4) / 1e4; tell([c[0] + n[0], c[1] + n[1]], text, { align: 'middle', ...(turn ? { turn } : {}) });
+}
+// The dimensions of `wanted` without those that were put away, and with what was added to them.
+function chosen(all, hide, after) {
+  for (const [view, n] of Object.entries(all)) { for (const i of ['h', 'v']) n[i] = n[i].map(q => ({ ...q, id: `${view}:${i}:${say(q.a)}:${say(q.b)}` })).filter(q => !hide.includes(q.id)).map(q => ({ ...q, text: q.text + (after[q.id] || '') })); const rings = n.labels.map(q => ({ ...q, id: `${view}:o:${q.text}` })); n.circles = n.circles.filter(c => !rings.some(q => q.on && hide.includes(q.id) && Math.abs(q.r - c.r) < 1e-6)); n.labels = rings.filter(q => !hide.includes(q.id)).map(q => ({ ...q, text: q.text + (after[q.id] || '') })); } return all;
 }
 // Lines at 45 degrees inside what the pieces of edges enclose, a hole in it counted as outside.
 function hatched(edges, step) {
@@ -164,12 +188,12 @@ const threaded = t => t.designation ? `${t.designation}${t.pitch ? `x${say(t.pit
 function arrow(put, at, d, w = 'dimension') { const n = [-d[1], d[0]], b = [at[0] - d[0] * 3, at[1] - d[1] * 3]; put(w, { t: 'fill', p: [at, [b[0] + n[0] * .5, b[1] + n[1] * .5], [b[0] - n[0] * .5, b[1] - n[1] * .5]] }); }
 function dimensioned(v, n, k, put, skip) {
   const [lo, hi] = [v.P(v.box[0]), v.P(v.box[1])], line = (a, b) => put('dimension', { t: 'line', a, b });
-  const one = (i, { a, b, text }, row) => {
+  const one = (i, { a, b, text, id }, row) => {
     // Along the paper i, and `row` lines away from the view.
     const from = v.P(i ? [v.box[0][0], a] : [a, v.box[0][1]]), to = v.P(i ? [v.box[0][0], b] : [b, v.box[0][1]]), at = (i ? lo[0] : lo[1]) - 9 - 8 * row - skip[i], p = i ? [at, from[1]] : [from[0], at], q = i ? [at, to[1]] : [to[0], at], j = 1 - i, d = i ? [0, 1] : [1, 0], far = Math.abs(to[i] - from[i]), tight = far < wide(text) + 2;
     for (const [s, t] of [[from, p], [to, q]]) { const g = [...s], e = [...t]; g[j] -= 1; e[j] -= 1.5; line(g, e); } const away = far < 8;
     if (away) { line([p[0] - d[0] * 7, p[1] - d[1] * 7], p); line(q, [q[0] + d[0] * (7 + (tight ? wide(text) : 0)), q[1] + d[1] * (7 + (tight ? wide(text) : 0))]); line(p, q); arrow(put, p, d); arrow(put, q, [-d[0], -d[1]]); } else { line(p, q); arrow(put, p, [-d[0], -d[1]]); arrow(put, q, d); if (tight) line(q, [q[0] + d[0] * (wide(text) + 3), q[1] + d[1] * (wide(text) + 3)]); }
-    const c = tight ? (i ? q[1] : q[0]) + (away ? 7 : 2) + wide(text) / 2 - (away ? 3 : 0) : ((i ? p[1] + q[1] : p[0] + q[0])) / 2; put('text', { t: 'text', at: i ? [at - 1, c] : [c, at + 1], text, h: TEXT, align: 'middle', ...(i ? { turn: 90 } : {}) });
+    const c = tight ? (i ? q[1] : q[0]) + (away ? 7 : 2) + wide(text) / 2 - (away ? 3 : 0) : ((i ? p[1] + q[1] : p[0] + q[0])) / 2; put('text', { t: 'text', at: i ? [at - 1, c] : [c, at + 1], text, h: TEXT, id, align: 'middle', ...(i ? { turn: 90 } : {}) });
   };
   n.h.forEach((q, r) => one(0, q, r)); n.v.forEach((q, r) => one(1, q, r));
   for (const { c, r } of n.circles) put('centre', { t: 'arc', c: v.P(c), r: r * k, from: 0, to: TAU });
@@ -178,7 +202,7 @@ function dimensioned(v, n, k, put, skip) {
   rows.forEach((l, i) => { const want = Math.min(l.p[1] + 4, top), floor = lo[1] + (rows.length - 1 - i) * 6.5; y = Math.min(y - 6.5, Math.max(want, Math.min(floor, want + tall))); const c = v.P(l.c), to = [x, y], d = l.on ? [0, 0] : [to[0] - c[0], to[1] - c[1]], w = Math.hypot(...d) || 1; let tip = l.on ? null : [c[0] + d[0] / w * l.r * k, c[1] + d[1] / w * l.r * k];
     if (l.on) { const a = Math.atan2(to[1] - c[1], to[0] - c[0]) + .25; tip = [c[0] + Math.cos(a) * l.r * k, c[1] + Math.sin(a) * l.r * k]; }
     if (l.round) tip = v.P(l.round);          // the middle of the arc that is there
-    const g = [to[0] - tip[0], to[1] - tip[1]], u = Math.hypot(...g) || 1; line(tip, to); line(to, [x + wide(l.text) + 1, y]); arrow(put, tip, [-g[0] / u, -g[1] / u]); put('text', { t: 'text', at: [x + .5, y + 1], text: l.text, h: TEXT }); });
+    const g = [to[0] - tip[0], to[1] - tip[1]], u = Math.hypot(...g) || 1; line(tip, to); line(to, [x + wide(l.text) + 1, y]); arrow(put, tip, [-g[0] / u, -g[1] / u]); put('text', { t: 'text', at: [x + .5, y + 1], text: l.text, h: TEXT, id: l.id }); });
 }
 function titled(put, W, t) {
   const x = W - 10 - 170, y = 10, line = (a, b, w = 'thin') => put(w, { t: 'line', a: [x + a[0], y + a[1]], b: [x + b[0], y + b[1]] }), cell = (a, b, label, text, h = 3.5) => { put('text', { t: 'text', at: [x + a + 1.5, y + b - 3.2], text: label, h: 2 }); if (text) put('text', { t: 'text', at: [x + a + 1.5, y + b - (h > 4 ? 9.8 : 9)], text: String(text).slice(0, h > 4 ? 26 : 38), h }); };
@@ -199,7 +223,7 @@ export function toSVG({ w, h, items }) {
       if (i.t === 'line') d += `M${P(i.a)}L${P(i.b)}`; else if (i.t === 'poly') d += `M${i.p.map(P).join('L')}`;
       else if (i.t === 'arc') { const at = a => [i.c[0] + i.r * Math.cos(a), i.c[1] + i.r * Math.sin(a)], turn = i.to - i.from; if (turn > TAU - 1e-6) d += `M${P(at(0))}A${f2(i.r)} ${f2(i.r)} 0 1 0 ${P(at(Math.PI))}A${f2(i.r)} ${f2(i.r)} 0 1 0 ${P(at(0))}`; else d += `M${P(at(i.from))}A${f2(i.r)} ${f2(i.r)} 0 ${turn > Math.PI ? 1 : 0} 0 ${P(at(i.to))}`; }
       else if (i.t === 'fill') rest.push(`<path d="M${i.p.map(P).join('L')}Z" fill="#000" stroke="none"/>`);
-      else rest.push(`<text x="${f2(i.at[0])}" y="${f2(h - i.at[1])}" font-size="${f2(i.h * 1.35)}" fill="#000" stroke="none"${i.align ? ' text-anchor="middle"' : ''}${i.turn ? ` transform="rotate(-${i.turn} ${f2(i.at[0])} ${f2(h - i.at[1])})"` : ''}>${xml(i.text)}</text>`);
+      else rest.push(`<text x="${f2(i.at[0])}" y="${f2(h - i.at[1])}" font-size="${f2(i.h * 1.35)}" fill="#000" stroke="none"${i.align ? ' text-anchor="middle"' : ''}${i.turn ? ` transform="rotate(${-i.turn} ${f2(i.at[0])} ${f2(h - i.at[1])})"` : ''}>${xml(i.text)}</text>`);
     }
     out.push(`<g id="${name}" stroke-width="${pen}"${dash ? ` stroke-dasharray="${dash.join(' ')}"` : ''}>${d ? `<path d="${d}"/>` : ''}${rest.join('')}</g>`);
   }
@@ -215,7 +239,7 @@ export function toPDF({ w, h, items }) {
     for (const i of own) {
       if (i.t === 'line') out.push(`${P(i.a)} m ${P(i.b)} l S`); else if (i.t === 'poly') out.push(`${i.p.map((p, j) => `${P(p)} ${j ? 'l' : 'm'}`).join(' ')} S`); else if (i.t === 'fill') out.push(`${i.p.map((p, j) => `${P(p)} ${j ? 'l' : 'm'}`).join(' ')} h f`);
       else if (i.t === 'arc') { const m = Math.max(1, Math.ceil((i.to - i.from) / (Math.PI / 2) - 1e-9)), s = (i.to - i.from) / m, q = 4 / 3 * Math.tan(s / 4) * i.r, at = a => [i.c[0] + i.r * Math.cos(a), i.c[1] + i.r * Math.sin(a)]; let t = `${P(at(i.from))} m`; for (let j = 0; j < m; j++) { const a = i.from + j * s, b = a + s, A = at(a), C = at(b); t += ` ${P([A[0] - q * Math.sin(a), A[1] + q * Math.cos(a)])} ${P([C[0] + q * Math.sin(b), C[1] - q * Math.cos(b)])} ${P(C)} c`; } out.push(`${t} S`); }
-      else { const size = i.h * 1.38, back = i.align ? spread(i.text) * size / 2 : 0, [x, y] = i.turn ? [i.at[0], i.at[1] - back] : [i.at[0] - back, i.at[1]]; out.push(`BT /F1 ${n(size)} Tf ${i.turn ? '0 1 -1 0' : '1 0 0 1'} ${n(x)} ${n(y)} Tm (${word(i.text)}) Tj ET`); }
+      else { const size = i.h * 1.38, back = i.align ? spread(i.text) * size / 2 : 0, w = (i.turn || 0) * Math.PI / 180, [c, s] = [Math.cos(w), Math.sin(w)].map(x => Math.abs(x) < 1e-12 ? 0 : x), [x, y] = [i.at[0] - back * c, i.at[1] - back * s]; out.push(`BT /F1 ${n(size)} Tf ${[c, s, -s, c].map(x => String(Math.round(x * 1e5) / 1e5 + 0)).join(' ')} ${n(x)} ${n(y)} Tm (${word(i.text)}) Tj ET`); }
     }
   }
   const body = out.join('\n'), objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(w)} ${n(h)}] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>`, `<< /Length ${body.length} >>\nstream\n${body}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
@@ -224,7 +248,7 @@ export function toPDF({ w, h, items }) {
 }
 // DXF as of AutoCAD R12, the one form that everything reads. Lengths are those on the paper.
 export function toDXF({ w, h, items }) {
-  const out = [], g = (c, v) => out.push(c, v), n = x => (Math.round(x * 1e6) / 1e6 + 0).toFixed(6).replace(/0+$/, '').replace(/\.$/, '.0'), at = (p, c = 10) => { g(c, n(p[0])); g(c + 10, n(p[1])); g(c + 20, '0.0'); }, deg = a => n(((a * 180 / Math.PI) % 360 + 360) % 360), word = s => [...s.replace(/Ø/g, '%%c').replace(/°/g, '%%d')].map(c => c.charCodeAt(0) < 127 ? c : '?').join('');
+  const out = [], g = (c, v) => out.push(c, v), n = x => (Math.round(x * 1e6) / 1e6 + 0).toFixed(6).replace(/0+$/, '').replace(/\.$/, '.0'), at = (p, c = 10) => { g(c, n(p[0])); g(c + 10, n(p[1])); g(c + 20, '0.0'); }, deg = a => n(((a * 180 / Math.PI) % 360 + 360) % 360), word = s => [...s.replace(/Ø/g, '%%c').replace(/°/g, '%%d').replace(/±/g, '%%p')].map(c => c.charCodeAt(0) < 127 ? c : '?').join('');
   g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009'); g(9, '$EXTMIN'); at([0, 0]); g(9, '$EXTMAX'); at([w, h]); g(9, '$LTSCALE'); g(40, '1.0'); g(0, 'ENDSEC');
   g(0, 'SECTION'); g(2, 'TABLES'); g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 3);
   for (const [name, dash] of [['CONTINUOUS', []], ['HIDDEN', LAYERS.hidden.dash], ['CENTER', LAYERS.centre.dash]]) { g(0, 'LTYPE'); g(2, name); g(70, 64); g(3, name); g(72, 65); g(73, dash.length); g(40, n(dash.reduce((a, b) => a + b, 0))); dash.forEach((d, i) => g(49, n(i % 2 ? -d : d))); }
