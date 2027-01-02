@@ -43,3 +43,11 @@ test('a solid of the modeller is written as a stored solid and is the same one',
 });
 test('no wall and no edge closes on itself', () => { const [K, s] = solid(TAKEN['a rod']), d = neutral(K, s); assert.equal(d.faces.length, 4); assert.deepEqual([Object.keys(d.edges).length, Object.keys(d.points).length], [6, 4]); assert.ok(Object.values(d.edges).every(([a, b]) => a !== b)); });
 test('an edge that is no line and no arc is refused', () => { for (const ops of [[ROD, cut({ circle: [0, 15, 4] }, 30, -30, 'YZ')], [BLOCK, on('fillet', 3, [[top, wall(0)], [top, wall(1)]])]]) { const [K, s] = solid(ops); assert.throws(() => neutral(K, s), /neither a line nor an arc/); } });
+test('a solid read from a CATPart goes into one again', () => {
+  // The modeller keeps arcs of a stored solid as curves near them. The walls beside them say where they lie.
+  const run = (code, input) => { const r = spawnSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: new URL('../..', import.meta.url).pathname, input: JSON.stringify(input), encoding: 'utf8', maxBuffer: 1 << 28 }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };
+  const both = 'import json, sys\nfrom catre import studio\nprint(json.dumps([studio.solid(studio.one_solid(d, "T")[0]) for d in json.load(sys.stdin)]))', given = (K, s) => { const p = K.props(s); return { ...neutral(K, s), volume: p.volume, area: p.area, centre: p.cog }; };
+  const names = ['a bore with a tip', 'a rod with a round end', 'a window where the wall closes', 'round corners and a bevel', 'a cone to its tip'], first = names.map(n => { const [K, s] = solid(TAKEN[n]); return given(K, s); });
+  const once = run(both, first), again = once.map(d => { const K = new Kernel(oc); return given(K, K.explore(K.fromFaces(d), 'SOLID')[0]); }), twice = run(both, again);
+  names.forEach((n, i) => { assert.ok(Math.abs(twice[i].volume / first[i].volume - 1) < 1e-7, n); assert.equal(twice[i].faces, once[i].faces, n); });
+});

@@ -17,7 +17,7 @@ Two routes write a plan, and the report says which one was taken:
 No CATIA has been shown a part of the second route. See docs/CAD.md.
 """
 from hashlib import sha256
-from math import atan2, cos, hypot, isfinite, pi, sin
+from math import atan2, cos, hypot, isfinite, pi, radians, sin, tan
 import json
 import re
 from struct import error as StructError
@@ -366,7 +366,7 @@ def checked(plan):
     parameters, names = params224.checked(plan.get('parameters') or [])
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('either', 'check', 'features', 'counterdrill', 'into'):
+        for k in ('either', 'check', 'features', 'into'):
             demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
         demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
         demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
@@ -406,6 +406,17 @@ def checked(plan):
                 d, w = op['countersink']
                 new['countersink'] = [_number(d, name, 0.01), _number(w, f'{name}, angle of the head', 1, 179)]
                 demand(new['depth'] is None or new['countersink'][0] < new['depth'], f'{name}: the head is deeper than the hole')
+            if op.get('counterdrill'):
+                demand(not {'counterbore', 'countersink'} & set(new), f'{name}: one head at a time')
+                d, t, w = op['counterdrill']
+                new['counterdrill'] = [_number(d, name, 0.01), _number(t, name, 0.01), _number(w, f'{name}, angle of the head', 1, 179)]
+                cone = (d-new['diameter'])/2/tan(radians(w/2))
+                demand(cone > 0 and (new['depth'] is None or t+cone < new['depth']), f'{name}: a counterdrilled head is wider and shorter than its hole')
+            if op.get('taper'):
+                demand(not {'counterbore', 'countersink', 'counterdrill'} & set(new), f'{name}: one head at a time')
+                demand(new['depth'] is not None, f'{name}: a tapered hole has its diameter at the bottom, so it needs a depth')
+                demand(not op.get('thread'), f'{name}: no part shows a thread in a tapered hole')
+                new['taper'] = _number(op['taper'], f'{name}, its angle', .01, 179)
             if op.get('bottom') is not None:
                 demand(new['depth'] is not None, f'{name}: a hole that runs through has no bottom')
                 new['bottom'] = _number(op['bottom'], f'{name}, angle of the bottom', 1, 179)
@@ -588,7 +599,7 @@ def _design(plan):
         demand(rest[0]['kind'] == 'hole', 'a second pad')
     holes = [op for op in rest if op['kind'] == 'hole']
     demand(not any('counterbore' in op for op in holes), 'a counterbored hole')
-    demand(not any('countersink' in op for op in holes), 'a countersunk hole')
+    demand(not any({'countersink', 'counterdrill', 'taper'} & set(op) for op in holes), 'a hole with a head that is not built here')
     demand(not any('thread' in op for op in holes), 'a threaded hole')
     demand(not any('bottom' in op for op in holes), 'a pointed hole')
     if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
@@ -1811,8 +1822,8 @@ def _read_hole(doc, s, name, head=None):
         demand(all(op['counterbore']), 'the sizes of its head are not read')
     elif head and 'countersink' in head:
         op['countersink'] = head['countersink']
-    elif head and 'counterdrill' in head:
-        op['counterdrill'] = head['counterdrill']
+    elif head:
+        op.update(head)                             # counterdrill or taper
     else:
         demand(not flag('Type'), 'its head form is not read yet')
     if flag('BottomType') == 1 and mode not in (3, 4, 5, 6):
@@ -1977,7 +1988,7 @@ def agrees(plan, other):
         elif not _level(a, b):
             out.append(f'{a["name"]}: plane')
         elif a['kind'] == 'hole':
-            for k in ('x', 'y', 'diameter', 'depth', 'counterbore', 'countersink', 'bottom'):
+            for k in ('x', 'y', 'diameter', 'depth', 'counterbore', 'countersink', 'counterdrill', 'taper', 'bottom'):
                 p, q = a.get(k), b.get(k)
                 if (p is None) != (q is None) or p is not None and any(
                         abs(u-v) > CLOSE for u, v in zip(*(w if isinstance(w, list) else [w] for w in (p, q)))):
@@ -2028,6 +2039,34 @@ def shown(raw):
         return shown234.mesh(raw)
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise Refused(f'the displayed mesh is not read: {exc}') from exc
+
+
+def one_solid(data, name='Part1', called='Solid.1'):
+    """A whole CATPart that holds a finished solid and no feature, as CATIA keeps an imported one (H-247): (its bytes, a report).
+
+    data: what docs/cad/js/neutral.js gives, `points`, `edges`, `faces`, and `volume`, `area` and `centre` as the modeller measures them.
+    Faces lie on planes, cylinders, cones and tori, edges are lines and arcs. Before anything is returned, the file is read again: the
+    stored solid has to be the one that was given, and no reader may find a fault in it. Nothing of this kind was opened in CATIA."""
+    from tools import body232, import247
+    unit = lambda v: body232.unit([float(x) for x in v], 'a direction')
+    spot = lambda v: tuple(float(x) for x in v)
+    plain = lambda text, other: re.sub(r'[^A-Za-z0-9._+-]+', '_', str(text))[:58].strip('._-+') or other
+    called = plain(called, 'Solid.1')
+    called = 'Solid.1' if called == 'Solid' else called        # the row of a result of a feature has that name, and other fields
+    try:
+        edges = {int(k): body232.Edge(a, b, arc and body232.Arc(spot(arc['centre']), unit(arc['axis']), float(arc['radius']))) for k, (a, b, arc) in data['edges'].items()}
+        faces = [(body232.Surface(s['kind'], spot(s['at']), unit(s['axis']), float(s['radius']), float(s['minor']), float(s['angle']), bool(s['outside'])),
+                  [[(e, bool(forward)) for e, forward in ring] for ring in loops]) for s, loops in data['faces']]
+        raw = import247.write(body232.Body({int(k): spot(v) for k, v in data['points'].items()}, edges, faces), plain(name, 'Part1'), solid=called)
+        found = [f'{reader}: {text}' for reader, texts in import247.check(raw).items() if reader != 'leads' for text in texts]
+        kept = solid(raw)
+    except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, StructError) as exc:
+        raise Refused(f'this solid is not written: {exc}') from exc
+    demand(not found, f'the written file does not hold together: {"; ".join(found[:3])}')
+    near = max(1.0, abs(data['volume']))*1e-6
+    demand(abs(kept['volume']-data['volume']) < near and abs(kept['area']-data['area']) < max(1.0, data['area'])*1e-6
+           and all(abs(a-b) < 1e-3 for a, b in zip(kept['centroid'], data['centre'])), 'the written solid is another one than the one that was given')
+    return raw, dict(route='solid', features=0, faces=len(faces), volume=kept['volume'], bytes=len(raw), sha256=sha256(raw).hexdigest())
 
 
 # ---------------------------------------------------------------- the one call

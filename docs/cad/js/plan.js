@@ -74,7 +74,7 @@ function prisms(kind, name, regionsOf, where, a, b, sketch) {
 
 // A hole. It starts on xy where that gives the same cut, else its sketch stands in a frame of its own.
 function bore(name, at, d, h, size, box) {
-  const { r, depth, head, thread, bottom, sunk } = size, more = { ...(sunk ? { countersink: sunk } : {}), ...(thread ? { thread } : {}), ...(head ? { counterbore: head } : {}), ...(bottom ? { bottom } : {}) };
+  const { r, depth, head, thread, bottom, sunk, drilled, taper } = size, more = { ...(sunk ? { countersink: sunk } : {}), ...(drilled ? { counterdrill: drilled } : {}), ...(taper ? { taper } : {}), ...(thread ? { thread } : {}), ...(head ? { counterbore: head } : {}), ...(bottom ? { bottom } : {}) };
   const up = d[2] > 1 - 1e-9, along = Math.abs(d[2]) > 1 - 1e-9, simple = !Object.keys(more).length;
   const base = { kind: 'hole', name, diameter: clean(2 * r), depth: depth === null ? null : clean(depth), ...more };
   if ((along && simple && depth === null && box[0][2] > -1e-6) || (up && Math.abs(at[2]) < 1e-9)) return [{ ...base, x: clean(at[0]), y: clean(at[1]) }];
@@ -178,7 +178,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     const o = T(p.o), turn = w => sub(T(add(p.o, w)), o), h = turn(p.h), n = turn(p.n), v = cross(n, h), there = { o, h, v, n };
     const pr = op.kind === 'hole' ? null : op.profile, at = q => T(to3(p, ...q)), name = `${op.name}_${tag}`, bare = ({ constraints, ...rest }) => rest;
     if (op.kind === 'hole') {
-      const { thread, counterbore: head, bottom, countersink: sunk } = op, [made] = bore(name, at([op.x, op.y]), op.down ? mul(n, -1) : n, h, { r: op.diameter / 2, depth: op.depth, head, thread, bottom, sunk }, box);
+      const { thread, counterbore: head, bottom, countersink: sunk, counterdrill: drilled, taper } = op, [made] = bore(name, at([op.x, op.y]), op.down ? mul(n, -1) : n, h, { r: op.diameter / 2, depth: op.depth, head, thread, bottom, sunk, drilled, taper }, box);
       return made;
     }
     if (op.axis) {
@@ -244,9 +244,10 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       } else if (f.type === 'hole') {
         const type = f.holeType || 'simple', last = f.limit?.mode === 'last' || !!seen.alone, next = f.limit?.mode === 'next';
         if (seen.shaped) throw new Error('a hole up to next that ends on no flat face cannot be written yet');
-        if (type !== 'simple' && type !== 'counterbored' && type !== 'countersunk') throw new Error(`a ${type} hole cannot be written yet`);
+        if (type === 'tapered' && last) throw new Error('a tapered hole has its diameter at the bottom, so it is written with a depth');
         const size = { r: V(f.diameter) / 2, depth: last ? null : seen.depth, head: type === 'counterbored' ? [clean(V(f.headDiameter)), clean(V(f.headDepth))] : null, bottom: f.bottom === 'v' && !last && !next ? clean(V(f.bottomAngle ?? 120)) : null,
           sunk: type === 'countersunk' ? [clean(V(f.headDepth)), clean(V(f.headAngle))] : null,
+          drilled: type === 'counterdrilled' ? [f.headDiameter, f.headDepth, f.headAngle].map(x => clean(V(x))) : null, taper: type === 'tapered' ? clean(V(f.headAngle)) : null,
           thread: f.thread ? { diameter: Number(String(f.thread.designation).replace(/^M/, '')), pitch: V(f.thread.pitch), depth: V(f.thread.depth), ...(f.thread.left ? { left: true } : {}) } : null };
         made = seen.at.flatMap((p, i) => bore(i ? `${f.name}_${i + 1}` : f.name, p, seen.d, sk2(state, f).h, size, box)).map((op, i) => {
           // A plain through hole from a face is the same seen from xy, and stays there.
@@ -563,7 +564,7 @@ export function toFeatures(plan) {
       if (op.held) out.at(-1).constraints = [['V', x], ['H', y]].filter(([, v]) => Math.abs(v) > 1e-9).map(([axis, v]) => ({ id: fresh('c'), type: 'distance', refs: [q, axis], value: Math.abs(v) }));
       made.set(op.name, { id });
       out.push({ id, type: 'hole', name: op.name, sketch: s, reverse: !op.down, holeType: 'simple', headDiameter: 18, headDepth: 5, headAngle: 90, diameter: op.diameter, limit: op.next ? { mode: 'next' } : op.depth === null ? { mode: 'last' } : { mode: 'dim', value: op.depth }, bottom: op.bottom ? 'v' : 'flat', bottomAngle: op.bottom || 120,
-        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.counterdrill ? { holeType: 'counterdrilled', headDiameter: op.counterdrill[0], headDepth: op.counterdrill[1], headAngle: op.counterdrill[2] } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch, ...(op.thread.left ? { left: true } : {}) } } : {}) });
+        ...(op.counterbore ? { holeType: 'counterbored', headDiameter: op.counterbore[0], headDepth: op.counterbore[1] } : {}), ...(op.counterdrill ? { holeType: 'counterdrilled', headDiameter: op.counterdrill[0], headDepth: op.counterdrill[1], headAngle: op.counterdrill[2] } : {}), ...(op.taper ? { holeType: 'tapered', headAngle: op.taper } : {}), ...(op.countersink ? { holeType: 'countersunk', headDepth: op.countersink[0], headAngle: op.countersink[1] } : {}), ...(op.thread ? { thread: { designation: `M${op.thread.diameter}`, depth: op.thread.depth, pitch: op.thread.pitch, ...(op.thread.left ? { left: true } : {}) } } : {}) });
       return;
     }
     const thin = op.thin ? { thin: true, thin1: op.thin[0], thin2: op.thin[1] } : {};

@@ -164,7 +164,8 @@ class Reads(unittest.TestCase):
         ring = studio.write(plan(DESIGNS['ring'][:3]))[0]
         back, notes = studio.read(changed(ring, 'Hole.1', Type=4))
         self.assertEqual((len(back['operations'][1]['counterdrill']), notes), (3, []))
-        back, notes = studio.read(changed(ring, 'Hole.1', Type=1))            # a tapered one, which is not read
+        self.assertEqual(studio.read(changed(ring, 'Hole.1', Type=1))[0]['operations'][1]['taper'], back['operations'][1]['counterdrill'][2])
+        back, notes = studio.read(changed(ring, 'Hole.1', Type=5))            # a form nobody here knows
         self.assertEqual(([o['kind'] for o in back['operations']], len(notes)), (['pad'], 2))
         rounded = studio.write(plan(DESIGNS['fillet']))[0]
         back, notes = studio.read(changed(rounded, 'Pad.1', Thin=1))          # which of its walls a side means is not known

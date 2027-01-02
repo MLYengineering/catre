@@ -205,6 +205,27 @@ class Holes(unittest.TestCase):
         self.assertEqual((op['x'], op['y'], len(notes)), (12, 7, 1))
         self.assertEqual([(w.get('x'), w.get('y')) for w in op['either']], [(None, None), (20, 5)])
 
+    def test_counterdrilled_and_tapered(self):
+        for more, number, kind, sizes in ((dict(counterdrill=[8, 2, 90]), 4, 'HoleCounterDrilledType', ['Diameter', 'Depth', 'Angle']), (dict(counterdrill=[8, 2, 120], depth=None), 4, 'HoleCounterDrilledType', ['Diameter', 'Depth', 'Angle']),
+                                          (dict(taper=30), 1, 'HoleTaperedType', ['Angle']), (dict(taper=20, bottom=120), 1, 'HoleTaperedType', ['Angle'])):
+            want = plan([BLOCK, dict(HOLE, **more)])
+            raw, report = studio.write(want)
+            back, notes = studio.read(raw)
+            self.assertEqual((report['route'], notes, studio.agrees(studio.checked(want), back)), ('specification', [], []))
+            rows = native212.Rows(raw)
+            s = rows.find('H')
+            head = rows.link(s, 'TypeObject')
+            self.assertEqual((rows.field(s, 'Type')['value'], rows.kind(head), [rows.rows[q]['role'] for q in rows.link(head, '_FtrList')]), (number, kind, sizes))
+            # Each size is a parameter of the hole: one row more in its list for each, in front of them the head itself.
+            own = rows.link(s, '_FtrList')
+            self.assertEqual([rows.kind(q) for q in own[own.index(head)+1:]][:len(sizes)], ['MFparameter']*len(sizes))
+
+    def test_heads_that_do_not_fit(self):
+        for more, why in ((dict(taper=30, depth=None), 'needs a depth'), (dict(taper=30, counterbore=[14, 3]), 'one head'), (dict(counterdrill=[HOLE['diameter'], 4, 90]), 'wider and shorter'),
+                          (dict(counterdrill=[8, 2, 90], countersink=[2, 90]), 'one head'), (dict(taper=30, thread=dict(diameter=9, pitch=1, depth=3)), 'thread in a tapered')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, dict(HOLE, **more)]))
+
     def test_no_section(self):
         op, notes = self.hole(lambda rows, s, section: rows.put(rows.link(s, 'Profile'), 'AbsoluteAxis', native212.LINK, 0xc4, '', 'empty E9 04', None))
         # Rev tells the way then, by a counted rule (H-199). The other one is asked only if the stored solid is another.

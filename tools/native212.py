@@ -191,7 +191,7 @@ class Rows:
         same = next((o['tag'] for o in self.rows.values() if o['kind'] == kind and o['tag'] not in (0, 0xffffffff)), None)
         if same:
             return same
-        record = data()['types'].get(kind)
+        record = data()['types'].get(kind) or HEADS.get(kind)
         demand(record, f'no type of {kind} in the record')
         for i, t in enumerate(self.doc['types']):
             if t[1] == record:
@@ -730,24 +730,39 @@ def mirrored_extent(rows, s):
     rows.doc['count'] = max(rows.rows)
 
 
+# The record of a countersink with another number. 18 stands behind its name in a design from before R18, 1b in a Hole of R19 (Corpus,
+# 1 January 2027). In R21 nobody here has seen the two records, only the fields behind them (state/h173.json, second session).
+HEADS = {kind: '110309dc6411000000e935dc49780000000107000000050009'+number+'000000000c00000000000000000000043651544b' for kind, number in
+         (('HoleTaperedType', '18'), ('HoleCounterDrilledType', '1b'))}
+
+
 def sunk(rows, op):
-    """A simple Hole gets a countersunk head, given by depth and angle."""
-    s = rows.find(op['name'])
-    depth, angle = op['countersink']
-    recipe = data()['kinds']['Hole']['rows']
-    head = rows.add('HoleCounterSunkType', s, flag=recipe['.TypeObject']['flag'])
+    """A simple Hole gets a countersunk head, given by depth and angle, a counterdrilled one, or it is tapered as a whole."""
     from math import radians, tan
-    wide = op['diameter']+2*depth*tan(radians(angle/2))
-    size = {'Angle': rows.size('ANGLE', head, 'Angle', angle), 'Depth': rows.size('LENGTH', head, 'Depth', depth), 'Diameter': rows.size('LENGTH', head, 'Diameter', wide, False)}
+    s = rows.find(op['name'])
+    recipe = data()['kinds']['Hole']['rows']
+    if 'countersink' in op:
+        depth, angle = op['countersink']
+        number, kind = 3, 'HoleCounterSunkType'
+        sizes, drives = [('Angle', angle), ('Depth', depth), ('Diameter', op['diameter']+2*depth*tan(radians(angle/2)))], ('Depth', 'Angle')
+    elif 'counterdrill' in op:
+        number, kind, drives = 4, 'HoleCounterDrilledType', ('Angle', 'Depth', 'Diameter')
+        sizes = list(zip(('Diameter', 'Depth', 'Angle'), op['counterdrill']))
+    else:
+        number, kind, sizes, drives = 1, 'HoleTaperedType', [('Angle', op['taper'])], ('Angle',)
+    head = rows.add(kind, s, flag=recipe['.TypeObject']['flag'])
+    size = {k: rows.size('ANGLE' if k == 'Angle' else 'LENGTH', head, k, v, k in drives) for k, v in sizes}
     for name, type_, marker, tag, state, holds in recipe['.TypeObject']['fields']:
+        if name == 'Mode' and number != 3 or name.removeprefix('New') not in ('_FtrList', 'Mode', *size):
+            continue
         value = [('to', k) for k in size.values()] if name == '_FtrList' else ('to', size[name]) if name in size else 0 if name == 'Mode' else None
         rows.put(head, name, type_, marker, tag, state, value)
-    drives = [driven(rows, s, size[k]) for k in ('Depth', 'Angle')]
+    driving = [driven(rows, s, size[k]) for k in drives]
     f = rows.field(s, 'Type')
     f.pop('mode', None)
-    f['value'] = 3
+    f['value'] = number
     rows.put(s, 'TypeObject', LINK, 0xc4, '', 'link E8', ('to', head))
-    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+driving])
 
 
 REPORTED = 619
@@ -818,7 +833,7 @@ def extend(raw, ops, more=None):
                 rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
             if op.get('thin'):
                 thinned(rows, before, op['thin'])
-            if op.get('countersink'):
+            if any(k in op for k in ('countersink', 'counterdrill', 'taper')):
                 sunk(rows, op)
             if op.get('free') and kind == 'hole':
                 freed(rows, rows.link(before, 'Sketch'))
@@ -884,7 +899,7 @@ def read(raw, bodies=(), spec=None, called=None, doc=None):
                 found = _faces(rows, [rows.link(s, 'FaceSupport'), rows.link(s, 'FaceLimit')], name, place, s)
                 out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
                               face=found['faces'][0], limit=found['faces'][1], places=found['places'], **({'left': True} if side else {}))
-            elif kind == 'Hole' and rows.field(s, 'Type').get('value') in (3, 4):
+            elif kind == 'Hole' and rows.field(s, 'Type').get('value') in (1, 3, 4):
                 out[s] = _sunk(rows, s, size)
             elif kind in forms224.KINDS and doc:
                 out[s] = forms224.read(doc, rows, s, name(s), place)
@@ -918,10 +933,12 @@ def _size(rows, s, path):
 
 
 def _sunk(rows, s, size):
-    """The head of a countersunk or counterdrilled hole. A countersink comes as depth and angle, whichever two are given (H-194)."""
+    """The head of a countersunk or counterdrilled hole, or the angle of a tapered one. A countersink comes as depth and angle, whichever two are given (H-194)."""
     from math import atan, degrees, radians, tan
     head, wide = rows.link(s, 'TypeObject'), size(s, 'Diameter')
     demand(head in rows.rows, 'its head holds no sizes')
+    if rows.field(s, 'Type').get('value') == 1:
+        return dict(taper=size(head, 'Angle'))          # the whole angle. Diameter is that at the bottom, by two section sketches of one design
     if rows.field(s, 'Type').get('value') == 4:
         return dict(counterdrill=[size(head, 'Diameter'), size(head, 'Depth'), size(head, 'Angle')])
     mode = (rows.field(head, 'Mode') or {}).get('value') or 0

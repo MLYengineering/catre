@@ -1,5 +1,6 @@
 // Runs the modeller beside the page.
 import init from '../vendor/occt/occt.js';
+import { neutral } from './neutral.js';
 import { Kernel } from './kernel.js';
 import { settle, imported } from './settle.js';
 import { tied } from './ties.js';
@@ -39,6 +40,11 @@ const calls = {
     built = b; solids(b);
     if (bad) throw new Error(`A feature is not built: ${bad}`);
     return planFor(K, doc, b, simple);
+  },
+  // The finished shape as plain data, for a CATPart with one solid and no feature.
+  neutral() {
+    const all = solids(K.build(doc)).flatMap(([, b]) => K.explore(b.shape, 'SOLID')); if (all.length !== 1) throw new Error(all.length ? `the part has ${all.length} separate pieces, and a file of this kind holds one` : 'there is no solid yet');
+    const { volume, area, cog } = K.props(all[0]); return { ...neutral(K, all[0]), volume, area, centre: cog };
   },
   macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
   // The solid a CATPart stores: as features where it is a stack of layers, else as one solid.

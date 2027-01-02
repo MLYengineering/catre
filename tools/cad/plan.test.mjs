@@ -55,6 +55,12 @@ test('shafts about drawn and given axes, grooves, mirrors, rings and countersunk
   const r = make('ring', [...plate(), sketch('S2', spot(25, 0), top), hole, { id: 'C', type: 'circpattern', name: 'CircPattern.1', features: ['H'], axis: 'Z', count: 4, mode: 'full', angle: 360 }, { id: 'M', type: 'mirror', name: 'Mirror.1', plane: 'XY' }]).r; assert.equal(kinds(r), 'pad hole circpattern mirror'); assert.deepEqual(r.plan.operations[1].countersink, [2, 90]); plans.ring = r.plan;
   const part = make('part ring', [...plate(), sketch('S2', spot(25, 0), top), hole, { id: 'C', type: 'circpattern', name: 'CircPattern.1', features: ['H'], axis: 'Z', count: 3, mode: 'step', angle: 60 }]).r; assert.equal(kinds(part), 'pad hole circpattern'); assert.equal(part.plan.operations[2].step, 60); plans.part = part.plan;
 });
+test('counterdrilled and tapered holes, also repeated', () => {
+  const hole = { id: 'H', type: 'hole', name: 'Hole.1', sketch: 'S2', diameter: 6, limit: { value: 9 } }, drill = { ...hole, holeType: 'counterdrilled', headDiameter: 10, headDepth: 2, headAngle: 90 }, cone = { ...hole, holeType: 'tapered', headAngle: 30 }, row = { id: 'C', type: 'circpattern', name: 'CircPattern.1', features: ['H'], axis: 'Z', count: 4, mode: 'full', angle: 360 };
+  const a = make('counterdrilled', [...plate(), sketch('S2', spot(25, 0), top), drill, row]).r; assert.equal(a.how, 'features'); assert.deepEqual(a.plan.operations[1].counterdrill, [10, 2, 90]); plans.drilled = a.plan;
+  const b = make('tapered', [...plate(), sketch('S2', spot(25, 0), top), cone]).r; assert.equal(b.how, 'features'); assert.equal(b.plan.operations[1].taper, 30); plans.tapered = b.plan;
+  const c = make('tapered through', [...plate(), sketch('S2', spot(25, 0), top), { ...cone, limit: { mode: 'last' } }]).r; assert.ok(c.tried.some(t => /written with a depth/.test(t)) || c.how !== 'features');
+});
 test('a shell opens faces of pads and pockets', () => {
   const r = make('shell', [...plate(), { id: 'S', type: 'shell', name: 'Shell.1', thickness: 3, faces: [top] }]).r; assert.equal(kinds(r), 'pad shell'); assert.deepEqual(r.plan.operations[1].faces, [{ feature: 'Pad.1', face: 'end' }]); plans.shell = r.plan;
 });

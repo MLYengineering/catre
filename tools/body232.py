@@ -211,6 +211,7 @@ class Chart:
             high = [dot(add(p, at, -1), z) for p in points]
             low, top = min(high), max(high)
             at, radius = add(at, z, low), radius+low*cos(tilt)/sin(tilt)
+            radius = 0. if abs(radius) < 1e-9 else radius          # the tip itself, where a rest of the sum would be a radius below nothing
             wide = radius+(top-low)*cos(tilt)/sin(tilt)
             need(radius > -TOLERANCE and wide > TOLERANCE, 'a cone across its tip')
             self.tip = radius < TOLERANCE       # then v = 0 is one point with every u

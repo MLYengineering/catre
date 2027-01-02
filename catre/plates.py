@@ -57,7 +57,7 @@ def confirmed(plan):
     uid, block = Identity(int(time()), 4096+randbelow(61440)), Block(*size, pad['to'])
     if rest[0]['kind'] == 'hole':
         op = rest[0]
-        demand(len(rest) == 1 and op['depth'] is not None and not {'countersink', 'bottom', 'next'} & set(op), 'a single blind hole is wanted')
+        demand(len(rest) == 1 and op['depth'] is not None and not {'countersink', 'counterdrill', 'taper', 'bottom', 'next'} & set(op), 'a single blind hole is wanted')
         at = op['x'], op['y'], op['diameter'], op['depth']
         if 'counterbore' in op and 'thread' not in op:
             from . import counterbore
@@ -101,7 +101,7 @@ def machined(plan):
     for op in rest:
         if op['kind'] == 'hole':
             demand(not slots, 'a hole behind a slot')
-            demand(op['depth'] is None and not any(k in op for k in ('counterbore', 'countersink', 'counterdrill', 'thread', 'bottom', 'next')), 'a hole that is not plain and right through')
+            demand(op['depth'] is None and not any(k in op for k in ('counterbore', 'countersink', 'counterdrill', 'taper', 'thread', 'bottom', 'next')), 'a hole that is not plain and right through')
             bores.append(machining.Bore(2, (_plus(op['x']), _plus(op['y'])), float(op['diameter'])))
         else:
             demand(op.get('through') or op['from'] <= 0 and op['to'] >= pad['to'], 'a pocket that is not right through')
