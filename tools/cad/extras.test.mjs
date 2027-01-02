@@ -23,6 +23,10 @@ test('walls that lean get the round that touches all three', () => {
   const P = [[-10, 0], [10, 0], [5, 30], [-5, 30]], ops = [{ kind: 'pad', name: 'A', plane: 'YZ', from: -20, to: 20, profile: { points: P, edges: P.map(() => ['line']) } }], a = Math.PI / 2 - Math.atan2(5, 30), r = 5 / Math.tan(a / 2);
   const q = build([...toFeatures({ name: 'T', operations: ops }), three({ faces: [face(0, -7.5, 15), face(0, 7.5, 15)] })]); assert.deepEqual(q.errors, []); near(q.b.state.seen.T.radius, r); near(q.v, 40 * (15 * 30 - 2 * r * r * (Math.tan(a / 2) - a / 2)));
 });
+test('a plan can hold it by the names of its faces', () => {
+  const C = [[-30, -5], [30, -5], [30, 5], [-30, 5]], side = i => ({ feature: 'A', face: 'side', at: [C[i], C[i + 1]] }), ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 30, profile: { points: C, edges: C.map(() => ['line']) } }, { kind: 'tritangent', name: 'T', faces: [side(0), side(2), { feature: 'A', face: 'end' }] }];
+  const q = build(toFeatures({ name: 'T', operations: ops })); assert.deepEqual(q.errors, []); near(q.v, 60 * (10 * 25 + Math.PI * 25 / 2));
+});
 test('what has no such round says why', () => {
   for (const [more, why] of [[{ faces: [face(0, -5, 15)] }, /two faces and the one between/], [{ middle: [] }, /two faces and the one between/], [{ faces: [face(0, -5, 15), face(0, 0, 0)] }, /has to meet both/]]) assert.match(build([...RIB, three(more)]).errors[0], why);
 });
