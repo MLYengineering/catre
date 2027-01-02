@@ -36,7 +36,7 @@
   },
   {
    "refusal": "`off`",
-   "evidence": "`NewActivity` 0, nothing else",
+   "evidence": "`NewActivity` 0, and its count of switches one higher",
    "rule": "off"
   },
   {
@@ -737,6 +737,19 @@
    "source": "h199"
   },
   {
+   "id": "user-places",
+   "operation": "userpattern",
+   "field": "VertexList, each with Label and _Support",
+   "reads": "names every point the pattern goes to by the last number of its ReportName, without the point of the feature itself. The sketch may hold more points, in 28 designs it does",
+   "writes": "one entry for each place. NbCopy is their number and one, in 732 of 734",
+   "level": "counted",
+   "designs": 35,
+   "producers": 8,
+   "against": 0,
+   "source": "h194",
+   "call": "names190.Part.places"
+  },
+  {
    "id": "body-chain",
    "operation": "any",
    "field": "ResultIN",
@@ -831,7 +844,7 @@
    "operation": "any",
    "field": "NewActivity, Activity",
    "reads": "NewActivity 0 is off. Where it is unset the own Boolean Activity decides: 1 off, 0 and 2 on",
-   "writes": "NewActivity 0, nothing else. The solid before passes through",
+   "writes": "NewActivity 0, and add 1 to the number in front of it, 1020 in a feature never switched. Nothing else. The solid before passes through",
    "level": "counted",
    "designs": [
     30,
@@ -840,6 +853,18 @@
    "producers": 7,
    "against": 0,
    "source": "h193"
+  },
+  {
+   "id": "off-count",
+   "operation": "any",
+   "field": "number in front of NewActivity",
+   "reads": "how often the feature was switched, from 1020. Even is on, odd is off. An AxisSystem starts elsewhere, and numbers of ten digits follow no count",
+   "writes": "add 1 with each switch, on and off",
+   "level": "counted",
+   "designs": 47,
+   "producers": 12,
+   "against": 0,
+   "source": "h189"
   },
   {
    "id": "face-name",
