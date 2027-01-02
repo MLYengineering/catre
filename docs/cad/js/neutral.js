@@ -27,8 +27,13 @@ export function neutral(K, solid) {
 }
 function taken(K, solid, half) {
   const oc = K.oc, O = oc.TopAbs_Orientation, points = {}, edges = {}, all = K.edges(solid), ix = K.index(all), cells = new Map(); let corners = 0;
+  // A stored solid can have gaps of a few thousandths between its faces, so the ends of two edges do not lie on each other. Which corner an edge ends at the
+  // solid says itself. Where its edges do not agree, the corner lies where the solid has it.
+  const tips = K.explore(solid, 'VERTEX'), tix = K.index(tips), spots = tips.map(v => K.xyz(oc.BRep_Tool.Pnt(oc.TopoDS.Vertex(v)))), known = new Map(), ends = (e, a, b) => { const own = K.explore(e, 'VERTEX').map(v => tix.of(v)).filter(i => i >= 0), next = p => own.reduce((m, i) => m === undefined || dist(spots[i], p) < dist(spots[m], p) ? i : m, undefined); return [next(a), next(b)]; };
   const corner = p => { const k = p.map(x => Math.round(x / CLOSE / 4)); for (const i of [0, -1, 1]) for (const j of [0, -1, 1]) for (const l of [0, -1, 1]) for (const id of cells.get([k[0] + i, k[1] + j, k[2] + l].join()) || []) if (dist(points[id], p) < CLOSE) return id; const id = ++corners; points[id] = p; const c = k.join(); cells.set(c, [...(cells.get(c) || []), id]); return id; };
-  const raw = all.map(e => { const i = K.edgeInfo(e); let arc = null; if (i.kind === 'circle') arc = { centre: i.c, axis: i.d, radius: i.r }; else if (i.kind !== 'line') { const c = new oc.BRepAdaptor_Curve(e), a = c.FirstParameter(), b = c.LastParameter(); arc = bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))); } return { a: i.p1, b: i.p2, arc: arc ?? null, curve: arc === undefined ? bspline(K, e) : null, full: !!i.full, fitted: !!arc && i.kind !== 'circle', cuts: [] }; });
+  const raw = all.map(e => { const i = K.edgeInfo(e); let arc = null; if (i.kind === 'circle') arc = { centre: i.c, axis: i.d, radius: i.r }; else if (i.kind !== 'line') { const c = new oc.BRepAdaptor_Curve(e), a = c.FirstParameter(), b = c.LastParameter(); arc = bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))); } return { a: i.p1, b: i.p2, at: ends(e, i.p1, i.p2), arc: arc ?? null, curve: arc === undefined ? bspline(K, e) : null, full: !!i.full, fitted: !!arc && i.kind !== 'circle', cuts: [] }; });
+  const gap = raw.reduce((m, e) => Math.max(m, ...[[e.at[0], e.a], [e.at[1], e.b]].map(([v, p]) => v === undefined ? 0 : dist(spots[v], p))), 0), wide = Math.max(CLOSE, 4 * gap);
+  const tip = (p, v) => { if (v === undefined) return corner(p); if (!known.has(v)) known.set(v, corner(raw.every(e => [[e.at[0], e.a], [e.at[1], e.b]].every(([i, q]) => i !== v || dist(q, p) < CLOSE)) ? p : spots[v])); return known.get(v); };
   for (const e of raw) if (e.full) e.cuts.push(turned(e.a, e.arc.centre, e.arc.axis, Math.PI));
   // Every use of an edge in every wire. An edge that is used twice in one is the seam of a wall that closes.
   const walks = (s, kind) => { const out = []; for (const x = new oc.TopExp_Explorer(s, K.T[`TopAbs_${kind}`]); x.More(); x.Next()) out.push(x.Current()); return out; };
@@ -45,11 +50,16 @@ function taken(K, solid, half) {
     // An opening on the line where the wall closes leaves several pieces of it. The first and the last point count.
     const { at, axis } = f.made, s = raw[f.seam], high = p => dot(sub(p, at), axis), on = f.seams.flatMap(i => [raw[i].a, raw[i].b]).sort((p, q) => high(p) - high(q)); f.line = f.seams.length > 1 ? [on[0], on.at(-1)] : [s.a, s.b]; f.ends = f.line.map(p => turned(p, at, axis, half));
     // The other wall ends where its line meets the rims. A rim that is more than a full circle is cut there as well.
-    for (const p of f.ends) for (const [i] of f.loops.flat()) { const e = raw[i]; if (e.arc && !f.seams.includes(i) && Math.abs(dist(p, e.arc.centre) - e.arc.radius) < CLOSE && Math.abs(dot(sub(p, e.arc.centre), e.arc.axis)) < CLOSE) { const x = unit(sub(e.a, e.arc.centre)), t = angle(p, e.arc.centre, e.arc.axis, x), end = e.full ? TAU : angle(e.b, e.arc.centre, e.arc.axis, x); if (t > 1e-7 && t < end - 1e-7 && e.cuts.every(q => dist(p, q) > CLOSE) && dist(p, e.a) > CLOSE && dist(p, e.b) > CLOSE) e.cuts.push(p); } }
+    f.ends.forEach((p, k) => { for (const [i] of f.loops.flat()) {
+      const e = raw[i]; if (!e.arc || f.seams.includes(i) || Math.abs(dist(p, e.arc.centre) - e.arc.radius) >= wide || Math.abs(dot(sub(p, e.arc.centre), e.arc.axis)) >= wide) continue;
+      // A place that is there already is the same one, also across a gap.
+      const there = [...e.cuts, ...[e.a, e.b].map((q, n) => e.at[n] === undefined ? q : points[tip(q, e.at[n])])].find(q => dist(p, q) < wide); if (there) { f.ends[k] = there; continue; }
+      const x = unit(sub(e.a, e.arc.centre)), t = angle(p, e.arc.centre, e.arc.axis, x), end = e.full ? TAU : angle(e.b, e.arc.centre, e.arc.axis, x); if (t > 1e-7 && t < end - 1e-7) e.cuts.push(p);
+    } });
   }
   // The edges, each in as many pieces as it has cuts.
   let n = 0; const pieces = raw.map(e => {
-    const x = e.arc && unit(sub(e.a, e.arc.centre)), way = [e.a, ...e.cuts.sort((p, q) => angle(p, e.arc.centre, e.arc.axis, x) - angle(q, e.arc.centre, e.arc.axis, x)), e.b].map(corner); if (way.length === 2 && way[0] === way[1]) no('an edge that closes on itself');
+    const x = e.arc && unit(sub(e.a, e.arc.centre)), way = [e.a, ...e.cuts.sort((p, q) => angle(p, e.arc.centre, e.arc.axis, x) - angle(q, e.arc.centre, e.arc.axis, x)), e.b].map((p, k, all) => tip(p, k ? k === all.length - 1 ? e.at[1] : undefined : e.at[0])); if (way.length === 2 && way[0] === way[1]) no('an edge that closes on itself');
     return way.slice(1).map((b, i) => { edges[++n] = [way[i], b, e.arc ?? e.curve]; return n; });
   });
   const whole = l => l.flatMap(([i, fwd]) => (fwd ? pieces[i] : [...pieces[i]].reverse()).map(id => [id, fwd])), from = ([i, fwd]) => edges[i][fwd ? 0 : 1], to = ([i, fwd]) => edges[i][fwd ? 1 : 0];

@@ -149,6 +149,13 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // `edge`: it is asked for beside an edge. There faces of shafts, grooves and holes have names too. Nothing shows a sketch or a limit at one.
   const face = (name, edge) => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    // The new face of a round or a chamfer goes by the two faces it lies between.
+    const blend = edge && /^([^:@]+):\((.+)\)$/.exec(name || ''), by = blend && rows[blend[1]];
+    if (by?.length === 1 && ['fillet', 'chamfer'].includes(by[0].kind)) {
+      if (lives[blend[1]] !== home) throw new Error('one of its faces is made by a round or a chamfer of another body');
+      let deep = 0; const cut = [...blend[2]].findIndex(c => { deep += (c === '(') - (c === ')'); return c === '|' && !deep; }); if (cut < 0) throw new Error('one of its faces is made by a round of a corner, and has no name that the writer knows');
+      return { feature: by[0].name, between: [blend[2].slice(0, cut), blend[2].slice(cut + 1)].map(n => face(n, true)) };
+    }
     const bore = edge && /^([^:@]+):(wall|head|sink|seat|bottom):(\d+)$/.exec(name || ''), at = bore && rows[bore[1]]?.[bore[3] - 1];
     if (at?.kind === 'hole') { if (lives[bore[1]] !== home && how[lives[bore[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away'); return { feature: at.name, face: bore[2] }; }
     if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');
@@ -181,10 +188,19 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     }
   };
   // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
-  const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [whole(seen.shared)(n)]).concat(edges(w.pairs, seen.shared)); } catch { /* edge by edge */ } return edges(seen.pairs, seen.shared); };
+  const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) { const all = [...new Set(w.faces)].map(n => [whole(seen.shared)(n)]), { kept: _, ...rest } = edges(w.pairs, seen.shared, w.pieces); return { ...rest, edges: [...all, ...rest.edges], ...(rest.pieces ? { pieces: [...all.map(() => null), ...rest.pieces] } : {}) }; } } catch { /* edge by edge */ } const { kept: _, ...all } = edges(seen.pairs, seen.shared, seen.pieces); return all; };
   // A face that several features share has the names of all of them. One that no record shows is left out, as long as another one stands.
   const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n, true)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
-  const edges = (pairs, shared) => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(whole(shared))); } } return out; };
+  // The edges by their faces, which of those given they were (`kept`), and for one that its faces do not tell from another the faces at its ends (`pieces`).
+  const edges = (pairs, shared, pieces) => {
+    const seen = new Set(), out = { edges: [], kept: [] }, ends = []; let why = null;
+    pairs.forEach((pair, i) => {
+      const piece = pair ? null : pieces?.[i], p = pair || piece?.f; if (!p) throw new Error('an edge that its two faces do not tell from another');
+      const at = piece && piece.ways.map(way => { try { return way.map(t => t ? [whole({ [t[0]]: t.slice(1) })(t[0])] : []); } catch (e) { why ??= e; return null; } }).find(Boolean); if (piece && !at) throw why;
+      const k = p.join('|') + (at ? JSON.stringify(at) : ''); if (seen.has(k)) return; seen.add(k); out.edges.push(p.map(whole(shared))); out.kept.push(i); ends.push(at || null);
+    });
+    return ends.some(Boolean) ? { ...out, pieces: ends } : out;
+  };
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
@@ -295,11 +311,11 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), ...within(parts[0], a.map), path: { ...b.at, ...path } }];
       } else if (f.type === 'chamfer' && (seen.skew || Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9)) {
         // Each edge says on which of its two faces the first length lies. An edge that is named twice says it once.
-        const [one, two] = seen.laid, list = edges(seen.pairs, seen.shared), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
-        made = [{ kind: 'chamfer', name: f.name, length: clean(one), ...(f.mode === 'lengths' ? { length2: clean(two) } : { angle: clean(Math.atan2(two, one) * 180 / Math.PI) }), edges: list, first }];
+        const [one, two] = seen.laid, { kept, ...list } = edges(seen.pairs, seen.shared, seen.pieces), first = kept.map(i => seen.firsts[i]);
+        made = [{ kind: 'chamfer', name: f.name, length: clean(one), ...(f.mode === 'lengths' ? { length2: clean(two) } : { angle: clean(Math.atan2(two, one) * 180 / Math.PI) }), ...list, first }];
       } else if (f.type === 'fillet' || f.type === 'chamfer') {
         if (f.variable) throw new Error('a fillet with two radii cannot be written yet');
-        made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), edges: rounded(seen) }];
+        made = [{ kind: f.type, name: f.name, ...(f.type === 'fillet' ? { radius: clean(V(f.radius)) } : { length: clean(seen.lengths[0]) }), ...rounded(seen) }];
       } else if ((f.type === 'mirror') && !f.features?.length && (origin(seen.plane) || planes.has(f.plane))) {
         made = [{ kind: 'mirror', name: f.name, plane: origin(seen.plane) || planes.get(f.plane) }];
       } else if (f.type === 'thread') {
@@ -526,7 +542,7 @@ export function toFeatures(plan) {
     // The faces one piece ends at, each by any of its names.
     const bounded = b => { const names = Object.fromEntries(Object.entries(b || {}).filter(([k]) => k !== 'left').map(([k, v]) => [k, v.map(side => side.map(every).filter(t => t.length))]).filter(([, v]) => v.some(t => t.length))); return Object.keys(names).length ? { bounds: { ...names, ...(names.ends && b.left !== undefined ? { left: b.left } : {}) } } : {}; };
     const carried = spot => { if (!spot?.on || !spot.after) return spot; const f = since(spot.after, n); return { ...spot, on: f ? spot.on.map(q => q.points ? { ...q, points: q.points.map(f) } : q.map(f)) : [] }; };
-    const spots = (plan.places?.[op.name] || []).map(carried), edges = () => op.edges.map((e, i) => edge(e, spots[i], op.first?.[i])), faces = () => op.faces.map((t, i) => edge([t], spots[i]));
+    const spots = (plan.places?.[op.name] || []).map(carried), edges = () => op.edges.map((e, i) => edge(e, op.pieces?.[i] ? { one: true, bounds: { ends: op.pieces[i], left: 0 } } : spots[i], op.first?.[i])), faces = () => op.faces.map((t, i) => edge([t], spots[i]));
     if (op.kind === 'body') { made.set(`body ${op.name}`, id); out.push({ id, type: 'body', name: op.name }); return; }
     if (op.body) { out.push({ id, type: Object.keys(TAKES).find(t => TAKES[t] === op.kind), name: op.name, body: made.get(`body ${op.body}`), ...(op.into ? { into: made.get(`body ${op.into}`) } : {}) }); return; }
     // A solid without features. settle.js built its faces and left them as `brep`, or why it could not.

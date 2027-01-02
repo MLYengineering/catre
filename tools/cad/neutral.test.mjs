@@ -50,3 +50,13 @@ test('a solid read from a CATPart goes into one again', () => {
   const once = run(both, first), again = once.map(d => { const K = new Kernel(oc); return given(K, K.explore(K.fromFaces(d), 'SOLID')[0]); }), twice = run(both, again);
   names.forEach((n, i) => { assert.ok(Math.abs(twice[i].volume / first[i].volume - 1) < 1e-7, n); assert.equal(twice[i].faces, once[i].faces, n); });
 });
+test('gaps between the faces of a stored solid do not open its edges', () => {
+  // Three of 14 public solids stopped here. Their faces are sewn over gaps, and the ends of two edges lie up to some thousandths apart.
+  const sent = {}, want = {}; for (const name of ['a block', 'a bore', 'a counterbore', 'round corners and a bevel']) {
+    const [K, s, props] = solid(TAKEN[name]), op = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false);
+    K.faces(s).forEach((f, i) => { const t = new oc.gp_Trsf(); t.SetTranslation(new oc.gp_Vec(3e-4 * Math.cos(2 * i), 3e-4 * Math.sin(3 * i), 3e-4 * Math.cos(5 * i))); op.Add(new oc.BRepBuilderAPI_Transform(f, t, true, false).Shape()); }); op.Perform(new oc.Message_ProgressRange());
+    const d = neutral(K, new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(K.explore(op.SewedShape(), 'SHELL')[0])).Solid()), plain = neutral(K, s); want[name] = props;
+    assert.deepEqual([Object.keys(d.points).length, Object.keys(d.edges).length, d.faces.length], [Object.keys(plain.points).length, Object.keys(plain.edges).length, plain.faces.length], name);
+    const uses = {}; for (const [, loops] of d.faces) for (const [i, way] of loops.flat()) (uses[i] ??= []).push(way); assert.ok(Object.values(uses).every(u => u.length === 2 && u[0] !== u[1]), name);
+  }
+});
