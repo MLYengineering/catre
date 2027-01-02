@@ -77,3 +77,12 @@ test('a pad up to a round wall as wide as its profile', () => {
   const plate = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, rod = { kind: 'pad', name: 'B', plane: 'YZ', from: -30, to: 40, profile: { circle: [0, 45, 25] } }, foot = w => ({ kind: 'pad', name: 'C', plane: 'frame', frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]], from: 0, to: 10000, through: true, next: 'to', profile: rect(10, -w, 5, 2 * w) });
   const v = built([plate, rod]).v; near(built([plate, rod, foot(25)]), v + 5 * (50 * 40 - PI * 625 / 2)); assert.match(built([plate, rod, foot(26)]).errors[0], /closes the whole profile/);
 });
+test('two rounds that meet in one line leave no face as narrow as a hair', () => {
+  // A plate with a half round end, made by two rounds of half its width, and a slant across it whose rim runs once around (design 342).
+  const K = new Kernel(oc), run = ops => { const b = K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] }); return { errors: Object.values(b.errors), body: b.state.body, v: K.volume(b.state.body.shape, true) }; }, side = (a, b) => ({ feature: 'A', face: 'side', at: [a, b] }), left = [[-30, -20], [-30, 20]];
+  const A = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: rect(-30, -20, 60, 40) }, F = { kind: 'fillet', name: 'F', radius: 20, edges: [[side(...left), side([-30, 20], [30, 20])], [side(...left), side([30, -20], [-30, -20])]] }, a = run([A, F]);
+  assert.deepEqual(a.errors, []); near(a, 20 * (60 * 40 - 2 * 400 * (1 - PI / 4))); const t = K.topology(a.body); assert.ok(t.faceInfo.every(f => f.area > 1)); assert.ok(t.edgeInfo.every(e => e.length > 1e-3));
+  const b = run([A, F, { kind: 'fillet', name: 'G', radius: 2, edges: [[{ feature: 'A', face: 'end' }, side([-30, 20], [30, 20])]] }]); assert.deepEqual(b.errors, []); assert.ok(b.v < a.v);
+  // A little more than half runs into the other one.
+  assert.match(run([A, { ...F, radius: 20.02 }]).errors[0], /does not fit/);
+});
