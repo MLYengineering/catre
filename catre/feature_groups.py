@@ -38,7 +38,7 @@ def _bore_name(bore):
     return 'Bore_Through' if type(bore) is Through else 'Bore_Blind'
 
 
-def _hole(objects, links, words, base, root, block, bore, previous, ident, positioned, index):
+def _hole(objects, links, words, base, root, block, bore, previous, ident, positioned, index, *, free=False):
     """Relocate one Hole group, including its private sketches and dimensions."""
     # The Hole program starts at 53, and its incoming operation and solid
     # are represented by 25 and 26 in both serial and identifier operands.
@@ -75,7 +75,8 @@ def _hole(objects, links, words, base, root, block, bore, previous, ident, posit
     else:
         rows = dict(ROWS)  # position and ordinal binding mutate this group's rows
         fields, edges = programs(key, oid, packets, bind_mode=positioned)
-    if positioned:
+    # The dictionary mode belongs to the whole document. Bind only this centre.
+    if positioned and not free:
         from .position20 import bind
         xy = (bore.x, bore.y)
         first = max(rows)+1
@@ -136,12 +137,13 @@ def _validate_cuts(block, pocket, groups):
 
 
 def compose(block, *, identity, pocket=None, hole=None, positioned=False, second=None, slot=1,
-            groups=None):
+            groups=None, free_slots=()):
     """Build CATPrtCont from a Block, optional centered Pocket and numbered Holes.
 
     Pass Identity.sketch as identity. For positioned groups, each pair
     supplies the original Hole number and its dimensions. The number
     selects aliases and IDs. Physical order determines serials and owners.
+    free_slots lists group numbers whose centres have no solver constraints.
     The older hole/second/slot interface remains limited to through Holes 1 and 2.
     """
     need(type(block) is Block, 'rectangular Pad required')
@@ -158,6 +160,10 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
              'expected positioned groups without legacy Hole arguments')
         validate_groups(groups)
         need(len(groups) <= 3 or pocket is None, 'extended drilling requires a plain Pad')
+    need(type(free_slots) is tuple and all(type(n) is int for n in free_slots)
+         and len(set(free_slots)) == len(free_slots)
+         and (not free_slots or positioned and set(free_slots) <= dict(groups).keys()),
+         'a free centre must name a present Hole')
     centered = pocket is not None or positioned
     rectangular = type(pocket) is Window
     if pocket is not None:
@@ -234,7 +240,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
         index = number-1
         ident = base.ident+(140 if centered else 100)+60*index
         previous, hidden = _hole(objects, links, words, context,
-                                 root, block, bore, previous, ident, positioned, index)
+                                 root, block, bore, previous, ident, positioned, index, free=number in free_slots)
         members.append(previous)
         private.extend(hidden)
     root = replace(root, feature_count=count+len(groups), current_index=members.index(previous),
@@ -246,7 +252,7 @@ def compose(block, *, identity, pocket=None, hole=None, positioned=False, second
                        frame(8, b''.join(links))+dictionary(words))
     if private:
         payload = hide_sketches(payload, private)
-    recovered, window = _check_bindings(payload, members, positioned=positioned)
+    recovered, window = _check_bindings(payload, members, positioned=positioned, free_slots=free_slots)
     need(not positioned or recovered == groups, 'positioned Hole group disagreement')
     need(not rectangular or window == pocket, 'rectangular Pocket disagreement')
     return payload
@@ -305,7 +311,7 @@ def _read_depth(payload, stream, rows, nodes, operation, limit, height, ordinal)
     return depth.value
 
 
-def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
+def _read_hole(payload, stream, rows, nodes, operation, height, ordinal, *, free=False):
     """Resolve the private sketches and their drivers through this Hole's links."""
     def links(i):
         return targets(rows[i], stream.words)
@@ -364,7 +370,10 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
             need(links(i)['PlanarSupport'] == axis and
                  nodes[i].refs['PlanarSupport'] == nodes[axis].ident, 'Hole axis support')
         output = rows[solver].data
-        if sk == sketch:
+        if sk == sketch and free:
+            need(len(members) == 1 and 'Constraints' not in nodes[solver].refs
+                 and 'bloc_children' not in links(sk), 'free Hole has position constraints')
+        elif sk == sketch:
             pairs, output = indexed(output, stream.words, 'Constraints')
             need(len(members) == 3 and pairs == [(c, nodes[c].ident) for c in members[1:]]
                  and nodes[solver].refs['Constraints'] == pairs[-1][1], 'Hole solver constraints')
@@ -380,11 +389,13 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     xy = local_point(payload, rows[point])
     _, horizontal, vertical = links(support)['_FtrList']
     expected_order = [vertical, point, horizontal] if xy[0] else [point, vertical, horizontal]
-    need(links(sketch)['bloc_children'] == expected_order, 'Hole axes')
+    if not free:
+        need(links(sketch)['bloc_children'] == expected_order, 'Hole axes')
     label = ref(stream.words, 'DataBloc')
     plane, _, _ = data_packet(attrs(payload, rows[support]), label+b'\xd5\x40', PLANE, 9)
     need(plane == (1, 0, 0, 0, 1, 0, 0, 0, 0), 'Hole position plane')
-    for key, axis, coord in zip(constraints, (vertical, horizontal), xy, strict=True):
+    bindings = () if free else zip(constraints, (vertical, horizontal), xy, strict=True)
+    for key, axis, coord in bindings:
         child(key, 'ConstraintDYS', sketch, 2)
         d = distance(payload, rows, stream.words, nodes, key)
         need((d['sketch'], d['point'], d['reference']) == (sketch, point, axis)
@@ -435,23 +446,24 @@ def _read_hole(payload, stream, rows, nodes, operation, height, ordinal):
     if depth is not None:
         exceptions[67] = None
     shift = operation-64
-    omitted = {last-3+2*j for j,v in enumerate(xy) if not v}
+    omitted = set(range(last-3, last+1)) if free else {last-3+2*j for j,v in enumerate(xy) if not v}
     compacted = [k for k in range(53,last+1) if k not in omitted]
     for physical, k in enumerate(compacted, 53):
         member = nodes[shift+physical]
         need((member and member.ident) == exceptions.get(k, op.ident-100+k),
              'Hole group identifiers')
     tracked = [sketch, section, driver, *constraints]
-    need([i-shift for i in tracked] == [53, 77, 72, 53+compacted.index(last-2), 53+compacted.index(last)],
+    drivers = [] if free else [53+compacted.index(last-2), 53+compacted.index(last)]
+    need([i-shift for i in tracked] == [53, 77, 72, *drivers],
          'Hole group members')
     return bore
 
 
-def _window(payload, stream, rows, nodes, roster, groups):
+def _window(payload, stream, rows, nodes, roster, groups, free_slots):
     """Check both active limits and owners as well as the shared K5 sketch checks."""
     from .k5 import read_hole_prefix
 
-    sizes = [41 if type(bore) is Blind else 39 for _, bore in groups]
+    sizes = [(41 if type(bore) is Blind else 39) - (4 if n in free_slots else 0) for n, bore in groups]
     window = read_hole_prefix(payload, sizes)
     need(not window.through and [i for i, _ in roster[:4]] == [15, 25, 55, 65],
          'expected centered blind rectangular Pocket')
@@ -490,7 +502,7 @@ def _window(payload, stream, rows, nodes, roster, groups):
     return window
 
 
-def _check_bindings(payload, members=None, *, positioned=False):
+def _check_bindings(payload, members=None, *, positioned=False, free_slots=()):
     """Check serial links and the separate object-ID operands on each group boundary."""
     stream = parse(payload)
     rows = {r.serial:r for r in stream.rows}
@@ -510,7 +522,7 @@ def _check_bindings(payload, members=None, *, positioned=False):
     roster, _ = indexed(rows[3].data, stream.words, '_FtrList')
     need((members is None or roster == members) and
          all(node(i).ident == oid for i, oid in roster), 'body roster')
-    groups = []
+    groups, free_found = [], set()
     if positioned:
         count = sum(row.kind == 'Hole' for row in stream.rows)
         middle = ['PRTSketch', 'Pocket'] if any(row.kind == 'Pocket' for row in stream.rows) else []
@@ -541,7 +553,10 @@ def _check_bindings(payload, members=None, *, positioned=False):
                 need(remainder == 0 and 0 <= index < MAX_THROUGH, 'Hole operation identifiers')
                 number = index+1
                 suffix = f'_{number}' if index else ''
-                bore = _read_hole(payload, stream, rows, nodes, i, length.value, len(groups)+1)
+                free = 'Constraints' not in links(links(sketch)['SolveManager'])
+                if free:
+                    free_found.add(number)
+                bore = _read_hole(payload, stream, rows, nodes, i, length.value, len(groups)+1, free=free)
                 need(op.alias == _bore_name(bore)+suffix and
                      node(sketch).alias == 'Position_Bore'+suffix, 'Hole aliases')
                 groups.append((number, bore))
@@ -562,16 +577,22 @@ def _check_bindings(payload, members=None, *, positioned=False):
     result = tuple(groups)
     window = None
     if positioned:
+        need(free_slots is None or free_found == set(free_slots), 'unexpected free Hole centres')
         validate_groups(result)
         if middle and ('Pocket_Rect' in stream.words or rows[61].kind != '2DCircle'):
-            window = _window(payload, stream, rows, nodes, roster, result)
+            window = _window(payload, stream, rows, nodes, roster, result, free_found)
     return result, window
 
 
 def read_chain(payload):
     """Read numbered positioned Holes and, when present, their rectangular Pocket."""
+    return _read_chain(payload, free_slots=())
+
+
+def _read_chain(payload, *, free_slots):
+    """Match the requested free centres, or infer them for the Pocket floor check."""
     try:
-        return _check_bindings(payload, positioned=True)
+        return _check_bindings(payload, positioned=True, free_slots=free_slots)
     except (KeyError, IndexError, TypeError, AttributeError, StructError) as exc:
         raise ValueError('incomplete Hole binding') from exc
 
@@ -582,8 +603,8 @@ def read_groups(payload):
 
 
 def read_window(payload):
-    """Recover the centered blind rectangular Pocket preceding positioned Holes."""
-    _, window = read_chain(payload)
+    """Read the Pocket for the floor check, regardless of which centres are held."""
+    _, window = _read_chain(payload, free_slots=None)
     need(window is not None, 'expected rectangular Pocket with positioned Holes')
     return window
 

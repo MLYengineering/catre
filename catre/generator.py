@@ -204,10 +204,10 @@ class Design:
             dims['extra_holes'] = tuple((h.x, h.y, h.diameter) for h in self.holes[3:])
         return dims
 
-    def _render(self, uid):
+    def _render(self, uid, *, free_slots=()):
         """Share the specification compiler. Geometry and history retain bounded layouts."""
         b, c, h = self.stock, self.recess, self.bore
-        make = (partial(compose, pocket=c, positioned=True, groups=self.groups)
+        make = (partial(compose, pocket=c, positioned=True, groups=self.groups, free_slots=free_slots)
                 if self.positioned else partial(compose, pocket=c, hole=h))
         if self.positioned or (c and h):
             if len(self.groups) > 3:
@@ -245,6 +245,20 @@ class Design:
         raw = q2.pack_result(uid, entries, journal, mode_builder=modes,
                              graph_builder=lambda cg, spec, a: history(cg, spec, a, journal))
         return with_display(raw, variant='curved')
+
+    def _build_with_free_centres(self, free_slots):
+        """Studio supplies the binding per numbered Hole. The positioned editor remains strict."""
+        need(self.positioned and free_slots, 'expected numbered Holes with free centres')
+        raw = self._render(Identity(int(time()), 4096+randbelow(61440)), free_slots=free_slots)
+        regions = read_regions(raw)
+        spec = regions[16].payload
+        recovered = _positioned(raw, parse(spec), free_slots=free_slots)
+        need(self == recovered, 'compiled Hole groups differ')
+        chain = confirmed(spec, regions[23].payload)
+        expected = ['Pad'] + (['Pocket'] if self.recess else []) + ['Hole'] * len(self.holes)
+        need([s.kind for s in chain] == expected, 'unconfirmed feature history')
+        plate_measure.check(raw, **self.geometry())
+        return raw
 
     def build(self, *, identity=None, verify_structure=False):
         """Compile and verify in memory. An explicit Identity permits controlled comparisons."""
@@ -312,16 +326,16 @@ def _recover(raw, stream):
     return Design(c.base, c, ((1, h),), count == 120)
 
 
-def _positioned(raw, stream):
+def _positioned(raw, stream, *, free_slots=()):
     """Bind each driver to its own sketches, prior solid and history walls."""
-    from .feature_groups import read_chain
+    from .feature_groups import _read_chain
     from .radius import verify_radius
     from .sketch_dimension import verify_dimensions
     from tools import key80, lineage70, pocket73, solver77, table61, update57
     from tools.mixed55 import Experiment
 
     e = Experiment(raw)
-    groups, window = read_chain(e.s)
+    groups, window = _read_chain(e.s, free_slots=free_slots)
     holes = [h for _, h in groups]
     with_pocket = any(row.kind == 'Pocket' for row in stream.rows)
     expected = ['Pad'] + (['Pocket'] if with_pocket else []) + ['Hole'] * len(holes)
@@ -331,7 +345,7 @@ def _positioned(raw, stream):
     need(body_modes.modes(e.s) == read_regions(raw)[30].payload, 'body mode disagreement')
     key80.bindings(e.s)
     rectangle = window is not None
-    constraints = 8 + (8 if rectangle else int(with_pocket)) + 2*len(holes)
+    constraints = 8 + (8 if rectangle else int(with_pocket)) + 2*(len(holes)-len(free_slots))
     need([n for _, n, _, _ in solver77.ordinals(e)] == list(range(1, constraints+1)),
          'constraint ordinals')
     width, length = verify_dimensions(e.s, e.rows, e.w, pad_step.sketch, centered=True)

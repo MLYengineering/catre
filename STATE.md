@@ -1,8 +1,8 @@
-# Research status · 1 January 2027
+# Research status · 2 January 2027
 
 [January evidence and branch revisions](https://mlyengineering.github.io/catre/catpart-research.html) · [Reader exercise](examples/interop/README.md#hole-position-before-and-after-conversion) · [Upstream comparisons](docs/REFERENCES.md#collaboration-questions) · [Coordination](https://github.com/MLYengineering/catre/issues/18)
 
-The January work through #125 is offline. The most recent native evidence is from December.
+The [H-223 comparison](formats/h223.md), [H-255 complete writes](formats/h255.md) and [H-257 mixed Hole positions](formats/h257.md) through #206 are offline. The most recent native evidence is from December.
 
 **[H-251 · Two edits of a Shaft](formats/h251.md).** Both selected inner circles move from ±13 to ±11 mm after reopening and changing the round radius. Rounding the outer pair instead preserves volume, area, centre and bounds. Each directional cut exposes 189.348198 mm³ at R2. The R21 specifications and their separate stored solids were checked offline.
 **[H-258](formats/h258.md) · Offline.** The plan writer keeps two equal chamfer lengths when no side is specified. After editing the first of two chamfers, 4/4 generated chains reopened with the intended fillet. Moving the fillet to the other edge kept the volume and moved 0.153770 mm³ of material. Native order is open.
@@ -437,7 +437,7 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **[H-253 · Selecting one piece of a divided edge](formats/h253.md).** All 12 synthetic picks follow the edit offline. Opposite arcs between the same walls differ by 1.372060 mm³ in either direction after narrowing the slot. The native order of identifiers and the choice of limits still need a native update test.
 
-**Offline handoff.** Compare original and inferred Hole distances in the [two-file exercise](examples/interop/README.md#hole-position-before-and-after-conversion). Can the converter distinguish a coordinate from an authored constraint in its report? For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
+**Offline handoff.** [H-223](formats/h223.md) compares both builds against the original stored body. A mirrored K19 Hole passed the round trip and failed both source checks. [H-255](formats/h255.md) keeps both free directions in four Holes on K13, K18 and K19 through a move and a resize. K20 retains its offsets. [H-257](formats/h257.md) keeps the correct member free in both blind/through orders through two edits. Next, remove and reinsert one of two equal-diameter Holes. Check the surviving point and its axis references after renumbering and reject a swapped assignment even if both solids coincide. For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
 [M4](docs/M4.md) counts distinct inputs with reversible edits and

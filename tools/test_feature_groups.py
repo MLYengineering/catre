@@ -175,6 +175,20 @@ class Groups(TestCase):
             with self.assertRaises(ValueError):
                 feature_groups.read_positioned(raw)
 
+    def test_mixed_positions_follow_the_slot_even_when_a_number_is_missing(self):
+        groups = ((1, self.hole), (3, Through(55, 25, 10)))
+        args = dict(identity=self.uid.sketch, groups=groups, positioned=True)
+        for slots in ((1,), (3,)):
+            raw = compose(self.block, **args, free_slots=slots)
+            self.assertEqual(feature_groups._check_bindings(raw, positioned=True, free_slots=slots), (groups, None))
+            with self.assertRaisesRegex(ValueError, 'unexpected free Hole'):
+                feature_groups.read_groups(raw)
+            with self.assertRaisesRegex(ValueError, 'unexpected free Hole'):
+                feature_groups._check_bindings(raw, positioned=True, free_slots=(4-slots[0],))
+        for bad in ((2,), (1, 1), (True,), (1.0,)):
+            with self.assertRaisesRegex(ValueError, 'present Hole'):
+                compose(self.block, **args, free_slots=bad)
+
     def test_equal_drivers_and_independent_sections(self):
         for bare, layout in (
                 (False, ((93, 62, 82, 101, 106), (132, 93, 121, 140, 145))),

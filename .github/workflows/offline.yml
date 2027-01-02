@@ -74,6 +74,35 @@ jobs:
           python -m json.tool report.json
           python -m catre import-step "$RUNNER_TEMP/changed.step" rebuilt.CATPart --normalize
 
+  reader-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch four pinned revisions before the offline comparison
+        run: |
+          git fetch --no-tags --depth=1 origin $(python -c 'from tools.bridge223 import PINS; print(*PINS.values())')
+      - name: Install the STEP kernel and display triangulator
+        run: 'python -m pip install --only-binary=:all: cadquery-ocp==7.8.1.1.post1 scipy==1.17.0'
+      - name: Compare both bore edits and the two Studio conversions
+        env:
+          CATRE_H223_REPLAY: '1'
+        run: |
+          python -m unittest -v tools.test_bridge223
+          python -m tools.free255
+          python -m tools.mixed257
+      - name: Check the modeller's multi-body plans against the written specification and display
+        env:
+          CATRE_BODIES: ${{ runner.temp }}/cad-bodies.json
+        run: |
+          node tools/cad/bodies.test.mjs
+          python -m unittest -v tools.test_body224.Plans.test_the_plans_of_the_program
+
   feature-composition:
     runs-on: ubuntu-latest
     timeout-minutes: 10
