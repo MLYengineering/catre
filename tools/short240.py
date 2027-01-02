@@ -4,7 +4,7 @@ Many parts after R21 and some that say R17 leave out every number that follows f
 its surface ends, an end of an edge that is the end of its curve, an axis that is 0 or 1. `widen` puts them back. What is
 not understood stays as it is, and brep206 then refuses it."""
 from dataclasses import replace
-from math import pi
+from math import cos, pi
 from struct import error as StructError, pack, unpack, unpack_from
 
 from tools import brep206 as b
@@ -88,6 +88,17 @@ def line(d, domain):
     du, dv = (take(), take()) if not way else (0., -1.) if way == 1 else (-1., 0.)
     need(not v, 'short line')
     return b'\1'+pack('<6d', u, w, du, dv, lo, hi)
+
+
+def carried(s, ends):
+    """The two ends of v as a line leaves them out. No line lies on the pole of a ball, the tip of a cone or at the end of an endless
+    wall, which can be stated at 5e6 mm too. What is left out there is 0: the equator, the circle a cone is stated with, the height of the profile."""
+    def bare(v):
+        if s.kind == b.PLANE:
+            return False
+        return (abs(v) >= 1e6 or s.kind == b.SPHERE and abs(abs(v)-pi/2*s.scale[1]) < 1e-9*s.scale[1]
+                or s.kind == b.CONE and abs(s.radius+v*cos(s.angle)) < 1e-9*(1+s.radius))
+    return tuple(0. if bare(v) else v for v in ends)
 
 
 # Records that need others ---------------------------------------------------------------------
@@ -182,10 +193,8 @@ class Widen:
                 return d[:i]+line(rest, (0.,)*4)
             own = b.surface(self.book, support)
             domain = own.domain or REACH
-            # A ball states its domain from pole to pole and an endless wall from -1e7. What a line leaves out at that start is 0, the
-            # equator or the height of the profile. Seen in two parts of R30, 15 lines. The frame of a plane does lie at -1e7.
-            if own.kind == b.SPHERE and abs(domain[2]+pi/2*own.scale[1]) < 1e-9 or own.kind != b.PLANE and domain[2] <= REACH[2]:
-                domain = *domain[:2], 0., domain[3]
+            if rest[0] & 3:
+                domain = *domain[:2], *carried(own, domain[2:])
             return d[:i]+line(rest, domain)
         if r.kind == b.CIRCLE:
             _, i = b.refs(r, 1)

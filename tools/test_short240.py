@@ -119,11 +119,12 @@ class Newer(unittest.TestCase):
             with self.assertRaises(b.Open):
                 work.station([1, 2, 3, 4], d)
 
-    def test_where_a_wall_has_no_start(self):
-        """A ball from pole to pole and an endless wall: what is left out is 0. A plane and a wall with a start keep theirs."""
+    def test_where_no_line_can_lie_on_the_edge(self):
+        """A pole, a tip and the end of an endless wall: what is left out is 0. A plane and a wall with a start keep theirs."""
         record = SimpleNamespace(kind=b.LINE, tag=9, data=b'\5\x12'+doubles(1, 2))
-        for kind, domain, want in ((b.SPHERE, (0, 7, -pi/2, pi/2), 0), (b.CYLINDER, FAR, 0), (b.CYLINDER, (0, 7, 3, 4), 3), (b.PLANE, None, -1e7)):
-            own = SimpleNamespace(kind=kind, domain=domain, scale=(1., 1.))
+        for kind, domain, want in ((b.SPHERE, (0, 7, -pi/2, pi/2), 0), (b.CYLINDER, FAR, 0), (b.CYLINDER, (0, 7, 3, 4), 3), (b.PLANE, None, -1e7),
+                                   (b.CONE, (0, 7, -4, 5e6), 0), (b.CONE, (0, 7, -3, 5e6), -3)):
+            own = SimpleNamespace(kind=kind, domain=domain, scale=(1., 1.), radius=2., angle=pi/3)
             with patch.object(s.b, 'surface', lambda *_: own):
                 made = s.Widen(SimpleNamespace(get=lambda tag: own)).record(record)
             self.assertEqual(unpack_from('<3d', made, 2), (want, 1, 2))
