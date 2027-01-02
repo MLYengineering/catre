@@ -381,6 +381,7 @@ def prism(doc, s, kind, name, place, rings, holder=None):
         between = [dict(zip(('from', 'to'), (ends['to'], ends['from'])))] if any(plain.values()) and not any('past' in v for _, v in upto.values()) else []
         ends, upto = _reached({other[k]: -v or 0.0 for k, v in plain.items()}, {other[k]: v for k, v in named.items()}, place)
         either = dict(either=[{}, *between]) if any(plain.values()) else {}
+        turned = not turned
     elif not through and ends['from'] > ends['to']:
         # A length below zero. Each end lies where its length says (H-198), and the only solid with both ends lies between.
         ends, either, turned = {'from': ends['to'], 'to': ends['from']}, dict(either=[{}]), not turned

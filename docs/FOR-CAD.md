@@ -125,7 +125,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | limit Type 0, 1 | a length | the length needs an MFparameter that drives it, MAvalue leads to it | **checked** | not counted apart | [H-194](../formats/h194.md) |
 | limit Type 4, 5 | 4 to a plane or flat face, 5 to a surface | Init leads to it, OffsetFromSurface holds 0 or an offset | **checked** | not counted apart | [H-194](../formats/h194.md) |
-| a limit at a plane on the other side of the sketch | the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane | the same | **counted** | 10 | [H-199](../formats/h199.md) |
+| a limit at a plane on the other side of the sketch | the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane. What names call the end is still the face at that plane | the same | **counted** | 10 | [H-199](../formats/h199.md) |
 | mirrored extent | SymRel holds 2, the second length names it in Valby. Sym stays 0 | the same, no driving row for the second length | **counted** | not counted apart | [H-194](../formats/h194.md) |
 
 ### multipad

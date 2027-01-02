@@ -399,16 +399,18 @@ class Limits(unittest.TestCase):
 
     def test_sides_of_a_limit(self):
         # z of the plane, length of the other limit, Rev: from, to, and whether another reading stays.
-        # A plane behind the sketch turns the whole feature, its second length too (H-199).
+        # A plane behind the sketch turns the whole feature, its second length too (H-199). What names call the end stays at the plane.
         for z, other, rev, want in ((30, 5, 0, (-5, 30, False)), (30, 0, 1, (0, 30, False)), (-30, 5, 0, (-30, 5, True)), (-30, 0, 0, (-30, 0, False)), (-30, 5, 1, (-30, 5, False)), (30, 5, 1, (-5, 30, True))):
             with self.subTest(z=z, other=other, rev=rev):
-                raw = studio.write(plan([dict(LEVEL, offset=z), BLOCK, pad('B', rect(0, 0, 9, 9), 7, **{'from': -other})]), 'specification')[0]
+                edge = dict(kind='fillet', name='F', radius=1, edges=[[cap('B'), side('B', [0, 0], [9, 0])]])
+                raw = studio.write(plan([dict(LEVEL, offset=z), BLOCK, pad('B', rect(0, 0, 9, 9), 7, **{'from': -other}), edge]), 'specification')[0]
                 raw = led(changed(raw, 'B', 'EndLimit', 'Type', value=4), 'B', 'Init', 'Q', path=('EndLimit',))
                 rows = native212.Rows(raw)
                 rows.field(rows.link(rows.find('B'), 'Direction'), 'Rev')['value'] = rev
                 back, notes = studio.read(rows.raw())
                 op = next(o for o in back['operations'] if o['name'] == 'B')
                 self.assertEqual((op['from'], op['to'], bool(notes)), want)
+                self.assertEqual(next(o for o in back['operations'] if o['name'] == 'F')['edges'][0][0]['face'], 'end' if z > 0 else 'start')
                 if want[2]:                                  # what lies between the two ends alone
                     self.assertEqual(op['either'][1], {'from': -30, 'to': -5} if z < 0 else {'from': 5, 'to': 30})
 
