@@ -992,7 +992,7 @@ export class Kernel {
   fitted(body, picked, size, make, why) {
     const t = this.topology(body), v = this.volume(body.shape), normal = (i, k) => { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; };
     const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, k)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
-    for (const less of [0, 1e-6, 2e-5, 1e-4, 1e-3]) if (less < 6e-4 * size || less < 5e-5) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
+    for (const less of this.exact ? [0] : [0, 1e-6, 2e-5, 1e-4, 1e-3]) if (less < 6e-4 * size || less < 5e-5) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }
   // The normal of a face at the middle of an edge beside it, or null where there is none.
@@ -1019,7 +1019,12 @@ export class Kernel {
   // All edges at once, as far as the modeller can. If not, edges that do not touch each other go one group after the other, which is the same solid: in a
   // public part it found -1,574 mm³ for four small feet at once and the stored 3.35 for each by itself. In a group that still fails the hollow edges go
   // first and then the others. Where both kinds meet in a corner CATIA has a way of its own, and the stored solid has to say whether ours is right.
-  parted(body, picked, cut, mixed = () => {}, ring = null) {
+  parted(...all) {
+    // With the exact size first, also edge by edge. A size that is less by a hair leaves a face as narrow as that hair where two rounds meet, and what comes after fails on it (design 342).
+    this.exact = true; try { return this.parts(...all); } catch { /* then with less */ } finally { this.exact = false; }
+    return this.parts(...all);
+  }
+  parts(body, picked, cut, mixed = () => {}, ring = null) {
     const t = this.topology(body), step = (now, ks) => { const all = ks.flatMap(k => this.again(body, k, now).map(e => [k, e])); if (!all.length) throw new Error('an edge is gone'); return cut(now, all); }; let why;
     try { return step(body, picked); } catch (e) { why = e; }
     const shelf = (from, g, fails) => this.shelf(body, from, g, fails, u => step(u, g));
@@ -1031,7 +1036,7 @@ export class Kernel {
     const v = this.bulk(body), grows = k => { try { return this.bulk(step(body, [k])) > v; } catch { return null; } };
     const one = (from, g) => {
       try { return step(from, g); } catch (e) { if (g.length < 2) { const r = ring && from === body && ring(g[0]) || shelf(from, g, () => true); if (r) return r; throw e; } }
-      const split = shelf(from, g, k => grows(k) === null); if (split) return split;
+      const split = shelf(from, g, k => grows(k) === null); if (split) return split; if (this.exact) throw why;
       const hollow = g.filter(k => grows(k)), rest = g.filter(k => !hollow.includes(k)); mixed();
       if (hollow.length && rest.length) try { return step(step(from, hollow), rest); } catch { /* one by one */ }
       return g.reduce((u, k) => step(u, [k]), from);
@@ -1040,8 +1045,9 @@ export class Kernel {
       // Each group is made on the part as it was and then joined with the others. What one adds or takes the others do not touch, so it counts in full.
       return groups.reduce((now, g) => {
         if (now === body) return one(body, g); const m = one(body, g);
-        // A face that each of them leaves has to be there after both: else two rounds run into each other, and the radius is too large.
-        const by = this.bulk(m, true) - this.bulk(body, true), left = now.names.filter(n => m.names.includes(n)), full = u => Math.abs(this.bulk(u, true) - this.bulk(now, true) - by) < 1e-7 * v + 1e-5 * Math.abs(by) && left.every(n => u.names.includes(n) || u.also?.some(a => a?.includes(n)));
+        // A face that each of them leaves has to be there after both: else two rounds run into each other, and the radius is too large. It may be gone where they use it up to nothing.
+        const size = (b, n) => this.topology(b).faceInfo.reduce((sum, q, i) => b.names[i] === n ? sum + q.area : sum, 0), spent = n => Math.abs(size(m, n) + size(now, n) - size(body, n)) < 1e-6 * size(body, n);
+        const by = this.bulk(m, true) - this.bulk(body, true), left = now.names.filter(n => m.names.includes(n)), full = u => Math.abs(this.bulk(u, true) - this.bulk(now, true) - by) < 1e-7 * v + 1e-5 * Math.abs(by) && left.every(n => u.names.includes(n) || u.also?.some(a => a?.includes(n)) || spent(n));
         // Where all of them add or all of them take away the two solids are joined as they are. Else what this one changed is added or taken by itself.
         for (const join of [() => this.boolean(by > 0 ? 'Fuse' : 'Common', now, [m], 'joined'), () => by > 0 ? this.boolean('Fuse', now, [this.combined('Cut', m, [body], 'piece')], 'joined') : this.boolean('Cut', now, [this.combined('Cut', body, [m], 'piece')], 'joined')]) try { const both = join(); if (full(both)) return both; } catch { /* another way */ }
         const on = one(now, g); if (!full(on)) throw why; return on;

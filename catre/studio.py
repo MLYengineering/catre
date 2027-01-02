@@ -2115,6 +2115,9 @@ def one_solid(data, name='Part1', called='Solid.1'):
     spot = lambda v: tuple(float(x) for x in v)
     plain = lambda text, other: re.sub(r'[^A-Za-z0-9._+-]+', '_', str(text))[:58].strip('._-+') or other
     called = plain(called, 'Solid.1')
+    free = sorted({s['kind'] for s, _ in data['faces']}-{'plane', 'cylinder', 'cone', 'torus'})
+    demand(not free, "this solid has a "+" and a ".join({"patch": "free surface"}.get(k, k) for k in free)+", which is not written yet. STEP takes it")
+    demand(all(not way or 'centre' in way for _, _, way in data['edges'].values()), 'this solid has an edge that is neither a line nor an arc, which is not written yet. STEP takes it')
     called = 'Solid.1' if called == 'Solid' else called        # the row of a result of a feature has that name, and other fields
     try:
         edges = {int(k): body232.Edge(a, b, arc and body232.Arc(spot(arc['centre']), unit(arc['axis']), float(arc['radius']))) for k, (a, b, arc) in data['edges'].items()}
