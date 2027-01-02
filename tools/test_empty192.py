@@ -50,12 +50,21 @@ class Codec(unittest.TestCase):
         link = rows187.Spec(spec).row(i)[1]
         self.assertEqual((link['owner'], link['outside']['number']), (None, 0))
 
+    def test_a_kind_named_in_the_link_row_and_made_after_something_outside(self):
+        doc = empty192.instantiate(T)
+        i, row = next((i, o) for i, o in enumerate(doc['rows']) if o['link'].get('head') == 1)
+        row['link'] = dict(row['link'], head=5, model=dict(described='61626364', number=11))
+        spec = empty192.write(doc)
+        self.assertEqual(empty192.read(spec)['rows'][i]['link'], row['link'])
+        link = rows187.Spec(spec).row(i)[1]
+        self.assertEqual((link['kind_name'], link['model']['number'], link['owner']), (row['link']['kind'], 11, None))
+
     def test_the_head_of_a_link_row_of_r17(self):
         """Made bytes: no type, nothing it is made after, the kind by name, an owner, no position, and no links."""
         frame, number, early = empty192.frame, empty192.number, rows187.PACKED
-        read = lambda b, tag=0: empty192.Loose(b, 0, len(b), [], [], True, early).plain_link(dict(tag=tag, fields=[]))
+        read = lambda b, tag=0: empty192.Loose(b, 0, len(b), ['Kind'], [], True, early).plain_link(dict(tag=tag, fields=[]))
         end = b'\xfe'+frame(10, b'\xfe')
-        self.assertEqual(read(frame(9, b'\x04\xfe\xfe\x05Kind'+number(7)+end)), dict(head=4, kind_name='Kind', owner=7, links=[]))
+        self.assertEqual(read(frame(9, b'\x04\xfe\xfe\x34'+number(7)+end)), dict(head=4, kind_name='Kind', owner=7, links=[]))
         self.assertEqual(read(frame(9, b'\x34'+number(7)+end), 3), dict(head=0x34, tag=3, owner=7, links=[]))
         with self.assertRaises(empty192.ERRORS):
             read(frame(9, b'\x34'+number(7)+end), 2)                # another type than that of the object

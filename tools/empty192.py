@@ -149,10 +149,23 @@ class Plain(rows187.Row):
         return self.plain_fields(o, end)
 
     def plain_fields(self, o, end):
+        """The fields of the catalogue manager are mostly not closed one by one. In a few parts they are, and `closed` says so."""
+        start = self.p
+        try:
+            return self._plain_fields(o, end, o['first'] != 1)
+        except ERRORS:
+            if o['first'] != 1:
+                raise
+            self.p = start
+            out = self._plain_fields(o, end, True)
+            out['closed'] = True
+            return out
+
+    def _plain_fields(self, o, end, closed):
         inner = self.frame(7)
         o['fields'] = []
         while self.peek() != 0xfe:
-            o['fields'].append(self.plain_field(o['first'] != 1))
+            o['fields'].append(self.plain_field(closed))
         self.p += 1
         self.need(self.p == inner, 'fields end')
         self.plain_tail(o, end)
@@ -212,8 +225,10 @@ class Plain(rows187.Row):
         head = out['head'] = self.byte()
         if self.early == rows187.PACKED:
             self.packed_head(o, out, head)
-        elif head == 1:
+        elif head in (1, 5):
             out['kind'] = self.word()
+            if head == 5:
+                out['model'] = self.plain_target()
         else:
             self.need(not head & ~0x5e, 'link head bits')
             if head & 2:
@@ -490,7 +505,7 @@ class Writer:
             h += number(o['tag'])
         fields = b''
         for f in o['fields']:
-            fields += self.field(f, o['first'] != 1)
+            fields += self.field(f, o['first'] != 1 or o.get('closed', False))
         out = bytes([o['lead']])+frame(6, h)+frame(7, fields+b'\xfe')
         if 'closing' in o:
             s = o['closing']
@@ -517,8 +532,8 @@ class Writer:
     def link(self, o):
         k = o['link']
         out, head = bytes([k['head']]), k['head']
-        if head == 1:
-            out += self.word(k['kind'])
+        if head in (1, 5):
+            out += self.word(k['kind'])+(self.target(k['model']) if head == 5 else b'')
         else:
             if head & 2:
                 out += number(k['tag'])+(self.target(k['model']) if head & 4 else b'')
