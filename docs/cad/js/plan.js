@@ -149,6 +149,13 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // `edge`: it is asked for beside an edge. There faces of shafts, grooves and holes have names too. Nothing shows a sketch or a limit at one.
   const face = (name, edge) => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    // The new face of a round or a chamfer goes by the two faces it lies between.
+    const blend = edge && /^([^:@]+):\((.+)\)$/.exec(name || ''), by = blend && rows[blend[1]];
+    if (by?.length === 1 && ['fillet', 'chamfer'].includes(by[0].kind)) {
+      if (lives[blend[1]] !== home) throw new Error('one of its faces is made by a round or a chamfer of another body');
+      let deep = 0; const cut = [...blend[2]].findIndex(c => { deep += (c === '(') - (c === ')'); return c === '|' && !deep; }); if (cut < 0) throw new Error('one of its faces is made by a round of a corner, and has no name that the writer knows');
+      return { feature: by[0].name, between: [blend[2].slice(0, cut), blend[2].slice(cut + 1)].map(n => face(n, true)) };
+    }
     const bore = edge && /^([^:@]+):(wall|head|sink|seat|bottom):(\d+)$/.exec(name || ''), at = bore && rows[bore[1]]?.[bore[3] - 1];
     if (at?.kind === 'hole') { if (lives[bore[1]] !== home && how[lives[bore[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away'); return { feature: at.name, face: bore[2] }; }
     if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');

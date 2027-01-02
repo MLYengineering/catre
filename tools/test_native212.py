@@ -449,6 +449,26 @@ class Edges(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, slot, dict(both, pieces=pieces)]))
 
+    def test_beside_a_round_or_a_chamfer_the_other_face_keeps_its_side(self):
+        # 128 of 128 picks in R21. And the new face names its two in the order of the first pick, turned round from one Chamfer to the next (Codex).
+        for first, second in (('chamfer', 'fillet'), ('chamfer', 'chamfer'), ('fillet', 'chamfer'), ('fillet', 'fillet')):
+            size = lambda kind: {'radius' if kind == 'fillet' else 'length': 2}
+            edge = [cap('Pad.1'), side('Pad.1', *CORNER[0]['at'])]
+            for other in (0, 1):
+                new = dict(feature='F', between=edge[::-1])
+                raw, report = studio.write(plan([BLOCK, dict(size(first), kind=first, name='F', edges=[edge]), dict(size(second), kind=second, name='G', edges=[[new, edge[other]]])]))
+                self.assertNotIn('edges_without_a_rule', report)
+                part = names190.Part.read(raw)
+                rows = native212.Rows(raw)
+                pick = lambda name: part.faces_of(rows.rows[native212._below(rows, rows.link(rows.link(rows.find(name), 'RibbonList')[0], 'ObjectList')[0], 'BrpIRedge')[0]]['link']['owner'])
+                was, now = pick('F'), pick('G')
+                blend = now[1] if len(now[1]) == 5 else now[0]
+                self.assertEqual(tuple(now), (was[0], blend) if now[1] is blend else (blend, was[1]))
+                self.assertEqual(tuple(blend[3:]), tuple(was[::-1] if (first, second) == ('chamfer', 'chamfer') else was))
+        far = dict(feature='F', between=[edge[0], edge[0]])
+        with self.assertRaises(studio.Refused):
+            studio.write(plan([BLOCK, dict(kind='fillet', name='G', radius=1, edges=[[far, edge[0]]])]))
+
     def test_no_sketch_limit_or_thread_stands_on_a_turned_or_bored_face(self):
         shaft = dict(kind='shaft', name='S', plane='XY', axis='V', angles=[360, 0], profile=rect(0, 0, 20, 60))
         wall = side('S', [20, 0], [20, 60])

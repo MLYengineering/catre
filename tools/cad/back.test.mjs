@@ -36,6 +36,12 @@ test('one piece of an edge that is divided', () => {
     seen.push(Math.sign(K.props(K.build({ features: toFeatures({ name: 'T', ...plan }), parameters: [] }).state.body.shape, true).cog[1])); assert.deepEqual(back(plan), again); }
   assert.deepEqual(seen, [-1, 1, 1, -1]);
 });
+test('a round or a bevel beside another one', () => {
+  const side = (a, b) => ({ feature: 'A', face: 'side', at: [a, b] }), A = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: rect(-50, -40, 100, 80) }, end = { feature: 'A', face: 'end' }, long = side([-50, -40], [50, -40]), short = side([50, -40], [50, 40]), new_ = { feature: 'F', between: [end, long] };
+  const put = (kind, name, size, ...edges) => ({ kind, name, [kind === 'fillet' ? 'radius' : 'length']: size, edges });
+  for (const [first, second, edge] of [['chamfer', 'fillet', [end, new_]], ['chamfer', 'fillet', [new_, long]], ['chamfer', 'chamfer', [new_, short]], ['fillet', 'fillet', [short, new_]], ['fillet', 'chamfer', [new_, short]]])
+    assert.deepEqual(back({ operations: [A, put(first, 'F', 4, [end, long]), put(second, 'G', 1, edge)] }), again, `${first} ${second}`);
+});
 test('what stands against it is said without names and numbers', () => {
   const r = back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'XY', from: 5, to: 30, profile: rect(-20, -40, 40, 30) }, { kind: 'fillet', name: 'F', radius: 2, edges: [[{ feature: 'A', face: 'end' }, { feature: 'B', face: 'side', at: [[20, -10], [-20, -10]] }]] }] }); assert.ok(['features', 'shape', 'none'].includes(r.way));
   assert.equal(plain("operation 3: Fillet.1: a face of Pad.12 at 12.5 is not 'known'"), plain("operation 11: EdgeFillet.7: a face of Pad.3 at -4 is not 'known'"));
