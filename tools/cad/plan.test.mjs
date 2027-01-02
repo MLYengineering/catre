@@ -13,7 +13,7 @@ for (const [name, d] of Object.entries(EXAMPLES)) test(`example "${name}" is sol
   const { scope } = scopeOf(d.parameters), features = structuredClone(d.features);
   for (const f of features.filter(f => f.type === 'sketch')) { assert.equal(new Set(f.constraints.map(c => c.id)).size, f.constraints.length, 'constraint ids'); const s = settle(f, v => evaluate(v, scope)); assert.ok(s.ok, `${f.name}: ${s.why}`); assert.equal(s.free, 0, `${f.name} is fully constrained`); assert.equal(s.redundant.size, 0, `${f.name} has no constraint twice`); }
   const { r } = make(name, features, d.parameters);
-  if (name.startsWith('Turned')) { assert.equal(r.plan, null); assert.ok(r.tried.length); } else { assert.ok(r.proof.ok); plans[name] = r.plan; }
+  assert.ok(r.proof.ok); assert.equal(r.how, 'features'); plans[name] = r.plan;
 });
 test('features on top, from the side and in patterns keep their names', () => {
   const { r } = make('mixed', [sketch('S1', rect(-60, -40, 60, 40)), { id: 'P1', type: 'pad', name: 'Pad.1', sketch: 'S1', limit1: { value: 20 } }, sketch('S2', rect(-20, -10, 20, 10), top), { id: 'K', type: 'pocket', name: 'Recess', sketch: 'S2', limit1: { value: 8 } },
