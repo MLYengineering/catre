@@ -15,4 +15,8 @@ for (const [what, cut] of Object.entries({ hole, pocket })) test(`a ${what} that
 test('the other way round both are the same', () => { for (const anew of [false, true]) near(built([...PART, { ...pocket, profile: { circle: [15, 0, 3] } }, { ...row, sense: -1, ...(anew ? { anew } : {}) }]).v, FULL - 9 * PI * (15 + 10)); });
 test('a part that is moved afterwards takes the piece along', () => { const { K, doc } = built([...PART, pocket]); doc.features.push({ id: 't', type: 'translate', name: 'T', dx: 5, dy: 0, dz: 0 }, { id: 'r', type: 'rectpattern', name: 'R', features: [doc.features.find(f => f.type === 'pocket').id], dir1: 'X', count1: 2, step1: 30, dir2: '', count2: 1, step2: 20 }); const b = K.build(doc); assert.deepEqual(b.errors, {}); near(K.volume(b.state.body.shape), FULL - 9 * PI * 20); });
 test('the choice goes into the plan and comes back', () => { for (const anew of [undefined, true]) { const { K, doc, b } = built([...PART, pocket, { ...row, ...(anew ? { anew } : {}) }]), p = planFor(K, doc, b); assert.equal(p.how, 'features'); assert.equal(p.plan.operations.at(-1).anew, anew); } });
-test('a pattern of a pattern', () => near(built([...PART, { ...pocket, profile: { circle: [-15, -10, 3] } }, row, { kind: 'rectpattern', name: 'Q', axis: 'Y', sense: 1, count: 2, step: 20 }]).v, FULL - 9 * PI * 20 - 9 * PI * 10));
+test('a pattern of a pattern repeats what the first one began with too', () => {
+  const first = { ...pocket, profile: { circle: [-15, -10, 3] } }, again = { kind: 'rectpattern', name: 'Q', axis: 'Y', sense: 1, count: 2, step: 20 };
+  const r = built([...PART, first, row, again]); near(r.v, FULL - 2 * 9 * PI * 20); near(built([...PART, first, row, { ...again, features: ['H', 'R'] }]).v, FULL - 2 * 9 * PI * 20);
+  const p = planFor(r.K, r.doc, r.b); assert.ok(p.plan); near(built(p.plan.operations).v, r.v);
+});
