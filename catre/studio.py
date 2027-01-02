@@ -2222,15 +2222,15 @@ def _agreed(raw, plan=None):
     solids = {}
     for op in (plan or {}).get('operations', ()):
         if op['kind'] == 'solid':
-            from tools import body232, native212
-            solids[op['name']] = body232.given(op['solid'])
+            from tools import solid256
+            solids[op['name']] = solid256.body_of(op)
     if solids:
+        from tools import native212
         rows = native212.Rows(raw)
         solids = {rows.find(name): body for name, body in solids.items()}
     try:
         made = unbuilt229.consistent(raw, solids=solids)
         if solids:
-            from tools import solid256
             named = solid256.numbered(raw, made, solids)
             made = unbuilt229.consistent(named, solids=solids) if named else made
     except unbuilt229.Refused as exc:

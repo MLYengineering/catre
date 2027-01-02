@@ -907,7 +907,7 @@ def consistent(raw, stock=False, solids=None):
         solid.listed = sorted(t for r in shown for t in r['tags'])
     left = {r['key'] for r in shown if rows.kind(r['serial']) != 'GSMPlane'}
     if gone or stock:
-        if history.head not in history.results:
+        if history.head not in history.results and not stored:
             history.head = max((k for k in left if rows.kind(history.results[k]['serial']) == 'Solid'), default=0)
         lit = {c for r in shown for c in r['cells']}
         for c, v in history.cells.items():

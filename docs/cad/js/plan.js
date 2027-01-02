@@ -334,7 +334,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         try { const t = seen.thread; if (t.left) throw new Error('left-hand'); const [wall, cap] = seen.names.map(face); made = [{ kind: 'thread', name: f.name, face: wall, limit: cap, diameter: t.nominal, pitch: clean(t.pitch), depth: clean(t.depth) }]; }
         catch { left.push(f.name); continue; }
       } else if (f.type === 'shell') {
-        made = [{ kind: 'shell', name: f.name, inside: clean(V(f.thickness)), outside: clean(V(f.outside ?? 0)), faces: seen.names.map(face) }];
+        made = [{ kind: 'shell', name: f.name, inside: clean(V(f.thickness)), outside: clean(V(f.outside ?? 0)), faces: seen.names.flatMap(n => halves(face(n))) }];
       } else if (f.type === 'rectpattern' || f.type === 'circpattern' || f.type === 'userpattern' || (f.type === 'mirror' && f.features?.length)) {
         if (!f.features?.length) {
           const p = f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; if (!p) throw new Error('a pattern of the whole body cannot be written in this direction yet');

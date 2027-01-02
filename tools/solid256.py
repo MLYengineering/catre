@@ -18,9 +18,8 @@ the streams get the solid where the block was. So everything that a feature can 
 How the row looks, who leads to it, and what the other streams hold is in formats/h256.md. Nothing here was opened in CATIA.
 """
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 import json
-from math import cos, dist, sin
 from pathlib import Path
 import struct
 
@@ -51,7 +50,20 @@ def checked(op, name, before):
     lack = [k for k in ('edges', 'faces', 'volume', 'area', 'centre') if k not in data]
     demand(not lack, f'{name}: its data lack {", ".join(lack)}')
     demand(type(data['faces']) is list and data['faces'], f'{name}: it has no face')
+    body_of(op, name)
     return dict(kind='solid', name=name, solid=data)
+
+
+def body_of(op, name=None):
+    """The solid of an operation as tools.body232 takes it."""
+    from tools import body232
+    name = name or op['name']
+    try:
+        body = body232.given(op['solid'])
+        demand(all(e in body.edges and {body.edges[e].start, body.edges[e].end} <= set(body.points) for _, rings in body.faces for ring in rings for e, _ in ring), f'{name}: a face names an edge or a corner that is not there')
+    except (KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError) as exc:
+        demand(False, f'{name}: its data do not read: {type(exc).__name__} {exc}')
+    return body
 
 
 def face_of(ref, op, what):
@@ -486,3 +498,164 @@ def _faces(book, group):
 def _names(blob, key):
     from tools import import247
     return [n for n, _ in import247.cells(blob, key)]
+
+
+# ---------------------------------------------------------------- what public parts hold
+
+def _one(job):
+    """[(rule, what one public part says to it)] where a solid without a feature stands before features, or several such solids."""
+    from tools import brep206, built226, corpus187, empty192, names190, place198, solid224, unbuilt229
+    from tools.import247 import ERRORS
+    key, file = job
+    out = []
+    try:
+        spec = corpus187.spec(key)
+        doc = empty192.read(spec, True) if b'Solid' in spec else dict(rows=[])
+    except ERRORS:
+        return key, out
+    by, found = {o['serial']: o for o in doc['rows']}, rows_of(doc)
+    link = lambda s, name: next((t for n, t in by[s]['link']['links'] if n == name), None)
+    listed = lambda s: [e['to'] for e in (link(s, '_FtrList') or dict(entries=[]))['entries'] if e and e['to'] in by]
+    plain = lambda q: by[q]['kind'] in ('PRTSketch', 'Sketch', 'GSMTool', 'String', 'AxisSystem') or by[q]['kind'].startswith('GSM')
+    behind = {s: [q for q in listed(o['link']['owner']) if q != s and not plain(q)] for s, o in found.items()}
+    if not found or not any(behind.values()) and len(found) < 2:
+        return key, out
+    for s, o in found.items():
+        body, field = o['link']['owner'], lambda q, n: next((f for f in by[q]['fields'] if f['name'] == n), {})
+        box, names = by[body]['kind'], {f['name'] for f in o['fields']}
+        out.append((f'{box}: the solid is the first solid in its list', 'yes' if [q for q in listed(body) if not plain(q)][0] == s else 'no'))
+        out.append((f'{box}: its row', 'flag 0, no place, name and the three switches' if names == {'Activity', 'NewActivity', 'FromExternalSpecification', 'MMAlias'} and not o['flag'] else
+                    'flag 0, the name alone' if names == {'MMAlias'} and not o['flag'] else 'that of a feature, with its algorithm' if '_AlgorithmConfiguration' in names else 'another'))
+        if behind[s] and field(behind[s][0], 'ResultIN'):
+            out.append((f'{box}: ResultIN of the first feature', 'the solid itself' if link(behind[s][0], 'ResultIN') == s and field(behind[s][0], 'ResultIN')['seen'] == o['ident'] else 'another'))
+        if box == 'MechanicalTool':
+            want = [behind[s][-1], 'ResultOUT'] if behind[s] else s
+            out.append((f'{box}: ResultOUT of the body, '+('features behind' if behind[s] else 'the solid alone'), 'the last result' if link(body, 'ResultOUT') == want else 'another'))
+    raw = (corpus187.WORK/file).read_bytes()
+    try:
+        held = unbuilt229.containers(raw)
+        rows, history = unbuilt229.Rows(held['CATPrtCont']), unbuilt229.History(held['CATMFBRP'])
+        boxes = '/'.join(sorted({by[o['link']['owner']]['kind'] for o in found.values()}))
+        results = {s: history.of(s) for s in found}
+        out.append(('every solid has a result', 'yes' if all(results.values()) else 'no'))
+        for s, r in results.items():
+            if r:
+                out.append(('is it shown, '+('a feature stands behind it' if behind[s] else 'its body was taken' if rows.host(found[s]['link']['owner']) else 'alone in its body'), 'yes' if r['shown'] else 'no'))
+        keys = [results[s]['key'] for s in sorted(results) if results[s]]
+        out.append(('the results stand in the order of the rows', 'yes' if keys == sorted(keys) else 'no'))
+        main = next((s for s in listed(link(2, 'MainTool')) if s in found), None)
+        if boxes == 'MechanicalTool' and not any(behind.values()):
+            out.append(('MechanicalTool: head of the history', '0' if not history.head else 'the solid of the PartBody' if main and results[main] and history.head == results[main]['key'] else 'another'))
+        out.append((f'{boxes}: modes as tools.unbuilt229 writes them', 'yes' if unbuilt229.encode(*unbuilt229.modes(rows)) == held['CATBRepModeContainer'] else 'no'))
+    except ERRORS:
+        pass
+    try:
+        part, stored, place, orders = names190.Part.read(raw), solid224.Stored(raw), None, {}
+        for s in part.rows:
+            if part.kind(s) not in names190.FACE+names190.EDGE:
+                continue
+            at = part.link(s, 'Support')
+            to = part.solid(at) if at is not None else None
+            if to in found:
+                out.append(('a face or edge picked on it names the number of its result', 'yes' if part.value(s, 'CurrentResolveScopeInfo') == part.result_of.get(to) else 'no'))
+            label = names190.listed(part.link(s, 'Label'))
+            label = label[0] if label else None
+            sides = names190.listed(part.link(label, '_Supports')) or [part.link(label, n) for n in ('_LeftSupport', '_RightSupport')] if part.kind(label) == 'BrpIRedge' else []
+            if len(sides) != 2 or None in sides:
+                continue
+            trees = [part.stored(names190.listed(part.link(q, '_Support'))[0]) for q in sides]
+            if not all(t[0] == 'E' and t[1] in found and len(t) == 3 and (t[2] or '').isdigit() for t in trees) or trees[0][1] != trees[1][1] or tuple(trees) in orders:
+                continue
+            orders[tuple(trees)] = True
+            place = place or place198.Part.read(raw)
+            book, home = stored.read()[0].book, trees[0][1]
+            uses = []
+            for t in trees:
+                tag = stored.face(place, t, home)
+                face = next(f for v in stored.of(home)['tags'] for shell in brep206.solid(book, v).shells.values() for f in shell if f.tag == tag)
+                uses.append({u.edge: u.forward for q in face.loops for u in q.uses})
+            for e in uses[0].keys() & uses[1].keys():
+                out.append(('the left face of an edge runs it', 'against its stored way' if not uses[0][e] and uses[1][e] else 'along it'+(', and both faces share more edges' if len(uses[0].keys() & uses[1].keys()) > 1 else '')))
+        for s in found:
+            form, past = stored.read()
+            tags, whole, _ = form.volumes(past[s][-1]['body'])
+            out.append(('volumes in the group of a solid', 'one' if len(tags) == 1 else 'several'))
+    except ERRORS:
+        pass
+    return key, out
+
+
+def natives():
+    """{releases: {rule: {what it says: [rows, designs, producers]}}}, one save of each design, the one with most rows."""
+    from multiprocessing import Pool
+    from tools import corpus187
+    held = corpus187.parts(most=300_000, releases=['R19', 'R20', 'R21'])
+    table = {name: defaultdict(lambda: defaultdict(lambda: [0, set(), set()])) for name in ('R21', 'R19 and R20')}
+    with Pool(2) as pool:
+        got = {k: v for k, v in pool.imap_unordered(_one, [(k, held[k]['file']) for k in sorted(held)], chunksize=16) if v}
+    best = {}
+    for k in sorted(got, key=lambda k: held[k]['bytes']):
+        best[held[k]['design_number']] = k
+    for design, k in best.items():
+        where = table['R21' if held[k]['release'] == 'R21' else 'R19 and R20']
+        for rule, said in [('designs', 'all'), *got[k]]:
+            row = where[rule][said]
+            row[0] += 1
+            row[1].add(design)
+            row[2].add(held[k]['producer'])
+    return {name: {rule: {said: [n, len(a), len(b)] for said, (n, a, b) in sorted(rows.items(), key=lambda x: -x[1][0])} for rule, rows in sorted(found.items())} for name, found in table.items()}
+
+
+# ---------------------------------------------------------------- parts to try it with
+
+def plain(body):
+    """A body of tools.body232 as the plain data of neutral.js. For made bodies with lines and arcs."""
+    from tools import body232
+    at, of = ({k: i for i, k in enumerate(held, 1)} for held in (body.points, body.edges))
+    _, h = body232.read(body232.write(body))
+    size = h.integrate()
+    return json.loads(json.dumps(dict(
+        points={at[k]: v for k, v in body.points.items()}, edges={of[k]: [at[e.start], at[e.end], e.arc and e.arc._asdict()] for k, e in body.edges.items()},
+        faces=[[{k: _unit(v) if k == 'axis' else v for k, v in s._asdict().items() if k != 'net'}, [[[of[e], way] for e, way in ring] for ring in rings]] for s, rings in body.faces],
+        volume=size['volume'], area=size['area'], centre=size['centroid'])))
+
+
+def demo(name):
+    """A plan with a block of 40 x 30 x 20 mm as the imported solid."""
+    from catre import studio
+    from tools import import247
+    block = dict(kind='solid', name='Import', solid=plain(import247.box(40, 30, 20)))
+    face = {tuple(round(x) for x in s['axis']): dict(feature='Import', face='stored', tag=n) for n, (s, _) in enumerate(block['solid']['faces'], 1)}
+    outline = lambda a, b, c, d: dict(points=[[a, b], [c, b], [c, d], [a, d]])
+    hole = dict(kind='hole', name='Hole.1', x=12, y=11, diameter=6, depth=None, plane='XY')
+    pad = {'kind': 'pad', 'name': 'Pad.1', 'on': face[0, 0, 1], 'from': 0, 'to': 5, 'profile': outline(5, 5, 15, 15)}
+    ops = dict(hole=[block, hole], pad=[block, pad], fillet=[block, dict(kind='fillet', name='EdgeFillet.1', radius=2, edges=[[face[0, 0, 1], face[0, -1, 0]]])],
+               body=[block, dict(kind='body', name='Body.2'), dict(block, name='Import.2', solid=plain(import247.prism([import247.circle(50, 15, 12)], 0, 30))), dict(kind='add', name='Add.1', body='Body.2')])
+    return dict(schema=studio.SCHEMA, name=f'Solid_{name}', operations=ops[name])
+
+
+def main(argv=None):
+    from catre import studio
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest='command', required=True)
+    w = sub.add_parser('write', help='a made part')
+    w.add_argument('out', type=Path)
+    w.add_argument('--demo', choices=('hole', 'pad', 'fillet', 'body'), default='hole')
+    sub.add_parser('check', help='what each reader finds').add_argument('part', type=Path)
+    sub.add_parser('natives', help='what public parts hold')
+    args = parser.parse_args(argv)
+    if args.command == 'write':
+        raw, report = studio.write(demo(args.demo))
+        with args.out.open('xb') as f:
+            f.write(raw)
+        print(json.dumps({k: report[k] for k in ('route', 'features', 'bytes', 'catia_tested')}))
+    elif args.command == 'check':
+        found = check(args.part.read_bytes())
+        print(json.dumps(dict(found, catia_tested=False), indent=1))
+        return int(any(v for k, v in found.items() if k != 'leads'))
+    else:
+        print(json.dumps(natives(), indent=1))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

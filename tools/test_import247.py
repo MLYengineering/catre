@@ -102,7 +102,7 @@ class Whole(unittest.TestCase):
     def test_the_program_reads_one_solid(self):
         raw = write(bored(), solid='Case')
         plan, notes = studio.read(raw)
-        self.assertEqual(([(op['kind'], op['name']) for op in plan['operations']], notes), ([('solid', 'Case.1')], []))
+        self.assertEqual(([(op['kind'], op['name']) for op in plan['operations']], notes), ([('solid', 'Case')], []))
         solid = studio.solid(raw)
         self.assertEqual(solid['faces'], 8)
 
