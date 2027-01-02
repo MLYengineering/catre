@@ -567,11 +567,15 @@ def mesh(body, sag=SAG, flat=True):
     """Triangles for a body of tools.body232. Arcs that bound one wall get their points at the same angles.
 
     flat=False leaves the plane faces empty, for a caller with triangles of its own. Cutting a large one is slow."""
-    charts = [body232.face(body, i) for i in range(len(body.faces))]
-    whole = {e: body232.sweep(body, edge) for e, edge in body.edges.items() if edge.arc}
-    cuts = {e: _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
-    _agree(charts, cuts, whole)
-    true = {e: [body.points[edge.start], *(body232.along(body, edge, t/whole[e]) for t in cuts.get(e, ())), body.points[edge.end]]
+    charts = body232.charted(body)
+    from tools import free249
+    # Edges that are no arc, and arcs whose curves run in another pace, are cut by parts of their way. So is every face with one.
+    bent = {e: charts.along[e] for e, edge in body.edges.items() if e in charts.along and (edge.arc or not charts.regular(e))}
+    whole = {e: 1. if e in bent else body232.sweep(body, edge) for e, edge in body.edges.items() if edge.arc or e in bent}
+    cuts = {e: free249.parts(bent[e], sag) if e in bent else _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
+    _agree([q for i, q in enumerate(charts) if i not in charts.free], cuts, whole)
+    way = lambda e, edge: bent.get(e) or (lambda x: body232.along(body, edge, x))
+    true = {e: [body.points[edge.start], *(way(e, edge)(t/whole[e]) for t in cuts.get(e, ())), body.points[edge.end]]
             for e, edge in body.edges.items()}
     line = {e: [f32(p) for p in row] for e, row in true.items()}
     faces, where = [], defaultdict(list)
@@ -588,15 +592,18 @@ def mesh(body, sag=SAG, flat=True):
             found = [tuple((points[k], None) for k in t) for t in
                      ears([[tuple(round(q, 7) for q in chart.to(p)) for p in ring] for ring in rings])]
             found = [t for t in found if len(set(t)) == 3]
+        elif i in charts.free:
+            rim = [[q for w, (_, _, c) in zip((u[1] for u in row), _rim([row], line, cuts, whole)) for q in (c if w else c[::-1])[:-1]] for row in loops]
+            found = _laid(chart, free249.fill(chart, rim, sag, _normal))
         else:
             work = _tube if chart.kind == brep206.TORUS else _wall
             found = work(chart, loops, line, cuts, whole)
         faces.append(Patch(*_shape(chart), found))
     lines = {}
     for e, edge in body.edges.items():
-        p = body232.along(body, edge, .5)
+        p = way(e, edge)(.5)
         a, b = (_out(charts[i][0], p) for i in where[e])
-        lines[e] = Line(line[e], tuple(where[e]), edge.arc and (edge.arc.centre, edge.arc.radius), dot(a, b) > cos(pi/360))
+        lines[e] = Line(line[e], tuple(where[e]), edge.arc and (isinstance(edge.arc, body232.Arc) and (edge.arc.centre, edge.arc.radius)), dot(a, b) > cos(pi/360))
     return Mesh(faces, lines, {v: f32(p) for v, p in body.points.items()}, sag)
 
 
@@ -605,6 +612,10 @@ def _shape(chart):
     s = chart.s
     if chart.kind == brep206.PLANE:
         return PLANE, ()
+    if chart.kind == body232.CODES['patch']:
+        return OTHER, ()
+    if chart.kind == brep206.SPHERE:
+        return SPHERE, (*s.origin, s.minor)
     up = copysign(1., s.z[2])
     if chart.kind == brep206.CYLINDER:
         return CYLINDER, (*s.origin, *s.z[:2], up*s.radius)
@@ -617,11 +628,20 @@ def _shape(chart):
 def _normal(chart, u, v):
     """Out of the material."""
     s = chart.s
+    if chart.kind == body232.CODES['patch']:
+        (lo, hi), (low, top) = s.domain[:2], s.domain[2:]
+        for t in (0., 1e-6, 1e-3):              # where the patch closes to a point, the one beside it counts
+            n = s.jacobian(u+t*((lo+hi)/2-u), v+t*((low+top)/2-v))
+            size = sqrt(dot(n, n))
+            if size > 1e-9:
+                break
+        need(size > 0, 'a patch without a normal')
+        return tuple((-q if chart.flip else q)/size for q in n)
     a = u/s.scale[0]
     e = tuple(cos(a)*p+sin(a)*q for p, q in zip(s.x, s.y))
     if chart.kind == brep206.CONE:
         n = tuple(sin(s.angle)*p-cos(s.angle)*q for p, q in zip(e, s.z))
-    elif chart.kind == brep206.TORUS:
+    elif chart.kind in (brep206.TORUS, brep206.SPHERE):
         b = v/s.scale[1]
         n = tuple(cos(b)*p+sin(b)*q for p, q in zip(e, s.z))
     else:
@@ -694,7 +714,7 @@ def _rim(loops, line, cuts, whole):
     for row in loops:
         for e, _, c, a, b in row:
             at = [0., *cuts[e], whole[e]] if e in cuts else [0., 1.]
-            yield e, bool(c.b[0]), [(*c.at(a+(b-a)*t/at[-1]), p) for t, p in zip(at, line[e])]
+            yield e, bool(c.b and c.b[0]), [(*c.at(a+(b-a)*t/at[-1]), p) for t, p in zip(at, line[e])]
 
 
 def _wall(chart, loops, line, cuts, whole):

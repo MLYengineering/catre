@@ -224,13 +224,23 @@ def sag(body):
     """How far a chord may lie from its arc. 0.1 mm, as the display states, and less where that would spoil a face.
 
     A tube thinner than that turns round, and a flat face between a short arc and its chord keeps no triangle."""
-    out = [display232.SAG]+[s.minor/4 for s, _ in body.faces if s.kind == 'torus']
+    out = [display232.SAG]+[s.minor/4 for s, _ in body.faces if s.kind == 'torus']+[s.radius/4 for s, _ in body.faces if s.kind == 'sphere']
     for s, loops in body.faces:
         for loop in loops if s.kind == 'plane' else ():
-            arcs = [body.edges[e] for e, _ in loop if body.edges[e].arc]
+            arcs = [body.edges[e] for e, _ in loop if isinstance(body.edges[e].arc, body232.Arc)]
             if len(loop) == 2 and arcs:
                 out.append(.9*max(e.arc.radius*(1-cos(body232.sweep(body, e)/4)) for e in arcs))
     return max(min(out), 1e-5)
+
+
+def meshed(body):
+    """The mesh, with finer chords where a triangle beside a curved rim would fall over."""
+    fine = sag(body)
+    for k in (1, 3, 9, 27) if any(s.kind in ('sphere', 'patch') for s, _ in body.faces) or any(e.arc and not isinstance(e.arc, body232.Arc) for e in body.edges.values()) else (1,):
+        mesh = display232.mesh(body, fine/k)
+        if not turned(mesh, body):
+            break
+    return mesh._replace(sag=display232.SAG)
 
 
 def display(mesh, made, path, identity):
@@ -289,7 +299,7 @@ def parts(body, name, identity, solid):
         for p in body.points.values():
             need(all(type(x) in (int, float) and isfinite(x) and abs(x) <= LARGEST for x in p), f'a corner is no point within {LARGEST:g} mm of the origin')
         written = body232.write(body)
-        mesh = display232.mesh(body, sag(body))._replace(sag=display232.SAG)
+        mesh = meshed(body)
     except Open:
         raise
     except (TypeError, AttributeError, LookupError, ValueError, OverflowError, ZeroDivisionError) as why:
