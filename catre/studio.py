@@ -165,6 +165,7 @@ def _limits(op, kind, what, a, b, called):
             new = dict(face=_wall(at['face'], called, what))
             made = next(o for o in called.values() if o and o['name'] == new['face']['feature'])
             demand(new['face']['face'] != 'side' or 'at' in new['face'], f'{what}: a limit at a round face is not written')
+            demand(made and (made['kind'] != 'solid' or made['solid']['faces'][new['face']['tag']-1][0]['kind'] == 'plane'), f'{what}: a limit at a round face is not written')
             demand(made, f'{what}: its limit is not there')
         else:
             there = called.get(at['plane']) if isinstance(at['plane'], str) else None
@@ -250,10 +251,13 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
         demand(type(two) in (list, tuple) and len(two) == 2, f'{what}: a round or a chamfer lies between two faces')
         demand(not set(ref)-{'feature', 'between'}, f'{what}: a face of a round or a chamfer that goes by further names is read, not written')
         return dict(feature=called[name]['name'], between=[_wall(q, called, what, words) for q in two])
-    demand(type(ref) is dict and ref.get('face') in words, f'{what}: a face is one of {", ".join(words)}')
-    name = str(ref.get('feature'))
+    name = str(ref.get('feature')) if type(ref) is dict else ''
+    demand(type(ref) is dict and (ref.get('face') in words or (called.get(name) or {}).get('kind') == 'solid'), f'{what}: a face is one of {", ".join(words)}')
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
+    if made and made['kind'] == 'solid':
+        from tools import solid256
+        return _with_names(solid256.face_of(ref, made, what), ref, called, what, words)
     # The sides of a Shaft are named like those of a Pad, 438 of 438 in R21 (Codex, 2 January 2027). Of its two ends one design tells, so they are not.
     # Beside an edge those of a Groove are taken the same, and those of a Hole by the line of its section that makes them, as public parts are read.
     turned = made and made['kind'] in ('shaft', 'groove')
@@ -288,7 +292,11 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
             demand(edge[0] != 'arc' or abs(arc(points[i], edge[1:], points[(i+1) % len(points)])[4]) <= pi+1e-9,
                    f'{what}: an arc of more than half a turn is stored as two sides')
             new['at'] = ends
-    # One face that several features share has the names of all, one behind the other (132 edges of R21, Corpus).
+    return _with_names(new, ref, called, what, words)
+
+
+def _with_names(new, ref, called, what, words):
+    """One face that several features share has the names of all, one behind the other (132 edges of R21, Corpus)."""
     if ref.get('also'):
         demand(type(ref['also']) is list and len(ref['also']) <= 20 and not any(type(q) is dict and q.get('also') for q in ref['also']), f'{what}: further names of a face are a list of faces')
         new['also'] = [_wall(q, called, what, words) for q in ref['also']]
@@ -330,7 +338,7 @@ def _native(op, name, before, called):
         edges = op.get('edges')
         demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
         given = [[_wall(f, called, name, EDGE) for f in e] for e in edges]
-        edges = [sorted(e, key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('between')))) for e in given]
+        edges = [sorted(e, key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('between')), t.get('tag', 0))) for e in given]
         # Two faces can meet in several edges. Then the faces at its begin and its end say which one is meant, as it runs with its first face on the left (H-190).
         pieces = op.get('pieces') or [None]*len(edges)
         demand(type(pieces) is list and len(pieces) == len(edges), f'{name}: pieces go with the edges, one for each')
@@ -340,6 +348,10 @@ def _native(op, name, before, called):
                 pieces = [*pieces[:i], [[_wall(f, called, name, EDGE) for f in q] for q in (p if e[0] == g[0] else p[::-1])], *pieces[i+1:]]
         demand(len({(frozenset(_faces(e)), p and tuple(frozenset(_faces(q)) for q in p)) for e, p in zip(edges, pieces)}) == len(edges), f'{name}: an edge is named twice')
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
+        for e, p in zip(edges, pieces):
+            if len(e) == 2 and all(t.get('face') == 'stored' and not t.get('also') for t in e) and e[0]['feature'] == e[1]['feature']:
+                from tools import solid256
+                solid256.meant(next(o for o in before if o['name'] == e[0]['feature']), *(t['tag'] for t in e), p, name)
         new = {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges, **({'pieces': pieces} if any(pieces) else {})}
         if kind == 'fillet':
             return new
@@ -371,6 +383,7 @@ def _native(op, name, before, called):
         demand(new['inside']+new['outside'] > 0, f'{name}: the wall has no thickness')
         return new
     face = _wall(op.get('face'), called, name, ('side',))
+    demand(face['face'] != 'stored', f'{name}: a thread on a wall of an imported solid is read, not written')
     made = next(o for o in before if o['name'] == face['feature'])
     demand('circle' in made['profile'], f'{name}: a thread needs the wall of a round pad or pocket')
     limit = _wall(op.get('limit'), called, name, ('end', 'start'))
@@ -392,14 +405,13 @@ def checked(plan):
     demand(not plan.get('current'), 'a work object before later features is read, not written')
     demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
-    demand(not any(op.get('kind') == 'solid' for op in ops), 'an imported solid is read, not written')
     # The PartBody can be empty, or start with a body that is taken over.
     solid = [op for op in ops if op.get('kind') != 'plane']
     first = (solid[1:] if solid and solid[0].get('kind') == 'body' else solid or [{}])[:1] or [{}]
     first = first[0]
-    demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
+    demand(first.get('kind') in ('pad', 'shaft', 'rib', 'solid'), 'the first operation has to be a pad, a shaft, a rib or an imported solid')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
-    from tools import body224, held224, params224
+    from tools import body224, held224, params224, solid256
     out, used, called = [], set(), {}
     parameters, names = params224.checked(plan.get('parameters') or [])
     for n, op in enumerate(ops, 1):
@@ -408,11 +420,11 @@ def checked(plan):
             demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
         demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
         demand('inner' not in op or kind in ('pad', 'pocket', 'shaft', 'groove', 'rib', 'slot'), f'operation {n}: only what has an outline is written with outlines inside it')
-        demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
+        demand(kind in ('plane', 'pad', 'pocket', 'hole', 'solid', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
         demand(not (op.get('next') or op.get('upto')) or kind in ('pad', 'pocket') or kind == 'hole' and op.get('next') is True and op.get('depth') is None, f'{name}: only a pad, pocket or hole ends at geometry')
         base, k = name, 2
-        while name in used or 'Sketch.'+name in used or name in TAKEN:
+        while name in used or 'Sketch.'+name in used or name in TAKEN or name == 'Solid' == kind.title():      # so the result of a feature is called
             name, k = f'{base}_{k}', k+1
         used |= {name, 'Sketch.'+name}
         given = str(op.get('name') or name)
@@ -422,6 +434,9 @@ def checked(plan):
             new = body224.step(op, name, out, called)
         elif kind == 'plane':
             new = plane224.checked(op, name, called)
+        elif kind == 'solid':
+            at, held = body224.split(out)
+            new = solid256.checked(op, name, held[at])
         elif kind in NATIVE:
             new = _native({k: v for k, v in op.items() if k not in ('off', 'ties', 'aids', 'formulas')}, name, before, called)
         elif kind == 'hole':
@@ -678,7 +693,8 @@ def _opened(raw):
         # A solid without a feature stands in the list of a body like one.
         if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
             continue
-        name = base = doc.alias(s) or f'{o["role"]}.{o.get("extra") or 1}'
+        # The name of a solid without a feature stands in its row, as it is (H-256).
+        name = base = doc.alias(s) or (o['role'] if o['kind'] == 'Solid' != o['role'] else f'{o["role"]}.{o.get("extra") or 1}')
         while name in used:
             used[base] += 1
             name = f'{base}_{used[base]}'
@@ -1241,14 +1257,14 @@ BLOCK = 8                          # features that move into a large part togeth
 def _specification(plan, told=None):
     told = [] if told is None else told
     from tools import graft172
-    from tools import body224, curve224, held224, limits224, native212, params224, plane224
+    from tools import body224, curve224, held224, limits224, native212, params224, plane224, solid256
     # Sketches on planes and faces of the plan are written on XY and led there at the end.
     whole, placed = plane224.split(plan['operations'])
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
     lent = ('shaft', 'groove', 'rib', 'slot')
     stand = lambda op: dict(kind='pad' if op['kind'] in ('shaft', 'rib') else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
     ops = [curve224.plain(limits224.numbers(new)) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove', 'intersect') or op['kind'] in lent
-           for new in ([stand(op)] if op['kind'] in lent else [op])+([curve224.lent(op)] if 'path' in op else [])+curve224.within(op)]
+           for new in ([stand(op)] if op['kind'] in lent else [solid256.stand(op)] if op['kind'] == 'solid' else [op])+([curve224.lent(op)] if 'path' in op else [])+curve224.within(op)]
     if ops[0]['kind'] == 'body':                # the block the part begins with is its first pad, which goes to its body at the end
         ops[:2] = ops[1::-1]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
@@ -1402,7 +1418,7 @@ def read(raw):
     out, empty = body224.tidy(plane224.standing(raw, doc, out, homes, owner, turned))
     more = dict(left_out=left) if left else {}
     # A result that is not marked as up to date waits for an Update (H-149). Then the stored solid is not that of the features.
-    if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if s not in marks and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
+    if any(f['name'] == 'ResultOUT' and f['marker'] & native212.OUTPUT and not f['marker'] & native212.SYNCED for s in chain if marks.get(s, {}).get('kind') not in ('body', 'plane') and body224.off(doc, s) is not True for f in doc.objects[s]['fields']):
         more['pending'] = True
     if current and any(op['name'] == current for op in out):
         more['current'] = current
@@ -2048,7 +2064,7 @@ def _level(a, b):
 def _faces(refs):
     """Faces in a form that can be compared: a side by the middle of its two ends."""
     middle = lambda t: tuple(round(sum(p[i] for p in t['at'])/2, 3)+0.0 for i in (0, 1)) if 'at' in t else tuple(round(x, 3)+0.0 for x in t.get('circle') or t.get('ellipse') or ())
-    return {(t['feature'], 'between', frozenset(_faces(t['between']))) if 'between' in t else (t['feature'], t['face'], *middle(t)) for t in refs}
+    return {(t['feature'], 'between', frozenset(_faces(t['between']))) if 'between' in t else (t['feature'], t['face'], *middle(t), *([t['tag']] if 'tag' in t else [])) for t in refs}
 
 
 def agrees(plan, other):
@@ -2064,6 +2080,9 @@ def agrees(plan, other):
             out.append(f'{a["name"]}: switched off in one of them')
         if a['kind'] != b['kind']:
             out.append(f'{a["name"]}: {a["kind"]} against {b["kind"]}')
+        elif a['kind'] == 'solid':
+            from tools import solid256
+            out += [] if solid256.same(a, b) and a['name'] == b['name'] else [f'{a["name"]}: another solid']
         elif a['kind'] in (*NATIVE, *body224.KINDS):
             flat = lambda v: sum(map(flat, v), []) if isinstance(v, (list, tuple)) else flat([v[k] for k in sorted(v)]) if isinstance(v, dict) else [v]
             for k in sorted((set(a) | set(b))-{'ties', 'aids', 'formulas'}):
@@ -2216,12 +2235,26 @@ def complete(plan):
         return False
 
 
-def _agreed(raw):
-    """The specification as it is, with streams that no longer speak of the plate it was begun with (H-229): (part, notes)."""
+def _agreed(raw, plan=None):
+    """The specification as it is, with streams that no longer speak of the plate it was begun with (H-229): (part, notes). They get the
+    imported solids of the plan (H-256)."""
     from tools import unbuilt229
+    solids = {}
+    for op in (plan or {}).get('operations', ()):
+        if op['kind'] == 'solid':
+            from tools import solid256
+            solids[op['name']] = solid256.body_of(op)
+    if solids:
+        from tools import native212
+        rows = native212.Rows(raw)
+        solids = {rows.find(name): body for name, body in solids.items()}
     try:
-        made = unbuilt229.consistent(raw)
+        made = unbuilt229.consistent(raw, solids=solids)
+        if solids:
+            named = solid256.numbered(raw, made, solids)
+            made = unbuilt229.consistent(named, solids=solids) if named else made
     except unbuilt229.Refused as exc:
+        demand(not solids, f'the imported solid is not written: {exc}')
         made, why = raw, [f'the streams still name rows of the plate it was begun with: {exc}']
     else:
         why = []
@@ -2234,6 +2267,9 @@ def write(plan, route=None):
     plan = checked(plan)
     demand(route in (None, 'complete', 'specification'), f'unknown route {route!r}')
     why, raw, left, told = None, None, [], []
+    if route is None and [op['kind'] for op in plan['operations']] == ['solid']:
+        op, = plan['operations']                    # it needs no feature and no Update, and has the form of an import
+        return one_solid(op['solid'], plan['name'], op['name'])
     if route != 'specification':
         raw, why = _complete(_sized(plan))
         taken = 'complete'
@@ -2241,8 +2277,10 @@ def write(plan, route=None):
         demand(raw or route is None, f'no complete part: {why}')
     if raw is None:
         raw, taken = _specification(plan, told), 'specification'
-        raw, left = _agreed(raw)
+        raw, left = _agreed(raw, plan)
     back, notes = read(raw)
+    from tools import solid256
+    back = solid256.counted(back)
     # To which side a partial turn goes is on no record. The writer has one way, which is the first reading.
     turns = [op for op in back['operations'] if (op['kind'] in ('shaft', 'groove') or 'thin' in op) and 'either' in op]
     from tools import forms224

@@ -102,6 +102,8 @@ parts of 15 public designs hold bodies of 0.05 mm³ and less, among them layers
 ## For a writer
 
 `body232.write` makes the records of one solid from plain data, `import247.write` a whole part of R21 around it.
+Behind a solid, or with several, [solid256](../tools/solid256.py) puts the records into a part with features ([H-256](../formats/h256.md)).
+There one solid may have several pieces.
 
 | | |
 |---|---|

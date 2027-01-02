@@ -111,6 +111,7 @@ class Rows:
         self.regions = None if spec else read_regions(raw)
         self.spec = graft172.SPEC
         self.doc = empty192.read(spec or self.regions[self.spec].payload, bool(spec))
+        self.past = []                              # rows that only lent their form (tools.solid256)
         self.rows = {o['serial']: o for o in self.doc['rows']}
         if spec:
             self._early(spec)
@@ -173,6 +174,8 @@ class Rows:
     def find(self, name):
         """A feature, a sketch or a body by its name in the tree."""
         found = [s for s, o in self.rows.items() if any(f['name'] == 'MMAlias' and f.get('value') == name for f in o['fields']) and s != 2]
+        # The name of a solid without a feature stands in its row (H-256).
+        found = found or [s for s, o in self.rows.items() if o['kind'] == 'Solid' and o['role'] == name != 'Solid']
         demand(len(found) == 1, f'{name}: {len(found)} such features')
         return found[0]
 
@@ -225,7 +228,7 @@ class Rows:
         s = self.doc['count'] = self.doc['count']+1
         tag = self.type(magnitude)
         flag, kind = SIZES.get(magnitude, (0, 146))
-        like = next((o['parameter'] for o in self.rows.values() if o['kind'] == magnitude and 'parameter' in o), None)
+        like = next((o['parameter'] for o in (*self.rows.values(), *self.past) if o['kind'] == magnitude and 'parameter' in o), None)
         if like:
             flag, kind = like['flag'], like['type']
         self.rows[s] = dict(lead=2, first=0, flag=0, kind=magnitude, role=role, serial=s, stamp=self.stamp(), ident=self.number() if live else 0,
@@ -261,8 +264,8 @@ class Rows:
                 f['mode'] = int(mode[1], 16)
             f['value'] = value
             if f.get('mode') == 1:
-                f['about'] = next(g['about'] for r in self.rows.values() for g in r['fields'] if g['name'] == name and 'about' in g)
-            f['seen'] = next((g['seen'] for r in self.rows.values() for g in r['fields'] if g['name'] == name and g['seen'] and 'value' in g), 0)
+                f['about'] = next(g['about'] for r in (*self.rows.values(), *self.past) for g in r['fields'] if g['name'] == name and 'about' in g)
+            f['seen'] = next((g['seen'] for r in (*self.rows.values(), *self.past) for g in r['fields'] if g['name'] == name and g['seen'] and 'value' in g), 0)
         if old is None:
             o['fields'].append(f)
         else:
@@ -380,9 +383,14 @@ class Rows:
                 l[1] = dict(place=0, entries=entries)
         f = self.field(self.body, '_FtrList')
         f['seen'] = max(e['seen'] for e in entries)
+        # A solid without a feature is its own result (H-256).
+        gives = lambda s: ('to', s) if self.kind(s) == 'Solid' else ('to', s, 'ResultOUT')
         for before, s in zip([None]+features, features):
-            self.put(s, 'ResultIN', LINK, 0xc4, '', 'link E8' if before else 'empty E9 04', ('to', before, 'ResultOUT') if before else None)
-        self.put(self.body, 'ResultOUT', LINK, self.field(self.body, 'ResultOUT')['marker'] & ~SYNCED, '', 'link E8', ('to', features[-1], 'ResultOUT'))['marker'] &= ~SYNCED
+            if self.kind(s) != 'Solid':
+                self.put(s, 'ResultIN', LINK, 0xc4, '', 'link E8' if before else 'empty E9 04', gives(before) if before else None)
+        end = self.put(self.body, 'ResultOUT', LINK, self.field(self.body, 'ResultOUT')['marker'] & ~SYNCED, '', 'link E8', gives(features[-1]))
+        if self.kind(features[-1]) != 'Solid':
+            end['marker'] &= ~SYNCED
         for l in self.rows[2]['link']['links']:
             if l[0] == 'CurrentFeature':
                 l[1] = features[-1]
@@ -445,6 +453,8 @@ def _tree(part, rows, ref):
         solid = rows.link(s, 'ResultOUT')
         demand(solid in rows.rows, f'{ref["feature"]}: it has no result to name its faces by')
         return ('E', solid, None, *(two[::-1] if rows.plain and rows.kind(s) == 'Chamfer' else two))
+    if ref['face'] == 'stored':
+        return 'E', s, str(ref['tag'])
     if ref['face'] in FACES:
         return part.end(s) if ref['face'] == 'end' else part.start(s)
     kind = rows.kind(s)
@@ -477,11 +487,12 @@ def _pick(part, rows, ref):
     """The edge a round or a chamfer was put on, by the face that came of it: its two faces as they were given and by their trees, left and right."""
     from catre.studio import _faces
     two = ref['between']
-    picked = next((e for e in rows.plan[ref['feature']]['edges'] if len(e) == 2 and _faces(e) == _faces(two)), two)
+    made = rows.plan[ref['feature']]
+    picked, piece = next(((e, p) for e, p in zip(made['edges'], made.get('pieces') or [None]*len(made['edges'])) if len(e) == 2 and _faces(e) == _faces(two)), (two, None))
     plain, rows.plain = rows.plain, rows.plan[ref['feature']]['kind'] == 'chamfer'
     try:
         alone = [_tree(part, rows, q) for q in picked]
-        order = _sided(part, rows, picked)
+        order = _sided(part, rows, picked, piece)
     finally:
         rows.plain = plain
     here = [_tree(part, rows, q) for q in picked]
@@ -509,7 +520,7 @@ def _turned(part, rows, feature, a, b):
     demand(False, 'elements of two loops')
 
 
-def _sided(part, rows, refs):
+def _sided(part, rows, refs, piece=None):
     """The two faces of an edge, left and right as H-190 orders them.
 
     That rule reads one sketch. An edge between the wall of one feature and a flat face of another stands where the
@@ -531,6 +542,9 @@ def _sided(part, rows, refs):
                 if any(n in right for n in other):
                     return [faces[i], faces[1-i]]
         return _either(rows, refs, faces)
+    if a.get('face') == b.get('face') == 'stored' and a['feature'] == b['feature'] and not a.get('also') and not b.get('also'):
+        from tools import solid256
+        return faces if solid256.left(rows.plan[a['feature']], a['tag'], b['tag'], piece) else faces[::-1]
     turned = lambda t: rows.kind(rows.find(t['feature'])) in ('Shaft', 'Groove', 'Hole')
     if not a.get('also') and not b.get('also') and a['feature'] == b['feature'] and turned(a):
         kind = rows.kind(rows.find(a['feature']))
@@ -557,7 +571,7 @@ def _sided(part, rows, refs):
     if a['feature'] == b['feature']:
         return list(part.sides(*faces))
     walls = [i for i, t in enumerate(refs) if t['face'] not in FACES]
-    if len(walls) != 1 or turned(a) or turned(b):
+    if len(walls) != 1 or turned(a) or turned(b) or 'stored' in (a['face'], b['face']):
         return _either(rows, refs, faces)
     wall, flat = refs[walls[0]], refs[1-walls[0]]
     own = rows.find(wall['feature'])
@@ -571,6 +585,9 @@ def _sided(part, rows, refs):
 def _room(op, ref):
     """The box around a face: lowest and highest x, y and z."""
     from catre import studio
+    if op['kind'] == 'solid':
+        from tools import solid256
+        return solid256.room(op, ref['tag'])
     o, h, v = op['frame'] if 'frame' in op else ((0, 0, 0), *studio.FRAMES[op.get('plane', 'XY')])
     n = studio._cross(h, v)
     place = lambda x, y, z=0.: [o[i]+x*h[i]+y*v[i]+z*n[i] for i in range(3)]
@@ -634,8 +651,10 @@ def _named(rows, use, owner, trees, support, piece=None):
     row of the edge, those of the begin first, behind its two faces (35 edges of 13 files of R21, Codex, 2 January 2027)."""
     from tools import names190
     part = names190.Part.read(rows.raw())
+    from tools import body224
+    part.form = bytes.fromhex(body224.HEAD)+names190.TAIL      # of R21, where no feature is there to take it from: 28 of 28 names of faces of such solids (H-256)
     table = data()['names']
-    faces, keep = _sided(part, rows, trees), len(trees) == 2
+    faces, keep = _sided(part, rows, trees, piece), len(trees) == 2
     made = part.name(use, *faces, inside=owner, takes=support, table=table, keep=keep)
     top, serials, limits = rows.top, [], []
     for m in made:
@@ -721,7 +740,7 @@ def dressed(rows, op, after):
         if op.get('first'):
             # 0: Length1 lies on the left face of the edge, 1: on the right one (H-199).
             wanted = _tree(part, rows, edge[op['first'][i]])
-            rows.field(ribbon, 'ReferenceFace')['value'] = _sided(part, rows, edge).index(wanted)
+            rows.field(ribbon, 'ReferenceFace')['value'] = _sided(part, rows, edge, (op.get('pieces') or [None]*len(op['edges']))[i]).index(wanted)
     rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
     at['ribbons'] = ribbons
     for r in ribbons:
@@ -984,6 +1003,9 @@ def extend(raw, ops, more=None):
             curve224.joined(rows, op)               # while a Pad still stands in for it
         if kind in body224.KINDS:
             before = body224.turn(rows, op, before)
+        elif kind == 'solid':
+            from tools import solid256
+            before = solid256.row(rows, op)
         elif kind in ('shaft', 'groove'):
             before = revolved(rows, op, rows.find(op['name']))['the feature']
         elif kind in ('rib', 'slot'):
@@ -1017,6 +1039,10 @@ def extend(raw, ops, more=None):
     if more:
         more(rows)
     shut(rows)
+    if all(op['kind'] in ('solid', 'body', 'plane') for op in ops):
+        from tools import solid256
+        solid256.seen(rows)
+        return solid256.calm(rows.raw())
     made = rows.raw()
     return unbuilt193.settle(made, first)
 
@@ -1329,8 +1355,8 @@ def _picked(rows, s, name, place=None, user=None):
     demand(found or on, why)
     if len(found) == 2 and all(t.get('face') == 'stored' for t in found) and found[0]['feature'] == found[1]['feature'] \
             and solid224.stored(rows.places.raw).between(found[0]['row'], *(t['tag'] for t in found)) != 1:
-        # Two faces of an imported solid that share more than one edge. Only a place with one piece tells which.
-        demand(on and len(on['on']) == 1, 'an edge that its two faces do not tell apart')
+        # Two faces of an imported solid that share more than one edge. Only a place with one piece tells which, or the faces at its ends.
+        demand(on and len(on['on']) == 1 or any(spot.get('bounds', {}).get('ends', ())), 'an edge that its two faces do not tell apart')
         spot['one'] = True
     return found, spot or None
 

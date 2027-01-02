@@ -87,7 +87,11 @@ def _sides(profile):
 
 
 def faces(op, ops):
-    """The flat faces a pad or pocket makes: (face, ends of the side, point, normal out of the material, corners)."""
+    """The flat faces a pad or pocket makes: (face, ends of the side, point, normal out of the material, corners). Those of an
+    imported solid have their number in the place of the ends."""
+    if op['kind'] == 'solid':
+        from tools import solid256
+        return [('stored', tag, *rest) for tag, *rest in solid256.flat(op)] if 'solid' in op else []
     o, h, v = frame(op, ops)
     n, cut = cross(h, v), 1 if op['kind'] == 'pad' else -1
     put = lambda q, z: along(along(along(o, h, q[0]), v, q[1]), n, z)
@@ -106,7 +110,7 @@ def faces(op, ops):
 
 def _meant(ref, ops):
     same = lambda t: t is not None and min(far(t[0]+t[1], ref['at'][0]+ref['at'][1]), far(t[1]+t[0], ref['at'][0]+ref['at'][1])) < S.CLOSE
-    found = [f for f in faces(ops[ref['feature']], ops) if f[0] == ref['face'] and ('at' not in ref or same(f[1]))]
+    found = [f for f in faces(ops[ref['feature']], ops) if f[0] == ref['face'] and (f[1] == ref['tag'] if f[0] == 'stored' else 'at' not in ref or same(f[1]))]
     S.demand(len(found) == 1 and (ref['face'] != 'side' or 'at' in ref), 'a sketch stands on a flat face')
     return found[0]
 
@@ -121,7 +125,7 @@ def alone(ref, ops):
     _, _, p, n, corners = _meant(ref, ops)
     box = lambda pts: [(min(q[k] for q in pts)-NEAR, max(q[k] for q in pts)+NEAR) for k in range(3)]
     for name, op in ops.items():
-        if name == ref['feature'] or op['kind'] not in ('pad', 'pocket'):
+        if name == ref['feature'] or op['kind'] not in ('pad', 'pocket', 'solid'):
             continue
         for _, _, q, m, others in faces(op, ops):
             touch = all(a[0] <= b[1] and b[0] <= a[1] for a, b in zip(box(corners), box(others)))
@@ -344,7 +348,7 @@ def _stand(rows, op, named, made):
         to = N._named(rows, 'sketch', sketch, [op['on']], None)[0]
         listed = [s for s in rows.link(sketch, '_FtrList') if s != to]
         _list(rows, sketch, listed[:2]+[to]+listed[2:])
-        sense = 1 if named[op['on']['feature']]['kind'] == 'pad' else 0xffffffff
+        sense = 1 if named[op['on']['feature']]['kind'] in ('pad', 'solid') else 0xffffffff
     else:
         to = made[op['plane']]
     o, h, v = frame(op, named)
@@ -447,12 +451,15 @@ def standing(raw, doc, ops, homes, owner, turned=()):
             elif kind == 'FeatureFSUR':
                 try:
                     rows = rows or N.Rows(raw, doc.spec)
+                    rows.places = doc.places
                     ref = N._face(rows, to, doc.called)
                     tries = []
                     for other in out:
                         # A face that is off is not there, and one that was moved with the solid lies elsewhere now.
                         if not body224.sure(other) and not op.get('off') or any(map(body224.shifts, out[out.index(other)+1:])):
                             continue
+                        if other['kind'] == 'solid' and ref['face'] == 'stored' and owner.get(id(other), other['name']) == ref['feature']:
+                            tries.append(dict(plane='face', on=dict(feature=other['name'], face='stored', tag=ref['tag'])))
                         if other['kind'] in ('pad', 'pocket') and not ('thin' in other and ref['face'] == 'side') and owner.get(id(other), other['name']) == ref['feature']:
                             try:
                                 to = {'start': 'end', 'end': 'start'}.get(ref['face'], ref['face']) if other['name'] in turned else ref['face']

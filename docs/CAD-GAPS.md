@@ -26,6 +26,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
 | counterdrilled and tapered holes | macro only | read and written. Their fields are those of the second session ([H-173](../formats/h173.md)), the numbers of their two types come from one hole of R19 and a design before R18 |
 | an imported solid, or any finished shape, written as one solid, [H-247](../formats/h247.md) | STEP only | a CATPart with one solid and no feature, with its display. Planes, cylinders, cones and tori, and since [H-249](../formats/h249.md) balls, free surfaces and edges where two round walls meet. 140 of 140 stored solids of public parts at hand went in and came back. Never opened in CATIA |
+| features behind an imported solid, [H-256](../formats/h256.md), 16 public designs stopped only at this | one solid without the features, or STEP | the solid as one row with what it stores, and the features behind it. 14 of the 16 go in and come back the same. The corners of the other two stand too far apart in their files. Never opened in CATIA |
 | a feature tree of more than some 25 features | refused, because a new number no longer fitted its two bytes | written, up to 200 operations. Large parts grow in blocks, which gives the same bytes as one by one |
 | a union that loses one of its pieces, one public design | the wrong solid, and nothing said so | each union and cut is held against what went in, and taken another way where it does not fit. Without a way it is an error |
 | holes on a hollow wall, and holes that meet nothing, by two stored solids | what stands before the start was left, 25.742 mm³ in one part, and a head deeper than the part was refused | taken away within the hole or its head, and such a hole leaves the part as it is |
@@ -55,7 +56,7 @@ One piece of an edge that
 is divided is written with the faces at its ends, as 35 edges of R21 hold them (Codex). Beside a round or
 a chamfer the other face keeps the side it had in the pick before, in 128 of 128 edges of R21 (Codex).
 **Of 366 public designs that open right 298 go back as the tree they had, 81 %**, with the bodies that Corpus writes (2 January 2027, before the edges of holes and grooves and the
-pieces of edges). First against the others: an imported solid among features (16), a piece of an edge (6), a face without a name (5). No file of this kind was opened in CATIA.
+pieces of edges). First against the others: an imported solid among features (16, written since [H-256](../formats/h256.md)), a piece of an edge (6), a face without a name (5). No file of this kind was opened in CATIA.
 
 ## Open, by what it would bring
 
@@ -66,7 +67,8 @@ pieces of edges). First against the others: an imported solid among features (16
 | features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
-| finished solids in several pieces | STEP only | more than one lump for `import247` |
+| finished solids in several pieces, without a feature | STEP only. Behind them, or beside other bodies, they are written ([H-256](../formats/h256.md)) | the way of `solid256.joined` in `import247` |
+| imported solids whose corners are stated more than 0.001 mm apart, mostly of R19 | read, not written | edges and faces that are moved until they meet, or a wider tolerance in the stream |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | drafts, fillets with two radii | macro only | a part that decides. A Draft rests on two designs of R21, and for its direction one design speaks for and one against. The rule says not to write it |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |

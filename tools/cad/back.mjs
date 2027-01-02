@@ -35,7 +35,7 @@ export const plain = why => String(why).replace(/operation \d+: /g, '').replace(
 export function back(plan, solid = null, bodies = undefined) {
   const K = new Kernel(oc), made = settle(K, plan, solid && K.fromFaces(solid), loose, bodies); if (!made.shape || Object.keys(made.errors).length) return { way: 'not built' };
   const source = made.judged && made.by ? !!made.same : null, doc = { name: 'T', features: made.features, parameters: [] }, built = K.build(doc), r = planFor(K, doc, built); let why = r.how === 'features' ? null : r.because || r.tried[0]; if (!r.plan) return { way: 'none', source, why: plain(why) };
-  const write = (p, how) => { const w = python(WRITE, JSON.stringify(p)); if (w.refused) return { how, refused: w.refused }; const again = settle(new Kernel(oc), w.plan, made.shape, loose); return { how, route: w.route, same: !w.notes.length && !Object.keys(again.errors).length && !!again.shape && same(K, again.shape, made.shape) }; };
+  const write = (p, how) => { const w = python(WRITE, JSON.stringify(p)); if (w.refused) return { how, refused: w.refused }; const again = settle(new Kernel(oc), w.plan, made.shape, loose, bodies); return { how, route: w.route, same: !w.notes.length && !Object.keys(again.errors).length && !!again.shape && same(K, again.shape, made.shape) }; };
   let w = write(r.plan, r.how); if (w.refused && r.how === 'features') { why = w.refused; const o = planFor(K, doc, built, true); w = o.plan ? write(o.plan, 'solid') : w; }
   return { source, way: w.refused ? 'none' : w.how === 'features' ? 'features' : 'shape', ...(w.route ? { route: w.route, same: w.same } : {}), ...(why ? { why: plain(why) } : {}) };
 }

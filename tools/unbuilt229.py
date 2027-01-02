@@ -589,10 +589,10 @@ def around(a, b):
     return (r, wide, *(p+(q-p)*(r-a[0])/far for p, q in zip(a[2:], b[2:])))
 
 
-def empty_scene(rows, planes, kernel=None):
+def empty_scene(rows, planes, kernel=None, meshes=None):
     """What CATIA draws of a part without a solid: the shown planes and an empty node for each body, a body that a
     boolean takes under the one that takes it. `planes` is [(serial, tag)]. A plane feature hangs on its body, and
-    `kernel` says where it lies."""
+    `kernel` says where it lies. `meshes` of solids without a feature: {serial: (mesh, sphere)}, see tools.solid256."""
     branch = bytes((0, 0x62, 0))
     bodies = [s for s in rows.listed(rows.part) if rows.kind(s) in BODIES+SETS]
     own = defaultdict(list)
@@ -609,12 +609,17 @@ def empty_scene(rows, planes, kernel=None):
             shape, shell = kernel.shape(tag), kernel.refs(tag)[0]
             parts.append(symbol(plane, tag, kernel.refs(kernel.refs(shell)[0])[0], shape))
             extent = around(extent, (0., 11., *shape.p))
+        for q in [q for q in rows.listed(s) if q in (meshes or ())]:
+            data, size = meshes[q]
+            parts.append(b'\x30'+empty_display._node(q, True, floats(*size))[1:]+empty_display._children(1)+data)
+            extent = around(extent, size)
         for b in bodies:
             if rows.host(b) == s:
                 data, size = node(b)
                 parts.append(data)
                 extent = around(extent, size)
         head = empty_display._node(s, extent is not None, floats(*(extent or (1, 0, 0, 0, 0))))
+        head = b'\x30'+head[1:] if meshes else head
         return head+empty_display._children(len(parts))+b''.join(branch+x for x in parts), extent
     top = [b for b in bodies if rows.host(b) not in bodies]
     drawn = [(empty_display._plane(s, tag, ORIGIN[rows.objects[s]['role']]), (0., 11., 0., 0., 0.))
@@ -773,7 +778,7 @@ def check(raw):
     shown = [r for r in results.values() if r['shown']]
     solid = [r for r in shown if rows.kind(r['serial']) == 'Solid']
     other = [r for r in shown if here(r) and rows.kind(r['serial']) != 'GSMPlane']
-    built = any(s in of or rows.solid(s) in of for s in rows.links if rows.link(s, 'ResultOUT') is not None)
+    built = any(s in of or rows.solid(s) in of for s in rows.links if rows.link(s, 'ResultOUT') is not None) or any(rows.kind(s) == 'Solid' and rows.kind(rows.links[s]['owner']) in BODIES for s in of)
     say('the head of the history names a result although no solid has one', int(bool(history.head) and not built))
     ends = [history.of(rows.solid(b)) for b in rows.listed(rows.part) if rows.kind(b) == 'MechanicalTool' and rows.host(b) is None]
     say('a body ends in a stored solid, and no solid is shown or named as the head',
@@ -835,12 +840,14 @@ def check(raw):
 # ---------------------------------------------------------------- the writer
 
 @refusing
-def consistent(raw, stock=False):
+def consistent(raw, stock=False, solids=None):
     """The part with every stream following its specification, which keeps its bytes. A part without a contradiction
     comes back as the same object. R21 only. Refuses what it cannot write, and what would cost a built solid.
 
     With `stock` the plate stays. Its results become the older ones of the first pad and of the sketch that was
-    drawn in place of the old one, as in a part whose first sketch was redrawn and that waits for an update."""
+    drawn in place of the old one, as in a part whose first sketch was redrawn and that waits for an update.
+
+    solids: {serial: body232.Body} of the rows `Solid` that no feature made and whose solid is not stored yet (tools.solid256)."""
     wrong, _ = check(raw)
     if not wrong:
         return raw
@@ -849,8 +856,9 @@ def consistent(raw, stock=False):
     demand(history.version == 13, 'a history of another release')
     solid = Solid(held[SOLID])
     had = {k for k, r in history.results.items() if r['shown'] and rows.kind(r['serial']) != 'GSMPlane'}
-    # Numbers go on above everything that was ever used or is still named. A name must not meet a stranger.
-    key = max([history.head, *history.results, *history.cells, *rows.named()])+1
+    # Numbers go on above everything that was ever used or is still named. A name must not meet a stranger. What is named in a solid
+    # that comes now has its number already, see tools.solid256.numbered.
+    key = max([history.head, *history.results, *history.cells, *(() if solids else rows.named())])+1
     stamp = max(((r['second'], r['tick']) for r in history.results.values()), default=(0, 0))
     if stock:
         for k, serial in redrawn(rows, history, held[SOLID]).items():
@@ -873,7 +881,11 @@ def consistent(raw, stock=False):
         keep = solid.below(sorted(t for t in told if t in solid.frames))
         solid.frames = {t: f for t, f in solid.frames.items() if t in keep}
     demand(solid.frames, 'nothing is left of the geometry')
-    new, planes = [], rows.planes()
+    new, planes, stored = [], rows.planes(), []
+    if solids:
+        from tools import solid256
+        key, stamp, stored = solid256.store(solid, history, rows, solids, key, stamp)
+        new += [tag for _, tag, *_ in stored]
     bare = [s for s in planes if history.of(s) is None and planes[s] is not None]
     hidden = rows.hidden(bare)
     while ready := [s for s in bare if history.of(planes[s][0]) is not None]:
@@ -895,7 +907,7 @@ def consistent(raw, stock=False):
         solid.listed = sorted(t for r in shown for t in r['tags'])
     left = {r['key'] for r in shown if rows.kind(r['serial']) != 'GSMPlane'}
     if gone or stock:
-        if history.head not in history.results:
+        if history.head not in history.results and not stored:
             history.head = max((k for k in left if rows.kind(history.results[k]['serial']) == 'Solid'), default=0)
         lit = {c for r in shown for c in r['cells']}
         for c, v in history.cells.items():
@@ -910,9 +922,13 @@ def consistent(raw, stock=False):
     if any(w in wrong for w in MODAL):
         edits[MODES] = encode(*modes(rows))
     stale = any(w in wrong for w in REDRAWN)
-    demand(not left or had == left and not stale, 'another solid is left to show, and no mesh of it is at hand')
-    demand(not left or not new, 'a shown plane would have to be drawn beside a solid')
-    if stale or new or not left and 'SurfacicReps' in nested(held[DISPLAY]):
+    demand(stored or not left or had == left and not stale, 'another solid is left to show, and no mesh of it is at hand')
+    demand(stored or not left or not new, 'a shown plane would have to be drawn beside a solid')
+    demand(len(left) == len(stored) if stored else True, 'the part shows a solid besides')
+    if stored:
+        drawn = [(r['serial'], r['tags'][0]) for r in sorted(shown, key=lambda r: r['key']) if rows.kind(r['serial']) == 'GSMPlane']
+        edits[DISPLAY] = solid256.drawn(held[DISPLAY], rows, drawn, place198.Kernel(edits[SOLID]), stored)
+    elif stale or new or not left and 'SurfacicReps' in nested(held[DISPLAY]):
         drawn = [(r['serial'], r['tags'][0]) for r in sorted(shown, key=lambda r: r['key'])]
         edits[DISPLAY] = without_mesh(held[DISPLAY], rows, drawn, place198.Kernel(edits[SOLID]))
     if drawing and DISPLAY in edits and 'SurfacicReps' not in nested(edits[DISPLAY]):

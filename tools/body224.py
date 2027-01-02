@@ -118,7 +118,7 @@ def reach(op, name, out, called):
     at, held = split(out)
     if len(held) == 1 or op['kind'] in (*KINDS, 'plane'):
         return out
-    demand(held[at] or op['kind'] in ('pad', 'shaft', 'rib'), f'{name}: the first operation of a body has to be a pad, a shaft or a rib')
+    demand(held[at] or op['kind'] in ('pad', 'shaft', 'rib', 'solid'), f'{name}: the first operation of a body has to be a pad, a shaft, a rib or an imported solid')
     near, gone = set(), set()
 
     def look(b, into):
@@ -130,7 +130,7 @@ def reach(op, name, out, called):
     for ref in _refs(op):
         made = called.get(str(ref.get('feature')))
         demand(made is None or id(made) not in gone, f'{name}: {ref.get("feature")} is in a body that was taken away, and how its faces are named there is not known')
-        demand(made is None or made['kind'] not in ('pad', 'pocket') or id(made) in near, f'{name}: {ref.get("feature")} stands in another body')
+        demand(made is None or made['kind'] not in ('pad', 'pocket', 'solid') or id(made) in near, f'{name}: {ref.get("feature")} stands in another body')
     return [o for o in out if id(o) in near] if held[at] else []
 
 

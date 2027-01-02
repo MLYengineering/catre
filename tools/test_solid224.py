@@ -274,7 +274,7 @@ class Imported(unittest.TestCase):
 
     def test_it_is_not_written(self):
         rows, _ = bare(part('native/K5_13'))
-        with self.assertRaisesRegex(studio.Refused, 'an imported solid is read, not written'):
+        with self.assertRaisesRegex(studio.Refused, 'plain data of neutral.js'):
             studio.write(studio.read(rows.raw())[0])
 
     def test_a_part_with_neither(self):

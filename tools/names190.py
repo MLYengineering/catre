@@ -195,7 +195,7 @@ class Part:
         self.owned = defaultdict(list)
         for s, (_, link) in self.rows.items():
             self.owned[link['owner']].append(s)
-        self._loops, self._elements, self._cells, self._near = {}, {}, {}, None
+        self._loops, self._elements, self._cells, self._near, self.form = {}, {}, {}, None, b''
 
     @classmethod
     def read(cls, raw):
@@ -409,7 +409,9 @@ class Part:
     # the rows
 
     def maker(self, s):
-        return self.rows[s][1]['owner'] if self.kind(s) == 'Solid' else s
+        owner = self.rows[s][1]['owner']
+        # A solid that a body holds itself was made by no feature. It names its faces on its own (H-256).
+        return owner if self.kind(s) == 'Solid' and self.kind(owner) not in ('MechanicalTool', 'HybridBody') else s
 
     def solid(self, target):
         """The object whose result a Support leads to."""
@@ -526,7 +528,7 @@ class Part:
         s = self.maker(self.solid(support))
         if self._near is None:
             held = (self.value(q, '_AlgorithmConfiguration') for q in self.rows if self.kind(q) in PRISM+FACE+EDGE)
-            self._near = next((h for h in held if h and len(h) in (81, 101)), b'')
+            self._near = next((h for h in held if h and len(h) in (81, 101)), self.form)     # form: of the release, given by a writer
         held = self.value(s, '_AlgorithmConfiguration')
         held = held if held and len(held) in (81, 101) else self._near
         return bytes(held[:61])+TAIL if held else None

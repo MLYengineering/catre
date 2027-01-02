@@ -2,6 +2,7 @@
 // that gives that solid is taken. What no reading gives stays open, and the plan says so.
 import { toFeatures } from './plan.js';
 import { judge } from './shown.js';
+import { flats } from './planes.js';
 
 const MOST = 64;                                   // readings that are built for one part
 
@@ -64,7 +65,7 @@ export function ahead(K, features, upto = features.length, closing = false) {
 export function embodied(K, plan) {
   return { ...plan, operations: plan.operations.map(({ solid, ...op }) => {
     if (op.kind !== 'solid') return op;
-    try { const { shape, tags } = K.fromStored(solid); return { ...op, brep: K.brep(shape), tags, box: K.inside(shape, solid.box) }; } catch (e) { return { ...op, why: `its faces do not give a solid: ${K.why(e)}` }; }
+    try { const { shape, tags } = K.fromStored(solid); return { ...op, brep: K.brep(shape), tags, flat: flats({ solid }), box: K.inside(shape, solid.box) }; } catch (e) { return { ...op, why: `its faces do not give a solid: ${K.why(e)}` }; }
   }) };
 }
 // Solids alone, which are no features in CATIA either.
