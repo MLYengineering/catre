@@ -438,6 +438,13 @@ def _tree(part, rows, ref):
     if ref.get('also'):
         return ('S', None, None, *(_tree(part, rows, q) for q in _names(ref)))
     s = rows.find(ref['feature'])
+    if 'between' in ref:
+        # A pick in a wrapped row repeats the order of the pick that made the face, one in a plain row turns that of a Chamfer round: 67 of 67 and 86 of 86
+        # in R21. After a round both occur, 17 and 19 times the same and 6 and 4 times reversed, so it stays (Codex, 2 January 2027).
+        two = _pick(part, rows, ref)[1]
+        solid = rows.link(s, 'ResultOUT')
+        demand(solid in rows.rows, f'{ref["feature"]}: it has no result to name its faces by')
+        return ('E', solid, None, *(two[::-1] if rows.plain and rows.kind(s) == 'Chamfer' else two))
     if ref['face'] in FACES:
         return part.end(s) if ref['face'] == 'end' else part.start(s)
     kind = rows.kind(s)
@@ -464,6 +471,21 @@ def _tree(part, rows, ref):
             found.append(number)
     demand(len(found) == 1, f'{ref["feature"]}: {len(found)} sides at that place')
     return part.side(s, found[0]) if kind in ('Pad', 'Pocket') else ('E', s, '0', ('E', sketch, str(found[0])))
+
+
+def _pick(part, rows, ref):
+    """The edge a round or a chamfer was put on, by the face that came of it: its two faces as they were given and by their trees, left and right."""
+    from catre.studio import _faces
+    two = ref['between']
+    picked = next((e for e in rows.plan[ref['feature']]['edges'] if len(e) == 2 and _faces(e) == _faces(two)), two)
+    plain, rows.plain = rows.plain, rows.plan[ref['feature']]['kind'] == 'chamfer'
+    try:
+        alone = [_tree(part, rows, q) for q in picked]
+        order = _sided(part, rows, picked)
+    finally:
+        rows.plain = plain
+    here = [_tree(part, rows, q) for q in picked]
+    return (picked, here) if order == alone else (picked[::-1], here[::-1])
 
 
 def _turned(part, rows, feature, a, b):
@@ -497,6 +519,18 @@ def _sided(part, rows, refs):
     if len(faces) == 1:
         return faces
     a, b = refs
+    if 'between' in a or 'between' in b:
+        # Beside one of the two faces it lies between, the other face keeps the side it had: 128 of 128 in R21 (Codex, 2 January 2027).
+        from catre.studio import _faces
+        for i, t in enumerate(refs):
+            if 'between' in t:
+                left, right = ([_faces([n]) for n in _names(q)] for q in _pick(part, rows, t)[0])
+                other = [_faces([n]) for n in _names(refs[1-i])]
+                if any(n in left for n in other):
+                    return [faces[1-i], faces[i]]
+                if any(n in right for n in other):
+                    return [faces[i], faces[1-i]]
+        return _either(rows, refs, faces)
     turned = lambda t: rows.kind(rows.find(t['feature'])) in ('Shaft', 'Groove', 'Hole')
     if not a.get('also') and not b.get('also') and a['feature'] == b['feature'] and turned(a):
         kind = rows.kind(rows.find(a['feature']))
@@ -565,7 +599,8 @@ def _room(op, ref):
 def _either(rows, refs, faces):
     """Left and right where no rule is known: between two features. 132 picks of R19 to R21 show neither the older nor the newer one on the left, by no direction
     that was tried (H-250). The older one is taken, and the report of the writer counts such edges."""
-    rooms = [[_room(rows.plan[t['feature']], t) for t in _names(ref)] for ref in refs]
+    parts = lambda t: [q for n in t['between'] for m in _names(n) for q in parts(m)] if 'between' in t else [t]
+    rooms = [[_room(rows.plan[t['feature']], t) for n in _names(ref) for t in parts(n)] for ref in refs]
     demand(any(all(p[0] < q[1]+.01 and q[0] < p[1]+.01 for p, q in zip(a, b)) for a in rooms[0] for b in rooms[1]), 'the two faces do not meet')
     ages = [list(rows.plan).index(t['feature']) for t in refs]
     rows.unsure.add(str(refs))
@@ -592,14 +627,17 @@ def _cap(wall, flat, word):
     return 'end' if (out > 0) == (wall['kind'] == 'pocket') else 'start'
 
 
-def _named(rows, use, owner, trees, support):
-    """The rows that name a face or an edge for a dress-up. Returns the first of them."""
+def _named(rows, use, owner, trees, support, piece=None):
+    """The rows that name a face or an edge for a dress-up. Returns the first of them.
+
+    piece: the faces at the begin and at the end of the edge, as it runs with the first of both faces on its left. CATIA keeps them as names below the
+    row of the edge, those of the begin first, behind its two faces (35 edges of 13 files of R21, Codex, 2 January 2027)."""
     from tools import names190
     part = names190.Part.read(rows.raw())
     table = data()['names']
     faces, keep = _sided(part, rows, trees), len(trees) == 2
     made = part.name(use, *faces, inside=owner, takes=support, table=table, keep=keep)
-    top, serials = rows.top, []
+    top, serials, limits = rows.top, [], []
     for m in made:
         up = owner if m['owner'] == 'owner' else serials[int(m['owner'][1:])]
         s = rows.add(m['kind'], up, flag=m['flag'], position=owner if m['position'] == 'owner' else m['position'])
@@ -607,7 +645,27 @@ def _named(rows, use, owner, trees, support):
         rows.rows[s]['ident'] = top+m['identifier']
         serials.append(s)
     rows.top = top+max(m['identifier'] for m in made)
-    for m, s in zip(made, serials):
+    if piece:
+        label = next(s for m, s in zip(made, serials) if m['kind'] == 'BrpIRedge')
+        like = next(m for m in made if m['kind'] == 'ShortBrpLocation')
+        for end, refs in zip(('_BeginLimits', '_EndLimits'), piece if faces[0] == _tree(part, rows, trees[0]) else piece[::-1]):
+            for ref in refs:
+                text, makers = names190.text(_tree(part, rows, ref))
+                for m in made:
+                    if m['kind'] == 'BrpIRedge':
+                        f = next(f for f in m['fields'] if f['name'] == end)
+                        f['target'] = [*(f.get('target') or []), f'+{len(serials)}']
+                        f['operand'] = len(f['target'])
+                s = rows.add('ShortBrpLocation', label, flag=like['flag'], position=like['position'])
+                # The first of them has 1 behind its flag and the second 2. Their identifiers stand between those of the faces and that of the edge (32 and 3 edges).
+                rows.rows[s]['extra'] = len(limits)+1
+                rows.rows[s]['ident'] = rows.rows[label]['ident']
+                for q in serials[:len(made)]:
+                    if rows.rows[q]['ident'] >= rows.rows[s]['ident']:
+                        rows.rows[q]['ident'] += 1
+                limits.append(dict(like, fields=[dict(f, **({'value': text} if f['name'] == '_Label' else {'target': makers, 'operand': len(makers)})) for f in like['fields']]))
+                serials.append(s)
+    for m, s in zip(made+limits, serials):
         for f in m['fields']:
             one = lambda t: ('to', serials[int(t[1:])]) if isinstance(t, str) else ('to', *t) if isinstance(t, tuple) else ('to', t)
             if 'target' in f:
@@ -643,6 +701,7 @@ def dressed(rows, op, after):
     head = at['the feature']
     features.insert(features.index(after)+1, head)
     rows.order(features)
+    rows.plain = not fillet                         # a Chamfer names its edges in plain rows, an EdgeFillet in wrapped ones
     ribbon = at['.RibbonList[]']
     ribbons = []
     if op.get('first'):
@@ -656,7 +715,7 @@ def dressed(rows, op, after):
             for name, type_, marker, tag, state, holds in r['fields']:
                 rows.put(ribbon, name, type_, marker, tag, state if re.fullmatch(r'-?\d+', holds) else 'empty E9 04', int(holds) if re.fullmatch(r'-?\d+', holds) else None)
         ribbons.append(ribbon)
-        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
+        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after, (op.get('pieces') or [None]*len(op['edges']))[i])
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
         if op.get('first'):
@@ -915,7 +974,7 @@ def extend(raw, ops, more=None):
     """
     from tools import body224, unbuilt193
     rows = Rows(raw)
-    rows.plan, rows.unsure = {op['name']: op for op in ops}, set()
+    rows.plan, rows.unsure, rows.plain = {op['name']: op for op in ops}, set(), False
     body224.divide(rows, ops)
     before = None
     for op in ops:
