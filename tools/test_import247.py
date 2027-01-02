@@ -352,5 +352,11 @@ class SecondReader(unittest.TestCase):
             self.assertEqual(a, b)
 
 
+class Names(unittest.TestCase):
+    def test_the_name_of_results_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'another name'):
+            import247.write(import247.DEMOS['box'](), solid='Solid')
+
+
 if __name__ == '__main__':
     unittest.main()

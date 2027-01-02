@@ -228,7 +228,11 @@ class Plain(rows187.Row):
             if head & 8:
                 out['extra'] = self.compact()
             if head & 0x10:
-                out['owner'] = self.compact()
+                # An object of another document owns it in a few parts. It is described and has no serial here.
+                if self.peek() == 0xe5:
+                    out['outside'] = self.plain_target()
+                else:
+                    out['owner'] = self.compact()
             if head & 0x40:
                 out['position'] = self.compact()
         self.need(self.frame(10) == end, 'link frame')
@@ -254,7 +258,7 @@ class Plain(rows187.Row):
                     self.p += 1
                     e['fb'] = True
                 e['to'] = self.plain_target()
-                if e.get('mark') == 9 and not isinstance(e['to'], dict):
+                if e.get('mark') == 9:          # by name, also of an object that is only described
                     e['via'] = self.word()
                 e['seen'] = self.compact()
                 entries.append(e)
@@ -486,7 +490,7 @@ class Writer:
             if head & 8:
                 out += number(k['extra'])
             if head & 0x10:
-                out += number(k['owner'])
+                out += self.target(k['outside']) if 'outside' in k else number(k['owner'])
             if head & 0x40:
                 out += number(k['position'])
         inner = b''

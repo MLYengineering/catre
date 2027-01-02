@@ -61,6 +61,11 @@ class Parts(unittest.TestCase):
                 self.assertTrue(found.get('opens_as_asked', not case.opens), key)
                 continue
             self.assertTrue(found['reads_back'], key)
+            if key in ('H1', 'H2'):
+                # Too rare for a recipe. Nothing else may be new than the kind of the Hole itself.
+                self.assertEqual({f.split(',')[0] for f in found['recipes']}, {"('new'"}, key)
+                self.assertEqual((len(found['recipes']), found['inputs_off_the_rule']), (2, 0), key)
+                continue
             # D3 repeats a feature that stands further back. Its pattern then names one whose result does not come in.
             self.assertEqual((found['recipes'], found['inputs_off_the_rule']), (["('rule', '', 'seed', 'Item is the feature whose result comes in')"] if key == 'D3' else [], 0), key)
 

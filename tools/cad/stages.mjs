@@ -1,5 +1,6 @@
 // After which operation does the program have another solid than CATIA? One line for each operation of the plan: its kind,
-// the volume of the program, and the stored volume next to it, with a mark where none is within 1e-5.
+// the volume of the program, and the stored volume next to it, with a mark where none is within 1e-5. Stored are the results of
+// the main body. Where these do not read, every solid of the part counts, and a hit can be chance.
 //
 //     node tools/cad/stages.mjs PART
 //
@@ -11,7 +12,8 @@ const ask = `import sys, json
 from catre import studio
 from tools import stored_steps
 raw = open(sys.argv[1], 'rb').read()
-print(json.dumps([studio.read(raw)[0], stored_steps.volumes(raw)]))`;
+chain = stored_steps.chain(raw)
+print(json.dumps([studio.read(raw)[0], chain if any(chain) else stored_steps.volumes(raw)]))`;
 
 // [[kind, volume or null, nearest stored volume or null, whether they agree]]
 export async function stages(plan, stored) {
