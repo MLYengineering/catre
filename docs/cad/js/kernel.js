@@ -849,10 +849,11 @@ export class Kernel {
           .map(([d, n, s, flip]) => ({ d: mul(this.axis(d, state).d, flip ? -1 : 1), n: Math.round(V(n, 'count')), s: V(s, 'spacing') }));
         need(dirs.length, 'a direction is needed');
         dirs.forEach(d => need(d.n >= 1 && d.n <= 200, 'between 1 and 200 instances fit in one direction'));
-        const shifts = [];
-        for (let j = 0; j < (dirs[1]?.n ?? 1); j++) for (let i = 0; i < dirs[0].n; i++) if (i || j) shifts.push(add(mul(dirs[0].d, i * dirs[0].s), dirs[1] ? mul(dirs[1].d, j * dirs[1].s) : [0, 0, 0]));
+        // The feature can stand anywhere in the grid: *Position of object in pattern*, counted from 1.
+        const shifts = [], at = [[f.at1, dirs[0]], [f.at2, dirs[1]]].map(([p, d]) => { const k = d ? Math.round(V(p || 1, 'position')) : 1; need(k >= 1 && k <= (d?.n ?? 1), 'the feature stands at one of the places of the pattern'); return k - 1; });
+        for (let j = 0; j < (dirs[1]?.n ?? 1); j++) for (let i = 0; i < dirs[0].n; i++) if (i !== at[0] || j !== at[1]) shifts.push(add(mul(dirs[0].d, (i - at[0]) * dirs[0].s), dirs[1] ? mul(dirs[1].d, (j - at[1]) * dirs[1].s) : [0, 0, 0]));
         need(shifts.length <= 400, 'more than 400 instances');
-        note({ dirs, shifts });
+        note({ dirs, shifts, ...(at[0] || at[1] ? { inside: at.map(k => k + 1) } : {}) });
         this.repeat(f, state, shifts.map(s => { const T = new this.oc.gp_Trsf(); T.SetTranslation(this.vec(s)); return T; }));
         return;
       }
@@ -860,8 +861,9 @@ export class Kernel {
         const x = this.axis(f.axis, state), n = Math.round(V(f.count, 'count'));
         need(n >= 2 && n <= 200, 'between 2 and 200 instances');
         const step = f.mode === 'step' ? V(f.angle, 'angle') : V(f.angle ?? 360, 'angle') / (Math.abs(V(f.angle ?? 360, 'angle')) >= 360 - 1e-9 ? n : n - 1);
-        const turns = Array.from({ length: n - 1 }, (_, i) => (i + 1) * step);
-        note({ axis: x, step, turns });
+        const at = Math.round(V(f.at1 || 1, 'position')) - 1; need(at >= 0 && at < n, 'the feature stands at one of the places of the pattern');
+        const turns = Array.from({ length: n }, (_, i) => (i - at) * step).filter((_, i) => i !== at);
+        note({ axis: x, step, turns, ...(at ? { inside: [at + 1] } : {}) });
         this.repeat(f, state, turns.map(a => { const T = new this.oc.gp_Trsf(); T.SetRotation(new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), a * Math.PI / 180); return T; }));
         return;
       }

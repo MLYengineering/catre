@@ -54,6 +54,11 @@ fine measure of volumes and what a pattern repeats.
 to the end, and 540 of them are shown to be right.** In part 125, the modeller reports an error in 46. Of the five that differ one is a pattern and two are chamfers, all three
 mended since. One is equal but for a single point of an edge, and one is right by hand and not by its displayed mesh.
 
+**At 87a5ed0 ([#175](https://github.com/MLYengineering/catre/pull/175)): 360 completely, 349 right, and 235 imported solids, 234 right. Together 595 of 823 open to the end, and 583 of them are
+shown to be right.** Three are not the same and nine have no verdict. In part 91, the modeller reports an error in 36, no feature is read in 85, 16 are refused or gave no answer. 42 more than at
+28b6781 and none lost: imported solids as thin as CATIA works, the finished sketch that CATIA keeps ([H-248](../formats/h248.md)), and names of faces. What was right at e863867 was not
+asked again after the last two changes.
+
 **What came with the count at 81b4ae6:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
 

@@ -90,7 +90,8 @@ export const SHOWN = { turn: true };
 const off = (d, i, far) => Math.hypot(...d.filter((_, k) => k !== i)) * Math.abs(far);
 // One straight row along X or Y, with its sense and a positive step, and a second one beside it along Y or Z.
 // An edge that only nearly runs there gives no row.
-export function lineOf({ dirs }) {
+export function lineOf({ dirs, inside }) {
+  if (inside) return null;                          // behind its first place it is read, and written as copies
   const long = dirs.filter(d => d.n > 1); if (!long.length) return null;
   const rows = long.map(({ d, n, s }) => { const i = [0, 1, 2].find(i => off(d, i, 1) < 1e-4 && off(d, i, n * s) < 1e-7); return i === undefined || Math.abs(s) < 1e-3 ? null : { i, sense: Math.sign(d[i] * s), n, step: clean(Math.abs(s)) }; });
   if (rows.includes(null)) return null;
@@ -98,11 +99,11 @@ export function lineOf({ dirs }) {
   return { axis: 'XY'[a.i], sense: a.sense, count: a.n, step: a.step, ...(b ? { dir2: [0, 1, 2].map(k => k === b.i ? b.sense : 0), count2: b.n, step2: b.step } : {}) };
 }
 // A ring about an axis of the origin. A partial one has a step, to the right about that axis.
-export function ringOf({ axis, step, turns }) {
+export function ringOf({ axis, step, turns, inside }) {
   const count = turns.length + 1, i = [0, 1, 2].find(i => off(axis.d, i, 1) < 1e-10);
   if (i === undefined || Math.hypot(...cross(axis.o, axis.d)) > 1e-9) return null;
   if (Math.abs(Math.abs(step * count) - 360) < 1e-9) return { axis: 'XYZ'[i], count };
-  return SHOWN.turn && Math.abs(step) >= 1e-3 && Math.abs(step * (count - 1)) < 360 - 1e-9 ? { axis: 'XYZ'[i], count, step: clean(step * Math.sign(axis.d[i])) } : null;
+  return !inside && SHOWN.turn && Math.abs(step) >= 1e-3 && Math.abs(step * (count - 1)) < 360 - 1e-9 ? { axis: 'XYZ'[i], count, step: clean(step * Math.sign(axis.d[i])) } : null;
 }
 // The copies in the order of CATIA: all features of one place, then the next place (H-196).
 export const placeByPlace = (lists, moves, copy) => moves.flatMap((T, i) => lists.flatMap(list => copy(list, T, i)));
@@ -538,8 +539,8 @@ export function toFeatures(plan) {
       // A direction that is no axis of the origin is the normal of a plane.
       const way = (d, one) => { const k = one ? null : ['X', 'Y', 'Z'].find((_, i) => Math.abs(Math.abs(d[i]) - 1) < 1e-9); return k ? [k, d['XYZ'.indexOf(k)] < 0] : [fixed([0, 0, 0], d), false]; };
       const [dir1, flip1] = op.dir ? way(op.dir) : [op.axis, op.sense < 0], [dir2, flip2] = op.dir2 ? way(op.dir2) : ['', false];
-      out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1, flip1, count1: op.count, step1: op.step, dir2, ...(flip2 ? { flip2 } : {}), count2: op.count2 || 1, step2: op.step2 || 20, ...(op.anew ? { specs: true } : {}) }
-        : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }), ...(op.anew ? { specs: true } : {}) }); return;
+      out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1, flip1, count1: op.count, step1: op.step, dir2, ...(flip2 ? { flip2 } : {}), count2: op.count2 || 1, step2: op.step2 || 20, ...(op.at ? { at1: op.at[0], at2: op.at[1] } : {}), ...(op.anew ? { specs: true } : {}) }
+        : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }), ...(op.at ? { at1: op.at } : {}), ...(op.anew ? { specs: true } : {}) }); return;
     }
     // A thread starts at the face that limits it.
     if (op.kind === 'thread') {

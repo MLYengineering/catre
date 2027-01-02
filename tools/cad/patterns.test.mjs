@@ -66,3 +66,12 @@ test('a plan with patterns comes back as patterns of the document', () => {
 test('a pattern of the whole body stays one', () => {
   for (const [f, n] of [[row({ features: [], count1: 2, step1: 200 }), 2], [row({ features: [], dir1: 'Y', flip1: true, count1: 3, step1: 300 }), 3]]) { const q = plan([...plate(-45, 10), f]), o = q.ops.at(-1); assert.equal(kinds(q.ops), 'pad hole rectpattern'); assert.deepEqual(o.features, []); near(q.v, n * (PLATE - bore)); }
 });
+test('the feature can stand at any place of its pattern', () => {
+  const place = (more, want) => { const b = K0.build({ features: [...plate(0, 0), { id: 'C', type: 'rectpattern', name: 'C', features: ['H'], dir1: 'X', count1: 3, step1: 12, ...more }], parameters: [] }); assert.deepEqual(b.errors, {}); assert.deepEqual(b.state.seen.C.shifts.map(s => s.map(x => Math.round(x))), want); return b; }, K0 = new Kernel(oc);
+  place({ at1: 2 }, [[-12, 0, 0], [12, 0, 0]]); place({ at1: 3 }, [[-24, 0, 0], [-12, 0, 0]]); place({}, [[12, 0, 0], [24, 0, 0]]);
+  place({ count1: 2, at1: 2, dir2: 'Y', count2: 2, step2: 10, at2: 1 }, [[-12, 0, 0], [-12, 10, 0], [0, 10, 0]]);
+  assert.match(Object.values(K0.build({ features: [...plate(0, 0), { id: 'C', type: 'rectpattern', name: 'C', features: ['H'], dir1: 'X', count1: 3, step1: 12, at1: 4 }], parameters: [] }).errors)[0], /one of the places/);
+  // The writer has no row of it that it could copy, so the copies go out one by one.
+  const q = plan([...plate(0, 0), { id: 'C', type: 'rectpattern', name: 'C', features: ['H'], dir1: 'X', count1: 3, step1: 12, at1: 2 }]); assert.equal(kinds(q.ops), 'pad hole hole hole'); near(q.v, PLATE - 3 * bore);
+  const back = toFeatures({ name: 'T', operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: { circle: [0, 0, 40] } }, { kind: 'hole', name: 'B', x: 0, y: 0, diameter: 4, depth: null }, { kind: 'rectpattern', name: 'R', axis: 'X', sense: 1, count: 3, step: 12, at: [2, 1] }] }); assert.deepEqual([back.at(-1).at1, back.at(-1).at2], [2, 1]);
+});
