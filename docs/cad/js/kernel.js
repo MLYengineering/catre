@@ -142,11 +142,28 @@ export class Kernel {
   join(names, also, i, name, more) { const all = [name, ...more]; if (!names[i]) names[i] = all.shift(); const rest = all.filter(n => n !== names[i]); if (rest.length) also[i] = [...new Set([...(also[i] || []), ...rest])]; }
   sources(body) { return this.faces(body.shape).map((shape, i) => ({ shape, name: body.names[i], more: body.also?.[i] })); }
 
+  // The modeller can lose a whole piece of a union and say nothing, and where walls fall together exactly it can give a broken solid.
+  // So every result is held against what went in, and another way is taken where it does not fit.
   boolean(kind, body, tools, prefix) {
+    if (kind === 'Common' || !tools.length) return this.combined(kind, body, tools, prefix);
+    const all = [body, ...tools], parts = all.map(b => Math.abs(this.volume(b.shape))), big = Math.max(...parts), slack = 1e-6 * (1 + big), beyond = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a.shape, b.shape).Shape()));
+    const lost = made => {
+      const v = Math.abs(this.volume(made.shape)); if (kind === 'Cut') return v > parts[0] + slack; if (v < big - slack || v > parts.reduce((a, b) => a + b) + slack) return true;
+      const k = parts.indexOf(big); return v < big + slack && all.some((b, i) => i !== k && beyond(b, all[k]) > 10 * slack);          // no larger than the largest, though another one sticks out of it
+    };
+    let first = null, why = null;
+    for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }]) {
+      let made; try { made = this.combined(kind, body, tools, prefix, how); } catch (e) { why ??= e; if (!first && !Object.keys(how).length && !/cannot be combined/.test(e.message)) throw e; continue; }
+      if (lost(made)) continue; if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
+    }
+    if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
+  }
+  combined(kind, body, tools, prefix, { fuzzy, turned } = {}) {
     const Op = this.oc[`BRepAlgoAPI_${kind}`];
     const op = new Op();
-    op.SetArguments(this.list([body.shape]));
-    op.SetTools(this.list(tools.map(t => t.shape)));
+    op.SetArguments(this.list(turned ? tools.map(t => t.shape) : [body.shape]));
+    op.SetTools(this.list(turned ? [body.shape] : tools.map(t => t.shape)));
+    if (fuzzy) op.SetFuzzyValue(fuzzy);
     op.SetRunParallel(false);
     op.Build();
     if (op.HasErrors()) throw new Error('the solids cannot be combined');
@@ -513,8 +530,14 @@ export class Kernel {
     pts.push([0, depth + (v ? r / Math.tan(rad(v)) : 0)]); names.push('bottom');
     return { pts, names };
   }
+  // In a hollow round face the rim lies in front of the start of the hole. CATIA takes away what stands there within the hole or its head.
+  lift(f, at, d, V) {
+    const wide = ['simple', undefined].includes(f.holeType) ? V(f.diameter) / 2 : ['counterbored', 'counterdrilled'].includes(f.holeType) ? V(f.headDiameter) / 2 : 0, b = this.now; if (!wide || !b) return 0;
+    for (const q of this.topology(b).faceInfo) { if (q.kind !== 'cylinder' || !q.hollow || !(q.r > wide)) continue; const w = sub(at, q.o), out = sub(w, mul(q.d, dot(w, q.d))); if (Math.abs(Math.hypot(...out) - q.r) < 1e-5 && dot(unit(out), d) > 1 - 1e-9) return q.r - Math.sqrt(q.r ** 2 - wide ** 2) + 1e-3; }
+    return 0;
+  }
   holeTool(f, at, d, depth, V, tag) {
-    const { pts, names } = this.holeProfile(f, depth, V);
+    const { pts, names } = this.holeProfile(f, depth, V), up = this.lift(f, at, d, V); if (up) pts.forEach(p => { if (p[1] === 0) p[1] = -up; });
     const x = unit(cross(d, Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
     const P = ([r, z]) => this.pnt(add(add(at, mul(x, r)), mul(d, z)));
     const w = new this.oc.BRepBuilderAPI_MakeWire(), edges = [];
@@ -620,7 +643,10 @@ export class Kernel {
           const b = this.box(body().shape);
           depth = 1;
           for (let i = 0; i < 8; i++) depth = Math.max(depth, dot(sub([b[i & 1][0], b[i >> 1 & 1][1], b[i >> 2 & 1][2]], sk.frame.o), d) + 1);
+          // A head can be as deep as the part, and a hole that meets nothing leaves the part as it is.
+          const head = ['counterbored', 'countersunk', 'counterdrilled'].includes(f.holeType) ? V(f.headDepth) + (f.holeType === 'counterdrilled' ? (V(f.headDiameter) - V(f.diameter)) / 2 / Math.tan(V(f.headAngle) * Math.PI / 360) : 0) : 0; depth = Math.max(depth, head + 1);
         } else depth = V(f.limit?.value, 'depth');
+        this.now = state.body;
         const at = centres.map(c => to3(sk.frame, ...c));
         let tools = at.map((p, i) => this.holeTool(f, p, d, depth, V, i + 1)), more = {};
         if (next) {

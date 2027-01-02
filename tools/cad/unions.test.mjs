@@ -1,0 +1,25 @@
+// node --test tools/cad/unions.test.mjs
+// What the modeller gives back is held against what went in, and holes do what CATIA's do on a hollow wall and where nothing is in their way.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Kernel, oc, lib } from './load.mjs';
+const { toFeatures } = await lib('plan'), PI = Math.PI, rect = (x, y, w, h) => ({ points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], edges: [['line'], ['line'], ['line'], ['line']] });
+const block = (to = 20, more) => ({ kind: 'pad', name: 'A', plane: 'XY', from: 0, to, profile: rect(-30, -20, 60, 40), ...more }), BESIDE = { ...block(50), name: 'C', from: 10, profile: rect(0, 0, 60, 40) };
+const built = (ops, K = new Kernel(oc)) => { const b = K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] }); return { errors: Object.values(b.errors), v: b.state.body ? K.volume(b.state.body.shape) : 0 }; }, near = (got, want) => { assert.deepEqual(got.errors, []); assert.ok(Math.abs(got.v - want) < 1e-6 * want, `${got.v} against ${want}`); };
+const faulty = give => { const K = new Kernel(oc), real = K.combined.bind(K); K.combined = (kind, body, tools, prefix, how = {}) => give(kind, body, tools, how) ?? real(kind, body, tools, prefix, how); return K; };
+test('a union that gives back one of the two is taken another way', () => {
+  const want = 48000 + 96000 - 30 * 20 * 10; near(built([block(), BESIDE]), want);
+  for (const lost of [(b, t) => t[0], b => b]) near(built([block(), BESIDE], faulty((kind, b, t, how) => kind === 'Fuse' && !Object.keys(how).length ? { ...lost(b, t) } : null)), want);
+  assert.match(built([block(), BESIDE], faulty((kind, b, t) => kind === 'Fuse' ? { ...t[0] } : null)).errors[0], /loses a piece/);
+});
+test('a piece that lies inside the other one adds nothing, and that is right', () => near(built([block(), { ...block(15), name: 'C', from: 5, profile: rect(-5, -5, 10, 10) }]), 48000));
+test('on a hollow wall a hole takes what stands in front of its start, within its head', () => {
+  const front = r => { let s = 0; const n = 20000; for (let i = 0; i < n; i++) { const y = -r + (i + .5) * 2 * r / n; s += (20 - Math.sqrt(400 - y * y)) * 2 * Math.sqrt(r * r - y * y) * 2 * r / n; } return s; };
+  assert.ok(Math.abs(front(6) - 25.742) < 1e-3);                  // what CATIA takes more in a public part with a head of 12 in a hollow of 20
+  const ring = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 60, profile: { circle: [0, 0, 40] }, inner: [{ circle: [0, 0, 20] }] }, hole = { kind: 'hole', name: 'H', plane: 'frame', frame: [[20, 0, 30], [0, 1, 0], [0, 0, 1]], x: 0, y: 0, diameter: 6.647, depth: 12, down: false }, full = PI * 1200 * 60, r = 6.647 / 2;
+  near(built([ring, hole]), full - PI * r * r * 12 - front(r)); near(built([ring, { ...hole, counterbore: [12, 5] }]), full - PI * (36 * 5 + r * r * 7) - front(6));
+});
+test('a hole that meets nothing leaves the part, and a head can be deeper than the part', () => {
+  const hole = { kind: 'hole', name: 'H', x: 0, y: 0, diameter: 6, depth: null, counterbore: [15, 5] };
+  near(built([block(), { ...hole, plane: 'frame', frame: [[0, 0, 25], [1, 0, 0], [0, 1, 0]], down: false }]), 48000); near(built([block(4), hole]), 9600 - PI * 56.25 * 4);
+});
