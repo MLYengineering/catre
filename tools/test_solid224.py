@@ -466,6 +466,21 @@ class Lumps(unittest.TestCase):
         with self.assertRaisesRegex(brep206.Open, 'a volume inside another one'):
             volume([big, inner], [[0], [1]])
 
+    def test_a_layer_as_thin_as_the_corners_are_exact(self):
+        """Two public designs hold a body that comes to -0.0000078 mm3, a layer 0.001 mm thick beside larger ones."""
+        raw = part('native/K5_13')
+        whole, integrate = studio.solid(raw)['volume'], brep206.Shape.integrate
+        for v, found in ((-7.8e-6, True), (-2e-5, False), (-5.0, False)):
+            def measured(shape):
+                out = integrate(shape)
+                return dict(out, shells={t: v for t in out['shells']}, volume=whole)
+            with self.subTest(v=v), mock.patch.object(brep206.Shape, 'integrate', measured):
+                if found:
+                    self.assertEqual(studio.solid(raw)['volume'], whole)
+                else:
+                    with self.assertRaisesRegex(studio.Refused, 'inside out'):
+                        studio.solid(raw)
+
 
 class Names(unittest.TestCase):
     """A face of an imported solid has a number of its maker for a name. The history says which face that is."""
