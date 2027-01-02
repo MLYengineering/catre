@@ -163,7 +163,7 @@ class Refused(unittest.TestCase):
     def test_shapes(self):
         b = box(40, 30, 20)
         self.refused('once each way', b._replace(faces=b.faces[:-1]))
-        self.refused('surface sphere', b._replace(faces=[(b.faces[0][0]._replace(kind='sphere'), b.faces[0][1]), *b.faces[1:]]))
+        self.refused('surface spiral', b._replace(faces=[(b.faces[0][0]._replace(kind='spiral'), b.faces[0][1]), *b.faces[1:]]))
         self.refused('', b._replace(faces=[(b.faces[0][0], [b.faces[0][1][0][::-1]]), *b.faces[1:]]))
         two = moved(box(1, 1, 1), (60, 0, 0))
         name = lambda k: ('two', k)
