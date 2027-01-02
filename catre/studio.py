@@ -1198,6 +1198,9 @@ def _with_words(spec, words):
     return spec[:cut.directory]+graft172.framed(2, body)+spec[cut.dictionary_end:]
 
 
+BLOCK = 8                          # features that move into a large part together, or the root of their number
+
+
 def _specification(plan, told=None):
     told = [] if told is None else told
     from tools import graft172
@@ -1216,17 +1219,38 @@ def _specification(plan, told=None):
         step = ops[0]['name']
         raw = _base(ops[0])
         names = {'Pad_Block': ops[0]['name'], 'Profile_1': 'Sketch.'+ops[0]['name']}
+        # Each step reads all that is there, several times. So in a large part the features come in blocks: each block is built
+        # behind the first feature alone, and then moves into the part as one.
+        start, block, behind = raw, [], []
+        size = max(BLOCK, int(len(ops)**.5)) if len(ops) > 2*BLOCK else 1
+
+        def home():
+            nonlocal raw, block
+            if behind:
+                raw = _moved(raw, block, list(behind), {})
+                behind.clear()
+            block = start
+        home()
         for n, op in enumerate(ops[1:], 2):
             step = op['name']
             if op['kind'] == 'body':
+                home()
                 raw = body224.begin(raw, f'Body_{n}')
                 names[f'Body_{n}'] = op['name']
                 continue
             donor, feature, sketch = _feature(op, top)
-            raw = _moved(raw, donor, feature, {feature: f'Step_{n}', **({sketch: f'Profile_{n}'} if sketch else {})})
+            called = {feature: f'Step_{n}', **({sketch: f'Profile_{n}'} if sketch else {})}
+            if size == 1:
+                raw = _moved(raw, donor, feature, called)
+            else:
+                block = _moved(block, donor, feature, called)
+                behind.append(f'Step_{n}')
+                if len(behind) == size:
+                    home()
             names[f'Step_{n}'] = op['name']
             if sketch:
                 names[f'Profile_{n}'] = 'Sketch.'+op['name']
+        home()
         step = None
         raw = _renamed(raw, names)
         raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan))))

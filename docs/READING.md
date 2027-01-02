@@ -37,7 +37,11 @@ constraints of sketches are taken over and 99 left out, in 423 designs.
 to the end, and 517 of them are shown to be right.** In part 142, the modeller reports an error in 47, no feature is read in 84, and 18 are refused or gave no answer.
 Eleven gave none within 90 seconds. They hold 1 to 6 MB. Given 400 seconds, five of them still did not end. No part fell back.
 
-**What came after this count:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
+**At 81b4ae6 ([#159](https://github.com/MLYengineering/catre/pull/159)): 320 completely, 305 right, 7 not the same, 8 without a verdict, and 220 imported solids, 219 right. Together 540 of 823 open
+to the end, and 524 of them are shown to be right.** In part 129, the modeller reports an error in 49, no feature is read in 81, 17 are refused or gave no answer. Seven stopped
+with an error of the program, formulas that lead into another document. They open again since [#163](https://github.com/MLYengineering/catre/pull/163), which this count does not hold.
+
+**What came with this count:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
 
 **What came after the count at fcd3bad:** the cause of three of the nine wrong ones, of 16 parts that only a thread stopped, and the
