@@ -4,6 +4,8 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+[H-262](../formats/h262.md) · In 246 R21 files, two of four duplicate source matches are distinguishable by their begin limits. Six linked nested names share a single pattern. A right-hand Fillet in R24 contradicts a rule extrapolated from R21.
+
 [H-258](../formats/h258.md) · Two chamfers and a fillet. The selected edge followed a 6 → 9 mm edit in four generated plans even though the sketch element number changed. A wrong pick had equal volume. The direct writer now retains equal legs without an explicit side.
 
 ## January 2027 reading guide
