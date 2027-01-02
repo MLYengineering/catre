@@ -5,7 +5,7 @@
     python3 -m tools.session225 expect               the targets, from formulas alone
 
 Nothing here has run in CATIA. The targets do not come from the writer: they are sums of simple bodies, written
-out below. `build` refuses a part that does not read back as its design or leaves what public parts hold.
+out below. `build` tells where a part does not read back as its design or leaves what public parts hold.
 """
 import argparse
 from dataclasses import dataclass, field
@@ -126,7 +126,7 @@ def ring(r):
 
 
 def cases():
-    b = dict(operations=(PLATE, WELL), before=well(8), block='B')
+    b = dict(operations=(PLATE, WELL), before=well(8), block='B', wrong={plate[0]: 'the Pocket was not built'})
     bottom = [dict(feature='Block', face='end'), side('Block', [-30, -30], [30, -30])]
     bore = dict(kind='hole', name='Bore', x=18, y=0, diameter=6, depth=None)
     out = [
@@ -149,7 +149,8 @@ def cases():
              total((1, block), (-1, rod(8, 5, 5, 9, 15))), decides='a second body is built and taken away'),
     ]
     higher = dict(edit=('Pad_Block', 'height', 16, 22))
-    taller = dict(edit=('Ring', 'height', 30, 35), after=tube(20, 12, 35), block='R', operations=())
+    taller = dict(edit=('Ring', 'height', 30, 35), after=tube(20, 12, 35), block='R', operations=(),
+                  wrong={rod(0, 0, 0, 20, h)[0]: 'a full disc, the inner outline is lost' for h in (30, 35)})
     grown = dict(edit=('Width', 'value', 60, 66))
     out += [
         Case('A0', 'L1_block', (), ladder(16), opens=ladder(16), source='file', after=ladder(22), decides='the control: a file CATIA took before, in the same session', **higher),
