@@ -2,7 +2,6 @@
 
     python3 -m tools.free249 survey        every shown solid of R21 with such faces or edges, written anew and compared. Needs the
                                            index of tools.corpus187. In parts with --every 4 --first 0
-    python3 -m tools.free249 natives       what natives of R21 put there, the counts of formats/h249.md
 
 A caller gives an edge as it lies in space. Here it is laid into the chart of both faces. Where it runs straight there, as on the
 rim of a patch or around a sphere, it is a line of class 18. Else it is a curve of class 20: knots, and at each of them the place
@@ -138,15 +137,21 @@ def smooth(s, rough):
                 s = _lanes(s)
                 s = s if k == 0 else turned(s)
         return s
-    # Lanes first for one direction at some places of the other, which gives the knots. Then the net of all.
-    (lo, hi), (low, top) = s.domain[:2], s.domain[2:]
+    return woven(s, s.knots)
+
+
+def woven(s, knots, even=False):
+    """The same for any surface with `at` and `partials`, between the first and the last of its knots in both directions.
+
+    `even`: its chart is in mm already and stays. Lanes first for one direction at some places of the other, which gives the new knots. Then the net of all."""
+    (lo, *_, hi), (low, *_, top) = knots
     at = lambda k, t, x: s.at(t, x) if k == 0 else s.at(x, t)
     cuts, backs = [], []
     for k in (0, 1):
         a, b = ((low, top), (lo, hi))[k]
         beside = [a+(b-a)*x for x in (0., .04, .13, .25, .37, .5, .63, .75, .87, .96, 1.)]
         pace = lambda t: fsum(sqrt(dot(d, d)) for d in (s.partials(*((t, x) if k == 0 else (x, t)))[k] for x in beside[1:-1]))/9
-        places, back = paced(s.knots[k], pace)
+        places, back = (knots[k], lambda t: t) if even else paced(knots[k], pace)
         found, _ = quintic(lambda t: [x for y in beside for x in at(k, back(t), y)], places, FIT/3, 200)
         cuts.append(found)
         backs.append(back)
@@ -156,18 +161,18 @@ def smooth(s, rough):
     for lane in lanes:
         held = {y: lane[3*n:3*n+3] for n, y in enumerate(grid)}
         rows.append(quintic(lambda t: held[t], cuts[1], None)[1])
-    out = _made(cuts, [[(*p, 1.) for p in row] for row in rows], s, True)
+    out = _made(cuts, [[(*p, 1.) for p in row] for row in rows])
     for x in (.11, .29, .5, .71, .89):
         for y in (.17, .5, .83):
-            a, b = cuts[0][-1]*x, cuts[1][-1]*y
+            a, b = (q[0]+(q[-1]-q[0])*z for q, z in zip(cuts, (x, y)))
             need(dist(out.at(a, b), s.at(backs[0](a), backs[1](b))) < FIT, 'both directions at once miss it')
     return out
 
 
-def _made(knots, poles, s, new):
+def _made(knots, poles, s=None):
     each = lambda row: tuple(k for i, k in enumerate(row) for _ in range(6 if i in (0, len(row)-1) else 3))
-    flats = each(knots[0]), each(knots[1]) if new else s.flat[1]
-    return replace(s, degree=(5, 5 if new else s.degree[1]), flat=flats, poles=tuple(map(tuple, poles)), domain=(knots[0][0], knots[0][-1], knots[1][0], knots[1][-1]), knots=tuple(map(tuple, knots)))
+    return freeform216.Patch(0, (5, s.degree[1] if s else 5), (each(knots[0]), s.flat[1] if s else each(knots[1])), tuple(map(tuple, poles)),
+                             (knots[0][0], knots[0][-1], knots[1][0], knots[1][-1]), tuple(map(tuple, knots)))
 
 
 def _lanes(s):
@@ -184,7 +189,21 @@ def _lanes(s):
         return out
     places, back = paced(s.knots[0], lambda t: fsum(sqrt(dot(d, d)) for _, d in both(t))/n)
     knots, lanes = quintic(lambda t: [x for p, _ in both(back(t)) for x in p], places, FIT/3, 200)
-    return _made((knots, s.knots[1]), [[(*(w*x for x in lane[3*j:3*j+3]), w) for j, w in enumerate(c)] for lane in lanes], s, False)
+    return _made((knots, s.knots[1]), [[(*(w*x for x in lane[3*j:3*j+3]), w) for j, w in enumerate(c)] for lane in lanes], s)
+
+
+def taken(s, loops):
+    """A patch for a face on another free surface that is read, such as a rolling ball or a sweep: the part of it that the face needs.
+
+    `loops`: (chart curve, from, to) of every edge."""
+    knots = []
+    for k, (lo, hi) in enumerate(reach([[(None, True, c, a, b) for c, a, b in loops]])):
+        need(hi-lo > TOLERANCE, 'a face without width')
+        knots.append((lo, *(x for x in sorted({*s.breaks[k]}) if lo+1e-6 < x < hi-1e-6), hi))
+    try:
+        return woven(s, knots, True)
+    except Open as why:
+        raise Open(f'surface {brep206.NAMES[s.kind]}, and no patch follows it: {why}') from None
 
 
 def plain(s, outside):
@@ -330,9 +349,15 @@ class Way:
 
 # An edge in a chart ------------------------------------------------------------------------------
 
-def seek(s, p, at):
-    """The point of a patch next to p, from a guess. Gauss and Newton, held inside of the chart."""
-    (lo, hi), (low, top) = s.domain[:2], s.domain[2:]
+def room(chart):
+    """Where an edge may run in the chart of a patch: the tolerance beyond its rim, but not where that is one point."""
+    shut = {(k, way) for k, _, way, _ in chart.tips}
+    return tuple(x if (i//2, way) in shut else x+way*TOLERANCE for i, (x, way) in enumerate(zip(chart.s.domain, (-1, 1, -1, 1))))
+
+
+def seek(s, p, at, bounds):
+    """The point of a patch next to p, from a guess. Gauss and Newton, held inside of the bounds."""
+    (lo, hi), (low, top) = bounds[:2], bounds[2:]
     u, v = min(hi, max(lo, at[0])), min(top, max(low, at[1]))
     for _ in range(50):
         here, du, dv = s.derive(u, v)
@@ -355,7 +380,7 @@ def seek(s, p, at):
     return u, v
 
 
-def nearest(s, p, grid):
+def nearest(s, p, grid, bounds):
     """The same without a guess. `grid` keeps the points that are tried first."""
     if not grid:
         (lo, hi), (low, top) = s.domain[:2], s.domain[2:]
@@ -363,7 +388,7 @@ def nearest(s, p, grid):
         grid += [(s.at(u, v), (u, v)) for u in (lo+(hi-lo)*i/(n-1) for i in range(n)) for v in (low+(top-low)*j/(m-1) for j in range(m))]
     best = None
     for _, at in sorted(grid, key=lambda q: dist(q[0], p))[:5]:
-        found = seek(s, p, at)
+        found = seek(s, p, at, bounds)
         far = dist(s.at(*found), p)
         if best is None or far < best[0]:
             best = far, found
@@ -402,7 +427,9 @@ class Trace:
                 self._next(out, last, t)
                 last = t
         self.rows = [(t, *out[t]) for t in sorted(out)]
-        self._straight()
+        self._straight(FLAT)
+        if any(self.tips) and self.pace is None:    # natives say so up to some 1e-5 mm beside it
+            self._straight(TOLERANCE/2)
         for end, t, k in ((self.tips[0], self.marks[0], 0), (self.tips[1], self.marks[-1], -1)):
             if end:
                 # There one point has every place along the closed side. Only a curve that runs straight into it says which.
@@ -424,14 +451,14 @@ class Trace:
         else:
             out[t] = found
 
-    def _straight(self):
+    def _straight(self, close):
         """Is it a line of the chart? Then `still` is the coordinate that stays, or None for a line askew."""
         rows = self.rows
         for k in (1, 0):
             held = [q[1+k] for q in rows]
-            if max(held)-min(held) < FLAT and abs(rows[-1][2-k]-rows[0][2-k]) > FLAT:
+            if max(held)-min(held) < close and abs(rows[-1][2-k]-rows[0][2-k]) > FLAT:
                 value = (max(held)+min(held))/2
-                value = next((x for x in self.chart.lines[k] if abs(x-value) < FLAT), value)
+                value = next((x for x in self.chart.lines[k] if abs(x-value) < close), value)
                 ends = [q[2-k] for q in rows]
                 if all((b-a)*(ends[-1]-ends[0]) > 0 for a, b in zip(ends, ends[1:])):
                     self.pace, self.still = 'line', k
@@ -666,6 +693,8 @@ def face(body, i):
         if not askew:
             break
     if best is None:
+        off = [w for w in why if 'does not lie on' in w]
+        need(not off, off and off[0])
         if any('do not run' in w for w in why):
             raise Open(f'the loops of face {i} do not run as its side says, or it is more than half of its sphere. Cut it in two then')
         raise Open(f'{why[0]}, and about every other axis of the sphere too' if len(set(why)) > 1 else why[0])
@@ -900,6 +929,7 @@ def fit(way, traces, pace, beside, surfaces):
             m = a+(b-a)*x
             if beside:
                 t0, t1, t = (beside[0][1](q) for q in (a, b, m))
+                need(t0 != t1, f'edge {way.name} stands still in a chart')
             else:
                 t0, t1, t = 0., size, length(way, pace, a, m)
             for c, s, p, q in zip(traces, surfaces, row(a), row(b)):
@@ -991,8 +1021,8 @@ def reach(loops):
     seen = []
     for c, a, b in ((c, a, b) for row in loops for _, _, c, a, b in row):
         seen += [c.at(a), c.at(b)]
-        if c.kind == JET:
-            seen += [c.at(p+(q-p)*k/8) for p, q in zip(c.knots, c.knots[1:]) for k in range(8)]
+        if c.kind != LINE:
+            seen += [c.at(p+(q-p)*k/8) for p, q in c.pieces(a, b) for k in range(8)]
     return tuple((min(p[k] for p in seen), max(p[k] for p in seen)) for k in (0, 1))
 
 
@@ -1235,3 +1265,110 @@ def fill(chart, rim, sag, normal):
         if not more:
             break
     return [tuple((*back(*points[i][:2]), points[i][2]) for i in (a, b, c)) for (a, b), c in across.items() if a < b and a < c]
+
+
+# Against public parts --------------------------------------------------------------------------------------
+
+def beside(book, h, made):
+    """The records of a native body against those that were written from its plain data, as counts.
+
+    Of each sphere and patch whether the bytes are the same, and of each edge the classes of its curves and of what ties them."""
+    again, _ = body232.read(made)
+    out = Counter()
+    faces = [f for fs in h.solid.shells.values() for f in fs]
+    for f, tag in zip(faces, made.faces):
+        s = h.surfaces[f.tag]
+        if s.kind in (SPHERE, PATCH):
+            mine, theirs = again.get(brep206.refs(again.get(tag+1))[0][0]), book.get(s.tag)
+            name = brep206.NAMES[s.kind]
+            out[name] += 1
+            if s.kind == PATCH:
+                out['patch, the same bytes'] += mine.data == theirs.data
+                out['patch that goes on beyond its knots'] += any(freeform216.axis(theirs.data, 0)[5:]) or theirs.data[-76:-4].count(0) != 72
+            else:
+                out['sphere, the same axis'] += mine.data[:104] == theirs.data[:104]
+    word = {LINE: 'line', CIRCLE: 'circle', JET: 'quintic', 0x21: 'spline', 0x1d: 'great circle', 0x1a: 'ellipse'}
+
+    def classes(b, e):
+        tag, names = brep206.in_space(b, e)
+        d = b.get(tag).data[brep206.refs(b.get(tag))[1]:]
+        return ' and '.join(sorted(word.get(b.get(n).kind, 'other') for n in names))+f', tied by {b.get(tag).kind:02X} form {d[1] if len(d) > 1 else 0}'
+    for name, e in h.solid.edges.items():
+        try:
+            out['edge: '+classes(book, e)+' -> '+classes(again, brep206.edge(again, made.edges[name]+1))] += 1
+        except Open:
+            out['edge that no record states in space'] += 1
+    return out
+
+
+def _again(row, most=3):
+    """Each solid that a public part shows, taken as plain data and written anew."""
+    from tools import corpus187
+    out = []
+    try:
+        cgm, _, past = brep206.extents((corpus187.WORK/row['file']).read_bytes())
+        book = brep206.walk(cgm)
+        tags = brep206.current(book, past)
+    except (ValueError, LookupError, struct.error):
+        return row['design_number'], row['producer'], out
+    for tag in tags[:most]:
+        try:
+            h = brep206.shape(book, brep206.solid(book, tag))
+        except Open as why:
+            out.append(dict(state='not read', why=str(why)))
+            continue
+        said = dict(faces=len(h.surfaces), kinds=sorted({brep206.NAMES[s.kind] for s in h.surfaces.values()}),
+                    plain=all(c.kind in (LINE, CIRCLE) for c in h.curves.values()))
+        try:
+            made = body232.write(body232.neutral(h))
+            off, own = body232.same(h, body232.read(made)[1]), h.integrate()
+            out.append(dict(said, state='written', off=off, unsure=own['spread']/own['volume'], stated=max(brep206._slack(book, e) for e in h.solid.edges.values()),
+                            records=dict(beside(book, h, made))))
+        except Open as why:
+            out.append(dict(said, state='refused', why=str(why)))
+    return row['design_number'], row['producer'], out
+
+
+def survey(every=1, first=0, most=200_000, workers=2):
+    """Solids of public designs of R21, one save of each, written anew: how many come out, how far off, and why the others do not."""
+    from multiprocessing import Pool
+    rows = [r for r in body232.last() if r['bytes'] <= most and r['release'] == 'R21'][first::every]
+    with Pool(workers) as pool:
+        return summary(pool.map(_again, rows, chunksize=1))
+
+
+def summary(got):
+    import re
+    count, why, records, who = defaultdict(Counter), Counter(), Counter(), defaultdict(set)
+    for design, producer, solids in got:
+        for x in solids:
+            kinds = set(x.get('kinds', ()))
+            group = 'not read' if x['state'] == 'not read' else 'planes, cylinders, cones and tori with lines and circles' if x['plain'] and kinds <= {'plane', 'cylinder', 'cone', 'torus'} else \
+                'with other surfaces that became patches' if kinds-set(body232.CODES) else 'with spheres or patches' if kinds & {'sphere', 'patch'} else 'with other curves only'
+            count[group]['solids'] += 1
+            if x['state'] != 'written':
+                why[group+': '+re.sub(r'-?\d[\d.e+-]*', '#', x['why'])] += x['state'] == 'refused'
+                continue
+            who[group].add((design, producer))
+            off = x['off']
+            count[group]['written'] += 1
+            count[group]['faces'] += x['faces']
+            count[group]['equal within 1e-7 and 0.00001 mm'] += off['volume'] < 1e-7 and off['area'] < 1e-7 and off['centroid_mm'] < 1e-5
+            count[group]['off by less than the native faces leave open'] += off['volume'] < max(1e-7, x['unsure'])
+            records.update(x['records'])
+    return dict(designs=len(got), solids={k: dict(v, designs=len(who[k]), producers=len({p for _, p in who[k]})) for k, v in sorted(count.items())},
+                why_not={k: v for k, v in why.most_common() if v}, records=dict(records.most_common()), catia_tested=False)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('command', choices=('survey',))
+    parser.add_argument('--every', type=int, default=1, help='only each n-th design. All take about an hour')
+    parser.add_argument('--first', type=int, default=0, help='the design to begin with')
+    args = parser.parse_args(argv)
+    print(json.dumps(survey(args.every, args.first), indent=1))
+
+
+if __name__ == '__main__':
+    from tools.free249 import main as run
+    run()

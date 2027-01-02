@@ -283,11 +283,12 @@ class Chart:
         self.kind, self.flip, self.tip = CODES['patch'], not s.outside, False
         self.lines = self.s.domain[:2], self.s.domain[2:]
         self.tips = free249().tips(self)
+        self.room = free249().room(self)
 
     def to(self, p):
         """Chart coordinates of a point, the angles within half a turn of 0."""
         if self.kind == CODES['patch']:
-            return free249().nearest(self.s, p, self.grid)
+            return free249().nearest(self.s, p, self.grid, self.room)
         s, w = self.s, add(p, self.s.origin, -1)
         a, b, h = dot(w, s.x), dot(w, s.y), dot(w, s.z)
         if self.kind == brep206.PLANE:
@@ -302,7 +303,7 @@ class Chart:
     def near(self, p, at):
         """The same, in the turn that lies next to `at`. The tip of a cone has the u from which it is reached."""
         if self.kind == CODES['patch']:
-            return free249().seek(self.s, p, at)
+            return free249().seek(self.s, p, at, self.room)
         if self.tip and abs(self.to(p)[1]) < TOLERANCE:
             return at[0], self.to(p)[1]
         return tuple(c if t is None else c+t*round((a-c)/t) for c, a, t in zip(self.to(p), at, self.s.turns))
@@ -835,7 +836,7 @@ def _from_shape(h):
     used = defaultdict(list)
     for f in members:
         s, flip = h.surfaces[f.tag], f.sign*f.member < 0
-        need(s.kind in CODES.values(), f'surface {brep206.NAMES[s.kind]}')
+        need(s.kind in CODES.values() or s.kind in brep206.FREE, f'surface {brep206.NAMES[s.kind]}')
         loops = []
         for q in f.loops:
             ring = [(u.edge, u.forward) for u in q.uses]
@@ -843,11 +844,13 @@ def _from_shape(h):
             for k, u in enumerate(q.uses):
                 a, b, _ = h.limits[q.tag, k]
                 used[u.edge].append((s, h.curves[u.curve], *((a, b) if u.forward else (b, a))))
-        out = f.member > 0 if s.kind == CODES['patch'] else (f.member > 0) == (dot(cross(s.x, s.y), s.z) > 0)
+        out = f.member > 0 if s.kind in brep206.FREE else (f.member > 0) == (dot(cross(s.x, s.y), s.z) > 0)
         if s.kind == brep206.SPHERE:
             made = sphere(s.origin, s.z, s.minor, out)
         elif s.kind == CODES['patch']:
             made = free249().plain(s, out)
+        elif s.kind in brep206.FREE:            # within 0.000001 mm of it
+            made = free249().plain(free249().taken(s, [(h.curves[u.curve], *h.limits[q.tag, k][:2]) for q in f.loops for k, u in enumerate(q.uses)]), out)
         elif s.kind == brep206.PLANE:
             made = plane(s.origin, tuple(f.member*q for q in cross(s.x, s.y)))
         elif s.kind == brep206.CYLINDER:
@@ -871,7 +874,7 @@ def _from_shape(h):
 
 def _plain(s, c, a, b, start, end):
     """What a chart curve is in space: None for a line, an arc, or False."""
-    if s.kind == CODES['patch']:
+    if s.kind in brep206.FREE:
         return False
     near = s.at(*c.at((a+b)/2))
     if s.kind == brep206.PLANE:
