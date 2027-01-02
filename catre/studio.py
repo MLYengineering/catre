@@ -624,13 +624,17 @@ def _design(plan):
     demand(not any({'countersink', 'counterdrill', 'taper'} & set(op) for op in holes), 'a hole with a head that is not built here')
     demand(not any('thread' in op for op in holes), 'a threaded hole')
     demand(not any('bottom' in op for op in holes), 'a pointed hole')
-    if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
+    if (len(holes) == 1 and holes[0].get('free') and holes[0]['depth'] is None
+            and (len(rest) == 1 or 'circle' in rest[0]['profile'])):
+        # K14 on a plain Pad, K19 after a round Pocket. A Pocket otherwise implies offsets.
+        op = holes[0]
+        design = design.hole(op['x'], op['y'], op['diameter'], positioned=False)
+    elif len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
         demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
     else:
         for n, op in enumerate(holes, 1):
-            alone = op.get('free') and len(holes) == len(rest) == 1       # one free hole in a plain plate, as in K14
-            design = (design.hole(op['x'], op['y'], op['diameter'], **({} if alone else dict(positioned=True, number=n))) if op['depth'] is None
+            design = (design.hole(op['x'], op['y'], op['diameter'], number=n) if op['depth'] is None
                       else design.blind_hole(op['x'], op['y'], op['diameter'], op['depth'], number=n))
     return design
 
@@ -2164,11 +2168,16 @@ def _complete(plan):
         return None, 'outlines within another, what lies outside one, and thin walls go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
+    from . import plates
     try:
-        return _design(plan).build()[0], None
+        design = _design(plan)
+        if design.has_blind and design.recess is None and all(op.get('free') for op in plan['operations'][1:]):
+            free = plates.free_blind(design)
+            if free is not None:
+                return free, None
+        return design.build()[0], None
     except ValueError as exc:
         why = str(exc)
-    from . import plates
     try:                                            # the plates of the M5 studies, just as complete
         raw = plates.build(plan)
         back, notes = read(raw)
