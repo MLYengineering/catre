@@ -168,7 +168,7 @@ export function macroFor(K, doc, built) {
     named(v, f); say('Part.Update');
   });
   // The volume of every body that is left, one after the other.
-  const left = K.solids(state), p = K.props(K.together(left.map(([, b]) => b)));
+  const left = K.solids(state), p = K.props(K.together(left.map(([, b]) => b)), true);
   say(); for (const [b] of left) { say(`Set Body = ${bodies.get(b)}`); say('Total = Total + Volume()'); }
   return HEAD.replace('%NAME%', text(doc.name)).replace('%MANY%', many ? 'True' : 'False') + out.join('\r\n') + `\r\n\r\n    Finish ${n(p.volume)}\r\n` + TAIL;
 }
