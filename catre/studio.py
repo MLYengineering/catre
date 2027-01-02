@@ -403,7 +403,6 @@ def checked(plan):
     from tools import plane224
     ops = plan.get('operations')
     demand(type(ops) is list and 1 <= len(ops) <= 200, 'a plan holds 1 to 200 operations')
-    demand(not plan.get('current'), 'a work object before later features is read, not written')
     demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     # The PartBody can be empty, or start with a body that is taken over.
@@ -513,7 +512,23 @@ def checked(plan):
         out.append(new)
         called[given] = None if given in called else new
     body224.finished(out)
-    return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out, **({'parameters': parameters} if parameters else {}))
+    return dict(schema=SCHEMA, name=str(plan.get('name') or 'Part')[:60], operations=out, **({'parameters': parameters} if parameters else {}), **_working(plan.get('current'), called, out))
+
+
+def _working(name, called, ops):
+    """The feature CATIA works on, where others follow it. The part then shows the solid up to there (H-196). None for the last one."""
+    if name is None:
+        return {}
+    demand(type(name) is str and name in called and called[name], f'{name}: the work object is one operation of the plan')
+    op = called[name]
+    home = None
+    for q in ops:
+        home = q['name'] if q['kind'] == 'body' else None if q.get('body') and not q.get('into') else q['into'] if q.get('body') else home
+        if q is op:
+            break
+    demand(op['kind'] not in ('plane', 'body') and home is None, f'{name}: the work object is a feature of the PartBody')
+    demand(not op.get('off'), f'{name}: the work object is switched off')
+    return {} if all(q['kind'] == 'plane' for q in ops[ops.index(op)+1:]) else dict(current=op['name'])
 
 
 def centred(profile):
@@ -1313,7 +1328,7 @@ def _specification(plan, told=None):
         home()
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan)), told.append(dict(unsure=len(rows.unsure)))))
+        raw = native212.extend(raw, placed, current=plan.get('current'), more=lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan)), told.append(dict(unsure=len(rows.unsure)))))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -2080,6 +2095,8 @@ def agrees(plan, other):
     if len(mine) != len(theirs):
         return [f'{len(mine)} operations against {len(theirs)}']
     out = plane224.differences(plan['operations'], other['operations'])
+    if plan.get('current') != other.get('current'):
+        out.append(f'the work object is {plan.get("current") or "the last feature"} against {other.get("current") or "the last feature"}')
     for a, b in zip(mine, theirs):
         if bool(a.get('off')) != bool(b.get('off')):
             out.append(f'{a["name"]}: switched off in one of them')
@@ -2204,6 +2221,8 @@ def one_solid(data, name='Part1', called='Solid.1'):
 def _complete(plan):
     """The bytes of a part with its solid and display, or None and what stands against it."""
     from tools import curve224
+    if plan.get('current'):
+        return None, 'a work object before later features goes the other way'
     if any(op.get('off') or op.get('next') or op.get('upto') or op.get('through') for op in plan['operations']):
         return None, 'what is switched off, and limits at the next face, a plane or a face, go the other way'
     if any(op.get('inner') or op.get('outside') or op.get('thin') for op in plan['operations']):

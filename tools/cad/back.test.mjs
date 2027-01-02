@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { Kernel, oc, lib } from './load.mjs';
 import { back, compareRewrite, plain, readPart, summary } from './back.mjs';
-const { toFeatures } = await lib('plan');
+const { toFeatures, planFor } = await lib('plan');
 const rect = (x, y, w, h) => ({ points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], edges: [['line'], ['line'], ['line'], ['line']] }), again = { source: null, way: 'features', route: 'specification', same: true };
 test('a pad up to a round wall keeps its limit', () => assert.deepEqual(back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'YZ', from: -30, to: 40, profile: { circle: [0, 45, 25] } }, { kind: 'pad', name: 'C', plane: 'frame', frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]], from: 0, to: 10000, through: true, next: 'to', profile: rect(10, -15, 5, 30) }] }), again));
 test('a ring beside a further body', () => assert.deepEqual(back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 42, profile: { circle: [0, 0, 12] }, inner: [{ circle: [0, 0, 10] }] }, { kind: 'body', name: 'B' }, { kind: 'pad', name: 'C', plane: 'YZ', from: -12, to: 12, profile: { circle: [0, 0, 8] }, inner: [{ circle: [0, 0, 3] }] }, { kind: 'add', name: 'D', body: 'B' }] }), again));
@@ -42,6 +42,12 @@ test('a round or a bevel beside another one', () => {
   const put = (kind, name, size, ...edges) => ({ kind, name, [kind === 'fillet' ? 'radius' : 'length']: size, edges });
   for (const [first, second, edge] of [['chamfer', 'fillet', [end, new_]], ['chamfer', 'fillet', [new_, long]], ['chamfer', 'chamfer', [new_, short]], ['fillet', 'fillet', [short, new_]], ['fillet', 'chamfer', [new_, short]]])
     assert.deepEqual(back({ operations: [A, put(first, 'F', 4, [end, long]), put(second, 'G', 1, edge)] }), again, `${first} ${second}`);
+});
+test('a work object before later features', () => {
+  // The part shows the solid up to the pocket. The pad behind it is in the file and not in that solid (designs 261 and 442).
+  const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: rect(-50, -40, 100, 80) }, { kind: 'pocket', name: 'B', plane: 'XY', from: 10, to: 20, profile: rect(-10, -50, 20, 100) }, { kind: 'pad', name: 'C', plane: 'XY', from: 20, to: 30, profile: rect(20, 0, 10, 10) }], K = new Kernel(oc), doc = { name: 'T', features: toFeatures({ name: 'T', operations: ops }), parameters: [] }, built = K.build(doc), id = n => doc.features.find(f => f.name === n).id;
+  for (const [n, want] of [['A', 'A'], ['B', 'B'], ['C', undefined], [doc.features.find(f => f.id === doc.features.at(-1).sketch).name, 'B']]) assert.equal(planFor(K, { ...doc, current: id(n) }, built).plan.current, want, n);
+  assert.deepEqual(back({ operations: ops, current: 'B' }), again);
 });
 test('what stands against it is said without names and numbers', () => {
   const r = back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'XY', from: 5, to: 30, profile: rect(-20, -40, 40, 30) }, { kind: 'fillet', name: 'F', radius: 2, edges: [[{ feature: 'A', face: 'end' }, { feature: 'B', face: 'side', at: [[20, -10], [-20, -10]] }]] }] }); assert.ok(['features', 'shape', 'none'].includes(r.way));

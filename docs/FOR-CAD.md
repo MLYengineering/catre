@@ -53,8 +53,6 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | a mirror at another plane than one of the origin | `SymPlane` names another plane in 17 public designs and a flat face in 25 | `mirror-plane` |
 | a CircPattern over part of a turn | `AxialSens` says the side | `circ-sense` |
 | a constraint outside `KEPT` | 15 kinds with their complete rows | `sketch-constraints` |
-| a work object before later features | `CurrentFeature` and the display name it, all else stays listed, chained and built | `work-object` |
-| an imported solid | in the specification one `Solid` owned by the body. The stored solid itself: `body232.write` for planes, cylinders, cones and tori. Nobody has joined the two yet | `import` |
 <!-- end -->
 
 ## Ready to call
@@ -174,7 +172,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | ribbons | the first ribbon holds the radius, each ribbon names one edge | the same | **counted** | not counted apart | [H-194](../formats/h194.md) |
 | Face1, Face2 and RemoveFace of a TritangentFillet | the round touches the first two faces and the third, which goes. No radius is stored, it follows from the three | `_FtrList` holds the solid, then the three faces, the one that goes last. One design has Face2 before Face1 there. BitangencyType, BoundariesRelimitationMode, FilletWorkShop and TrimSupportMode are 0 | **lead** | 3 | [H-199](../formats/h199.md) |
 | an outer and a hollow round that meet at a flat face, in one feature | the hollow round runs on around the outer one: a torus about the axis of the outer round, its radius the sum of both, its tube the hollow radius. It ends where the wall on the other side of the outer round, carried on as a plane, cuts it. With both radii r that is 0.04707 r^3 more than the two straight strips | nothing to write, Open CASCADE fills another surface in, 0.0921 r^3 | **lead** | 3 | [H-199](../formats/h199.md) |
-| a round whose end meets another round | it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece | nothing to write, the modeller differs | **lead** | 1 | [H-199](../formats/h199.md) |
+| a round whose end meets another round | it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece. Only where its end lies at flat faces: at an earlier round it stops (design 246) | nothing to write, the modeller differs | **lead** | 2 | [H-199](../formats/h199.md) |
 
 ### draft, split
 

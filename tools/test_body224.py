@@ -253,6 +253,37 @@ class Reads(unittest.TestCase):
         self.assertEqual((notes, [o['name'] for o in back['operations'] if o['kind'] == 'body']), ([], ['Body.2', 'Body.3', 'Body.4']))
 
 
+class WorkObject(unittest.TestCase):
+    """A part shows the solid up to its work object. What stands behind it stays listed and chained (H-196)."""
+
+    PLAN = dict(schema='catre.plan/1', name='W', operations=[
+        dict(kind='pad', name='A', plane='XY', **{'from': 0, 'to': 20}, profile=dict(points=[[0, 0], [60, 0], [60, 40], [0, 40]], edges=[['line']]*4)),
+        dict(kind='pocket', name='B', plane='XY', **{'from': 10, 'to': 20}, profile=dict(points=[[10, 10], [20, 10], [20, 20], [10, 20]], edges=[['line']]*4)),
+        dict(kind='fillet', name='F', radius=2, edges=[[dict(feature='A', face='side', at=[[0, 0], [60, 0]]), dict(feature='A', face='side', at=[[60, 0], [60, 40]])]])])
+
+    def test_one_link_says_it_and_it_comes_back(self):
+        from tools import native212
+        whole = native212.Rows(studio.write(self.PLAN, 'specification')[0])
+        for name in ('A', 'B'):
+            raw, report = studio.write(dict(self.PLAN, current=name))
+            back, notes = studio.read(raw)
+            self.assertEqual((report['route'], back['current'], notes, len(back['operations'])), ('specification', name, [], 3))
+            rows = native212.Rows(raw)
+            self.assertEqual(rows.link(2, 'CurrentFeature'), rows.find(name))
+            differ = [(s, l[0]) for s in rows.rows for l, k in zip(rows.rows[s]['link']['links'], whole.rows[s]['link']['links']) if l[1] != k[1]]
+            self.assertEqual(differ, [(2, 'CurrentFeature')])
+        self.assertNotIn('current', studio.read(studio.write(dict(self.PLAN, current='F'))[0])[0])
+
+    def test_what_cannot_be_a_work_object(self):
+        for name, why in (('X', 'one operation'), (3, 'one operation'), ('G', 'PartBody')):
+            ops = self.PLAN['operations']+[dict(kind='body', name='G'), dict(self.PLAN['operations'][0], name='C')]
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(dict(self.PLAN, operations=ops, current=name))
+        off = [dict(op, **({'off': True} if op['name'] == 'B' else {})) for op in self.PLAN['operations']]
+        with self.assertRaisesRegex(studio.Refused, 'switched off'):
+            studio.write(dict(self.PLAN, operations=off, current='B'))
+
+
 class Plans(unittest.TestCase):
     def test_the_order_of_bodies_is_no_difference_and_where_a_feature_stands_is(self):
         a = studio.checked(plan(DESIGNS['beside']))
