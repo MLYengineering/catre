@@ -234,6 +234,7 @@ def _with_side(made, ref):
 
 
 BORE = ('wall', 'head', 'sink', 'seat', 'bottom')
+EDGE = ('end', 'start', 'side', *BORE)           # what an edge can lie beside
 
 
 def _wall(ref, called, what, words=('end', 'start', 'side')):
@@ -241,6 +242,14 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
     `called` leads from the name a feature has in the plan to the feature, or to None where two have that name.
     """
+    if 'wall' in words and type(ref) is dict and 'between' in ref:
+        # The new face of a round or a chamfer, between two others (H-190).
+        name, two = str(ref.get('feature')), ref['between']
+        demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
+        demand(called.get(name) and called[name]['kind'] in ('fillet', 'chamfer'), f'{what}: {name} is no earlier fillet or chamfer')
+        demand(type(two) in (list, tuple) and len(two) == 2, f'{what}: a round or a chamfer lies between two faces')
+        demand(not set(ref)-{'feature', 'between'}, f'{what}: a face of a round or a chamfer that goes by further names is read, not written')
+        return dict(feature=called[name]['name'], between=[_wall(q, called, what, words) for q in two])
     demand(type(ref) is dict and ref.get('face') in words, f'{what}: a face is one of {", ".join(words)}')
     name = str(ref.get('feature'))
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
@@ -287,7 +296,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     return new
 
 
-KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
+KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges', 'pieces'), chamfer=('length', 'length2', 'angle', 'first', 'edges', 'pieces'),
             mirror=('plane',), rectpattern=('features', 'axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2', 'anew'), circpattern=('features', 'axis', 'count', 'step', 'anew'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
@@ -320,11 +329,18 @@ def _native(op, name, before, called):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
         demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
-        given = [[_wall(f, called, name, ('end', 'start', 'side', *BORE)) for f in e] for e in edges]
-        edges = [sorted(e, key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in given]
-        demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
+        given = [[_wall(f, called, name, EDGE) for f in e] for e in edges]
+        edges = [sorted(e, key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('between')))) for e in given]
+        # Two faces can meet in several edges. Then the faces at its begin and its end say which one is meant, as it runs with its first face on the left (H-190).
+        pieces = op.get('pieces') or [None]*len(edges)
+        demand(type(pieces) is list and len(pieces) == len(edges), f'{name}: pieces go with the edges, one for each')
+        for i, (p, g, e) in enumerate(zip(pieces, given, edges)):
+            demand(p is None or len(e) == 2 and type(p) in (list, tuple) and len(p) == 2 and all(type(q) is list and len(q) < 9 for q in p) and any(p), f'{name}: a piece of an edge ends at faces, those at its begin and those at its end')
+            if p:
+                pieces = [*pieces[:i], [[_wall(f, called, name, EDGE) for f in q] for q in (p if e[0] == g[0] else p[::-1])], *pieces[i+1:]]
+        demand(len({(frozenset(_faces(e)), p and tuple(frozenset(_faces(q)) for q in p)) for e, p in zip(edges, pieces)}) == len(edges), f'{name}: an edge is named twice')
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
-        new = {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges}
+        new = {'kind': kind, 'name': name, size: _number(op.get(size), name, 0.001), 'edges': edges, **({'pieces': pieces} if any(pieces) else {})}
         if kind == 'fillet':
             return new
         demand(op.get('length2') is None or op.get('angle') is None, f'{name}: a second length or an angle, not both')
@@ -2036,7 +2052,7 @@ def _level(a, b):
 def _faces(refs):
     """Faces in a form that can be compared: a side by the middle of its two ends."""
     middle = lambda t: tuple(round(sum(p[i] for p in t['at'])/2, 3)+0.0 for i in (0, 1)) if 'at' in t else tuple(round(x, 3)+0.0 for x in t.get('circle') or t.get('ellipse') or ())
-    return {(t['feature'], t['face'], *middle(t)) for t in refs}
+    return {(t['feature'], 'between', frozenset(_faces(t['between']))) if 'between' in t else (t['feature'], t['face'], *middle(t)) for t in refs}
 
 
 def agrees(plan, other):
@@ -2068,6 +2084,9 @@ def agrees(plan, other):
                     same = len(a[k]) == len(b[k]) and all(_faces(p) == _faces(q) for p, q in zip(a[k], b[k]))
                 elif k == 'faces':
                     same = _faces(a[k]) == _faces(b[k])
+                elif k == 'pieces':
+                    p, q = a.get(k) or [], b.get(k) or []
+                    same = len(p) == len(q) and all((u is None) == (v is None) and (u is None or all(_faces(x) == _faces(y) for x, y in zip(u, v))) for u, v in zip(p, q))
                 elif k == 'first' and (k in a) != (k in b) and not {'length2', 'angle'} & (set(a) | set(b)):
                     same = True                     # an even chamfer says it only where its two faces do not stand square
                 elif k in ('face', 'limit'):
@@ -2241,6 +2260,10 @@ def write(plan, route=None):
     for op in back['operations']:
         if op['kind'] in ('chamfer', 'rectpattern') or 'thin' in op:
             op.pop('check', None)
+    for op in back['operations']:                   # what one piece of an edge ends at is read as its place
+        bounds = [(at or {}).get('bounds', {}) for at in (back.get('places') or {}).get(op['name'], [])]
+        if op['kind'] in ('fillet', 'chamfer') and any('ends' in b for b in bounds):
+            op['pieces'] = [(b['ends'][::-1] if b.get('left') else b['ends']) if 'ends' in b else None for b in bounds]
     found = agrees(plan, back)
     demand(not notes and not found, 'the written part does not read back as the plan: '+'; '.join(notes+found))
     report = dict(route=taken, features=len(plan['operations']), bytes=len(raw), sha256=sha256(raw).hexdigest(),

@@ -163,7 +163,7 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - CATPart: no drafts yet. Counterdrilled and tapered holes are written by the record of one and of two holes of older releases, and no
   CATIA has seen one of ours. A tapered hole needs a depth, since its diameter is that at the bottom. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
-  Fillets and chamfers need an edge between faces of pads, pockets, shafts, grooves and holes. Between two features, and in a hole or groove, no public part tells which face
+  Fillets and chamfers need an edge between faces of pads, pockets, shafts, grooves, holes, and of fillets and chamfers before them. Between two features, and in a hole or groove, no public part tells which face
   CATIA calls the left one. The writer takes the older and says so. Outlines can hold
   [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
