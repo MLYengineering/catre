@@ -95,6 +95,7 @@ jobs:
         run: |
           python -m unittest -v tools.test_bridge223
           python -m tools.free255
+          python -m tools.mixed257
       - name: Check the modeller's multi-body plans against the written specification and display
         env:
           CATRE_BODIES: ${{ runner.temp }}/cad-bodies.json

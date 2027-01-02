@@ -177,7 +177,11 @@ class Experiment:
                     break
                 if step.kind == 'Hole':
                     pos = self.link(step.operation, 'Sketch', 'PRTSketch')
-                    start += 39 + 2*(len(self.segment_chain(step.sketch))-2) - self.point(pos+6)['xy'].count(0)
+                    # H-257: a free centre has no position rows, even off both axes.
+                    ties = sum(self.rows[j].kind == 'ConstraintDYS' for j in self.groups[pos])
+                    need(ties in (0, 2), 'incomplete position binding')
+                    bound = 4 - self.point(pos+6)['xy'].count(0) if ties else 0
+                    start += 35 + 2*(len(self.segment_chain(step.sketch))-2) + bound
             shift = 2*(len(section)-2)
             xy = self.point(position+6)['xy']
             first = position+36+shift-int(xy[0]==0)

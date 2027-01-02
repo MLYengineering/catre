@@ -2194,6 +2194,11 @@ def _complete(plan):
             free = plates.free_blind(design)
             if free is not None:
                 return free, None
+        if design.positioned:
+            holes = (op for op in plan['operations'] if op['kind'] == 'hole')
+            free_slots = tuple(n for (n, _), op in zip(design.groups, holes, strict=True) if op.get('free'))
+            if free_slots:
+                return design._build_with_free_centres(free_slots), None
         return design.build()[0], None
     except ValueError as exc:
         why = str(exc)

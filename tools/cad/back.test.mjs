@@ -91,3 +91,13 @@ test('two shifts within tolerance can accumulate past it', async () => {
   assert.deepEqual(compareRewrite(K, stored, second, []), { same: true, outputMatchesStored: false });
   assert.deepEqual(compareRewrite(K, stored, second, ['partial read']), { same: false });
 });
+test('a blind and a through Hole keep separate position constraints', () => {
+  for (const free of [false, true]) {
+    const plan = { operations: [
+      { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 20, profile: rect(-30, -30, 60, 60) },
+      { kind: 'hole', name: 'A', x: -12, y: 5, diameter: 4, depth: 7, free, held: !free },
+      { kind: 'hole', name: 'B', x: 12, y: 5, diameter: 4, depth: null, free: !free, held: free }
+    ] };
+    assert.deepEqual(back(plan), { ...again, route: 'complete' });
+  }
+});

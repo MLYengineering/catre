@@ -143,13 +143,44 @@ class Places(unittest.TestCase):
                     self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
                     plate_measure.check(raw, **want)  # stored walls, floors and display
 
-    def test_a_mixed_pair_does_not_lose_the_held_neighbour(self):
-        for first in (False, True):
-            ops = [BLOCK, dict(HOLE, free=first, depth=7.), dict(HOLE, name='T', x=-10, free=not first)]
-            raw, report = studio.write(plan(ops), 'complete')
-            self.assertEqual(report.get('dimensioned'), ['H' if first else 'T'])
-            self.assertNotIn('not_dimensioned', report)
-            self.assertTrue(all(o.get('held') for o in studio.read(raw)[0]['operations'][1:]))
+    def test_complete_groups_keep_their_own_position_bindings(self):
+        from tools import constraints191
+        from tools.test_native212 import rect
+
+        # Visit the same geometry with three different assignments. In particular,
+        # a free first centre shortens the group before a positioned neighbour.
+        depths = [(7, None), (None, 7), (None, None), (7, 7), (7, None, 8)]
+        for profile in (None, dict(circle=[0, 0, 4]), rect(-4, -4, 8, 8)):
+            pocket = [{**POCKET, 'from': 0, 'to': 4, 'profile': profile}] if profile else []
+            for limits in depths + ([] if pocket else [(None,)*7]):
+                for free in ((1,), (2,), tuple(range(1, len(limits)+1))):
+                    with self.subTest(profile=profile, limits=limits, free=free):
+                        holes = [dict(HOLE, name=f'H{i}', x=-24+7*(i-1), y=15, depth=d, free=i in free)
+                                 for i, d in enumerate(limits, 1)]
+                        request = plan([BLOCK, *pocket, *holes])
+                        raw, report = studio.write(request, 'complete')
+                        self.assertFalse({'dimensioned', 'not_dimensioned'} & set(report))
+                        back, notes = studio.read(raw)
+                        self.assertEqual(notes + studio.agrees(studio.checked(request), back), [])
+                        ranks = constraints191.check(constraints191.Part(constraints191.specification(raw)))[1]
+                        rows = native212.Rows(raw)
+                        for i, op in enumerate(back['operations'][-len(holes):], 1):
+                            self.assertTrue(op.get('free' if i in free else 'held'))
+                            sketch = rows.link(rows.find(op['name']), 'Sketch')
+                            self.assertEqual(ranks[sketch]['free'], 2 if i in free else 0)
+                        self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
+                        self.assertEqual(built226.check(raw)['between_the_streams'], {})
+
+    def test_free_on_axis_does_not_acquire_a_coincidence_from_its_neighbour(self):
+        from tools import constraints191
+
+        ops = [BLOCK, dict(HOLE, x=0, free=True), dict(HOLE, name='T', x=12, y=0)]
+        raw, report = studio.write(plan(ops), 'complete')
+        self.assertFalse({'dimensioned', 'not_dimensioned'} & set(report))
+        rows = native212.Rows(raw)
+        ranks = constraints191.check(constraints191.Part(constraints191.specification(raw)))[1]
+        holes = studio.read(raw)[0]['operations'][1:]
+        self.assertEqual([ranks[rows.link(rows.find(o['name']), 'Sketch')]['free'] for o in holes], [2, 0])
 
 if __name__ == '__main__':
     unittest.main()

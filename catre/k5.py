@@ -49,8 +49,8 @@ def read_mounting_prefix(data, *, radial_chain=False, positioned=False):
 
 
 def read_hole_prefix(data, group_sizes):
-    """Check both centered rectangles in front of validated positioned Hole groups."""
-    need(1<=len(group_sizes)<=3 and all(n in (39,41) for n in group_sizes), 'Hole sizes')
+    """Check both centred rectangles. Each free Hole omits two lengths and their constraints."""
+    need(1<=len(group_sizes)<=3 and all(n in (35,37,39,41) for n in group_sizes), 'Hole sizes')
     return _rectangle_layout(data, pad_only=False, mounting=True, hole_groups=group_sizes)
 
 
@@ -61,7 +61,7 @@ def _rectangle_layout(data, *, pad_only, mounting=False, radial_chain=False, pos
         need(len(s.rows)==81 and s.rows[54].kind=='PRTSketch' and
              s.rows[60].kind=='2DCircle','expected centered radial part')
     if hole_groups:
-        need(len(s.rows)==94+sum(hole_groups), 'expected positioned Hole fragments')
+        need(len(s.rows)==94+sum(hole_groups), 'expected numbered Hole fragments')
     elif positioned:
         starts=[i for i,r in enumerate(s.rows[94:],94) if r.kind=='PRTSketch']
         need(mounting and radial_chain and 1<=len(starts)<=6 and starts[0]==94 and
