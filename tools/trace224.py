@@ -52,21 +52,41 @@ class Traces:
             s = next(iter(listed(self.part.link(s, 'AreteInit'))), None)
         return s
 
+    def _plain(self, tree):
+        """A name as both sides can hold it. The history puts the `Result` of its domain around a side of a MultiPad, and
+        gives the image of a face in a mirrored body the name of the face itself."""
+        if not isinstance(tree, tuple) or tree[0] not in ('E', 'S'):
+            return tree
+        if self._image(tree):
+            return self._plain(tree[3])
+        inside = []
+        for t in tree[3:]:
+            row = self.part.rows.get(t[1]) if t[0] == 'E' and t[2] is None and len(t) == 4 else None
+            inside.append(self._plain(t[3] if row and self.part.kind(row[1].get('owner')) == 'ExtrusionDomain' else t))
+        return (*tree[:3], *inside)
+
+    def _image(self, tree):
+        return tree[0] == 'E' and tree[2] is None and len(tree) == 4 and self.part.kind(tree[1]) == 'Mirror'
+
     def cells(self, tree, number):
         """The stored faces that have this name in one result. A face that several became may have gathered more names since."""
-        exact, wider = [], []
-        want = children(tree)
+        exact, wider, before = [], [], []
+        want = children(self._plain(tree))
         for c in self.part.past['results'][number]['cells']:
             tags = [t for t in self.part.cell_tags.get(c, ()) if self.part.kernel.kind(t) == brep206.FACE]
             try:
-                has = children(self.part.cell_name(c)) if tags else set()
+                has = children(self._plain(self.part.cell_name(c))) if tags else set()
             except Refused:
                 continue
             if has == want:
                 exact += tags
             elif has and want < has:
                 wider.append(tags)
-        return exact or (wider[0] if len(wider) == 1 else [])
+            elif has and has < want:
+                before.append(tags)                 # this result is older than the union that made them one face
+        if any(map(self._image, [tree, *(tree[3:] if tree[0] == 'S' else ())])) and len(exact) != 1:
+            return []                               # the face and its image have one name there. Only where both are one it tells
+        return exact or (wider[0] if len(wider) == 1 else before[0] if len(before) == 1 and not wider else [])
 
     def faces(self, s, user=None):
         """(result, for each face of the selection its stored faces)."""

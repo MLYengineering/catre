@@ -203,6 +203,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | 3 in Site.Posj | a copy stands there as at any other place. H-196 took it for an empty place, from the rows alone, and was wrong | -1, CATIA writes that nearly always | **checked** | 8 | [H-199](../formats/h199.md) |
 | Item, no ListSpec | one feature is repeated, there are no copies | the shortest form | **counted** | not counted apart | [H-196](../formats/h196.md) |
 | DesignIntent, also of a UserPattern | 0: each copy of a Hole or Pocket takes away the piece that the feature itself cut, and no more, also where more material stands. 1: each copy cuts anew with the whole tool. They differ only where the tool leaves the material | 0 is the common form, 267 designs against 43. Write 1 where the whole tool is meant | **lead** | 2 and 3 | [H-196](../formats/h196.md) |
+| Item, where it is a pattern | the copies of the first pattern and what that one began with are repeated together | not written yet. A pattern that repeats the copies alone is another solid | **lead** | 2 | [H-196](../formats/h196.md) |
 
 ### rectpattern, circpattern, mirror
 
@@ -268,6 +269,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | text of ShortBrpLocation | 2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n | keep the report numbers of a sketch that is edited | **checked** | not counted apart | [H-190](../formats/h190.md) `names190 faces` |
 | two faces that became one | CATIA finds the face under each of its names | the program has to keep all names of a merged face: 19 equal designs stop there | **counted** | 19 | [H-199](../formats/h199.md) |
+| a face of a MultiPad or MultiPocket | 2(E,2(E,0)) and 2(E,1(E,0)): end and start of one outline, the inner maker is the Result of its ExtrusionDomain. Several inside: ends that became one. A side is named as of a Pad | not written yet | **counted** | 8 | [H-190](../formats/h190.md) |
+| the image of a face where a whole body is mirrored | the mirror, no key, and the whole name of the face it is the image of. An image of an image holds the first one | not written yet | **lead** | 2 | [H-190](../formats/h190.md) |
 
 ### parameter, formula
 

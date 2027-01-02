@@ -77,6 +77,9 @@ test('solids in bodies of their own, and what takes them', () => {
   // The import stands unseen beside a body that was drawn again, and that one is stored as what is shown. A public design.
   const drawn = { kind: 'pad', name: 'P', plane: 'XY', from: 0, to: 30, profile: { points: [[15, 16], [25, 16], [25, 26], [15, 26]], edges: [['line'], ['line'], ['line'], ['line']] } };
   assert.equal(run([S, body, drawn], K.fromFaces(T.solid)).same, true); assert.equal(run([S, body, { ...drawn, to: 29 }], K.fromFaces(T.solid)).same, false);
+  // The PartBody can be empty, and an import stand unseen beside the same one with more features. Three public designs.
+  const two = [{ kind: 'body', name: 'C' }, S, body, drawn], tall = { ...drawn, to: 29 }; assert.equal(run(two, K.fromFaces(T.solid)).same, true); assert.equal(run([{ kind: 'body', name: 'C' }, S, body, tall], K.fromFaces(T.solid)).same, false);
+  assert.equal(run([{ kind: 'body', name: 'C' }, { ...drawn, name: 'Q', to: 40 }, body, drawn], K.fromFaces(T.solid)).same, false);
   // Where the PartBody has features of its own the shown solid has to be theirs.
   assert.equal(run([S, { ...drawn, name: 'Q', to: 40 }, body, drawn], K.fromFaces(T.solid)).same, false);
 });

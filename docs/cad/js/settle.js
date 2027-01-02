@@ -86,11 +86,13 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   let first = null;
   const build = (p, whole = true) => {
     const plain = toFeatures(p), last = whole ? -1 : p.operations.findIndex(o => o.name === plan.current), upto = last < 0 ? plain.length : toFeatures({ ...p, operations: p.operations.slice(0, last + 1) }).length, shown = features => { const { state, errors } = K.build({ features, parameters: [] }, upto), all = K.solids(state), one = all.find(([id]) => id === 'main') || (all.length === 1 ? all[0] : null), shape = (bodies > 1 || by === 'mesh' && all.length > 1) && all.length ? K.together(all.map(([, b]) => b)) : one?.[1].shape || null;
-    // A PartBody that holds an imported solid alone can stand unseen beside the body that is shown. Its own faces built it, so there is
-    // nothing about it that the shown solid could decide.
-    const main = p.operations.slice(0, Math.max(0, p.operations.findIndex(o => o.kind === 'body'))), other = by === 'solid' && bodies === 1 && all.length === 2 && one?.[0] === 'main' && main.length && main.every(o => o.kind === 'solid') && !p.operations.some(o => o.body && !o.into) ? all.find(([id]) => id !== 'main')[1].shape : null;
+    // A body that holds an imported solid alone can stand unseen beside the body that is shown. Its own faces built it, so there is
+    // nothing about it that the shown solid could decide. The PartBody can be such a one, or be empty beside several others.
+    const own = { main: [] }; let at = 'main'; for (const o of p.operations) if (o.kind === 'body') own[at = o.name] ||= []; else own[at].push(o);
+    const named = id => id === 'main' ? id : features.find(f => f.id === id)?.name, alone = id => own[named(id)]?.length && own[named(id)].every(o => o.kind === 'solid');
+    const apart = by === 'solid' && bodies === 1 && all.length > 1 && !p.operations.some(o => o.body && !o.into), other = apart ? all.filter(([id]) => (one ? id !== one[0] : true) && all.every(([q]) => q === id || alone(q))).map(([, b]) => b.shape) : [];
     return { plan: p, features, shape, other, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
-    const { other, ...r } = shown(plain); if (by && r.shape && !r.count) { if (right(r.shape)) return { ...r, right: true }; if (other && right(other)) return { ...r, shape: other, right: true }; }
+    const { other, ...r } = shown(plain); if (by && !r.count) { if (r.shape && right(r.shape)) return { ...r, right: true }; const hit = other.find(right); if (hit) return { ...r, shape: hit, right: true }; }
     if (!plain.some(runs)) return r;
     let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
     const closed = by && ahead(K, plain, upto, true); if (closed) { const c = plainly(shown(closed)); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }

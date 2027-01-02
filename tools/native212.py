@@ -1213,7 +1213,8 @@ def _located(rows, s, name):
             todo = list(t[3:])+todo
             continue
         try:
-            found.append(_made(rows, t, name))
+            made = _made(rows, t, name)
+            found += [{k: v for k, v in made.items() if k != 'also'}, *made.get('also', ())]
         except Refused as exc:
             why, lost = exc, True
     demand(found, why)
@@ -1270,6 +1271,11 @@ def _made(rows, tree, name):
         return dict(_made(rows, ('E', made(maker), key, *(('E', made(t[1]), *t[2:]) if t[0] == 'E' else t for t in inside)), name), copy=[name(copy[0]), copy[1]])
     if key in ('1', '2') and not inside:
         return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
+    if what in ('MultiPad', 'MultiPocket') and key in ('1', '2') and inside:
+        # The end of one outline of several, or of those whose ends became one. The name holds the `Result` of the domain.
+        demand(all(t[0] == 'E' and t[2:] == ('0',) and rows.kind(rows.rows[t[1]]['link'].get('owner')) == 'ExtrusionDomain' for t in inside), f'a face of a {what} that no outline or limit made')
+        ends = [dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key], domain=rows.rows[t[1]]['link']['owner']) for t in inside]
+        return dict(ends[0], **({'also': ends[1:]} if ends[1:] else {}))
     if what == 'Mirror' and not key and len(inside) == 1:
         # The image of a face, where a whole body is mirrored.
         # `copy` begins with the last mirror or pattern: [it, place, the one before, place, ...].
