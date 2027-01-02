@@ -69,8 +69,8 @@ constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148
 | 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | **done**: the import is built from its own faces, so the other body is held against what is shown |
 | 62,601.8 / 62,647.7 | a CircPattern of a threaded Hole | **done**: it repeats the piece the Hole took, and not its whole tool |
 | 15,229.8 / 15,244.7 | a Rib along CATIA's spline | **done**: it was built right and measured wrong |
-| 7,417.50 / 7,417.58 | a corner where three chamfers meet | open |
-| 26,270.09 / 26,270.16 and 10,335.3 / 10,335.1 | a CircPattern, a second chamfer | open |
+| 7,417.50 / 7,417.58 | a corner where three chamfers meet | **done**: they run on into a point |
+| 26,270.09 / 26,270.16 and 10,335.3 / 10,335.1 | a CircPattern, a second chamfer | **done**: the first was right and had a slit in a wall, the second lies on another face |
 
 ## What stops the others
 
