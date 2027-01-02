@@ -68,7 +68,7 @@ pieces of edges). First against the others: an imported solid among features (16
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
 | finished solids in several pieces, without a feature | STEP only. Behind them, or beside other bodies, they are written ([H-256](../formats/h256.md)) | the way of `solid256.joined` in `import247` |
-| imported solids whose corners are stated more than 0.00001 mm apart, mostly of R19 | read, not written | one corner for all, and edges that end there. `body232` allows 0.001 mm |
+| imported solids whose corners are stated more than 0.001 mm apart, mostly of R19 | read, not written | edges and faces that are moved until they meet, or a wider tolerance in the stream |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | drafts, fillets with two radii | macro only | a part that decides. A Draft rests on two designs of R21, and for its direction one design speaks for and one against. The rule says not to write it |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |

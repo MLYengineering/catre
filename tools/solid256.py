@@ -207,11 +207,9 @@ def same(a, b):
     """Are both the same solid? One can be plain data and the other the faces of the file."""
     size = lambda op: (op['solid'].get('centre') or op['solid'].get('centroid'), op['solid']['volume'], op['solid']['area'])
     (p, v, s), (q, w, t) = size(a), size(b)
-    # The area of a wall along a spline is added up coarsely by the modeller, see studio.one_solid.
-    free = any(s_['kind'] == 'patch' for op in (a, b) if made(op) for s_, _ in op['solid']['faces']) or \
-        any(way and 'poles' in way for op in (a, b) if made(op) for *_, way in op['solid']['edges'].values())
     count = lambda op: len(op['solid']['faces']) if made(op) else sum(map(len, op['solid']['shells']))
-    return count(a) == count(b) and abs(v-w) < max(1., abs(v))*1e-6 and abs(s-t) < max(1., s)*(2e-5 if free else 1e-6) and max(abs(x-y) for x, y in zip(p, q)) < 1e-3
+    # A solid with gaps of some thousandths between its faces has another volume by each reading, see studio.one_solid.
+    return count(a) == count(b) and abs(v-w) < max(1., abs(v))*1e-6+5e-5*s and abs(s-t) < max(1., s)*3e-4 and max(abs(x-y) for x, y in zip(p, q)) < 1e-3
 
 
 def counted(plan):
