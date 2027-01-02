@@ -8,8 +8,8 @@
     from tools import body232, import247
     raw = import247.write(body232.Body(points, edges, faces), 'Bracket')
 
-The body has planes, cylinders, cones and tori, edges that are lines or arcs, and one closed shell. tools.body232 says how it
-is given. What does not fit is refused with brep206.Open, a ValueError, before anything is written.
+The body has planes, cylinders, cones, tori, spheres and spline patches, edges of any shape, and one closed shell.
+tools.body232 and formats/h249.md say how it is given. What does not fit is refused with brep206.Open, a ValueError, before anything is written.
 
 The part has 16 rows: what every part starts with, a geometrical set, and one row `Solid` in the PartBody. No sketch, no
 Pad. All 46 public designs of R21 that hold one solid and nothing else have these 16. Order, numbers and marks are those of

@@ -7,8 +7,8 @@
     made = write(body)                 records of the stream, and the tag of every face, edge and corner
     body = neutral(shape)              from a body that tools.brep206 placed, or from a solid of Open CASCADE
 
-Plain data are what any kernel holds: corners, edges that are lines or arcs, faces on planes, cylinders, cones
-and tori, and loops. Loops run with the material on the left when seen from outside. What follows from that is
+Plain data are what any kernel holds: corners, edges that are lines, arcs or splines, faces on planes, cylinders,
+cones, tori, spheres and spline patches, and loops. What is no line and no arc is laid by tools.free249. Loops run with the material on the left when seen from outside. What follows from that is
 worked out here and is no input: charts, chart curves, parameters, stations, which loop is the outer one, the
 signs of H-206, the box. What a caller says twice has to agree, or `Open` says what does not. All in mm.
 
@@ -1130,7 +1130,7 @@ def survey(every=1, workers=2):
         for kinds, plain, r, held in found:
             if kinds is None or not kinds <= set(CODES):
                 continue
-            name = ('planes and cylinders' if kinds <= {'plane', 'cylinder'} else 'with cones or tori')+', ' + \
+            name = ('planes and cylinders' if kinds <= {'plane', 'cylinder'} else 'with spheres or patches' if kinds & {'sphere', 'patch'} else 'with cones or tori')+', ' + \
                 {None: 'not placed by the reader', True: 'lines and circles', False: 'other curves too'}[plain]
             row = table.setdefault(name, [0, 0, set(), set(), dict(volume=0., area=0., centroid_mm=0.), 0])
             row[0] += 1

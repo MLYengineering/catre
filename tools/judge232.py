@@ -29,6 +29,7 @@ TIES = 0x23, TIE, 0x25
 CONE, SPHERE, TORUS, PATCH, QUINTIC, SPLINE = 0x29, 0x2a, 0x2b, 0x34, 0x20, 0x21
 COUNTED = {GROUP, SOLID, REGION, SHELL, FACE, LOOP, WIRE, 0x23, TIE, 0x25, ROSTER, STATION, 0x37, 0x38, 0x3b}
 FIXED = {PLANE: 0, CYLINDER: 0, 0x29: 0, 0x2a: 0, 0x2b: 0, PATCH: 0, 2: 0, 0xe: 0, LINE: 1, CIRCLE: 1, 0x20: 1, 0x21: 1, 0x2e: 1, 0x30: 1, VERTEX: 1, POINT: 1}
+FAR = 1e7                                   # mm. Ten kilometres
 CLOSE = 2e-3                                # mm. Twice the length tolerance of CATIA
 TOLERANCES = (.001, 1e6, .001, 1e7, .0087266463, .0001), (.001, 1e5, .001, 1e6, .0087266463, .0001)      # one of them stands in every foot
 PLAIN = bytes.fromhex('0000010100000080010100000080')        # the end of a foot without attributes of records
@@ -255,6 +256,7 @@ class Wide:
         xyz = real(3*a*b, d, p)
         w = real(a*b, d, p+24*a*b) if kind else [1.]*(a*b)
         hold(all(x > 0 for x in w), 'weights of a patch')
+        hold(all(abs(x) < FAR for x in xyz), 'a pole of a patch beyond every part')
         self.net = [[[w[i*b+j]*x for x in xyz[3*(i*b+j):3*(i*b+j)+3]]+[w[i*b+j]] for j in range(b)] for i in range(a)]
         self.rows, self.cuts = rows, ku
         # Behind the net: first and last stretch of both directions, then where the chart begins and ends from the knot of that stretch.
@@ -321,6 +323,7 @@ def quintic(r):
     a, b = p+8*n+5, p+8*n+7+32*n
     lanes = [real(n, d, a+8*n*k) for k in range(4)]+[real(n, d, b+8*n*k) for k in range(2)]
     hold(all(x < y for x, y in zip(knots, knots[1:])), 'knots of a quintic')
+    hold(all(abs(x) < FAR for lane in lanes[:2] for x in lane), 'a place of a quintic beyond every part')
 
     def at(t):
         k = 0
