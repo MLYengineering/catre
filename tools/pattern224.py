@@ -258,8 +258,8 @@ def _read(rows, s, name, place):
     # A 3 in Site.Posj is a place like any other, in 8 of 8 designs by the solid (H-199). H-196 took it for an empty one.
     demand(not size('AngleXY'), 'it is turned as a whole')
     if rect:
-        demand(size('Nu') == 1 and size('Nv') in (1, None), 'its places are counted in a way that is not known')
-        stands = [int(size('i') or 1), int(size('j') or 1)]                # *Position of object in pattern*, counted from 1
+        # *Position of object in pattern*, counted from 1. `i` and `j` are not that: two designs hold an i of 2 and stand at the first place.
+        stands = [int(size('Nu') or 1), int(size('Nv') or 1)]
         demand(not own(s, 'StaggerChoice'), 'its rows are staggered')
         from tools import forms224
         line, sense, step, count, more = rows.link(s, 'Line1'), own(s, 'Sens1'), size('Step1'), size('Nb1'), size('Nb2')

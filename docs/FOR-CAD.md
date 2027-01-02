@@ -199,7 +199,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
-| Nu, Nv | the place of the first one. The rows i and j are not | 1, and Posj the two counts, then -1 for each other place | **lead** | 2 | [H-199](../formats/h199.md) |
+| Nu, Nv | the place of the feature in the grid, counted from 1, 7 of 13 or 2 of 2. The rows i and j are not: two designs hold i 2 and are the stored solid only with the feature at the first place | 1, and Posj the two counts, then -1 for each other place | **counted** | 13 | [H-199](../formats/h199.md) |
 | 3 in Site.Posj | a copy stands there as at any other place. H-196 took it for an empty place, from the rows alone, and was wrong | -1, CATIA writes that nearly always | **checked** | 8 | [H-199](../formats/h199.md) |
 | Item, no ListSpec | one feature is repeated, there are no copies | the shortest form | **counted** | not counted apart | [H-196](../formats/h196.md) |
 | DesignIntent, also of a UserPattern | 0: each copy of a Hole or Pocket takes away the piece that the feature itself cut, and no more, also where more material stands. 1: each copy cuts anew with the whole tool. They differ only where the tool leaves the material | 0 is the common form, 267 designs against 43. Write 1 where the whole tool is meant | **lead** | 2 and 3 | [H-196](../formats/h196.md) |
