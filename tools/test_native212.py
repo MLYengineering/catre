@@ -405,6 +405,27 @@ class Edges(unittest.TestCase):
                 points_ = part._points(part.elements(rows.uses(rows.find('S'))[0])[int(left[3][2])])
                 self.assertEqual(sorted([round(c, 6) for c in p] for p in (points_[0], points_[-1])), sorted([float(c) for c in p] for p in (points[i], points[i+1])), (mirrored, i))
 
+    def test_a_face_of_a_hole_goes_by_the_line_of_its_section(self):
+        # The section of a counterbored hole has the lines bottom, wall, seat and head. No picked edge of a hole was counted, so each is reported.
+        hole = dict(kind='hole', name='H', x=10, y=5, diameter=9, depth=15, counterbore=[16, 5])
+        for face, other in (('head', cap('Pad.1', 'start')), ('wall', dict(feature='H', face='seat')), ('wall', dict(feature='H', face='bottom'))):
+            design = plan([BLOCK, hole, dict(kind='fillet', name='F', radius=1, edges=[[dict(feature='H', face=face), other]])])
+            raw, report = studio.write(design)
+            self.assertEqual(report['edges_without_a_rule'], 1)
+            back, notes = studio.read(raw)
+            self.assertEqual((notes, {(t['feature'], t['face']) for t in back['operations'][-1]['edges'][0]}), ([], {('H', face), (other['feature'], other['face'])}))
+        for bad, why in ((dict(feature='H', face='sink'), '0 lines'), (dict(feature='Pad.1', face='wall'), 'no hole'), (dict(feature='H', face='side'), 'one of wall')):
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(plan([BLOCK, hole, dict(kind='fillet', name='F', radius=1, edges=[[bad, cap('Pad.1', 'start')]])]))
+
+    def test_no_sketch_limit_or_thread_stands_on_a_turned_or_bored_face(self):
+        shaft = dict(kind='shaft', name='S', plane='XY', axis='V', angles=[360, 0], profile=rect(0, 0, 20, 60))
+        wall = side('S', [20, 0], [20, 60])
+        for op in (dict(kind='pad', name='P', plane='face', on=wall, **{'from': 0, 'to': 5}, profile=rect(0, 0, 5, 5)), dict(kind='pad', name='P', plane='XY', **{'from': 0, 'to': 5}, upto={'to': {'face': wall}}, profile=rect(0, 0, 5, 5)),
+                   dict(kind='thread', name='T', face=wall, limit=cap('S'), diameter=40, pitch=2, depth=10)):
+            with self.assertRaises(studio.Refused):
+                studio.write(plan([shaft, op]))
+
     def test_edges_between_two_features_have_no_rule_and_say_so(self):
         # Beside each other on a plate: a wall of one and a wall of the other. The older one is written on the left, and the report counts it (H-250).
         tower = dict(kind='pad', name='T', plane='XY', **{'from': 20, 'to': 50}, profile=rect(-10, -10, 20, 20))
@@ -491,7 +512,7 @@ class Refuses(unittest.TestCase):
         hole = dict(kind='hole', name='Hole.1', x=0, y=0, diameter=5, depth=None)
         for ops, why in (([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), cap('Pad.1', 'start')]])], 'start and end have no edge'),
                          ([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), side('Pad.1', [0, 0], [1, 1])]])], 'no such side'),
-                         ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad, pocket or shaft'),
+                         ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'a face of a hole is one of'),
                          ([BLOCK, dict(kind='shell', inside=0, faces=[cap('Pad.1')])], 'no thickness'), ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
                          ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats a pad, pocket, hole'),
                          ([dict(DESIGNS['bolt'][0]), dict(DESIGNS['bolt'][1], diameter=12)], 'as wide as its shaft'), ([dict(kind='fillet', radius=2, edges=[])], 'first operation')):
