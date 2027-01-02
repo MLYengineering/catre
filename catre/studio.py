@@ -1589,7 +1589,7 @@ def _related(ops, owner, moves=None, left=None, turned=(), parts=None):
                     v.update(face=joined(found)) if found else None
                 except Refused:
                     pass
-        if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread', 'draft', 'thickness'):
+        if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread', 'draft', 'thickness', 'tritangent'):
             for spot in op.get('places') or ():         # what one piece ends at, as far as it is here
                 if spot and 'bounds' in spot:
                     spot['bounds'] = {k: v if k == 'left' else [[t for ref in side for t in known(ref, op)] for side in v] for k, v in spot['bounds'].items()}

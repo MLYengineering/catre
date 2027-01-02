@@ -62,6 +62,17 @@ class Kinds(unittest.TestCase):
         with self.assertRaisesRegex(native212.Refused, 'more than one angle'):
             self.as_(doc, rows, s, 'Draft', dict(Mode=1))
 
+    def test_a_fillet_between_two_faces(self):
+        doc, rows = self.opened(DESIGNS['shell'])
+        s = rows.find(DESIGNS['shell'][-1]['name'])
+        face = rows.link(s, 'FaceList')[0]
+        op, = self.as_(doc, rows, s, 'TritangentFillet', dict(BitangencyType=0), Face1=face, Face2=face, RemoveFace=face)
+        self.assertEqual((op['kind'], len(op['faces']), op['faces'][2]['feature']), ('tritangent', 3, BLOCK['name']))
+        with self.assertRaisesRegex(native212.Refused, 'another kind'):
+            self.as_(doc, rows, s, 'TritangentFillet', dict(BitangencyType=1))
+        with self.assertRaisesRegex(native212.Refused, 'no three faces'):
+            self.as_(*self.opened(DESIGNS['shell']), s, 'TritangentFillet', dict(BitangencyType=0), Face1=face)
+
     def test_user_pattern(self):
         doc, rows = self.opened([BLOCK, HOLE, ROW])
         s, hole = rows.find('R'), rows.find('H')

@@ -15,7 +15,7 @@ from math import atan2, cos, hypot, pi, sin
 
 from tools.native212 import Refused, demand
 
-KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'Split', 'UserPattern', 'CloseSurface', 'ThickSurface')
+KINDS = ('MultiPad', 'MultiPocket', 'Rib', 'Slot', 'Draft', 'Thickness', 'TritangentFillet', 'Split', 'UserPattern', 'CloseSurface', 'ThickSurface')
 DECIDES = 'no record shows to which side. The stored solid decides'
 DOUBTED = 'no record shows that CATIA builds it as it is built here. The stored solid decides'     # a single reading
 MOVED = ('translate', 'rotate', 'symmetry', 'scaling')     # of tools.body224
@@ -472,6 +472,16 @@ def lean(doc, rows, s, name, place):
     return [dict(kind='draft', name=name, **found, neutral=[at, cross(h, v)], angle=size('Angle'), either=[{}, dict(reverse=True)])]
 
 
+def between(doc, rows, s, name, place):
+    """A TritangentFillet: a round that touches two faces and the one between them, which goes. No radius is stored. 16 public
+    ones in 3 designs of 2 producers. In design 960 four are switched on, and the solid is the stored one."""
+    from tools import native212
+    demand(not own(rows, s, 'BitangencyType'), 'it is a fillet of another kind')
+    three = [rows.link(s, k) for k in ('Face1', 'Face2', 'RemoveFace')]
+    demand(None not in three, 'it names no three faces')
+    return [dict(kind='tritangent', name=name, **native212._faces(rows, three, doc.called, place, s), either=[{}])]
+
+
 def thicker(doc, rows, s, name, place):
     """A Thickness. The program sets a plate on each face and leaves the corner between two of them out."""
     from tools import native212
@@ -548,7 +558,7 @@ def read(doc, rows, s, name, place):
     if kind in ('CloseSurface', 'ThickSurface'):
         from tools import wire224
         return (wire224.closed if kind == 'CloseSurface' else wire224.thick)(doc, s, name)
-    return dict(Draft=lean, Thickness=thicker, Split=split, UserPattern=strewn)[kind](doc, rows, s, name, place)
+    return dict(Draft=lean, Thickness=thicker, TritangentFillet=between, Split=split, UserPattern=strewn)[kind](doc, rows, s, name, place)
 
 
 # ---------------------------------------------------------------- directions of a RectPattern
