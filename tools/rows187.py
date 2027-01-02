@@ -141,6 +141,11 @@ class Row(rows172.Row):
                 return number, None
             self.p = back
             self.tokens.pop()
+            value = super().item(kind)
+            # Behind a description written out here its number can follow, as it does in the header of a row (designs 290 and 615).
+            if value[1] is None and self.inline and self.peek() == 0x80:
+                self.compact('number', 'type number')
+            return value
         return super().item(kind)
 
     def object(self):
