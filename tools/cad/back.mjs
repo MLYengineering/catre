@@ -6,7 +6,7 @@
 //
 // `way`: `features` where the tree of the part goes into the file as it is, `shape` where it is written as another tree with the same solid, `none`
 // where no tree is written. `why` is the first thing that stood against its own tree. `same`: what is read back builds the same solid as the first build.
-// inputMatchesStored and outputMatchesStored compare each build directly to the original stored body, where available.
+// source and outputMatchesStored compare each build directly to the original stored body, where available.
 // dimensioned and not_dimensioned count Holes whose position changed between free and dimensioned according to Studio.
 // Names and numbers are taken out of the reasons, so that equal ones count together. Nothing here says that CATIA takes such a file.
 import { spawnSync } from 'node:child_process';
@@ -38,25 +38,29 @@ export function readPart(file) {
   return python(READ, '', file);
 }
 
+// A match within tolerance is not transitive. Compare the selected shape directly
+// with the source, without picking another reading to make the comparison pass.
+export function compareRewrite(K, stored, again, notes) {
+  const complete = !notes.length && !Object.keys(again.errors).length && !!again.shape;
+  const output = stored && complete ? { outputMatchesStored: same(K, again.shape, stored) } : {};
+  return { same: complete && again.same, ...output };
+}
+
 export function back(plan, solid = null, bodies = solid?.bodies) {
   const K = new Kernel(oc), stored = solid && K.fromFaces(solid);
   const made = settle(K, plan, stored, loose, bodies);
   if (!made.shape || Object.keys(made.errors).length) return { way: 'not built' };
-  const input = stored ? { inputMatchesStored: made.same } : {};
+  const source = made.judged && made.by ? made.same : null;
   const doc = { name: 'T', features: made.features, parameters: [] }, built = K.build(doc), r = planFor(K, doc, built);
   let why = r.how === 'features' ? null : r.because || r.tried[0];
-  if (!r.plan) return { way: 'none', ...input, why: plain(why) };
+  if (!r.plan) return { way: 'none', source, why: plain(why) };
 
   const write = (p, how) => {
     const w = python(WRITE, JSON.stringify(p) + '\n');
     if (w.refused) return { refused: w.refused };
     const again = settle(new Kernel(oc), w.plan, made.shape, loose, bodies);
-    const complete = !w.notes.length && !Object.keys(again.errors).length && !!again.shape;
-    // The first build can be wrong and still reproduce perfectly. Keep the chosen reading
-    // fixed when checking it against the original. Do not select another to make it fit.
-    const output = stored && complete ? { outputMatchesStored: same(K, again.shape, stored) } : {};
-    return { way: how === 'features' ? 'features' : 'shape', route: w.route, same: complete && again.same,
-      ...output, ...w.changes };
+    return { way: how === 'features' ? 'features' : 'shape', route: w.route,
+      ...compareRewrite(K, stored, again, w.notes), ...w.changes };
   };
   let w = write(r.plan, r.how);
   if (w.refused && r.how === 'features') {
@@ -64,7 +68,7 @@ export function back(plan, solid = null, bodies = solid?.bodies) {
     const o = planFor(K, doc, built, true);
     if (o.plan) w = write(o.plan, 'solid');
   }
-  return { ...(w.refused ? { way: 'none' } : w), ...input, ...(why ? { why: plain(why) } : {}) };
+  return { ...(w.refused ? { way: 'none' } : w), source, ...(why ? { why: plain(why) } : {}) };
 }
 
 export function summary(rows) {
@@ -79,7 +83,7 @@ export function summary(rows) {
   const verdict = value => value == null ? 'unverified' : value ? 'match' : 'mismatch';
   const builds = count(r => {
     if (!['features', 'shape'].includes(r.way)) return r.way;
-    return `${r.way}, round trip ${verdict(r.same)}, input vs stored ${verdict(r.inputMatchesStored)}, output vs stored ${verdict(r.outputMatchesStored)}`;
+    return `${r.way}, round trip ${verdict(r.same)}, input vs stored ${verdict(r.source ?? r.inputMatchesStored)}, output vs stored ${verdict(r.outputMatchesStored)}`;
   });
   const changes = ['dimensioned', 'not_dimensioned'].map(key =>
     `${rows.reduce((n, r) => n + (r[key] || 0), 0)}\tHoles reported as ${key}`);
