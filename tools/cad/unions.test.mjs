@@ -32,3 +32,10 @@ test('a hole that meets nothing leaves the part, and a head can be deeper than t
   const hole = { kind: 'hole', name: 'H', x: 0, y: 0, diameter: 6, depth: null, counterbore: [15, 5] };
   near(built([block(), { ...hole, plane: 'frame', frame: [[0, 0, 25], [1, 0, 0], [0, 1, 0]], down: false }]), 48000); near(built([block(4), hole]), 9600 - PI * 56.25 * 4);
 });
+test('a turned body and a round pad with one wall in common leave no slit in it', () => {
+  // The numbers of a public design, by Corpus. The disc lies in the turned body but for 10 mm³ at its bore. The wall of 40 had a slit from one line where it closes to the other.
+  const ops = [{ kind: 'pad', name: 'pad0', plane: 'XY', from: 0, to: 4, profile: { circle: [0, 0, 40] }, inner: [{ circle: [0, 0, 12] }] }, { kind: 'shaft', name: 'shaft1', axis: 'V', angles: [360, 0], plane: 'YZ', profile: { points: [[-12.769230769, -1.846153846], [-15.333333333, -8], [-18, -8], [-16.026169004, -3.262805609], [-18.201372743, 0], [-30.75, 0], [-32, -3], [-40, -3], [-40, 4], [-12, 4], [-12, 2]], edges: [['line'], ['line'], ['line'], ['arc', -16.240670589, -1.049335948], ['line'], ['line'], ['line'], ['line'], ['line'], ['line'], ['arc', -12.194193243, 0.038838649]] } },
+    { kind: 'plane', name: 'plane2', of: 'YZ', offset: 40 }, { kind: 'hole', name: 'hole3', x: 0, y: 0, diameter: 2.459, depth: 6, plane: 'plane2', down: true }, { kind: 'circpattern', name: 'circpattern4', count: 4, axis: 'Z' }];
+  const K = new Kernel(oc), b = K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] }); assert.deepEqual(b.errors, {}); assert.ok(Math.abs(K.volume(b.state.body.shape, true) - 26270.1587) < 1e-3);
+  for (const a of [30, 45, 60, 135, 225, 315]) for (const z of [-2, 1.5, 3.5]) { const p = [40 * Math.cos(a * PI / 180), 40 * Math.sin(a * PI / 180), z]; assert.ok(K.gap(new oc.BRepBuilderAPI_MakeVertex(K.pnt(p)).Vertex(), b.state.body.shape) < 1e-6, `at ${a} degrees and ${z}`); }
+});

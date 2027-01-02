@@ -544,9 +544,12 @@ export class Kernel {
     for (const q of this.topology(b).faceInfo) { if (q.kind !== 'cylinder' || !q.hollow || !(q.r > wide)) continue; const w = sub(at, q.o), out = sub(w, mul(q.d, dot(w, q.d))); if (Math.abs(Math.hypot(...out) - q.r) < 1e-5 && dot(unit(out), d) > 1 - 1e-9) return q.r - Math.sqrt(q.r ** 2 - wide ** 2) + 1e-3; }
     return 0;
   }
+  // A round wall closes along a line. Where two features share a wall, both lines have to be one: else a union can keep a slit from one to the other, or
+  // find nothing (Corpus, 2 January 2027, design 401). A circle on an origin plane closes at the first axis of that plane, so a turn and a hole do too.
+  seam(d) { return [[[0, 0, 1], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [0, 0, 1]]].find(([a]) => Math.abs(Math.abs(dot(a, d)) - 1) < 1e-9)?.[1]; }
   holeTool(f, at, d, depth, V, tag) {
     const { pts, names } = this.holeProfile(f, depth, V), up = this.lift(f, at, d, V); if (up) pts.forEach(p => { if (p[1] === 0) p[1] = -up; });
-    const x = unit(cross(d, Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+    const x = this.seam(d) || unit(cross(d, Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
     const P = ([r, z]) => this.pnt(add(add(at, mul(x, r)), mul(d, z)));
     const w = new this.oc.BRepBuilderAPI_MakeWire(), edges = [];
     pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; const e = new this.oc.BRepBuilderAPI_MakeEdge(P(p), P(q)).Edge(); edges.push(e); w.Add(e); });
@@ -631,8 +634,10 @@ export class Kernel {
         const ax = new this.oc.gp_Ax1(this.pnt(x.o), this.dir(x.d)), T = new this.oc.gp_Trsf();
         T.SetRotation(ax, -two * Math.PI / 180);
         // To both sides of its sketch the ends are `first` and `last`. Saved documents call every face of such a turn start or end.
+        const seam = this.seam(x.d);
         const make = face => {
-          const turn = two ? new this.oc.BRepBuilderAPI_Transform(face, T, true, false) : null, start = turn ? this.oc.TopoDS.Face(turn.Shape()) : face, full = all >= 360 - 1e-9;
+          if (all >= 360 - 1e-9 && seam) { const w = sub(this.faceInfo(face).at, x.o), r = sub(w, mul(x.d, dot(w, x.d))); T.SetRotation(ax, Math.hypot(...r) > 1e-9 ? Math.atan2(dot(cross(r, seam), x.d), dot(r, seam)) : 0); }
+          const turn = two || all >= 360 - 1e-9 && seam ? new this.oc.BRepBuilderAPI_Transform(face, T, true, false) : null, start = turn ? this.oc.TopoDS.Face(turn.Shape()) : face, full = all >= 360 - 1e-9;
           const op = full ? new this.oc.BRepPrimAPI_MakeRevol(start, ax, false) : new this.oc.BRepPrimAPI_MakeRevol(start, ax, all * Math.PI / 180, false);
           return { Shape: () => op.Shape(), Generated: e => op.Generated(turn ? turn.ModifiedShape(e) : e), ...(full ? {} : turn ? { first: op.FirstShape(), last: op.LastShape() } : { start: op.FirstShape(), end: op.LastShape() }) };
         };
