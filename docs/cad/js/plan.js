@@ -142,15 +142,22 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     } catch { /* it keeps its place without following */ }
     stands.set(id, where); return where;
   };
-  // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
-  const face = name => {
+  const turns = new Map();                            // how the outline of a shaft was laid beside its axis
+  // What a face without a name for the writer is, by the feature that made it.
+  const unnamed = name => { const f = doc.features.find(g => g.id === /^[^:@]+/.exec(name || '')?.[0]); return !f ? 'nameless' : name.includes('@') ? `a copy of a face of a ${f.type}` : `made by a ${f.type}`; };
+  // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket, or a side of a shaft.
+  // `edge`: it is asked for beside an edge. There faces of shafts, grooves and holes have names too. Nothing shows a sketch or a limit at one.
+  const face = (name, edge) => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    const bore = edge && /^([^:@]+):(wall|head|sink|seat|bottom):(\d+)$/.exec(name || ''), at = bore && rows[bore[1]]?.[bore[3] - 1];
+    if (at?.kind === 'hole') { if (lives[bore[1]] !== home && how[lives[bore[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away'); return { feature: at.name, face: bore[2] }; }
     if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');
-    if (!made || (f.type !== 'pad' && f.type !== 'pocket')) throw new Error('one of its faces has no name that the writer knows');
+    if (!made || f.type !== 'pad' && f.type !== 'pocket' && (!edge || f.type !== 'shaft' && f.type !== 'groove' || !m[3])) throw new Error(`one of its faces is ${unnamed(name)}, and has no name that the writer knows`);
     if (lives[m[1]] !== home && how[lives[m[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away');
-    const where = stand(f.sketch);
+    const where = f.type === 'shaft' || f.type === 'groove' ? { map: turns.get(m[1]), way: 1 } : stand(f.sketch);
     if (!m[3]) { if (made.length !== 1) throw new Error('one of its faces belongs to several outlines'); return { feature: made[0].name, face: (m[2] === 'end') === (where.way > 0) ? 'end' : 'start' }; }
     const e = state.sketches[f.sketch].sketch.entities.find(q => q.id === m[3]), P = id => { const q = state.sketches[f.sketch].sketch.entities.find(q => q.id === id); return where.map([q.x, q.y]).map(clean); }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
+    if (!e) throw new Error('one of its faces is no side of an outline');
     for (const op of made.flatMap(o => [o, ...(o.inner || []).map(profile => ({ name: o.name, profile }))])) {
       if (e.type === 'circle' || e.type === 'ellipse' && !e.p1) { const c = op.profile.circle || op.profile.ellipse?.[0]; if (c && near(c, P(e.c)) && (!op.profile.circle || Math.abs(c[2] - e.r) < 1e-5)) return { feature: op.name, face: 'side', ...(op.profile.ellipse ? { ellipse: op.profile.ellipse[0] } : made.some(o => o.inner) ? { circle: op.profile.circle } : {}) }; continue; }
       const a = P(e.pts ? e.pts[0] : e.p1), b = P(e.pts ? e.pts.at(-1) : e.p2), pts = op.profile.points || [];
@@ -176,7 +183,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
   const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [whole(seen.shared)(n)]).concat(edges(w.pairs, seen.shared)); } catch { /* edge by edge */ } return edges(seen.pairs, seen.shared); };
   // A face that several features share has the names of all of them. One that no record shows is left out, as long as another one stands.
-  const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
+  const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n, true)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
   const edges = (pairs, shared) => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(whole(shared))); } } return out; };
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
@@ -232,9 +239,8 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       if (f.type === 'body' && f.body) { home = f.body; continue; }
       if (f.type === 'body') { held[home = f.id] = []; made = [{ kind: 'body', name: f.name }]; }
       else if (f.type in TAKES) {
-        if (f.into) throw new Error(`${f.name}: a body inside a further body cannot be written yet`);
-        if (f.type === 'boolintersect') throw new Error('an intersection of bodies cannot be written yet');
-        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name }];
+        if (f.into && !held[f.into]?.length) throw new Error(`${f.name}: a further body that starts with a body cannot be written yet`);
+        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name, ...(f.into && rows[f.into] ? { into: rows[f.into][0].name } : {}) }];
       } else if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped && !open(f)) throw new Error('a limit that is not flat cannot be written yet');
@@ -276,7 +282,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
         made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), ...within(parts[0], turn), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V, (n, ...t) => turnedTies.push([`tie${n}`, ...t])) }];
-        for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
+        turns.set(f.id, turn); for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
       } else if (f.type === 'rib' || f.type === 'slot') {
         // An outline and the one curve of a second sketch, each in its own plane.
         if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');
@@ -325,10 +331,12 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     } catch (e) { if (off) { asleep.push(f.name); continue; } const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
   // A body stands right before what takes it, one that nothing takes stands at the end.
-  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0], ...held[id]); }, ids = Object.keys(held).slice(1);
-  for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
+  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], ids = Object.keys(held).slice(1),
+    lay = list => { for (const op of list) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); } }, put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0]); lay(held[id]); };
+  lay(several ? held.main : every);
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
-  if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
+  // The PartBody can be empty or begin with a body. What it begins with is taken over as it is: CATIA calls that an Assemble.
+  if (several && held.main[0]?.body && held.main[0].kind !== 'add') throw new Error(`${held.main[0].name}: there is nothing in the PartBody yet to work on`);
   const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
   return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
@@ -622,9 +630,10 @@ const add3 = (o, h, v, q) => add(add(o, mul(h, q[0])), mul(v, q[1]));
 export function verify(K, plan, shape, others = []) {
   const r = new K.constructor(K.oc).build({ features: toFeatures(plan), parameters: [] });
   const bad = Object.values(r.errors)[0], got = solids(r.state);
-  if (bad || !got.main) return { ok: false, why: bad || 'nothing was built' };
+  if (bad || !got.main && !got.others.length) return { ok: false, why: bad || 'nothing was built' };
+  if (!got.main !== !shape) return { ok: false, why: shape ? 'the PartBody came out empty' : 'the PartBody is empty and came out with a solid' };
   if (got.others.length !== others.length) return { ok: false, why: `${got.others.length} further bodies were built, not ${others.length}` };
-  const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
+  const mine = [...(shape ? [got.main.shape] : []), ...got.others], all = [...(shape ? [shape] : []), ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
   // Two solids with the same faces and edges at the same places are one. This comes first: to cut a rounded solid
   // from itself can keep the kernel busy for ever. Another volume says enough too.
   if (mine.every((s, i) => alike(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };
@@ -650,8 +659,8 @@ export function alike(K, a, b) {
 // The strongest plan there is: the features themselves, else layers read from the solid.
 export function planFor(K, doc, built, simple = false) {
   const { main, others } = solids(built.state, doc.features), tried = [];
-  if (!main) throw new Error(others.length ? 'the PartBody is empty' : 'there is no solid yet');
-  const shape = main.shape;
+  if (!main && !others.length) throw new Error('there is no solid yet');
+  const shape = main?.shape;
   if (simple) tried.push('only pads, pockets and holes were asked for');
   // First with sketches that follow their planes and faces, then with each in its own place.
   else for (const [follow, limits] of [[true, true], [true, false], [false, false]]) try {

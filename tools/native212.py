@@ -357,7 +357,7 @@ class Rows:
 
     def features(self):
         """The features of the body, in their order."""
-        return [s for s in self.link(self.body, '_FtrList') if self.kind(s) != 'PRTSketch']
+        return [s for s in self.link(self.body, '_FtrList') or [] if self.kind(s) != 'PRTSketch']
 
     def order(self, features):
         """The body holds these features. Each takes in the result of the one before, the last gives that of the body."""
@@ -368,6 +368,12 @@ class Rows:
             listed += [k for k in sketches if k in self.uses(s) and k not in listed]
             listed.append(s)
         listed += [k for k in sketches if k not in listed]
+        if not listed or not keep:                 # a body that gets or gives up all it holds
+            from tools import body224
+            body224._list(self, self.body, listed)
+        if not features:
+            self.put(self.body, 'ResultOUT', LINK, 0xc8, '', 'empty E9 04', None)
+            return
         entries = [dict(to=s, seen=self.ident(s)) for s in listed]
         for l in self.rows[self.body]['link']['links']:
             if l[0] == '_FtrList':
@@ -434,7 +440,14 @@ def _tree(part, rows, ref):
     s = rows.find(ref['feature'])
     if ref['face'] in FACES:
         return part.end(s) if ref['face'] == 'end' else part.start(s)
-    demand(rows.kind(s) in ('Pad', 'Pocket'), f'{ref["feature"]}: faces of a {rows.kind(s)} have no known names')
+    kind = rows.kind(s)
+    if kind == 'Hole':
+        # Its section is a sketch of its own. The line that makes the face names it, as in the public parts that are read.
+        section, = rows.uses(s)
+        found = [number for number, e in part.elements(section).items() if _bore(rows, s, '2DLine', rows.field(e, 'DataBloc')['value']) == ref['face']]
+        demand(len(found) == 1, f'{ref["feature"]}: its section has {len(found)} lines for this face')
+        return 'E', s, '0', ('E', section, str(found[0]))
+    demand(kind in ('Pad', 'Pocket', 'Shaft', 'Groove'), f'{ref["feature"]}: faces of a {rows.kind(s)} have no known names')
     sketch, = rows.uses(s)
     near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
     found = []
@@ -450,7 +463,28 @@ def _tree(part, rows, ref):
         elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
             found.append(number)
     demand(len(found) == 1, f'{ref["feature"]}: {len(found)} sides at that place')
-    return part.side(s, found[0])
+    return part.side(s, found[0]) if kind in ('Pad', 'Pocket') else ('E', s, '0', ('E', sketch, str(found[0])))
+
+
+def _turned(part, rows, feature, a, b):
+    """The two sides of a Shaft beside an edge, left and right. Of 225 such edges in 16 files of R21 206 turn about V with the outline to its right, and there
+    the earlier side is left, with the outline run so that the material lies on the left (Codex, 2 January 2027). That is the rule of H-190 for a Pad, with
+    the way the edge is turned in place of the normal. An outline on the other side of its axis turns it round. No part at hand shows that one."""
+    from catre import studio
+    from tools import names190
+    op, (sketch,) = rows.plan[feature], rows.uses(rows.find(feature))
+    x0, y0, x1, y1 = studio.bounds(op['profile'])
+    beyond = x1+x0 if op.get('axis', 'V') == 'V' else -(y1+y0)      # > 0: axis x radius looks against the normal of the sketch
+    numbers = part.elements(sketch)
+    rings = names190.walk({s: part._points(s) for s in numbers.values()})[1]
+    e, f = (numbers[int(t[3][2])] for t in (a, b))
+    for ring in rings:
+        if e in ring and f in ring:
+            i, j, n = ring.index(e), ring.index(f), len(ring)
+            demand(n > 2 and (i-j) % n in (1, n-1), 'elements that do not meet once')
+            later = (i-j) % n == 1                  # a comes after b
+            return [a, b] if later != (beyond > 0) else [b, a]
+    demand(False, 'elements of two loops')
 
 
 def _sided(part, rows, refs):
@@ -463,26 +497,79 @@ def _sided(part, rows, refs):
     if len(faces) == 1:
         return faces
     a, b = refs
+    turned = lambda t: rows.kind(rows.find(t['feature'])) in ('Shaft', 'Groove', 'Hole')
+    if not a.get('also') and not b.get('also') and a['feature'] == b['feature'] and turned(a):
+        kind = rows.kind(rows.find(a['feature']))
+        if kind != 'Shaft':                         # no edge of one was counted
+            rows.unsure.add(str(refs))
+        if kind == 'Hole':
+            return faces
+        found = _turned(part, rows, a['feature'], *faces)
+        return found if kind == 'Shaft' else found[::-1]    # as a Pocket turns the rule of a Pad round
     if a.get('also') or b.get('also'):
         # Under two names of one feature the edge is one of that feature, and the order of the two faces that of H-190. Else any two names tell it.
         pairs = sorted(((p, q) for p in _names(a) for q in _names(b)), key=lambda x: x[0]['feature'] != x[1]['feature'])
         for p, q in pairs:
+            kept = set(rows.unsure)
             try:
                 alone = [_tree(part, rows, p), _tree(part, rows, q)]
-                turned = _sided(part, rows, [p, q]) != alone
+                other = _sided(part, rows, [p, q]) != alone
             except ValueError:
                 continue
-            return faces[::-1] if turned else faces
-        demand(False, 'an edge between the walls of two features')
+            if rows.unsure == kept:
+                return faces[::-1] if other else faces
+            rows.unsure = kept
+        return _either(rows, refs, faces)
     if a['feature'] == b['feature']:
         return list(part.sides(*faces))
     walls = [i for i, t in enumerate(refs) if t['face'] not in FACES]
-    demand(walls, 'an edge between two flat faces of different features')
-    demand(len(walls) == 1, 'an edge between the walls of two features')
+    if len(walls) != 1 or turned(a) or turned(b):
+        return _either(rows, refs, faces)
     wall, flat = refs[walls[0]], refs[1-walls[0]]
     own = rows.find(wall['feature'])
-    own_cap = part.end(own) if _cap(rows.plan[wall['feature']], rows.plan[flat['feature']], flat['face']) == 'end' else part.start(own)
+    word = _cap(rows.plan[wall['feature']], rows.plan[flat['feature']], flat['face'])
+    if not word:                                    # the flat face lies across the walls
+        return _either(rows, refs, faces)
+    own_cap = part.end(own) if word == 'end' else part.start(own)
     return [faces[1-walls[0]] if t == own_cap else t for t in part.sides(own_cap, faces[walls[0]])]
+
+
+def _room(op, ref):
+    """The box around a face: lowest and highest x, y and z."""
+    from catre import studio
+    o, h, v = op['frame'] if 'frame' in op else ((0, 0, 0), *studio.FRAMES[op.get('plane', 'XY')])
+    n = studio._cross(h, v)
+    place = lambda x, y, z=0.: [o[i]+x*h[i]+y*v[i]+z*n[i] for i in range(3)]
+    if op['kind'] == 'hole':                        # along its axis it is not looked at
+        r = max(op['diameter'], *(op.get(k, (0,))[0] for k in ('counterbore', 'counterdrill')), op['diameter']+2*op['countersink'][0]*studio.tan(studio.radians(op['countersink'][1]/2)) if 'countersink' in op else 0)/2
+        spots = [place(op['x']+i*r, op['y']+j*r, z) for i in (-1, 1) for j in (-1, 1) for z in (-1e5, 1e5)]
+        return [(min(c), max(c)) for c in zip(*spots)]
+    if ref['face'] == 'side' and 'at' in ref:
+        flat = [p for p in studio.traced(op['profile'], 24)] if op['kind'] in ('shaft', 'groove') else list(ref['at'])
+        for p in (op['profile'], *op.get('inner', ())):         # an arc bulges out beyond its ends
+            for i, e in enumerate(p.get('edges', ())):
+                a, b = p['points'][i], p['points'][(i+1) % len(p['points'])]
+                if e[0] != 'line' and sorted(map(list, (a, b))) == sorted(map(list, ref['at'])):
+                    flat += studio.traced(dict(points=[a, b], edges=[e, ['line']]), 24)
+    else:
+        flat = studio.traced(op['profile'], 24)
+    if op['kind'] in ('shaft', 'groove'):
+        far = max(abs(p[0] if op.get('axis', 'V') == 'V' else p[1]) for p in ref.get('at', flat))
+        along = [p[1] if op.get('axis', 'V') == 'V' else p[0] for p in ref.get('at', flat)]
+        spots = [place(*((x, t) if op.get('axis', 'V') == 'V' else (t, x)), z) for t in along for x in (-far, far) for z in (-far, far)]
+    else:
+        spots = [place(*p, z) for p in flat for z in ((op['from'], op['to']) if ref['face'] == 'side' else (op['to' if ref['face'] == 'end' else 'from'],))]
+    return [(min(c), max(c)) for c in zip(*spots)]
+
+
+def _either(rows, refs, faces):
+    """Left and right where no rule is known: between two features. 132 picks of R19 to R21 show neither the older nor the newer one on the left, by no direction
+    that was tried (H-250). The older one is taken, and the report of the writer counts such edges."""
+    rooms = [[_room(rows.plan[t['feature']], t) for t in _names(ref)] for ref in refs]
+    demand(any(all(p[0] < q[1]+.01 and q[0] < p[1]+.01 for p, q in zip(a, b)) for a in rooms[0] for b in rooms[1]), 'the two faces do not meet')
+    ages = [list(rows.plan).index(t['feature']) for t in refs]
+    rows.unsure.add(str(refs))
+    return faces if ages[0] <= ages[1] else faces[::-1]
 
 
 def _cap(wall, flat, word):
@@ -497,7 +584,8 @@ def _cap(wall, flat, word):
         return o, _cross(h, v)
     (o, n), (p, m) = frame(wall), frame(flat)
     along = sum(a*b for a, b in zip(n, m))
-    demand(abs(abs(along)-1) < 1e-9, 'the flat face lies across the walls of the other feature')
+    if abs(abs(along)-1) > 1e-9:
+        return None
     height = sum((p[i]+m[i]*flat['to' if word == 'end' else 'from']-o[i])*n[i] for i in range(3))
     demand(wall['from']-1e-6 <= height <= wall['to']+1e-6, 'the two faces do not meet')
     out = along*(1 if word == 'end' else -1)*(1 if flat['kind'] == 'pad' else -1)
@@ -807,7 +895,7 @@ def shut(rows):
 
     def visit(body):
         for s in rows.link(body, '_FtrList') or []:
-            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [x for x in [rows.link(s, 'SecondOperand')] if x] if rows.kind(s) in ('Add', 'Remove', 'Intersect', 'Assemble') else []:
                 if b not in order and b != body:
                     visit(b)
         order.append(body)
@@ -827,7 +915,7 @@ def extend(raw, ops, more=None):
     """
     from tools import body224, unbuilt193
     rows = Rows(raw)
-    rows.plan = {op['name']: op for op in ops}
+    rows.plan, rows.unsure = {op['name']: op for op in ops}, set()
     body224.divide(rows, ops)
     before = None
     for op in ops:

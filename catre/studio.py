@@ -233,6 +233,9 @@ def _with_side(made, ref):
     return found[0] if found else made['profile']
 
 
+BORE = ('wall', 'head', 'sink', 'seat', 'bottom')
+
+
 def _wall(ref, called, what, words=('end', 'start', 'side')):
     """A face of an earlier pad or pocket: its end, its start, or the side between two corners of its outline.
 
@@ -242,7 +245,16 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     name = str(ref.get('feature'))
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
-    demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
+    # The sides of a Shaft are named like those of a Pad, 438 of 438 in R21 (Codex, 2 January 2027). Of its two ends one design tells, so they are not.
+    # Beside an edge those of a Groove are taken the same, and those of a Hole by the line of its section that makes them, as public parts are read.
+    turned = made and made['kind'] in ('shaft', 'groove')
+    if made and made['kind'] == 'hole' and 'wall' in words:
+        demand(ref['face'] in BORE, f'{what}: a face of a hole is one of {", ".join(BORE)}')
+        demand(not ref.get('more') and 'copy' not in ref and not ref.get('also'), f'{what}: a face of a hole that goes by further names is read, not written')
+        return dict(feature=made['name'], face=ref['face'])
+    demand(made and (made['kind'] in ('pad', 'pocket') or turned and 'wall' in words), f'{what}: {name} is no earlier pad, pocket or shaft')
+    demand(ref['face'] not in BORE, f'{what}: {name} is no hole')
+    demand(not turned or ref['face'] == 'side', f'{what}: the flat ends of a part of a turn have names that are read, not written')
     demand(not ref.get('more'), f'{what}: a face that goes by further names is read, not written')
     demand('copy' not in ref, f'{what}: a face of a copy has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
@@ -308,7 +320,7 @@ def _native(op, name, before, called):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
         demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
-        given = [[_wall(f, called, name) for f in e] for e in edges]
+        given = [[_wall(f, called, name, ('end', 'start', 'side', *BORE)) for f in e] for e in edges]
         edges = [sorted(e, key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in given]
         demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
@@ -365,7 +377,10 @@ def checked(plan):
     demand(not plan.get('left_out'), 'features that are switched off and not read cannot be written')
     demand(all(type(op) is dict for op in ops), 'an operation is an object')
     demand(not any(op.get('kind') == 'solid' for op in ops), 'an imported solid is read, not written')
-    first = next((op for op in ops if op.get('kind') != 'plane'), {})
+    # The PartBody can be empty, or start with a body that is taken over.
+    solid = [op for op in ops if op.get('kind') != 'plane']
+    first = (solid[1:] if solid and solid[0].get('kind') == 'body' else solid or [{}])[:1] or [{}]
+    first = first[0]
     demand(first.get('kind') in ('pad', 'shaft', 'rib'), 'the first operation has to be a pad, a shaft or a rib')
     demand(not any(p and p.get('one') for found in (plan.get('places') or {}).values() for p in found), 'one piece of a divided edge has a name that is read, not written')
     from tools import body224, held224, params224
@@ -373,7 +388,7 @@ def checked(plan):
     parameters, names = params224.checked(plan.get('parameters') or [])
     for n, op in enumerate(ops, 1):
         kind = op.get('kind')
-        for k in ('either', 'check', 'features', 'into'):
+        for k in ('either', 'check', 'features', *(() if op.get('kind') in body224.KINDS else ('into',))):
             demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
         demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
         demand('inner' not in op or kind in ('pad', 'pocket', 'shaft', 'groove', 'rib', 'slot'), f'operation {n}: only what has an outline is written with outlines inside it')
@@ -609,13 +624,17 @@ def _design(plan):
     demand(not any({'countersink', 'counterdrill', 'taper'} & set(op) for op in holes), 'a hole with a head that is not built here')
     demand(not any('thread' in op for op in holes), 'a threaded hole')
     demand(not any('bottom' in op for op in holes), 'a pointed hole')
-    if len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
+    if (len(holes) == 1 and holes[0].get('free') and holes[0]['depth'] is None
+            and (len(rest) == 1 or 'circle' in rest[0]['profile'])):
+        # K14 on a plain Pad, K19 after a round Pocket. A Pocket otherwise implies offsets.
+        op = holes[0]
+        design = design.hole(op['x'], op['y'], op['diameter'], positioned=False)
+    elif len(holes) > 3 or any(op['x'] == 0 or op['y'] == 0 for op in holes):
         demand(len(holes) == len(rest) and all(op['depth'] is None for op in holes), 'these holes go with a plain plate only')
         design = design.through_pattern([(op['x'], op['y'], op['diameter']) for op in holes])
     else:
         for n, op in enumerate(holes, 1):
-            alone = op.get('free') and len(holes) == len(rest) == 1       # one free hole in a plain plate, as in K14
-            design = (design.hole(op['x'], op['y'], op['diameter'], **({} if alone else dict(positioned=True, number=n))) if op['depth'] is None
+            design = (design.hole(op['x'], op['y'], op['diameter'], number=n) if op['depth'] is None
                       else design.blind_hole(op['x'], op['y'], op['diameter'], op['depth'], number=n))
     return design
 
@@ -1216,8 +1235,10 @@ def _specification(plan, told=None):
     # A shaft is first written as a pad with the same outline. It lends the sketch and gives way at the end.
     lent = ('shaft', 'groove', 'rib', 'slot')
     stand = lambda op: dict(kind='pad' if op['kind'] in ('shaft', 'rib') else 'pocket', name=op['name'], profile=op['profile'], **{'from': 0.0, 'to': 1.0}, **{k: op[k] for k in ('plane', 'frame') if k in op})
-    ops = [curve224.plain(limits224.numbers(new)) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove') or op['kind'] in lent
+    ops = [curve224.plain(limits224.numbers(new)) for op in whole if op['kind'] not in (*NATIVE, 'add', 'remove', 'intersect') or op['kind'] in lent
            for new in ([stand(op)] if op['kind'] in lent else [op])+([curve224.lent(op)] if 'path' in op else [])+curve224.within(op)]
+    if ops[0]['kind'] == 'body':                # the block the part begins with is its first pad, which goes to its body at the end
+        ops[:2] = ops[1::-1]
     top = max([1.0]+[op['to'] for op in ops if op['kind'] not in ('hole', 'body') and op['plane'] == 'XY'])
     step = None
     try:
@@ -1259,7 +1280,7 @@ def _specification(plan, told=None):
         home()
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan))))
+        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan)), told.append(dict(unsure=len(rows.unsure)))))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -2116,31 +2137,24 @@ def one_solid(data, name='Part1', called='Solid.1'):
     """A whole CATPart that holds a finished solid and no feature, as CATIA keeps an imported one (H-247): (its bytes, a report).
 
     data: what docs/cad/js/neutral.js gives, `points`, `edges`, `faces`, and `volume`, `area` and `centre` as the modeller measures them.
-    Faces lie on planes, cylinders, cones and tori, edges are lines and arcs. Before anything is returned, the file is read again: the
+    Faces lie on planes, cylinders, cones, tori, spheres and spline patches, edges are lines, arcs and splines. Before anything is returned, the file is read again: the
     stored solid has to be the one that was given, and no reader may find a fault in it. Nothing of this kind was opened in CATIA."""
     from tools import body232, import247
-    unit = lambda v: body232.unit([float(x) for x in v], 'a direction')
-    spot = lambda v: tuple(float(x) for x in v)
     plain = lambda text, other: re.sub(r'[^A-Za-z0-9._+-]+', '_', str(text))[:58].strip('._-+') or other
     called = plain(called, 'Solid.1')
-    free = sorted({s['kind'] for s, _ in data['faces']}-{'plane', 'cylinder', 'cone', 'torus'})
-    demand(not free, "this solid has a "+" and a ".join({"patch": "free surface"}.get(k, k) for k in free)+", which is not written yet. STEP takes it")
-    demand(all(not way or 'centre' in way for _, _, way in data['edges'].values()), 'this solid has an edge that is neither a line nor an arc, which is not written yet. STEP takes it')
     called = 'Solid.1' if called == 'Solid' else called        # the row of a result of a feature has that name, and other fields
     try:
-        edges = {int(k): body232.Edge(a, b, arc and body232.Arc(spot(arc['centre']), unit(arc['axis']), float(arc['radius']))) for k, (a, b, arc) in data['edges'].items()}
-        faces = [(body232.Surface(s['kind'], spot(s['at']), unit(s['axis']), float(s['radius']), float(s['minor']), float(s['angle']), bool(s['outside'])),
-                  [[(e, bool(forward)) for e, forward in ring] for ring in loops]) for s, loops in data['faces']]
-        raw = import247.write(body232.Body({int(k): spot(v) for k, v in data['points'].items()}, edges, faces), plain(name, 'Part1'), solid=called)
+        raw = import247.write(body232.given(data), plain(name, 'Part1'), solid=called)
         found = [f'{reader}: {text}' for reader, texts in import247.check(raw).items() if reader != 'leads' for text in texts]
         kept = solid(raw)
     except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, StructError) as exc:
         raise Refused(f'this solid is not written: {exc}') from exc
     demand(not found, f'the written file does not hold together: {"; ".join(found[:3])}')
-    near = max(1.0, abs(data['volume']))*1e-6
-    demand(abs(kept['volume']-data['volume']) < near and abs(kept['area']-data['area']) < max(1.0, data['area'])*1e-6
+    # The modeller adds up the area of a spline coarsely, off by 5e-6 on a wall along one against the length of its rim.
+    close = 2e-5 if any(s['kind'] == 'patch' for s, _ in data['faces']) or any(way and 'poles' in way for *_, way in data['edges'].values()) else 1e-6
+    demand(abs(kept['volume']-data['volume']) < max(1.0, abs(data['volume']))*1e-6 and abs(kept['area']-data['area']) < max(1.0, data['area'])*close
            and all(abs(a-b) < 1e-3 for a, b in zip(kept['centroid'], data['centre'])), 'the written solid is another one than the one that was given')
-    return raw, dict(route='solid', features=0, faces=len(faces), volume=kept['volume'], bytes=len(raw), sha256=sha256(raw).hexdigest())
+    return raw, dict(route='solid', features=0, faces=len(data['faces']), volume=kept['volume'], bytes=len(raw), sha256=sha256(raw).hexdigest())
 
 
 # ---------------------------------------------------------------- the one call
@@ -2154,11 +2168,16 @@ def _complete(plan):
         return None, 'outlines within another, what lies outside one, and thin walls go the other way'
     if any(curve224.curved(op['profile']) for op in plan['operations'] if 'profile' in op):
         return None, 'splines and ellipses go the other way'
+    from . import plates
     try:
-        return _design(plan).build()[0], None
+        design = _design(plan)
+        if design.has_blind and design.recess is None and all(op.get('free') for op in plan['operations'][1:]):
+            free = plates.free_blind(design)
+            if free is not None:
+                return free, None
+        return design.build()[0], None
     except ValueError as exc:
         why = str(exc)
-    from . import plates
     try:                                            # the plates of the M5 studies, just as complete
         raw = plates.build(plan)
         back, notes = read(raw)
@@ -2228,6 +2247,9 @@ def write(plan, route=None):
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
     if plan.get('parameters') and told:
         report.update(parameters=len(plan['parameters']), formulas=told[0], **({'formulas_left': told[1]} if told[1] else {}))
+    # Edges between two features, where no public part tells which of both faces is the left one (H-250).
+    if told and told[-1]['unsure']:
+        report['edges_without_a_rule'] = told[-1]['unsure']
     # How many constraints its sketches hold, counted as `read` gives them. The writer leaves out a kind it has no row for.
     report['constraints'] = sum(len(held['constraints']) for held in back.get('sketches', {}).values())
     # What holds the place of each hole, where the file says it otherwise than the plan. A complete part has names of its own.

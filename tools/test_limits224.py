@@ -104,11 +104,52 @@ class Places(unittest.TestCase):
                 self.assertEqual([f for _, _, f in recipes194.check(raw) if f], [])
                 self.assertEqual(built226.check(raw)['between_the_streams'], {})
 
-    def test_a_complete_part_says_what_it_added(self):
-        raw, report = studio.write(plan([BLOCK, dict(HOLE, free=True)]))
-        self.assertEqual((report['route'], report.get('dimensioned')), ('complete', None))          # one free hole, as in K14
-        raw, report = studio.write(plan([BLOCK, dict(HOLE, free=True, depth=7.)]))
-        self.assertEqual((report['route'], report.get('dimensioned')), ('complete', ['H']))
+    def test_free_point_on_an_axis_needs_no_coincidence(self):
+        for x, y in ((5, 3), (0, 3), (0, 0)):
+            raw, report = studio.write(plan([BLOCK, dict(HOLE, free=True, x=x, y=y)]))
+            self.assertEqual(report['route'], 'complete')
+            self.assertTrue(studio.read(raw)[0]['operations'][1].get('free'))
+
+    def test_complete_reopens_then_moves_and_resizes_a_free_or_held_hole(self):
+        from catre import plate_measure
+        from tools import constraints191
+
+        root = Path(__file__).resolve().parents[1]/'examples/features'
+        for part, free in [('K13_blind', [2]), ('K18_two_holes', [2, 2]),
+                           ('K19_pocket_hole', [2]), ('K20_positioned', [0])]:
+            raw = (root/f'{part}.CATPart').read_bytes()
+            for edit in (None, 'x', 'diameter'):
+                with self.subTest(part=part, edit=edit):
+                    request, notes = studio.read(raw)
+                    self.assertFalse(notes)
+                    holes = [o for o in request['operations'] if o['kind'] == 'hole']
+                    if edit:
+                        holes[-1][edit] += 1
+                    want = studio._design(studio.checked(request)).geometry()
+                    raw, report = studio.write(request, 'complete' if edit else None)
+                    self.assertEqual(report['route'], 'complete')
+                    self.assertFalse({'dimensioned', 'not_dimensioned'} & set(report))
+                    back, notes = studio.read(raw)
+                    self.assertEqual(notes + studio.agrees(studio.checked(request), back), [])
+                    actual = [o for o in back['operations'] if o['kind'] == 'hole']
+                    for op, count in zip(actual, free, strict=True):
+                        self.assertTrue(op.get('free' if count else 'held'))
+                    rows = constraints191.Part(constraints191.specification(raw))
+                    ranks = constraints191.check(rows)[1]
+                    tree = native212.Rows(raw)
+                    centres = [tree.link(tree.find(o['name']), 'Sketch') for o in actual]
+                    self.assertEqual([ranks[s]['free'] for s in centres], free)
+                    self.assertEqual(built226.check(raw)['between_the_streams'], {})
+                    self.assertEqual(combine196.check(combine196.Tree.read(raw)), [])
+                    plate_measure.check(raw, **want)  # stored walls, floors and display
+
+    def test_a_mixed_pair_does_not_lose_the_held_neighbour(self):
+        for first in (False, True):
+            ops = [BLOCK, dict(HOLE, free=first, depth=7.), dict(HOLE, name='T', x=-10, free=not first)]
+            raw, report = studio.write(plan(ops), 'complete')
+            self.assertEqual(report.get('dimensioned'), ['H' if first else 'T'])
+            self.assertNotIn('not_dimensioned', report)
+            self.assertTrue(all(o.get('held') for o in studio.read(raw)[0]['operations'][1:]))
 
 if __name__ == '__main__':
     unittest.main()

@@ -459,7 +459,7 @@ class Refused(unittest.TestCase):
         self.refuse(two, '2 shells')
 
     def test_other_surfaces(self):
-        self.refuse(self.change(2, surface=lambda s: s._replace(kind='sphere')), 'surface sphere')
+        self.refuse(self.change(2, surface=lambda s: s._replace(kind='spiral')), 'surface spiral')
 
     def test_numbers(self):
         body, _ = ring()

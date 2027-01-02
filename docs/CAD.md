@@ -53,7 +53,7 @@ plan again and compares the solids in both directions, body by body. Only equal 
 |---|---|---|---|
 | complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with a counterbored or metric blind hole, with a centered rectangular pocket and one to six round ones, with rounded corners, with five to eight sides, or with straight slots ([plates](../catre/plates.py)) | features, solid and display that agree | plates with a round pocket, with one or two holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a rectangular pocket and round ones were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations, rounded corners, more sides and slots were not |
 | specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [ribs, slots, splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
-| one solid | **File, Save CATPart as one solid**, and where features cannot be written. One closed piece of planes, cylinders, cones and rings with straight and circular edges ([neutral.js](cad/js/neutral.js), [tools.import247](../tools/import247.py)) | the finished solid and its display, no feature, as CATIA keeps an imported part ([H-247](../formats/h247.md)). It is read back and compared before it is offered | nothing yet |
+| one solid | **File, Save CATPart as one solid**, and where features cannot be written. One closed piece of planes, cylinders, cones, rings, balls and free surfaces with edges of any shape ([neutral.js](cad/js/neutral.js), [tools.import247](../tools/import247.py)) | the finished solid and its display, no feature, as CATIA keeps an imported part ([H-247](../formats/h247.md)). It is read back and compared before it is offered | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -159,7 +159,8 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - CATPart: no drafts yet. Counterdrilled and tapered holes are written by the record of one and of two holes of older releases, and no
   CATIA has seen one of ours. A tapered hole needs a depth, since its diameter is that at the bottom. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
-  Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
+  Fillets and chamfers need an edge between faces of pads, pockets, shafts, grooves and holes. Between two features, and in a hole or groove, no public part tells which face
+  CATIA calls the left one. The writer takes the older and says so. Outlines can hold
   [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
 - CATPart: a pattern of a feature, of several or of the whole body stays a pattern if it is a row along X or Y,
@@ -178,9 +179,9 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
   not understood, that solid is opened instead, where it has only planes, cylinders, cones,
   spheres and rings and is stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
 - CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
-  took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
-  rebuilt from pads and pockets, and so does a part whose PartBody starts with a body or where a fillet works
-  on a face of a removed body. A body inside a further body is not read. A thread goes along on a round pad or pocket,
+  took stay side by side. So do an intersection, a body inside a further body, a PartBody that is empty and one that
+  starts with a body. A part where a fillet works on a face of a removed body arrives as the features of the finished
+  shape, where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
 - Bodies that no operation took stay apart in STEP, FreeCAD and the macro. A SolidCraft
   file from here holds one body, so they are refused there.

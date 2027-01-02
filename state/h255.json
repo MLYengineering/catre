@@ -1,0 +1,303 @@
+{
+  "sdk": "6fd3fd72cdf9da378f26ceb5bd4e5e4512881fef",
+  "native_edit_verified": false,
+  "K13": {
+    "rewrite": {
+      "holes_mm": [
+        [
+          -22,
+          13,
+          14,
+          9
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        0.0,
+        0.0
+      ],
+      "offsets_mm": [
+        []
+      ]
+    },
+    "move": {
+      "holes_mm": [
+        [
+          -21,
+          13,
+          14,
+          9
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        125.892775,
+        125.892775
+      ],
+      "offsets_mm": [
+        []
+      ]
+    },
+    "resize": {
+      "holes_mm": [
+        [
+          -21,
+          13,
+          15,
+          9
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        44.619427,
+        249.608348
+      ],
+      "offsets_mm": [
+        []
+      ]
+    }
+  },
+  "K18": {
+    "rewrite": {
+      "holes_mm": [
+        [
+          -65,
+          -25,
+          10,
+          12
+        ],
+        [
+          -30,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        0.0,
+        0.0
+      ],
+      "offsets_mm": [
+        [],
+        []
+      ]
+    },
+    "move": {
+      "holes_mm": [
+        [
+          -65,
+          -25,
+          10,
+          12
+        ],
+        [
+          -29,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        249.582706,
+        249.582706
+      ],
+      "offsets_mm": [
+        [],
+        []
+      ]
+    },
+    "resize": {
+      "holes_mm": [
+        [
+          -65,
+          -25,
+          10,
+          12
+        ],
+        [
+          -29,
+          -25,
+          11
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        89.628834,
+        501.962869
+      ],
+      "offsets_mm": [
+        [],
+        []
+      ]
+    }
+  },
+  "K19": {
+    "rewrite": {
+      "holes_mm": [
+        [
+          -55,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        0.0,
+        0.0
+      ],
+      "offsets_mm": [
+        []
+      ]
+    },
+    "move": {
+      "holes_mm": [
+        [
+          -54,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        249.582706,
+        249.582706
+      ],
+      "offsets_mm": [
+        []
+      ]
+    },
+    "resize": {
+      "holes_mm": [
+        [
+          -54,
+          -25,
+          11
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        89.628834,
+        501.962869
+      ],
+      "offsets_mm": [
+        []
+      ]
+    }
+  },
+  "K20": {
+    "rewrite": {
+      "holes_mm": [
+        [
+          -55,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        0.0,
+        0.0
+      ],
+      "offsets_mm": [
+        [
+          [
+            "2DAxis_VDirection",
+            55.0
+          ],
+          [
+            "2DAxis_HDirection",
+            25.0
+          ]
+        ]
+      ]
+    },
+    "move": {
+      "holes_mm": [
+        [
+          -54,
+          -25,
+          10
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        249.582706,
+        249.582706
+      ],
+      "offsets_mm": [
+        [
+          [
+            "2DAxis_VDirection",
+            54.0
+          ],
+          [
+            "2DAxis_HDirection",
+            25.0
+          ]
+        ]
+      ]
+    },
+    "resize": {
+      "holes_mm": [
+        [
+          -54,
+          -25,
+          11
+        ]
+      ],
+      "vs_nominal_mm3": [
+        0.0,
+        0.0
+      ],
+      "vs_input_mm3": [
+        89.628834,
+        501.962869
+      ],
+      "offsets_mm": [
+        [
+          [
+            "2DAxis_VDirection",
+            54.0
+          ],
+          [
+            "2DAxis_HDirection",
+            25.0
+          ]
+        ]
+      ]
+    }
+  }
+}

@@ -44,6 +44,20 @@ def build(plan):
     return raw
 
 
+def free_blind(design):
+    """The free blind Hole layouts on plain stock, after the generator checked the cuts."""
+    from . import k13, k18, plate_measure
+    from .bore56 import Blind
+    from .through63 import Through
+    kinds = tuple(type(h) for h in design.holes)
+    if kinds not in ((Blind,), (Blind, Through)):
+        return None
+    create = k13.create if len(kinds) == 1 else k18.create
+    raw = create(design.stock, *design.holes, Identity(int(time()), 4096+randbelow(61440)))
+    plate_measure.check(raw, **design.geometry())
+    return raw
+
+
 def confirmed(plan):
     """A plate of one of the layouts that CATIA opened, edited and saved in the second native session, beside those of
     catre.generator: one blind hole with a counterbore (K15) or a metric thread (K16), or a centred rectangular pocket with one to

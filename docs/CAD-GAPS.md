@@ -25,7 +25,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
 | counterdrilled and tapered holes | macro only | read and written. Their fields are those of the second session ([H-173](../formats/h173.md)), the numbers of their two types come from one hole of R19 and a design before R18 |
-| an imported solid, or any finished shape, written as one solid, [H-247](../formats/h247.md) | STEP only | a CATPart with one solid and no feature, with its display. Planes, cylinders, cones and tori. 140 of 140 stored solids of public parts at hand went in and came back. Never opened in CATIA |
+| an imported solid, or any finished shape, written as one solid, [H-247](../formats/h247.md) | STEP only | a CATPart with one solid and no feature, with its display. Planes, cylinders, cones and tori, and since [H-249](../formats/h249.md) balls, free surfaces and edges where two round walls meet. 140 of 140 stored solids of public parts at hand went in and came back. Never opened in CATIA |
 | a feature tree of more than some 25 features | refused, because a new number no longer fitted its two bytes | written, up to 200 operations. Large parts grow in blocks, which gives the same bytes as one by one |
 | a union that loses one of its pieces, one public design | the wrong solid, and nothing said so | each union and cut is held against what went in, and taken another way where it does not fit. Without a way it is an error |
 | holes on a hollow wall, and holes that meet nothing, by two stored solids | what stands before the start was left, 25.742 mm³ in one part, and a head deeper than the part was refused | taken away within the hole or its head, and such a hole leaves the part as it is |
@@ -38,6 +38,8 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | tritangent fillets, and planes that follow a round face, an edge, two lines or two planes | missing | in the program. Into a file the fillet goes as one of two edges with the radius it comes to, as CATIA stores design 342. Such a plane goes as the fixed place of its sketch |
 | outlines of arcs alone, openings in what is turned or carried along a path, and outlines with openings beside a further body | refused | written. The rows are those of a Pad with openings, and nothing in them is new to public parts |
 | a pad or pocket up to the next face, where that face is not flat | written as another tree | written with its limit |
+| a part with an empty PartBody, or with one that starts with a body | refused | written. The first body is taken with an Assemble, as in 5 of 5 public parts of this kind. 20 public designs have an empty PartBody |
+| an intersection of bodies, and a body inside a further body | refused | written. An intersection has the older form all 59 public ones have. A boolean in a further body has the rows of any other, its owner is that body, 25 public designs |
 | the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
@@ -45,8 +47,12 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 ## Writing what was read
 
 `tools/cad/back.mjs` opens a part as the page does, writes its tree into a CATPart, reads that and compares the solids. Of 19 steps of public designs at hand 16
-build, and ten go back as they are. What stands first against the others: an edge between the walls of two features (3), a face that a Shaft made, one of a body that
-was taken away, and a round that does not fit (1 each). Faces that several features share are written with all their names, as Corpus counted them in 132 edges of R21. No file of this kind was opened in CATIA.
+build, and 14 go back as they are. Against the other two stand a face of a body that was taken away and a round that does not fit. Faces that several features share
+have all their names, as Corpus counted them in 132 edges of R21. Edges of a Shaft have the earlier side on the left, as 206 of 225 do (Codex). For an edge between two
+features no rule was found in 132 picks ([#126](https://github.com/MLYengineering/catre/pull/126), H-250): the older feature is written on the left, and the program says so. The same goes for edges at
+holes and grooves. A face of a hole is named by the line of its section that makes it, which is how public parts are read.
+**Of 366 public designs that open right, 258 went back before the edges of shafts, grooves and holes were written** (Corpus, 2 January 2027). Next reasons: bodies, which Corpus
+writes, an imported solid among features (11), and an edge whose two faces share another one (6). No file of this kind was opened in CATIA.
 
 ## Open, by what it would bring
 
@@ -57,7 +63,7 @@ was taken away, and a round that does not fit (1 each). Faces that several featu
 | features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
-| finished solids with spheres, free surfaces or edges where two round walls meet, and several pieces | STEP only. `neutral.js` gives them as plain data, with splines of degree 5 | their records in `body232`, which Corpus writes (H-249), and more than one lump for `import247` |
+| finished solids in several pieces | STEP only | more than one lump for `import247` |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | drafts, fillets with two radii | macro only | a part that decides. A Draft rests on two designs of R21, and for its direction one design speaks for and one against. The rule says not to write it |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |

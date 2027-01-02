@@ -14,16 +14,7 @@
     },
     "distances": {
       "K19": [],
-      "K19-complete": [
-        [
-          "2DAxis_VDirection",
-          55.0
-        ],
-        [
-          "2DAxis_HDirection",
-          25.0
-        ]
-      ],
+      "K19-complete": [],
       "K19-specification": [],
       "K20": [
         [
@@ -57,9 +48,7 @@
       ]
     },
     "reported_changes": {
-      "K19-complete": [
-        "dimensioned"
-      ],
+      "K19-complete": [],
       "K19-specification": [],
       "K20-complete": [],
       "K20-specification": []

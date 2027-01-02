@@ -26,8 +26,9 @@ PINS = {
 AXES = ['2DAxis_VDirection', '2DAxis_HDirection']
 
 
-def unpack(root):
-    for name, commit in PINS.items():
+def unpack(root, readers=PINS):
+    for name in readers:
+        commit = PINS[name]
         paths = ['catre', 'tools']
         if name == 'writer':
             paths.extend(['examples/interop/mesh_centroid.py', 'state/h176.json'])
