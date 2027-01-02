@@ -331,7 +331,7 @@
    "id": "limit-behind",
    "operation": "pad, pocket",
    "field": "a limit at a plane on the other side of the sketch",
-   "reads": "the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane",
+   "reads": "the whole feature turns round, with its offset and its second length, and runs from the sketch to that plane. What names call the end is still the face at that plane",
    "writes": "the same",
    "level": "counted",
    "designs": 10,

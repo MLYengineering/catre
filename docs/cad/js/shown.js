@@ -80,7 +80,9 @@ export function judge(K, shape, { points = [], triangles = [], closed = false } 
     const near = c.kind === 'line' ? p => { const w = sub(p, c.p1), h = dot(w, c.d); return h > -t && h < c.length + t && len(along(w, c.d, h)) < t; }
       : c.kind === 'circle' ? p => { const w = sub(p, c.c), h = dot(w, c.d); return Math.abs(h) < t && Math.abs(len(along(w, c.d, h)) - c.r) < t; }
         : p => K.gap(vertex(p), e) < Math.max(t, 2e-2);
-    const need = c.full ? 3 : 2; let k = 0;
+    // A union may leave a seam between two faces of one plane. The edge runs on past it, and CATIA sets no corner there.
+    const ids = y => [...new Set(y.at.map(x => x.id))].sort().join(), mine = ids({ at }), on2 = p => seen.some(y => y.e !== e && ids(y) === mine && (q => q.kind === 'line' && Math.abs(dot(q.d, c.d)) > 1 - 1e-9 && [q.p1, q.p2].some(r => len(sub(r, p)) < t))(K.edgeInfo(y.e)));
+    const need = c.full ? 3 : c.kind === 'line' ? 2 - [c.p1, c.p2].filter(on2).length : 2; let k = 0;
     for (const p of used) if (inside(p, box, Math.max(t, 2e-2)) && near(p) && ++k >= need) break;
     if (k < need) bare++;
   }

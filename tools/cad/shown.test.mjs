@@ -42,6 +42,13 @@ test('each change is another solid, and the count says which', () => {
   for (const other of [plate(4.1), plate(4, 10.1), plate(4, 10, [[10.1, 8]])]) assert.equal(judge(K, shape(other), mesh()).verdict, 'other');
 });
 
+test('a seam between two faces of one plane is no corner that is missing', () => {
+  const T = () => new oc.Message_ProgressRange(), box = (z, h, x = 0) => new oc.BRepPrimAPI_MakeBox(K.pnt([x, 0, z]), 30, 20, h).Shape(), cut = s => new oc.BRepAlgoAPI_Cut(s, new oc.BRepPrimAPI_MakeCylinder(new oc.gp_Ax2(K.pnt([10, 8, -1]), new oc.gp_Dir(0, 0, 1)), 4, 20).Shape(), T()).Shape();
+  const two = cut(new oc.BRepAlgoAPI_Fuse(box(0, 4), box(4, 6), T()).Shape()), r = judge(K, two, mesh());
+  assert.ok(K.faces(two).length > 7, 'the seam is there'); assert.equal(r.verdict, 'same', JSON.stringify(r));
+  const moved = cut(new oc.BRepAlgoAPI_Fuse(box(0, 4), box(4, 6, 1), T()).Shape()); assert.equal(judge(K, moved, mesh()).verdict, 'other');
+});
+
 test('without a mesh or a solid there is no verdict', () => {
   assert.equal(judge(K, shape(plate()), { points: [], triangles: [] }).verdict, null);
   assert.equal(judge(K, null, mesh()).verdict, null);
