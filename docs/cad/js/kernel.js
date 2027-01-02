@@ -256,7 +256,18 @@ export class Kernel {
     const at = (p, want) => t.faces.some((f, i) => is(i, want) && this.touches(f, p)), meets = (p, list) => known(list).every(w => at(p, w));
     const fits = k => { if (faces) return beside(k, bounds.beside?.[0]); const e = t.edgeInfo[k], [a, b] = bounds.ends || []; if (!(meets(e.p1, a) && meets(e.p2, b) || meets(e.p2, a) && meets(e.p1, b))) return false;
       const [i, j] = t.sides[k], [l, r] = bounds.beside || [], turned = of && !is(i, of[0]); return turned ? beside(i, r) && beside(j, l) : beside(i, l) && beside(j, r); };
-    const left = found.filter(fits); return left.length ? left : found;
+    let left = found.filter(fits); if (!left.length) return found;
+    // Two halves of a circle can lie between the same two faces. An edge runs along the normal of its right face times that of its left one,
+    // so the first of both ends is known (H-190).
+    if (!faces && left.length > 1 && of && bounds.left !== undefined) {
+      const ahead = left.filter(k => {
+        const [i, j] = t.sides[k], l = is(i, of[bounds.left]) ? i : j, [n, m] = [l === i ? j : i, l].map(f => this.outward(t, f, k)); if (!n || !m) return false;
+        const c = new this.oc.BRepAdaptor_Curve(t.edges[k]), p = new this.oc.gp_Pnt(), v = new this.oc.gp_Vec(), lo = c.FirstParameter(), hi = c.LastParameter(); c.D1((lo + hi) / 2, p, v);
+        const along = dot([v.X(), v.Y(), v.Z()], cross(n, m)) > 0, ends = [lo, hi].map(u => this.xyz(c.Value(u))); return meets(ends[along ? 0 : 1], bounds.ends[0]) && meets(ends[along ? 1 : 0], bounds.ends[1]);
+      });
+      if (ahead.length) left = ahead;
+    }
+    return left;
   }
   // A quick look before a distance is measured.
   near(t, k, p) { const e = t.edgeInfo[k], e0 = 2e-3; return e.kind === 'line' ? dist(p, e.p1) < e.length + e0 && Math.hypot(...cross(sub(p, e.p1), e.d)) < e0 : e.kind !== 'circle' || Math.abs(dist(p, e.c) - e.r) < e0; }

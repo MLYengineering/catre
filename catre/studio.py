@@ -1592,7 +1592,7 @@ def _related(ops, owner, moves=None, left=None, turned=(), parts=None):
         if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread', 'draft', 'thickness'):
             for spot in op.get('places') or ():         # what one piece ends at, as far as it is here
                 if spot and 'bounds' in spot:
-                    spot['bounds'] = {k: [[t for ref in side for t in known(ref, op)] for side in v] for k, v in spot['bounds'].items()}
+                    spot['bounds'] = {k: v if k == 'left' else [[t for ref in side for t in known(ref, op)] for side in v] for k, v in spot['bounds'].items()}
             try:
                 new = dict(op)
                 if 'edges' in op:

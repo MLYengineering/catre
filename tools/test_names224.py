@@ -206,6 +206,25 @@ class Traces(unittest.TestCase):
         label = native212._first(rows, native212._first(rows, s, 'AreteInit') or s, 'Label')
         rows.put(label, '_BeginLimits', native212.LINK, 0xc4, '', 'link E8', ('to', label))
         self.assertTrue(native212._limited(rows, s))
+        # The names at both ends. The row above is no name, and what is none is left out.
+        self.assertEqual(native212._picked(rows, s, str)[1].get('bounds'), None)
+        names = native212._stated(rows, s)
+        for field, q in (('_BeginLimits', names[1]), ('_EndLimits', names[0])):
+            rows.put(label, field, native212.LINK, 0xc4, '', 'link E8', ('to', q))
+        found, spot = native212._picked(rows, s, str)
+        left, right = (native212._located(rows, q, str) for q in names)
+        self.assertEqual(spot['bounds'], dict(ends=[[right], [left]], left=found.index(left)))
+        # A whole face keeps what lies beside its piece, in the order of the selection.
+        wall = next(q for q in (rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]))
+        rows.put(wall, '_Limits', native212.LINK, 0xc4, '', 'link E8', ('to', names[1]))
+        beside = [[], []]
+        beside[found.index(left)] = [right]
+        self.assertEqual(native212._picked(rows, s, str)[1]['bounds']['beside'], beside)
+        # Names of the plan: of a feature that became several operations, and nothing for one that is not here.
+        pads = [dict(kind='pad', name='P', profile=rect(0, 0, 9, 9)), dict(kind='fillet', name='F', radius=1, edges=[[cap('P'), side('P', [0, 0], [9, 0])]],
+                places=[dict(one=True, bounds=dict(ends=[[side('P', [9, 0], [9, 9])], [cap('gone')]], left=1))])]
+        (_, done), lost = studio._related(pads, {id(pads[0]): 'P', id(pads[1]): 'F'})
+        self.assertEqual((done['places'][0]['bounds'], lost), (dict(ends=[[side('P', [9, 0], [9, 9])], []], left=1), []))
         for place in (None, dict(one=True)):
             back = dict(plan([BLOCK, dict(kind='fillet', name='F', radius=1, edges=[CORNER])]), places={'F': [place]})
             self.assertEqual(len(studio.checked(back)['operations']), 2) if place is None else self.assertRaisesRegex(studio.Refused, 'one piece', studio.checked, back)

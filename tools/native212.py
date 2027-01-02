@@ -1153,6 +1153,8 @@ def _picked(rows, s, name, place=None, user=None):
         bounds = _bounds(rows, s, name)
         if not why and any(any(q) for q in bounds.values()):
             spot['bounds'] = {k: v[::-1] if k == 'beside' and len(named) == 2 and spot['left'] == 1 else v for k, v in bounds.items() if any(v)}
+            if 'ends' in spot['bounds'] and 'left' in spot:
+                spot['bounds']['left'] = spot['left']       # which way the edge runs, so which end is the first
     on = place.spot(s, user) if place else None
     if on:
         spot.update(on)
@@ -1178,7 +1180,8 @@ def _bounds(rows, s, name):
 
     def named(q, k):
         out = []
-        for t in rows.link(q, k) or [] if q in rows.rows else []:
+        held = rows.link(q, k) if q in rows.rows else None
+        for t in held if isinstance(held, list) else [] if held is None else [held]:
             try:
                 out.append(_located(rows, t, name))
             except (Refused, KeyError, TypeError, AttributeError):
