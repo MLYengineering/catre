@@ -25,6 +25,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | thin walls of pads and pockets, rules `pad-thin`, `pad-thin-out` | refused | written along one outline between two lengths. The first thickness lies inside, in 7 public designs. The second rests on one, and thin pockets on two of R21 |
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
 | counterdrilled and tapered holes | macro only | read and written. Their fields are those of the second session ([H-173](../formats/h173.md)), the numbers of their two types come from one hole of R19 and a design before R18 |
+| an imported solid, or any finished shape, written as one solid, [H-247](../formats/h247.md) | STEP only | a CATPart with one solid and no feature, with its display. Planes, cylinders, cones and tori. 140 of 140 stored solids of public parts at hand went in and came back. Never opened in CATIA |
 | the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
@@ -38,7 +39,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
-| an imported solid written back, rule `import`, [H-232](../formats/h232.md) | STEP only | the solid itself goes through: `docs/cad/js/neutral.js` gives it to `body232.write`, and 138 of 138 rebuilt solids of public parts came back with the same volume and area. The tree around it is being written as H-247. Planes, cylinders, cones and tori |
+| imported solids with spheres, free surfaces or edges where two round walls meet, and several pieces | STEP only | records of splines for `body232`, and more than one lump for `import247` |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |

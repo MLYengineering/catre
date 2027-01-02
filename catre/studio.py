@@ -2041,6 +2041,34 @@ def shown(raw):
         raise Refused(f'the displayed mesh is not read: {exc}') from exc
 
 
+def one_solid(data, name='Part1', called='Solid.1'):
+    """A whole CATPart that holds a finished solid and no feature, as CATIA keeps an imported one (H-247): (its bytes, a report).
+
+    data: what docs/cad/js/neutral.js gives, `points`, `edges`, `faces`, and `volume`, `area` and `centre` as the modeller measures them.
+    Faces lie on planes, cylinders, cones and tori, edges are lines and arcs. Before anything is returned, the file is read again: the
+    stored solid has to be the one that was given, and no reader may find a fault in it. Nothing of this kind was opened in CATIA."""
+    from tools import body232, import247
+    unit = lambda v: body232.unit([float(x) for x in v], 'a direction')
+    spot = lambda v: tuple(float(x) for x in v)
+    plain = lambda text, other: re.sub(r'[^A-Za-z0-9._+-]+', '_', str(text))[:58].strip('._-+') or other
+    called = plain(called, 'Solid.1')
+    called = 'Solid.1' if called == 'Solid' else called        # the row of a result of a feature has that name, and other fields
+    try:
+        edges = {int(k): body232.Edge(a, b, arc and body232.Arc(spot(arc['centre']), unit(arc['axis']), float(arc['radius']))) for k, (a, b, arc) in data['edges'].items()}
+        faces = [(body232.Surface(s['kind'], spot(s['at']), unit(s['axis']), float(s['radius']), float(s['minor']), float(s['angle']), bool(s['outside'])),
+                  [[(e, bool(forward)) for e, forward in ring] for ring in loops]) for s, loops in data['faces']]
+        raw = import247.write(body232.Body({int(k): spot(v) for k, v in data['points'].items()}, edges, faces), plain(name, 'Part1'), solid=called)
+        found = [f'{reader}: {text}' for reader, texts in import247.check(raw).items() if reader != 'leads' for text in texts]
+        kept = solid(raw)
+    except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, StructError) as exc:
+        raise Refused(f'this solid is not written: {exc}') from exc
+    demand(not found, f'the written file does not hold together: {"; ".join(found[:3])}')
+    near = max(1.0, abs(data['volume']))*1e-6
+    demand(abs(kept['volume']-data['volume']) < near and abs(kept['area']-data['area']) < max(1.0, data['area'])*1e-6
+           and all(abs(a-b) < 1e-3 for a, b in zip(kept['centroid'], data['centre'])), 'the written solid is another one than the one that was given')
+    return raw, dict(route='solid', features=0, faces=len(faces), volume=kept['volume'], bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+
 # ---------------------------------------------------------------- the one call
 
 def _complete(plan):
