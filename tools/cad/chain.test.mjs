@@ -59,8 +59,11 @@ test('a body inside a further body', () => {
   gives([BLOCK, body('B'), ...pin, take('add', 'R', 'C', 'B'), take('remove', 'S', 'B')], { main: V - PI * 160 });
   const of = bodiesOf(r.d.features), id = n => r.d.features.find(f => f.name === n).id; assert.deepEqual(['P', 'R', 'S'].map(n => of.get(id(n))), [id('B'), id('B'), 'main']);
   const wrong = built([...all, take('remove', 'R', 'C', 'B'), take('add', 'S', 'B')]).d; wrong.features.find(f => f.name === 'R').into = wrong.features.find(f => f.name === 'C').id; assert.match(Object.values(new Kernel(oc).build(wrong).errors)[0], /choose the body to take/);
-  // The writer does not hold it. It says so and writes the solid.
-  const again = new Kernel(oc), p = planFor(again, r.d, again.build(r.d)); assert.equal(p.how, 'solid'); assert.match(p.because, /R: a body inside a further body cannot be written yet/);
+  // A body that starts with another one has no record. The writer says so and writes the solid.
+  const e = built([BLOCK, body('B'), ...pin, take('add', 'R', 'C', 'B'), take('remove', 'S', 'B')]), again = new Kernel(oc), p = planFor(again, e.d, again.build(e.d)); assert.equal(p.how, 'solid'); assert.match(p.because, /R: a further body that starts with a body cannot be written yet/);
+  // The others go as they are, each body right before what takes it.
+  const q = built([...all, take('remove', 'R', 'C', 'B'), prism('E', box(0, 0, 20, 20), 30, 31), take('add', 'S', 'B')]), L = new Kernel(oc), w = planFor(L, q.d, L.build(q.d)); assert.equal(w.how, 'features');
+  assert.deepEqual(w.plan.operations.map(o => o.into ? `${o.name}>${o.into}` : o.name), ['A', 'B', 'P', 'C', 'Q', 'R>B', 'E', 'S']);
 });
 test('where the further body and what works in it are both switched off, the part is written from its features', () => {
   const r = built([BLOCK, body('B'), prism('P', box(0, 0, 20, 20), 0, 30), body('C'), prism('Q', box(0, 0, 5, 5), 0, 30), { ...take('remove', 'R', 'C', 'B'), off: true }, bore]), f = r.d.features;
