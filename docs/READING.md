@@ -50,6 +50,10 @@ R17 and the first R18. 1,331 formulas are taken over and 1,061 left out.
 to the end, and 533 of them are shown to be right.** In part 128, the modeller reports an error in 48, no feature is read in 85, 13 are refused or gave no answer. Not in it are the
 fine measure of volumes and what a pattern repeats.
 
+**At 6eb3ed6 ([#167](https://github.com/MLYengineering/catre/pull/167)): 334 completely, 321 right, 5 not the same, 8 without a verdict, and 220 imported solids, 219 right. Together 554 of 823 open
+to the end, and 540 of them are shown to be right.** In part 125, the modeller reports an error in 46. Of the five that differ one is a pattern and two are chamfers, all three
+mended since. One is equal but for a single point of an edge, and one is right by hand and not by its displayed mesh.
+
 **What came with the count at 81b4ae6:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
 
@@ -64,7 +68,7 @@ constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148
 | 94,464.2 / 94,214.1 | four circles cut up to next. A rib stands in front of two of them, and CATIA turns the whole profile | **done**: where one outline of a sketch turns, all of them do. In #150 each was still decided alone |
 | 7,049.6 / 7,050.5 | an imported solid beside the same shape drawn again | **done**: the import is built from its own faces, so the other body is held against what is shown |
 | 62,601.8 / 62,647.7 | a CircPattern of a threaded Hole | **done**: it repeats the piece the Hole took, and not its whole tool |
-| 15,229.8 / 15,244.7 | a Rib along CATIA's spline | open |
+| 15,229.8 / 15,244.7 | a Rib along CATIA's spline | **done**: it was built right and measured wrong |
 | 7,417.50 / 7,417.58 | a corner where three chamfers meet | open |
 | 26,270.09 / 26,270.16 and 10,335.3 / 10,335.1 | a CircPattern, a second chamfer | open |
 
