@@ -158,10 +158,13 @@ export class Kernel {
       const [v, ...parts] = [made, ...all].map(b => this.bulk(b, fine)), big = Math.max(...parts), slack = 1e-6 * (1 + big); if (kind === 'Cut') return v > parts[0] + slack; if (v < big - slack || v > parts.reduce((a, b) => a + b) + slack) return true;
       const k = parts.indexOf(big); return v < big + slack && all.some((b, i) => i !== k && beyond(b, all[k]) > 10 * slack);          // no larger than the largest, though another one sticks out of it
     };
+    // Two that meet in a face can leave it standing inside. The volume is right then and the check of the modeller finds nothing, but at its rim three faces
+    // meet (design 183: a face of 160 mm² between a rib and a pad).
+    const crowd = b => this.topology(b).sides.some(s => s.length > 2), inside = made => crowd(made) && !all.some(crowd);
     let first = null, why = null;
     for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }, { bare: true }]) {
       let made; try { made = this.combined(kind, body, tools, prefix, how); } catch (e) { why ??= e; if (!first && !Object.keys(how).length && !/cannot be combined/.test(e.message)) throw e; continue; }
-      if (lost(made) && lost(made, true)) continue; if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
+      if (lost(made) && lost(made, true)) continue; if (inside(made)) { first ??= made; continue; } if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
     }
     if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
   }
@@ -296,6 +299,8 @@ export class Kernel {
     if (!out.size) throw new Error('no edge is selected');
     return [...out];
   }
+  // The further names of faces that several features share, by their first one.
+  shared(body) { const out = {}; body.names.forEach((n, i) => { const more = (body.also?.[i] || []).filter(m => m && m !== n); if (more.length) out[n] = [...new Set(more)]; }); return out; }
   // The faces that were picked whole, by name, and the faces beside the edges picked one by one. Null for what its name does not tell.
   wholes(body, refs) {
     const faces = this.picked(body, refs.filter(r => r.k === 'face')).map(i => body.names[i]), rest = refs.filter(r => r.k !== 'face');
@@ -802,7 +807,7 @@ export class Kernel {
         }, 'the radius does not fit on these edges');
         const doubt = () => note({ mixed: true }), make = () => this.parted(b, picked, (u, all) => this.dressed(fit(u, all), u, all.map(([, e]) => e), f.id), doubt, k => f.variable ? null : this.rim(b, k, r, r, true, f.id), f.variable ? null : { round: true, a: r, b: r }, f.id);
         let made = f.variable ? make() : this.weighedUp(b, picked, make, r, r, true, f.id, doubt); if (!f.variable) made = this.runOn(b, picked, made, r, f.id);
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges), shared: this.shared(b) });
         state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
         state.body = made;
         return;
@@ -844,7 +849,7 @@ export class Kernel {
         // The legs of an edge, the first length on its face. With an angle the other one follows from where the two faces lean.
         const legs = (k, { faces: [p], bend }) => { const first = t.sides[k].includes(rim) ? rim : lead.get(k) ?? p, [q, r] = t.sides[k].map(i => this.outward(t, i, k)), turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, dot(q, r)))), other = angle === null || square(k) ? two : one * Math.sin(angle) / Math.sin(turn + angle); void bend; return (first === p) !== !!f.flip ? [one, other] : [other, one]; };
         const made = this.weighedUp(b, picked, model, legs, null, false, f.id, () => note({ mixed: true }));
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), ...(skew ? { skew } : {}), wholes: this.wholes(b, f.edges) });
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), ...(skew ? { skew } : {}), wholes: this.wholes(b, f.edges), shared: this.shared(b) });
         state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two: skew && angle !== null ? NaN : two } };
         state.body = this.pointed(b, picked, made, (u, k, e) => cut(u, [[k, e]]));
         return;

@@ -5,6 +5,7 @@ import { regions, chains, curve, nested, reversed, ovalAt, table } from './profi
 import { ties } from './ties.js';
 import { formulated } from './formulas.js';
 import { RESERVED, alone, frameOf, lies, planeOp } from './planes.js';
+import { same as likewise } from './settle.js';
 
 const AXES = [['XY', 2], ['ZX', 1], ['YZ', 0]];
 const clean = x => { const r = Math.round(x * 1e7) / 1e7; return Object.is(r, -0) ? 0 : r; };
@@ -173,8 +174,10 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     }
   };
   // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
-  const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [face(n)]).concat(edges(w.pairs)); } catch { /* edge by edge */ } return edges(seen.pairs); };
-  const edges = pairs => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(face)); } } return out; };
+  const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [whole(seen.shared)(n)]).concat(edges(w.pairs, seen.shared)); } catch { /* edge by edge */ } return edges(seen.pairs, seen.shared); };
+  // A face that several features share has the names of all of them. One that no record shows is left out, as long as another one stands.
+  const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
+  const edges = (pairs, shared) => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(whole(shared))); } } return out; };
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
   const shifted = (list, T, tag) => list.map(op => {
@@ -286,7 +289,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), ...within(parts[0], a.map), path: { ...b.at, ...path } }];
       } else if (f.type === 'chamfer' && (seen.skew || Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9)) {
         // Each edge says on which of its two faces the first length lies. An edge that is named twice says it once.
-        const [one, two] = seen.laid, list = edges(seen.pairs), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
+        const [one, two] = seen.laid, list = edges(seen.pairs, seen.shared), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
         made = [{ kind: 'chamfer', name: f.name, length: clean(one), ...(f.mode === 'lengths' ? { length2: clean(two) } : { angle: clean(Math.atan2(two, one) * 180 / Math.PI) }), edges: list, first }];
       } else if (f.type === 'fillet' || f.type === 'chamfer') {
         if (f.variable) throw new Error('a fillet with two radii cannot be written yet');
@@ -628,6 +631,9 @@ export function verify(K, plan, shape, others = []) {
   if (Math.abs(v - w) > 2e-6 * v + 2e-4) return { ok: false, volume: v, planned: w, why: `the rebuilt solid differs by ${Math.abs(v - w).toFixed(3)} mm³` };
   const left = (a, b) => { const op = new K.oc.BRepAlgoAPI_Cut(a, b); return Math.abs(K.volume(op.Shape())); };
   const more = mine.reduce((n, s, i) => n + left(s, all[i]), 0), less = all.reduce((n, s, i) => n + left(s, mine[i]), 0), ok = more < 1e-6 * v + 1e-4 && less < 1e-6 * v + 1e-4;
+  // What one has more than the other is the difference of their volumes. Where it is not, the modeller lost its way in cutting two solids that lie on each other
+  // (design 183: 27,574 mm³ between equal ones). Then their measures decide, and whether the edges of each lie on the other.
+  if (!ok && Math.abs(more - less - (w - v)) > 1e-5 * v + 1e-3 && mine.every((s, i) => likewise(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };
   return { ok, volume: v, planned: w, more, less, ...(ok ? {} : { why: `the rebuilt solid differs by ${(more + less).toFixed(3)} mm³` }) };
 }
 

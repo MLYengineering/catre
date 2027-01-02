@@ -422,8 +422,15 @@ def revolved(rows, op, stand_in):
 FACES = {'end': '2', 'start': '1'}
 
 
+def _names(ref):
+    """Every name of a face, each as a face of one feature."""
+    return [{k: v for k, v in ref.items() if k != 'also'}, *ref.get('also', ())]
+
+
 def _tree(part, rows, ref):
     """The name of a face: who made it, and as what. A side is given by the outline point it starts at."""
+    if ref.get('also'):
+        return ('S', None, None, *(_tree(part, rows, q) for q in _names(ref)))
     s = rows.find(ref['feature'])
     if ref['face'] in FACES:
         return part.end(s) if ref['face'] == 'end' else part.start(s)
@@ -456,6 +463,17 @@ def _sided(part, rows, refs):
     if len(faces) == 1:
         return faces
     a, b = refs
+    if a.get('also') or b.get('also'):
+        # Under two names of one feature the edge is one of that feature, and the order of the two faces that of H-190. Else any two names tell it.
+        pairs = sorted(((p, q) for p in _names(a) for q in _names(b)), key=lambda x: x[0]['feature'] != x[1]['feature'])
+        for p, q in pairs:
+            try:
+                alone = [_tree(part, rows, p), _tree(part, rows, q)]
+                turned = _sided(part, rows, [p, q]) != alone
+            except ValueError:
+                continue
+            return faces[::-1] if turned else faces
+        demand(False, 'an edge between the walls of two features')
     if a['feature'] == b['feature']:
         return list(part.sides(*faces))
     walls = [i for i, t in enumerate(refs) if t['face'] not in FACES]
