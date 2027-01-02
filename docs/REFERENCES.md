@@ -417,6 +417,11 @@ These are open questions we raised with other projects. A link records a questio
   The [shared edit trials](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291411435)
   and [path comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8291466275)
   account for both face orientations in the same design.
+* [H-250 in #18](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302546968)
+  tests [the order of picked walls](https://github.com/MLYengineering/catre/blob/b8f84e8c0c14b38f589ab9561531ed47653a22a2/formats/h250.md)
+  in [PR #126](https://github.com/MLYengineering/catre/pull/126).
+  The [sketch line comparison](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302568108)
+  reports both signs and the perpendicular cases.
 
 ## Source material for reading and writing
 

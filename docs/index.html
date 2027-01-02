@@ -463,6 +463,12 @@ python3 -S -m tools.tour</code></pre>
 <p>Four faces in one part passed both moves. Each time, the two solids agreed on the size of the volume change after accounting for face orientation. The writer rejected a stale loop box and a missing result link. The tests ran in memory. No CATPart was saved.</p>
 <p><a href="https://github.com/MLYengineering/catre/blob/eb3e4a9a290eb062aaf08093a28ca35ec7b0df2b/formats/h245.md">Trace the references at eb3e4a9</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
 </details>
+<details id="sense250"><summary>Which wall is on the left of a picked edge?</summary>
+<p>When two named faces meet along several edges, their names alone can leave a choice. CATIA also stores a result for the pick itself. Following that link resolved 15 ambiguous selections between walls of different features.</p>
+<p>Of 132 picks, we matched 114 to one stored edge and could check 92 in space. The left face runs against the saved edge direction in 90 cases. The two exceptions matter when writing a new part.</p>
+<p>Choosing the older or newer feature failed in different examples. We recommend keeping the recorded order when it is available. The comparison was offline and did not change the writer.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/b8f84e8c0c14b38f589ab9561531ed47653a22a2/formats/h250.md">Check the evidence at b8f84e8</a> · <a href="https://github.com/MLYengineering/catre/pull/126">PR #126</a></p>
+</details>
 <details id="older167"><summary>176 parts from before R18 · The same marks in an older file form</summary>
 <p>CATIA V5 before R18 wrote the specification of a part in an older form, without the frames our reader relies on. It turns out to hold the same objects, references and marks. We now read 250 of 263 such public parts and can list their dimensions with owner and users.</p>
 <p>In 176 of them we changed a dimension and marked the edit as pending, the way newer files carry one. All 397 edits passed offline checks. In the 16 older parts that somebody saved with an edit pending, CATIA’s own marks follow the same rule without exception.</p>
