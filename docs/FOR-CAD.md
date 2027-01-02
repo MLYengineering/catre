@@ -268,6 +268,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | text of ShortBrpLocation | 2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n | keep the report numbers of a sketch that is edited | **checked** | not counted apart | [H-190](../formats/h190.md) `names190 faces` |
 | two faces that became one | CATIA finds the face under each of its names | the program has to keep all names of a merged face: 19 equal designs stop there | **counted** | 19 | [H-199](../formats/h199.md) |
+| a face of a MultiPad or MultiPocket | 2(E,2(E,0)) and 2(E,1(E,0)): end and start of one outline, the inner maker is the Result of its ExtrusionDomain. Several inside: ends that became one. A side is named as of a Pad | not written yet | **counted** | 8 | [H-190](../formats/h190.md) |
+| the image of a face where a whole body is mirrored | the mirror, no key, and the whole name of the face it is the image of. An image of an image holds the first one | not written yet | **lead** | 2 | [H-190](../formats/h190.md) |
 
 ### parameter, formula
 

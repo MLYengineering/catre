@@ -943,6 +943,30 @@
    "source": "h199"
   },
   {
+   "id": "face-multipad",
+   "operation": "any that picks",
+   "field": "a face of a MultiPad or MultiPocket",
+   "reads": "2(E,2(E,0)) and 2(E,1(E,0)): end and start of one outline, the inner maker is the Result of its ExtrusionDomain. Several inside: ends that became one. A side is named as of a Pad",
+   "writes": "not written yet",
+   "level": "counted",
+   "designs": 8,
+   "producers": 2,
+   "against": 0,
+   "source": "h190"
+  },
+  {
+   "id": "face-image",
+   "operation": "any that picks",
+   "field": "the image of a face where a whole body is mirrored",
+   "reads": "the mirror, no key, and the whole name of the face it is the image of. An image of an image holds the first one",
+   "writes": "not written yet",
+   "level": "lead",
+   "designs": 2,
+   "producers": 1,
+   "against": 0,
+   "source": "h190"
+  },
+  {
    "id": "identifiers",
    "operation": "any",
    "field": "number in front of an input",
