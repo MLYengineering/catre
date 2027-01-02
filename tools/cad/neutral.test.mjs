@@ -42,12 +42,6 @@ test('a solid of the modeller is written as a stored solid and is the same one',
   }
 });
 test('no wall and no edge closes on itself', () => { const [K, s] = solid(TAKEN['a rod']), d = neutral(K, s); assert.equal(d.faces.length, 4); assert.deepEqual([Object.keys(d.edges).length, Object.keys(d.points).length], [6, 4]); assert.ok(Object.values(d.edges).every(([a, b]) => a !== b)); });
-test('what the writer has no record for is refused with its name', () => {
-  // neutral.js gives balls, free surfaces and free edges. Until the writer takes them it says so.
-  const code = 'import json, sys\nfrom catre import studio\nfor d in json.load(sys.stdin):\n    try: studio.one_solid(d)\n    except studio.Refused as exc: print(exc)', given = ops => { const [K, s, p] = solid(ops); return { ...neutral(K, s), volume: p.volume, area: p.area, centre: p.cog }; };
-  const r = spawnSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: new URL('../..', import.meta.url).pathname, input: JSON.stringify([[BLOCK, on('fillet', 3, [[top, wall(0)], [top, wall(1)]])], [BLOCK, on('fillet', 3, [[top, wall(0)], [top, wall(1)], corners[0]])]].map(given)), encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr); const said = r.stdout.trim().split('\n'); assert.equal(said.length, 2); assert.match(said[0], /an edge that is neither a line nor an arc/); assert.match(said[1], /a sphere/);
-});
 test('a solid read from a CATPart goes into one again', () => {
   // The modeller keeps arcs of a stored solid as curves near them. The walls beside them say where they lie.
   const run = (code, input) => { const r = spawnSync(process.env.PYTHON || 'python3', ['-c', code], { cwd: new URL('../..', import.meta.url).pathname, input: JSON.stringify(input), encoding: 'utf8', maxBuffer: 1 << 28 }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };

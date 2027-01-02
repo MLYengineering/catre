@@ -2132,9 +2132,9 @@ def one_solid(data, name='Part1', called='Solid.1'):
     except (ValueError, KeyError, IndexError, TypeError, ArithmeticError, StructError) as exc:
         raise Refused(f'this solid is not written: {exc}') from exc
     demand(not found, f'the written file does not hold together: {"; ".join(found[:3])}')
-    # The modeller itself is off by up to 5e-6 where it adds up a spline, against sums that were taken finer.
+    # The modeller adds up the area of a spline coarsely, off by 5e-6 on a wall along one against the length of its rim.
     close = 2e-5 if any(s['kind'] == 'patch' for s, _ in data['faces']) or any(way and 'poles' in way for *_, way in data['edges'].values()) else 1e-6
-    demand(abs(kept['volume']-data['volume']) < max(1.0, abs(data['volume']))*close and abs(kept['area']-data['area']) < max(1.0, data['area'])*close
+    demand(abs(kept['volume']-data['volume']) < max(1.0, abs(data['volume']))*1e-6 and abs(kept['area']-data['area']) < max(1.0, data['area'])*close
            and all(abs(a-b) < 1e-3 for a, b in zip(kept['centroid'], data['centre'])), 'the written solid is another one than the one that was given')
     return raw, dict(route='solid', features=0, faces=len(data['faces']), volume=kept['volume'], bytes=len(raw), sha256=sha256(raw).hexdigest())
 
