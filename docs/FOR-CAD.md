@@ -161,7 +161,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | Mode | 1 length and angle, 0 two lengths | the first ribbon holds the sizes, each ribbon names one edge | **counted** | not counted apart | [H-194](../formats/h194.md) |
-| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one | left and right are the order of the label | **checked** | 17 and 19, 1 against | [H-199](../formats/h199.md) |
+| ReferenceFace | 0: Length1 lies on the left face of the stored edge, 1: on the right one, and Angle stands at its end. That counts at 45 degrees too: where the two faces do not meet at a right angle the chamfer is not the same on both | left and right are the order of the label | **checked** | 17 and 19, 1 against | [H-199](../formats/h199.md) |
+| the corner where three chamfered edges meet | the chamfers run on until they meet in a point. A modeller that rounds all edges at once may cut the corner off with a small flat face, which takes c^3/12 more at a right-angled corner | nothing to write. Build the edges one after the other | **lead** | 1 | [H-199](../formats/h199.md) |
 | ReferenceFace on all edges of a face | 0: Length1 on that face, 1: on the neighbour | the same, and try it in CATIA first | **lead** | 1 and 5 | [H-199](../formats/h199.md) |
 | three even chamfers at a square corner | they run on to a point half the length from each face. Open CASCADE puts a flat triangle there | nothing to write, the modeller differs | **lead** | 3 | [H-199](../formats/h199.md) |
 

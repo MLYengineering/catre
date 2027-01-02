@@ -505,7 +505,7 @@
    "id": "chamfer-side",
    "operation": "chamfer",
    "field": "ReferenceFace",
-   "reads": "0: Length1 lies on the left face of the stored edge, 1: on the right one",
+   "reads": "0: Length1 lies on the left face of the stored edge, 1: on the right one, and Angle stands at its end. That counts at 45 degrees too: where the two faces do not meet at a right angle the chamfer is not the same on both",
    "writes": "left and right are the order of the label",
    "level": "checked",
    "designs": [
@@ -514,6 +514,18 @@
    ],
    "producers": 7,
    "against": 1,
+   "source": "h199"
+  },
+  {
+   "id": "chamfer-corner",
+   "operation": "chamfer",
+   "field": "the corner where three chamfered edges meet",
+   "reads": "the chamfers run on until they meet in a point. A modeller that rounds all edges at once may cut the corner off with a small flat face, which takes c^3/12 more at a right-angled corner",
+   "writes": "nothing to write. Build the edges one after the other",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
    "source": "h199"
   },
   {
