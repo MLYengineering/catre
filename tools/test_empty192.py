@@ -50,6 +50,16 @@ class Codec(unittest.TestCase):
         link = rows187.Spec(spec).row(i)[1]
         self.assertEqual((link['owner'], link['outside']['number']), (None, 0))
 
+    def test_the_head_of_a_link_row_of_r17(self):
+        """Made bytes: no type, nothing it is made after, the kind by name, an owner, no position, and no links."""
+        frame, number, early = empty192.frame, empty192.number, rows187.PACKED
+        read = lambda b, tag=0: empty192.Loose(b, 0, len(b), [], [], True, early).plain_link(dict(tag=tag, fields=[]))
+        end = b'\xfe'+frame(10, b'\xfe')
+        self.assertEqual(read(frame(9, b'\x04\xfe\xfe\x05Kind'+number(7)+end)), dict(head=4, kind_name='Kind', owner=7, links=[]))
+        self.assertEqual(read(frame(9, b'\x34'+number(7)+end), 3), dict(head=0x34, tag=3, owner=7, links=[]))
+        with self.assertRaises(empty192.ERRORS):
+            read(frame(9, b'\x34'+number(7)+end), 2)                # another type than that of the object
+
     def test_a_byte_too_many_is_refused(self):
         spec = bytearray(empty192.write(empty192.instantiate(T)))
         at = rows187.Spec(bytes(spec)).spans[1]

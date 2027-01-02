@@ -19,7 +19,7 @@ from pathlib import Path
 import re
 import struct
 
-from tools import older162, profile98, rows172, rows187
+from tools import early237, older162, profile98, rows172, rows187
 from tools.older162 import LIST, Stop
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -210,7 +210,9 @@ class Plain(rows187.Row):
         end = self.frame(9)
         self.need(end == self.stop, 'row end')
         head = out['head'] = self.byte()
-        if head == 1:
+        if self.early == rows187.PACKED:
+            self.packed_head(o, out, head)
+        elif head == 1:
             out['kind'] = self.word()
         else:
             self.need(not head & ~0x5e, 'link head bits')
@@ -267,6 +269,39 @@ class Plain(rows187.Row):
         self.need(self.p == end, 'link row not read to its end')
         return out
 
+    def packed_head(self, o, out, head):
+        """The head of a link row of R17 and the first R18, as rows187.packed_link reads it (H-237)."""
+        index = head >> 4
+        if not index and self.peek() == 0xfd:
+            self.p += 1
+            index = self.compact()
+        self.need(not head & 8 and index == o['tag'], 'link head bits')
+        if index:
+            out['tag'] = index
+        elif self.peek() == 0xe5:
+            out['type'] = rows187.record(self).hex()
+            self.compact()
+        else:
+            self.need(self.byte() == 0xfe, 'named kind')
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['model'] = self.plain_target()
+            out['kind_name'] = self.word()
+        if head & 1:
+            out['model'] = self.plain_target()
+        if head & 2:
+            out['extra'] = self.compact()
+        if head & 4:
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['owner'] = self.compact()
+        if self.peek() == 0xfe:
+            self.p += 1
+        else:
+            out['position'] = self.compact()
+
     def plain_display(self):
         out = []
         for _ in range(self.compact()):
@@ -301,6 +336,8 @@ def read(spec, loose=False):
         for (a, b), (c, d) in zip(doc.spans, doc.link_spans):
             o = Loose(spec, a, b, doc.words, types, doc.inline, doc.early).plain_object()
             o['link'] = dict(owner=None, links=[]) if 'opaque' in o else Loose(spec, c, d, doc.words, types, doc.inline, doc.early).plain_link(o)
+            if doc.early and {'kind', 'kind_name', 'type'} & o['link'].keys():
+                o['kind'] = o['link'].get('kind') or o['link'].get('kind_name') or early237.kind_of(bytes.fromhex(o['link']['type']))
             rows.append(dict(o, display=[]))
         return dict(rows=rows, types=kept, count=doc.count)
     doc = rows187.Spec(spec)
