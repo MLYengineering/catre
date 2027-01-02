@@ -556,6 +556,18 @@
    "source": "h199"
   },
   {
+   "id": "chamfer-end",
+   "operation": "chamfer",
+   "field": "an edge that ends at a wall rising from the face the chamfer lies on",
+   "reads": "the chamfer goes no further than the edge, and no further than that wall, carried on as a plane. It never adds anything at an outer edge. Open CASCADE runs on past the wall there and fills a wedge",
+   "writes": "nothing to write, the modeller differs",
+   "level": "lead",
+   "designs": 1,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
    "id": "fillet",
    "operation": "fillet",
    "field": "ribbons",
@@ -566,6 +578,42 @@
    "producers": null,
    "against": 0,
    "source": "h194"
+  },
+  {
+   "id": "fillet-between",
+   "operation": "fillet",
+   "field": "Face1, Face2 and RemoveFace of a TritangentFillet",
+   "reads": "the round touches the first two faces and the third, which goes. No radius is stored, it follows from the three",
+   "writes": "`_FtrList` holds the solid, then the three faces, the one that goes last. One design has Face2 before Face1 there. BitangencyType, BoundariesRelimitationMode, FilletWorkShop and TrimSupportMode are 0",
+   "level": "lead",
+   "designs": 3,
+   "producers": 2,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "fillet-mixed",
+   "operation": "fillet",
+   "field": "an outer and a hollow round that meet at a flat face, in one feature",
+   "reads": "the hollow round runs on around the outer one: a torus about the axis of the outer round, its radius the sum of both, its tube the hollow radius. It ends where the wall on the other side of the outer round, carried on as a plane, cuts it. With both radii r that is 0.04707 r^3 more than the two straight strips",
+   "writes": "nothing to write, Open CASCADE fills another surface in, 0.0921 r^3",
+   "level": "lead",
+   "designs": 3,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
+  },
+  {
+   "id": "fillet-run-on",
+   "operation": "fillet",
+   "field": "a round whose end meets another round",
+   "reads": "it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece",
+   "writes": "nothing to write, the modeller differs",
+   "level": "lead",
+   "designs": 1,
+   "producers": null,
+   "against": 0,
+   "source": "h199"
   },
   {
    "id": "draft-split",
