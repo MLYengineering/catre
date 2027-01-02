@@ -279,7 +279,7 @@ class Plans(unittest.TestCase):
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_the_plans_of_the_program(self):
         for name, p in json.loads(Path(os.environ['CATRE_BODIES']).read_text()).items():
-            self.assertEqual({f[0] for f in combine196.check_part(studio.write(p)[0])}, {'mesh'}, name)
+            self.assertEqual(combine196.check_part(studio.write(p)[0]), [], name)
 
 
 if __name__ == '__main__':

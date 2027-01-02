@@ -6,6 +6,7 @@ import json
 from math import cos, dist, pi, sin, sqrt, tan
 import random
 import struct
+from types import SimpleNamespace
 import unittest
 
 from catre import studio
@@ -198,6 +199,30 @@ class Written(unittest.TestCase):
         self.assertTrue(40 < s.domain[1] < 42 and 30 < s.domain[3] < 32)
         stretched = patch((2, 2), ((0., 40.), (0., 30.)), ((3, 3), (3, 3)), body.faces[-1][0].net.poles)
         self.assertEqual(free249.patch(stretched.net).domain, (0., 40., 0., 30.))
+
+    def test_a_chart_that_starts_elsewhere(self):
+        """A line along u or v of a patch whose knots do not begin at 0 keeps its distance from there."""
+        for make in (quarter, tipped, hill):
+            body = make()[0]
+            want = body232.read(body232.write(body))[1].integrate()
+            shifted = [(s._replace(net=s.net._replace(knots=tuple(tuple(k+far for k in row) for row, far in zip(s.net.knots, (3., 55.))))) if s.kind == 'patch' else s, loops) for s, loops in body.faces]
+            book, h = body232.read(body232.write(body._replace(faces=shifted)))
+            self.assertEqual(body232.findings(h, book), [])
+            got = h.integrate()
+            self.assertAlmostEqual(got['volume']/want['volume'], 1, 7)
+            self.assertAlmostEqual(got['area']/want['area'], 1, 7)
+
+    def test_a_line_whose_parameter_starts_elsewhere(self):
+        """The short forms of a line say where it lies and from where to where, and its parameter is the coordinate. One public solid had a
+        line from 55.4 on with a parameter from 0 on. Written short it lay 55.4 mm beside its face."""
+        for a, b, lo, hi, size in (((2., 0.), (0., 1.), 1., 4., 26), ((2., 55.), (0., 1.), 0., 4., 50), ((0., 2.), (1., 0.), 1., 4., 26), ((55., 2.), (1., 0.), 0., 4., 50), ((1., 2.), (.6, .8), 0., 4., 50)):
+            kept = []
+            body232._curve(SimpleNamespace(add=lambda name, kind, names, data, last: kept.append(data)), 'c', 's', brep206.Pcurve(0, brep206.LINE, 0, a, b), lo, hi)
+            self.assertEqual(len(kept[0]), size)
+            book = brep206.Book({2: brep206.Record(2, brep206.LINE, 0, 0, 0, 0, bytes([5])+kept[0])}, 0, 0, 0, [])
+            c = brep206.pcurve(book, 2)
+            for t in (lo, hi):
+                self.assertEqual(c.at(t), (a[0]+t*b[0], a[1]+t*b[1]))
 
     def test_plain_data_again(self):
         for name, make in MADE.items():

@@ -681,9 +681,9 @@ def _curve(j, name, surface, c, a, b):
         j.add(name, c.kind, [surface], free249().jet(c), False)
     elif c.kind == CIRCLE:
         j.add(name, CIRCLE, [surface], doubles(*c.a, c.radius, lo, hi)+b'\1'+doubles((lo+hi)/2-pi*c.radius), False)
-    elif c.b == (0., 1.):
+    elif c.b == (0., 1.) and not c.a[1]:            # the short forms have no room for a parameter that starts elsewhere
         j.add(name, LINE, [surface], struct.pack('<H', 1)+doubles(c.a[0], lo, hi), False)
-    elif c.b == (1., 0.):
+    elif c.b == (1., 0.) and not c.a[0]:
         j.add(name, LINE, [surface], struct.pack('<H', 2)+doubles(c.a[1], lo, hi), False)
     else:
         j.add(name, LINE, [surface], struct.pack('<H', 0)+doubles(*c.a, *c.b, lo, hi), False)
