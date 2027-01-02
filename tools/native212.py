@@ -434,7 +434,14 @@ def _tree(part, rows, ref):
     s = rows.find(ref['feature'])
     if ref['face'] in FACES:
         return part.end(s) if ref['face'] == 'end' else part.start(s)
-    demand(rows.kind(s) in ('Pad', 'Pocket', 'Shaft'), f'{ref["feature"]}: faces of a {rows.kind(s)} have no known names')
+    kind = rows.kind(s)
+    if kind == 'Hole':
+        # Its section is a sketch of its own. The line that makes the face names it, as in the public parts that are read.
+        section, = rows.uses(s)
+        found = [number for number, e in part.elements(section).items() if _bore(rows, s, '2DLine', rows.field(e, 'DataBloc')['value']) == ref['face']]
+        demand(len(found) == 1, f'{ref["feature"]}: its section has {len(found)} lines for this face')
+        return 'E', s, '0', ('E', section, str(found[0]))
+    demand(kind in ('Pad', 'Pocket', 'Shaft', 'Groove'), f'{ref["feature"]}: faces of a {rows.kind(s)} have no known names')
     sketch, = rows.uses(s)
     near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
     found = []
@@ -450,7 +457,7 @@ def _tree(part, rows, ref):
         elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
             found.append(number)
     demand(len(found) == 1, f'{ref["feature"]}: {len(found)} sides at that place')
-    return part.side(s, found[0]) if rows.kind(s) != 'Shaft' else ('E', s, '0', ('E', sketch, str(found[0])))
+    return part.side(s, found[0]) if kind in ('Pad', 'Pocket') else ('E', s, '0', ('E', sketch, str(found[0])))
 
 
 def _turned(part, rows, feature, a, b):
@@ -484,9 +491,15 @@ def _sided(part, rows, refs):
     if len(faces) == 1:
         return faces
     a, b = refs
-    turned = lambda t: rows.kind(rows.find(t['feature'])) == 'Shaft'
+    turned = lambda t: rows.kind(rows.find(t['feature'])) in ('Shaft', 'Groove', 'Hole')
     if not a.get('also') and not b.get('also') and a['feature'] == b['feature'] and turned(a):
-        return _turned(part, rows, a['feature'], *faces)
+        kind = rows.kind(rows.find(a['feature']))
+        if kind != 'Shaft':                         # no edge of one was counted
+            rows.unsure.add(str(refs))
+        if kind == 'Hole':
+            return faces
+        found = _turned(part, rows, a['feature'], *faces)
+        return found if kind == 'Shaft' else found[::-1]    # as a Pocket turns the rule of a Pad round
     if a.get('also') or b.get('also'):
         # Under two names of one feature the edge is one of that feature, and the order of the two faces that of H-190. Else any two names tell it.
         pairs = sorted(((p, q) for p in _names(a) for q in _names(b)), key=lambda x: x[0]['feature'] != x[1]['feature'])
@@ -518,11 +531,15 @@ def _sided(part, rows, refs):
 def _room(op, ref):
     """The box around a face: lowest and highest x, y and z."""
     from catre import studio
-    o, h, v = op['frame'] if 'frame' in op else ((0, 0, 0), *studio.FRAMES[op['plane']])
+    o, h, v = op['frame'] if 'frame' in op else ((0, 0, 0), *studio.FRAMES[op.get('plane', 'XY')])
     n = studio._cross(h, v)
     place = lambda x, y, z=0.: [o[i]+x*h[i]+y*v[i]+z*n[i] for i in range(3)]
+    if op['kind'] == 'hole':                        # along its axis it is not looked at
+        r = max(op['diameter'], *(op.get(k, (0,))[0] for k in ('counterbore', 'counterdrill')), op['diameter']+2*op['countersink'][0]*studio.tan(studio.radians(op['countersink'][1]/2)) if 'countersink' in op else 0)/2
+        spots = [place(op['x']+i*r, op['y']+j*r, z) for i in (-1, 1) for j in (-1, 1) for z in (-1e5, 1e5)]
+        return [(min(c), max(c)) for c in zip(*spots)]
     if ref['face'] == 'side' and 'at' in ref:
-        flat = [p for p in studio.traced(op['profile'], 24)] if op['kind'] == 'shaft' else list(ref['at'])
+        flat = [p for p in studio.traced(op['profile'], 24)] if op['kind'] in ('shaft', 'groove') else list(ref['at'])
         for p in (op['profile'], *op.get('inner', ())):         # an arc bulges out beyond its ends
             for i, e in enumerate(p.get('edges', ())):
                 a, b = p['points'][i], p['points'][(i+1) % len(p['points'])]
@@ -530,7 +547,7 @@ def _room(op, ref):
                     flat += studio.traced(dict(points=[a, b], edges=[e, ['line']]), 24)
     else:
         flat = studio.traced(op['profile'], 24)
-    if op['kind'] == 'shaft':
+    if op['kind'] in ('shaft', 'groove'):
         far = max(abs(p[0] if op.get('axis', 'V') == 'V' else p[1]) for p in ref.get('at', flat))
         along = [p[1] if op.get('axis', 'V') == 'V' else p[0] for p in ref.get('at', flat)]
         spots = [place(*((x, t) if op.get('axis', 'V') == 'V' else (t, x)), z) for t in along for x in (-far, far) for z in (-far, far)]

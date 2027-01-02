@@ -143,15 +143,21 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     stands.set(id, where); return where;
   };
   const turns = new Map();                            // how the outline of a shaft was laid beside its axis
+  // What a face without a name for the writer is, by the feature that made it.
+  const unnamed = name => { const f = doc.features.find(g => g.id === /^[^:@]+/.exec(name || '')?.[0]); return !f ? 'nameless' : name.includes('@') ? `a copy of a face of a ${f.type}` : `made by a ${f.type}`; };
   // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket, or a side of a shaft.
-  const face = name => {
+  // `edge`: it is asked for beside an edge. There faces of shafts, grooves and holes have names too. Nothing shows a sketch or a limit at one.
+  const face = (name, edge) => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
+    const bore = edge && /^([^:@]+):(wall|head|sink|seat|bottom):(\d+)$/.exec(name || ''), at = bore && rows[bore[1]]?.[bore[3] - 1];
+    if (at?.kind === 'hole') { if (lives[bore[1]] !== home && how[lives[bore[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away'); return { feature: at.name, face: bore[2] }; }
     if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');
-    if (!made || f.type !== 'pad' && f.type !== 'pocket' && (f.type !== 'shaft' || !m[3])) throw new Error('one of its faces has no name that the writer knows');
+    if (!made || f.type !== 'pad' && f.type !== 'pocket' && (!edge || f.type !== 'shaft' && f.type !== 'groove' || !m[3])) throw new Error(`one of its faces is ${unnamed(name)}, and has no name that the writer knows`);
     if (lives[m[1]] !== home && how[lives[m[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away');
-    const where = f.type === 'shaft' ? { map: turns.get(m[1]), way: 1 } : stand(f.sketch);
+    const where = f.type === 'shaft' || f.type === 'groove' ? { map: turns.get(m[1]), way: 1 } : stand(f.sketch);
     if (!m[3]) { if (made.length !== 1) throw new Error('one of its faces belongs to several outlines'); return { feature: made[0].name, face: (m[2] === 'end') === (where.way > 0) ? 'end' : 'start' }; }
     const e = state.sketches[f.sketch].sketch.entities.find(q => q.id === m[3]), P = id => { const q = state.sketches[f.sketch].sketch.entities.find(q => q.id === id); return where.map([q.x, q.y]).map(clean); }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
+    if (!e) throw new Error('one of its faces is no side of an outline');
     for (const op of made.flatMap(o => [o, ...(o.inner || []).map(profile => ({ name: o.name, profile }))])) {
       if (e.type === 'circle' || e.type === 'ellipse' && !e.p1) { const c = op.profile.circle || op.profile.ellipse?.[0]; if (c && near(c, P(e.c)) && (!op.profile.circle || Math.abs(c[2] - e.r) < 1e-5)) return { feature: op.name, face: 'side', ...(op.profile.ellipse ? { ellipse: op.profile.ellipse[0] } : made.some(o => o.inner) ? { circle: op.profile.circle } : {}) }; continue; }
       const a = P(e.pts ? e.pts[0] : e.p1), b = P(e.pts ? e.pts.at(-1) : e.p2), pts = op.profile.points || [];
@@ -177,7 +183,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // A face that was picked whole stays one, where its name is known. Else each edge around it is named.
   const rounded = seen => { const w = seen.wholes; if (w.faces.length) try { if (w.faces.every(Boolean)) return [...new Set(w.faces)].map(n => [whole(seen.shared)(n)]).concat(edges(w.pairs, seen.shared)); } catch { /* edge by edge */ } return edges(seen.pairs, seen.shared); };
   // A face that several features share has the names of all of them. One that no record shows is left out, as long as another one stands.
-  const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
+  const whole = shared => name => { const all = []; let why = null; for (const n of [name, ...(shared?.[name] || [])]) try { all.push(face(n, true)); } catch (e) { why ??= e; } if (!all.length) throw why; const [first, ...also] = all.filter((a, i) => all.findIndex(b => JSON.stringify(a) === JSON.stringify(b)) === i); return also.length ? { ...first, also } : first; };
   const edges = (pairs, shared) => { const seen = new Set(), out = []; for (const p of pairs) { if (!p) throw new Error('an edge that its two faces do not tell from another'); const k = p.join('|'); if (!seen.has(k)) { seen.add(k); out.push(p.map(whole(shared))); } } return out; };
   const origin = p => AXES.find(([q, i]) => Math.abs(Math.abs(p.n[i]) - 1) < 1e-9 && Math.abs(dot(p.o, PLANES[q].n)) < 1e-9)?.[0];
   const V = x => typeof x === 'number' ? x : K.value(x, scope);
