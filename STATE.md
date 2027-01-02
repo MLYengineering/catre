@@ -140,6 +140,13 @@ pending controls mark the solver stale and open the list reference.
 The shared versions retain the deleted constraint's last seen ID.
 Check the operand after native Update and save.
 
+**A physical Hole after a change of frame, [H-254](formats/h254.md).**
+The [editor](docs/M5.md#transfer-a-hole-pick) can take a diameter pick
+from another congruent rounded CATPart. The original prediction failed
+on symmetric parts. Of 35 picks, 11 are unique by geometry and 27 with a
+known face. The remaining eight require more information. All 16 selected
+edits on three designs reached their intended axes offline.
+
 **Two successive Hole edits, [H-252](formats/h252.md).** The complete
 rounded plate writer now reaches thirteen positioned through Holes.
 A20 takes the selected sample to 19/61 STEP inputs offline. A new
@@ -458,7 +465,8 @@ the box effect and transfers that writer to two more mounts.
 [H-238](formats/h238.md) combines straight slots with rounded stock and seven Holes.
 [H-242](formats/h242.md) combines polygonal stock, eleven Holes and five slots.
 [H-252](formats/h252.md) adds two successive edits on a thirteen-Hole plate.
-Next [check whether the same physical picks survive a change of frame](docs/ROADMAP.md#next-offline-build).
+[H-254](formats/h254.md) checks those selections through changes of frame.
+Next [use independent slot landmarks and refuse symmetric alternatives](docs/ROADMAP.md#next-offline-build).
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

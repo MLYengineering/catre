@@ -23,7 +23,7 @@ def _placement(plan):
 def convert(source, destination, *, tangencies=False, constrain_outline=False, polygon=False):
     """Recognize in a local frame and compare the emitted shell in the original pose."""
     solid = step_import.read_solid(source)
-    plan, _ = section_reader.recognize(solid)
+    plan, _ = section_reader.recognize(solid, rectangular=not polygon)
     if polygon:
         need(not tangencies and not constrain_outline, 'unexpected rounded options')
         raw, report = polygon_part.build(plan)
@@ -46,7 +46,7 @@ def export(raw, place_like, *, polygon=False):
     unchanged = False
     if place_like is not None:
         source = step_import.read_solid(place_like)
-        original, _ = section_reader.recognize(source)
+        original, _ = section_reader.recognize(source, rectangular=not polygon)
         footprint = lambda p: sorted(c.xy for c in p.section)
         need(not original.slots and not original.recesses and type(original.section) is tuple
              and all(c.radius == 0 if polygon else c.radius > 0 for c in original.section)

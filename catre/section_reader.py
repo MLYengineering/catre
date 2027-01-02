@@ -120,7 +120,20 @@ def _candidate(shape, pose):
                 tuple(tuple(row) for row in frame.matrix(pose.Inverted())))
 
 
-def recognize(source):
+def _placements(shape, rectangular):
+    # Preserve the existing frame and row order when already usable. If
+    # the projection is oblique to the stock, try its actual side planes.
+    from OCP.Standard import Standard_Failure
+    for axis in _axes(shape):
+        try:
+            yield _placement(shape, axis)
+        except (ValueError, RuntimeError, Standard_Failure, ArithmeticError):
+            continue
+    if rectangular:
+        yield from frame.placements(shape)
+
+
+def recognize(source, *, rectangular=False):
     from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
     from OCP.Standard import Standard_Failure
     try:
@@ -131,9 +144,15 @@ def recognize(source):
         join.SetSafeInputMode(True)
         join.Build()
         shape = step._single(join.Shape())
-        for axis in _axes(shape):
+        for pose in _placements(shape, rectangular):
             try:
-                plan = _candidate(shape, _placement(shape, axis))
+                plan = _candidate(shape, pose)
+                if rectangular:
+                    need(isinstance(plan.section, tuple) and len(plan.section) == 4,
+                         'expected rectangular stock')
+                    xs, ys = zip(*(c.xy for c in plan.section))
+                    if len(set(xs)) != 2 or len(set(ys)) != 2:
+                        continue
                 built = plan.solid()
                 report = compare(solid, built)
                 return plan, report

@@ -1,5 +1,7 @@
 # Hypothesis index
 
+M5 and M6 · [H-254 · Can an editor reacquire a physical Hole after a rigid motion?](H-254.md)
+
 M5 and M6 · [H-252 · Can two independent Hole selections survive a complete gantry plate rebuild?](H-252.md)
 
 M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
