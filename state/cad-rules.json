@@ -748,6 +748,18 @@
    "source": "h196"
   },
   {
+   "id": "pattern-of-pattern",
+   "operation": "rectpattern, circpattern",
+   "field": "Item, where it is a pattern",
+   "reads": "the copies of the first pattern and what that one began with are repeated together",
+   "writes": "not written yet. A pattern that repeats the copies alone is another solid",
+   "level": "lead",
+   "designs": 2,
+   "producers": 2,
+   "against": 0,
+   "source": "h196"
+  },
+  {
    "id": "mirror-copy",
    "operation": "mirror",
    "field": "features listed",

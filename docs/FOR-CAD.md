@@ -203,6 +203,7 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | 3 in Site.Posj | a copy stands there as at any other place. H-196 took it for an empty place, from the rows alone, and was wrong | -1, CATIA writes that nearly always | **checked** | 8 | [H-199](../formats/h199.md) |
 | Item, no ListSpec | one feature is repeated, there are no copies | the shortest form | **counted** | not counted apart | [H-196](../formats/h196.md) |
 | DesignIntent, also of a UserPattern | 0: each copy of a Hole or Pocket takes away the piece that the feature itself cut, and no more, also where more material stands. 1: each copy cuts anew with the whole tool. They differ only where the tool leaves the material | 0 is the common form, 267 designs against 43. Write 1 where the whole tool is meant | **lead** | 2 and 3 | [H-196](../formats/h196.md) |
+| Item, where it is a pattern | the copies of the first pattern and what that one began with are repeated together | not written yet. A pattern that repeats the copies alone is another solid | **lead** | 2 | [H-196](../formats/h196.md) |
 
 ### rectpattern, circpattern, mirror
 
