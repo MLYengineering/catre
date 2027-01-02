@@ -55,6 +55,7 @@ def many(found):
 class Part:
     """The rows of a specification. What a copy does not hold, field or link, is that of its model."""
     def __init__(self, spec):
+        self.given = {}                     # curves the specification does not hold, from the stored sketch (tools.drawn248)
         doc = rows187.Spec(spec)
         found, self.unread = [], 0
         for i in range(len(doc.spans)):
@@ -80,7 +81,7 @@ class Part:
     def made(cls, rows):
         """A part from Row tuples, for tests."""
         self = cls.__new__(cls)
-        self.unread, self.rows, self.owned = 0, {r.serial: r for r in rows}, {}
+        self.unread, self.rows, self.owned, self.given = 0, {r.serial: r for r in rows}, {}, {}
         for r in rows:
             self.owned.setdefault(r.owner, []).append(r.serial)
         return self
@@ -184,6 +185,8 @@ class Part:
 
     def curve(self, s):
         """Kind, start, end and numbers of a curve, as its own row says, or None."""
+        if s in self.given:
+            return self.given[s]
         kind, v = self.shape(s), self.numbers(s)
         if v is None or kind in (None, 'point'):
             return None

@@ -435,9 +435,43 @@ class Ellipse(Chart):
         return self._place(-k*self.axes[0]*sin(k*t), k*self.axes[1]*cos(k*t))
 
 
+def short(tag, support, d):
+    """A spline with its integers as 4n+1 in one byte. Two forms, both found on the edges of sketches (H-248).
+
+    1e, 1a or 3a: the last parameter, behind an arc number where bit 4 of the first byte is clear, one direction as `axis` reads
+    it, the poles. 01: degree, 0, 0, knots and 0, the knots, their multiplicities, the poles, then first and last arc, first and
+    last parameter, 1, 0."""
+    if d[0] in (0x1e, 0x1a, 0x3a):
+        at = 1+(d[0] & 4 == 0)
+        need(len(d) > 40 and (at == 1 or d[1] & 3 == 1), 'spline form')
+        arc, (last,) = d[1] >> 2 if at == 2 else 1, unpack_from('<d', d, at)
+        degree, knots, flat, at, wide, lead = axis(d, at+8)
+        n, first, begin = len(flat)-degree-1, 0., 1
+        need(not wide and n > degree and len(d) == at+16*n, 'spline form')
+    else:
+        need(d[0] == 1 and d[2:4] == b'\1\1' and d[5] == 1 and d[1] & 3 == d[4] & 3 == 1 and d[1] > 1 and d[4] > 5, 'spline form')
+        degree, k, lead = d[1] >> 2, d[4] >> 2, 0
+        need(degree <= 15 and len(d) > 6+9*k, 'spline form')
+        knots, many = unpack_from(f'<{k}d', d, 6), [x >> 2 for x in d[6+8*k:6+9*k]]
+        need(all(x & 3 == 1 for x in d[6+8*k:6+9*k]) and all(1 <= m <= degree+1 for m in many), 'spline form')
+        flat, at = tuple(x for x, m in zip(knots, many) for _ in range(m)), 6+9*k
+        n = len(flat)-degree-1
+        need(n > degree and len(d) == at+16*n+36 and d[-2:] == b'\0\7', 'spline form')
+        begin, arc = d[at+16*n] >> 2, d[at+16*n+1] >> 2
+        first, last, one, zero = unpack_from('<4d', d, at+16*n+2)
+        need(one == 1 and zero == 0, 'spline limits')
+    poles = tuple(unpack_from('<2d', d, at+16*i) for i in range(n))
+    need(all(a < b for a, b in zip(knots, knots[1:])) and begin >= 1 and arc >= 1 and lead+max(begin, arc) < len(knots), 'spline limits')
+    span = knots[lead+begin-1]+first, knots[lead+arc-1]+last
+    need(knots[0]-1e-6 <= span[0] < span[1] <= knots[-1]+1e-6 and all(map(isfinite, (x for p in poles for x in p))), 'spline limits')
+    return Spline(tag, support, span, knots, lead, degree, flat, poles)
+
+
 def curve(record, support, d):
     """The hook of brep206.pcurve, for the forms it leaves open."""
     tag = record.tag
+    if record.kind == 0x21 and d[:2] != b'\0\0':
+        return short(tag, support, d)
     if record.kind == 0x21:
         need(d[:2] == b'\0\0' and len(d) > 60, 'spline form')
         degree, knots, flat, at, wide, lead = axis(d, 2)
