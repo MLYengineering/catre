@@ -93,6 +93,12 @@ jobs:
         env:
           CATRE_H223_REPLAY: '1'
         run: python -m unittest -v tools.test_bridge223
+      - name: Check the modeller's multi-body plans against the written specification and display
+        env:
+          CATRE_BODIES: ${{ runner.temp }}/cad-bodies.json
+        run: |
+          node tools/cad/bodies.test.mjs
+          python -m unittest -v tools.test_body224.Plans.test_the_plans_of_the_program
 
   feature-composition:
     runs-on: ubuntu-latest

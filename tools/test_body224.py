@@ -246,8 +246,17 @@ class Plans(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('CATRE_BODIES'), 'plans of tools/cad/bodies.test.mjs')
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_the_plans_of_the_program(self):
-        for name, p in json.loads(Path(os.environ['CATRE_BODIES']).read_text()).items():
-            self.assertEqual({f[0] for f in combine196.check_part(studio.write(p)[0])}, {'mesh'}, name)
+        from tools import unbuilt229
+        plans = json.loads(Path(os.environ['CATRE_BODIES']).read_text())
+        self.assertTrue(plans, 'no plans exported by the modeller')
+        for name, p in plans.items():
+            with self.subTest(name=name):
+                raw, report = studio.write(p)
+                self.assertEqual(report['route'], 'specification')
+                # H-229 removes the placeholder plate. There must be no mesh to misplace.
+                self.assertEqual(combine196.check_part(raw), [])
+                self.assertFalse(any(row[3] for row in combine196.display_of(raw)))
+                self.assertEqual(unbuilt229.check(raw)[0], {})
 
 
 if __name__ == '__main__':
