@@ -302,8 +302,18 @@ class Opens(unittest.TestCase):
         back, notes = studio.read(rows.raw())
         edge, = back['operations'][2]['edges']
         self.assertEqual((notes, [t['feature'] for t in edge if t['face'] == 'end'], [(t['feature'], [q['feature'] for q in t['also']]) for t in edge if t['face'] == 'side']), ([], ['Pad.2'], [('Pad.1', ['Pad.2'])]))
-        with self.assertRaisesRegex(studio.Refused, 'several features share'):
-            studio.write(back)
+        # It goes out again with all of them, in the same words (Corpus, 2 January 2027: 132 edges of R21 on such a face).
+        again = studio.write(back)[0]
+        more, notes = studio.read(again)
+        self.assertEqual((notes, studio.agrees(back, more), more['operations'][2]['edges']), ([], [], back['operations'][2]['edges']))
+        rows = native212.Rows(again)
+        spots = [q for q in native212._below(rows, rows.link(rows.link(rows.find('C'), 'RibbonList')[0], 'ObjectList')[0], 'ShortBrpLocation')]
+        self.assertIn(f'2(S{one}{one})'.encode().hex(), [rows.field(q, '_Label')['value']['hex'] for q in spots])
+        for wrong, why in (([dict(flank('Pad.1'))], 'one name twice'), ([dict(feature='Pad.9', face='end')], 'no earlier pad or pocket')):
+            bad = copy.deepcopy(back)
+            next(t for t in bad['operations'][2]['edges'][0] if t.get('also'))['also'] = wrong
+            with self.assertRaisesRegex(studio.Refused, why):
+                studio.write(bad)
 
     def test_places_that_were_found_again_are_no_part_of_a_name(self):
         raw = studio.write(plan(DESIGNS['fillet']))[0]

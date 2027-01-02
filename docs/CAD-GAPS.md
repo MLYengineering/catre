@@ -44,9 +44,9 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 
 ## Writing what was read
 
-`tools/cad/back.mjs` opens a part as the page does, writes its tree into a CATPart, reads that and compares the solids. Of 19 steps of public designs at hand 15
-build, and eight go back as they are. What stands first against the other seven: an edge between the walls of two features (3), a face that several features share
-or that a Shaft made (3), a face of a body that was taken away (1). No file of this kind was opened in CATIA.
+`tools/cad/back.mjs` opens a part as the page does, writes its tree into a CATPart, reads that and compares the solids. Of 19 steps of public designs at hand 16
+build, and ten go back as they are. What stands first against the others: an edge between the walls of two features (3), a face that a Shaft made, one of a body that
+was taken away, and a round that does not fit (1 each). Faces that several features share are written with all their names, as Corpus counted them in 132 edges of R21. No file of this kind was opened in CATIA.
 
 ## Open, by what it would bring
 

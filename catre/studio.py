@@ -243,7 +243,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
     demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
-    demand(not ref.get('also') and not ref.get('more'), f'{what}: a face that several features share has a name that is read, not written')
+    demand(not ref.get('more'), f'{what}: a face that goes by further names is read, not written')
     demand('copy' not in ref, f'{what}: a face of a copy has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
     if ref['face'] == 'side':
@@ -267,6 +267,11 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
             demand(edge[0] != 'arc' or abs(arc(points[i], edge[1:], points[(i+1) % len(points)])[4]) <= pi+1e-9,
                    f'{what}: an arc of more than half a turn is stored as two sides')
             new['at'] = ends
+    # One face that several features share has the names of all, one behind the other (132 edges of R21, Corpus).
+    if ref.get('also'):
+        demand(type(ref['also']) is list and len(ref['also']) <= 20 and not any(type(q) is dict and q.get('also') for q in ref['also']), f'{what}: further names of a face are a list of faces')
+        new['also'] = [_wall(q, called, what, words) for q in ref['also']]
+        demand(len(_faces([new, *new['also']])) == 1+len(new['also']), f'{what}: a face has one name twice')
     return new
 
 
@@ -2031,6 +2036,9 @@ def agrees(plan, other):
             for k in sorted((set(a) | set(b))-{'ties', 'aids', 'formulas'}):
                 if k == 'profile':
                     same = _same(a[k], b[k])
+                elif k == 'inner':
+                    p, q = a.get(k, []), b.get(k, [])
+                    same = len(p) == len(q) and all(any(_same(x, y) for y in q) for x in p)
                 elif k == 'path':
                     same = _run(a[k], b[k])
                 elif k in ('plane', 'frame', 'on') and a['kind'] in ('shaft', 'groove', 'rib', 'slot'):
