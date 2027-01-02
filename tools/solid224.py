@@ -28,6 +28,7 @@ KINDS = {PLANE: 'plane', CYLINDER: 'cylinder', CONE: 'cone', SPHERE: 'sphere', T
 CURVES = {LINE: 'line', CIRCLE: 'circle', JET: 'jet'}
 PATCH, TIGHT, MOST = 0x34, 1e-6, 60000       # MOST: poles of one fitted surface
 LOOSE = .01                                  # mm. Corners further apart are refused
+THIN = 1e-5             # mm3. Not more than that can a solid of such layers be off
 ERRORS = (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, OverflowError, AttributeError, error)
 CAVITY = 'encloses no positive volume'
 
@@ -219,7 +220,8 @@ def volume(book, tag):
     order, lumps = list(s.shells), []
     for region in refs(book.get(tag, SOLID))[0]:
         mine = sorted(refs(book.get(region, REGION))[0], key=lambda t: -total['shells'][t])
-        need(total['shells'][mine[0]] > 0 and all(total['shells'][t] < 0 for t in mine[1:]), 'it has a shell that is turned inside out')
+        # A layer 0.001 mm thick can come out below zero by less than its corners are stated apart. Alone it is no cavity.
+        need((total['shells'][mine[0]] > 0 or len(mine) == 1 and total['shells'][mine[0]] > -THIN) and all(total['shells'][t] < 0 for t in mine[1:]), 'it has a shell that is turned inside out')
         lumps.append([order.index(t) for t in mine])
     shells = [[face(h, f) for f in faces] for faces in s.shells.values()]
     return dict(shells=shells, lumps=lumps, volume=total['volume'], area=total['area'], centroid=list(total['centroid']), width=width, **({'reach': reach} if reach else {}))

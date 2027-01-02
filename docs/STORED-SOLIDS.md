@@ -79,6 +79,19 @@ What is left of the 813: 117 show no volume, 100 are point 1, 10 have other reas
 * **Older parts are less exact.** Of 1,469 shown E5 volumes 278 have a finding at 0.001 mm, 4 at 0.01.
 * **An edge can be used four times**, where a body touches itself. `check` reports it. The body is still closed.
 
+**Solids taken over from elsewhere can be as thin as CATIA works.** Electronic
+parts of 15 public designs hold bodies of 0.05 mm³ and less, among them layers
+0.001 mm thick with two faces and no wall between them.
+
+* What is measured may be off by 0.00001 mm³ and 0.001 mm² whatever the size.
+  Five parts in 100,000 of 0.05 mm³ is less than CATIA can tell.
+* Where corners are stated up to 0.01 mm apart, do not sew that wide at once if
+  0.001 mm closes it. Top and bottom of a layer become one, and edges stay free.
+* Such a layer can come out at −0.0000078 mm³. Alone that is no cavity.
+
+Two more designs hold a layer whose outline has edges of 0.004 mm beside a gap
+of 0.0009 mm. Open CASCADE does not close it yet.
+
 ## For a writer
 
 Three rules of native bodies, each with what it was counted on:
