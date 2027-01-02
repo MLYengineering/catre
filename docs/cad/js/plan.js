@@ -534,6 +534,8 @@ export function toFeatures(plan) {
     }
     if (op.kind === 'split') { out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: faces(), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
+    // The two faces first, then the one between them.
+    if (op.kind === 'tritangent') { const all = faces(); made.set(op.name, { id }); out.push({ id, type: 'tritangent', name: op.name, faces: all.slice(0, 2), middle: all.slice(2) }); return; }
     if (op.kind === 'thickness') { out.push({ id, type: 'thickness', name: op.name, faces: faces(), thickness: op.thickness }); return; }
     if (op.kind === 'rectpattern' || op.kind === 'circpattern') {
       const features = op.features ? op.features.map(q => made.get(q).id) : [made.get(plan.operations.slice(0, n).findLast(o => o.kind !== 'plane').name).id]; made.set(op.name, { id, grid: op.count2 > 1 });

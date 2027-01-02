@@ -181,9 +181,8 @@ export class Kernel {
       op.SetTools(this.list(turned ? [own.shape] : others.map(t => t.shape)));
       if (fuzzy) op.SetFuzzyValue(fuzzy);
       op.SetRunParallel(false);
-      op.Build();
-      if (op.HasErrors()) throw new Error('the solids cannot be combined');
-      const v = this.volume(op.Shape()); if (edges || faces) op.SimplifyResult(edges, faces, 1e-7);
+      // To put them together can also fail outright (design 583). Then less is put together.
+      let v = NaN; try { op.Build(); if (op.HasErrors()) throw 0; v = this.volume(op.Shape()); if (edges || faces) op.SimplifyResult(edges, faces, 1e-7); } catch { if (Number.isNaN(v) || !edges && !faces) throw new Error('the solids cannot be combined'); continue; }
       const shape = op.Shape();
       if (!this.explore(shape, 'SOLID').length) throw new Error(kind === 'Fuse' ? 'nothing was added' : 'nothing of the part is left');
       const made = this.named(op, shape, [...this.sources(own), ...others.flatMap(t => this.sources(t))], prefix);
