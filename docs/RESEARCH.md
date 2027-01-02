@@ -12,6 +12,7 @@ On main, follow [row removal](../formats/h183.md), [constraint types](../formats
 
 | File layer | Public observations and reader tools |
 |---|---|
+| Divided edges | [H-253](../formats/h253.md) checks two named limits, a second sketch edit and the order of two arcs between the same walls. |
 | References and object fields | [H-187](../formats/h187.md) compares synchronized inputs. [H-188](../formats/h188.md) checks row types and owners. Treat differences as diagnostics. |
 | Feature history | [H-189](../formats/h189.md) compares 2,425 revision pairs. [H-190](../formats/h190.md) follows face and edge names to their sketch elements. |
 | Sketch and specification | [H-191](../formats/h191.md) measures constraint rank. [H-192](../formats/h192.md) rebuilds 3,781 readable specification streams exactly. |
