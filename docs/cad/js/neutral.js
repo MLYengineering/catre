@@ -3,7 +3,8 @@
 // Edges are lines, arcs or splines {degree, knots, many, poles}. Faces lie on planes, cylinders, cones, tori, spheres and on free surfaces
 // {kind: 'patch', degree, knots, many, poles, weights}, where each of the first three holds u and v, the poles are rows along u and `weights` is there
 // only if one of them is not 1. `outside` says whether dS/du x dS/dv points out of the material. Loops run with the material on the left, seen from outside.
-// CATIA has no wall that closes on itself and no edge that does. So a full circle becomes two halves and a full wall two walls.
+// CATIA has no wall that closes on itself and no edge that does. So a full circle becomes two halves and a full wall two walls. `from` says for each
+// face here which one of the modeller it is, or a part of.
 import { add, sub, mul, dot, cross, dist, unit, len } from './geom.js';
 
 const CLOSE = 1e-5, TAU = 2 * Math.PI;                 // mm, where two ends are one corner
@@ -22,19 +23,19 @@ function bent(way) {
 
 // Where an opening stands in the way of the second line, the wall is cut somewhere else.
 export function neutral(K, solid) {
-  solid = divided(K, solid); for (const half of [180, 150, 210, 120, 240, 90, 270]) try { return taken(K, solid, half * Math.PI / 180); } catch (e) { if (!/opening/.test(e.message)) throw e; }
-  return taken(K, divided(K, solid, true), Math.PI);
+  const first = divided(K, solid); for (const half of [180, 150, 210, 120, 240, 90, 270]) try { return taken(K, first, half * Math.PI / 180); } catch (e) { if (!/opening/.test(e.message)) throw e; }
+  return taken(K, divided(K, first.solid, true, first.from), Math.PI);
 }
-function taken(K, solid, half) {
+function taken(K, { solid, from: source }, half) {
   const oc = K.oc, O = oc.TopAbs_Orientation, points = {}, edges = {}, all = K.edges(solid), ix = K.index(all), cells = new Map(); let corners = 0;
   const corner = p => { const k = p.map(x => Math.round(x / CLOSE / 4)); for (const i of [0, -1, 1]) for (const j of [0, -1, 1]) for (const l of [0, -1, 1]) for (const id of cells.get([k[0] + i, k[1] + j, k[2] + l].join()) || []) if (dist(points[id], p) < CLOSE) return id; const id = ++corners; points[id] = p; const c = k.join(); cells.set(c, [...(cells.get(c) || []), id]); return id; };
   const raw = all.map(e => { const i = K.edgeInfo(e); let arc = null; if (i.kind === 'circle') arc = { centre: i.c, axis: i.d, radius: i.r }; else if (i.kind !== 'line') { const c = new oc.BRepAdaptor_Curve(e), a = c.FirstParameter(), b = c.LastParameter(); arc = bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))); } return { a: i.p1, b: i.p2, arc: arc ?? null, curve: arc === undefined ? bspline(K, e) : null, full: !!i.full, fitted: !!arc && i.kind !== 'circle', cuts: [] }; });
   for (const e of raw) if (e.full) e.cuts.push(turned(e.a, e.arc.centre, e.arc.axis, Math.PI));
   // Every use of an edge in every wire. An edge that is used twice in one is the seam of a wall that closes.
   const walks = (s, kind) => { const out = []; for (const x = new oc.TopExp_Explorer(s, K.T[`TopAbs_${kind}`]); x.More(); x.Next()) out.push(x.Current()); return out; };
-  const faces = K.faces(solid).map(f => {
+  const faces = K.faces(solid).map((f, own) => {
     const loops = walks(f, 'WIRE').map(w => walks(w, 'EDGE').map(e => [ix.of(e), e.Orientation() === O.TopAbs_FORWARD]).filter(([i]) => i >= 0)).filter(l => l.length), count = {}; for (const l of loops) for (const [i] of l) count[i] = (count[i] || 0) + 1;
-    const seams = Object.keys(count).filter(i => count[i] > 1).map(Number), made = surface(K, f); if (seams.length > 1 && made.kind === 'torus') no('a wall that closes both ways'); return { made, loops, seam: seams[0], seams };
+    const seams = Object.keys(count).filter(i => count[i] > 1).map(Number), made = surface(K, f); if (seams.length > 1 && made.kind === 'torus') no('a wall that closes both ways'); return { made, loops, seam: seams[0], seams, own: source[own] };
   }); ix.free();
   // An arc that was found from points lies about the axis of the round wall it bounds, and has its radius.
   for (const { made, loops } of faces) if (made.axis && made.kind !== 'plane') for (const [i] of loops.flat()) {
@@ -54,10 +55,10 @@ function taken(K, solid, half) {
   });
   const whole = l => l.flatMap(([i, fwd]) => (fwd ? pieces[i] : [...pieces[i]].reverse()).map(id => [id, fwd])), from = ([i, fwd]) => edges[i][fwd ? 0 : 1], to = ([i, fwd]) => edges[i][fwd ? 1 : 0];
   // The uses of a wire one behind the other. Where two go on, the one that does not lead straight back is meant.
-  const run = l => { const rest = [...l], out = [rest.shift()]; while (rest.length) { const end = to(out.at(-1)), go = rest.map((u, i) => i).filter(i => from(rest[i]) === end), k = go.find(i => rest[i][0] !== out.at(-1)[0]) ?? go[0]; if (k === undefined) no('a wire that does not run through'); out.push(...rest.splice(k, 1)); } if (to(out.at(-1)) !== from(out[0])) no('a wire that does not close'); return out; };
-  const done = [];
+  const run = l => { const rest = [...l], out = [rest.shift()]; while (rest.length) { const end = to(out.at(-1)), go = rest.map((u, i) => i).filter(i => from(rest[i]) === end), k = go.find(i => rest[i][0] !== out.at(-1)[0]) ?? go[0]; if (k === undefined) { const gap = Math.min(...rest.map(u => dist(points[end], points[from(u)]))); no(gap < .05 ? `corners that are stated ${gap.toFixed(4)} mm apart, too far for one corner` : 'a wire that does not run through'); } out.push(...rest.splice(k, 1)); } if (to(out.at(-1)) !== from(out[0])) no('a wire that does not close'); return out; };
+  const done = [], origin = [];
   for (const f of faces) {
-    const loops = f.loops.map(l => run(whole(l))); if (f.seam === undefined) { done.push([f.made, loops]); continue; }
+    const loops = f.loops.map(l => run(whole(l))); if (f.seam === undefined) { done.push([f.made, loops]); origin.push(f.own); continue; }
     const { at, axis } = f.made, s = raw[f.seam], [p, q] = f.ends.map(corner), x = (w => unit(sub(w, mul(axis, dot(w, axis)))))(sub(dist(f.line[0], add(at, mul(axis, dot(sub(f.line[0], at), axis)))) > CLOSE ? f.line[0] : f.line[1], at)), mid = loops.find(l => l.some(([i]) => pieces[f.seam].includes(i))), lines = new Set(f.seams.flatMap(i => pieces[i]));
     edges[++n] = [p, q, s.arc && { centre: turned(s.arc.centre, at, axis, half), axis: sub(turned(add(s.arc.centre, s.arc.axis), at, axis, half), turned(s.arc.centre, at, axis, half)), radius: s.arc.radius }];
     const cut = n, i = mid.findIndex(u => from(u) === p), j = mid.findIndex(u => from(u) === q); if (i < 0 || j < 0) no('a wall whose rims do not go all the way round');
@@ -68,9 +69,9 @@ function taken(K, solid, half) {
     if (which[0] === which[1]) no('a wall whose halves are not told apart'); const sets = [[halves[which.indexOf(0)]], [halves[which.indexOf(1)]]];
     // An opening in the wall belongs to one half. One that reaches over the line between them would have to be cut.
     for (const l of loops) if (l !== mid) { const seen = new Set(l.map(([id]) => side(id))), all = l.map(u => angle(points[from(u)], at, axis, x)); if (seen.size > 1 || all.some(a => Math.abs(a - half) < 1e-7 || (a > half) !== !![...seen][0])) no('an opening that reaches over both halves of a wall'); sets[[...seen][0]].push(l); }
-    for (const l of sets) done.push([f.made, l]);
+    for (const l of sets) { done.push([f.made, l]); origin.push(f.own); }
   }
-  return { points, edges, faces: done };
+  return { points, edges, faces: done, from: origin };
 }
 const middle = (a, b, { centre, axis }) => { const x = unit(sub(a, centre)); return turned(a, centre, axis, angle(b, centre, axis, x) / 2); };
 function surface(K, face) {
@@ -133,13 +134,13 @@ function patch(K, s, kind) {
   return no('a surface that is no plane, cylinder, cone, torus, sphere or spline');
 }
 // A free wall or a ball that closes on itself is cut by a plane beside its seam, and so is what lies around it. Both parts are joined again with the cut in the faces.
-function divided(K, solid, every) {
+function divided(K, solid, every, from = K.faces(solid).map((_, i) => i)) {
   const oc = K.oc, T = oc.GeomAbs_SurfaceType, plain = [T.GeomAbs_Plane, T.GeomAbs_Cylinder, T.GeomAbs_Cone, T.GeomAbs_Torus, T.GeomAbs_Sphere];
   for (let round = 0; round < 12; round++) {
     const hit = K.faces(solid).map(f => { const s = new oc.BRepAdaptor_Surface(f, true), es = K.edges(f), free = e => { const c = new oc.BRepAdaptor_Curve(e), t = c.GetType(), L = oc.GeomAbs_CurveType; if (t === L.GeomAbs_Line || t === L.GeomAbs_Circle) return false; const a = c.FirstParameter(), b = c.LastParameter(); return bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))) === undefined; }; if (!every && plain.includes(s.GetType()) && !es.some(free)) return null; const ix = K.index(es), count = es.map(() => 0); for (const x = new oc.TopExp_Explorer(f, K.T.TopAbs_EDGE); x.More(); x.Next()) { const i = ix.of(x.Current()); if (i >= 0) count[i]++; } ix.free(); const i = count.findIndex(n => n > 1); return i < 0 ? null : [f, K.edgeInfo(es[i])]; }).find(Boolean);
-    if (!hit) return solid;
+    if (!hit) return { solid, from };
     const [f, e] = hit, [lo, hi] = K.box(f), c = mul(add(lo, hi), .5), way = unit(sub(e.p2, e.p1)), side = cross(way, sub(e.at, c)), n = unit(add(sub(e.at, sub(c, mul(way, dot(sub(c, e.at), way)))), mul(side, .03 * round))), far = K.reach(K.box(solid)), body = { shape: solid, names: K.faces(solid).map((_, i) => `${i}`) }, back = { shape: K.beyond(c, n, far), names: [] }; back.names = K.faces(back.shape).map(() => 'x');
-    const u = K.combined('Fuse', K.combined('Cut', body, [back], 'x', { bare: true }), [K.combined('Common', body, [back], 'x', { bare: true })], 'x', { bare: true }), all = K.explore(u.shape, 'SOLID'); if (all.length !== 1) no('a wall that cannot be divided'); solid = all[0];
+    const u = K.combined('Fuse', K.combined('Cut', body, [back], 'x', { bare: true }), [K.combined('Common', body, [back], 'x', { bare: true })], 'x', { bare: true }), all = K.explore(u.shape, 'SOLID'); if (all.length !== 1) no('a wall that cannot be divided'); solid = all[0]; from = u.names.map(n => from[n] ?? -1);
   }
   return no('a wall that closes on itself in many places');
 }

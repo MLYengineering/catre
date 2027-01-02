@@ -335,9 +335,22 @@ def settle(raw, first):
                 demand(len(number) == t.end-t.start, 'the identifier of the plane is too short for the start number')
                 out[base+t.start:base+t.end] = number
                 out[base+f['marker_at']] &= ~SYNCED & 0xff
-    demand(changed, 'the feature has no dimension and no sketch of its own')
-    made, *_ = graft172.mark(bytes(out), changed)
+    # Booleans of imported solids alone: nothing was edited, and what was never built waits by itself (H-256).
+    new = () if changed else [s for s in p.features() if s in group and p.active(s) != 0 and not p.scopes(p.target(s, 'ResultOUT')[0])]
+    demand(changed or new, 'the feature has no dimension and no sketch of its own')
+    made, *_ = graft172.mark(bytes(out), changed, never_built=new)
     demand(len(made) == len(raw), 'the length changed')
+    if new:                                         # its inputs have nothing to wait for, as in the one feature CATIA left unbuilt
+        again, made = State.of(bytes(made)), bytearray(made)
+        for s in new:
+            for f in again.objects[s]['fields']:
+                if f['type'] in (ONE, MANY) and f['mode'] is None and f['marker'] & INPUT and not f['marker'] & SYNCED:
+                    found = again.links[s]['links'].get(f['name'])
+                    found = [again.target(s, f['name'])[0]] if not isinstance(found, list) else found
+                    made_by = lambda t: again.links[t]['owner'] if again.kind(t) == 'Solid' and again.kind(again.links[t]['owner']) not in BODIES else t
+                    if all(isinstance(t, int) and t in again.objects and not again.stale(t) and not again.stale(made_by(t)) for t in found):
+                        made[base+f['marker_at']] |= SYNCED
+        made = bytes(made)
     return made
 
 

@@ -25,8 +25,18 @@ export function frameOf(op, ops) {
   const p = where === 'face' ? meant(op.on, ops) : planeOf(where, ops);
   return natural(p.o, p.n);
 }
+// The flat faces of an imported solid by their number, with points that hold each. Its faces are those of neutral.js, or those a part was read with.
+export function flats({ solid, flat }) {
+  if (flat || !solid) return flat || [];
+  if (solid.points) return solid.faces.flatMap(([s, loops], i) => s.kind !== 'plane' ? [] : [{ face: 'stored', tag: i + 1, o: s.at, n: unit(s.axis), corners: loops.flat().flatMap(([e]) => { const [a, b, w] = solid.edges[e]; return [solid.points[a], solid.points[b], ...(w?.poles || (w ? [-1, 1].map(k => w.centre.map((c, j) => c + k * w.radius * Math.sqrt(Math.max(0, 1 - unit(w.axis)[j] ** 2)))) : []))]; }) }]);
+  return solid.shells.flat().filter(f => f.kind === 'plane').map(f => {
+    const put = ([x, y]) => add(f.origin, add(mul(f.x, x), mul(f.y, y)));
+    return { face: 'stored', tag: f.tag, o: f.origin, n: mul(f.z, f.sign * f.member), corners: f.loops.flat().flatMap(c => c.kind === 'circle' ? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => put([c.a[0] + i * c.radius, c.a[1] + j * c.radius])) : c.kind === 'spline' ? c.poles.map(put) : [c.from, c.to].map(t => put([c.a[0] + t * c.b[0], c.a[1] + t * c.b[1]]))) };
+  });
+}
 // The flat faces a pad or pocket makes, with the normal out of the material and corners of a box around each.
 function faces(op, ops) {
+  if (op.kind === 'solid') return flats(op);
   const f = frameOf(op, ops), cut = op.kind === 'pad' ? 1 : -1, { points = [], edges = [], circle, ellipse } = op.profile, round = [], put = (q, z) => to3(f, q[0], q[1], z);
   points.forEach((a, i) => {
     round.push(a); if (!edges[i]) return;            // an open one has a point more than edges
@@ -43,14 +53,14 @@ function faces(op, ops) {
 }
 const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
 function meant(ref, ops) {
-  const found = faces(ops.get(ref.feature), ops).filter(f => f.face === ref.face && (!f.at || ref.at && (near(f.at[0], ref.at[0]) && near(f.at[1], ref.at[1]) || near(f.at[0], ref.at[1]) && near(f.at[1], ref.at[0]))));
+  const found = faces(ops.get(ref.feature), ops).filter(f => f.face === ref.face && (f.tag === undefined || f.tag === ref.tag) && (!f.at || ref.at && (near(f.at[0], ref.at[0]) && near(f.at[1], ref.at[1]) || near(f.at[0], ref.at[1]) && near(f.at[1], ref.at[0]))));
   if (found.length !== 1) throw new Error('a sketch stands on a flat face');
   return found[0];
 }
 // Refuses a face that may have become one with a face of another feature, because CATIA then gives both another name.
 export function alone(ref, ops) {
   const f = meant(ref, ops), box = c => [0, 1, 2].map(k => [Math.min(...c.map(q => q[k])) - 1e-6, Math.max(...c.map(q => q[k])) + 1e-6]), mine = box(f.corners);
-  for (const op of ops.values()) if (op.name !== ref.feature && (op.kind === 'pad' || op.kind === 'pocket')) for (const g of faces(op, ops)) {
+  for (const op of ops.values()) if (op.name !== ref.feature && (op.kind === 'pad' || op.kind === 'pocket' || op.kind === 'solid')) for (const g of faces(op, ops)) {
     const its = box(g.corners);
     if (dist(f.n, g.n) < 1e-6 && Math.abs(dot(sub(f.o, g.o), f.n)) < 1e-6 && mine.every((a, k) => a[0] <= its[k][1] && its[k][0] <= a[1])) throw new Error(`a face of ${op.name} lies in the same plane`);
   }
