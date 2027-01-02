@@ -142,13 +142,14 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     } catch { /* it keeps its place without following */ }
     stands.set(id, where); return where;
   };
-  // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket.
+  const turns = new Map();                            // how the outline of a shaft was laid beside its axis
+  // A face by its name here as the writer names it: the start, the end or a side of a pad or pocket, or a side of a shaft.
   const face = name => {
     const m = /^([^:@]+):(start|end|side:(.+))$/.exec(name || ''), f = m && doc.features.find(g => g.id === m[1]), made = m && rows[m[1]];
     if (f?.thin) throw new Error('one of its faces belongs to a thin wall, and no record shows its name');
-    if (!made || (f.type !== 'pad' && f.type !== 'pocket')) throw new Error('one of its faces has no name that the writer knows');
+    if (!made || f.type !== 'pad' && f.type !== 'pocket' && (f.type !== 'shaft' || !m[3])) throw new Error('one of its faces has no name that the writer knows');
     if (lives[m[1]] !== home && how[lives[m[1]]] !== 'add') throw new Error('one of its faces comes from a body that was taken away');
-    const where = stand(f.sketch);
+    const where = f.type === 'shaft' ? { map: turns.get(m[1]), way: 1 } : stand(f.sketch);
     if (!m[3]) { if (made.length !== 1) throw new Error('one of its faces belongs to several outlines'); return { feature: made[0].name, face: (m[2] === 'end') === (where.way > 0) ? 'end' : 'start' }; }
     const e = state.sketches[f.sketch].sketch.entities.find(q => q.id === m[3]), P = id => { const q = state.sketches[f.sketch].sketch.entities.find(q => q.id === id); return where.map([q.x, q.y]).map(clean); }, near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-5;
     for (const op of made.flatMap(o => [o, ...(o.inner || []).map(profile => ({ name: o.name, profile }))])) {
@@ -276,7 +277,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
         made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), ...within(parts[0], turn), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V, (n, ...t) => turnedTies.push([`tie${n}`, ...t])) }];
-        for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
+        turns.set(f.id, turn); for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
       } else if (f.type === 'rib' || f.type === 'slot') {
         // An outline and the one curve of a second sketch, each in its own plane.
         if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');

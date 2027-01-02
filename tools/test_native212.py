@@ -309,7 +309,7 @@ class Opens(unittest.TestCase):
         rows = native212.Rows(again)
         spots = [q for q in native212._below(rows, rows.link(rows.link(rows.find('C'), 'RibbonList')[0], 'ObjectList')[0], 'ShortBrpLocation')]
         self.assertIn(f'2(S{one}{one})'.encode().hex(), [rows.field(q, '_Label')['value']['hex'] for q in spots])
-        for wrong, why in (([dict(flank('Pad.1'))], 'one name twice'), ([dict(feature='Pad.9', face='end')], 'no earlier pad or pocket')):
+        for wrong, why in (([dict(flank('Pad.1'))], 'one name twice'), ([dict(feature='Pad.9', face='end')], 'no earlier pad, pocket or shaft')):
             bad = copy.deepcopy(back)
             next(t for t in bad['operations'][2]['edges'][0] if t.get('also'))['also'] = wrong
             with self.assertRaisesRegex(studio.Refused, why):
@@ -388,9 +388,34 @@ class Edges(unittest.TestCase):
         # Seen from its own sketch this pocket opens at its start, where the rule of H-190 puts the wall first.
         self.assertEqual(self.left([BLOCK, down], [cap('Pad.1'), side('P', [-5, -5], [5, -5])]), 'P')
 
+    def test_the_earlier_side_of_a_shaft_is_left(self):
+        # 206 of 225 picked edges of Shafts in R21 stand so: about V, the outline to its right (Codex, 2 January 2027). Written to the left of the axis it is the mirror image.
+        ring = [[0, 0], [20, 0], [20, 35], [32, 35], [32, 47], [0, 47]]
+        for mirrored in (False, True):
+            points = [[-x, y] for x, y in ring] if mirrored else ring
+            shaft = dict(kind='shaft', name='S', plane='XY', axis='V', angles=[360, 0], profile=dict(points=points, edges=[['line']]*6))
+            for i, j in ((1, 2), (2, 3), (3, 4)):
+                edge = [side('S', points[k], points[k+1]) for k in (i, j)]
+                raw = studio.write(plan([shaft, dict(kind='fillet', name='F', radius=1, edges=[edge])]))[0]
+                rows = native212.Rows(raw)
+                top = rows.link(rows.link(rows.find('F'), 'RibbonList')[0], 'ObjectList')[0]
+                spot, = [q for q in native212._below(rows, top, 'BrpIRedge')]
+                part = names190.Part.read(raw)
+                left = part.stored(rows.link(rows.link(spot, '_LeftSupport'), '_Support'))
+                points_ = part._points(part.elements(rows.uses(rows.find('S'))[0])[int(left[3][2])])
+                self.assertEqual(sorted([round(c, 6) for c in p] for p in (points_[0], points_[-1])), sorted([float(c) for c in p] for p in (points[i], points[i+1])), (mirrored, i))
+
+    def test_edges_between_two_features_have_no_rule_and_say_so(self):
+        # Beside each other on a plate: a wall of one and a wall of the other. The older one is written on the left, and the report counts it (H-250).
+        tower = dict(kind='pad', name='T', plane='XY', **{'from': 20, 'to': 50}, profile=rect(-10, -10, 20, 20))
+        beside = dict(tower, name='U', to=40, profile=rect(10, -5, 20, 10))
+        raw, report = studio.write(plan([BLOCK, tower, beside, dict(kind='fillet', name='F', radius=1, edges=[[side('U', [10, -5], [30, -5]), side('T', [10, -10], [10, 10])]])]))
+        self.assertEqual(report['edges_without_a_rule'], 1)
+        self.assertNotIn('edges_without_a_rule', studio.write(plan([BLOCK, tower, dict(kind='fillet', name='F', radius=1, edges=[[cap('Pad.1'), side('T', [10, -10], [10, 10])]])]))[1])
+
     def test_faces_that_do_not_meet_are_refused(self):
         far = {'kind': 'pad', 'name': 'Far', 'plane': 'YZ', 'from': 0, 'to': 5, 'profile': rect(0, 50, 9, 9)}
-        for ops, edge, why in (([BLOCK, POCKET], [cap('Pad.1', 'start'), side('Pocket.1', [-10, -10], [10, -10])], 'do not meet'), ([BLOCK, far], [cap('Pad.1'), side('Far', [0, 50], [9, 50])], 'lies across'),
+        for ops, edge, why in (([BLOCK, POCKET], [cap('Pad.1', 'start'), side('Pocket.1', [-10, -10], [10, -10])], 'do not meet'), ([BLOCK, far], [cap('Pad.1'), side('Far', [0, 50], [9, 50])], 'do not meet'), ([BLOCK, far], [side('Pad.1', *CORNER[0]['at']), side('Far', [0, 50], [9, 50])], 'do not meet'),
                                ([BLOCK], CORNER[:1]*2, 'two different faces')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops+[dict(kind='fillet', radius=1, edges=[edge])]))
@@ -466,7 +491,7 @@ class Refuses(unittest.TestCase):
         hole = dict(kind='hole', name='Hole.1', x=0, y=0, diameter=5, depth=None)
         for ops, why in (([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), cap('Pad.1', 'start')]])], 'start and end have no edge'),
                          ([BLOCK, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), side('Pad.1', [0, 0], [1, 1])]])], 'no such side'),
-                         ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad or pocket'),
+                         ([BLOCK, hole, dict(kind='fillet', radius=2, edges=[[cap('Pad.1'), dict(feature='Hole.1', face='side')]])], 'no earlier pad, pocket or shaft'),
                          ([BLOCK, dict(kind='shell', inside=0, faces=[cap('Pad.1')])], 'no thickness'), ([BLOCK, dict(kind='mirror', plane='frame')], 'plane of the origin'), ([BLOCK, dict(kind='circpattern', axis='Z', count=1)], 'instances'),
                          ([BLOCK, dict(kind='mirror', plane='XY'), dict(kind='circpattern', axis='Z', count=4)], 'repeats a pad, pocket, hole'),
                          ([dict(DESIGNS['bolt'][0]), dict(DESIGNS['bolt'][1], diameter=12)], 'as wide as its shaft'), ([dict(kind='fillet', radius=2, edges=[])], 'first operation')):
