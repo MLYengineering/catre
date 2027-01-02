@@ -332,8 +332,9 @@ class Nested(unittest.TestCase):
         ops = part.read()[0]['operations']
         self.assertEqual([(o['body'], o.get('into')) for o in ops if 'body' in o], [('Body.2', 'Body.3'), ('Body.3', None)])
         self.assertEqual([[o['name'] for o in mine] for mine in body224.split(ops)[1].values()], [['Pad.1', 'Add.1'], ['Pad.3', 'Remove.1'], ['Pad.2']])
-        with self.assertRaisesRegex(studio.Refused, "'into' is read, not written"):
-            studio.write(part.read()[0])
+        # It is written like that too, and reads back as the same plan.
+        again, notes = studio.read(studio.write(part.read()[0])[0])
+        self.assertEqual((studio.agrees(part.read()[0], again), notes), ([], []))
 
     def test_first_in_its_body(self):
         self.assertEqual(self.nested(first=True).kinds(), ('pad body pad add body pad', ['Remove.1: it stands first in its body, where it has nothing to work on']))
