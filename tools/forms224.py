@@ -433,7 +433,7 @@ def domains(doc, s, kind, name):
         rest = prism(doc, s, kind, name, place, [r for r, _ in shapes], d)
         for outer, inner in shapes:
             demand(outer not in [shape['profile'] for shape, _ in out], 'two domains pick one outline')
-            out.append(({'profile': outer, **({'inner': inner} if inner else {})}, rest if sure else either({**rest}, [{}])))
+            out.append(({'profile': outer, **({'inner': inner} if inner else {})}, dict(rest if sure else either({**rest}, [{}]), domain=d)))
     demand(out, 'it has no domain')
     return [{'kind': kind, 'name': name if n == 0 else f'{name}_{n+1}', **place, **rest, **shape} for n, (shape, rest) in enumerate(out)]
 
