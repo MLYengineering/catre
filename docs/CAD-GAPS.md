@@ -26,6 +26,9 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | writing parameters and formulas, H-246 | numbers alone | parameters, and a formula at each dimension it drives: limits, holes, rounds, patterns, angles, planes and the dimensions of sketches. Never built by CATIA |
 | counterdrilled and tapered holes | macro only | read and written. Their fields are those of the second session ([H-173](../formats/h173.md)), the numbers of their two types come from one hole of R19 and a design before R18 |
 | an imported solid, or any finished shape, written as one solid, [H-247](../formats/h247.md) | STEP only | a CATPart with one solid and no feature, with its display. Planes, cylinders, cones and tori. 140 of 140 stored solids of public parts at hand went in and came back. Never opened in CATIA |
+| a feature tree of more than some 25 features | refused, because a new number no longer fitted its two bytes | written, up to 200 operations. Large parts grow in blocks, which gives the same bytes as one by one |
+| a union that loses one of its pieces, one public design | the wrong solid, and nothing said so | each union and cut is held against what went in, and taken another way where it does not fit. Without a way it is an error |
+| holes on a hollow wall, and holes that meet nothing, by two stored solids | what stands before the start was left, 25.742 mm³ in one part, and a head deeper than the part was refused | taken away within the hole or its head, and such a hole leaves the part as it is |
 | the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
@@ -41,7 +44,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
 | imported solids with spheres, free surfaces or edges where two round walls meet, and several pieces | STEP only | records of splines for `body232`, and more than one lump for `import247` |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
-| drafts, fillets with two radii | macro only | the rows of H-130 and H-194. A Draft rests on two designs of R21 |
+| drafts, fillets with two radii | macro only | a part that decides. A Draft rests on two designs of R21, and for its direction one design speaks for and one against. The rule says not to write it |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |
 | use counts of two catalogues, which CATIA's checker calls too high, [STATE.md](../STATE.md) | as the generators count | the true rule is not known |
 | a hole through the floor of a pocket, complete, [H-168](../formats/h168.md), and plates that do not stand about the origin | a tree without a solid | `Design.floor_hole`, `step_frame` |
