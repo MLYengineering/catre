@@ -18,6 +18,14 @@ test('a round between the walls of two features', () => {
   const tower = { kind: 'pad', name: 'T', plane: 'XY', from: 5, to: 30, profile: rect(-10, -10, 20, 20) }, side = (f, a, b) => ({ feature: f, face: 'side', at: [a, b] });
   assert.deepEqual(back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, tower, { ...tower, name: 'U', to: 20, profile: rect(10, -5, 20, 10) }, { kind: 'fillet', name: 'F', radius: 2, edges: [[side('U', [10, -5], [30, -5]), side('T', [10, -10], [10, 10])]] }] }), again);
 });
+test('bevels at the rims of holes, and a round in a groove', () => {
+  const A = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: rect(-50, -40, 100, 80) }, cap = { feature: 'A', face: 'start' }, far = { feature: 'A', face: 'end' }, w = { feature: 'H', face: 'wall' };
+  for (const [hole, edges] of [[{}, [[cap, w], [far, w]]], [{ depth: 12, bottom: 120 }, [[cap, w]]], [{ counterbore: [16, 5] }, [[cap, { ...w, face: 'head' }], [w, { ...w, face: 'seat' }]]]])
+    assert.deepEqual(back({ operations: [A, { kind: 'hole', name: 'H', x: 10, y: 5, diameter: 9, depth: null, ...hole }, { kind: 'chamfer', name: 'C', length: 1, edges }] }), again, JSON.stringify(hole));
+  const turn = { plane: 'XY', axis: 'V', angles: [360, 0] }, g = (a, b) => ({ feature: 'G', face: 'side', at: [a, b] });
+  assert.deepEqual(back({ operations: [{ kind: 'shaft', name: 'S', ...turn, profile: rect(0, 0, 20, 60) }, { kind: 'groove', name: 'G', ...turn, profile: rect(15, 20, 10, 8) },
+    { kind: 'fillet', name: 'F', radius: 1, edges: [[g([15, 20], [25, 20]), g([15, 20], [15, 28])], [g([15, 28], [25, 28]), { feature: 'S', face: 'side', at: [[20, 0], [20, 60]] }]] }] }), again);
+});
 test('what stands against it is said without names and numbers', () => {
   const r = back({ operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, { kind: 'pad', name: 'B', plane: 'XY', from: 5, to: 30, profile: rect(-20, -40, 40, 30) }, { kind: 'fillet', name: 'F', radius: 2, edges: [[{ feature: 'A', face: 'end' }, { feature: 'B', face: 'side', at: [[20, -10], [-20, -10]] }]] }] }); assert.ok(['features', 'shape', 'none'].includes(r.way));
   assert.equal(plain("operation 3: Fillet.1: a face of Pad.12 at 12.5 is not 'known'"), plain("operation 11: EdgeFillet.7: a face of Pad.3 at -4 is not 'known'"));
