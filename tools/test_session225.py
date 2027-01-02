@@ -22,6 +22,14 @@ class Targets(unittest.TestCase):
         self.assertEqual((by['F1'].after[0], by['F2'].before[0], by['F3'].after[0]), (79200, 79200, 86400))
         self.assertTrue(all(abs(v-t[0]) > 5 for c in s.cases() for v in c.wrong for t in (c.before, c.after) if t and not (v == c.before[0] and c.key == 'F1')))
 
+    def test_the_rounded_block(self):
+        # Without roundings it is the block, and with r = 0 on top a prism over the rounded outline.
+        self.assertAlmostEqual(s.rounded(60, 40, 20, 1e-9, 1e-9)[0], 48000, places=4)
+        self.assertAlmostEqual(s.rounded(60, 40, 20, 10, 1e-9)[0], 20*(2400-(4-s.pi)*100), places=4)
+        # Top edge alone, r on a long straight edge: each mm loses (1-pi/4) r r. Corners of radius r on a square give an eighth of a ball.
+        v = s.rounded(60, 40, 20, 3, 3)[0]
+        self.assertAlmostEqual(v, 17*(2400-(4-s.pi)*9)+(54*34*3+2*(54+34)*s.pi*9/4+4*(4/3*s.pi*27/8)), places=6)
+
     def test_the_order_names_each_case_once(self):
         self.assertEqual(sorted(s.ORDER), sorted(c.key for c in s.cases()))
 
@@ -40,7 +48,7 @@ class Parts(unittest.TestCase):
         apart = [(a, b) for a, b in zip(one, two) if a != b]
         self.assertGreater(len(apart), 10)
         self.assertEqual({a ^ b for a, b in apart}, {0x10})         # the synchronized bit and nothing else
-        self.assertEqual([(a, b) for a, b in zip(one, three) if a != b], [(0x82, 0x81)])
+        self.assertEqual([(a, b) for a, b in zip(one, three) if a != b], [(0xfc, 0xfd), (0x82, 0x81)])      # the count of switches, and the switch
         self.assertEqual(len(one), len(two))
         self.assertEqual(len(one), len(three))
 
@@ -53,7 +61,8 @@ class Parts(unittest.TestCase):
                 self.assertTrue(found.get('opens_as_asked', not case.opens), key)
                 continue
             self.assertTrue(found['reads_back'], key)
-            self.assertEqual((found['recipes'], found['inputs_off_the_rule']), ([], 0), key)
+            # D3 repeats a feature that stands further back. Its pattern then names one whose result does not come in.
+            self.assertEqual((found['recipes'], found['inputs_off_the_rule']), (["('rule', '', 'seed', 'Item is the feature whose result comes in')"] if key == 'D3' else [], 0), key)
 
     def test_formulas(self):
         from tools.formulas246 import relations, value

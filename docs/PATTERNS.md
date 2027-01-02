@@ -75,7 +75,7 @@ From 2,425 pairs of saves in which a designer changed a public part.
 3. `ResultIN` of the new feature leads to (feature before, `ResultOUT`), also if it came first in its donor. Inserted in the middle, the one behind is led to the new one.
 4. `CurrentFeature` of the part leads to the new feature: 203 of 216.
 5. New and changed rows get identifiers above all others and a second no earlier than the latest in the part. Serials go on from the count.
-6. A writer switches a feature off with `NewActivity` 0 and nothing else. A reader needs a second form: where `NewActivity` is unset, the feature's own Boolean under `Activity` decides. 1 is off, 0 and 2 are on. All 120 features with a 1 hold `_MechModInactiveResultOUT`, none of the 5,507 others does, and none of 56 such Pads is in the stored mesh ([H-193](../formats/h193.md#another-reading), one producer so far). Removing one leads the feature behind it to the result before.
+6. A writer switches a feature off with `NewActivity` 0, adds 1 to the number in front of it, and changes nothing else. [The count](../formats/h189.md#the-count-of-switches) starts at 1020. A reader needs a second form: where `NewActivity` is unset, the feature's own Boolean under `Activity` decides. 1 is off, 0 and 2 are on. All 120 features with a 1 hold `_MechModInactiveResultOUT`, none of the 5,507 others does, and none of 56 such Pads is in the stored mesh ([H-193](../formats/h193.md#another-reading), one producer so far). Removing one leads the feature behind it to the result before.
 7. Display entries exist for sketch rows, not for features, parameters, limits or solids.
 
 ## Names of faces and edges: fillet, chamfer, sketch on a face · H-190, grammar checked

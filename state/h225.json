@@ -5,63 +5,63 @@
  "parts": {
   "B1": {
    "bytes": 51112,
-   "sha256": "d86649966e830aae3990933d2d689657cf729085c42853fbd8ef81e985a91f8e",
+   "sha256": "b541329d2172d7f8843d2465ca24fc696a653bc4193d9b047a30b3e75c4cc99c",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "B2": {
    "bytes": 51112,
-   "sha256": "3b0c4e67858640c0251691014961d2a8ffa591e771942b01e0230bc92db06861",
+   "sha256": "d0050ac482943c7bdf3e62342a7ee5d4602943732dc8a9acccb5482c4dca20bb",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "B3": {
    "bytes": 51112,
-   "sha256": "14530169afb36ebf6a2e9fcd2cd823d79ed608e6005fc44df66dc5bb1ece12cf",
+   "sha256": "98792ee8fdc35e2f9aa47b46865b634508ff4194411fbd97542c1c21ec90cce0",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C1": {
    "bytes": 40761,
-   "sha256": "842b38e9cd29d8e109bd997d03b7161aa19058e0ed2e745c6b7e1c089c2e5a91",
+   "sha256": "b21fab7d70154ed46623facde2dbefbeca727100442dd8382623d2ebcdb8e29c",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C2": {
    "bytes": 48667,
-   "sha256": "fc48f9e03d182324966485a85078bdb42b507a081d1079d7257bf054a188fdf0",
+   "sha256": "a69da03d2558494dc25dfb3dafd80373dcddce3e03da0d48096ab839a6feffd6",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C3": {
    "bytes": 47804,
-   "sha256": "4d1bbe6367ca556238323d7884bdb28f3b76f92cefd06e4a56f276ab70aaa023",
+   "sha256": "d9a4f52e9769bbe79b97164d3ec7accd1a19e29ccbb1410576c76435904e9741",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C4": {
    "bytes": 55524,
-   "sha256": "ecc6b49f8badb46125d73d4cfcec983590dc5fcfdde32e08ff44a3aab5b37732",
+   "sha256": "a566afc12b6d5652da286060f01a83ea7617a9016066e9f9d3bd804bee14ebb9",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C5": {
    "bytes": 42352,
-   "sha256": "11b8f71939d592e5ca8dbbcb9fb378387ebfdf85e722070f8258727b0e9df503",
+   "sha256": "2eef3656f72160b5d8a5d20225e286dd4a3ed7d7bddda2a8b5a77b2d17fb63d1",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "C6": {
    "bytes": 51810,
-   "sha256": "56a23255dab6918b1f0f44823b80dc411d1600a8f67f70cc98ffe8a477b1f4da",
+   "sha256": "ada7b75fc5a651e78edddc3b862e597b461947b96dd0c7086831621eb80e8e31",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
@@ -110,21 +110,84 @@
   },
   "F1": {
    "bytes": 45889,
-   "sha256": "f985caf0353c743b5c31fdc969d5c768ca7d3af209b3a14f3fb7abc2ed1c5d79",
+   "sha256": "fd61519063774c67c3a59248b65a53934edd2086c6d0f0a6bd4dbe328062ab82",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "F2": {
    "bytes": 45889,
-   "sha256": "fa09f3317b3ade076ddb0379a02ec2fdf409dc33eeb3a07f1c6cd17a7a2a7e8c",
+   "sha256": "013d1fcc1f367e5dcbe5b4bbe2270f7a43c5f2f3551a5366fb6cb182ca121ae3",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
   },
   "F3": {
    "bytes": 45896,
-   "sha256": "56a4fa5f6263497d02c659e1a78da29ad8454e3d0c463eea012c34e1321709fc",
+   "sha256": "59e463e5e2ba7b9496d22c95e42a798a1a51b70081b8c092a5f09aef38da9896",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "I1": {
+   "bytes": 40267,
+   "sha256": "601bbc7a5623c88456a555b5b8302f80019c4950219454485aa0de2f6a992176",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "I2": {
+   "bytes": 55698,
+   "sha256": "efa0bd13b0555de4a080c400b5880c1ab8e77f66799747b2134d37e72fa9d191",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "D1": {
+   "bytes": 53295,
+   "sha256": "529612af7fb2b361f56bbdab20d1f5397a328557fe5fbb0c0bc5247987b67ab9",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D2": {
+   "bytes": 48337,
+   "sha256": "f8e6eae2f9c947c1528bdf346798fcb70a17f63a51de99e0018fc2b1c160c561",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D3": {
+   "bytes": 62815,
+   "sha256": "51b164e3ff602aa30d04e0294043fa92b6710bcc4c6c6e58fa1deb94b0ac4a91",
+   "reads_back": true,
+   "recipes": [
+    "('rule', '', 'seed', 'Item is the feature whose result comes in')"
+   ],
+   "inputs_off_the_rule": 0
+  },
+  "D4": {
+   "bytes": 53044,
+   "sha256": "d9db7eb30f41dae26633ddda290ceeb96a43d955ad17da8e37117fbd4868999a",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D5": {
+   "bytes": 51997,
+   "sha256": "a4fa32ba282aaf96df62dd842f841a5b67c5bce7d48eef0ca635aa6f001068a7",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D6": {
+   "bytes": 53076,
+   "sha256": "d5bf4e8dbf08abe1d207405757845c6dbd82b24e4882d0b3a76216b7a88939b5",
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D7": {
+   "bytes": 52592,
+   "sha256": "3d4ea99fa52b39b2ea6f06404e2a0092dbc01c49182fc224be013242b06cfcd5",
    "reads_back": true,
    "recipes": [],
    "inputs_off_the_rule": 0
