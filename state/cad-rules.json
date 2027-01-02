@@ -1242,7 +1242,19 @@
    "writes": "not written",
    "level": "lead",
    "designs": 4,
-   "producers": 1,
+   "producers": null,
+   "against": 0,
+   "source": "h260"
+  },
+  {
+   "id": "path-stored",
+   "operation": "rib, slot",
+   "field": "the path or outline where it is no sketch",
+   "reads": "the curve has a result of its own, a wire of edges with a spline of class 16, a line or an arc in space. Take its control points",
+   "writes": "not written",
+   "level": "counted",
+   "designs": 15,
+   "producers": null,
    "against": 0,
    "source": "h260"
   }

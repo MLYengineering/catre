@@ -287,7 +287,7 @@ def rail(d):
     need(d[:1] == b'\x80', 'form of a curve in space')
     degree, knots, many, lead, i, wide = axis(d, 1)
     n, size = len(knots), 24*(sum(many)-degree-1)
-    need(size > 0 and len(d) == i+size+(39 if wide else 37) and d[i:i+2] == b'\0\0' if wide else d[i] == 1, 'form of a curve in space')
+    need(size > 0 and len(d) == i+size+(39 if wide else 37) and (d[i:i+2] == b'\0\0' if wide else d[i] == 1), 'form of a curve in space')
     i += 1+wide
     poles, tail = d[i:i+size], d[i+size:]
     first, last = unpack_from('<2H', tail) if wide else (tail[0] >> 2, tail[1] >> 2)

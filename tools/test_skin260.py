@@ -3,9 +3,11 @@
     python3 -m unittest tools.test_skin260
 """
 from dataclasses import replace
+from math import dist, pi
+from struct import pack
 import unittest
 
-from tools import body232, brep206, older233, skin260
+from tools import body232, brep206, freeform216, older233, skin260
 from tools.brep206 import BODY, SHELL, Open, refs
 from tools.test_free249 import corner
 
@@ -73,6 +75,85 @@ class Older(unittest.TestCase):
         flags = b'\1\0\xff\xff'
         for lead, want in ((b'\x05', 1), (b'\x03', 8), (b'\x0d', 3), (b'\3\0', 3), (b'\1\0', 1)):
             self.assertEqual(older233.shell_word(lead+flags, 0, 2)[0] & 15, want)
+
+
+KNOTS, MANY = (0., 2., 5., 9.), (7, 4, 3, 7)
+POLES = [(float(i), float(i*i % 7), float(-i % 5)) for i in range(14)]
+
+
+def e5(first=1, last=3):
+    """Class 16 as R19 writes it, in numbers of four bytes."""
+    return (b'\x80'+pack('<5I', 6, 0, 0, 4, 0)+pack('<4d', *KNOTS)+pack('<4I', *MANY)+b'\0\0'+b''.join(pack('<3d', *p) for p in POLES)
+            + pack('<2H', first, last)+pack('<4d', 0., 4., 1., 0.)+b'\0')
+
+
+def b5():
+    small = lambda n: bytes([4*n+1])
+    return (b'\x80'+small(6)+b'\1\1'+small(4)+small(0)+pack('<4d', *KNOTS)+b''.join(map(small, MANY))+b'\1'+b''.join(pack('<3d', *p) for p in POLES)
+            + small(1)+small(3)+pack('<4d', 0., 4., 1., 0.)+b'\0\7')
+
+
+def curve(data):
+    return freeform216.rail(brep206.Record(9, skin260.RAIL, 0, 0, 0, 0, older233.rail(data)))
+
+
+class Curves(unittest.TestCase):
+    def test_both_older_forms_are_one_curve(self):
+        a, b = curve(e5()), curve(b5())
+        self.assertEqual((a.degree, a.knots, a.flat, a.poles), (b.degree, b.knots, b.flat, b.poles))
+        self.assertEqual((a.degree, a.poles), (6, tuple(POLES)))
+        self.assertEqual(a.parameter(1.5, 2), 3.5)             # a station counts from the knot that its number names
+        for short in (e5()[:-1], b5()[:-1], e5()+b'\0'):
+            with self.assertRaises(Open):
+                curve(short)
+
+    def test_pieces_lie_on_the_curve(self):
+        """Control points of the part between two parameters, against the curve itself."""
+        from tools.sketch197 import along
+        c = curve(e5())
+        for lo, hi in ((0., 9.), (1., 7.5), (7.5, 1.), (2.5, 4.)):
+            got = skin260.beziers(c, lo, hi)
+            marks = sorted({lo, hi, *(k for k in KNOTS if min(lo, hi) < k < max(lo, hi))}, reverse=lo > hi)
+            self.assertEqual([len(p) for p in got], [7]*(len(marks)-1))
+            for p, a, b in zip(got, marks, marks[1:]):
+                for t in (0., .2, .7, 1.):
+                    self.assertLess(dist(along(p, t), c.at(a+(b-a)*t)), 1e-9)
+
+    def test_a_curve_without_length(self):
+        with self.assertRaisesRegex(Open, 'without length'):
+            skin260.beziers(curve(e5()), 3., 3.)
+
+
+class Instead(unittest.TestCase):
+    """What the rows say goes first. What is stored comes where they say nothing."""
+    def test_order(self):
+        from tools.native212 import Refused
+
+        class Doc:
+            def skin(self, s):
+                if s == 5:
+                    return 'held'
+                raise Open('nothing stored')
+
+        def how(held):
+            if held:
+                return held
+            raise Refused('not read')
+        self.assertEqual(skin260.instead(Doc(), 5, lambda held: held or 'rows'), 'rows')
+        self.assertEqual(skin260.instead(Doc(), 5, how), 'held')
+        for doc, s in ((Doc(), 6), (Doc(), None), (object(), 5)):
+            with self.assertRaisesRegex(Refused, 'not read'):
+                skin260.instead(doc, s, how)
+        with self.assertRaisesRegex(Refused, 'not read'):
+            skin260.instead(Doc(), 5, how, 'curve')
+
+    def test_an_outline_that_is_stored(self):
+        from tools import wire224
+        place, rings = wire224._ring([['arc', [5., 0., 2.], [0., 5., 2.], [-5., 0., 2.]], ['arc', [-5., 0., 2.], [0., -5., 2.], [5., 0., 2.]]])
+        self.assertEqual((place['plane'], len(rings), [e[0] for e in rings[0]['edges']]), ('frame', 1, ['arc', 'arc']))
+        for bad in ([['line', [0., 0., 0.], [1., 0., 0.]]], [['bezier', [0., 0., 0.], [1., 0., 0.], [0., 0., 0.]]]):
+            with self.assertRaises(ValueError):
+                wire224._ring(bad)
 
 
 class Names(unittest.TestCase):

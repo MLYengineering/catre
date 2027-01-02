@@ -297,5 +297,16 @@
   "GSMExtrapol": {
    "skin": 1
   }
+ },
+ "curves": {
+  "paths": 15,
+  "read": 14,
+  "largest_gap_between_pieces_mm": 0.0,
+  "designs_with_a_tube": 12,
+  "right": 11,
+  "off_by": {
+   "one": 2.4e-05,
+   "allowed": 2e-05
+  }
  }
 }

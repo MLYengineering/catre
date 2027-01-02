@@ -47,3 +47,15 @@ test('a bent surface splits a solid, on either side', () => {
   assert.deepEqual(r.errors, {}); near(r.K.volume(r.shape, true), under - 20 * (1 - Math.PI / 4), 1e-5);
   const beside = built([pad(30, 20, 10), { kind: 'split', name: 'S', skin: skin([[flat(21, [-5, -5, 40], X, Y, 50, 30), 1500]], 4) }]); assert.match(Object.values(beside.errors).join(), /does not split/);
 });
+
+test('a tube along a free curve in pieces, as CATIA stores it', () => {
+  // An S in space of degree 6 in two pieces that go on smoothly. A round profile at right angles in its middle sweeps its area times the length.
+  const P = [[0, 0, 0], [10, 0, 0], [20, 5, 0], [30, 12, 4], [40, 25, 9], [50, 30, 12], [60, 30, 15]], Q = P.slice().reverse().map(p => p.map((x, i) => 2 * P[6][i] - x)), at = (c, t) => { let q = c; while (q.length > 1) q = q.slice(1).map((b, i) => b.map((x, k) => q[i][k] + (x - q[i][k]) * t)); return q[0]; };
+  const spots = [P, Q].flatMap(c => Array.from({ length: 4001 }, (_, i) => at(c, i / 4000))), long = spots.slice(1).reduce((s, p, i) => s + Math.hypot(...p.map((x, k) => x - spots[i][k])), 0), d = P[6].map((x, i) => x - P[5][i]), l = Math.hypot(...d), n = d.map(x => x / l), h = [0, 1, 0], v = [n[1] * h[2] - n[2] * h[1], n[2] * h[0] - n[0] * h[2], n[0] * h[1] - n[1] * h[0]];
+  const m = built([{ kind: 'rib', name: 'R', plane: 'frame', frame: [P[6], h, v], profile: { circle: [0, 0, 3] }, path: { space: [['bezier', ...P], ['bezier', ...Q]], steps: true } }]); assert.deepEqual(m.errors, {});
+  near(m.K.volume(m.shape, true) / (Math.PI * 9 * long), 1, 3e-5);
+});
+
+test('the area of a free surface is measured finely where it counts', () => {
+  const d = skin([sides(30, 20, 10)[1]], 4), K = new Kernel(oc), flat = K.skin(d).shape; near(K.props(flat, true).area, 600, 1e-9); near(K.props(flat).area, 600, 1e-9);
+});

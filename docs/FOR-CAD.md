@@ -300,6 +300,12 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | the number in front of the sides of a shell (61) | 3 an open shell, 1 a volume, 8 or -1 a cavity | 3 for a surface, in all three forms of the file | **counted** | 1234 | [H-260](../formats/h260.md) |
 | faces of a CloseSurface | of a surface that is closed: the same face records and names as the surface. Of an open one: new records and flat lids | not written | **counted** | 19 | [H-260](../formats/h260.md) |
 | name of the face a Split leaves | the result of the Split and the face of the surface. For a plane only the result | not written | **lead** | 4 | [H-260](../formats/h260.md) |
+
+### rib, slot
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| the path or outline where it is no sketch | the curve has a result of its own, a wire of edges with a spline of class 16, a line or an arc in space. Take its control points | not written | **counted** | 15 | [H-260](../formats/h260.md) |
 <!-- end -->
 
 ## Kept up to date
