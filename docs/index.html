@@ -416,6 +416,10 @@ python3 -S -m tools.tour</code></pre>
 
 <a class="note" href="#display"><small>H-137</small><span>How to spot a crossed edge when volume and centroid agree</span><b>↑</b></a>
 <a class="note" href="https://github.com/MLYengineering/catre/blob/main/formats/h136.md"><small>H-135 / 136</small><span>Follow a moved hole from the sketch to both openings in the display</span><b>→</b></a>
+<details id="cardis259"><summary>H-259 · Can two edits show the same radius and leave different update states?</summary>
+<p>Cardis changed the radius from 15 to 18 mm in a single byte. The catre pending copy differs from that edit by 26 more bytes. Across ten synthetic CC0 documents both edits show the same new value and the same stored mesh in Cardis. Whether CATIA rebuilds each part remains open.</p>
+<p>Can you reproduce the owner selection in your reader? On the two-hole plate both diameters start at 10 mm. Only the through hole should widen.</p>
+<p><a href="https://github.com/MLYengineering/catre/blob/8c31d06af75786ddfa75ff451de9ff8fcf718c92/formats/h259.md">Offline replay at 8c31d06</a> · <a href="https://github.com/MLYengineering/catre/pull/209">PR #209, open at review</a> · <a href="https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8304810196">Compare results in Cardis #86</a></p></details>
 <details id="transfer152"><summary>H-152 · Which of two 10 mm holes did we edit?</summary>
 <p>The blind hole and the through hole have the same diameter. The first 10 mm value belongs to the blind hole. To widen the through hole we had to follow its own diameter link to the third occurrence.</p>
 <p>Across 21 generated R21 edits, replacing the first equal number would change the wrong field seven times. The new offline check selects the owner and verifies every byte in a temporary copy. It checks a number-only change and a pending edit separately.</p>
