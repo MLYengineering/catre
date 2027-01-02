@@ -6,6 +6,8 @@ Each ID records a question. A positive count applies only to the cited sample. S
 
 ## January 2027 reading guide
 
+[H-251](../formats/h251.md) follows the two selected edges of a Shaft through two edits. Compare the ordered names in the reopened specification, the rebuilt circles and the torus patches in a separate stored solid.
+
 [Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
 
 On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
