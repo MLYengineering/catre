@@ -36,9 +36,17 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | a feature that stands behind the first place of its pattern, two public designs | refused | read and built, *Place of the object* in the dialog. Into a file the copies go one by one |
 | unions that came out as a broken solid, and a pad up to a round wall as wide as its profile | an error | the modeller works on copies, and faces are put together only where the solid stays the same |
 | tritangent fillets, and planes that follow a round face, an edge, two lines or two planes | missing | in the program. Into a file the fillet goes as one of two edges with the radius it comes to, as CATIA stores design 342. Such a plane goes as the fixed place of its sketch |
+| outlines of arcs alone, openings in what is turned or carried along a path, and outlines with openings beside a further body | refused | written. The rows are those of a Pad with openings, and nothing in them is new to public parts |
+| a pad or pocket up to the next face, where that face is not flat | written as another tree | written with its limit |
 | the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |
+
+## Writing what was read
+
+`tools/cad/back.mjs` opens a part as the page does, writes its tree into a CATPart, reads that and compares the solids. Of 19 steps of public designs at hand 15
+build, and eight go back as they are. What stands first against the other seven: an edge between the walls of two features (3), a face that several features share
+or that a Shaft made (3), a face of a body that was taken away (1). No file of this kind was opened in CATIA.
 
 ## Open, by what it would bring
 

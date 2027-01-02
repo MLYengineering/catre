@@ -814,6 +814,9 @@ def extend(raw, ops, more=None):
     before = None
     for op in ops:
         kind = op['kind']
+        if op.get('inner') and kind in ('shaft', 'groove', 'rib', 'slot'):
+            from tools import curve224
+            curve224.joined(rows, op)               # while a Pad still stands in for it
         if kind in body224.KINDS:
             before = body224.turn(rows, op, before)
         elif kind in ('shaft', 'groove'):

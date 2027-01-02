@@ -145,6 +145,7 @@ def _list(rows, s, serials):
 
 def divide(rows, ops):
     """Every feature goes to its body, with the sketches the body holds for it. Each body gets its own chain."""
+    from tools import curve224
     main, held = rows.body, split(ops)[1]
     rows.main = main
     if len(held) == 1:
@@ -152,7 +153,9 @@ def divide(rows, ops):
     there = {next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None): s for s in rows.features()}
     sketches = [s for s in rows.link(main, '_FtrList') if rows.kind(s) == 'PRTSketch']
     for name, mine in held.items():
-        features = [there[o['name']] for o in mine if o['name'] in there]
+        # A Pad that only lends an outline or a path stands beside the operation it lends it to, until that takes it.
+        lent = lambda o: [n for n in there if n and (n.startswith(o['name']+curve224.WITHIN) and n[len(o['name']+curve224.WITHIN):].isdigit() or n == o['name']+curve224.PATH)]
+        features = [there[n] for o in mine for n in [o['name'], *lent(o)] if n in there]
         rows.body = rows.find(name) if name else main
         own = [k for s in features for k in _sketches(rows, s) if k in sketches]
         for s in features+[k for k in own if rows.rows[k]['link']['owner'] == main]:
