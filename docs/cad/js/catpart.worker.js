@@ -24,6 +24,11 @@ const calls = {
     const report = JSON.parse(py.runPython("raw, report = studio.pictured(*studio.saved(*json.loads(_in)), open('/tmp/picture', 'rb').read()); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
     return { bytes: py.FS.readFile('/tmp/out'), report };
   },
+  solidPart({ data, name, called }) {
+    py.globals.set('_in', JSON.stringify([data, name, called]));
+    const report = JSON.parse(py.runPython("raw, report = studio.one_solid(*json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+    return { bytes: py.FS.readFile('/tmp/out'), report };
+  },
   complete({ plan }) {
     py.globals.set('_in', JSON.stringify(plan));
     return JSON.parse(py.runPython('json.dumps(studio.complete(json.loads(_in)))'));

@@ -1104,7 +1104,7 @@ export class Kernel {
     // Angles here, arc lengths in the file.
     const [su, sv] = f.scale, R = Math.PI, whole = face => oc.BRep_Tool.Surface(face);
     const [surface, k] = f.kind === 'plane' ? [whole(new oc.BRepBuilderAPI_MakeFace(new oc.gp_Pln(frame)).Face()), [1, 1]] : f.kind === 'cylinder' ? [new oc.Geom_CylindricalSurface(frame, f.radius), [1 / su, 1]]
-      : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
+      : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, Math.abs(f.radius) < 1e-9 ? 0 : f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
       : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
     return this.cutOut(f, surface, k, wide);
   }

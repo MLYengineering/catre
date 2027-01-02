@@ -5,15 +5,16 @@
 import { add, sub, mul, dot, cross, dist, unit } from './geom.js';
 
 const CLOSE = 1e-5, TAU = 2 * Math.PI;                 // mm, where two ends are one corner
+const FIT = 3e-5;                                      // mm. The modeller keeps the arcs of a stored solid as curves that follow them to 1e-5
 const no = why => { throw new Error(why); };
 // The angle of a point about an axis, from a direction across it.
 const angle = (p, c, z, x) => { const w = sub(p, c), a = Math.atan2(dot(w, cross(z, x)), dot(w, x)); return a < -1e-9 ? a + TAU : Math.max(a, 0); };
 const turned = (p, c, z, a) => { const w = sub(p, c), k = mul(z, dot(w, z)), r = sub(w, k); return add(c, add(k, add(mul(r, Math.cos(a)), mul(cross(z, r), Math.sin(a))))); };
 // What points along a curve follow: null for a line, an arc, or nothing of both.
 function bent(way) {
-  const a = way[0], b = way.at(-1), m = way[way.length >> 1], p = sub(b, a), q = sub(m, a), n = cross(p, q), nn = dot(n, n); if (way.every(x => { const w = cross(p, sub(x, a)); return dot(w, w) < 1e-12 * dot(p, p); })) return null;
+  const a = way[0], b = way.at(-1), m = way[way.length >> 1], p = sub(b, a), q = sub(m, a), n = cross(p, q), nn = dot(n, n); if (way.every(x => { const w = cross(p, sub(x, a)); return dot(w, w) < FIT * FIT * dot(p, p); })) return null;
   if (!(nn > 1e-18)) no('an edge that is neither a line nor an arc'); const centre = add(a, mul(add(mul(cross(q, n), dot(p, p)), mul(cross(n, p), dot(q, q))), 1 / (2 * nn))), radius = dist(centre, a); let axis = unit(n);
-  if (!way.every(x => Math.abs(dist(centre, x) - radius) < 1e-6 && Math.abs(dot(sub(x, centre), axis)) < 1e-6)) no('an edge that is neither a line nor an arc');
+  if (!way.every(x => Math.abs(dist(centre, x) - radius) < FIT && Math.abs(dot(sub(x, centre), axis)) < FIT)) no('an edge that is neither a line nor an arc');
   const x = unit(sub(a, centre)); if (angle(m, centre, axis, x) > angle(b, centre, axis, x)) axis = mul(axis, -1); return { centre, axis, radius };
 }
 
@@ -25,7 +26,7 @@ export function neutral(K, solid) {
 function taken(K, solid, half) {
   const oc = K.oc, O = oc.TopAbs_Orientation, points = {}, edges = {}, all = K.edges(solid), ix = K.index(all), cells = new Map(); let corners = 0;
   const corner = p => { const k = p.map(x => Math.round(x / CLOSE / 4)); for (const i of [0, -1, 1]) for (const j of [0, -1, 1]) for (const l of [0, -1, 1]) for (const id of cells.get([k[0] + i, k[1] + j, k[2] + l].join()) || []) if (dist(points[id], p) < CLOSE) return id; const id = ++corners; points[id] = p; const c = k.join(); cells.set(c, [...(cells.get(c) || []), id]); return id; };
-  const raw = all.map(e => { const i = K.edgeInfo(e); let arc = null; if (i.kind === 'circle') arc = { centre: i.c, axis: i.d, radius: i.r }; else if (i.kind !== 'line') { const c = new oc.BRepAdaptor_Curve(e), a = c.FirstParameter(), b = c.LastParameter(); arc = bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))); } return { a: i.p1, b: i.p2, arc, full: !!i.full, cuts: [] }; });
+  const raw = all.map(e => { const i = K.edgeInfo(e); let arc = null; if (i.kind === 'circle') arc = { centre: i.c, axis: i.d, radius: i.r }; else if (i.kind !== 'line') { const c = new oc.BRepAdaptor_Curve(e), a = c.FirstParameter(), b = c.LastParameter(); arc = bent(Array.from({ length: 9 }, (_, k) => K.xyz(c.Value(a + (b - a) * k / 8)))); } return { a: i.p1, b: i.p2, arc, full: !!i.full, fitted: !!arc && i.kind !== 'circle', cuts: [] }; });
   for (const e of raw) if (e.full) e.cuts.push(turned(e.a, e.arc.centre, e.arc.axis, Math.PI));
   // Every use of an edge in every wire. An edge that is used twice in one is the seam of a wall that closes.
   const walks = (s, kind) => { const out = []; for (const x = new oc.TopExp_Explorer(s, K.T[`TopAbs_${kind}`]); x.More(); x.Next()) out.push(x.Current()); return out; };
@@ -33,6 +34,11 @@ function taken(K, solid, half) {
     const loops = walks(f, 'WIRE').map(w => walks(w, 'EDGE').map(e => [ix.of(e), e.Orientation() === O.TopAbs_FORWARD]).filter(([i]) => i >= 0)).filter(l => l.length), count = {}; for (const l of loops) for (const [i] of l) count[i] = (count[i] || 0) + 1;
     const seams = Object.keys(count).filter(i => count[i] > 1).map(Number), made = surface(K, f); if (seams.length > 1 && made.kind === 'torus') no('a wall that closes both ways'); return { made, loops, seam: seams[0], seams };
   }); ix.free();
+  // An arc that was found from points lies about the axis of the round wall it bounds, and has its radius.
+  for (const { made, loops } of faces) if (made.kind !== 'plane') for (const [i] of loops.flat()) {
+    const e = raw[i]; if (!e.fitted || Math.abs(dot(e.arc.axis, made.axis)) < 1 - 1e-6) continue; const on = add(made.at, mul(made.axis, dot(sub(e.arc.centre, made.at), made.axis))); if (dist(on, e.arc.centre) > 10 * FIT) continue;
+    e.arc = { centre: on, axis: mul(made.axis, Math.sign(dot(e.arc.axis, made.axis))), radius: made.kind === 'cylinder' ? made.radius : dist(e.a, on) };
+  }
   for (const f of faces) if (f.seam !== undefined) {
     // An opening on the line where the wall closes leaves several pieces of it. The first and the last point count.
     const { at, axis } = f.made, s = raw[f.seam], high = p => dot(sub(p, at), axis), on = f.seams.flatMap(i => [raw[i].a, raw[i].b]).sort((p, q) => high(p) - high(q)); f.line = f.seams.length > 1 ? [on[0], on.at(-1)] : [s.a, s.b]; f.ends = f.line.map(p => turned(p, at, axis, half));
