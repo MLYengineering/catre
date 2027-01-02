@@ -702,3 +702,69 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+### FreeCAD host checks
+
+**2 January 2027 · FreeCAD 1.0.0, Linux, Node 24.24.0.** The exchange
+code is [bcbe65f](https://github.com/MLYengineering/catre/tree/bcbe65f9b6f13e4296761d69c88d58712466b5da).
+These checks exercise FreeCAD itself. They do not run CATIA or SolidCraft.
+
+#### From FreeCAD through CATPart and back
+
+FreeCAD made a 100 × 60 × 12 mm plate with a through hole at (−20, 10).
+catre inferred a Pad and Hole from STEP, wrote an R21 CATPart, changed
+the diameter from 8 to 10 mm in a new CATPart and exported STEP.
+The returned solid measured 71,057.522204 mm³ in FreeCAD. Subtraction
+against a separately built target left 0 mm³ in either direction.
+Moving the reference hole to (+20, 10) preserved the volume but left
+942.477796 mm³ in **each** direction. This tests one inferred history.
+STEP does not carry the original constraints or prove native regeneration.
+
+From a checkout containing these examples, install SciPy and cadquery-ocp
+in the Python environment used for catre. Use FreeCADCmd separately
+(command name varies by platform). Use a new directory and only these
+synthetic inputs. Require the printed PASS line for each FreeCAD stage,
+since a failed script can still return process status zero.
+
+```sh
+export CATRE_HOST="$(mktemp -d)"
+CATRE_STAGE=source freecadcmd examples/interop/host_step.py
+python3 -m catre import-step "$CATRE_HOST/stock.step" "$CATRE_HOST/base.CATPart"
+python3 -m catre edit "$CATRE_HOST/base.CATPart" hole.diameter 10 "$CATRE_HOST/edit.CATPart"
+python3 -m catre export-step "$CATRE_HOST/edit.CATPart" "$CATRE_HOST/edit.step"
+CATRE_STAGE=compare freecadcmd examples/interop/host_step.py
+```
+
+#### From catre CAD to FreeCAD
+
+[Generate four designs](../examples/interop/host.mjs), then [edit and
+remeasure](../examples/interop/host_check.py) in two separate FreeCAD
+processes. Volumes agreed to 0.00001 mm³ at baseline, after the mapped
+edit and after reopening. The measured properties persisted too.
+
+| Design | Edit in mm | Reopened volume in mm³ | What the edit requires |
+|---|---|---:|---|
+| Flange | Ø11 → 12 | 186133.081540 | Change one Hole |
+| Bracket | Pocket 40 → 35 | 156659.292489 | Move its sketch from Y40 to Y35 too |
+| Housing | Ø9 → 10 | 202910.299562 | Change Hole014 and Hole016 together |
+| Shaft | R3 → 2 | 119820.204865 | Change one fillet |
+
+The bracket's reversed cut starts at the other end in the exported
+document. Length 35 alone leaves the original volume. Length 5 alone
+matches the desired volume but cuts the opposite half of the wall.
+Check material at (0, 32.5, 45) and (0, 37.5, 45) in mm. A single
+housing Hole edit leaves 203029.680083 mm³. Neither workaround is an
+automatic feature mapping in the exporter.
+
+```sh
+export CATRE_HOST="$(mktemp -d)/four"
+node examples/interop/host.mjs
+CATRE_STAGE=edit freecadcmd examples/interop/host_check.py
+CATRE_STAGE=restart freecadcmd examples/interop/host_check.py
+node --test tools/cad/freecad.test.mjs tools/cad/solidcraft.test.mjs
+```
+
+The last command passed 20 tests inside catre. For [SolidCraft](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md)
+the open question is whether its own application can rebuild the four
+exports, edit a Hole and retain the result after reopening. Report the
+version, changed property and measurements only. No CAD uploads needed.

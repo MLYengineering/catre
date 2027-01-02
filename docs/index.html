@@ -471,6 +471,10 @@ python3 -S -m tools.tour</code></pre>
 <p>Yes. We swapped pairs of report numbers within two sketches of one R29 part. All 31 swaps kept the mesh unchanged and the numbers unique within each sketch. Comparing each number with the element’s stored ordinal caught all 31.</p>
 <p>The four imported elements have no report number. We still need an independent example with a numbered projection to test that part of <a href="https://github.com/cadmpeg/cadmpeg/pull/6123">cadmpeg #6123</a>. This was an offline Python comparison.</p>
 <a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#ftc-07-report-numbers">Reproduce the swaps and see the limits ↗</a></details>
+<details id="freecad-host"><summary>Can FreeCAD tell which half of a wall was cut?</summary>
+<p>Four synthetic designs from catre CAD kept the mapped edits after a FreeCAD 1.0.0 restart. Two needed more than one property change. On the bracket, cutting the wrong side left exactly the expected volume.</p>
+<p>In a separate test, a FreeCAD plate went through STEP, a generated R21 CATPart, a diameter edit and STEP back to FreeCAD. The correct hole left zero material difference. Its mirror left 942.48 mm³ each way. Native CATIA regeneration is untested here.</p>
+<a href="https://github.com/MLYengineering/catre/blob/main/docs/REFERENCES.md#freecad-host-checks">Run both checks or help test SolidCraft ↗</a></details>
 <details id="same-display"><summary>Same display, different solid · When does the difference appear?</summary>
 <p>Two generated plates have identical display meshes and both sketches read 15 mm. Yet on opening them, one CATIA installation measured volumes corresponding to pocket radii of 15 and 18 mm.</p>
 <p>A second pair looked identical even in the first saved meshes. Both dimensions read 18 mm over a 15 mm circle. After Update only the plate marked for recomputation reached 18 mm. The later restart tested a separate 20 mm edit.</p>
