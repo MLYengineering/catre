@@ -45,6 +45,8 @@ and restart. Stop at any warning.
 
 **One tool, [H-171](formats/h171.md).** [`catre.universal`](docs/UNIVERSAL.md) opens a part of either form, lists its lengths and angles, changes them by the strongest route that exists and creates parts of the 12 generated families. Regenerated where `catre.editor` knows the part, pending elsewhere, and each report says which and how far CATIA has confirmed that route. 546 public parts changed, checked and read back through it. Free composition joins when [#87](https://github.com/MLYengineering/catre/pull/87) is in.
 
+**[H-259 · Cardis comparison](formats/h259.md).** Ten CC0 documents, nine starting shapes. Cardis 292b5657 reproduced the number-only changes and reversed all ten exactly. The typed-value and mesh reports match the pending arm in every case. Proposed next step is agreement on the ten edits and tolerances before an authorized comparison with native edits. Offline only.
+
 **Area A, [H-156](formats/h156.md) and [H-165](formats/h165.md).**
 An independent check found seven edits across five R20 parts that reused
 the product ID. The original verifier accepted them. The editor now

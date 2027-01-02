@@ -89,6 +89,8 @@ Parallel investigation · [H-124 · Score the frozen file predictions on the fir
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
 
+M4 · [H-259 · Can two editors agree on a value while leaving different update states?](H-259.md)
+
 Area A · [H-165 · Independent public pending edits and product ID collisions](H-165.md)
 
 After session 2 · [H-151 · Two K7 support types point past the document catalog](H-151.md)

@@ -1,0 +1,448 @@
+{
+  "cardis": "292b56578222c9424d71c3e0d44304d73d962e22",
+  "native_runs": 0,
+  "cases": [
+    {
+      "input": "ladder/L1_block.CATPart",
+      "sha256": "56c9e99ace85b32b0da38360e3ffe0394ffaaaf83d86a4a300edafbcc465f45d",
+      "serial": 29,
+      "owner": "Pad_Block > FirstLimit > Length",
+      "offset": 10325,
+      "old_mm": 16,
+      "new_mm": 20,
+      "before": {
+        "volume_mm3": 179200.0,
+        "centroid_mm": [
+          0,
+          0,
+          8.0
+        ]
+      },
+      "target": {
+        "volume_mm3": 224000.0,
+        "centroid_mm": [
+          0,
+          0,
+          10.0
+        ]
+      },
+      "pending_sha256": "c9fca81eadf1bf9f4c702a2c044b06398df3e9ee0f1c3dc47c5afb6b57829f73",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@10325#Length",
+      "number_sha256": "263479167b44a6800ac65e2f99af7c62c16d389010a696abe3ebdc57dfe4caa9",
+      "changed_offsets": [
+        10331
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "ladder/L2_through.CATPart",
+      "sha256": "0a7ea857bc8640afefd0122b5a137fdd7b01c714030c365e77f759ca8a39da0e",
+      "serial": 64,
+      "owner": "Pocket_Circle > FirstLimit > Depth",
+      "offset": 14661,
+      "old_mm": 16,
+      "new_mm": 11,
+      "before": {
+        "volume_mm3": 167890.26644708,
+        "centroid_mm": [
+          0,
+          0,
+          8.0
+        ]
+      },
+      "target": {
+        "volume_mm3": 171424.55818237,
+        "centroid_mm": [
+          0,
+          0,
+          8.113394514
+        ]
+      },
+      "pending_sha256": "f185ca1930a8cb8a775f6e43e0e87bd1e5b6d9a3170a9232eb5682f11d33af28",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@14661#Depth",
+      "number_sha256": "cc1faa4086e647a5be3d32d42ce34ec96bb5c3caa53bb83bf43d9a38ab628547",
+      "changed_offsets": [
+        14667
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "ladder/L3_blind.CATPart",
+      "sha256": "025ccace5658203d7a4a74d634ceed5792c2406bac9b6b3adcc7310417fe9d1b",
+      "serial": 64,
+      "owner": "Pocket_Circle > FirstLimit > Depth",
+      "offset": 14661,
+      "old_mm": 10,
+      "new_mm": 12,
+      "before": {
+        "volume_mm3": 172131.41652942,
+        "centroid_mm": [
+          0,
+          0,
+          8.123195119
+        ]
+      },
+      "target": {
+        "volume_mm3": 170717.69983531,
+        "centroid_mm": [
+          0,
+          0,
+          8.099372241
+        ]
+      },
+      "pending_sha256": "b12d188f6a0a0489b080292c80de9871cc24a514010d3024d0f12bf1c08259f7",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@14661#Depth",
+      "number_sha256": "397ab42b7adedbae963118b68e0de743e9959a4c0b8364e7a194edec52bcff3a",
+      "changed_offsets": [
+        14667
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "native/K5_13.CATPart",
+      "sha256": "9ee7121087805d6fbd8c81f11de7fd34d9ca9e64b4249e3327cfc1ec8f0eed1e",
+      "serial": 76,
+      "owner": "Sketch_Circle > ConstraintDYS.5 > Radius",
+      "offset": 15747,
+      "old_mm": 15,
+      "new_mm": 18,
+      "before": {
+        "volume_mm3": 172131.41652942,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          8.123195119
+        ]
+      },
+      "target": {
+        "volume_mm3": 169021.23980237,
+        "centroid_mm": [
+          0.0,
+          0.0,
+          8.180665345
+        ]
+      },
+      "pending_sha256": "f737f1899ce991aa678905be50a4bc7cc17125322694efeb05887f3700e41eae",
+      "flags": 9,
+      "markers": 14,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 26,
+      "slot": "typed_real@15747#Radius",
+      "number_sha256": "9e2a02039f6289edd4369d5b7664dab2b0601ae8c6b32e8d6fb35fe8e2f9566d",
+      "changed_offsets": [
+        15753
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K13_blind.CATPart",
+      "sha256": "51b1825adb63d76e24a9c34b9ecfb77fdaf0e181f3148a97b351b7ded043f61d",
+      "serial": 68,
+      "owner": "Bore_Blind > HoleLimit.1 > Depth",
+      "offset": 15252,
+      "old_mm": 9,
+      "new_mm": 11,
+      "before": {
+        "volume_mm3": 177814.55763977,
+        "centroid_mm": [
+          0.171413029,
+          -0.101289517,
+          8.027270255
+        ]
+      },
+      "target": {
+        "volume_mm3": 177506.68155972,
+        "centroid_mm": [
+          0.209868188,
+          -0.12401302,
+          8.023848658
+        ]
+      },
+      "pending_sha256": "69efdebfa7fe20c362790d31c619680d62cc0a8e054a4770d7152926fe42a1b8",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@15252#Depth",
+      "number_sha256": "243b373d13806a822d5d6ca0ec1b7694b48aa947b6e837d4d0111ef3e2dc22f9",
+      "changed_offsets": [
+        15258
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K14_through.CATPart",
+      "sha256": "fb496f960b6c7994879ea379aad436e72c1acf0b4162e9985c3adbfa98283392",
+      "serial": 72,
+      "owner": "Bore_Through > Diameter",
+      "offset": 15540,
+      "old_mm": 14,
+      "new_mm": 16,
+      "before": {
+        "volume_mm3": 176736.99135959,
+        "centroid_mm": [
+          0.30659224,
+          -0.181168142,
+          8.0
+        ]
+      },
+      "target": {
+        "volume_mm3": 175983.00912272,
+        "centroid_mm": [
+          0.402162684,
+          -0.237641586,
+          8.0
+        ]
+      },
+      "pending_sha256": "98f984fe6d46895086fe66000dfe5c75532ea60a779a9b373555f1980f20e44f",
+      "flags": 4,
+      "markers": 6,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 13,
+      "slot": "typed_real@15540#Diameter",
+      "number_sha256": "e09be78d36775d076ba2e14bc2d4dce6b7e6b0aace2772b8390deea2782c5d30",
+      "changed_offsets": [
+        15546
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K15_counterbore.CATPart",
+      "sha256": "500229bae967d6c947358e36a1096ec1a5b17457a53f6f54d3ee55c1696d0d06",
+      "serial": 78,
+      "owner": "Bore_Counterbored > HoleCounterBoredType.1 > Diameter",
+      "offset": 16002,
+      "old_mm": 18,
+      "new_mm": 20,
+      "before": {
+        "volume_mm3": 447942.2568119,
+        "centroid_mm": [
+          -0.022968844,
+          0.114844221,
+          12.532787587
+        ]
+      },
+      "target": {
+        "volume_mm3": 447643.80550981,
+        "centroid_mm": [
+          -0.026317738,
+          0.131588691,
+          12.539476607
+        ]
+      },
+      "pending_sha256": "a9c6d2e938065bb08ec247d44c5822c3a39d181e0c5e6bcbcfb8591714f996ca",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@16002#Diameter",
+      "number_sha256": "99e626becfafa57a0b1d93d79c53dcb4be53ecf82f1f5960ba274a4553d14473",
+      "changed_offsets": [
+        16008
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K16_thread.CATPart",
+      "sha256": "2b8e32c23b648c3de0e8e70715c77df9c13d54509683e3ad53f3eb0d66597e24",
+      "serial": 68,
+      "owner": "Bore_Metric > HoleLimit.1 > Depth",
+      "offset": 15429,
+      "old_mm": 15,
+      "new_mm": 17,
+      "before": {
+        "volume_mm3": 449173.47788611,
+        "centroid_mm": [
+          -0.073603822,
+          0.046002389,
+          12.509200478
+        ]
+      },
+      "target": {
+        "volume_mm3": 449063.27493759,
+        "centroid_mm": [
+          -0.083438136,
+          0.052148835,
+          12.508343814
+        ]
+      },
+      "pending_sha256": "c7373e4a74a9dcf8a006c45a68e8dfe6750dcb48f894fff9584c349ef50e104a",
+      "flags": 5,
+      "markers": 7,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 15,
+      "slot": "typed_real@15429#Depth",
+      "number_sha256": "9a976475d187d529672f7c340caa0f430cfd8573f0e5032661daf21e78def8ca",
+      "changed_offsets": [
+        15435
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K18_two_holes.CATPart",
+      "sha256": "b2fd5ae189c32c68062a726045221d6b0b3422d4bc288cacdad58b063bddd157",
+      "serial": 109,
+      "owner": "Bore_Through > Diameter",
+      "offset": 19658,
+      "old_mm": 10,
+      "new_mm": 14,
+      "before": {
+        "volume_mm3": 447094.02679543,
+        "centroid_mm": [
+          0.268771023,
+          0.162492285,
+          12.513702052
+        ]
+      },
+      "target": {
+        "volume_mm3": 445209.07120328,
+        "centroid_mm": [
+          0.396924946,
+          0.269026908,
+          12.513760065
+        ]
+      },
+      "pending_sha256": "f314d5b2a0919e753f110a6c6a9ddf77df864424c5378d1deccc45422a670c68",
+      "flags": 4,
+      "markers": 6,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 13,
+      "slot": "typed_real@19658#Diameter",
+      "number_sha256": "e2fa278b47508c08b4c67a22025c2790167232654f67a592913432c6e6798f40",
+      "changed_offsets": [
+        19664
+      ],
+      "rejected_sibling": "typed_real@15537#Diameter",
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    },
+    {
+      "input": "features/K20_positioned.CATPart",
+      "sha256": "f045f7eca712ba9536aae4bdbe2bce41cb8b43f21bdd7a51b43ef7a40610b657",
+      "serial": 117,
+      "owner": "Bore_Through > Position_Bore > ConstraintDYS.10 > Offset",
+      "offset": 21238,
+      "old_mm": 55,
+      "new_mm": 50,
+      "before": {
+        "volume_mm3": 440967.92112093,
+        "centroid_mm": [
+          0.244898194,
+          0.111317361,
+          12.62022275
+        ]
+      },
+      "target": {
+        "volume_mm3": 440967.92112093,
+        "centroid_mm": [
+          0.222634722,
+          0.111317361,
+          12.62022275
+        ]
+      },
+      "pending_sha256": "39f5d5542e3dc27abffb6d8e8ffb0ebb21bb8b9181395009db3d66ec6c2f5d58",
+      "flags": 7,
+      "markers": 11,
+      "number_as_pending": "identifier reused",
+      "pending_extra_bytes": 21,
+      "slot": "typed_real@21238#Offset",
+      "number_sha256": "7caeb1c1cf8c94f6e8385a41ba08270e1aa8c3e1400f5ef838884a3bb0a54ea1",
+      "changed_offsets": [
+        21243,
+        21244
+      ],
+      "parameters_changed": [
+        0,
+        0
+      ],
+      "different_sections": [
+        "file",
+        "inputs",
+        "unexplained_bytes"
+      ]
+    }
+  ]
+}
