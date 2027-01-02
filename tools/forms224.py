@@ -518,6 +518,7 @@ def _goes_to(doc, place, s):
 
 def strewn(doc, rows, s, name, place):
     """A UserPattern: one feature again at the points of a sketch."""
+    from tools import pattern224
     from catre import studio as S
     demand(rows.link(s, 'Item') and not rows.link(s, 'AnchorPoint'), 'it repeats several features, or from a point of its own')
     demand(3 not in (own(rows, rows.link(s, 'Site'), 'Posj') or [])[2:], 'some of its places are switched off')
@@ -528,7 +529,7 @@ def strewn(doc, rows, s, name, place):
     if not points:                                  # without those names the number of copies has to do
         points, sure = spots(doc.curves, homes[0], S_size(rows, s, 'NbCopy')-1)
     # A Hole has a point of its own. Which point of another feature goes to the places, no record shows.
-    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **({} if sure and rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
+    return [dict(kind='userpattern', name=name, items=[rows.link(s, 'Item')], **S._frame(doc, homes[0]), points=points, **pattern224.anew(rows, s), **({} if sure and rows.kind(rows.link(s, 'Item')) == 'Hole' else dict(either=[{}])))]
 
 
 def S_size(rows, s, *path):

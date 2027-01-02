@@ -26,7 +26,11 @@ UNKNOWN_TURN = 'it is a partial turn, and no record shows to which side AxialSen
 
 
 def checked(op, name, before, called=None):
-    """The plain form of a rectpattern or circpattern of a plan, or a refusal."""
+    """The plain form of a rectpattern or circpattern of a plan, or a refusal. anew: each copy of a cut is made with the whole tool."""
+    return dict(_checked(op, name, before, called), **({'anew': True} if op.get('anew') else {}))
+
+
+def _checked(op, name, before, called):
     from catre.studio import _number, demand
     count = op.get('count')
     demand(type(count) is int and 2 <= count <= 200, f'{name}: 2 to 200 instances')
@@ -99,7 +103,10 @@ def simpler(plan):
 
 def write(rows, op, after):
     """A pattern behind the feature `after`, of that one or of the one it names."""
-    return (straight if op['kind'] == 'rectpattern' else turned)(rows, op, after, **({'seed': rows.find(op['features'][0]) if op['features'] else NOTHING} if 'features' in op else {}))
+    at = (straight if op['kind'] == 'rectpattern' else turned)(rows, op, after, **({'seed': rows.find(op['features'][0]) if op['features'] else NOTHING} if 'features' in op else {}))
+    if op.get('anew'):
+        rows.field(at['the feature'], 'DesignIntent')['value'] = 1
+    return at
 
 
 def straight(rows, op, after, seed=None):
@@ -229,7 +236,17 @@ def _drawn(part, tree):
 
 
 def read(rows, s, name, place=None):
-    """A pattern of any public part as an operation, or a refusal that says what it holds besides."""
+    """A pattern of any public part as an operation, or a refusal that says what it holds besides.
+
+    `DesignIntent` 0: each copy takes away the piece the feature itself took. 1: the whole tool cuts at each place (H-196)."""
+    return dict(_read(rows, s, name, place), **anew(rows, s))
+
+
+def anew(rows, s):
+    return {'anew': True} if (rows.field(s, 'DesignIntent') or {}).get('value') == 1 else {}
+
+
+def _read(rows, s, name, place):
     own = lambda row, field: (rows.field(row, field) or {}).get('value')
     size = lambda *path: native212._size(rows, s, path)
     rect = rows.kind(s) == 'RectPattern'

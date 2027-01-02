@@ -199,7 +199,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   const lone = id => { const r = rows[id]; return r?.length === 1 && !r[0].off && held[home].includes(r[0]) && REPEATED.includes(r[0].kind); };
   const patterns = (f, seen) => {
     const p = !f.features.every(lone) ? null : f.type === 'rectpattern' ? lineOf(seen) : f.type === 'circpattern' ? ringOf(seen) : null; if (!p || f.features.length > 1 && K.apart(doc.features, doc.parameters, f)) return null;
-    return f.features.map((id, i) => ({ kind: f.type, name: i ? `${f.name}_${i + 1}` : f.name, ...(!i && held[home].at(-1) === rows[id][0] ? {} : { features: [rows[id][0].name] }), ...p }));
+    return f.features.map((id, i) => ({ kind: f.type, name: i ? `${f.name}_${i + 1}` : f.name, ...(!i && held[home].at(-1) === rows[id][0] ? {} : { features: [rows[id][0].name] }), ...p, ...(f.specs ? { anew: true } : {}) }));
   };
   for (const f of doc.features) {
     if (f.type in TAKES) home = held[f.into] ? f.into : 'main';
@@ -536,8 +536,8 @@ export function toFeatures(plan) {
       // A direction that is no axis of the origin is the normal of a plane.
       const way = (d, one) => { const k = one ? null : ['X', 'Y', 'Z'].find((_, i) => Math.abs(Math.abs(d[i]) - 1) < 1e-9); return k ? [k, d['XYZ'.indexOf(k)] < 0] : [fixed([0, 0, 0], d), false]; };
       const [dir1, flip1] = op.dir ? way(op.dir) : [op.axis, op.sense < 0], [dir2, flip2] = op.dir2 ? way(op.dir2) : ['', false];
-      out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1, flip1, count1: op.count, step1: op.step, dir2, ...(flip2 ? { flip2 } : {}), count2: op.count2 || 1, step2: op.step2 || 20 }
-        : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }) }); return;
+      out.push(op.kind === 'rectpattern' ? { id, type: op.kind, name: op.name, features, dir1, flip1, count1: op.count, step1: op.step, dir2, ...(flip2 ? { flip2 } : {}), count2: op.count2 || 1, step2: op.step2 || 20, ...(op.anew ? { specs: true } : {}) }
+        : { id, type: op.kind, name: op.name, features, axis: op.line ? fixed(...op.line) : op.axis, count: op.count, ...(op.step === undefined ? { mode: 'full', angle: 360 } : { mode: 'step', angle: op.step }), ...(op.anew ? { specs: true } : {}) }); return;
     }
     // A thread starts at the face that limits it.
     if (op.kind === 'thread') {
@@ -570,7 +570,7 @@ export function toFeatures(plan) {
     const thin = op.thin ? { thin: true, thin1: op.thin[0], thin2: op.thin[1] } : {};
     if (op.kind === 'userpattern') {
       put(support, op.points.map(map).map(([x, y]) => ({ id: fresh('p'), type: 'point', x, y, hole: true })));
-      out.push({ id, type: 'userpattern', name: op.name, features: op.features.map(q => made.get(q).id), sketch: s }); return;
+      out.push({ id, type: 'userpattern', name: op.name, features: op.features.map(q => made.get(q).id), sketch: s, ...(op.anew ? { specs: true } : {}) }); return;
     }
     const entities = [op.profile, ...(op.inner || [])].flatMap(pr => sketchOf(led(pr, map)));
     put(support, entities); made.set(op.name, { id, entities, map, swapped: op.swapped, both: !!op.angles?.[1], way: op.angles ? undefined : place });
