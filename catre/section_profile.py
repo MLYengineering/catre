@@ -4,6 +4,8 @@ from math import dist, hypot, sqrt, pi
 from .scope import need
 
 EPS = 1e-6
+# Supported edge counts for the driven, strictly convex straight-sided Pad.
+SHARP_SIDES = (5, 6, 7, 8)
 
 
 def _unit(a, b):

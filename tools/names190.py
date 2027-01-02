@@ -211,7 +211,8 @@ class Part:
         for o, _ in rows:
             exact(o, doc.data)
         past = history(streams['CATMFBRP'][0]) if len(streams['CATMFBRP']) == 1 else None
-        return cls([r for r in rows if not r[0].get('opaque')], past)
+        from tools import early_names                # parts first written long ago name faces in short rows
+        return cls([r for r in rows if not r[0].get('opaque')]+early_names.rows(rows, doc.data), past)
 
     def kind(self, s):
         return self.rows[s][0]['kind'] if isinstance(s, int) and s in self.rows else None
@@ -254,6 +255,22 @@ class Part:
         demand(self.kind(label) == 'BrpIRedge', 'no face and no edge between faces')
         sides = listed(self.link(label, '_Supports')) or [self.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
         return [self.stored(self.link(s, '_Support')) for s in sides]
+
+    def places(self, pattern):
+        """The 2DPoint rows a UserPattern goes to, in its own order, without the point of the feature itself.
+
+        VertexList names each of them: the last number of the ReportName of the point stands in the stored name. So a
+        sketch may hold more points than the pattern uses. 734 such patterns in 35 public designs name them so."""
+        demand(self.kind(pattern) == 'UserPattern', 'not a UserPattern')
+        home = [s for s in listed(self.link(pattern, 'ListSpec')) if self.kind(s) == 'PRTSketch']
+        demand(len(home) == 1, 'its places are not in one sketch')
+        known, out = {(self.value(q, 'ReportName') or [None])[-1]: q for q in self.owned.get(home[0], ()) if self.kind(q) == '2DPoint'}, []
+        for v in listed(self.link(pattern, 'VertexList')):
+            tree = self.stored(self.link(self.link(v, 'Label'), '_Support'))
+            demand(tree[1] == home[0] and str(tree[2]).isdigit() and int(tree[2]) in known, 'a place is no point of its sketch')
+            out.append(known[int(tree[2])])
+        demand(out, 'it names no place')
+        return out
 
     # names from sketch and feature rows alone
 

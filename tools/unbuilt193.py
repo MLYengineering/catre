@@ -279,15 +279,31 @@ def settle(raw, first):
     whose identifier they hold. In public parts CATIA never leaves one of those open. Here the marks of the
     group are first taken back. Then each dimension of it gets a new identifier, as if it had been edited, and
     the marks spread from there. The support of its sketch, which has no result here, is stale with its
-    plane unseen, as in the sketches CATIA saved unsolved. Only marks and identifiers change, at their width.
+    plane unseen, as in the sketches CATIA saved unsolved. Only marks and identifiers change.
+
+    A number below 5120 stands in two bytes and a larger one in five. Where the new ones of a large part pass that
+    line, the rows are written anew with them first, and everything behind them moves.
     """
     from tools import graft172, pending149
-    from catre.synchro import flag_at
     p = State.of(raw)
     demand(p.pending, 'the part is not pending')
     group = [s for s in p.objects if s >= first]
     demand(group, 'no such rows')
     part = pending149.Part(raw)
+    # Every dimension of the group that has an identifier gets a new one. Without one it was never changed. ThickThin: the
+    # wall of a feature that has none. What the formulas last saw of a parameter of the user holds, nobody edited it.
+    own = lambda s: next(t for t in p.objects[s]['tokens'] if t.kind == 'ident' and t.role == 'own')
+    top = max({o['ident'] for o in p.objects.values()} | {part.product_ident, 0} - {0xffffffff})
+    dimensions = [s for s in group for o in [p.objects[s]] if o['kind'] in pending149.SCALARS and o['ident'] and not o['role'].startswith('ThickThin')
+                  and not (p.links[s].get('owner') in p.objects and p.kind(p.links[s]['owner']) == 'ParameterSet')]
+    fresh = dict(zip(dimensions, range(top+1, 0xffffffff)))
+    if any(len(graft172.compact(n, own(s).end-own(s).start)) != own(s).end-own(s).start for s, n in fresh.items()):
+        from tools import native212
+        rows = native212.Rows(raw)
+        for s, n in fresh.items():
+            rows.rows[s]['ident'] = n
+        raw = rows.raw()
+        p, part = State.of(raw), pending149.Part(raw)
     out = bytearray(raw)
     base = part.spec_at
     # 1. Take the marks of the group back. Objects without an input keep their flag: it follows their kind.
@@ -300,21 +316,13 @@ def settle(raw, first):
                 touched |= bool(f['marker'] & INPUT)
         if touched:
             out[base+p.objects[s]['flag_at']] &= ~STALE & 0xff
-    # 2. Every dimension of the group that has an identifier gets a new one.
-    used = {o['ident'] for o in p.objects.values()} | {part.product_ident, 0, 0xffffffff}
-    top = max(used-{0xffffffff})
-    changed = []
-    def own(s):
-        return next(t for t in p.objects[s]['tokens'] if t.kind == 'ident' and t.role == 'own')
-    for s in group:
-        o = p.objects[s]
-        if o['kind'] not in pending149.SCALARS or not o['ident'] or o['role'].startswith('ThickThin'):
-            continue            # no identifier: never changed. ThickThin: the wall of a feature that has none
-        t, top = own(s), top+1
-        new = graft172.compact(top, t.end-t.start)
-        demand(len(new) == t.end-t.start, 'no identifier of that width is free')
+    # 2. The new identifiers.
+    changed = list(fresh)
+    for s, n in fresh.items():
+        t = own(s)
+        new = graft172.compact(n, t.end-t.start)
+        demand(len(new) == t.end-t.start, 'an identifier of another width')
         out[base+t.start:base+t.end] = new
-        changed.append(s)
     # 3. A sketch support without a result: stale, and its plane as if never seen.
     for s in group:
         if p.kind(s) == 'SketchSupport' and not p.scopes(s):

@@ -1,0 +1,71 @@
+{
+ "id": "H-234",
+ "status": "candidate",
+ "reader": "e030bcc",
+ "designs": 823,
+ "complete": 169,
+ "producers": 27,
+ "verdicts": {
+  "stored solid equal": {
+   "same": 38,
+   "other": 0,
+   "none": 0
+  },
+  "stored solid differs": {
+   "same": 0,
+   "other": 2,
+   "none": 0
+  },
+  "stored solid not read": {
+   "same": 101,
+   "other": 23,
+   "none": 5
+  }
+ },
+ "several_readings": {
+  "parts": 4,
+  "exactly_one_same": 4,
+  "agrees_with_stored_solid": 4
+ },
+ "changes": {
+  "final": {
+   "parts": 43,
+   "changed": 112,
+   "found": 112
+  },
+  "earlier_run": {
+   "parts": 56,
+   "changed": 154,
+   "found": 152,
+   "below_tolerance": 2
+  }
+ },
+ "mesh_reader": {
+  "display232": 137,
+  "catpart-parser": 28,
+  "none": 4,
+  "same_points_where_both_read": [
+   134,
+   135
+  ]
+ },
+ "native": "none",
+ "final_form": {
+  "reader": "c22a066",
+  "parts": 172,
+  "stored solid equal": {
+   "same": 97,
+   "other": 0
+  },
+  "stored solid differs": {
+   "same": 0,
+   "other": 2
+  },
+  "stored solid not read": {
+   "same": 67,
+   "other": 3,
+   "none": 3
+  },
+  "largest_spare_of_a_right_part": 0.55
+ }
+}

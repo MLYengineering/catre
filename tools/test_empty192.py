@@ -28,6 +28,47 @@ class Codec(unittest.TestCase):
             self.assertEqual(empty192.read(again), doc)
             self.assertEqual(sorted(rows187.Spec(again).words), sorted(rows187.Spec(spec).words))
 
+    def test_a_relation_that_takes_a_field_of_something_outside(self):
+        """A formula can read a parameter of another document. Its entry has mark 9, a description and then the name."""
+        from tools import session225
+        case = next(c for c in session225.cases() if c.key == 'F1')
+        doc = empty192.read(rows172.specification(session225.make(case)))
+        row = next(o for o in doc['rows'] if o['kind'] == 'RelationExpFct')
+        entry = next(v for n, v in row['link']['links'] if n == 'paramin')['entries'][0]
+        entry.update(mark=9, to=dict(described='61626364', number=0), via='Width')
+        again = empty192.read(empty192.write(doc))
+        self.assertEqual(again['rows'], doc['rows'])
+        self.assertEqual(empty192.read(empty192.write(doc), loose=True)['rows'][doc['rows'].index(row)]['link'], row['link'])
+
+    def test_an_owner_outside(self):
+        doc = empty192.instantiate(T)
+        i, row = next((i, o) for i, o in enumerate(doc['rows']) if o['link'].get('head', 0) & 0x10)
+        del row['link']['owner']
+        row['link']['outside'] = dict(described='61626364', number=0)
+        spec = empty192.write(doc)
+        self.assertEqual(empty192.read(spec)['rows'][i]['link'], row['link'])
+        link = rows187.Spec(spec).row(i)[1]
+        self.assertEqual((link['owner'], link['outside']['number']), (None, 0))
+
+    def test_a_kind_named_in_the_link_row_and_made_after_something_outside(self):
+        doc = empty192.instantiate(T)
+        i, row = next((i, o) for i, o in enumerate(doc['rows']) if o['link'].get('head') == 1)
+        row['link'] = dict(row['link'], head=5, model=dict(described='61626364', number=11))
+        spec = empty192.write(doc)
+        self.assertEqual(empty192.read(spec)['rows'][i]['link'], row['link'])
+        link = rows187.Spec(spec).row(i)[1]
+        self.assertEqual((link['kind_name'], link['model']['number'], link['owner']), (row['link']['kind'], 11, None))
+
+    def test_the_head_of_a_link_row_of_r17(self):
+        """Made bytes: no type, nothing it is made after, the kind by name, an owner, no position, and no links."""
+        frame, number, early = empty192.frame, empty192.number, rows187.PACKED
+        read = lambda b, tag=0: empty192.Loose(b, 0, len(b), ['Kind'], [], True, early).plain_link(dict(tag=tag, fields=[]))
+        end = b'\xfe'+frame(10, b'\xfe')
+        self.assertEqual(read(frame(9, b'\x04\xfe\xfe\x34'+number(7)+end)), dict(head=4, kind_name='Kind', owner=7, links=[]))
+        self.assertEqual(read(frame(9, b'\x34'+number(7)+end), 3), dict(head=0x34, tag=3, owner=7, links=[]))
+        with self.assertRaises(empty192.ERRORS):
+            read(frame(9, b'\x34'+number(7)+end), 2)                # another type than that of the object
+
     def test_a_byte_too_many_is_refused(self):
         spec = bytearray(empty192.write(empty192.instantiate(T)))
         at = rows187.Spec(bytes(spec)).spans[1]

@@ -314,7 +314,7 @@ def specification(block,ctx,sketch_name,pad_name,sketch_stamp,sketch_group,*,pre
                 serial+=1
                 fields=offset_fields(W,ctx.ident+oid)
             else:
-                fields=common
+                fields=constraint_fields(W,X)
             out[f'position_{j}']=obj('ConstraintDYS',serial,50+6*j,oid+1,0x9c,49+6*j,fields,5+j)
             serial+=1
     if centered:

@@ -1,0 +1,306 @@
+{
+  "original": {
+    "tied": {
+      "tangencies": 8,
+      "ties": 8,
+      "constraints": 16,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
+      "stale_members": [],
+      "ordered_pairs": [
+        [
+          45,
+          4126
+        ],
+        [
+          46,
+          4127
+        ],
+        [
+          47,
+          4128
+        ],
+        [
+          48,
+          4129
+        ],
+        [
+          91,
+          0
+        ],
+        [
+          96,
+          0
+        ],
+        [
+          101,
+          0
+        ],
+        [
+          106,
+          0
+        ],
+        [
+          108,
+          0
+        ],
+        [
+          109,
+          0
+        ],
+        [
+          110,
+          0
+        ],
+        [
+          111,
+          0
+        ],
+        [
+          112,
+          0
+        ],
+        [
+          113,
+          0
+        ],
+        [
+          114,
+          0
+        ],
+        [
+          115,
+          0
+        ]
+      ],
+      "header_ids": [
+        4126,
+        4127,
+        4128,
+        4129,
+        4206,
+        4211,
+        4216,
+        4221,
+        4223,
+        4224,
+        4225,
+        4226,
+        4227,
+        4228,
+        4229,
+        4230
+      ],
+      "roster_order": true,
+      "first_id": 4126,
+      "last_id": 4230,
+      "maximum_id": 4230,
+      "operand": 4129,
+      "operand_in_list": true,
+      "operand_in_part": true
+    },
+    "shared": {
+      "tangencies": 8,
+      "ties": 0,
+      "constraints": 8,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
+      "stale_members": [],
+      "ordered_pairs": [
+        [
+          108,
+          0
+        ],
+        [
+          109,
+          0
+        ],
+        [
+          110,
+          0
+        ],
+        [
+          111,
+          0
+        ],
+        [
+          112,
+          0
+        ],
+        [
+          113,
+          0
+        ],
+        [
+          114,
+          0
+        ],
+        [
+          115,
+          0
+        ]
+      ],
+      "header_ids": [
+        4223,
+        4224,
+        4225,
+        4226,
+        4227,
+        4228,
+        4229,
+        4230
+      ],
+      "roster_order": true,
+      "first_id": 4223,
+      "last_id": 4230,
+      "maximum_id": 4230,
+      "operand": 4129,
+      "operand_in_list": false,
+      "operand_in_part": false
+    }
+  },
+  "kink": {
+    "tied": {
+      "tangencies": 6,
+      "ties": 8,
+      "constraints": 14,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
+      "stale_members": [],
+      "ordered_pairs": [
+        [
+          45,
+          4126
+        ],
+        [
+          46,
+          4127
+        ],
+        [
+          47,
+          4128
+        ],
+        [
+          48,
+          4129
+        ],
+        [
+          91,
+          0
+        ],
+        [
+          96,
+          0
+        ],
+        [
+          101,
+          0
+        ],
+        [
+          106,
+          0
+        ],
+        [
+          108,
+          0
+        ],
+        [
+          109,
+          0
+        ],
+        [
+          110,
+          0
+        ],
+        [
+          111,
+          0
+        ],
+        [
+          112,
+          0
+        ],
+        [
+          113,
+          0
+        ]
+      ],
+      "header_ids": [
+        4126,
+        4127,
+        4128,
+        4129,
+        4206,
+        4211,
+        4216,
+        4221,
+        4223,
+        4224,
+        4225,
+        4226,
+        4227,
+        4228
+      ],
+      "roster_order": true,
+      "first_id": 4126,
+      "last_id": 4228,
+      "maximum_id": 4228,
+      "operand": 4129,
+      "operand_in_list": true,
+      "operand_in_part": true
+    },
+    "shared": {
+      "tangencies": 6,
+      "ties": 0,
+      "constraints": 6,
+      "marker": 228,
+      "synced_bit": false,
+      "solver_stale": true,
+      "stale_members": [],
+      "ordered_pairs": [
+        [
+          108,
+          0
+        ],
+        [
+          109,
+          0
+        ],
+        [
+          110,
+          0
+        ],
+        [
+          111,
+          0
+        ],
+        [
+          112,
+          0
+        ],
+        [
+          113,
+          0
+        ]
+      ],
+      "header_ids": [
+        4223,
+        4224,
+        4225,
+        4226,
+        4227,
+        4228
+      ],
+      "roster_order": true,
+      "first_id": 4223,
+      "last_id": 4228,
+      "maximum_id": 4228,
+      "operand": 4129,
+      "operand_in_list": false,
+      "operand_in_part": false
+    }
+  }
+}

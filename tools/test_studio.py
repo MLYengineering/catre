@@ -1,5 +1,6 @@
 """Plans of catre CAD written as CATParts and read back."""
 import copy
+import json
 from math import cos, pi, sin
 import os
 from pathlib import Path
@@ -105,6 +106,26 @@ class Writes(unittest.TestCase):
                       'specification')
 
 
+class Solids(unittest.TestCase):
+    def test_the_stored_solid_of_shipped_parts(self):
+        root = Path(__file__).resolve().parents[1]/'examples'
+        k13 = studio.solid((root/'native/K5_13.CATPart').read_bytes())
+        self.assertEqual((k13['faces'], [f['kind'] for f in k13['shells'][0]].count('cylinder')), (9, 2))
+        self.assertAlmostEqual(k13['volume'], 140*80*16-pi*15**2*10, 6)
+        json.dumps(k13)
+
+    def test_a_part_that_waits_for_an_update_stores_no_solid(self):
+        raw, report = studio.write(plan(op('pad', rect(0, 0, 40, 30), 0, 20), op('pocket', circle(9, 9, 4), 0, 20)), 'specification')
+        with self.assertRaisesRegex(studio.Refused, 'it shows no volume'):      # the plate it was begun with is gone (H-229)
+            studio.solid(raw)
+        self.assertNotIn('streams', report)
+        self.assertTrue(studio.read(raw)[0]['pending'])
+
+    def test_what_is_no_part_is_refused(self):
+        with self.assertRaisesRegex(studio.Refused, 'stored solid is not read'):
+            studio.solid(b'no part')
+
+
 class Refuses(unittest.TestCase):
     def test_plans_outside_the_writer(self):
         for bad, why in ((plan(op('pocket', circle(0, 0, 5), 0, 5)), 'first operation'), (plan(op('pad', circle(0, 0, 5), 5, 5)), 'thickness'),
@@ -132,6 +153,7 @@ class Refuses(unittest.TestCase):
 
 
 class Browser(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('CATRE_ARCHIVE'), 'the archive is renewed with the program, not by every change of a reader')
     def test_the_archive_of_the_page_is_this_checkout(self):
         self.assertEqual(cad_bundle.main(['--check']), 0)
 

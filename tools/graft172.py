@@ -18,6 +18,7 @@ counterpart, stops the transplant. Nothing is guessed.
 """
 import argparse
 from collections import Counter
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -82,13 +83,24 @@ def numbering(doc):
     return known, taken
 
 
+def _rows(spec, form):
+    cut = form(spec)
+    return cut, [cut.row(i) for i in range(len(cut.spans))]
+
+
+@lru_cache(maxsize=8)
+def _kept(spec):
+    """The rows for a writer. One transplant reads the same bytes several times, and no writer changes what comes back. Readers
+    do, so they get rows of their own."""
+    return _rows(spec, rows172.Spec)
+
+
 class Doc:
-    """A specification with every row read."""
-    def __init__(self, spec):
+    """A specification with every row read. form: the reader of its rows, tools.rows187.Spec where it is only read."""
+    def __init__(self, spec, form=rows172.Spec):
         try:
             self.spec = spec
-            self.cut = rows172.Spec(spec)
-            self.rows = [self.cut.row(i) for i in range(len(self.cut.spans))]
+            self.cut, self.rows = _kept(bytes(spec)) if form is rows172.Spec else _rows(spec, form)
         except (Stop, IndexError) as exc:
             raise Refused('a row does not read: '+getattr(exc, 'why', type(exc).__name__)) from exc
         self.words = self.cut.words
@@ -140,12 +152,17 @@ class Doc:
         return [found] if isinstance(found, int) else []
 
 
-def group(donor, feature):
-    """The serials that move with a feature, and donor serial -> what it has to be bound to in the host."""
-    body = donor.owner[feature]
-    demand(body is not None and donor.objects[body]['kind'] in BODIES, 'the feature has to stand directly in a body')
+def several(feature):
+    """One name, or the names of features that follow each other in the donor and move together."""
+    return [feature] if isinstance(feature, str) else list(feature)
+
+
+def group(donor, *features):
+    """The serials that move with one feature or several, and donor serial -> what it has to be bound to in the host."""
+    body = donor.owner[features[0]]
+    demand(body is not None and donor.objects[body]['kind'] in BODIES and all(donor.owner[f] == body for f in features), 'the feature has to stand directly in a body')
     part = donor.part()
-    chosen, outside = set(donor.below(feature)), {body: ('body',), part: ('part',)}
+    chosen, outside = {s for f in features for s in donor.below(f)}, {body: ('body',), part: ('part',)}
     again = True
     while again:
         again = False
@@ -162,7 +179,7 @@ def group(donor, feature):
                         outside[t] = ('body',)
                     elif o['kind'] == 'GSMPlane' and o['role'] in PLANES:
                         outside[t] = ('plane', o['role'])
-                    elif name == 'ResultIN' and s == feature:
+                    elif name == 'ResultIN' and s == features[0]:
                         outside[t] = ('previous',)
                     elif donor.owner[t] == body and o['kind'] == 'PRTSketch':
                         # A sketch stands in the body beside its feature. It moves along.
@@ -559,6 +576,7 @@ FORMS = ('open', 'settled')
 def transplant(host_raw, donor_raw, feature, rename=None, form='open'):
     """host with the named feature of the donor appended and marked as pending -> (bytes, report).
 
+    feature: its name, or the names of several that follow each other there. They move in one step.
     form: how the new feature is marked. 'open': it is stale and every reference of it is open, as if it
     had seen none of its inputs (H-177). 'settled': as CATIA marks an edit, by tools.unbuilt193 of Corpus:
     its dimensions get new identifiers and only what leads to them is open. Neither was shown to CATIA.
@@ -570,13 +588,14 @@ def transplant(host_raw, donor_raw, feature, rename=None, form='open'):
     except Exception as exc:
         raise Refused('the container does not read') from exc
     host, donor = Doc(host_regions[SPEC].payload), Doc(donor_regions[SPEC].payload)
-    chosen, outside = group(donor, donor.find(feature))
+    moving = [donor.find(f) for f in several(feature)]
+    chosen, outside = group(donor, *moving)
     bound, body, current = bind(host, outside)
     rename = names(host, donor, chosen, body, rename)
 
     # How CATIA adds a feature, from public saves before and after (H-189 of Corpus): the part works on the
     # new feature, and the result of a body of the older kind is the result of its last feature.
-    moved = donor.find(feature)
+    first, moved = moving[0], moving[-1]
     relink, part = {}, host.part()
     says = lambda row, name: donor.serials(donor.links[row]['links'].get(name)) if row is not None and name in donor.links[row]['links'] else []
     # Both rules are for a feature with a result. A sketch moved on its own changes neither.
@@ -590,18 +609,19 @@ def transplant(host_raw, donor_raw, feature, rename=None, form='open'):
         relink[body, result[0], 'ResultOUT'] = moved
     made, serial, counts = append(host_raw, host_regions, host, donor, chosen, bound, rename,
                                   {t: h for t, h in bound.items() if outside[t][0] in ('part', 'body')}, relink)
-    if solid and 'ResultIN' not in donor.links[moved]['links'] and before is not None \
-            and any(f['name'] == 'ResultIN' for f in donor.objects[moved]['fields']):
-        made = take_result(made, serial[moved], before)
+    if solid and 'ResultIN' not in donor.links[first]['links'] and before is not None \
+            and any(f['name'] == 'ResultIN' for f in donor.objects[first]['fields']):
+        made = take_result(made, serial[first], before)
     elif solid and before is not None:
-        made = lead_result(made, serial[moved], before)
+        made = lead_result(made, serial[first], before)
     # The feature has never been built in this part: everything that depends on its rows is pending.
     new = [serial[s] for s in chosen]
-    out, part, cleared, stale = mark(made, new, never_built={serial[donor.find(feature)]})
+    out, part, cleared, stale = mark(made, new, never_built={serial[s] for s in moving})
     if form == 'settled':
         from tools import unbuilt193
         out = unbuilt193.settle(bytes(out), min(new))
-    report = dict(feature=rename.get(feature, feature), renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
+    called = [rename.get(f, f) for f in several(feature)]
+    report = dict(feature=called[0] if isinstance(feature, str) else called, renamed=rename, rows_moved=len(chosen), rows_before=counts['rows_before'], rows_after=counts['rows_after'],
                   kinds=dict(Counter(donor.objects[s]['kind'] for s in chosen).most_common()),
                   bound={donor.called(t): ' '.join(map(str, outside[t])) for t in bound},
                   words_added=counts['words_added'], types_added=counts['types_added'],
@@ -646,7 +666,8 @@ def check(host_raw, donor_raw, made, feature, rename=None, form='open'):
     host_regions, made_regions = read_regions(host_raw), read_regions(made)
     host, donor, result = Doc(host_regions[SPEC].payload), Doc(read_regions(donor_raw)[SPEC].payload), \
         Doc(made_regions[SPEC].payload)
-    chosen, outside = group(donor, donor.find(feature))
+    moving = [donor.find(f) for f in several(feature)]
+    chosen, outside = group(donor, *moving)
     bound, body, current = bind(host, outside)
     rename = names(host, donor, chosen, body, rename)
     n = host.cut.count
@@ -669,7 +690,7 @@ def check(host_raw, donor_raw, made, feature, rename=None, form='open'):
         row['fields'] = [(n_, op, m, t, tag, swap(v) if isinstance(v, str) else v) for n_, op, m, t, tag, v in row['fields']]
     # The input of the feature is set apart: it is the result before it in this part, whatever it was in the
     # donor, and has a check of its own below.
-    first = chosen.index(donor.find(feature))
+    first = chosen.index(moving[0])
     for rows in (a, b):
         rows[first]['fields'] = [f for f in rows[first]['fields'] if f[0] != 'ResultIN']
         rows[first]['links'].pop('ResultIN', None)
@@ -704,18 +725,16 @@ def check(host_raw, donor_raw, made, feature, rename=None, form='open'):
     checks['the_writer_of_pending_edits_reads_the_result'] = bool(part.pending)
     listed = {p['name']: p for p in editor156.parameters(made) if p['name']}
     there = {p['name']: p for p in editor156.parameters(donor_raw) if p['name']}
-    moved = rename.get(feature, feature)
     # A default name such as HoleLimit.2 carries a running number that depends on the part around it.
     plain = lambda name: re.sub(r'\.\d+', '', name.split('\\', 2)[-1])
-    mine = sorted((plain(k), v['value']) for k, v in there.items() if f'\\{feature}\\' in k)
-    got = sorted((plain(k).replace(moved, feature, 1), v['value']) for k, v in listed.items() if f'\\{moved}\\' in k)
-    checks['its_parameters_are_listed_under_the_host_with_their_values'] = mine == got
+    values = lambda held, name, back: sorted((plain(k).replace(name, back, 1), v['value']) for k, v in held.items() if f'\\{name}\\' in k)
+    checks['its_parameters_are_listed_under_the_host_with_their_values'] = all(values(there, f, f) == values(listed, rename.get(f, f), f) for f in several(feature))
     checks['no_result_is_taken_twice'] = all(len(v) == 1 for v in takers(result).values())
-    root = new[chosen.index(donor.find(feature))]
-    moved_row = result.objects[root]
+    roots = [new[chosen.index(s)] for s in moving]
+    root = roots[-1]
     # Its references that lead somewhere: none may claim to have seen its target.
-    checks['the_feature_itself_is_pending'] = bool(moved_row['flag'] & STALE) and (form == 'settled' or not any(
-        f['marker'] & SYNCED for f in moved_row['fields'] if f['marker'] & 0x0c and f['name'] in result.links[root]['links']))
+    checks['the_feature_itself_is_pending'] = all(result.objects[r]['flag'] & STALE and (form == 'settled' or not any(
+        f['marker'] & SYNCED for f in result.objects[r]['fields'] if f['marker'] & 0x0c and f['name'] in result.links[r]['links'])) for r in roots)
     # Four things CATIA does when it adds a feature, which Corpus found missing here (H-188, H-189).
     solid = 'ResultOUT' in result.links[root]['links']
     checks['the_part_works_on_the_new_feature'] = not solid or result.links[result.part()]['links'].get('CurrentFeature') == root
@@ -723,9 +742,9 @@ def check(host_raw, donor_raw, made, feature, rename=None, form='open'):
     checks['the_result_of_an_older_body_is_that_of_its_last_feature'] = result.objects[body]['kind'] != 'MechanicalTool' \
         or not isinstance(out, tuple) or out[0] == last_result(result, body)
     earlier = last_result(host, body)
-    taken_in = result.links[root]['links'].get('ResultIN')
-    checks['the_feature_takes_the_result_before_it'] = earlier is None or 'ResultOUT' not in result.links[root]['links'] \
-        or (isinstance(taken_in, tuple) and taken_in[0] == earlier)
+    taken_in = [result.links[r]['links'].get('ResultIN') for r in roots]
+    checks['the_feature_takes_the_result_before_it'] = earlier is None or not solid \
+        or all(isinstance(t, tuple) and t[0] == e for t, e in zip(taken_in, [earlier, *roots]))
     by_catalogue = {}
     for record in result.cut.types:
         by_catalogue.setdefault(catalogue(record), set()).add(record[0])

@@ -1,5 +1,27 @@
 # Hypothesis index
 
+M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
+
+M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
+
+M5 and M6 · [H-231 · Can the driven outline follow the number of straight sides?](H-231.md)
+
+M5 and M6 · [H-228 · Does the last Hole still drive the result after the display outgrows one-byte indices?](H-228.md)
+
+M5 and M6 · [H-222 · Can a sharp oblique sketch drive the complete drilled part?](H-222.md)
+
+M5 and M6 · [H-221 · Does the back plate generator transfer to other machines?](H-221.md)
+
+M5 and M6 · [H-218 · Can a signed outline drive the stored result?](H-218.md)
+
+M5 and M6 · [H-215-transfer · Does the driven outline transfer to a second part?](H-215-transfer.md)
+
+M5 and M6 · [H-214 · Can the stored Pad relations remove the eight remaining freedoms?](H-214.md)
+
+M5 and M6 · [H-200 · Can all eight explicit tangencies survive a complete rounded Pad edit?](H-200.md)
+
+M5 and M6 · [H-185 · Does a line–arc tangent have a distinct pair of operands?](H-185-tangency.md)
+
 M5 and M6 · [H-184 · Will a rounded four-Hole plate survive two edits as one document?](H-184.md)
 
 M5 and M6 · [H-223 · Which bore changed across the specification and stored solid?](H-223.md)
@@ -247,6 +269,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-151 | [Two K7 support types point past the document catalog](H-151.md) |
 | H-201 | [Can a whole design drawn in a CAD program be written as one CATPart?](H-201.md) |
 | H-212 | [Can features be written from what public parts show about them?](H-212.md) |
+| H-224 | [How much more of a design can be written from what public parts show?](H-224.md) |
 | H-187 | [Is the specification of R19 and R20 the R21 form with its types written elsewhere?](H-187.md) |
 | H-188 | [Does the table of what CATIA writes hold beyond one macro?](H-188.md) |
 | H-189 | [What does CATIA write when a designer changes a real part?](H-189.md) |
@@ -255,3 +278,21 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-192 | [What does CATIA write for an empty part, a first sketch and a first pad?](H-192.md) |
 | H-193 | [What does CATIA store for features it has not built?](H-193.md) |
 | H-194 | [Which rows does CATIA write for each kind of feature?](H-194.md) |
+| H-206 | [Do the stored signs fix the orientation of a body without a choice?](H-206.md) |
+| H-207 | [What does a change of one radius change in the stored body?](H-207.md) |
+| H-216 | [Do the sign rules hold where the faces are freeform?](H-216.md) |
+| H-196 | [How do features work together in a native part?](H-196.md) |
+| H-197 | [What does a sketch hold beyond lines, arcs and circles, and what does a feature take from it?](H-197.md) |
+| H-198 | [Where does a sketch lie, and what has to be stored for a new plane?](H-198.md) |
+| H-225 | [Does CATIA build a feature tree that was written and never built?](H-225.md) |
+| H-226 | [What does a file store for a built feature, and how do we get there?](H-226.md) |
+| H-233 | [Do the sign rules hold in the older object streams?](H-233.md) |
+| H-199 | [Does the feature tree alone give the solid CATIA stored?](H-199.md) |
+| H-229 | [Can a part that was never built be free of contradictions?](H-229.md) |
+| H-232 | [Can we write a whole file with every result stored?](H-232.md) |
+| H-247 | [Can a solid without a feature be written as a whole part?](H-247.md) |
+| H-248 | [What does a curve look like that the specification only gives the length of?](H-248.md) |
+| H-246 | [What does a formula compute, and how does a part keep it?](H-246.md) |
+| H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |
+| H-240 | [Does one reader do for every stored body, from R6 on?](H-240.md) |
+| H-234 | [Does the displayed mesh say whether a rebuilt solid is the right one?](H-234.md) |

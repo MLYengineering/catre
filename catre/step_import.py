@@ -336,7 +336,8 @@ def read(path, *, normalize=False):
     return recognize(read_solid(path), normalize=normalize)
 
 
-def convert(source, destination, *, normalize=False, rounded=False):
+def convert(source, destination, *, normalize=False, rounded=False, tangencies=False, constrain_outline=False,
+            polygon=False, slots=False):
     """Recognize, compile, check the emitted solid against STEP, then publish once."""
     from . import editor
     from .mounting_io import publish
@@ -344,10 +345,18 @@ def convert(source, destination, *, normalize=False, rounded=False):
     out = Path(destination)
     need(out.suffix.lower() == '.catpart' and not out.exists() and not out.is_symlink(),
          'expected an unused .CATPart destination')
-    if rounded:
+    need(not tangencies or rounded, 'tangencies require a rounded import')
+    need(not constrain_outline or rounded, 'outline constraints require a rounded import')
+    if slots:
+        from . import slot_step
+        need(not (polygon or rounded or normalize), 'slot import fits its own placement and stock')
+        return slot_step.convert(source, out)
+    if polygon or rounded:
         from . import rounded_step
-        need(not normalize, 'rounded import already fits a placement')
-        return rounded_step.convert(source, out)
+        need(not (polygon and rounded), 'select only one section family')
+        need(not normalize, 'polygon import fits a placement' if polygon else 'rounded import already fits a placement')
+        return rounded_step.convert(source, out, tangencies=tangencies, constrain_outline=constrain_outline,
+                                    polygon=polygon)
     design, comparison = read(source, normalize=normalize)
     raw, result = design.build(verify_structure=True)
     solid = result['solid']

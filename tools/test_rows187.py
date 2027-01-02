@@ -53,6 +53,26 @@ def inline(spec):
     return bytes(out)
 
 
+def early(spec):
+    """The same in the form of R18: no kind, another order in the header, and the type of each row (H-187)."""
+    made = inline(spec)
+    doc, objects = rows187.Spec(made), b''
+    for i, (a, b) in enumerate(doc.spans):
+        o, _, tokens, _ = doc.row(i)
+        at = lambda kind, role: next(made[t.start:t.end] for t in tokens if t.kind == kind and t.role == role)
+        r = rows187.Row(made, next(t.end for t in tokens if t.kind == 'ident' and t.role == 'own'), b, [])
+        end, mark = o['frames'][1][1], (r.compact(), r.compact(), r.p)[2]
+        head = at('word', 'role')+compact(o['ident'])+compact(o['second'])+compact(o['third'])+b'\x80\1\2\3\4\x49'
+        head += bytes((o['flag'] & ~1 | bool(o['flag'] & 8), 0))+(compact(o['extra']) if o['flag'] & 8 else b'')+b'\xea'+struct.pack('<I', o['serial'])
+        objects += frame(5, made[a+6:a+7]+frame(6, head+made[mark:mark+1]+b'\x81'+made[mark+1:end])+made[end:b])
+    out = made[:doc.objects_at]+frame(4, objects+b'\xde')+made[doc.links_at:doc.directory]
+    directory = len(out)
+    out = bytearray(out+made[doc.directory:])
+    struct.pack_into('<I', out, doc.types_at-4, directory)
+    out[4] = 0x81+30
+    return bytes(out)
+
+
 class Shipped(unittest.TestCase):
     def test_r21_reads_as_before(self):
         self.assertTrue(SHIPPED)
@@ -93,6 +113,23 @@ class Shipped(unittest.TestCase):
         doc.row(3)
         self.assertEqual(len(doc.types), types)
 
+    def test_a_stamp_written_short(self):
+        """A stamp below 5,120 takes one or two bytes, as every number does."""
+        spec = rows172.specification((ROOT/'examples/native/K5_13.CATPart').read_bytes())
+        doc = rows187.Spec(spec)
+        a, b = doc.spans[5]
+        o, _, tokens, _ = doc.row(5)
+        stamp = next(t for t in tokens if t.kind == 'stamp' and t.role == 'head')
+        self.assertEqual(stamp.end-stamp.start, 5)
+        row = bytearray(spec[a:stamp.start]+b'\xd5\xe0'+spec[stamp.end:b])
+        struct.pack_into('<I', row, 2, len(row))
+        struct.pack_into('<I', row, 9, struct.unpack_from('<I', row, 9)[0]-3)
+        found = rows187.Row(bytes(row), 0, len(row), doc.words, list(doc.types)).object()
+        self.assertEqual({k: found.get(k) for k in ('kind', 'role', 'serial', 'ident')}, {k: o.get(k) for k in ('kind', 'role', 'serial', 'ident')})
+        row[11+stamp.start-a-11] = 0xfe             # no number at all
+        with self.assertRaises(rows187.Stop):
+            rows187.Row(bytes(row), 0, len(row), doc.words, list(doc.types)).object()
+
     def test_a_type_that_no_row_brought_is_refused(self):
         made = bytearray(inline(rows172.specification((ROOT/'examples/native/K5_13.CATPart').read_bytes())))
         doc = rows187.Spec(bytes(made))
@@ -119,6 +156,14 @@ class Public(unittest.TestCase):
             self.assertGreaterEqual(doc.count, max(serials))
             self.assertTrue(all(link['owner'] in serials for _, link in rows if link['owner'] is not None))
         self.assertEqual(record['R19']['parts'], len(held))
+
+
+class Items(unittest.TestCase):
+    def test_a_description_written_out_can_have_its_number_behind_it(self):
+        body = b'\x81\xe5'+struct.pack('<I', 3)+b'abc'
+        for more, rest in ((b'\x80\x01\x02\x03\x04', 0), (b'\x81', 0), (b'\xd1\x05', 0), (b'', 0), (b'\x82\xe8\x01\x6f\x81', 5)):
+            r = rows187.Row(body+more+b'\xfe', 0, len(body+more)+1, [], [])
+            self.assertEqual((r.item(0x18), r.stop-r.p), ((0, None), rest+1))
 
 
 if __name__ == '__main__':

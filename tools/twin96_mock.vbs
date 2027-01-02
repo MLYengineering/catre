@@ -294,8 +294,8 @@ Class MockELimit
 End Class
 
 Class MockECon
-    Public Property Get Type
-        Type = CLng(Mid(GetS("e_member"), 7))
+    Public Property Get [Type]
+        [Type] = CLng(Mid(GetS("e_member"), 7))
     End Property
     Public Property Get Mode
         Mode = 0
@@ -507,8 +507,8 @@ End Class
 
 Class MockConstraint
     Public Kind
-    Public Property Get Type
-        Type = Kind
+    Public Property Get [Type]
+        [Type] = Kind
     End Property
     Public Property Get Mode
         Mode = GetS("radius_mode")

@@ -99,8 +99,7 @@ def loop(sketch, only_ties=True):
         demand(p not in ties and q not in ties, 'a point is tied twice')
         ties[p], ties[q] = (q, c), (p, c)
     start_of = {a: s for s, (_, a, _) in edges.items()}
-    demand(sketch.lines, 'the profile has no line to start from')
-    order = [min(sketch.lines)]
+    order = [min(sketch.lines or edges)]                 # a profile of arcs alone starts with the first of them
     while True:
         end = edges[order[-1]][2]
         demand(end in start_of or (end in ties and ties[end][0] in start_of), 'the profile is not closed from end to start')
@@ -510,9 +509,12 @@ def outline(raw, name, points, edges, donor=None, shared=False, tangent_too=Fals
     sketch = Sketch(doc, serial)
     order, _ = loop(sketch)
     have = [edges_of(sketch)[s][0] for s in order]
-    demand(have[0] == edges[0]['kind'], 'the profile has to start with the kind of edge the sketch starts with')
+    round_ = all(e['kind'] == 'arc' for e in edges)      # then every line of the sketch goes, once the arcs stand behind it
+    demand(round_ and have[0] == 'line' or have[0] == edges[0]['kind'], 'the profile has to start with the kind of edge the sketch starts with')
     # Which edges the sketch has, and which have to be made: behind the edge before them.
     current, i, placed, surplus = raw, 0, [], []
+    if round_:
+        surplus, i = [s for s, kind in zip(order, have)], len(order)
     for k, e in enumerate(edges):
         # An edge of the sketch of another kind goes, if one of the wanted kind comes behind it.
         while i < len(order) and have[i] != e['kind'] and e['kind'] in have[i:]:
@@ -522,7 +524,7 @@ def outline(raw, name, points, edges, donor=None, shared=False, tangent_too=Fals
             placed.append(order[i])
             i += 1
             continue
-        current, new = insert(current, serial, placed[-1], e['kind'], donor)
+        current, new = insert(current, serial, placed[-1] if placed else order[0], e['kind'], donor)
         placed.append(new)
     surplus += order[i:]
     for edge in surplus:

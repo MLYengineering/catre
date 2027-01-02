@@ -2,6 +2,8 @@
 
 [**Open the program**](https://mlyengineering.github.io/catre/cad/) · [Evidence](../formats/h201.md) · [Writer](../catre/studio.py) · [Other people's code in it](cad/vendor/README.md)
 
+How many real CATParts open, and what stops the others: [READING.md](READING.md).
+
 Guides: [create a CATPart without CATIA](https://mlyengineering.github.io/catre/create-catpart-without-catia.html) · [from FreeCAD](https://mlyengineering.github.io/catre/freecad-to-catpart.html) · [from STEP](https://mlyengineering.github.io/catre/step-to-catpart.html) · [a CATScript example](https://mlyengineering.github.io/catre/catscript-sketch-pad-hole.html)
 
 catre CAD is a parametric CAD program that runs in a browser tab. Sketch an
@@ -29,28 +31,29 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | | |
 |---|---|
 | Sketcher | profile with smooth arcs, rectangle, centered rectangle, elongated hole, hexagon, circle, three point arc, spline, line, axis, point, corner, quick trim, projected edges |
-| Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry, fix, length, distance, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
-| From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one |
+| Constraints | coincidence, horizontal, vertical, parallel, perpendicular, tangency, equal, concentricity, midpoint, symmetry about a line (points or lines) or a point, equal distance from a point, fix, length, distance, distance to the edge of a circle, radius, diameter, angle. The sketch shows how much can still move and which constraint is one too many |
+| From sketches | pad, pocket, shaft, groove, rib, slot, stiffener, solid combine, multi-sections solid and its removal. Limits by dimension, up to last, up to next, up to a plane, also a slanted one. Holes by depth, up to last or up to next |
 | Holes | simple, tapered, counterbored, countersunk, counterdrilled, flat or V-bottom, thread data, several positions in one sketch |
-| Dress-up | edge fillet with one radius or two, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
+| Dress-up | edge fillet with one radius or two, tritangent fillet between flat faces, chamfer, draft angle, shell, thickness, thread on any cylindrical face |
 | Transformation | mirror, rectangular, circular and user pattern, translation, rotation, symmetry, scaling |
-| Bodies | further bodies, add, remove, intersect, split at a plane |
-| Reference | offset and angled planes, origin planes and axes |
+| Bodies | further bodies, side by side or combined by add, remove and intersect, split at a plane. A right click on a body in the tree goes on working in it |
+| Reference | planes at an offset or an angle, between two planes, tangent to a round face, normal to an edge, through two lines or a circle, through three corners, parallel through a corner, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
-| Opens | its own designs, CATPart (pads, pockets, holes and the features it writes), FreeCAD, SolidCraft, STEP |
-| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
+| Opens | its own designs, CATPart (pads, pockets, holes and the features it writes, otherwise [its stored solid](../formats/h206.md)), FreeCAD, SolidCraft, STEP |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture, [drawing](#drawings) as PDF, DXF and SVG |
 
 ## Two routes to a CATPart
 
 The program first turns the design into a **plan**: pads, pockets, holes, shafts and
-grooves with outlines of lines and arcs on any plane, and the fillets, chamfers, mirrors, rings and
-threads on them. It builds the
-plan again and compares both solids in both directions. Only an equal solid goes on.
+grooves with outlines of lines and arcs on any plane, the fillets, chamfers, mirrors, rings and
+threads on them, and [further bodies](../formats/h224.md#bodies) that are added, taken away or stand beside the part. It builds the
+plan again and compares the solids in both directions, body by body. Only equal solids go on.
 
 | Route | When | What the file holds | What CATIA has confirmed |
 |---|---|---|---|
-| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy | features, solid and display that agree | plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations were not |
-| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md) | the whole feature tree, every feature marked as not built. The stored solid is a plain block. CATIA has to choose Update | nothing yet |
+| complete | a centered rectangular plate with at most one centered pocket and plain holes, all cut from xy. Also one with a counterbored or metric blind hole, with a centered rectangular pocket and one to six round ones, with rounded corners, with five to eight sides, or with straight slots ([plates](../catre/plates.py)) | features, solid and display that agree | plates with a round pocket, with one or two holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a rectangular pocket and round ones were opened, edited and saved on [one installation](NATIVE-RUN-2.md). Other combinations, rounded corners, more sides and slots were not |
+| specification | any other plan, also with [shafts, fillets, chamfers, shells, mirrors, rings and threads](../formats/h212.md), [ribs, slots, splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer), [rows](../formats/h224.md#patterns) and [several bodies](../formats/h224.md#bodies) | the whole feature tree, every feature marked as not built. It stores and shows no solid, and no stream names anything else ([H-229](../formats/h229.md)). CATIA has to choose Update | nothing yet |
+| one solid | **File, Save CATPart as one solid**, and where features cannot be written. One closed piece of planes, cylinders, cones and rings with straight and circular edges ([neutral.js](cad/js/neutral.js), [tools.import247](../tools/import247.py)) | the finished solid and its display, no feature, as CATIA keeps an imported part ([H-247](../formats/h247.md)). It is read back and compared before it is offered | nothing yet |
 
 Two native results stand behind the second route, neither of them on such a part. CATIA built a part [without a stored
 solid](NATIVE-RUN-2.md#ablation-which-stream-catia-trusts) when its features were
@@ -60,6 +63,43 @@ If a feature has no counterpart, such as a chamfer with two sizes, the plan is r
 from the solid instead: layers along an axis, each with its outlines. A slanted or
 rounded top cannot be expressed that way. The program then says so and offers STEP. The same
 simpler tree of pads, pockets and holes can be chosen for any part that allows it.
+
+Either file carries a small picture of the part for the file dialog, as all 197 public parts of R21 do ([H-099](../formats/h099.md)).
+K5.13, which CATIA confirmed, has one too. CATIA draws its own at the next save.
+
+## Sketches of an opened part
+
+An opened sketch keeps its constraints and dimensions, as [tools.sketch197](../tools/sketch197.py) reads them. Each element is found again by its
+place, construction geometry included, and a constraint is taken only if the drawing fulfils it. So a sketch that is fully constrained in
+CATIA is so here. The dialog says how many came along and how many did not. Ellipses and splines come without theirs. The same kinds go back into a CATPart by
+[tools.held224](../tools/held224.py), with the help lines they need, and what only repeats others stays out. An independent count gives each written sketch the same
+freedom as the drawing. Equal lengths and radii are not written, and a complete plate keeps the constraints of its generator. The dialog after saving
+says where the file holds fewer. No CATIA has solved a sketch made this way.
+
+## Parameters and formulas
+
+A dimension that was typed as a formula, such as `Width/2 + 3`, drives its dimension in the CATPart too. [tools.params224](../tools/params224.py) writes the
+parameters and one relation for each formula, in the form of 12,005 public ones. CATIA computes in metres, so every number beside a length gets
+its unit. Where the kinds do not fit, as in a length times a length, the text makes plain numbers first and gives what the program gives. Each
+formula is worked out again by a reader made from public parts ([tools.formulas246](../tools/formulas246.py)), and one that gives another number is left out
+and named. `round`, `floor` and `ceil` stay numbers. A complete plate holds the numbers alone. Its dialog offers the tree with formulas as a second file. No
+CATIA has built a part with formulas made this way.
+
+An opened part brings its parameters and formulas along. What CATIA adds in metres gets its factor, and a dimension that other dimensions
+follow becomes a parameter here, because a formula of this program can name nothing else. A formula counts only if it gives the number
+the part stores. The dialog says how many came along. Rules and programs do not.
+
+## Change the file itself and keep the rest
+
+An opened CATPart can keep everything it holds. **File, Change the opened CATPart itself** lists its lengths and angles by
+their names in CATIA and writes the same file with other numbers, by [catre.universal](UNIVERSAL.md). Features this program does not
+read stay untouched. Plates of this project get a new solid and display at once: CATIA confirmed 31 of 32 such edits. In any other part the number is
+set and marked, and CATIA builds the shape at Update. One edit of that kind was taken by CATIA, on one installation. Of 995 in 372 public parts all were checked
+offline ([H-156](../formats/h156.md)).
+
+Features can be switched off and on there too, as with Deactivate in CATIA ([tools.active224](../tools/active224.py)). The two bytes it changes are
+those of the parts A4 and A5, which CATIA read as inactive and built again when they were switched on
+([second session](NATIVE-RUN-2.md)). Here the feature is marked for an Update besides, and that has not been seen by CATIA.
 
 ## Every other feature, by a macro
 
@@ -72,6 +112,16 @@ Many of its calls ran in CATIA V5R21 in the [harvest macro](HARVEST.md). The mac
 whole has not run there. The tests check its structure and that every member it calls exists in
 the automation interfaces as listed by pycatia 0.11.1. Patterns of a whole body and of holes
 with several positions, fillets with two radii and limits that are not flat are refused.
+
+## Drawings
+
+**File, Drawing** makes a sheet of the part ([drawing.js](cad/js/drawing.js)): front, top and side in first or third angle, a picture from the corner, hidden
+edges, centre lines, a section at any place, a frame and a title block. Sheet and scale follow the size of the part or are chosen. The dimensions come from the
+faces: overall sizes, steps and the places of holes from one edge, diameters, radii and threads, each once. A turned part has its diameters side by side and
+its holes on their circle. What finds no room is counted below the preview. It saves PDF, SVG and DXF (R12, lengths on the paper). Two other readers, ezdxf and MuPDF,
+open the files without a complaint. CATIA imports DXF as a drawing, and no such file was tried there. **Add dimension** takes two places or a circle, and where the number stands decides
+whether it runs level, upright or along both. A click on a number adds a tolerance such as ±0.1 or H7, or takes the dimension away. All of it is kept with the
+design. A dimension whose place is gone after a change is left out and counted. Surface marks, welds and tolerances of form are missing.
 
 ## FreeCAD
 
@@ -104,21 +154,43 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 
 ## Limits
 
-- CATPart: no drafts, ribs or splines, and no counterdrilled or tapered holes yet.
+[What the repository knows and the program does not use yet](CAD-GAPS.md) is a page of its own.
+
+- CATPart: no drafts yet. Counterdrilled and tapered holes are written by the record of one and of two holes of older releases, and no
+  CATIA has seen one of ours. A tapered hole needs a depth, since its diameter is that at the bottom. A rib or slot needs a sketch as its path.
   Shells open faces of pads and pockets.
-  Fillets and chamfers need an edge between faces of pads and pockets, chamfers the same size on both
-  sides. A rectangular pattern arrives as separate features. Threads have their sizes but no
+  Fillets and chamfers need an edge between faces of pads and pockets. Outlines can hold
+  [splines and ellipses](../formats/h224.md#curves-and-sides-in-the-writer). Threads have their sizes but no
   designation from a table of standards.
-- A sketch on a face, an offset or a slanted plane stands in the CATPart by its
-  position. It does not follow the face when that moves.
+- CATPart: a pattern of a feature, of several or of the whole body stays a pattern if it is a row along X or Y,
+  also with a second direction along Y or Z, or a full or partial turn about an axis of the origin
+  ([H-224](../formats/h224.md)). Several features get a pattern each. A row along Z alone
+  arrives as separate features, and so do a pad and a pocket that overlap from place to place, all of one place and then the next.
+- CATPart: a pad, pocket or hole that ends at the last or next face, at a plane or at a flat face says so in the file, as far as
+  public parts show that form. What is switched off goes along switched off. A hole that no dimension holds stays free.
+- Offset and angled planes are [features of the CATPart](../formats/h224.md#planes), and sketches on them follow.
+  So does a sketch on a flat face of a pad or pocket, unless another face lies in the same plane or the face
+  was divided. Any other sketch stands there by its position.
 - In sketches of pads and pockets, horizontal, vertical, length, radius and distances to the axes
   arrive as driving constraints. Other constraints, and sketches of shafts and grooves, hold by the numbers of the geometry.
-- A CATPart from elsewhere opens only as far as its pads, pockets and holes are
-  understood. What is missing is listed. The stored solid is not compared with them.
-- CATPart: bodies joined by boolean operations arrive as the features of the finished shape,
-  where that shape can be rebuilt from pads and pockets. A thread goes along on a round pad or pocket,
+- A CATPart from elsewhere opens from R19 on, and only as far as its features are
+  understood, and is compared with the volume of the solid stored in the file. If a feature is
+  not understood, that solid is opened instead, where it has only planes, cylinders, cones,
+  spheres and rings and is stored as in R21. What stopped the tree is listed. A solid is the shape before a pending update.
+- CATPart: a body that is added or taken away stays a body with its own features, and bodies that no operation
+  took stay side by side. An intersection arrives as the features of the finished shape, where that shape can be
+  rebuilt from pads and pockets, and so does a part whose PartBody starts with a body or where a fillet works
+  on a face of a removed body. A body inside a further body is not read. A thread goes along on a round pad or pocket,
   elsewhere only in the macro. Threads are drawn as a line, the solid stays smooth.
-- No assemblies and no drawings.
+- Bodies that no operation took stay apart in STEP, FreeCAD and the macro. A SolidCraft
+  file from here holds one body, so they are refused there.
+- A spline is the curve public CATIA parts hold for the same points: degree 5 over the chord lengths,
+  [measured on stored solids](https://github.com/MLYengineering/catre/blob/bbbb39763db0e4255a801c4ccd53d85e84d907c3/formats/h197.md#the-spline).
+  One that is closed has a corner at its first point.
+- A pattern of several features goes place by place, as the copies in public parts are chained. FreeCAD and
+  SolidCraft go feature by feature. Where that gives another solid, the FreeCAD file gets separate features
+  and SolidCraft refuses.
+- No assemblies.
 
 ## From the command line
 
@@ -131,6 +203,8 @@ Python 3.11 or later with SciPy. The same module runs in the page.
 
 ## For developers
 
+What public CATParts showed, by operation and ready to call: [for the CAD program](FOR-CAD.md).
+
 The page is plain JavaScript in [docs/cad/js](cad/js), without a build step. After a
 change in `catre/` or `tools/` renew its copy of the Python code.
 
@@ -140,3 +214,7 @@ python3 -m unittest tools.test_studio
 node --test tools/cad/*.test.mjs
 python3 -m http.server --directory docs     # then open /cad/
 ```
+
+`docs/cad/py/catre.zip` is a built file. Only a pull request of the program renews it, else every merge puts all others in conflict.
+Leave it out of other changes, and in a merge take the one of main. Before a pull request of the program run
+`CATRE_ARCHIVE=1 python3 -m unittest tools.test_studio`.

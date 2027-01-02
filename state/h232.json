@@ -1,0 +1,764 @@
+{
+ "hypothesis": "H-232",
+ "part": "the first complete file: a ring",
+ "catia_tested": false,
+ "files": {
+  "ring": {
+   "bytes": 54299,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 24127.43
+  },
+  "ring_native_layout": {
+   "bytes": 53029,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 24127.43
+  },
+  "pending": {
+   "bytes": 45784,
+   "findings_of_all_readers": 0,
+   "volume_mm3": null
+  },
+  "off": {
+   "bytes": 45764,
+   "findings_of_all_readers": 0,
+   "volume_mm3": null
+  },
+  "height_35": {
+   "bytes": 54183,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 28148.67
+  },
+  "height_35_inner_10": {
+   "bytes": 54177,
+   "findings_of_all_readers": 0,
+   "volume_mm3": 32986.72
+  }
+ },
+ "streams": {
+  "CATProdCont": 1218,
+  "CATPrtCont": 10097,
+  "CGMGeom": 7707,
+  "CATMFBRP": 2135,
+  "CATSeeBodyCont": 24,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 6433,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4065,
+  "CATPreview": 2198
+ },
+ "streams_pending": {
+  "CATProdCont": 1225,
+  "CATPrtCont": 10104,
+  "CGMGeom": 4135,
+  "CATMFBRP": 1693,
+  "CATSeeBodyCont": 20,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 3219,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4086,
+  "CATPreview": 880
+ },
+ "solid_records": {
+  "general": 297,
+  "native_layout": 274
+ },
+ "rows": 46,
+ "results": 10,
+ "cells": 37,
+ "results_pending": 8,
+ "cells_pending": 31,
+ "after_an_edit_in_catia_mm3": {
+  "height 30 to 35": 28148.67,
+  "then inner radius 12 to 10": 32986.72,
+  "inner radius alone": 28274.33
+ },
+ "public_rings": {
+  "rings": {
+   "R21": 5,
+   "R20": 6,
+   "R19": 14,
+   "R32": 2
+  },
+  "producers": 9,
+  "r21_designs_that_differ_from_ours": {
+   "CATPrtCont": {
+    ".circle 2.fields.Sense.seen": 5,
+    ".circle.fields.Sense.seen": 5,
+    ".xy.order": 4,
+    ".constraint.display.center_offset": 5,
+    ".constraint.display.vertical_offset": 5,
+    ".part.fields.ShowNoShowStamp.seen": 4,
+    ".sketch.closes": 3,
+    ".symmetry.opens": 3,
+    ".yz.order": 3,
+    ".zx.order": 3,
+    ".part.closes": 4,
+    ".circle 2.fields.DataBloc.seen": 4,
+    ".constraint 2.display.center_offset": 4,
+    ".constraint 2.display.vertical_offset": 4,
+    ".part.opens": 3,
+    ".circle.fields.DataBloc.seen": 3,
+    ".part.fields.CurrentFeature.seen": 4,
+    ".bag.fields.Prism_EndLimit_Length.seen": 4,
+    ".bag.fields.Prism_ThickThin1.seen": 4,
+    ".bag.fields.Prism_ThickThin2.seen": 4,
+    ".constraint.fields.Activity.seen": 3,
+    ".constraint 2.fields.Activity.seen": 3,
+    ".xy.fields.VisuGraph": 4,
+    ".yz.fields.VisuGraph": 3,
+    ".zx.fields.VisuGraph": 3,
+    ".pad.links._FtrList.entries": 4,
+    ".solver.fields.Constraints.seen": 3,
+    ".radius 2.fields.Range.seen": 3,
+    ".radius 2.fields.Tolerance.seen": 3,
+    ".radius.fields.Range.seen": 3,
+    ".radius.fields.Tolerance.seen": 3,
+    ".support.fields.DataBloc.value": 3,
+    ".support.fields.GenerElts.seen": 3,
+    ".support.links.GenerElts": 3,
+    ".pad.fields._FtrList.seen": 3,
+    ".body.fields.ShowNoShowStamp.seen": 3
+   },
+   "CATMFBRP": {
+    ".pad.attributes": 3,
+    ".solid.attributes": 3,
+    ".pad.sources": 2,
+    ".solid.sources": 2,
+    ".support.second": 2,
+    ".yz.second": 1,
+    ".zx.second": 1,
+    ".xy.marks": 2,
+    ".xy.shown": 2,
+    ".yz.marks": 2,
+    ".yz.shown": 2,
+    ".zx.marks": 2,
+    ".zx.shown": 2,
+    ".pad.second": 1
+   },
+   "CATBRepModeContainer": {
+    "the same": 3,
+    ".f": 2,
+    ".g": 2,
+    ".h": 2,
+    ".b": 2,
+    ".c": 2,
+    ".d": 2,
+    ".e": 2,
+    ".a": 1
+   },
+   "CATDocumentProperty": {
+    ".14 WF2D.feat": 2,
+    ".9 ObjectSpecsModeler.feat": 1,
+    ".1 Literals.feat": 1,
+    ".11 WF2D.feat": 1,
+    ".12 PRTSKETCH.feat": 1,
+    ".13 PRTSKETCH.feat": 1,
+    ".15 PartDesign.feat": 1,
+    ".4 MechMod.feat": 4,
+    ".6 Literals.feat": 2,
+    ".12 WF2D.feat": 1,
+    ".16 BrepAccess.feat": 1,
+    ".19 MaterialExt.feat": 1,
+    ".11 CATCamCatalog.feat": 1,
+    ".14 PRTSKETCH.feat": 1,
+    ".15 WF2D.feat": 1,
+    ".16 CATCoFeaturesStartUps.feat": 1,
+    ".16 PartDesign.feat": 1,
+    ".17 CATCompositesFeaturesStartUps.feat": 1,
+    ".18 CATSiMuStUpDocument.feat": 1,
+    ".20 CATCoFeaturesHF16SP4StartUps.feat": 1,
+    ".21 CATCoFeaturesStartUps.feat": 1,
+    ".22 CATCompositesFeaturesStartUps.feat": 1,
+    ".23 None": 1,
+    ".24 Material.feat": 1,
+    ".25 None": 1,
+    ".26 None": 1,
+    ".27 None": 1,
+    ".28 None": 1,
+    ".30 MaterialExt.feat": 1,
+    ".31 None": 1,
+    ".32 None": 1,
+    ".33 None": 1,
+    ".34 None": 1,
+    ".35 None": 1,
+    ".36 None": 1,
+    ".38 None": 1,
+    ".39 None": 1,
+    ".40 AnalysisMaterial.feat": 1,
+    ".41 DraftCatalog.feat": 1,
+    ".42 CATSiMuStUpDocument.feat": 1
+   },
+   "CATCGRCont": {
+    ".part body pad.sag": 4,
+    "not read": 1
+   },
+   "CATStdCont": {
+    "the same": 5
+   },
+   "CATProdCont": {
+    "bytes": 5
+   },
+   "CATSeeBodyCont": {
+    "the same": 3,
+    "bytes": 2
+   },
+   "streams": {
+    "CameraStartupContainer": 5,
+    "CATMaterialCont": 1,
+    "contmeasure": 1,
+    "CATSelSetsCont": 1
+   },
+   "CGMGeom": {
+    "class 24: another form": 5,
+    "class 5B: another form": 3,
+    "class 28: other numbers": 2,
+    "class 5B: other numbers": 4,
+    "class 0E: other numbers": 3,
+    "class 27: another form": 1,
+    "class 5E: another record or other references": 1,
+    "class 27: other numbers": 2,
+    "class 18: other numbers": 1,
+    "class 28: another form": 1
+   }
+  },
+  "nearest_ring_values_that_differ": {
+   "CATPrtCont": 21,
+   "CATMFBRP": 4,
+   "CATBRepModeContainer": 0,
+   "CATDocumentProperty": 10,
+   "CATCGRCont": 1,
+   "CATStdCont": 0,
+   "CATProdCont": 1,
+   "CATSeeBodyCont": 0,
+   "streams": 1,
+   "CGMGeom": 2
+  },
+  "nearest_ring_records_of_the_solid": {
+   "same": 268,
+   "of": 274
+  }
+ },
+ "attribute_row": {
+  "says": "the serial of the Pad as text",
+  "held": [
+   24,
+   24
+  ],
+  "rings_without_one": 1,
+  "rings_with_all_six_faces_marked": 13
+ },
+ "product_identifier_is_that_of_the_part_plus_one": [
+  27,
+  27
+ ],
+ "streams_off": {
+  "CATProdCont": 1221,
+  "CATPrtCont": 10100,
+  "CGMGeom": 4135,
+  "CATMFBRP": 1693,
+  "CATSeeBodyCont": 20,
+  "CATBRepModeContainer": 292,
+  "CATStdCont": 1071,
+  "CATCGRCont": 3219,
+  "GesToler": 1540,
+  "Indexe": 440,
+  "Data": 992,
+  "CATDocumentProperty": 4074,
+  "CATPreview": 880
+ },
+ "corrected_after_an_independent_check": {
+  "rows_that_close_against_the_order_of_their_identifiers": {
+   "before": 9,
+   "now": 0,
+   "L1": 0,
+   "rings_of_R21": [
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "K5.13": 1,
+   "note": "after one another by identifier, see tools.ring232.tree"
+  },
+  "result_of_the_solid_in_the_second_of_its_row": [
+   27,
+   27
+  ],
+  "nodes_with_the_sphere_of_the_single_mesh_below": {
+   "r21_planes_hidden": [
+    147,
+    147
+   ],
+   "all_releases_in_a_draw": [
+    88,
+    90
+   ]
+  },
+  "node_over_several_meshes_from_sphere_to_sphere": [
+   16,
+   21
+  ],
+  "relation_of_one_parameter": {
+   "sample_designs": 144,
+   "producers": 17,
+   "form_1": 6510,
+   "form_3_with_factor_1_and_shift_0": 734,
+   "designs_with_the_latter": 36,
+   "between": "two lines only"
+  },
+  "loops": {
+   "designs": 571,
+   "bodies_that_give_plain_data": 834,
+   "written_before": 833,
+   "written_now": 833,
+   "refused_for_their_loops": 0,
+   "faces": 28390
+  },
+  "single_wrong_links": {
+   "tried_by_the_check": 22,
+   "passed_before": 12,
+   "pass_now": 0,
+   "in_the_pending_file_passed_before": 2,
+   "pass_now_pending": 0
+  }
+ },
+ "rules_for_any_part_r21": {
+  "designs": 598,
+  "producers": 18,
+  "links": {
+   "read": 576,
+   "identifier_in_Data": 0,
+   "product_names_another_container": 0,
+   "attribute_with_the_serial_of_another_row": 0,
+   "head_is_no_shown_solid": {
+    "designs": 13,
+    "producers": 5
+   },
+   "product_not_behind_the_part": {
+    "designs": 38,
+    "producers": 2
+   },
+   "properties_of_the_camera": {
+    "designs": 28,
+    "producers": 1
+   }
+  },
+  "frame": {
+   "read": 563,
+   "count_or_last_tag": 0,
+   "shows_a_body_that_is_not_there": {
+    "designs": 12,
+    "producers": 4
+   }
+  },
+  "boxes": {
+   "bodies": 1441,
+   "elsewhere": 0
+  },
+  "marks": {
+   "read": 598,
+   "open_in_a_row_that_does_not_wait": {
+    "designs": 1,
+    "producers": 1
+   },
+   "open_without_a_reason": {
+    "designs": 6,
+    "producers": 3
+   },
+   "closed_over_what_waits": {
+    "designs": 2,
+    "producers": 1
+   }
+  }
+ },
+ "sizes_mm": {
+  "smallest": 0.01,
+  "largest": 10000,
+  "seconds_to_write_the_largest_at_most": 7
+ },
+ "schema173": {
+  "public_saves_of_r21": 1503,
+  "deviations": {
+   "general": 0,
+   "native layout": 0,
+   "pending": 0,
+   "off": 0
+  }
+ },
+ "second_reader": {
+  "tool": "tools.judge232, counted by python3 -m tools.swap232 rules",
+  "release": "R21",
+  "largest_bytes": 200000,
+  "parts": 526,
+  "read": 512,
+  "edges_not_followed": {
+   "edge on other curves": 6518,
+   "edge with another curve": 193942
+  },
+  "columns": [
+   "parts asked",
+   "parts that leave it",
+   "producers of those",
+   "times asked",
+   "times left"
+  ],
+  "rules": {
+   "a box that does not hold its corners": [
+    494,
+    0,
+    0,
+    5817,
+    0
+   ],
+   "a chart curve on another surface than its loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "a corner at two places": [
+    512,
+    0,
+    0,
+    246978,
+    0
+   ],
+   "a corner does not list the station of its edge": [
+    512,
+    0,
+    0,
+    206923,
+    0
+   ],
+   "a face without area": [
+    512,
+    0,
+    0,
+    28395,
+    0
+   ],
+   "a hole that runs the wrong way": [
+    251,
+    0,
+    0,
+    5326,
+    0
+   ],
+   "a loop counts other edges": [
+    512,
+    0,
+    0,
+    222250,
+    0
+   ],
+   "a loop marked as outline where it is a hole, or the other way": [
+    512,
+    0,
+    0,
+    222250,
+    0
+   ],
+   "a loop runs on a curve that the tie of its edge does not name": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "a loop with a gap": [
+    512,
+    0,
+    0,
+    37548,
+    0
+   ],
+   "a loop with a gap in its chart": [
+    512,
+    0,
+    0,
+    35203,
+    0
+   ],
+   "a record that is named and not there": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "a shell that is inside out": [
+    282,
+    0,
+    0,
+    727,
+    0
+   ],
+   "a station names a curve that the tie does not": [
+    512,
+    0,
+    0,
+    114713,
+    0
+   ],
+   "a tag above the last one of the foot": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "an edge that is not run once each way": [
+    293,
+    0,
+    0,
+    15419,
+    0
+   ],
+   "an edge without two corners and two stations": [
+    512,
+    0,
+    0,
+    315173,
+    0
+   ],
+   "an outer loop that runs the wrong way": [
+    512,
+    0,
+    0,
+    29877,
+    0
+   ],
+   "an outline with a gap": [
+    356,
+    0,
+    0,
+    10117,
+    0
+   ],
+   "bit 1 of a loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "bit 2 of a loop": [
+    512,
+    0,
+    0,
+    360446,
+    0
+   ],
+   "the byte of an edge says another way than its curve": [
+    512,
+    0,
+    0,
+    114713,
+    0
+   ],
+   "the foot states other tolerances": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the frame of the file": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the head counts other records": [
+    512,
+    0,
+    0,
+    512,
+    0
+   ],
+   "the head says another length of the foot": [
+    208,
+    0,
+    0,
+    208,
+    0
+   ],
+   "the stations of an edge have no curve in common": [
+    444,
+    0,
+    0,
+    193942,
+    0
+   ],
+   "the tie states a part that its first range leaves": [
+    406,
+    0,
+    0,
+    62264,
+    0
+   ],
+   "the tie states a range of the second curve that the edge leaves": [
+    368,
+    0,
+    0,
+    38270,
+    0
+   ],
+   "the tie states a range that the edge leaves": [
+    406,
+    0,
+    0,
+    62264,
+    0
+   ],
+   "the tie states another gap than that of its curves": [
+    375,
+    0,
+    0,
+    35080,
+    0
+   ],
+   "the two curves of an edge lie apart": [
+    375,
+    0,
+    0,
+    35080,
+    0
+   ],
+   "two faces see one edge at two places": [
+    312,
+    0,
+    0,
+    38221,
+    0
+   ]
+  },
+  "leads": {
+   "a station with two parameters for one point": [
+    512,
+    1,
+    1,
+    479577,
+    2
+   ],
+   "a wall ends before its face": [
+    273,
+    8,
+    4,
+    7779,
+    44
+   ],
+   "the head shows a body that is not there": [
+    512,
+    9,
+    4,
+    512,
+    9
+   ],
+   "an edge beyond the range of its only curve": [
+    512,
+    13,
+    6,
+    52449,
+    38
+   ],
+   "the tie states a part that does not hold its edge": [
+    406,
+    14,
+    6,
+    62264,
+    105
+   ],
+   "a chart curve ends before its edge": [
+    512,
+    39,
+    9,
+    123489,
+    1975
+   ],
+   "a plane ends before its face": [
+    256,
+    90,
+    13,
+    9984,
+    2038
+   ],
+   "a corner lists the station of an edge that ends elsewhere": [
+    512,
+    110,
+    16,
+    206923,
+    2506
+   ],
+   "a corner lists a station that no edge has": [
+    512,
+    126,
+    14,
+    206923,
+    1574
+   ]
+  },
+  "other_rules": {
+   "modes": {
+    "read": 512,
+    "left": 0
+   },
+   "history": {
+    "read": 512,
+    "left": 0
+   },
+   "catalogue": {
+    "read": 524,
+    "left": 0
+   },
+   "product_use_count": {
+    "read": 524,
+    "left": 2,
+    "producers": 1
+   },
+   "preview": {
+    "read": 526,
+    "left": 0
+   },
+   "mesh": {
+    "meshes": 1120,
+    "designs": 461,
+    "left": 0
+   }
+  },
+  "points_of_class_64": {
+   "records": 3310,
+   "names_one_corner": 3310,
+   "tail_0300": 2567,
+   "tail_0D": 743,
+   "parts_that_name_a_missing_record_if_read_as_two": 63,
+   "now": 0
+  }
+ },
+ "planted_by_a_second_check": {
+  "ring": {
+   "faults": 36,
+   "passed_before": 17,
+   "pass_now": 0
+  },
+  "L1_body": {
+   "faults": 32,
+   "passed_before": 17,
+   "pass_now": 0
+  },
+  "L2_body": {
+   "faults": 36,
+   "passed_before": 20,
+   "pass_now": 0
+  }
+ }
+}

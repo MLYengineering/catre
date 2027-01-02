@@ -34,7 +34,34 @@ jobs:
       - name: Rebuild a rounded Pad and positioned Holes as one R21 document
         run: >-
           python -m unittest -v tools.test_rounded_sketch184 tools.test_rounded_history184
-          tools.test_rounded_check184 tools.test_rounded_part184
+          tools.test_rounded_check184 tools.test_rounded_part184 tools.test_tangent185 tools.test_riser200
+          tools.test_outline214 tools.test_transfer215
+      - name: Regenerate a signed section, all saved cuts and the display without STEP
+        run: >-
+          python -m unittest -v tools.test_signed_section218 tools.test_history218
+          tools.test_display218 tools.test_backplate218
+      - name: Trace the independent bounds and test three frozen STEP routes
+        run: python -m unittest -v tools.test_bounds221 tools.test_transfer221
+      - name: Rebuild oblique six-line Pads and verify contour and bore edits without STEP
+        run: >-
+          python -m unittest -v tools.test_polygon_cgm222 tools.test_polygon_spec222
+          tools.test_polygon_display222 tools.test_polygon_part222
+      - name: Check five to seven through Holes, display indices and last-bore edits
+        run: >-
+          python -m unittest -v tools.test_long_spec228 tools.test_long_cgm228
+          tools.test_long_display228 tools.test_long_part228
+      - name: Drive convex Pads with five to eight sides and separate equal-moment cuts
+        run: >-
+          python -m unittest -v tools.test_sides_spec231 tools.test_sides_cgm231
+          tools.test_sides_display231 tools.test_sides_part231
+      - name: Compose isolated through slots with axial Holes and check every saved stage
+        run: >-
+          python -m unittest -v tools.test_slot_spec238 tools.test_slot_cgm238
+          tools.test_slot_display238 tools.test_slot_part238
+      - name: Check polygon slots, eleven Holes and a middle edit with two later Pockets
+        run: >-
+          python -m unittest -v tools.test_stand_spec242 tools.test_stand_cgm242
+          tools.test_stand_display242 tools.test_stand_part242
       - name: Convert STEP, reopen the CATPart and edit two dimensions without the source
         run: |
           python -m tools.transfer175 "$RUNNER_TEMP/fixture.step"
@@ -140,6 +167,7 @@ jobs:
       - name: Read synthetic controls with the standard library
         run: >-
           python -S -m unittest -v tools.test_graph tools.test_assembly
+          tools.test_brep206 tools.test_radius207 tools.test_freeform216 tools.test_torus_sense tools.test_older233 tools.test_short240
           tools.test_short83 tools.test_audits83.AuditTests
           tools.test_revisions85.MarkerTests tools.test_transfer86.TransferTests
           tools.test_catalog151.Controls
@@ -213,7 +241,7 @@ jobs:
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Write whole designs as CATParts, read them back and check the archive of the page
-        run: python -m unittest -v tools.test_studio tools.test_native212 tools.test_site
+        run: python -m unittest -v tools.test_studio tools.test_native212 tools.test_site tools.test_pattern224 tools.test_body224 tools.test_plane224 tools.test_forms224 tools.test_curve224 tools.test_limits224 tools.test_ties224 tools.test_held224 tools.test_params224 tools.test_active224 tools.test_designs225 tools.test_one_solid tools.test_large tools.test_chain224 tools.test_solid224 tools.test_names224 tools.test_wire224 tools.test_regions224 tools.test_early224 tools.test_plates tools.test_cad_cases
       - name: Compare the modeller with the volumes CATIA measured, solve sketches and plan parts
         run: node --test tools/cad/*.test.mjs
 
@@ -230,4 +258,19 @@ jobs:
       - name: Install the display triangulator
         run: 'python -m pip install --only-binary=:all: scipy==1.17.0'
       - name: Check rows, names, constraints and recipes learned from public parts against the shipped parts
-        run: python -m unittest -v tools.test_rows187 tools.test_seen187 tools.test_table188 tools.test_revisions189 tools.test_names190 tools.test_constraints191 tools.test_empty192 tools.test_unbuilt193 tools.test_recipes194
+        run: python -m unittest -v tools.test_rows187 tools.test_rows237 tools.test_seen187 tools.test_table188 tools.test_revisions189 tools.test_names190 tools.test_constraints191 tools.test_empty192 tools.test_unbuilt193 tools.test_recipes194 tools.test_combine196 tools.test_sketch197 tools.test_place198 tools.test_session225 tools.test_built226 tools.test_body232 tools.test_display232 tools.test_shown234 tools.test_unbuilt229 tools.test_ring232 tools.test_swap232 tools.test_judge232 tools.test_import247 tools.test_rebuild199 tools.test_cad_rules tools.test_early_names tools.test_stored_steps tools.test_formulas246 tools.test_drawn248
+  macros:
+    # The only job with a real VBScript host. The macros run against a stand-in there. It is no CATIA run.
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install SciPy and the wrapper that lists the members of CATIA
+        run: 'python -m pip install scipy==1.17.0 pycatia==0.11.1'
+      - name: Run each macro in cscript against the stand-in and check every member it calls
+        run: python -m unittest -v tools.test_twin96 tools.test_accept106 tools.test_ladder121 tools.test_harvest130 tools.test_session2 tools.test_macro225

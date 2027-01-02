@@ -2,7 +2,9 @@
 // Reading compares every feature with the shape FreeCAD stored for it. Where they differ, or a kind is not known, the
 // stored shape is taken over as a solid and the features behind it go on from there.
 import { add, sub, mul, dot, cross, unit, dist, PLANES, frameFor, to2, to3 } from './geom.js';
-import { table, curve } from './profile.js';
+import { table, curve, ovalAt } from './profile.js';
+import { wordOf, spanOf, rimOf } from './solver.js';
+import { bodiesOf } from './features.js';
 import { unzip, zip } from './zip.js';
 
 // ------------------------------------------------------------ XML
@@ -50,32 +52,35 @@ export async function read(K, bytes, name = 'Part') {
   if (!bodies.length) {
     // No Part Design body: take the solids that nothing else uses.
     const used = new Set([...objects.values()].flatMap(o => [...o.props.entries()].filter(([k]) => /^(Base|Tool|Shapes|Source|Links|Objects|Profile)$/.test(k)).flatMap(([, p]) => [...every(p, 'Link'), ...every(p, 'LinkSub')].map(l => l.at.value || l.at.obj))));
-    for (const o of objects.values()) if (!used.has(o.name) && o.props.has('Shape') && !/^(Sketcher|App)::/.test(o.type)) { try { out.push(solid(o.name, obj(o).label)); notes.push(`${obj(o).label}: taken over as a solid`); } catch { /* no solid in it */ } }
+    for (const o of objects.values()) if (!used.has(o.name) && o.props.has('Shape') && !/^(Sketcher|App)::/.test(o.type)) { try { const s = solid(o.name, obj(o).label); if (out.length) out.push({ id: fresh('f'), type: 'body', name: unique(`${obj(o).label} body`) }); out.push(s); notes.push(`${obj(o).label}: taken over as a solid`); } catch { /* no solid in it */ } }
     if (!out.length) throw new Error('this document holds no solid');
     return { features: out, parameters, notes };
   }
   for (const [b, body] of bodies.entries()) {
     const B = obj(body), tip = B.link('Tip'), group = B.links('Group').filter(n => objects.has(n)), stop = group.indexOf(tip);
-    if (b) { try { out.push(solid(body.name, B.label)); notes.push(`${B.label}: a further body, taken over as a solid`); } catch (e) { notes.push(`${B.label}: ${e.message}`); } continue; }
+    // Every body but the first begins with a step of its own, so that they stay apart.
+    if (b) out.push({ id: fresh('f'), type: 'body', name: unique(B.label) }); const begin = out.length;
     const ids = new Map(); let base = B.link('BaseFeature');
     if (base && objects.has(base)) { out.push(solid(base, obj(objects.get(base)).label)); notes.push(`${obj(objects.get(base)).label}: taken over as a solid`); }
     for (const n of stop < 0 ? group : group.slice(0, stop + 1)) {
       const o = objects.get(n), F = obj(o), from = out.length;
       if (/^App::|^PartDesign::(Line|Point|CoordinateSystem|ShapeBinder|SubShapeBinder|FeatureBase)$/.test(o.type) || F.bool('Suppressed')) continue;
-      const want = shapeOf(n), want3 = want && K.explore(want, 'SOLID').length ? K.volume(want) : null;
+      const want = shapeOf(n), came = list => { out.length = from; out.push(...list); const r = K.build({ features: out, parameters: [] }), bad = list.map(g => r.errors[g.id]).find(Boolean); return bad ? { bad } : { got: K.volume(r.state.body.shape) }; }, fits = r => Math.abs(r.got - want3) <= 1e-6 * want3 + 1e-4, want3 = want && K.explore(want, 'SOLID').length ? K.volume(want) : null;
       try {
         const made = take(K, { o, F, n, out, ids, objects, obj, shapeOf, unique, notes });
         if (!made) continue;
         out.push(...made); ids.set(n, made[made.length - 1].id);
         if (want3 === null || made[made.length - 1].type === 'sketch' || made[made.length - 1].type === 'plane') continue;
-        const r = K.build({ features: out, parameters: [] }), bad = r.errors[made[made.length - 1].id], got = bad ? NaN : K.volume(r.state.body.shape);
-        if (bad) throw new Error(bad);
-        if (!(Math.abs(got - want3) <= 1e-6 * want3 + 1e-4)) throw new Error(`it came to ${got.toFixed(2)} mm³ instead of ${want3.toFixed(2)}`);
+        const r = came(made), own = made[made.length - 1], rows = !fits(r) && own.features?.length > 1 ? own.features.map((g, i) => ({ ...own, ...(i ? { id: fresh('f'), name: `${own.name}_${i + 1}` } : {}), features: [g] })) : null;
+        // FreeCAD repeats one feature at all places, then the next. Here all features of one place come first.
+        if (rows && fits(came(rows))) { ids.set(n, rows[rows.length - 1].id); notes.push(`${F.label}: one pattern for each of its features, because FreeCAD repeats them one after the other`); continue; }
+        if (r.bad) throw new Error(r.bad);
+        if (!fits(r)) throw new Error(`it came to ${r.got.toFixed(2)} mm³ instead of ${want3.toFixed(2)}`);
       } catch (e) {
         out.length = from;
         if (want3 === null) { notes.push(`${F.label}: ${e.message}. Left out.`); continue; }
         // The stored shape holds everything up to here, so the steps before it go.
-        const s = solid(n, F.label); out.length = 0; out.push(s); ids.set(n, s.id);
+        const s = solid(n, F.label); out.length = begin; out.push(s); ids.set(n, s.id);
         notes.push(`${F.label}: ${e.message}. The part up to here came in as a solid.`);
       }
     }
@@ -122,7 +127,7 @@ function take(K, { o, F, n, out, ids, objects, obj, shapeOf, unique, notes }) {
     return [f];
   }
   if (type === 'Fillet') { if (F.bool('UseAllEdges')) no('a fillet on all edges is not read yet'); return [{ id, type: 'fillet', name, radius: F.num('Radius'), edges: picked('Base') }]; }
-  if (type === 'Chamfer') { const t = F.num('ChamferType'), f = { id, type: 'chamfer', name, edges: picked('Base'), length: F.num('Size'), mode: t === 1 ? 'lengths' : 'angle', length2: F.num('Size2', F.num('Size')), angle: t === 2 ? F.num('Angle', 45) : 45, ...(F.bool('FlipDirection') ? { flip: true } : {}) }; return [f]; }
+  if (type === 'Chamfer') { const t = F.num('ChamferType'), f = { id, type: 'chamfer', name, edges: picked('Base'), length: F.num('Size'), mode: t === 2 ? 'angle' : 'lengths', length2: t === 1 ? F.num('Size2', F.num('Size')) : F.num('Size'), angle: t === 2 ? F.num('Angle', 45) : 45, ...(F.bool('FlipDirection') ? { flip: true } : {}) }; return [f]; }
   if (type === 'Thickness') { const v = F.num('Value'), into = F.bool('Reversed'); return [{ id, type: 'shell', name, faces: picked('Base', ['Face']), thickness: into ? v : 0, outside: into ? 0 : v }]; }
   if (type === 'LinearPattern' || type === 'PolarPattern' || type === 'Mirrored') {
     if (F.num('TransformMode')) no('a repetition of the whole body is not read yet');
@@ -133,8 +138,8 @@ function take(K, { o, F, n, out, ids, objects, obj, shapeOf, unique, notes }) {
       const e = shapeOf(host) && sub ? picked(key)[0] : null; if (e) return e; no('its direction is not read'); };
     if (type === 'Mirrored') { const p = axis('MirrorPlane'); const pl = p.letter ? { V: 'YZ', H: 'ZX' }[F.subs('MirrorPlane')[0]?.[0]] : p; if (p.letter && !(objects.get(F.link('MirrorPlane')) && out.find(f => f.id === ids.get(F.link('MirrorPlane')))?.support === 'XY')) no('its plane is not read'); return [{ id, type: 'mirror', name, plane: pl, features: originals }]; }
     if (F.num('Mode')) no('this kind of spacing is not read yet');
-    if (type === 'PolarPattern') { const a = axis('Axis'); return [{ id, type: 'circpattern', name, features: originals, axis: a.letter || a, count: F.num('Occurrences'), mode: 'full', angle: F.num('Angle', 360) * (F.bool('Reversed') !== !!a.flip ? -1 : 1) }]; }
-    const a = axis('Direction'), c = F.num('Occurrences'), f = { id, type: 'rectpattern', name, features: originals, dir1: a.letter || a, count1: c, step1: F.num('Length') / Math.max(1, c - 1), flip1: F.bool('Reversed') !== !!a.flip, dir2: '', count2: 1, step2: 20 };
+    if (type === 'PolarPattern') { const a = axis('Axis'); return [{ id, type: 'circpattern', specs: true, name, features: originals, axis: a.letter || a, count: F.num('Occurrences'), mode: 'full', angle: F.num('Angle', 360) * (F.bool('Reversed') !== !!a.flip ? -1 : 1) }]; }
+    const a = axis('Direction'), c = F.num('Occurrences'), f = { id, type: 'rectpattern', specs: true, name, features: originals, dir1: a.letter || a, count1: c, step1: F.num('Length') / Math.max(1, c - 1), flip1: F.bool('Reversed') !== !!a.flip, dir2: '', count2: 1, step2: 20 };
     if (F.num('Occurrences2', 1) > 1) { const e = axis('Direction2'), m = F.num('Occurrences2'); Object.assign(f, { dir2: e.letter || e, count2: m, step2: F.num('Length2') / (m - 1), flip2: F.bool('Reversed2') !== !!e.flip }); }
     return [f];
   }
@@ -156,6 +161,10 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
     if (/LineSegment/.test(t)) return add({ type: 'line', p1: P(a.StartX, a.StartY), p2: P(a.EndX, a.EndY) });
     if (/GeomCircle/.test(t)) return add({ type: 'circle', c: P(a.CenterX, a.CenterY), r: +a.Radius });
     if (/GeomArcOfCircle/.test(t)) { const r = +a.Radius, w = +(a.AngleXU || 0), back = +a.NormalZ < 0, q = s => { const k = (back ? -1 : 1) * (+s) + w; return P(+a.CenterX + r * Math.cos(k), +a.CenterY + r * Math.sin(k)); }, one = q(a.StartAngle), two = q(a.EndAngle); return { ...add({ type: 'arc', c: P(a.CenterX, a.CenterY), p1: back ? two : one, p2: back ? one : two }), swap: back }; }
+    if (/GeomEllipse|GeomArcOfEllipse/.test(t)) {
+      const o = at(+a.CenterX, +a.CenterY), w = +(a.AngleXU || 0), q = at(+a.CenterX + Math.cos(w), +a.CenterY + Math.sin(w)), e = { c: o, r1: +a.MajorRadius, r2: +a.MinorRadius, turn: Math.atan2(q[1] - o[1], q[0] - o[0]) }, back = +a.NormalZ < 0, held = { ...e, type: 'ellipse', c: P(a.CenterX, a.CenterY) }; if (/GeomEllipse/.test(t)) return add(held);
+      const end = s => { const [x, y] = ovalAt(e, (back ? -1 : 1) * +s), k = { id: fresh('p'), type: 'point', x, y }; E.push(k); return k.id; }, one = end(a.StartAngle), two = end(a.EndAngle); return { ...add({ ...held, p1: back ? two : one, p2: back ? one : two }), swap: back };
+    }
     if (/GeomPoint/.test(t)) { const e = E.find(e => e.id === P(a.X, a.Y)); if (!help) e.hole = true; return e; }
     if (/BSpline/.test(t) && !help) throw new Error('a sketch with a B-spline is not read yet'); if (!help) throw new Error(`a sketch with ${t.replace(/^.*Geom/, '')} is not read yet`);
     return null;
@@ -167,7 +176,9 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
   for (const c of cs) { const t = +c.Type; if ((t === 1 || ((t === 5 || t === 10) && +c.FirstPos && +c.SecondPos))) join(pt(c.First, c.FirstPos), pt(c.Second, c.SecondPos)); }
   for (const e of E) for (const k of ['p1', 'p2', 'c']) if (e[k]) e[k] = root(e[k]);
   const entities = E.filter(e => !up.has(e.id)).map(({ swap, ...e }) => e), constraints = [], lost = new Map();
-  const put = (type, refs, value) => { if (refs.some(r => !r)) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
+  // What FreeCAD ties to an ellipse itself has no counterpart here. Its ends stay on it all the same.
+  const oval = new Set(E.filter(e => e.type === 'ellipse').map(e => e.id));
+  const put = (type, refs, value) => { if (refs.some(r => !r || oval.has(r))) { lost.set(type, (lost.get(type) || 0) + 1); return; } constraints.push({ id: fresh('k'), type, refs, ...(value !== undefined ? { value: tidy(value) } : {}) }); };
   for (const e of new Set(ties.map(root))) put('coincident', [e, 'O']);
   const quarter = Math.round(turn / (Math.PI / 2)), square = Math.abs(turn - quarter * Math.PI / 2) < 1e-9, odd = square && quarter % 2;
   const N = { 2: 'horizontal', 3: 'vertical', 4: 'parallel', 10: 'perpendicular', 12: 'equal' };
@@ -177,7 +188,7 @@ function sketch(K, { o, F, out, shapeOf, objects, obj, name, notes }) {
     if (t === 2 || t === 3) { const k = (t === 2) !== !!odd ? 'horizontal' : 'vertical'; if (square) put(k, two ? [one, other] : [one]); continue; }
     if (t === 5) { put('tangent', [cur(c.First), cur(c.Second)]); continue; }
     if (t === 4 || t === 10 || t === 12) { if (t === 10 && A) { lost.set('perpendicular', 1); continue; } put(N[t], [one, other]); continue; }
-    if (t === 6) { if (!two && !A) put('length', [one], v); else put('distance', [one, other], Math.abs(v)); continue; }
+    if (t === 6) { if (!two && !A) put('length', [one], v); else { put('distance', [one, other], Math.abs(v)); const k = constraints[constraints.length - 1], round = i => i && /circle|arc/.test(entities.find(e => e.id === i)?.type); if (k?.type === 'distance' && (round(one) || round(other))) { const { d, radii } = spanOf(entities, k.refs); k.rim = rimOf(d, radii); } } continue; }
     if (t === 7 || t === 8) { const k = (t === 7) !== !!odd ? 'distanceX' : 'distanceY'; if (!square) continue; if (!two && A) put(k, ['O', one], Math.abs(v)); else if (!two) put(k, [pt(c.First, 1), pt(c.First, 2)], Math.abs(v)); else put(k, [one, other], Math.abs(v)); continue; }
     if (t === 9) { const a = Math.abs(v) * 180 / Math.PI % 360, w = a > 180 ? 360 - a : a; put('angle', two ? [cur(c.First), cur(c.Second)] : [odd ? 'V' : 'H', one], w); continue; }
     if (t === 11) { put('radius', [one], v); continue; } if (t === 18) { put('diameter', [one], v); continue; }
@@ -219,24 +230,30 @@ const P = {
 const shaped = (id, kind, body, help) => `<Geometry type="Part::Geom${kind}" id="${id}" migrated="1"><GeoExtensions count="1"><GeoExtension type="Sketcher::SketchGeometryExtension" id="${id}" internalGeometryType="0" geometryModeFlags="${help ? '00000000000000000000000000000010' : '0'.repeat(32)}" geometryLayer="0"/></GeoExtensions>${body}<Construction value="${help}"/></Geometry>`;
 
 export async function write(K, doc, build) {
-  const objects = [], files = [], notes = [], group = [], names = new Map(); let base = null, count = 0;
+  const objects = [], files = [], notes = []; let count = 0;
   const object = (type, label, props, ext) => { const name = `${type.split('::')[1].replace('Object', '')}${objects.length ? String(++count).padStart(3, '0') : ''}`; objects.push({ type, name, props: [P.text('Label', label), ...props], ext }); return name; };
   const keep = (name, shape) => { const file = `${name}.Shape.brp`; files.push([file, K.brep(shape)]); return P.shape('Shape', file); };
-  const all = doc.features.filter(f => !f.suppressed), full = build(doc.features.length), bad = all.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
+  const full = build(doc.features.length); doc = K.spelled(doc, full); const live = doc.features.filter(f => !f.suppressed), bad = live.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
   const V = x => typeof x === 'number' ? x : K.value(x, full.scope), after = f => build(doc.features.indexOf(f) + 1).state;
   // What FreeCAD cannot express is taken in as one solid with everything before it.
   const plainHole = f => ['simple', 'counterbored', 'countersunk', undefined].includes(f.holeType);
-  const can = f => !(full.state.seen[f.id]?.shaped || f.variable) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
+  // Where the order of a pattern matters, its copies are written one by one, if they are pads and pockets.
+  const late = new Set(live.filter(f => f.features?.length > 1 && K.apart(doc.features, doc.parameters, f)).map(f => f.id)), taken = new Set(), home = bodiesOf(doc.features, taken), one = K.solids(full.state).length === 1;
+  // A body that was taken counts to the one that took it.
+  const host = h => { while (taken.has(h)) h = live.find(f => f.type.startsWith('bool') && f.body === h).into || 'main'; return h; };
+  for (const [own, solid] of K.solids(full.state)) {
+  const group = [], names = new Map(), all = live.filter(f => f.type !== 'body' && host(home.get(f.id)) === own); let base = null;
+  const can = f => f && !(late.has(f.id) && !(f.type !== 'mirror' && f.features.every(i => ['pad', 'pocket'].includes(all.find(g => g.id === i)?.type)))) && !(full.state.seen[f.id]?.shaped || f.variable || f.thin || f.outside) && (['sketch', 'plane', 'pad', 'pocket', 'fillet', 'chamfer'].includes(f.type) || (f.type === 'hole' && plainHole(f)) || ((f.type === 'shaft' || f.type === 'groove') && (f.axis === 'H' || f.axis === 'V')) || f.type === 'shell' && !V(f.outside ?? 0) || (['rectpattern', 'circpattern'].includes(f.type) && f.features?.length && f.features.every(i => can(all.find(g => g.id === i)) && ['pad', 'pocket', 'hole', 'shaft', 'groove'].includes(all.find(g => g.id === i).type))) || (f.type === 'mirror' && f.features?.length && typeof f.plane === 'string' && PLANES[f.plane]));
   let lastOdd = all.reduce((k, f, i) => can(f) ? k : i, -1);
   // A pattern can only repeat what is a feature in the file.
   for (let again = true; again;) { again = false; all.forEach((f, i) => { if (i > lastOdd && (f.features || []).some(id => all.findIndex(g => g.id === id) <= lastOdd)) { lastOdd = i; again = true; } }); }
   let start = 0, body0 = null;
-  const body = object('PartDesign::Body', doc.name || 'Body', []), origin = object('App::Origin', 'Origin', []), roles = {};
+  const body = object('PartDesign::Body', own === 'main' || one ? doc.name || 'Body' : doc.features.find(f => f.id === own).name, []), origin = object('App::Origin', 'Origin', []), roles = {};
   for (const [r, q] of [['X_Axis', undefined], ['Y_Axis', [0.5, 0.5, 0.5, 0.5]], ['Z_Axis', [0.5, -0.5, 0.5, 0.5]]]) roles[r] = object('App::Line', r.replace('_', '-'), [P.text('Role', r), P.place('Placement', undefined, q)]);
   const XZ = [Math.SQRT1_2, 0, 0, Math.SQRT1_2], YZ = [0.5, 0.5, 0.5, 0.5]; for (const [r, q] of [['XY_Plane', undefined], ['XZ_Plane', XZ], ['YZ_Plane', YZ]]) roles[r] = object('App::Plane', r.replace('_', '-'), [P.text('Role', r), P.place('Placement', undefined, q)]);
   objects.find(o => o.name === origin).props.push(P.links('OriginFeatures', Object.values(roles)));
   if (lastOdd >= 0) {
-    const f = all[lastOdd], s = after(f).body, n = object('Part::Feature', `${doc.name} up to ${f.name}`, [P.bool('Visibility', false)]); objects.find(o => o.name === n).props.push(keep(n, s.shape)); body0 = s; start = lastOdd + 1;
+    const f = all[lastOdd], s = after(f).body, n = object('Part::Feature', `${doc.name || 'Part'} up to ${f.name}`, [P.bool('Visibility', false)]); objects.find(o => o.name === n).props.push(keep(n, s.shape)); body0 = s; start = lastOdd + 1;
     base = object('PartDesign::FeatureBase', 'BaseFeature', [P.link('BaseFeature', n), P.bool('Visibility', false)]); objects.find(o => o.name === base).props.push(keep(base, s.shape)); objects.find(o => o.name === body).props.push(P.link('BaseFeature', n)); group.push(base);
     notes.push(`${f.name} has no counterpart in FreeCAD. Everything up to there is one solid in the file.`);
   }
@@ -246,26 +263,33 @@ export async function write(K, doc, build) {
     const t = table(sk.sketch), geo = [], pos = new Map(), line = [], C = [], con = (type, a, b, c, v = 0) => C.push(`<Constrain Name="" Type="${type}" Value="${f16(v)}" First="${a?.[0] ?? -2000}" FirstPos="${a?.[1] ?? 0}" Second="${b?.[0] ?? -2000}" SecondPos="${b?.[1] ?? 0}" Third="${c?.[0] ?? -2000}" ThirdPos="${c?.[1] ?? 0}" LabelDistance="10" LabelPosition="0" IsDriving="1" IsInVirtualSpace="0" IsActive="1"/>`);
     // Where two curves meet tangentially, FreeCAD wants one constraint on both ends in place of two.
     const smooth = new Set((sk.sketch.constraints || []).filter(c => c.type === 'tangent').map(c => [...c.refs].sort().join()));
-    const spot = (id, at, me) => { if (!pos.has(id)) { pos.set(id, at); return; } const other = line[pos.get(id)[0]], key = [other, me].sort().join(); if (at[1] < 3 && pos.get(id)[1] < 3 && smooth.has(key) && other !== me) { con(5, pos.get(id), at); done.add(key); } else con(1, at, pos.get(id)); }, done = new Set(), z = 'NormalX="0" NormalY="0" NormalZ="1" AngleXU="0"';
+    const spot = (id, at, me) => { if (!pos.has(id)) { pos.set(id, at); return; } const other = line[pos.get(id)[0]], key = [other, me].sort().join(); if (at[1] < 3 && pos.get(id)[1] < 3 && smooth.has(key) && other !== me) { con(5, pos.get(id), at); done.add(key); } else con(1, at, pos.get(id)); }, done = new Set(), loosened = new Set(), z = 'NormalX="0" NormalY="0" NormalZ="1" AngleXU="0"';
     for (const e of sk.sketch.entities) {
       if (e.type === 'point') continue; const c = curve(e, t), i = geo.length, help = e.construction || e.axis ? 1 : 0;
-      if (c.kind === 'spline') throw new Error(`${sk.name}: a spline is not written to FreeCAD yet`);
       const body = c.kind === 'line' ? ['LineSegment', `<LineSegment StartX="${f16(c.a[0])}" StartY="${f16(c.a[1])}" StartZ="0" EndX="${f16(c.b[0])}" EndY="${f16(c.b[1])}" EndZ="0"/>`]
+        : c.kind === 'spline' ? ['BSplineCurve', bspline(K.spline(c.pts, q => K.pnt([...q, 0])))]
+        : c.kind === 'ellipse' ? ellipse(c, z.replace(/ AngleXU.*/, ''))
         : c.kind === 'circle' ? ['Circle', `<Circle CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${z} Radius="${f16(c.r)}"/>`] : ['ArcOfCircle', `<ArcOfCircle CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${z} Radius="${f16(c.r)}" StartAngle="${f16(c.a0)}" EndAngle="${f16(c.a0 + c.sweep)}"/>`];
       geo.push(shaped(geo.length + 1, body[0], body[1], help)); line.push(e.id);
+      if (e.pts) { spot(e.pts[0], [i, 1], e.id); spot(e.pts[e.pts.length - 1], [i, 2], e.id); loosened.add('the points a spline runs through'); }
       if (e.p1) { spot(e.p1, [i, 1], e.id); spot(e.p2, [i, 2], e.id); } if (e.c) spot(e.c, [i, 3], e.id);
     }
     const loose = rings || []; for (const [x, y, r] of loose) { geo.push(shaped(geo.length + 1, 'Circle', `<Circle CenterX="${f16(x)}" CenterY="${f16(y)}" CenterZ="0" ${z} Radius="${f16(r)}"/>`, 0)); line.push(null); }
     if (loose.length) for (const e of sk.sketch.entities) if (e.hole) { const i = loose.findIndex(([x, y]) => Math.hypot(x - e.x, y - e.y) < 1e-9); if (i >= 0) pos.set(e.id, [geo.length - loose.length + i, 3]); }
-    const at = r => r === 'O' ? [-1, 1] : r === 'H' ? [-1, 0] : r === 'V' ? [-2, 0] : pos.get(r) || (line.indexOf(r) >= 0 ? [line.indexOf(r), 0] : null);
+    const middle = r => pos.get(sk.sketch.entities.find(e => e.id === r)?.c), round = r => !!middle(r), at = r => r === 'O' ? [-1, 1] : r === 'H' ? [-1, 0] : r === 'V' ? [-2, 0] : pos.get(r) || (line.indexOf(r) >= 0 ? [line.indexOf(r), 0] : null);
     for (const c of sk.sketch.constraints || []) {
-      const [a, b, d] = c.refs.map(at), isPt = r => r === 'O' || pos.has(r); if (!a || (c.refs.length > 1 && !b)) continue; const v = c.value === undefined ? 0 : V(c.value), xy = r => r === 'O' ? [0, 0] : t.xy(r);
+      const held = C.length, tied = done.has([...c.refs].sort().join());
+      const [a, b, d] = c.refs.map(at), isPt = r => r === 'O' || pos.has(r); if (!a || (c.refs.length > 1 && !b)) { loosened.add(wordOf(c).label.toLowerCase()); continue; } const v = c.value === undefined ? 0 : V(c.value), xy = r => r === 'O' ? [0, 0] : t.xy(r);
       if (c.type === 'coincident') { if (isPt(c.refs[0]) && isPt(c.refs[1])) con(1, a, b); else con(13, isPt(c.refs[0]) ? a : b, isPt(c.refs[0]) ? b : a); }
       if (c.type === 'horizontal' || c.type === 'vertical') con(c.type === 'horizontal' ? 2 : 3, a, b); if (c.type === 'parallel') con(4, a, b); if (c.type === 'perpendicular') con(10, a, b); if (c.type === 'tangent' && !done.has([...c.refs].sort().join())) con(5, a, b); if (c.type === 'equal') con(12, a, b);
-      if (c.type === 'symmetric' && d) con(14, a, b, d); if (c.type === 'length') con(6, a, null, null, v); if (c.type === 'radius') con(11, a, null, null, v); if (c.type === 'diameter') con(18, a, null, null, v);
-      if (c.type === 'distanceX' || c.type === 'distanceY') { const i = c.type === 'distanceX' ? 0 : 1; if (!isPt(c.refs[0]) || !isPt(c.refs[1])) continue; const s = xy(c.refs[1])[i] - xy(c.refs[0])[i]; con(7 + i, s < 0 ? b : a, s < 0 ? a : b, null, v); }
-      if (c.type === 'distance') { const p0 = isPt(c.refs[0]), p1 = isPt(c.refs[1]); if (p0 && p1) con(6, a, b, null, v); else if (p0 || p1) con(6, p0 ? a : b, p0 ? b : a, null, v); }
+      if (c.type === 'symmetric' && d && isPt(c.refs[0]) && isPt(c.refs[1])) con(14, a, b, d); if (c.type === 'length') con(6, a, null, null, v); if (c.type === 'radius') con(11, a, null, null, v); if (c.type === 'diameter') con(18, a, null, null, v);
+      if (c.type === 'distanceX' || c.type === 'distanceY') { const i = c.type === 'distanceX' ? 0 : 1, [p, q] = c.refs.map((r, j) => round(r) ? middle(r) : isPt(r) ? [a, b][j] : null), [u, w] = c.refs.map(r => round(r) ? xy(sk.sketch.entities.find(e => e.id === r).c) : isPt(r) ? xy(r) : null); if (p && q) { const s = w[i] - u[i]; con(7 + i, s < 0 ? q : p, s < 0 ? p : q, null, v); } }
+      // FreeCAD measures to the near edge of a circle. A distance to its center goes to the point there.
+      if (c.type === 'distance' && c.rim) { const { d: far, radii } = spanOf(sk.sketch.entities, c.refs); if (`${rimOf(far, radii)}` === `${c.rim}`) { const i = isPt(c.refs[0]) || (round(c.refs[0]) && !isPt(c.refs[1])) ? 0 : 1; con(6, i ? b : a, i ? a : b, null, v); } }
+      else if (c.type === 'distance') { const [p0, p1] = c.refs.map(r => isPt(r) || round(r)), [q, w] = c.refs.map((r, i) => round(r) ? middle(r) : [a, b][i]); if (p0 && p1) con(6, q, w, null, v); else if (p0 || p1) con(6, p0 ? q : w, p0 ? w : q, null, v); else { const k = b[0] < 0 ? 0 : 1; con(6, [[a, b][k][0], 1], [a, b][1 - k], null, v); } }
+      if (C.length === held && !tied) loosened.add(wordOf(c).label.toLowerCase());
     }
+    if (loosened.size) notes.push(`${label}: FreeCAD has no counterpart for ${[...loosened].join(', ')}, or none is written yet. The geometry is the same.`);
     const n = object('Sketcher::SketchObject', label, [P.bool('Visibility', false), P.pick('MapMode', 0), P.place('Placement', fr.o, quaternion(fr.h, fr.v, fr.n)), P.prop('Geometry', 'Part::PropertyGeometryList', `<GeometryList count="${geo.length}">${geo.join('')}</GeometryList>`), P.prop('Constraints', 'Sketcher::PropertyConstraintList', `<ConstraintList count="${C.length}">${C.join('')}</ConstraintList>`)]);
     // FreeCAD takes the place of a sketch from its stored shape, so the shape is drawn on xy and moved there.
     const flat = PLANES.XY, parts = new K.oc.TopoDS_Compound(), B = new K.oc.TopoDS_Builder(); B.MakeCompound(parts);
@@ -277,13 +301,15 @@ export async function write(K, doc, build) {
   const feature = (type, label, props, state) => { const n = object(`PartDesign::${type}`, label, [P.link('BaseFeature', prev), P.bool('Refine', true), P.bool('Visibility', false), ...props]); objects.find(o => o.name === n).props.push(keep(n, state.body.shape)); group.push(n); prev = n; return n; };
   const index = (b, refs, kind) => { const s = b.shape, list = K.explore(s, kind), ix = K.index(list), t = K.topology(b); return refs.map(k => `${kind === 'EDGE' ? 'Edge' : 'Face'}${ix.of(kind === 'EDGE' ? t.edges[k] : t.faces[k]) + 1}`); };
 
+  // The shape after each copy of a pattern, as FreeCAD stores one with every feature. The last is the one the kernel has.
+  const growth = (f, st) => { let body = here, left = st.copied[f.id].length; return (id, place) => { for (const q of st.copied[f.id]) if (q.id === id && (place === undefined || q.place === place)) { body = K.boolean(q.sign > 0 ? 'Fuse' : 'Cut', body, q.tools, f.id); left--; } return { body: left ? body : st.body }; }; };
   for (const f of all.slice(start)) {
     const st = after(f), seen = st.seen[f.id], sk = st.sketches[f.sketch]; if (f.type === 'sketch' || f.type === 'plane') continue;
     const pad = (g, seen, sk, label, move, state) => { const [a, b] = seen.range, isPad = g.type === 'pad', s = sketch(sk, sk.name, { shift: isPad ? a : b, move }); return feature(isPad ? 'Pad' : 'Pocket', label, [P.sub('Profile', s), P.pick('Type', 0), P.len('Length', b - a)], state); };
     if (f.type === 'pad' || f.type === 'pocket') names.set(f.id, pad(f, seen, sk, f.name, null, st));
     else if (f.type === 'hole') {
       const d = V(f.diameter), flip = dot(seen.d, sk.frame.n) > 0, s = sketch(sk, sk.name, { rings: seen.centres.filter(c => !sk.sketch.entities.some(e => e.type === 'circle' && !e.construction && Math.hypot(...sub2(table(sk.sketch).xy(e.c), c)) < 1e-9)).map(c => [...c, d / 2]) }), cut = { counterbored: 1, countersunk: 2 }[f.holeType] || 0, hd = cut ? V(f.headDepth) : 0, D = cut === 1 ? V(f.headDiameter) : cut ? d + 2 * hd * Math.tan(V(f.headAngle) * Math.PI / 360) : 0;
-      names.set(f.id, feature('Hole', f.name, [P.sub('Profile', s), P.bool('Reversed', flip), P.len('Diameter', d), P.pick('ThreadType', 0), P.pick('DepthType', f.limit?.mode === 'last' ? 1 : 0), P.len('Depth', seen.depth), P.pick('DrillPoint', f.bottom === 'v' && f.limit?.mode !== 'last' ? 1 : 0), P.ang('DrillPointAngle', V(f.bottomAngle ?? 120)), P.pick('HoleCutType', cut), ...(cut ? [P.bool('HoleCutCustomValues', true), P.len('HoleCutDiameter', D), P.len('HoleCutDepth', hd), P.ang('HoleCutCountersinkAngle', cut === 2 ? V(f.headAngle) : 90)] : [])], st));
+      names.set(f.id, feature('Hole', f.name, [P.sub('Profile', s), P.bool('Reversed', flip), P.len('Diameter', d), P.pick('ThreadType', 0), P.pick('DepthType', f.limit?.mode === 'last' || seen.alone ? 1 : 0), P.len('Depth', seen.depth), P.pick('DrillPoint', f.bottom === 'v' && !['last', 'next'].includes(f.limit?.mode) ? 1 : 0), P.ang('DrillPointAngle', V(f.bottomAngle ?? 120)), P.pick('HoleCutType', cut), ...(cut ? [P.bool('HoleCutCustomValues', true), P.len('HoleCutDiameter', D), P.len('HoleCutDepth', hd), P.ang('HoleCutCountersinkAngle', cut === 2 ? V(f.headAngle) : 90)] : [])], st));
       if (f.thread) notes.push(`${f.name}: the thread is not written to FreeCAD yet. The hole has the tapping size.`);
     } else if (f.type === 'shaft' || f.type === 'groove') {
       // Turned back by the second angle, so that one angle is left.
@@ -293,26 +319,35 @@ export async function write(K, doc, build) {
       const host = here, picked = K.pickedEdges(host, f.edges), subs = index(host, picked, 'EDGE'), one = f.type === 'chamfer' && f.mode === 'lengths';
       if (one && Math.abs(seen.lengths[0] - seen.lengths[1]) > 1e-9) notes.push(`${f.name}: FreeCAD decides itself which side of an edge gets the first length. Check it after a recompute.`);
       names.set(f.id, feature(f.type === 'fillet' ? 'Fillet' : 'Chamfer', f.name, [P.sub('Base', prev, subs), ...(f.type === 'fillet' ? [P.con('Radius', V(f.radius))] : [P.pick('ChamferType', one ? 1 : 2), P.con('Size', seen.lengths[0]), P.con('Size2', seen.lengths[1]), P.ang('Angle', V(f.angle ?? 45)), P.bool('FlipDirection', f.flip)])], st));
-    } else if (f.type === 'shell') names.set(f.id, feature('Thickness', f.name, [P.sub('Base', prev, index(here, f.faces.map(r => K.findFace(here, r)), 'FACE')), P.len('Value', V(f.thickness)), P.bool('Reversed', true), P.pick('Mode', 0), P.pick('Join', 1)], st));
-    else if (f.type === 'circpattern' && Math.abs(Math.abs(unit(seen.axis.d).find(x => Math.abs(x) > 0.5)) - 1) < 1e-9 && Math.hypot(...cross(seen.axis.o, seen.axis.d)) < 1e-9 && f.mode !== 'step') {
+    } else if (late.has(f.id)) {
+      const grow = growth(f, st);
+      for (const [i, m] of moves(seen).entries()) for (const id of f.features) { const g = all.find(q => q.id === id); names.set(f.id, pad(g, st.seen[id], st.sketches[g.sketch], `${f.name} ${i + 2}${id === f.features[0] ? '' : ` ${g.name}`}`, m, grow(id, i))); }
+    } else if (f.type === 'shell') names.set(f.id, feature('Thickness', f.name, [P.sub('Base', prev, index(here, K.picked(here, f.faces), 'FACE')), P.len('Value', V(f.thickness)), P.bool('Reversed', true), P.pick('Mode', 0), P.pick('Join', 1)], st));
+    else if (f.type === 'circpattern' && Math.abs(Math.abs(unit(seen.axis.d).find(x => Math.abs(x) > 0.5)) - 1) < 1e-9 && Math.hypot(...cross(seen.axis.o, seen.axis.d)) < 1e-9 && f.mode !== 'step' && !seen.inside) {
       const i = seen.axis.d.findIndex(x => Math.abs(x) > 0.5), a = V(f.angle ?? 360); names.set(f.id, feature('PolarPattern', f.name, [P.links('Originals', f.features.map(q => names.get(q))), P.sub('Axis', roles[`${'XYZ'[i]}_Axis`], ['']), P.ang('Angle', Math.abs(a)), P.count('Occurrences', seen.turns.length + 1), P.bool('Reversed', (a < 0) !== (seen.axis.d[i] < 0))], st));
-    } else if (f.type === 'rectpattern' && seen.dirs.length === 1 && Math.abs(Math.max(...seen.dirs[0].d.map(Math.abs)) - 1) < 1e-9) {
+    } else if (f.type === 'rectpattern' && !seen.inside && seen.dirs.length === 1 && Math.abs(Math.max(...seen.dirs[0].d.map(Math.abs)) - 1) < 1e-9) {
       const [q] = seen.dirs, i = q.d.findIndex(x => Math.abs(x) > 0.5); names.set(f.id, feature('LinearPattern', f.name, [P.links('Originals', f.features.map(x => names.get(x))), P.sub('Direction', roles[`${'XYZ'[i]}_Axis`], ['']), P.len('Length', q.s * (q.n - 1)), P.count('Occurrences', q.n), P.bool('Reversed', q.d[i] < 0)], st));
     } else if (f.type === 'mirror') names.set(f.id, feature('Mirrored', f.name, [P.links('Originals', f.features.map(q => names.get(q))), P.sub('MirrorPlane', roles[{ XY: 'XY_Plane', YZ: 'YZ_Plane', ZX: 'XZ_Plane' }[f.plane]], [''])], st));
     else {
-      // Two directions or a free axis: every instance becomes a feature of its own. Only the last one carries the finished shape.
-      const moves = seen.shifts ? seen.shifts.map(s => p => add(p, s)) : seen.turns.map(a => p => { const r = a * Math.PI / 180, x = seen.axis, k = x.d, w = sub(p, x.o); return add(x.o, add(add(mul(w, Math.cos(r)), mul(cross(k, w), Math.sin(r))), mul(k, dot(k, w) * (1 - Math.cos(r))))); });
+      // Two directions or a free axis: every instance becomes a feature of its own.
+      const grow = growth(f, st);
       for (const id of f.features) { const g = all.find(q => q.id === id), gs = st.seen[id], gk = st.sketches[g.sketch];
         if (g.type === 'hole' && seen.shifts && seen.shifts.every(s => Math.abs(dot(s, gk.frame.n)) < 1e-9)) {
           const d = V(g.diameter), c = seen.shifts.flatMap(s => gs.centres.map(q => { const p = to2(gk.frame, add(to3(gk.frame, ...q), s)); return [...p, d / 2]; })), s = sketch({ ...gk, sketch: { entities: [], constraints: [] } }, `${gk.name} repeated`, { rings: c }), model = objects.find(o => o.name === names.get(id)).props.filter(p => /name="(Reversed|Diameter|ThreadType|DepthType|Depth|DrillPoint|DrillPointAngle|HoleCut\w+)"/.test(p));
-          names.set(f.id, feature('Hole', f.name, [P.sub('Profile', s), ...model], st));
-        } else if (g.type === 'pad' || g.type === 'pocket') moves.forEach((m, i) => names.set(f.id, pad(g, gs, gk, `${f.name} ${i + 2}`, m, st))); else throw new Error(`${f.name}: this pattern is not written to FreeCAD yet`);
+          names.set(f.id, feature('Hole', f.name, [P.sub('Profile', s), ...model], grow(id)));
+        } else if (g.type === 'pad' || g.type === 'pocket') moves(seen).forEach((m, i) => names.set(f.id, pad(g, gs, gk, `${f.name} ${i + 2}`, m, grow(id, i)))); else throw new Error(`${f.name}: this pattern is not written to FreeCAD yet`);
       }
     }
     here = st.body;
   }
-  const B = objects.find(o => o.name === body); B.props.push(P.links('Group', group), P.link('Tip', prev), P.link('Origin', origin), P.place('Placement'), P.bool('Visibility', true), keep(body, full.state.body.shape));
+  const B = objects.find(o => o.name === body); B.props.push(P.links('Group', group), P.link('Tip', prev), P.link('Origin', origin), P.place('Placement'), P.bool('Visibility', true), keep(body, solid.shape));
+  }
   const xml = `<?xml version='1.0' encoding='utf-8'?>\n<!-- Written by catre CAD. https://mlyengineering.github.io/catre/cad/ -->\n<Document SchemaVersion="4" ProgramVersion="0.21R33771 (Git)" FileVersion="1">\n<Properties Count="1" TransientCount="0">${P.text('Label', doc.name || 'Part')}</Properties>\n<Objects Count="${objects.length}">\n${objects.map((o, i) => `<Object type="${o.type}" name="${o.name}" id="${i + 1}"/>`).join('\n')}\n</Objects>\n<ObjectData Count="${objects.length}">\n${objects.map(o => `<Object name="${o.name}">\n<Properties Count="${o.props.length}" TransientCount="0">\n${o.props.join('\n')}\n</Properties>\n</Object>`).join('\n')}\n</ObjectData>\n</Document>\n`;
   return { bytes: await zip([['Document.xml', xml], ...files]), notes };
 }
+// The places of a pattern as functions of a point.
+const moves = seen => seen.shifts ? seen.shifts.map(s => p => add(p, s)) : seen.turns.map(a => p => { const r = a * Math.PI / 180, x = seen.axis, k = x.d, w = sub(p, x.o); return add(x.o, add(add(mul(w, Math.cos(r)), mul(cross(k, w), Math.sin(r))), mul(k, dot(k, w) * (1 - Math.cos(r))))); });
+// FreeCAD counts from the larger radius.
+const ellipse = (c, normal) => { const k = c.r1 >= c.r2 ? 0 : Math.PI / 2, head = `CenterX="${f16(c.c[0])}" CenterY="${f16(c.c[1])}" CenterZ="0" ${normal} MajorRadius="${f16(Math.max(c.r1, c.r2))}" MinorRadius="${f16(Math.min(c.r1, c.r2))}" AngleXU="${f16(c.turn + k)}"`; return c.a ? ['ArcOfEllipse', `<ArcOfEllipse ${head} StartAngle="${f16(c.a0 - k)}" EndAngle="${f16(c.a0 - k + c.sweep)}"/>`] : ['Ellipse', `<Ellipse ${head}/>`]; };
+const bspline = g => { const row = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)).join(''); return `<BSplineCurve PolesCount="${g.NbPoles()}" KnotsCount="${g.NbKnots()}" Degree="${g.Degree()}" IsPeriodic="0">${row(g.NbPoles(), i => { const p = g.Pole(i); return `<Pole X="${f16(p.X())}" Y="${f16(p.Y())}" Z="0" Weight="1"/>`; })}${row(g.NbKnots(), i => `<Knot Value="${f16(g.Knot(i))}" Mult="${g.Multiplicity(i)}"/>`)}</BSplineCurve>`; };
 const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]];

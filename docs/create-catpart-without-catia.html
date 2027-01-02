@@ -44,10 +44,10 @@
 <p>These checks are the program's own. They show that the file holds your design. They do not show that CATIA accepts it.</p>
 <h2>What is inside the CATPart</h2>
 <div class="scroll"><table><thead><tr><th>Kind</th><th>When</th><th>What the file holds</th><th>What CATIA has confirmed</th></tr></thead><tbody>
-<tr><td>Complete</td><td>A centered rectangular plate with at most one centered pocket and plain holes, all cut from the xy plane</td><td>Features, solid and display that agree</td><td>Plates with a round pocket, with one or two holes, or with a round pocket and one hole were opened, edited and saved on one installation. A pocket with two or more holes, as in this example, was not</td></tr>
-<tr><td>Feature tree</td><td>Every other part that can be written</td><td>The whole tree, marked as not built, over a plain block. CATIA has to build it with Update</td><td>Nothing yet</td></tr>
+<tr><td>Complete</td><td>A centered rectangular plate with at most one centered pocket and plain holes, all cut from the xy plane. Also one with a counterbored or metric blind hole, with a rectangular pocket and round ones behind it, with rounded corners, with five to eight sides, or with straight slots</td><td>Features, solid and display that agree</td><td>Plates with a round pocket, with one or two holes, with a round pocket and one hole, with one counterbored or metric blind hole, or with a centered rectangular pocket and round ones were opened, edited and saved on one installation. A pocket with two or more holes, as in this example, was not</td></tr>
+<tr><td>Feature tree</td><td>Every other part that can be written</td><td>The whole tree, marked as not built, and no solid. CATIA has to build it with Update</td><td>Nothing yet</td></tr>
 </tbody></table></div>
-<p>Until CATIA updates a part of the second kind, its stored solid is that plain block. A viewer that reads the stored solid shows the block and not your part.</p>
+<p>Until CATIA updates a part of the second kind, it stores no solid. A viewer that reads the stored solid shows nothing.</p>
 <h2>CATPart, macro or STEP: which one to send</h2>
 <div class="scroll"><table><thead><tr><th>The receiver</th><th>Send</th></tr></thead><tbody>
 <tr><td>needs a feature tree and can try the file first</td><td>the CATPart, and STEP beside it</td></tr>
@@ -64,13 +64,16 @@
 <tr><td>Fillet with two radii</td><td>no, and not in the macro. Send STEP</td></tr>
 <tr><td>Chamfer with two lengths</td><td>only as part of an outline. The macro keeps it as a chamfer</td></tr>
 <tr><td>Mirror of the part at an origin plane, full circular pattern of one feature</td><td>yes</td></tr>
-<tr><td>Rectangular pattern</td><td>as separate features</td></tr>
+<tr><td>Rectangular pattern of one feature, one row along X or Y</td><td>yes</td></tr>
+<tr><td>Other rectangular patterns, circular pattern over a part of a turn</td><td>as separate features</td></tr>
+<tr><td>Offset and angled planes, with the sketches on them</td><td>yes</td></tr>
+<tr><td>Further bodies: side by side, added, taken away</td><td>yes. An intersection only as the finished shape</td></tr>
 <tr><td>Right-hand thread on a round pad or pocket</td><td>yes</td></tr>
 <tr><td>Draft, rib, slot, multi-sections, stiffener</td><td>as a feature only in the macro</td></tr>
 <tr><td>Spline outlines</td><td>macro only</td></tr>
 </tbody></table></div>
 <p>A part that cannot be expressed is refused with the reason. The example <em>Turned shaft with fillets</em> in the program is one: the names of edges on shafts are not known yet.</p>
-<p>The target is V5R21. Other releases are untested. Parameters and formulas arrive as numbers, and a sketch on a face does not follow that face. There are no assemblies and no drawings.</p>
+<p>The target is V5R21. Other releases are untested. Parameters and formulas arrive as numbers, and a sketch follows its plane or face only where the writer knows the name of that face, as on most pads and pockets. There are no assemblies and no drawings.</p>
 <h2>Coming from another CAD program</h2>
 <p>A <a href="freecad-to-catpart.html">FreeCAD part keeps its sketches and features</a>. SolidCraft designs open as well. From anything else, export STEP and see <a href="step-to-catpart.html">whether the part can get a feature tree</a>.</p>
 <h2>Questions</h2>

@@ -19,10 +19,36 @@ const ready = (async () => {
 })();
 
 const calls = {
-  write({ plan }) {
-    py.globals.set('_in', JSON.stringify(plan));
-    const report = JSON.parse(py.runPython("raw, report = studio.write(json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+  write({ plan, route, picture }) {
+    py.globals.set('_in', JSON.stringify([plan, route || null])); py.FS.writeFile('/tmp/picture', picture || new Uint8Array());
+    const report = JSON.parse(py.runPython("raw, report = studio.pictured(*studio.saved(*json.loads(_in)), open('/tmp/picture', 'rb').read()); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
     return { bytes: py.FS.readFile('/tmp/out'), report };
+  },
+  solidPart({ data, name, called }) {
+    py.globals.set('_in', JSON.stringify([data, name, called]));
+    const report = JSON.parse(py.runPython("raw, report = studio.one_solid(*json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+    return { bytes: py.FS.readFile('/tmp/out'), report };
+  },
+  complete({ plan }) {
+    py.globals.set('_in', JSON.stringify(plan));
+    return JSON.parse(py.runPython('json.dumps(studio.complete(json.loads(_in)))'));
+  },
+  dimensions({ bytes }) {
+    py.FS.writeFile('/tmp/in', bytes);
+    return JSON.parse(py.runPython("json.dumps(studio.dimensions(open('/tmp/in', 'rb').read()))"));
+  },
+  change({ bytes, values, switches }) {
+    py.FS.writeFile('/tmp/in', bytes); py.globals.set('_in', JSON.stringify([values, switches || {}]));
+    const report = JSON.parse(py.runPython("raw, report = studio.changed(open('/tmp/in', 'rb').read(), *json.loads(_in)); open('/tmp/out', 'wb').write(raw); json.dumps(report)"));
+    return { bytes: py.FS.readFile('/tmp/out'), report };
+  },
+  solid({ bytes }) {
+    py.FS.writeFile('/tmp/in', bytes);
+    return JSON.parse(py.runPython("json.dumps(studio.solid(open('/tmp/in', 'rb').read()))"));
+  },
+  mesh({ bytes }) {
+    py.FS.writeFile('/tmp/in', bytes);
+    return JSON.parse(py.runPython("json.dumps(studio.shown(open('/tmp/in', 'rb').read()))"));
   },
   read({ bytes }) {
     py.FS.writeFile('/tmp/in', bytes);

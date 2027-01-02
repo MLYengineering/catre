@@ -1,0 +1,1151 @@
+{
+ "hypothesis": "H-207",
+ "catia_tested": false,
+ "note": "CATIA values are the archived readings of 29 December 2026, no new session",
+ "session2": {
+  "E01": {
+   "same_boundary": true,
+   "faces": 9,
+   "corners": 12,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 5,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    172131.416529423,
+    169021.239802369
+   ],
+   "centroid_mm": [
+    [
+     7.1e-15,
+     -8.1e-16,
+     8.123195119
+    ],
+    [
+     3.6e-15,
+     -2.4e-15,
+     8.180665345
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 8e-15,
+    "volume_error_mm3": 2.9e-11,
+    "centroid_error_mm": 4.4e-15
+   },
+   "layout": "K5.13",
+   "dimension": "pocket.radius",
+   "radius_mm": [
+    15.0,
+    18.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 1.5e-10,
+     "centroid_error_mm": 8.9e-15
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 2.9e-11,
+     "centroid_error_mm": 9.1e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 2.9e-11,
+     "centroid_error_mm": 9.1e-15
+    }
+   }
+  },
+  "E05": {
+   "same_boundary": true,
+   "faces": 9,
+   "corners": 12,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 5,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    177814.557639767,
+    177390.442631532
+   ],
+   "centroid_mm": [
+    [
+     0.171413029,
+     -0.101289517,
+     8.027270255
+    ],
+    [
+     0.224421685,
+     -0.132612814,
+     8.03570345
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 1.8e-15,
+    "volume_error_mm3": 2.9e-11,
+    "centroid_error_mm": 3.8e-15
+   },
+   "layout": "K13",
+   "dimension": "hole.diameter",
+   "radius_mm": [
+    7.0,
+    8.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 2.3e-10,
+     "centroid_error_mm": 5.8e-15
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.5e-10,
+     "centroid_error_mm": 6.4e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.5e-10,
+     "centroid_error_mm": 6.4e-15
+    }
+   }
+  },
+  "E08": {
+   "same_boundary": true,
+   "faces": 8,
+   "corners": 12,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 4,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    176736.991359585,
+    175983.009122724
+   ],
+   "centroid_mm": [
+    [
+     0.30659224,
+     -0.181168142,
+     8.0
+    ],
+    [
+     0.402162684,
+     -0.237641586,
+     8.0
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 1.8e-15,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 7.3e-15
+   },
+   "layout": "K14",
+   "dimension": "hole.diameter",
+   "radius_mm": [
+    7.0,
+    8.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 5.2e-10,
+     "centroid_error_mm": 6.6e-15
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 5.8e-11,
+     "centroid_error_mm": 6.6e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 5.8e-11,
+     "centroid_error_mm": 6.6e-15
+    }
+   }
+  },
+  "E09": {
+   "same_boundary": true,
+   "faces": 12,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 8,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    447942.256811898,
+    447596.681620003
+   ],
+   "centroid_mm": [
+    [
+     -0.022968844,
+     0.114844221,
+     12.532787587
+    ],
+    [
+     -0.026846919,
+     0.134234595,
+     12.534743072
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 1.3e-15
+   },
+   "layout": "K15",
+   "dimension": "hole.diameter",
+   "radius_mm": [
+    5.0,
+    6.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 6.4e-10,
+     "centroid_error_mm": 2.8e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 5.2e-10,
+     "centroid_error_mm": 3e-14
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 5.2e-10,
+     "centroid_error_mm": 3e-14
+    }
+   }
+  },
+  "E11": {
+   "same_boundary": true,
+   "faces": 12,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 8,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    447942.256811898,
+    447643.805509807
+   ],
+   "centroid_mm": [
+    [
+     -0.022968844,
+     0.114844221,
+     12.532787587
+    ],
+    [
+     -0.026317738,
+     0.131588691,
+     12.539476607
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 5.8e-11,
+    "centroid_error_mm": 5.4e-15
+   },
+   "layout": "K15",
+   "dimension": "hole.head_diameter",
+   "radius_mm": [
+    9.0,
+    10.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 6.4e-10,
+     "centroid_error_mm": 2.8e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 6.4e-10,
+     "centroid_error_mm": 2.8e-14
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 6.4e-10,
+     "centroid_error_mm": 2.8e-14
+    }
+   }
+  },
+  "E16": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    447094.026795429,
+    446679.336565155
+   ],
+   "centroid_mm": [
+    [
+     0.268771023,
+     0.162492285,
+     12.513702052
+    ],
+    [
+     0.329365547,
+     0.185852756,
+     12.519749273
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 1.3e-15
+   },
+   "layout": "K18",
+   "dimension": "hole1.diameter",
+   "radius_mm": [
+    5.0,
+    6.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6.1e-15
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 7.6e-10,
+     "centroid_error_mm": 2e-14
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 7.6e-10,
+     "centroid_error_mm": 2e-14
+    }
+   }
+  },
+  "E18": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    447094.026795429,
+    445209.071203275
+   ],
+   "centroid_mm": [
+    [
+     0.268771023,
+     0.162492285,
+     12.513702052
+    ],
+    [
+     0.396924946,
+     0.269026908,
+     12.513760065
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 3.3e-15
+   },
+   "layout": "K18",
+   "dimension": "hole2.diameter",
+   "radius_mm": [
+    5.0,
+    7.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6.1e-15
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 7.6e-10,
+     "centroid_error_mm": 3.1e-14
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 7.6e-10,
+     "centroid_error_mm": 3.1e-14
+    }
+   }
+  },
+  "E20": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    440967.921120929,
+    437857.744393875
+   ],
+   "centroid_mm": [
+    [
+     0.244898194,
+     0.111317361,
+     12.62022275
+    ],
+    [
+     0.246637747,
+     0.112108067,
+     12.674350465
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 8e-15,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 3e-15
+   },
+   "layout": "K19",
+   "dimension": "pocket.diameter",
+   "radius_mm": [
+    15.0,
+    18.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 0.0,
+     "centroid_error_mm": 2.9e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 5.5e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 5.5e-15
+    }
+   }
+  },
+  "E22": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    440967.921120929,
+    439082.965528775
+   ],
+   "centroid_mm": [
+    [
+     0.244898194,
+     0.111317361,
+     12.62022275
+    ],
+    [
+     0.482061072,
+     0.219118669,
+     12.620738858
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 5.8e-11,
+    "centroid_error_mm": 6e-15
+   },
+   "layout": "K19",
+   "dimension": "hole.diameter",
+   "radius_mm": [
+    5.0,
+    7.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 0.0,
+     "centroid_error_mm": 2.9e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6e-15
+    }
+   }
+  },
+  "E24": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    440967.921120929,
+    437857.744393875
+   ],
+   "centroid_mm": [
+    [
+     0.244898194,
+     0.111317361,
+     12.62022275
+    ],
+    [
+     0.246637747,
+     0.112108067,
+     12.674350465
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 8e-15,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 3e-15
+   },
+   "layout": "K20",
+   "dimension": "pocket.diameter",
+   "radius_mm": [
+    15.0,
+    18.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 0.0,
+     "centroid_error_mm": 2.9e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 5.5e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 5.5e-15
+    }
+   }
+  },
+  "E26": {
+   "same_boundary": true,
+   "faces": 11,
+   "corners": 16,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 7,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    440967.921120929,
+    439082.965528775
+   ],
+   "centroid_mm": [
+    [
+     0.244898194,
+     0.111317361,
+     12.62022275
+    ],
+    [
+     0.482061072,
+     0.219118669,
+     12.620738858
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 5.8e-11,
+    "centroid_error_mm": 6e-15
+   },
+   "layout": "K20",
+   "dimension": "hole.diameter",
+   "radius_mm": [
+    5.0,
+    7.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 0.0,
+     "centroid_error_mm": 2.9e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6e-15
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 6e-15
+    }
+   }
+  },
+  "E31": {
+   "same_boundary": true,
+   "faces": 25,
+   "corners": 40,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 21,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    409655.788771577,
+    410221.275449223
+   ],
+   "centroid_mm": [
+    [
+     -0.025031157,
+     -1.1e-15,
+     10.504839279
+    ],
+    [
+     -0.132519015,
+     -0.055139673,
+     10.504143362
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 0.0,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 4.9e-15
+   },
+   "layout": "K11",
+   "dimension": "pocket.A.radius",
+   "radius_mm": [
+    5.0,
+    4.0
+   ],
+   "catia": {
+    "pending_against_the_old_body": {
+     "volume_error_mm3": 5.8e-11,
+     "centroid_error_mm": 5e-14
+    },
+    "updated_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 3.6e-14
+    },
+    "restarted_against_the_forecast": {
+     "volume_error_mm3": 1.2e-10,
+     "centroid_error_mm": 3.6e-14
+    }
+   }
+  }
+ },
+ "native_height_pair": {
+  "same_boundary": true,
+  "faces": 23,
+  "corners": 32,
+  "radius_changed": 0,
+  "carrier_moved": 1,
+  "only_trim_changed": 6,
+  "untouched": 16,
+  "planes_turned": 0,
+  "corners_moved": 6,
+  "volume_mm3": [
+   342189.206325908,
+   430304.250733754
+  ],
+  "centroid_mm": [
+   [
+    -1.374926231,
+    -0.289013607,
+    12.959079936
+   ],
+   [
+    -1.093377337,
+    -0.142220823,
+    16.039066567
+   ]
+  ]
+ },
+ "open_cascade": {
+  "E01": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    3110.176728722,
+    0.0
+   ],
+   "expected_mm3": 3110.176727054,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E05": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    424.115008462,
+    0.0
+   ],
+   "expected_mm3": 424.115008235,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E08": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    753.982240313,
+    0.0
+   ],
+   "expected_mm3": 753.982236862,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E09": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    345.575191895,
+    0.0
+   ],
+   "expected_mm3": 345.575191895,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E11": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    298.451302251,
+    0.0
+   ],
+   "expected_mm3": 298.451302091,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E16": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    414.690230274,
+    0.0
+   ],
+   "expected_mm3": 414.690230274,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E18": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    1884.955596283,
+    0.0
+   ],
+   "expected_mm3": 1884.955592154,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E20": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    3110.176728722,
+    0.0
+   ],
+   "expected_mm3": 3110.176727054,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E22": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    1884.955596283,
+    0.0
+   ],
+   "expected_mm3": 1884.955592154,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E24": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    3110.176728722,
+    0.0
+   ],
+   "expected_mm3": 3110.176727054,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E26": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    1884.955596283,
+    0.0
+   ],
+   "expected_mm3": 1884.955592154,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "E31": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    0.0,
+    565.486677646
+   ],
+   "expected_mm3": 565.486677646,
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "saves_by_catia": {
+  "part of 68 faces, one bore": {
+   "same_boundary": true,
+   "faces": 68,
+   "corners": 104,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 64,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    85271.069722052,
+    85255.754457866
+   ],
+   "centroid_mm": [
+    [
+     0.004973727,
+     -0.749956477,
+     -0.004973727
+    ],
+    [
+     0.006771011,
+     -0.749956469,
+     -0.006771011
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 1.8e-15,
+    "volume_error_mm3": 0.0,
+    "centroid_error_mm": 1.3e-14
+   },
+   "radius_mm": [
+    [
+     3.0,
+     3.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "sleeve, its bore": {
+   "same_boundary": true,
+   "faces": 6,
+   "corners": 8,
+   "radius_changed": 2,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 2,
+   "planes_turned": 0,
+   "corners_moved": 4,
+   "volume_mm3": [
+    1229.478778344,
+    1132.069771128
+   ],
+   "centroid_mm": [
+    [
+     7.1e-15,
+     -6.4,
+     -1e-15
+    ],
+    [
+     7.1e-15,
+     -6.4,
+     -1.9e-15
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 9.5e-16,
+    "volume_error_mm3": 2.3e-13,
+    "centroid_error_mm": 1.1e-15
+   },
+   "radius_mm": [
+    [
+     1.25,
+     1.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "tube, outside and inside": {
+   "same_boundary": true,
+   "faces": 6,
+   "corners": 8,
+   "radius_changed": 4,
+   "carrier_moved": 0,
+   "only_trim_changed": 2,
+   "untouched": 0,
+   "planes_turned": 0,
+   "corners_moved": 8,
+   "volume_mm3": [
+    23577.652865191,
+    11117.311002891
+   ],
+   "centroid_mm": [
+    [
+     -9.9e-14,
+     -3.2e-14,
+     190.0
+    ],
+    [
+     -1.8e-14,
+     -2.3e-14,
+     190.0
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 2.7e-15,
+    "volume_error_mm3": 7.8e-11,
+    "centroid_error_mm": 1.5e-12
+   },
+   "radius_mm": [
+    [
+     20.0,
+     18.75
+    ],
+    [
+     19.5,
+     18.5
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "part of 51 faces, one axis, two bores": {
+   "same_boundary": true,
+   "faces": 51,
+   "corners": 86,
+   "radius_changed": 4,
+   "carrier_moved": 0,
+   "only_trim_changed": 4,
+   "untouched": 43,
+   "planes_turned": 0,
+   "corners_moved": 8,
+   "volume_mm3": [
+    48903.847666326,
+    49291.771527191
+   ],
+   "centroid_mm": [
+    [
+     -232.808958488,
+     -2.1e-13,
+     12.489621048
+    ],
+    [
+     -232.959745413,
+     -2.1e-13,
+     12.48970273
+    ]
+   ],
+   "forecast": {
+    "walls_as_named": true,
+    "corner_error_mm": 8.9e-15,
+    "volume_error_mm3": 7.3e-12,
+    "centroid_error_mm": 5.3e-15
+   },
+   "radius_mm": [
+    [
+     4.2,
+     3.15
+    ]
+   ],
+   "forecast_refused": null
+  },
+  "two cross bores through two walls": {
+   "same_boundary": true,
+   "faces": 14,
+   "corners": 40,
+   "radius_changed": 8,
+   "carrier_moved": 0,
+   "only_trim_changed": 4,
+   "untouched": 2,
+   "planes_turned": 0,
+   "corners_moved": 32,
+   "volume_mm3": [
+    13709.723562725,
+    13692.295546021
+   ],
+   "centroid_mm": [
+    [
+     -1.3e-08,
+     9.4e-10,
+     114.999999934
+    ],
+    [
+     3.1e-08,
+     -2.4e-09,
+     114.999999796
+    ]
+   ],
+   "radius_mm": [
+    [
+     1.2295,
+     1.7
+    ],
+    [
+     1.2295,
+     1.7
+    ]
+   ],
+   "forecast_refused": "wall is not cut square"
+  }
+ },
+ "open_cascade_saves_by_catia": {
+  "part of 68 faces, one bore": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    15.315264186,
+    0.0
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "sleeve, its bore": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    97.409007215,
+    0.0
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "tube, outside and inside": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    23577.652865192,
+    11117.311002891
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  },
+  "part of 51 faces, one axis, two bores": {
+   "valid": [
+    true,
+    true
+   ],
+   "old_to_new_mm3": [
+    0.0,
+    387.923860865
+   ],
+   "forecast_to_new_mm3": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "public_pairs": {
+  "pairs": 2855,
+  "paths": 807,
+  "counts": {
+   "another boundary": {
+    "all": 221
+   },
+   "not matched": {
+    "edge with other than two uses": 36,
+    "too many symmetries": 2
+   },
+   "not placed": {
+    "catalog: signature": 21,
+    "catalog: trailer": 3,
+    "curve is not one of the edge": 3,
+    "ellipse form": 1,
+    "great circle form": 1,
+    "history: body link": 3,
+    "history: scope version": 112,
+    "no allocation run, an older object stream": 596,
+    "no shown volumes": 583,
+    "reference width": 36,
+    "several shown volumes": 403,
+    "shell bits": 21,
+    "surface class 3d": 3
+   },
+   "same boundary": {
+    "both or only a trim": 23,
+    "only carriers that moved": 140,
+    "only radii": 5,
+    "same body": 577
+   },
+   "same stream": {
+    "all": 65
+   }
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "hypothesis": "H-216",
+ "catia_tested": false,
+ "shown": {
+  "graphs": 361,
+  "placed": 361,
+  "with freeform faces": 142,
+  "with freeform faces, without finding": 138,
+  "without finding": 355
+ },
+ "shown_faces": {
+  "cone": 217,
+  "cylinder": 5314,
+  "extrusion": 835,
+  "offset": 6,
+  "patch": 1058,
+  "plane": 6894,
+  "revolution": 50,
+  "rolling ball": 1198,
+  "ruled": 18,
+  "sphere": 357,
+  "torus": 2437
+ },
+ "faces_all_volumes": {
+  "cone": 798,
+  "cylinder": 49969,
+  "extrusion": 2853,
+  "offset": 12,
+  "patch": 6170,
+  "plane": 58344,
+  "revolution": 258,
+  "rolling ball": 4687,
+  "ruled": 48,
+  "sphere": 2480,
+  "torus": 27434
+ },
+ "place_open": {},
+ "free_loops": {
+  "True": 14028
+ },
+ "limits_from": {
+  "between samples": 3214,
+  "corner": 945,
+  "map": 238975,
+  "samples": 11451,
+  "space": 129056,
+  "station": 329565
+ },
+ "parameter_in_space": {
+  "first": {
+   "True": 226665
+  },
+  "second": {
+   "False": 46405,
+   "True": 40855
+  }
+ },
+ "cadmpeg": {
+  "reader": "cadmpeg 0.7.19+g5ca13d5d5291",
+  "bodies": 112,
+  "counts": {
+   "measured by both": 101,
+   "within 1e-6 of the volume": 94,
+   "volume.orientation-conflict": 2,
+   "aggregate.member-unavailable": 9
+  },
+  "largest_relative_difference": 0.00024,
+  "conflicts": [
+   {
+    "sha256": "358626639832",
+    "stored_signs_mm3": 208055.508911,
+    "face_sense": 207661.041051,
+    "loop_winding": 208055.5094
+   },
+   {
+    "sha256": "86cb6a3e0a57",
+    "stored_signs_mm3": 360886.647819,
+    "face_sense": 360492.173595,
+    "loop_winding": 360886.641944
+   }
+  ]
+ },
+ "open_cascade": {
+  "built": 17,
+  "valid": 17
+ },
+ "survey": "see state/h206.json",
+ "distinct_edges": {
+  "all": 85158,
+  "first and second curve have different parameters": {
+   "None": 13871,
+   "True": 30615
+  },
+  "parameter on the first curve stated too": {
+   "None": 26304,
+   "True": 58854
+  }
+ }
+}

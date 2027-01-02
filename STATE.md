@@ -8,7 +8,9 @@ The January work through #125 and the [H-223 reader comparison](formats/h223.md)
 
 **What native parts show, [one page of rules](docs/PATTERNS.md), H-187 to H-194.** 2,006 public designs of 53 producers, R19 to R34, read row by row, and 2,425 pairs of saves. Rules for references, rows per kind, the empty part, adding a feature, names of faces and edges, 25 feature recipes, constraints and unbuilt features, each with a command. Offline. Open and native only: a feature that was never built, which CATIA hardly ever saves. The [H-196–198 branch](https://github.com/MLYengineering/catre/blob/bbbb39763db0e4255a801c4ccd53d85e84d907c3/docs/PATTERNS.md) covers combinations, sketch content and placement. Rebuilding public parts from their tree remains open.
 
-**catre CAD, [H-201](formats/h201.md).** [A parametric CAD program in the browser](docs/CAD.md) writes whole designs of pads, pockets and holes as CATParts. Simple centered plates are complete. All other parts are a feature tree marked as not built, which no CATIA has opened. Its modeller gives the volumes CATIA measured on 18 native specimens in two states. [H-212](formats/h212.md) adds shafts, grooves, fillets, chamfers, shells, mirrors, rings, threads and countersunk holes from the recipes of public parts. The next native session has to show a second Pad, a negative second limit, sketches on YZ and ZX, one Shaft, one EdgeFillet and one CircPattern alone, and one whole design.
+**catre CAD, [H-201](formats/h201.md).** [A parametric CAD program in the browser](docs/CAD.md) writes whole designs of pads, pockets and holes as CATParts. Simple centered plates are complete. All other parts are a feature tree marked as not built, which no CATIA has opened. Its modeller gives the volumes CATIA measured on 18 native specimens in two states. [H-212](formats/h212.md) adds shafts, grooves, fillets, chamfers, shells, mirrors, rings, threads and countersunk holes from the recipes of public parts. The next native session has to show a second Pad, a negative second limit, sketches on YZ and ZX, one Shaft, one EdgeFillet and one CircPattern alone, and one whole design. [H-224](formats/h224.md) adds rows along X or Y as RectPattern, further bodies with Add and Remove, offset and angled planes, and sketches that follow a plane or a flat face. Of 823 public designs 189 open completely, 177 of them with the right solid as far as it can be checked, and 42 more are imported solids. 5 opened that noon. [The count, every message and its state](docs/READING.md). Next offline: to which side `AxialSens` turns, kept in a record, then faces of holes and shafts.
+
+**The stored body, [H-206](formats/h206.md), [H-207](formats/h207.md) and [H-216](formats/h216.md).** `python3 -S -m tools.brep206 PART` reads the visible solid of an R21 part from CGMGeom alone: shells, faces, loops, edges and vertices in mm with their bytes, or the reason why not. Orientation follows from stored signs in every volume that reads, freeform faces included. All 361 visible native bodies with a readable boundary are placed, 355 without a finding. `tools/radius207` forecasts a radius edit from the old body and matches two boundaries as oriented maps. `tools/older233` reads the older streams by translating them, 1,039 of 1,050 volumes of A8/B5 and 3,301 of 3,306 of E5 ([H-233](formats/h233.md)). [H-240](formats/h240.md) opens every form from R6 on with one call and names the shown volumes, 26 of 1,266 parts stay closed and 2,138 of 2,156 shown volumes are placed. [How a program uses it](docs/STORED-SOLIDS.md). The short records of later files read too. Next: the history of 100 parts, which names the row of a solid.
 
 **Package A, [H-149](formats/h149.md).** The propagation of H-102 predicts the pending mark exactly in 23 of 28 native features. Written into CATIA's built save it gives CATIA's pending specification byte for byte in 21. All 32 pairs exist as pending parts with the solid of the original. Open: a session that opens them, the extra reference of a sketch constraint, sketch geometry, limit types and integers.
 
@@ -124,10 +126,105 @@ wire on eight edges, versus three with the wrong corner.
 **One rounded CATPart, [H-184](formats/h184.md).** The riser now has a
 Pad, four positioned Holes and 17 offline dimensions. It survives the
 two predicted edits and a return through STEP. It is separate from the
-two STEP groups. Next distinguish a true line–arc tangent constraint
-from eight coincident point pairs using the kinked control. The writer
-recomputes tangent points. CATIA edit, Update, save and fresh-session
-reopen remain open for this design.
+two STEP groups. The writer recomputes tangent points. CATIA edit,
+Update, save and fresh-session reopen remain open for this design.
+
+**Line–arc tangency, [H-185](formats/h185-tangency.md).** The R21 development
+sample gives 39 direct type 36 pairs, including 26 smooth joins.
+With the H-183 reader these counts increase to 67 and 51 respectively.
+Two smooth joins use different endpoint handles. Matching the constraint
+code alone would also admit 16 other cases. The [pending sketch check](formats/h185-tangency.md#checking-the-pending-writer-from-112)
+matches all eight smooth joins and only six on the kink with #112.
+With [#116](https://github.com/MLYengineering/catre/pull/116), all four
+pending controls mark the solver stale and open the list reference.
+The shared versions retain the deleted constraint's last seen ID.
+Check the operand after native Update and save.
+
+**Interior slot edit, [H-242](formats/h242.md).** A19 adds one
+complete NEMA 23 stand-off to M5.14, reaching 18/61 targeted STEP
+inputs offline. Eleven Holes precede five slot Pockets. Narrowing
+slot 3 by 1 mm preserves the first fourteen stored results and adds
+403.314129 mm³ to each remaining result. All 85 stages across five
+states and five placed exports agree with separate solids. Native
+edit, Update, save and fresh reopen remain unverified for this design.
+
+**Multiple slots, [H-238](formats/h238.md).** M5.14 transfers the
+whole A27 and A18 plates, taking the targeted sample to 17/61.
+The editor changed the last width without STEP. All 36 stored stages
+and four placed exports agree with separate solids. The default
+spline fit exceeded the A18 volume threshold. Using exact cylindrical
+trims for these parts passes the same limits. No native verdict.
+
+**Variable sharp profiles, [H-231](formats/h231.md).** The same M5.13
+writer now handles convex Pads with five to eight straight sides and
+one to seven through Holes. A14 and A15 take the selected STEP sample
+to 15/61 whole offline transfers. A16 is a repeat. On A15 choosing
+the wrong diagonal changes 320 mm³ in total even when mass, centroid
+and bounds match. The separate sewn-shell check still fails strict
+bounds on 34/40 stages. No native run for these parts.
+
+**Longer Hole series, [H-228](formats/h228.md).** A29, A28 and A16
+keep five, seven and five through Holes respectively. All three pass
+separate first- and last-bore edits offline. The last edit preserves
+all earlier CGM records. All 40 stored stages agree with independent
+construction. The additional sewn surface comparison still fails the
+box test on 38. A synthetic wrong sketch passes 42 numerical fits.
+The three targeted cases bring the H-221 sample to 13 transfers out
+of 61. Native editing and wide display support remain unverified in CATIA.
+
+**Oblique edges, [H-222](formats/h222.md).** M5.13 reconstructs the
+gripper jaw and encoder plate as six-line Pads and positioned Holes.
+The two original parts, two smaller bores and two moved vertices all
+agree with separate controls, also after STEP export. cadmpeg matches
+144 relations and 72 endpoints. The additional H-206 comparison agrees
+in material but fails the strict box check on 11 of 24 stages.
+Two known refusals bring the H-221 sample to ten offline transfers.
+Native regeneration remains open.
+
+**Whole STEP transfer, [H-221](formats/h221.md).** Eight of 61
+public components from 19 projects complete an offline edit. One
+of 51 initial files and seven of ten directed discoveries pass.
+Both eight-turn mounts come from one additional family. All 48
+filleted stage checks and 128 ordered tangent pairs agree. H-206
+leaves no material difference in 16 states. Its strict box check
+still fails in 14. A straight spline already carries the 10⁻⁷ mm
+expansion before sewing. No new native session.
+
+**Stored back plate, [H-218](formats/h218.md).** M5.12 builds the
+nominal Pad, two inside turns and four through Holes from the prior
+specification alone. All 20 saved stages of four states agree with a
+separate filleted solid. All 16 tangencies, 500 display triangles and
+244 normals read in each. Editing one inside radius from 20 to 18 mm
+removes 81.548698 mm³. H-206 sews the final surface trims, but its
+bounding box fails the strict check against the exported STEP. The
+original STEP fit and native acceptance remain open.
+
+**Transfer to a second part, [H-215-transfer](formats/h215-transfer.md).**
+The full importer refuses the SuperAntennaz back plate. The experimental
+Studio bridge keeps two inside and six outside turns, rank 88/88 and
+all 16 ordered tangent pairs in three nominal states. The known reverse
+edit reproduces the four diameter changes in the fitted model. The
+strict volume check on the original recut fails despite two empty
+Boolean differences. The unbuilt file alone supplies no verified geometry.
+
+**Constrained Pad outline, [H-214](formats/h214.md).** The opt-in
+`--rounded --constrain-outline` path adds four directions and four
+distances. The H-191 reader finds rank 60 of 60 on the Pad sketch
+in five states of one riser. Giving a square two width constraints
+instead of width and length fits all 36 relations but loses one rank.
+The reader rejects it. All 19 dimensions return through STEP.
+Neither the complete part nor the auxiliary Hole sketches have
+a native solver verdict for this layout.
+
+**Complete tangent profile, [H-200](formats/h200.md).** The opt-in
+rounded importer preserves eight tangencies, eight ties and four
+driving radii through both edits. All 17 dimensions return through
+STEP. cadmpeg matches 32/32 ordered pairs across four states of one
+design. A repeated pair leaves eight smooth contacts at seven distinct
+joins. Two calculations leave [eight local freedoms](formats/h200.md#eight-remaining-freedoms)
+in the H-200 layout. H-214 supplies the additional drivers. The
+synchronized riser and the pending K14 comparison are separate cases.
+Neither has a native solver result.
 
 **Session 2 follow-ups, in their original order.** A: done offline as far as scalar parameters go, see above. B: retest the catalog candidate in the next authorized session. C: the two usage counts of `DOC_4`. D: make a save that CATIA warned about visible to the reader, and let `saved122` read Hole layouts. E: a faithful byte copy in the macro, a pattern specimen that shows its edit, an honest duration. F: a second, authorized installation. [Work packages](docs/NATIVE-RUN-2.md#work-packages).
 
@@ -324,6 +421,13 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 [H-120](formats/h120.md) solves the same shaft sketch and wire in memory. Increasing the axial length by 1 mm moves points 38 and 40, including changes to unreported line 43. Eight revolved wire models agree with separate cylinder and cone models. This leaves the native solid and display unchanged.
 
+## Built features and a judge of rebuilt solids
+
+* [H-226](formats/h226.md) says what each stream holds once a feature is built. `tools/built226.py` finds the gap in every catre CAD part and in E29, and none in K5.13, L1, K14, K18 and K20. Of 1,576 up-to-date public parts it flags 81.
+* The smallest next native case is made: L1 and L2 with only their stored solids written by `tools/body232.py` ([note](formats/h232-l1.md), `python3 -m tools.swap232 write IN OUT`). CATIA opened, updated and saved the plain L1 and L2 in the first session and kept their solids. It did not edit them there, so plain L1 and its height edit belong in the same session. The [ring](formats/h232.md) is written and being mended after its check.
+* [H-234](formats/h234.md) compares a rebuilt solid with the displayed mesh by its corners. At e030bcc catre CAD opened 169 of 823 public designs completely. 139 have the right solid, 25 a wrong one, 5 no verdict.
+* A feature is switched off in two ways, `NewActivity` 0 or the own `Activity` at 1 ([H-193](formats/h193.md#another-reading)).
+
 ## Next work
 
 **Native priority.** The [combined test](docs/ROADMAP.md#next-combined-test) starts with transport of a CATIA-created part. The six incomplete copy trials give no verdict on the edit. Keep generated plates and Studio trees separate.
@@ -336,8 +440,19 @@ records the first refusal. [H-165](https://github.com/MLYengineering/catre/blob/
 edits on 394 public inputs. Native transport still comes first.
 [M5](docs/M5.md) and [M6](docs/M6.md) cover eight operation sequences
 in fourteen layouts. [H-168](formats/h168.md) closes the offline
-through Hole case inside a Pocket. Next check a [blind end at fixed
-Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
+through Hole case inside a Pocket. [H-180](formats/h180.md) checked
+the blind end at fixed Z offline. [H-200](formats/h200.md) completes
+the tangent constraint build offline. [H-214](formats/h214.md) drives
+the signed outline. [H-218](formats/h218.md) builds the fitted
+eight-turn plate and its display. [H-221](formats/h221.md) isolates
+the box effect and transfers that writer to two more mounts.
+[H-222](formats/h222.md) adds two oblique parts.
+[H-228](formats/h228.md) extends both routes to seven Holes.
+[H-231](formats/h231.md) varies the number of sharp sides.
+[H-238](formats/h238.md) combines straight slots with rounded stock and seven Holes.
+[H-242](formats/h242.md) combines polygonal stock, eleven Holes and five slots.
+Next [allocate references across slotted and unslotted stock](docs/ROADMAP.md#next-offline-build)
+and check A20 with thirteen Holes alongside A19, A18 and A27.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 

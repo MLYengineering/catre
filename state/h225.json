@@ -1,0 +1,214 @@
+{
+ "hypothesis": "H-225",
+ "catia_tested": false,
+ "released": false,
+ "parts": {
+  "B1": {
+   "bytes": 51112,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "B2": {
+   "bytes": 51112,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "B3": {
+   "bytes": 51112,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C1": {
+   "bytes": 40761,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C2": {
+   "bytes": 48667,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C3": {
+   "bytes": 47804,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C4": {
+   "bytes": 55524,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C5": {
+   "bytes": 42352,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "C6": {
+   "bytes": 51810,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "A0": {
+   "bytes": 53027,
+   "sha256": "56c9e99ace85b32b0da38360e3ffe0394ffaaaf83d86a4a300edafbcc465f45d",
+   "findings": [
+    "display232: 2 faces with the other side"
+   ],
+   "opens_as_asked": true
+  },
+  "A1": {
+   "bytes": 53065,
+   "sha256": "76486989ca8ecb8306a1f33586c43d219db5ce4e516b3c5503b3b6f63b190960",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "A2": {
+   "bytes": 63246,
+   "sha256": "64d284cd466c09fca52ec9f388ce664b3eb438b6029d3bdd84f5f69c483730f7",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R1": {
+   "bytes": 52989,
+   "sha256": "ff5688219d8eb01e737ab689137f589a0da30390a54fee7dca16d5edbaafd473",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R2": {
+   "bytes": 54289,
+   "sha256": "be8822fe05664f0ae8e0ed2bf82fb22f3d18948399fcad34dbd73d92d2964811",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "R3": {
+   "bytes": 45739,
+   "sha256": "8a23d0fd64691e148dff90af45684a29cf052668c190d43a8e101fc81b4a8f78",
+   "findings": []
+  },
+  "R4": {
+   "bytes": 45739,
+   "sha256": "7f0a9805ec207379027440bacdde95d24399d5988d1cc42bbc52b52aaf4826fc",
+   "findings": []
+  },
+  "F1": {
+   "bytes": 45889,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "F2": {
+   "bytes": 45889,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "F3": {
+   "bytes": 45896,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "I1": {
+   "bytes": 40267,
+   "sha256": "601bbc7a5623c88456a555b5b8302f80019c4950219454485aa0de2f6a992176",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "I2": {
+   "bytes": 55698,
+   "sha256": "efa0bd13b0555de4a080c400b5880c1ab8e77f66799747b2134d37e72fa9d191",
+   "findings": [],
+   "opens_as_asked": true
+  },
+  "H1": {
+   "bytes": 53580,
+   "reads_back": true,
+   "recipes": [
+    "('new', '.TypeObject', '', 'a row HoleCounterDrilledType that the recipe does not have')",
+    "('new', 'the feature', 'Type', 'holds 4')"
+   ],
+   "inputs_off_the_rule": 0
+  },
+  "H2": {
+   "bytes": 53112,
+   "reads_back": true,
+   "recipes": [
+    "('new', '.TypeObject', '', 'a row HoleTaperedType that the recipe does not have')",
+    "('new', 'the feature', 'Type', 'holds 1')"
+   ],
+   "inputs_off_the_rule": 0
+  },
+  "P1": {
+   "bytes": 60750,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "P2": {
+   "bytes": 60750,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "M1": {
+   "bytes": 302428,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D1": {
+   "bytes": 53295,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D2": {
+   "bytes": 48337,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D3": {
+   "bytes": 62815,
+   "reads_back": true,
+   "recipes": [
+    "('rule', '', 'seed', 'Item is the feature whose result comes in')"
+   ],
+   "inputs_off_the_rule": 0
+  },
+  "D4": {
+   "bytes": 53044,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D5": {
+   "bytes": 51997,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D6": {
+   "bytes": 53076,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  },
+  "D7": {
+   "bytes": 52592,
+   "reads_back": true,
+   "recipes": [],
+   "inputs_off_the_rule": 0
+  }
+ },
+ "without_sha256": "these parts get a new identity each time they are built, so no two builds are the same bytes"
+}

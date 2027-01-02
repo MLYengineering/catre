@@ -35,3 +35,9 @@ for (const [name, d] of Object.entries(EXAMPLES)) test(`"${name}" goes to SolidC
   const K = new Kernel(oc), doc = { name, parameters: d.parameters, features: structuredClone(d.features) }, want = K.volume(K.build(doc).state.body.shape), { bytes } = await write(K, doc, n => K.build(doc, n)), r = await open(bytes); near(r.volume, want); assert.deepEqual(r.notes, []);
   const j = JSON.parse(new TextDecoder().decode((await unzip(bytes)).get('document.json'))); assert.ok(j.features.every((f, i) => f.id === i + 1)); for (const f of j.features) if (f.type === 'sketch') for (const c of f.sketch.curves) for (const k of ['a', 'b', 'c']) if (c[k] !== undefined) assert.ok(f.sketch.points[c[k]]);
 });
+test('a shell opens every piece of a face that was divided', async () => {
+  // A part that was read names both pieces at once. The room below is 23 x 38 x 9 on each side and 12 x 38 x 2 below the slot.
+  const { toFeatures } = await lib('plan'), rect = (a, b, c, d) => ({ points: [[a, b], [c, b], [c, d], [a, d]], edges: [['line'], ['line'], ['line'], ['line']] }), K = new Kernel(oc);
+  const doc = { name: 'T', parameters: [], features: toFeatures({ name: 'T', operations: [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: rect(0, 0, 60, 40) }, { kind: 'pocket', name: 'K', plane: 'XY', from: 4, to: 10, profile: rect(25, -1, 35, 41) }, { kind: 'shell', name: 'S', inside: 1, outside: 0, faces: [{ feature: 'A', face: 'end' }] }] }) };
+  const made = await write(K, doc, n => K.build(doc, n)); near((await open(made.bytes)).volume, 24000 - 2400 - 2 * 23 * 38 * 9 - 12 * 38 * 2);
+});

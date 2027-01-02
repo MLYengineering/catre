@@ -13,6 +13,8 @@ a second program, written without the first, came to the same result.
 
 **Applying the rules on 1 January.** The original observations below describe the generators at the time of each study. [H-208](../formats/h208.md) now remaps catalogue numbers and repairs the older body result. The [Studio update](https://github.com/MLYengineering/catre/commit/238fa26) adds the two display fields for diameter constraints. Keep historical fixtures separate from freshly generated outputs. [Check both sides of a conversion](../examples/interop/README.md#hole-position-before-and-after-conversion).
 
+Building the CAD program? [Every rule by operation](FOR-CAD.md), with how well it is known.
+
 ## References between objects · H-187, checked
 
 1. In front of a synchronized input stands the highest identifier among the objects it names, also for a list. For a field of another object it is the number in front of that field.
@@ -73,7 +75,7 @@ From 2,425 pairs of saves in which a designer changed a public part.
 3. `ResultIN` of the new feature leads to (feature before, `ResultOUT`), also if it came first in its donor. Inserted in the middle, the one behind is led to the new one.
 4. `CurrentFeature` of the part leads to the new feature: 203 of 216.
 5. New and changed rows get identifiers above all others and a second no earlier than the latest in the part. Serials go on from the count.
-6. Switching a feature off is `NewActivity` 0 and nothing else. Removing one leads the feature behind it to the result before.
+6. A writer switches a feature off with `NewActivity` 0, adds 1 to the number in front of it, and changes nothing else. [The count](../formats/h189.md#the-count-of-switches) starts at 1020. A reader needs a second form: where `NewActivity` is unset, the feature's own Boolean under `Activity` decides. 1 is off, 0 and 2 are on. All 120 features with a 1 hold `_MechModInactiveResultOUT`, none of the 5,507 others does, and none of 56 such Pads is in the stored mesh ([H-193](../formats/h193.md#another-reading), one producer so far). Removing one leads the feature behind it to the result before.
 7. Display entries exist for sketch rows, not for features, parameters, limits or solids.
 
 ## Names of faces and edges: fillet, chamfer, sketch on a face · H-190, grammar checked
@@ -124,13 +126,67 @@ carry over to other producers.
 3. `Rev` 0 grows the first limit to the side of the sketch normal, 1 to the other: 271 of 275 against the stored solid. Mirrored extent: `SymRel` holds 2, the second length names it in `Valby` and has no driving row. `Sym` stays 0.
 4. **Shaft, Groove:** first angle 360, second 0, both driven. `Axis` is unset only if the sketch has a centre line.
 5. **EdgeFillet, Chamfer:** the first ribbon holds the size, each ribbon names one edge. Chamfer `Mode` 1 is length and angle, 0 two lengths.
-6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the first, 3 for a place switched off. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
+6. **Patterns:** `Site.Posj` is the two counts and then −1 for each place but the seed's, 3 in a few. A copy stands at a 3 too, in 8 of 8 designs decided by the stored solid ([H-199](../formats/h199.md)). The first reading, a place left empty, was wrong. Neither `Item` nor `ListSpec`: the solid so far is repeated. A full turn has `CompleteCrown` 1 and a relation that computes the step.
 7. **Bodies:** a boolean holds one body in `ToolList`. In a `HybridBody` the boolean owns that body, in a `MechanicalTool` the part keeps it.
 8. **Hole:** `StartLimit.OffsetFromSurface` is always there, 3,315 of 3,315, and missing in our eight. `BottomType` is 2 when the hole ends at something.
 
 With these kinds 926 of 1,028 public designs are covered by kind, with Pad,
 Pocket and Hole 278. Only 152 of them name no face, edge or corner, so the
 names of H-190 are needed for nearly everything.
+
+## Combinations: bodies, booleans, patterns · H-196, chain checked
+
+`python3 -m tools.combine196 check PART` reports broken combinations. [Counts](../formats/h196.md).
+
+1. **A body is a chain.** Each feature takes the result of the one before it in the list, 6,538 of 6,539. Surface operations in the list (`GSMLoft`, `GSMTranslate` and their like, never a sketch) are links of the same chain. Put in the middle: lead the next one to it and touch nothing further behind.
+2. **Work object:** only `CurrentFeature` and the display say where it is. Features behind it stay listed, chained and built, and `ResultOUT` of a `MechanicalTool` stays at the last solid.
+3. **Boolean:** the host's result first, the other body second. `ToolList` holds exactly one body, with a chain of its own. No body is taken twice, the main body never. 364 of 364.
+4. **Bodies side by side are normal:** 1,860 further bodies with a solid are taken by no boolean, 364 are.
+5. **Pattern of one feature:** `Item` and no copies. **Of several:** `ListSpec`, and in `GenerTool` a full copy of each, place by place. Each copied row names its original. Inside a copy links stay in the copy.
+6. **Order of copies:** all features of one place, then the next place. Doing one feature at all places first gives another solid where a pad and a pocket overlap.
+7. **Mirror** in R19 to R21: a list with copies, also for one feature. Both sketch directions are mirrored and `Rev` turned round.
+8. A mesh hangs on the last feature, never on its `Solid`: 1,062 of 1,062. Our parts hang it on the `Solid`.
+
+## Sketch content: splines, construction, islands · H-197, lines checked
+
+`python3 -m tools.sketch197 -h`. The module turns a native sketch into
+entities and constraints of the solver of catre CAD and lists what has no word
+there: every element in 5,515 of 5,662 sketches, everything in 4,063.
+[Numbers of each element](../formats/h197.md).
+
+1. Line: x, y, dx, dy, t0, t1, 1. Arc: x, y, turn, r, t0, t1, s, against the clock for s 1. Ellipse: x, y, turn, r1, r2, t0, t1, s. The start point lies at t0, the end at t1.
+2. **A spline is fixed by its points:** degree 5, parameter the sum of the chords, continuous up to the fourth derivative, third and fourth zero at both ends. Found again in the stored solid for 28 of 30 curves. A cubic through the same points lies up to some percent of its length beside it.
+3. First byte of `MngFlgs`: 02 construction, 01 centre line, 80 the point of a Hole.
+4. `Sense` times the last number of `DataBloc` makes every outline run against the clock, islands too.
+5. A Pad or Pocket takes the whole sketch. An outline inside another is a hole. To choose outlines, CATIA uses a `MultiPad` with one `ExtrusionDomain` each.
+6. A slot or hexagon is lines, arcs and constraints, nothing of its own.
+7. Gaps between curves stay below 1e-6 mm in nearly all native sketches.
+
+## A built feature · H-226, checked and corrected
+
+What a file holds once CATIA has built a feature. `python3 -m tools.built226 PART` looks for each of these.
+
+1. **Adding is appending.** In 23 of 25 clean pairs of saves every older result and cell of `CATMFBRP` stays as it was, only the old solid is no longer marked as shown. New tags of `CGMGeom` lie above all older ones.
+2. **Three streams carry the design:** the specification, the stored solid after every step, and the history. All others name or repeat what is in them, and have to be written too. `CATSeeBodyCont` names the tags of shown bodies, `CATDocumentProperty` needs a place for the type of every row.
+3. **Two results for each Pad, Pocket, Hole, Shaft and Groove:** its tool, and the `Solid` made from the tool and the solid before. An edge feature has only the `Solid`.
+4. **A type without a place in the catalogue** is the one known suspect for a part CATIA would not update (E29, [H-151](../formats/h151.md)).
+5. **The outlines stored with the solid count.** CATIA rebuilt from them in A2 and A3 of the [second session](NATIVE-RUN-2.md), not from the rows.
+
+## Is a rebuilt solid the right one? · H-234, adjusted on the parts it is measured on
+
+Do not compare volumes with CATIA's mesh: it may show a circle as an octagon. Its corners lie exactly on the faces. So ask whether all corners are on the skin, whether the corners of each triangle share a face, and whether every sharp edge has corners. Where the mesh is closed, also whether every face holds a triangle and the volume is right but for the chords. `judge` in `tools/cad/shown.mjs`, [note](../formats/h234.md).
+
+## Placement · H-198, reference planes checked
+
+`python3 -m tools.place198 sketch --plane zx --offset 20` prints what to store,
+`check PART` compares rows with the stored solid. [Formulas](../formats/h198.md).
+
+1. **A sketch point (x, y) lies at o + x h + y v.** `DataBloc` holds h, v, o, the normal is h × v. The stored geometry has that plane in 4,765 of 4,765.
+2. New sketch on any plane: o is the part origin dropped onto the plane, v is z dropped onto it, h = v × n. On a level plane h is +x. On tilted supports that held for only 151 of 200: write your own h and v there.
+3. Offset plane: p + d n. With `Orientation` 1 it is p − d n, and the normal stays.
+4. Angled plane: the normal turned about the line by the right-hand rule.
+5. **A sketch on a face looks out of the material. A plane offset from a face looks into it.** So the distance turns its sign between the two.
+6. Sketches that were moved or turned, and most that place a Hole, have numbers nobody can derive. Read them, and keep them.
 
 ## Sketch constraints and dimensions · H-191, kinds checked in a sample
 
@@ -175,8 +231,37 @@ with `--reference` for a reference dimension. `check PART` judges a part.
 4. A sketch CATIA never solved holds fixed start numbers in its references, all open. [The list](../formats/h193.md#a-sketch-that-was-never-solved).
 5. A failed update leaves a field `__UpdateError`. Read it after a native test before asking what went wrong.
 
+## The whole tree, rebuilt · H-199, checked and corrected
+
+`python3 -m tools.rebuild199 read PART` gives the document of the CAD program,
+or says why not. From the rows alone 652 of 749 public designs give the solid
+CATIA stored, 643 of them held against the exact solid in the file. It decides the senses the recipes left open: sides of Pads,
+Pockets and Holes, uneven chamfers, directions of patterns.
+[Counts and the designs against](../formats/h199.md). The rules by operation,
+for whoever writes parts, stand in [one table](FOR-CAD.md).
+
+## Parameters and formulas · H-246
+
+`python3 -m tools.formulas246 PART` computes each formula and says what does not agree.
+CATIA computes in metres and radians: 45,523 of 45,529 give the stored number.
+A bare number beside a length is in metres, so always write `5mm`. A formula that
+is on is named by its result in `Valby`, one that is off never.
+[Rows, texts and states](../formats/h246.md).
+
+## What a pattern repeats · `DesignIntent`
+
+With 0, the common form, each copy takes away only the piece that the Hole or
+Pocket itself cut. With 1 it cuts anew with the whole tool.
+[Five designs decide](../formats/h196.md), three producers.
+
+## A curve without a shape · look at the stored sketch
+
+Curves taken from a face, from another feature or frozen hold only where they
+begin and end. CATIA keeps the finished sketch in `CGMGeom`, in the coordinates
+of the sketch, with [every one of these curves](../formats/h248.md). 64 of 65
+were found, 18 designs of 8 producers.
+
 ## Coming
 
-Combinations and bodies (H-196), sketch content (H-197), placement (H-198),
-and the test of all of it: public parts rebuilt from their feature tree alone
-and compared with the geometry CATIA stored in them (H-199).
+Names of faces on Holes, Shafts and Grooves (H-213), and whole files with
+every result stored (H-232, [the ring](../formats/h232.md)).

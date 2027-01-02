@@ -4,6 +4,7 @@
 import { add, sub, mul, dot, cross, unit, dist, PLANES, frameFor, to2, to3 } from './geom.js';
 import { table, curve, regions } from './profile.js';
 import { evaluate, scopeOf } from './expr.js';
+import { wordOf, spanOf, rimOf } from './solver.js';
 import { unzip, zip } from './zip.js';
 import { THREADS } from './features.js';
 
@@ -97,12 +98,14 @@ export async function read(K, bytes) {
         case 'mirror': { if (f.bodies?.length && f.features?.length) no('a mirror of bodies and features is not read yet'); const fr = plane(f.plane), q = support(fr, list); if (f.bodies?.length && !f.combine) notes.push(`${f.name}: the mirrored body joins the part here`); list.push({ ...base, type: 'mirror', plane: q.id, features: repeated(f.features) }); break; }
         case 'pattern': {
           const p = f.pattern; only(f, 'faces', 'components', 'occurrences'); only(p, 'skip', 'skip_members', 'spacing_list1', 'spacing_list2', 'reference1', 'reference2', 'copy_at_end1', 'copy_at_end2'); if (p.alignment && p.alignment !== 'identical' && p.alignment !== 'forward') no('a pattern to both sides is not read yet');
-          if (p.type === 'rectangular') { if (p.extent1 || p.extent2) no('a pattern over an extent is not read yet'); const a = way(p.dir1), b = p.dir2 && p.count2 ? way(p.dir2) : null; list.push({ ...base, type: 'rectpattern', features: repeated(f.features), dir1: a.letter, flip1: a.flip !== !!p.reversed, count1: E(p.count1), step1: E(p.spacing1), dir2: b?.letter || '', flip2: b ? b.flip !== !!p.reversed2 : false, count2: b ? E(p.count2) : 1, step2: b ? E(p.spacing2) : 20 }); }
-          else if (p.type === 'circular') { const a = way(p.axis), o = place(p.origin); if (Math.hypot(...cross(o, LETTER.find(l => l[0] === a.letter)[1])) > 1e-9) no('a circular pattern about a shifted axis is not read yet'); const g = E(p.angle); list.push({ ...base, type: 'circpattern', features: repeated(f.features), axis: a.letter, count: E(p.count), mode: 'full', angle: a.flip !== !!p.reversed ? minus(g) : g }); }
+          if (p.type === 'rectangular') { if (p.extent1 || p.extent2) no('a pattern over an extent is not read yet'); const a = way(p.dir1), b = p.dir2 && p.count2 ? way(p.dir2) : null; list.push({ ...base, type: 'rectpattern', specs: true, features: repeated(f.features), dir1: a.letter, flip1: a.flip !== !!p.reversed, count1: E(p.count1), step1: E(p.spacing1), dir2: b?.letter || '', flip2: b ? b.flip !== !!p.reversed2 : false, count2: b ? E(p.count2) : 1, step2: b ? E(p.spacing2) : 20 }); }
+          else if (p.type === 'circular') { const a = way(p.axis), o = place(p.origin); if (Math.hypot(...cross(o, LETTER.find(l => l[0] === a.letter)[1])) > 1e-9) no('a circular pattern about a shifted axis is not read yet'); const g = E(p.angle); list.push({ ...base, type: 'circpattern', specs: true, features: repeated(f.features), axis: a.letter, count: E(p.count), mode: 'full', angle: a.flip !== !!p.reversed ? minus(g) : g }); }
           else no(`a pattern of the kind ${p.type} is not read yet`); break;
         }
         default: no(`${String(f.type).replace(/_/g, ' ')} is not read yet`);
       }
+      // SolidCraft repeats one feature at all places, then the next. Here all features of one place come first.
+      const last = list[list.length - 1], rows = last?.features?.length > 1 && K.apart([...out, ...list], parameters, last); if (rows) { list.pop(); rows.forEach(q => { q.name = unique(q.name); list.push(q); }); notes.push(`${f.name}: one pattern for each of its features, because SolidCraft repeats them one after the other`); }
       const keep = out.length; out.push(...list); const r = K.build({ features: out, parameters }), bad = list.map(g => r.errors[g.id]).find(Boolean); if (bad) { out.length = keep; no(bad); }
       of.set(f.id, { done: id });
     } catch (e) {
@@ -127,7 +130,7 @@ export async function read(K, bytes) {
   function take(f, list) {
     const s = of.get(f.sketch); if (!s?.file) no('its sketch was not read'); const q = s.file.sketch, { id: sup, map, turn, mine } = support(s.own, list), id = fresh('s'), P = q.points.map((p, i) => i === 0 && p.id === 'origin' && !map(p.pos).some(Math.abs) ? 'O' : `p${i}`);
     const pick = f.profiles || { type: 'drawn_material' }, chosen = pick.type === 'curves' ? new Set(pick.loops.flat()) : null; if (!['all', 'curves', 'drawn_material', 'drawn_material_filled'].includes(pick.type)) no(`profiles picked by ${pick.type} are not read yet`);
-    const entities = [], C = q.curves.map((c, i) => `c${i}`), used = new Set();
+    const entities = [], C = q.curves.map((c, i) => `c${i}`), used = new Set(); if (q.curves.some(c => c.type === 'spline')) notes.push(`${s.file.name}: the spline runs through the same points, but as CATIA draws it. SolidCraft uses another curve.`);
     const at = i => { if (P[i] === 'O') return 'O'; used.add(i); return P[i]; }, pt = i => { if (P[i] !== 'O') { used.add(i); return P[i]; } P[i] = `p${i}`; used.add(i); ties.push(i); return P[i]; }, ties = [];
     q.curves.forEach((c, i) => {
       const more = c.construction || c.centerline || (chosen && !chosen.has(c.id)) ? { construction: true } : {}; if (c.infinite) return;
@@ -144,9 +147,11 @@ export async function read(K, bytes) {
     const ok = e => { try { evaluate(e, scope); return true; } catch { return false; } }, hv = (h) => h !== odd ? 'horizontal' : 'vertical', xy = h => h !== odd ? 'distanceX' : 'distanceY', deg = 180 / Math.PI;
     for (const c of q.constraints || []) {
       if (c.driven) continue; const a = at2(c.a), b = at2(c.b), l = at2(c.l), k = at2(c.c), p = at1(c.p), r = at1(c.q);
-      const T = { coincident: () => put('coincident', [p, r]), point_on_curve: () => put('coincident', [p, k]), horizontal: () => put(hv(true), [l]), vertical: () => put(hv(false), [l]), horizontal_points: () => put(hv(true), [p, r]), vertical_points: () => put(hv(false), [p, r]), parallel: () => put('parallel', [a, b]), perpendicular: () => put('perpendicular', [a, b]), tangent: () => put('tangent', [a, b]), equal: () => put('equal', [a, b]), concentric: () => put('concentric', [a, b]), midpoint: () => put('midpoint', [p, l]), symmetric: () => put('symmetric', [p, r, l]), fix: () => p !== 'O' && put('fix', [p]),
-        distance: () => put('distance', [p, r], c.value, c), distance_x: () => put(xy(true), [p, r], Math.abs(c.value), c), distance_y: () => put(xy(false), [p, r], Math.abs(c.value), c), point_line_distance: () => put('distance', [p, l], Math.abs(c.value), c), length: () => put('length', [l], c.value, c), radius: () => put('radius', [k], c.value, c), diameter: () => put('diameter', [k], c.value, c), angle: () => { const w = Math.abs(c.value * deg) % 360; put('angle', [a, b], w > 180 ? 360 - w : w); } }[c.type]; if (T) T(); else lost++;
+      const T = { coincident: () => put('coincident', [p, r]), point_on_curve: () => put('coincident', [p, k]), horizontal: () => put(hv(true), [l]), vertical: () => put(hv(false), [l]), horizontal_points: () => put(hv(true), [p, r]), vertical_points: () => put(hv(false), [p, r]), parallel: () => put('parallel', [a, b]), perpendicular: () => put('perpendicular', [a, b]), tangent: () => put('tangent', [a, b]), equal: () => put('equal', [a, b]), concentric: () => put('concentric', [a, b]), midpoint: () => put('midpoint', [p, l]), symmetric: () => put('symmetric', [p, r, l]), symmetric_lines: () => put('symmetric', [a, b, l]), fix: () => p !== 'O' && put('fix', [p]),
+        distance: () => put('distance', [p, r], c.value, c), distance_x: () => put(xy(true), [p, r], Math.abs(c.value), c), distance_y: () => put(xy(false), [p, r], Math.abs(c.value), c), point_line_distance: () => put('distance', [p, l], Math.abs(c.value), c), line_circle_distance: () => rim([l, k], [0, c.far ? 1 : -1], c), point_circle_distance: () => c.axis && c.axis !== 'aligned' ? lost++ : rim([p, k], [0, c.far ? 1 : -1], c),
+        circle_circle_distance: () => { if (c.axis && c.axis !== 'aligned') { lost++; return; } const w = { overall: [1, 1], far_a: [1, -1], far_b: [-1, 1] }[c.circles]; rim([a, b], w || (c.circles === 'nested' && has.has(a) && has.has(b) ? rimOf(0, spanOf(entities, [a, b]).radii) : [-1, -1]), c); }, length: () => put('length', [l], c.value, c), radius: () => put('radius', [k], c.value, c), diameter: () => put('diameter', [k], c.value, c), angle: () => { const w = Math.abs(c.value * deg) % 360; put('angle', [a, b], w > 180 ? 360 - w : w); } }[c.type]; if (T) T(); else lost++;
     }
+    function rim(refs, sides, c) { if (!(c.value > 0) || refs.some(r => !has.has(r))) { lost++; return; } put('distance', refs, c.value, c); const k = constraints[constraints.length - 1]; k.rim = k.refs[0] === refs[0] ? sides : [...sides].reverse(); }
     function at1(i) { return i === undefined || i === null ? undefined : P[i] === 'O' ? 'O' : used.has(i) ? P[i] : undefined; } function at2(i) { return i === undefined || i === null ? undefined : C[i]; } void at;
     if (lost) notes.push(`${s.file.name}: ${lost} sketch constraints were not taken over. The geometry is unchanged.`);
     list.push({ id, type: 'sketch', name: unique(s.file.name), support: sup, entities, constraints });
@@ -160,31 +165,43 @@ function clean(e) { if (typeof e === 'number') return e; const t = String(e).tri
 
 // ------------------------------------------------------------ writing
 export async function write(K, doc, build) {
-  const all = doc.features.filter(f => !f.suppressed), full = build(doc.features.length), bad = all.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
+  const full = build(doc.features.length); doc = K.spelled(doc, full); const all = doc.features.filter(f => !f.suppressed), bad = all.find(f => full.errors[f.id]); if (bad) throw new Error(`${bad.name} is not built. Correct it first.`);
   const out = [], ids = new Map(), made = new Map(), notes = [], { scope } = full, S = x => typeof x === 'number' ? String(tidy(x)) : String(x), V = x => typeof x === 'number' ? x : K.value(x, scope), deg = x => `${typeof x === 'number' ? tidy(x) : `(${x})`} deg`, before = f => build(doc.features.indexOf(f)).state, seenOf = f => build(doc.features.indexOf(f) + 1).state.seen[f.id];
   const put = o => { const e = { id: out.length + 1, suppressed: false, ...o }; out.push(e); return e.id; }, custom = f => ({ type: 'custom', plane: { origin: f.o.map(tidy), x_dir: f.h.map(tidy), y_dir: f.v.map(tidy) } });
   const sketch = id => {
-    if (made.has(id)) return made.get(id); const sk = full.state.sketches[id], E = sk.sketch.entities, points = [{ id: 'origin', pos: [0, 0], fixed: true }], at = new Map([['O', 0]]), curves = [], row = new Map(), constraints = []; let n = 0;
+    if (made.has(id)) return made.get(id); const sk = full.state.sketches[id], E = sk.sketch.entities, points = [{ id: 'origin', pos: [0, 0], fixed: true }], at = new Map([['O', 0]]), curves = [], row = new Map(), constraints = []; let n = 0; if (E.some(e => e.type === 'ellipse')) throw new Error(`${sk.name}: an ellipse is not written to SolidCraft yet. STEP and FreeCAD files open there as well.`);
     for (const e of E) if (e.type === 'point') { at.set(e.id, points.length); points.push({ id: e.id, pos: [e.x, e.y], fixed: false }); }
     for (const e of E) { if (e.type === 'point') continue; row.set(e.id, curves.length); const g = { id: e.id, construction: !!(e.construction || e.axis), ...(e.axis ? { centerline: true } : {}) }, a = at.get(e.p1), b = at.get(e.p2), c = at.get(e.c); curves.push(e.type === 'line' ? { ...g, type: 'line', a, b } : e.type === 'circle' ? { ...g, type: 'circle', c, r: e.r } : e.type === 'arc' ? { ...g, type: 'arc', c, a, b } : { ...g, type: 'spline', pts: e.pts.map(p => at.get(p)) }); }
-    const con = (type, o) => constraints.push({ id: `k${++n}`, type, ...o });
+    const con = (type, o) => constraints.push({ id: `k${++n}`, type, ...o }), loosened = new Set(); if (E.some(e => e.type === 'spline')) notes.push(`${sk.name}: SolidCraft draws another curve through the points of a spline. The shape changes a little there.`);
     for (const c of sk.sketch.constraints || []) {
-      const [x, y, z] = c.refs, p = at.get(x), q = at.get(y), a = row.get(x), b = row.get(y), is = v => v !== undefined, v = c.value === undefined ? 0 : V(c.value), axis = (r, o) => r === 'H' ? { ...o, y: 1 } : { ...o, x: 1 }; void axis;
+      const [x, y, z] = c.refs, p = at.get(x), q = at.get(y), a = row.get(x), b = row.get(y), is = v => v !== undefined, v = c.value === undefined ? 0 : V(c.value), axis = (r, o) => r === 'H' ? { ...o, y: 1 } : { ...o, x: 1 }, held = constraints.length; void axis;
       if (c.type === 'coincident') { if (is(p) && is(q)) con('coincident', { p, q }); else if (is(p) && is(b)) con('point_on_curve', { p, c: b }); else if (is(p) && y === 'H') con('horizontal_points', { p: 0, q: p }); else if (is(p) && y === 'V') con('vertical_points', { p: 0, q: p }); }
       if (c.type === 'horizontal' || c.type === 'vertical') { if (is(a)) con(c.type, { l: a }); else if (is(p) && is(q)) con(`${c.type}_points`, { p, q }); }
       if (['parallel', 'perpendicular', 'tangent', 'equal', 'concentric'].includes(c.type) && is(a) && is(b)) con(c.type, { a, b });
-      if (c.type === 'midpoint' && is(p) && is(b)) con('midpoint', { p, l: b }); if (c.type === 'symmetric' && is(p) && is(q) && is(row.get(z))) con('symmetric', { p, q, l: row.get(z) }); if (c.type === 'fix' && is(p)) con('fix', { p });
+      if (c.type === 'midpoint' && is(p) && is(b)) con('midpoint', { p, l: b }); if (c.type === 'symmetric' && is(row.get(z))) { if (is(p) && is(q)) con('symmetric', { p, q, l: row.get(z) }); else if (is(a) && is(b)) con('symmetric_lines', { a, b, l: row.get(z) }); } if (c.type === 'fix' && is(p)) con('fix', { p });
       if (c.type === 'length' && is(a)) con('length', { l: a, value: v }); if ((c.type === 'radius' || c.type === 'diameter') && is(a)) con(c.type, { c: a, value: v });
-      if (c.type === 'distance') { if (is(p) && is(q)) con('distance', { p, q, value: v }); else if (is(p) && is(b)) con('point_line_distance', { p, l: b, value: v }); else if (is(p) && (y === 'H' || y === 'V')) con(y === 'H' ? 'distance_y' : 'distance_x', { p: 0, q: p, value: (y === 'H' ? E.find(e => e.id === x).y : E.find(e => e.id === x).x) < 0 ? -v : v }); }
+      if (c.type === 'distance' && c.rim) {
+        const { d, radii: [ra, rb] } = spanOf(E, c.refs), [i, j] = c.rim, l = [x, y].findIndex(r => E.find(e => e.id === r)?.type === 'line');
+        if (ra && rb) con('circle_circle_distance', { a, b, value: v, circles: i > 0 && j > 0 ? 'overall' : i < 0 && j < 0 ? (d >= ra + rb ? 'apart' : 'crossing') : (i > 0) === (ra < rb) && d < Math.abs(ra - rb) ? 'nested' : i > 0 ? 'far_a' : 'far_b' });
+        else { const o = ra ? 0 : 1, r = ra || rb, more = { c: [a, b][o], value: v, ...((ra ? i : j) > 0 ? { far: true } : d < r ? { inside: true } : {}) }; if (l >= 0) con('line_circle_distance', { l: [a, b][1 - o], ...more }); else if (is([p, q][1 - o])) con('point_circle_distance', { p: [p, q][1 - o], ...more }); }
+      }
+      else if (c.type === 'distance') {
+        // A circle counts by its center.
+        const pts = [[x, p], [y, q]].map(([r, i]) => i ?? at.get(E.find(e => e.id === r)?.c)), o = is(pts[0]) ? 0 : 1, g = pts[o], other = c.refs[1 - o], h = other === 'H' ? 1 : 0;
+        if (is(pts[0]) && is(pts[1])) con('distance', { p: pts[0], q: pts[1], value: v }); else if (is(g) && is([a, b][1 - o])) con('point_line_distance', { p: g, l: [a, b][1 - o], value: v }); else if (is(g) && (other === 'H' || other === 'V')) con(h ? 'distance_y' : 'distance_x', { p: 0, q: g, value: points[g].pos[h] < 0 ? -v : v });
+      }
       if ((c.type === 'distanceX' || c.type === 'distanceY') && is(p) && is(q)) { const i = c.type === 'distanceX' ? 0 : 1; con(i ? 'distance_y' : 'distance_x', { p, q, value: points[q].pos[i] - points[p].pos[i] < 0 ? -v : v }); }
+      if (constraints.length === held) loosened.add(wordOf(c).label.toLowerCase());
     }
+    if (loosened.size) notes.push(`${sk.name}: these constraints are not written: ${[...loosened].join(', ')}. The geometry is the same.`);
     const k = put({ name: sk.name, type: 'sketch', plane: custom(sk.frame), sketch: { points, curves, constraints, next_id: points.length + curves.length + n + 1 } }); made.set(id, k); return k;
   };
   const loops = id => ({ type: 'curves', loops: regions(full.state.sketches[id].sketch).map(r => r.outer.map(c => c.id)) });
   const inFace = (b, i) => { const m = K.mesh(b), t = K.topology(b), f = m.faces.find(f => f.name === b.names[i] && dist(f.at, t.faceInfo[i].at) < 1e-9); let best = null, big = -1; for (let j = f.start; j < f.start + f.count; j += 3) { const [p, q, r] = [0, 1, 2].map(k => [0, 1, 2].map(c => m.positions[3 * m.indices[j + k] + c])), s = Math.hypot(...cross(sub(q, p), sub(r, p))); if (s > big) { big = s; best = mul(add(add(p, q), r), 1 / 3); } } return best.map(tidy); };
   const op = (f, cut) => cut ? 'cut' : out.some(o => o.operation) ? 'join' : 'new_body', named = f => ({ name: f.name });
   for (const f of all) {
-    if (f.type === 'sketch' || f.type === 'plane') continue; const seen = seenOf(f); let k; if (seen?.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to SolidCraft yet`); if (f.variable) throw new Error(`${f.name}: a fillet with two radii is not written to SolidCraft yet`);
+    if (f.type === 'sketch' || f.type === 'plane' || f.type === 'body') continue; const seen = seenOf(f); let k; if (f.features?.length > 1 && K.apart(doc.features, doc.parameters, f)) throw new Error(`${f.name}: SolidCraft repeats its features one after the other, which comes to another solid here. Make one pattern for each feature first.`); if (seen?.shaped) throw new Error(`${f.name}: a limit that is not flat is not written to SolidCraft yet`); if (f.variable) throw new Error(`${f.name}: a fillet with two radii is not written to SolidCraft yet`); if (f.thin) throw new Error(`${f.name}: a thin wall is not written to SolidCraft yet. STEP and FreeCAD files open there as well.`);
+    if (f.outside) throw new Error(`${f.name}: a pocket that takes away what lies outside is not written to SolidCraft yet`);
     if (f.type === 'pad' || f.type === 'pocket') {
       const cut = f.type === 'pocket', s = sketch(f.sketch), [a, b] = seen.range, plain = typeof f.limit1?.value === 'string' && (f.limit1.mode || 'dim') === 'dim' && !a && !f.symmetric, extent = a >= 0 && !(a > 0) ? { distance: plain ? f.limit1.value : S(b), direction: 'positive' } : b <= 0 && b === 0 ? { distance: S(-a), direction: 'negative' } : { distance: S(b - a), direction: 'positive', start_offset: S(a) };
       k = put({ ...named(f), type: 'extrude', sketch: s, profiles: loops(f.sketch), extent, operation: op(f, cut) });
@@ -192,14 +209,15 @@ export async function write(K, doc, build) {
       const s = sketch(f.sketch), [one, two] = seen.angles, x = seen.axis; if (one + two < 360 - 1e-9) throw new Error(`${f.name}: a partial turn is not written to SolidCraft yet`);
       k = put({ ...named(f), type: 'revolve', sketch: s, profiles: loops(f.sketch), axis: { type: 'line', origin: x.o.map(tidy), dir: x.d.map(tidy) }, angle: '360 deg', convention: 'sketch_normal', operation: op(f, f.type === 'groove') });
     } else if (f.type === 'hole') {
-      const t = f.holeType || 'simple', v = f.bottom === 'v' && f.limit?.mode !== 'last' ? { tip_angle: deg(f.bottomAngle ?? 120) } : {}, last = f.limit?.mode === 'last', d = V(f.diameter); if (t === 'tapered' || t === 'counterdrilled') throw new Error(`${f.name}: a ${t} hole is not written to SolidCraft yet`);
+      const t = f.holeType || 'simple', v = f.bottom === 'v' && !['last', 'next'].includes(f.limit?.mode) ? { tip_angle: deg(f.bottomAngle ?? 120) } : {}, last = f.limit?.mode === 'last' || seen.alone, d = V(f.diameter); if (t === 'tapered' || t === 'counterdrilled') throw new Error(`${f.name}: a ${t} hole is not written to SolidCraft yet`);
       const hole = t === 'counterbored' ? { type: 'counterbore', cb_diameter: S(f.headDiameter), cb_depth: S(f.headDepth), ...v } : t === 'countersunk' ? { type: 'countersink', cs_diameter: S(tidy(d + 2 * V(f.headDepth) * Math.tan(V(f.headAngle) * Math.PI / 360))), cs_angle: deg(f.headAngle), ...v } : v.tip_angle ? { type: 'drilled', ...v } : { type: 'simple' };
       k = seen.at.map((p, i) => put({ name: i ? `${f.name} ${i + 1}` : f.name, type: 'hole', position: p.map(tidy), direction: seen.d.map(tidy), diameter: S(f.diameter), ...(last ? {} : { depth: S(f.limit.value) }), hole }));
       if (f.thread) notes.push(`${f.name}: the thread is not written. The hole has the tapping size.`);
     } else if (f.type === 'fillet') k = put({ ...named(f), type: 'fillet', edges: seen.edges.map(e => e.at.map(tidy)), radius: S(f.radius) });
     else if (f.type === 'chamfer') { const two = f.mode === 'lengths'; k = put({ ...named(f), type: 'chamfer', edges: seen.edges.map(e => e.at.map(tidy)), distance: S(f.length), ...(two ? { distance2: S(f.length2) } : V(f.angle ?? 45) !== 45 ? { angle: deg(f.angle) } : {}), ...(f.flip ? { flip: true } : {}) }); if (two || V(f.angle ?? 45) !== 45) notes.push(`${f.name}: check which side of the edges has the first length`); }
-    else if (f.type === 'shell') { const b = before(f).body; if (V(f.outside ?? 0) && V(f.thickness)) throw new Error(`${f.name}: a shell to both sides is not written to SolidCraft yet`); k = put({ ...named(f), type: 'shell', faces: f.faces.map(r => inFace(b, K.findFace(b, r))), thickness: S(V(f.thickness) ? f.thickness : f.outside), ...(V(f.thickness) ? {} : { direction: 'outside' }) }); }
+    else if (f.type === 'shell') { const b = before(f).body; if (V(f.outside ?? 0) && V(f.thickness)) throw new Error(`${f.name}: a shell to both sides is not written to SolidCraft yet`); k = put({ ...named(f), type: 'shell', faces: K.picked(b, f.faces).map(i => inFace(b, i)), thickness: S(V(f.thickness) ? f.thickness : f.outside), ...(V(f.thickness) ? {} : { direction: 'outside' }) }); }
     else if (f.type === 'mirror' && f.features?.length) k = put({ ...named(f), type: 'mirror', features: f.features.flatMap(i => ids.get(i)), plane: custom(seen.plane) });
+    else if (seen.inside) throw new Error(`${f.name}: a pattern that begins behind its first place is not written to SolidCraft yet`);
     else if (f.type === 'rectpattern' && f.features?.length) { const [a, b] = seen.dirs; k = put({ ...named(f), type: 'pattern', features: f.features.flatMap(i => ids.get(i)), pattern: { type: 'rectangular', dir1: a.d.map(tidy), count1: S(f.count1), spacing1: S(f.step1), ...(b ? { dir2: b.d.map(tidy), count2: S(f.count2), spacing2: S(f.step2) } : {}) } }); }
     else if (f.type === 'circpattern' && f.features?.length && f.mode !== 'step') { const back = V(f.angle ?? 360) < 0; k = put({ ...named(f), type: 'pattern', features: f.features.flatMap(i => ids.get(i)), pattern: { type: 'circular', origin: seen.axis.o.map(tidy), axis: mul(seen.axis.d, back ? -1 : 1).map(tidy), count: S(f.count), angle: deg(Math.abs(V(f.angle ?? 360))) } }); }
     else throw new Error(`${f.name}: this feature is not written to SolidCraft yet. STEP and FreeCAD files open there as well.`);

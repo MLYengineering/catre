@@ -19,7 +19,7 @@ from pathlib import Path
 import re
 import struct
 
-from tools import older162, profile98, rows172, rows187
+from tools import early237, older162, profile98, rows172, rows187
 from tools.older162 import LIST, Stop
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +38,9 @@ class Refused(ValueError):
 # ---------------------------------------------------------------- bytes to rows
 
 class Plain(rows187.Row):
-    """One row, taken apart into plain values. Every byte ends up in one of them."""
+    """One row, taken apart into plain values. Every byte ends up in one of them, unless it is read `loose`."""
+    loose = False
+
     def stamp(self):
         """A count of events with one byte behind it, or the sixteen bytes of a unique name."""
         if self.b[self.p:self.p+2] == b'\xfe\xf6':
@@ -115,8 +117,17 @@ class Plain(rows187.Row):
         end = self.frame(5)
         self.need(end == self.stop, 'row end')
         o['lead'] = self.byte()
+        if o['lead'] == 3 and self.loose:           # its start alone is known (H-172). What it holds stays unread
+            o.update(kind=self.word(), role=self.word(), flag=0, opaque=True, stamp=None, ident=NONE, changed=NONE, tag=0, fields=[])
+            self.need(self.byte() == 0xea, 'serial')
+            o['serial'] = self.uint()
+            return o
         self.need(o['lead'] in (0, 2), 'a short row')
         head = self.frame(6)
+        if self.early:
+            self.early_header(o, head)
+            o.update(stamp=None, changed=o.pop('second'), made=o.pop('third'))
+            return self.plain_fields(o, end)
         o['first'], o['flag'] = self.byte(), self.byte()
         self.need(o['first'] in (0, 1, 8), 'header')
         o['kind'], o['role'] = self.word(), self.word()
@@ -135,10 +146,26 @@ class Plain(rows187.Row):
         if len(self.types) > known:
             o['brings'] = [self.types[-1][0], self.types[-1][1].hex()]
         self.need(self.p == head, 'header end')
+        return self.plain_fields(o, end)
+
+    def plain_fields(self, o, end):
+        """The fields of the catalogue manager are mostly not closed one by one. In a few parts they are, and `closed` says so."""
+        start = self.p
+        try:
+            return self._plain_fields(o, end, o['first'] != 1)
+        except ERRORS:
+            if o['first'] != 1:
+                raise
+            self.p = start
+            out = self._plain_fields(o, end, True)
+            out['closed'] = True
+            return out
+
+    def _plain_fields(self, o, end, closed):
         inner = self.frame(7)
         o['fields'] = []
         while self.peek() != 0xfe:
-            o['fields'].append(self.plain_field(o['first'] != 1))
+            o['fields'].append(self.plain_field(closed))
         self.p += 1
         self.need(self.p == inner, 'fields end')
         self.plain_tail(o, end)
@@ -196,8 +223,12 @@ class Plain(rows187.Row):
         end = self.frame(9)
         self.need(end == self.stop, 'row end')
         head = out['head'] = self.byte()
-        if head == 1:
+        if self.early == rows187.PACKED:
+            self.packed_head(o, out, head)
+        elif head in (1, 5):
             out['kind'] = self.word()
+            if head == 5:
+                out['model'] = self.plain_target()
         else:
             self.need(not head & ~0x5e, 'link head bits')
             if head & 2:
@@ -214,7 +245,11 @@ class Plain(rows187.Row):
             if head & 8:
                 out['extra'] = self.compact()
             if head & 0x10:
-                out['owner'] = self.compact()
+                # An object of another document owns it in a few parts. It is described and has no serial here.
+                if self.peek() == 0xe5:
+                    out['outside'] = self.plain_target()
+                else:
+                    out['owner'] = self.compact()
             if head & 0x40:
                 out['position'] = self.compact()
         self.need(self.frame(10) == end, 'link frame')
@@ -240,7 +275,7 @@ class Plain(rows187.Row):
                     self.p += 1
                     e['fb'] = True
                 e['to'] = self.plain_target()
-                if e.get('mark') == 9 and not isinstance(e['to'], dict):
+                if e.get('mark') == 9:          # by name, also of an object that is only described
                     e['via'] = self.word()
                 e['seen'] = self.compact()
                 entries.append(e)
@@ -248,6 +283,39 @@ class Plain(rows187.Row):
         self.p += 1
         self.need(self.p == end, 'link row not read to its end')
         return out
+
+    def packed_head(self, o, out, head):
+        """The head of a link row of R17 and the first R18, as rows187.packed_link reads it (H-237)."""
+        index = head >> 4
+        if not index and self.peek() == 0xfd:
+            self.p += 1
+            index = self.compact()
+        self.need(not head & 8 and index == o['tag'], 'link head bits')
+        if index:
+            out['tag'] = index
+        elif self.peek() == 0xe5:
+            out['type'] = rows187.record(self).hex()
+            self.compact()
+        else:
+            self.need(self.byte() == 0xfe, 'named kind')
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['model'] = self.plain_target()
+            out['kind_name'] = self.word()
+        if head & 1:
+            out['model'] = self.plain_target()
+        if head & 2:
+            out['extra'] = self.compact()
+        if head & 4:
+            if self.peek() == 0xfe:
+                self.p += 1
+            else:
+                out['owner'] = self.compact()
+        if self.peek() == 0xfe:
+            self.p += 1
+        else:
+            out['position'] = self.compact()
 
     def plain_display(self):
         out = []
@@ -270,8 +338,23 @@ class Plain(rows187.Row):
         return [kind, self.one(older162.REAL) if kind == 6 else self.word() if kind in (11, 14) else self.compact()]
 
 
-def read(spec):
-    """A framed specification as plain data. Raises Stop where a byte is left over."""
+class Loose(Plain):
+    """A row that is only read: a short row keeps its start, and R18 has another header. None of this can be written."""
+    loose = True
+
+
+def read(spec, loose=False):
+    """A framed specification as plain data. Raises Stop where a byte is left over. `loose` gives the rows alone."""
+    if loose:
+        doc, types, rows = rows187.Spec(spec), [], []
+        kept = None if doc.inline else [[number, body.hex()] for number, body in doc.types]
+        for (a, b), (c, d) in zip(doc.spans, doc.link_spans):
+            o = Loose(spec, a, b, doc.words, types, doc.inline, doc.early).plain_object()
+            o['link'] = dict(owner=None, links=[]) if 'opaque' in o else Loose(spec, c, d, doc.words, types, doc.inline, doc.early).plain_link(o)
+            if doc.early and {'kind', 'kind_name', 'type'} & o['link'].keys():
+                o['kind'] = o['link'].get('kind') or o['link'].get('kind_name') or early237.kind_of(bytes.fromhex(o['link']['type']))
+            rows.append(dict(o, display=[]))
+        return dict(rows=rows, types=kept, count=doc.count)
     doc = rows187.Spec(spec)
     r = Plain(spec, 4, len(spec), doc.words)
     out = dict(form=r.compact())
@@ -422,7 +505,7 @@ class Writer:
             h += number(o['tag'])
         fields = b''
         for f in o['fields']:
-            fields += self.field(f, o['first'] != 1)
+            fields += self.field(f, o['first'] != 1 or o.get('closed', False))
         out = bytes([o['lead']])+frame(6, h)+frame(7, fields+b'\xfe')
         if 'closing' in o:
             s = o['closing']
@@ -449,8 +532,8 @@ class Writer:
     def link(self, o):
         k = o['link']
         out, head = bytes([k['head']]), k['head']
-        if head == 1:
-            out += self.word(k['kind'])
+        if head in (1, 5):
+            out += self.word(k['kind'])+(self.target(k['model']) if head == 5 else b'')
         else:
             if head & 2:
                 out += number(k['tag'])+(self.target(k['model']) if head & 4 else b'')
@@ -459,7 +542,7 @@ class Writer:
             if head & 8:
                 out += number(k['extra'])
             if head & 0x10:
-                out += number(k['owner'])
+                out += self.target(k['outside']) if 'outside' in k else number(k['owner'])
             if head & 0x40:
                 out += number(k['position'])
         inner = b''

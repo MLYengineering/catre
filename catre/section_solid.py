@@ -1,15 +1,16 @@
-"""Read a drilled, rounded R21 extrusion from the selected CGM shell.
+"""Read a drilled rounded or polygonal R21 extrusion from the selected CGM shell.
 
 The only inputs are the stream and a body tag. This checks the saved
 geometry independently of the sketch, journal, display and specification.
 """
 from collections import Counter
 from dataclasses import dataclass
-from math import cos, dist, isfinite, pi, sin, tau
+from math import copysign, cos, dist, isfinite, pi, sin, sqrt, tau
 
 from .cgm_check import counted, decode_targets, face_cycles, lift, objects, payload
 from .circle_check import cylinder
 from .scope import need, unpack
+from .section_profile import SHARP_SIDES
 
 
 _TOL = 1e-8
@@ -41,20 +42,23 @@ class _Rim:
     circle: tuple | None
     span: tuple
     charts: tuple
+    reverse: bool = False
 
 
-def _rim(book, plane, entry, bore):
+def _rim(book, plane, entry, bore, *, polygon=False):
     edge, _, _, curve, sense = entry
     carrier, charts, span, mapping = _parameters(book, edge)
-    need(sense == (2 if bore else 7) and carrier == curve and len(charts) == 2,
+    need(sense in (2, 7) and (not bore or sense == 2) and carrier == curve and len(charts) == 2,
          'cap orientation or carrier')
     kind, body = book[curve]
     (support,), data = decode_targets(curve, body, 1)
     need(support == plane, 'cap curve support')
     if kind == 24:
         mode, x, y, dx, dy, lo, hi = unpack(data, 0, 'H6d')
-        need(not bore and len(data) == 50 and mode == 0 and
-             sorted((abs(dx), abs(dy))) == [0, 1] and span == (lo, hi), 'cap line')
+        axis = sorted((abs(dx), abs(dy))) == [0, 1]
+        oblique = polygon and dx and dy and lo == 0 and abs(dx*dx+dy*dy-1) < 1e-12
+        need(not bore and sense == 7 and len(data) == 50 and mode == 0 and
+             (axis or oblique) and span == (lo, hi), 'cap line')
         # A local wall parameter of zero corresponds to the signed first
         # cap parameter. Check the translation on both domains.
         tag, mode, a0, a1, eps, b0, b1, scale, shift, u0, u1 = unpack(mapping, 0, 'BH9d')
@@ -63,7 +67,7 @@ def _rim(book, plane, entry, bore):
              and abs(a0-b0-shift) < _TOL and abs(a1-b1-shift) < _TOL, 'line mapping offset')
         a, b = lift(book, plane, curve)
         return _Rim(a[:2], b[:2], None, span, tuple(charts))
-    need(kind == 25 and len(data) == 49, 'cap arc')
+    need(not polygon and kind == 25 and len(data) == 49, 'cap arc')
     x, y, r, lo, hi, sign, phase = unpack(data, 0, '5dBd')
     need(all(map(isfinite, (x, y, r, lo, hi, phase))) and r > 0 and sign == 1
          and abs(phase-((lo+hi)/2-pi*r)) < _TOL, 'arc trailer')
@@ -76,36 +80,99 @@ def _rim(book, plane, entry, bore):
         need(lo == 0 and abs(hi-tau*r) < _TOL and
              span in ((0, pi*r), (pi*r, tau*r)), 'bore half turn')
     else:
-        need(span == (lo, hi) and abs((hi-lo)/r-pi/2) < _TOL, 'quarter turn')
+        quadrant = round(2*lo/(pi*r))
+        need(span == (lo, hi) and 0 <= quadrant < 4 and abs((hi-lo)/r-pi/2) < _TOL
+             and abs(lo/r-quadrant*pi/2) < _TOL, 'quarter turn')
 
     def point(u):
         return x+r*cos(u/r), y+r*sin(u/r)
 
-    return _Rim(point(span[0]), point(span[1]), (x, y, r), span, tuple(charts))
+    start, end = span if sense == 7 else span[::-1]
+    return _Rim(point(start), point(end), (x, y, r), span, tuple(charts), sense == 2)
 
 
 def _cap(book, plane, paths):
     """Recover directed rims from one horizontal face."""
     rims, holes = {}, []
+    # Inspect the outer loop only. A polygon may also have circular
+    # openings, and a rounded rectangle has as many trims as an octagon.
+    outer = paths[0][1]
+    polygon = all(book[item[3]][0] == 24 for item in outer)
+    need(len(outer) in (SHARP_SIDES if polygon else (8, 12, 16)), 'cap loop size')
     for i, (_, loop) in enumerate(paths):
-        need(len(loop) == (2 if i else 8), 'cap loop size')
+        need(not i or len(loop) == 2, 'cap loop size')
         for item in loop:
             need(item[0] not in rims, 'reused cap edge')
-            rims[item[0]] = _rim(book, plane, item, i != 0)
+            rims[item[0]] = _rim(book, plane, item, i != 0, polygon=not i and polygon)
         if i:
             a, b = (rims[item[0]] for item in loop)
             need(loop[0][3] == loop[1][3] and a.span != b.span, 'incomplete bore')
             x, y, r = a.circle
             holes.append((x, y, 2*r))
+    need(len(holes) <= (7 if polygon or len(outer) == 8 else 4), 'too many through bores')
     return rims, sorted(holes)
+
+
+def check_clearance(points, circles, holes):
+    """Test the finite trims, including material on either side of a notch.
+
+    Every quadrant is monotone in X and Y. Its endpoints bound it and
+    a horizontal ray crosses it at most once. Use a half-open Y interval
+    for counting crossings through a shared junction.
+    """
+    spans = list(zip(points, points[1:]+points[:1], circles, strict=True))
+    if not any(circles):
+        # Convex half-spaces give distances to oblique sides without
+        # approximating the bevel by its axis-aligned bounding box.
+        need(len(points) in SHARP_SIDES, 'unsupported polygon size')
+        for i, ((x, y), (a, b), _) in enumerate(spans):
+            dx, dy = a-x, b-y
+            length = dist((x, y), (a, b))
+            need(length > .001 and all(dx*(v-y)-dy*(u-x) > length*_TOL
+                 for j, (u, v) in enumerate(points) if j not in (i, (i+1) % len(points))), 'polygon winding')
+            need(all(dx*(v-y)-dy*(u-x) > length*(d/2+.001) for u, v, d in holes),
+                 'bore reaches polygon side')
+        for i, (x, y, d) in enumerate(holes):
+            need(all(dist((x, y), (a, b)) > (d+e)/2 for a, b, e in holes[:i]), 'bore overlap')
+        return
+    if len(points) > 8:
+        # Bound the extended family to separated non-neighboring trims.
+        # This conservative test also excludes self-touching profiles.
+        for i, (p, q, _) in enumerate(spans):
+            for j, (a, b, _) in enumerate(spans[:i]):
+                if i-j not in (1, len(points)-1):
+                    need(any(max(p[k], q[k])+_TOL < min(a[k], b[k]) or
+                             max(a[k], b[k])+_TOL < min(p[k], q[k]) for k in (0, 1)),
+                         'overlapping profile trim bounds')
+    for i, (x, y, d) in enumerate(holes):
+        crossings = 0
+        for (u, v), (w, h), circle in spans:
+            crosses = (v > y) != (h > y)
+            if circle:
+                a, b, r = circle
+                sx, sy = (u-a)+(w-a), (v-b)+(h-b)
+                gap = min(dist((x, y), (u, v)), dist((x, y), (w, h)))
+                if (x-a)*sx >= 0 and (y-b)*sy >= 0:
+                    gap = min(gap, abs(dist((x, y), (a, b))-r))
+                need(gap > d/2+.001, 'bore enters rounded corner')
+                if crosses:
+                    crossings += a+copysign(sqrt(max(0., r*r-(y-b)**2)), sx) > x
+            else:
+                dx = max(0., min(u, w)-x, x-max(u, w))
+                dy = max(0., min(v, h)-y, y-max(v, h))
+                need(dx*dx+dy*dy > (d/2+.001)**2, 'bore reaches side')
+                crossings += crosses and u > x
+        need(crossings % 2, 'bore outside rounded profile')
+        need(all(dist((x, y), (a, b)) > (d+e)/2 for a, b, e in holes[:i]), 'bore overlap')
 
 
 def _profile(rows, holes):
     """Build the indexed ring and check tangency and hole clearance."""
     points, edges = [], []
+    polygon = all(row.circle is None for row in rows)
     for i, row in enumerate(rows):
         prev, nxt = rows[i-1], rows[(i+1) % len(rows)]
-        need(bool(row.circle) != bool(prev.circle) and dist(row.start, prev.end) < _TOL,
+        need((polygon or bool(row.circle) != bool(prev.circle)) and dist(row.start, prev.end) < _TOL,
              'profile junction')
         edge = dict(start=i, end=(i+1) % len(rows), kind='arc' if row.circle else 'line')
         # Use the straight endpoint to avoid a residual sin(pi) in an axial coordinate.
@@ -115,21 +182,15 @@ def _profile(rows, holes):
             mid = sum(row.span)/(2*r)
             edge['radius'] = r
             edge['via'] = (x+r*cos(mid), y+r*sin(mid))
-            for u, line in zip(row.span, (prev, nxt)):
+            sign = -1 if row.reverse else 1
+            for u, line in zip(row.span[::sign], (prev, nxt)):
                 dx, dy = (b-a for a, b in zip(line.start, line.end))
-                length = dist(line.start, line.end)
+                length = sign*dist(line.start, line.end)
                 need(dist((dx, dy), (-sin(u/r)*length, cos(u/r)*length)) < _TOL, 'arc tangent')
-            for a, b, d in holes:
-                if (a-x)*cos(mid) > 0 and (b-y)*sin(mid) > 0:
-                    need(dist((x, y), (a, b))+d/2 < r, 'bore reaches radius')
-        else:
-            x, y = row.start
-            dx, dy = row.end[0]-x, row.end[1]-y
-            for a, b, d in holes:
-                need((b-y)*dx-(a-x)*dy > d/2*dist(row.start, row.end), 'bore reaches side')
         edges.append(edge)
-    for i, (x, y, d) in enumerate(holes):
-        need(all(dist((x, y), (a, b)) > (d+e)/2 for a, b, e in holes[:i]), 'bore overlap')
+    if not polygon:
+        need(sum(-1 if row.reverse else 1 for row in rows if row.circle) == 4, 'profile winding')
+    check_clearance(points, [row.circle for row in rows], holes)
     return dict(points=points, edges=edges)
 
 
@@ -150,7 +211,7 @@ def _wall(book, surface, loop, bore, base, top, height):
     left, low, right, high = loop
     need(low[0] in base and high[0] in top, 'wall does not span both caps')
     a, b = base[low[0]], top[high[0]]
-    need((a.start, a.end, a.circle, a.span) == (b.start, b.end, b.circle, b.span)
+    need((a.start, a.end, a.circle, a.span, a.reverse) == (b.start, b.end, b.circle, b.span, b.reverse)
          and low[3] in a.charts and high[3] in b.charts, 'cap disagreement')
     if a.circle:
         if bore:
@@ -164,9 +225,16 @@ def _wall(book, surface, loop, bore, base, top, height):
         interval = (0, pi*r) if bore else a.span
     else:
         data = payload(book, surface, 39)
-        x, y, z, axis, su, sv, u0, u1, v0, v1 = unpack(data, 0, '3dB6d')
-        need(len(data) == 73 and (x, y) == a.start and (sv, u0, z+v0, z+v1) == (1, 0, 0, height)
-             and abs(su) == 1 and axis in (0x5d, 0x5e), 'side plane bounds')
+        x, y, z, axis = unpack(data, 0, '3dB')
+        if axis == 0x5c:
+            dx, dy, sv, u0, u1, v0, v1 = unpack(data, 25, '7d')
+            need(len(data) == 81 and dx and dy and abs(dx*dx+dy*dy-1) < 1e-12,
+                 'oblique side plane')
+        else:
+            su, sv, u0, u1, v0, v1 = unpack(data, 25, '6d')
+            need(len(data) == 73 and abs(su) == 1 and axis in (0x5d, 0x5e), 'side plane axes')
+        need((x, y) == a.start and (sv, u0, z+v0, z+v1) == (1, 0, 0, height)
+             and u1 == a.span[1]-a.span[0], 'side plane bounds')
         need(dist(lift(book, surface, low[3])[1][:2], a.end) < _TOL, 'side plane direction')
         interval = u0, u1
     for (edge, _, _, curve, _), mode, level in zip(loop, (1, 2, 1, 2), (u0, v0, u1, v1)):
@@ -191,13 +259,13 @@ def _wall(book, surface, loop, bore, base, top, height):
 
 
 def read(cgm, solid):
-    """Read one rounded extrusion with zero to four circular through bores."""
+    """Read one section extrusion with up to seven circular through bores."""
     book = objects(cgm)
     shell = solid
     for kind in (91, 101, 96):
         (shell,), _ = counted(shell, payload(book, shell, kind))
     faces, flags = counted(shell, payload(book, shell, 97))
-    need(len(faces) == len(set(faces)) and 10 <= len(faces) <= 18, 'face count')
+    need(len(faces) == len(set(faces)) and 7 <= len(faces) <= 26, 'face count')
     mask = int.from_bytes(flags[:-2], 'little')
     need(flags[-2:] == b'\xff\xff' and len(flags) == (len(faces)+11)//8+2 and
          mask & 15 == 1 and mask >> (4+len(faces)) == 0, 'shell flags')
@@ -226,8 +294,8 @@ def read(cgm, solid):
     need(holes == openings and len(walls) == len(base), 'through openings')
     outer = [item[0] for item in caps[0][0][1]]
     for surface, loop, flip in walls:
-        need(len(loop) == 4 and flip == (loop[1][0] not in outer), 'wall side')
-        _wall(book, surface, loop, flip, base, top, height)
+        need(len(loop) == 4 and loop[1][0] in base and flip == base[loop[1][0]].reverse, 'wall side')
+        _wall(book, surface, loop, loop[1][0] not in outer, base, top, height)
     # A closed oriented boundary has exactly two opposite uses per edge.
     edges = {e for e, _ in uses}
     need(len(vertices) == 2*len(walls) and len(edges) == 3*len(walls)

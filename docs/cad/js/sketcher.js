@@ -1,7 +1,7 @@
 // The sketcher: draws on a plane in the view, sets constraints and keeps them solved.
 import { to3, to2, arc3, dot, sub } from './geom.js';
-import { table, curve, splinePoints, chains } from './profile.js';
-import { settle, KINDS, FIXED } from './solver.js';
+import { table, curve, splinePoints, chains, crossings, sampled, ovalAt, ovalAngle } from './profile.js';
+import { settle, KINDS, FIXED, wordOf, rimOf, reached } from './solver.js';
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const hyp = Math.hypot, TAU = 2 * Math.PI;
@@ -18,7 +18,7 @@ export const TOOLS = {
   arc: { label: 'Three point arc', hint: 'Click the start, the end, then a point between.' },
   slot: { label: 'Elongated hole', hint: 'Click both centers, then the width.' },
   hexagon: { label: 'Hexagon', hint: 'Click the center, then a corner.' },
-  spline: { label: 'Spline', hint: 'Click points. Double click or press Enter to finish.' },
+  spline: { label: 'Spline', hint: 'Click points. Double click or press Enter to finish. A click on the first point closes it.' },
   point: { label: 'Point', hint: 'Click where a point belongs. Holes are drilled at points.' },
   axis: { label: 'Axis', hint: 'Click two points. A shaft turns about this axis.' },
   corner: { label: 'Corner', hint: 'Click the point where two lines meet.' },
@@ -83,7 +83,7 @@ export class Sketcher {
     const s = { x: p[0], y: p[1] };
     if (this.grid) { s.x = Math.round(s.x / this.step) * this.step; s.y = Math.round(s.y / this.step) * this.step; s.x = +s.x.toFixed(6); s.y = +s.y.toFixed(6); }
     if (from) { const r = 8 / this.scale; if (Math.abs(p[1] - from.y) < r) { s.y = from.y; s.h = true; } else if (Math.abs(p[0] - from.x) < r) { s.x = from.x; s.v = true; } }
-    if (n) { if (!s.h && !s.v) { s.x = n.x; s.y = n.y; if (n.id === 'H' || n.id === 'V') { if (this.grid) { if (n.id === 'H') s.x = +(Math.round(p[0] / this.step) * this.step).toFixed(6); else s.y = +(Math.round(p[1] / this.step) * this.step).toFixed(6); } } } s.on = n.id; if (s.h || s.v) delete s.on; }
+    if (n) { if (!s.h && !s.v) { s.x = n.x; s.y = n.y; if (n.id === 'H' || n.id === 'V') { if (this.grid) { if (n.id === 'H') s.x = +(Math.round(p[0] / this.step) * this.step).toFixed(6); else s.y = +(Math.round(p[1] / this.step) * this.step).toFixed(6); } } } s.on = n.id; if (s.h || s.v || ['spline', 'ellipse'].includes(this.kindOf(n.id))) delete s.on; }
     return s;
   }
 
@@ -147,7 +147,11 @@ export class Sketcher {
         const r = hyp(s.x - from.x, s.y - from.y), a0 = Math.atan2(s.y - from.y, s.x - from.x); if (r < 1e-6) break;
         const c = this.place(from), k = this.add({ id: nid('c'), type: 'circle', c, r, construction: true }), ps = [0, 1, 2, 3, 4, 5].map(i => this.add({ id: nid('p'), type: 'point', x: from.x + r * Math.cos(a0 + i * TAU / 6), y: from.y + r * Math.sin(a0 + i * TAU / 6) }));
         const ls = ps.map((q, i) => this.add({ id: nid('l'), type: 'line', p1: q, p2: ps[(i + 1) % 6] })); ps.forEach(q => this.tie('coincident', [q, k])); ls.slice(1).forEach(l => this.tie('equal', [ls[0], l])); done('Hexagon'); } break;
-      case 'spline': this.steps.push(s); break;
+      case 'spline': {
+        const first = this.steps[0], close = this.steps.length > 2 && Math.min(hyp(p[0] - first.x, p[1] - first.y), hyp(s.x - first.x, s.y - first.y)) < 9 / this.scale;
+        this.steps.push(close ? first : s); if (!close) break;
+        this.finish(); this.app.say('The spline is closed. It has a corner at its first point, because its ends run out free.'); break;
+      }
       case 'point': if (!s.id) { const id = this.place(s); this.pt(id).hole = true; done('Point'); } else if (s.id === 'O') { const id = this.place(s); this.pt(id).hole = true; done('Point'); } break;
       case 'corner': { const n = this.near(p, { lines: false }); if (n) this.corner(n.id); break; }
       case 'trim': this.trim(p); break;
@@ -183,7 +187,7 @@ export class Sketcher {
     this.drag = null;
     if (this.box) {
       const { a, b } = this.box, lo = [Math.min(a[0], b[0]), Math.min(a[1], b[1])], hi = [Math.max(a[0], b[0]), Math.max(a[1], b[1])], t = table(this.feature), has = ([x, y]) => x >= lo[0] && x <= hi[0] && y >= lo[1] && y <= hi[1];
-      if (hi[0] - lo[0] > 3 / this.scale) for (const el of this.ents) { const pts = el.type === 'point' ? [[el.x, el.y]] : el.type === 'circle' ? [[t.xy(el.c)[0] - el.r, t.xy(el.c)[1] - el.r], [t.xy(el.c)[0] + el.r, t.xy(el.c)[1] + el.r]] : [el.p1, el.p2, ...(el.pts || [])].filter(Boolean).map(t.xy); if (pts.every(has) && !this.picked.includes(el.id)) this.picked.push(el.id); }
+      if (hi[0] - lo[0] > 3 / this.scale) for (const el of this.ents) { const pts = el.type === 'point' ? [[el.x, el.y]] : el.type === 'circle' ? [[t.xy(el.c)[0] - el.r, t.xy(el.c)[1] - el.r], [t.xy(el.c)[0] + el.r, t.xy(el.c)[1] + el.r]] : el.type === 'ellipse' ? sampled(curve(el, t)) : [el.p1, el.p2, ...(el.pts || [])].filter(Boolean).map(t.xy); if (pts.every(has) && !this.picked.includes(el.id)) this.picked.push(el.id); }
       this.box = null; this.app.changed('selection');
     }
     this.paint();
@@ -194,7 +198,7 @@ export class Sketcher {
     const d = this.dimAt(at); if (d) this.app.askValue(d, this.dimPlace(d));
   }
   finish() {
-    if (this.tool === 'spline') { const s = this.steps.filter((q, i, a) => !i || hyp(q.x - a[i - 1].x, q.y - a[i - 1].y) > 1e-6); if (s.length > 2) { const ids = s.map(q => this.place(q)); this.add({ id: nid('s'), type: 'spline', pts: ids }); this.steps = []; this.commit('Spline'); return; } }
+    if (this.tool === 'spline') { const s = this.steps.filter((q, i, a) => !i || hyp(q.x - a[i - 1].x, q.y - a[i - 1].y) > 1e-6); if (s.length > 2) { const ids = []; for (const q of s) ids.push(ids.length && q === s[0] ? ids[0] : this.place(q)); this.add({ id: nid('s'), type: 'spline', pts: ids }); this.steps = []; this.commit('Spline'); return; } }
     this.cancel(); this.paint();
   }
   key(e) {
@@ -209,6 +213,7 @@ export class Sketcher {
 
   // An arc that leaves the last element of the profile in its own direction.
   tangentAt(c) { const t = table(this.feature), e = this.ents.find(x => x.id === c.prev), q = curve(e, t), end = c.last === e.p2 || (q.kind === 'line' && c.last === e.p2);
+    if (q.kind === 'ellipse') { const s = end ? 1 : -1, t0 = q.a0 + (end ? q.sweep : 0), [x, y] = ovalAt({ ...q, c: [0, 0] }, t0 + Math.PI / 2), l = hyp(x, y); return [s * x / l, s * y / l]; }
     if (q.kind === 'line') { const s = end ? 1 : -1, l = hyp(q.b[0] - q.a[0], q.b[1] - q.a[1]); return [s * (q.b[0] - q.a[0]) / l, s * (q.b[1] - q.a[1]) / l]; }
     const p = t.xy(c.last), r = [(p[0] - q.c[0]) / q.r, (p[1] - q.c[1]) / q.r], s = end ? 1 : -1; return [-r[1] * s, r[0] * s]; }
   arcFrom(c, b) { const a = this.pt(c.last), d = this.tangentAt(c), n = [-d[1], d[0]], w = [b.x - a.x, b.y - a.y], k = 2 * (w[0] * n[0] + w[1] * n[1]); if (Math.abs(k) < 1e-9) return null; const r = (w[0] ** 2 + w[1] ** 2) / k; return { c: [a.x + n[0] * r, a.y + n[1] * r], left: r > 0 }; }
@@ -244,9 +249,10 @@ export class Sketcher {
   }
   trim(p) {
     const n = this.near(p, { points: false }), all = this.curves(), me = n && all.find(x => x.e.id === n.id); if (!me) return;
-    const { e, c } = me, cuts = all.filter(x => x.e.id !== e.id && x.c.kind !== 'spline').flatMap(x => meet(c, x.c)).map(q => along(c, q)).filter(t => t !== null).sort((a, b) => a - b), t = along(c, [n.x, n.y]);
+    const { e, c } = me, cuts = (c.kind === 'spline' || c.kind === 'ellipse' ? [] : all).filter(x => x.e.id !== e.id).flatMap(x => meet(c, x.c)).map(q => along(c, q)).filter(t => t !== null).sort((a, b) => a - b), t = along(c, [n.x, n.y]);
     const gone = () => { this.remove([e.id], true); };
-    if (c.kind === 'spline') { gone(); return this.commit('Trim'); }
+    // A piece of this curve is no spline through the points that are left.
+    if (c.kind === 'spline' || c.kind === 'ellipse') { gone(); this.app.say(`${c.kind === 'spline' ? 'A spline' : 'An ellipse'} is taken away as a whole. Lines and circles can be trimmed at it.`); return this.commit('Trim'); }
     const at = k => c.kind === 'line' ? [c.a[0] + (c.b[0] - c.a[0]) * k, c.a[1] + (c.b[1] - c.a[1]) * k] : [c.c[0] + c.r * Math.cos((c.a0 || 0) + (c.sweep || TAU) * k), c.c[1] + c.r * Math.sin((c.a0 || 0) + (c.sweep || TAU) * k)];
     const P = q => { const s = this.near(q, { lines: false }); if (s && hyp(s.x - q[0], s.y - q[1]) < 1e-5 && s.id !== 'O') return s.id; return this.add({ id: nid('p'), type: 'point', x: q[0], y: q[1] }); };
     if (c.kind === 'circle') {
@@ -292,25 +298,34 @@ export class Sketcher {
   // What fits the selected elements.
   offers() {
     const ids = this.picked.filter(i => this.kindOf(i)), k = ids.map(i => this.kindOf(i)).sort().join(), n = ids.length;
-    const two = { 'point,point': ['coincident', 'horizontal', 'vertical', 'distance', 'distanceX', 'distanceY'], 'line,point': ['coincident', 'midpoint', 'distance'], 'line,line': ['parallel', 'perpendicular', 'equal', 'angle', 'distance'], 'line,round': ['tangent', 'distance'], 'round,round': ['tangent', 'concentric', 'equal', 'distance', 'distanceX', 'distanceY'], 'point,round': ['coincident', 'concentric', 'distance', 'distanceX', 'distanceY'] };
+    const two = { 'point,point': ['coincident', 'horizontal', 'vertical', 'distance', 'distanceX', 'distanceY'], 'line,point': ['coincident', 'midpoint', 'distance'], 'line,line': ['parallel', 'perpendicular', 'equal', 'angle', 'distance'], 'line,round': ['tangent', 'distance', 'rim'], 'round,round': ['tangent', 'concentric', 'equal', 'distance', 'rim', 'distanceX', 'distanceY'], 'point,round': ['coincident', 'concentric', 'distance', 'rim', 'distanceX', 'distanceY'] };
     if (n === 1) return { point: ['fix'], line: ['horizontal', 'vertical', 'length', 'fix'], round: ['radius', 'diameter', 'fix'] }[k] || [];
     if (n === 2) return two[k] || [];
-    if (n === 3 && (k === 'line,point,point' || k === 'point,point,point')) return ['symmetric'];
+    const three = { 'line,point,point': ['symmetric'], 'point,point,point': ['symmetric', 'equidistant'], 'line,line,line': ['symmetric', 'parallel', 'equal'], 'line,line,point': ['equidistant'] }[k]; if (n === 3 && three) return three;
     if (n > 2 && /^(line,?)+$/.test(k)) return ['parallel', 'equal']; if (n > 2 && /^(round,?)+$/.test(k)) return ['equal', 'concentric'];
     return [];
   }
   constrain(type, ids = this.picked.filter(i => this.kindOf(i))) {
-    if (type === 'symmetric') ids = [...ids.filter(i => this.kindOf(i) === 'point'), ...ids.filter(i => this.kindOf(i) === 'line')];
-    const many = ids.length > 2 && type !== 'symmetric', keep = structuredClone([this.ents, this.cons]), before = this.state;
-    const made = many ? ids.slice(1).map(i => this.tie(type, [ids[0], i])) : [this.tie(type, ids)];
-    for (const c of made) { if (KINDS[type].dim) c.value = round(this.measure(c)); if (type === 'fix') { const e = this.pt(ids[0]); c.at = e.type === 'point' ? [e.x, e.y] : undefined; } }
+    if (type === 'symmetric' || type === 'equidistant') ids = this.ordered(type, ids);
+    const many = ids.length > 2 && type !== 'symmetric' && type !== 'equidistant', keep = structuredClone([this.ents, this.cons]), before = this.state;
+    const made = many ? ids.slice(1).map(i => this.tie(type, [ids[0], i])) : [this.tie(type === 'rim' ? 'distance' : type, ids)];
+    if (type === 'rim') made[0].rim = rimOf(this.measure(made[0]), this.radii(made[0]));
+    for (const c of made) { if (wordOf(c).dim) c.value = round(this.measure(c)); if (type === 'fix') { const e = this.pt(ids[0]); c.at = e.type === 'point' ? [e.x, e.y] : undefined; } }
     const r = this.solve();
     if (!r.ok && before?.ok !== false) { [this.feature.entities, this.feature.constraints] = keep; this.solve(); this.app.say(`This contradicts the other constraints: ${r.why}`); this.paint(); return null; }
     if (made.some(c => r.redundant.has(c.id))) this.app.say('This follows from the other constraints already.');
-    this.commit(KINDS[type].label);
+    this.commit(wordOf(made[0]).label);
     return made[0];
   }
+  // The third element is the one the other two are mirrored at or measured from. That is the odd one out, else an axis or
+  // the origin, else the one picked last.
+  ordered(type, ids) {
+    const k = ids.map(i => this.kindOf(i)), odd = k.findIndex(t => k.filter(q => q === t).length === 1 && new Set(k).size > 1), fixed = ids.findIndex(i => FIXED[i] || this.pt(i)?.axis), at = odd >= 0 ? odd : fixed >= 0 ? fixed : ids.length - 1;
+    return [...ids.filter((_, i) => i !== at), ids[at]];
+  }
+  radii(c) { return c.refs.map(i => { if (this.kindOf(i) !== 'round') return 0; const e = this.pt(i), m = this.pt(e.c), a = this.pt(e.p1); return e.type === 'circle' ? e.r : hyp(a.x - m.x, a.y - m.y); }); }
   measure(c) {
+    if (c.rim) return Math.abs(reached(this.measure({ ...c, rim: null }), c.rim, this.radii(c)));
     const P = i => this.kindOf(i) === 'round' ? this.pt(this.pt(i).c) : this.pt(i), R = i => { const e = this.pt(i); if (e.type === 'circle') return e.r; const a = this.pt(e.p1), m = this.pt(e.c); return hyp(a.x - m.x, a.y - m.y); };
     const E = i => i === 'H' ? [[0, 0], [1, 0]] : i === 'V' ? [[0, 0], [0, 1]] : [this.pt(this.pt(i).p1), this.pt(this.pt(i).p2)].map(p => [p.x, p.y]), [a, b] = c.refs;
     const off = (p, l) => { const [u, v] = E(l), d = hyp(v[0] - u[0], v[1] - u[1]); return Math.abs((p.x - u[0]) * (v[1] - u[1]) - (p.y - u[1]) * (v[0] - u[0])) / d; };
@@ -359,6 +374,13 @@ export class Sketcher {
     if (c.type === 'length') { const [p, q] = E(a); return lin(p, q, un([q[0] - p[0], q[1] - p[1]])); }
     if (c.type === 'distanceX') return lin(P(a), P(b), [1, 0]);
     if (c.type === 'distanceY') return lin(P(a), P(b), [0, -1]);
+    if (c.rim) {
+      // From edge to edge along the line between the centers, or across the line.
+      const r = this.radii(c), i = k.indexOf('line'); let A = P(c.refs[i === 0 ? 1 : 0]), B, n = [1, 0];
+      if (i >= 0) { const [s, t] = E(c.refs[i]), d = un([t[0] - s[0], t[1] - s[1]]), h = (A[0] - s[0]) * d[0] + (A[1] - s[1]) * d[1]; B = [s[0] + d[0] * h, s[1] + d[1] * h]; n = [d[1], -d[0]]; } else B = P(b);
+      const u = hyp(B[0] - A[0], B[1] - A[1]) > 1e-9 ? un([B[0] - A[0], B[1] - A[1]]) : n, j = i === 0 ? 1 : 0, far = i >= 0 ? 0 : c.rim[1] * r[1], near = c.rim[j] * r[j];
+      return lin([A[0] - u[0] * near, A[1] - u[1] * near], [B[0] + u[0] * far, B[1] + u[1] * far], u);
+    }
     if (c.type === 'distance') {
       if (k[0] !== 'line' && k[1] !== 'line') { const p = P(a), q = P(b); return lin(p, q, un([q[0] - p[0], q[1] - p[1]])); }
       const l = k[1] === 'line' && !(k[0] === 'line' && (a === 'H' || a === 'V')) ? b : a, o = l === b ? a : b, [s, t] = E(l), d = un([t[0] - s[0], t[1] - s[1]]), p = this.kindOf(o) === 'line' ? mid(...E(o)) : P(o), h = (p[0] - s[0]) * d[0] + (p[1] - s[1]) * d[1];
@@ -438,21 +460,24 @@ function cross([a, b], [c, d]) { const u = [b[0] - a[0], b[1] - a[1]], v = [d[0]
 export function trace(c, n = 48) {
   if (c.kind === 'line') return [c.a, c.b];
   if (c.kind === 'spline') return splinePoints(c.pts);
+  if (c.kind === 'ellipse') return Array.from({ length: n + 1 }, (_, i) => ovalAt(c, (c.a0 || 0) + (c.sweep || TAU) * i / n));
   const a0 = c.a0 || 0, s = c.sweep || TAU; return Array.from({ length: n + 1 }, (_, i) => [c.c[0] + c.r * Math.cos(a0 + s * i / n), c.c[1] + c.r * Math.sin(a0 + s * i / n)]);
 }
 function foot(c, p) {
   if (c.kind === 'line') { const u = [c.b[0] - c.a[0], c.b[1] - c.a[1]], t = Math.max(0, Math.min(1, ((p[0] - c.a[0]) * u[0] + (p[1] - c.a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2 || 1))), x = c.a[0] + u[0] * t, y = c.a[1] + u[1] * t; return { x, y, d: hyp(x - p[0], y - p[1]) }; }
-  if (c.kind === 'spline') { let b = null; for (const q of splinePoints(c.pts)) { const d = hyp(q[0] - p[0], q[1] - p[1]); if (!b || d < b.d) b = { x: q[0], y: q[1], d }; } return b; }
+  if (c.kind === 'spline' || c.kind === 'ellipse') { const q = c.kind === 'spline' ? splinePoints(c.pts) : trace(c, 96); return q.slice(1).map((b, i) => foot({ kind: 'line', a: q[i], b }, p)).reduce((m, f) => !m || f.d < m.d ? f : m, null); }
   const r = hyp(p[0] - c.c[0], p[1] - c.c[1]) || 1e-9, x = c.c[0] + (p[0] - c.c[0]) / r * c.r, y = c.c[1] + (p[1] - c.c[1]) / r * c.r;
   if (c.kind === 'arc' && along(c, [x, y]) === null) return null; return { x, y, d: Math.abs(r - c.r) };
 }
 // The place of a point along a curve from 0 to 1, or null where it lies outside.
 function along(c, p) {
   if (c.kind === 'line') { const u = [c.b[0] - c.a[0], c.b[1] - c.a[1]], t = ((p[0] - c.a[0]) * u[0] + (p[1] - c.a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2); return t > -1e-7 && t < 1 + 1e-7 ? t : null; }
-  let a = (Math.atan2(p[1] - c.c[1], p[0] - c.c[0]) - (c.a0 || 0)) % TAU; if (a < 0) a += TAU; const t = a / (c.sweep || TAU); if (t > 1 && TAU - a < 1e-6) return 0; return t <= 1 + 1e-7 ? t : null;
+  let a = ((c.kind === 'ellipse' ? ovalAngle(c, p) : Math.atan2(p[1] - c.c[1], p[0] - c.c[0])) - (c.a0 || 0)) % TAU; if (a < 0) a += TAU; const t = a / (c.sweep || TAU); if (t > 1 && TAU - a < 1e-6) return 0; return t <= 1 + 1e-7 ? t : null;
 }
 function meet(a, b) {
   let pts = [];
+  if (b.kind === 'ellipse') { const n = 192, r = trace(b, n), f = a.kind === 'line' ? q => (q[0] - a.a[0]) * (a.b[1] - a.a[1]) - (q[1] - a.a[1]) * (a.b[0] - a.a[0]) : q => hyp(q[0] - a.c[0], q[1] - a.c[1]) - a.r, at = i => ovalAt(b, (b.a0 || 0) + (b.sweep || TAU) * i / n); return r.slice(1).flatMap((q, i) => { let lo = i, hi = i + 1, v = f(r[i]); if (v * f(q) > 0) return []; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (f(at(m)) * v > 0) lo = m; else hi = m; } return [at(lo)]; }); }
+  if (b.kind === 'spline') { const u = a.kind === 'line' && [a.b[0] - a.a[0], a.b[1] - a.a[1]], n = u && hyp(...u); try { return crossings(b.pts, u ? q => ((q[0] - a.a[0]) * u[1] - (q[1] - a.a[1]) * u[0]) / n : q => hyp(q[0] - a.c[0], q[1] - a.c[1]) - a.r); } catch { return []; } }
   if (a.kind === 'line' && b.kind === 'line') { const x = cross([a.a, a.b], [b.a, b.b]); pts = x ? [x] : []; }
   else if (a.kind === 'line' || b.kind === 'line') { const [l, k] = a.kind === 'line' ? [a, b] : [b, a], u = [l.b[0] - l.a[0], l.b[1] - l.a[1]], n = hyp(...u), e = [u[0] / n, u[1] / n], w = [k.c[0] - l.a[0], k.c[1] - l.a[1]], h = w[0] * e[0] + w[1] * e[1], d2 = w[0] ** 2 + w[1] ** 2 - h * h, q = k.r ** 2 - d2; if (q >= 0) pts = [h - Math.sqrt(q), h + Math.sqrt(q)].map(t => [l.a[0] + e[0] * t, l.a[1] + e[1] * t]); }
   else { const d = [b.c[0] - a.c[0], b.c[1] - a.c[1]], l = hyp(...d), x = (l * l + a.r ** 2 - b.r ** 2) / (2 * l), q = a.r ** 2 - x * x; if (l > 1e-9 && q >= 0) { const e = [d[0] / l, d[1] / l], s = Math.sqrt(q); pts = [[a.c[0] + e[0] * x - e[1] * s, a.c[1] + e[1] * x + e[0] * s], [a.c[0] + e[0] * x + e[1] * s, a.c[1] + e[1] * x - e[0] * s]]; } }

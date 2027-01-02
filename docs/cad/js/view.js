@@ -78,6 +78,14 @@ export class View {
     this.size = Math.max(5, 1.25 * Math.max(ext(this.rot.u), ext(s) * this.h / this.w));
     this.draw();
   }
+  // The part alone from the corner, as RGB bytes of a small picture. What the view shows stays as it is.
+  picture(w, h, ground, times = 4) {
+    const { target, size, rot, listeners } = this, [W, H] = [this.w, this.h], ratio = this.r.getPixelRatio(), groups = [this.extra, this.marks, this.datum], shown = groups.map(g => g.visible), out = document.createElement('canvas'); Object.assign(out, { width: w, height: h });
+    try {
+      groups.forEach(g => { g.visible = false; }); this.listeners = []; this.r.setPixelRatio(1); this.r.setSize(w * times, h * times, false); this.w = w * times; this.h = h * times; this.look([0.62, -0.62, 0.48]); this.fit(); this.render();
+      const c = out.getContext('2d'); c.fillStyle = `rgb(${ground})`; c.fillRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(this.r.domElement, 0, 0, w, h); return c.getImageData(0, 0, w, h).data.filter((_, i) => i % 4 < 3);
+    } finally { groups.forEach((g, i) => { g.visible = shown[i]; }); Object.assign(this, { target, size, rot, listeners, w: W, h: H }); this.r.setPixelRatio(ratio); this.r.setSize(W, H, false); this.render(); }
+  }
   pan(dx, dy) { const k = this.size / this.h, s = cross(this.rot.f, this.rot.u); this.target = add(this.target, add(mul(s, -dx * k), mul(this.rot.u, dy * k))); this.draw(); }
   turn(dx, dy) {
     this.ticket = null;
@@ -130,22 +138,14 @@ export class View {
   }
 
   // -------------------------------------------------------- the solid
-  show(mesh, { others = [], threads = [] } = {}) {
+  show(mesh, { threads = [] } = {}) {
     const drop = g => { g.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); g.clear(); };
-    drop(this.body); this.mesh = mesh; this.bounds = null; this.solid = null; this.extra = [others, threads];
-    // Bodies that are not being worked on: seen, but not picked.
-    for (const o of others) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.positions, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.normals, 3)); g.setIndex(new THREE.BufferAttribute(o.indices, 1)); g.computeBoundingBox();
-      const b = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()]; this.bounds = this.bounds ? [this.bounds[0].map((x, i) => Math.min(x, b[0][i])), this.bounds[1].map((x, i) => Math.max(x, b[1][i]))] : b;
-      const p = []; for (const e of o.edges) for (let i = e.start; i < e.start + e.count - 1; i++) for (let k = 0; k < 6; k++) p.push(o.points[3 * i + k]);
-      const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-      this.body.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: css('--solid') || '#9fb4c7', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide })), new THREE.LineSegments(q, new THREE.LineBasicMaterial({ color: css('--edge') || '#17212b', transparent: true, opacity: 0.35 })));
-    }
+    drop(this.body); this.mesh = mesh; this.bounds = null; this.solid = null;
     if (!mesh) { this.section(this.clip); return; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3)); g.setAttribute('normal', new THREE.BufferAttribute(mesh.normals, 3));
     g.setIndex(new THREE.BufferAttribute(mesh.indices, 1)); g.computeBoundingBox();
-    { const a = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()], b = this.bounds; this.bounds = b ? [b[0].map((x, i) => Math.min(x, a[0][i])), b[1].map((x, i) => Math.max(x, a[1][i]))] : a; }
+    this.bounds = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()];
     this.solid = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: css('--solid') || '#9fb4c7', roughness: 0.62, metalness: 0.12, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     const seg = smooth => { const p = []; for (const e of mesh.edges) if (!!e.smooth === smooth) for (let i = e.start; i < e.start + e.count - 1; i++) for (let k = 0; k < 6; k++) p.push(mesh.points[3 * i + k]); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return q; };
     this.lines = new THREE.LineSegments(seg(false), new THREE.LineBasicMaterial({ color: css('--edge') || '#17212b' }));
@@ -196,6 +196,11 @@ export class View {
       const hit = c.intersectObject(this.solid).find(h => !cut || cut(h.point));
       if (hit) { depth = hit.distance; const i = hit.faceIndex * 3, k = this.mesh.faces.findIndex(f => i >= f.start && i < f.start + f.count); if (k >= 0) face = { k: 'face', i: k, f: this.mesh.faces[k].name, at: this.mesh.faces[k].at, kind: this.mesh.faces[k].kind, info: this.mesh.faces[k] }; }
     }
+    // A corner counts within a few pixels of it, before the edges that end there.
+    if (want.vertex && this.mesh) {
+      const all = this.mesh.corners ??= this.mesh.edges.reduce((list, e) => { const q = j => [0, 1, 2].map(i => this.mesh.points[3 * j + i]), a = q(e.start), b = q(e.start + e.count - 1); if (Math.hypot(...sub(a, b)) > 1e-4 || e.count < 4) for (const [i, p] of [a, b].entries()) { const at = e[i ? 'p2' : 'p1'] || p, on = list.find(c => Math.hypot(...sub(c.at, at)) < 1e-3) || (list.push({ at, f: new Set() }), list.at(-1)); e.f.forEach(n => on.f.add(n)); } return list; }, []).map(c => ({ at: c.at, f: [...c.f].sort() }));
+      let best = null, near = want.edge || want.face ? 5 : 12; all.forEach((c, i) => { const q = this.px(c.at), w = Math.hypot(q[0] - at[0], q[1] - at[1]); if (w < near && dot(sub(c.at, o), d) < depth + this.size * 0.02) { near = w; best = { k: 'vertex', i, f: c.f, at: c.at, info: { at: c.at, kind: 'corner' } }; } }); if (best) return best;
+    }
     if (want.edge && this.mesh) {
       let best = null, near = 7;
       this.mesh.edges.forEach((e, i) => {
@@ -222,8 +227,10 @@ export class View {
         if (!f) continue;
         const g = new THREE.BufferGeometry(); g.setAttribute('position', this.solid.geometry.attributes.position); g.setIndex(new THREE.BufferAttribute(this.mesh.indices.subarray(f.start, f.start + f.count), 1));
         this.marks.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: css(color), transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthFunc: THREE.LessEqualDepth })));
+      } else if (ref.k === 'vertex') {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(this.size / this.h * 4.5, 16, 12), new THREE.MeshBasicMaterial({ color: css(color), depthTest: false })); m.position.copy(V3(ref.at)); this.marks.add(m);
       } else if (ref.k === 'edge') {
-        const key = (ref.f || []).join('|'), e = this.mesh.edges.filter(e => e.f.join('|') === key).sort((a, b) => Math.hypot(...sub(a.at, ref.at)) - Math.hypot(...sub(b.at, ref.at)))[0];
+        const key = (ref.f || []).join('|'), e = this.mesh.edges.filter(e => e.f.join('|') === key).sort((a, b) => ref.at ? Math.hypot(...sub(a.at, ref.at)) - Math.hypot(...sub(b.at, ref.at)) : 0)[0];
         if (!e) continue;
         const w = this.size / this.h * 1.6, pts = []; for (let j = e.start; j < e.start + e.count; j++) pts.push(new THREE.Vector3(this.mesh.points[3 * j], this.mesh.points[3 * j + 1], this.mesh.points[3 * j + 2]));
         const path = new THREE.CurvePath(); for (let j = 0; j + 1 < pts.length; j++) path.add(new THREE.LineCurve3(pts[j], pts[j + 1]));

@@ -95,7 +95,11 @@ def check(scene,reps):
     need(len(ids)==len(set(ids)),'reused CGM identifier')
     q,n,m=find_list_node(scene,0,len(scene))
     pts=[p for _,p in decode_region(q,n)[0]]
-    need(n<255 and len(set(pts))==n and None not in pts,'point ranks')
+    need(n<=65535 and len(set(pts))==n and None not in pts,'point ranks')
+    width=2 if n>=255 else 1
+    def ranks(p,size):
+        need(size<255 and p+width*size<=len(scene),'display run length')
+        return unpack_from(f'>{size}H',scene,p) if width==2 else scene[p:p+size]
     # Decode the counts, normals and indices from the actual byte boundaries.
     p=result['normal_span'][1]
     need(scene[p+4:p+8]==bytes.fromhex('0004020a') and scene[p+8]==len(f),'face count')
@@ -103,16 +107,22 @@ def check(scene,reps):
     used=set()
     outer=[]
     for _,chart,_ in f:
-        need(scene[p]==1 and scene[p+3]==255,'face header')
+        need(scene[p]==1,'face header')
         kind,parts=scene[p+1:p+3]
-        need(kind in (66,74,76) and (kind==66)==bool(chart),'face geometry')
+        need(kind in (66,74,75,76) and (kind==66)==bool(chart),'face geometry')
+        single=0
+        if kind==0x4b:
+            single,parts=parts,scene[p+3]
+            need(width==2 and 0<single<255 and 0<parts<=64,'mixed face counts')
+            p+=1
+        need(scene[p+3]==255,'face header')
         total=unpack_from('<I',scene,p+4)[0]
         p+=8 if chart else 20
-        counts=list(scene[p:p+parts]);p+=parts
+        counts=[3]*single+list(scene[p:p+parts]);p+=parts
         need(sum(counts)==total and min(counts)>=3,'face lengths')
         seen=Counter()
         for size in counts:
-            seq=scene[p:p+size];p+=size
+            seq=ranks(p,size);p+=width*size
             need(max(seq)<(m if chart else n),'rank range')
             if chart:used.update(seq)
             for k in range(2,len(seq)):
@@ -138,7 +148,7 @@ def check(scene,reps):
             _,curve,pair=e[idx];idx+=1
             need(scene[p]==2 and len(set(pair))==2 and max(pair)<len(f),'edge neighbors')
             size=scene[p+1];p+=2
-            seq=scene[p:p+size];p+=size
+            seq=ranks(p,size);p+=width*size
             need(size>=2 and max(seq)<n and (size>2)==bool(curve),'edge kind')
             endpoints.update([pts[seq[0]],pts[seq[-1]]])
             for i,j in zip(seq,seq[1:]):

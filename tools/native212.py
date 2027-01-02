@@ -10,6 +10,7 @@ Nothing here ran in CATIA.
 import json
 from pathlib import Path
 import re
+from struct import error as struct_error
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,17 +104,38 @@ def catalogued(old, types, rows):
 
 class Rows:
     """A specification as plain rows, to which features can be added."""
-    def __init__(self, raw):
+    def __init__(self, raw, spec=None):
+        """spec: the bytes of the specification alone, for a part that is only read."""
         from catre.check_document import read_regions
         from tools import empty192, graft172
-        self.regions = read_regions(raw)
+        self.regions = None if spec else read_regions(raw)
         self.spec = graft172.SPEC
-        self.doc = empty192.read(self.regions[self.spec].payload)
+        self.doc = empty192.read(spec or self.regions[self.spec].payload, bool(spec))
         self.rows = {o['serial']: o for o in self.doc['rows']}
+        if spec:
+            self._early(spec)
         self.now = max(o['changed'] for o in self.doc['rows'] if o['changed'] != 0xffffffff)
         self.top = max(o['ident'] for o in self.doc['rows'] if o['ident'] != 0xffffffff)
-        self.event = max(s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list))
+        self.event = max((s[0] for o in self.doc['rows'] for s in (o['stamp'], o.get('closing')) if isinstance(s, list)), default=0)
         self.body = next(s for s, o in self.rows.items() if s == self.link(2, 'MainTool'))
+
+    def _early(self, spec):
+        """Names of faces in the short rows of parts first written long ago, in the form of the others. For reading alone."""
+        if not any('opaque' in o for o in self.rows.values()):
+            return
+        from tools import early_names, rows187
+        doc = rows187.Spec(bytes(spec))
+        found = []
+        for i in range(len(doc.spans)):
+            try:
+                found.append(doc.row(i)[:2])
+            except (ValueError, KeyError, IndexError, struct_error):
+                pass
+        for o, link in early_names.rows([r for r in found if r[0].get('opaque')], doc.data):
+            row = self.rows[o['serial']]
+            row.pop('opaque', None)
+            row.update(kind=o['kind'], role=o['role'], fields=[dict(name='_Label', seen=0, marker=0xe0, type=10, tag='', value=dict(hex=o['fields'][0]['value'].hex()))])
+            row['link'].update(owner=link['owner'], links=[['_SpecList', dict(place=0, entries=[dict(to=s, seen=0) for s in link['links']['_SpecList']])]])
 
     def raw(self):
         from tools import empty192, k24
@@ -169,7 +191,7 @@ class Rows:
         same = next((o['tag'] for o in self.rows.values() if o['kind'] == kind and o['tag'] not in (0, 0xffffffff)), None)
         if same:
             return same
-        record = data()['types'].get(kind)
+        record = data()['types'].get(kind) or HEADS.get(kind)
         demand(record, f'no type of {kind} in the record')
         for i, t in enumerate(self.doc['types']):
             if t[1] == record:
@@ -360,6 +382,8 @@ class Rows:
                 l[1] = features[-1]
 
     def uses(self, s):
+        if self.kind(s) in ('Rib', 'Slot'):
+            return [*self.link(self.link(s, 'ExtendedProfile'), 'ProfileList'), self.link(self.link(s, 'ExtendedCenterCurve'), 'Item')]
         profile = self.link(s, 'Profile')
         found = self.link(profile, 'ProfileList') if isinstance(profile, int) and self.kind(profile) == 'Profile' else profile
         return found if isinstance(found, list) else [found]
@@ -407,9 +431,14 @@ def _tree(part, rows, ref):
     sketch, = rows.uses(s)
     near = lambda p, q: abs(p[0]-q[0])+abs(p[1]-q[1]) < 1e-4
     found = []
+    round_ = ref.get('circle') or ref.get('ellipse')
     for number, e in part.elements(sketch).items():
         points = part._points(e)
-        if 'at' not in ref:
+        if round_:                                  # an ellipse is still the circle that stands in for it
+            v = rows.field(e, 'DataBloc')['value'] if rows.kind(e) == '2DCircle' else None
+            if v and near(v, round_) and ('circle' not in ref or abs(v[3]-round_[2]) < 1e-4):
+                found.append(number)
+        elif 'at' not in ref:
             found.append(number)
         elif near(points[0], ref['at'][0]) and near(points[-1], ref['at'][1]) or near(points[0], ref['at'][1]) and near(points[-1], ref['at'][0]):
             found.append(number)
@@ -467,7 +496,7 @@ def _named(rows, use, owner, trees, support):
     top, serials = rows.top, []
     for m in made:
         up = owner if m['owner'] == 'owner' else serials[int(m['owner'][1:])]
-        s = rows.add(m['kind'], up, flag=m['flag'] & ~4, position=m['position'])
+        s = rows.add(m['kind'], up, flag=m['flag'], position=owner if m['position'] == 'owner' else m['position'])
         rows.rows[s]['extra'] = rows.rows[s]['extra'] if m['position'] else m['extra']
         rows.rows[s]['ident'] = top+m['identifier']
         serials.append(s)
@@ -501,7 +530,7 @@ def dressed(rows, op, after):
         values = {}
     else:
         kind, use, drives = 'Chamfer', 'chamfer', ['.RibbonList[].Length1']
-        two = op.get('length2')
+        two = op.get('length2')                     # with two lengths the angle is not asked
         sizes = {'.RibbonList[].Length1': op['length'], '.RibbonList[].Angle': 45 if two else op.get('angle', 45), '.RibbonList[].Length2': two or 1}
         values = {('.RibbonList[]', 'Mode'): 0 if two else 1}
     at = rows.make(kind, op['name'], values, sizes, drives)
@@ -510,6 +539,9 @@ def dressed(rows, op, after):
     rows.order(features)
     ribbon = at['.RibbonList[]']
     ribbons = []
+    if op.get('first'):
+        from tools import names190
+        part = names190.Part.read(rows.raw())
     for i, edge in enumerate(op['edges']):
         if i:
             # Each further edge has a ribbon of its own, without a size.
@@ -518,9 +550,13 @@ def dressed(rows, op, after):
             for name, type_, marker, tag, state, holds in r['fields']:
                 rows.put(ribbon, name, type_, marker, tag, state if re.fullmatch(r'-?\d+', holds) else 'empty E9 04', int(holds) if re.fullmatch(r'-?\d+', holds) else None)
         ribbons.append(ribbon)
-        named = _named(rows, use, head, edge, after)
+        named = _named(rows, 'fillet' if fillet and len(edge) == 1 else use, head, edge, after)
         rows.rows[named[0]]['link']['owner'] = ribbon
         rows.put(ribbon, 'ObjectList', LINK, 0xe4, '', 'link E8', [('to', named[0])])
+        if op.get('first'):
+            # 0: Length1 lies on the left face of the edge, 1: on the right one (H-199).
+            wanted = _tree(part, rows, edge[op['first'][i]])
+            rows.field(ribbon, 'ReferenceFace')['value'] = _sided(part, rows, edge).index(wanted)
     rows.put(head, 'RibbonList', LINK, 0xe4, '', 'link E8', [('to', r) for r in ribbons])
     at['ribbons'] = ribbons
     for r in ribbons:
@@ -536,9 +572,9 @@ def _plane(rows, name):
 
 
 def mirrored(rows, op, after):
-    """The solid so far and its image in a plane of the origin."""
+    """The solid so far and its image in a plane of the origin. One of the plan is led there by tools.plane224.add."""
     features = rows.features()
-    at = rows.make('Mirror', op['name'], {('the feature', 'SymPlane'): ('to', _plane(rows, op['plane'])), ('the feature', 'GenerTool'): None, ('the feature', 'ListSpec'): None},
+    at = rows.make('Mirror', op['name'], {('the feature', 'SymPlane'): ('to', _plane(rows, op['plane'] if op['plane'] in ('XY', 'YZ', 'ZX') else 'XY')), ('the feature', 'GenerTool'): None, ('the feature', 'ListSpec'): None},
                    {}, [], skip=('.GenerTool',))
     head = at['the feature']
     rows.rows[head]['fields'] = [f for f in rows.rows[head]['fields'] if f['name'] != 'GenerTool']
@@ -547,13 +583,13 @@ def mirrored(rows, op, after):
     return at
 
 
-def turned(rows, op, after):
-    """A CircPattern of the feature in front of it, evenly over a full turn about an axis of the origin."""
+def turned(rows, op, after, seed=None):
+    """A CircPattern of the feature in front of it, or of `seed`, evenly over a full turn about an axis of the origin."""
     n = op['count']
     features = rows.features()
     plane = {'Z': 'XY', 'X': 'YZ', 'Y': 'ZX'}[op['axis']]
     numbers = {'.RadialNumber': 1, '.AngularNumber': n, '.RadialStep': 20, '.AngularStep': 360/n, '.RadialPosition': 1, '.AngularPosition': 1, '.i': 1, '.j': 1, '.AngleXY': 0}
-    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): ('to', after), ('the feature', 'link'): None,
+    at = rows.make('CircPattern', op['name'], {('the feature', 'Direction'): ('to', _plane(rows, plane)), ('the feature', 'Item'): None if seed == -1 else ('to', seed or after), ('the feature', 'link'): None,
                                                ('.Site', 'Posj'): [1, n]+[0xffffffff]*(n-1)}, numbers, ['.AngularStep'])
     head = at['the feature']
     # The step stands as a number. The relation CATIA adds for a complete crown is left out together with its field.
@@ -561,6 +597,11 @@ def turned(rows, op, after):
     features.insert(features.index(after)+1, head)
     rows.order(features)
     return at
+
+
+def patterned(rows, op, after):
+    from tools import pattern224                    # a module of its own, which stands on this one
+    return pattern224.write(rows, op, after)
 
 
 def threaded(rows, op, after):
@@ -607,8 +648,33 @@ def driven(rows, feature, size):
     return q
 
 
+def thinned(rows, s, sizes):
+    """A Pad or Pocket becomes a wall along its outline. Both thicknesses are in force then, in 11,808 of 11,808 features (H-194).
+
+    The first lies inside the outline, in 7 public designs. One has a second, outside (H-199)."""
+    rows.put(s, 'Thin', 0x1c, 0xc4, '', 'value E8', 1)
+    made = []
+    for name, value in zip(('ThickThin1', 'ThickThin2'), sizes):
+        size = rows.link(s, name)
+        demand(isinstance(size, int), 'the feature has no row for its wall')
+        rows.rows[size]['parameter'].update(value=value, number=1)
+        if not rows.ident(size):
+            rows.rows[size].update(ident=rows.number(), changed=rows.now)
+        rows.put(s, name, LINK, 0xc4, '', 'link E8', ('to', size))
+        made.append(driven(rows, s, size))
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+made])
+
+
 def native(rows):
     """Points in which the generated Holes and radius dimensions differ from every public one (H-188, H-191, H-194)."""
+    for s, o in rows.rows.items():
+        # An outline with more edges raised the last number. The count behind it starts at 619 in R21 (H-192).
+        f = next((f for f in o['fields'] if f['name'] == 'LastReportName'), None) if o['kind'] == 'PRTSketch' else None
+        if f and isinstance(f.get('value'), int):
+            f['seen'] = REPORTED+f['value']
+        # An arc that runs with the clock in an outline against it says so: Sense times its own way is 1 (H-197).
+        if o['kind'] == '2DCircle' and rows.field(s, 'Sense') and (rows.field(s, 'DataBloc') or {}).get('value'):
+            rows.field(s, 'Sense')['value'] = 1 if rows.field(s, 'DataBloc')['value'][-1] > 0 else 0xffffffff
     for s in [s for s, o in rows.rows.items() if o['kind'] == 'Hole']:
         limit = rows.link(s, 'StartLimit')
         mode = rows.rows[rows.link(limit, 'Type')]['parameter']['value']
@@ -646,107 +712,399 @@ def native(rows):
         rows.drop(s)
 
 
+def mirrored_extent(rows, s):
+    """The second limit follows the first (H-194): the switch of the relation is 2, the length names the relation and is not driven."""
+    first, second = (rows.link(rows.link(s, limit), 'Length') for limit in ('EndLimit', 'StartLimit'))
+    relation = rows.link(s, 'SymRel')
+    rows.rows[rows.link(relation, 'active')]['parameter']['value'] = 2
+    rows.rows[second]['parameter']['value'] = rows.rows[first]['parameter']['value']
+    if not rows.ident(second):
+        rows.rows[second].update(ident=rows.number(), changed=rows.now)
+        rows.rows[second]['parameter']['number'] = 1
+    rows.put(second, 'Valby', LINK, 0xc4, '', 'link E8', ('to', relation))
+    drives = [k for k, o in rows.rows.items() if o['kind'] == 'MFparameter' and rows.link(k, 'MAvalue') == second]
+    kept = [k for k in rows.link(s, '_FtrList') if k not in drives]
+    rows.put(s, '_FtrList', LIST, rows.field(s, '_FtrList')['marker'] & ~SYNCED, '', 'link E8', [('to', k) for k in kept])
+    for k in drives:
+        rows.drop(k)
+    rows.doc['count'] = max(rows.rows)
+
+
+# The record of a countersink with another number. 18 stands behind its name in a design from before R18, 1b in a Hole of R19 (Corpus,
+# 1 January 2027). In R21 nobody here has seen the two records, only the fields behind them (state/h173.json, second session).
+HEADS = {kind: '110309dc6411000000e935dc49780000000107000000050009'+number+'000000000c00000000000000000000043651544b' for kind, number in
+         (('HoleTaperedType', '18'), ('HoleCounterDrilledType', '1b'))}
+
+
 def sunk(rows, op):
-    """A simple Hole gets a countersunk head, given by depth and angle."""
-    s = rows.find(op['name'])
-    depth, angle = op['countersink']
-    recipe = data()['kinds']['Hole']['rows']
-    head = rows.add('HoleCounterSunkType', s, flag=recipe['.TypeObject']['flag'])
+    """A simple Hole gets a countersunk head, given by depth and angle, a counterdrilled one, or it is tapered as a whole."""
     from math import radians, tan
-    wide = op['diameter']+2*depth*tan(radians(angle/2))
-    size = {'Angle': rows.size('ANGLE', head, 'Angle', angle), 'Depth': rows.size('LENGTH', head, 'Depth', depth), 'Diameter': rows.size('LENGTH', head, 'Diameter', wide, False)}
+    s = rows.find(op['name'])
+    recipe = data()['kinds']['Hole']['rows']
+    if 'countersink' in op:
+        depth, angle = op['countersink']
+        number, kind = 3, 'HoleCounterSunkType'
+        sizes, drives = [('Angle', angle), ('Depth', depth), ('Diameter', op['diameter']+2*depth*tan(radians(angle/2)))], ('Depth', 'Angle')
+    elif 'counterdrill' in op:
+        number, kind, drives = 4, 'HoleCounterDrilledType', ('Angle', 'Depth', 'Diameter')
+        sizes = list(zip(('Diameter', 'Depth', 'Angle'), op['counterdrill']))
+    else:
+        number, kind, sizes, drives = 1, 'HoleTaperedType', [('Angle', op['taper'])], ('Angle',)
+    head = rows.add(kind, s, flag=recipe['.TypeObject']['flag'])
+    size = {k: rows.size('ANGLE' if k == 'Angle' else 'LENGTH', head, k, v, k in drives) for k, v in sizes}
     for name, type_, marker, tag, state, holds in recipe['.TypeObject']['fields']:
+        if name == 'Mode' and number != 3 or name.removeprefix('New') not in ('_FtrList', 'Mode', *size):
+            continue
         value = [('to', k) for k in size.values()] if name == '_FtrList' else ('to', size[name]) if name in size else 0 if name == 'Mode' else None
         rows.put(head, name, type_, marker, tag, state, value)
-    drives = [driven(rows, s, size[k]) for k in ('Depth', 'Angle')]
+    driving = [driven(rows, s, size[k]) for k in drives]
     f = rows.field(s, 'Type')
     f.pop('mode', None)
-    f['value'] = 3
+    f['value'] = number
     rows.put(s, 'TypeObject', LINK, 0xc4, '', 'link E8', ('to', head))
-    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+drives])
+    rows.put(s, '_FtrList', LIST, 0xe0, '', 'link E8', [('to', k) for k in rows.link(s, '_FtrList')+[head]+driving])
 
 
-NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, circpattern=turned, thread=threaded, shell=hollowed)
+REPORTED = 619
+NATIVE = dict(fillet=dressed, chamfer=dressed, mirror=mirrored, rectpattern=patterned, circpattern=patterned, thread=threaded, shell=hollowed)
 
 
-def extend(raw, ops):
+def freed(rows, sketch):
+    """The sketch without its constraints. What it draws stays where it is."""
+    solver = rows.link(sketch, 'SolveManager')
+    gone = [s for s, o in rows.rows.items() if o['kind'] == 'ConstraintDYS' and o['link']['owner'] == sketch]
+    if not gone:
+        return
+    for s in gone:
+        rows.drop(s)
+    f = rows.field(solver, 'Constraints')
+    rows.put(solver, 'Constraints', f['type'], f['marker'] & ~SYNCED, f['tag'], 'empty E8', None)
+    f = rows.field(sketch, '_FtrList')
+    rows.put(sketch, '_FtrList', f['type'], f['marker'], f['tag'], 'link E8', [('to', s) for s in rows.link(sketch, '_FtrList') if s in rows.rows])
+
+
+def shut(rows):
+    """A body closes after the last feature in it, the properties and the part after that, as in K5.13 and public parts (H-232)."""
+    order, main = [], rows.link(2, 'MainTool')
+
+    def visit(body):
+        for s in rows.link(body, '_FtrList') or []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+                if b not in order and b != body:
+                    visit(b)
+        order.append(body)
+    for body in [s for s, o in rows.rows.items() if o['kind'] == 'MechanicalTool' and s != main]+[main]:
+        if body not in order:
+            visit(body)
+    order.remove(main)
+    for s in [*order, main, *(s for s, o in rows.rows.items() if o['kind'] == 'MechanicalPartProperties'), 2]:
+        rows.rows[s]['closing'] = rows.stamp()
+
+
+def extend(raw, ops, more=None):
     """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
 
     `raw` holds every Pad, Pocket and Hole of `ops`, and a Pad or Pocket in place of each Shaft and Groove.
+    more: called with the rows before they are marked.
     """
-    from tools import unbuilt193
+    from tools import body224, unbuilt193
     rows = Rows(raw)
     rows.plan = {op['name']: op for op in ops}
+    body224.divide(rows, ops)
     before = None
     for op in ops:
         kind = op['kind']
-        if kind in ('shaft', 'groove'):
+        if op.get('inner') and kind in ('shaft', 'groove', 'rib', 'slot'):
+            from tools import curve224
+            curve224.joined(rows, op)               # while a Pad still stands in for it
+        if kind in body224.KINDS:
+            before = body224.turn(rows, op, before)
+        elif kind in ('shaft', 'groove'):
             before = revolved(rows, op, rows.find(op['name']))['the feature']
+        elif kind in ('rib', 'slot'):
+            from tools import curve224
+            before = curve224.swept(rows, op, rows.find(op['name']), rows.find(op['name']+curve224.PATH))['the feature']
         elif kind in NATIVE:
             before = NATIVE[kind](rows, op, before)['the feature']
         else:
             before = rows.find(op['name'])
-            if op.get('countersink'):
+            if op.get('inner'):
+                from tools import curve224
+                curve224.joined(rows, op)
+            if op.get('outside'):
+                s = before
+                rows.put(s, 'Outer', 28, 0xc4, '', 'value E8', 1)
+            if op.get('thin'):
+                thinned(rows, before, op['thin'])
+            if any(k in op for k in ('countersink', 'counterdrill', 'taper')):
                 sunk(rows, op)
+            if op.get('free') and kind == 'hole':
+                freed(rows, rows.link(before, 'Sketch'))
+            if op.get('mirrored'):
+                mirrored_extent(rows, rows.find(op['name']))
+        if op.get('off'):
+            # Nothing else says it (H-193). The number in front counts the switches: even where a feature is on, odd where it is off.
+            f = rows.field(before, 'NewActivity')
+            count = f['seen'] if f else 1020
+            rows.put(before, 'NewActivity', 8, 0xc4, '', 'value E8', 0)['seen'] = count+1
     native(rows)
+    first = body224.close(rows, before)
+    if more:
+        more(rows)
+    shut(rows)
     made = rows.raw()
-    first = min(rows.features()+[s for s, o in rows.rows.items() if o['kind'] == 'PRTSketch'])
     return unbuilt193.settle(made, first)
 
 
-def read(raw):
+def read(raw, bodies=(), spec=None, called=None, doc=None):
     """{serial: operation} of the features only this module writes, and the heads of holes."""
-    rows = Rows(raw)
+    rows = Rows(raw, spec)
     out, notes = {}, {}
-    name = lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}'
+    name = called or (lambda s: next((f.get('value') for f in rows.rows[s]['fields'] if f['name'] == 'MMAlias'), None) or f'{rows.rows[s]["role"]}.{rows.rows[s].get("extra", 1)}')
     size = lambda s, *path: _size(rows, s, path)
-    for s in rows.features():
+    place = rows.places = doc.places if doc else Places(raw, spec)
+    from tools import forms224
+    for rows.body, s in [(b, s) for rows.body in bodies or [rows.body] for b in [rows.body] for s in rows.features()]:
         kind = rows.kind(s)
         try:
+            demand(not _short(rows, s), 'it holds a short row, which is not read')
             if kind in ('Shaft', 'Groove'):
                 axis = rows.link(s, 'Axis')
-                demand(axis, 'it turns about the centre line of its sketch')
-                way = rows.kind(rows.link(axis, 'Direction'))
-                demand(way in ('2DAxis_VDirection', '2DAxis_HDirection'), 'its axis is no axis of the sketch')
-                out[s] = dict(kind=kind.lower(), name=name(s), axis=way[7], angles=[size(s, 'EndAngle'), size(s, 'StartAngle')])
+                way = rows.kind(rows.link(axis, 'Direction')) if axis and rows.link(axis, 'Direction') in rows.rows else None
+                angles = [size(s, 'EndAngle'), size(s, 'StartAngle')]
+                # About an axis of its sketch, its centre line or another line. To which side an angle turns no record shows
+                # (H-212), and its two ends change places with it. The reading of the writer comes first.
+                how = dict(axis=way[7]) if way in ('2DAxis_VDirection', '2DAxis_HDirection') else dict(line=place().axis_of(s))
+                out[s] = dict(kind=kind.lower(), name=name(s), **how, angles=angles)
+                if abs(sum(angles)-360) > 1e-6 and angles[0] != angles[1]:
+                    out[s]['either'] = [{}, dict(angles=angles[::-1], swapped=True)]
             elif kind in ('EdgeFillet', 'Chamfer'):
                 ribbons = rows.link(s, 'RibbonList')
-                demand(not any(rows.link(q, 'Radius' if kind == 'EdgeFillet' else 'Length1') for q in ribbons[1:]), 'its edges have different sizes')
-                edges = [_edge(rows, r, name) for r in ribbons]
-                if kind == 'EdgeFillet':
-                    out[s] = dict(kind='fillet', name=name(s), radius=size(ribbons[0], 'Radius'), edges=edges)
-                else:
-                    mode = rows.field(ribbons[0], 'Mode').get('value')
-                    demand(mode == 1 and abs(size(ribbons[0], 'Angle')-45) < 1e-9, 'a chamfer that is not at 45 degrees')
-                    out[s] = dict(kind='chamfer', name=name(s), length=size(ribbons[0], 'Length1'), edges=edges)
+                out[s] = _dressed(rows, kind, ribbons, name(s), name, size, place, s)
             elif kind == 'Mirror':
-                demand(not rows.link(s, 'ListSpec'), 'it mirrors single features')
-                out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, rows.link(s, 'SymPlane')))
-            elif kind == 'CircPattern':
-                features = rows.features()
-                demand(features.index(s) and rows.link(s, 'Item') == features[features.index(s)-1], 'it repeats something else than the feature before')
-                n, step = size(s, 'AngularNumber'), size(s, 'AngularStep')
-                demand(size(s, 'RadialNumber') == 1 and abs(abs(n*step)-360) < 1e-6, 'it is not one even ring')
-                out[s] = dict(kind='circpattern', name=name(s), axis={'XY': 'Z', 'YZ': 'X', 'ZX': 'Y'}[_named_plane(rows, rows.link(s, 'Direction'))], count=n)
+                listed = [q for q in rows.link(s, 'ListSpec') or [] if rows.kind(q) not in ('PRTSketch', 'Sketch')]
+                at = rows.link(s, 'SymPlane')
+                try:
+                    out[s] = dict(kind='mirror', name=name(s), plane=_named_plane(rows, at))
+                except Refused:
+                    out[s] = dict(kind='mirror', name=name(s), plane='frame', frame=place().frame_of(at), at=at)
+                out[s]['items'] = listed or None
+            elif kind in ('RectPattern', 'CircPattern'):
+                from tools import pattern224
+                out[s] = pattern224.read(rows, s, name(s), place)
             elif kind == 'Shell':
-                out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), faces=[_face(rows, q, name) for q in rows.link(s, 'FaceList')])
+                out[s] = dict(kind='shell', name=name(s), inside=size(s, 'IntOffset'), outside=size(s, 'ExtOffset'), **_faces(rows, rows.link(s, 'FaceList'), name, place, s))
             elif kind == 'Thread':
-                demand(not rows.field(s, 'SensThread').get('value'), 'a thread with another sense')
+                # They are 0 and 1 in every public thread (H-194). What 1 and 1 means is open. forms224.told says so.
+                side, turn = (rows.field(s, 'SensThread') or {}).get('value') or 0, rows.link(s, 'RotationSide')
+                turn = (rows.rows[turn].get('parameter') or {}).get('value') if turn in rows.rows else None
+                demand(side in (0, 1) and (turn is None or side == 1 or turn == 1), 'its sense is stated in two ways')
+                found = _faces(rows, [rows.link(s, 'FaceSupport'), rows.link(s, 'FaceLimit')], name, place, s)
                 out[s] = dict(kind='thread', name=name(s), diameter=size(s, 'Diameter'), pitch=size(s, 'Pitch'), depth=size(s, 'Depth'), support=size(s, 'SupportDiameter'), length=size(s, 'SupportDepth'),
-                              face=_face(rows, rows.link(s, 'FaceSupport'), name), limit=_face(rows, rows.link(s, 'FaceLimit'), name))
-            elif kind == 'Hole' and rows.field(s, 'Type').get('value') == 3:
-                head = rows.link(s, 'TypeObject')
-                demand((rows.field(head, 'Mode').get('value') or 0) == 0, 'a countersink given by its diameter')
-                out[s] = dict(countersink=[size(head, 'Depth'), size(head, 'Angle')])
-        except (Refused, StopIteration, KeyError, TypeError, IndexError) as exc:
-            notes[s] = str(exc) if isinstance(exc, Refused) else 'its rows are not read'
+                              face=found['faces'][0], limit=found['faces'][1], places=found['places'], **({'left': True} if side else {}))
+            elif kind == 'Hole' and rows.field(s, 'Type').get('value') in (1, 3, 4):
+                out[s] = _sunk(rows, s, size)
+            elif kind in forms224.KINDS and doc:
+                out[s] = forms224.read(doc, rows, s, name(s), place)
+        except (ValueError, StopIteration, KeyError, TypeError, IndexError, AttributeError, ArithmeticError) as exc:
+            # A refusal can come from the reader of sketches too. It concerns this one feature.
+            notes[s] = str(exc) if type(exc).__name__ == 'Refused' else 'its rows are not read'
     return out, notes
+
+
+def _short(rows, s):
+    """A feature, or a row it owns, leads to a row of which only the start is read (tools.empty192). What is said there would be missing."""
+    todo, seen = [s], {s}
+    while todo:
+        for _, to in rows.rows[todo.pop()]['link']['links']:
+            found = [e['to'] for e in to['entries'] if e] if isinstance(to, dict) and 'entries' in to else [to]
+            for q in (f[0] if isinstance(f, list) else f for f in found):
+                if not isinstance(q, int) or q in seen or q not in rows.rows:
+                    continue
+                if 'opaque' in rows.rows[q]:
+                    return True
+                if rows.rows[q]['link'].get('owner') in seen:
+                    seen.add(q)
+                    todo.append(q)
+    return False
 
 
 def _size(rows, s, path):
     for name in path:
         s = rows.link(s, name)
     return rows.rows[s]['parameter']['value']
+
+
+def _sunk(rows, s, size):
+    """The head of a countersunk or counterdrilled hole, or the angle of a tapered one. A countersink comes as depth and angle, whichever two are given (H-194)."""
+    from math import atan, degrees, radians, tan
+    head, wide = rows.link(s, 'TypeObject'), size(s, 'Diameter')
+    demand(head in rows.rows, 'its head holds no sizes')
+    if rows.field(s, 'Type').get('value') == 1:
+        return dict(taper=size(head, 'Angle'))          # the whole angle. Diameter is that at the bottom, by two section sketches of one design
+    if rows.field(s, 'Type').get('value') == 4:
+        return dict(counterdrill=[size(head, 'Diameter'), size(head, 'Depth'), size(head, 'Angle')])
+    mode = (rows.field(head, 'Mode') or {}).get('value') or 0
+    if mode == 0:
+        return dict(countersink=[size(head, 'Depth'), size(head, 'Angle')])
+    step = (size(head, 'Diameter')-wide)/2
+    demand(mode in (1, 2) and step > 0, 'its head is not in a known form')
+    if mode == 1:
+        deep = size(head, 'Depth')
+        return dict(countersink=[deep, 2*degrees(atan(step/deep))])
+    return dict(countersink=[step/tan(radians(size(head, 'Angle')/2)), size(head, 'Angle')])
+
+
+def _dressed(rows, kind, ribbons, called, name, size, place=None, user=None):
+    """An EdgeFillet or Chamfer. Each ribbon with a size starts an operation, those without belong to the one before."""
+    field, out = 'Radius' if kind == 'EdgeFillet' else 'Length1', []
+    for r in ribbons:
+        edges, places = _edges(rows, r, name, place, user)
+        # Length1 lies on the left face of the edge with ReferenceFace 0, on the right one with 1 (H-199, 16 and 19 designs).
+        # For all edges of one face that is a lead only.
+        side = (rows.field(r, 'ReferenceFace') or {}).get('value')
+        for at in places:
+            left = (at or {}).pop('left', None)
+            if at is not None and left is not None and kind == 'Chamfer' and side in (0, 1):
+                at['first'] = left if side == 0 else 1-left
+        places = [at or None for at in places]
+        if out and rows.link(r, field) and not out[-1]['edges']:
+            out.pop()                               # from R27 on the first ribbon can hold a size alone (H-194)
+        if not out or rows.link(r, field):
+            if kind == 'EdgeFillet':
+                new = dict(kind='fillet', radius=size(r, 'Radius'))
+            else:
+                mode, one = rows.field(r, 'Mode').get('value'), size(r, 'Length1')
+                demand(mode in (0, 1), 'its sizes are not in a known form')
+                angle = size(r, 'Angle') if mode else None
+                two = size(r, 'Length2') if not mode else one
+                new = dict(kind='chamfer', length=one)
+                if mode and abs(angle-45) > 1e-9 or abs(two-one) > 1e-9:
+                    new.update(dict(angle=angle) if mode else dict(length2=two), either=[{}, dict(flip=True)])
+                elif not mode:
+                    new['length2'] = two            # two equal lengths are 45 degrees only between faces that stand square
+            out.append(dict(new, name=called if not out else f'{called}_{len(out)+1}', edges=[], places=[]))
+        out[-1]['edges'] += edges
+        out[-1]['places'] += places
+    for op in out:
+        if 'either' in op and all(at and 'first' in at for at in op['places']):
+            op['check'] = op.pop('either')          # the rule says it, and the stored solid is asked all the same
+        elif 'either' not in op and not (op['kind'] == 'chamfer' and op['places'] and all(at and 'first' in at for at in op['places'])):
+            # An even one keeps its side as well: 45 degrees are not the same on both faces where these do not meet at a right angle.
+            op['places'] = [{k: v for k, v in (at or {}).items() if k != 'first'} or None for at in op['places']]
+    out = [dict(op, name=called if n == 0 else f'{called}_{n+1}') for n, op in enumerate(op for op in out if op['edges'])]
+    demand(out, 'it names no edge')
+    return out[0] if len(out) == 1 else out
+
+
+ROUND = ('cylinder', 'cone', 'torus')
+
+
+class Places:
+    """Where planes, faces and lines of a part lie, after H-198. The part is read for it only where something asks."""
+    def __init__(self, raw, spec=None):
+        self.raw, self.spec, self.part, self._rows, self._traces = raw, spec, None, None, None
+
+    @property
+    def rows(self):
+        if self._rows is None:
+            self._rows = Rows(self.raw, self.spec)
+            self._rows.places = self
+        return self._rows
+
+    def __call__(self):
+        from tools import place198
+        if self.part is None:
+            self.part = place198.Part.read(self.raw)
+            self.part.held = False
+        return self
+
+    def _ask(self, how, *args):
+        from tools import place198
+        try:
+            return how(place198)
+        except place198.ERRORS as exc:
+            raise Refused(f'the place of what it refers to is not known: {exc}') from exc
+
+    @property
+    def traces(self):
+        from tools import trace224
+        if self._traces is None:
+            self._traces = trace224.Traces(self.raw, self.part)
+        return self._traces
+
+    def spot(self, s, user=None):
+        """Where the named face or the pieces of the named edge lay in the solid they were picked on, and whose solid that was, or None."""
+        from tools import trace224
+        try:
+            self()
+            return self.traces.spot(s, user)
+        except trace224.ERRORS:
+            return None
+
+    def carrier_of(self, s, user=None):
+        """What surface a named face lies on in the stored solid: kind, point, direction, centres of its round borders. Or None."""
+        from tools import trace224
+        try:
+            return self.traces.carrier(s, user)
+        except trace224.ERRORS:
+            return None
+
+    def frame_of(self, s):
+        """The natural frame of a plane or flat face: origin, horizontal, vertical. A face of any feature by the stored solid, where
+        its two sides are not told apart."""
+        from tools import place198, plane224
+        try:
+            p = self._ask(lambda m: m.support_plane(self.part, s))
+        except Refused:
+            if self.part.kind(s) not in place198.FACE:
+                raise
+            on = self.carrier_of(s)
+            demand(not on or on[0] == 'plane', 'it refers to a face that is not flat')
+            p = place198.Plane(on[1], on[2]) if on else self._ask(lambda m: self.part.stored_face(s))
+        return [list(map(float, w)) for w in plane224.natural(p.p, p.n)]
+
+    def line_of(self, s):
+        """A point and the direction of an edge, a line or an axis."""
+        from tools import place198
+        try:
+            line = self._ask(lambda m: m.axis(self.part, s))
+        except Refused:
+            # An edge between faces of other features, by the stored solid. The pieces of a divided one lie in one line.
+            found = self.spot(s) if self.part.kind(s) in place198.EDGE else None
+            if not found:
+                raise
+            found = found['on']
+            (a, _, b), to = found[0], lambda p, q: [y-x for x, y in zip(p, q)]
+            line = place198.Line(a, place198.unit(to(a, b)))
+            demand(all(max(map(abs, place198.cross(to(a, p), line.d))) < 1e-4 for q in found for p in q), 'an edge that is no line')
+        return [list(map(float, line.p)), list(map(float, line.d))]
+
+    def imported(self, s, tree):
+        """The face of a solid without a feature that this name means: its record in the stored solid."""
+        from tools import brep206, solid224
+        try:
+            return solid224.stored(self.raw).face(self().part, tree, s)
+        except brep206.Open as exc:
+            raise Refused(str(exc)) from exc
+
+    def point_of(self, s):
+        return list(map(float, self._ask(lambda m: m.point(self.part, s))))
+
+    def axis_of(self, s):
+        """A point and the direction of the line a Shaft or Groove turns about."""
+        from tools import place198
+        try:
+            line = self._ask(lambda m: m.turns(self.part, s))
+        except Refused:
+            to = self.part.link(self.part.link(s, 'Axis'), 'Direction')
+            if self.part.kind(to) in place198.EDGE:
+                return self.line_of(to)
+            on = self.carrier_of(to) if self.part.kind(to) in place198.FACE else None
+            if not on or on[0] not in ROUND:
+                raise
+            return [list(map(float, w)) for w in on[1:3]]
+        return [list(map(float, line.p)), list(map(float, line.d))]
 
 
 def _named_plane(rows, s):
@@ -758,40 +1116,234 @@ def _below(rows, s, kind):
     return [q for q in rows.group(s) if rows.kind(q) == kind]
 
 
+def _stated(rows, s):
+    """The names a selection states: of one face, or of the two beside an edge (H-190). Once CATIA has found an edge
+    again it also keeps the places it found, below the same rows. Those are no part of the name."""
+    one = lambda s, name: _first(rows, s, name)
+    if rows.kind(s) == 'FeatureIntersectionEdge':
+        s = one(s, 'AreteInit')
+    label = one(s, 'Label') if s in rows.rows else None
+    demand(label in rows.rows and rows.kind(label) in ('BrpRsur', 'BrpIRedge'), 'a name of neither an edge nor a face')
+    sides = [label] if rows.kind(label) == 'BrpRsur' else rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
+    found = [one(q, '_Support') for q in sides if q in rows.rows]
+    demand(len(found) == len(sides) and len(found) in (1, 2) and all(q in rows.rows and rows.kind(q) == 'ShortBrpLocation' for q in found), 'a name of neither an edge nor a face')
+    return found
+
+
 def _face(rows, s, name):
-    found = _below(rows, s, 'ShortBrpLocation')
+    found = _stated(rows, s)
     demand(len(found) == 1, 'a face with no single name')
     return _located(rows, found[0], name)
 
 
+def _picked(rows, s, name, place=None, user=None):
+    """What one selection names, as one face or the two beside an edge, and its place in the solid it was picked on.
+
+    The place is None where the part does not keep it. Without a name that is known here the first is empty, and the place
+    has to do. `one` says that CATIA meant one piece of what has this name: the row then holds what limits it (H-190).
+    """
+    from tools import solid224
+    spot, found, why = {}, [], None
+    try:
+        named = [_located(rows, q, name) for q in _stated(rows, s)]
+        found = sorted(named, key=lambda t: (t['feature'], str(t.get('face')), str(t.get('at') or t.get('tag'))))
+        if len(named) == 2:
+            spot['left'] = found.index(named[0])    # which of the two stands on the left of the edge (H-190)
+    except Refused as exc:
+        why = exc
+    if _limited(rows, s):
+        spot['one'] = True
+        bounds = _bounds(rows, s, name)
+        if not why and any(any(q) for q in bounds.values()):
+            spot['bounds'] = {k: v[::-1] if k == 'beside' and len(named) == 2 and spot['left'] == 1 else v for k, v in bounds.items() if any(v)}
+            if 'ends' in spot['bounds'] and 'left' in spot:
+                spot['bounds']['left'] = spot['left']       # which way the edge runs, so which end is the first
+    on = place.spot(s, user) if place else None
+    if on:
+        spot.update(on)
+    demand(found or on, why)
+    if len(found) == 2 and all(t.get('face') == 'stored' for t in found) and found[0]['feature'] == found[1]['feature'] \
+            and solid224.stored(rows.places.raw).between(found[0]['row'], *(t['tag'] for t in found)) != 1:
+        # Two faces of an imported solid that share more than one edge. Only a place with one piece tells which.
+        demand(on and len(on['on']) == 1, 'an edge that its two faces do not tell apart')
+        spot['one'] = True
+    return found, spot or None
+
+
+def _limited(rows, s):
+    label = _first(rows, _first(rows, s, 'AreteInit') if rows.kind(s) == 'FeatureIntersectionEdge' else s, 'Label')
+    sides = [label, *(rows.link(label, '_Supports') or []), *(rows.link(label, k) for k in ('_LeftSupport', '_RightSupport'))] if label in rows.rows else []
+    return any(rows.link(q, k) for q in sides if q in rows.rows for k in ('_Limits', '_BeginLimits', '_EndLimits'))
+
+
+def _bounds(rows, s, name):
+    """What the one piece that is meant ends at, by the names CATIA keeps with it (H-190): `ends`, the faces at the two ends of an
+    edge, and `beside`, for each face of the selection those next to its piece. A name that is not known here is left out."""
+    label = _first(rows, _first(rows, s, 'AreteInit') if rows.kind(s) == 'FeatureIntersectionEdge' else s, 'Label')
+
+    def named(q, k):
+        out = []
+        held = rows.link(q, k) if q in rows.rows else None
+        for t in held if isinstance(held, list) else [] if held is None else [held]:
+            try:
+                out.append(_located(rows, t, name))
+            except (Refused, KeyError, TypeError, AttributeError):
+                continue
+        return out
+    sides = [label] if rows.kind(label) == 'BrpRsur' else rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
+    return dict(ends=[named(label, '_BeginLimits'), named(label, '_EndLimits')] if rows.kind(label) != 'BrpRsur' else [], beside=[named(q, '_Limits') for q in sides])
+
+
+def _first(rows, s, name):
+    found = rows.link(s, name) if s in rows.rows else None
+    return next(iter(found), None) if isinstance(found, list) else found
+
+
+def _edges(rows, ribbon, name, place=None, user=None):
+    """What a ribbon works on: edges as their two faces, and whole faces, which stand for every edge around them. And their places."""
+    found = [_picked(rows, s, name, place, user) for s in rows.link(ribbon, 'ObjectList') or []]
+    return [e for e, _ in found], [p for _, p in found]
+
+
 def _edge(rows, ribbon, name):
-    listed = rows.link(ribbon, 'ObjectList')
-    demand(listed and len(listed) == 1, 'a ribbon with several edges')
-    found = _below(rows, listed[0], 'ShortBrpLocation')
-    demand(len(found) == 2, 'it rounds more than single edges')
-    return sorted((_located(rows, q, name) for q in found), key=lambda t: (t['feature'], str(t['face']), str(t.get('at'))))
+    found, _ = _edges(rows, ribbon, name)
+    demand(len(found) == 1, 'a ribbon with several edges')
+    return found[0]
+
+
+def _faces(rows, listed, name, place=None, user=None):
+    """Whole faces as the keys of an operation. A face without a name that is known here is empty and has its place."""
+    found = [_picked(rows, s, name, place, user) for s in listed or []]
+    for _, at in found:
+        (at or {}).pop('left', None)
+    demand(all(len(e) < 2 for e, _ in found), 'an edge in place of a face')
+    return dict(faces=[e[0] if e else {} for e, _ in found], places=[p for _, p in found])
 
 
 def _located(rows, s, name):
-    """A face by its name: the feature, and its start, its end or the ends of a side in the sketch."""
-    from tools import names190, sketch178
-    label = bytes.fromhex(rows.field(s, '_Label')['value']['hex']).decode('ascii')
-    makers = rows.link(s, '_SpecList')
-    found = re.fullmatch(r'2\(E,([12])\)', label)
-    if found:
-        return dict(feature=name(makers[0]), face={'2': 'end', '1': 'start'}[found[1]])
-    found = re.fullmatch(r'2\(E,0\(E,(\d+)\)\)', label)
-    demand(found and len(makers) == 2, f'the face {label} is not understood')
-    for e in rows.link(makers[1], '_FtrList'):
-        report = rows.field(e, 'ReportName')
-        if report and report.get('value') and report['value'][-1] == int(found[1]) and rows.kind(e) in ('2DLine', '2DCircle'):
-            v = rows.field(e, 'DataBloc')['value']
-            if rows.kind(e) == '2DLine':
-                return dict(feature=name(makers[0]), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]])
-            from math import cos, pi, sin
-            if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
-                return dict(feature=name(makers[0]), face='side')
-            return dict(feature=name(makers[0]), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]])
+    """A face by its name: the feature, and its start, its end or the ends of a side in the sketch (H-190).
+
+    A face that several became holds all their names. The others stand in `also`.
+    """
+    from tools import names190
+    label = bytes.fromhex(rows.field(s, '_Label')['value']['hex'])
+    try:
+        tree = names190.parse(label, rows.link(s, '_SpecList'))
+    except names190.Refused as exc:
+        raise Refused(f'the face {label.decode("latin1")} is not understood') from exc
+    found, why, lost = [], 'no name', False
+    todo = [tree]
+    while todo:
+        t = todo.pop(0)
+        if t[0] == 'S':
+            todo = list(t[3:])+todo
+            continue
+        try:
+            made = _made(rows, t, name)
+            found += [{k: v for k, v in made.items() if k != 'also'}, *made.get('also', ())]
+        except Refused as exc:
+            why, lost = exc, True
+    demand(found, why)
+    # `more`: it has names besides, of a copy say, that are not known here. So a face with more names is meant.
+    return dict(found[0], **({'also': found[1:]} if len(found) > 1 else {}), **({'more': True} if lost else {}))
+
+
+def _of(rows, tree, name):
+    """One face by its tree, or the first of several it became that has a name here."""
+    if tree[0] != 'S':
+        return _made(rows, tree, name)
+    why = 'no name'
+    for t in tree[3:]:
+        try:
+            return _of(rows, t, name)
+        except Refused as exc:
+            why = exc
+    raise Refused(why)
+
+
+def _bore(rows, hole, kind, v):
+    """The part of a hole that a line of its section makes. The section runs along the axis, at right angles stands the radius."""
+    demand(kind == '2DLine', 'a face of a hole that is not read')
+    (x, r), (z, q) = ([v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6])
+    x, z, r, q = map(abs, (x, z, r, q))
+    if abs(r-q) < 1e-6:
+        return 'wall' if abs(r-_size(rows, hole, ('Diameter',))/2) < 1e-6 else 'head'
+    if min(r, q) < 1e-6:
+        return 'bottom'
+    return 'seat' if abs(x-z) < 1e-6 else 'sink'
+
+
+def _copied(rows, s):
+    """(pattern or mirror, place) where this feature is a copy in its list. The n-th copy of one original stands at place n (H-196)."""
+    link = rows.rows[s]['link'] if s in rows.rows else {}
+    tool, of = link.get('owner'), link.get('model')
+    if of is None or tool not in rows.rows or rows.kind(tool) != 'GenerativeTool':
+        return None
+    same = [q for q in rows.link(tool, '_FtrList') or [] if q in rows.rows and rows.rows[q]['link'].get('model') == of]
+    return (rows.rows[tool]['link'].get('owner'), same.index(s)+1) if s in same else None
+
+
+def _made(rows, tree, name):
+    """One face that one feature made."""
+    _, maker, key, *inside = tree
+    what = rows.kind(maker) if maker in rows.rows else 'row that is gone'
+    if what == 'Solid' and rows.kind(rows.rows[maker]['link']['owner']) in ('MechanicalTool', 'HybridBody'):
+        # A solid without a feature numbers its faces. Only the stored solid says which face has which number.
+        demand(hasattr(rows, 'places'), 'a face of an imported solid')
+        return dict(feature=name(maker), face='stored', tag=rows.places.imported(maker, tree), row=maker)
+    copy = _copied(rows, maker)
+    if copy:
+        made = lambda q: rows.rows[q]['link'].get('model', q) if q in rows.rows else q
+        return dict(_made(rows, ('E', made(maker), key, *(('E', made(t[1]), *t[2:]) if t[0] == 'E' else t for t in inside)), name), copy=[name(copy[0]), copy[1]])
+    if key in ('1', '2') and not inside:
+        return dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key])
+    if what in ('MultiPad', 'MultiPocket') and key in ('1', '2') and inside:
+        # The end of one outline of several, or of those whose ends became one. The name holds the `Result` of the domain.
+        demand(all(t[0] == 'E' and t[2:] == ('0',) and rows.kind(rows.rows[t[1]]['link'].get('owner')) == 'ExtrusionDomain' for t in inside), f'a face of a {what} that no outline or limit made')
+        ends = [dict(feature=name(maker), face={'2': 'end', '1': 'start'}[key], domain=rows.rows[t[1]]['link']['owner']) for t in inside]
+        return dict(ends[0], **({'also': ends[1:]} if ends[1:] else {}))
+    if what == 'Mirror' and not key and len(inside) == 1:
+        # The image of a face, where a whole body is mirrored.
+        # `copy` begins with the last mirror or pattern: [it, place, the one before, place, ...].
+        face = _of(rows, inside[0], name)
+        return dict(face, copy=[name(maker), 1, *face.get('copy', ())])
+    if not key and len(inside) == 2 and what == 'Solid':
+        # The new face of a fillet or chamfer between two others (H-190).
+        home = next((f for f in rows.rows if rows.kind(f) in ('EdgeFillet', 'Chamfer') and rows.link(f, 'ResultOUT') == maker), None)
+        demand(home, 'a new face of a feature that is not read')
+        return dict(feature=name(home), between=[_of(rows, t, name) for t in inside])
+    demand(key == '0' and len(inside) == 1 and inside[0][0] == 'E' and inside[0][2] and not inside[0][3:], f'a face of a {what} that no outline or limit made')
+    _, sketch, number = inside[0]
+    held = list(rows.link(sketch, '_FtrList') or [])
+    # What was taken from the solid stands in sets of its own (H-197).
+    held += [k for e in held if e in rows.rows and rows.kind(e).endswith(('GeometrySet', 'GeomSet')) for k in rows.link(e, '_FtrList') or []]
+    for e in held:
+        report = rows.field(e, 'ReportName') if e in rows.rows else None
+        if not (report and report.get('value') and report['value'][-1] == int(number)):
+            continue
+        kind, v = rows.kind(e), (rows.field(e, 'DataBloc') or {}).get('value')
+        if 'mported' in kind:
+            kind = {2: '2DLine', 20: '2DCircle', 21: '2DEllipse'}.get((rows.field(e, 'DataType') or {}).get('value'))
+        if kind == '2DSplineCurve':
+            points = [(rows.field(k, 'DataBloc') or {}).get('value') for k in rows.link(e, '_FtrList') or [] if rows.kind(k) == '2DCstPoint']
+            demand(len(points) > 1 and points[0] and points[-1], 'the side of a spline without points')
+            return dict(feature=name(maker), face='side', at=[list(points[0]), list(points[-1])])
+        demand(kind in ('2DLine', '2DCircle', '2DEllipse'), 'the side of a curve that is not read')
+        demand(v, 'the side of a sketch element without numbers of its own')
+        if what == 'Hole':
+            return dict(feature=name(maker), face=_bore(rows, maker, kind, v))
+        middle = (v[4]+v[5])/2                      # `via`, which tells an arc from the line between its ends
+        if kind == '2DLine':
+            return dict(feature=name(maker), face='side', at=[[v[0]+t*v[2], v[1]+t*v[3]] for t in v[4:6]], via=[v[0]+middle*v[2], v[1]+middle*v[3]])
+        from math import cos, pi, sin
+        if kind == '2DEllipse':
+            from tools import sketch197
+            there = lambda t: list(sketch197.place('ellipse', v, t))
+            return dict(feature=name(maker), face='side', **({'ellipse': list(v[:2])} if sketch197.whole(v) else {'at': [*map(there, v[5:7])], 'via': there((v[5]+v[6])/2+pi*(v[6] < v[5]))}))
+        if abs(abs(v[5]-v[4])-2*pi) < 1e-9:
+            return dict(feature=name(maker), face='side', circle=[v[0], v[1], v[3]])
+        middle += pi*(v[5] < v[4])                  # the second angle can stand below the first (H-197)
+        return dict(feature=name(maker), face='side', at=[[v[0]+v[3]*cos(v[2]+t), v[1]+v[3]*sin(v[2]+t)] for t in v[4:6]], via=[v[0]+v[3]*cos(v[2]+middle), v[1]+v[3]*sin(v[2]+middle)])
     raise Refused('the side of a sketch element that is gone')
 
 

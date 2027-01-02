@@ -45,6 +45,8 @@ test('threads mark a face and travel with patterns and moves', () => {
   const rod = [disc('s', 0, 0, 5), pad('p', 's', 40)], b = good(...rod), t = b.K.topology(b.state.body), i = t.faceInfo.findIndex(f => f.kind === 'cylinder'), ref = { k: 'face', f: b.state.body.names[i], at: t.faceInfo[i].at };
   const th = { id: 't', type: 'thread', name: 't', faces: [ref], depth: 25, pitch: 1.5 }, c = good(...rod, th); near(c.v, b.v); const [q] = c.state.threads; assert.equal(q.inner, false); assert.equal(q.r, 5); near(q.o[2], 40); near(q.d[2], -1);
   const m = good(...rod, th, { id: 'm', type: 'translate', name: 'm', dx: 7 }, { id: 'z', type: 'scaling', name: 'z', ratio: 2 }); near(m.state.threads[0].o[0], 14); near(m.state.threads[0].depth, 50); near(m.v, 8 * b.v); bad('t', /only 40 mm long/, ...rod, { ...th, depth: 41 });
+  // One that was read from a part may state more than its wall is long. It is drawn as far as the wall goes, and keeps its number.
+  const long = good(...rod, { ...th, depth: 41.5, limit: { k: 'face', f: 'p:end' } }); near(long.v, b.v); assert.equal(long.state.threads[0].depth, 40); assert.equal(long.state.seen.t.thread.depth, 41.5);
   const hole = { id: 'h', type: 'hole', name: 'h', sketch: 'hs', holeType: 'simple', diameter: 5, limit: dim(10), reverse: true, thread: { designation: 'M6', pitch: 1, depth: 8 } }, hs = { id: 'hs', type: 'sketch', name: 'hs', support: 'XY', constraints: [], entities: [P('o', 10, 10, { hole: true })] };
   const g = good(...block, hs, hole, { id: 'r', type: 'rectpattern', name: 'r', features: ['h'], dir1: 'X', count1: 3, step1: 8 }); assert.equal(g.state.threads.length, 3); assert.ok(g.state.threads.every(x => x.inner)); near(g.state.threads[2].o[0], 26);
 });
@@ -70,6 +72,14 @@ test('up to next takes every piece of a divided profile', () => {
   near(good(q, ...tee, rect('s3', 0, 0, 40, 100), { ...pad('p3', 's3', 0), limit1: { mode: 'next' } }).v, 160000);
   near(good(rect('a', 0, 0, 20, 40), pad('pa', 'a', 20), rect('b', 60, 0, 20, 40), pad('pb', 'b', 20), rect('s3', 10, 10, 60, 20), { ...pocket('p3', 's3', 0, { reverse: true }), limit1: { mode: 'next' } }).v, 24000);
 });
+test('a body of cuts alone grows with each of them, also in a row, and is taken away whole', () => {
+  // Two public designs store the tool with one Hole and again with its copy. Here only the first Hole was taken away.
+  const hs = { id: 'hs', type: 'sketch', name: 'hs', support: 'XY', constraints: [], entities: [P('o', 5, 15, { hole: true })] }, hole = { id: 'h', type: 'hole', name: 'h', sketch: 'hs', holeType: 'simple', diameter: 4, limit: dim(10), reverse: true };
+  const tool = [{ id: 'B', type: 'body', name: 'B' }, hs, hole], row = { id: 'r', type: 'rectpattern', name: 'r', features: ['h'], dir1: 'X', count1: 3, step1: 10 }, more = [rect('s2', 2, 2, 3, 3), pocket('p2', 's2', 10, { reverse: true })], out = { id: 'o', type: 'boolremove', name: 'o', body: 'B' }, one = Math.PI * 4 * 10;
+  near(good(...block, ...tool, row).v, 3 * one); near(good(...block, ...tool, row, out).v, 24000 - 3 * one); near(good(...block, ...tool, row, ...more, out).v, 24000 - 3 * one - 90);
+  // With material of its own the body cuts as any other does, and so does the PartBody.
+  near(good(...block, { id: 'B', type: 'body', name: 'B' }, rect('s3', 0, 0, 40, 30), pad('p3', 's3', 12), hs, hole, row).v, 14400 - 3 * one); near(good(...block, hs, hole, row).v, 24000 - 3 * one);
+});
 test('a body operation that is switched off or fails leads back to the PartBody', () => {
   const two = [...block, { id: 'B', type: 'body', name: 'B' }, rect('s2', 10, 10, 20, 10), pad('p2', 's2', 50)], after = [rect('s3', 40, 0, 10, 30), pad('p3', 's3', 20)];
   near(good(...two, { id: 'o', type: 'boolremove', name: 'o', body: 'B' }, ...after).v, 20000 + 6000);
@@ -90,12 +100,12 @@ test('what has no counterpart is refused or noted, never changed in silence', as
   const slant = of([middle, slope, upto('p1', 's1', 'q')]), two = of([middle, pad('p1', 's1', 20), { id: 'f', type: 'fillet', name: 'F', radius: 2, radius2: 4, variable: true, edges: [{ k: 'edge', at: [10, 10, 10] }] }]);
   for (const [K, doc, b] of [slant, two]) { const made = await fc.write(K, doc, n => K.build(doc, n)), back = await again(made.bytes, fc); assert.ok(made.notes.length); near(back.v, b.v); await assert.rejects(async () => sc.write(K, doc, n => K.build(doc, n)), /not written to SolidCraft yet/); }
   const row = { id: 'r', type: 'rectpattern', name: 'R', features: ['h'], dir1: 'X', count1: 2, step1: 6 }, late = of([...body, { id: 'x', type: 'split', name: 'X', plane: 'XY' }, row]), want = late[2].v, file = await fc.write(late[0], late[1], n => late[0].build(late[1], n)); near((await again(file.bytes, fc)).v, want); assert.match(file.notes.join(), /R has no counterpart/);
-  const ring = { id: 'c', type: 'circpattern', name: 'C', features: ['h'], axis: 'Z', count: 4, angle: 360 }; assert.match(planFor(...of([...body, ring, { ...row, features: ['c'] }])).tried[0], /pattern of a pattern/);
+  const ring = { id: 'c', type: 'circpattern', name: 'C', features: ['h'], axis: 'Z', count: 4, angle: 360 }; assert.equal(planFor(...of([...body.slice(0, 2), { ...spot, entities: [P('m', -6, 0, { hole: true })] }, hole, { ...ring, count: 2 }, { ...row, features: ['c'], step1: -3 }])).how, 'features');
   assert.throws(() => macroFor(...of([...body, ring, { ...row, features: ['c'] }])), /pattern of a pattern/); assert.throws(() => macroFor(...of([...body, { id: 't', type: 'translate', name: 'T', dx: 5 }, row])), /stands before a transformation/);
   const order = [{ id: 'a', type: 'pad' }, { id: 'B', type: 'body' }, { id: 'b', type: 'pad' }, { id: 'o', type: 'booladd', body: 'B' }, { id: 'c', type: 'pad' }]; assert.deepEqual([...bodiesOf(order).values()], ['main', 'main', 'B', 'main', 'main']);
 });
 test('mirrored holes, lost threads, turned constraints and plain thread names', async () => {
-  const { lib } = await import('./load.mjs'), { planFor } = await lib('plan'), { macroFor } = await lib('macro'), { read } = await lib('solidcraft');
+  const { lib } = await import('./load.mjs'), { planFor, SHOWN } = await lib('plan'), { macroFor } = await lib('macro'), { read } = await lib('solidcraft');
   const of = features => { const b = good(...features), doc = { name: 't', features, parameters: [] }; return [b.K, doc, b]; };
   const cube = [rect('s1', -40, -40, 80, 80), pad('p1', 's1', 20)];
   // A hole along X, mirrored at a plane that swaps X and Y, has to run along Y.
@@ -105,7 +115,8 @@ test('mirrored holes, lost threads, turned constraints and plain thread names', 
   const bolt = [disc('s1', 0, 0, 5), pad('p1', 's1', 20), { id: 't', type: 'thread', name: 'Thread.1', faces: [{ k: 'face', f: 'p1:side:k', at: [5, 0, 10], kind: 'cylinder' }], limitFace: { k: 'face', f: 'p1:end' }, designation: 'M10', pitch: 1.5, depth: 10 }, { id: 'x', type: 'translate', name: 'X', dx: 5 }];
   const r = planFor(...of(bolt)); assert.equal(r.how, 'solid'); assert.deepEqual(r.plan.left, ['Thread.1']);
   const held = rect('s2', 20, -5, 10, 10); held.constraints = [{ id: 'c1', type: 'horizontal', refs: ['ab'] }, { id: 'c2', type: 'vertical', refs: ['bc'] }];
-  const ops = planFor(...of([...cube, held, pocket('k', 's2', 5, { reverse: true }), { id: 'c', type: 'circpattern', name: 'C', features: ['k'], axis: 'Z', count: 3, angle: 180 }])).plan.operations.filter(o => o.kind === 'pocket'); assert.ok(ops.length > 1 && ops[0].profile.constraints?.length); assert.ok(ops.slice(1).every(o => !o.profile.constraints));
+  SHOWN.turn = false;                                 // copies written one by one, each with its sketch turned
+  const ops = planFor(...of([...cube, held, pocket('k', 's2', 5, { reverse: true }), { id: 'c', type: 'circpattern', name: 'C', features: ['k'], axis: 'Z', count: 3, angle: 180 }])).plan.operations.filter(o => o.kind === 'pocket'); SHOWN.turn = true; assert.ok(ops.length > 1 && ops[0].profile.constraints?.length); assert.ok(ops.slice(1).every(o => !o.profile.constraints));
   const bytes = new TextEncoder().encode(JSON.stringify({ format: 'solidcraft/40', name: 't', units: 'mm', params: [], features: [{ id: 1, name: 'B', type: 'box', suppressed: false, operation: 'new_body', corner: [0, 0, 0], length: '40', width: '30', height: '20' }, { id: 2, name: 'H', type: 'hole', suppressed: false, position: [20, 15, 20], direction: [0, 0, -1], diameter: '6.8', depth: '10', thread: 'M8', thread_depth: '8', hole: { type: 'simple' } }] }));
   assert.equal((await read(new Kernel(oc), bytes)).features.find(f => f.type === 'hole').thread.pitch, 1.25);
 });
