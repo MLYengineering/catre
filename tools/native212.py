@@ -1150,6 +1150,11 @@ def _picked(rows, s, name, place=None, user=None):
         why = exc
     if _limited(rows, s):
         spot['one'] = True
+        bounds = _bounds(rows, s, name)
+        if not why and any(any(q) for q in bounds.values()):
+            spot['bounds'] = {k: v[::-1] if k == 'beside' and len(named) == 2 and spot['left'] == 1 else v for k, v in bounds.items() if any(v)}
+            if 'ends' in spot['bounds'] and 'left' in spot:
+                spot['bounds']['left'] = spot['left']       # which way the edge runs, so which end is the first
     on = place.spot(s, user) if place else None
     if on:
         spot.update(on)
@@ -1166,6 +1171,24 @@ def _limited(rows, s):
     label = _first(rows, _first(rows, s, 'AreteInit') if rows.kind(s) == 'FeatureIntersectionEdge' else s, 'Label')
     sides = [label, *(rows.link(label, '_Supports') or []), *(rows.link(label, k) for k in ('_LeftSupport', '_RightSupport'))] if label in rows.rows else []
     return any(rows.link(q, k) for q in sides if q in rows.rows for k in ('_Limits', '_BeginLimits', '_EndLimits'))
+
+
+def _bounds(rows, s, name):
+    """What the one piece that is meant ends at, by the names CATIA keeps with it (H-190): `ends`, the faces at the two ends of an
+    edge, and `beside`, for each face of the selection those next to its piece. A name that is not known here is left out."""
+    label = _first(rows, _first(rows, s, 'AreteInit') if rows.kind(s) == 'FeatureIntersectionEdge' else s, 'Label')
+
+    def named(q, k):
+        out = []
+        held = rows.link(q, k) if q in rows.rows else None
+        for t in held if isinstance(held, list) else [] if held is None else [held]:
+            try:
+                out.append(_located(rows, t, name))
+            except (Refused, KeyError, TypeError, AttributeError):
+                continue
+        return out
+    sides = [label] if rows.kind(label) == 'BrpRsur' else rows.link(label, '_Supports') or [rows.link(label, n) for n in ('_LeftSupport', '_RightSupport')]
+    return dict(ends=[named(label, '_BeginLimits'), named(label, '_EndLimits')] if rows.kind(label) != 'BrpRsur' else [], beside=[named(q, '_Limits') for q in sides])
 
 
 def _first(rows, s, name):

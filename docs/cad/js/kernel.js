@@ -222,6 +222,7 @@ export class Kernel {
     const t = this.topology(body), lies = ({ kind, points }) => t.faceInfo.flatMap((f, i) => (!kind || f.kind === kind) && points.every(p => this.touches(t.faces[i], p)) ? [i] : []);
     let found = ref.f ? this.best(this.fitting(body, [ref.f, ...(ref.or || [])], ref.more?.[0]), ref.at) : [];
     if (ref.on && (!found.length || ref.one && found.length > 1 || ref.more)) { const all = ref.on.map(lies), only = all.every(l => l.length === 1) ? [...new Set(all.flat())] : []; found = ref.more ? only.length ? only : found : found.length ? only.filter(i => found.includes(i)) : only; }
+    if (ref.one && found.length > 1) found = this.bounded(body, ref, found, true);
     if (ref.one && found.length > 1) throw new Error('only one piece of a face is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.faceInfo.map((f, i) => [dist(f.at, ref.at), i]).filter(([d, i]) => d < 0.01 && (!ref.kind || t.faceInfo[i].kind === ref.kind)).map(([, i]) => i);
     if (!found.length) throw new Error('a face that was selected is no longer there');
@@ -240,10 +241,33 @@ export class Kernel {
     const every = t.edges.map((_, k) => k);
     if (ref.on && ref.more) { const there = on(every); if (there.length) found = there; }
     else if (ref.on && (!found.length || ref.one && found.length > 1)) found = on(found.length ? found : every);
+    if (ref.one && found.length > 1) found = this.bounded(body, ref, found);
     if (ref.one && found.length > 1) throw new Error('only one piece of an edge is meant, and its name does not tell which');
     if (!found.length && ref.at) found = t.edgeInfo.map((e, k) => [dist(e.at, ref.at), k]).filter(([d]) => d < 0.01).map(([, k]) => k);
     if (!found.length) throw new Error('an edge that was selected is no longer there');
     return ref.at ? found.sort((a, b) => dist(t.edgeInfo[a].at, ref.at) - dist(t.edgeInfo[b].at, ref.at)) : found;
+  }
+  // Of several pieces those that end at the faces CATIA keeps with the one it means: `ends` of an edge, `beside` for the piece of each face.
+  // A face that is not here tells nothing. All of them where none fits.
+  bounded(body, { bounds, of }, found, faces) {
+    if (!bounds) return found; const t = this.topology(body), names = i => [body.names[i], ...(body.also?.[i] || [])], is = (i, want) => names(i).some(x => want.includes(x));
+    const there = want => body.names.some((_, i) => is(i, want)), next = i => t.sides.flatMap(s => s.includes(i) ? s.filter(j => j !== i) : []), known = list => (list || []).filter(there);
+    const beside = (i, list) => { const around = next(i); return known(list).every(w => around.some(j => is(j, w))); };
+    const at = (p, want) => t.faces.some((f, i) => is(i, want) && this.touches(f, p)), meets = (p, list) => known(list).every(w => at(p, w));
+    const fits = k => { if (faces) return beside(k, bounds.beside?.[0]); const e = t.edgeInfo[k], [a, b] = bounds.ends || []; if (!(meets(e.p1, a) && meets(e.p2, b) || meets(e.p2, a) && meets(e.p1, b))) return false;
+      const [i, j] = t.sides[k], [l, r] = bounds.beside || [], turned = of && !is(i, of[0]); return turned ? beside(i, r) && beside(j, l) : beside(i, l) && beside(j, r); };
+    let left = found.filter(fits); if (!left.length) return found;
+    // Two halves of a circle can lie between the same two faces. An edge runs along the normal of its right face times that of its left one,
+    // so the first of both ends is known (H-190).
+    if (!faces && left.length > 1 && of && bounds.left !== undefined) {
+      const ahead = left.filter(k => {
+        const [i, j] = t.sides[k], l = is(i, of[bounds.left]) ? i : j, [n, m] = [l === i ? j : i, l].map(f => this.outward(t, f, k)); if (!n || !m) return false;
+        const c = new this.oc.BRepAdaptor_Curve(t.edges[k]), p = new this.oc.gp_Pnt(), v = new this.oc.gp_Vec(), lo = c.FirstParameter(), hi = c.LastParameter(); c.D1((lo + hi) / 2, p, v);
+        const along = dot([v.X(), v.Y(), v.Z()], cross(n, m)) > 0, ends = [lo, hi].map(u => this.xyz(c.Value(u))); return meets(ends[along ? 0 : 1], bounds.ends[0]) && meets(ends[along ? 1 : 0], bounds.ends[1]);
+      });
+      if (ahead.length) left = ahead;
+    }
+    return left;
   }
   // A quick look before a distance is measured.
   near(t, k, p) { const e = t.edgeInfo[k], e0 = 2e-3; return e.kind === 'line' ? dist(p, e.p1) < e.length + e0 && Math.hypot(...cross(sub(p, e.p1), e.d)) < e0 : e.kind !== 'circle' || Math.abs(dist(p, e.c) - e.r) < e0; }

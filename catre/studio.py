@@ -1551,6 +1551,12 @@ def _related(ops, owner, moves=None, left=None, turned=(), parts=None):
         raise Refused(f'{op["name"]}: it works on a face of {ref["feature"]} that is {"switched off" if gone(ref, op) else "not read"}' if 'feature' in ref else f'{op["name"]}: it works on a face without a name')
 
     joined = lambda found: dict(found[0], also=found[1:]) if len(found) > 1 else found[0]
+
+    def known(ref, op):
+        try:
+            return [joined(led(ref, op))]
+        except Refused:
+            return []
     # Those that are off and not read stand in `left`, each with why.
     gone = lambda ref, op: not op.get('off') and (any(why.startswith(f'{ref.get("feature")}: ') for why in left or ()) or any(q.get('off') and (owner.get(id(q)) == ref.get('feature') or q['name'] in ref.get('copy', ())) for q in out))
 
@@ -1584,6 +1590,9 @@ def _related(ops, owner, moves=None, left=None, turned=(), parts=None):
                 except Refused:
                     pass
         if op['kind'] in ('fillet', 'chamfer', 'shell', 'thread', 'draft', 'thickness'):
+            for spot in op.get('places') or ():         # what one piece ends at, as far as it is here
+                if spot and 'bounds' in spot:
+                    spot['bounds'] = {k: v if k == 'left' else [[t for ref in side for t in known(ref, op)] for side in v] for k, v in spot['bounds'].items()}
             try:
                 new = dict(op)
                 if 'edges' in op:
