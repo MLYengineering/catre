@@ -101,6 +101,11 @@ footer{display:flex;gap:22px;padding:4px 12px;border-top:1px solid var(--line);b
 footer #facts{margin-left:auto}
 dialog{width:min(600px,94vw);max-height:88vh;border:1px solid var(--line);border-radius:11px;padding:22px 24px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px #0b152855}
 dialog::backdrop{background:#0b152855}
+dialog.broad{width:min(1280px,96vw)}
+.draft{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:200px}
+.paper svg{display:block;width:100%;height:auto}
+@media(max-width:860px){.draft{grid-template-columns:minmax(0,1fr)}}
 dialog table{width:100%;border-collapse:collapse}
 dialog td,dialog th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}
 dialog th{color:var(--muted)}

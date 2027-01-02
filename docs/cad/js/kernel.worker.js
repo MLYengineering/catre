@@ -10,6 +10,7 @@ import { loose } from './planes.js';
 import * as freecad from './freecad.js';
 import * as solidcraft from './solidcraft.js';
 import { macroFor } from './macro.js';
+import { views } from './drawing.js';
 import { unpacked } from './load.js';
 
 let K, doc = null, built = null;
@@ -45,6 +46,11 @@ const calls = {
   neutral() {
     const all = solids(K.build(doc)).flatMap(([, b]) => K.explore(b.shape, 'SOLID')); if (all.length !== 1) throw new Error(all.length ? `the part has ${all.length} separate pieces, and a file of this kind holds one` : 'there is no solid yet');
     const { volume, area, cog } = K.props(all[0], true); return { ...neutral(K, all[0]), volume, area, centre: cog };
+  },
+  // The part as a drawing sees it, all bodies together. A thread has the name it got in its hole.
+  drawing(how) {
+    built = K.build(doc); const all = solids(); if (!all.length) throw new Error('there is no solid yet'); const shape = all.length > 1 ? K.together(all.map(([, b]) => b)) : null, body = shape ? { shape, names: K.faces(shape).map((_, i) => `${i}`) } : all[0][1];
+    return views(K, body, { ...how, threads: built.state.threads.map(q => ({ ...q, designation: doc.features.find(f => f.id === q.id)?.thread?.designation })) });
   },
   macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
   // The solid a CATPart stores: as features where it is a stack of layers, else as one solid.
