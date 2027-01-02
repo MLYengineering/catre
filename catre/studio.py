@@ -233,6 +233,9 @@ def _with_side(made, ref):
     return found[0] if found else made['profile']
 
 
+BORE = ('wall', 'head', 'sink', 'seat', 'bottom')
+
+
 def _wall(ref, called, what, words=('end', 'start', 'side')):
     """A face of an earlier pad or pocket: its end, its start, or the side between two corners of its outline.
 
@@ -243,9 +246,15 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
     # The sides of a Shaft are named like those of a Pad, 438 of 438 in R21 (Codex, 2 January 2027). Of its two ends one design tells, so they are not.
-    turned = made and made['kind'] == 'shaft'
-    demand(made and made['kind'] in ('pad', 'pocket', 'shaft'), f'{what}: {name} is no earlier pad, pocket or shaft')
-    demand(not turned or ref['face'] == 'side' and 'side' in words, f'{what}: the flat ends of a part of a turn have names that are read, not written')
+    # Beside an edge those of a Groove are taken the same, and those of a Hole by the line of its section that makes them, as public parts are read.
+    turned = made and made['kind'] in ('shaft', 'groove')
+    if made and made['kind'] == 'hole' and 'wall' in words:
+        demand(ref['face'] in BORE, f'{what}: a face of a hole is one of {", ".join(BORE)}')
+        demand(not ref.get('more') and 'copy' not in ref and not ref.get('also'), f'{what}: a face of a hole that goes by further names is read, not written')
+        return dict(feature=made['name'], face=ref['face'])
+    demand(made and (made['kind'] in ('pad', 'pocket') or turned and 'wall' in words), f'{what}: {name} is no earlier pad, pocket or shaft')
+    demand(ref['face'] not in BORE, f'{what}: {name} is no hole')
+    demand(not turned or ref['face'] == 'side', f'{what}: the flat ends of a part of a turn have names that are read, not written')
     demand(not ref.get('more'), f'{what}: a face that goes by further names is read, not written')
     demand('copy' not in ref, f'{what}: a face of a copy has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
@@ -311,7 +320,7 @@ def _native(op, name, before, called):
         size = 'radius' if kind == 'fillet' else 'length'
         edges = op.get('edges')
         demand(type(edges) is list and 1 <= len(edges) <= 100 and all(type(e) is list and len(e) in (1, 2) for e in edges), f'{name}: an edge is two faces, and one face stands for all its edges')
-        given = [[_wall(f, called, name) for f in e] for e in edges]
+        given = [[_wall(f, called, name, ('end', 'start', 'side', *BORE)) for f in e] for e in edges]
         edges = [sorted(e, key=lambda t: (t['feature'], t['face'], str(t.get('at')))) for e in given]
         demand(len({frozenset(_faces(e)) for e in edges}) == len(edges), f'{name}: an edge is named twice')
         demand(all(len(_faces(e)) == len(e) for e in edges), f'{name}: an edge lies between two different faces')
